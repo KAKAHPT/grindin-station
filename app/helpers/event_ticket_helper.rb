@@ -105,13 +105,11 @@ module EventTicketHelper
   def ticket_register_button(event, sold_out)
     return unless event.is_a?(Tournament) && event.registration_open?
 
-    if ticket_sold_out?(event, sold_out)
-      return unless event.waitlist_enabled
+    waitlist = ticket_sold_out?(event, sold_out)
+    return if waitlist && !event.waitlist_enabled
 
-      label = t("play.events.join_waitlist")
-    else
-      label = t("landing.upcoming.register")
-    end
-    link_to label, ticket_href(event), class: button_classes(:light, size: :xs), data: { register: true }
+    label = waitlist ? t("play.events.join_waitlist") : t("landing.upcoming.register")
+    link_to label, ticket_href(event), class: button_classes(:light, size: :xs),
+                                       data: { register: true, waitlist: waitlist || nil }
   end
 end
