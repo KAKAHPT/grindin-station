@@ -19,7 +19,7 @@
       <% if standings %>
         <span class="block tabular text-[11px] text-muted"><%= columns[:points] %> <%= t("standings.columns.points") %> · <%= rate_label(columns[@event.one_v_one? ? :omw : :owr]) %> · <%= record %></span>
       <% end %>
-      <span class="mt-1 flex flex-wrap gap-1"><%= desk_chips(participant, @event) %></span>
+      <span class="mt-1 block"><%= desk_chips(participant, @event) %></span>
     </span>
   </th>
   <td class="hidden px-2.5 tabular text-right font-display font-semibold sm:table-cell <%= participant.playing? ? "text-ink" : "text-muted" %>"><%= standings ? columns[:points] : "–" %></td>

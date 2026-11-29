@@ -63,7 +63,7 @@ module Admin
       assert_select "tr[data-health]", count: 0
     end
 
-    test "the overview shows the people, events, errors and recent audit blocks" do
+    test "the overview shows the counters and the people, events and errors blocks" do
       ErrorEvent.create!(fingerprint: "abc", error_class: "RuntimeError", message: "boom", source: "request")
       Audit.record("sign_in", actor: users(:admin_user))
       sign_in users(:admin_user)
@@ -74,8 +74,10 @@ module Admin
       assert_select "[data-people] svg.sparkline"
       assert_select "[data-events] svg.sparkline"
       assert_select "[data-errors] [data-stat=unresolved]", text: "1"
-      assert_select "[data-recent-audit] tbody tr", minimum: 1
-      assert_select "a[href='#{admin_audit_path}']"
+      assert_select "[data-now] [data-stat=accounts]", text: User.count.to_s
+      assert_select "[data-now] [data-stat=errors_open].text-danger", text: "1"
+      assert_select "[data-recent-audit]", count: 0
+      assert_select "nav.tabs.tabs-pages"
       assert_select "a[href='#{admin_errors_path}']"
     end
 

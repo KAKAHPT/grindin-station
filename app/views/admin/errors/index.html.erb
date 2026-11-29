@@ -19,7 +19,7 @@
           <tr data-error="<%= group.fingerprint %>">
             <td class="r tabular" data-col="count"><%= group.count %></td>
             <td class="whitespace-nowrap text-muted tabular"><%= l(group.last_seen_at, format: :short) %></td>
-            <td class="whitespace-nowrap font-semibold"><%= link_to group.latest&.error_class, admin_error_path(group.fingerprint), class: "hover:text-accent" %></td>
+            <td class="whitespace-nowrap font-semibold text-danger" data-col="error_class"><%= link_to group.latest&.error_class, admin_error_path(group.fingerprint), class: "hover:underline" %></td>
             <td class="text-muted break-all"><%= truncate(group.latest&.message, length: 140) %></td>
             <td><%= status_chip(:muted) { group.latest&.source.to_s } %></td>
             <td class="r">
@@ -51,7 +51,7 @@
         <tbody>
           <% @csp_reports.each do |directive, blocked_uri, count, last_seen_at| %>
             <tr>
-              <td><%= directive %></td>
+              <td class="text-orange"><%= directive %></td>
               <td class="text-muted break-all"><%= blocked_uri %></td>
               <td class="r tabular"><%= count %></td>
               <td class="r whitespace-nowrap text-muted tabular"><%= l(last_seen_at, format: :short) %></td>
@@ -77,7 +77,7 @@
       <tbody>
         <% @rate_limits.each do |endpoint, count| %>
           <tr>
-            <td><%= endpoint %></td>
+            <td class="text-orange"><%= endpoint %></td>
             <td class="r tabular"><%= count %></td>
           </tr>
         <% end %>

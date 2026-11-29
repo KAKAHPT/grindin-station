@@ -11,6 +11,23 @@ module AdminHelper
     end
   end
 
+  # Admin tables tell an event's state by the colour of the word alone: green while registration is open,
+  # orange once it closed, blue while it is being played, grey when over, red when canceled.
+  STATE_COLOURS = {
+    draft: "text-muted", registration_open: "text-ok", registration_closed: "text-orange",
+    swiss: "text-info", single_elimination: "text-info", play: "text-info", finals: "text-info",
+    closing: "text-orange", closed: "text-orange", finished: "text-muted", canceled: "text-danger"
+  }.with_indifferent_access.freeze
+
+  def admin_state(state)
+    colour = STATE_COLOURS.fetch(state)
+    tag.span t("admin.states.#{state}"), class: "whitespace-nowrap text-[12px] font-semibold #{colour}",
+                                         data: { state: state }
+  end
+
+  # An audit action that records something going wrong (a failed sign-in, a rate limit) shows red, the rest green.
+  def audit_action_tone(action) = action.end_with?("failed", "limited") ? :danger : :ok
+
   # "key: value, key: value" from an audit row's data.
   def audit_details(data)
     data.to_h.map { |key, value| "#{key}: #{value}" }.join(", ")
