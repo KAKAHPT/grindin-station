@@ -18,6 +18,13 @@ module EventTicketHelper
     end
   end
 
+  # A ticket's cover: the organizer's image, or, without one, the automatic banner (AutoBannerHelper).
+  def ticket_cover(event)
+    return auto_banner(event) unless event.cover.attached?
+
+    tag.div(class: "lp-evr-ban", style: "background-image: url('#{ticket_banner(event)}')", "aria-hidden": true)
+  end
+
   # "Lisboa · cEDH · pods of four · 5 Swiss rounds · Top 10 · 10,00 €"
   def ticket_line(event)
     safe_join([ticket_city(event), event_format_label(event), *ticket_structure(event), ticket_price(event)].compact,

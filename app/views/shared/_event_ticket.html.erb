@@ -9,7 +9,7 @@
 <% href = ticket_href(event) %>
 <%= tag.article class: ["card lp-evr", ("lp-evr-lg" if large)], data: { upcoming_event: event.slug, sold_out: ticket_sold_out?(event, sold_out) || nil } do %>
   <div class="lp-evr-cov">
-    <div class="lp-evr-ban" style="background-image: url('<%= ticket_banner(event) %>')" aria-hidden="true"></div>
+    <%= ticket_cover(event) %>
     <div class="lp-evr-shade" aria-hidden="true"></div>
     <div class="lp-evr-date">
       <% if event.date_tba %>

@@ -1,0 +1,49 @@
+# frozen_string_literal: true
+
+# The banner the site draws for an event without a cover (owner 2026-11-29): a leaning, out-of-focus mosaic of
+# card arts picked from the slug, with the event's name in the logo's tiles (.lp-evr-auto).
+module AutoBannerHelper
+  # The name in tiles: at most LINE letters a line and LINES lines.
+  LINE = 12
+  LINES = 3
+  ARTS = 12
+
+  def auto_banner(event)
+    lines = banner_lines(event.name)
+    flaps = tag.div(safe_join(lines.map { |line| banner_line(line) }), class: "lp-evr-flaps",
+                                                                       style: "--n: #{lines.map(&:length).max}")
+    tag.div(safe_join([tag.div(safe_join(banner_arts(event)), class: "lp-evr-auto-art"), flaps]),
+            class: "lp-evr-auto", "aria-hidden": true, data: { auto_banner: true })
+  end
+
+  # The name in capitals wrapped at LINE letters; a longer word and whatever is past the last line end in "…".
+  def banner_lines(name)
+    lines = banner_wrap(name.upcase.split.map { |word| banner_cut(word) })
+    return lines if lines.size <= LINES
+
+    lines.first(LINES).tap { |kept| kept[-1] = "#{kept.last.first(LINE - 1)}…" }
+  end
+
+  private
+
+  # Words joined into lines while they fit.
+  def banner_wrap(words)
+    words.each_with_object([]) do |word, lines|
+      joins = lines.any? && lines.last.length + word.length < LINE
+      joins ? lines[-1] = "#{lines.last} #{word}" : lines << word
+    end
+  end
+
+  def banner_cut(text) = text.length > LINE ? "#{text.first(LINE - 1)}…" : text
+
+  def banner_line(line)
+    tag.div(safe_join(line.chars.map { |letter| letter == " " ? tag.i(class: "sp") : tag.i(letter) }), class: "line")
+  end
+
+  def banner_arts(event)
+    first = Zlib.crc32(event.slug)
+    Array.new(ARTS) do |index|
+      image_tag("landing/c#{((first + index) % 48) + 1}.jpg", alt: "", width: 240, height: 175, loading: "lazy")
+    end
+  end
+end

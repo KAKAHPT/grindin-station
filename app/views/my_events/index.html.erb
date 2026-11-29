@@ -15,7 +15,7 @@
         <% manage = event.is_a?(League) ? organizer_league_path(event) : organizer_tournament_path(event) %>
         <article class="card lp-evr" data-staffed-event="<%= event.id %>">
           <div class="lp-evr-cov">
-            <div class="lp-evr-ban" style="background-image: url('<%= ticket_banner(event) %>')" aria-hidden="true"></div>
+            <%= ticket_cover(event) %>
             <div class="lp-evr-shade" aria-hidden="true"></div>
             <span class="lp-evr-tag"><%= t("organizer.staff.roles.#{role}") %></span>
             <div class="lp-evr-date">
@@ -50,7 +50,7 @@
         <% open = league_path(table.league, tab: "mine", locale: params[:locale]) %>
         <article class="card lp-evr" data-my-league-table="<%= table.id %>">
           <div class="lp-evr-cov">
-            <div class="lp-evr-ban" style="background-image: url('<%= ticket_banner(table.league) %>')" aria-hidden="true"></div>
+            <%= ticket_cover(table.league) %>
             <div class="lp-evr-shade" aria-hidden="true"></div>
             <span class="lp-evr-tag"><%= t("my_events.league_table_#{table.state}") %></span>
           </div>

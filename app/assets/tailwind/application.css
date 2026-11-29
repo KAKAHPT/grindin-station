@@ -3304,6 +3304,84 @@
     transform: scale(1.06);
   }
 
+  /* Automatic banner (AutoBannerHelper) of an event without a cover: a leaning, out-of-focus mosaic
+     of card arts and the name in the logo's tiles. The tiles shrink with the longest line (--n) and the cover's
+     width, never past 19 px. */
+  .lp-evr-cov {
+    container-type: inline-size;
+  }
+
+  .lp-evr-auto {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #1b1e22;
+  }
+
+  .lp-evr-auto-art {
+    position: absolute;
+    inset: -60% -20%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-content: center;
+    gap: 6px;
+    opacity: 0.8;
+    transform: rotate(-8deg);
+  }
+
+  .lp-evr-auto-art img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 5px;
+    filter: blur(2.5px) saturate(0.9) brightness(0.6);
+  }
+
+  .lp-evr-flaps {
+    --w: min(19px, calc(66cqw / var(--n) - 3px));
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 1;
+    display: grid;
+    gap: 4px;
+  }
+
+  .lp-evr-flaps .line {
+    display: flex;
+    gap: 3px;
+  }
+
+  .lp-evr-flaps i {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--w);
+    height: calc(var(--w) * 1.32);
+    border-radius: 3px;
+    background: linear-gradient(180deg, #f4f5f6, #d9dde2);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+    color: #15181b;
+    font: 800 calc(var(--w) * 0.7) var(--font-display);
+    font-style: normal;
+  }
+
+  .lp-evr-flaps i::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: rgb(0 0 0 / 0.28);
+  }
+
+  .lp-evr-flaps i.sp {
+    visibility: hidden;
+    width: calc(var(--w) * 0.4);
+  }
+
   .lp-evr-shade {
     position: absolute;
     inset: 0;
