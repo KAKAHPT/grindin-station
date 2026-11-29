@@ -1,0 +1,43 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# Phones: the menu button sits left of the mark and opens the links in a drawer from the left; its close button and a
+# tap on the darkened page close it again. Wider screens keep the links in the bar as text, without their icons.
+class PhoneDrawerTest < ApplicationSystemTestCase
+  test "the menu button opens the drawer from the left and the close button or the page closes it" do
+    use_phone_viewport(width: 375, height: 812)
+    visit events_path
+
+    burger = find(".topbar-burger")
+    assert_operator burger.rect.x, :<, find(".topbar-brand").rect.x, "the menu button comes before the mark"
+    assert_no_selector ".topbar-links a", visible: :visible
+
+    burger.click
+    assert_selector ".topbar-links a", text: I18n.t("topbar.events"), visible: :visible
+    assert_selector ".topbar-drawer-head .gsl-full", visible: :visible
+    # The drawer slides in (0.22 s): wait until it rests at the left edge.
+    page.document.synchronize do
+      left = page.evaluate_script("document.getElementById('topbar-panel').getBoundingClientRect().left").round
+      raise Capybara::ExpectationNotMet, "drawer at #{left}" unless left.zero?
+    end
+    assert_equal "true", burger["aria-expanded"]
+
+    find(".topbar-close").click
+    assert_no_selector ".topbar-links a", visible: :visible
+    assert_equal "false", burger["aria-expanded"]
+
+    burger.click
+    assert_selector ".topbar-links a", visible: :visible
+    page.execute_script("document.querySelector('.topbar-shade').click()")
+    assert_no_selector ".topbar-links a", visible: :visible
+    assert_current_path events_path, ignore_query: true
+  end
+
+  test "on a computer the links stay in the bar without icons" do
+    visit events_path
+    assert_selector ".topbar-links a", text: I18n.t("topbar.events"), visible: :visible
+    assert_no_selector ".topbar-links .topbar-link-icon", visible: :visible
+    assert_no_selector ".topbar-burger", visible: :visible
+  end
+end

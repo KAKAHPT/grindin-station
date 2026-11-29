@@ -395,22 +395,49 @@
     padding-top: 8px;
   }
 
+  /* Frosted glass (also the phone drawer): a soft white glow in the top corner over a dark gradient. */
+  .topbar-me-card,
+  .topbar-panel {
+    --glass: radial-gradient(120% 40% at 0% 0%, rgb(255 255 255 / 0.07), transparent 60%),
+      linear-gradient(160deg, #22262b, #141619);
+  }
+
   .topbar-me-card {
     display: flex;
     flex-direction: column;
-    min-width: 12rem;
+    min-width: 13rem;
     padding: 6px 0;
-    border: 1px solid var(--color-line);
-    border-radius: 10px;
-    background: var(--color-surface);
-    box-shadow: var(--shadow-card);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 12px;
+    background: var(--glass);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 20px 50px -16px rgb(0 0 0 / 0.85);
     font-size: 13.5px;
   }
 
   .topbar-me-card a {
-    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 0 6px;
+    padding: 9px 10px;
+    border-radius: 8px;
     color: var(--color-ink);
     white-space: nowrap;
+  }
+
+  .topbar-me-card a svg {
+    width: 18px;
+    height: 18px;
+    color: var(--color-muted);
+  }
+
+  .topbar-me-card a.on svg {
+    color: currentColor;
+  }
+
+  .topbar-me-card a.topbar-me-out,
+  .topbar-me-card a.topbar-me-out svg {
+    color: #f3a0a0;
   }
 
   .topbar-me-card a:hover {
@@ -473,10 +500,21 @@
 
   .topbar-burger {
     display: none;
-    padding: 6px;
-    border-radius: 6px;
-    color: var(--color-muted);
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--color-line);
+    border-radius: 9px;
+    background: rgb(255 255 255 / 0.03);
+    color: var(--color-ink);
     cursor: pointer;
+  }
+
+  /* Phone drawer parts: hidden on wider screens, where the links sit in the bar as text (the link and language
+     icons hide with md:hidden in the view, since the icon helper's inline-block utility outranks this layer). */
+  .topbar-drawer-head,
+  .topbar-shade {
+    display: none;
   }
 
   .topbar-burger:hover {
@@ -494,36 +532,153 @@
     }
 
     .topbar-burger {
-      display: inline-flex;
+      display: grid;
     }
 
-
+    /* The drawer: slides in from the left over the page. The bar's backdrop-filter makes the bar the box of these
+       fixed elements, so they size themselves to the screen (100vw / 100dvh) instead of using bottom/right. */
     .topbar-panel {
-      display: none;
-      position: absolute;
-      top: 100%;
+      position: fixed;
+      top: 0;
       left: 0;
-      right: 0;
+      z-index: 41;
+      display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 14px 16px 16px;
-      border-bottom: 1px solid var(--color-line);
-      background: var(--color-surface);
-      box-shadow: var(--shadow-card);
+      align-items: stretch;
+      gap: 0;
+      width: min(300px, 82vw);
+      height: 100dvh;
+      overflow-y: auto;
+      border-right: 1px solid var(--color-line-strong);
+      background: var(--glass);
+      box-shadow: 24px 0 60px -20px rgb(0 0 0 / 0.8);
+      transform: translateX(-102%);
+      visibility: hidden;
+      transition: transform 0.22s ease, visibility 0s linear 0.22s;
     }
 
     .topbar-panel[data-open="true"] {
+      transform: none;
+      visibility: visible;
+      transition: transform 0.22s ease;
+    }
+
+    .topbar-drawer-head {
       display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 84px;
+      padding: 0 14px 0 16px;
+      border-bottom: 1px solid rgb(255 255 255 / 0.06);
+    }
+
+    .topbar-drawer-logo .gsl {
+      --gsl-paper: #1f2226;
+    }
+
+    .topbar-close {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      margin-left: auto;
+      border: 1px solid var(--color-line-strong);
+      border-radius: 9px;
+      background: rgb(255 255 255 / 0.03);
+      color: var(--color-muted);
+      cursor: pointer;
     }
 
     .topbar-links {
       flex-direction: column;
-      gap: 10px;
+      gap: 2px;
+      padding: 12px 10px;
+      color: #c9cfd6;
+      font-size: 15px;
     }
 
+    .topbar-links a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 46px;
+      padding: 0 12px;
+      border-radius: 10px;
+    }
+
+    .topbar-links a.on {
+      background: rgb(255 255 255 / 0.08);
+      font-weight: 600;
+    }
+
+    .topbar-links a.on::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: -10px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--color-ink);
+    }
+
+    .topbar-link-icon {
+      color: var(--color-muted);
+    }
+
+    .topbar-links a.on .topbar-link-icon {
+      color: var(--color-ink);
+    }
+
+    /* The language switch at the drawer's foot, after the translate icon. */
     .topbar-sp {
-      display: none;
+      display: block;
+      flex: 1;
+    }
+
+    .topbar-lang-icon {
+      position: absolute;
+      bottom: 22px;
+      left: 16px;
+      color: var(--color-muted);
+    }
+
+    .topbar-panel .lang {
+      align-self: flex-end;
+      margin: 0 16px 0;
+      padding: 14px 0 18px;
+      border: 0;
+      border-top: 1px solid rgb(255 255 255 / 0.06);
+      border-radius: 0;
+      width: calc(100% - 32px);
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .topbar-panel .lang button {
+      padding: 4px 9px;
+      border: 1px solid var(--color-line);
+      border-radius: 6px;
+    }
+
+    .topbar-shade {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 40;
+      display: block;
+      width: 100vw;
+      height: 100dvh;
+      background: rgb(5 6 8 / 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .topbar-panel[data-open="true"] + .topbar-shade {
+      opacity: 1;
+      pointer-events: auto;
     }
   }
 

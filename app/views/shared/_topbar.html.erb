@@ -1,30 +1,45 @@
 <%# Top bar of every page layout (application, play, public). The mark alone leads home (Home is also the first
-    nav link) and the viewer is their picture alone. Phones keep the mark, that picture and the bell in the bar;
-    the nav links and the language switch (EN / PT / ES) fold under the hamburger (Stimulus menu).
+    nav link) and the viewer is their picture alone. Phones keep the menu button (left of the mark), the mark, that
+    picture and the bell in the bar; the nav links (each with its icon) and the language switch (EN / PT / ES) live
+    in a drawer that slides in from the left, with the whole logo and a button that closes it (Stimulus menu).
     Local modal_sign_in: true opens Sign in in the modal frame (only the application layout has one). %>
 <% here = ->(path) { request.path == path || request.path.start_with?("#{path}/") } %>
 <%# A paused module (config/features.yml) has no link. %>
-<% links = [[t("topbar.home"), root_path(locale: params[:locale]), request.path == root_path],
-            [t("topbar.events"), events_path(locale: params[:locale]), here.(events_path)],
-            ([t("topbar.my_events"), my_events_path(locale: params[:locale]), here.(my_events_path)] if authenticated?),
-            ([t("topbar.rankings"), rankings_path(locale: params[:locale]), here.(rankings_path)] if Features.on?(:rankings)),
-            ([t("topbar.circuits"), circuits_path(locale: params[:locale]), here.(circuits_path)] if Features.on?(:circuits)),
-            ([t("topbar.organizers"), organizers_path(locale: params[:locale]), here.(organizers_path) || request.path.start_with?("/o/")] if Features.on?(:organizers)),
-            ([t("topbar.feed"), feed_path(locale: params[:locale]), here.(feed_path)] if Features.on?(:feed))].compact %>
-<header class="topbar" data-controller="menu" data-topbar>
+<% links = [[t("topbar.home"), root_path(locale: params[:locale]), request.path == root_path, "house"],
+            [t("topbar.events"), events_path(locale: params[:locale]), here.(events_path), "calendar-dots"],
+            ([t("topbar.my_events"), my_events_path(locale: params[:locale]), here.(my_events_path), "calendar-check"] if authenticated?),
+            ([t("topbar.rankings"), rankings_path(locale: params[:locale]), here.(rankings_path), "ranking"] if Features.on?(:rankings)),
+            ([t("topbar.circuits"), circuits_path(locale: params[:locale]), here.(circuits_path), "tree-structure"] if Features.on?(:circuits)),
+            ([t("topbar.organizers"), organizers_path(locale: params[:locale]), here.(organizers_path) || request.path.start_with?("/o/"), "users-three"] if Features.on?(:organizers)),
+            ([t("topbar.feed"), feed_path(locale: params[:locale]), here.(feed_path), "newspaper"] if Features.on?(:feed))].compact %>
+<header class="topbar" data-controller="menu" data-action="keydown.esc@window->menu#close turbo:before-cache@document->menu#close" data-topbar>
   <div class="topbar-in">
+    <button type="button" class="topbar-burger" data-menu-target="button" data-action="menu#toggle"
+            aria-controls="topbar-panel" aria-expanded="false">
+      <span class="sr-only"><%= t("topbar.menu") %></span>
+      <%= icon("list", class: "w-5 h-5") %>
+    </button>
     <%= link_to root_path(locale: params[:locale]), class: "topbar-brand" do %>
       <%= render "shared/mark", size: 28 %>
       <span class="sr-only"><%= t("app.name") %></span>
     <% end %>
 
     <div id="topbar-panel" class="topbar-panel" data-menu-target="panel" data-open="false">
+      <%# Phones only: the whole logo and the button that closes the drawer. %>
+      <div class="topbar-drawer-head">
+        <%= link_to root_path(locale: params[:locale]), class: "topbar-drawer-logo" do %><%= render "shared/logo", size: 17 %><% end %>
+        <button type="button" class="topbar-close" data-action="menu#close">
+          <span class="sr-only"><%= t("topbar.close_menu") %></span>
+          <%= icon("caret-double-left", class: "w-[18px] h-[18px]") %>
+        </button>
+      </div>
       <nav class="topbar-links" aria-label="<%= t("app.name") %>">
-        <% links.each do |label, path, on| %>
-          <%= link_to label, path, class: ("on" if on), "aria-current": ("page" if on) %>
+        <% links.each do |label, path, on, glyph| %>
+          <%= link_to path, class: ("on" if on), "aria-current": ("page" if on) do %><%= icon(glyph, class: "topbar-link-icon w-5 h-5 md:hidden") %><span><%= label %></span><% end %>
         <% end %>
       </nav>
       <span class="topbar-sp"></span>
+      <%= icon("translate", class: "topbar-lang-icon w-5 h-5 md:hidden") %>
       <span class="lang" title="<%= t("topbar.language") %>" data-lang-switch>
         <%# Each code posts to LocalesController#update, which stores the locale cookie and comes back to this page. %>
         <% I18n.available_locales.each do |code| %>
@@ -34,11 +49,14 @@
         <% end %>
       </span>
     </div>
+    <%# Phones: the page behind the open drawer, darkened; a tap on it closes the drawer. %>
+    <div class="topbar-shade" data-action="click->menu#close" aria-hidden="true"></div>
 
     <div class="topbar-end">
       <% if authenticated? %>
         <%# The viewer: their picture alone (or initials), no name beside it; hovering or tapping it opens their
-            menu: profile, events, account, log out and, under a rule, Organizer mode and Admin. %>
+            menu, each line with its icon: profile, events, account, then under a rule Organizer mode and Admin,
+            and Log out last under its own rule. %>
         <% unsaved = current_user.handle_changed? %>
         <% profile = current_user.handle.present? && !unsaved && current_user.profile_visible_to?(nil) %>
         <div class="topbar-me" data-user-menu>
@@ -53,19 +71,20 @@
           </span>
           <div class="topbar-me-menu" data-user-menu-panel>
             <div class="topbar-me-card">
-              <% if profile %><%= link_to t("topbar.my_profile"), profile_path(current_user.handle, locale: params[:locale]) %><% end %>
-              <%= link_to t("topbar.my_events"), my_events_path(locale: params[:locale]) %>
-              <%= link_to t("accounts.nav"), account_path(locale: params[:locale]) %>
-              <%= link_to t("topbar.logout"), session_path(Current.session), data: { turbo_method: :delete } %>
+              <% if profile %><%= link_to profile_path(current_user.handle, locale: params[:locale]) do %><%= icon("user-circle", class: "w-[18px] h-[18px]") %><%= t("topbar.my_profile") %><% end %><% end %>
+              <%= link_to my_events_path(locale: params[:locale]) do %><%= icon("calendar-check", class: "w-[18px] h-[18px]") %><%= t("topbar.my_events") %><% end %>
+              <%= link_to account_path(locale: params[:locale]) do %><%= icon("gear", class: "w-[18px] h-[18px]") %><%= t("accounts.nav") %><% end %>
               <% if current_user.staff? || current_user.admin? %>
                 <hr>
                 <% if current_user.staff? %>
-                  <%= link_to t("topbar.organizer_mode"), organizer_path_builder, class: ("on" if organizer_mode?), data: { organizer_mode: true } %>
+                  <%= link_to organizer_path_builder, class: ("on" if organizer_mode?), data: { organizer_mode: true } do %><%= icon("briefcase", class: "w-[18px] h-[18px]") %><%= t("topbar.organizer_mode") %><% end %>
                 <% end %>
                 <% if current_user.admin? %>
-                  <%= link_to t("topbar.admin"), admin_root_path, class: ("on" if admin_mode?), data: { admin_mode: true } %>
+                  <%= link_to admin_root_path, class: ("on" if admin_mode?), data: { admin_mode: true } do %><%= icon("shield-check", class: "w-[18px] h-[18px]") %><%= t("topbar.admin") %><% end %>
                 <% end %>
               <% end %>
+              <hr>
+              <%= link_to session_path(Current.session), class: "topbar-me-out", data: { turbo_method: :delete } do %><%= icon("sign-out", class: "w-[18px] h-[18px]") %><%= t("topbar.logout") %><% end %>
             </div>
           </div>
         </div>
@@ -80,11 +99,6 @@
           <%= link_to t("topbar.sign_up"), new_registration_path(locale: params[:locale]), data: (modal || {}).merge(topbar_sign_up: true), class: small_button_classes(:primary) %>
         <% end %>
       <% end %>
-      <button type="button" class="topbar-burger" data-menu-target="button" data-action="menu#toggle"
-              aria-controls="topbar-panel" aria-expanded="false">
-        <span class="sr-only"><%= t("topbar.menu") %></span>
-        <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
     </div>
   </div>
 </header>
