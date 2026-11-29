@@ -3528,8 +3528,20 @@
 
   /* The dark buttons of a ticket (View event) carry no grey edge. */
   .lp-evr-stub .btn-secondary,
-  .lp-evr-stub .btn-secondary:hover {
+  .lp-evr-stub .btn-secondary:hover,
+  .lp-evr-stub .btn-light,
+  .lp-evr-stub .btn-light:hover {
     border-color: transparent;
+  }
+
+  /* Join waiting list: an orange-yellow, so a full event's way in is told from Register at a glance. */
+  .lp-evr-stub [data-waitlist] {
+    background: rgb(245 166 35 / 0.16);
+    color: #f5a623;
+  }
+
+  .lp-evr-stub [data-waitlist]:hover {
+    background: rgb(245 166 35 / 0.24);
   }
 
   /* A lone button (View event) keeps a button's width and sits in the middle, not across the whole ticket. */
