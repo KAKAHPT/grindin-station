@@ -1054,6 +1054,29 @@
     background: color-mix(in srgb, var(--color-surface) 45%, var(--color-ground));
   }
 
+  /* Roster Desk column (RosterHelper#desk_word): the word alone, coloured by what it says. */
+  .desk-word {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .desk-word[data-tone="done"] {
+    color: #9bd8b3;
+  }
+
+  .desk-word[data-tone="missing"] {
+    color: #e6c98c;
+  }
+
+  .desk-word[data-tone="waiting"] {
+    color: #a3bdea;
+  }
+
+  .desk-word[data-tone="dropped"] {
+    color: #e9a0a0;
+  }
+
   /* Staff roles (RosterHelper#staff_role_chip): the word alone in a soft colour of its own, no box behind it. */
   .role-chip {
     color: var(--role, var(--color-ink));

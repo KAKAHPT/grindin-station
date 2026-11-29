@@ -24,34 +24,39 @@ module RosterHelper
     tag.span t("organizer.staff.roles.#{role}"), class: "role-chip", data: { role: role }
   end
 
-  # The chips shown in the Desk column for one participant: attendance, then payment.
+  # One word of the roster's Desk column, coloured by what it says (.desk-word): done green, missing sand,
+  # waiting list blue, dropped red. No box behind it (owner 2026-11-29).
+  def desk_word(tone, text)
+    tag.span text, class: "desk-word", data: { tone: tone }
+  end
+
+  # The words shown in the Desk column for one participant: attendance, then payment, then the decklist.
   def desk_chips(participant, event)
     chips = [attendance_chip(participant, event), (payment_chip(participant) unless event.free?),
              decklist_chip(participant)]
-    safe_join(chips.compact, " ")
+    tag.span safe_join(chips.compact), class: "inline-flex flex-wrap gap-x-3 gap-y-0.5"
   end
 
   def attendance_chip(participant, event)
     return dropped_chip(participant, event) if participant.dropped?
     if participant.waitlisted?
-      return desk_chip(:info) { t("organizer.roster.desk.waitlist", position: participant.waitlist_position) }
+      return desk_word(:waiting, t("organizer.roster.desk.waitlist", position: participant.waitlist_position))
     end
-    return desk_chip(:ok) { t("organizer.roster.desk.checked_in") } if participant.checked_in?
+    return desk_word(:done, t("organizer.roster.desk.checked_in")) if participant.checked_in?
 
-    desk_chip(:warn) { t("organizer.roster.desk.not_checked_in") }
+    desk_word(:missing, t("organizer.roster.desk.not_checked_in"))
   end
 
   def dropped_chip(participant, event)
     round = drop_round(participant, event)
-    desk_chip(:bad) do
-      round ? t("organizer.roster.desk.dropped_round", round: round) : t("organizer.roster.desk.dropped")
-    end
+    text = round ? t("organizer.roster.desk.dropped_round", round: round) : t("organizer.roster.desk.dropped")
+    desk_word(:dropped, text)
   end
 
   def decklist_chip(participant)
-    return desk_chip(:ok) { t("organizer.roster.decklist") } if participant.decklist.present?
+    return desk_word(:done, t("organizer.roster.decklist")) if participant.decklist.present?
 
-    desk_chip(:missing) { t("organizer.roster.no_decklist") }
+    desk_word(:missing, t("organizer.roster.no_decklist"))
   end
 
   def roster_no_decklist_count(event)
@@ -59,9 +64,9 @@ module RosterHelper
   end
 
   def payment_chip(participant)
-    return desk_chip(:ok) { t("organizer.roster.desk.paid") } if participant.paid?
+    return desk_word(:done, t("organizer.roster.desk.paid")) if participant.paid?
 
-    desk_chip(:warn) { t("organizer.roster.desk.unpaid") }
+    desk_word(:missing, t("organizer.roster.desk.unpaid"))
   end
 
   # Number of the last round that had started when the player dropped, or nil.
