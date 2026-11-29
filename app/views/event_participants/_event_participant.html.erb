@@ -3,7 +3,7 @@
 <tr
   id="<%= dom_id(event_participant) %>"
   <% if you %>data-me<% end %>
-  class="<%= event_participant.playing? ? "" : "line-through text-muted" %> h-[38px] <%= you ? "bg-white/[0.08]" : "odd:bg-white/[0.015]" %> hover:bg-white/[0.04] transition-colors"
+  class="<%= event_participant.playing? ? "" : "line-through text-muted" %> h-[38px] <%= you ? "bg-white/[0.16]" : "odd:bg-white/[0.08]" %> hover:bg-white/[0.12] transition-colors"
 >
   <th
     scope="row"
