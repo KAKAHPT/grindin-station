@@ -16,6 +16,10 @@ class TournamentTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLe
 
   # ===== STATE MACHINE TESTS =====
 
+  test "a new tournament's swiss rounds default to 75 minutes" do
+    assert_equal 75, Tournament.new.round_minutes
+  end
+
   test "valid state transitions are allowed" do
     tournament = events(:small_tournament)
 
