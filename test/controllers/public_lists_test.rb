@@ -94,4 +94,9 @@ class PublicListsTest < ActionDispatch::IntegrationTest
     assert_select "[data-circuit-standings] tbody tr:first-child td", text: "12"
     assert_select "[data-circuit-standings] tbody tr:first-child td", text: players(:player_two).name
   end
+  test "the events list ends with the full site footer of the landing" do
+    get events_path
+
+    assert_select "footer[data-site-footer]", 1
+  end
 end
