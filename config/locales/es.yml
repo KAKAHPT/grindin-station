@@ -15,6 +15,7 @@ es:
     organizer_mode: "Modo organizador"
     admin: "Admin"
     menu: "Menú"
+    close_menu: "Cerrar el menú"
     my_profile: "Mi perfil"
   admin:
     title: "Admin"

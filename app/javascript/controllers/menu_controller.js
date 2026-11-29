@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Top bar on phones: the hamburger shows or hides the nav panel (links, language, account).
+// Top bar on phones: the menu button opens the drawer (links, language) from the left; its close button, a tap on
+// the darkened page, Escape and leaving the page (Turbo cache) close it.
 // The open state belongs to the client: a Turbo morph refresh (round page broadcasts) keeps the
 // panel's data-open and the button's aria-expanded instead of resetting them to the server's "false".
 export default class extends Controller {
@@ -21,7 +22,16 @@ export default class extends Controller {
   }
 
   toggle() {
-    const open = this.panelTarget.dataset.open !== "true";
+    this.set(this.panelTarget.dataset.open !== "true");
+  }
+
+  close() {
+    this.set(false);
+  }
+
+  set(open) {
+    // Closing hides the focused link or button: hand focus back to the menu button so keyboard users keep their place.
+    if (!open && this.panelTarget.contains(document.activeElement)) this.buttonTarget.focus();
     this.panelTarget.dataset.open = String(open);
     this.buttonTarget.setAttribute("aria-expanded", String(open));
   }
