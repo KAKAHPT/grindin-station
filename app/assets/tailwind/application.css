@@ -3366,6 +3366,11 @@
       width: 88%;
     }
 
+    /* A single featured ticket sits in the middle, not against the left edge. */
+    .lp-ftl:has(> :only-child) {
+      justify-content: center;
+    }
+
     .lp-crl > * {
       width: 70%;
     }
@@ -3437,5 +3442,12 @@
     width: 260px;
     max-width: 100%;
     padding: 8px;
+  }
+
+  /* Phones: a single featured box on /events sits in the middle of the row. */
+  @media (max-width: 767.98px) {
+    [data-featured-strip] > div:has(> :only-child) {
+      justify-content: center;
+    }
   }
 }
