@@ -14,22 +14,22 @@ class NotificationsController < ApplicationController
   end
 
   def dismiss
-    current_user.notifications.unread.where(id: params[:id]).update_all(read_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
-    respond_to do |format|
-      format.turbo_stream { render turbo_stream: popover_streams }
-      format.html { redirect_to notifications_path(locale: params[:locale]) }
-    end
+    mark_read(current_user.notifications.unread.where(id: params[:id]))
   end
 
   def mark_all_read
-    current_user.notifications.unread.update_all(read_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    mark_read(current_user.notifications.unread)
+  end
+
+  private
+
+  def mark_read(scope)
+    scope.update_all(read_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
     respond_to do |format|
       format.turbo_stream { render turbo_stream: popover_streams }
       format.html { redirect_to notifications_path(locale: params[:locale]) }
     end
   end
-
-  private
 
   def popover_locals
     unread = current_user.notifications.unread
