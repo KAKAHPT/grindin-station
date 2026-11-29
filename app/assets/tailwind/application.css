@@ -1198,17 +1198,21 @@
     background: #59626d;
   }
 
-  /* Event · Pairings · Standings in the event header: light enough to be seen on the banner. */
-  .evhead .seg {
+  /* Event · Pairings · Standings in the event header, Upcoming · Past on the lists' banner: light enough to be
+     seen on the banner. */
+  .evhead .seg,
+  .seg.evb-seg {
     border-color: #5a626c;
     background: #343a42;
   }
 
-  .evhead .seg a {
+  .evhead .seg a,
+  .seg.evb-seg a {
     color: #d0d5db;
   }
 
-  .evhead .seg .seg-on {
+  .evhead .seg .seg-on,
+  .seg.evb-seg .seg-on {
     background: #59626d;
     color: #fff;
   }
