@@ -1074,7 +1074,7 @@
   }
 
   .desk-word[data-tone="dropped"] {
-    color: #e9a0a0;
+    color: #d45f5f;
   }
 
   /* Staff roles (RosterHelper#staff_role_chip): the word alone in a soft colour of its own, no box behind it. */
