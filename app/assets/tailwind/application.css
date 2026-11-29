@@ -3526,6 +3526,12 @@
     flex: 1 1 auto;
   }
 
+  /* The dark buttons of a ticket (View event) carry no grey edge. */
+  .lp-evr-stub .btn-secondary,
+  .lp-evr-stub .btn-secondary:hover {
+    border-color: transparent;
+  }
+
   /* A lone button (View event) keeps a button's width and sits in the middle, not across the whole ticket. */
   .lp-evr-stub > .lp-evr-act > :only-child {
     flex: 0 0 auto;
