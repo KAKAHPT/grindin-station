@@ -28,7 +28,7 @@
          nav << [t("play.nav.standings"), play_standings_path(current_event.slug, locale: params[:locale])]
          nav << [t("play.nav.my_table"), play_me_path(current_event.slug, locale: params[:locale])] if current_participant&.enrolled? %>
       <nav data-play-nav aria-label="<%= current_event.name %>"
-           class="seg play-tabs <%= { 2 => "grid-cols-2", 3 => "grid-cols-3", 4 => "grid-cols-4" }.fetch(nav.size) %> <%= "sm:hidden" if own_header %>">
+           class="seg play-tabs <%= "sm:hidden" if own_header %>">
         <% nav.each do |label, path| %>
           <% active = request.path == URI(path).path %>
           <%= link_to label, path, class: ("seg-on" if active), "aria-current": ("page" if active) %>

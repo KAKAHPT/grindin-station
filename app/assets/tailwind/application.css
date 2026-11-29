@@ -977,9 +977,13 @@
     color: var(--color-ink);
   }
 
-  /* Public event pages: the tab row under the banner, full width, one equal cell per page. */
+  /* Public event pages: the tab row under the banner, full width. Each tab grows from its own label's width, so
+     the long pt/es labels ("Emparelhamentos") never run into the next one; tabs that do not fit wrap to a second
+     line that they fill. */
   .seg.play-tabs {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
     width: 100%;
     margin-top: 10px;
     padding: 3px;
@@ -987,7 +991,8 @@
   }
 
   .seg.play-tabs a {
-    padding: 9px 4px;
+    flex: 1 1 auto;
+    padding: 9px 8px;
     border-radius: 6px;
     text-align: center;
     font-size: 13px;
