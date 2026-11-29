@@ -18,6 +18,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-seat-board]", count: 0
     assert_select "h2", text: "Seats are weighted, not drawn"
     assert_select ".lp-why li", 4
+    assert_select ".lp-why [data-controller=steps] .lp-steps button[data-steps-target=tab]", 4
+    assert_select ".lp-why .lp-steps button[aria-pressed=true]", text: "1Points first", count: 1
     assert_select ".lp-mark .gsl-full[data-controller=logo][aria-label=?]", "Grindin Station", count: 1
     assert_select ".lp-mark [data-logo-target=letter]", 7
     assert_select ".lp-hero .lp-eyebrow", count: 0
@@ -48,7 +50,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get root_path
 
     assert_select ".lp-sub a[data-tests][href=?]", fairness_path, text: "See our tests"
-    assert_select ".lp-why a[data-tests][href=?]", fairness_path, text: "See our tests"
+    assert_select ".lp-why a[data-tests]", count: 0
   end
 
   test "the seat tests page renders config/seat_fairness.json: four round counts, both seatings, translated" do

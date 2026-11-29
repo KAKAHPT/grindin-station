@@ -23,7 +23,7 @@
       <%= status_chip(pod_status_tone(status), data: { pod_status: true }, dot: status.to_sym != :completed) { t("rounds.status.#{status}") } %>
     </div>
   </div>
-  <ol class="flex flex-col divide-y divide-line/60">
+  <ol class="pod-rows flex flex-col divide-y divide-line/60">
     <% pod.seatings.each do |seating| %>
       <% seated = seating.event_participant %>
       <% won = results[seated.id].class.in?([Win, Advance]) %>
@@ -31,7 +31,7 @@
       <%= tag.li data: { seat: (seating.order unless one_v_one), participant_id: seated.id, winner: (true if won), me: (true if you) },
                  class: ["flex items-center gap-2.5 px-4 py-1.5 min-h-9", ("bg-accent/[0.08]" if you || won)] do %>
         <% unless one_v_one %>
-          <span class="<%= PaletteHelper::SEAT_SQUARE_SM %> <%= won || you ? "text-accent" : "text-muted" %>"><%= seating.order %></span>
+          <span class="<%= PaletteHelper::SEAT_NUMBER_SM %> <%= won || you ? "text-accent" : "text-[#b9c0c8]" %>"><%= seating.order %></span>
         <% end %>
         <span class="flex-1 min-w-0 text-[13px]">
           <span class="flex items-center gap-1.5 min-w-0">

@@ -4,7 +4,7 @@
 <% ((@round.event.rounds.size + 1)..swiss_rounds).each do |future_round| %>
   <li>
     <span
-      class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-line-strong cursor-not-allowed"
+      class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-[#8e97a1] cursor-not-allowed"
     >
       Round #<%= future_round %>
     </span>
@@ -14,7 +14,7 @@
 <% (([swiss_rounds + 1, @round.event.rounds.size + 1].max)..(swiss_rounds + cut_rounds)).each do |future_elim_round| %>
   <li>
     <span
-      class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-line-strong cursor-not-allowed"
+      class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-[#8e97a1] cursor-not-allowed"
     >
       <%= @round.event.single_elimination_round_name(future_elim_round) %>
     </span>
