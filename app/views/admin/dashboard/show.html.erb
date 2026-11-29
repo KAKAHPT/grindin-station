@@ -7,7 +7,7 @@
 <%# First what is waiting and what moved this week; each counter opens its list. A zero that is good news is green,
     something waiting is orange, errors are red. %>
 <div class="col-span-full kpi" data-now>
-  <%= link_to admin_accounts_path, class: "card" do %><b class="tabular" data-stat="accounts"><%= now.accounts %> <small><%= t("admin.overview.now.accounts_week", count: now.accounts_week) %></small></b><span><%= t("admin.overview.now.accounts") %></span><% end %>
+  <%= link_to admin_accounts_path, class: "card" do %><b class="tabular" data-stat="accounts"><%= now.accounts %></b><span><%= t("admin.overview.now.accounts") %> · <em class="whitespace-nowrap not-italic text-ok" data-stat="accounts_week"><%= t("admin.overview.now.accounts_week", count: now.accounts_week) %></em></span><% end %>
   <%= link_to admin_events_path(state: "registration_open"), class: "card" do %><b class="tabular text-ok" data-stat="open_events"><%= now.open_events %></b><span><%= t("admin.overview.now.open_events") %></span><% end %>
   <div class="card"><b class="tabular" data-stat="registrations_week"><%= now.registrations_week %></b><span><%= t("admin.overview.now.registrations") %></span></div>
   <div class="card"><b class="tabular" data-stat="running"><%= now.running %></b><span><%= t("admin.overview.now.running") %></span></div>

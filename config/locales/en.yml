@@ -104,7 +104,7 @@ en:
         rate_limited_week: "Rate-limit hits, last 7 days"
         open: "Open errors"
       now:
-        accounts: "Accounts"
+        accounts: "Users in total"
         accounts_week: "+%{count} this week"
         registrations: "Event sign-ups, last 7 days"
         open_events: "Open for registration"

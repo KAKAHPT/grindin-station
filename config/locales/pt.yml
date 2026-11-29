@@ -104,7 +104,7 @@ pt:
         rate_limited_week: "Pedidos limitados, últimos 7 dias"
         open: "Ver erros"
       now:
-        accounts: "Contas"
+        accounts: "Utilizadores no total"
         accounts_week: "+%{count} esta semana"
         registrations: "Inscrições em eventos, últimos 7 dias"
         open_events: "Com inscrições abertas"
