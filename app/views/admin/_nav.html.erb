@@ -1,6 +1,6 @@
 <%# Admin area tabs. Local: active (:overview, :audit, :errors, :events, :accounts, :circuits, :invitational or :organizers). %>
-<div class="col-span-full">
-  <%= render "shared/tabs", tabs: [
+<div class="col-span-full pt-2">
+  <%= render "shared/tabs", pages: true, tabs: [
     { label: t("admin.nav.overview"), path: admin_root_path, active: active == :overview },
     { label: t("admin.nav.audit"), path: admin_audit_path, active: active == :audit },
     { label: t("admin.nav.errors"), path: admin_errors_path, active: active == :errors },

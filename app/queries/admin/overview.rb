@@ -10,7 +10,10 @@ module Admin
     People = Data.define(:players, :new_users, :organizers, :admins, :signups_per_week)
     Events = Data.define(:by_state, :by_format, :per_month, :average_players)
     Errors = Data.define(:unresolved, :last_day, :csp_week, :rate_limited_week)
-    Result = Data.define(:people, :events, :health, :errors, :recent_audit)
+    Now = Data.define(:accounts, :accounts_week, :registrations_week, :open_events, :running, :requests,
+                      :failed_sign_ins)
+    Result = Data.define(:now, :people, :events, :health, :errors, :upcoming)
+    UPCOMING = 8
 
     def self.call = new.call
 
@@ -20,9 +23,9 @@ module Admin
     end
 
     def call
-      Result.new(people: cached(:people) { people }, events: cached(:events) { events },
+      Result.new(now: cached(:now) { now }, people: cached(:people) { people }, events: cached(:events) { events },
                  health: cached(:health) { Health.call }, errors: cached(:errors) { errors },
-                 recent_audit: cached(:recent_audit) { AuditEvent.recent.includes(:actor_user, :event).limit(10).to_a })
+                 upcoming: cached(:upcoming) { upcoming })
     end
 
     # Counts per week or month for the last `size` periods, oldest first (empty periods are 0).
@@ -37,6 +40,26 @@ module Admin
 
     def cached(block, &compute)
       Rails.cache.fetch("admin/overview/#{block}", expires_in: TTL, &compute)
+    end
+
+    # The top row: what moved this week and what is waiting for the admin.
+    def now
+      week = (7.days.ago..)
+      Now.new(accounts: User.count, accounts_week: User.where(created_at: week).count,
+              registrations_week: EventParticipant.where(created_at: week).count,
+              open_events: Tournament.where(state: :registration_open).count, running: running,
+              requests: WaitlistSignup.pending.count, failed_sign_ins: failed_sign_ins)
+    end
+
+    # Tournaments in the swiss or the cut and leagues in play or finals (the same two numbers in both enums).
+    def running = Event.where(state: Tournament.states.values_at("swiss", "single_elimination")).count
+
+    def failed_sign_ins = AuditEvent.for_action("sign_in_failed").where(created_at: 24.hours.ago..).count
+
+    # The next events by date that are neither drafts, canceled nor over.
+    def upcoming
+      Event.where.not(state: [*Event::HIDDEN_STATES, "finished"].map { |state| Tournament.states.fetch(state) })
+        .upcoming.includes(event_organizer: :user).order(:start_time).limit(UPCOMING).to_a
     end
 
     def people

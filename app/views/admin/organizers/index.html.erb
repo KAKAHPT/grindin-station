@@ -35,11 +35,7 @@
             <td class="whitespace-nowrap text-muted"><%= signup.email %></td>
             <td class="r whitespace-nowrap text-muted tabular"><%= l(signup.created_at.to_date) %></td>
             <td class="whitespace-nowrap">
-              <% if account %>
-                <%= desk_chip(:ok) { t("admin.organizers.has_account") } %>
-              <% else %>
-                <%= desk_chip(:missing) { t("admin.organizers.no_account") } %>
-              <% end %>
+              <span class="text-[12px] font-semibold <%= account ? "text-ok" : "text-danger" %>" data-account="<%= account ? "yes" : "no" %>"><%= t("admin.organizers.#{account ? "has_account" : "no_account"}") %></span>
             </td>
             <td class="r">
               <% if signup.pending? %>

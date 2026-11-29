@@ -68,6 +68,8 @@ en:
       finals: "Finals"
       finished: "Finished"
       canceled: "Canceled"
+      closing: "Closing"
+      closed: "Closed"
     overview:
       people:
         title: "People"
@@ -101,8 +103,23 @@ en:
         csp_week: "CSP reports, last 7 days"
         rate_limited_week: "Rate-limit hits, last 7 days"
         open: "Open errors"
-      recent_audit: "Recent audit"
-      open_audit: "Open audit log"
+      now:
+        accounts: "Accounts"
+        accounts_week: "+%{count} this week"
+        registrations: "Event sign-ups, last 7 days"
+        open_events: "Open for registration"
+        running: "Running now"
+        requests: "Organizer requests waiting"
+        errors: "Errors to look at"
+        failed_sign_ins: "Failed sign-ins, last 24 h"
+      upcoming:
+        title: "Coming up"
+        event: "Event"
+        organizer: "Organizer"
+        state: "State"
+        players: "Players"
+        start: "Start"
+        empty: "No events ahead"
     audit:
       title: "Audit log"
       when: "When"

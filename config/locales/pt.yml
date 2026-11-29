@@ -68,6 +68,8 @@ pt:
       finals: "Finais"
       finished: "Terminado"
       canceled: "Cancelado"
+      closing: "A fechar"
+      closed: "Fechada"
     overview:
       people:
         title: "Pessoas"
@@ -101,8 +103,23 @@ pt:
         csp_week: "Relatórios CSP, últimos 7 dias"
         rate_limited_week: "Pedidos limitados, últimos 7 dias"
         open: "Ver erros"
-      recent_audit: "Auditoria recente"
-      open_audit: "Ver auditoria"
+      now:
+        accounts: "Contas"
+        accounts_week: "+%{count} esta semana"
+        registrations: "Inscrições em eventos, últimos 7 dias"
+        open_events: "Com inscrições abertas"
+        running: "A decorrer agora"
+        requests: "Pedidos de organizador à espera"
+        errors: "Erros por ver"
+        failed_sign_ins: "Entradas falhadas, últimas 24 h"
+      upcoming:
+        title: "A seguir"
+        event: "Evento"
+        organizer: "Organizador"
+        state: "Estado"
+        players: "Jogadores"
+        start: "Início"
+        empty: "Sem eventos marcados"
     audit:
       title: "Registo de auditoria"
       when: "Quando"
