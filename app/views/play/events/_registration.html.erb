@@ -4,7 +4,7 @@
 <% full = event.sold_out?(enrolled) %>
 <% join_waitlist = full && event.waitlist_enabled %>
 <% shut = full && !event.waitlist_enabled %>
-<section data-registration class="card">
+<section data-registration class="card card-soft">
   <%# By invitation: only an invited account gets the form; anyone else reads why not. %>
   <% uninvited = event.invitation_only && !event.invited?(current_user) %>
   <h2 class="card-title flex items-center justify-between gap-3"><%= t("play.events.registration") %><% if event.invitation_only %><span data-invitation-only><%= desk_chip(:info) { t("invitations.chip") } %></span><% end %></h2>

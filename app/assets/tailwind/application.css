@@ -1218,6 +1218,22 @@
     box-shadow: var(--shadow-card);
   }
 
+  /* Event page cards (About, Registration, You): a lighter grey than the other cards, easier to read
+     (owner 2026-11-29); labels in a lighter grey to match. */
+  .card.card-soft {
+    background: #2b3036;
+    border-color: #3c434c;
+  }
+
+  .card.card-soft .card-title {
+    background: rgb(0 0 0 / 0.16);
+    border-bottom-color: #3c434c;
+  }
+
+  .card.card-soft .text-muted {
+    color: #a8b0b9;
+  }
+
   /* Organizer card / header: the organizer's banner behind the text, darkened on the left so the text stays readable. */
   .org-card {
     position: relative;
@@ -1322,10 +1338,11 @@
   }
 
   /* Site footer of the landing (shared/_site_footer), after cedhpt.com's. */
+  /* A lighter grey than the page, like the event cards, so the links read easily (owner 2026-11-29). */
   .sf {
-    border-top: 1px solid var(--color-line);
-    background: var(--color-ground);
-    color: var(--color-muted);
+    border-top: 1px solid #3c434c;
+    background: #2b3036;
+    color: #a8b0b9;
     font-size: 13.5px;
   }
 
@@ -1392,6 +1409,10 @@
 
   .sf li a:hover {
     color: var(--color-ink);
+  }
+
+  .sf .gsl {
+    --gsl-paper: #2b3036;
   }
 
   .sf-legal {
