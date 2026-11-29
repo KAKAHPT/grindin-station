@@ -1,6 +1,6 @@
 <%# Notifications: one card, the dark title band carries the title and "Mark all as read". %>
 <div class="col-span-full max-w-xl mx-auto w-full py-4 text-ink">
-  <section class="card">
+  <section class="card card-soft notif-card">
     <div class="card-title flex items-center justify-between gap-3">
       <h1 class="font-display text-[15px] font-semibold"><%= t("notifications.title") %></h1>
       <% if @notifications.any? { |notification| notification.read_at.nil? } %>
@@ -12,7 +12,7 @@
     <% if @notifications.empty? %>
       <p class="p-4 text-sm text-muted"><%= t("notifications.empty") %></p>
     <% else %>
-      <ol class="divide-y divide-line/60">
+      <ol class="divide-y divide-[#3c434c]">
         <% @notifications.each do |notification| %>
           <%= tag.li data: { notification: true, unread: (true if notification.read_at.nil?) },
                      class: ["px-4 py-3 flex items-start gap-3 text-sm", ("font-semibold" if notification.read_at.nil?)] do %>
