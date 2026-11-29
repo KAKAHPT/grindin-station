@@ -2,7 +2,7 @@
     frame the first time it opens and fresh on every later opening); without JavaScript the link opens the page. %>
 <% unread = current_user.unread_notifications_count %>
 <div class="notif" data-controller="notifications" data-notifications-bell-wrap
-     data-action="click@window->notifications#outside keydown.esc@window->notifications#close turbo:before-cache@document->notifications#close">
+     data-action="click@window->notifications#outside keydown.esc@window->notifications#close turbo:before-cache@document->notifications#close turbo:before-morph-attribute->notifications#keepAttribute turbo:before-morph-element->notifications#keepFrame">
   <%= link_to notifications_path(locale: params[:locale]), data: { notifications_bell: true, notifications_target: "bell", action: "notifications#toggle" },
               title: t("notifications.title"), "aria-expanded": "false", "aria-controls": "notifications-popover",
               class: ["relative inline-flex items-center gap-1 rounded-md p-1.5 text-muted hover:text-ink", local_assigns[:class]] do %>
@@ -12,7 +12,7 @@
     <span class="sr-only"><%= t("notifications.title") %></span>
     <%= render "notifications/unread_count", unread: unread %>
   <% end %>
-  <div id="notifications-popover" class="notif-pop" data-notifications-target="panel" hidden>
+  <div id="notifications-popover" class="notif-pop" data-notifications-target="panel" tabindex="-1" hidden>
     <%= turbo_frame_tag "notifications_popover", src: popover_notifications_path(locale: params[:locale]), loading: :lazy, target: "_top",
                                                  data: { notifications_target: "frame" } %>
   </div>

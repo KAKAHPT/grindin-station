@@ -27,15 +27,15 @@ class NotificationsPopoverControllerTest < ActionDispatch::IntegrationTest
     other = Notification.create!(user: users(:organizer_user), kind: "judge_call")
     sign_in(user)
 
-    patch dismiss_notification_path(first), as: :turbo_stream
+    patch dismiss_notification_path(first), params: { popover: 1 }, as: :turbo_stream
 
     assert_response :success
     assert first.reload.read_at
     assert_nil second.reload.read_at
-    assert_select "turbo-stream[action=replace][target=notifications_popover]"
+    assert_select "turbo-stream[action=update][target=notifications_popover]"
     assert_select "turbo-stream[action=replace][target=notifications_unread_count]", text: /1/
 
-    patch dismiss_notification_path(other), as: :turbo_stream
+    patch dismiss_notification_path(other), params: { popover: 1 }, as: :turbo_stream
     assert_nil other.reload.read_at, "someone else's notification is left alone"
   end
 
@@ -44,10 +44,21 @@ class NotificationsPopoverControllerTest < ActionDispatch::IntegrationTest
     2.times { Notification.create!(user: user, kind: "result_contested") }
     sign_in(user)
 
-    post mark_all_read_notifications_path, as: :turbo_stream
+    post mark_all_read_notifications_path, params: { popover: 1 }, as: :turbo_stream
 
     assert_equal 0, user.unread_notifications_count
     assert_select "turbo-stream[target=notifications_popover] template", text: /No new notifications/
+  end
+
+  test "the page's Mark all as read still goes back to the page, even when Turbo asks for streams" do
+    user = users(:player_one)
+    Notification.create!(user: user, kind: "result_contested")
+    sign_in(user)
+
+    post mark_all_read_notifications_path, as: :turbo_stream
+
+    assert_redirected_to notifications_path
+    assert_equal 0, user.unread_notifications_count
   end
 
   private

@@ -497,6 +497,10 @@
     display: none;
   }
 
+  .notif-pop:focus {
+    outline: none;
+  }
+
   .notif-head {
     display: flex;
     align-items: center;
@@ -562,8 +566,7 @@
     color: var(--color-ink);
   }
 
-  /* Phones: the bell is not the last thing in the bar edge-to-edge, so the pop-up hangs from the bar's right
-     edge with a margin on both sides. */
+  /* Phones: the pop-up hangs from the bar's inner row, with a margin on both sides, like the viewer's menu. */
   @media (max-width: 639.98px) {
     .notif {
       position: static;

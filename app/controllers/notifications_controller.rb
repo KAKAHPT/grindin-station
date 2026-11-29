@@ -10,7 +10,9 @@ class NotificationsController < ApplicationController
   end
 
   def popover
-    render partial: "popover", locals: popover_locals
+    render html: helpers.turbo_frame_tag("notifications_popover", target: "_top") {
+      render_to_string(partial: "popover_body", locals: popover_locals)
+    }
   end
 
   def dismiss
@@ -23,11 +25,14 @@ class NotificationsController < ApplicationController
 
   private
 
+  # The pop-up's forms (popover=1) get turbo streams; anything else, such as the page's "Mark all as read", goes
+  # back to the page so it shows the change.
   def mark_read(scope)
     scope.update_all(read_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
-    respond_to do |format|
-      format.turbo_stream { render turbo_stream: popover_streams }
-      format.html { redirect_to notifications_path(locale: params[:locale]) }
+    if params[:popover].present? && request.format.turbo_stream?
+      render turbo_stream: popover_streams
+    else
+      redirect_to notifications_path(locale: params[:locale])
     end
   end
 
@@ -37,9 +42,9 @@ class NotificationsController < ApplicationController
       more: [unread.count - POPOVER_LIMIT, 0].max }
   end
 
-  # The pop-up and the bell's count, both after the change.
+  # The pop-up's inside and the bell's count, both after the change.
   def popover_streams
-    [turbo_stream.replace("notifications_popover", partial: "popover", locals: popover_locals),
+    [turbo_stream.update("notifications_popover", partial: "popover_body", locals: popover_locals),
      turbo_stream.replace("notifications_unread_count", partial: "unread_count",
                                                         locals: { unread: current_user.unread_notifications_count })]
   end

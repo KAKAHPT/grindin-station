@@ -21,6 +21,12 @@ class NotificationsPopoverTest < ApplicationSystemTestCase
     assert_selector "[data-popover-notification]", count: 1
     assert_selector "[data-notifications-bell] [data-unread-count]", text: "1"
 
+    # The bell opens again after a dismiss (the frame keeps its source) and shows the one left.
+    find("body").send_keys(:escape)
+    assert_no_selector "#notifications-popover", visible: :visible
+    find("[data-notifications-bell]").click
+    assert_selector "[data-popover-notification]", count: 1
+
     find("[data-notifications-dismiss-all]").click
     assert_selector "[data-notifications-none]"
     assert_no_selector "[data-notifications-bell] [data-unread-count]"
@@ -28,5 +34,6 @@ class NotificationsPopoverTest < ApplicationSystemTestCase
 
     find("body").send_keys(:escape)
     assert_no_selector "#notifications-popover", visible: :visible
+    assert_equal "false", find("[data-notifications-bell]")["aria-expanded"]
   end
 end
