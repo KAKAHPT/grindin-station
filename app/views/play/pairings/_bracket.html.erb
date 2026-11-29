@@ -51,10 +51,10 @@
                 <h3 class="font-display text-[15px] font-semibold leading-none tracking-tight text-ink"><%= t("play.tables.table") %> <%= index + 1 %></h3>
                 <%= status_chip(:muted) { t("play.bracket.upcoming") } %>
               </div>
-              <ol class="flex flex-col divide-y divide-line/60">
+              <ol class="pod-rows flex flex-col divide-y divide-line/60">
                 <% stage.pod_size.times do |seat| %>
                   <li class="flex items-center gap-2.5 px-4 py-1.5 min-h-9">
-                    <% unless one_v_one %><span class="<%= PaletteHelper::SEAT_SQUARE_SM %> text-muted"><%= seat + 1 %></span><% end %>
+                    <% unless one_v_one %><span class="<%= PaletteHelper::SEAT_NUMBER_SM %> text-[#b9c0c8]"><%= seat + 1 %></span><% end %>
                     <span aria-hidden="true" class="h-px w-10 bg-line-strong"></span>
                   </li>
                 <% end %>

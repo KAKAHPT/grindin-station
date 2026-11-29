@@ -34,6 +34,9 @@ module PaletteHelper
   # 22x22 variant for the compact pod cards.
   SEAT_SQUARE_SM = "inline-flex size-[22px] shrink-0 items-center justify-center rounded-[4px] bg-surface-raised " \
                    "font-display text-[11px] font-semibold"
+  # The same seat number without its square: the pod tables of the pairings and of the organizer's rounds, where
+  # the striped rows already tell the seats apart.
+  SEAT_NUMBER_SM = "inline-flex size-[22px] shrink-0 items-center justify-center font-display text-[11px] font-semibold"
 
   CHIP_TONES = {
     accent: "text-accent", muted: "text-muted", warn: "text-warn", danger: "text-danger", ink: "text-ink"

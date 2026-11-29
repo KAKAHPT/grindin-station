@@ -25,9 +25,9 @@
     <%= tag.div class: ["grid gap-2", footer_cols],
                 data: { pod_result_target: ("draw" if show_results) } do %>
       <% if draw_allowed && one_v_one %>
-        <button type="button" data-action="pod-result#openDraw" class="<%= button_classes(:secondary, "w-full", size: :sm) %>"><%= t("rounds.draw") %></button>
+        <button type="button" data-action="pod-result#openDraw" class="<%= button_classes(:secondary, "w-full btn-draw", size: :sm) %>"><%= t("rounds.draw") %></button>
       <% elsif draw_allowed %>
-        <button type="button" data-action="pod-result#pickDraw" class="<%= button_classes(:secondary, "w-full", size: :sm) %>"><%= t("rounds.draw") %></button>
+        <button type="button" data-action="pod-result#pickDraw" class="<%= button_classes(:secondary, "w-full btn-draw", size: :sm) %>"><%= t("rounds.draw") %></button>
         <%= button_to t("rounds.draw"), [:organizer, pod.event, pod.round.becomes(Round), pod, :results], params: { result: { type: "Draw" } }, form_class: "hidden", form: { data: { turbo_action: "replace", pod_result_target: "drawForm" } }, class: "hidden" %>
       <% end %>
       <% if staff_can_act %>

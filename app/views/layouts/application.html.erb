@@ -26,7 +26,7 @@
       <% end %>
     <% end %>
     <% if content_for?(:event_header) %>
-      <div class="max-w-screen-2xl mx-auto px-4 pt-6"><%= yield :event_header %></div>
+      <div class="max-w-screen-2xl mx-auto px-4 pt-6 <%= "org-soft" if organizer_pages? %>"><%= yield :event_header %></div>
     <% end %>
     <div class="flex <%= content_for?(:event_header) ? "pt-0" : "pt-4" %> overflow-hidden">
       <div
@@ -34,7 +34,8 @@
           relative w-full max-w-screen-2xl mx-auto h-full overflow-y-auto
         "
       >
-        <main>
+        <%# Organizer pages run on lighter greys (.org-soft). %>
+        <%= tag.main class: ("org-soft" if organizer_pages?) do %>
           <div
             class="
               grid grid-cols-1 gap-4 px-4 mb-4 md:grid-cols-2 lg:grid-cols-3
@@ -51,7 +52,12 @@
           </div>
 
           <%= turbo_frame_tag "modal", data: ({ turbo_permanent: true } if content_for?(:permanent_modal)) %>
-        </main>
+        <% end %>
+        <%# Events and My events bring the full site footer of the landing; every other page keeps the short line. %>
+        <% if content_for?(:site_footer) %>
+          <%# A good stretch of empty page before it, so the footer only shows at the very end. %>
+          <div class="mt-32 sm:mt-48"><%= yield :site_footer %></div>
+        <% else %>
         <footer
           class="
             md:flex md:items-center md:justify-between px-4 2xl:px-0 py-6
@@ -62,6 +68,7 @@
             <%= link_to t("privacy.link"), privacy_path(locale: params[:locale]), class: "underline", data: { privacy_link: true } %>
           </div>
         </footer>
+        <% end %>
       </div>
     </div>
   <% end %>

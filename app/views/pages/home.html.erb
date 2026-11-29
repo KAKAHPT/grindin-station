@@ -113,16 +113,21 @@
     <section class="lp-why">
       <h2><%= t("landing.why.title") %></h2>
       <p><%= t("landing.why.intro") %></p>
-      <%# The four steps come in one at a time when the list scrolls into view (reveal controller). %>
-      <ol data-controller="reveal">
-        <% t("landing.why.steps").each do |step| %>
-          <li><span><strong><%= step[:title] %></strong> <%= step[:text] %></span></li>
-        <% end %>
-      </ol>
+      <%# One line of four step names; only the picked step's text shows (steps controller). Without JavaScript the
+          names stay hidden and the four texts are simply listed. %>
+      <div data-controller="steps">
+        <div class="lp-steps">
+          <% t("landing.why.steps").each_with_index do |step, index| %>
+            <button type="button" data-steps-target="tab" data-action="mouseenter->steps#pick focus->steps#pick click->steps#pick" aria-pressed="<%= index.zero? %>"><i><%= index + 1 %></i><%= step[:title].delete_suffix(".") %></button>
+          <% end %>
+        </div>
+        <ol>
+          <% t("landing.why.steps").each do |step| %>
+            <li data-steps-target="text"><span><strong><%= step[:title] %></strong> <%= step[:text] %></span></li>
+          <% end %>
+        </ol>
+      </div>
       <p><%= t("landing.why.audit") %></p>
-      <% if Features.on?(:fairness) %>
-        <p class="lp-why-cta"><%= link_to t("landing.why.tests"), fairness_path(locale: url_locale), class: button_classes(:secondary, size: :sm), data: { tests: true } %></p>
-      <% end %>
     </section>
   </div>
 

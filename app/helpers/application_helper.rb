@@ -74,6 +74,9 @@ module ApplicationHelper
   end
 
   # The body style that hands .mosaic-bg its picture (the upright card mosaic).
+  # Organizer mode (every /organizer page): its cards, lines and small print use lighter greys.
+  def organizer_pages? = controller_path.start_with?("organizer/")
+
   def mosaic_style = "--mosaic: url('#{image_path('mosaic.jpg')}')"
 
   def modal_form_for(record, options = {}, &block)

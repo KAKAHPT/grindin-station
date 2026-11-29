@@ -38,7 +38,7 @@
     </div>
   <% end %>
 
-  <ol class="mt-2 grow flex flex-col divide-y divide-line/60 border-t border-line">
+  <ol class="pod-rows mt-2 grow flex flex-col divide-y divide-line/60 border-t border-line">
     <% pod.event_participants.each do |player| %>
       <% player_result = pod.current_results.find { |r| r.event_participant_id == player.id } %>
       <% won = player_result.class.in?([Win, Advance]) %>
@@ -65,7 +65,7 @@
         >
       <% end %>
         <% unless pod.event.one_v_one? %>
-          <span class="<%= PaletteHelper::SEAT_SQUARE_SM %> <%= won ? "text-accent" : "text-muted" %>"><%= seats[player.id] %></span>
+          <span class="<%= PaletteHelper::SEAT_NUMBER_SM %> <%= won ? "text-accent" : "text-[#b9c0c8]" %>"><%= seats[player.id] %></span>
         <% end %>
         <span class="min-w-0 truncate text-[13px]"><%= result_indicator(pod:, player:) %><% if score.present? %><span class="ms-1 font-display font-semibold text-muted">· <%= score %></span><% end %></span>
         <%# Staff chips sit right after the name; the far right of the row is the winner pick. %>

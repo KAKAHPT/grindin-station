@@ -1126,6 +1126,96 @@
     color: var(--color-ink);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
   }
+
+  /* Organizer pages: the same lighter greys as the public event cards (owner 2026-11-29), so boxes, lines and small
+     print read better. The tokens are redefined for everything inside. */
+  .org-soft {
+    --color-surface: #2b3036;
+    --color-surface-raised: #343a42;
+    --color-line: #3c434c;
+    --color-line-strong: #454c55;
+    --color-muted: #a8b0b9;
+  }
+
+  .org-soft .card-title,
+  .org-soft thead {
+    background: rgb(0 0 0 / 0.16);
+  }
+
+  .org-soft .ctable tbody tr:nth-child(odd) td {
+    background: rgb(255 255 255 / 0.05);
+  }
+
+  .org-soft input.bg-surface {
+    background: #22262b;
+  }
+
+  /* Roster filters: the inside of each pill a little darker than the bar around it. */
+  .org-soft [data-roster-filter] {
+    background: rgb(0 0 0 / 0.22);
+  }
+
+  .org-soft [data-roster-filter][aria-current] {
+    background: rgb(0 0 0 / 0.38);
+    border-color: var(--color-ink);
+  }
+
+  /* Organizer tabs as folder tabs: the open one taller, bolder and the colour of the box under it. */
+  .org-soft .tabs-pages .tab {
+    background: rgb(0 0 0 / 0.2);
+  }
+
+  .org-soft .tabs-pages .tab-on {
+    padding-top: 13px;
+    background: var(--color-surface);
+    font-weight: 700;
+  }
+
+  .org-soft .tab-page {
+    background: var(--color-surface);
+  }
+
+  .org-soft .tabs-pages > span.ms-auto {
+    padding: 0 0 8px 12px;
+  }
+
+  /* Pod tables (pairings, organizer rounds): seats 2 and 4 a tone above seats 1 and 3. */
+  .pod-rows > li:nth-of-type(odd) {
+    background: rgb(255 255 255 / 0.035);
+  }
+
+  .pod-rows > li:nth-of-type(even) {
+    background: rgb(255 255 255 / 0.085);
+  }
+
+  .org-soft .btn-draw {
+    border-color: #626b76;
+    background: #4b535d;
+    color: var(--color-ink);
+  }
+
+  .org-soft .btn-draw:hover {
+    background: #59626d;
+  }
+
+  /* Event · Pairings · Standings in the event header, Upcoming · Past on the lists' banner: light enough to be
+     seen on the banner. */
+  .evhead .seg,
+  .seg.evb-seg {
+    border-color: #5a626c;
+    background: #343a42;
+  }
+
+  .evhead .seg a,
+  .seg.evb-seg a {
+    color: #d0d5db;
+  }
+
+  .evhead .seg .seg-on,
+  .seg.evb-seg .seg-on {
+    background: #59626d;
+    color: #fff;
+  }
 }
 
 /* Public top-cut bracket (play/pairings/bracket): from 640 px the cards keep between 190 and 240 px, so long
@@ -2582,26 +2672,66 @@
     font-size: 12.5px;
   }
 
-  /* Reveal (reveal_controller): the items wait unseen and come in one after the other. */
-  .reveal-ready > * {
-    opacity: 0;
-    transform: translateY(12px);
+  /* The steps on one line (steps_controller): only the picked one's text shows. */
+  .lp-steps {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    border-bottom: 1px solid var(--color-line);
   }
 
-  /* The transition lives on the way in only: hiding the items at load is instant. */
-  .reveal-ready.reveal-in > * {
-    opacity: 1;
-    transform: none;
-    transition: opacity 0.5s ease, transform 0.5s ease;
-    transition-delay: calc(var(--reveal-i, 0) * 0.25s);
+  .steps-on .lp-steps {
+    display: flex;
+  }
+
+  .lp-steps button {
+    margin-bottom: -1px;
+    padding: 0 0 8px;
+    border-bottom: 2px solid transparent;
+    color: var(--color-muted);
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .lp-steps button i {
+    margin-right: 6px;
+    font: 600 11px var(--font-display);
+  }
+
+  .lp-steps button[aria-pressed="true"] {
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+
+  .steps-on ol {
+    min-height: 40px;
+  }
+
+  .steps-on li:not(.step-on) {
+    display: none;
+  }
+
+  .steps-on li.step-on strong {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .steps-on li.step-on {
+      animation: step-in 0.35s ease;
+    }
+  }
+
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
   }
 
   .lp-why li strong {
     color: var(--color-ink);
-  }
-
-  .lp-why-cta {
-    margin-top: 4px;
   }
 
   /* Seat-fairness report (/fairness) */
