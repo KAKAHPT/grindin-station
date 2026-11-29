@@ -47,6 +47,8 @@ Rails.application.routes.draw do
   end
   resources :notifications, only: :index do
     post :mark_all_read, on: :collection
+    get :popover, on: :collection
+    patch :dismiss, on: :member
   end
 
   resources :tournaments, only: %i[index show] do

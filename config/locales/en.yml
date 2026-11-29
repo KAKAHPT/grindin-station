@@ -1308,6 +1308,13 @@ en:
   notifications:
     title: "Notifications"
     mark_all_read: "Mark all as read"
+    dismiss: "Dismiss"
+    dismiss_all: "Dismiss all"
+    none_new: "No new notifications."
+    see_all: "See all notifications"
+    more_unread:
+      one: "1 more unread"
+      other: "%{count} more unread"
     empty: "No notifications yet."
     kinds:
       judge_call: "A judge was called at %{event}."
