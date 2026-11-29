@@ -1,6 +1,6 @@
 <tr
   id="<%= dom_id(event_participant) %>"
-  class="<%= event_participant.playing? ? "" : "line-through text-muted" %> h-[34px] text-[12px] odd:bg-white/[0.015] hover:bg-white/[0.04] transition-colors"
+  class="<%= event_participant.playing? ? "" : "line-through text-muted" %> h-[34px] text-[12px] odd:bg-white/[0.08] hover:bg-white/[0.12] transition-colors"
 >
   <% case @event.state %>
   <% when 'registration_open', 'registration_closed' %>

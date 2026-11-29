@@ -1097,7 +1097,19 @@
     width: 100%;
     margin-top: 10px;
     padding: 3px;
+    border-color: #454c55;
     border-radius: 9px;
+    /* A lighter grey than the page's cards, so the row stands out (owner 2026-11-29). */
+    background: #343a42;
+  }
+
+  .seg.play-tabs a {
+    color: #b9c0c8;
+  }
+
+  .seg.play-tabs .seg-on {
+    background: #4b535d;
+    color: var(--color-ink);
   }
 
   .seg.play-tabs a {
