@@ -847,7 +847,7 @@
     }
   }
 
-  /* Public event pages: phones use the bottom nav, so the header's nav-only actions box takes no room. */
+  /* Public event pages: phones use the tab row under the header, so the header's nav-only actions box takes no room. */
   @media (max-width: 639.98px) {
     .evhead-actions:has(> [data-play-header-nav]:only-child) {
       display: none;
@@ -975,6 +975,28 @@
   .seg a:hover,
   .seg button:hover {
     color: var(--color-ink);
+  }
+
+  /* Public event pages: the tab row under the banner, full width. Each tab grows from its own label's width, so
+     the long pt/es labels ("Emparelhamentos") never run into the next one; tabs that do not fit wrap to a second
+     line that they fill. */
+  .seg.play-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 3px;
+    border-radius: 9px;
+  }
+
+  .seg.play-tabs a {
+    flex: 1 1 auto;
+    padding: 9px 8px;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 13px;
+    white-space: nowrap;
   }
 
   .seg .seg-on {

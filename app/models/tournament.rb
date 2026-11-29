@@ -18,6 +18,9 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
 
   paginates_per 20
 
+  # A new tournament's swiss rounds last 75 minutes (owner, 2026-11-29); the column's default of 80 stays for leagues.
+  attribute :round_minutes, default: 75
+
   scope :ongoing, -> { where(state: %i[swiss single_elimination]) }
 
   # Default points per result; each event keeps its own (events.points_*), editable until the swiss starts.
