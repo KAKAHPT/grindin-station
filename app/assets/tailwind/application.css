@@ -1324,6 +1324,13 @@
     color: #a8b0b9;
   }
 
+  /* Notifications page: the same lighter glass as the bell's pop-up (owner 2026-11-29). */
+  .card.card-soft.notif-card {
+    background: radial-gradient(120% 40% at 0% 0%, rgb(255 255 255 / 0.1), transparent 60%),
+      linear-gradient(160deg, #363b42, #2a2e34);
+    border-color: #454c55;
+  }
+
   /* Organizer card / header: the organizer's banner behind the text, darkened on the left so the text stays readable. */
   .org-card {
     position: relative;

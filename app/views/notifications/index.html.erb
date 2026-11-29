@@ -1,6 +1,6 @@
 <%# Notifications: one card, the dark title band carries the title and "Mark all as read". %>
 <div class="col-span-full max-w-xl mx-auto w-full py-4 text-ink">
-  <section class="card card-soft">
+  <section class="card card-soft notif-card">
     <div class="card-title flex items-center justify-between gap-3">
       <h1 class="font-display text-[15px] font-semibold"><%= t("notifications.title") %></h1>
       <% if @notifications.any? { |notification| notification.read_at.nil? } %>
