@@ -1308,6 +1308,13 @@ pt:
   notifications:
     title: "Notificações"
     mark_all_read: "Marcar todas como lidas"
+    dismiss: "Dispensar"
+    dismiss_all: "Dispensar todas"
+    none_new: "Sem notificações novas."
+    see_all: "Ver todas as notificações"
+    more_unread:
+      one: "Mais 1 por ler"
+      other: "Mais %{count} por ler"
     empty: "Ainda não há notificações."
     kinds:
       judge_call: "Foi chamado um juiz em %{event}."

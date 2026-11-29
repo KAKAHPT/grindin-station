@@ -1,0 +1,6 @@
+<%# The bell's count of unread notifications; turbo streams replace it when the pop-up dismisses some. %>
+<span id="notifications_unread_count" class="contents">
+  <% if unread.positive? %>
+    <span data-unread-count class="min-w-5 h-5 px-1 inline-flex items-center justify-center rounded-full bg-ink text-ground text-[11px] font-semibold tabular"><%= unread %></span>
+  <% end %>
+</span>

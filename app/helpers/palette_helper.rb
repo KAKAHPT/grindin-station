@@ -58,7 +58,7 @@ module PaletteHelper
     "#{SEGMENT_ITEM} #{active ? SEGMENT_ACTIVE : SEGMENT_IDLE}"
   end
 
-  # Route tab of shared/_tabs (underline teal when active).
+  # Route tab of shared/_tabs (underline light grey when active).
   def tab_classes(active)
     active ? "tab tab-on" : "tab"
   end
