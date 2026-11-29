@@ -19,7 +19,8 @@
   --color-line-strong: #343a43;
   --color-ink: #eef0f2;
   --color-muted: #8b949e;
-  --color-accent: #2dd4bf;
+  /* Highlight colour: a light grey (owner 2026-11-29: no green left anywhere on the site). */
+  --color-accent: #d5dae0;
   --color-warn: #fbbf24;
   --color-danger: #f87171;
   --color-info: #7aa2f7;
@@ -33,7 +34,7 @@
 
 @layer base {
   body {
-    background-image: radial-gradient(80% 50% at 50% -10%, rgb(45 212 191 / 0.06), transparent);
+    background-image: radial-gradient(80% 50% at 50% -10%, rgb(213 218 224 / 0.06), transparent);
     background-repeat: no-repeat;
   }
 
@@ -483,11 +484,12 @@
     width: 22rem;
     max-width: calc(100vw - 24px);
     overflow: hidden;
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid #454c55;
     border-radius: 12px;
-    background: radial-gradient(120% 40% at 0% 0%, rgb(255 255 255 / 0.07), transparent 60%),
-      linear-gradient(160deg, #22262b, #141619);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 20px 50px -16px rgb(0 0 0 / 0.85);
+    /* Lighter, greyer glass than the profile menu, so the notices stand out from the page (owner 2026-11-29). */
+    background: radial-gradient(120% 40% at 0% 0%, rgb(255 255 255 / 0.1), transparent 60%),
+      linear-gradient(160deg, #363b42, #2a2e34);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 20px 50px -16px rgb(0 0 0 / 0.85);
     color: var(--color-ink);
   }
 
@@ -529,7 +531,7 @@
     align-items: flex-start;
     gap: 10px;
     padding: 11px 8px 11px 16px;
-    border-bottom: 1px solid rgb(255 255 255 / 0.05);
+    border-bottom: 1px solid rgb(255 255 255 / 0.07);
   }
 
   .notif-x {
@@ -598,7 +600,7 @@
 
   .topbar-chip.on {
     color: var(--color-accent);
-    background: rgb(45 212 191 / 0.07);
+    background: rgb(213 218 224 / 0.07);
   }
 
   .topbar-burger {
@@ -1176,9 +1178,9 @@
   }
 
   @keyframes screen-pop {
-    0% { opacity: 0; transform: scale(0.85); box-shadow: 0 0 0 0 rgb(45 212 191 / 0.55); }
-    60% { opacity: 1; transform: scale(1.03); box-shadow: 0 0 0 18px rgb(45 212 191 / 0); }
-    100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(45 212 191 / 0); }
+    0% { opacity: 0; transform: scale(0.85); box-shadow: 0 0 0 0 rgb(213 218 224 / 0.55); }
+    60% { opacity: 1; transform: scale(1.03); box-shadow: 0 0 0 18px rgb(213 218 224 / 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(213 218 224 / 0); }
   }
 
   @keyframes screen-in {
