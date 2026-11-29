@@ -30,6 +30,8 @@ export default class extends Controller {
   }
 
   set(open) {
+    // Closing hides the focused link or button: hand focus back to the menu button so keyboard users keep their place.
+    if (!open && this.panelTarget.contains(document.activeElement)) this.buttonTarget.focus();
     this.panelTarget.dataset.open = String(open);
     this.buttonTarget.setAttribute("aria-expanded", String(open));
   }

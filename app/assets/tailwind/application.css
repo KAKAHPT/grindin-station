@@ -426,8 +426,6 @@
   }
 
   .topbar-me-card a svg {
-    width: 18px;
-    height: 18px;
     color: var(--color-muted);
   }
 
@@ -638,9 +636,8 @@
     }
 
     .topbar-lang-icon {
-      position: absolute;
-      bottom: 22px;
-      left: 16px;
+      align-self: center;
+      margin-right: auto;
       color: var(--color-muted);
     }
 
@@ -671,14 +668,11 @@
       width: 100vw;
       height: 100dvh;
       background: rgb(5 6 8 / 0.55);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
     }
 
-    .topbar-panel[data-open="true"] + .topbar-shade {
-      opacity: 1;
-      pointer-events: auto;
+    /* Only while the drawer is open: a closed full-width shade would widen the page by a fixed scrollbar. */
+    .topbar-panel:not([data-open="true"]) + .topbar-shade {
+      display: none;
     }
   }
 
