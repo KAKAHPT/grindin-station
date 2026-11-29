@@ -24,6 +24,9 @@
   --color-warn: #fbbf24;
   --color-danger: #f87171;
   --color-info: #7aa2f7;
+  /* Admin pages only: went well / open (green) and a second highlight (orange). The public site stays monochrome. */
+  --color-ok: #4ade80;
+  --color-orange: #fb923c;
 
   --font-display: "Sora", sans-serif;
   --font-body: "Manrope", sans-serif;
@@ -1809,8 +1812,13 @@
     gap: 12px;
   }
 
-  .kpi > div {
+  .kpi > div,
+  .kpi > a {
     padding: 14px 16px;
+  }
+
+  .kpi > a:hover {
+    border-color: var(--color-ink);
   }
 
   .kpi b {
