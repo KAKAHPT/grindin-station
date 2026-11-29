@@ -19,6 +19,11 @@ module RosterHelper
                     "tracking-[0.02em] whitespace-nowrap #{DESK_CHIP_TONES.fetch(tone)}", &block)
   end
 
+  # A staff member's role, each in its own soft colour (.role-chip, owner 2026-11-29).
+  def staff_role_chip(role)
+    tag.span t("organizer.staff.roles.#{role}"), class: "role-chip", data: { role: role }
+  end
+
   # The chips shown in the Desk column for one participant: attendance, then payment.
   def desk_chips(participant, event)
     chips = [attendance_chip(participant, event), (payment_chip(participant) unless event.free?),

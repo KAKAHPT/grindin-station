@@ -1054,6 +1054,30 @@
     background: color-mix(in srgb, var(--color-surface) 45%, var(--color-ground));
   }
 
+  /* Staff roles (RosterHelper#staff_role_chip): the word alone in a soft colour of its own, no box behind it. */
+  .role-chip {
+    color: var(--role, var(--color-ink));
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .role-chip[data-role="organizer"] {
+    --role: #e6c98c;
+  }
+
+  .role-chip[data-role="judge"] {
+    --role: #a3bdea;
+  }
+
+  .role-chip[data-role="scorekeeper"] {
+    --role: #9bd8b3;
+  }
+
+  .role-chip[data-role="caster"] {
+    --role: #d9aadb;
+  }
+
   .tab-badge {
     min-width: 18px;
     height: 18px;
