@@ -1579,6 +1579,8 @@ en:
       grid: "Grid"
       list: "List"
     filters:
+      kind: "Type"
+      all_kinds: "Tournaments and leagues"
       search: "Search an event or address…"
       search_chip: "Search"
       season: "Season"
@@ -1598,6 +1600,7 @@ en:
     upcoming: "Upcoming"
     past: "Past"
     ongoing: "Your events running now"
+    next_up: "Upcoming events"
     events:
       title: "Events"
       lead: "Tournaments and leagues on Grindin Station."
