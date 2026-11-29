@@ -1,6 +1,6 @@
 <%# Event header card of the public event pages, given to the play layout as content_for(:event_header).
     Local section: :event, :pairings, :standings or :my_table; players: the enrolled count (counted when not
-    given). The segmented nav and "My table" sit on the right from 640 px up; phones use the bottom nav. %>
+    given). The segmented nav and "My table" sit on the right from 640 px up; phones use the tab row under the header (layouts/play). %>
 <% event = current_event %>
 <% url_locale = params[:locale] %>
 <% players = local_assigns[:players] || event.event_participants.enrolled.count %>
