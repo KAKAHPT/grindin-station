@@ -1929,7 +1929,7 @@ es:
       never_first: "Jugadores que nunca tuvieron el asiento 1"
       spread: "Desvío 0 / 1 / 2 / 3+ (% de jugadores)"
       seat_share: "Cuota de cada asiento 1 / 2 / 3 / 4 (% de las sillas)"
-      worst: "Peor jugador visto (veces en los asientos 1·2·3·4)"
+      worst: "Jugador con el reparto más desigual (veces en los asientos 1·2·3·4)"
     method: "Torneos de prueba ejecutados por el mismo código que empareja los eventos reales (puntos, reparación de repeticiones, mesas de tres, asientos por historial), con base de datos, generados el %{date}; el 30 % de las mesas empatan, el resto tiene un ganador al azar. Un simulador más ligero, en memoria, corre en cada cambio del código (2000 torneos por modo de emparejamiento) como barrera de regresión."
     back: "Volver a los asientos justos"
   teams:
