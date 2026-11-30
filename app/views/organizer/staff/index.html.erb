@@ -1,5 +1,4 @@
 <%= render "organizer/tournaments/shell", tournament: @tournament %>
-<% role_tones = { "organizer" => :plain, "judge" => :info, "scorekeeper" => :warn, "caster" => :neutral } %>
 
 <section class="col-span-full card overflow-clip" data-staff>
   <h2 class="card-title"><%= t("organizer.staff.link") %></h2>
@@ -16,14 +15,14 @@
       <tr>
         <td class="font-semibold"><%= @tournament.event_organizer.name %><span class="block break-all text-[11.5px] font-normal text-muted sm:hidden"><%= @tournament.event_organizer.user&.email_address %></span></td>
         <td class="hidden text-muted break-all sm:table-cell"><%= @tournament.event_organizer.user&.email_address %></td>
-        <td><%= desk_chip(:plain) { t("organizer.staff.owner") } %></td>
+        <td><span class="role-chip" data-role="owner"><%= t("organizer.staff.owner") %></span></td>
         <td class="r"></td>
       </tr>
       <% @staff.each do |staff| %>
         <tr>
           <td class="font-semibold"><%= staff.user.name %><span class="block break-all text-[11.5px] font-normal text-muted sm:hidden"><%= staff.user.email_address %></span></td>
           <td class="hidden text-muted break-all sm:table-cell"><%= staff.user.email_address %></td>
-          <td><%= desk_chip(role_tones.fetch(staff.role, :info)) { t("organizer.staff.roles.#{staff.role}") } %></td>
+          <td><%= staff_role_chip(staff.role) %></td>
           <td class="r">
             <%= button_to t("organizer.staff.remove"), organizer_tournament_staff_path(@tournament, staff), method: :delete, data: { turbo_confirm: t("organizer.staff.confirm_remove", name: staff.user.name) }, class: button_classes(:ghost, size: :sm) %>
           </td>

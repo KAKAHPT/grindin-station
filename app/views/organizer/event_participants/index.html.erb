@@ -45,12 +45,15 @@
     <div class="flex flex-wrap items-center gap-x-1.5 gap-y-2 px-3.5 py-2 border-b border-line text-[12px] text-muted">
       <%# Each counter is a filter: tap one to list only those players, tap it again for everyone. %>
       <span class="w-full text-[10.5px] font-semibold uppercase tracking-[0.06em] sm:w-auto"><%= t("organizer.roster.filter") %></span>
+      <%# The count's colour says what it counts: green for who is in, a light red for what is missing, a darker red for drops. %>
+      <% count_colours = { "enrolled" => "text-[#9bd8b3]", "checked_in" => "text-[#9bd8b3]", "not_checked_in" => "text-[#e9a0a0]",
+                           "unpaid" => "text-[#e9a0a0]", "no_decklist" => "text-[#e9a0a0]", "dropped" => "text-[#d45f5f]" } %>
       <% ["enrolled", "checked_in", "not_checked_in", ("unpaid" unless @event.free?), "no_decklist", "waitlisted", "dropped"].compact.each do |key| %>
         <% count = { "unpaid" => -> { roster_unpaid_count(@event) },
                      "not_checked_in" => -> { @roster_counts[:enrolled] - @roster_counts[:checked_in] },
                      "no_decklist" => -> { roster_no_decklist_count(@event) } }.fetch(key) { -> { @roster_counts[key.to_sym] } }.call %>
         <% label = capture do %>
-          <b id="roster_count_<%= key %>" class="font-display text-[13px] font-semibold text-ink"><%= count %></b>
+          <b id="roster_count_<%= key %>" class="font-display text-[13px] font-semibold <%= count_colours.fetch(key, "text-ink") %>"><%= count %></b>
           <%= t("organizer.roster.counters.#{key}") %>
         <% end %>
         <%= link_to label, filter_link.call(key), "aria-current": (params[:status] == key ? "true" : nil), data: { roster_filter: key },
