@@ -20,13 +20,14 @@
     <section class="card">
       <h2 class="card-title"><%= t(".profile") %></h2>
       <div class="p-4 space-y-4">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4" data-controller="image-preview" data-action="change->image-preview#show">
           <% if @user.avatar.attached? && @user.avatar.blob.persisted? %>
-            <%= image_tag @user.avatar.variant(:thumb), alt: "", class: "size-20 shrink-0 rounded-full object-cover border border-line" %>
+            <%= image_tag @user.avatar.variant(:thumb), alt: "", class: "size-20 shrink-0 rounded-full object-cover border border-line", data: { image_preview_target: "image" } %>
           <% else %>
-            <div class="size-20 shrink-0 rounded-full bg-surface-raised border border-line flex items-center justify-center font-display text-2xl text-muted">
+            <div class="size-20 shrink-0 rounded-full bg-surface-raised border border-line flex items-center justify-center font-display text-2xl text-muted" data-image-preview-target="placeholder">
               <%= @user.name.to_s.first.upcase %>
             </div>
+            <img alt="" hidden class="size-20 shrink-0 rounded-full object-cover border border-line" data-image-preview-target="image">
           <% end %>
           <div class="w-full sm:flex-1 <%= field %>">
             <%= f.label :avatar %>
@@ -36,9 +37,11 @@
         </div>
 
         <% if @user.event_organizer %>
-          <div class="<%= field %>" data-banner-field>
+          <div class="<%= field %>" data-banner-field data-controller="image-preview" data-action="change->image-preview#show">
             <% if @user.banner.attached? && @user.banner.blob.persisted? %>
-              <%= image_tag @user.banner.variant(:card), alt: "", class: "mb-2 h-24 w-full rounded-lg object-cover border border-line" %>
+              <%= image_tag @user.banner.variant(:card), alt: "", class: "mb-2 h-24 w-full rounded-lg object-cover border border-line", data: { image_preview_target: "image" } %>
+            <% else %>
+              <img alt="" hidden class="mb-2 h-24 w-full rounded-lg object-cover border border-line" data-image-preview-target="image">
             <% end %>
             <%= f.label :banner %>
             <%= render "shared/file_field", input: f.file_field(:banner, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
