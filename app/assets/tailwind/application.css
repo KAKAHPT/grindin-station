@@ -1080,6 +1080,15 @@
     color: #d45f5f;
   }
 
+  /* Invitations (organizer/invitations): still to register in a light orange, registered in a very faint green. */
+  .desk-word[data-tone="invited"] {
+    color: #f0b48a;
+  }
+
+  .desk-word[data-tone="registered"] {
+    color: #a8c4b3;
+  }
+
   /* Staff roles (RosterHelper#staff_role_chip): the word alone in a soft colour of its own, no box behind it. */
   .role-chip {
     color: var(--role, var(--color-ink));

@@ -26,7 +26,7 @@
             <td class="hidden text-muted break-all sm:table-cell"><%= row[:email] %></td>
             <td class="r">
               <% if row[:in_event] %>
-                <%= desk_chip(:plain) { t("invitations.registered") } %>
+                <%= desk_word(:registered, t("invitations.registered")) %>
               <% else %>
                 <%= button_to t(invited[user_id] ? "invitations.invite_again" : "invitations.invite"), organizer_tournament_invitations_path(@tournament, q: @q),
                               params: { player_id: row[:player_id] }, class: button_classes(invited[user_id] ? :secondary : :light, size: :sm) %>
@@ -57,7 +57,7 @@
     <tbody>
       <% @invitations.each do |invitation| %>
         <% registered = @registered.include?(invitation.user_id) %>
-        <% status = desk_chip(registered ? :plain : :missing) { t(registered ? "invitations.registered" : "invitations.waiting") } %>
+        <% status = desk_word(registered ? :registered : :invited, t(registered ? "invitations.registered" : "invitations.waiting")) %>
         <tr data-invitation="<%= invitation.id %>">
           <td class="py-2 font-semibold sm:py-1">
             <%= invitation.user.name %>
