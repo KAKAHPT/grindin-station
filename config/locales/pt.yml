@@ -1929,7 +1929,7 @@ pt:
       never_first: "Jogadores que nunca tiveram o lugar 1"
       spread: "Desvio 0 / 1 / 2 / 3+ (% de jogadores)"
       seat_share: "Quota de cada lugar 1 / 2 / 3 / 4 (% das cadeiras)"
-      worst: "Pior jogador visto (vezes nos lugares 1·2·3·4)"
+      worst: "Jogador com a distribuição mais desigual (vezes nos lugares 1·2·3·4)"
     method: "Torneios de teste corridos pelo mesmo código que emparelha os eventos reais (pontos, reparação de repetições, mesas de três, lugares pelo histórico), com base de dados, gerados a %{date}; 30 % das mesas empatam, as restantes têm um vencedor ao acaso. Um simulador mais leve, em memória, corre em cada alteração ao código (2000 torneios por modo de emparelhamento) como barreira de regressão."
     back: "Voltar aos lugares justos"
   teams:
