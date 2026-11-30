@@ -1596,6 +1596,8 @@ pt:
       grid: "Mosaico"
       list: "Lista"
     filters:
+      kind: "Tipo"
+      all_kinds: "Torneios e ligas"
       search: "Procura um evento ou morada…"
       search_chip: "Pesquisa"
       season: "Época"
@@ -1615,6 +1617,7 @@ pt:
     upcoming: "Próximos"
     past: "Passados"
     ongoing: "Os teus eventos a decorrer"
+    next_up: "Próximos eventos"
     events:
       title: "Eventos"
       lead: "Torneios e ligas no Grindin Station."

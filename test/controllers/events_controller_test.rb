@@ -175,6 +175,38 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select ".lp-evl-dense .lp-evr"
   end
 
+  test "the next four events to start come first, under Upcoming events, and only without filters" do
+    names = %w[Alpha Beta Gamma Delta Epsilon].each_with_index.map { |name, i| upcoming_name(name, i) }
+
+    get events_path
+
+    assert_select "[data-next-up] h2", text: "Upcoming events"
+    assert_select "[data-next-up] [data-upcoming-event]", count: 4
+    assert_select "[data-next-up] h3", text: names.first
+    assert_select "[data-next-up] h3", text: names.last, count: 0
+    assert_select "[data-upcoming-event]", text: /#{names.last}/, count: 1
+
+    get events_path(q: "Next")
+
+    assert_select "[data-next-up] [data-upcoming-event]", count: 0
+  end
+
+  test "kind narrows the page to tournaments or to leagues" do
+    cup = upcoming("Kind Cup")
+    league = leagues(:standard_league)
+
+    get events_path(kind: "leagues")
+
+    assert_select "select[name=kind] option[selected][value=leagues]"
+    assert_not_listed cup
+    assert_listed league
+
+    get events_path(kind: "tournaments")
+
+    assert_listed cup
+    assert_not_listed league
+  end
+
   test "no featured strip when nothing is featured" do
     Event.update_all(featured: false) # rubocop:disable Rails/SkipsModelValidations
 
@@ -276,6 +308,8 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     event.update_column(:state, Tournament.states[:registration_open]) # rubocop:disable Rails/SkipsModelValidations
     event
   end
+
+  def upcoming_name(name, index) = upcoming("Next #{name}", from_now: (index + 1).minutes).name
 
   def assert_listed(*events)
     events.each { |event| assert_select "[data-upcoming-event=?]", event.slug, { count: 1 }, event.name }

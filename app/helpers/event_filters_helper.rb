@@ -10,8 +10,10 @@ module EventFiltersHelper
   end
 
   # Fields for shared/_filter_bar.
-  # search: the placeholder; sort: [sorts, locale scope] of the list's Sort by select (events by default).
-  def event_filter_fields(filters, options, search: t("events.filters.search"), sort: [EventTickets::SORTS, "events"]) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength -- one entry per filter
+  # search: the placeholder; sort: [sorts, locale scope] of the list's Sort by select (events by default);
+  # kinds: true adds the Tournaments / Leagues select (/events, while leagues are on).
+  def event_filter_fields(filters, options, search: t("events.filters.search"), # rubocop:disable Metrics/AbcSize,Metrics/MethodLength -- one entry per filter
+                          sort: [EventTickets::SORTS, "events"], kinds: false)
     sorts, scope = sort
     [
       [:q, :search, search, filters[:q]],
@@ -21,6 +23,7 @@ module EventFiltersHelper
        filters[:country], t("events.filters.country")],
       [:organizer, :select, all_option(:all_organizers) + options[:organizers].map { |_, name, handle| [name, handle] },
        filters[:organizer]&.last, t("events.filters.organizer")],
+      (kind_filter_field(filters) if kinds),
       play_filter_field(filters),
       [:sort, :select, sort_options(sorts, scope), params[:sort].to_s.presence_in(sorts) || sorts.first,
        t("#{scope}.sort.label")]
@@ -37,7 +40,7 @@ module EventFiltersHelper
   def event_filter_chips(filters, base, path: method(:events_path))
     query = event_filter_query(filters)
     values = event_filter_values(filters)
-    %i[season country organizer play q].select { |key| query.key?(key) }.map do |key|
+    %i[season country organizer play kind q].select { |key| query.key?(key) }.map do |key|
       label = t("events.filters.#{EVENT_FILTER_LABELS.fetch(key, key)}")
       [label, values[key], path.call(**base, **query.except(key))]
     end
@@ -55,12 +58,21 @@ module EventFiltersHelper
      filters[:play], t("events.filters.format")]
   end
 
+  # The Tournaments / Leagues select; nil while leagues are paused (config/features.yml).
+  def kind_filter_field(filters)
+    return unless Features.on?(:leagues)
+
+    [:kind, :select, all_option(:all_kinds) + EventsController::KINDS.map { |kind| [t("lists.#{kind}.title"), kind] },
+     filters[:kind], t("events.filters.kind")]
+  end
+
   # The chip texts of the active filters.
   def event_filter_values(filters)
     {
       season: filters[:season].to_s, country: (country_name(filters[:country]) if filters[:country]),
       organizer: filters[:organizer]&.second, q: filters[:q],
-      play: (play_label(filters[:play]) if filters[:play])
+      play: (play_label(filters[:play]) if filters[:play]),
+      kind: (t("lists.#{filters[:kind]}.title") if filters[:kind])
     }
   end
 end
