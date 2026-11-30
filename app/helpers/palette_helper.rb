@@ -39,7 +39,7 @@ module PaletteHelper
   SEAT_NUMBER_SM = "inline-flex size-[22px] shrink-0 items-center justify-center font-display text-[11px] font-semibold"
 
   CHIP_TONES = {
-    accent: "text-accent", muted: "text-muted", warn: "text-warn", danger: "text-danger", ink: "text-ink"
+    accent: "text-accent", ok: "text-ok", muted: "text-muted", warn: "text-warn", danger: "text-danger", ink: "text-ink"
   }.freeze
 
   # Palette A button: kind is :primary, :secondary, :danger or :ghost; extra carries width/layout classes.
