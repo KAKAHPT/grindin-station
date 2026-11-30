@@ -207,6 +207,19 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_not_listed league
   end
 
+  test "an event without a cover gets the automatic banner: its name in tiles, cut after three lines" do
+    event = upcoming("Campeonato Nacional de Commander Portugal 2027")
+
+    get events_path
+
+    assert_select "[data-upcoming-event=?] [data-auto-banner]", event.slug do
+      assert_select ".lp-evr-flaps .line", count: 3
+      assert_select ".lp-evr-flaps .line", text: "CAMPEONATO"
+      assert_select ".lp-evr-flaps .line", text: /…\z/
+      assert_select ".lp-evr-auto-art img", count: 12
+    end
+  end
+
   test "no featured strip when nothing is featured" do
     Event.update_all(featured: false) # rubocop:disable Rails/SkipsModelValidations
 
