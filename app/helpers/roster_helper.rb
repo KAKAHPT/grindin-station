@@ -25,7 +25,8 @@ module RosterHelper
   end
 
   # One word of the roster's Desk column, coloured by what it says (.desk-word): done green, missing sand,
-  # waiting list blue, dropped red. No box behind it (owner 2026-11-29).
+  # waiting list blue, dropped red; on the invitations page invited orange, registered faint green. No box behind it
+  # (owner 2026-11-29).
   def desk_word(tone, text)
     tag.span text, class: "desk-word", data: { tone: tone }
   end
