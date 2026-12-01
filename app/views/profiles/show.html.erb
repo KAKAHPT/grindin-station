@@ -7,9 +7,16 @@
   <% if @user.banner.attached? %>
     <%= image_tag url_for(@user.banner.variant(:wide)), alt: "", class: "block w-full h-28 sm:h-44 object-cover border-b border-line", data: { profile_banner: true } %>
   <% end %>
-  <div class="p-5">
-    <%# Phones: the organizer page link and Follow wrap to their own row under the name (on one row they squeezed it out). %>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+  <% organizer_link = Features.on?(:organizers) && @user.event_organizer && !@user.event_organizer.suspended? %>
+  <div class="relative p-5">
+    <%# A player who also organizes: a quiet link to their organizer page (/o/:handle) in the card's top right corner. %>
+    <% if organizer_link %>
+      <%= link_to t("profiles.organizer_page"), organizer_profile_path(@user.handle, locale: params[:locale]),
+                  class: "absolute top-2 right-3 rounded-full px-3 py-1 text-xs text-muted hover:text-ink shadow-[0_0_14px_rgba(255,255,255,0.10)] hover:shadow-[0_0_16px_rgba(255,255,255,0.18)] transition-[color,box-shadow]",
+                  data: { profile_organizer: true } %>
+    <% end %>
+    <%# Phones: Follow wraps to its own row under the name (on one row it squeezed the name out). %>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-3 <%= "pt-4 sm:pt-0" if organizer_link %>">
       <% if @user.avatar.attached? %>
         <%= image_tag url_for(@user.avatar.variant(:thumb)), alt: "", width: 64, height: 64, class: "size-16 shrink-0 rounded-full object-cover border border-line" %>
       <% else %>
@@ -26,16 +33,9 @@
           <p data-profile-country class="text-sm text-muted"><%= country_name(@user.country) %></p>
         <% end %>
       </div>
-      <% organizer_link = Features.on?(:organizers) && @user.event_organizer && !@user.event_organizer.suspended? %>
-      <% if organizer_link || Features.on?(:feed) %>
-        <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto" data-profile-actions>
-          <%# A player who also organizes: their organizer page (/o/:handle, organizers module). %>
-          <% if organizer_link %>
-            <%= link_to t("profiles.organizer_page"), organizer_profile_path(@user.handle, locale: params[:locale]), class: button_classes(:secondary, "shrink-0", size: :xs), data: { profile_organizer: true } %>
-          <% end %>
-          <% if Features.on?(:feed) %>
-            <div class="shrink-0" data-profile-follow><%= render "shared/follow_button", user: @user %></div>
-          <% end %>
+      <% if Features.on?(:feed) %>
+        <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto <%= "sm:mt-4" if organizer_link %>" data-profile-actions>
+          <div class="shrink-0" data-profile-follow><%= render "shared/follow_button", user: @user %></div>
         </div>
       <% end %>
     </div>
