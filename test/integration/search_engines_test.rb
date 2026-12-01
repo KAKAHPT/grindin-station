@@ -42,4 +42,24 @@ class SearchEnginesTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "/leagues"
     assert_includes response.body, "/circuits"
   end
+
+  test "every public page names its three languages and its own address" do
+    get "/t/finished-tournament?round=2&q=ignored"
+
+    assert_select "link[rel=alternate][hreflang=en][href=?]", "http://www.example.com/t/finished-tournament?round=2"
+    assert_select "link[rel=alternate][hreflang=pt][href=?]",
+                  "http://www.example.com/t/finished-tournament?locale=pt&round=2"
+    assert_select "link[rel=alternate][hreflang=es][href=?]",
+                  "http://www.example.com/t/finished-tournament?locale=es&round=2"
+    assert_select "link[rel=alternate][hreflang=x-default][href=?]",
+                  "http://www.example.com/t/finished-tournament?round=2"
+    assert_select "link[rel=canonical][href=?]", "http://www.example.com/t/finished-tournament?round=2"
+  end
+
+  test "a crawler asking for Portuguese gets Portuguese, with its own canonical address" do
+    get "/?locale=pt"
+
+    assert_select "html[lang=pt]"
+    assert_select "link[rel=canonical][href=?]", "http://www.example.com/?locale=pt"
+  end
 end
