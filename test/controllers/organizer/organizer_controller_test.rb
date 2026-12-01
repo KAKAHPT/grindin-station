@@ -39,7 +39,7 @@ module Organizer
 
       rules = TournamentsController.authorization_rules
       TournamentsController.authorization_rules = [] # as if index had no declaration
-      get organizer_root_path
+      get organizer_tournaments_path
       assert_redirected_to organizer_root_path
       assert_equal I18n.t("flash.alert.not_allowed"), flash[:alert]
     ensure

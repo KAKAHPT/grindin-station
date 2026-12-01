@@ -1,3 +1,4 @@
+<%= render layout: "organizer/frame" do %>
 <div class="col-span-full flex flex-wrap items-center justify-between gap-3">
   <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.tournaments.title") %></h1>
   <div class="flex flex-wrap items-center gap-2.5">
@@ -20,4 +21,5 @@
   <p class="col-span-full card px-4 py-8 text-center text-[13px] text-muted">
     <%= t(@past ? "organizer.tournaments.empty_past" : "organizer.tournaments.empty") %>
   </p>
+<% end %>
 <% end %>

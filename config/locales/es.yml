@@ -474,6 +474,25 @@ es:
         type: "Resultado"
         event_participant_id: "Jugador"
   organizer:
+    dashboard:
+      title: "Panel"
+      my_events: "Mis eventos"
+      up_next: "A continuación"
+      profile: "Perfil de organizador"
+      edit_profile: "Editar perfil"
+      manage: "Gestionar"
+      nothing_next: "Nada programado. Crea un evento con el + de la izquierda."
+      kinds:
+        tournaments: "Torneos"
+        leagues: "Ligas"
+        circuits: "Circuitos"
+      kind_one:
+        tournament: "Torneo"
+        league: "Liga"
+      new:
+        tournaments: "Nuevo torneo"
+        leagues: "Nueva liga"
+        circuits: "Nuevo circuito"
     preview:
       title: "Vista previa"
       help: "La página pública tal como quedará con lo que escribiste. Solo se guarda al enviar el formulario."
@@ -1499,6 +1518,7 @@ es:
       one: "%{count} evento"
       other: "%{count} eventos"
   profiles:
+    organizer_page: "Perfil de organizador"
     description: "%{name} en Grindin Station: eventos y resultados."
     sign_in: "Iniciar sesión"
     follow: "Seguir"

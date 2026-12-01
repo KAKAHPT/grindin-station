@@ -1,0 +1,31 @@
+<%# Option B: Dashboard; each kind with its count and a "+" (organizers only); the organizer profile. A paused module
+    has no line (OrganizerSidebarHelper#organizer_counts). %>
+<% line = "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-semibold whitespace-nowrap" %>
+<% idle = "#{line} text-muted hover:text-ink hover:bg-white/[0.04]" %>
+<% on = "#{line} bg-surface text-ink" %>
+<% kind_on = controller_path.delete_prefix("organizer/").to_sym %>
+<nav class="flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface-raised/30 p-2 md:flex-col md:self-start md:overflow-visible" data-organizer-sidebar aria-label="<%= t("topbar.organizer_mode") %>">
+  <%= link_to organizer_root_path, class: (controller_name == "dashboard" ? on : idle), "aria-current": ("page" if controller_name == "dashboard"), data: { sidebar_line: "dashboard" } do %>
+    <%= icon("house", class: "text-[17px]") %><span><%= t("organizer.dashboard.title") %></span>
+  <% end %>
+  <p class="hidden px-2.5 pb-1 pt-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted md:block"><%= t("organizer.dashboard.my_events") %></p>
+  <% organizer_counts.each do |kind, count| %>
+    <% spec = organizer_kind(kind) %>
+    <div class="flex items-center gap-1">
+      <%= link_to public_send(spec[:list]), class: "#{kind_on == kind ? on : idle} flex-1", "aria-current": ("page" if kind_on == kind), data: { sidebar_line: kind } do %>
+        <%= icon(spec[:icon], class: "text-[17px]") %><span><%= t("organizer.dashboard.kinds.#{kind}") %></span><span class="text-[11px] font-normal text-muted"><%= count %></span>
+      <% end %>
+      <% if current_user.organizer? %>
+        <%= link_to public_send(spec[:new]), class: "inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-line text-ink hover:bg-ink hover:text-ground", title: t("organizer.dashboard.new.#{kind}"), data: { sidebar_new: kind } do %>
+          <%= icon("plus", class: "text-[13px]") %><span class="sr-only"><%= t("organizer.dashboard.new.#{kind}") %></span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <% if current_user.organizer? %>
+    <hr class="my-1 hidden border-line md:block">
+    <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: (controller_name == "about" ? on : idle), "aria-current": ("page" if controller_name == "about"), data: { sidebar_line: "profile" } do %>
+      <%= icon("user-circle", class: "text-[17px]") %><span><%= t("organizer.dashboard.profile") %></span>
+    <% end %>
+  <% end %>
+</nav>

@@ -160,7 +160,7 @@ Rails.application.routes.draw do
   end
 
   namespace :organizer do
-    root "tournaments#index"
+    root "dashboard#show"
     resource :about, only: %i[edit update], controller: "about", constraints: Features.constraint(:organizers)
 
     resources :tournaments do
