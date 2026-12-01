@@ -16,17 +16,20 @@ class Circuit < ApplicationRecord
     attachable.variant :wide, resize_to_fill: [1600, 400]
   end
   validate :banner_type_and_size
+  validate :points_rules_valid
 
   def standings
     circuit_standings.ranked
   end
 
-  def update_standings!
-    circuit_standings.update_all(points: 0, events_count: 0)
-    circuit_standings.destroy_all
-  end
+  # The organizer's points rules (Circuits::Rules).
+  def rules = Circuits::Rules.new(points_rules)
 
   private
+
+  def points_rules_valid
+    rules.errors.each { |error| errors.add(:points_rules, :invalid, message: error) }
+  end
 
   def banner_type_and_size
     return unless banner.attached?
