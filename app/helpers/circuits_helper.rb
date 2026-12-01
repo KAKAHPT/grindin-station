@@ -26,6 +26,16 @@ module CircuitsHelper
     rules.tiers.each_with_index.map { |tier, index| circuit_tier_card(rules, tier, index, top) }
   end
 
+  # The tier an event of the circuit falls in at this moment, from its registered players: { name:, tone: }, or nil
+  # when the circuit gives the same points to every event (fixed table or a single tier).
+  def circuit_event_tier(rules, players)
+    return if rules.mode == "fixed" || rules.tiers.size < 2
+
+    tier = rules.tier_for(players.to_i)
+    index = rules.tiers.index(tier)
+    { name: circuit_tier_name(rules, tier), tone: TIER_TONES.fetch(index, "platinum") }
+  end
+
   # Participation, best results and the split, each a short pill under the chart.
   def circuit_rules_pills(rules)
     best = rules.best_results

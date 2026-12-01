@@ -3,7 +3,7 @@
 require "test_helper"
 
 # A visitor sees a circuit's open events only: drafts and canceled events stay out of the lists and the counts.
-class CircuitsControllerTest < ActionDispatch::IntegrationTest
+class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   setup do
     @circuit = circuits(:standard_circuit)
     organizer = event_organizers(:standard_organizer)
@@ -52,7 +52,8 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-circuit-standings] a[data-show-all][href=?]", circuit_path(@circuit, all: 1),
                   text: "Show all 20"
     assert_select "[data-circuit-players]", text: "20 players ranked"
-    assert_select "[data-ticket-grid] [data-upcoming-event='open-one']"
+    assert_select "[data-ticket-grid] [data-upcoming-event='open-one'] [data-ticket-tier][data-tone=bronze]",
+                  text: "Bronze"
     assert_select "[data-ticket-grid] [data-upcoming-event='past-one']", 0
 
     get circuit_path(@circuit, all: 1, filter: "past")

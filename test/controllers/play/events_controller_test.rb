@@ -26,6 +26,7 @@ module Play
       get play_event_path(@tournament.slug)
 
       assert_select "[data-event-circuit] a[href=?]", circuit_path(circuit), text: "National"
+      assert_select "[data-event-circuit] [data-ticket-tier][data-tone=bronze]", text: "Bronze"
     end
 
     test "a visitor sees the event header, the About card and the counts, but no player names" do

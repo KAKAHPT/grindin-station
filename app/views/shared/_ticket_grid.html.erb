@@ -1,7 +1,7 @@
 <%# A grid of event tickets (shared/_event_ticket) under an optional heading. Locals: events, enrolled (counts by
     event id), heading (optional), paginate (optional Kaminari collection), large (optional: the organizer page's
     tickets), dense (optional: /events, up to four per row), list (optional: /events?view=list, one shared/_event_row
-    per event in a card). %>
+    per event in a card), tiers (optional, circuit pages: the circuit tier per event id, see shared/_event_ticket). %>
 <% if events.any? %>
   <section class="col-span-full" data-ticket-grid>
     <% if local_assigns[:heading] %>
@@ -17,7 +17,7 @@
       <div class="<%= class_names("lp-evl", "lp-evl-lg" => local_assigns[:large], "lp-evl-dense" => local_assigns[:dense]) %>">
         <% events.each do |event| %>
           <% count = enrolled.fetch(event.id, 0) %>
-          <%= render "shared/event_ticket", event: event, enrolled: count, sold_out: event.sold_out?(count), large: local_assigns[:large], participant: local_assigns[:participants]&.[](event.id) %>
+          <%= render "shared/event_ticket", event: event, enrolled: count, sold_out: event.sold_out?(count), large: local_assigns[:large], participant: local_assigns[:participants]&.[](event.id), tier: local_assigns[:tiers]&.[](event.id) %>
         <% end %>
       </div>
     <% end %>

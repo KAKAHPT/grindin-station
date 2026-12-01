@@ -1,6 +1,7 @@
 <%# Who runs the event, above the registration: the organizer's banner strip, logo, name and place, a quiet link to
-    their page (/o/:handle, organizers module), then the circuit the event counts for, or that it counts for none
-    (circuits module). Their own name, logo and banner, else the person's. %>
+    their page (/o/:handle, organizers module), then the circuit the event counts for with the tier it is in now (from
+    enrolled, the registered players), or that it counts for none (circuits module). Their own name, logo and banner,
+    else the person's. %>
 <% organizer = event.event_organizer %>
 <% handle = organizer.user&.handle %>
 <% page = handle && Features.on?(:organizers) && !organizer.suspended? %>
@@ -36,6 +37,9 @@
       <% if event.circuit %>
         <%= icon("trophy", class: "me-1") %><%= t("play.events.circuit") %>:
         <%= link_to event.circuit.name, circuit_path(event.circuit, locale: params[:locale]), class: "text-ink hover:underline" %>
+        <% if (tier = circuit_event_tier(event.circuit.rules, enrolled)) %>
+          <span class="tier-word ms-1.5" data-tone="<%= tier[:tone] %>" data-ticket-tier><%= tier[:name] %></span>
+        <% end %>
       <% else %>
         <%= t("play.events.no_circuit") %>
       <% end %>

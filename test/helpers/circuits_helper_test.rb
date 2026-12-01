@@ -28,6 +28,18 @@ class CircuitsHelperTest < ActionView::TestCase
     assert_equal ["2 points for playing without a place", "every result counts"], circuit_rules_pills(rules)
   end
 
+  test "an event's tier follows its registered players; a fixed table or a single tier has none" do
+    rules = Circuits::Rules.new(Circuits::Rules::DEFAULT)
+
+    assert_equal({ name: "Bronze", tone: "bronze" }, circuit_event_tier(rules, 24))
+    assert_equal({ name: "Silver", tone: "silver" }, circuit_event_tier(rules, 25))
+    assert_equal({ name: "Gold", tone: "gold" }, circuit_event_tier(rules, 64))
+
+    fixed = Circuits::Rules.new(Circuits::Rules::DEFAULT.merge("mode" => "fixed",
+                                                               "tiers" => [Circuits::Rules.default_fixed_tier]))
+    assert_nil circuit_event_tier(fixed, 64)
+  end
+
   test "places are shared only when points, best result and events counted are all equal" do
     rows =
       [[300, 100, 3], [200, 100, 2], [200, 100, 2], [100, 50, 2], [100, 60, 1]].map do |points, best, counted|

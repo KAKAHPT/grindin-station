@@ -99,7 +99,9 @@
   </span>
 </div>
 <% if listed.any? %>
-  <%= render "shared/ticket_grid", events: listed, enrolled: @enrolled %>
+  <% rules = @circuit.rules %>
+  <% tiers = listed.index_by(&:id).transform_values { |event| circuit_event_tier(rules, @enrolled.fetch(event.id, 0)) }.compact %>
+  <%= render "shared/ticket_grid", events: listed, enrolled: @enrolled, tiers: tiers %>
 <% else %>
   <p class="col-span-full card px-4 py-8 text-center text-[13px] text-muted"><%= t(@past ? "lists.empty_past" : "lists.circuits.no_upcoming_events") %></p>
 <% end %>

@@ -3524,6 +3524,20 @@
     background: linear-gradient(180deg, rgb(17 19 21 / 0.05), rgb(27 30 34 / 0.1) 55%, var(--color-surface));
   }
 
+  /* The circuit tier an event is in now (circuit pages, event page): just the word, in the tier's tint. */
+  .tier-word {
+    font: 700 11px var(--font-display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #c9d1da;
+  }
+
+  .tier-word[data-tone="bronze"] { color: #d39a68; }
+  .tier-word[data-tone="silver"] { color: #c9d1da; }
+  .tier-word[data-tone="gold"] { color: #e5c062; }
+  .tier-word[data-tone="platinum"] { color: #d8e7f3; }
+
   .lp-evr-date {
     position: absolute;
     right: 12px;

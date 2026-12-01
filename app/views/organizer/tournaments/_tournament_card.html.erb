@@ -1,12 +1,18 @@
 <%# A "My tournaments" card: the cover behind the whole card (darkened towards the text), name,
-    date · place · enrolled, one Edit button into the roster, where the event is run, and the state chip. Local: tournament. %>
+    date · place · enrolled, one Edit button into the roster, where the event is run, and the state chip. Locals: tournament,
+    tier (optional, circuit page: { name:, tone: } of the circuit tier it is in now, after the name). %>
 <article class="card evc" data-tournament-card id="<%= dom_id(tournament, :card) %>">
   <% if tournament.cover.attached? %>
     <div class="evc-ban" style="background-image: url('<%= tournament.cover.representable? ? ticket_banner(tournament, size: 960) : rails_blob_path(tournament.cover, only_path: true) %>')" aria-hidden="true"></div>
   <% end %>
   <div class="evc-shade" aria-hidden="true"></div>
   <div class="evc-in">
-    <%= link_to tournament.name, organizer_tournament_path(tournament), class: "min-w-0 truncate font-display text-[15px] font-semibold text-ink hover:underline" %>
+    <span class="flex items-baseline gap-2 min-w-0">
+      <%= link_to tournament.name, organizer_tournament_path(tournament), class: "min-w-0 truncate font-display text-[15px] font-semibold text-ink hover:underline" %>
+      <% if (tier = local_assigns[:tier]) %>
+        <span class="tier-word shrink-0" data-tone="<%= tier[:tone] %>" data-ticket-tier><%= tier[:name] %></span>
+      <% end %>
+    </span>
     <span class="text-[12px] text-muted">
       <%= [tournament_short_date(tournament), tournament.address.presence,
            t("organizer.tournaments.enrolled", count: tournament.event_participants_count)].compact.join(" · ") %>

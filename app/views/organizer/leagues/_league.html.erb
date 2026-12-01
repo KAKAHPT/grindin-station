@@ -1,6 +1,11 @@
 <%= link_to [:organizer, league], class: "card block px-4 py-3.5 transition-colors hover:border-line-strong" do %>
   <div class="flex items-center justify-between gap-3">
-    <h3 class="min-w-0 truncate font-display text-[15px] font-semibold text-ink"><%= league.name %></h3>
+    <span class="flex items-baseline gap-2 min-w-0">
+      <h3 class="min-w-0 truncate font-display text-[15px] font-semibold text-ink"><%= league.name %></h3>
+      <% if (tier = local_assigns[:tier]) %>
+        <span class="tier-word shrink-0" data-tone="<%= tier[:tone] %>" data-ticket-tier><%= tier[:name] %></span>
+      <% end %>
+    </span>
     <%= organizer_state_word(league.state, event_state_label(league, nil)) %>
   </div>
   <p class="mt-1.5 text-[12px] text-muted">

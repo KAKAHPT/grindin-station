@@ -46,6 +46,8 @@ module Organizer
       assert_select "[data-circuit-tier-card][data-tone=gold]", text: /40 or more players/
       assert_select "[data-circuit-tier-card][data-tone=gold] .tier-step", text: "200"
       assert_select "[data-circuit-points-chart] span", text: "the best 3 results count"
+      assert_select "##{ActionView::RecordIdentifier.dom_id(@event, :card)} [data-ticket-tier][data-tone=silver]",
+                    text: "Silver" # 30 registered: the Silver tier
     end
 
     test "a fixed table shows one card for every event" do
