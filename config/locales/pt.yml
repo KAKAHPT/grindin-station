@@ -1499,6 +1499,7 @@ pt:
       one: "%{count} evento"
       other: "%{count} eventos"
   profiles:
+    organizer_page: "Perfil de organizador"
     description: "%{name} no Grindin Station: eventos e resultados."
     sign_in: "Entrar"
     follow: "Seguir"
