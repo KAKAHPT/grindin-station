@@ -82,6 +82,22 @@ class CloseRoundAndCutTest < ApplicationSystemTestCase
     assert_equal [seated.first.id], advances.pluck(:event_participant_id)
   end
 
+  # Every action here redirects to the same page, which Turbo morphs: the notice element is reused, and its
+  # timer used to keep counting from the first notice, so a later one could leave the moment it appeared.
+  test "a notice that replaces another by morph stays its full time" do
+    sign_in_as(users(:organizer_user))
+    visit organizer_tournament_round_path(@tournament, @round)
+    first, second = @round.pods.order(:number).first(2)
+
+    mark_winner(first, seat: 1)
+    shown_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    sleep 3
+    mark_winner(second, seat: 1)
+
+    sleep [shown_at + 5.5 - Process.clock_gettime(Process::CLOCK_MONOTONIC), 0].max # past the first notice's time
+    assert_selector "#flash-notice", text: I18n.t("flash.notice.result_submitted"), wait: 0
+  end
+
   private
 
   def pod_card(pod)
