@@ -1,0 +1,105 @@
+name: Deploy staging
+
+# The test site (staging.grindin.cedhpt.com, config/deploy.staging.yml): deploys after the whole CI workflow finished
+# green on a push to main. The real site deploys from the production branch instead (deploy.yml).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+# One staging deploy at a time; a queued one waits. Not shared with deploy.yml: a pending staging run must never
+# replace a pending real-site run (GitHub keeps one pending run per group). Kamal locks each service separately.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  # Until the staging secrets exist the deploy is skipped (not failed), as for the real site.
+  preflight:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.secrets.outputs.ready }}
+    env:
+      GS_VPS_HOST: ${{ secrets.GS_VPS_HOST }}
+      GS_DOMAIN: ${{ secrets.GS_DOMAIN }}
+      SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
+      POSTGRES_STAGING_PASSWORD: ${{ secrets.POSTGRES_STAGING_PASSWORD }}
+      STAGING_PASSWORD: ${{ secrets.STAGING_PASSWORD }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+    steps:
+      - name: Check required secrets
+        id: secrets
+        run: |
+          missing=()
+          for name in GS_VPS_HOST GS_DOMAIN SECRET_KEY_BASE POSTGRES_STAGING_PASSWORD STAGING_PASSWORD SSH_PRIVATE_KEY SSH_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then missing+=("$name"); fi
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::warning::No staging deploy: missing secrets ${missing[*]} (environment staging)"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "All required secrets are set."
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: preflight
+    if: needs.preflight.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 30
+
+    env:
+      GS_VPS_HOST: ${{ secrets.GS_VPS_HOST }}
+      GS_DOMAIN: ${{ secrets.GS_DOMAIN }}
+      SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
+      POSTGRES_STAGING_PASSWORD: ${{ secrets.POSTGRES_STAGING_PASSWORD }}
+      STAGING_PASSWORD: ${{ secrets.STAGING_PASSWORD }}
+      SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+
+    steps:
+      - name: Checkout the commit CI tested
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Set up SSH agent
+        uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      # The host key is pinned in SSH_KNOWN_HOSTS, never scanned at deploy time.
+      - name: Trust the VPS host key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploy with Kamal
+        env:
+          KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: bin/kamal deploy -c config/deploy.staging.yml

@@ -11,6 +11,7 @@
     <%= javascript_importmap_tags %>
   </head>
   <body class="min-h-screen bg-ground text-ink font-body antialiased">
+    <%= render "shared/staging_strip" if Staging.on? %>
     <%= render "shared/topbar" %>
 
     <%# Flashes as small toasts in the top-right corner: a check for notices, a cross for alerts. A notice leaves

@@ -19,6 +19,7 @@
   </head>
   <%# The grey card mosaic, still and very faint, behind the page (.mosaic-bg). %>
   <%= tag.body class: "mosaic-bg bg-ground text-ink font-body antialiased", style: mosaic_style do %>
+    <%= render "shared/staging_strip" if Staging.on? %>
     <%= render "shared/topbar", modal_sign_in: true %>
     <% if flash.present? %>
       <% flash.keys.each do |key| %>
