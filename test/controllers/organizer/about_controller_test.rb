@@ -34,8 +34,9 @@ module Organizer
       assert_select "[data-organizer-header][data-organizer-banner]"
       assert_select "[data-organizer-location]", text: /Lisboa, Portugal/
       assert_select "[data-organizer-description]", text: /cEDH in Lisbon since 2022/
-      assert_select "[data-organizer-links] a[data-organizer-link=website][href='https://cedhpt.com']", text: "Website"
-      assert_select "[data-organizer-links] a[data-organizer-link=discord]", text: "Discord"
+      assert_select "[data-organizer-links] a[data-organizer-link=website][href='https://cedhpt.com'][aria-label=Website]"
+      assert_select "[data-organizer-links] a[data-organizer-link=website] svg use[href$='#globe']"
+      assert_select "[data-organizer-links] a[data-organizer-link=discord][title=Discord] svg use[href$='#discord']"
       assert_select "[data-organizer-links] a[data-organizer-link=x]", count: 0
       assert_select "[data-upcoming-event].lp-evr-lg", count: 0
 

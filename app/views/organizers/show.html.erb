@@ -47,7 +47,13 @@
     <% if @organizer.link_list.any? %>
       <div class="mt-3 flex flex-wrap gap-2" data-organizer-links>
         <% @organizer.link_list.each do |key, url| %>
-          <%= link_to EventOrganizer::LINK_LABELS.fetch(key), url, target: "_blank", rel: "noopener nofollow", class: button_classes(:secondary, size: :xs), data: { organizer_link: key } %>
+          <%# The network's logo, its name for screen readers and on hover. %>
+          <% label = EventOrganizer::LINK_LABELS.fetch(key) %>
+          <%= link_to url, target: "_blank", rel: "noopener nofollow", title: label, "aria-label": label,
+                      class: "inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface-raised text-[17px] text-muted transition-colors hover:border-line-strong hover:text-ink",
+                      data: { organizer_link: key } do %>
+            <%= icon(EventOrganizer::LINK_ICONS.fetch(key)) %>
+          <% end %>
         <% end %>
       </div>
     <% end %>
