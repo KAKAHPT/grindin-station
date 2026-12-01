@@ -1,13 +1,12 @@
 # frozen_string_literal: true
 
 module Circuits
-  # Background job to update circuit standings after an event finishes.
-  # Calculates points based on each player's final position.
+  # After an event of the circuit finishes (again): rebuild the whole circuit's standings from its rules.
   class UpdateStandingsJob < ApplicationJob
     queue_as :default
 
-    def perform(circuit, event)
-      Circuits::CalculatePoints.new(circuit, event).award_points!
+    def perform(circuit, _event = nil)
+      Circuits::RebuildStandings.call(circuit)
     end
   end
 end

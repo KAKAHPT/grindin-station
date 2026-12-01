@@ -103,6 +103,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   after_update :perform_state_based_actions, if: -> { state_previously_changed? }
   after_save :geocode_address, if: -> { address_previously_changed? }
+  after_commit :rebuild_circuit_standings, if: -> { saved_change_to_circuit_id? && try(:finished?) }
 
   # read_attribute: a record loaded against a schema without the column (or a stale schema cache) would otherwise
   # fall through to Kernel#format and raise "too few arguments".
@@ -302,6 +303,13 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def slugs_starting_with(base)
     Event.where(slug: base).or(Event.where("slug LIKE ?", "#{Event.sanitize_sql_like(base)}-%")).pluck(:slug).to_set
+  end
+
+  # A finished event that joins or leaves a circuit changes both circuits' standings.
+  def rebuild_circuit_standings
+    Circuit.where(id: saved_change_to_circuit_id.compact).find_each do |circuit|
+      Circuits::RebuildStandings.call(circuit)
+    end
   end
 
   # An organizer can only put their events in their own circuits.
