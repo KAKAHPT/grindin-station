@@ -49,6 +49,9 @@ class EventOrganizer < ApplicationRecord
   LINKS = %w[website instagram discord youtube twitch x].freeze
   LINK_LABELS = { "website" => "Website", "instagram" => "Instagram", "discord" => "Discord", "youtube" => "YouTube",
                   "twitch" => "Twitch", "x" => "X" }.freeze
+  # The sprite icon shown for each link (app/assets/images/icons.svg).
+  LINK_ICONS = { "website" => "globe", "instagram" => "instagram", "discord" => "discord", "youtube" => "youtube",
+                 "twitch" => "twitch", "x" => "x-logo" }.freeze
 
   validates :description, length: { maximum: 2000 }
   validates :location, length: { maximum: 80 }
