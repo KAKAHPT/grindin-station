@@ -12,7 +12,9 @@
 <section class="card col-span-full circuit-hero <%= "circuit-hero-banner" if banner %>" data-organizer-header
          <% if banner %>style="background-image: url('<%= url_for(cover.variant(:wide)) %>')" data-organizer-banner<% end %>>
   <div class="circuit-hero-in">
-    <div class="flex items-end gap-4">
+    <%# Phones: Follow, the counts and @handle wrap to their own row under the name (on one row they squeezed the name
+        to nothing and the counts over the event count). %>
+    <div class="flex flex-wrap items-end gap-x-4 gap-y-3">
       <% if picture&.attached? %>
         <%= image_tag url_for(picture.variant(:thumb)), alt: "", width: 64, height: 64, class: "size-16 shrink-0 rounded-full object-cover border border-line", data: { organizer_logo: true } %>
       <% else %>
@@ -21,13 +23,13 @@
       <% end %>
       <div class="min-w-0 flex-1">
         <p class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted"><%= t("organizers.title") %></p>
-        <h1 class="font-display text-3xl font-semibold truncate"><%= @organizer.name %></h1>
+        <h1 class="font-display text-2xl font-semibold break-words sm:truncate sm:text-3xl"><%= @organizer.name %></h1>
         <p class="text-[13px] text-muted" data-organizer-count>
           <% if @organizer.location.present? %><span data-organizer-location><%= icon("map-pin", class: "me-1") %><%= @organizer.location %></span> · <% end %>
           <%= t("organizers.events_count", count: @events_count) %>
         </p>
       </div>
-      <div class="flex shrink-0 items-center gap-2">
+      <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto" data-organizer-actions>
         <%= render "shared/follow_button", user: @user %>
         <% if @user.profile_visible_to?(current_user) %>
           <%= link_to "@#{@user.handle}", profile_path(@user.handle, locale: url_locale), class: button_classes(:secondary, size: :xs), data: { organizer_player: true } %>
