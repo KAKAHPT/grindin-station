@@ -416,7 +416,7 @@ en:
         name: "Name"
         email_address: "E-mail"
         handle: "Handle"
-        country: "Country (2-letter code)"
+        country: "Country"
         bio: "Bio"
         team: "Team"
         visibility: "Profile visibility"

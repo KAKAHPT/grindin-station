@@ -416,7 +416,7 @@ pt:
         name: "Nome"
         email_address: "E-mail"
         handle: "Identificador"
-        country: "País (código de 2 letras)"
+        country: "País"
         bio: "Bio"
         team: "Equipa"
         visibility: "Visibilidade do perfil"
