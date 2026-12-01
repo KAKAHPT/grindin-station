@@ -1,24 +1,27 @@
 <%# Organizer page: a banner hero (avatar or initials, name, location, description, links, link to their player
     profile when it is visible) and their public events as compact tickets: current or upcoming first, then the past ones. %>
-<% content_for :title, "#{@user.display_name} · #{t("organizers.title")}" %>
+<% content_for :title, "#{@organizer.name} · #{t("organizers.title")}" %>
 <% content_for :description, t("organizers.lead") %>
 <% url_locale = params[:locale] %>
 
-<% banner = @user.banner.attached? %>
-<%# Hero: the banner behind the organizer's avatar, name, location, description and links. %>
+<%# The organizer's own name, logo and banner, else the person's (EventOrganizer#name, #picture, #cover). %>
+<% cover = @organizer.cover %>
+<% banner = cover&.attached? %>
+<% picture = @organizer.picture %>
+<%# Hero: the banner behind the organizer's logo, name, location, description and links. %>
 <section class="card col-span-full circuit-hero <%= "circuit-hero-banner" if banner %>" data-organizer-header
-         <% if banner %>style="background-image: url('<%= url_for(@user.banner.variant(:wide)) %>')" data-organizer-banner<% end %>>
+         <% if banner %>style="background-image: url('<%= url_for(cover.variant(:wide)) %>')" data-organizer-banner<% end %>>
   <div class="circuit-hero-in">
     <div class="flex items-end gap-4">
-      <% if @user.avatar.attached? %>
-        <%= image_tag url_for(@user.avatar.variant(:thumb)), alt: "", width: 64, height: 64, class: "size-16 shrink-0 rounded-full object-cover border border-line" %>
+      <% if picture&.attached? %>
+        <%= image_tag url_for(picture.variant(:thumb)), alt: "", width: 64, height: 64, class: "size-16 shrink-0 rounded-full object-cover border border-line", data: { organizer_logo: true } %>
       <% else %>
         <span data-profile-initials aria-hidden="true"
-              class="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-xl font-semibold text-muted"><%= profile_initials(@user) %></span>
+              class="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-xl font-semibold text-muted"><%= @organizer.initials %></span>
       <% end %>
       <div class="min-w-0 flex-1">
         <p class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted"><%= t("organizers.title") %></p>
-        <h1 class="font-display text-3xl font-semibold truncate"><%= @user.display_name %></h1>
+        <h1 class="font-display text-3xl font-semibold truncate"><%= @organizer.name %></h1>
         <p class="text-[13px] text-muted" data-organizer-count>
           <% if @organizer.location.present? %><span data-organizer-location><%= icon("map-pin", class: "me-1") %><%= @organizer.location %></span> · <% end %>
           <%= t("organizers.events_count", count: @events_count) %>

@@ -16,13 +16,31 @@
       </div>
     <% end %>
 
-    <h2 class="form-section"><%= t("organizer.about.banner") %></h2>
-    <% if current_user.banner.attached? && current_user.banner.blob.persisted? %>
-      <%= image_tag current_user.banner.variant(:card), alt: "", class: "mb-2 h-28 w-full rounded-lg object-cover border border-line" %>
+    <%# Name, logo and banner of the organizer itself; each left blank shows the person's (EventOrganizer#name,
+        #picture, #cover). A file field left empty keeps the image already there. %>
+    <div class="field">
+      <%= f.label :name %>
+      <%= f.text_field :name, value: @organizer[:name], placeholder: current_user.name, maxlength: EventOrganizer::NAME_MAX, class: "field-input" %>
+      <p class="form-help"><%= t("organizer.about.name_help") %></p>
+    </div>
+
+    <h2 class="form-section"><%= t("organizer.about.logo") %></h2>
+    <% if @organizer.logo.attached? && @organizer.logo.blob.persisted? %>
+      <%= image_tag @organizer.logo.variant(:thumb), alt: "", width: 64, height: 64, class: "mb-2 size-16 rounded-lg object-cover border border-line", data: { about_logo: true } %>
     <% end %>
     <div class="field">
-      <%= label_tag "user_banner", t("organizer.about.banner_file") %>
-      <%= render "shared/file_field", input: file_field_tag("user[banner]", accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
+      <%= f.label :logo, t("organizer.about.logo_file") %>
+      <%= render "shared/file_field", input: f.file_field(:logo, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
+      <p class="form-help"><%= t("organizer.about.logo_help") %></p>
+    </div>
+
+    <h2 class="form-section"><%= t("organizer.about.banner") %></h2>
+    <% if @organizer.banner.attached? && @organizer.banner.blob.persisted? %>
+      <%= image_tag @organizer.banner.variant(:card), alt: "", class: "mb-2 h-28 w-full rounded-lg object-cover border border-line" %>
+    <% end %>
+    <div class="field">
+      <%= f.label :banner, t("organizer.about.banner_file") %>
+      <%= render "shared/file_field", input: f.file_field(:banner, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
       <p class="form-help"><%= t("accounts.show.banner_hint") %></p>
     </div>
 

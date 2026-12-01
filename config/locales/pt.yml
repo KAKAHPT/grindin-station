@@ -354,6 +354,12 @@ pt:
               not_yours: "não é um evento que jogaste ou organizas"
         event_organizer:
           attributes:
+            logo:
+              content_type: "tem de ser uma imagem JPEG, PNG ou WebP"
+              too_big: "tem de ter 2 MB ou menos"
+            banner:
+              content_type: "tem de ser uma imagem JPEG, PNG ou WebP"
+              too_big: "tem de ter 4 MB ou menos"
             links:
               invalid_url: "%{label} tem de ser um endereço completo a começar por http:// ou https://"
         circuit:
@@ -400,6 +406,10 @@ pt:
               locked: "não pode mudar depois de o torneio começar"
               too_big: "é maior do que o número de jogadores"
     attributes:
+      event_organizer:
+        name: "Nome do organizador"
+        logo: "Logótipo"
+        banner: "Banner"
       user:
         name: "Nome"
         email_address: "E-mail"
@@ -497,6 +507,10 @@ pt:
       title: "Pré-visualização"
       help: "A página pública como vai ficar com o que escreveste. Só fica gravado quando submeteres o formulário."
     about:
+      logo_help: "Fica melhor quadrado. JPEG, PNG ou WebP, até 2 MB. Sem logótipo, aparece a tua foto de jogador."
+      logo_file: "Imagem do logótipo"
+      logo: "Logótipo"
+      name_help: "Aparece na tua página de organizador, na lista de organizadores e em \"organizado por\". Deixa em branco para usar o teu nome de jogador."
       title: "Sobre"
       lead: "O que os jogadores veem na tua página de organizador: banner, onde estás, quem és e os teus links."
       view_page: "Ver a tua página"
