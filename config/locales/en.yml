@@ -354,6 +354,12 @@ en:
               not_yours: "is not one you played or organize"
         event_organizer:
           attributes:
+            logo:
+              content_type: "must be a JPEG, PNG or WebP image"
+              too_big: "must be 2 MB or smaller"
+            banner:
+              content_type: "must be a JPEG, PNG or WebP image"
+              too_big: "must be 4 MB or smaller"
             links:
               invalid_url: "%{label} must be a full address starting with http:// or https://"
         circuit:
@@ -402,6 +408,10 @@ en:
     attributes:
       circuit:
         accepts_requests: "Accepts requests from other organizers"
+      event_organizer:
+        name: "Organizer name"
+        logo: "Logo"
+        banner: "Banner"
       user:
         name: "Name"
         email_address: "E-mail"
@@ -522,6 +532,10 @@ en:
       title: "Live preview"
       help: "The public page as it will look with what you typed. Saved when you submit the form."
     about:
+      logo_help: "Square works best. JPEG, PNG or WebP, up to 2 MB. Without one, your player photo shows."
+      logo_file: "Logo image"
+      logo: "Logo"
+      name_help: "Shown on your organizer page, the organizers list and \"organized by\". Leave blank to use your player name."
       title: "About"
       lead: "What players see on your organizer page: banner, where you are, who you are and your links."
       view_page: "View your page"

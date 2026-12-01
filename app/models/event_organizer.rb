@@ -6,9 +6,34 @@ class EventOrganizer < ApplicationRecord
   has_many :events, dependent: :destroy
   has_many :circuits, dependent: :destroy
 
-  delegate :name, to: :user
+  NAME_MAX = 80
+
+  # The organizer's own picture and banner (Organizer profile editor); blank falls back to the person's (#picture,
+  # #cover). Same types and sizes as the account's.
+  has_one_attached :logo do |attachable|
+    attachable.variant :thumb, resize_to_fill: [96, 96]
+    attachable.variant :profile, resize_to_fill: [256, 256]
+  end
+  has_one_attached :banner do |attachable|
+    attachable.variant :card, resize_to_fill: [800, 300]
+    attachable.variant :wide, resize_to_fill: [1600, 400]
+  end
+
+  normalizes :name, with: ->(name) { name.strip.presence }
+  validates :name, length: { maximum: NAME_MAX }
+  validate :images_type_and_size
 
   scope :suspended, -> { where.not(suspended_at: nil) }
+
+  # The organizer's own name ("Coimbra Cup"), else the person's.
+  def name = self[:name] || user&.name
+
+  # The logo, else the person's photo; the banner, else the banner on the person's account.
+  def picture = logo.attached? ? logo : user&.avatar
+  def cover = banner.attached? ? banner : user&.banner
+
+  # "CC" for "Coimbra Cup".
+  def initials = name.to_s.split.first(2).pluck(0).join.upcase
 
   # Suspended by an admin: the user loses organizer access and the events not yet finished leave the public site.
   def suspended? = suspended_at.present?
@@ -50,5 +75,16 @@ class EventOrganizer < ApplicationRecord
     uri.is_a?(URI::HTTP) && uri.host.present?
   rescue URI::InvalidURIError
     false
+  end
+
+  # Only a file just uploaded is checked (those already stored passed this check), so a save reads no blobs.
+  def images_type_and_size
+    { logo: User::AVATAR_MAX_SIZE, banner: User::BANNER_MAX_SIZE }.each do |field, max|
+      blob = attachment_changes[field.to_s].try(:blob)
+      next unless blob
+
+      errors.add(field, :content_type) unless User::AVATAR_TYPES.include?(blob.content_type)
+      errors.add(field, :too_big) if blob.byte_size > max
+    end
   end
 end

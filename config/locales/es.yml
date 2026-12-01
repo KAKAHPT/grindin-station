@@ -354,6 +354,12 @@ es:
               not_yours: "no es un evento que jugaste u organizas"
         event_organizer:
           attributes:
+            logo:
+              content_type: "debe ser una imagen JPEG, PNG o WebP"
+              too_big: "debe tener 2 MB o menos"
+            banner:
+              content_type: "debe ser una imagen JPEG, PNG o WebP"
+              too_big: "debe tener 4 MB o menos"
             links:
               invalid_url: "%{label} debe ser una dirección completa que empiece por http:// o https://"
         circuit:
@@ -402,6 +408,10 @@ es:
     attributes:
       circuit:
         accepts_requests: "Acepta solicitudes de otros organizadores"
+      event_organizer:
+        name: "Nombre del organizador"
+        logo: "Logotipo"
+        banner: "Banner"
       user:
         name: "Nombre"
         email_address: "Correo electrónico"
@@ -522,6 +532,10 @@ es:
       title: "Vista previa"
       help: "La página pública tal como quedará con lo que escribiste. Solo se guarda al enviar el formulario."
     about:
+      logo_help: "Mejor cuadrado. JPEG, PNG o WebP, hasta 2 MB. Sin logotipo, aparece tu foto de jugador."
+      logo_file: "Imagen del logotipo"
+      logo: "Logotipo"
+      name_help: "Aparece en tu página de organizador, en la lista de organizadores y en \"organizado por\". Déjalo en blanco para usar tu nombre de jugador."
       title: "Acerca de"
       lead: "Lo que los jugadores ven en tu página de organizador: banner, dónde estás, quién eres y tus enlaces."
       view_page: "Ver tu página"

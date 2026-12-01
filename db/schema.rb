@@ -162,6 +162,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_200000) do
     t.string "location"
     t.jsonb "links", default: {}, null: false
     t.datetime "suspended_at"
+    t.string "name"
     t.index ["user_id"], name: "index_event_organizers_on_user_id"
   end
 
