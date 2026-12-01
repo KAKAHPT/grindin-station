@@ -31,7 +31,7 @@ class ErrorRecoveryTest < ApplicationSystemTestCase
 
     visit organizer_tournaments_path
     find("[data-create-menu] summary").click
-    click_link "New tournament"
+    within("[data-create-menu]") { click_link "New tournament" }
 
     # Submit form with missing required fields
     fill_in "Start time", with: Time.zone.now.tomorrow.change(sec: 0)
