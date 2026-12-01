@@ -12,7 +12,7 @@ module Features
     # An unknown name raises, so a typo cannot read as "off".
     def on?(name) = settings.fetch(name)
 
-    def settings = @settings ||= read(Rails.env)
+    def settings = @settings ||= read(Staging.on? ? "staging" : Rails.env)
 
     # What production runs with.
     def launch = read("production")
