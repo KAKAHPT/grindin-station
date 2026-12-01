@@ -2191,3 +2191,5 @@ es:
     cut_tables: "%{round}: mesas"
     registered: "Inscritos"
     table: "Mesa %{n}"
+  staging:
+    strip: "SITIO DE PRUEBA · datos ficticios · no es el Grindin Station real"

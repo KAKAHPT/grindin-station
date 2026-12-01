@@ -41,4 +41,22 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_not User.find_by!(email_address: "sneaky@example.com").admin?
   end
+  test "on the test site a sign-up is confirmed and signed in at once, with no mail" do
+    previous = %w[GS_STAGING STAGING_PASSWORD].index_with { |key| ENV.fetch(key, nil) }
+    ENV["GS_STAGING"] = "1"
+    ENV["STAGING_PASSWORD"] = "correct-horse-staple"
+    gate = ActionController::HttpAuthentication::Basic.encode_credentials(Staging::USER, "correct-horse-staple")
+
+    assert_no_emails do
+      post registrations_path, headers: { "HTTP_AUTHORIZATION" => gate },
+                               params: { user: { name: "Tester", email_address: "tester@example.com",
+                                                 password: "eightch8", password_confirmation: "eightch8" } }
+    end
+    assert_redirected_to root_path
+    user = User.find_by!(email_address: "tester@example.com")
+    assert_predicate user, :confirmed?
+    assert_equal 1, user.sessions.count
+  ensure
+    previous&.each { |key, value| ENV[key] = value }
+  end
 end

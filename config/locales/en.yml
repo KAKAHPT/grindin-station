@@ -2191,3 +2191,5 @@ en:
     cut_tables: "%{round}: tables"
     registered: "Registered"
     table: "Table %{n}"
+  staging:
+    strip: "TEST SITE · fictional data · not the real Grindin Station"
