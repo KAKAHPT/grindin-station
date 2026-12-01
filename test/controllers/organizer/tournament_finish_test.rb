@@ -108,6 +108,18 @@ module Organizer
       assert_equal (1..4).to_a, @t.event_participants.pluck(:final_position).sort
     end
 
+    test "reopen takes the event's points out of its circuit until it finishes again" do
+      @t.update_column(:circuit_id, circuits(:standard_circuit).id) # rubocop:disable Rails/SkipsModelValidations
+      final = finish_with_final
+      assert_predicate circuits(:standard_circuit).circuit_standings, :any?
+
+      patch reopen_organizer_tournament_path(@t)
+      assert_equal 0, circuits(:standard_circuit).circuit_standings.count
+
+      patch organizer_tournament_round_path(@t, final), params: { round: { action: :close } }
+      assert_equal 4, circuits(:standard_circuit).circuit_standings.count
+    end
+
     test "a finished tournament offers Reopen to the organizer and the judge, not the scorekeeper" do
       finish_with_final
       get organizer_tournament_path(@t)

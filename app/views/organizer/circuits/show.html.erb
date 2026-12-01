@@ -28,7 +28,9 @@
   <p class="col-span-full card px-4 py-6 text-center text-[13px] text-muted"><%= t("organizer.circuits.no_events") %></p>
 <% end %>
 
-<section class="col-span-full card overflow-clip">
+<%= render "organizer/circuits/points", circuit: @circuit, finished_events: @finished_events %>
+
+<section class="col-span-full card overflow-clip" data-circuit-standings>
   <h2 class="card-title"><%= t("organizer.circuits.standings") %></h2>
   <% if @circuit.circuit_standings.any? %>
     <table class="ctable">
@@ -41,12 +43,14 @@
         </tr>
       </thead>
       <tbody>
-        <% @circuit.circuit_standings.sort_by { |standing| -standing.points }.each_with_index do |standing, idx| %>
+        <% standings = @circuit.circuit_standings.sort_by { |row| [-row.points, -row.best_result, -row.events_counted] } %>
+        <% places = circuit_places(standings) %>
+        <% standings.each_with_index do |standing, idx| %>
           <tr>
-            <td class="text-muted tabular"><%= idx + 1 %></td>
+            <td class="text-muted tabular"><%= places[idx] %></td>
             <td class="font-semibold"><%= standing.player.name %></td>
             <td class="r font-display font-semibold text-accent tabular"><%= number_with_precision(standing.points, precision: 2, strip_insignificant_zeros: true) %></td>
-            <td class="r tabular"><%= standing.events_count %></td>
+            <td class="r tabular"><%= circuit_events(standing) %></td>
           </tr>
         <% end %>
       </tbody>

@@ -98,6 +98,8 @@ module Organizer
       end
       Audit.record(:event_state_changed, subject: @tournament, event: @tournament, from: "finished", to: state.to_s)
       Rankings::RebuildJob.schedule!
+      # A reopened event is not finished: its points leave the circuit until it finishes again.
+      Circuits::UpdateStandingsJob.perform_now(@tournament.circuit) if @tournament.circuit
       redirect_to [:organizer, @tournament, last.becomes(Round)], notice: t("flash.notice.tournament_reopened")
     end
 

@@ -1186,6 +1186,26 @@
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
   }
 
+  /* A seg made of radio buttons (a form choice, e.g. the circuit's points mode): the checked one looks like seg-on. */
+  .seg label > span {
+    display: block;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font: 600 12px var(--font-display);
+    color: var(--color-muted);
+    cursor: pointer;
+  }
+
+  .seg input:checked + span {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+
+  .seg input:focus-visible + span {
+    outline: 2px solid var(--color-accent);
+  }
+
   /* Organizer pages: the same lighter greys as the public event cards (owner 2026-11-29), so boxes, lines and small
      print read better. The tokens are redefined for everything inside. */
   .org-soft {

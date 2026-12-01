@@ -16,7 +16,7 @@ class AuditEvent < ApplicationRecord
     error_resolved data_exported
     organizer_approved organizer_declined organizer_revoked organizer_suspended organizer_restored
     account_blocked account_unblocked account_deleted_by_admin
-    post_removed post_kept feed_paused module_switched
+    post_removed post_kept feed_paused module_switched circuit_rules_changed
   ].freeze
 
   belongs_to :actor_user, class_name: "User", optional: true

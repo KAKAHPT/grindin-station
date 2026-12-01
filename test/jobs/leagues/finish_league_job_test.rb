@@ -16,6 +16,7 @@ module Leagues
 
     test "triggers circuit standings update when league has circuit" do
       @league.update!(circuit: circuits(:standard_circuit))
+      @league.update_column(:state, League.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
       @league.event_participants.each_with_index do |ep, i|
         ep.update!(final_position: i + 1)
       end
@@ -25,7 +26,7 @@ module Leagues
 
       standing = circuits(:standard_circuit).circuit_standings.find_by(player: @league.event_participants.first.player)
       assert_not_nil standing
-      assert_equal 4.0, standing.points # 4 participants, position 1 = 4 points
+      assert_equal 1000.0, standing.points # cEDH PT defaults: the league's winner, no cut played
     end
 
     test "does not trigger circuit update when league has no circuit" do

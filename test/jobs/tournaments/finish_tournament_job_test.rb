@@ -60,13 +60,15 @@ module Tournaments
     test "circuit points are awarded from the final positions" do
       tournament, final = top_four_played_to_the_end
       circuit = circuits(:standard_circuit)
-      tournament.update_column(:circuit_id, circuit.id) # rubocop:disable Rails/SkipsModelValidations
+      tournament.update_columns(circuit_id: circuit.id, state: Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
       winner = final.seatings.find_by!(order: 2).event_participant
 
       Tournaments::FinishTournamentJob.perform_now(tournament.reload)
 
+      # cEDH PT defaults, 16 players = Bronze: the winner 1000, the rest of the final 50, everyone else 1.
       assert_equal 16, circuit.circuit_standings.count
-      assert_in_delta 16.0, circuit.circuit_standings.find_by!(player: winner.player).points
+      assert_in_delta 1000.0, circuit.circuit_standings.find_by!(player: winner.player).points
+      assert_equal 1000 + (3 * 50) + 12, circuit.circuit_standings.sum(:points).to_i
     end
 
     private
