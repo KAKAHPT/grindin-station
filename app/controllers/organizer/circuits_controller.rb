@@ -7,7 +7,7 @@ module Organizer
     require_organizer
 
     def index
-      @circuits = Circuit.for_organizer(current_organizer).preload(:events, event_organizer: :user).page(params[:page])
+      @circuits = Circuit.for_organizer(current_organizer).for_cards.page(params[:page])
     end
 
     def show

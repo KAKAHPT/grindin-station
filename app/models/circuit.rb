@@ -3,6 +3,8 @@
 class Circuit < ApplicationRecord
   scope :for_organizer, ->(organizer) { where(event_organizer: organizer) }
   scope :featured, -> { where(featured: true) }
+  # What an organizer list card shows: the banner and the events (count and period).
+  scope :for_cards, -> { with_attached_banner.preload(:events) }
 
   has_many :events, dependent: :nullify
   has_many :tournaments, dependent: :nullify
@@ -21,6 +23,14 @@ class Circuit < ApplicationRecord
 
   def standings
     circuit_standings.ranked
+  end
+
+  # The period the circuit runs: from its first event's start to its last event's end (nil without dated events).
+  def period
+    dated = events.select(&:start_time)
+    return if dated.empty?
+
+    [dated.map(&:start_time).min, dated.map { |event| event.end_time || event.start_time }.max]
   end
 
   # "Add existing event": the organizer's own events not in this circuit yet (canceled ones left out).

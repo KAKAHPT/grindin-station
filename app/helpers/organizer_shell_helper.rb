@@ -82,6 +82,14 @@ module OrganizerShellHelper # rubocop:disable Metrics/ModuleLength
     tournament.date_tba ? "#{dates} (#{t('organizer.settings.date_tba_hidden')})" : dates
   end
 
+  # "22 Dec 2026 – 22 Mar 2027"; one date when both fall on the same day; nil without a start.
+  def date_span(from = nil, to = nil)
+    return unless from
+
+    first = l(from.to_date, format: "%-d %b %Y")
+    to.nil? || to.to_date == from.to_date ? first : "#{first} – #{l(to.to_date, format: '%-d %b %Y')}"
+  end
+
   def tournament_short_date(tournament)
     tournament.start_time && l(tournament.start_time, format: "%-d %b, %H:%M")
   end

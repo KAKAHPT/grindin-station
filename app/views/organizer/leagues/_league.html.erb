@@ -1,9 +1,19 @@
-<%= link_to [:organizer, league], class: "card block px-4 py-3.5 transition-colors hover:border-line-strong" do %>
-  <div class="flex items-center justify-between gap-3">
-    <h3 class="min-w-0 truncate font-display text-[15px] font-semibold text-ink"><%= league.name %></h3>
-    <%= organizer_state_word(league.state, event_state_label(league, nil)) %>
+<%# A "My leagues" card, laid out like the tournaments' (organizer/tournaments/_tournament_card): the cover behind the
+    whole card, name, the period it runs (start – end) · place · registered, Edit into the league's organizer page and the state. Local: league. %>
+<article class="card evc" data-league-card id="<%= dom_id(league, :card) %>">
+  <% if league.cover.attached? %>
+    <div class="evc-ban" style="background-image: url('<%= league.cover.representable? ? ticket_banner(league, size: 960) : rails_blob_path(league.cover, only_path: true) %>')" aria-hidden="true"></div>
+  <% end %>
+  <div class="evc-shade" aria-hidden="true"></div>
+  <div class="evc-in">
+    <%= link_to league.name, organizer_league_path(league), class: "min-w-0 truncate font-display text-[15px] font-semibold text-ink hover:underline" %>
+    <span class="text-[12px] text-muted">
+      <%= [date_span(league.start_time, league.end_time), league.address.presence,
+           t("organizer.tournaments.enrolled", count: league.event_participants_count)].compact.join(" · ") %>
+    </span>
+    <div class="mt-1 flex flex-wrap items-end justify-between gap-2">
+      <%= link_to t("organizer.tournaments.edit"), organizer_league_path(league), class: button_classes(:secondary, size: :sm) %>
+      <%= organizer_state_word(league.state, event_state_label(league, nil)) %>
+    </div>
   </div>
-  <p class="mt-1.5 text-[12px] text-muted">
-    <%= [league.start_time && l(league.start_time, format: "%-d %b %Y"), t("organizer.tournaments.enrolled", count: league.event_participants_count)].compact.join(" · ") %>
-  </p>
-<% end %>
+</article>
