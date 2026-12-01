@@ -43,14 +43,16 @@
         <section class="card p-4 self-start" data-dashboard-profile>
           <h2 class="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted"><%= icon("user-circle") %><%= t("organizer.dashboard.profile") %></h2>
           <div class="flex items-center gap-3">
-            <% if current_user.avatar.attached? %>
-              <%= image_tag url_for(current_user.avatar.variant(:thumb)), alt: "", width: 44, height: 44, class: "size-11 shrink-0 rounded-lg object-cover border border-line" %>
+            <% organizer = current_user.event_organizer %>
+            <% picture = organizer.picture %>
+            <% if picture&.attached? %>
+              <%= image_tag url_for(picture.variant(:thumb)), alt: "", width: 44, height: 44, class: "size-11 shrink-0 rounded-lg object-cover border border-line" %>
             <% else %>
-              <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-raised font-display text-[13px] font-semibold text-muted" aria-hidden="true"><%= profile_initials(current_user) %></span>
+              <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-raised font-display text-[13px] font-semibold text-muted" aria-hidden="true"><%= organizer.initials %></span>
             <% end %>
             <div class="min-w-0">
-              <div class="truncate font-semibold text-ink"><%= current_user.display_name %></div>
-              <% if current_user.event_organizer.location.present? %><div class="truncate text-[12px] text-muted"><%= current_user.event_organizer.location %></div><% end %>
+              <div class="truncate font-semibold text-ink"><%= organizer.name %></div>
+              <% if organizer.location.present? %><div class="truncate text-[12px] text-muted"><%= organizer.location %></div><% end %>
             </div>
           </div>
           <div class="mt-3">

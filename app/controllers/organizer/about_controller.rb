@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module Organizer
-  # /organizer/about: the organizer's public card (description, location, links, banner) shown on /o/:handle.
+  # /organizer/about: the organizer's public card (name, logo, banner, description, location, links) shown on
+  # /o/:handle, the organizers list and "organized by"; each blank one falls back to the person's.
   class AboutController < OrganizerController
     require_organizer
     layout "application"
@@ -11,10 +12,9 @@ module Organizer
     end
 
     def update
-      @organizer = current_organizer
+      # Both images loaded at once: replacing one reads the one stored.
+      @organizer = EventOrganizer.with_attached_logo.with_attached_banner.find(current_organizer.id)
       @organizer.assign_attributes(about_params)
-      banner = params.dig(:user, :banner)
-      current_user.banner = banner if banner.present?
 
       if save_about
         redirect_to edit_organizer_about_path, notice: t("organizer.about.saved")
@@ -25,16 +25,22 @@ module Organizer
 
     private
 
-    # Both records or neither; the user's errors (a bad banner) join the organizer's for the form.
+    # Active Storage reads each new image back once it is attached: a new logo and a new banner are two reads, the
+    # work of the upload, not an N+1.
     def save_about
-      EventOrganizer.transaction { @organizer.save! && current_user.save! }
-    rescue ActiveRecord::RecordInvalid
-      @organizer.errors.merge!(current_user.errors) if current_user.errors.any?
-      false
+      Prosopite.pause
+      @organizer.save
+    ensure
+      Prosopite.resume
     end
 
+    # A file left empty keeps the logo or banner already there.
     def about_params
-      params.expect(event_organizer: [:description, :location, { links: EventOrganizer::LINKS }])
+      attributes = params.expect(event_organizer: [:name, :description, :location, :logo, :banner,
+                                                   { links: EventOrganizer::LINKS }])
+      attributes.delete(:logo) if attributes[:logo].blank?
+      attributes.delete(:banner) if attributes[:banner].blank?
+      attributes
     end
   end
 end

@@ -21,14 +21,14 @@ module Organizer
 
       patch organizer_about_path, params: {
         event_organizer: { description: "cEDH in Lisbon since 2022.\nMonthly leagues.", location: "Lisboa, Portugal",
-                           links: { website: "https://cedhpt.com", discord: "https://discord.gg/cedhpt", x: "" } },
-        user: { banner: fixture_file_upload("cover1.jpg", "image/jpeg") }
+                           links: { website: "https://cedhpt.com", discord: "https://discord.gg/cedhpt", x: "" },
+                           banner: fixture_file_upload("cover1.jpg", "image/jpeg") }
       }
       assert_redirected_to edit_organizer_about_path
       organizer = @user.reload.event_organizer
       assert_equal "Lisboa, Portugal", organizer.location
       assert_equal({ "website" => "https://cedhpt.com", "discord" => "https://discord.gg/cedhpt" }, organizer.links)
-      assert @user.banner.attached?
+      assert organizer.banner.attached?
 
       get organizer_profile_path(@user.handle)
       assert_select "[data-organizer-header][data-organizer-banner]"

@@ -23,17 +23,19 @@
     <% @organizers.each do |organizer| %>
       <% user = organizer.user %>
       <% next_event = @next_events[organizer.id] %>
-      <% banner = user.banner.attached? %>
+      <% cover = organizer.cover %>
+      <% banner = cover&.attached? %>
+      <% picture = organizer.picture %>
       <li class="card org-card flex items-center gap-3 p-4 <%= "org-card-banner" if banner %>" data-organizer="<%= user.handle %>"
-          <% if banner %>style="background-image: url('<%= url_for(user.banner.variant(:card)) %>')" data-organizer-banner<% end %>>
-        <% if user.avatar.attached? %>
-          <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 48, height: 48, class: "size-12 shrink-0 rounded-full object-cover border border-line" %>
+          <% if banner %>style="background-image: url('<%= url_for(cover.variant(:card)) %>')" data-organizer-banner<% end %>>
+        <% if picture&.attached? %>
+          <%= image_tag url_for(picture.variant(:thumb)), alt: "", width: 48, height: 48, class: "size-12 shrink-0 rounded-full object-cover border border-line" %>
         <% else %>
-          <span aria-hidden="true" class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-base font-semibold text-muted"><%= profile_initials(user) %></span>
+          <span aria-hidden="true" class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-base font-semibold text-muted"><%= organizer.initials %></span>
         <% end %>
         <div class="min-w-0 flex-1">
           <h2 class="font-display text-[15px] font-semibold truncate">
-            <%= link_to user.display_name, organizer_profile_path(user.handle, locale: url_locale), class: "hover:text-accent hover:underline" %>
+            <%= link_to organizer.name, organizer_profile_path(user.handle, locale: url_locale), class: "hover:text-accent hover:underline" %>
           </h2>
           <p class="text-[12px] text-muted truncate">
             <% if user.country %><span data-organizer-country><%= country_name(user.country) %></span> · <% end %><span data-organizer-events><%= t("organizers.events_count", count: @events_counts.fetch(organizer.id, 0)) %></span>

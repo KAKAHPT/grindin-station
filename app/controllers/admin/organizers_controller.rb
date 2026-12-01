@@ -39,7 +39,8 @@ module Admin
 
     # Only an organizer with no events and no circuits: destroying one would destroy them too.
     def revoke
-      organizer = EventOrganizer.find(params.expect(:id))
+      # Logo and banner loaded with it: destroying purges both.
+      organizer = EventOrganizer.with_attached_logo.with_attached_banner.find(params.expect(:id))
       in_use = organizer.events.exists? || organizer.circuits.exists?
       return back_with(alert: t("admin.organizers.revoke_refused")) if in_use
 
