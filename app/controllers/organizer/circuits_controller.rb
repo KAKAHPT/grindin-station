@@ -7,8 +7,7 @@ module Organizer
     require_organizer
 
     def index
-      @circuits = Circuit.for_organizer(current_organizer).preload(:events, event_organizer: :user)
-        .page(params[:page])
+      @circuits = Circuit.for_organizer(current_organizer).for_cards.page(params[:page])
     end
 
     def show
@@ -84,7 +83,7 @@ module Organizer
 
     def find_for_show
       Circuit.for_organizer(current_organizer).preload(
-        { events: { event_organizer: :user } }, :leagues, { event_organizer: :user },
+        { events: [:rounds, { event_organizer: :user }] }, :leagues, { event_organizer: :user },
         tournaments: [:rounds, { cover_attachment: :blob }],
         circuit_standings: { player: :user }
       ).find(params[:id])
@@ -95,6 +94,7 @@ module Organizer
       @finished_events = @circuit.events.select(&:finished?).sort_by(&:start_time)
       @guest_events = @circuit.events.reject { |event| event.event_organizer_id == @circuit.event_organizer_id }
       @requests = @circuit.circuit_requests.pending.includes(event: { event_organizer: :user }).order(:created_at)
+      @addable_events = @circuit.addable_events(current_organizer).includes(:circuit).order(start_time: :desc)
     end
 
     def guest_event

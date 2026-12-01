@@ -487,6 +487,8 @@ en:
         event_participant_id: "Player"
   organizer:
     circuit_requests:
+      closed: "This circuit does not take requests from other organizers."
+      open_it: "Switch it on in Edit"
       title: "Requests to join"
       none: "No requests waiting."
       approve: "Approve"
@@ -706,6 +708,13 @@ en:
       empty: "No leagues yet."
       details: "Details"
     circuits:
+      add_existing:
+        button: "Add existing event"
+        hint: "Your tournaments and leagues not in this circuit. One in another circuit moves here."
+        empty: "All your events are already in this circuit."
+        in_circuit: "now in %{circuit}"
+        add: "Add"
+        added: "%{event} joined the circuit."
       title: "My circuits"
       new: "New circuit"
       empty: "No circuits yet."
@@ -715,8 +724,14 @@ en:
         one: "1 event"
         other: "%{count} events"
       organized_by: "Organized by %{name}"
-      leagues: "Leagues (%{count})"
-      tournaments: "Tournaments (%{count})"
+      list:
+        title: "Events in this circuit (%{count})"
+        event: "Event"
+        date: "Date"
+        registered: "Registered"
+        state: "State"
+        remove: "Remove from circuit"
+        remove_confirm: "Remove %{event} from this circuit? Its results stay; finished events leave the standings."
       no_events: "No events in this circuit yet."
       standings: "Standings"
       player: "Player"
@@ -956,6 +971,8 @@ en:
       round_minutes: "%{minutes} min rounds"
     events:
       organizer: "Organizer"
+      circuit: "Circuit"
+      no_circuit: "Not part of a circuit"
       format_badge: "%{game_format} · Bo%{games}"
       about: "About"
       format: "Format"
@@ -1780,10 +1797,6 @@ en:
         title: "How points are given"
         every_event: "Every event"
         tier: "Tier"
-        up_to: "%{name} · up to %{to} players"
-        range: "%{name} · %{from} to %{to} players"
-        or_more: "%{name} · %{from} or more players"
-        points: "1st %{first} · 2nd–4th %{second} · rest of the top cut %{rest}"
         participation:
           one: "1 point for playing without a place"
           other: "%{count} points for playing without a place"
@@ -1793,6 +1806,10 @@ en:
         all: "every result counts"
         split: "split final: the final table gets the 2nd–4th points"
         events_counted: "%{played} (%{counted} count)"
+        players_up_to: "up to %{to} players"
+        players_range: "%{from} to %{to} players"
+        players_or_more: "%{from} or more players"
+        any_size: "Any size"
     columns:
       rank: "#"
       player: "Player"

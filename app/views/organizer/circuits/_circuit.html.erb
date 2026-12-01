@@ -1,9 +1,17 @@
-<%= link_to [:organizer, circuit], class: "card block px-4 py-3.5 transition-colors hover:border-line-strong" do %>
-  <div class="flex items-center justify-between gap-3">
-    <h3 class="min-w-0 truncate font-display text-[15px] font-semibold text-ink"><%= circuit.name %></h3>
-    <span class="text-[12px] text-muted tabular"><%= t("organizer.circuits.events", count: circuit.events.size) %></span>
-  </div>
-  <% if circuit.event_organizer %>
-    <p class="mt-1.5 text-[12px] text-muted"><%= t("organizer.circuits.organized_by", name: circuit.event_organizer.name) %></p>
+<%# A "My circuits" card, laid out like the tournaments' (organizer/tournaments/_tournament_card): the banner behind
+    the whole card, name, the period it runs (first event to last, Circuit#period) · events, and Edit into the circuit's organizer page. Local: circuit. %>
+<article class="card evc" data-circuit-card id="<%= dom_id(circuit, :card) %>">
+  <% if circuit.banner.attached? %>
+    <div class="evc-ban" style="background-image: url('<%= url_for(circuit.banner.variant(:card)) %>')" aria-hidden="true"></div>
   <% end %>
-<% end %>
+  <div class="evc-shade" aria-hidden="true"></div>
+  <div class="evc-in">
+    <%= link_to circuit.name, organizer_circuit_path(circuit), class: "min-w-0 truncate font-display text-[15px] font-semibold text-ink hover:underline" %>
+    <span class="text-[12px] text-muted">
+      <%= [date_span(*circuit.period), t("organizer.circuits.events", count: circuit.events.size)].compact.join(" · ") %>
+    </span>
+    <div class="mt-1 flex flex-wrap items-end justify-between gap-2">
+      <%= link_to t("organizer.tournaments.edit"), organizer_circuit_path(circuit), class: button_classes(:secondary, size: :sm) %>
+    </div>
+  </div>
+</article>

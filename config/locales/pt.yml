@@ -487,6 +487,8 @@ pt:
         event_participant_id: "Jogador"
   organizer:
     circuit_requests:
+      closed: "Este circuito não aceita pedidos de outros organizadores."
+      open_it: "Ativa em Editar"
       title: "Pedidos de adesão"
       none: "Não há pedidos à espera."
       approve: "Aprovar"
@@ -706,6 +708,13 @@ pt:
       empty: "Ainda não há ligas."
       details: "Detalhes"
     circuits:
+      add_existing:
+        button: "Adicionar evento existente"
+        hint: "Os teus torneios e ligas que não estão neste circuito. Um que esteja noutro circuito passa para este."
+        empty: "Todos os teus eventos já estão neste circuito."
+        in_circuit: "agora em %{circuit}"
+        add: "Adicionar"
+        added: "%{event} entrou no circuito."
       title: "Os meus circuitos"
       new: "Novo circuito"
       empty: "Ainda não há circuitos."
@@ -715,8 +724,14 @@ pt:
         one: "1 evento"
         other: "%{count} eventos"
       organized_by: "Organizado por %{name}"
-      leagues: "Ligas (%{count})"
-      tournaments: "Torneios (%{count})"
+      list:
+        title: "Eventos neste circuito (%{count})"
+        event: "Evento"
+        date: "Data"
+        registered: "Inscritos"
+        state: "Estado"
+        remove: "Remover do circuito"
+        remove_confirm: "Remover %{event} deste circuito? Os resultados ficam; um evento terminado sai da classificação."
       no_events: "Ainda não há eventos neste circuito."
       standings: "Classificação"
       player: "Jogador"
@@ -956,6 +971,8 @@ pt:
       round_minutes: "rondas de %{minutes} min"
     events:
       organizer: "Organizador"
+      circuit: "Circuito"
+      no_circuit: "Não faz parte de nenhum circuito"
       format_badge: "%{game_format} · Bo%{games}"
       about: "Sobre"
       format: "Formato"
@@ -1780,10 +1797,6 @@ pt:
         title: "Como se ganham pontos"
         every_event: "Todos os eventos"
         tier: "Escalão"
-        up_to: "%{name} · até %{to} jogadores"
-        range: "%{name} · %{from} a %{to} jogadores"
-        or_more: "%{name} · %{from} ou mais jogadores"
-        points: "1.º %{first} · 2.º a 4.º %{second} · resto do top cut %{rest}"
         participation:
           one: "1 ponto por jogar sem lugar pontuado"
           other: "%{count} pontos por jogar sem lugar pontuado"
@@ -1793,6 +1806,10 @@ pt:
         all: "contam todos os resultados"
         split: "mesa final com split: recebe os pontos do 2.º a 4.º"
         events_counted: "%{played} (%{counted} contam)"
+        players_up_to: "até %{to} jogadores"
+        players_range: "%{from} a %{to} jogadores"
+        players_or_more: "%{from} ou mais jogadores"
+        any_size: "Qualquer tamanho"
     columns:
       rank: "#"
       player: "Jogador"

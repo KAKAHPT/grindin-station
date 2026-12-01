@@ -88,7 +88,7 @@
   <% else %>
     <p class="px-4 py-6 text-center text-[12.5px] text-muted"><%= t("lists.circuits.standings_empty") %></p>
   <% end %>
-  <%= render "circuits/rules", circuit: @circuit %>
+  <%= render "circuits/points_chart", circuit: @circuit %>
 </section>
 
 <div class="col-span-full flex flex-wrap items-center justify-between gap-3" data-circuit-events-switch>
@@ -99,7 +99,9 @@
   </span>
 </div>
 <% if listed.any? %>
-  <%= render "shared/ticket_grid", events: listed, enrolled: @enrolled %>
+  <% rules = @circuit.rules %>
+  <% tiers = listed.index_by(&:id).transform_values { |event| circuit_event_tier(rules, @enrolled.fetch(event.id, 0)) }.compact %>
+  <%= render "shared/ticket_grid", events: listed, enrolled: @enrolled, tiers: tiers %>
 <% else %>
   <p class="col-span-full card px-4 py-8 text-center text-[13px] text-muted"><%= t(@past ? "lists.empty_past" : "lists.circuits.no_upcoming_events") %></p>
 <% end %>

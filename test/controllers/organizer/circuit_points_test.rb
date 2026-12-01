@@ -37,6 +37,29 @@ module Organizer
       assert_select "[data-circuit-split='#{@event.id}']", 1
     end
 
+    test "under the form, the saved rules as one card per tier with a podium, and the extras as pills" do
+      sign_in users(:organizer_user)
+      get organizer_circuit_path(@circuit)
+
+      assert_select "[data-circuit-points-chart] [data-circuit-tier-card]", 3
+      assert_select "[data-circuit-tier-card][data-tone=bronze] .tier-card-name", text: "Bronze"
+      assert_select "[data-circuit-tier-card][data-tone=gold]", text: /40 or more players/
+      assert_select "[data-circuit-tier-card][data-tone=gold] .tier-step", text: "200"
+      assert_select "[data-circuit-points-chart] span", text: "the best 3 results count"
+      assert_select "[data-circuit-event='#{@event.id}'] [data-ticket-tier][data-tone=silver]",
+                    text: "Silver" # 30 registered: the Silver tier
+    end
+
+    test "a fixed table shows one card for every event" do
+      sign_in users(:organizer_user)
+      patch points_organizer_circuit_path(@circuit), params: rules_params(mode: "fixed")
+      get organizer_circuit_path(@circuit)
+
+      assert_select "[data-circuit-tier-card]", 1
+      assert_select "[data-circuit-tier-card] .tier-card-name", text: I18n.t("lists.circuits.rules.every_event")
+      assert_select "[data-circuit-tier-card] .tier-step", text: "700"
+    end
+
     test "saving new rules stores them, rebuilds the standings and is audited" do
       sign_in users(:organizer_user)
 

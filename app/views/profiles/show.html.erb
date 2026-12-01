@@ -7,8 +7,9 @@
   <% if @user.banner.attached? %>
     <%= image_tag url_for(@user.banner.variant(:wide)), alt: "", class: "block w-full h-28 sm:h-44 object-cover border-b border-line", data: { profile_banner: true } %>
   <% end %>
+  <% organizer_link = Features.on?(:organizers) && @user.event_organizer && !@user.event_organizer.suspended? %>
   <div class="p-5">
-    <%# Phones: the organizer page link and Follow wrap to their own row under the name (on one row they squeezed it out). %>
+    <%# Phones: Follow wraps to its own row under the name (on one row it squeezed the name out). %>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
       <% if @user.avatar.attached? %>
         <%= image_tag url_for(@user.avatar.variant(:thumb)), alt: "", width: 64, height: 64, class: "size-16 shrink-0 rounded-full object-cover border border-line" %>
@@ -26,19 +27,18 @@
           <p data-profile-country class="text-sm text-muted"><%= country_name(@user.country) %></p>
         <% end %>
       </div>
-      <% organizer_link = Features.on?(:organizers) && @user.event_organizer && !@user.event_organizer.suspended? %>
-      <% if organizer_link || Features.on?(:feed) %>
+      <% if Features.on?(:feed) %>
         <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto" data-profile-actions>
-          <%# A player who also organizes: their organizer page (/o/:handle, organizers module). %>
-          <% if organizer_link %>
-            <%= link_to t("profiles.organizer_page"), organizer_profile_path(@user.handle, locale: params[:locale]), class: button_classes(:secondary, "shrink-0", size: :xs), data: { profile_organizer: true } %>
-          <% end %>
-          <% if Features.on?(:feed) %>
-            <div class="shrink-0" data-profile-follow><%= render "shared/follow_button", user: @user %></div>
-          <% end %>
+          <div class="shrink-0" data-profile-follow><%= render "shared/follow_button", user: @user %></div>
         </div>
       <% end %>
     </div>
+    <%# A player who also organizes: a quiet link to their organizer page (/o/:handle) under the name and country. %>
+    <% if organizer_link %>
+      <%= link_to t("profiles.organizer_page"), organizer_profile_path(@user.handle, locale: params[:locale]),
+                  class: "mt-3 inline-block rounded-full px-3 py-1 text-xs text-muted hover:text-ink shadow-[0_0_14px_rgba(255,255,255,0.10)] hover:shadow-[0_0_16px_rgba(255,255,255,0.18)] transition-[color,box-shadow]",
+                  data: { profile_organizer: true } %>
+    <% end %>
     <% if @user.bio.present? %>
       <div data-profile-bio class="mt-4 text-sm text-ink/90 space-y-2 break-words"><%= simple_format(@user.bio) %></div>
     <% end %>

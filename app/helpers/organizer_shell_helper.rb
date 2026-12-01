@@ -4,8 +4,19 @@
 module OrganizerShellHelper # rubocop:disable Metrics/ModuleLength
   # "Registration open", "Swiss round 2", "Top 4", ... as a flat chip; swiss uses the latest round number.
   def organizer_state_chip(tournament)
-    tone = EventsHelper::EVENT_STATE_TONES.fetch(tournament.state)
-    tag.span(data: { state_chip: tournament.state }) { desk_chip(tone) { organizer_state_label(tournament) } }
+    organizer_state_word(tournament.state, organizer_state_label(tournament))
+  end
+
+  # The organizer lists' state as a coloured word, no box (owner 2026-12-01): open green, not yet open or closed sand,
+  # being played blue, canceled red, over grey.
+  STATE_WORD_TONES = {
+    registration_open: :done, draft: :missing, registration_closed: :missing, swiss: :waiting,
+    single_elimination: :waiting, play: :waiting, finals: :waiting, closing: :waiting, canceled: :dropped
+  }.with_indifferent_access.freeze
+
+  def organizer_state_word(state, label)
+    tone = STATE_WORD_TONES[state]
+    tag.span(label, class: ["desk-word", ("text-muted" unless tone)], data: { tone: tone, state_chip: state })
   end
 
   def organizer_state_label(tournament)
@@ -69,6 +80,14 @@ module OrganizerShellHelper # rubocop:disable Metrics/ModuleLength
     same_day = tournament.end_time.to_date == tournament.start_time.to_date
     dates = "#{start} – #{l(tournament.end_time, format: same_day ? '%H:%M' : '%-d %b %Y, %H:%M')}"
     tournament.date_tba ? "#{dates} (#{t('organizer.settings.date_tba_hidden')})" : dates
+  end
+
+  # "22 Dec 2026 – 22 Mar 2027"; one date when both fall on the same day; nil without a start.
+  def date_span(from = nil, to = nil)
+    return unless from
+
+    first = l(from.to_date, format: "%-d %b %Y")
+    to.nil? || to.to_date == from.to_date ? first : "#{first} – #{l(to.to_date, format: '%-d %b %Y')}"
   end
 
   def tournament_short_date(tournament)

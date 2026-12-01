@@ -4,7 +4,7 @@ require "test_helper"
 
 module Organizer
   # Option B's left menu frames the dashboard, the lists, the circuit pages and the organizer profile editor; the
-  # tournament and league organizer pages keep their own tabs.
+  # tournament and league organizer pages keep their own tabs, and the circuit forms open as a modal card.
   class SidebarTest < ActionDispatch::IntegrationTest
     setup do
       @organizer = users(:organizer_user)
@@ -21,8 +21,6 @@ module Organizer
         organizer_leagues_path => "leagues",
         organizer_circuits_path => "circuits",
         organizer_circuit_path(circuit) => "circuits",
-        new_organizer_circuit_path => "circuits",
-        edit_organizer_circuit_path(circuit) => "circuits",
         edit_organizer_about_path => "profile"
       }.each do |path, line|
         get path
@@ -37,6 +35,16 @@ module Organizer
       assert_select "[data-sidebar-new=tournaments][href=?]", new_organizer_tournament_path
       assert_select "[data-sidebar-new=leagues][href=?]", new_organizer_league_path
       assert_select "[data-sidebar-new=circuits][href=?]", new_organizer_circuit_path
+    end
+
+    test "the circuit forms open as a centred card, without the menu squeezing them" do
+      circuit = circuits(:standard_circuit)
+      [new_organizer_circuit_path, edit_organizer_circuit_path(circuit)].each do |path|
+        get path
+        assert_response :success, path
+        assert_select "[data-organizer-sidebar]", 0, path
+        assert_select "div.col-span-full.max-w-xl form", 1, path
+      end
     end
 
     test "a paused module has no line" do

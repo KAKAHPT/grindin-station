@@ -1055,6 +1055,54 @@
   }
 
   /* Roster Desk column (RosterHelper#desk_word): the word alone, coloured by what it says. */
+  /* The circuit Points chart (organizer circuit page): a card per tier with a three-step podium, tinted by tier. */
+  .tier-card {
+    --tier: #b9c2cc;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    padding: 14px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--tier) 12%, transparent), transparent 60%);
+  }
+
+  .tier-card[data-tone="bronze"] { --tier: #c08a5a; }
+  .tier-card[data-tone="silver"] { --tier: #b9c2cc; }
+  .tier-card[data-tone="gold"] { --tier: #d9b45a; }
+  .tier-card[data-tone="platinum"] { --tier: #cfe0ee; }
+
+  .tier-card-name {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--tier);
+  }
+
+  .tier-podium {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 120px;
+    margin: 14px 0 6px;
+  }
+
+  .tier-step {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding-top: 6px;
+    border-radius: 6px 6px 0 0;
+    background: color-mix(in srgb, var(--tier) 55%, var(--color-surface-raised));
+    color: var(--color-ground);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tier-step-low {
+    background: color-mix(in srgb, var(--tier) 30%, var(--color-surface-raised));
+    color: var(--color-ink);
+  }
+
   .desk-word {
     font-size: 12px;
     font-weight: 600;
@@ -3475,6 +3523,20 @@
     inset: 0;
     background: linear-gradient(180deg, rgb(17 19 21 / 0.05), rgb(27 30 34 / 0.1) 55%, var(--color-surface));
   }
+
+  /* The circuit tier an event is in now (circuit pages, event page): just the word, in the tier's tint. */
+  .tier-word {
+    font: 700 11px var(--font-display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #c9d1da;
+  }
+
+  .tier-word[data-tone="bronze"] { color: #d39a68; }
+  .tier-word[data-tone="silver"] { color: #c9d1da; }
+  .tier-word[data-tone="gold"] { color: #e5c062; }
+  .tier-word[data-tone="platinum"] { color: #d8e7f3; }
 
   .lp-evr-date {
     position: absolute;

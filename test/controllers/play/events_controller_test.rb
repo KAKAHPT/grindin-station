@@ -14,6 +14,21 @@ module Play
       @waiting = Array.new(2) { |i| waitlist!(i + 1) }
     end
 
+    test "the organizer card sits above the registration, with the circuit or that there is none" do
+      get play_event_path(@tournament.slug)
+
+      assert_select "[data-event-organizer-card] [data-event-organizer-name]", text: @tournament.event_organizer.name
+      assert_select "[data-event-organizer-card] [data-event-circuit]", text: I18n.t("play.events.no_circuit")
+      assert_select "[data-event-organizer-card] ~ [data-registration]"
+
+      circuit = Circuit.create!(name: "National", event_organizer: @tournament.event_organizer)
+      @tournament.update!(circuit: circuit)
+      get play_event_path(@tournament.slug)
+
+      assert_select "[data-event-circuit] a[href=?]", circuit_path(circuit), text: "National"
+      assert_select "[data-event-circuit] [data-ticket-tier][data-tone=bronze]", text: "Bronze"
+    end
+
     test "a visitor sees the event header, the About card and the counts, but no player names" do
       get play_event_path(@tournament.slug)
 
@@ -263,7 +278,9 @@ module Play
       assert_response :not_found
     end
 
-    test "the event header shows the cover, loaded with the event (one attachment and one blob query)" do
+    # One attachment query for the cover, four for the organizer card (its logo and banner, else the person's photo
+    # and banner), each once.
+    test "the event header shows the cover, loaded with the event (one blob query, attachments looked up once)" do
       @tournament.cover.attach(io: Rails.root.join("test/fixtures/files/cover1.jpg").open, filename: "cover1.jpg",
                                content_type: "image/jpeg")
       queries = []
@@ -272,7 +289,7 @@ module Play
 
       assert_response :success
       assert_select "[data-event-header] .evhead-ban[style*='cover1.jpg']"
-      assert_equal 1, queries.count { |sql|
+      assert_equal 5, queries.count { |sql|
         sql.start_with?(%(SELECT "active_storage_attachments"))
       }, queries.join("\n")
       assert_equal 1, queries.count { |sql| sql.start_with?(%(SELECT "active_storage_blobs")) }, queries.join("\n")
