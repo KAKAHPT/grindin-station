@@ -68,7 +68,7 @@ module CircuitsHelper
 
   def circuit_step(place, points, top)
     height = top.positive? ? (Math.sqrt(points.to_f / top) * 100).round : 0
-    { label: t("organizer.circuits.points.#{place}"), points: points, height: points.positive? ? [height, 12].max : 4 }
+    { label: t("organizer.circuits.points.#{place}"), points: points, height: points.positive? ? [height, 18].max : 4 }
   end
 
   # "up to 24", "25 to 39", "40 or more".

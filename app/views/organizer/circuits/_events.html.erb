@@ -10,16 +10,22 @@
         <thead>
           <tr>
             <th><%= t("organizer.circuits.list.event") %></th>
-            <th><%= t("organizer.circuits.list.date") %></th>
-            <th class="r"><%= t("organizer.circuits.list.registered") %></th>
-            <th><%= t("organizer.circuits.list.state") %></th>
-            <th></th>
+            <th class="hidden sm:table-cell"><%= t("organizer.circuits.list.date") %></th>
+            <th class="r hidden sm:table-cell"><%= t("organizer.circuits.list.registered") %></th>
+            <th class="hidden sm:table-cell"><%= t("organizer.circuits.list.state") %></th>
+            <th class="hidden sm:table-cell"></th>
           </tr>
         </thead>
         <tbody>
           <% events.each do |event| %>
             <% league = event.is_a?(League) %>
             <% page = league ? organizer_league_path(event) : organizer_tournament_path(event) %>
+            <% state_word = league ? organizer_state_word(event.state, event_state_label(event, nil)) : organizer_state_chip(event) %>
+            <%# Edit and Remove: under the name on phones, in their own column from sm up. %>
+            <% actions = capture do %>
+              <%= link_to t("organizer.tournaments.edit"), league ? page : organizer_tournament_event_participants_path(event, layout: "application"), class: button_classes(:secondary, size: :xs) %>
+              <%= button_to t("organizer.circuits.list.remove"), organizer_circuit_event_path(circuit, event), method: :delete, class: button_classes(:ghost, size: :xs), form: { data: { turbo: false, turbo_confirm: t("organizer.circuits.list.remove_confirm", event: event.name) } } %>
+            <% end %>
             <tr data-circuit-event="<%= event.id %>">
               <td>
                 <span class="flex items-baseline gap-2 min-w-0">
@@ -28,14 +34,21 @@
                     <span class="tier-word shrink-0" data-tone="<%= tier[:tone] %>" data-ticket-tier><%= tier[:name] %></span>
                   <% end %>
                 </span>
+                <%# Phones: date, registered and state under the name (their columns are hidden). %>
+                <span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted sm:hidden" data-circuit-event-meta>
+                  <%= [(l(event.start_time.to_date, format: :long) if event.start_time), t("organizer.tournaments.enrolled", count: event.event_participants_count)].compact.join(" · ") %>
+                  <%= state_word %>
+                </span>
+                <span class="mt-2 flex gap-2 sm:hidden">
+                  <%= actions %>
+                </span>
               </td>
-              <td class="whitespace-nowrap text-muted"><%= event.start_time ? l(event.start_time.to_date, format: :long) : "–" %></td>
-              <td class="r tabular"><%= event.event_participants_count %></td>
-              <td><%= league ? organizer_state_word(event.state, event_state_label(event, nil)) : organizer_state_chip(event) %></td>
-              <td class="r">
+              <td class="hidden whitespace-nowrap text-muted sm:table-cell"><%= event.start_time ? l(event.start_time.to_date, format: :long) : "–" %></td>
+              <td class="r tabular hidden sm:table-cell"><%= event.event_participants_count %></td>
+              <td class="hidden sm:table-cell"><%= state_word %></td>
+              <td class="r hidden sm:table-cell">
                 <span class="inline-flex gap-2">
-                  <%= link_to t("organizer.tournaments.edit"), league ? page : organizer_tournament_event_participants_path(event, layout: "application"), class: button_classes(:secondary, size: :xs) %>
-                  <%= button_to t("organizer.circuits.list.remove"), organizer_circuit_event_path(circuit, event), method: :delete, class: button_classes(:ghost, size: :xs), form: { data: { turbo: false, turbo_confirm: t("organizer.circuits.list.remove_confirm", event: event.name) } } %>
+                  <%= actions %>
                 </span>
               </td>
             </tr>

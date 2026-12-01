@@ -37,6 +37,15 @@ module Organizer
       assert_select "[data-sidebar-new=circuits][href=?]", new_organizer_circuit_path
     end
 
+    test "on phones the menu is a drawer: a tab on the left edge opens it, a close button and the backdrop close it" do
+      get organizer_root_path
+
+      assert_select "input#organizer-menu-toggle[type=checkbox][data-organizer-menu-toggle]"
+      assert_select "label[for=organizer-menu-toggle][data-organizer-menu-tab]"
+      assert_select "label[for=organizer-menu-toggle][data-organizer-menu-backdrop]"
+      assert_select "[data-organizer-sidebar] label[for=organizer-menu-toggle][data-organizer-menu-close]"
+    end
+
     test "the circuit forms open as a centred card, without the menu squeezing them" do
       circuit = circuits(:standard_circuit)
       [new_organizer_circuit_path, edit_organizer_circuit_path(circuit)].each do |path|

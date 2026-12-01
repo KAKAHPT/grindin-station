@@ -1,14 +1,27 @@
 <%# Option B: Dashboard; each kind with its count and a "+" (organizers only); the organizer profile. A paused module
-    has no line (OrganizerSidebarHelper#organizer_counts). %>
+    has no line (OrganizerSidebarHelper#organizer_counts). On phones the menu is a drawer: a tab with an arrow on the
+    left edge opens it from the left; ✕ or a tap outside closes it (a checkbox and labels, no JavaScript). From md up it
+    sits beside the page. %>
 <% line = "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-semibold whitespace-nowrap" %>
 <% idle = "#{line} text-muted hover:text-ink hover:bg-white/[0.04]" %>
 <% on = "#{line} bg-surface text-ink" %>
 <% kind_on = controller_path.delete_prefix("organizer/").to_sym %>
-<nav class="flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface-raised/30 p-2 md:flex-col md:self-start md:overflow-visible" data-organizer-sidebar aria-label="<%= t("topbar.organizer_mode") %>">
+<input type="checkbox" id="organizer-menu-toggle" class="peer sr-only md:hidden" data-organizer-menu-toggle>
+<label for="organizer-menu-toggle" class="fixed left-0 top-28 z-40 flex h-12 w-6 cursor-pointer items-center justify-center rounded-r-lg border border-l-0 border-line-strong bg-surface-raised text-ink shadow-card peer-checked:hidden md:hidden" data-organizer-menu-tab title="<%= t("topbar.organizer_mode") %>">
+  <%= icon("caret-right", class: "text-[15px]") %><span class="sr-only"><%= t("topbar.organizer_mode") %></span>
+</label>
+<label for="organizer-menu-toggle" class="fixed inset-0 z-40 hidden bg-black/60 peer-checked:block md:hidden" aria-hidden="true" data-organizer-menu-backdrop></label>
+<nav class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col gap-1 overflow-y-auto border-r border-line bg-ground p-3 shadow-card transition-transform duration-200 peer-checked:translate-x-0 md:static md:z-auto md:w-auto md:max-w-none md:translate-x-0 md:self-start md:overflow-visible md:rounded-xl md:border md:bg-surface-raised/30 md:p-2 md:shadow-none md:transition-none" data-organizer-sidebar aria-label="<%= t("topbar.organizer_mode") %>">
+  <div class="mb-1 flex items-center justify-between px-1 md:hidden">
+    <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted"><%= t("topbar.organizer_mode") %></span>
+    <label for="organizer-menu-toggle" class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-muted hover:text-ink" data-organizer-menu-close>
+      <%= icon("x", class: "text-[16px]") %><span class="sr-only"><%= t("common.close") %></span>
+    </label>
+  </div>
   <%= link_to organizer_root_path, class: (controller_name == "dashboard" ? on : idle), "aria-current": ("page" if controller_name == "dashboard"), data: { sidebar_line: "dashboard" } do %>
     <%= icon("house", class: "text-[17px]") %><span><%= t("organizer.dashboard.title") %></span>
   <% end %>
-  <p class="hidden px-2.5 pb-1 pt-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted md:block"><%= t("organizer.dashboard.my_events") %></p>
+  <p class="px-2.5 pb-1 pt-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted"><%= t("organizer.dashboard.my_events") %></p>
   <% organizer_counts.each do |kind, count| %>
     <% spec = organizer_kind(kind) %>
     <div class="flex items-center gap-1">
@@ -23,7 +36,7 @@
     </div>
   <% end %>
   <% if current_user.organizer? %>
-    <hr class="my-1 hidden border-line md:block">
+    <hr class="my-1 border-line">
     <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: (controller_name == "about" ? on : idle), "aria-current": ("page" if controller_name == "about"), data: { sidebar_line: "profile" } do %>
       <%= icon("user-circle", class: "text-[17px]") %><span><%= t("organizer.dashboard.profile") %></span>
     <% end %>
