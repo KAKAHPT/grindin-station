@@ -43,11 +43,10 @@
 </div>
 
 <%= render "organizer/circuits/requests", circuit: @circuit, requests: @requests, guest_events: @guest_events %>
-<%# How points work comes first, then the events in the circuit (owner 2026-12-01). %>
-<%= render "organizer/circuits/points", circuit: @circuit, finished_events: @finished_events %>
-
+<%# Under the requests, the circuit's events, then how points work, then the standings (owner 2026-12-01). %>
 <% own_events = @circuit.events.select { |event| event.event_organizer_id == @circuit.event_organizer_id } %>
 <%= render "organizer/circuits/events", circuit: @circuit, events: own_events.sort_by { |event| event.start_time || Time.zone.at(0) }.reverse %>
+<%= render "organizer/circuits/points", circuit: @circuit, finished_events: @finished_events %>
 
 <section class="col-span-full card overflow-clip" data-circuit-standings>
   <h2 class="card-title"><%= t("organizer.circuits.standings") %></h2>
