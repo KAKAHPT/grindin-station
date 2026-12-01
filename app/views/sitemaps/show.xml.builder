@@ -1,0 +1,25 @@
+# frozen_string_literal: true
+
+xml.instruct! :xml, version: "1.0", encoding: "UTF-8"
+xml.urlset xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" do
+  @pages.each { |url| xml.url { xml.loc url } }
+  @events.each do |event|
+    xml.url do
+      xml.loc event.is_a?(League) ? league_url(event) : play_event_url(event.slug)
+      xml.lastmod event.updated_at.to_date.iso8601
+    end
+  end
+  @circuits.each do |circuit|
+    xml.url do
+      xml.loc circuit_url(circuit)
+      xml.lastmod circuit.updated_at.to_date.iso8601
+    end
+  end
+  @organizers.each { |handle| xml.url { xml.loc organizer_profile_url(handle) } }
+  @profiles.each do |user|
+    xml.url do
+      xml.loc profile_url(user.handle)
+      xml.lastmod user.updated_at.to_date.iso8601
+    end
+  end
+end

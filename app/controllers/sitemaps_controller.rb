@@ -1,0 +1,43 @@
+# frozen_string_literal: true
+
+# /sitemap.xml for search engines: the public pages of the modules that are on, every visible tournament and league,
+# the circuits, the organizers' pages and the public player profiles. Drafts, canceled events, a suspended organizer's
+# unfinished events, hidden profiles and removed accounts are left out. Staging never serves it (Staging::Gate blocks
+# crawlers before this).
+class SitemapsController < ApplicationController
+  allow_unauthenticated_access
+
+  # Module pages listed only while their module is on (config/features.yml, Admin → Modules).
+  MODULE_PAGES = { leagues: :leagues_url, circuits: :circuits_url, rankings: :rankings_url,
+                   organizers: :organizers_url, fairness: :fairness_url }.freeze
+
+  def show
+    @pages = [root_url, events_url, tournaments_url, privacy_url] + module_pages
+    @events = visible_events
+    @circuits = Features.on?(:circuits) ? Circuit.select(:id, :updated_at).to_a : []
+    @organizers = Features.on?(:organizers) ? organizer_handles : []
+    @profiles = public_profiles
+    expires_in 1.hour, public: true
+  end
+
+  private
+
+  def module_pages = MODULE_PAGES.filter_map { |name, url| send(url) if Features.on?(name) }
+
+  # One query. Event.visible needs the subclass (the state names cast through Tournament's or League's enum), so each
+  # subclass gives its ids.
+  def visible_events
+    scope = Event.where(id: Tournament.visible.select(:id))
+    scope = scope.or(Event.where(id: League.visible.select(:id))) if Features.on?(:leagues)
+    scope.order(updated_at: :desc).select(:id, :type, :slug, :updated_at).to_a
+  end
+
+  def organizer_handles
+    EventOrganizer.joins(:user).where(suspended_at: nil, users: { anonymized_at: nil })
+      .where.not(users: { handle: nil }).pluck("users.handle")
+  end
+
+  def public_profiles
+    User.where(visibility: "public", anonymized_at: nil).where.not(handle: nil).select(:handle, :updated_at).to_a
+  end
+end

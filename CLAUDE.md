@@ -278,6 +278,7 @@ GET/PATCH/DELETE /account        → accounts (DELETE /account/identities/:id un
 GET  /p/:handle                  → profiles#show (public profile, history)
 GET  /notifications              → notifications#index
 GET  /up                         → rails/health#show (health check)
+GET  /robots.txt, /sitemap.xml   → robots#show (private areas disallowed, points at the sitemap), sitemaps#show (public pages of modules that are on, visible tournaments/leagues, circuits, organizers, public profiles; 1 h cache); staging answers Disallow-all in Staging::Gate
 GET  /admin, /admin/audit, /admin/errors(/:fingerprint), POST /admin/errors/:fingerprint/resolve, /admin/events, PATCH /admin/events/:id/{featured,tier}, /admin/invitational(/export.csv), /admin/organizers + PATCH /admin/organizers/:id/{approve,decline,revoke} → admin/* (site admins only, 404 otherwise)
 GET  /api/v1/events/:slug/{standings,rounds,info} → api/v1/events (public JSON, 30 s cache, CORS)
 
