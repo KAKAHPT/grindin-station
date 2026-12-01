@@ -21,6 +21,7 @@ servers:
     # One CPU and 4 GB shared with the real site: staging may not take more than this.
     options:
       memory: 768m
+      cpus: 0.5
 
 proxy:
   ssl: true

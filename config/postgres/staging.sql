@@ -5,7 +5,8 @@
 -- It only adds: the real site's role and databases are not touched, and grindin_staging owns nothing of theirs.
 
 \getenv staging_password POSTGRES_STAGING_PASSWORD
-CREATE ROLE grindin_staging LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'staging_password';
+-- CONNECTION LIMIT: of the server's 100, the real site uses about 13 when idle; staging can never take the rest.
+CREATE ROLE grindin_staging LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE CONNECTION LIMIT 30 PASSWORD :'staging_password';
 
 CREATE DATABASE grindin_station_staging OWNER grindin_staging;
 CREATE DATABASE grindin_station_staging_cache OWNER grindin_staging;

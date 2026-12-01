@@ -8,9 +8,10 @@ on:
     types: [completed]
     branches: [main]
 
-# Shared with deploy.yml: one deploy at a time on the VPS; a queued one waits.
+# One staging deploy at a time; a queued one waits. Not shared with deploy.yml: a pending staging run must never
+# replace a pending real-site run (GitHub keeps one pending run per group). Kamal locks each service separately.
 concurrency:
-  group: deploy
+  group: deploy-staging
   cancel-in-progress: false
 
 permissions:

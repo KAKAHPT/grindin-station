@@ -99,7 +99,7 @@ class DeployConfigTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     workflow = YAML.safe_load(Rails.root.join(".github/workflows/deploy.yml").read)
     trigger = workflow["on"] || workflow[true]
 
-    assert_equal({ "group" => "deploy", "cancel-in-progress" => false }, workflow["concurrency"])
+    assert_equal({ "group" => "deploy-production", "cancel-in-progress" => false }, workflow["concurrency"])
 
     assert_equal %w[deploy setup], trigger.dig("workflow_dispatch", "inputs", "command", "options")
 
@@ -114,7 +114,7 @@ class DeployConfigTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
 
     job = workflow["jobs"]["deploy"]
     assert_equal "preflight", job["needs"]
-    assert_equal "needs.preflight.outputs.ready == 'true'", job["if"]
+    assert_equal "github.ref == 'refs/heads/production' && needs.preflight.outputs.ready == 'true'", job["if"]
     assert_equal "production", job["environment"]
     deploy = job["steps"].find { |step| step["name"] == "Deploy with Kamal" }
     assert_equal "${{ inputs.command || 'deploy' }}", deploy.dig("env", "KAMAL_COMMAND")

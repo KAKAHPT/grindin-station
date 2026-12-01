@@ -33,6 +33,7 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
     assert_equal ".kamal/secrets.staging", config["secrets_path"]
     assert_equal ["198.51.100.7"], config.dig("servers", "web", "hosts")
     assert_predicate config.dig("servers", "web", "options", "memory"), :present?
+    assert_operator config.dig("servers", "web", "options", "cpus").to_f, :<=, 0.5, "the real site keeps half the CPU"
     assert_equal "staging.gs.example.test", config.dig("proxy", "host")
     assert_equal "/up", config.dig("proxy", "healthcheck", "path")
     assert_equal ["grindin_staging_storage:/rails/storage"], config["volumes"]
@@ -66,11 +67,13 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
     sql = Rails.root.join("config/postgres/staging.sql").read
 
     assert_match(/\\getenv staging_password POSTGRES_STAGING_PASSWORD/, sql)
-    assert_match(/CREATE ROLE grindin_staging LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'staging_password'/,
+    assert_match(/CREATE ROLE grindin_staging LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE .*PASSWORD :'staging_password'/,
                  sql)
     assert_equal 4, sql.scan(/CREATE DATABASE grindin_station_staging\w* OWNER grindin_staging;/).size
     assert_equal 4, sql.scan("CREATE EXTENSION IF NOT EXISTS pgcrypto").size
     assert_equal 1, sql.scan("CREATE EXTENSION IF NOT EXISTS postgis").size
+    assert_match(/CREATE ROLE grindin_staging .*CONNECTION LIMIT \d+/, sql,
+                 "staging cannot use up Postgres' connections")
     assert_no_match(/grindin_app|grindin_station_production/, sql.gsub(/^--.*$/, ""))
   end
 
@@ -80,7 +83,8 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
 
     assert_equal ["CI"], trigger.dig("workflow_run", "workflows")
     assert_equal ["main"], trigger.dig("workflow_run", "branches")
-    assert_equal "deploy", flow.dig("concurrency", "group")
+    assert_equal "deploy-staging", flow.dig("concurrency", "group"),
+                 "a pending staging deploy must never replace a pending production one"
     flow["jobs"].each_value { |job| assert_equal "staging", job["environment"] }
     deploy = flow.dig("jobs", "deploy", "steps").find { |step| step["name"] == "Deploy with Kamal" }
     assert_equal "bin/kamal deploy -c config/deploy.staging.yml", deploy["run"]
@@ -97,5 +101,9 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
     assert_includes steps, "bin/production-gate"
     assert_operator steps.index("bin/production-gate"), :<, steps.index('bin/kamal "$KAMAL_COMMAND"')
     assert_equal "read", flow.dig("permissions", "checks")
+    assert_equal "deploy-production", flow.dig("concurrency", "group")
+    %w[preflight deploy].each do |name|
+      assert_includes flow.dig("jobs", name, "if"), "github.ref == 'refs/heads/production'", name
+    end
   end
 end
