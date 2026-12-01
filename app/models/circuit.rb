@@ -23,6 +23,12 @@ class Circuit < ApplicationRecord
     circuit_standings.ranked
   end
 
+  # "Add existing event": the organizer's own events not in this circuit yet (canceled ones left out).
+  def addable_events(organizer)
+    own = Event.for_organizer(organizer).where.not(state: Tournament.states.fetch("canceled"))
+    own.where(circuit_id: nil).or(own.where.not(circuit_id: id))
+  end
+
   # The organizer's points rules (Circuits::Rules).
   def rules = Circuits::Rules.new(points_rules)
 

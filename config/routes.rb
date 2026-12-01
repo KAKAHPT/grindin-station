@@ -255,6 +255,8 @@ Rails.application.routes.draw do
         patch :points, on: :member
         patch :split, on: :member
         patch :remove_event, on: :member
+        # Add existing event: one of the organizer's own events joins this circuit.
+        resources :events, only: :create, controller: "circuit_events"
         resources :tournaments, only: %i[new create]
       end
       # Another organizer's event asking to join a circuit open to requests: the owner approves or declines, the

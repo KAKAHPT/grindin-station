@@ -487,6 +487,8 @@ en:
         event_participant_id: "Player"
   organizer:
     circuit_requests:
+      closed: "This circuit does not take requests from other organizers."
+      open_it: "Switch it on in Edit"
       title: "Requests to join"
       none: "No requests waiting."
       approve: "Approve"
@@ -706,6 +708,13 @@ en:
       empty: "No leagues yet."
       details: "Details"
     circuits:
+      add_existing:
+        button: "Add existing event"
+        hint: "Your tournaments and leagues not in this circuit. One in another circuit moves here."
+        empty: "All your events are already in this circuit."
+        in_circuit: "now in %{circuit}"
+        add: "Add"
+        added: "%{event} joined the circuit."
       title: "My circuits"
       new: "New circuit"
       empty: "No circuits yet."

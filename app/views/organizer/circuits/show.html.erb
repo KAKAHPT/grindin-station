@@ -15,6 +15,30 @@
     <% if Features.on?(:leagues) %>
       <%= link_to t("organizer.leagues.new"), new_organizer_league_path(circuit_id: @circuit.id), class: button_classes(:secondary, size: :sm), data: { circuit_new: "league" } %>
     <% end %>
+    <%# Add existing event: the organizer's own tournaments and leagues already created, each with Add. %>
+    <details class="relative" data-circuit-add-existing>
+      <summary class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer list-none [&::-webkit-details-marker]:hidden"><%= t("organizer.circuits.add_existing.button") %></summary>
+      <div class="card absolute end-0 z-20 mt-1.5 w-80 max-w-[calc(100vw-2rem)] overflow-clip shadow-card">
+        <p class="px-3 pt-3 pb-2 text-[12px] text-muted"><%= t("organizer.circuits.add_existing.hint") %></p>
+        <% if @addable_events.any? %>
+          <ul class="max-h-80 overflow-y-auto divide-y divide-line border-t border-line">
+            <% @addable_events.each do |event| %>
+              <li class="flex items-center justify-between gap-3 px-3 py-2" data-addable-event="<%= event.id %>">
+                <div class="min-w-0">
+                  <p class="truncate text-[13px] font-semibold text-ink"><%= event.name %></p>
+                  <p class="truncate text-[11.5px] text-muted">
+                    <%= [(l(event.start_time.to_date, format: :long) if event.start_time), (t("organizer.circuits.add_existing.in_circuit", circuit: event.circuit.name) if event.circuit)].compact.join(" · ") %>
+                  </p>
+                </div>
+                <%= button_to t("organizer.circuits.add_existing.add"), organizer_circuit_events_path(@circuit), params: { event_id: event.id }, class: button_classes(:secondary, size: :xs), form: { class: "shrink-0", data: { turbo: false } } %>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="border-t border-line px-3 py-3 text-[12.5px] text-muted"><%= t("organizer.circuits.add_existing.empty") %></p>
+        <% end %>
+      </div>
+    </details>
   </div>
 </div>
 

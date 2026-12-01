@@ -487,6 +487,8 @@ es:
         event_participant_id: "Jugador"
   organizer:
     circuit_requests:
+      closed: "Este circuito no acepta solicitudes de otros organizadores."
+      open_it: "Actívalo en Editar"
       title: "Solicitudes de adhesión"
       none: "No hay solicitudes pendientes."
       approve: "Aprobar"
@@ -706,6 +708,13 @@ es:
       empty: "Aún no hay ligas."
       details: "Detalles"
     circuits:
+      add_existing:
+        button: "Añadir evento existente"
+        hint: "Tus torneos y ligas que no están en este circuito. Uno que esté en otro circuito pasa a este."
+        empty: "Todos tus eventos ya están en este circuito."
+        in_circuit: "ahora en %{circuit}"
+        add: "Añadir"
+        added: "%{event} entró en el circuito."
       title: "Mis circuitos"
       new: "Nuevo circuito"
       empty: "Aún no hay circuitos."
