@@ -956,6 +956,8 @@ es:
       round_minutes: "rondas de %{minutes} min"
     events:
       organizer: "Organizador"
+      circuit: "Circuito"
+      no_circuit: "No forma parte de ningún circuito"
       format_badge: "%{game_format} · Bo%{games}"
       about: "Acerca de"
       format: "Formato"
