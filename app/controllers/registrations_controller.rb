@@ -12,19 +12,29 @@ class RegistrationsController < ApplicationController
   end
 
   def create
-    @user = User.new(user_params.merge(needs_confirmation: true))
+    # The test site sends no mail (lib/staging.rb), so its accounts are confirmed at once.
+    @user = User.new(user_params.merge(needs_confirmation: !Staging.on?))
 
     if @user.save
-      # No session yet: the account opens when the confirmation link in the mail is clicked.
-      ConfirmationsMailer.confirm(@user).deliver_later
       Audit.record(:sign_up, actor: @user, subject: @user)
-      redirect_to new_session_path, notice: t("flash.notice.confirm_email_sent")
+      Staging.on? ? open_at_once : wait_for_confirmation
     else
       render :new, status: :unprocessable_entity
     end
   end
 
   private
+
+  # No session yet: the account opens when the confirmation link in the mail is clicked.
+  def wait_for_confirmation
+    ConfirmationsMailer.confirm(@user).deliver_later
+    redirect_to new_session_path, notice: t("flash.notice.confirm_email_sent")
+  end
+
+  def open_at_once
+    start_new_session_for @user
+    redirect_to root_path
+  end
 
   def user_params
     # Organizing is by invitation: the organizer role comes from Admin::OrganizersController#approve, never from here.

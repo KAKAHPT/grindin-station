@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-abort("Seeds are for development only") if Rails.env.production?
+# The test site (GS_STAGING=1) runs in production mode and may be seeded; the real site never.
+abort("Seeds are for development only") if Rails.env.production? && !Staging.on?
 
 # Create an initial list of users
 users = User.create(

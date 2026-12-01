@@ -118,6 +118,7 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root "dashboard#show"
+    resources :modules, only: %i[index update]
     get "audit", to: "audit_events#index", as: :audit
     resources :accounts, only: %i[index destroy] do
       post :resend_confirmation, on: :member

@@ -94,19 +94,17 @@ class DeployConfigTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     assert_equal 4, sql.scan("CREATE EXTENSION IF NOT EXISTS pgcrypto").size
   end
 
-  test "the deploy workflow only runs after a green CI on main and checks secrets first" do
+  # The production branch, the five green checks and the staging workflow: test/config/staging_deploy_config_test.rb.
+  test "the real site's deploy workflow checks secrets first" do
     workflow = YAML.safe_load(Rails.root.join(".github/workflows/deploy.yml").read)
     trigger = workflow["on"] || workflow[true]
 
-    assert_equal ["CI"], trigger.dig("workflow_run", "workflows")
-    assert_equal ["main"], trigger.dig("workflow_run", "branches")
-    assert_equal({ "group" => "deploy", "cancel-in-progress" => false }, workflow["concurrency"])
+    assert_equal({ "group" => "deploy-production", "cancel-in-progress" => false }, workflow["concurrency"])
 
     assert_equal %w[deploy setup], trigger.dig("workflow_dispatch", "inputs", "command", "options")
 
     # The secrets are checked in a preflight job; the deploy job is skipped (not failed) while they are missing.
     preflight = workflow["jobs"]["preflight"]
-    assert_match(/workflow_run\.conclusion == 'success'/, preflight["if"])
     assert_equal "production", preflight["environment"], "environment secrets are empty to a job outside it"
     assert_equal "Check required secrets", preflight["steps"].first["name"]
     assert_includes preflight["steps"].first["run"], "SSH_KNOWN_HOSTS"
@@ -116,7 +114,7 @@ class DeployConfigTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
 
     job = workflow["jobs"]["deploy"]
     assert_equal "preflight", job["needs"]
-    assert_equal "needs.preflight.outputs.ready == 'true'", job["if"]
+    assert_equal "github.ref == 'refs/heads/production' && needs.preflight.outputs.ready == 'true'", job["if"]
     assert_equal "production", job["environment"]
     deploy = job["steps"].find { |step| step["name"] == "Deploy with Kamal" }
     assert_equal "${{ inputs.command || 'deploy' }}", deploy.dig("env", "KAMAL_COMMAND")

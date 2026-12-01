@@ -1,4 +1,4 @@
-<%# Admin area tabs. Local: active (:overview, :audit, :errors, :events, :accounts, :circuits, :invitational or :organizers). %>
+<%# Admin area tabs. Local: active (:overview, :audit, :errors, :events, :accounts, :circuits, :invitational, :organizers or :modules). %>
 <div class="col-span-full -mb-4 pt-2">
   <%= render "shared/tabs", pages: true, tabs: [
     { label: t("admin.nav.overview"), path: admin_root_path, active: active == :overview },
@@ -9,6 +9,7 @@
     ({ label: t("admin.nav.circuits"), path: admin_circuits_path, active: active == :circuits } if Features.on?(:circuits)),
     ({ label: t("admin.nav.feed"), path: admin_feed_path, active: active == :feed } if Features.on?(:feed)),
     ({ label: t("admin.nav.invitational"), path: admin_invitational_path, active: active == :invitational } if Features.on?(:rankings)),
-    { label: t("admin.nav.organizers"), path: admin_organizers_path, active: active == :organizers }
+    { label: t("admin.nav.organizers"), path: admin_organizers_path, active: active == :organizers },
+    { label: t("admin.nav.modules"), path: admin_modules_path, active: active == :modules }
   ].compact %>
 </div>

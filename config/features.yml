@@ -25,3 +25,15 @@ test:
   one_v_one: true
   fairness: true
   organizers: true
+
+# The test site (staging.grindin.cedhpt.com, GS_STAGING=1; see lib/staging.rb) runs with everything on, so new
+# work can be tried there before a module is switched on here.
+staging:
+  feed: true
+  leagues: true
+  circuits: true
+  rankings: true
+  teams: true
+  one_v_one: true
+  fairness: true
+  organizers: true

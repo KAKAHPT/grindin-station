@@ -1,0 +1,38 @@
+<%= render "admin/nav", active: :modules %>
+
+<section class="col-span-full card overflow-clip" data-admin-modules>
+  <h2 class="card-title"><%= t("admin.modules.title") %></h2>
+  <p class="border-b border-line px-4 py-2.5 text-[12px] text-muted"><%= t("admin.modules.lead") %></p>
+  <div class="overflow-x-auto">
+    <table class="ctable">
+      <thead>
+        <tr>
+          <th><%= t("admin.modules.module") %></th>
+          <th><%= t("admin.modules.state") %></th>
+          <th><%= t("admin.modules.default") %></th>
+          <th class="r"><%= t("admin.modules.actions") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @modules.each do |name, on, default| %>
+          <% label = t("admin.modules.names.#{name}") %>
+          <tr data-module="<%= name %>">
+            <td>
+              <span class="block font-display font-semibold text-ink"><%= label %></span>
+              <span class="block text-[12px] text-muted"><%= t("admin.modules.descriptions.#{name}") %></span>
+            </td>
+            <td><%= on ? desk_chip(:ok) { t("admin.modules.state_on") } : desk_chip(:warn) { t("admin.modules.state_off") } %></td>
+            <td class="text-muted"><%= t(default ? "admin.modules.state_on" : "admin.modules.state_off") %></td>
+            <td class="r whitespace-nowrap">
+              <% if on %>
+                <%= button_to t("admin.modules.turn_off"), admin_module_path(name), method: :patch, params: { on: "false" }, class: button_classes(:secondary, size: :sm), form: { class: "inline", data: { turbo_confirm: t("admin.modules.confirm_off", module: label) } } %>
+              <% else %>
+                <%= button_to t("admin.modules.turn_on"), admin_module_path(name), method: :patch, params: { on: "true" }, class: button_classes(:primary, size: :sm), form: { class: "inline" } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
