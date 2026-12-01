@@ -35,8 +35,9 @@ module Organizer
       redirect_to url_for(action: :index), alert: t("flash.alert.not_authorized_tournament")
     end
 
+    # From a circuit page (?circuit_id=), the new tournament starts in that circuit when it is the organizer's own.
     def new
-      @tournament = Tournament.new
+      @tournament = Tournament.new(circuit: own_circuit(params[:circuit_id]))
     end
 
     def edit

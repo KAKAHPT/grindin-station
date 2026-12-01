@@ -31,7 +31,8 @@
     <%# Only the league owner's circuits: Event refuses a circuit of another organizer. %>
     <% if Features.on?(:circuits) %>
       <% circuits = (league.event_organizer || current_user.event_organizer).circuits.order(:name) %>
-      <%= f.collection_select_with_label :circuit_id, circuits, :id, :name, { include_hidden: false, include_blank: true } %>
+      <%# The empty last hash is the html options: without it the builder's field-input class lands among the select options. %>
+      <%= f.collection_select_with_label :circuit_id, circuits, :id, :name, { include_hidden: false, include_blank: true }, {} %>
     <% end %>
   </div>
   <%= f.file_field_with_label :cover %>

@@ -10,6 +10,11 @@
   <div class="flex flex-wrap gap-2">
     <%= link_to t("organizer.shell.view_public"), circuit_path(@circuit), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm) %>
     <%= link_to t("organizer.tournaments.edit"), edit_organizer_circuit_path(@circuit), class: button_classes(:ghost, size: :sm) %>
+    <%# New events start in this circuit (the form opens with it chosen). %>
+    <%= link_to t("organizer.tournaments.new"), new_organizer_tournament_path(circuit_id: @circuit.id), class: button_classes(:primary, size: :sm), data: { circuit_new: "tournament" } %>
+    <% if Features.on?(:leagues) %>
+      <%= link_to t("organizer.leagues.new"), new_organizer_league_path(circuit_id: @circuit.id), class: button_classes(:secondary, size: :sm), data: { circuit_new: "league" } %>
+    <% end %>
   </div>
 </div>
 

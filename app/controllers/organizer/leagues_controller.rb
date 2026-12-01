@@ -32,8 +32,9 @@ module Organizer
       redirect_to [:organizer, :leagues], alert: t("flash.alert.not_authorized_league")
     end
 
+    # From a circuit page (?circuit_id=), the new league starts in that circuit when it is the organizer's own.
     def new
-      @league = League.new
+      @league = League.new(circuit: own_circuit(params[:circuit_id]))
     end
 
     def edit
