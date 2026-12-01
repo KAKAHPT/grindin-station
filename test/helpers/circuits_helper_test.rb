@@ -41,5 +41,7 @@ class CircuitsHelperTest < ActionView::TestCase
   test "events read as played, with how many count when best X leaves some out" do
     assert_equal "4 (3 count)", circuit_events(CircuitStanding.new(events_count: 4, events_counted: 3))
     assert_equal "2", circuit_events(CircuitStanding.new(events_count: 2, events_counted: 2))
+    # A row written before events_counted existed (0) reads as the events played until the next rebuild.
+    assert_equal "4", circuit_events(CircuitStanding.new(events_count: 4, events_counted: 0))
   end
 end

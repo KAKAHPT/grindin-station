@@ -9,12 +9,14 @@ module Circuits
 
     def initialize(circuit)
       @circuit = circuit
-      @rules = circuit.rules
     end
 
+    # Under a row lock on the circuit: two events finishing together (or a rules save during a finish) rebuild one
+    # after the other, each from the latest rules and results.
     def call
-      rows = results_by_player.map { |player_id, results| row(player_id, results.sort.reverse) }
-      CircuitStanding.transaction do
+      @circuit.with_lock do
+        @rules = @circuit.rules
+        rows = results_by_player.map { |player_id, results| row(player_id, results.sort.reverse) }
         @circuit.circuit_standings.delete_all
         CircuitStanding.insert_all!(rows) if rows.any? # rubocop:disable Rails/SkipsModelValidations
       end

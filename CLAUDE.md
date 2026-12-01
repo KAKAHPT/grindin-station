@@ -309,7 +309,7 @@ REST /organizer/circuits         → CRUD + nested tournaments (new/create)
 - `app/services/tournaments/strategies/spread_matcher.rb`: Serpentine spread matching
 - `app/services/tournaments/uneven_pod_generator.rb`: pod sizes (4s, then 3s or byes)
 - `app/services/scoring/point_wager.rb`: League score/wager calculations
-- `app/services/circuits/calculate_points.rb`: Circuit point awards
+- `app/services/circuits/rebuild_standings.rb`: Circuit standings from the points rules
 - `app/models/play/table_state.rb`: state of a player's table (page and Turbo broadcasts)
 - `app/queries/profiles/history.rb`: public profile history (position, W-L-D, seats, decklist rules)
 - `app/services/accounts/`: `ConnectIdentity` (OmniAuth), `Anonymize` (account deletion)

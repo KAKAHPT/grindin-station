@@ -61,5 +61,15 @@ module Circuits
 
       assert_equal [rows[2], rows[0], rows[1]], @circuit.standings.to_a
     end
+
+    test "the rebuild locks the circuit row, so two finishes at once cannot both insert" do
+      finished_event(players: 8, cut: 4, circuit: @circuit)
+      sql = []
+      callback = ->(*, payload) { sql << payload[:sql] }
+
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { RebuildStandings.call(@circuit) }
+
+      assert(sql.any? { |query| query.include?('FROM "circuits"') && query.include?("FOR UPDATE") })
+    end
   end
 end

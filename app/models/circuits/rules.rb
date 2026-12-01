@@ -8,6 +8,9 @@ module Circuits
   class Rules
     MODES = %w[fixed by_size].freeze
     POINTS = %w[first second_to_fourth rest_of_cut].freeze
+    # Ceilings well under circuit_standings' decimal(10,2), so a typo is refused instead of overflowing a rebuild.
+    MAX_POINTS = 100_000
+    MAX_PLAYERS = 10_000
 
     DEFAULT = {
       "mode" => "by_size",
@@ -61,7 +64,7 @@ module Circuits
     end
 
     # Blank: every event counts.
-    def read_best_results(value) = value.blank? ? nil : number(value, "best_results", min: 1)
+    def read_best_results(value) = value.blank? ? nil : number(value, "best_results", min: 1, max: MAX_PLAYERS)
 
     def read_tiers(rows)
       @errors << "tiers" if rows.empty?
@@ -73,7 +76,7 @@ module Circuits
 
     # In fixed mode the one table covers every field size.
     def read_tier(row, index)
-      size = mode == "fixed" ? 1 : number(row["min_players"], "tiers.#{index}.min_players", min: 1)
+      size = mode == "fixed" ? 1 : number(row["min_players"], "tiers.#{index}.min_players", min: 1, max: MAX_PLAYERS)
       tier = { name: row["name"].to_s.strip.first(30), min_players: size }
       POINTS.each { |key| tier[key.to_sym] = number(row[key], "tiers.#{index}.#{key}") }
       tier
@@ -86,9 +89,9 @@ module Circuits
     end
 
     # Whole numbers only: a blank or a word is an error, never a silent 0.
-    def number(value, field, min: 0)
+    def number(value, field, min: 0, max: MAX_POINTS)
       integer = value.is_a?(Integer) ? value : Integer(value.to_s.strip, 10, exception: false)
-      return integer if integer && integer >= min
+      return integer if integer&.between?(min, max)
 
       @errors << field
       0

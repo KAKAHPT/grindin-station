@@ -73,5 +73,19 @@ module Circuits
       assert_not circuit.valid?
       assert_predicate circuit.errors[:points_rules], :any?
     end
+
+    test "points and sizes have a ceiling, so a typo can never overflow the standings" do
+      big = Rules::DEFAULT.deep_dup
+      big["tiers"][0]["first"] = 100_000_001
+      assert_not Rules.new(big).valid?
+
+      huge = Rules::DEFAULT.deep_dup
+      huge["tiers"][2]["min_players"] = 100_000
+      assert_not Rules.new(huge).valid?
+
+      top = Rules::DEFAULT.deep_dup
+      top["tiers"][0]["first"] = Rules::MAX_POINTS
+      assert_predicate Rules.new(top), :valid?
+    end
   end
 end

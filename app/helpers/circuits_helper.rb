@@ -16,7 +16,8 @@ module CircuitsHelper
   end
 
   def circuit_events(standing)
-    return standing.events_count.to_s if standing.events_counted >= standing.events_count
+    counted = standing.events_counted
+    return standing.events_count.to_s if counted.zero? || counted >= standing.events_count
 
     t("lists.circuits.rules.events_counted", played: standing.events_count, counted: standing.events_counted)
   end
