@@ -50,7 +50,8 @@ place to be tried live before players see it.
   - no SMTP secrets are given to staging, so no mail leaves; a public sign-up is confirmed at once;
   - HTTP Basic entry password from `STAGING_PASSWORD` (one shared name and password for the testers), `/up`
     exempt; refused to boot on staging without it;
-  - `db:seed` allowed (sample data), still refused on the real site.
+  - no sample data: the seeds do nothing on staging (it starts empty; the testers build their own data). Changed
+    after the first deploy, where `db:prepare` seeded the fresh database and failed on test-only files.
 - **Flow**:
   - CI green on `main` → automatic deploy to **staging** (today this deploys the real site);
   - the real site deploys only when the `production` branch is moved forward to a commit already on `main` and

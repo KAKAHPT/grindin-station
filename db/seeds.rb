@@ -1,7 +1,13 @@
 # frozen_string_literal: true
 
-# The test site (GS_STAGING=1) runs in production mode and may be seeded; the real site never.
-abort("Seeds are for development only") if Rails.env.production? && !Staging.on?
+# The test site (GS_STAGING=1) starts empty: its testers build their own data (owner, 2026-12-01), and these samples
+# need test files that are not in the image and share a known weak password. db:prepare seeds a fresh database, so
+# this must skip, not abort. (`defined?`: test/config/seeds_test.rb loads this file outside Rails.)
+if defined?(Staging) && Staging.on?
+  Rails.logger.info("Seeds skipped on the test site")
+  return
+end
+abort("Seeds are for development only") if Rails.env.production?
 
 # Create an initial list of users
 users = User.create(

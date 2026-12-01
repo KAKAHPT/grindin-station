@@ -32,4 +32,11 @@ class StagingTest < ActiveSupport::TestCase
   ensure
     Features.settings = nil
   end
+  # db:prepare seeds a fresh database; the sample data need test files that are not in the image and use a known
+  # weak password, so the test site starts empty (the testers build their own data).
+  test "seeds do nothing on the test site" do
+    with_env("GS_STAGING" => "1") do
+      assert_no_difference(-> { User.count }) { load Rails.root.join("db/seeds.rb").to_s }
+    end
+  end
 end
