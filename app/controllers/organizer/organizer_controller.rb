@@ -81,6 +81,23 @@ module Organizer
       current_user.event_organizer
     end
 
+    # The event form's Circuit field, taken out of the attributes: it is applied once the event is saved
+    # (#apply_circuit_choice). nil when the form did not send it.
+    def take_circuit_choice(attributes)
+      attributes.delete(:circuit_id).to_s if attributes.key?(:circuit_id)
+    end
+
+    # Circuits::Join: an own circuit joins, another organizer's open circuit gets a request (the event stays out until
+    # its owner approves), a closed one is refused. Called after the redirect, so its flash is the one shown.
+    def apply_circuit_choice(event, choice)
+      return if choice.nil? || !Features.on?(:circuits)
+
+      case Circuits::Join.call(event, choice, by: current_user)
+      when :requested then flash.now[:notice] = t("flash.notice.circuit_requested", circuit: Circuit.find(choice).name)
+      when :refused then flash.now[:alert] = t("flash.alert.circuit_refused")
+      end
+    end
+
     # One of the viewer's own circuits by id, or nil (blank, unknown, another organizer's, or circuits paused).
     def own_circuit(id)
       return if id.blank? || !Features.on?(:circuits) || current_organizer.nil?

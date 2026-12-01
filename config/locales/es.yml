@@ -400,6 +400,8 @@ es:
               locked: "no se puede cambiar una vez empezado el torneo"
               too_big: "es mayor que el número de jugadores"
     attributes:
+      circuit:
+        accepts_requests: "Acepta solicitudes de otros organizadores"
       user:
         name: "Nombre"
         email_address: "Correo electrónico"
@@ -474,6 +476,29 @@ es:
         type: "Resultado"
         event_participant_id: "Jugador"
   organizer:
+    circuit_requests:
+      title: "Solicitudes de adhesión"
+      none: "No hay solicitudes pendientes."
+      approve: "Aprobar"
+      decline: "Rechazar"
+      decline_confirm: "¿Rechazar esta solicitud?"
+      by: "de %{name}"
+      guests_title: "Eventos de otros organizadores"
+      remove: "Retirar"
+      remove_confirm: "¿Retirar %{event} de este circuito?"
+      removed: "%{event} salió del circuito."
+      approved: "%{event} entró en el circuito."
+      declined: "%{event} fue rechazado."
+      canceled: "Solicitud cancelada."
+      pending: "Solicitud pendiente para %{circuit}."
+      cancel: "Cancelar solicitud"
+      cancel_confirm: "¿Cancelar la solicitud de adhesión a este circuito?"
+      mine: "Mis circuitos"
+      open: "Abiertos a solicitudes"
+      accepts_help: "Otros organizadores pueden pedir que sus eventos se unan; tú apruebas o rechazas cada solicitud."
+      players:
+        one: "1 jugador"
+        other: "%{count} jugadores"
     dashboard:
       title: "Panel"
       my_events: "Mis eventos"
@@ -1179,6 +1204,7 @@ es:
       next: "Siguiente"
   flash:
     notice:
+      circuit_requested: "Solicitud enviada a %{circuit}: el evento entra cuando su organizador la apruebe."
       registration_waitlisted: "El evento está lleno: estás en el puesto %{position} de la lista de espera."
       checked_in: "Check-in hecho. ¡Nos vemos en las mesas!"
       participant_dropped: "¡%{name} abandonó!"
@@ -1217,6 +1243,7 @@ es:
       signed_in: "Has iniciado sesión."
       signed_out: "Has cerrado sesión."
     alert:
+      circuit_refused: "Ese circuito no acepta solicitudes de otros organizadores."
       seating_not_found: "Ese asiento no es de esta ronda: recarga la página e inténtalo de nuevo."
       result_failed: "No se ha podido guardar el resultado. Inténtalo de nuevo o pide al organizador que revise la mesa."
       decklist_locked: "Las decklists se cierran cuando empieza el torneo: pide al staff que la cambie."
@@ -1417,6 +1444,9 @@ es:
       other: "%{count} más sin leer"
     empty: "Aún no hay notificaciones."
     kinds:
+      circuit_request_received: "%{event} pide unirse a tu circuito %{circuit}."
+      circuit_request_approved: "%{event} entró en el circuito %{circuit}."
+      circuit_request_declined: "%{event} no fue aceptado en el circuito %{circuit}."
       judge_call: "Se ha llamado a un juez en %{event}."
       result_contested: "Se ha impugnado un resultado de tu mesa en %{event}. Viene un juez."
       round_published: "%{round} de %{event} ya salió. Mira tu mesa."

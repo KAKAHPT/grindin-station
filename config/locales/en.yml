@@ -400,6 +400,8 @@ en:
               locked: "cannot change once the tournament has started"
               too_big: "is bigger than the number of players"
     attributes:
+      circuit:
+        accepts_requests: "Accepts requests from other organizers"
       user:
         name: "Name"
         email_address: "E-mail"
@@ -474,6 +476,29 @@ en:
         type: "Result"
         event_participant_id: "Player"
   organizer:
+    circuit_requests:
+      title: "Requests to join"
+      none: "No requests waiting."
+      approve: "Approve"
+      decline: "Decline"
+      decline_confirm: "Decline this request?"
+      by: "by %{name}"
+      guests_title: "Events of other organizers"
+      remove: "Remove"
+      remove_confirm: "Remove %{event} from this circuit?"
+      removed: "%{event} left the circuit."
+      approved: "%{event} joined the circuit."
+      declined: "%{event} was declined."
+      canceled: "Request canceled."
+      pending: "Request pending for %{circuit}."
+      cancel: "Cancel request"
+      cancel_confirm: "Cancel the request to join this circuit?"
+      mine: "My circuits"
+      open: "Open to requests"
+      accepts_help: "Other organizers can ask for their events to join; you approve or decline each request."
+      players:
+        one: "1 player"
+        other: "%{count} players"
     dashboard:
       title: "Dashboard"
       my_events: "My events"
@@ -1179,6 +1204,7 @@ en:
       next: "Next"
   flash:
     notice:
+      circuit_requested: "Request sent to %{circuit}: the event joins once its organizer approves."
       registration_waitlisted: "The event is full: you are number %{position} on the waitlist."
       checked_in: "You are checked in. See you at the tables!"
       participant_dropped: "%{name} dropped!"
@@ -1217,6 +1243,7 @@ en:
       signed_in: "You have been signed in."
       signed_out: "You have been signed out."
     alert:
+      circuit_refused: "That circuit does not take requests from other organizers."
       seating_not_found: "That seat is not in this round: reload the page and try again."
       result_failed: "The result could not be saved. Try again, or ask the organiser to check the table."
       decklist_locked: "Decklists are locked once the tournament starts: ask the staff to change it."
@@ -1417,6 +1444,9 @@ en:
       other: "%{count} more unread"
     empty: "No notifications yet."
     kinds:
+      circuit_request_received: "%{event} asks to join your circuit %{circuit}."
+      circuit_request_approved: "%{event} joined the circuit %{circuit}."
+      circuit_request_declined: "%{event} was not accepted into the circuit %{circuit}."
       judge_call: "A judge was called at %{event}."
       result_contested: "A result at your table was contested at %{event}. A judge is on the way."
       round_published: "%{round} of %{event} is out. See your table."

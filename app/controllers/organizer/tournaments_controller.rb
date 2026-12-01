@@ -46,6 +46,7 @@ module Organizer
 
     def create
       attributes = tournament_params.merge(event_organizer: current_organizer)
+      circuit_choice = take_circuit_choice(attributes)
       # While 1v1 is paused (config/features.yml) every new tournament is Commander / cEDH, whatever was sent.
       attributes = attributes.merge(game_format: "commander", format: "multiplayer") unless Features.on?(:one_v_one)
       if attributes[:game_format].present? && attributes[:format].blank?
@@ -55,6 +56,7 @@ module Organizer
 
       if @tournament.save
         redirect_to [:organizer, @tournament], notice: t("flash.notice.tournament_created")
+        apply_circuit_choice(@tournament, circuit_choice)
       else
         render :new, status: :unprocessable_entity
       end
@@ -66,6 +68,7 @@ module Organizer
       # (close registrations, start the swiss, cut, finish) and changes nothing else.
       attributes = tournament_params.except(:format)
       attributes = attributes.slice(:state) if staff_role(@tournament) != "organizer"
+      circuit_choice = take_circuit_choice(attributes)
       @tournament.attributes = attributes
 
       if @tournament.save
@@ -76,6 +79,7 @@ module Organizer
         else
           redirect_to [:organizer, @tournament], notice: t("flash.notice.tournament_updated")
         end
+        apply_circuit_choice(@tournament, circuit_choice)
       else
         render :edit, status: :unprocessable_entity
       end

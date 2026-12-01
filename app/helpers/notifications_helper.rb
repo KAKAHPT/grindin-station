@@ -18,7 +18,7 @@ module NotificationsHelper
   # What the texts may name: the event, the user or team behind the subject, and the round that was published.
   def notification_words(subject, event)
     { event: event&.name, name: subject.try(:user).try(:display_name), team: subject.try(:team).try(:name),
-      round: (subject.display_name if subject.is_a?(Round)) }
+      round: (subject.display_name if subject.is_a?(Round)), circuit: subject.try(:circuit).try(:name) }
   end
 
   # Judge call → the staff's Judge Center; contested result or published round → the player's table; mention → the
@@ -29,9 +29,23 @@ module NotificationsHelper
     when "mentioned" then mention_path(locale)
     when /\Ateam_/ then account_path(locale: locale, anchor: "team")
     when /\Aleague_/ then league_notification_path(notification.kind, event, locale)
+    when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
     when "judge_call" then event && judge_call_path_for(event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)
     end
+  end
+
+  # A request received → the circuit's organizer page (its Requests card); a decision → the event's organizer page.
+  def circuit_request_notification_path(notification, event, locale)
+    return unless Features.on?(:circuits)
+    if notification.kind == "circuit_request_received"
+      return organizer_circuit_path(notification.subject.circuit_id, locale: locale)
+    end
+    return unless event
+
+    return organizer_league_path(event, locale: locale) if event.is_a?(League)
+
+    organizer_tournament_path(event, locale: locale)
   end
 
   # A league's contested result goes to the organizer's league page; a tournament's to its Judge Center.

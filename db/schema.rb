@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -60,6 +60,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
     t.index ["event_id"], name: "index_audit_events_on_event_id"
   end
 
+  create_table "circuit_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "circuit_id", null: false
+    t.uuid "event_id", null: false
+    t.uuid "requested_by_id", null: false
+    t.uuid "decided_by_id"
+    t.string "status", default: "pending", null: false
+    t.datetime "decided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["circuit_id"], name: "index_circuit_requests_on_circuit_id"
+    t.index ["decided_by_id"], name: "index_circuit_requests_on_decided_by_id"
+    t.index ["event_id"], name: "index_circuit_requests_on_event_id"
+    t.index ["event_id"], name: "index_circuit_requests_one_pending_per_event", unique: true, where: "((status)::text = 'pending'::text)"
+    t.index ["requested_by_id"], name: "index_circuit_requests_on_requested_by_id"
+  end
+
   create_table "circuit_standings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "circuit_id", null: false
     t.uuid "player_id", null: false
@@ -82,6 +98,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
     t.datetime "updated_at", null: false
     t.boolean "featured", default: false, null: false
     t.jsonb "points_rules", default: {"mode" => "by_size", "tiers" => [{"name" => "Bronze", "first" => 1000, "min_players" => 1, "rest_of_cut" => 20, "second_to_fourth" => 50}, {"name" => "Silver", "first" => 1000, "min_players" => 25, "rest_of_cut" => 40, "second_to_fourth" => 100}, {"name" => "Gold", "first" => 1000, "min_players" => 40, "rest_of_cut" => 80, "second_to_fourth" => 200}], "split_final" => true, "best_results" => 3, "participation" => 1}, null: false
+    t.boolean "accepts_requests", default: false, null: false
     t.index ["event_organizer_id"], name: "index_circuits_on_event_organizer_id"
     t.index ["featured"], name: "index_circuits_on_featured", where: "featured"
   end
@@ -587,6 +604,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "audit_events", "events", on_delete: :nullify
   add_foreign_key "audit_events", "users", column: "actor_user_id", on_delete: :nullify
+  add_foreign_key "circuit_requests", "circuits"
+  add_foreign_key "circuit_requests", "events"
+  add_foreign_key "circuit_requests", "users", column: "decided_by_id"
+  add_foreign_key "circuit_requests", "users", column: "requested_by_id"
   add_foreign_key "circuit_standings", "circuits"
   add_foreign_key "circuit_standings", "players"
   add_foreign_key "circuits", "event_organizers"

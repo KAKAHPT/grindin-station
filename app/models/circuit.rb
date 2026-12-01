@@ -8,6 +8,7 @@ class Circuit < ApplicationRecord
   has_many :tournaments, dependent: :nullify
   has_many :leagues, dependent: :nullify
   has_many :circuit_standings, dependent: :destroy
+  has_many :circuit_requests, dependent: :destroy
   belongs_to :event_organizer
 
   # The organizer's banner for the circuit, behind its card on /circuits and its page header.

@@ -18,6 +18,9 @@
   <% end %>
   <%= f.file_field_with_label :banner, accept: User::AVATAR_TYPES.join(",") %>
   <p class="form-help -mt-3 mb-4"><%= t("organizer.circuits.banner_hint") %></p>
+  <%# Other organizers may ask for their events to join (CircuitRequest); off by default. %>
+  <%= f.check_box_with_label :accepts_requests %>
+  <p class="form-help -mt-3 mb-4 ms-6"><%= t("organizer.circuit_requests.accepts_help") %></p>
 
   <% content_for :footer do %>
     <%= f.submit %>
