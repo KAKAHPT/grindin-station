@@ -1518,6 +1518,7 @@ en:
       one: "%{count} event"
       other: "%{count} events"
   profiles:
+    organizer_page: "Organizer page"
     description: "%{name} on Grindin Station: events and results."
     sign_in: "Sign in"
     follow: "Follow"
