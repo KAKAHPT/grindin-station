@@ -25,6 +25,10 @@
           <p data-profile-country class="text-sm text-muted"><%= country_name(@user.country) %></p>
         <% end %>
       </div>
+      <%# A player who also organizes: their organizer page (/o/:handle, organizers module). %>
+      <% if Features.on?(:organizers) && @user.event_organizer && !@user.event_organizer.suspended? %>
+        <%= link_to t("profiles.organizer_page"), organizer_profile_path(@user.handle, locale: params[:locale]), class: button_classes(:secondary, "shrink-0", size: :xs), data: { profile_organizer: true } %>
+      <% end %>
       <% if Features.on?(:feed) %>
         <div class="shrink-0" data-profile-follow><%= render "shared/follow_button", user: @user %></div>
       <% end %>

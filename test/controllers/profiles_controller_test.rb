@@ -253,7 +253,8 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_response :success
     assert_select "tr[data-event]", 5
     puts "\n[query budget] profile with 5 events: #{count}" if ENV["QUERY_BUDGET_REPORT"]
-    assert_operator count, :<=, 12
+    # 13: one fixed lookup of the organizer row, for the link to the organizer page; it does not grow with events.
+    assert_operator count, :<=, 13
   end
 
   test "final standings open the player's path, which links the profile only when it is public" do
