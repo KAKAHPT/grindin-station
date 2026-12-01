@@ -46,26 +46,8 @@
 <%# How points work comes first, then the events in the circuit (owner 2026-12-01). %>
 <%= render "organizer/circuits/points", circuit: @circuit, finished_events: @finished_events %>
 
-<% own_leagues = @circuit.leagues.select { |league| league.event_organizer_id == @circuit.event_organizer_id } %>
-<% own_tournaments = @circuit.tournaments.select { |tournament| tournament.event_organizer_id == @circuit.event_organizer_id } %>
-<% rules = @circuit.rules %>
-<%# The tier each event is in now, from its registered players (CircuitsHelper#circuit_event_tier). %>
-<% tier_of = ->(event) { circuit_event_tier(rules, event.event_participants_count) } %>
-<% if own_leagues.any? %>
-  <h2 class="col-span-full font-display text-lg font-semibold text-ink"><%= t("organizer.circuits.leagues", count: own_leagues.size) %></h2>
-  <div class="col-span-full grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
-    <% own_leagues.each do |league| %><%= render "organizer/leagues/league", league: league, tier: tier_of.(league) %><% end %>
-  </div>
-<% end %>
-<% if own_tournaments.any? %>
-  <h2 class="col-span-full font-display text-lg font-semibold text-ink"><%= t("organizer.circuits.tournaments", count: own_tournaments.size) %></h2>
-  <div class="col-span-full grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
-    <% own_tournaments.each do |tournament| %><%= render "organizer/tournaments/tournament_card", tournament: tournament, tier: tier_of.(tournament) %><% end %>
-  </div>
-<% end %>
-<% if @circuit.events.none? %>
-  <p class="col-span-full card px-4 py-6 text-center text-[13px] text-muted"><%= t("organizer.circuits.no_events") %></p>
-<% end %>
+<% own_events = @circuit.events.select { |event| event.event_organizer_id == @circuit.event_organizer_id } %>
+<%= render "organizer/circuits/events", circuit: @circuit, events: own_events.sort_by { |event| event.start_time || Time.zone.at(0) }.reverse %>
 
 <section class="col-span-full card overflow-clip" data-circuit-standings>
   <h2 class="card-title"><%= t("organizer.circuits.standings") %></h2>

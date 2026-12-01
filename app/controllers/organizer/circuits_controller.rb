@@ -83,7 +83,7 @@ module Organizer
 
     def find_for_show
       Circuit.for_organizer(current_organizer).preload(
-        { events: { event_organizer: :user } }, :leagues, { event_organizer: :user },
+        { events: [:rounds, { event_organizer: :user }] }, :leagues, { event_organizer: :user },
         tournaments: [:rounds, { cover_attachment: :blob }],
         circuit_standings: { player: :user }
       ).find(params[:id])

@@ -1,0 +1,49 @@
+<%# The organizer's own events in the circuit as one list, easy to manage: name (to its organizer page) with the tier
+    it is in now, date, registered, state, then Edit and Remove from circuit. Other organizers' events sit in the
+    Requests area. Locals: circuit, events (own tournaments and leagues). %>
+<% rules = circuit.rules %>
+<section class="col-span-full card overflow-clip" data-circuit-events-list>
+  <h2 class="card-title"><%= t("organizer.circuits.list.title", count: events.size) %></h2>
+  <% if events.any? %>
+    <div class="overflow-x-auto">
+      <table class="ctable">
+        <thead>
+          <tr>
+            <th><%= t("organizer.circuits.list.event") %></th>
+            <th><%= t("organizer.circuits.list.date") %></th>
+            <th class="r"><%= t("organizer.circuits.list.registered") %></th>
+            <th><%= t("organizer.circuits.list.state") %></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% events.each do |event| %>
+            <% league = event.is_a?(League) %>
+            <% page = league ? organizer_league_path(event) : organizer_tournament_path(event) %>
+            <tr data-circuit-event="<%= event.id %>">
+              <td>
+                <span class="flex items-baseline gap-2 min-w-0">
+                  <%= link_to event.name, page, class: "truncate font-semibold text-ink hover:underline" %>
+                  <% if (tier = circuit_event_tier(rules, event.event_participants_count)) %>
+                    <span class="tier-word shrink-0" data-tone="<%= tier[:tone] %>" data-ticket-tier><%= tier[:name] %></span>
+                  <% end %>
+                </span>
+              </td>
+              <td class="whitespace-nowrap text-muted"><%= event.start_time ? l(event.start_time.to_date, format: :long) : "–" %></td>
+              <td class="r tabular"><%= event.event_participants_count %></td>
+              <td><%= league ? organizer_state_word(event.state, event_state_label(event, nil)) : organizer_state_chip(event) %></td>
+              <td class="r">
+                <span class="inline-flex gap-2">
+                  <%= link_to t("organizer.tournaments.edit"), league ? page : organizer_tournament_event_participants_path(event, layout: "application"), class: button_classes(:secondary, size: :xs) %>
+                  <%= button_to t("organizer.circuits.list.remove"), organizer_circuit_event_path(circuit, event), method: :delete, class: button_classes(:ghost, size: :xs), form: { data: { turbo: false, turbo_confirm: t("organizer.circuits.list.remove_confirm", event: event.name) } } %>
+                </span>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="px-4 py-6 text-center text-[13px] text-muted"><%= t("organizer.circuits.no_events") %></p>
+  <% end %>
+</section>

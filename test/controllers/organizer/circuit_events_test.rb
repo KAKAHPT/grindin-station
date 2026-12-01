@@ -3,8 +3,8 @@
 require "test_helper"
 
 module Organizer
-  # The circuit page's "Add existing event": the organizer's own events not in the circuit, each with Add; and the
-  # requests card, always shown.
+  # The circuit page's own events: "Add existing event" (the organizer's events not in the circuit, each with Add),
+  # the list with Remove from circuit, and the requests card, always shown.
   class CircuitEventsTest < ActionDispatch::IntegrationTest
     setup do
       @circuit = circuits(:standard_circuit)
@@ -35,6 +35,21 @@ module Organizer
 
       post organizer_circuit_events_path(@circuit), params: { event_id: @event.id }
       assert_equal @circuit, @event.reload.circuit
+    end
+
+    test "the circuit's events are one list with Edit and Remove from circuit, which takes the event out" do
+      @event.update!(circuit: @circuit)
+
+      get organizer_circuit_path(@circuit)
+      row = "[data-circuit-events-list] [data-circuit-event='#{@event.id}']"
+      assert_select "#{row} a[href=?]", organizer_tournament_path(@event), text: @event.name
+      assert_select "#{row} form[action=?] input[name=_method][value=delete]",
+                    organizer_circuit_event_path(@circuit, @event)
+
+      delete organizer_circuit_event_path(@circuit, @event)
+
+      assert_redirected_to organizer_circuit_path(@circuit)
+      assert_nil @event.reload.circuit
     end
 
     test "another organizer's event cannot be added this way" do
