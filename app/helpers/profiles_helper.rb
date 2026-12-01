@@ -26,6 +26,22 @@ module ProfilesHelper
     t("profiles.countries.#{code}", default: code)
   end
 
+  COUNTRIES_FIRST = %w[PT ES].freeze
+
+  # "🇵🇹" for "PT": the two regional-indicator letters every system draws as the flag.
+  def country_flag(code)
+    code.to_s.upcase.chars.map { |letter| (letter.ord + 0x1F1A5).chr(Encoding::UTF_8) }.join
+  end
+
+  # The country picker: [["🇵🇹 Portugal", "PT"], …], Portugal and Spain first, then every country (config/locales/
+  # countries.*.yml) by name in the page's language. A stored code without a name stays offered, so saving keeps it.
+  def country_options(selected = nil)
+    codes = t("profiles.countries").keys.map(&:to_s)
+    codes << selected if selected.present? && codes.exclude?(selected)
+    rest = (codes - COUNTRIES_FIRST).sort_by { |code| I18n.transliterate(country_name(code)) }
+    (COUNTRIES_FIRST + rest).map { |code| ["#{country_flag(code)} #{country_name(code)}", code] }
+  end
+
   # "RG" for "Rita Grind".
   def profile_initials(user)
     user.display_name.split.first(2).pluck(0).join.upcase

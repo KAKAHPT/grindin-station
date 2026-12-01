@@ -24,6 +24,9 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_response :success
     assert_select "input[name='user[handle]'][value=?]", @user.handle
     assert_select "select[name='user[visibility]']"
+    # The country is picked from a list (flag and name), not typed as two letters.
+    assert_select "select[name='user[country]'] option[value='PT']", text: /Portugal/
+    assert_select "input[name='user[country]']", count: 0
     assert_select "input[type=file][name='user[avatar]']"
     # The site's own picker (shared/_file_field), not the browser's control: Safari drew that one out of its box.
     assert_select ".file-field[data-controller='file-field'] input.file-field-input[name='user[avatar]']"

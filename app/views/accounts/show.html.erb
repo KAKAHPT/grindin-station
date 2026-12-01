@@ -80,7 +80,7 @@
         <div class="grid sm:grid-cols-2 gap-4">
           <div class="<%= field %>">
             <%= f.label :country %>
-            <%= f.text_field :country, maxlength: 2, placeholder: "PT", class: "#{input} uppercase" %>
+            <%= f.select :country, country_options(@user.country), { include_blank: "—" }, class: input %>
           </div>
           <div class="<%= field %>">
             <%= f.label :visibility %>
