@@ -474,6 +474,25 @@ pt:
         type: "Resultado"
         event_participant_id: "Jogador"
   organizer:
+    dashboard:
+      title: "Painel"
+      my_events: "Os meus eventos"
+      up_next: "A seguir"
+      profile: "Perfil de organizador"
+      edit_profile: "Editar perfil"
+      manage: "Gerir"
+      nothing_next: "Nada agendado. Cria um evento com o + à esquerda."
+      kinds:
+        tournaments: "Torneios"
+        leagues: "Ligas"
+        circuits: "Circuitos"
+      kind_one:
+        tournament: "Torneio"
+        league: "Liga"
+      new:
+        tournaments: "Novo torneio"
+        leagues: "Nova liga"
+        circuits: "Novo circuito"
     preview:
       title: "Pré-visualização"
       help: "A página pública como vai ficar com o que escreveste. Só fica gravado quando submeteres o formulário."

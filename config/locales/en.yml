@@ -474,6 +474,25 @@ en:
         type: "Result"
         event_participant_id: "Player"
   organizer:
+    dashboard:
+      title: "Dashboard"
+      my_events: "My events"
+      up_next: "Up next"
+      profile: "Organizer profile"
+      edit_profile: "Edit profile"
+      manage: "Manage"
+      nothing_next: "Nothing coming up. Create an event with the + on the left."
+      kinds:
+        tournaments: "Tournaments"
+        leagues: "Leagues"
+        circuits: "Circuits"
+      kind_one:
+        tournament: "Tournament"
+        league: "League"
+      new:
+        tournaments: "New tournament"
+        leagues: "New league"
+        circuits: "New circuit"
     preview:
       title: "Live preview"
       help: "The public page as it will look with what you typed. Saved when you submit the form."

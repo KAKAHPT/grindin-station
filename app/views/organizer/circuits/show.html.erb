@@ -1,3 +1,4 @@
+<%= render layout: "organizer/frame" do %>
 <div class="col-span-full flex flex-wrap items-end justify-between gap-3">
   <div class="min-w-0">
     <%= link_to t("organizer.circuits.title"), organizer_circuits_path, class: "text-[12px] font-semibold uppercase tracking-[0.08em] text-ink hover:underline" %>
@@ -59,3 +60,4 @@
     <p class="px-4 py-6 text-center text-[12px] text-muted"><%= t("organizer.circuits.no_standings") %></p>
   <% end %>
 </section>
+<% end %>

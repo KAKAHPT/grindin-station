@@ -11,7 +11,7 @@ module Organizer
     end
 
     test "the organizer index links to About, the form saves, and the public page shows it" do # rubocop:disable Metrics/BlockLength
-      get organizer_root_path
+      get organizer_tournaments_path
       assert_select "a[data-organizer-about][href=?]", edit_organizer_about_path, text: "About"
 
       get edit_organizer_about_path

@@ -1,3 +1,4 @@
+<%= render layout: "organizer/frame" do %>
 <div class="col-span-full flex flex-wrap items-center justify-between gap-3">
   <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.circuits.title") %></h1>
   <%= render "organizer/create_menu" %>
@@ -10,4 +11,5 @@
   <div class="col-span-full"><%= paginate @circuits %></div>
 <% else %>
   <p class="col-span-full card px-4 py-8 text-center text-[13px] text-muted"><%= t("organizer.circuits.empty") %></p>
+<% end %>
 <% end %>

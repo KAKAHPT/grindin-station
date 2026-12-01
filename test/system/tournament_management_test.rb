@@ -9,7 +9,7 @@ class TournamentManagementTest < ApplicationSystemTestCase # rubocop:disable Met
 
     visit organizer_tournaments_path
     find("[data-create-menu] summary").click
-    click_link "New tournament"
+    within("[data-create-menu]") { click_link "New tournament" }
 
     fill_in "Name", with: "Grand Championship 2024"
     fill_in "Description", with: "The biggest tournament of the year"
