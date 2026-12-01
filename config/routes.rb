@@ -251,7 +251,16 @@ Rails.application.routes.draw do
       resources :circuits do
         patch :points, on: :member
         patch :split, on: :member
+        patch :remove_event, on: :member
         resources :tournaments, only: %i[new create]
+      end
+      # Another organizer's event asking to join a circuit open to requests: the owner approves or declines, the
+      # event's organizer cancels (destroy).
+      resources :circuit_requests, only: :destroy do
+        member do
+          patch :approve
+          patch :decline
+        end
       end
     end
   end

@@ -13,6 +13,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :judge_calls, dependent: :destroy
   has_many :standings_snapshots, dependent: :delete_all
   has_many :posts, dependent: :destroy
+  has_many :circuit_requests, dependent: :destroy
 
   PREFERRED_POD_SIZE = 4
   SMALLER_POD_SIZE = 3
@@ -312,9 +313,13 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     end
   end
 
-  # An organizer can only put their events in their own circuits.
+  # An organizer puts their events in their own circuits; another organizer's only through an approved request
+  # (CircuitRequest#approve!).
   def circuit_of_the_same_organizer
-    errors.add(:circuit, :other_organizer) if circuit && circuit.event_organizer_id != event_organizer_id
+    return if circuit.nil? || circuit.event_organizer_id == event_organizer_id
+    return if persisted? && circuit_requests.exists?(circuit: circuit, status: "approved")
+
+    errors.add(:circuit, :other_organizer)
   end
 
   def cover_type_and_size

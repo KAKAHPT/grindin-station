@@ -28,11 +28,17 @@
     </div>
     <%= f.number_field_with_label :minimum_participants, placeholder: "4" %>
     <%= f.number_field_with_label :maximum_participants, placeholder: t("organizer.settings.no_limit") %>
-    <%# Only the league owner's circuits: Event refuses a circuit of another organizer. %>
+    <%# The organizer's own circuits join at once; another organizer's open circuit gets a request (Circuits::Join). %>
     <% if Features.on?(:circuits) %>
-      <% circuits = (league.event_organizer || current_user.event_organizer).circuits.order(:name) %>
-      <%# The empty last hash is the html options: without it the builder's field-input class lands among the select options. %>
-      <%= f.collection_select_with_label :circuit_id, circuits, :id, :name, { include_hidden: false, include_blank: true }, {} %>
+      <% event = league %>
+      <%= f.select_with_label :circuit_id, circuit_choice_options(event), { include_blank: true }, {} %>
+      <% pending = event.persisted? && event.circuit_requests.pending.includes(:circuit).first %>
+      <% if pending %>
+        <p class="form-help -mt-3 mb-4" data-circuit-pending>
+          <%= t("organizer.circuit_requests.pending", circuit: pending.circuit.name) %>
+          <%= link_to t("organizer.circuit_requests.cancel"), organizer_circuit_request_path(pending), class: "underline hover:text-ink", data: { turbo_method: :delete, turbo_confirm: t("organizer.circuit_requests.cancel_confirm") } %>
+        </p>
+      <% end %>
     <% end %>
   </div>
   <%= f.file_field_with_label :cover %>

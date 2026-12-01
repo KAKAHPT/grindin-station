@@ -53,4 +53,23 @@ module CircuitsHelper
     parts << t("lists.circuits.rules.split") if rules.split_final?
     parts.join(" · ")
   end
+
+  # The event form's Circuit field: the organizer's own circuits, then other organizers' circuits open to requests
+  # (choosing one sends a request, Circuits::Join), the event's current circuit always among them.
+  def circuit_choice_options(event)
+    organizer = event.event_organizer || current_user.event_organizer
+    mine = organizer ? organizer.circuits.order(:name).to_a : []
+    groups = [[t("organizer.circuit_requests.mine"), mine.pluck(:name, :id)]]
+    others = open_circuit_options(event, organizer, mine)
+    groups << [t("organizer.circuit_requests.open"), others] if others.any?
+    grouped_options_for_select(groups, event.circuit_id)
+  end
+
+  def open_circuit_options(event, organizer, mine)
+    others = Circuit.where(accepts_requests: true).where.not(event_organizer: organizer)
+      .preload(event_organizer: :user).order(:name).to_a
+    current = event.circuit
+    others << current if current && mine.exclude?(current) && others.exclude?(current)
+    others.map { |circuit| ["#{circuit.name} · #{circuit.event_organizer.name}", circuit.id] }
+  end
 end

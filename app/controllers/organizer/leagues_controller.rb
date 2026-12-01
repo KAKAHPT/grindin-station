@@ -42,11 +42,12 @@ module Organizer
     end
 
     def create
-      @league = League.create!(
-        league_params.merge(event_organizer: current_organizer)
-      )
+      attributes = league_params
+      circuit_choice = take_circuit_choice(attributes)
+      @league = League.create!(attributes.merge(event_organizer: current_organizer))
 
       redirect_to [:organizer, @league], notice: t("flash.notice.league_created")
+      apply_circuit_choice(@league, circuit_choice)
     rescue ActiveRecord::RecordInvalid => e
       @league = League.new(league_params.merge(event_organizer: current_organizer))
       @league.errors.add(:base, e.message)
@@ -55,12 +56,15 @@ module Organizer
 
     def update
       @league = League.staffed_by(current_user).find(params[:id])
-      @league.attributes = league_params
+      attributes = league_params
+      circuit_choice = take_circuit_choice(attributes)
+      @league.attributes = attributes
 
       if @league.save
         audit_update
 
         redirect_to [:organizer, @league], notice: t("flash.notice.league_updated")
+        apply_circuit_choice(@league, circuit_choice)
       else
         render :edit, status: :unprocessable_entity
       end

@@ -18,16 +18,20 @@
   </div>
 </div>
 
-<% if @circuit.leagues.any? %>
-  <h2 class="col-span-full font-display text-lg font-semibold text-ink"><%= t("organizer.circuits.leagues", count: @circuit.leagues.size) %></h2>
+<%= render "organizer/circuits/requests", circuit: @circuit, requests: @requests, guest_events: @guest_events %>
+
+<% own_leagues = @circuit.leagues.select { |league| league.event_organizer_id == @circuit.event_organizer_id } %>
+<% own_tournaments = @circuit.tournaments.select { |tournament| tournament.event_organizer_id == @circuit.event_organizer_id } %>
+<% if own_leagues.any? %>
+  <h2 class="col-span-full font-display text-lg font-semibold text-ink"><%= t("organizer.circuits.leagues", count: own_leagues.size) %></h2>
   <div class="col-span-full grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
-    <%= render partial: "organizer/leagues/league", collection: @circuit.leagues %>
+    <%= render partial: "organizer/leagues/league", collection: own_leagues %>
   </div>
 <% end %>
-<% if @circuit.tournaments.any? %>
-  <h2 class="col-span-full font-display text-lg font-semibold text-ink"><%= t("organizer.circuits.tournaments", count: @circuit.tournaments.size) %></h2>
+<% if own_tournaments.any? %>
+  <h2 class="col-span-full font-display text-lg font-semibold text-ink"><%= t("organizer.circuits.tournaments", count: own_tournaments.size) %></h2>
   <div class="col-span-full grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
-    <%= render partial: "organizer/tournaments/tournament_card", collection: @circuit.tournaments, as: :tournament %>
+    <%= render partial: "organizer/tournaments/tournament_card", collection: own_tournaments, as: :tournament %>
   </div>
 <% end %>
 <% if @circuit.events.none? %>

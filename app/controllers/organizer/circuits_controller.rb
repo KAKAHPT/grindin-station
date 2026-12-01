@@ -13,7 +13,7 @@ module Organizer
 
     def show
       @circuit = find_for_show
-      @finished_events = finished_events
+      load_show_lists
     rescue ActiveRecord::RecordNotFound
       redirect_to [:organizer, :circuits], alert: t("flash.alert.not_authorized_circuit")
     end
@@ -67,21 +67,40 @@ module Organizer
       rules_changed!(t("organizer.circuits.points.split_saved"), event: event, split_final: event.split_final)
     end
 
+    # Another organizer's event that joined through an approved request, taken out again (its standings rebuild through
+    # Event#rebuild_circuit_standings when it is finished). The owner's own events leave from their own form.
+    def remove_event
+      event = guest_event
+      event.update!(circuit: nil)
+      Audit.record("circuit_event_removed", actor: current_user, subject: event, circuit_id: @circuit.id)
+      redirect_to organizer_circuit_path(@circuit), notice: t("organizer.circuit_requests.removed", event: event.name)
+    end
+
     private
 
     def circuit_params
-      params.expect(circuit: %i[name description banner])
+      params.expect(circuit: %i[name description banner accepts_requests])
     end
 
     def find_for_show
       Circuit.for_organizer(current_organizer).preload(
-        :events, :leagues, { event_organizer: :user },
+        { events: { event_organizer: :user } }, :leagues, { event_organizer: :user },
         tournaments: [:rounds, { cover_attachment: :blob }],
         circuit_standings: { player: :user }
       ).find(params[:id])
     end
 
-    def finished_events = @circuit.events.select(&:finished?).sort_by(&:start_time)
+    # The show page's lists. Other organizers' events joined through a request and are managed by their own organizer.
+    def load_show_lists
+      @finished_events = @circuit.events.select(&:finished?).sort_by(&:start_time)
+      @guest_events = @circuit.events.reject { |event| event.event_organizer_id == @circuit.event_organizer_id }
+      @requests = @circuit.circuit_requests.pending.includes(event: { event_organizer: :user }).order(:created_at)
+    end
+
+    def guest_event
+      @circuit = Circuit.for_organizer(current_organizer).find(params[:id])
+      @circuit.events.where.not(event_organizer: current_organizer).find(params.expect(:event_id))
+    end
 
     def rules_changed!(notice, event: nil, **data)
       Circuits::RebuildStandings.call(@circuit)
@@ -95,7 +114,7 @@ module Organizer
       @circuit = find_for_show
       @circuit.points_rules = refused
       @circuit.validate
-      @finished_events = finished_events
+      load_show_lists
       render :show, status: :unprocessable_content
     end
 
