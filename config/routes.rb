@@ -12,6 +12,9 @@ Rails.application.routes.draw do
 
   # kamal-proxy health check: 200 when the app boots, 500 otherwise.
   get "up" => "rails/health#show", as: :rails_health_check
+  # Search engines: robots.txt points at the sitemap (staging blocks both in Staging::Gate).
+  get "robots.txt", to: "robots#show", as: :robots, format: false
+  get "sitemap.xml", to: "sitemaps#show", as: :sitemap, defaults: { format: :xml }
   # Content security policy violation reports (see config/initializers/content_security_policy.rb).
   post "csp-reports", to: "csp_reports#create", as: :csp_reports
 
