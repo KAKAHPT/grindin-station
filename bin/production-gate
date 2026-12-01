@@ -1,0 +1,23 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# The real site deploys a commit only when the five required CI checks passed on it (the same five that guard
+# main). Reads "name<TAB>status<TAB>conclusion" lines on stdin, as printed by:
+#   gh api repos/OWNER/REPO/commits/SHA/check-runs --paginate \
+#     --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
+# A check run several times passes if any run of it succeeded (a re-run to green).
+REQUIRED = %w[lint scan_ruby scan_js test docker].freeze
+
+green =
+  $stdin.each_line.filter_map do |line|
+    name, status, conclusion = line.chomp.split("\t")
+    name if status == "completed" && conclusion == "success"
+  end
+
+missing = REQUIRED - green
+if missing.empty?
+  puts "All required checks passed: #{REQUIRED.join(', ')}"
+else
+  warn "Not deploying: these checks did not pass on this commit: #{missing.join(', ')}"
+  exit 1
+end

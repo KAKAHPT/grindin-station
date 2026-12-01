@@ -1,12 +1,13 @@
 name: Deploy
 
-# Deploys only after the whole CI workflow (scans, lint, tests, docker image build) finished green on a push to main.
-# Run it by hand (Actions → Deploy → Run workflow) with command "setup" for the first deploy.
+# The REAL site. A merge to main goes to the test site first (deploy-staging.yml); the real site deploys when the
+# owner moves the production branch forward (only a repository admin can: a ruleset guards it, and the production
+# environment accepts only that branch). The deploy refuses a commit that is not on main or whose five CI checks
+# (lint, scan_ruby, scan_js, test, docker) did not pass. Run it by hand (Actions → Deploy → Run workflow, branch
+# production) with command "setup" for a first deploy.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
+  push:
+    branches: [production]
   workflow_dispatch:
     inputs:
       command:
@@ -23,14 +24,12 @@ concurrency:
 permissions:
   contents: read
   packages: write
+  checks: read
 
 jobs:
   # Until the VPS secrets exist, a push to main must not fail this workflow: the preflight says whether a deploy is
   # possible and the deploy job is skipped (not failed) when it is not.
   preflight:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-24.04
     # The secrets live in the production environment: without this the job reads them all as empty.
     environment: production
@@ -96,17 +95,30 @@ jobs:
       JARVIS_API_TOKEN: ${{ secrets.JARVIS_API_TOKEN }}
 
     steps:
-      - name: Checkout the commit CI tested
+      - name: Checkout the production branch
         uses: actions/checkout@v7
         with:
-          # workflow_run: the commit CI tested; workflow_dispatch: the selected ref.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
+          # The whole history, to prove the commit is on main.
+          fetch-depth: 0
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: .ruby-version
           bundler-cache: true
+
+      - name: Refuse a commit that is not on main with five green checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_SHA is not on main: merge it there (and test it on staging) first"
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" --paginate \
+            --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv' | bin/production-gate
 
       - name: Set up SSH agent
         uses: webfactory/ssh-agent@v0.10.0
