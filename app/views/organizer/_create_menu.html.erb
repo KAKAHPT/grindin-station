@@ -1,0 +1,16 @@
+<%# Create: the same menu on every list of Organizer mode (tournaments, leagues, circuits), so each kind of event
+    can be started wherever the organizer lands. A paused module has no line; staff who organize nothing see none. %>
+<% if current_user.organizer? %>
+  <details class="relative" data-create-menu>
+    <summary class="<%= button_classes(:primary, size: :xs) %> cursor-pointer list-none [&::-webkit-details-marker]:hidden"><%= t("organizer.tournaments.create") %></summary>
+    <div class="card absolute end-0 z-20 mt-1.5 flex min-w-44 flex-col overflow-clip py-1 text-[13px] shadow-card">
+      <%= link_to t("organizer.tournaments.new"), new_organizer_tournament_path, class: "px-3 py-2 text-ink hover:bg-white/[0.05]" %>
+      <% if Features.on?(:leagues) %>
+        <%= link_to t("organizer.leagues.new"), new_organizer_league_path, class: "px-3 py-2 text-ink hover:bg-white/[0.05]" %>
+      <% end %>
+      <% if Features.on?(:circuits) %>
+        <%= link_to t("organizer.circuits.new"), new_organizer_circuit_path, class: "px-3 py-2 text-ink hover:bg-white/[0.05]" %>
+      <% end %>
+    </div>
+  </details>
+<% end %>

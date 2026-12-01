@@ -5,21 +5,10 @@
       <%= link_to t("organizer.tournaments.active"), organizer_tournaments_path, class: ("seg-on" unless @past), "aria-current": ("page" unless @past) %>
       <%= link_to t("organizer.tournaments.past"), organizer_tournaments_path(past: 1), class: ("seg-on" if @past), "aria-current": ("page" if @past) %>
     </span>
-    <% if current_user.organizer? %>
-      <% if Features.on?(:organizers) %>
-        <%= link_to t("organizer.about.title"), edit_organizer_about_path, class: button_classes(:secondary, size: :xs), data: { organizer_about: true } %>
-      <% end %>
-      <%# Create: opens the kinds of event the organizer can start. %>
-      <details class="relative" data-create-menu>
-        <summary class="<%= button_classes(:primary, size: :xs) %> cursor-pointer list-none [&::-webkit-details-marker]:hidden"><%= t("organizer.tournaments.create") %></summary>
-        <div class="card absolute end-0 z-20 mt-1.5 flex min-w-44 flex-col overflow-clip py-1 text-[13px] shadow-card">
-          <%= link_to t("organizer.tournaments.new"), new_organizer_tournament_path, class: "px-3 py-2 text-ink hover:bg-white/[0.05]" %>
-          <% if Features.on?(:leagues) %>
-            <%= link_to t("organizer.leagues.new"), new_organizer_league_path, class: "px-3 py-2 text-ink hover:bg-white/[0.05]" %>
-          <% end %>
-        </div>
-      </details>
+    <% if current_user.organizer? && Features.on?(:organizers) %>
+      <%= link_to t("organizer.about.title"), edit_organizer_about_path, class: button_classes(:secondary, size: :xs), data: { organizer_about: true } %>
     <% end %>
+    <%= render "organizer/create_menu" %>
   </div>
 </div>
 
