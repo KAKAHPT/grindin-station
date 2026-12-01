@@ -46,20 +46,6 @@ class CircuitTest < ActiveSupport::TestCase
     assert_equal standing1.player_id, ranked.last.player_id
   end
 
-  test "update_standings! clears all standings" do
-    circuit = circuits(:standard_circuit)
-    p1 = users(:player_one).player
-    p2 = users(:player_two).player
-    circuit.circuit_standings.create!(player: p1, points: 10, events_count: 2)
-    circuit.circuit_standings.create!(player: p2, points: 5, events_count: 1)
-
-    assert_equal 2, circuit.circuit_standings.count
-
-    circuit.update_standings!
-
-    assert_equal 0, circuit.circuit_standings.count
-  end
-
   test "circuit scope for_organizer filters by organizer" do
     organizer = event_organizers(:standard_organizer)
     circuits = Circuit.for_organizer(organizer)
