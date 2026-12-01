@@ -7,6 +7,7 @@
     <%= csp_meta_tag %>
     <link rel="icon" type="image/svg+xml" href="<%= asset_path("mark.svg") %>">
     <%= seo_links %>
+    <%= yield :head %>
     <%= render "layouts/phone_head", description: t("app.description"), title: [content_for(:title), t("app.name")].compact_blank.join(" · ") %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>

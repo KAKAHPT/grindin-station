@@ -1,3 +1,4 @@
+<% content_for :title, t("seo.leagues_title") %>
 <% url_locale = params[:locale] %>
 <%= render "shared/list_header", title: t("lists.leagues.title"), lead: t("lists.leagues.lead"), past: @past,
                                  path: ->(filter) { leagues_path(filter: filter, locale: url_locale) } %>

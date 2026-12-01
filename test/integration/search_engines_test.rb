@@ -62,4 +62,40 @@ class SearchEnginesTest < ActionDispatch::IntegrationTest
     assert_select "html[lang=pt]"
     assert_select "link[rel=canonical][href=?]", "http://www.example.com/?locale=pt"
   end
+
+  test "a tournament page describes itself as an event for search engines, safely escaped" do
+    event = events(:finished_tournament)
+    event.update_columns(name: "Cup </script><b>", address: "Loja X, Rua A 1, Lisboa", country: "PT", price: 10, # rubocop:disable Rails/SkipsModelValidations
+                         currency: 0, date_tba: false)
+
+    get "/t/#{event.slug}"
+
+    script = css_select("script[type='application/ld+json']").sole
+    assert_not_includes script.to_html, "</script><b>"
+    data = JSON.parse(script.text)
+    assert_equal ["Event", "Cup </script><b>"], data.values_at("@type", "name")
+    assert_equal event.start_time.iso8601, data["startDate"]
+    assert_equal "Loja X", data.dig("location", "name")
+    assert_equal "PT", data.dig("location", "address", "addressCountry")
+    assert_equal %w[10.0 EUR], data["offers"].values_at("price", "priceCurrency")
+  end
+
+  test "an event whose date is to be announced is not described as an event" do
+    event = events(:finished_tournament)
+    event.update_columns(date_tba: true) # rubocop:disable Rails/SkipsModelValidations
+
+    get "/t/#{event.slug}"
+
+    assert_select "script[type='application/ld+json']", count: 0
+  end
+
+  test "list and home pages carry their own title and description" do
+    get "/events"
+    assert_select "title", text: "#{I18n.t('seo.events_title')} · Grindin Station"
+    assert_select "meta[name=description][content=?]", I18n.t("seo.events_description")
+
+    get "/"
+    assert_select "title", text: "#{I18n.t('seo.home_title')} · Grindin Station"
+    assert_select "script[type='application/ld+json']", text: /WebSite/
+  end
 end

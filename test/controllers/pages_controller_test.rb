@@ -13,7 +13,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_response :success
     assert_select "h1", text: "The grind never stops."
     assert_select ".lp-sub", text: /\AThe tournament software with fair seats\./
-    assert_select "title", text: "Grindin Station"
+    assert_select "title", text: "#{I18n.t('seo.home_title')} · Grindin Station"
     assert_includes response.body, "Built for cEDH and multiplayer games, but open to every format."
     assert_select "[data-seat-board]", count: 0
     assert_select "h2", text: "Seats are weighted, not drawn"
@@ -303,7 +303,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   test "a pasted link to the site gets a card: title, description and the landing image" do
     get root_path
 
-    assert_select "meta[property='og:title'][content=?]", "Grindin Station"
+    assert_select "meta[property='og:title'][content=?]", "#{I18n.t('seo.home_title')} · Grindin Station"
     assert_select "meta[property='og:image'][content=?]", "http://www.example.com/og.jpg"
     assert_select "meta[name='twitter:card'][content=summary_large_image]"
     assert_predicate Rails.public_path.join("og.jpg"), :exist?
