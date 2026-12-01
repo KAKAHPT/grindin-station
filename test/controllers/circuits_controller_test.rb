@@ -22,6 +22,20 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-circuit-events]", text: /\b1 event\b/
   end
 
+  test "the page shows the circuit's points rules and shared places, with events played and counted" do
+    @circuit.circuit_standings.create!(player: players(:player_one), points: 200, best_result: 100, events_count: 4,
+                                       events_counted: 3)
+    @circuit.circuit_standings.create!(player: players(:player_two), points: 200, best_result: 100, events_count: 3,
+                                       events_counted: 3)
+
+    get circuit_path(@circuit)
+
+    assert_select "[data-circuit-rules] li", 4
+    assert_select "[data-circuit-rules]", text: /Gold · 40 or more players: 1st 1000/
+    assert_select "[data-circuit-standings] tbody tr td:first-child", text: "1", count: 2
+    assert_select "[data-circuit-standings] tbody td", text: "4 (3 count)"
+  end
+
   test "standings stop at 16 with Show all; events switch between upcoming and past" do
     organizer = event_organizers(:standard_organizer)
     Tournament.create!(name: "Past One", event_organizer: organizer, circuit: @circuit, state: :finished,

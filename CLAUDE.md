@@ -103,12 +103,13 @@ draft → registration_open → registration_closed → play → closing → clo
 - **Lifecycle** `Leagues::Lifecycle` (`Organizer::LeaguesController#transition`): `start`, `close` (no new tables; full ones play on, the league is `closed` with the last result), `reopen`, `make_cut` (top 16 → final, or top 4, from `League#cut_field`: the standings' players with `min_games_for_cut` games, default 10), `finish`. Cut rounds are `LeagueCutRound`s: a seated winner reports "I won" on the league page (`LeagueCutPodsController`, applied at once), the organizer can correct a table and closes each round (`close_cut_round`); closing the final finishes the league (`Leagues::FinishLeagueJob`)
 - **Pages**: `/leagues/:id` tabs About · Tables · My round · Completed rounds · Standings (`?tab=tables|mine|played|standings`), live through `turbo_stream_from league, :tables`; the viewer's picture, place, record and win rate beside the tabs. `/organizer/leagues/:id`: state and step buttons, correction requests, cancellation requests, unfinished tables, cut tables, Details. Only organizer accounts create and manage leagues
 
-### Circuit System
+### Circuit System (points rules 2026-12-01)
 
-- Circuits contain multiple events (Tournaments/Leagues)
-- After each event, `Circuits::CalculatePoints` awards circuit points: `(total_participants - final_position + 1)`
-- `CircuitStanding` tracks per-player accumulated points and events count
-- Circuits have `ranked` scope (ordered by points descending)
+- Circuits contain multiple events (Tournaments/Leagues) of one organizer
+- **Points rules per circuit** (`circuits.points_rules` jsonb, read through `Circuits::Rules`; defaults = cEDH PT Nationals 2026): mode `by_size` (tiers by players who played: Bronze from 1 → 1000 / 50 / 20, Silver from 25 → 1000 / 100 / 40, Gold from 40 → 1000 / 200 / 80 for 1st / 2nd–4th / rest of the top cut) or `fixed` (one table); `participation` (default 1) only for players without place points; `best_results` (default 3, blank = all); `split_final`
+- `Circuits::EventPoints` (one finished event → points per player; "rest of the cut" only when a cut was played = players seated in its `SingleEliminationRound`/`LeagueCutRound`s; a cut table's winner is an `Advance`; split = `events.split_final` marked by the organizer on the circuit page, or a final with no winner; never in 1v1) and `Circuits::RebuildStandings` (replaces the circuit's `circuit_standings` from every finished event: `points`, `events_count` played, `events_counted`, `best_result`). Runs from `FinishTournamentJob`/`FinishLeagueJob` (via `Circuits::UpdateStandingsJob`), when a finished event joins or leaves a circuit, and when the organizer saves rules or a split: never double counts
+- Organizer circuit page: Points card (`PATCH /organizer/circuits/:id/points`, `reset=1` back to the defaults; `PATCH …/split` per finished event), audited `circuit_rules_changed`; public page shows the rules in words (`CircuitsHelper#circuit_rules_lines`), shared places (`circuit_places`: points, best result, events counted) and "4 (3 count)"
+- `CircuitStanding.ranked`: points, then best_result, then events_counted. Spec `docs/superpowers/specs/2026-12-01-circuit-points-design.md`
 
 ### Rankings (M13)
 

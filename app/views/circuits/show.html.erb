@@ -60,12 +60,13 @@
           </tr>
         </thead>
         <tbody>
-          <% shown.each.with_index(1) do |standing, rank| %>
+          <% places = circuit_places(@standings) %>
+          <% shown.each_with_index do |standing, index| %>
             <tr>
-              <td class="r font-display font-semibold text-muted"><%= rank %></td>
+              <td class="r font-display font-semibold text-muted"><%= places[index] %></td>
               <td class="text-ink"><%= standing.player.name %></td>
               <td class="r font-display font-semibold"><%= number_with_precision(standing.points, precision: 2, strip_insignificant_zeros: true) %></td>
-              <td class="r"><%= standing.events_count %></td>
+              <td class="r"><%= circuit_events(standing) %></td>
             </tr>
           <% end %>
         </tbody>
@@ -85,6 +86,7 @@
   <% else %>
     <p class="px-4 py-6 text-center text-[12.5px] text-muted"><%= t("lists.circuits.standings_empty") %></p>
   <% end %>
+  <%= render "circuits/rules", circuit: @circuit %>
 </section>
 
 <div class="col-span-full flex flex-wrap items-center justify-between gap-3" data-circuit-events-switch>

@@ -1718,6 +1718,23 @@ en:
       standings_empty: "No standings yet."
       events: "Events"
       events_empty: "No events in this circuit yet."
+      rules:
+        title: "How points are given"
+        every_event: "Every event"
+        tier: "Tier"
+        up_to: "%{name} · up to %{to} players"
+        range: "%{name} · %{from} to %{to} players"
+        or_more: "%{name} · %{from} or more players"
+        points: "1st %{first} · 2nd–4th %{second} · rest of the top cut %{rest}"
+        participation:
+          one: "1 point for playing without a place"
+          other: "%{count} points for playing without a place"
+        best:
+          one: "the best result counts"
+          other: "the best %{count} results count"
+        all: "every result counts"
+        split: "split final: the final table gets the 2nd–4th points"
+        events_counted: "%{played} (%{counted} count)"
     columns:
       rank: "#"
       player: "Player"

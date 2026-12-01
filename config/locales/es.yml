@@ -1718,6 +1718,23 @@ es:
       standings_empty: "Aún no hay clasificación."
       events: "Eventos"
       events_empty: "Aún no hay eventos en este circuito."
+      rules:
+        title: "Cómo se ganan puntos"
+        every_event: "Todos los eventos"
+        tier: "Nivel"
+        up_to: "%{name} · hasta %{to} jugadores"
+        range: "%{name} · de %{from} a %{to} jugadores"
+        or_more: "%{name} · %{from} o más jugadores"
+        points: "1.º %{first} · 2.º a 4.º %{second} · resto del top cut %{rest}"
+        participation:
+          one: "1 punto por jugar sin puesto puntuado"
+          other: "%{count} puntos por jugar sin puesto puntuado"
+        best:
+          one: "cuenta el mejor resultado"
+          other: "cuentan los %{count} mejores resultados"
+        all: "cuentan todos los resultados"
+        split: "mesa final con split: recibe los puntos del 2.º a 4.º"
+        events_counted: "%{played} (cuentan %{counted})"
     columns:
       rank: "#"
       player: "Jugador"
