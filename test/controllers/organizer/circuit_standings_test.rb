@@ -16,9 +16,9 @@ module Organizer
 
       assert_response :success
       assert_select "p", text: "Organized by #{users(:organizer_user).name}"
-      assert_select "tbody tr", 2
-      assert_select "tbody tr:first-child td", text: players(:player_two).name
-      assert_select "tbody tr:first-child td", text: "12"
+      assert_select "[data-circuit-standings] tbody tr", 2
+      assert_select "[data-circuit-standings] tbody tr:first-child td", text: players(:player_two).name
+      assert_select "[data-circuit-standings] tbody tr:first-child td", text: "12"
     end
   end
 end

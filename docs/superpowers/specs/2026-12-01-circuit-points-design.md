@@ -94,9 +94,12 @@ finishes again after Reopen or after a result is corrected on a closed round, so
 - **Cut = the cut actually played**: a tournament finished without its cut ("Finish without cut") or with no cut
   has no "rest of the top cut"; positions 2–4 of its standings still get the 2nd–4th points. Leagues use the cut
   actually made (`cut_size_for_field`), not the configured size.
-- **Split**: the final pod of the event's last cut round has no `Win` result (an ID is recorded as draws; a
-  concession plus draws still has no `Win`). Positions 1–4 as recorded then all get the 2nd–4th points. Applies to
-  multiplayer tournaments and league finals; 1v1 finals are never treated as split.
+- **Split**: the app never records a draw on a cut table (the organizer always picks who advances), so the
+  organizer **marks** a split on the circuit page, one "Split in the final" box per finished event **(owner)**,
+  stored on the event (`events.split_final`). A final with no winner recorded at all also counts as a split.
+  Positions 1–4 as recorded then all get the 2nd–4th points; the tournament's own results are unchanged. Applies to
+  multiplayer tournaments and league finals; 1v1 finals are never treated as split. The circuit's "split" option
+  still switches the rule off as a whole.
 - **Ties in the circuit**: points, then the best single event result, then events counted; still equal = shared
   place (same number shown).
 - **Events**: `circuit_standings` stores events played and events counted; the page shows "4 (3 count)".

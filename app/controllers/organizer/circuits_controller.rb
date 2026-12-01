@@ -2,6 +2,8 @@
 
 module Organizer
   class CircuitsController < OrganizerController
+    TIER_FIELDS = %i[name min_players first second_to_fourth rest_of_cut].freeze
+
     require_organizer
 
     def index
@@ -10,11 +12,8 @@ module Organizer
     end
 
     def show
-      @circuit = Circuit.for_organizer(current_organizer).preload(
-        :events, :leagues, { event_organizer: :user },
-        tournaments: [:rounds, { cover_attachment: :blob }],
-        circuit_standings: { player: :user }
-      ).find(params[:id])
+      @circuit = find_for_show
+      @finished_events = finished_events
     rescue ActiveRecord::RecordNotFound
       redirect_to [:organizer, :circuits], alert: t("flash.alert.not_authorized_circuit")
     end
@@ -50,10 +49,70 @@ module Organizer
       end
     end
 
+    # The Points card: the organizer's rules (Circuits::Rules), or the cEDH PT defaults back with reset=1. The
+    # standings are rebuilt with them at once.
+    def points
+      @circuit = Circuit.for_organizer(current_organizer).find(params[:id])
+      @circuit.points_rules = params[:reset].present? ? Circuits::Rules::DEFAULT : submitted_rules
+      return refuse_rules unless @circuit.save
+
+      rules_changed!(t(".saved"), rules: @circuit.points_rules)
+    end
+
+    # A finished event of the circuit whose final table split by agreement (or not, again).
+    def split
+      @circuit = Circuit.for_organizer(current_organizer).find(params[:id])
+      event = @circuit.events.find(params.expect(:event_id))
+      event.update_column(:split_final, params[:split] == "1") # rubocop:disable Rails/SkipsModelValidations -- a flag
+      rules_changed!(t("organizer.circuits.points.split_saved"), event: event, split_final: event.split_final)
+    end
+
     private
 
     def circuit_params
       params.expect(circuit: %i[name description banner])
+    end
+
+    def find_for_show
+      Circuit.for_organizer(current_organizer).preload(
+        :events, :leagues, { event_organizer: :user },
+        tournaments: [:rounds, { cover_attachment: :blob }],
+        circuit_standings: { player: :user }
+      ).find(params[:id])
+    end
+
+    def finished_events = @circuit.events.select(&:finished?).sort_by(&:start_time)
+
+    def rules_changed!(notice, event: nil, **data)
+      Circuits::RebuildStandings.call(@circuit)
+      Audit.record("circuit_rules_changed", event: event, circuit_id: @circuit.id, **data)
+      redirect_to organizer_circuit_path(@circuit), notice: notice
+    end
+
+    # The refused rules stay in the form, with the page around them.
+    def refuse_rules
+      refused = @circuit.points_rules
+      @circuit = find_for_show
+      @circuit.points_rules = refused
+      @circuit.validate
+      @finished_events = finished_events
+      render :show, status: :unprocessable_content
+    end
+
+    # The form posts both the tiers and the fixed table; the mode picks which becomes the rules' tiers. Valid rules
+    # are stored normalised (whole numbers); refused ones as typed, for the form.
+    def submitted_rules
+      raw = rules_params
+      tiers = raw["mode"] == "fixed" ? [raw["fixed_tier"].to_h] : Array(raw["tiers"]).map(&:to_h)
+      submitted = raw.except("fixed_tier").merge("tiers" => tiers)
+      rules = Circuits::Rules.new(submitted)
+      rules.valid? ? rules.to_h : submitted
+    end
+
+    def rules_params
+      fields = [:mode, :participation, :best_results, :split_final,
+                { tiers: [TIER_FIELDS], fixed_tier: TIER_FIELDS }]
+      params.expect(circuit: [{ points_rules: fields }])[:points_rules].to_h
     end
   end
 end

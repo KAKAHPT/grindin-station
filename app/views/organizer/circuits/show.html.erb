@@ -28,7 +28,9 @@
   <p class="col-span-full card px-4 py-6 text-center text-[13px] text-muted"><%= t("organizer.circuits.no_events") %></p>
 <% end %>
 
-<section class="col-span-full card overflow-clip">
+<%= render "organizer/circuits/points", circuit: @circuit, finished_events: @finished_events %>
+
+<section class="col-span-full card overflow-clip" data-circuit-standings>
   <h2 class="card-title"><%= t("organizer.circuits.standings") %></h2>
   <% if @circuit.circuit_standings.any? %>
     <table class="ctable">

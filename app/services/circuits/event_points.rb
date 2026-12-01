@@ -4,8 +4,9 @@ module Circuits
   # One finished event's circuit points per player, from the circuit's rules (Circuits::Rules). Only players with a
   # final position (who played at least one round) count, and they also set the field size that picks the tier.
   # 1st, 2nd-4th and the rest of the top cut are paid from the tier; everyone else gets the participation points,
-  # never both. "Rest of the cut" needs a cut actually played (players seated in its cut rounds); a final table with
-  # no winner is a split when the rules say so (never in 1v1). Reads only: Circuits::RebuildStandings writes.
+  # never both. "Rest of the cut" needs a cut actually played (players seated in its cut rounds). A split (the
+  # organizer's mark on the circuit page, or a final with no winner) pays the final table the 2nd-4th points when the
+  # rules allow it (never in 1v1). Reads only: Circuits::RebuildStandings writes.
   class EventPoints
     CUT_ROUNDS = %w[SingleEliminationRound LeagueCutRound].freeze
     # A cut table's winner is recorded as an Advance (Results::Apply); a Win only outside the cut.
@@ -45,6 +46,8 @@ module Circuits
 
     def split?
       return false unless @rules.split_final? && !@event.one_v_one?
+
+      return true if @event.split_final
 
       final = cut_rounds.order(:number).last
       final.present? && final.results.where(type: WINNER_TYPES).none?

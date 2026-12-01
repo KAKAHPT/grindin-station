@@ -50,5 +50,11 @@ module Circuits
 
       assert_equal 1000, EventPoints.new(event, @rules).call[player_at(event, 1)]
     end
+    test "a split marked by the organizer pays the final table the 2nd-4th points" do
+      event = finished_event(players: 30, cut: 10)
+      event.update_column(:split_final, true) # rubocop:disable Rails/SkipsModelValidations
+
+      assert_equal [100, 100, 100, 100, 40], places(event, EventPoints.new(event, @rules).call).first(5)
+    end
   end
 end

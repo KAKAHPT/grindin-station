@@ -249,6 +249,8 @@ Rails.application.routes.draw do
 
     constraints(Features.constraint(:circuits)) do
       resources :circuits do
+        patch :points, on: :member
+        patch :split, on: :member
         resources :tournaments, only: %i[new create]
       end
     end
