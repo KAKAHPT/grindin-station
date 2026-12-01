@@ -72,19 +72,12 @@
 
 /* Squared, tactile button system (see PaletteHelper). */
 @layer components {
+  /* No lift on hover: a button that moved up by a pixel left a pointer resting on its bottom edge, lost the hover,
+     came back down under it and flickered. It brightens in place instead. */
   .btn {
     position: relative;
-    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease, border-color 0.12s ease,
-      color 0.12s ease;
+    transition: box-shadow 0.12s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     -webkit-tap-highlight-color: transparent;
-  }
-
-  .btn:hover {
-    transform: translateY(-1px);
-  }
-
-  .btn:active {
-    transform: translateY(0);
   }
 
   .btn:focus-visible {
