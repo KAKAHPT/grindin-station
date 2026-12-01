@@ -81,6 +81,13 @@ module Organizer
       current_user.event_organizer
     end
 
+    # One of the viewer's own circuits by id, or nil (blank, unknown, another organizer's, or circuits paused).
+    def own_circuit(id)
+      return if id.blank? || !Features.on?(:circuits) || current_organizer.nil?
+
+      current_organizer.circuits.find_by(id: id)
+    end
+
     private
 
     # A form that failed comes back inside the dialog when the dialog's frame asked for it, as a whole page otherwise
