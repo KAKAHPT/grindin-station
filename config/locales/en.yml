@@ -1782,10 +1782,6 @@ en:
         title: "How points are given"
         every_event: "Every event"
         tier: "Tier"
-        up_to: "%{name} · up to %{to} players"
-        range: "%{name} · %{from} to %{to} players"
-        or_more: "%{name} · %{from} or more players"
-        points: "1st %{first} · 2nd–4th %{second} · rest of the top cut %{rest}"
         participation:
           one: "1 point for playing without a place"
           other: "%{count} points for playing without a place"
@@ -1795,6 +1791,10 @@ en:
         all: "every result counts"
         split: "split final: the final table gets the 2nd–4th points"
         events_counted: "%{played} (%{counted} count)"
+        players_up_to: "up to %{to} players"
+        players_range: "%{from} to %{to} players"
+        players_or_more: "%{from} or more players"
+        any_size: "Any size"
     columns:
       rank: "#"
       player: "Player"

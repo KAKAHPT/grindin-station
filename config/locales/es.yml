@@ -1782,10 +1782,6 @@ es:
         title: "Cómo se ganan puntos"
         every_event: "Todos los eventos"
         tier: "Nivel"
-        up_to: "%{name} · hasta %{to} jugadores"
-        range: "%{name} · de %{from} a %{to} jugadores"
-        or_more: "%{name} · %{from} o más jugadores"
-        points: "1.º %{first} · 2.º a 4.º %{second} · resto del top cut %{rest}"
         participation:
           one: "1 punto por jugar sin puesto puntuado"
           other: "%{count} puntos por jugar sin puesto puntuado"
@@ -1795,6 +1791,10 @@ es:
         all: "cuentan todos los resultados"
         split: "mesa final con split: recibe los puntos del 2.º a 4.º"
         events_counted: "%{played} (cuentan %{counted})"
+        players_up_to: "hasta %{to} jugadores"
+        players_range: "%{from} a %{to} jugadores"
+        players_or_more: "%{from} o más jugadores"
+        any_size: "Cualquier tamaño"
     columns:
       rank: "#"
       player: "Jugador"

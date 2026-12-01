@@ -1,0 +1,31 @@
+<%# The points rules at a glance (public circuit page under the standings; organizer Points card under the form):
+    one card per tier with a three-step podium (1st, 2nd–4th, rest of the cut), then participation, best results and
+    the split as pills (CircuitsHelper#circuit_tier_cards). %>
+<% rules = circuit.rules %>
+<div class="border-t border-line p-4" data-circuit-points-chart data-circuit-rules>
+  <h3 class="font-display text-[14px] font-semibold mb-3"><%= t("lists.circuits.rules.title") %></h3>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <% circuit_tier_cards(rules).each do |card| %>
+      <div class="tier-card" data-tone="<%= card[:tone] %>" data-circuit-tier-card>
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="tier-card-name truncate"><%= card[:name] %></span>
+          <span class="text-[12px] text-muted shrink-0"><%= card[:range] %></span>
+        </div>
+        <div class="tier-podium" aria-hidden="true">
+          <% card[:steps].each_with_index do |step, index| %>
+            <div class="tier-step <%= "tier-step-low" unless index.zero? %>" style="height: <%= step[:height] %>%"><%= step[:points] %></div>
+          <% end %>
+        </div>
+        <div class="flex gap-1.5 text-[11px] text-muted text-center">
+          <% card[:steps].each do |step| %><span class="flex-1"><%= step[:label] %></span><% end %>
+        </div>
+        <p class="sr-only"><%= card[:steps].map { |step| "#{step[:label]}: #{step[:points]}" }.join(", ") %></p>
+      </div>
+    <% end %>
+  </div>
+  <div class="mt-4 flex flex-wrap gap-2">
+    <% circuit_rules_pills(rules).each do |pill| %>
+      <span class="rounded-full border border-line px-2.5 py-1 text-[12px] text-muted"><%= pill %></span>
+    <% end %>
+  </div>
+</div>

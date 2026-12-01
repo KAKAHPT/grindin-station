@@ -30,8 +30,10 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest
 
     get circuit_path(@circuit)
 
-    assert_select "[data-circuit-rules] li", 4
-    assert_select "[data-circuit-rules]", text: /Gold · 40 or more players: 1st 1000/
+    assert_select "[data-circuit-rules] [data-circuit-tier-card]", 3
+    assert_select "[data-circuit-rules] [data-circuit-tier-card][data-tone=gold]", text: /40 or more players/
+    assert_select "[data-circuit-rules] [data-circuit-tier-card] .sr-only",
+                  text: "1st: 1000, 2nd–4th: 200, Rest of the top cut: 80"
     assert_select "[data-circuit-standings] tbody tr td:first-child", text: "1", count: 2
     assert_select "[data-circuit-standings] tbody td", text: "4 (3 count)"
   end
