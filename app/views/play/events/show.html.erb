@@ -1,6 +1,7 @@
 <% event = current_event %>
 <% participant = current_participant if current_participant&.playing? %>
 <% content_for :wide_main, "1" %>
+<% content_for :head, event_structured_data(event) %>
 <%= render "play/shared/header", section: :event, players: @enrolled_count %>
 
 <div class="grid grid-cols-1 md:grid-cols-[1.3fr_1fr] gap-3 items-start">

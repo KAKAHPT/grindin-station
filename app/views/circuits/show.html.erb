@@ -1,4 +1,6 @@
 <%# One circuit: name and organizer, the standings (rank, player, points, events) and its open events as tickets. %>
+<% content_for :title, @circuit.name %>
+<% content_for :description, t("seo.circuit_description", circuit: @circuit.name) %>
 <% url_locale = params[:locale] %>
 <% events = @tournaments.to_a + @leagues.to_a %>
 <% listed = events.select { |event| event.end_time && (event.end_time >= Time.current) != @past }.sort_by { |event| @past ? -event.start_time.to_i : event.start_time.to_i } %>

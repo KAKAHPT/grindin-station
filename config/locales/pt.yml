@@ -1621,6 +1621,16 @@ pt:
     rules: "Regras e política"
     patreon: "Apoia-nos no Patreon"
     contact: "Contacto"
+  seo:
+    home_title: "Software de torneios de cEDH com lugares justos"
+    events_title: "Eventos e torneios de cEDH"
+    events_description: "Torneios, ligas e circuitos de cEDH e Magic, próximos e passados: datas, locais, emparelhamentos e classificações."
+    tournaments_title: "Torneios"
+    leagues_title: "Ligas"
+    circuits_title: "Circuitos"
+    circuits_description: "Circuitos de cEDH: classificação por pontos ao longo de vários eventos."
+    circuit_description: "%{circuit}: classificação do circuito, eventos e regras de pontos."
+    league_description: "%{league}: mesas, classificação e resultados."
   landing:
     description: "Software de torneios com lugares justos. Feito para cEDH e jogos multiplayer, aberto a todos os formatos, ao vivo em todos os telemóveis."
     description_cedh: "Software de torneios com lugares justos. Feito para cEDH, ao vivo em todos os telemóveis."

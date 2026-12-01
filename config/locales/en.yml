@@ -1621,6 +1621,16 @@ en:
     rules: "Rules & policy"
     patreon: "Support us on Patreon"
     contact: "Contact"
+  seo:
+    home_title: "cEDH tournament software with fair seats"
+    events_title: "cEDH events and tournaments"
+    events_description: "Upcoming and past cEDH and Magic tournaments, leagues and circuits: dates, places, pairings and standings."
+    tournaments_title: "Tournaments"
+    leagues_title: "Leagues"
+    circuits_title: "Circuits"
+    circuits_description: "cEDH circuits: points standings across several events."
+    circuit_description: "%{circuit}: circuit standings, events and points rules."
+    league_description: "%{league}: tables, standings and results."
   landing:
     description: "Tournament software with fair seats. Built for cEDH and multiplayer games, open to every format, live on every phone."
     description_cedh: "Tournament software with fair seats. Built for cEDH, live on every phone."

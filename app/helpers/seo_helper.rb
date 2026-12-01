@@ -14,7 +14,72 @@ module SeoHelper
     safe_join(links, "\n")
   end
 
+  # schema.org Event for a tournament or league page, so search engines can list it as an event (name, dates, place,
+  # organizer, price). Nothing while the date is to be announced: an event without its start date is not listed.
+  def event_structured_data(event)
+    return if event.date_tba || event.start_time.nil?
+
+    json_ld(event_data(event).compact)
+  end
+
+  # The landing: the site and who runs it.
+  def home_structured_data
+    json_ld({ "@context" => "https://schema.org", "@type" => "WebSite", "name" => t("app.name"),
+              "url" => root_url, "description" => t("app.description"), "inLanguage" => I18n.locale.to_s })
+  end
+
   private
+
+  def json_ld(data)
+    tag.script(data.to_json.html_safe, type: "application/ld+json", nonce: content_security_policy_nonce) # rubocop:disable Rails/OutputSafety
+  end
+
+  def event_data(event)
+    { "@context" => "https://schema.org", "@type" => "Event", "name" => event.name,
+      "url" => play_event_url(event.slug), "startDate" => event.start_time.iso8601,
+      "endDate" => event.end_time&.iso8601, "eventStatus" => event_status(event),
+      "eventAttendanceMode" => "https://schema.org/OfflineEventAttendanceMode",
+      "description" => event_description(event),
+      "image" => event_image_url(event), "location" => event_location(event),
+      "organizer" => event_organizer_data(event), "offers" => event_offer(event) }
+  end
+
+  def event_description(event)
+    event.description.to_s.squish.truncate(300).presence || t("play.description", event: event.name)
+  end
+
+  def event_status(event)
+    status = event.canceled? ? "EventCancelled" : "EventScheduled"
+    "https://schema.org/#{status}"
+  end
+
+  def event_image_url(event)
+    event.cover.attached? ? url_for(event.cover) : "#{request.base_url}/og.jpg"
+  end
+
+  def event_location(event)
+    return if event.address.blank?
+
+    { "@type" => "Place", "name" => event.address.to_s.split(",").first.strip,
+      "address" => { "@type" => "PostalAddress", "streetAddress" => event.address.to_s.squish,
+                     "addressCountry" => event.country }.compact }
+  end
+
+  def event_organizer_data(event)
+    organizer = event.event_organizer
+    return unless organizer
+
+    handle = organizer.user&.handle
+    url = organizer_profile_url(handle) if handle && Features.on?(:organizers)
+    { "@type" => "Organization", "name" => organizer.name, "url" => url }.compact
+  end
+
+  def event_offer(event)
+    return if event.price.nil?
+
+    { "@type" => "Offer", "price" => event.price.to_s, "priceCurrency" => event.dollar? ? "USD" : "EUR",
+      "url" => play_event_url(event.slug) }
+  end
 
   def alternate_link(hreflang, locale) = tag.link(rel: "alternate", hreflang: hreflang, href: localized_url(locale))
 
