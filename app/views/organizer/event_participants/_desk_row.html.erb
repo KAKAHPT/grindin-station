@@ -111,6 +111,17 @@
           <b class="text-ink font-semibold">0</b>
         <% end %>
       </span>
+      <%# Accessibility: this player keeps one table through the Swiss rounds; the opponents come to them. %>
+      <% unless scorekeeper || local_assigns[:read_only] %>
+        <span aria-hidden="true">·</span>
+        <%= form_with url: [:fix_table, :organizer, @event, participant], method: :patch, class: "inline-flex items-center gap-1.5", data: { fixed_table_form: true } do |f| %>
+          <label class="inline-flex items-center gap-1.5"><%= t("organizer.roster.stats.fixed_table") %>
+            <%= f.number_field :fixed_table, value: participant.fixed_table, min: 1, step: 1, placeholder: "–",
+                               class: "h-6 w-14 rounded-[4px] border-line-strong bg-surface px-1.5 text-center text-[12px] text-ink focus:border-ink focus:ring-ink" %>
+          </label>
+          <%= f.button t("organizer.roster.stats.fixed_table_save"), class: button_classes(:ghost, size: :xs) %>
+        <% end %>
+      <% end %>
     </span>
   </td>
 </tr>
