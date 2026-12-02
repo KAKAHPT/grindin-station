@@ -91,7 +91,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-profile-bio] p", 2
     assert_select "[data-profile-initials]", text: "RG"
     assert_select "[data-profile-follow] a[data-follow=sign_in]", text: "Follow"
-    assert_select "[data-profile-comments]"
+    assert_select "[data-profile-comments]", 0
     assert_select "tr[data-event]", 1 do
       assert_select "a[href=?]", tournament_path(@event), text: @event.name
       assert_select "[data-result]", text: "3rd of 4"
