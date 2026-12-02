@@ -1,8 +1,5 @@
 <% content_for :title, t("seo.events_title") %>
 <% content_for :description, t("seo.events_description") %>
-<% content_for :site_footer do %>
-  <%= render "shared/site_footer" %>
-<% end %>
 <% base = { filter: ("past" if @past), locale: params[:locale], view: (@view if EventsController::VIEWS.include?(params[:view])),
             sort: params[:sort].presence_in(EventTickets::SORTS) }.compact %>
 <% query = event_filter_query(@filters) %>
