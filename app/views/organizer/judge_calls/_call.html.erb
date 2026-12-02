@@ -5,7 +5,7 @@
 <% waiting = call.open? %>
 <%= tag.article id: dom_id(call),
                 class: ["rounded-xl border p-3", waiting ? "border-danger bg-danger/[0.07] shadow-[0_0_0_1px_var(--color-danger)]" : "border-warn/60 bg-surface"],
-                data: { judge_call: call.status, controller: "call-clock",
+                data: { judge_call: call.status, controller: "call-clock dialog",
                         call_clock_since_value: (waiting ? call.created_at : call.acknowledged_at).iso8601,
                         call_clock_window_value: (waiting ? JudgeCall::ANSWER_WINDOW.to_i : 0) } do %>
   <div class="flex items-center gap-2">
@@ -35,8 +35,13 @@
       <%= button_to t("organizer.judge_calls.take"), acknowledge_organizer_tournament_judge_call_path(tournament, call), method: :patch,
                     class: button_classes(:primary, size: :sm), data: { judge_take: true } %>
     <% else %>
-      <%= button_to t("organizer.judge_calls.resolve"), close_organizer_tournament_judge_call_path(tournament, call), method: :patch,
-                    class: button_classes(:primary, size: :sm), data: { judge_resolve: true } %>
+      <%# With stopwatch time not yet given to the table, Resolved asks about it first (the pop-up below). %>
+      <% if call.time_to_give? %>
+        <button type="button" class="<%= button_classes(:primary, size: :sm) %>" data-action="dialog#open" data-judge-resolve data-judge-resolve-ask><%= t("organizer.judge_calls.resolve") %></button>
+      <% else %>
+        <%= button_to t("organizer.judge_calls.resolve"), close_organizer_tournament_judge_call_path(tournament, call), method: :patch,
+                      class: button_classes(:primary, size: :sm), data: { judge_resolve: true } %>
+      <% end %>
     <% end %>
     <details class="relative" data-judge-assign>
       <summary class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer list-none"><%= t("organizer.judge_calls.assign") %></summary>
@@ -72,6 +77,25 @@
         <%= button_to t("organizer.judge_calls.timer_start"), timer_path, method: :patch, class: button_classes(:secondary, size: :sm), data: { judge_timer_start: true } %>
       <% end %>
     </div>
+  <% end %>
+
+  <% if call.time_to_give? %>
+    <% close_path = close_organizer_tournament_judge_call_path(tournament, call) %>
+    <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" class="card m-auto w-[min(26rem,92vw)] p-0 text-ink backdrop:bg-black/60" data-judge-resolve-dialog>
+      <div class="p-4">
+        <h3 class="font-display text-[15px] font-semibold"><%= t("organizer.judge_calls.resolve_ask_title", number: call.pod.number) %></h3>
+        <p class="mt-1 text-[12.5px] text-muted">
+          <%= call.timer_running? ? t("organizer.judge_calls.resolve_ask_running") : t("organizer.judge_calls.resolve_ask_stopped", minutes: call.timer_minutes) %>
+        </p>
+        <div class="mt-4 grid gap-2">
+          <%= button_to t("organizer.judge_calls.resolve_give"), close_path, method: :patch, params: { give_time: 1 },
+                        class: button_classes(:primary, "w-full", size: :sm), data: { judge_resolve_give: true } %>
+          <%= button_to t("organizer.judge_calls.resolve_keep"), close_path, method: :patch,
+                        class: button_classes(:secondary, "w-full", size: :sm), data: { judge_resolve_keep: true } %>
+          <button type="button" class="<%= button_classes(:ghost, "w-full", size: :sm) %>" data-action="dialog#close"><%= t("organizer.judge_calls.resolve_back") %></button>
+        </div>
+      </div>
+    </dialog>
   <% end %>
 
   <% if call.pod %>

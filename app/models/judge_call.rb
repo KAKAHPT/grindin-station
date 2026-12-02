@@ -85,12 +85,18 @@ class JudgeCall < ApplicationRecord
   end
 
   # Allowed from open too; whoever closes an unacknowledged call is recorded as handling it. A running stopwatch
-  # stops.
-  def close!(by:)
-    self.timer_stopped_at ||= Time.current if timer_started_at
-    update!(status: "closed", closed_at: Time.current,
-            acknowledged_by: acknowledged_by || by, acknowledged_at: acknowledged_at || Time.current)
+  # stops; give_time hands its time to the table on the way out.
+  def close!(by:, give_time: false)
+    transaction do
+      self.timer_stopped_at ||= Time.current if timer_started_at
+      give_time! if give_time && time_to_give?
+      update!(status: "closed", closed_at: Time.current,
+              acknowledged_by: acknowledged_by || by, acknowledged_at: acknowledged_at || Time.current)
+    end
   end
+
+  # A stopwatch was used at a table and its time was not given yet: resolving asks about it first.
+  def time_to_give? = pod.present? && timer_started_at.present? && time_given.nil? && status == "acknowledged"
 
   private
 

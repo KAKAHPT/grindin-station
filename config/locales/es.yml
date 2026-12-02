@@ -825,6 +825,12 @@ es:
         scorekeeper: "Scorekeeper"
         caster: "Caster"
     judge_calls:
+      resolve_ask_title: "¿Dar a la mesa %{number} el tiempo gastado?"
+      resolve_ask_running: "El cronómetro sigue contando: se para ahora y su tiempo, redondeado al minuto, pasa a la mesa como tiempo extra."
+      resolve_ask_stopped: "El cronómetro contó %{minutes} min en la mesa. ¿Dar ese tiempo a la mesa como tiempo extra?"
+      resolve_give: "Dar el tiempo y resolver"
+      resolve_keep: "Resolver sin dar tiempo"
+      resolve_back: "Volver"
       extra_title: "Tiempo extra"
       extra_over: "Terminó"
       extra_over_banner: "Mesa %{number}: su tiempo extra terminó."

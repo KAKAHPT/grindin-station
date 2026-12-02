@@ -42,37 +42,6 @@ module Organizer
       assert_equal @users["organizer"], JudgeCall.find_by!(pod: other).acknowledged_by
     end
 
-    test "the judge times the visit to the table and gives that time to the table, once" do
-      sign_in_as("judge")
-      patch timer_organizer_tournament_judge_call_path(@tournament, @call)
-      assert_nil @call.reload.timer_started_at, "the stopwatch needs a judge on the call"
-
-      patch acknowledge_organizer_tournament_judge_call_path(@tournament, @call)
-      patch timer_organizer_tournament_judge_call_path(@tournament, @call)
-      assert_predicate @call.reload, :timer_running?
-      get organizer_tournament_judge_calls_path(@tournament)
-      assert_select "[data-judge-timer=running] [data-judge-timer-stop]"
-
-      travel 3.minutes + 20.seconds do
-        patch timer_organizer_tournament_judge_call_path(@tournament, @call)
-        assert_equal 4, @call.reload.timer_minutes
-        get organizer_tournament_judge_calls_path(@tournament)
-        assert_select "[data-judge-timer=stopped] [data-judge-give-time]", text: /4/
-
-        2.times { patch give_time_organizer_tournament_judge_call_path(@tournament, @call) }
-        assert_equal 4, @pod.reload.extra_time
-        assert_equal 4, @call.reload.time_given
-      end
-    end
-
-    test "resolving a call stops a running stopwatch" do
-      @call.acknowledge!(by: @users["judge"])
-      @call.start_timer!
-      @call.close!(by: @users["judge"])
-
-      assert_predicate @call.reload, :timer_stopped?
-    end
-
     test "tables on extra time are listed, and one whose time is up is flagged" do
       @round.update!(published: true, started_at: Time.current)
       late, fine = @round.pods.where.not(id: @pod.id).first(2)

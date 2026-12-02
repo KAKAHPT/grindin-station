@@ -58,8 +58,12 @@ module Organizer
       redirect_to judge_center_path, alert: t("flash.alert.judge_call_closed")
     end
 
+    # give_time: the stopwatch's time goes to the table as the call closes (the Resolved pop-up's first answer).
     def close
-      transition(:close!, "flash.notice.judge_call_closed")
+      load_call.close!(by: current_user, give_time: params[:give_time].present?)
+      redirect_to judge_center_path, notice: t("flash.notice.judge_call_closed")
+    rescue ActiveRecord::RecordInvalid
+      redirect_to judge_center_path, alert: t("flash.alert.judge_call_closed")
     end
 
     # Turns the viewer's bell for this event's judge calls off, or back on.

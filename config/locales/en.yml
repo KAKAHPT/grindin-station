@@ -825,6 +825,12 @@ en:
         scorekeeper: "Scorekeeper"
         caster: "Caster"
     judge_calls:
+      resolve_ask_title: "Give table %{number} the time spent?"
+      resolve_ask_running: "The stopwatch is still running: it stops now and its time, rounded up to the minute, goes to the table as extra time."
+      resolve_ask_stopped: "The stopwatch counted %{minutes} min at the table. Give them to the table as extra time?"
+      resolve_give: "Give the time and resolve"
+      resolve_keep: "Resolve without giving time"
+      resolve_back: "Back"
       extra_title: "Extra time"
       extra_over: "Time up"
       extra_over_banner: "Table %{number}: its extra time is over."
