@@ -56,21 +56,17 @@
 
           <%= turbo_frame_tag "modal", data: ({ turbo_permanent: true } if content_for?(:permanent_modal)) %>
         <% end %>
-        <%# Events and My events bring the full site footer of the landing; every other page keeps the short line. %>
-        <% if content_for?(:site_footer) %>
-          <%# A good stretch of empty page before it, so the footer only shows at the very end. %>
-          <div class="mt-32 sm:mt-48"><%= yield :site_footer %></div>
+        <%# Every page ends with the full site footer of the landing; Organizer mode and the admin area, where people
+            work, keep the short line. %>
+        <% if organizer_pages? %>
+          <footer class="px-4 py-6 md:py-10 2xl:px-0">
+            <div class="container mx-auto text-center text-muted text-xs">
+              <%= link_to t("privacy.link"), privacy_path(locale: params[:locale]), class: "underline", data: { privacy_link: true } %>
+            </div>
+          </footer>
         <% else %>
-        <footer
-          class="
-            md:flex md:items-center md:justify-between px-4 2xl:px-0 py-6
-            md:py-10
-          "
-        >
-          <div class="container mx-auto text-center text-muted text-xs">
-            <%= link_to t("privacy.link"), privacy_path(locale: params[:locale]), class: "underline", data: { privacy_link: true } %>
-          </div>
-        </footer>
+          <%# A good stretch of empty page before it, so the footer only shows at the very end. %>
+          <div class="mt-32 sm:mt-48"><%= render "shared/site_footer" %></div>
         <% end %>
       </div>
     </div>

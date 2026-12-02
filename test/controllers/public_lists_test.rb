@@ -99,4 +99,23 @@ class PublicListsTest < ActionDispatch::IntegrationTest
 
     assert_select "footer[data-site-footer]", 1
   end
+
+  # Every page ends with the full site footer (issue #262), not a short line of its own; Organizer mode, where
+  # people work, keeps the short line.
+  test "the profile, the account page and the lists end with the full site footer; Organizer mode does not" do
+    post session_path, params: { session: { email_address: users(:organizer_user).email_address,
+                                            password: "password123" } }
+
+    [profile_path(users(:player_one).handle), account_path, circuits_path, my_events_path].each do |page|
+      get page
+
+      assert_response :success, page
+      assert_select "footer[data-site-footer]", 1, page
+      assert_select "footer", 1, page
+    end
+
+    get organizer_root_path
+    assert_select "footer[data-site-footer]", 0
+    assert_select "footer a[data-privacy-link]", 1
+  end
 end

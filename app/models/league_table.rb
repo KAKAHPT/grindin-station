@@ -6,7 +6,8 @@
 class LeagueTable < ApplicationRecord
   STATES = %w[waiting filled closed expired cancelled].freeze
   CANCEL_STATES = %w[pending approved refused].freeze
-  CORRECTION_STATES = %w[pending corrected kept].freeze
+  # void: the game was cancelled while the request waited, so nobody answered it.
+  CORRECTION_STATES = %w[pending corrected kept void].freeze
 
   belongs_to :league, foreign_key: :event_id, inverse_of: :league_tables
   belongs_to :opener, class_name: "EventParticipant"
@@ -26,7 +27,8 @@ class LeagueTable < ApplicationRecord
   scope :waiting, -> { where(state: "waiting") }
   scope :filled, -> { where(state: "filled") }
   scope :cancel_pending, -> { where(cancel_state: "pending") }
-  scope :correction_pending, -> { where(correction_state: "pending") }
+  # Waiting for the staff's answer. A cancelled table has no game left to correct, so it never counts.
+  scope :correction_pending, -> { where(correction_state: "pending").where.not(state: "cancelled") }
 
   STATES.each { |name| define_method(:"#{name}?") { state == name } }
 
@@ -37,7 +39,7 @@ class LeagueTable < ApplicationRecord
 
   def cancel_pending? = cancel_state == "pending"
 
-  def correction_pending? = correction_state == "pending"
+  def correction_pending? = correction_state == "pending" && !cancelled?
 
   # Filled and still to be settled: no result for every seat yet.
   def in_play? = filled? && pod.present? && !pod.finished?
