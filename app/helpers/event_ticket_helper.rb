@@ -108,15 +108,40 @@ module EventTicketHelper
   end
 
   # Register while a tournament's registration is open; Join waiting list once it is full (when the event keeps
-  # one; a full event without a waiting list shows none).
+  # one; a full event without a waiting list shows none). A viewer already in the event sees "Registered" (or
+  # "On the waiting list") instead, whatever the state.
   def ticket_register_button(event, sold_out)
-    return unless event.is_a?(Tournament) && event.registration_open?
+    mine = viewer_registrations
+    return ticket_registered(mine[event.id]) if mine.key?(event.id)
 
+    ticket_register_link(event, sold_out) if event.is_a?(Tournament) && event.registration_open?
+  end
+
+  def ticket_register_link(event, sold_out)
     waitlist = ticket_sold_out?(event, sold_out)
     return if waitlist && !event.waitlist_enabled
 
     label = waitlist ? t("play.events.join_waitlist") : t("landing.upcoming.register")
     link_to label, ticket_href(event), class: button_classes(:light, size: :xs),
                                        data: { register: true, waitlist: waitlist || nil }
+  end
+
+  # The signed-in viewer's own entries: { event_id => waitlisted }, dropped ones left out. One query per page.
+  def viewer_registrations
+    @viewer_registrations ||=
+      if (player = current_user&.player)
+        EventParticipant.playing.where(player: player).pluck(:event_id, :waitlisted).to_h
+      else
+        {}
+      end
+  end
+
+  def ticket_registered(waitlisted)
+    label = waitlisted ? t("landing.upcoming.on_waitlist") : t("landing.upcoming.registered")
+    tone = waitlisted ? "text-muted" : "text-ok"
+    tag.span class: "inline-flex items-center gap-1 text-[12px] font-semibold #{tone}",
+             data: { registered: true, waitlisted: waitlisted || nil } do
+      safe_join([(icon("check") unless waitlisted), label].compact)
+    end
   end
 end
