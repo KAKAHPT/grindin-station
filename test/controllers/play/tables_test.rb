@@ -23,7 +23,7 @@ module Play
       assert_select "li[data-me]", text: /#{@me.name}.*You/m
       @seats.each { |seat| assert_includes response.body, seat.name }
       assert_select "a", text: "Report result"
-      assert_select "button", text: "Call a judge", count: 0
+      assert_select "button[data-call-judge]", text: "Call a judge"
       assert_select "nav[data-play-nav]"
     end
 

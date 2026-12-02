@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -305,6 +305,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_110000) do
     t.index ["event_id"], name: "index_infractions_on_event_id"
     t.index ["player_id"], name: "index_infractions_on_player_id"
     t.index ["pod_id"], name: "index_infractions_on_pod_id"
+  end
+
+  create_table "judge_call_mutes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "user_id"], name: "index_judge_call_mutes_on_event_id_and_user_id", unique: true
+    t.index ["event_id"], name: "index_judge_call_mutes_on_event_id"
+    t.index ["user_id"], name: "index_judge_call_mutes_on_user_id"
   end
 
   create_table "judge_calls", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -630,6 +640,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_110000) do
   add_foreign_key "infractions", "events"
   add_foreign_key "infractions", "players"
   add_foreign_key "infractions", "pods"
+  add_foreign_key "judge_call_mutes", "events", on_delete: :cascade
+  add_foreign_key "judge_call_mutes", "users", on_delete: :cascade
   add_foreign_key "judge_calls", "event_participants", on_delete: :nullify
   add_foreign_key "judge_calls", "events"
   add_foreign_key "judge_calls", "pods", on_delete: :nullify

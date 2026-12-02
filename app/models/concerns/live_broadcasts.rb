@@ -26,6 +26,18 @@ module LiveBroadcasts
     "standings:#{event_id}:#{locale}"
   end
 
+  # The event's Judge Center (staff only): its calls, who is on them and the tables' extra time.
+  def judge_center_stream(event_id, locale = I18n.locale)
+    "judge_center:#{event_id}:#{locale}"
+  end
+
+  # Morph-refreshes every open Judge Center of the event (debounced: a burst of changes is one refresh).
+  def refresh_judge_center(event_id)
+    each_locale do |locale|
+      Turbo::StreamsChannel.broadcast_refresh_later_to(judge_center_stream(event_id, locale))
+    end
+  end
+
   def each_locale
     I18n.available_locales.each { |locale| I18n.with_locale(locale) { yield locale } }
   end

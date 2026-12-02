@@ -181,8 +181,10 @@ Rails.application.routes.draw do
       resources :staff, only: %i[index create destroy]
       resources :invitations, only: %i[index create destroy]
       resources :judge_calls, only: %i[index] do
+        patch :bell, on: :collection
         member do
           patch :acknowledge
+          patch :assign
           patch :close
         end
       end
