@@ -53,6 +53,8 @@
   <%= render "circuits/points_chart", circuit: @circuit, heading: false %>
 </section>
 
+<%# Show all / Show top swap inside this frame: the page stays where it is and the events below keep their filter. %>
+<%= turbo_frame_tag "circuit_standings", target: "_top", class: "contents" do %>
 <section class="col-span-full card overflow-clip" data-circuit-standings>
   <h2 class="card-title"><%= t("lists.circuits.standings") %></h2>
   <% if @standings.any? %>
@@ -81,24 +83,27 @@
     <% if @standings.size > shown.size %>
       <div class="border-t border-line px-4 py-2.5 text-center">
         <%= link_to t("rankings.show_all", count: @standings.size), circuit_path(@circuit, all: 1, filter: (@past ? "past" : nil), locale: url_locale),
-                    class: button_classes(:ghost, size: :sm), data: { show_all: true } %>
+                    class: button_classes(:ghost, size: :sm), data: { show_all: true, turbo_frame: "circuit_standings" } %>
       </div>
     <% elsif @show_all && @standings.size > CircuitsController::STANDINGS_SHOWN %>
       <div class="border-t border-line px-4 py-2.5 text-center">
         <%= link_to t("lists.circuits.show_top", count: CircuitsController::STANDINGS_SHOWN), circuit_path(@circuit, filter: (@past ? "past" : nil), locale: url_locale),
-                    class: button_classes(:ghost, size: :sm), data: { show_top: true } %>
+                    class: button_classes(:ghost, size: :sm), data: { show_top: true, turbo_frame: "circuit_standings" } %>
       </div>
     <% end %>
   <% else %>
     <p class="px-4 py-6 text-center text-[12.5px] text-muted"><%= t("lists.circuits.standings_empty") %></p>
   <% end %>
 </section>
+<% end %>
 
+<%# Upcoming / Past swap inside this frame, so the page stays where it is scrolled; other links leave the frame. %>
+<%= turbo_frame_tag "circuit_events", target: "_top", class: "contents" do %>
 <div class="col-span-full flex flex-wrap items-center justify-between gap-3" data-circuit-events-switch>
   <h2 class="font-display text-lg font-semibold text-ink"><%= t("lists.circuits.events") %></h2>
   <span class="seg">
-    <%= link_to t("lists.upcoming"), circuit_path(@circuit, all: (1 if @show_all), locale: url_locale), class: ("seg-on" unless @past), "aria-current": ("page" unless @past) %>
-    <%= link_to t("lists.past"), circuit_path(@circuit, filter: "past", all: (1 if @show_all), locale: url_locale), class: ("seg-on" if @past), "aria-current": ("page" if @past) %>
+    <%= link_to t("lists.upcoming"), circuit_path(@circuit, all: (1 if @show_all), locale: url_locale), class: ("seg-on" unless @past), "aria-current": ("page" unless @past), data: { turbo_frame: "circuit_events", turbo_action: "advance" } %>
+    <%= link_to t("lists.past"), circuit_path(@circuit, filter: "past", all: (1 if @show_all), locale: url_locale), class: ("seg-on" if @past), "aria-current": ("page" if @past), data: { turbo_frame: "circuit_events", turbo_action: "advance" } %>
   </span>
 </div>
 <% if listed.any? %>
@@ -107,6 +112,7 @@
   <%= render "shared/ticket_grid", events: listed, enrolled: @enrolled, tiers: tiers %>
 <% else %>
   <p class="col-span-full card px-4 py-8 text-center text-[13px] text-muted"><%= t(@past ? "lists.empty_past" : "lists.circuits.no_upcoming_events") %></p>
+<% end %>
 <% end %>
 
 <% if @posts.any? %>

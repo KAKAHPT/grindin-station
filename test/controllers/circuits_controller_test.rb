@@ -34,7 +34,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-rules] [data-circuit-tier-card][data-tone=gold]", text: /40 or more players/
     assert_equal(["1st1000 pts", "2nd–4th200 pts", "Rest of the top cut80 pts"],
                  css_select("[data-circuit-tier-card][data-tone=gold] dl div").map { |row| row.text.squish })
-    assert_select "[data-circuit-points] + [data-circuit-standings]", 1, "the points card comes before the standings"
+    assert_select "[data-circuit-points] + turbo-frame > [data-circuit-standings]", 1, "points come before standings"
     assert_select "[data-circuit-rules] [data-circuit-ties]", text: /seat 4.*fixed draw/m
     assert_equal(%w[1 2], css_select("[data-circuit-standings] tbody tr td:first-child").map { |cell| cell.text.strip })
     assert_select "[data-circuit-standings] tbody tr:first-child td", text: players(:player_two).name
@@ -52,6 +52,17 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get circuit_path(@circuit, filter: "past")
     assert_select "[data-ticket-grid] [data-upcoming-event='early-end']"
+  end
+
+  test "the Upcoming / Past switch swaps the events in place; tickets still open as full pages" do
+    get circuit_path(@circuit)
+
+    assert_select "turbo-frame#circuit_events[target=_top] [data-circuit-events-switch]" do
+      assert_select "a[data-turbo-frame=circuit_events]", 2
+    end
+    assert_select "turbo-frame#circuit_events [data-ticket-grid]"
+    # Show all swaps the standings alone, so the events keep their filter.
+    assert_select "turbo-frame#circuit_standings[target=_top] [data-circuit-standings]"
   end
 
   test "standings stop at 16 with Show all; events switch between upcoming and past" do
@@ -74,7 +85,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get circuit_path(@circuit, all: 1, filter: "past")
     assert_select "[data-circuit-standings] tbody tr", 20
-    assert_select "[data-circuit-standings] a[data-show-top]"
+    assert_select "[data-circuit-standings] a[data-show-top][data-turbo-frame=circuit_standings]"
     assert_select "[data-circuit-events-switch] a.seg-on", text: "Past"
     assert_select "[data-ticket-grid] [data-upcoming-event='past-one']"
     assert_select "[data-ticket-grid] [data-upcoming-event='open-one']", 0
