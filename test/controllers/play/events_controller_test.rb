@@ -138,8 +138,41 @@ module Play
       follow_redirect!
       assert_redirected_to play_event_path(@tournament.slug)
       follow_redirect!
-      assert_select "[data-flash=notice]", text: /waitlist/i
+      assert_select "[data-flash]", count: 0 # the waiting list is announced in the notifications
+      assert_equal ["waitlisted"], outsider.notifications.map(&:kind)
       assert_select "[data-you] [data-you-state]", text: "Waiting list #3"
+    end
+
+    test "a waiting player accepts the organizer's invite and takes the place" do
+      me = @waiting.second
+      sign_in_user(me.player.user)
+      patch accept_invite_tournament_event_participants_path(@tournament)
+      assert me.reload.waitlisted?, "no invite, no place"
+
+      me.offer_place!
+      get play_event_path(@tournament.slug)
+      assert_select "[data-you] [data-place-offered] [data-accept-place]"
+      assert_select "[data-you] [data-place-offered] [data-decline-place]"
+
+      patch accept_invite_tournament_event_participants_path(@tournament)
+      assert_not me.reload.waitlisted?
+      assert_nil me.waitlist_invite
+      assert_equal ["waitlist_promoted"], me.player.user.notifications.map(&:kind)
+      assert_equal 1, @waiting.first.reload.waitlist_position
+    end
+
+    test "a waiting player declines the invite and keeps the spot" do
+      me = @waiting.first
+      me.offer_place!
+      sign_in_user(me.player.user)
+
+      patch decline_invite_tournament_event_participants_path(@tournament)
+
+      assert me.reload.waitlisted?
+      assert_equal "declined", me.waitlist_invite
+      assert_empty me.player.user.notifications
+      get play_event_path(@tournament.slug)
+      assert_select "[data-place-offered]", 0
     end
 
     test "an enrolled player sees the You card: chips, own decklist form, cancel and My table" do

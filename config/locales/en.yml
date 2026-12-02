@@ -889,6 +889,10 @@ en:
         add: "Add to bracket"
         remove: "Remove"
         remove_confirm: "Remove %{name} from the waiting list?"
+        invite: "Send invite"
+        invite_sent: "Invite sent"
+        invite_declined: "Declined"
+        invite_again: "Invite again"
       no_decklist: "No decklist"
       desk:
         checked_in: "Checked in"
@@ -1020,6 +1024,9 @@ en:
       you_are_enrolled: "You are registered"
       registered: "Registered"
       you_are_waitlisted: "Waiting list #%{position}"
+      place_offered: "The organizer has a place for you. Do you want it?"
+      accept_place: "Accept the place"
+      decline_place: "Decline"
       state:
         draft: "Draft"
         registration_open: "Registration open"
@@ -1236,10 +1243,12 @@ en:
   flash:
     notice:
       circuit_requested: "Request sent to %{circuit}: the event joins once its organizer approves."
-      registration_waitlisted: "The event is full: you are number %{position} on the waitlist."
       checked_in: "You are checked in. See you at the tables!"
       participant_dropped: "%{name} dropped!"
       participant_promoted: "%{name} promoted from the waitlist!"
+      waitlist_invite_sent: "Invite sent to %{name}."
+      waitlist_invite_accepted: "You are in: the place is yours."
+      waitlist_invite_declined: "Invite declined. You keep your spot on the waiting list."
       staff_added: "%{name} added to the staff."
       staff_removed: "Removed from the staff."
       judge_call_acknowledged: "Judge call acknowledged."
@@ -1282,6 +1291,7 @@ en:
       not_registered: "You are not registered for this event."
       decklist_required: "This event requires a decklist."
       registration_closed: "Registration closed: the tournament has started."
+      waitlist_invite_gone: "This invite is no longer available."
       registration_full: "Registration full."
       already_enrolled: "You are already registered for this event."
       staff_user_not_found: "No user with that e-mail. They must sign up first."
@@ -1434,6 +1444,10 @@ en:
       body: "%{organizer} invited you to %{event} on Grindin Station."
       link: "See the event and register"
       account: "Sign in with this e-mail address to register."
+    waitlist_place:
+      subject: "A place for you at %{event}"
+      body: "%{organizer} offers you a place at %{event}. Accept or decline on the event page."
+      link: "See the invite"
   organizers_mailer:
     approved:
       subject: "You can now organise on Grindin Station"
@@ -1481,6 +1495,9 @@ en:
       judge_call: "A judge was called at %{event}."
       result_contested: "A result at your table was contested at %{event}. A judge is on the way."
       round_published: "%{round} of %{event} is out. See your table."
+      waitlisted: "You are on the waiting list for %{event}: place %{position}."
+      waitlist_promoted: "A place opened at %{event}: you are registered."
+      waitlist_invited: "%{event}: the organizer offers you a place. Accept or decline."
       mentioned: "%{name} mentioned you in the social feed."
       team_requested: "%{name} asks to join %{team}."
       team_invited: "You were invited to join %{team}."
@@ -1785,7 +1802,6 @@ en:
       players_ranked:
         one: "1 player ranked"
         other: "%{count} players ranked"
-      register_next: "Register for %{name}"
       next_event: "Next: %{name} · %{date}"
       no_upcoming: "No upcoming event yet."
       show_top: "Show the top %{count}"

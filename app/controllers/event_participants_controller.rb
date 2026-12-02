@@ -75,6 +75,27 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     redirect_to back_to(@event), notice: t("flash.notice.checked_in")
   end
 
+  # The answer to the organizer's offer of a place off the waiting list (EventParticipant#offer_place!).
+  def accept_invite
+    @event = load_event
+    participant = load_participant(@event)
+    unless participant&.place_offered? && !@event.points_locked?
+      return redirect_to @event, alert: t("flash.alert.waitlist_invite_gone")
+    end
+
+    @event.promote_from_waitlist!(participant)
+    redirect_to @event, notice: t("flash.notice.waitlist_invite_accepted")
+  end
+
+  def decline_invite
+    @event = load_event
+    participant = load_participant(@event)
+    return redirect_to @event, alert: t("flash.alert.waitlist_invite_gone") unless participant&.place_offered?
+
+    participant.decline_place!
+    redirect_to @event, notice: t("flash.notice.waitlist_invite_declined")
+  end
+
   def destroy
     @event = load_event
     @destroyed_participant = load_participant(@event)
@@ -146,10 +167,9 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     @event_participant.errors.map(&:message).uniq.to_sentence
   end
 
+  # A waiting-list entry is announced in the notifications instead (Registrations::Enroll), with its place.
   def registration_notice(participant)
-    return t("flash.notice.registration_successful") unless participant.waitlisted?
-
-    t("flash.notice.registration_waitlisted", position: participant.waitlist_position)
+    t("flash.notice.registration_successful") unless participant.waitlisted?
   end
 
   def event_participant_params

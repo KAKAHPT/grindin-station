@@ -1,0 +1,10 @@
+<p><%= t("invitations_mailer.invited.greeting", name: @user.name) %></p>
+<p><%= t("invitations_mailer.waitlist_place.body", organizer: @event.event_organizer&.name, event: @event.name) %></p>
+<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:6px 0 16px;">
+  <tr>
+    <td style="background:#f4f5f6; border-radius:10px;">
+      <%= link_to t("invitations_mailer.waitlist_place.link"), play_event_url(@event.slug),
+                  style: "display:inline-block; padding:12px 22px; font:700 14px/1 Helvetica, Arial, sans-serif; color:#0d0f11; text-decoration:none;" %>
+    </td>
+  </tr>
+</table>

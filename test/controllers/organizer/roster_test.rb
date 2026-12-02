@@ -112,6 +112,36 @@ module Organizer
       assert_nil waiting.waitlist_position
     end
 
+    test "an organizer invites a waiting player: a notification and an e-mail, the row says Invite sent" do
+      waiting = @tournament.event_participants.second
+      waiting.update!(waitlisted: true, waitlist_position: 1)
+      sign_in_as("organizer")
+
+      assert_enqueued_emails 1 do
+        patch invite_organizer_tournament_event_participant_path(@tournament, waiting)
+      end
+      assert waiting.reload.place_offered?
+      assert_equal ["waitlist_invited"], waiting.player.user.notifications.map(&:kind)
+
+      get organizer_tournament_event_participants_path(@tournament, layout: "application")
+      assert_select "[data-waitlist-row='#{waiting.id}'] [data-waitlist-invite-state=sent]", text: "Invite sent"
+
+      waiting.decline_place!
+      get organizer_tournament_event_participants_path(@tournament, layout: "application")
+      assert_select "[data-waitlist-row='#{waiting.id}'] [data-waitlist-invite-state=declined]", text: "Declined"
+      assert_select "[data-waitlist-row='#{waiting.id}'] [data-waitlist-invite]", text: /Invite again/
+    end
+
+    test "an invite is refused once the swiss started" do
+      waiting = @tournament.event_participants.second
+      waiting.update!(waitlisted: true, waitlist_position: 1)
+      @tournament.update_column(:state, "swiss") # rubocop:disable Rails/SkipsModelValidations
+      sign_in_as("organizer")
+
+      patch invite_organizer_tournament_event_participant_path(@tournament, waiting)
+      assert_nil waiting.reload.waitlist_invite
+    end
+
     test "promotion is refused once the swiss started" do
       waiting = @tournament.event_participants.second
       waiting.update!(waitlisted: true, waitlist_position: 1)
@@ -185,8 +215,20 @@ module Organizer
       @tournament.update!(waitlist_enabled: true)
       post tournament_event_participants_path(@tournament), params: { event_participant: { accepted_terms: "1" } }
       assert_redirected_to tournament_path(@tournament)
-      assert_equal I18n.t("flash.notice.registration_waitlisted", position: 1), flash[:notice]
-      assert @tournament.event_participants.find_by(player: players(:player_one)).waitlisted?
+      assert_nil flash[:notice], "the waiting list is announced in the notifications, not over the event"
+      entry = @tournament.event_participants.find_by(player: players(:player_one))
+      assert entry.waitlisted?
+      notice = users(:player_one).notifications.sole
+      assert_equal ["waitlisted", entry], [notice.kind, notice.subject]
+
+      get notifications_path
+      assert_select "[data-notification] a[href=?]", play_event_path(@tournament.slug),
+                    text: "You are on the waiting list for #{@tournament.name}: place 1."
+
+      entry.promote!
+      assert_equal ["waitlist_promoted"], users(:player_one).notifications.reload.map(&:kind)
+      get notifications_path
+      assert_select "[data-notification] a", text: "A place opened at #{@tournament.name}: you are registered."
     end
 
     test "public registration still requires the terms" do

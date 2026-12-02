@@ -1,0 +1,5 @@
+<%= t("invitations_mailer.invited.greeting", name: @user.name) %>
+
+<%= t("invitations_mailer.waitlist_place.body", organizer: @event.event_organizer&.name, event: @event.name) %>
+
+<%= t("invitations_mailer.waitlist_place.link") %>: <%= play_event_url(@event.slug) %>

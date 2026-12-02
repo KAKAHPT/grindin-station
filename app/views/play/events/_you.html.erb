@@ -14,6 +14,19 @@
       <% end %>
     </div>
 
+    <%# The organizer offered a place off the waiting list: the answer is the player's. %>
+    <% if participant.place_offered? && !event.points_locked? %>
+      <div data-place-offered class="rounded-lg border border-line-strong bg-surface-raised p-3">
+        <p class="text-[13px] text-ink"><%= t("play.events.place_offered") %></p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <%= button_to t("play.events.accept_place"), accept_invite_tournament_event_participants_path(event, locale: params[:locale]),
+                        method: :patch, class: button_classes(:primary, size: :sm), data: { accept_place: true } %>
+          <%= button_to t("play.events.decline_place"), decline_invite_tournament_event_participants_path(event, locale: params[:locale]),
+                        method: :patch, class: button_classes(:ghost, size: :sm), data: { decline_place: true } %>
+        </div>
+      </div>
+    <% end %>
+
     <%# M16: self check-in once the window before the start opens; until then, when it opens. %>
     <% if participant.enrolled? && !participant.checked_in? && event.self_check_in_enabled && !event.points_locked? %>
       <% if event.check_in_open? %>

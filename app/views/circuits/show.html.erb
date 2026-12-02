@@ -10,7 +10,6 @@
 <% banner = @circuit.banner.attached? %>
 <% organizer_user = @circuit.event_organizer&.user %>
 <% upcoming = events.select { |event| event.end_time && !over.call(event) }.min_by(&:start_time) %>
-<% open_event = events.select { |event| event.registration_open? && !event.sold_out?(@enrolled.fetch(event.id, 0)) }.min_by(&:start_time) %>
 <%# Hero: the banner (when the organizer set one) behind the circuit's name, description, organizer, counts and the
     next event to register for. %>
 <section class="col-span-full card circuit-hero <%= "circuit-hero-banner" if banner %>"<% if banner %> style="background-image: url('<%= url_for(@circuit.banner.variant(:wide)) %>')" data-circuit-banner<% end %> data-circuit-hero>
@@ -39,9 +38,7 @@
       <span data-circuit-players><%= t("lists.circuits.players_ranked", count: @standings.size) %></span>
     </div>
     <div class="mt-4 flex flex-wrap items-center gap-2">
-      <% if open_event %>
-        <%= link_to t("lists.circuits.register_next", name: open_event.name), ticket_href(open_event), class: button_classes(:primary, size: :sm), data: { circuit_register: true } %>
-      <% elsif upcoming %>
+      <% if upcoming %>
         <span class="text-[13px] text-muted" data-circuit-next><%= t("lists.circuits.next_event", name: link_to(upcoming.name, ticket_href(upcoming), class: "text-ink hover:underline"), date: event_date(upcoming, "%d %b %Y")).html_safe %></span>
       <% else %>
         <span class="text-[13px] text-muted" data-circuit-next><%= t("lists.circuits.no_upcoming") %></span>
