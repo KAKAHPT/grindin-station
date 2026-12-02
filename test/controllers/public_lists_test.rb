@@ -99,4 +99,17 @@ class PublicListsTest < ActionDispatch::IntegrationTest
 
     assert_select "footer[data-site-footer]", 1
   end
+
+  # The "My" pages end like My events (issue #262): the full site footer, not a short line of their own.
+  test "the player profile and the account page end with the full site footer" do
+    post session_path, params: { session: { email_address: users(:player_one).email_address, password: "password123" } }
+
+    [profile_path(users(:player_one).handle), account_path].each do |page|
+      get page
+
+      assert_response :success
+      assert_select "footer[data-site-footer]", 1
+      assert_select "footer", 1
+    end
+  end
 end

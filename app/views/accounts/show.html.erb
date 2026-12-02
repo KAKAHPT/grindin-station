@@ -2,6 +2,10 @@
 <% input = "field-input" %>
 <% field = "field" %>
 <% hint = "form-help" %>
+<%# The full site footer, as on My events (issue #262). %>
+<% content_for :site_footer do %>
+  <%= render "shared/site_footer" %>
+<% end %>
 
 <div class="col-span-full max-w-2xl mx-auto w-full py-4 space-y-5 text-ink" data-account>
   <h1 class="font-display text-2xl font-semibold"><%= t(".title") %></h1>
