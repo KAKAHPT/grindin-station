@@ -1,10 +1,6 @@
 <% content_for :title, @user.display_name %>
 <% content_for :description, t("profiles.description", name: @user.display_name) %>
 <% content_for :wide_main, "1" %>
-<%# The full site footer, as on My events (issue #262). %>
-<% content_for :site_footer do %>
-  <%= render "shared/site_footer" %>
-<% end %>
 <div data-controller="profile-events" data-action="input->profile-events#search change->profile-events#season click->profile-events#year click->profile-events#toggle">
 <section class="card overflow-clip">
   <%# An organizer's banner (set on the account page) tops their profile. %>

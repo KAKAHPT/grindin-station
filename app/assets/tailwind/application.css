@@ -2208,6 +2208,11 @@
     box-shadow: 0 0 0 1px var(--color-ink);
   }
 
+  /* A ticked box is filled with the light accent, so its tick is dark (the plugin's white one could not be seen). */
+  [type="checkbox"]:checked {
+    background-image: url("data:image/svg+xml,%3csvg aria-hidden='true' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 12'%3e%3cpath stroke='%23111315' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M1 5.917 5.724 10.5 15 1.5'/%3e%3c/svg%3e");
+  }
+
   .form-section {
     margin: 18px 0 10px;
     font: 600 10.5px var(--font-body);
