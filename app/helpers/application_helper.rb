@@ -53,9 +53,8 @@ module ApplicationHelper
     turbo_frame_request_id == "modal" ? { turbo_frame: "modal" } : {}
   end
 
-  def organizer_mode?
-    url_for(controller: params[:controller], action: params[:action]).starts_with?("/organizer")
-  end
+  # By controller, not by address: the public /organizers list starts with the same letters as /organizer.
+  def organizer_mode? = controller_path.start_with?("organizer/")
 
   def admin_mode?
     controller_path.start_with?("admin/")
