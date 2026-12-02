@@ -40,15 +40,6 @@ class CircuitsHelperTest < ActionView::TestCase
     assert_nil circuit_event_tier(fixed, 64)
   end
 
-  test "places are shared only when points, best result and events counted are all equal" do
-    rows =
-      [[300, 100, 3], [200, 100, 2], [200, 100, 2], [100, 50, 2], [100, 60, 1]].map do |points, best, counted|
-        CircuitStanding.new(points: points, best_result: best, events_counted: counted)
-      end
-
-    assert_equal [1, 2, 2, 4, 5], circuit_places(rows)
-  end
-
   test "events read as played, with how many count when best X leaves some out" do
     assert_equal "4 (3 count)", circuit_events(CircuitStanding.new(events_count: 4, events_counted: 3))
     assert_equal "2", circuit_events(CircuitStanding.new(events_count: 2, events_counted: 2))

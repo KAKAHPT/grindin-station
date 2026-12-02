@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -85,6 +85,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_200000) do
     t.datetime "updated_at", null: false
     t.integer "events_counted", default: 0, null: false
     t.decimal "best_result", precision: 10, scale: 2, default: "0.0", null: false
+    t.bigint "tiebreak", default: [], null: false, array: true
     t.index ["circuit_id", "player_id"], name: "index_circuit_standings_on_circuit_id_and_player_id", unique: true
     t.index ["circuit_id"], name: "index_circuit_standings_on_circuit_id"
     t.index ["player_id"], name: "index_circuit_standings_on_player_id"

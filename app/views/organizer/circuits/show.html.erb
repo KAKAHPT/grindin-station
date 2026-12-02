@@ -61,11 +61,10 @@
         </tr>
       </thead>
       <tbody>
-        <% standings = @circuit.circuit_standings.sort_by { |row| [-row.points, -row.best_result, -row.events_counted] } %>
-        <% places = circuit_places(standings) %>
+        <% standings = @circuit.circuit_standings.sort_by(&:rank_key).reverse %>
         <% standings.each_with_index do |standing, idx| %>
           <tr>
-            <td class="text-muted tabular"><%= places[idx] %></td>
+            <td class="text-muted tabular"><%= idx + 1 %></td>
             <td class="font-semibold"><%= standing.player.name %></td>
             <td class="r font-display font-semibold text-accent tabular"><%= number_with_precision(standing.points, precision: 2, strip_insignificant_zeros: true) %></td>
             <td class="r tabular"><%= circuit_events(standing) %></td>

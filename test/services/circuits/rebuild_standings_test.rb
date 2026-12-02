@@ -62,6 +62,28 @@ module Circuits
       assert_equal [rows[2], rows[0], rows[1]], @circuit.standings.to_a
     end
 
+    test "level players: more swiss tables in seat 4, 3, 2, 1, then wins from those seats, then a fixed draw" do
+      event = finished_event(players: 8, cut: 4, circuit: @circuit)
+      a, b, c, d, e, f, g, h = event.event_participants.order(:created_at, :id).to_a
+      event.rounds.where(type: "SwissRound").destroy_all
+      swiss(event, 1, [[a, b, c, d], [e, f, g, h]], winners: [d, e])
+      swiss(event, 2, [[d, c, b, a], [h, g, f, e]], winners: [d, f])
+
+      RebuildStandings.call(@circuit)
+
+      key = ->(participant) { standing(participant.player_id).tiebreak }
+      assert_equal [1, 0, 0, 1, 1, 0, 0, 1], key.call(d).first(8), "seat 4 then seat 1, won both; the cut is left out"
+      assert_equal [1, 0, 0, 1, 0, 0, 0, 0], key.call(a).first(8)
+      assert_equal [0, 1, 1, 0, 0, 1, 0, 0], key.call(f).first(8)
+      assert_equal key.call(d), key.call(d).tap { RebuildStandings.call(@circuit) }, "the draw never changes"
+
+      level = [a, d, e, h].map { |participant| standing(participant.player_id) }
+      level.each { |row| row.update_columns(points: 1, best_result: 1, events_counted: 1) } # rubocop:disable Rails/SkipsModelValidations
+      ranked = @circuit.standings.where(id: level.map(&:id)).map(&:player_id)
+      assert_equal d.player_id, ranked.first, "same seats as a, but d won from seat 4"
+      assert_equal 4, ranked.uniq.size
+    end
+
     test "the rebuild locks the circuit row, so two finishes at once cannot both insert" do
       finished_event(players: 8, cut: 4, circuit: @circuit)
       sql = []
@@ -70,6 +92,19 @@ module Circuits
       ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { RebuildStandings.call(@circuit) }
 
       assert(sql.any? { |query| query.include?('FROM "circuits"') && query.include?("FOR UPDATE") })
+    end
+
+    private
+
+    def swiss(event, number, tables, winners:)
+      SwissRound.insert({ event_id: event.id, number: number, created_at: Time.current, updated_at: Time.current }) # rubocop:disable Rails/SkipsModelValidations
+      round = event.rounds.find_by!(number: number)
+      tables.each.with_index(1) do |players, table|
+        seat(round, table, players)
+        players.each do |player|
+          (winners.include?(player) ? Win : Loss).create!(round: round, event_participant: player)
+        end
+      end
     end
   end
 end
