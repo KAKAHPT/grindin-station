@@ -7,6 +7,8 @@ module Play
                with: -> { redirect_to my_table_path, alert: t("flash.alert.try_again_later") }
 
     def create
+      return redirect_to(my_table_path) unless current_event.judge_center_enabled
+
       unless judge_called?
         reason = params[:reason].presence || t("play.judge_requested")
         JudgeCalls::Open.call(event: current_event, pod: current_pod, participant: current_participant,

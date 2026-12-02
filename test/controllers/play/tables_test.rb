@@ -27,6 +27,17 @@ module Play
       assert_select "nav[data-play-nav]"
     end
 
+    test "no Call a judge button when the event turned its Judge Center off" do
+      @tournament.update!(judge_center_enabled: false)
+      sign_in(@me)
+      get play_me_path(@tournament.slug)
+      assert_select "button[data-call-judge]", count: 0
+
+      assert_no_difference -> { JudgeCall.count } do
+        post play_judge_calls_path(@tournament.slug)
+      end
+    end
+
     test "the table shows the round clock while the round runs" do
       sign_in(@me)
       get play_me_path(@tournament.slug)

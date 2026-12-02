@@ -1,38 +1,64 @@
 <%= render "organizer/tournaments/shell", tournament: @tournament %>
 <%= turbo_stream_from LiveBroadcasts.judge_center_stream(@tournament.id) %>
-<% busy = @in_progress.group_by(&:acknowledged_by_user_id) %>
+<% waiting, in_progress, over_calls = @desk.waiting, @desk.in_progress, @desk.over_calls %>
+<% judges, round, pods, extra_pods = @desk.judges, @desk.round, @desk.pods, @desk.extra_pods %>
+<% busy = in_progress.group_by(&:acknowledged_by_user_id) %>
+<% on = @tournament.judge_center_enabled %>
+<%# When a table's time ends: the round's time plus the table's extra time (nil until the round clock runs). %>
+<% ends_at = ->(pod) { round.started_at + round.duration + pod.extra_time.minutes if round&.started_at && round.finished_at.nil? } %>
 
 <%# Phones: the queue, who is where, the latest calls, then the tables. Wide screens: queue and tables on the left,
     judges and latest calls on the right. %>
 <div class="col-span-full grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start" data-judge-center>
   <div class="grid gap-4 min-w-0">
+    <% unless on %>
+      <p class="card flex flex-wrap items-center gap-3 px-4 py-3 text-[12.5px] text-muted" data-judge-center-off>
+        <span class="min-w-0 flex-1"><%= t("organizer.judge_calls.off_note") %></span>
+        <% if staff_role(@tournament) == "organizer" %>
+          <%= link_to t("organizer.judge_calls.off_link"), edit_organizer_tournament_path(@tournament), class: button_classes(:secondary, size: :sm) %>
+        <% end %>
+      </p>
+    <% end %>
+
+    <%# A table on extra time whose time is up: a red line here, the moment it happens. %>
+    <% if on %>
+      <% extra_pods.each do |pod| %>
+        <% if (at = ends_at.(pod)) %>
+          <p class="hidden items-center gap-2 rounded-lg border border-danger bg-danger/10 px-3 py-2 text-[13px] font-semibold text-danger data-[over=true]:flex"
+             data-controller="deadline" data-deadline-at-value="<%= at.iso8601 %>" data-over="<%= at.past? %>" data-judge-time-up="<%= pod.number %>">
+            <%= icon("clock") %><%= t("organizer.judge_calls.extra_over_banner", number: pod.number) %>
+          </p>
+        <% end %>
+      <% end %>
+    <% end %>
+
     <section data-judge-waiting>
       <h2 class="mb-2 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted">
         <%= t("organizer.judge_calls.waiting") %>
-        <% if @waiting.any? %><span class="tabular text-danger" data-judge-waiting-count><%= @waiting.size %></span><% end %>
+        <% if waiting.any? %><span class="tabular text-danger" data-judge-waiting-count><%= waiting.size %></span><% end %>
       </h2>
       <%# A table that called without pressing the button: a judge opens the call here. %>
-      <% if @pods.any? %>
+      <% if on && pods.any? %>
         <details class="mb-3" data-judge-add-call>
           <summary class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer list-none"><%= icon("plus") %><%= t("organizer.judge_calls.add_call") %></summary>
-          <%= form_with url: organizer_tournament_judge_calls_path(@tournament), class: "card mt-2 grid gap-3 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" do |f| %>
-            <p class="text-[11.5px] text-muted sm:col-span-3"><%= t("organizer.judge_calls.add_call_hint") %></p>
+          <%= form_with url: organizer_tournament_judge_calls_path(@tournament), class: "card mt-2 grid max-w-xs gap-3 p-3" do |f| %>
+            <p class="text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_hint") %></p>
             <label class="grid gap-1 text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_table") %>
-              <%= f.select :pod_id, @pods.map { |pod| [t("organizer.judge_calls.table", number: pod.number), pod.id] }, {},
+              <%= f.select :pod_id, pods.map { |pod| [t("organizer.judge_calls.table", number: pod.number), pod.id] }, {},
                            class: "h-10 rounded-md bg-surface border-line text-ink text-sm focus:ring-ink focus:border-ink" %>
             </label>
             <label class="grid gap-1 text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_judge") %>
-              <%= f.select :user_id, @judges.map { |judge| [judge.name, judge.id] }, { include_blank: t("organizer.judge_calls.add_call_waiting") },
+              <%= f.select :user_id, judges.map { |judge| [judge.name, judge.id] }, { include_blank: t("organizer.judge_calls.add_call_waiting") },
                            class: "h-10 rounded-md bg-surface border-line text-ink text-sm focus:ring-ink focus:border-ink" %>
             </label>
             <%= f.button t("organizer.judge_calls.add_call_submit"), class: button_classes(:primary, size: :sm) + " h-10" %>
           <% end %>
         </details>
       <% end %>
-      <% if @waiting.any? %>
+      <% if waiting.any? %>
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <% @waiting.each.with_index(1) do |call, position| %>
-            <%= render "organizer/judge_calls/call", call: call, position: position, tournament: @tournament, judges: @judges, infractions: @infractions %>
+          <% waiting.each.with_index(1) do |call, position| %>
+            <%= render "organizer/judge_calls/call", call: call, position: position, tournament: @tournament, judges: judges, infractions: @infractions %>
           <% end %>
         </div>
       <% else %>
@@ -40,32 +66,56 @@
       <% end %>
     </section>
 
-    <% if @in_progress.any? %>
+    <% if in_progress.any? %>
       <section data-judge-in-progress>
         <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_calls.in_progress") %></h2>
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <% @in_progress.each do |call| %>
-            <%= render "organizer/judge_calls/call", call: call, position: nil, tournament: @tournament, judges: @judges, infractions: @infractions %>
+          <% in_progress.each do |call| %>
+            <%= render "organizer/judge_calls/call", call: call, position: nil, tournament: @tournament, judges: judges, infractions: @infractions %>
           <% end %>
         </div>
       </section>
     <% end %>
 
+    <% if on %>
     <section class="lg:hidden" data-judge-who>
-      <%= render "organizer/judge_calls/judges", judges: @judges, busy: busy, tournament: @tournament, bell_off: @bell_off %>
+      <%= render "organizer/judge_calls/judges", judges: judges, busy: busy, tournament: @tournament, bell_off: @bell_off %>
     </section>
+    <% end %>
   </div>
 
   <aside class="grid gap-4 lg:col-start-2 lg:row-span-2">
-    <section class="hidden lg:block">
-      <%= render "organizer/judge_calls/judges", judges: @judges, busy: busy, tournament: @tournament, bell_off: @bell_off %>
-    </section>
+    <% if on %>
+      <section class="hidden lg:block">
+        <%= render "organizer/judge_calls/judges", judges: judges, busy: busy, tournament: @tournament, bell_off: @bell_off %>
+      </section>
+    <% end %>
 
-    <% if @over_calls.any? %>
+    <%# Every table still playing on extra time: how much it has and how long until its time ends. %>
+    <% if on && extra_pods.any? %>
+      <section data-judge-extra-list>
+        <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_calls.extra_title") %></h2>
+        <ul class="card divide-y divide-line/60">
+          <% extra_pods.each do |pod| %>
+            <% at = ends_at.(pod) %>
+            <li class="group flex items-center gap-2 px-3 py-2 text-[12.5px]" data-judge-extra-row="<%= pod.number %>"
+                <% if at %>data-controller="deadline" data-deadline-at-value="<%= at.iso8601 %>" data-deadline-over-label-value="<%= t("organizer.judge_calls.extra_over") %>" data-over="<%= at.past? %>"<% end %>>
+              <span class="min-w-0 flex-1 font-semibold text-ink"><%= t("organizer.judge_calls.table", number: pod.number) %></span>
+              <span class="text-muted"><%= t("rounds.extra_time", minutes: pod.extra_time) %></span>
+              <% if at %>
+                <span class="w-16 text-end font-display font-semibold tabular text-ink group-data-[over=true]:text-danger" data-deadline-target="left"><%= t("organizer.judge_calls.extra_over") if at.past? %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+
+    <% if over_calls.any? %>
       <section data-judge-history>
         <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_calls.history") %></h2>
         <ul class="card divide-y divide-line/60">
-          <% @over_calls.each do |call| %>
+          <% over_calls.each do |call| %>
             <li class="flex items-start gap-2 px-3 py-2 text-[12px]" data-judge-over="<%= call.status %>">
               <div class="min-w-0 flex-1">
                 <p class="font-semibold text-ink"><%= call.pod ? t("organizer.judge_calls.table", number: call.pod.number) : t("organizer.judge_calls.no_table") %></p>
@@ -86,16 +136,16 @@
   </aside>
 
   <section class="min-w-0 lg:col-start-1 lg:row-start-2" data-judge-tables>
-    <% if @pods.any? %>
-      <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_calls.tables", number: @pods.first.round.number) %></h2>
+    <% if on && pods.any? %>
+      <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_calls.tables", number: pods.first.round.number) %></h2>
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <% @pods.each do |pod| %>
+        <% pods.each do |pod| %>
           <div class="card p-3" data-judge-table="<%= pod.number %>">
             <%= render "organizer/judge_calls/table", pod: pod, tournament: @tournament, infractions: @infractions %>
           </div>
         <% end %>
       </div>
-    <% elsif @waiting.empty? && @in_progress.empty? %>
+    <% elsif on && waiting.empty? && in_progress.empty? %>
       <p class="card px-4 py-5 text-center text-[12px] text-muted"><%= t("organizer.judge_calls.no_round") %></p>
     <% end %>
   </section>

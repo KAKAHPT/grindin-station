@@ -6,15 +6,12 @@ module Organizer
   class JudgeCallsController < OrganizerController
     allow_roles :organizer, :judge
 
-    CLOSED_SHOWN = 20
-    POD_PRELOAD = { seatings: { event_participant: { player: :user } } }.freeze
+    before_action :require_judge_center, only: :create
 
     def index
       @tournament = load_tournament
       @tournament.judge_calls.stale.find_each(&:expire!)
-      load_calls
-      @judges = judges(@tournament)
-      @pods = current_pods
+      @desk = JudgeCalls::Desk.new(@tournament)
       @infractions = Infraction.where(event: @tournament).group(:player_id).count
       @bell_off = @tournament.judge_call_mutes.exists?(user: current_user)
     end
@@ -75,11 +72,10 @@ module Organizer
 
     private
 
-    def load_calls
-      calls = @tournament.judge_calls.includes(:acknowledged_by, pod: POD_PRELOAD, participant: { player: :user })
-      @waiting = calls.where(status: "open").order(:created_at).to_a
-      @in_progress = calls.where(status: "acknowledged").order(:acknowledged_at).to_a
-      @over_calls = calls.over.order(closed_at: :desc).limit(CLOSED_SHOWN)
+    def require_judge_center
+      return if load_tournament.judge_center_enabled
+
+      redirect_to judge_center_path, alert: t("flash.alert.judge_center_off")
     end
 
     def open_call_for(pod)
@@ -89,22 +85,8 @@ module Organizer
     end
 
     def judge_to_assign
-      judges(load_tournament).find { |user| user.id == params[:user_id] } || raise(ActiveRecord::RecordInvalid)
-    end
-
-    # Who may take a call: the event's owner, then its staff organizers and judges.
-    def judges(tournament)
-      staff = tournament.event_staff.where(role: Notify::STAFF_ROLES).includes(:user).order(:created_at).map(&:user)
-      [tournament.event_organizer.user, *staff].compact.uniq
-    end
-
-    # The tables of the round being played (the latest published one), but those already in a call above.
-    def current_pods
-      round = @tournament.rounds.published.order(:number).last
-      return [] if round.nil?
-
-      called = (@waiting + @in_progress).filter_map(&:pod_id)
-      round.pods.includes(:round, POD_PRELOAD).where.not(id: called).order(:number)
+      JudgeCalls::Desk.new(load_tournament).judges.find { |user| user.id == params[:user_id] } ||
+        raise(ActiveRecord::RecordInvalid)
     end
 
     def transition(event, notice)
