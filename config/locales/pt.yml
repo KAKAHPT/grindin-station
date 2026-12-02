@@ -1699,8 +1699,6 @@ pt:
       round_seat: "R%{round} · lugar %{seat}"
       seat: "Lugar %{seat}"
     decklist: "Decklist"
-    comments: "Comentários"
-    comments_soon: "Os comentários chegam em breve."
   footer:
     tagline: "Lugares justos e mesas em direto para torneios de cEDH. Feito pela cEDH PT."
     play: "Jogar"
