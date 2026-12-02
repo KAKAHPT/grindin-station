@@ -895,6 +895,7 @@ pt:
         invite_again: "Convidar outra vez"
       no_decklist: "Sem decklist"
       desk:
+        fixed_table: "Mesa %{table} fixa"
         checked_in: "Check-in feito"
         not_checked_in: "Sem check-in"
         paid: "Pago"
@@ -911,6 +912,8 @@ pt:
         waitlisted: "em espera"
         dropped: "desistências"
       stats:
+        fixed_table: "Mesa fixa"
+        fixed_table_save: "Guardar"
         beaten: "Batidos"
         unique: "Únicos"
         seats: "Lugares"
@@ -1245,6 +1248,8 @@ pt:
       circuit_requested: "Pedido enviado para %{circuit}: o evento entra quando o organizador aprovar."
       checked_in: "Check-in feito. Até já nas mesas!"
       participant_dropped: "%{name} desistiu!"
+      table_fixed: "%{name} fica na mesa %{table} nas rondas suíças."
+      table_unfixed: "%{name} já não tem mesa fixa."
       participant_promoted: "%{name} saiu da lista de espera!"
       waitlist_invite_sent: "Convite enviado a %{name}."
       waitlist_invite_accepted: "Estás dentro: a vaga é tua."
@@ -1296,6 +1301,7 @@ pt:
       already_enrolled: "Já estás inscrito neste evento."
       staff_user_not_found: "Não há nenhum utilizador com esse e-mail. Tem de se registar primeiro."
       judge_call_closed: "Essa chamada de juiz já foi tratada."
+      table_fixed_taken: "A mesa %{table} já está fixa para outro jogador, ou não é um número válido."
       not_authorized_circuit: "Não tens permissão para gerir o circuito selecionado"
       not_authorized_league: "Não tens permissão para gerir a liga selecionada"
       not_authorized_tournament: "Não tens permissão para gerir o torneio selecionado"
