@@ -21,6 +21,7 @@ module Tournaments
       bye = bye_player(players)
       build_pods!(pairs(players - [bye]))
       repair_rematches!
+      Tournaments::FixedTables.call(@round, @rng)
 
       @round.transaction do
         Advance.create!(round: @round, event_participant: bye, games_won: 2) if bye

@@ -13,6 +13,7 @@ module Tournaments
       match_according_to_strategy!
       repair_rematches!
       repair_short_pods!
+      Tournaments::FixedTables.call(@round, pairing_rng)
       sit!(byes)
     end
 
