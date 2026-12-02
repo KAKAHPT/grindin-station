@@ -8,6 +8,7 @@
     <%= safe_join(@infraction.errors.full_messages, tag.br) %>
   <% end %>
 
+  <%= hidden_field_tag :back, params[:back] if params[:back].present? %>
   <%= f.hidden_field :pod_id %>
   <%= f.hidden_field :player_id %>
 

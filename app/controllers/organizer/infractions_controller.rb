@@ -27,8 +27,7 @@ module Organizer
 
       if @infraction.save
         audit_infraction(:infraction_added, participant)
-        redirect_to [:organizer, @infraction.event, :event_participants, { layout: "application" }],
-                    notice: t("flash.notice.infraction_added")
+        redirect_to infraction_back, notice: t("flash.notice.infraction_added")
       else
         render :new, status: :unprocessable_entity, layout: modal_layout
       end
@@ -52,6 +51,13 @@ module Organizer
     end
 
     private
+
+    # Recorded from the Judge Center (back: "judge"): back there; otherwise to the roster.
+    def infraction_back
+      return organizer_tournament_judge_calls_path(@infraction.event) if params[:back] == "judge"
+
+      [:organizer, @infraction.event, :event_participants, { layout: "application" }]
+    end
 
     def infraction_params
       params.expect(infraction: %i[player_id pod_id kind category description penalty])

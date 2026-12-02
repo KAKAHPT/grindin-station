@@ -46,7 +46,7 @@ class PlayerReportFlowTest < ApplicationSystemTestCase
     within "##{ActionView::RecordIdentifier.dom_id(call)}" do
       assert_text @contester.event_participant.name
       assert_text "Result contested: I won that game"
-      click_button "Acknowledge"
+      click_button I18n.t("organizer.judge_calls.take")
     end
     assert_text I18n.t("flash.notice.judge_call_acknowledged")
     assert_equal "acknowledged", call.reload.status

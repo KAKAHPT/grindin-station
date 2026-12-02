@@ -6,11 +6,11 @@ module Notify
 
   extend self
 
-  # The event's owner plus its staff organizers and judges, once each.
-  def staff(event, kind:, subject:)
+  # The event's owner plus its staff organizers and judges, once each; except: user ids to leave out.
+  def staff(event, kind:, subject:, except: [])
     user_ids = event.event_staff.where(role: STAFF_ROLES).pluck(:user_id)
     user_ids << event.event_organizer.user_id
-    create_for(user_ids, kind: kind, subject: subject)
+    create_for(user_ids - except, kind: kind, subject: subject)
   end
 
   # Every user seated in the pod.

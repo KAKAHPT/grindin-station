@@ -265,6 +265,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_150000) do
     t.integer "max_games_vs_same_opponent"
     t.boolean "date_tba", default: false, null: false
     t.boolean "split_final", default: false, null: false
+    t.boolean "judge_center_enabled", default: true, null: false
     t.index ["circuit_id"], name: "index_events_on_circuit_id"
     t.index ["event_organizer_id"], name: "index_events_on_event_organizer_id"
     t.index ["featured"], name: "index_events_on_featured"
@@ -309,6 +310,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_150000) do
     t.index ["pod_id"], name: "index_infractions_on_pod_id"
   end
 
+  create_table "judge_call_mutes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "user_id"], name: "index_judge_call_mutes_on_event_id_and_user_id", unique: true
+    t.index ["event_id"], name: "index_judge_call_mutes_on_event_id"
+    t.index ["user_id"], name: "index_judge_call_mutes_on_user_id"
+  end
+
   create_table "judge_calls", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "event_id", null: false
     t.uuid "pod_id"
@@ -320,6 +331,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_150000) do
     t.datetime "closed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "timer_started_at"
+    t.datetime "timer_stopped_at"
+    t.integer "time_given"
     t.index ["event_id", "status"], name: "index_judge_calls_on_event_id_and_status"
     t.index ["pod_id"], name: "index_judge_calls_on_pod_id"
     t.index ["pod_id"], name: "index_judge_calls_one_open_per_pod", unique: true, where: "(((status)::text = 'open'::text) AND (pod_id IS NOT NULL))"
@@ -632,6 +646,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_150000) do
   add_foreign_key "infractions", "events"
   add_foreign_key "infractions", "players"
   add_foreign_key "infractions", "pods"
+  add_foreign_key "judge_call_mutes", "events", on_delete: :cascade
+  add_foreign_key "judge_call_mutes", "users", on_delete: :cascade
   add_foreign_key "judge_calls", "event_participants", on_delete: :nullify
   add_foreign_key "judge_calls", "events"
   add_foreign_key "judge_calls", "pods", on_delete: :nullify

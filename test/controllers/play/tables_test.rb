@@ -23,8 +23,19 @@ module Play
       assert_select "li[data-me]", text: /#{@me.name}.*You/m
       @seats.each { |seat| assert_includes response.body, seat.name }
       assert_select "a", text: "Report result"
-      assert_select "button", text: "Call a judge", count: 0
+      assert_select "button[data-call-judge]", text: "Call a judge"
       assert_select "nav[data-play-nav]"
+    end
+
+    test "no Call a judge button when the event turned its Judge Center off" do
+      @tournament.update!(judge_center_enabled: false)
+      sign_in(@me)
+      get play_me_path(@tournament.slug)
+      assert_select "button[data-call-judge]", count: 0
+
+      assert_no_difference -> { JudgeCall.count } do
+        post play_judge_calls_path(@tournament.slug)
+      end
     end
 
     test "the table shows the round clock while the round runs" do
