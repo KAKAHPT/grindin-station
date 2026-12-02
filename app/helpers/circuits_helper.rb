@@ -13,11 +13,10 @@ module CircuitsHelper
   TIER_TONES = %w[bronze silver gold platinum].freeze
   CHART_PLACES = %i[first second_to_fourth rest_of_cut].freeze
 
-  # The organizer's Points chart, one card per tier (lowest first): its name, the field it covers and three steps
-  # (1st, 2nd–4th, rest of the cut) whose heights follow the square root of the points, so small values still show.
+  # The points rules, one card per tier (lowest first): its name, the field it covers and three rows (1st, 2nd–4th,
+  # rest of the cut) with their points.
   def circuit_tier_cards(rules)
-    top = rules.tiers.flat_map { |tier| CHART_PLACES.map { |place| tier[place].to_i } }.max.to_i
-    rules.tiers.each_with_index.map { |tier, index| circuit_tier_card(rules, tier, index, top) }
+    rules.tiers.each_with_index.map { |tier, index| circuit_tier_card(rules, tier, index) }
   end
 
   # The tier an event of the circuit falls in at this moment, from its registered players: { name:, tone: }, or nil
@@ -30,7 +29,7 @@ module CircuitsHelper
     { name: circuit_tier_name(rules, tier), tone: TIER_TONES.fetch(index, "platinum") }
   end
 
-  # Participation, best results and the split, each a short pill under the chart.
+  # Participation, best results and the split, each a short pill under the cards.
   def circuit_rules_pills(rules)
     best = rules.best_results
     [t("lists.circuits.rules.participation", count: rules.participation),
@@ -40,10 +39,10 @@ module CircuitsHelper
 
   private
 
-  def circuit_tier_card(rules, tier, index, top)
+  def circuit_tier_card(rules, tier, index)
     { name: circuit_tier_name(rules, tier), range: circuit_tier_players(rules, tier, rules.tiers[index + 1]),
       tone: rules.tiers.one? ? "silver" : TIER_TONES.fetch(index, "platinum"),
-      steps: CHART_PLACES.map { |place| circuit_step(place, tier[place].to_i, top) } }
+      steps: CHART_PLACES.map { |place| circuit_step(place, tier[place].to_i) } }
   end
 
   def circuit_tier_name(rules, tier)
@@ -60,10 +59,7 @@ module CircuitsHelper
     t("lists.circuits.rules.players_#{circuit_tier_range(from, to)}", from: from, to: to)
   end
 
-  def circuit_step(place, points, top)
-    height = top.positive? ? (Math.sqrt(points.to_f / top) * 100).round : 0
-    { label: t("organizer.circuits.points.#{place}"), points: points, height: points.positive? ? [height, 18].max : 4 }
-  end
+  def circuit_step(place, points) = { label: t("organizer.circuits.points.#{place}"), points: points }
 
   # "up to 24", "25 to 39", "40 or more".
   def circuit_tier_range(from, to)

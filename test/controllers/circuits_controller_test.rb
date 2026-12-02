@@ -32,12 +32,25 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     assert_select "[data-circuit-rules] [data-circuit-tier-card]", 3
     assert_select "[data-circuit-rules] [data-circuit-tier-card][data-tone=gold]", text: /40 or more players/
-    assert_select "[data-circuit-rules] [data-circuit-tier-card] .sr-only",
-                  text: "1st: 1000, 2nd–4th: 200, Rest of the top cut: 80"
+    assert_equal(["1st1000 pts", "2nd–4th200 pts", "Rest of the top cut80 pts"],
+                 css_select("[data-circuit-tier-card][data-tone=gold] dl div").map { |row| row.text.squish })
+    assert_select "[data-circuit-points] + [data-circuit-standings]", 1, "the points card comes before the standings"
     assert_select "[data-circuit-rules] [data-circuit-ties]", text: /seat 4.*fixed draw/m
     assert_equal(%w[1 2], css_select("[data-circuit-standings] tbody tr td:first-child").map { |cell| cell.text.strip })
     assert_select "[data-circuit-standings] tbody tr:first-child td", text: players(:player_two).name
     assert_select "[data-circuit-standings] tbody td", text: "4 (3 count)"
+  end
+
+  test "an event finished before its dates is listed under Past, not Upcoming" do
+    Tournament.create!(name: "Early End", event_organizer: event_organizers(:standard_organizer), circuit: @circuit,
+                       state: :finished, start_time: 1.week.from_now, end_time: 1.week.from_now + 8.hours)
+
+    get circuit_path(@circuit)
+    assert_select "[data-ticket-grid] [data-upcoming-event='early-end']", 0
+    assert_select "[data-circuit-register][href=?]", play_event_path("open-one")
+
+    get circuit_path(@circuit, filter: "past")
+    assert_select "[data-ticket-grid] [data-upcoming-event='early-end']"
   end
 
   test "standings stop at 16 with Show all; events switch between upcoming and past" do
