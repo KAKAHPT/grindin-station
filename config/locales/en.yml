@@ -2230,6 +2230,7 @@ en:
       correction_pending: "Correction asked: waiting for the organizer."
       correction_corrected: "Corrected by the organizer."
       correction_kept: "The organizer kept this result."
+      correction_void: "The game was cancelled before the correction was answered."
       table_of: "%{name}'s table"
       i_won: "I won"
       was_draw: "It was a draw"
