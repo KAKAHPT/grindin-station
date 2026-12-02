@@ -1814,7 +1814,10 @@
   }
 
   .circuit-card.org-card-banner::before {
-    background: linear-gradient(180deg, rgb(17 19 21 / 0.1) 0%, rgb(17 19 21 / 0.45) 50%, rgb(17 19 21 / 0.9) 100%);
+    /* Like the circuit page hero: dark on the left, where the name and lines sit, and towards the bottom. */
+    background:
+      linear-gradient(90deg, rgb(17 19 21 / 0.9) 0%, rgb(17 19 21 / 0.72) 40%, rgb(17 19 21 / 0.25) 72%, rgb(17 19 21 / 0) 95%),
+      linear-gradient(180deg, rgb(17 19 21 / 0.1) 0%, rgb(17 19 21 / 0.45) 50%, rgb(17 19 21 / 0.9) 100%);
   }
 
   /* Circuit page hero: a tall banner with the text at the bottom over a vertical shade. */
