@@ -20,16 +20,17 @@
       </p>
     <% end %>
 
-    <%# A table on extra time whose time is up: a red line here, the moment it happens. %>
-    <% if on %>
-      <% extra_pods.each do |pod| %>
-        <% if (at = ends_at.(pod)) %>
-          <p class="hidden items-center gap-2 rounded-lg border border-danger bg-danger/10 px-3 py-2 text-[13px] font-semibold text-danger data-[over=true]:flex"
+    <%# A table on extra time whose time is up: a red note here, the moment it happens, as wide as a table card. %>
+    <% timed = on ? extra_pods.filter_map { |pod| [pod, ends_at.(pod)] if ends_at.(pod) } : [] %>
+    <% if timed.any? %>
+      <div class="grid gap-x-3 sm:grid-cols-2 xl:grid-cols-3" data-judge-time-ups>
+        <% timed.each do |pod, at| %>
+          <p class="mb-2 hidden items-center gap-2 rounded-lg border border-danger bg-danger/10 px-3 py-2 text-[13px] font-semibold text-danger data-[over=true]:flex"
              data-controller="deadline" data-deadline-at-value="<%= at.iso8601 %>" data-over="<%= at.past? %>" data-judge-time-up="<%= pod.number %>">
             <%= icon("clock") %><%= t("organizer.judge_calls.extra_over_banner", number: pod.number) %>
           </p>
         <% end %>
-      <% end %>
+      </div>
     <% end %>
 
     <section data-judge-waiting>
