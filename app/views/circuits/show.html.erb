@@ -62,10 +62,9 @@
           </tr>
         </thead>
         <tbody>
-          <% places = circuit_places(@standings) %>
           <% shown.each_with_index do |standing, index| %>
             <tr>
-              <td class="r font-display font-semibold text-muted"><%= places[index] %></td>
+              <td class="r font-display font-semibold text-muted"><%= index + 1 %></td>
               <td class="text-ink"><%= standing.player.name %></td>
               <td class="r font-display font-semibold"><%= number_with_precision(standing.points, precision: 2, strip_insignificant_zeros: true) %></td>
               <td class="r"><%= circuit_events(standing) %></td>

@@ -1,14 +1,8 @@
 # frozen_string_literal: true
 
-# The circuit pages: its points rules as tier cards (so a player can recompute the standings), shared places and
-# events played / counted.
+# The circuit pages: its points rules as tier cards (so a player can recompute the standings) and events
+# played / counted.
 module CircuitsHelper
-  # 1, 2, 2, 4: a place is shared when points, best result and events counted are all equal.
-  def circuit_places(standings)
-    keys = standings.map { |row| [row.points, row.best_result, row.events_counted] }
-    keys.map { |key| keys.index(key) + 1 }
-  end
-
   def circuit_events(standing)
     counted = standing.events_counted
     return standing.events_count.to_s if counted.zero? || counted >= standing.events_count

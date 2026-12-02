@@ -22,11 +22,11 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-events]", text: /\b1 event\b/
   end
 
-  test "the page shows the circuit's points rules and shared places, with events played and counted" do
+  test "the page shows the circuit's points rules, the ties note, one place per player and events played / counted" do
     @circuit.circuit_standings.create!(player: players(:player_one), points: 200, best_result: 100, events_count: 4,
-                                       events_counted: 3)
+                                       events_counted: 3, tiebreak: [1, 0, 0, 0, 0, 0, 0, 0, 5])
     @circuit.circuit_standings.create!(player: players(:player_two), points: 200, best_result: 100, events_count: 3,
-                                       events_counted: 3)
+                                       events_counted: 3, tiebreak: [2, 0, 0, 0, 0, 0, 0, 0, 1])
 
     get circuit_path(@circuit)
 
@@ -34,7 +34,9 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-rules] [data-circuit-tier-card][data-tone=gold]", text: /40 or more players/
     assert_select "[data-circuit-rules] [data-circuit-tier-card] .sr-only",
                   text: "1st: 1000, 2nd–4th: 200, Rest of the top cut: 80"
-    assert_select "[data-circuit-standings] tbody tr td:first-child", text: "1", count: 2
+    assert_select "[data-circuit-rules] [data-circuit-ties]", text: /seat 4.*fixed draw/m
+    assert_equal(%w[1 2], css_select("[data-circuit-standings] tbody tr td:first-child").map { |cell| cell.text.strip })
+    assert_select "[data-circuit-standings] tbody tr:first-child td", text: players(:player_two).name
     assert_select "[data-circuit-standings] tbody td", text: "4 (3 count)"
   end
 
