@@ -56,13 +56,16 @@ class EventsController < ApplicationController
   def next_up_tickets
     return [] if @past || @filters.any? || ticket_sort != "date" || params[:page].to_i > 1
 
-    ticket_preload(visible_events.where(start_time: Time.current..).where.not(id: @ongoing.map(&:id))
-                                 .order(:start_time)).limit(NEXT_UP).to_a
+    ticket_preload(not_finished.where(start_time: Time.current..).where.not(id: @ongoing.map(&:id))
+                               .order(:start_time)).limit(NEXT_UP).to_a
   end
 
   # Featured visible events running now or upcoming, soonest first.
   def featured_tickets
-    ticket_preload(visible_events.where(featured: true).where(end_time: Time.current..).order(:start_time))
+    ticket_preload(not_finished.where(featured: true).where(end_time: Time.current..).order(:start_time))
       .limit(FEATURED_LIMIT).to_a
   end
+
+  # A finished event is past at once, even before its dates (both state enums map finished to the same integer).
+  def not_finished = visible_events.where.not(state: Tournament.states.fetch("finished"))
 end

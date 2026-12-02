@@ -314,6 +314,18 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
 
   private
 
+  test "a tournament finished before its dates is past: not in Upcoming events, not in Featured" do
+    done = upcoming("Early Done Cup", from_now: 2.days, featured: true)
+    done.update_column(:state, Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
+
+    get events_path
+    assert_select "[data-upcoming-event='#{done.slug}']", count: 0
+    assert_select "[data-featured-event='#{done.slug}']", count: 0
+
+    get events_path(filter: "past")
+    assert_select "[data-upcoming-event='#{done.slug}']"
+  end
+
   # A registration_open tournament of @organizer starting from_now (or at start); attributes: country, format, ...
   def upcoming(name, organizer: @organizer, from_now: 1.day, start: nil, **attributes)
     start ||= from_now.from_now
