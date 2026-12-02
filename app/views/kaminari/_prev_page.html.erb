@@ -9,7 +9,7 @@
 -%>
 
 <% unless current_page.first? %>
-  <%= link_to url, rel: 'prev', remote: remote, class: "#{button_classes(:secondary, size: :sm)} me-2" do %>
+  <%= link_to url, rel: 'prev', remote: remote, data: { keep_scroll: true }, class: "#{button_classes(:secondary, size: :sm)} me-2" do %>
     <svg
       class="w-3.5 h-3.5 me-2 rtl:rotate-180"
       aria-hidden="true"
