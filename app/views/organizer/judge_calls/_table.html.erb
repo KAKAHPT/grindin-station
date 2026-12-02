@@ -1,0 +1,40 @@
+<%# One table as the judge works it: each player with their penalties so far and a Penalty button, then the table's
+    extra time (+5 / −5). Locals: pod, tournament, infractions (count by player id), heading (default true). %>
+<% round = pod.round.becomes(Round) %>
+<% if local_assigns.fetch(:heading, true) %>
+  <div class="mb-2 flex items-center gap-2">
+    <h3 class="font-display text-[14px] font-semibold text-ink"><%= t("organizer.judge_calls.table", number: pod.number) %></h3>
+    <% if pod.extra_time.positive? %><span class="ms-auto" data-judge-extra><%= desk_chip(:plain) { t("rounds.extra_time", minutes: pod.extra_time) } %></span><% end %>
+  </div>
+<% elsif pod.extra_time.positive? %>
+  <p class="mb-2" data-judge-extra><%= desk_chip(:plain) { t("rounds.extra_time", minutes: pod.extra_time) } %></p>
+<% end %>
+<ul class="grid gap-1">
+  <% pod.seatings.each do |seating| %>
+    <% player = seating.event_participant.player %>
+    <% count = infractions.fetch(player.id, 0) %>
+    <li class="flex items-center gap-2 text-[12.5px]">
+      <span class="w-3 shrink-0 tabular text-muted"><%= seating.order %></span>
+      <span class="min-w-0 flex-1 truncate text-ink"><%= player.name %></span>
+      <% if count.positive? %>
+        <%= link_to [:organizer, tournament, seating.event_participant, :infractions], data: { turbo_frame: "modal", judge_penalties: true } do %>
+          <%= desk_chip(:warn) { t("organizer.judge_calls.penalties", count: count) } %>
+        <% end %>
+      <% end %>
+      <%= link_to t("organizer.judge_calls.penalty"), [:new, :organizer, tournament, round, pod, :infraction, { player_id: player.id, back: "judge" }],
+                  data: { turbo_frame: "modal", judge_penalty: true }, class: button_classes(:ghost, size: :xs) %>
+    </li>
+  <% end %>
+</ul>
+<div class="mt-2 flex flex-wrap gap-2">
+  <% if local_assigns.fetch(:heading, true) %>
+    <%= button_to t("organizer.judge_calls.open_call"), organizer_tournament_judge_calls_path(tournament), params: { pod_id: pod.id },
+                  class: button_classes(:secondary, size: :xs), data: { judge_open_call: true } %>
+  <% end %>
+  <%= button_to t("organizer.judge_calls.add_time"), [:extra_time, :organizer, tournament, round, pod], method: :patch, params: { back: "judge" },
+                class: button_classes(:secondary, size: :xs), data: { judge_add_time: true } %>
+  <% if pod.extra_time.positive? %>
+    <%= button_to t("organizer.judge_calls.remove_time"), [:extra_time, :organizer, tournament, round, pod], method: :patch, params: { back: "judge", minutes: -5 },
+                  class: button_classes(:ghost, size: :xs), data: { judge_remove_time: true } %>
+  <% end %>
+</div>

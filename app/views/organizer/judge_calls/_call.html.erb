@@ -1,0 +1,106 @@
+<%# One call in the Judge Center. Waiting (position given): red, with how long it has waited and when it leaves the
+    queue; Take it / Assign. With a judge on it: amber, the judge and for how long; Resolved. Under both, the table
+    with its penalties and extra time. Locals: call, position (nil once a judge is on it), tournament, judges,
+    infractions (count by player id). %>
+<% waiting = call.open? %>
+<%= tag.article id: dom_id(call),
+                class: ["rounded-xl border p-3", waiting ? "border-danger bg-danger/[0.07] shadow-[0_0_0_1px_var(--color-danger)]" : "border-warn/60 bg-surface"],
+                data: { judge_call: call.status, controller: "call-clock dialog",
+                        call_clock_since_value: (waiting ? call.created_at : call.acknowledged_at).iso8601,
+                        call_clock_window_value: (waiting ? JudgeCall::ANSWER_WINDOW.to_i : 0) } do %>
+  <div class="flex items-center gap-2">
+    <h3 class="font-display text-[15px] font-semibold text-ink">
+      <% if position %><span class="text-danger tabular"><%= position.ordinalize %></span> · <% end %>
+      <%= call.pod ? t("organizer.judge_calls.table", number: call.pod.number) : t("organizer.judge_calls.no_table") %>
+    </h3>
+    <span class="ms-auto font-display text-[15px] font-semibold tabular <%= waiting ? "text-danger" : "text-warn" %>" data-call-clock-target="elapsed" data-judge-call-clock>0:00</span>
+  </div>
+  <p class="mt-0.5 text-[11.5px] text-muted">
+    <% if waiting %>
+      <%= t("organizer.judge_calls.leaves_in") %> <span class="tabular" data-call-clock-target="left"></span>
+    <% else %>
+      <span class="font-semibold text-warn" data-judge-on-call><%= call.acknowledged_by&.name %></span>
+    <% end %>
+    <% if call.participant %> · <%= t("organizer.judge_calls.called_by", name: call.participant.player.name) %><% end %>
+  </p>
+  <% if waiting %>
+    <div class="mt-2 h-[3px] overflow-hidden rounded bg-line"><i class="block h-full bg-danger" data-call-clock-target="bar"></i></div>
+  <% end %>
+  <% if call.reason.present? && I18n.available_locales.none? { |locale| call.reason == t("play.judge_requested", locale: locale) } %>
+    <p class="mt-2 whitespace-pre-line text-[12px] text-ink/85" data-judge-reason><%= call.reason %></p>
+  <% end %>
+
+  <div class="mt-3 flex flex-wrap items-center gap-2">
+    <% if waiting %>
+      <%= button_to t("organizer.judge_calls.take"), acknowledge_organizer_tournament_judge_call_path(tournament, call), method: :patch,
+                    class: button_classes(:primary, size: :sm), data: { judge_take: true } %>
+    <% else %>
+      <%# With stopwatch time not yet given to the table, Resolved asks about it first (the pop-up below). %>
+      <% if call.time_to_give? %>
+        <button type="button" class="<%= button_classes(:primary, size: :sm) %>" data-action="dialog#open" data-judge-resolve data-judge-resolve-ask><%= t("organizer.judge_calls.resolve") %></button>
+      <% else %>
+        <%= button_to t("organizer.judge_calls.resolve"), close_organizer_tournament_judge_call_path(tournament, call), method: :patch,
+                      class: button_classes(:primary, size: :sm), data: { judge_resolve: true } %>
+      <% end %>
+    <% end %>
+    <details class="relative" data-judge-assign>
+      <summary class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer list-none"><%= t("organizer.judge_calls.assign") %></summary>
+      <div class="absolute start-0 z-10 mt-1 grid min-w-40 gap-1 rounded-lg border border-line-strong bg-surface-raised p-1.5 shadow-raised">
+        <% judges.each do |judge| %>
+          <%= button_to judge.name, assign_organizer_tournament_judge_call_path(tournament, call), method: :patch, params: { user_id: judge.id },
+                        class: "w-full rounded px-2 py-1.5 text-start text-[12px] text-ink hover:bg-white/[0.06] #{"font-semibold" if judge.id == call.acknowledged_by_user_id}" %>
+        <% end %>
+      </div>
+    </details>
+  </div>
+
+  <%# The judge's stopwatch at the table: Start on arriving, Stop when settled; the time measured can then go to the
+      table as extra time. %>
+  <% unless waiting %>
+    <div class="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-line/70 bg-surface-raised/60 px-2.5 py-2" data-judge-timer="<%= call.timer_running? ? "running" : (call.timer_stopped? ? "stopped" : "idle") %>">
+      <%= icon("clock", class: "text-muted") %>
+      <% timer_path = timer_organizer_tournament_judge_call_path(tournament, call) %>
+      <% if call.timer_running? %>
+        <span class="font-display text-[15px] font-semibold tabular text-ink" data-controller="call-clock" data-call-clock-since-value="<%= call.timer_started_at.iso8601 %>"><span data-call-clock-target="elapsed">0:00</span></span>
+        <%= button_to t("organizer.judge_calls.timer_stop"), timer_path, method: :patch, form_class: "ms-auto", class: button_classes(:danger, size: :sm), data: { judge_timer_stop: true } %>
+      <% elsif call.timer_stopped? %>
+        <% seconds = (call.timer_stopped_at - call.timer_started_at).to_i %>
+        <span class="text-[12px] text-muted"><%= t("organizer.judge_calls.timer_measured") %> <strong class="font-display text-[14px] tabular text-ink"><%= format("%d:%02d", seconds / 60, seconds % 60) %></strong></span>
+        <% if call.time_given %>
+          <span class="ms-auto" data-judge-time-given><%= desk_chip(:ok) { t("organizer.judge_calls.timer_given", minutes: call.time_given) } %></span>
+        <% elsif call.pod %>
+          <%= button_to t("organizer.judge_calls.timer_give", minutes: call.timer_minutes), give_time_organizer_tournament_judge_call_path(tournament, call), method: :patch,
+                        form_class: "ms-auto", class: button_classes(:secondary, size: :sm), data: { judge_give_time: true } %>
+        <% end %>
+      <% else %>
+        <span class="min-w-[8rem] flex-1 text-[12px] text-muted"><%= t("organizer.judge_calls.timer_hint") %></span>
+        <%= button_to t("organizer.judge_calls.timer_start"), timer_path, method: :patch, class: button_classes(:secondary, size: :sm), data: { judge_timer_start: true } %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if call.time_to_give? %>
+    <% close_path = close_organizer_tournament_judge_call_path(tournament, call) %>
+    <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" class="card m-auto w-[min(26rem,92vw)] p-0 text-ink backdrop:bg-black/60" data-judge-resolve-dialog>
+      <div class="p-4">
+        <h3 class="font-display text-[15px] font-semibold"><%= t("organizer.judge_calls.resolve_ask_title", number: call.pod.number) %></h3>
+        <p class="mt-1 text-[12.5px] text-muted">
+          <%= call.timer_running? ? t("organizer.judge_calls.resolve_ask_running") : t("organizer.judge_calls.resolve_ask_stopped", minutes: call.timer_minutes) %>
+        </p>
+        <div class="mt-4 grid gap-2">
+          <%= button_to t("organizer.judge_calls.resolve_give"), close_path, method: :patch, params: { give_time: 1 },
+                        class: button_classes(:primary, "w-full", size: :sm), data: { judge_resolve_give: true } %>
+          <%= button_to t("organizer.judge_calls.resolve_keep"), close_path, method: :patch,
+                        class: button_classes(:secondary, "w-full", size: :sm), data: { judge_resolve_keep: true } %>
+          <button type="button" class="<%= button_classes(:ghost, "w-full", size: :sm) %>" data-action="dialog#close"><%= t("organizer.judge_calls.resolve_back") %></button>
+        </div>
+      </div>
+    </dialog>
+  <% end %>
+
+  <% if call.pod %>
+    <div class="mt-3 border-t border-line/60 pt-3">
+      <%= render "organizer/judge_calls/table", pod: call.pod, tournament: tournament, infractions: infractions, heading: false %>
+    </div>
+  <% end %>
+<% end %>
