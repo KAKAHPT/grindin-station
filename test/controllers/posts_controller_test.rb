@@ -151,6 +151,17 @@ class PostsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-notification] a[href=?]", feed_path, text: /mentioned you/
   end
 
+  test "with 1v1 paused the feed has no format filter; the organizer filter stays" do
+    Features.settings = Features::NAMES.index_with(true).merge(one_v_one: false)
+
+    get feed_path
+
+    assert_select "[data-feed-format] select[name=play]", count: 0
+    assert_select "[data-feed-format] select[name=organizer]"
+  ensure
+    Features.settings = nil
+  end
+
   test "the format filter keeps only posts about events of that play pool" do
     legacy = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :finished,
                                      format: "one_v_one")
