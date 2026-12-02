@@ -1236,7 +1236,6 @@ es:
   flash:
     notice:
       circuit_requested: "Solicitud enviada a %{circuit}: el evento entra cuando su organizador la apruebe."
-      registration_waitlisted: "El evento está lleno: estás en el puesto %{position} de la lista de espera."
       checked_in: "Check-in hecho. ¡Nos vemos en las mesas!"
       participant_dropped: "¡%{name} abandonó!"
       participant_promoted: "¡%{name} salió de la lista de espera!"
@@ -1481,6 +1480,8 @@ es:
       judge_call: "Se ha llamado a un juez en %{event}."
       result_contested: "Se ha impugnado un resultado de tu mesa en %{event}. Viene un juez."
       round_published: "%{round} de %{event} ya salió. Mira tu mesa."
+      waitlisted: "Estás en la lista de espera de %{event}: puesto %{position}."
+      waitlist_promoted: "Se abrió una plaza en %{event}: estás inscrito."
       mentioned: "%{name} te mencionó en el feed social."
       team_requested: "%{name} pide entrar en %{team}."
       team_invited: "Te invitaron a %{team}."

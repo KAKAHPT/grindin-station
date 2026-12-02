@@ -146,10 +146,9 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     @event_participant.errors.map(&:message).uniq.to_sentence
   end
 
+  # A waiting-list entry is announced in the notifications instead (Registrations::Enroll), with its place.
   def registration_notice(participant)
-    return t("flash.notice.registration_successful") unless participant.waitlisted?
-
-    t("flash.notice.registration_waitlisted", position: participant.waitlist_position)
+    t("flash.notice.registration_successful") unless participant.waitlisted?
   end
 
   def event_participant_params

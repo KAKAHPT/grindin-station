@@ -16,9 +16,17 @@ module Registrations
           attributes[:waitlisted] = true
           attributes[:waitlist_position] = event.event_participants.maximum(:waitlist_position).to_i + 1
         end
-        EventParticipant.create!(attributes)
+        EventParticipant.create!(attributes).tap { |participant| announce_waitlist(participant) }
       end
     end
+
+    # The waiting list is told in the notifications (bell), with the place read live from the entry.
+    def self.announce_waitlist(participant)
+      return unless participant.waitlisted?
+
+      Notify.create_for([participant.player.user_id], kind: "waitlisted", subject: participant)
+    end
+    private_class_method :announce_waitlist
 
     def self.guard!(event, player)
       raise ArgumentError, "a player is required" if player.nil?

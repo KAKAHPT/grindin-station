@@ -18,11 +18,12 @@ module NotificationsHelper
   # What the texts may name: the event, the user or team behind the subject, and the round that was published.
   def notification_words(subject, event)
     { event: event&.name, name: subject.try(:user).try(:display_name), team: subject.try(:team).try(:name),
-      round: (subject.display_name if subject.is_a?(Round)), circuit: subject.try(:circuit).try(:name) }
+      round: (subject.display_name if subject.is_a?(Round)), circuit: subject.try(:circuit).try(:name),
+      position: subject.try(:waitlist_position) }
   end
 
   # Judge call → the staff's Judge Center; contested result or published round → the player's table; mention → the
-  # feed; team request, invitation or acceptance → the account's Team card.
+  # feed; team request, invitation or acceptance → the account's Team card; waiting list → the event page.
   def notification_path_for(notification, event) # rubocop:disable Metrics/CyclomaticComplexity -- one line per kind
     locale = params[:locale]
     case notification.kind
@@ -32,6 +33,7 @@ module NotificationsHelper
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
     when "judge_call" then event && judge_call_path_for(event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)
+    when "waitlisted", "waitlist_promoted" then event && play_event_path(event.slug, locale: locale)
     end
   end
 

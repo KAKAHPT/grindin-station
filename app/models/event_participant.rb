@@ -6,6 +6,8 @@ class EventParticipant < ApplicationRecord
   belongs_to :player
 
   # Scoring reads current results only; superseded rows (corrections to closed rounds) are audit.
+  # In-app notices about this entry (waiting list, a place opened): gone with the entry.
+  has_many :notifications, as: :subject, dependent: :destroy
   has_many :results, -> { publishable.current }, dependent: nil, inverse_of: :event_participant
   has_many :all_results, class_name: "Result", dependent: :destroy, inverse_of: :event_participant
   has_many :seatings, -> { publishable }, dependent: :destroy
@@ -129,9 +131,12 @@ class EventParticipant < ApplicationRecord
     end
   end
 
-  # Takes a place off the waitlist (the caller renumbers the rest).
+  # Takes a place off the waitlist (the caller renumbers the rest) and tells the player: the waiting-list notice
+  # gives way to "a place opened".
   def promote!
     update!(waitlisted: false, waitlist_position: nil)
+    notifications.where(kind: "waitlisted").destroy_all
+    Notify.create_for([player.user_id], kind: "waitlist_promoted", subject: self)
   end
 
   # The decklist field as commander text for public pages and feeds; nil when blank or a web address,

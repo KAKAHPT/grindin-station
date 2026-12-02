@@ -138,7 +138,8 @@ module Play
       follow_redirect!
       assert_redirected_to play_event_path(@tournament.slug)
       follow_redirect!
-      assert_select "[data-flash=notice]", text: /waitlist/i
+      assert_select "[data-flash]", count: 0 # the waiting list is announced in the notifications
+      assert_equal ["waitlisted"], outsider.notifications.map(&:kind)
       assert_select "[data-you] [data-you-state]", text: "Waiting list #3"
     end
 

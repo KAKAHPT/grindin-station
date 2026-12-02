@@ -185,8 +185,20 @@ module Organizer
       @tournament.update!(waitlist_enabled: true)
       post tournament_event_participants_path(@tournament), params: { event_participant: { accepted_terms: "1" } }
       assert_redirected_to tournament_path(@tournament)
-      assert_equal I18n.t("flash.notice.registration_waitlisted", position: 1), flash[:notice]
-      assert @tournament.event_participants.find_by(player: players(:player_one)).waitlisted?
+      assert_nil flash[:notice], "the waiting list is announced in the notifications, not over the event"
+      entry = @tournament.event_participants.find_by(player: players(:player_one))
+      assert entry.waitlisted?
+      notice = users(:player_one).notifications.sole
+      assert_equal ["waitlisted", entry], [notice.kind, notice.subject]
+
+      get notifications_path
+      assert_select "[data-notification] a[href=?]", play_event_path(@tournament.slug),
+                    text: "You are on the waiting list for #{@tournament.name}: place 1."
+
+      entry.promote!
+      assert_equal ["waitlist_promoted"], users(:player_one).notifications.reload.map(&:kind)
+      get notifications_path
+      assert_select "[data-notification] a", text: "A place opened at #{@tournament.name}: you are registered."
     end
 
     test "public registration still requires the terms" do
