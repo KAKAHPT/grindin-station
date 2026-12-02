@@ -112,6 +112,36 @@ module Organizer
       assert_nil waiting.waitlist_position
     end
 
+    test "an organizer invites a waiting player: a notification and an e-mail, the row says Invite sent" do
+      waiting = @tournament.event_participants.second
+      waiting.update!(waitlisted: true, waitlist_position: 1)
+      sign_in_as("organizer")
+
+      assert_enqueued_emails 1 do
+        patch invite_organizer_tournament_event_participant_path(@tournament, waiting)
+      end
+      assert waiting.reload.place_offered?
+      assert_equal ["waitlist_invited"], waiting.player.user.notifications.map(&:kind)
+
+      get organizer_tournament_event_participants_path(@tournament, layout: "application")
+      assert_select "[data-waitlist-row='#{waiting.id}'] [data-waitlist-invite-state=sent]", text: "Invite sent"
+
+      waiting.decline_place!
+      get organizer_tournament_event_participants_path(@tournament, layout: "application")
+      assert_select "[data-waitlist-row='#{waiting.id}'] [data-waitlist-invite-state=declined]", text: "Declined"
+      assert_select "[data-waitlist-row='#{waiting.id}'] [data-waitlist-invite]", text: /Invite again/
+    end
+
+    test "an invite is refused once the swiss started" do
+      waiting = @tournament.event_participants.second
+      waiting.update!(waitlisted: true, waitlist_position: 1)
+      @tournament.update_column(:state, "swiss") # rubocop:disable Rails/SkipsModelValidations
+      sign_in_as("organizer")
+
+      patch invite_organizer_tournament_event_participant_path(@tournament, waiting)
+      assert_nil waiting.reload.waitlist_invite
+    end
+
     test "promotion is refused once the swiss started" do
       waiting = @tournament.event_participants.second
       waiting.update!(waitlisted: true, waitlist_position: 1)

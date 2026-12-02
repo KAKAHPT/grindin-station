@@ -134,10 +134,27 @@ class EventParticipant < ApplicationRecord
   # Takes a place off the waitlist (the caller renumbers the rest) and tells the player: the waiting-list notice
   # gives way to "a place opened".
   def promote!
-    update!(waitlisted: false, waitlist_position: nil)
-    notifications.where(kind: "waitlisted").destroy_all
+    update!(waitlisted: false, waitlist_position: nil, waitlist_invite: nil)
+    notifications.where(kind: %w[waitlisted waitlist_invited]).destroy_all
     Notify.create_for([player.user_id], kind: "waitlist_promoted", subject: self)
   end
+
+  # The organizer offers this waiting player a place: a notification and an e-mail; the answer is the player's
+  # (accept → promote!, decline → decline_place!). Offering again sends both again.
+  def offer_place!
+    update!(waitlist_invite: "sent")
+    notifications.where(kind: "waitlist_invited").destroy_all
+    Notify.create_for([player.user_id], kind: "waitlist_invited", subject: self)
+    InvitationsMailer.waitlist_place(self).deliver_later
+  end
+
+  # The player says no: they keep their spot on the waiting list and the organizer sees "Declined".
+  def decline_place!
+    update!(waitlist_invite: "declined")
+    notifications.where(kind: "waitlist_invited").destroy_all
+  end
+
+  def place_offered? = waitlisted? && waitlist_invite == "sent"
 
   # The decklist field as commander text for public pages and feeds; nil when blank or a web address,
   # so a decklist link never goes public before the event allows it.

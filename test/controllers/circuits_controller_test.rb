@@ -47,7 +47,8 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get circuit_path(@circuit)
     assert_select "[data-ticket-grid] [data-upcoming-event='early-end']", 0
-    assert_select "[data-circuit-register][href=?]", play_event_path("open-one")
+    assert_select "[data-circuit-next] a[href=?]", play_event_path("open-one")
+    assert_select "[data-circuit-register]", 0
 
     get circuit_path(@circuit, filter: "past")
     assert_select "[data-ticket-grid] [data-upcoming-event='early-end']"
@@ -77,8 +78,8 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-events-switch] a.seg-on", text: "Past"
     assert_select "[data-ticket-grid] [data-upcoming-event='past-one']"
     assert_select "[data-ticket-grid] [data-upcoming-event='open-one']", 0
-    # The hero still points at the open event.
-    assert_select "[data-circuit-register][href=?]", play_event_path("open-one")
+    # The hero still names the next event (no Register button: the tickets below have it).
+    assert_select "[data-circuit-next] a[href=?]", play_event_path("open-one")
     assert_select "[data-circuit-events]", text: /\b2 events\b/
   end
 

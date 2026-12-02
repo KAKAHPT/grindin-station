@@ -33,7 +33,7 @@ module NotificationsHelper
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
     when "judge_call" then event && judge_call_path_for(event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)
-    when "waitlisted", "waitlist_promoted" then event && play_event_path(event.slug, locale: locale)
+    when "waitlisted", "waitlist_promoted", "waitlist_invited" then event && play_event_path(event.slug, locale: locale)
     end
   end
 

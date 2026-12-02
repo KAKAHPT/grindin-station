@@ -1,10 +1,17 @@
 # frozen_string_literal: true
 
-# Sent when an organizer invites an account to an invitation-only event.
+# Sent when an organizer invites an account to an invitation-only event, or offers a waiting player a place.
 class InvitationsMailer < ApplicationMailer
   def invited(invitation)
     @user = invitation.user
     @event = invitation.event
     mail subject: t("invitations_mailer.invited.subject", event: @event.name), to: @user.email_address
+  end
+
+  # Sent when an organizer offers a waiting-list player a place (EventParticipant#offer_place!).
+  def waitlist_place(participant)
+    @user = participant.player.user
+    @event = participant.event
+    mail subject: t("invitations_mailer.waitlist_place.subject", event: @event.name), to: @user.email_address
   end
 end

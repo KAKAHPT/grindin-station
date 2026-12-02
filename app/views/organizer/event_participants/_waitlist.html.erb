@@ -1,5 +1,5 @@
 <%# The waiting list under the roster: position, player, signed up, decklist; "Add to bracket" (promote, while
-    registrations are open or closed) and "Remove" (a drop). Locals: waiting (participants in waitlist order),
+    registrations are open or closed), "Send invite" (the player accepts or declines; the answer shows here) and "Remove" (a drop). Locals: waiting (participants in waitlist order),
     event, can_act (false for scorekeepers). %>
 <section class="col-span-full bg-surface border border-line rounded-xl shadow-card overflow-clip" data-waitlist>
   <div class="flex flex-wrap items-center gap-2 px-3.5 py-2 border-b border-line">
@@ -38,6 +38,14 @@
               <% if can_act %>
                 <div class="flex flex-col items-end gap-1 whitespace-nowrap sm:flex-row sm:justify-end">
                   <% unless event.points_locked? %>
+                    <% if participant.waitlist_invite %>
+                      <span data-waitlist-invite-state="<%= participant.waitlist_invite %>"><%= desk_chip(participant.waitlist_invite == "sent" ? :info : :missing) { t("organizer.roster.waitlist.invite_#{participant.waitlist_invite}") } %></span>
+                    <% end %>
+                    <% if participant.player.user_id %>
+                      <%= button_to [:invite, :organizer, event, participant], method: :patch, class: button_classes(:secondary, size: :xs), data: { waitlist_invite: true } do %>
+                        <%= icon("handshake", class: "me-1") %><%= t(participant.waitlist_invite ? "organizer.roster.waitlist.invite_again" : "organizer.roster.waitlist.invite") %>
+                      <% end %>
+                    <% end %>
                     <%= button_to [:promote, :organizer, event, participant], method: :patch, class: button_classes(:primary, size: :xs), data: { waitlist_add: true } do %>
                       <%= icon("arrow-up", class: "me-1") %><%= t("organizer.roster.waitlist.add") %>
                     <% end %>

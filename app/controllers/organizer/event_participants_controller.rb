@@ -122,6 +122,18 @@ module Organizer
       redirect_to roster_path(@event), notice: t("flash.notice.participant_promoted", name: participant.name)
     end
 
+    # Offers a waiting player the place instead of adding them outright: they accept or decline on the event page.
+    def invite
+      @event = load_tournament
+      participant = load_event_participant(@event)
+      unless participant.waitlisted? && participant.player.user_id && !@event.points_locked?
+        return redirect_to roster_path(@event), alert: t("flash.alert.registration_closed")
+      end
+
+      participant.offer_place!
+      redirect_to roster_path(@event), notice: t("flash.notice.waitlist_invite_sent", name: participant.name)
+    end
+
     def destroy; end
 
     private

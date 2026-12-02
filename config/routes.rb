@@ -61,6 +61,8 @@ Rails.application.routes.draw do
       collection do
         get "me"
         patch "check_in"
+        patch "accept_invite"
+        patch "decline_invite"
       end
     end
   end
@@ -187,7 +189,7 @@ Rails.application.routes.draw do
       resources :infractions, only: %i[new create]
       resources :event_participants do
         member do
-          %i[check_in undo_check_in mark_paid mark_unpaid drop promote].each { |action| patch action }
+          %i[check_in undo_check_in mark_paid mark_unpaid drop promote invite].each { |action| patch action }
         end
         get :search, on: :collection
         patch :check_in_all, on: :collection
