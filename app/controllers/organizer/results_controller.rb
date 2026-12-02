@@ -17,7 +17,7 @@ module Organizer
       return render_confirmation if unconfirmed_correction?
 
       submit(event_participant)
-      redirect_to [:organizer, @tournament, @round.becomes(Round)], notice: t("flash.notice.result_submitted")
+      redirect_to round_page, notice: t("flash.notice.result_submitted")
     rescue Results::NotAllowed => e
       refuse_result(e)
     rescue StandardError => e
@@ -38,6 +38,13 @@ module Organizer
     end
 
     private
+
+    # Back to the round. The result dialog posts without Turbo (a full page load, which lands at the top), so it
+    # returns to its table's card; a Turbo post (the card's own Confirm) morphs in place and keeps the scroll.
+    def round_page
+      turbo = request.headers["Accept"].to_s.include?("turbo-stream")
+      [:organizer, @tournament, @round.becomes(Round), { anchor: ("pod_#{@pod.id}_state" unless turbo) }]
+    end
 
     def load_pod_context
       @tournament = load_tournament

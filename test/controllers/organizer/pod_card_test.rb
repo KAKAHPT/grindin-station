@@ -107,7 +107,7 @@ module Organizer
       post organizer_tournament_round_pod_results_path(t, round, pod),
            params: { result: { type: "Win", event_participant_id: b.id, games: "2-1-0" } }
 
-      assert_redirected_to organizer_tournament_round_path(t, round)
+      assert_redirected_to organizer_tournament_round_path(t, round, anchor: "pod_#{pod.id}_state")
       assert_equal [2, 1, 0], Result.current.find_by!(round: round, event_participant: b).games
       assert_equal [1, 2, 0], Result.current.find_by!(round: round, event_participant: a).games
       get organizer_tournament_round_path(t, round)
@@ -122,7 +122,7 @@ module Organizer
       post organizer_tournament_round_pod_results_path(t, round, pod),
            params: { result: { type: "Win", event_participant_id: a.id, games: "1-0-1" } }
 
-      assert_redirected_to organizer_tournament_round_path(t, round)
+      assert_redirected_to organizer_tournament_round_path(t, round, anchor: "pod_#{pod.id}_state")
       assert_equal [1, 0, 1], Result.current.find_by!(round: round, event_participant: a).games
       assert_equal [0, 1, 1], Result.current.find_by!(round: round, event_participant: b).games
     end

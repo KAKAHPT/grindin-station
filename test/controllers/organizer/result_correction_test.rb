@@ -27,11 +27,19 @@ module Organizer
       assert_select "input[type=checkbox][name=confirm]"
     end
 
+    test "the card's own Confirm (a Turbo post) returns to the round without an anchor, keeping the scroll" do
+      post organizer_tournament_round_pod_results_path(@t, @round, @pod),
+           params: { result: { type: "Win", event_participant_id: @winner.id }, confirm: "1" },
+           headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+
+      assert_redirected_to organizer_tournament_round_path(@t, @round)
+    end
+
     test "with confirm=1 the correction is applied and recorded by the current user" do
       post organizer_tournament_round_pod_results_path(@t, @round, @pod),
            params: { result: { type: "Win", event_participant_id: @winner.id }, confirm: "1" }
 
-      assert_redirected_to organizer_tournament_round_path(@t, @round)
+      assert_redirected_to organizer_tournament_round_path(@t, @round, anchor: "pod_#{@pod.id}_state")
       current = Result.current.find_by(round: @round, event_participant: @winner)
       assert_instance_of Win, current
       assert_equal users(:organizer_user).id, current.recorded_by_user_id
@@ -59,7 +67,7 @@ module Organizer
              params: { result: { type: "Draw" }, confirm: "1" }
       end
 
-      assert_redirected_to organizer_tournament_round_path(@t, @round)
+      assert_redirected_to organizer_tournament_round_path(@t, @round, anchor: "pod_#{@pod.id}_state")
       assert_equal 1, locks.size
     end
   end
