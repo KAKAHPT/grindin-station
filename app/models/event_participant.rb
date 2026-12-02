@@ -55,6 +55,10 @@ class EventParticipant < ApplicationRecord
   attribute :accepted_terms, :boolean, default: false
   validates :player_id, uniqueness: { scope: :event_id, message: :taken_in_event }, allow_nil: true
   validates :drop_reason, inclusion: { in: DROP_REASONS }, allow_nil: true
+  # Accessibility: the table this player keeps through the Swiss rounds (Tournaments::FixedTables); one player per
+  # table.
+  validates :fixed_table, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true,
+                          uniqueness: { scope: :event_id }
   validate on: :create do
     errors.add(:accepted_terms, "Must accept the terms and conditions") unless accepted_terms?
   end

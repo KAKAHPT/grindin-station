@@ -105,6 +105,19 @@ module Organizer
     def mark_paid = desk_update(paid: true)
     def mark_unpaid = desk_update(paid: false)
 
+    # Accessibility: keeps the player at one table through the Swiss rounds (blank lets them move again).
+    def fix_table
+      @event = load_tournament
+      participant = load_event_participant(@event)
+      if participant.update(fixed_table: params[:fixed_table].presence)
+        key = participant.fixed_table ? "table_fixed" : "table_unfixed"
+        redirect_to roster_path(@event),
+                    notice: t("flash.notice.#{key}", name: participant.name, table: participant.fixed_table)
+      else
+        redirect_to roster_path(@event), alert: t("flash.alert.table_fixed_taken", table: params[:fixed_table])
+      end
+    end
+
     def drop
       @event = load_tournament
       participant = load_event_participant(@event)

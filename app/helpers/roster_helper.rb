@@ -34,8 +34,14 @@ module RosterHelper
   # The words shown in the Desk column for one participant: attendance, then payment, then the decklist.
   def desk_chips(participant, event)
     chips = [attendance_chip(participant, event), (payment_chip(participant) unless event.free?),
-             decklist_chip(participant)]
+             decklist_chip(participant), fixed_table_chip(participant)]
     tag.span safe_join(chips.compact), class: "inline-flex flex-wrap gap-x-3 gap-y-0.5"
+  end
+
+  def fixed_table_chip(participant)
+    return unless participant.fixed_table
+
+    desk_word(:done, t("organizer.roster.desk.fixed_table", table: participant.fixed_table))
   end
 
   def attendance_chip(participant, event)
