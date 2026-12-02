@@ -3,11 +3,13 @@
 <% content_for :description, t("seo.circuit_description", circuit: @circuit.name) %>
 <% url_locale = params[:locale] %>
 <% events = @tournaments.to_a + @leagues.to_a %>
-<% listed = events.select { |event| event.end_time && (event.end_time >= Time.current) != @past }.sort_by { |event| @past ? -event.start_time.to_i : event.start_time.to_i } %>
+<%# Past = finished (even before its dates) or over by its dates. %>
+<% over = ->(event) { event.finished? || event.end_time < Time.current } %>
+<% listed = events.select { |event| event.end_time && over.call(event) == @past }.sort_by { |event| @past ? -event.start_time.to_i : event.start_time.to_i } %>
 <% shown = @show_all ? @standings : @standings.first(CircuitsController::STANDINGS_SHOWN) %>
 <% banner = @circuit.banner.attached? %>
 <% organizer_user = @circuit.event_organizer&.user %>
-<% upcoming = events.select { |event| event.end_time && event.end_time >= Time.current }.min_by(&:start_time) %>
+<% upcoming = events.select { |event| event.end_time && !over.call(event) }.min_by(&:start_time) %>
 <% open_event = events.select { |event| event.registration_open? && !event.sold_out?(@enrolled.fetch(event.id, 0)) }.min_by(&:start_time) %>
 <%# Hero: the banner (when the organizer set one) behind the circuit's name, description, organizer, counts and the
     next event to register for. %>
