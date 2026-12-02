@@ -11,6 +11,24 @@
         <%= t("organizer.judge_calls.waiting") %>
         <% if @waiting.any? %><span class="tabular text-danger" data-judge-waiting-count><%= @waiting.size %></span><% end %>
       </h2>
+      <%# A table that called without pressing the button: a judge opens the call here. %>
+      <% if @pods.any? %>
+        <details class="mb-3" data-judge-add-call>
+          <summary class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer list-none"><%= icon("plus") %><%= t("organizer.judge_calls.add_call") %></summary>
+          <%= form_with url: organizer_tournament_judge_calls_path(@tournament), class: "card mt-2 grid gap-3 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" do |f| %>
+            <p class="text-[11.5px] text-muted sm:col-span-3"><%= t("organizer.judge_calls.add_call_hint") %></p>
+            <label class="grid gap-1 text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_table") %>
+              <%= f.select :pod_id, @pods.map { |pod| [t("organizer.judge_calls.table", number: pod.number), pod.id] }, {},
+                           class: "h-10 rounded-md bg-surface border-line text-ink text-sm focus:ring-ink focus:border-ink" %>
+            </label>
+            <label class="grid gap-1 text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_judge") %>
+              <%= f.select :user_id, @judges.map { |judge| [judge.name, judge.id] }, { include_blank: t("organizer.judge_calls.add_call_waiting") },
+                           class: "h-10 rounded-md bg-surface border-line text-ink text-sm focus:ring-ink focus:border-ink" %>
+            </label>
+            <%= f.button t("organizer.judge_calls.add_call_submit"), class: button_classes(:primary, size: :sm) + " h-10" %>
+          <% end %>
+        </details>
+      <% end %>
       <% if @waiting.any? %>
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <% @waiting.each.with_index(1) do |call, position| %>

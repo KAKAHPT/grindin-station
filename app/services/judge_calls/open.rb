@@ -2,14 +2,14 @@
 
 module JudgeCalls
   # Opens a judge call and tells the event's organizers and judges (but those who turned that bell off in the
-  # Judge Center). A pod has one open call at most (a unique index): when the pod already has one, the new
-  # reason is added to it and the staff are told again. The savepoint keeps a caller's transaction usable after the
-  # refused insert.
+  # Judge Center, and whoever opened it from there). A pod has one open call at most (a unique index): when the
+  # pod already has one, the new reason is added to it and the staff are told again. The savepoint keeps a caller's
+  # transaction usable after the refused insert.
   class Open
-    def self.call(event:, reason:, pod: nil, participant: nil)
+    def self.call(event:, reason:, pod: nil, participant: nil, except: [])
       JudgeCall.transaction do
         call = create_or_add(event: event, reason: reason, pod: pod, participant: participant)
-        Notify.staff(event, kind: "judge_call", subject: call, except: event.judge_call_mutes.pluck(:user_id))
+        Notify.staff(event, kind: "judge_call", subject: call, except: event.judge_call_mutes.pluck(:user_id) + except)
         call
       end
     end

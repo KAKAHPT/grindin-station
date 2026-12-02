@@ -19,6 +19,16 @@ module Organizer
       @bell_off = @tournament.judge_call_mutes.exists?(user: current_user)
     end
 
+    # A table called a judge without pressing the button: a judge opens the call for it, waiting or already given
+    # to one of the event's judges.
+    def create
+      pod = load_tournament.pods.find(params.expect(:pod_id))
+      open_call_for(pod)
+      redirect_to judge_center_path, notice: t("flash.notice.judge_call_added", table: pod.number)
+    rescue ActiveRecord::RecordInvalid
+      redirect_to judge_center_path, alert: t("flash.alert.judge_call_closed")
+    end
+
     def acknowledge
       transition(:acknowledge!, "flash.notice.judge_call_acknowledged")
     end
@@ -51,6 +61,12 @@ module Organizer
       @waiting = calls.where(status: "open").order(:created_at).to_a
       @in_progress = calls.where(status: "acknowledged").order(:acknowledged_at).to_a
       @over_calls = calls.over.order(closed_at: :desc).limit(CLOSED_SHOWN)
+    end
+
+    def open_call_for(pod)
+      call = JudgeCalls::Open.call(event: pod.event, pod: pod, except: [current_user.id],
+                                   reason: t("organizer.judge_calls.opened_by", name: current_user.name))
+      call.assign!(to: judge_to_assign) if params[:user_id].present?
     end
 
     def judge_to_assign
