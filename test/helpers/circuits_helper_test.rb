@@ -3,7 +3,7 @@
 require "test_helper"
 
 class CircuitsHelperTest < ActionView::TestCase
-  test "the default rules become three tier cards, lowest first, with podium steps and the extras as pills" do
+  test "the default rules become three tier cards, lowest first, with their points and the extras as pills" do
     rules = Circuits::Rules.new(Circuits::Rules::DEFAULT)
     cards = circuit_tier_cards(rules)
 
@@ -11,7 +11,6 @@ class CircuitsHelperTest < ActionView::TestCase
     assert_equal %w[bronze silver gold], cards.pluck(:tone)
     assert_equal ["up to 24 players", "25 to 39 players", "40 or more players"], cards.pluck(:range)
     assert_equal [1000, 200, 80], cards.last[:steps].pluck(:points)
-    assert_equal [100, 45, 28], cards.last[:steps].pluck(:height)
     assert_equal ["1 point for playing without a place", "the best 3 results count",
                   "split final: the final table gets the 2nd–4th points"], circuit_rules_pills(rules)
 

@@ -1808,6 +1808,9 @@ en:
         all: "every result counts"
         split: "split final: the final table gets the 2nd–4th points"
         events_counted: "%{played} (%{counted} count)"
+        pts:
+          one: "1 pt"
+          other: "%{count} pts"
         ties_title: "Ties"
         ties: "With the same points, the best result in a single event comes first, then more events counted. Still level: whoever played more swiss tables in seat 4, then seat 3, seat 2 and seat 1; then whoever won more tables from seat 4, then seat 3, seat 2 and seat 1. Last, a fixed draw."
         players_up_to: "up to %{to} players"

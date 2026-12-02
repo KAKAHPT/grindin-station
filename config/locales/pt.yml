@@ -1808,6 +1808,9 @@ pt:
         all: "contam todos os resultados"
         split: "mesa final com split: recebe os pontos do 2.º a 4.º"
         events_counted: "%{played} (%{counted} contam)"
+        pts:
+          one: "1 pt"
+          other: "%{count} pts"
         ties_title: "Empates"
         ties: "Com os mesmos pontos, fica à frente o melhor resultado num só evento e depois quem tem mais eventos a contar. Se continuar empatado: quem jogou mais mesas das rondas suíças no 4.º lugar, depois no 3.º, no 2.º e no 1.º; a seguir, quem ganhou mais mesas a partir do 4.º lugar, depois do 3.º, do 2.º e do 1.º. Por fim, um sorteio fixo."
         players_up_to: "até %{to} jogadores"

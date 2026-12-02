@@ -32,8 +32,9 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     assert_select "[data-circuit-rules] [data-circuit-tier-card]", 3
     assert_select "[data-circuit-rules] [data-circuit-tier-card][data-tone=gold]", text: /40 or more players/
-    assert_select "[data-circuit-rules] [data-circuit-tier-card] .sr-only",
-                  text: "1st: 1000, 2nd–4th: 200, Rest of the top cut: 80"
+    assert_equal(["1st1000 pts", "2nd–4th200 pts", "Rest of the top cut80 pts"],
+                 css_select("[data-circuit-tier-card][data-tone=gold] dl div").map { |row| row.text.squish })
+    assert_select "[data-circuit-points] + [data-circuit-standings]", 1, "the points card comes before the standings"
     assert_select "[data-circuit-rules] [data-circuit-ties]", text: /seat 4.*fixed draw/m
     assert_equal(%w[1 2], css_select("[data-circuit-standings] tbody tr td:first-child").map { |cell| cell.text.strip })
     assert_select "[data-circuit-standings] tbody tr:first-child td", text: players(:player_two).name
