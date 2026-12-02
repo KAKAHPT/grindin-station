@@ -53,8 +53,41 @@ class JudgeCall < ApplicationRecord
     update!(status: "unanswered", closed_at: Time.current)
   end
 
-  # Allowed from open too; whoever closes an unacknowledged call is recorded as handling it.
+  # The stopwatch of the judge at the table: started on arriving, stopped when the matter is settled.
+  def start_timer!
+    raise ActiveRecord::RecordInvalid, self unless acknowledged? && timer_started_at.nil?
+
+    update!(timer_started_at: Time.current)
+  end
+
+  def stop_timer!
+    raise ActiveRecord::RecordInvalid, self unless timer_running?
+
+    update!(timer_stopped_at: Time.current)
+  end
+
+  def timer_running? = timer_started_at.present? && timer_stopped_at.nil?
+  def timer_stopped? = timer_stopped_at.present?
+
+  # The time measured, in whole minutes, rounded up (a table's extra time is kept in minutes).
+  def timer_minutes
+    timer_stopped? ? ((timer_stopped_at - timer_started_at) / 60).ceil.clamp(1..) : 0
+  end
+
+  # Gives the table the time the judge took, as extra time; once per call.
+  def give_time!
+    raise ActiveRecord::RecordInvalid, self unless pod && timer_stopped? && time_given.nil?
+
+    transaction do
+      pod.update!(extra_time: pod.extra_time + timer_minutes)
+      update!(time_given: timer_minutes)
+    end
+  end
+
+  # Allowed from open too; whoever closes an unacknowledged call is recorded as handling it. A running stopwatch
+  # stops.
   def close!(by:)
+    self.timer_stopped_at ||= Time.current if timer_started_at
     update!(status: "closed", closed_at: Time.current,
             acknowledged_by: acknowledged_by || by, acknowledged_at: acknowledged_at || Time.current)
   end

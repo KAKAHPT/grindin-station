@@ -185,6 +185,8 @@ Rails.application.routes.draw do
         member do
           patch :acknowledge
           patch :assign
+          patch :timer
+          patch :give_time
           patch :close
         end
       end

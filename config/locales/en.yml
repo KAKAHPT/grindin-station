@@ -823,6 +823,12 @@ en:
         scorekeeper: "Scorekeeper"
         caster: "Caster"
     judge_calls:
+      timer_start: "Start"
+      timer_stop: "Stop"
+      timer_hint: "At the table? Time it."
+      timer_measured: "Time at the table"
+      timer_give: "Give +%{minutes} min to the table"
+      timer_given: "+%{minutes} min given"
       add_call: "Add call"
       add_call_hint: "For a table that called without pressing the button."
       add_call_table: "Table"

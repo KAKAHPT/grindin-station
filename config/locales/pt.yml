@@ -823,6 +823,12 @@ pt:
         scorekeeper: "Scorekeeper"
         caster: "Caster"
     judge_calls:
+      timer_start: "Começar"
+      timer_stop: "Parar"
+      timer_hint: "Na mesa? Conta o tempo."
+      timer_measured: "Tempo na mesa"
+      timer_give: "Dar +%{minutes} min à mesa"
+      timer_given: "+%{minutes} min dados"
       add_call: "Adicionar chamada"
       add_call_hint: "Para uma mesa que chamou sem carregar no botão."
       add_call_table: "Mesa"

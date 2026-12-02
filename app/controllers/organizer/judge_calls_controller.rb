@@ -42,6 +42,25 @@ module Organizer
       redirect_to judge_center_path, alert: t("flash.alert.judge_call_closed")
     end
 
+    # The judge's stopwatch at the table: the first press starts it, the second stops it.
+    def timer
+      call = load_call
+      call.timer_started_at ? call.stop_timer! : call.start_timer!
+      redirect_to judge_center_path
+    rescue ActiveRecord::RecordInvalid
+      redirect_to judge_center_path, alert: t("flash.alert.judge_call_closed")
+    end
+
+    # The time measured goes to the table as extra time.
+    def give_time
+      call = load_call
+      call.give_time!
+      redirect_to judge_center_path,
+                  notice: t("rounds.extra_time_set", table: call.pod.number, minutes: call.pod.extra_time)
+    rescue ActiveRecord::RecordInvalid
+      redirect_to judge_center_path, alert: t("flash.alert.judge_call_closed")
+    end
+
     def close
       transition(:close!, "flash.notice.judge_call_closed")
     end
