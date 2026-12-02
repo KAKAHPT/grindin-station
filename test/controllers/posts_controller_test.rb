@@ -79,7 +79,8 @@ class PostsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
 
     get circuit_path(circuits(:standard_circuit))
     assert_select "[data-circuit-feed] [data-post='#{result.id}']"
-    assert_operator response.body.index("data-ticket-grid"), :<, response.body.index("data-circuit-feed") # events first
+    # Events first; the finished tournament is under Past now, so the marker is the Upcoming / Past switch.
+    assert_operator response.body.index("data-circuit-events-switch"), :<, response.body.index("data-circuit-feed")
     assert_select "[data-circuit-feed] a[data-circuit-feed-all][href=?]",
                   feed_path(circuit: circuits(:standard_circuit).id)
 
