@@ -27,6 +27,16 @@ class OrganizerModeButtonTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # /organizers starts with the same letters as /organizer, and is still a public page.
+  test "from the organizers list, it opens the dashboard" do
+    sign_in users(:organizer_user)
+
+    get organizers_path
+
+    assert_organizer_mode_leads_to organizer_root_path
+    assert_select "a[data-organizer-mode].on", count: 0
+  end
+
   test "from the page of an event the viewer organizes, it opens that event's organizer page" do
     sign_in users(:organizer_user)
 
