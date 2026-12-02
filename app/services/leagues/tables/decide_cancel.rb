@@ -50,11 +50,18 @@ module Leagues
 
       def decided = { cancel_decided_by: @by, cancel_decided_at: Time.current }
 
+      # A correction still waiting ends with the game: closed by the cancellation, not answered.
+      def void_correction
+        return {} unless @table.correction_pending?
+
+        { correction_state: "void", correction_decided_by: @by, correction_decided_at: Time.current }
+      end
+
       def approve
         league = @table.league
         round = @table.pod.round
         @table.release_seats!
-        @table.update!(state: "cancelled", cancel_state: "approved", pod: nil, **decided)
+        @table.update!(state: "cancelled", cancel_state: "approved", pod: nil, **decided, **void_correction)
         round.destroy!
         Scoring::PointWager.new(league).recalculate_all!
         Lifecycle.settle_closing(league)
