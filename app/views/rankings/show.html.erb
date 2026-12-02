@@ -48,7 +48,7 @@
     </div>
     <% if @tab != "teams" && !@all && @rows.size > RankingsController::LIMIT %>
       <div class="flex justify-center p-2.5 border-t border-line">
-        <%= link_to t("rankings.show_all", count: @rows.size), rankings_url(all: 1), data: { show_all: true },
+        <%= link_to t("rankings.show_all", count: @rows.size), rankings_url(all: 1), data: { show_all: true, keep_scroll: true },
                     class: button_classes(:secondary, size: :sm) %>
       </div>
     <% end %>

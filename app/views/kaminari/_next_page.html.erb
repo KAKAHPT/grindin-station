@@ -9,7 +9,7 @@
 -%>
 
 <% unless current_page.last? %>
-  <%= link_to url, rel: 'next', remote: remote, class: "#{button_classes(:secondary, size: :sm)}" do %>
+  <%= link_to url, rel: 'next', remote: remote, data: { keep_scroll: true }, class: "#{button_classes(:secondary, size: :sm)}" do %>
     <%= t('views.pagination.next') %>
     <svg
       class="w-3.5 h-3.5 ms-2 rtl:rotate-180"

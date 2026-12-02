@@ -1,10 +1,11 @@
 <%# Route tabs (underline light grey). Local tabs: array of { label:, path:, active:, badge:, badge_data: } (badge optional;
     a tab without a path shows disabled). Optional local trailing: markup for the right end of the bar. Optional local
-    pages: true draws them as the tabs of a folder, the open one joined to the .tab-page under it. %>
+    pages: true draws them as the tabs of a folder, the open one joined to the .tab-page under it.
+    A tab opens at the same scroll position (data-keep-scroll, application.js), so the bar stays under the pointer. %>
 <nav class="tabs <%= "tabs-pages" if local_assigns[:pages] %>" data-tabs data-controller="tabscroll">
   <% tabs.each do |tab| %>
     <% if tab[:path] %>
-      <%= link_to tab[:path], class: tab_classes(tab[:active]), "aria-current": ("page" if tab[:active]) do %>
+      <%= link_to tab[:path], class: tab_classes(tab[:active]), "aria-current": ("page" if tab[:active]), data: { keep_scroll: true } do %>
         <%= tab[:label] %>
         <% if tab[:badge].present? %>
           <%= tag.span tab[:badge], class: "tab-badge tabular", data: tab[:badge_data] %>

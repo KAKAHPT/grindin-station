@@ -108,8 +108,8 @@
 
     <div class="flex flex-wrap items-center justify-between gap-2 px-1" data-feed-quick>
       <span class="seg" data-feed-sort>
-        <%= link_to t("feed.sort.new"), feed_url_with(@feed, sort: nil), class: ("seg-on" if @feed.sort == "new"), "aria-current": ("page" if @feed.sort == "new") %>
-        <%= link_to t("feed.sort.top"), feed_url_with(@feed, sort: "top"), class: ("seg-on" if @feed.sort == "top"), "aria-current": ("page" if @feed.sort == "top") %>
+        <%= link_to t("feed.sort.new"), feed_url_with(@feed, sort: nil), class: ("seg-on" if @feed.sort == "new"), "aria-current": ("page" if @feed.sort == "new"), data: { keep_scroll: true } %>
+        <%= link_to t("feed.sort.top"), feed_url_with(@feed, sort: "top"), class: ("seg-on" if @feed.sort == "top"), "aria-current": ("page" if @feed.sort == "top"), data: { keep_scroll: true } %>
       </span>
       <% if authenticated? %>
         <span class="flex flex-wrap gap-1.5" data-feed-toggles>
