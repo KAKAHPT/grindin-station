@@ -1718,6 +1718,8 @@ es:
       less: "Menos"
       view: "Ver evento"
       register: "Inscribirme"
+      registered: "Inscrito"
+      on_waitlist: "En la lista de espera"
   helpers:
     required: "obligatorio"
     file:

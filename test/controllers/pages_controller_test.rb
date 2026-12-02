@@ -130,6 +130,27 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     end
   end
 
+  test "a signed-in player sees Registered, not Register, on the events they are in (landing and /events)" do
+    mine = upcoming(:registration_open, "Soon Mine Cup", 1.hour)
+    queued = upcoming(:registration_open, "Soon Queue Cup", 2.hours)
+    other = upcoming(:registration_open, "Soon Other Cup", 3.hours)
+    mine.event_participants.create!(player: players(:player_one), accepted_terms: true)
+    queued.event_participants.create!(player: players(:player_one), waitlisted: true, accepted_terms: true)
+    post session_path, params: { session: { email_address: users(:player_one).email_address, password: "password123" } }
+
+    [root_path, events_path, events_path(view: "list")].each do |path|
+      get path
+
+      assert_select "[data-upcoming-event='#{mine.slug}']" do
+        assert_select "a[data-register]", count: 0
+        assert_select "[data-registered]", text: "Registered"
+      end
+      assert_select "[data-upcoming-event='#{queued.slug}'] [data-registered][data-waitlisted]",
+                    text: "On the waiting list"
+      assert_select "[data-upcoming-event='#{other.slug}'] a[data-register]", text: "Register"
+    end
+  end
+
   test "a running tournament stays listed with its state chip and no Register; a finished one is gone" do
     live = upcoming(:swiss, "Live Cup", -2.hours)
     finished = upcoming(:finished, "Done Cup", -3.hours)
