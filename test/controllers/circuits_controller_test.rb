@@ -41,12 +41,22 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-standings] tbody td", text: "4 (3 count)"
   end
 
+  test "an event finished before its dates is listed under Past, not Upcoming" do
+    Tournament.create!(name: "Early End", event_organizer: event_organizers(:standard_organizer), circuit: @circuit,
+                       state: :finished, start_time: 1.week.from_now, end_time: 1.week.from_now + 8.hours)
+
+    get circuit_path(@circuit)
+    assert_select "[data-ticket-grid] [data-upcoming-event='early-end']", 0
+    assert_select "[data-circuit-register][href=?]", play_event_path("open-one")
+
+    get circuit_path(@circuit, filter: "past")
+    assert_select "[data-ticket-grid] [data-upcoming-event='early-end']"
+  end
+
   test "standings stop at 16 with Show all; events switch between upcoming and past" do
     organizer = event_organizers(:standard_organizer)
     Tournament.create!(name: "Past One", event_organizer: organizer, circuit: @circuit, state: :finished,
                        start_time: 3.weeks.ago, end_time: 3.weeks.ago + 8.hours)
-    Tournament.create!(name: "Early End", event_organizer: organizer, circuit: @circuit, state: :finished,
-                       start_time: 1.week.from_now, end_time: 1.week.from_now + 8.hours)
     20.times do |i|
       player = Player.create!(key: "circuit-#{i}-#{SecureRandom.hex(3)}", guest_name: "Grinder #{i}")
       @circuit.circuit_standings.create!(player: player, points: 100 - i, events_count: 1)
@@ -60,18 +70,16 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-ticket-grid] [data-upcoming-event='open-one'] [data-ticket-tier][data-tone=bronze]",
                   text: "Bronze"
     assert_select "[data-ticket-grid] [data-upcoming-event='past-one']", 0
-    assert_select "[data-ticket-grid] [data-upcoming-event='early-end']", 0, "finished before its dates: past"
 
     get circuit_path(@circuit, all: 1, filter: "past")
     assert_select "[data-circuit-standings] tbody tr", 20
     assert_select "[data-circuit-standings] a[data-show-top]"
     assert_select "[data-circuit-events-switch] a.seg-on", text: "Past"
     assert_select "[data-ticket-grid] [data-upcoming-event='past-one']"
-    assert_select "[data-ticket-grid] [data-upcoming-event='early-end']"
     assert_select "[data-ticket-grid] [data-upcoming-event='open-one']", 0
     # The hero still points at the open event.
     assert_select "[data-circuit-register][href=?]", play_event_path("open-one")
-    assert_select "[data-circuit-events]", text: /\b3 events\b/
+    assert_select "[data-circuit-events]", text: /\b2 events\b/
   end
 
   test "index counts only the open tournament" do
