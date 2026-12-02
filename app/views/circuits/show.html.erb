@@ -94,11 +94,13 @@
   <% end %>
 </section>
 
+<%# Upcoming / Past swap inside this frame, so the page stays where it is scrolled; other links leave the frame. %>
+<%= turbo_frame_tag "circuit_events", target: "_top", class: "contents" do %>
 <div class="col-span-full flex flex-wrap items-center justify-between gap-3" data-circuit-events-switch>
   <h2 class="font-display text-lg font-semibold text-ink"><%= t("lists.circuits.events") %></h2>
   <span class="seg">
-    <%= link_to t("lists.upcoming"), circuit_path(@circuit, all: (1 if @show_all), locale: url_locale), class: ("seg-on" unless @past), "aria-current": ("page" unless @past) %>
-    <%= link_to t("lists.past"), circuit_path(@circuit, filter: "past", all: (1 if @show_all), locale: url_locale), class: ("seg-on" if @past), "aria-current": ("page" if @past) %>
+    <%= link_to t("lists.upcoming"), circuit_path(@circuit, all: (1 if @show_all), locale: url_locale), class: ("seg-on" unless @past), "aria-current": ("page" unless @past), data: { turbo_frame: "circuit_events", turbo_action: "advance" } %>
+    <%= link_to t("lists.past"), circuit_path(@circuit, filter: "past", all: (1 if @show_all), locale: url_locale), class: ("seg-on" if @past), "aria-current": ("page" if @past), data: { turbo_frame: "circuit_events", turbo_action: "advance" } %>
   </span>
 </div>
 <% if listed.any? %>
@@ -107,6 +109,7 @@
   <%= render "shared/ticket_grid", events: listed, enrolled: @enrolled, tiers: tiers %>
 <% else %>
   <p class="col-span-full card px-4 py-8 text-center text-[13px] text-muted"><%= t(@past ? "lists.empty_past" : "lists.circuits.no_upcoming_events") %></p>
+<% end %>
 <% end %>
 
 <% if @posts.any? %>

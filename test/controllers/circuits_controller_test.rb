@@ -54,6 +54,15 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-ticket-grid] [data-upcoming-event='early-end']"
   end
 
+  test "the Upcoming / Past switch swaps the events in place; tickets still open as full pages" do
+    get circuit_path(@circuit)
+
+    assert_select "turbo-frame#circuit_events[target=_top] [data-circuit-events-switch]" do
+      assert_select "a[data-turbo-frame=circuit_events]", 2
+    end
+    assert_select "turbo-frame#circuit_events [data-ticket-grid]"
+  end
+
   test "standings stop at 16 with Show all; events switch between upcoming and past" do
     organizer = event_organizers(:standard_organizer)
     Tournament.create!(name: "Past One", event_organizer: organizer, circuit: @circuit, state: :finished,
