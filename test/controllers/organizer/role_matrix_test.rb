@@ -91,7 +91,7 @@ module Organizer
         post organizer_tournament_round_pod_results_path(@tournament, @round, @pod),
              params: { result: { type: "Win", event_participant_id: @participant.id } }
       end
-      assert_redirected_to organizer_tournament_round_path(@tournament, @round)
+      assert_redirected_to organizer_tournament_round_path(@tournament, @round, anchor: "pod_#{@pod.id}_state")
     end
 
     test "a caster reads the overview, the roster and the rounds, and nothing else" do

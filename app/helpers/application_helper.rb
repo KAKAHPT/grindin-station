@@ -3,8 +3,8 @@
 module ApplicationHelper
   RESULT_BASE = "inline-flex items-center font-medium"
   RESULT_CLASSES = {
-    Advance => "#{RESULT_BASE} text-accent",
-    Win => "#{RESULT_BASE} text-accent",
+    Advance => "#{RESULT_BASE} text-ok",
+    Win => "#{RESULT_BASE} text-ok",
     Penalty => "#{RESULT_BASE} text-danger",
     Loss => "#{RESULT_BASE} text-muted",
     Eliminated => "#{RESULT_BASE} text-muted line-through",

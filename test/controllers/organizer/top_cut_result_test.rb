@@ -32,7 +32,7 @@ module Organizer
       post organizer_tournament_round_pod_results_path(@t, @round, @pod),
            params: { result: { type: "Win", event_participant_id: winner.id } }
 
-      assert_redirected_to organizer_tournament_round_path(@t, @round)
+      assert_redirected_to organizer_tournament_round_path(@t, @round, anchor: "pod_#{@pod.id}_state")
       assert_equal "Advance", Result.current.find_by(round: @round, event_participant: winner).type
       assert_equal 3, Result.current.where(round: @round, type: "Eliminated").count
     end
