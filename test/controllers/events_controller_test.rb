@@ -121,6 +121,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
   end
 
   test "the filters combine, the chips show each with a Clear all back to /events" do
+    travel_to Time.zone.local(2026, 11, 30) # the season filter needs 2026 dates that are still upcoming
     match = upcoming("Porto Duels", country: "PT", organizer: @other, format: "one_v_one", game_format: "standard",
                                     start: Time.zone.local(2026, 12, 1))
     upcoming("Porto Pods", country: "PT", organizer: @other, start: Time.zone.local(2026, 12, 2))
