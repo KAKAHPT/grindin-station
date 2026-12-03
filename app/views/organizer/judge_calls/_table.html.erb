@@ -4,10 +4,10 @@
 <% if local_assigns.fetch(:heading, true) %>
   <div class="mb-2 flex items-center gap-2">
     <h3 class="font-display text-[14px] font-semibold text-ink"><%= t("organizer.judge_calls.table", number: pod.number) %></h3>
-    <% if pod.extra_time.positive? %><span class="ms-auto" data-judge-extra><%= desk_chip(:plain) { t("rounds.extra_time", minutes: pod.extra_time) } %></span><% end %>
+    <% if pod.extra_time.positive? %><span class="ms-auto" data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></span><% end %>
   </div>
 <% elsif pod.extra_time.positive? %>
-  <p class="mb-2" data-judge-extra><%= desk_chip(:plain) { t("rounds.extra_time", minutes: pod.extra_time) } %></p>
+  <p class="mb-2" data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></p>
 <% end %>
 <ul class="grid gap-1">
   <% pod.seatings.each do |seating| %>

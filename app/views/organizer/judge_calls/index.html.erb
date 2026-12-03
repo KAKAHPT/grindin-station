@@ -102,7 +102,7 @@
             <li class="group flex items-center gap-2 px-3 py-2 text-[12.5px]" data-judge-extra-row="<%= pod.number %>"
                 <% if at %>data-controller="deadline" data-deadline-at-value="<%= at.iso8601 %>" data-deadline-over-label-value="<%= t("organizer.judge_calls.extra_over") %>" data-over="<%= at.past? %>"<% end %>>
               <span class="min-w-0 flex-1 font-semibold text-ink"><%= t("organizer.judge_calls.table", number: pod.number) %></span>
-              <span class="text-muted"><%= t("rounds.extra_time", minutes: pod.extra_time) %></span>
+              <%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %>
               <% if at %>
                 <span class="w-16 text-end font-display font-semibold tabular text-ink group-data-[over=true]:text-danger" data-deadline-target="left"><%= t("organizer.judge_calls.extra_over") if at.past? %></span>
               <% end %>
