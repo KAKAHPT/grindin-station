@@ -1,6 +1,7 @@
 <%# Rendered from locals only (Play::TableState#locals plus locale): the page and its live broadcasts share it. %>
 <% url_locale = (locale.to_s unless locale.to_s == I18n.default_locale.to_s) %>
-<%# 1v1: the table number alone (seats are random), two names without seat squares, the winner's score. %>
+<%# The table number alone (the player reads their seat in the list below, next to their name); 1v1: names without
+    seat squares (seats are random) and the winner's score. %>
 <% one_v_one = event.one_v_one? %>
 <div id="my_table">
   <% if pod %>
@@ -24,17 +25,9 @@
       <% if pod.extra_time.positive? %>
         <p class="mt-3 text-center text-[12.5px] font-semibold text-ink" data-table-extra-time><%= t("play.table_extra_time", minutes: pod.extra_time) %></p>
       <% end %>
-      <div class="mt-4 grid <%= one_v_one ? "grid-cols-1" : "grid-cols-2" %> gap-3 text-center">
-        <div class="py-5 rounded-xl bg-surface-raised shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]">
-          <p class="text-[11px] font-semibold uppercase tracking-wide text-muted"><%= t("play.tables.table") %></p>
-          <p data-table-number class="font-display text-6xl font-bold leading-none mt-2 text-ink"><%= pod.number %></p>
-        </div>
-        <% unless one_v_one %>
-          <div class="py-5 rounded-xl bg-surface-raised shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_0_0_4px_rgb(213_218_224/0.08)] ring-1 ring-accent/40">
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-muted"><%= t("play.tables.seat") %></p>
-            <p data-seat-number class="font-display text-6xl font-bold leading-none mt-2 text-accent"><%= seat %></p>
-          </div>
-        <% end %>
+      <div class="mt-4 flex items-baseline justify-center gap-2 py-3 rounded-xl bg-surface-raised shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]">
+        <span class="text-[11px] font-semibold uppercase tracking-wide text-muted"><%= t("play.tables.table") %></span>
+        <span data-table-number class="font-display text-4xl font-bold leading-none text-ink"><%= pod.number %></span>
       </div>
 
       <% winner = (pod.current_results.find { |result| result.is_a?(Win) || result.is_a?(Advance) } if status == :completed) %>
@@ -44,7 +37,7 @@
           <% me = seated.id == participant.id %>
           <%= tag.li data: { me: (true if me) }, class: ["py-3 flex items-center gap-3", ("font-semibold bg-accent/[0.08] -mx-5 px-5" if me)] do %>
             <% unless one_v_one %>
-              <span class="<%= PaletteHelper::SEAT_SQUARE %> <%= me ? "text-accent" : "text-muted" %>"><%= seating.order %></span>
+              <%= tag.span seating.order, class: [PaletteHelper::SEAT_SQUARE, me ? "text-accent" : "text-muted"], data: { seat_number: (true if me) } %>
             <% end %>
             <span class="flex-1 min-w-0 text-[15px]">
               <%= seated.name %>
@@ -66,22 +59,28 @@
     </section>
 
     <section class="mt-4 flex flex-col gap-3">
-      <% if can_report %>
+      <% if can_report && one_v_one %>
+        <%# 1v1 needs the score, so the form page stays. %>
         <%= link_to t("play.report_result"), play_pod_report_new_path(event.slug, pod, locale: url_locale),
                     class: button_classes(:primary, "w-full") %>
+      <% elsif can_report %>
+        <%# One tap reports: I won (the viewer is the winner) and, outside the cut, Draw. %>
+        <% cut = round.is_a?(SingleEliminationRound) %>
+        <div data-report-buttons class="grid <%= cut ? "grid-cols-1" : "grid-cols-2" %> gap-3">
+          <%= button_to t("play.i_won"), play_pod_report_path(event.slug, pod, locale: url_locale),
+                        params: { type: "Win", winner_id: participant.id }, form_class: "contents",
+                        class: button_classes(:primary, "w-full h-14 text-base") %>
+          <% unless cut %>
+            <%= button_to t("play.draw"), play_pod_report_path(event.slug, pod, locale: url_locale),
+                          params: { type: "Draw" }, form_class: "contents",
+                          class: button_classes(:secondary, "w-full h-14 text-base") %>
+          <% end %>
+        </div>
       <% end %>
 
       <% if can_confirm %>
         <%= button_to t("play.confirm"), play_pod_confirm_path(event.slug, pod, locale: url_locale),
                       class: button_classes(:primary, "w-full") %>
-      <% end %>
-
-      <% if can_contest %>
-        <%= form_with url: play_pod_contest_path(event.slug, pod, locale: url_locale), class: "flex gap-2" do |f| %>
-          <%= f.text_field :reason, required: true, placeholder: t("play.contest_reason"), "aria-label": t("play.contest_reason"),
-                           class: "flex-1 h-12 rounded-md bg-surface border-line text-ink placeholder:text-muted text-sm focus:ring-ink focus:border-ink" %>
-          <%= f.button t("play.contest"), class: button_classes(:secondary) %>
-        <% end %>
       <% end %>
     </section>
   <% elsif round %>
@@ -90,5 +89,19 @@
     <%= render "play/tables/waiting" %>
   <% end %>
 
-  <%= render "play/tables/judge_button", called: judge_called, event: event, url_locale: url_locale %>
+  <%# Well under the result buttons (so nobody presses them for I won or Draw): contest, folded until tapped,
+      and Call a judge. %>
+  <div data-table-help class="mt-10 flex flex-col gap-3 border-t border-line pt-5">
+    <% if pod && can_contest %>
+      <details data-contest class="group">
+        <summary class="<%= button_classes(:ghost, "w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden") %>"><%= t("play.contest_open") %></summary>
+        <%= form_with url: play_pod_contest_path(event.slug, pod, locale: url_locale), class: "mt-3 flex gap-2" do |f| %>
+          <%= f.text_field :reason, required: true, placeholder: t("play.contest_reason"), "aria-label": t("play.contest_reason"),
+                           class: "flex-1 h-12 rounded-md bg-surface border-line text-ink placeholder:text-muted text-sm focus:ring-ink focus:border-ink" %>
+          <%= f.button t("play.contest"), class: button_classes(:secondary) %>
+        <% end %>
+      </details>
+    <% end %>
+    <%= render "play/tables/judge_button", called: judge_called, event: event, url_locale: url_locale %>
+  </div>
 </div>

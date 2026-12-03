@@ -1136,7 +1136,6 @@ pt:
     tables:
       round: "Ronda %{number}"
       table: "Mesa"
-      seat: "Lugar"
       you: "Tu"
       waiting: "À espera dos emparelhamentos"
       bye: "Tens bye nesta ronda"
@@ -1157,6 +1156,8 @@ pt:
     table_extra_time: "+%{minutes} min de tempo extra"
     confirm: "Confirmar"
     contest: "Contestar"
+    i_won: "Ganhei"
+    contest_open: "Algo errado? Contestar o resultado"
     contest_reason: "Porque contestas o resultado?"
     notices:
       reported: "Resultado reportado."

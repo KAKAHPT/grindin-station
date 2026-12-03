@@ -19,9 +19,7 @@ class PlayerReportFlowTest < ApplicationSystemTestCase
       assert_selector "[data-table-number]", text: @pod.number.to_s
       assert_selector "[data-seat-number]", text: @reporter.order.to_s
 
-      click_link "Report result"
-      assert_checked_field @reporter.event_participant.name
-      click_button "Submit"
+      click_button "I won"
 
       assert_text I18n.t("play.notices.reported")
       assert_selector "[data-report-status]", text: /finished/i
@@ -32,6 +30,7 @@ class PlayerReportFlowTest < ApplicationSystemTestCase
     player_session(@contester) do
       visit play_me_path(@tournament.slug)
       assert_selector "[data-seat-number]", text: @contester.order.to_s
+      find("summary", text: "Something wrong? Contest the result").click
       fill_in "Why do you contest the result?", with: "I won that game"
       click_button "Contest"
 

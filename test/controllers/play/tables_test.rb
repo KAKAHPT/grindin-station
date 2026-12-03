@@ -22,7 +22,7 @@ module Play
       assert_select "[data-seat-number]", text: /2/
       assert_select "li[data-me]", text: /#{@me.name}.*You/m
       @seats.each { |seat| assert_includes response.body, seat.name }
-      assert_select "a", text: "Report result"
+      assert_select "[data-report-buttons] button", text: "I won"
       assert_select "button[data-call-judge]", text: "Call a judge"
       assert_select "nav[data-play-nav]"
     end
@@ -73,17 +73,58 @@ module Play
       assert_includes response.body, "Kinnan, Bonder Prodigy"
     end
 
-    test "the report button shows only once the round has started" do
+    test "the report buttons show only once the round has started" do
       sign_in(@me)
-      report = play_pod_report_new_path(@tournament.slug, @pod)
 
       @round.update!(started_at: nil)
       get play_me_path(@tournament.slug)
-      assert_select "a[href='#{report}']", count: 0
+      assert_select "[data-report-buttons]", count: 0
 
       @round.update!(started_at: Time.current)
       get play_me_path(@tournament.slug)
-      assert_select "a[href='#{report}']", text: I18n.t("play.report_result")
+      assert_select "[data-report-buttons]"
+    end
+
+    test "I won and Draw report straight from the table page, no form in between" do
+      sign_in(@me)
+      get play_me_path(@tournament.slug)
+
+      report = play_pod_report_path(@tournament.slug, @pod)
+      assert_select "[data-report-buttons]" do
+        assert_select "form[action='#{report}'] input[name=type][value=Win]"
+        assert_select "form[action='#{report}'] input[name=winner_id][value='#{@me.id}']"
+        assert_select "button", text: "I won"
+        assert_select "form[action='#{report}'] input[name=type][value=Draw]"
+        assert_select "button", text: "Draw"
+      end
+      assert_select "a", text: "Report result", count: 0
+    end
+
+    test "a cut table offers I won only (no draws in the cut)" do
+      @tournament.update_columns(swiss_rounds_count: 1, top_cut_size: 4) # rubocop:disable Rails/SkipsModelValidations
+      TournamentBuilder.play_round!(@tournament, winners: { 1 => 0, 2 => 0 })
+      @tournament.update_column(:state, :single_elimination) # rubocop:disable Rails/SkipsModelValidations
+      cut = @tournament.rounds.create!(type: SingleEliminationRound, number: 2)
+      cut.update!(published: true, started_at: Time.current)
+      me = cut.pods.first.event_participants.first
+      sign_in(me)
+      get play_me_path(@tournament.slug)
+
+      assert_select "[data-report-buttons] button", text: "I won"
+      assert_select "[data-report-buttons] button", text: "Draw", count: 0
+    end
+
+    test "once reported, the contest sits folded below the result, next to Call a judge" do
+      Results::Apply.call(pod: @pod, type: "Win", winner: @seats[0])
+      sign_in(@me)
+      get play_me_path(@tournament.slug)
+
+      assert_select "[data-report-buttons]", count: 0
+      assert_select "[data-table-help] details[data-contest]" do
+        assert_select "summary", text: "Something wrong? Contest the result"
+        assert_select "input[name=reason]"
+      end
+      assert_select "[data-table-help] button[data-call-judge]"
     end
 
     test "someone not in the event is redirected" do
@@ -139,8 +180,8 @@ module Play
 
       assert_response :success
       assert_select "html[lang=pt]"
-      assert_select "a", text: "Reportar resultado"
-      assert_select "p", text: "Lugar"
+      assert_select "[data-report-buttons] button", text: "Ganhei"
+      assert_select "span", text: "Mesa"
 
       get play_pod_report_new_path(@tournament.slug, @pod, locale: "pt")
       assert_response :success
