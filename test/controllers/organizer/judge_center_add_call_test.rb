@@ -57,6 +57,11 @@ module Organizer
         assert_select "[data-judge-extra-row='#{fine.number}'][data-over=false]"
         assert_select "[data-judge-time-up='#{late.number}'][data-over=true]", text: /Table #{late.number}/
         assert_select "[data-judge-time-up='#{fine.number}'][data-over=false]"
+        # Each note has a × that closes it; the key changes when the table gets more time, so it shows again.
+        assert_select "[data-judge-time-up='#{late.number}'][data-controller~=dismiss] " \
+                      "button[data-judge-time-up-close][data-action='dismiss#close']"
+        assert_select "[data-judge-time-up='#{late.number}'][data-dismiss-key-value=?]",
+                      "judge-time-up:#{late.id}:#{(@round.reload.started_at + @round.duration + 5.minutes).to_i}"
       end
     end
 

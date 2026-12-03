@@ -20,14 +20,19 @@
       </p>
     <% end %>
 
-    <%# A table on extra time whose time is up: a red note here, the moment it happens, as wide as a table card. %>
+    <%# A table on extra time whose time is up: a red note here, the moment it happens, as wide as a table card.
+        Its × closes it in this browser until the table gets more time (the key carries the end time). %>
     <% timed = on ? extra_pods.filter_map { |pod| [pod, ends_at.(pod)] if ends_at.(pod) } : [] %>
     <% if timed.any? %>
       <div class="grid gap-x-3 sm:grid-cols-2 xl:grid-cols-3" data-judge-time-ups>
         <% timed.each do |pod, at| %>
           <p class="mb-2 hidden items-center gap-2 rounded-lg border border-danger bg-danger/10 px-3 py-2 text-[13px] font-semibold text-danger data-[over=true]:flex"
-             data-controller="deadline" data-deadline-at-value="<%= at.iso8601 %>" data-over="<%= at.past? %>" data-judge-time-up="<%= pod.number %>">
-            <%= icon("clock") %><%= t("organizer.judge_calls.extra_over_banner", number: pod.number) %>
+             data-controller="deadline dismiss" data-deadline-at-value="<%= at.iso8601 %>" data-over="<%= at.past? %>" data-judge-time-up="<%= pod.number %>"
+             data-dismiss-key-value="judge-time-up:<%= pod.id %>:<%= at.to_i %>">
+            <%= icon("clock") %><span class="min-w-0 flex-1"><%= t("organizer.judge_calls.extra_over_banner", number: pod.number) %></span>
+            <button type="button" class="-me-1 inline-flex size-6 shrink-0 items-center justify-center rounded hover:bg-danger/15" data-action="dismiss#close" data-judge-time-up-close>
+              <span class="sr-only"><%= t("common.close") %></span><%= icon("x", class: "text-[14px]") %>
+            </button>
           </p>
         <% end %>
       </div>
