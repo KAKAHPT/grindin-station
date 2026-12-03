@@ -37,18 +37,20 @@
     <% else %>
       <ol class="relative mt-4 flex flex-col gap-2 ps-6 before:absolute before:start-[7px] before:top-3 before:bottom-3 before:w-0.5 before:bg-line">
         <% @steps.each do |step| %>
-          <%# The dot takes the result's colour, softened: greenish for a win, reddish for a loss, yellowish for a draw. %>
-          <% dot = { ok: ["win", "border-ok/70 bg-ok/55"], danger: ["loss", "border-danger/70 bg-danger/55"],
-                     warn: ["draw", "border-warn/70 bg-warn/55"] }
-                   .fetch(PlayPlayerPath::TONES.fetch(step.result), ["none", "border-line-strong bg-surface"]) %>
+          <%# The dot and the result word share the result's colour, kept subtle: greenish won, reddish lost, yellowish drew. %>
+          <% tone = PlayPlayerPath::TONES.fetch(step.result) %>
+          <% dot_kind, dot_classes, word_classes = { ok: ["win", "border-ok/45 bg-ok/30", "text-ok/70"],
+                                                     danger: ["loss", "border-danger/45 bg-danger/30", "text-danger/70"],
+                                                     warn: ["draw", "border-warn/45 bg-warn/30", "text-warn/70"] }
+                                                   .fetch(tone, ["none", "border-line-strong bg-surface", PaletteHelper::CHIP_TONES.fetch(tone)]) %>
           <li class="relative rounded-lg border border-line bg-surface-raised px-3 py-2.5" data-path-round="<%= step.round.number %>">
-            <span aria-hidden="true" data-path-dot="<%= dot.first %>" class="absolute -start-[22px] top-3.5 size-3 rounded-full border-2 <%= dot.last %>"></span>
+            <span aria-hidden="true" data-path-dot="<%= dot_kind %>" class="absolute -start-[22px] top-3.5 size-3 rounded-full border-2 <%= dot_classes %>"></span>
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
               <b class="font-display font-semibold text-ink"><%= step.round.is_a?(SwissRound) ? t("play.path.round", number: step.round.number) : step.round.display_name %></b>
               <% if step.pod %>
                 <span class="text-muted">· <%= t("play.tables.table") %> <%= step.pod.number %><% if step.seat && !@player.event.one_v_one? %> · <%= t("play.path.seat", seat: step.seat) %><% end %></span>
               <% end %>
-              <span class="ms-auto" data-path-result="<%= step.result %>"><%= status_chip(PlayPlayerPath::TONES.fetch(step.result), dot: false) { t("play.path.results.#{step.result}") } %></span>
+              <span class="ms-auto text-[11px] font-semibold uppercase tracking-wide <%= word_classes %>" data-path-result="<%= step.result %>"><%= t("play.path.results.#{step.result}") %></span>
             </div>
             <% beaten_by = (step.others.find { |s| s.event_participant_id == step.winner } if step.result.in?(%w[loss eliminated])) %>
             <% if beaten_by %>
