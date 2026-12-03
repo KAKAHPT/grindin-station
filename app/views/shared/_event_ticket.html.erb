@@ -32,7 +32,7 @@
     <% else %>
       <h3 class="lp-evr-t"><%= link_to event.name, href %></h3>
     <% end %>
-    <p class="lp-evr-m"><%= ticket_line(event) %></p>
+    <p class="lp-evr-m"><%= ticket_line(event, structure: !local_assigns[:participant]) %></p>
     <% if large %>
       <p class="lp-evr-m" data-ticket-when><%= ticket_when_where(event) %></p>
       <% if (excerpt = ticket_excerpt(event)) %>

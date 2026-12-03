@@ -26,9 +26,10 @@ module EventTicketHelper
   end
 
   # "Lisboa · cEDH · pods of four · 5 Swiss rounds · Top 10 · 10,00 €"
-  def ticket_line(event)
-    safe_join([ticket_city(event), event_format_label(event), *ticket_structure(event), ticket_price(event)].compact,
-              " · ")
+  # structure: false on the player's own tickets (/my-events): the rounds and the cut are on the event page.
+  def ticket_line(event, structure: true)
+    safe_join([ticket_city(event), event_format_label(event), *(ticket_structure(event) if structure),
+               ticket_price(event)].compact, " · ")
   end
 
   # The last part of the address ("Rua Augusta, Lisboa" gives "Lisboa"), or nil.
