@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Live
-  # A round was published, started or closed: morph-refresh its staff pages and, on publishing,
-  # push every participant their new table (a pod, or a bye).
+  # A round was published, started or closed: morph-refresh its staff pages and, on publishing or starting the
+  # clock, push every participant their table (a pod, or a bye).
   class BroadcastRoundJob < ApplicationJob
     def perform(round, tables: false, request_id: nil)
       LiveBroadcasts.refresh_round(round.id, request_id: request_id)
