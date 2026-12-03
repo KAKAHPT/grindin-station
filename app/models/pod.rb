@@ -60,11 +60,10 @@ class Pod < ApplicationRecord # rubocop:disable Metrics/ClassLength
     current_results.size == seatings.size
   end
 
-  # The event's result_confirmation, except that a cut table never closes on one player's word:
-  # "none" needs the opponent's confirmation there, like "one".
+  # The event's result_confirmation, the same in the swiss and the top cut ("none": the report
+  # closes the table at once; a player who disagrees contests it).
   def result_confirmation
-    mode = round.event.result_confirmation
-    mode == "none" && round.is_a?(SingleEliminationRound) ? "one" : mode
+    round.event.result_confirmation
   end
 
   def seated?(participant)

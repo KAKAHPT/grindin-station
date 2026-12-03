@@ -2,11 +2,12 @@
 
 module Profiles
   # Profile totals from Profiles::History rows: events, top cuts, wins (1st place), top 4 (2nd to 4th: a win is
-  # its own award, never also a top 4), win rate
+  # its own award, never also a top 4), other cuts (cuts
+  # outside the top 4, so a win or a top 4 is not counted again in the achievements), win rate
   # (wins over games), conversion rate (cuts over events) in whole percents (nil without a denominator),
   # and the four most played commanders as [[name, count], ...].
   class Summary
-    Result = Data.define(:events, :top_cuts, :win_rate, :conversion_rate, :wins, :top4, :commanders)
+    Result = Data.define(:events, :top_cuts, :win_rate, :conversion_rate, :wins, :top4, :other_cuts, :commanders)
 
     def self.call(rows) = new(rows).call
 
@@ -19,12 +20,16 @@ module Profiles
       Result.new(events: @rows.size, top_cuts: top_cuts,
                  win_rate: percent(@rows.sum(&:wins), @rows.sum(&:games)),
                  conversion_rate: percent(top_cuts, @rows.size),
-                 wins: @rows.count { |row| row.position == 1 },
-                 top4: @rows.count { |row| row.position&.between?(2, 4) },
-                 commanders: commanders)
+                 **placings, commanders: commanders)
     end
 
     private
+
+    def placings
+      { wins: @rows.count { |row| row.position == 1 },
+        top4: @rows.count { |row| row.position&.between?(2, 4) },
+        other_cuts: @rows.count { |row| row.made_cut && !row.position&.between?(1, 4) } }
+    end
 
     def percent(part, whole)
       (part * 100.0 / whole).round unless whole.zero?

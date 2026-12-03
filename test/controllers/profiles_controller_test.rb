@@ -115,7 +115,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "[data-stat=conversion]", text: "33%"
       assert_select "[data-ach=wins]", text: "1"
       assert_select "[data-ach=top4]", text: "2"
-      assert_select "[data-ach=cuts]", text: "1"
+      assert_select "[data-ach=cuts]", text: "0" # the one cut was the win, counted there
       assert_select "[data-commanders] li", 2
       assert_select "[data-commanders] li:nth-child(1)", text: /Kinnan, Bonder Prodigy\s*1 · 33%/
       assert_select "[data-commanders] li:nth-child(2)", text: /Mono-U Tempo\s*1 · 33%/

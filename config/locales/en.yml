@@ -1157,6 +1157,8 @@ en:
     table_extra_time: "+%{minutes} min extra time"
     confirm: "Confirm"
     contest: "Contest"
+    i_won: "I won"
+    contest_open: "Something wrong? Contest the result"
     contest_reason: "Why do you contest the result?"
     notices:
       reported: "Result reported."

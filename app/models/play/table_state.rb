@@ -22,7 +22,7 @@ module Play
 
     # Locals of play/tables/_table.
     def locals
-      { event: event, participant: participant, round: round, pod: pod, seat: seat, seatings: seatings,
+      { event: event, participant: participant, round: round, pod: pod, seatings: seatings,
         status: status, can_report: can_report?, can_confirm: can_confirm?, can_contest: can_contest?,
         judge_called: judge_called? }
     end
@@ -34,10 +34,6 @@ module Play
         if pod.association(:seatings).loaded? then pod.seatings
         else pod.seatings.includes(event_participant: { player: :user })
         end
-    end
-
-    def seat
-      seatings.find { |s| s.event_participant_id == participant.id }&.order
     end
 
     def status

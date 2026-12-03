@@ -34,7 +34,7 @@ class LiveTableTest < ApplicationSystemTestCase
 
     in_player_session do
       assert_selector "[data-report-status]", text: /finished/i
-      assert_no_link "Report result"
+      assert_no_button "I won"
       assert_page_kept
     end
 

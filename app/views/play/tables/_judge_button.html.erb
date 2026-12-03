@@ -1,11 +1,11 @@
-<%# Well under the result buttons (a line and some room between, so nobody presses it for I won or Draw): Call a judge, or the notice that one was called (the button, a contested result).
+<%# Under the result buttons, in the table page's help block (a line and some room above it): Call a judge, or the notice that one was called (the button, a contested result).
     The call shows in the event's Judge Center and rings its judges; unanswered for five minutes, it lapses and
     the button comes back. No button when the event turned its Judge Center off. %>
 <% if called %>
-  <p data-judge-called class="mt-10 flex h-12 items-center justify-center gap-2 rounded-md border border-warn/40 bg-warn/10 text-warn font-display text-[13px] font-semibold">
+  <p data-judge-called class="flex h-12 items-center justify-center gap-2 rounded-md border border-warn/40 bg-warn/10 text-warn font-display text-[13px] font-semibold">
     <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span><%= t("play.judge_called") %>
   </p>
 <% elsif event.judge_center_enabled %>
   <%= button_to t("play.call_judge"), play_judge_calls_path(event.slug, locale: url_locale),
-                form_class: "mt-10 border-t border-line pt-5", class: button_classes(:ghost, "w-full"), data: { call_judge: true } %>
+                class: button_classes(:ghost, "w-full"), data: { call_judge: true } %>
 <% end %>

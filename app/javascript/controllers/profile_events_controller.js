@@ -156,7 +156,9 @@ export default class extends Controller {
     set("[data-stat=conversion]", percent(cuts, rows.length));
     set("[data-ach=wins]", positions.filter((p) => p === 1).length);
     set("[data-ach=top4]", positions.filter((p) => p >= 2 && p <= 4).length); // a win is not also a top 4
-    set("[data-ach=cuts]", cuts);
+    const top4 = (row) => { const p = Number(row.dataset.position || 0); return p >= 1 && p <= 4; };
+    // cuts outside the top 4: a win or a top 4 is already counted beside it
+    set("[data-ach=cuts]", rows.filter((row) => row.dataset.cut === "1" && !top4(row)).length);
     this.renderCommanders(rows);
   }
 

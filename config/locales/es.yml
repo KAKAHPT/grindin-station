@@ -1157,6 +1157,8 @@ es:
     table_extra_time: "+%{minutes} min de tiempo extra"
     confirm: "Confirmar"
     contest: "Impugnar"
+    i_won: "Gané"
+    contest_open: "¿Algo mal? Impugnar el resultado"
     contest_reason: "¿Por qué impugnas el resultado?"
     notices:
       reported: "Resultado reportado."
