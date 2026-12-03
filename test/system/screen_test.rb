@@ -21,13 +21,17 @@ class ScreenTest < ApplicationSystemTestCase
     })()
   JS
 
+  NAME_SIZE = <<~JS
+    parseFloat(getComputedStyle(document.querySelector("[data-screen] article li [data-name]")).fontSize)
+  JS
+
   setup do
     @tournament = TournamentBuilder.build(players: 104, organizer: event_organizers(:standard_organizer))
     @round = @tournament.rounds.create!(type: SwissRound, number: 1)
     @round.update!(published: true, started_at: 37.minutes.ago)
   end
 
-  test "26 tables come in three blocks that take turns; a reported table becomes the latest result" do
+  test "26 tables come in five blocks of up to six that take turns; a reported table becomes the latest result" do
     travel_to(3.minutes.ago) { report(7, winner: 0) }
     travel_to(2.minutes.ago) { report(2, winner: nil) }
     report(4, winner: 2)
@@ -37,17 +41,20 @@ class ScreenTest < ApplicationSystemTestCase
     visit "#{play_screen_path(@tournament.slug)}?seconds=1"
 
     assert_selector "[data-screen-clock]", text: /\A\d\d:\d\d\z/
-    assert_selector "[data-screen-pages-target=page]", count: 3, visible: :all
+    assert_selector "[data-screen-pages-target=page]", count: 5, visible: :all
     assert_selector "article[data-pod-number='1']"
     assert_no_selector "article[data-pod-number='26']"
     assert_selector "[data-screen-latest]", text: /Table 4/i
     assert_selector "[data-screen-results] li", count: 2
     assert_selector "[data-screen-results] li:first-of-type", text: /Table 2\s+Draw/
     assert_selector "[data-screen-progress]", text: %r{3 / 26 TABLES FINISHED}i
+    assert_selector "[data-screen] article", count: 6
+    # Six big tables fill the right side: the names are read from across the room.
+    assert_operator page.evaluate_script(NAME_SIZE), :>=, 28
 
-    assert_selector "article[data-pod-number='26']", wait: 6
+    assert_selector "article[data-pod-number='26']", wait: 10
     assert_no_selector "article[data-pod-number='1']"
-    assert_selector "[data-screen-pager]", text: /TABLES 19–26/i
+    assert_selector "[data-screen-pager]", text: /TABLES 25–26/i
   ensure
     # The browser is shared by the tests that follow: give it back at the size it came with.
     window&.resize_to(size.width, size.height) if size
