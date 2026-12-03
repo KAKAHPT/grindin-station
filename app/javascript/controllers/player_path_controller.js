@@ -6,8 +6,12 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["dialog", "frame"]
 
+  // showModal focuses the first button (the ×), which then shows a focus ring; the dialog takes the focus instead.
   open() {
-    if (!this.dialogTarget.open) this.dialogTarget.showModal()
+    if (this.dialogTarget.open) return
+
+    this.dialogTarget.showModal()
+    this.dialogTarget.focus()
   }
 
   close() {
