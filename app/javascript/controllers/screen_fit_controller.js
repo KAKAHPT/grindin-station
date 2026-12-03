@@ -6,17 +6,26 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["stage", "clock"]
 
+  // Dragging the window to another monitor fires resize dozens of times a second: the stage is fitted at most
+  // once per frame, and only when the window's size really changed, so the browser never repaints it in a loop.
   connect() {
-    this.fit = this.fit.bind(this)
-    window.addEventListener("resize", this.fit)
-    document.addEventListener("turbo:morph", this.fit)
+    this.schedule = this.schedule.bind(this)
+    this.refit = () => { this.size = null; this.schedule() }
+    window.addEventListener("resize", this.schedule)
+    document.addEventListener("turbo:morph", this.refit)
     this.fit()
   }
 
   disconnect() {
-    window.removeEventListener("resize", this.fit)
-    document.removeEventListener("turbo:morph", this.fit)
+    window.removeEventListener("resize", this.schedule)
+    document.removeEventListener("turbo:morph", this.refit)
+    cancelAnimationFrame(this.frame)
     this.observer?.disconnect()
+  }
+
+  schedule() {
+    cancelAnimationFrame(this.frame)
+    this.frame = requestAnimationFrame(() => this.fit())
   }
 
   clockTargetConnected(clock) {
@@ -27,6 +36,9 @@ export default class extends Controller {
   }
 
   fit() {
+    const size = `${window.innerWidth}x${window.innerHeight}`
+    if (size === this.size) return
+    this.size = size
     const upright = window.innerWidth < window.innerHeight * 0.8
     const [width, height] = upright ? [1080, 1920] : [1920, 1080]
     const scale = Math.min(window.innerWidth / width, window.innerHeight / height)
