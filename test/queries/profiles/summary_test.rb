@@ -12,8 +12,18 @@ module Profiles
       summary = Summary.call(rows)
 
       assert_equal [3, 2, 1, 1], [summary.events, summary.top_cuts, summary.wins, summary.top4]
+      assert_equal 0, summary.other_cuts
       assert_equal 25, summary.win_rate
       assert_equal 67, summary.conversion_rate
+    end
+
+    test "other cuts: cuts outside the top 4, so a win or a top 4 is not counted twice" do
+      rows = [row(position: 1, made_cut: true), row(position: 3, made_cut: true), row(position: 7, made_cut: true),
+              row(position: nil, made_cut: true), row(position: 9, made_cut: false)]
+
+      summary = Summary.call(rows)
+
+      assert_equal [4, 1, 1, 2], [summary.top_cuts, summary.wins, summary.top4, summary.other_cuts]
     end
 
     test "nil positions count neither as wins nor top 4" do
