@@ -20,7 +20,8 @@
     <%= yield :head %>
   </head>
   <%# The grey card mosaic, still and very faint, behind the page (.mosaic-bg). %>
-  <%= tag.body class: "mosaic-bg bg-ground text-ink font-body antialiased", style: mosaic_style do %>
+  <%# A column at least as tall as the screen, so on a short page the footer still sits at the bottom. %>
+  <%= tag.body class: "mosaic-bg bg-ground text-ink font-body antialiased flex min-h-dvh flex-col", style: mosaic_style do %>
     <%= render "shared/staging_strip" if Staging.on? %>
     <%= render "shared/topbar", modal_sign_in: true %>
     <% if flash.present? %>
@@ -29,16 +30,16 @@
       <% end %>
     <% end %>
     <% if content_for?(:event_header) %>
-      <div class="max-w-screen-2xl mx-auto px-4 pt-6 <%= "org-soft" if organizer_pages? %>"><%= yield :event_header %></div>
+      <div class="w-full max-w-screen-2xl mx-auto px-4 pt-6 <%= "org-soft" if organizer_pages? %>"><%= yield :event_header %></div>
     <% end %>
-    <div class="flex <%= content_for?(:event_header) ? "pt-0" : "pt-4" %> overflow-hidden">
+    <div class="flex flex-1 <%= content_for?(:event_header) ? "pt-0" : "pt-4" %> overflow-hidden">
       <div
         class="
-          relative w-full max-w-screen-2xl mx-auto h-full overflow-y-auto
+          relative flex w-full max-w-screen-2xl flex-col mx-auto overflow-y-auto
         "
       >
         <%# Organizer pages run on lighter greys (.org-soft). %>
-        <%= tag.main class: ("org-soft" if organizer_pages?) do %>
+        <%= tag.main class: ["flex-1", ("org-soft" if organizer_pages?)] do %>
           <div
             class="
               grid grid-cols-1 gap-4 px-4 mb-4 md:grid-cols-2 lg:grid-cols-3
