@@ -1136,6 +1136,7 @@ en:
     tables:
       round: "Round %{number}"
       table: "Table"
+      seat: "Seat"
       you: "You"
       waiting: "Waiting for pairings"
       bye: "You have a bye this round"

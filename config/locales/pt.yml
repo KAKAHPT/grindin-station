@@ -1136,6 +1136,7 @@ pt:
     tables:
       round: "Ronda %{number}"
       table: "Mesa"
+      seat: "Lugar"
       you: "Tu"
       waiting: "À espera dos emparelhamentos"
       bye: "Tens bye nesta ronda"

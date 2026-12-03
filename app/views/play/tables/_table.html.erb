@@ -1,43 +1,46 @@
 <%# Rendered from locals only (Play::TableState#locals plus locale): the page and its live broadcasts share it. %>
 <% url_locale = (locale.to_s unless locale.to_s == I18n.default_locale.to_s) %>
-<%# The table number alone (the player reads their seat in the list below, next to their name); 1v1: names without
-    seat squares (seats are random) and the winner's score. %>
+<%# Compact: the table number centred, then one line per seat ("Seat 1  Name") in a single column; 1v1: names
+    without seats (seats are random) and the winner's score. %>
 <% one_v_one = event.one_v_one? %>
 <div id="my_table">
   <% if pod %>
-    <section class="p-5 rounded-2xl bg-surface border border-line shadow-raised">
-      <div class="flex items-center justify-between gap-3">
-        <p class="text-[11px] font-semibold uppercase tracking-wide text-muted">
-          <%= t("play.tables.round", number: round.number) %>
-          <%# The round clock, as on the pairings page, while the round runs. %>
-          <% if round.started? && round.finished_at.nil? %>
-            ·
-            <span data-time-left class="normal-case tracking-normal">
-              <%= t("play.pairings.time_left_html", time: tag.span(clock_text(round.started_at, round.duration&.to_i), class: "tabular",
-                      data: { controller: "round-timer", round_timer_round_time_value: round.duration.to_i,
-                              round_timer_started_at_value: round.started_at.iso8601 })) %>
-            </span>
-          <% end %>
+    <section class="p-4 rounded-2xl bg-surface border border-line shadow-raised">
+      <%# The head (round, clock, state, table) a shade lighter, so it reads at a glance. %>
+      <div data-table-head class="-mx-4 -mt-4 rounded-t-2xl bg-line px-4 pt-4 pb-3">
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-muted">
+            <%= t("play.tables.round", number: round.number) %>
+            <%# The round clock, as on the pairings page, while the round runs. %>
+            <% if round.started? && round.finished_at.nil? %>
+              ·
+              <span data-time-left class="normal-case tracking-normal">
+                <%= t("play.pairings.time_left_html", time: tag.span(clock_text(round.started_at, round.duration&.to_i), class: "tabular",
+                        data: { controller: "round-timer", round_timer_round_time_value: round.duration.to_i,
+                                round_timer_started_at_value: round.started_at.iso8601 })) %>
+              </span>
+            <% end %>
+          </p>
+          <%= status_chip(pod_status_tone(status), data: { report_status: true }, dot: status.to_sym != :completed) { t("play.status.#{status}") } %>
+        </div>
+        <%# Extra time a judge gave this table, so the players know they have it. %>
+        <% if pod.extra_time.positive? %>
+          <p class="mt-3 text-center text-[12.5px] font-semibold text-ink" data-table-extra-time><%= t("play.table_extra_time", minutes: pod.extra_time) %></p>
+        <% end %>
+        <p class="mt-3 flex items-baseline justify-center gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-muted"><%= t("play.tables.table") %></span>
+          <span data-table-number class="font-display text-3xl font-bold leading-none text-ink"><%= pod.number %></span>
         </p>
-        <%= status_chip(pod_status_tone(status), data: { report_status: true }, dot: status.to_sym != :completed) { t("play.status.#{status}") } %>
-      </div>
-      <%# Extra time a judge gave this table, so the players know they have it. %>
-      <% if pod.extra_time.positive? %>
-        <p class="mt-3 text-center text-[12.5px] font-semibold text-ink" data-table-extra-time><%= t("play.table_extra_time", minutes: pod.extra_time) %></p>
-      <% end %>
-      <div class="mt-4 flex items-baseline justify-center gap-2 py-3 rounded-xl bg-surface-raised shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]">
-        <span class="text-[11px] font-semibold uppercase tracking-wide text-muted"><%= t("play.tables.table") %></span>
-        <span data-table-number class="font-display text-4xl font-bold leading-none text-ink"><%= pod.number %></span>
       </div>
 
       <% winner = (pod.current_results.find { |result| result.is_a?(Win) || result.is_a?(Advance) } if status == :completed) %>
-      <ol class="mt-5 divide-y divide-line/60 border-t border-line">
+      <ol class="divide-y divide-line/60">
         <% seatings.each do |seating| %>
           <% seated = seating.event_participant %>
           <% me = seated.id == participant.id %>
-          <%= tag.li data: { me: (true if me) }, class: ["py-3 flex items-center gap-3", ("font-semibold bg-accent/[0.08] -mx-5 px-5" if me)] do %>
+          <%= tag.li data: { me: (true if me) }, class: ["py-2 flex items-center gap-3", ("font-semibold bg-accent/[0.08] -mx-4 px-4" if me)] do %>
             <% unless one_v_one %>
-              <%= tag.span seating.order, class: [PaletteHelper::SEAT_SQUARE, me ? "text-accent" : "text-muted"], data: { seat_number: (true if me) } %>
+              <span class="min-w-[5.5rem] shrink-0 text-[11px] font-semibold uppercase tracking-wide <%= me ? "text-accent" : "text-muted" %>"><%= t("play.tables.seat") %> <%= tag.span seating.order, class: "font-display text-sm", data: { seat_number: (true if me) } %></span>
             <% end %>
             <span class="flex-1 min-w-0 text-[15px]">
               <%= seated.name %>
