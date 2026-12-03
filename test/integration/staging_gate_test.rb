@@ -35,6 +35,31 @@ class StagingGateTest < ActiveSupport::TestCase
     assert_equal "noindex, nofollow", response.headers["x-robots-tag"]
   end
 
+  test "the right password leaves a 30-day pass, so a phone that forgets the password is not asked again" do
+    response = @request.get("/", basic(Staging::USER, PASSWORD))
+    cookie = response.headers["set-cookie"]
+
+    assert_match(/\Astaging_pass=\h{64}; /, cookie)
+    assert_match(/max-age=#{30.days.to_i}/i, cookie)
+    assert_match(/secure/i, cookie)
+    assert_match(/httponly/i, cookie)
+    assert_match(/samesite=lax/i, cookie)
+
+    pass = cookie[/\Astaging_pass=[^;]+/]
+    again = @request.get("/t/x/pairings", "HTTP_COOKIE" => pass)
+    assert_equal 200, again.status
+    assert_equal "ok", again.body
+    assert_nil again.headers["set-cookie"]
+  end
+
+  test "a forged pass, or one from an old password, is refused" do
+    pass = @request.get("/", basic(Staging::USER, PASSWORD)).headers["set-cookie"][/\Astaging_pass=[^;]+/]
+
+    assert_equal 401, @request.get("/", "HTTP_COOKIE" => "staging_pass=#{'0' * 64}").status
+    ENV["STAGING_PASSWORD"] = "another-long-password"
+    assert_equal 401, @request.get("/", "HTTP_COOKIE" => pass).status
+  end
+
   test "a wrong password or name is refused" do
     assert_equal 401, @request.get("/", basic(Staging::USER, "correct-horse-stapl3")).status
     assert_equal 401, @request.get("/", basic("admin", PASSWORD)).status
