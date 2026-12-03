@@ -4028,14 +4028,14 @@
   }
 }
 
-/* Six tables per block fill the right side: bigger heading, seats and names, the rows share the card's height.
+/* Nine tables per block fill the right side: bigger heading, seats and names, the rows share the card's height.
    Unlayered, so it wins over the card's own size utilities. */
 .screen-tables [data-pairing-table] .band {
-  padding: 14px 22px;
+  padding: 10px 18px;
 }
 
 .screen-tables [data-pairing-table] h3 {
-  font-size: 30px;
+  font-size: 26px;
 }
 
 .screen-tables [data-pairing-table] .pod-rows {
@@ -4044,20 +4044,20 @@
 
 .screen-tables [data-pairing-table] .pod-rows > li {
   flex: 1;
-  gap: 16px;
-  padding: 0 22px;
+  gap: 14px;
+  padding: 0 18px;
 }
 
 .screen-tables [data-pairing-table] .pod-rows > li > span:first-child {
   width: 1.2em;
   height: auto;
-  font-size: 28px;
+  font-size: 24px;
 }
 
 .screen-tables [data-pairing-table] .pod-rows > li > span:nth-child(2) {
-  font-size: 30px;
+  font-size: 26px;
 }
 
 .screen-tables [data-pairing-table] .pod-rows > li .text-xs {
-  font-size: 18px;
+  font-size: 16px;
 }
