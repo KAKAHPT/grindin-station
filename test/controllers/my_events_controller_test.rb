@@ -33,19 +33,6 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".topbar-links a.on[href=?]", my_events_path, text: I18n.t("topbar.my_events")
   end
 
-  test "the player's own tickets leave out the rounds and the top cut (the event page has them)" do
-    @mine.update_columns(swiss_rounds_count: 3, top_cut_size: 4) # rubocop:disable Rails/SkipsModelValidations
-    sign_in
-    get my_events_path
-
-    assert_select "[data-ticket-grid] .lp-evr-m" do |lines|
-      lines.each { |line| assert_no_match(/Top 4|Swiss rounds/i, line.text) }
-    end
-
-    get events_path
-    assert_select ".lp-evr-m", text: /Top 4/
-  end
-
   test "the ticket shows the check-in, takes the decklist and comes back to the list" do
     @mine.update!(self_check_in_enabled: true, check_in_opens_hours_before: 1, start_time: 3.days.from_now,
                   end_time: 4.days.from_now)

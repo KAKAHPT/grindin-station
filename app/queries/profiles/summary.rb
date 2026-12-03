@@ -20,13 +20,16 @@ module Profiles
       Result.new(events: @rows.size, top_cuts: top_cuts,
                  win_rate: percent(@rows.sum(&:wins), @rows.sum(&:games)),
                  conversion_rate: percent(top_cuts, @rows.size),
-                 wins: @rows.count { |row| row.position == 1 },
-                 top4: @rows.count { |row| row.position&.between?(2, 4) },
-                 other_cuts: @rows.count { |row| row.made_cut && !row.position&.between?(1, 4) },
-                 commanders: commanders)
+                 **placings, commanders: commanders)
     end
 
     private
+
+    def placings
+      { wins: @rows.count { |row| row.position == 1 },
+        top4: @rows.count { |row| row.position&.between?(2, 4) },
+        other_cuts: @rows.count { |row| row.made_cut && !row.position&.between?(1, 4) } }
+    end
 
     def percent(part, whole)
       (part * 100.0 / whole).round unless whole.zero?
