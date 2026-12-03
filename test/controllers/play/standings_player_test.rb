@@ -45,12 +45,14 @@ module Play
       end
 
       assert_select "[data-path-lost-to]", 0
+      assert_select "[data-path-round='1'] [data-path-dot=win]"
 
       get play_standing_player_path(@tournament.slug, @loser)
       assert_select "[data-path-result=loss]"
       assert_select "[data-path-round='1'] p", text: /#{Regexp.escape(@winner.name)}/
       # On a loss the winner is named on its own line, so the player sees who beat them.
       assert_select "[data-path-round='1'] [data-path-lost-to]", text: /Won by\s+#{Regexp.escape(@winner.name)}/
+      assert_select "[data-path-round='1'] [data-path-dot=loss]"
     end
 
     test "the path links the profile out of the dialog's frame, or says why there is none" do

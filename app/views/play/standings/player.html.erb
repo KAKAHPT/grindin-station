@@ -37,9 +37,15 @@
     <% else %>
       <ol class="relative mt-4 flex flex-col gap-2 ps-6 before:absolute before:start-[7px] before:top-3 before:bottom-3 before:w-0.5 before:bg-line">
         <% @steps.each do |step| %>
-          <% won = step.result.in?(%w[win advance winner]) %>
+          <%# The dot's colour, softened: greenish for a win, reddish for a loss, yellowish for a draw. %>
+          <% dot = case step.result
+                   when "win", "advance", "winner" then ["win", "border-ok/70 bg-ok/55"]
+                   when "loss", "eliminated", "penalty" then ["loss", "border-danger/70 bg-danger/55"]
+                   when "draw" then ["draw", "border-warn/70 bg-warn/55"]
+                   else ["none", "border-line-strong bg-surface"]
+                   end %>
           <li class="relative rounded-lg border border-line bg-surface-raised px-3 py-2.5" data-path-round="<%= step.round.number %>">
-            <span aria-hidden="true" class="absolute -start-[22px] top-3.5 size-3 rounded-full border-2 <%= won ? "border-accent bg-accent" : "border-line-strong bg-surface" %>"></span>
+            <span aria-hidden="true" data-path-dot="<%= dot.first %>" class="absolute -start-[22px] top-3.5 size-3 rounded-full border-2 <%= dot.last %>"></span>
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
               <b class="font-display font-semibold text-ink"><%= step.round.is_a?(SwissRound) ? t("play.path.round", number: step.round.number) : step.round.display_name %></b>
               <% if step.pod %>
