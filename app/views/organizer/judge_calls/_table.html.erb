@@ -4,10 +4,10 @@
 <% if local_assigns.fetch(:heading, true) %>
   <div class="mb-2 flex items-center gap-2">
     <h3 class="font-display text-[14px] font-semibold text-ink"><%= t("organizer.judge_calls.table", number: pod.number) %></h3>
-    <% if pod.extra_time.positive? %><span class="ms-auto" data-judge-extra><%= desk_chip(:plain) { t("rounds.extra_time", minutes: pod.extra_time) } %></span><% end %>
+    <% if pod.extra_time.positive? %><span class="ms-auto" data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></span><% end %>
   </div>
 <% elsif pod.extra_time.positive? %>
-  <p class="mb-2" data-judge-extra><%= desk_chip(:plain) { t("rounds.extra_time", minutes: pod.extra_time) } %></p>
+  <p class="mb-2" data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></p>
 <% end %>
 <ul class="grid gap-1">
   <% pod.seatings.each do |seating| %>
@@ -29,10 +29,10 @@
 <div class="mt-2 flex flex-wrap gap-2">
   <% if local_assigns.fetch(:heading, true) %>
     <%= button_to t("organizer.judge_calls.open_call"), organizer_tournament_judge_calls_path(tournament), params: { pod_id: pod.id },
-                  class: button_classes(:secondary, size: :xs), data: { judge_open_call: true } %>
+                  class: button_classes(:primary, size: :xs), data: { judge_open_call: true } %>
   <% end %>
   <%= button_to t("organizer.judge_calls.add_time"), [:extra_time, :organizer, tournament, round, pod], method: :patch, params: { back: "judge" },
-                class: button_classes(:secondary, size: :xs), data: { judge_add_time: true } %>
+                class: button_classes(:primary, size: :xs), data: { judge_add_time: true } %>
   <% if pod.extra_time.positive? %>
     <%= button_to t("organizer.judge_calls.remove_time"), [:extra_time, :organizer, tournament, round, pod], method: :patch, params: { back: "judge", minutes: -5 },
                   class: button_classes(:ghost, size: :xs), data: { judge_remove_time: true } %>

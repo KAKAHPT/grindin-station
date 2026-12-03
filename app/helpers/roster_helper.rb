@@ -11,6 +11,8 @@ module RosterHelper
     neutral: "text-muted bg-white/[0.05]",
     # A label that is not a warning or a count: white, no colour (event state, roles, "Registered").
     plain: "text-ink bg-white/[0.08]",
+    # Must be seen at a glance (a table's extra time in the judge center): white on solid red.
+    alert: "text-white bg-[#c53030]",
     missing: "text-[#a3adb8] bg-[#a3adb8]/10 border border-dashed border-[#a3adb8]/45"
   }.freeze
 
