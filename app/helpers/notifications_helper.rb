@@ -2,6 +2,7 @@
 
 module NotificationsHelper
   STAFF_LEAGUE_KINDS = %w[league_cancel_requested league_table_stale league_correction_requested].freeze
+  EVENT_PAGE_KINDS = %w[registered waitlisted waitlist_promoted waitlist_invited].freeze
 
   # The line for one notification, linked to where it is dealt with when there is such a page.
   def notification_line(notification)
@@ -23,7 +24,8 @@ module NotificationsHelper
   end
 
   # Judge call → the staff's Judge Center; contested result or published round → the player's table; mention → the
-  # feed; team request, invitation or acceptance → the account's Team card; waiting list → the event page.
+  # feed; team request, invitation or acceptance → the account's Team card; registration or waiting list → the event
+  # page.
   def notification_path_for(notification, event) # rubocop:disable Metrics/CyclomaticComplexity -- one line per kind
     locale = params[:locale]
     case notification.kind
@@ -33,8 +35,13 @@ module NotificationsHelper
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
     when "judge_call" then event && judge_call_path_for(event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)
-    when "waitlisted", "waitlist_promoted", "waitlist_invited" then event && play_event_path(event.slug, locale: locale)
+    when *EVENT_PAGE_KINDS then event && event_page_path(event, locale)
     end
+  end
+
+  # A tournament's public page, or the league's page.
+  def event_page_path(event, locale)
+    event.is_a?(League) ? league_path(event, locale: locale) : play_event_path(event.slug, locale: locale)
   end
 
   # A request received → the circuit's organizer page (its Requests card); a decision → the event's organizer page.

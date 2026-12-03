@@ -154,9 +154,9 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
   end
 
   def enroll(event)
-    participant = Registrations::Enroll.call(event: event, player: current_user.player,
-                                             decklist: @event_participant.decklist)
-    redirect_to event, notice: registration_notice(participant)
+    # Told in the notifications (bell) by Registrations::Enroll, not in a banner over the event page.
+    Registrations::Enroll.call(event: event, player: current_user.player, decklist: @event_participant.decklist)
+    redirect_to event
   rescue ActiveRecord::RecordInvalid => e
     @event_participant.errors.merge!(e.record.errors)
     redirect_to event, alert: registration_errors
@@ -165,11 +165,6 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
   # The inline form on the event page has no error list of its own: the messages travel as one alert.
   def registration_errors
     @event_participant.errors.map(&:message).uniq.to_sentence
-  end
-
-  # A waiting-list entry is announced in the notifications instead (Registrations::Enroll), with its place.
-  def registration_notice(participant)
-    t("flash.notice.registration_successful") unless participant.waitlisted?
   end
 
   def event_participant_params

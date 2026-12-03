@@ -113,8 +113,9 @@ class TournamentLifecycleTest < ApplicationSystemTestCase
     fill_in "Your decklist", with: "https://moxfield.com/test"
     find_field(name: "event_participant[accepted_terms]").set(true)
     click_button "Register"
-    assert_text I18n.t("flash.notice.registration_successful")
     assert_button "Cancel registration"
+    assert_no_selector "[data-flash]" # told in the notifications (bell) instead
+    assert_equal ["registered"], player_user.notifications.pluck(:kind)
 
     assert EventParticipant.exists?(
       event: tournament,
