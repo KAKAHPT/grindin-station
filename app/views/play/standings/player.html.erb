@@ -37,13 +37,10 @@
     <% else %>
       <ol class="relative mt-4 flex flex-col gap-2 ps-6 before:absolute before:start-[7px] before:top-3 before:bottom-3 before:w-0.5 before:bg-line">
         <% @steps.each do |step| %>
-          <%# The dot's colour, softened: greenish for a win, reddish for a loss, yellowish for a draw. %>
-          <% dot = case step.result
-                   when "win", "advance", "winner" then ["win", "border-ok/70 bg-ok/55"]
-                   when "loss", "eliminated", "penalty" then ["loss", "border-danger/70 bg-danger/55"]
-                   when "draw" then ["draw", "border-warn/70 bg-warn/55"]
-                   else ["none", "border-line-strong bg-surface"]
-                   end %>
+          <%# The dot takes the result's colour, softened: greenish for a win, reddish for a loss, yellowish for a draw. %>
+          <% dot = { ok: ["win", "border-ok/70 bg-ok/55"], danger: ["loss", "border-danger/70 bg-danger/55"],
+                     warn: ["draw", "border-warn/70 bg-warn/55"] }
+                   .fetch(PlayPlayerPath::TONES.fetch(step.result), ["none", "border-line-strong bg-surface"]) %>
           <li class="relative rounded-lg border border-line bg-surface-raised px-3 py-2.5" data-path-round="<%= step.round.number %>">
             <span aria-hidden="true" data-path-dot="<%= dot.first %>" class="absolute -start-[22px] top-3.5 size-3 rounded-full border-2 <%= dot.last %>"></span>
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
@@ -51,7 +48,7 @@
               <% if step.pod %>
                 <span class="text-muted">· <%= t("play.tables.table") %> <%= step.pod.number %><% if step.seat && !@player.event.one_v_one? %> · <%= t("play.path.seat", seat: step.seat) %><% end %></span>
               <% end %>
-              <span class="ms-auto" data-path-result="<%= step.result %>"><%= status_chip(PlayPlayerPath::TONES.fetch(step.result)) { t("play.path.results.#{step.result}") } %></span>
+              <span class="ms-auto" data-path-result="<%= step.result %>"><%= status_chip(PlayPlayerPath::TONES.fetch(step.result), dot: false) { t("play.path.results.#{step.result}") } %></span>
             </div>
             <% beaten_by = (step.others.find { |s| s.event_participant_id == step.winner } if step.result.in?(%w[loss eliminated])) %>
             <% if beaten_by %>

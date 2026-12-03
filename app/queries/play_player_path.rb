@@ -4,9 +4,9 @@
 # their result and who sat with them. Read by the final standings' player dialog (Play::StandingsController#player).
 class PlayPlayerPath
   Step = Data.define(:round, :pod, :seat, :result, :others, :winner)
-  # Chip tone of each outcome (status_chip).
-  TONES = { "win" => :accent, "advance" => :accent, "winner" => :accent, "draw" => :ink, "bye" => :ink,
-            "loss" => :muted, "eliminated" => :muted, "penalty" => :danger, "none" => :muted }.freeze
+  # Tone of each outcome (status_chip and the timeline dot): green won, yellow drew, red lost.
+  TONES = { "win" => :ok, "advance" => :ok, "winner" => :ok, "draw" => :warn, "bye" => :ink,
+            "loss" => :danger, "eliminated" => :danger, "penalty" => :danger, "none" => :muted }.freeze
 
   def self.call(event, participant) = new(event, participant).steps
 
