@@ -92,6 +92,9 @@ module Organizer
         assert_select "[data-judge-extra]", text: /5/
         assert_select "[data-judge-remove-time]"
       end
+      # Call and +5 min are the table's main actions: white buttons with dark text.
+      assert_select "[data-judge-table='#{other.number}'] [data-judge-open-call].btn-primary"
+      assert_select "[data-judge-table='#{other.number}'] [data-judge-add-time].btn-primary"
       # Extra time stands out in red, so nobody misses it at the table.
       assert_select "[data-judge-extra] span", text: /5/ do |chips|
         chips.each { |chip| assert_includes chip["class"], RosterHelper::DESK_CHIP_TONES.fetch(:alert) }
