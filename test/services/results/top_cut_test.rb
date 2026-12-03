@@ -41,6 +41,7 @@ module Results
     end
 
     test "a self-reported win advances the winner once confirmed; a self-reported draw is refused" do
+      @t.update_column(:result_confirmation, "one") # rubocop:disable Rails/SkipsModelValidations
       pod = @cut.pods.first
       seats = pod.event_participants.to_a
 
@@ -56,16 +57,14 @@ module Results
       assert_equal "Advance", Result.current.find_by(round: @cut, event_participant: seats[2]).type
     end
 
-    test "with no confirmation required a cut table still waits for the opponent" do
+    test "with no confirmation required a cut table closes on the winner's report" do
       pod = @cut.pods.first
       seats = pod.event_participants.to_a
 
       Report.call(pod: pod, participant: seats[0], type: "Win", winner: seats[0])
 
-      assert_equal :pending, pod.reload.report_status
-      assert_empty Result.current.where(round: @cut, event_participant_id: seats.map(&:id))
-      Confirm.call(pod: pod, participant: seats[1])
       assert_equal :completed, pod.reload.report_status
+      assert_equal "Advance", Result.current.find_by(round: @cut, event_participant: seats[0]).type
     end
 
     test "staff still apply a cut result alone" do
