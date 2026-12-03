@@ -2,12 +2,16 @@
 
 module Staging
   # HTTP Basic in front of the whole test site (pages, assets, uploads, API, cable), so nothing of it is public.
+  # The right password also leaves a 30-day pass cookie (a keyed hash of the password, so a new password voids it):
+  # phones forget Basic credentials whenever the browser is put away, and asked again on every visit.
   # /up stays open for the kamal-proxy health check; robots.txt tells crawlers to stay away; every answer carries
   # X-Robots-Tag. Off staging the request goes straight through.
   class Gate
     REALM = 'Basic realm="Grindin Station staging"'
     ROBOTS = "User-agent: *\nDisallow: /\n"
     NOINDEX = "noindex, nofollow"
+    PASS_COOKIE = "staging_pass"
+    PASS_AGE = 30 * 24 * 60 * 60
 
     def initialize(app)
       @app = app
@@ -20,13 +24,30 @@ module Staging
         case env["PATH_INFO"]
         when "/up" then @app.call(env)
         when "/robots.txt" then [200, { "content-type" => "text/plain" }, [ROBOTS]]
-        else allowed?(env) ? @app.call(env) : refuse
+        else enter(env)
         end
       headers["x-robots-tag"] = NOINDEX
       [status, headers, body]
     end
 
     private
+
+    def enter(env)
+      return @app.call(env) if pass?(env)
+      return refuse unless allowed?(env)
+
+      status, headers, body = @app.call(env)
+      Rack::Utils.set_cookie_header!(headers, PASS_COOKIE, value: pass, max_age: PASS_AGE, path: "/",
+                                                           secure: true, httponly: true, same_site: :lax)
+      [status, headers, body]
+    end
+
+    def pass = OpenSSL::HMAC.hexdigest("SHA256", Staging.password, "grindin-staging-pass")
+
+    def pass?(env)
+      given = Rack::Request.new(env).cookies[PASS_COOKIE].to_s
+      Staging.password.present? && ActiveSupport::SecurityUtils.secure_compare(given, pass)
+    end
 
     def allowed?(env)
       auth = Rack::Auth::Basic::Request.new(env)
