@@ -21,6 +21,14 @@ class ProfilesHelperTest < ActionView::TestCase
     end
   end
 
+  test "the cut tag never wraps, so a narrow phone row keeps TOP 4 on one line" do
+    row = Struct.new(:made_cut, :cut_size).new(true, 4)
+    tag = Nokogiri::HTML.fragment(profile_cut_tag(row)).at("span")
+    assert_equal "Top 4", tag.text
+    assert_includes tag["class"].split, "whitespace-nowrap"
+    assert_includes tag["class"].split, "shrink-0"
+  end
+
   test "a code missing from the list stays offered, so saving the form keeps it" do
     assert_includes country_options("XK"), ["🇽🇰 XK", "XK"]
     assert_equal 250, country_options("XK").size

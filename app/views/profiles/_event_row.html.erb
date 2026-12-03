@@ -7,16 +7,17 @@
     data-season="<%= row.season %>" data-position="<%= row.position %>" data-participants="<%= row.participants %>"
     data-wins="<%= row.wins %>" data-losses="<%= row.losses %>" data-draws="<%= row.draws %>"
     data-cut="<%= row.made_cut ? 1 : 0 %>">
-  <td class="tabular text-muted whitespace-nowrap"><%= l(date) %></td>
-  <td>
+  <%# Phones: no date or commander column; the date goes under the name, so the result and + stay in view. %>
+  <td class="hidden sm:table-cell tabular text-muted whitespace-nowrap"><%= l(date) %></td>
+  <td class="w-full max-w-0 sm:w-auto sm:max-w-none">
     <div class="flex items-center gap-2.5 font-semibold">
       <%= link_to event.name, polymorphic_path(event, locale: params[:locale]), class: "min-w-0 truncate hover:underline" %>
       <%= profile_cut_tag(row) %>
     </div>
-    <div class="text-[11.5px] text-muted"><%= [row.organizer_name.presence, row.format_line].compact.join(" · ") %></div>
+    <div class="truncate text-[11.5px] text-muted"><span class="tabular sm:hidden" data-date-inline><%= l(date) %> · </span><%= [row.organizer_name.presence, row.format_line].compact.join(" · ") %></div>
   </td>
   <td class="r whitespace-nowrap"><span data-result><%= profile_position(row) %></span></td>
-  <td class="text-muted"><%= row.commander || "–" %></td>
+  <td class="hidden sm:table-cell text-muted"><%= row.commander || "–" %></td>
   <td class="r w-9">
     <button type="button" aria-controls="<%= detail_id %>" aria-expanded="false" title="<%= t("profiles.details") %>"
             class="inline-flex size-[22px] items-center justify-center rounded-[5px] border border-line-strong text-muted font-display text-[13px] font-bold leading-none hover:text-ink aria-expanded:bg-ink aria-expanded:text-ground aria-expanded:border-ink">

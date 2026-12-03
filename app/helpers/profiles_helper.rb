@@ -70,7 +70,8 @@ module ProfilesHelper
   def profile_cut_tag(row)
     return unless row.made_cut && row.cut_size
 
-    tag.span(t("profiles.top_cut_tag", size: row.cut_size), class: PROFILE_TAG, data: { cut_tag: true })
+    tag.span(t("profiles.top_cut_tag", size: row.cut_size), class: "#{PROFILE_TAG} shrink-0 whitespace-nowrap",
+                                                            data: { cut_tag: true })
   end
 
   # Grey outlined team tag after the name; nothing for a user without a team.
