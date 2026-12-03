@@ -32,6 +32,19 @@ class PlayerPathTest < ApplicationSystemTestCase
     assert_no_selector "turbo-frame#player_path h3", visible: :all
   end
 
+  test "the × is a small light round button and opening the dialog does not ring it" do
+    visit play_standings_path(@tournament.slug)
+    click_link @winner.name
+
+    within "dialog[data-player-path-dialog][open]" do
+      close = find("button[data-path-close]")
+      assert_operator close.evaluate_script("this.getBoundingClientRect().width"), :<=, 28
+      assert_includes close[:class], "bg-white/15"
+    end
+    # The dialog takes the focus itself, so the × shows no focus ring.
+    assert_equal "DIALOG", page.evaluate_script("document.activeElement.tagName")
+  end
+
   test "View profile in the dialog opens the player's profile page" do
     @winner.player.user.update!(handle: "path-winner", visibility: "public")
     visit play_standings_path(@tournament.slug)
