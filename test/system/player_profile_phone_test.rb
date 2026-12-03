@@ -1,0 +1,39 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# The profile's events table on a phone: no date or commander column, the date under the event's name, and the
+# result and + always inside the card (nothing cut off on the right).
+class PlayerProfilePhoneTest < ApplicationSystemTestCase
+  setup do
+    user = User.create!(name: "Rita Grind", handle: "rita", email_address: "rita@example.com", password: "password123")
+    event = TournamentBuilder.build(players: 3, organizer: event_organizers(:standard_organizer), state: :swiss)
+    me = event.event_participants.create!(player: user.player, accepted_terms: true, decklist: "Kinnan, Bonder Prodigy")
+    event.update_columns(name: "A Long Tournament Name For A Phone", start_time: Time.zone.local(2026, 10, 10, 14), # rubocop:disable Rails/SkipsModelValidations
+                         swiss_rounds_count: 1, top_cut_size: 0)
+    event.rounds.create!(type: SwissRound, number: 1)
+    TournamentBuilder.play_round!(event, winners: { 1 => :draw })
+    me.update_columns(final_position: 1) # rubocop:disable Rails/SkipsModelValidations
+    event.update_column(:state, :finished) # rubocop:disable Rails/SkipsModelValidations
+  end
+
+  test "on a phone the events table fits the screen: date under the name, result and + in view" do
+    use_phone_viewport
+    visit profile_path("rita")
+
+    within("tr[data-event]") do
+      assert_selector "[data-date-inline]", text: "2026-10-10"
+      assert_selector "[data-result]", text: "1st"
+    end
+    assert_no_selector "th", text: /commander/i
+    # The table is no wider than its card and the + sits inside it.
+    assert page.evaluate_script(<<~JS)
+      (() => {
+        const table = document.querySelector("[data-profile-events]");
+        const card = table.parentElement.getBoundingClientRect();
+        const plus = document.querySelector("tr[data-event] button[aria-controls]").getBoundingClientRect();
+        return table.scrollWidth <= table.parentElement.clientWidth && plus.right <= card.right;
+      })()
+    JS
+  end
+end

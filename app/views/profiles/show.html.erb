@@ -53,10 +53,10 @@
     <table data-profile-events class="ctable" data-profile-events-target="table">
       <thead>
         <tr>
-          <th data-sort="date" aria-sort="descending" class="cursor-pointer text-ink" tabindex="0" data-profile-events-target="header" data-action="click->profile-events#sort keydown->profile-events#sort"><%= t("profiles.columns.date") %></th>
+          <th data-sort="date" aria-sort="descending" class="hidden sm:table-cell cursor-pointer text-ink" tabindex="0" data-profile-events-target="header" data-action="click->profile-events#sort keydown->profile-events#sort"><%= t("profiles.columns.date") %></th>
           <th data-sort="name" class="cursor-pointer" tabindex="0" data-profile-events-target="header" data-action="click->profile-events#sort keydown->profile-events#sort"><%= t("profiles.columns.event") %></th>
           <th data-sort="position" class="r cursor-pointer" tabindex="0" data-profile-events-target="header" data-action="click->profile-events#sort keydown->profile-events#sort"><%= t("profiles.columns.result") %></th>
-          <th><%= t("profiles.columns.commander") %></th>
+          <th class="hidden sm:table-cell"><%= t("profiles.columns.commander") %></th>
           <th class="w-9"><span class="sr-only"><%= t("profiles.details") %></span></th>
         </tr>
       </thead>
