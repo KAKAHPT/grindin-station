@@ -69,10 +69,12 @@ class Round < ApplicationRecord
 
   private
 
-  # Publishing, starting or closing reloads the staff round pages. Publishing, or reopening after the
-  # next round was undone, also pushes every table.
+  # Publishing, starting or closing reloads the staff round pages. Publishing, starting the clock (the report
+  # buttons and the clock appear on the players' tables) or reopening after the next round was undone also pushes
+  # every table.
   def broadcast_live
-    tables = saved_change_to_published?(to: true) || saved_change_to_finished_at?(to: nil)
+    tables = saved_change_to_published?(to: true) || saved_change_to_started_at?(from: nil) ||
+             saved_change_to_finished_at?(to: nil)
     Live::BroadcastRoundJob.perform_later(self, tables: tables, request_id: Turbo.current_request_id)
   end
 
