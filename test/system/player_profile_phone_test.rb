@@ -59,4 +59,15 @@ class PlayerProfilePhoneTest < ApplicationSystemTestCase
       assert(tiles.all? { |tile| tile["fits"] }, "a label spills out of its tile")
     end
   end
+  # The profile starts well below the top bar: three times the layout's usual 16 px.
+  test "the profile starts 48 px under the top bar" do
+    use_phone_viewport
+    visit profile_path("rita")
+
+    gap = page.evaluate_script(<<~JS)
+      document.querySelector("[data-profile-page] > section").getBoundingClientRect().top -
+        document.querySelector("[data-topbar]").getBoundingClientRect().bottom
+    JS
+    assert_in_delta 48, gap, 2
+  end
 end

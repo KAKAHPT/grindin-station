@@ -1,7 +1,8 @@
 <% content_for :title, @user.display_name %>
 <% content_for :description, t("profiles.description", name: @user.display_name) %>
 <% content_for :wide_main, "1" %>
-<div data-controller="profile-events" data-action="input->profile-events#search change->profile-events#season click->profile-events#year click->profile-events#toggle">
+<%# pt-8 on top of the layout's pt-4: the profile starts three times further below the top bar (owner, 2026-12-04). %>
+<div class="pt-8" data-profile-page data-controller="profile-events" data-action="input->profile-events#search change->profile-events#season click->profile-events#year click->profile-events#toggle">
 <section class="card pf-card overflow-clip">
   <%# An organizer's banner (set on the account page) tops their profile. %>
   <% if @user.banner.attached? %>
