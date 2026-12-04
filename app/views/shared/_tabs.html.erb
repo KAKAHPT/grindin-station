@@ -1,8 +1,45 @@
 <%# Route tabs (underline light grey). Local tabs: array of { label:, path:, active:, badge:, badge_data: } (badge optional;
     a tab without a path shows disabled). Optional local trailing: markup for the right end of the bar. Optional local
     pages: true draws them as the tabs of a folder, the open one joined to the .tab-page under it.
-    A tab opens at the same scroll position (data-keep-scroll, application.js), so the bar stays under the pointer. %>
-<nav class="tabs <%= "tabs-pages" if local_assigns[:pages] %>" data-tabs data-controller="tabscroll">
+    A tab opens at the same scroll position (data-keep-scroll, application.js), so the bar stays under the pointer.
+    Optional local drawer: true (with pages): on phones the bar folds into one button with the open tab's name that
+    opens the tabs as a menu sliding in from the left (Stimulus menu); the trailing markup stays beside the button. %>
+<% if local_assigns[:drawer] %>
+  <% current = tabs.find { |tab| tab[:active] } || tabs.first %>
+  <div class="tabs-drawer-bar" data-controller="menu" data-tabs-drawer
+       data-action="keydown.esc@window->menu#close turbo:before-cache@document->menu#close">
+    <button type="button" class="tabs-drawer-btn" data-menu-target="button" data-action="menu#toggle"
+            aria-controls="tabs-drawer" aria-expanded="false" data-tabs-drawer-open>
+      <%= icon("list", class: "w-[18px] h-[18px]") %>
+      <span><%= current[:label] %></span>
+      <%= icon("caret-right", class: "w-3.5 h-3.5 text-muted") %>
+    </button>
+    <% if local_assigns[:trailing].present? %><span class="ms-auto self-center shrink-0 ps-3"><%= trailing %></span><% end %>
+    <div id="tabs-drawer" class="tabs-drawer" data-menu-target="panel" data-open="false">
+      <div class="tabs-drawer-head">
+        <span><%= local_assigns[:drawer_title] %></span>
+        <button type="button" class="topbar-close" data-action="menu#close">
+          <span class="sr-only"><%= t("topbar.close_menu") %></span>
+          <%= icon("caret-double-left", class: "w-[18px] h-[18px]") %>
+        </button>
+      </div>
+      <nav class="tabs-drawer-links">
+        <% tabs.each do |tab| %>
+          <% if tab[:path] %>
+            <%= link_to tab[:path], class: ("on" if tab[:active]), "aria-current": ("page" if tab[:active]) do %>
+              <span><%= tab[:label] %></span>
+              <% if tab[:badge].present? %><%= tag.span tab[:badge], class: "tab-badge tabular" %><% end %>
+            <% end %>
+          <% else %>
+            <span class="tab-off" aria-disabled="true"><%= tab[:label] %></span>
+          <% end %>
+        <% end %>
+      </nav>
+    </div>
+    <div class="tabs-drawer-shade" data-action="click->menu#close" aria-hidden="true"></div>
+  </div>
+<% end %>
+<nav class="<%= "tabs-has-drawer" if local_assigns[:drawer] %> tabs <%= "tabs-pages" if local_assigns[:pages] %>" data-tabs data-controller="tabscroll">
   <% tabs.each do |tab| %>
     <% if tab[:path] %>
       <%= link_to tab[:path], class: tab_classes(tab[:active]), "aria-current": ("page" if tab[:active]), data: { keep_scroll: true } do %>
