@@ -4095,9 +4095,9 @@
 
 /* The "+" detail under an event: lighter than the rows, its seat boxes and round chips lighter too. */
 .pf-events tbody tr[data-event-detail] td {
-  background-color: rgb(255 255 255 / 0.09);
+  background-color: rgb(255 255 255 / 0.17);
 }
 
 .pf-events .pf-detail .bg-surface-raised {
-  background-color: rgb(255 255 255 / 0.1);
+  background-color: rgb(255 255 255 / 0.16);
 }
