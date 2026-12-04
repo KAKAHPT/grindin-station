@@ -4709,11 +4709,6 @@
   transform: translateY(-50%);
 }
 
-/* The result faces stay quiet: a fine line, faded into the card. */
-[data-player-path] [data-path-face] {
-  opacity: 0.6;
-}
-
 /* League standings, the same look as the tournament standings and the pairing tables: a lighter card whose edge and
    header carry the tables' band colour, and clearer alternating rows. */
 [data-league-standings] {
