@@ -140,16 +140,30 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     end
   end
 
-  test "the standings show 16 places a page and the feed the latest 15 results" do
-    league = LeagueBuilder.build(players: 18, organizer: event_organizers(:standard_organizer))
+  test "the standings show 20 places a page and the feed the latest 15 results" do
+    league = LeagueBuilder.build(players: 22, organizer: event_organizers(:standard_organizer))
 
     get league_path(league, tab: "standings")
-    assert_select "[data-league-row]", 16
+    assert_select "[data-league-row]", 20
     assert_select "[data-standings-pages] a[href*='page=2']"
     get league_path(league, tab: "standings", page: 2)
     assert_select "[data-league-row]", 2
-    assert_select "[data-league-row] td:first-child", text: "17"
+    assert_select "[data-league-row] td:first-child", text: "21"
     assert_equal 15, LeaguesController::FEED_SIZE
+  end
+
+  test "the standings search narrows the list and every row keeps its place" do
+    league = LeagueBuilder.build(players: 6, organizer: event_organizers(:standard_organizer))
+    order = league.standings_order
+    target = order[3]
+
+    get league_path(league, tab: "standings", q: target.name.upcase)
+    assert_select "[data-league-row]", 1
+    assert_select "[data-league-row='#{target.id}'] td:first-child", text: "4"
+
+    get league_path(league, tab: "standings", q: "zzz-nobody")
+    assert_select "[data-league-row]", 0
+    assert_select "[data-league-standings] p", text: I18n.t("standings.no_match")
   end
 
   test "four players fill a table, the winner reports and the standings follow" do # rubocop:disable Metrics/BlockLength

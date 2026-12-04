@@ -1262,6 +1262,11 @@ en:
   common:
     close: "Close"
   standings:
+    search: "Search player"
+    matches:
+      one: "1 player"
+      other: "%{count} players"
+    no_match: "No player matches this search."
     hidden_until_finished: "Standings are published when the tournament ends"
     columns:
       rank: "Rank"

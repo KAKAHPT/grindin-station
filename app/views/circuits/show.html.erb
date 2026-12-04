@@ -12,7 +12,7 @@
 <% upcoming = events.select { |event| event.end_time && !over.call(event) }.min_by(&:start_time) %>
 <%# Hero: the banner (when the organizer set one) behind the circuit's name, description, organizer, counts and the
     next event to register for. %>
-<section class="col-span-full card circuit-hero <%= "circuit-hero-banner" if banner %>"<% if banner %> style="background-image: url('<%= url_for(@circuit.banner.variant(:wide)) %>')" data-circuit-banner<% end %> data-circuit-hero>
+<section class="col-span-full card circuit-hero hero-relief <%= "circuit-hero-banner" if banner %>"<% if banner %> style="background-image: url('<%= url_for(@circuit.banner.variant(:wide)) %>')" data-circuit-banner<% end %> data-circuit-hero>
   <div class="circuit-hero-in">
     <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
       <%= link_to t("lists.circuits.title"), circuits_path(locale: url_locale), class: "hover:text-ink" %>
@@ -48,14 +48,14 @@
 </section>
 
 <%# How points are given, before the standings they explain. %>
-<section class="col-span-full card overflow-clip" data-circuit-points>
+<section class="col-span-full card circuit-points overflow-clip" data-circuit-points>
   <h2 class="card-title"><%= t("lists.circuits.rules.title") %></h2>
   <%= render "circuits/points_chart", circuit: @circuit, heading: false %>
 </section>
 
 <%# Show all / Show top swap inside this frame: the page stays where it is and the events below keep their filter. %>
 <%= turbo_frame_tag "circuit_standings", target: "_top", class: "contents" do %>
-<section class="col-span-full card overflow-clip" data-circuit-standings>
+<section class="col-span-full card circuit-standings overflow-clip" data-circuit-standings>
   <h2 class="card-title"><%= t("lists.circuits.standings") %></h2>
   <% if @standings.any? %>
     <div class="overflow-x-auto">
