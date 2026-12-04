@@ -10,7 +10,7 @@
     <div class="lp-evl lp-evl-dense lp-evl-mine">
       <% @staffed.each do |event, role| %>
         <% manage = event.is_a?(League) ? organizer_league_path(event) : organizer_tournament_path(event) %>
-        <article class="card lp-evr" data-staffed-event="<%= event.id %>">
+        <article class="card lp-evr" data-controller="tilt" data-staffed-event="<%= event.id %>">
           <div class="lp-evr-cov">
             <%= ticket_cover(event) %>
             <div class="lp-evr-shade" aria-hidden="true"></div>
@@ -45,7 +45,7 @@
     <div class="lp-evl lp-evl-dense lp-evl-mine">
       <% @league_tables.each do |table| %>
         <% open = league_path(table.league, tab: "mine", locale: params[:locale]) %>
-        <article class="card lp-evr" data-my-league-table="<%= table.id %>">
+        <article class="card lp-evr" data-controller="tilt" data-my-league-table="<%= table.id %>">
           <div class="lp-evr-cov">
             <%= ticket_cover(table.league) %>
             <div class="lp-evr-shade" aria-hidden="true"></div>

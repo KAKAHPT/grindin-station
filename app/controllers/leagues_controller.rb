@@ -6,7 +6,7 @@ class LeaguesController < ApplicationController
 
   skip_before_action :require_authentication
 
-  STANDINGS_PER_PAGE = 16
+  STANDINGS_PER_PAGE = 20
   FEED_SIZE = 15
   TABLE_PRELOAD = { participants: { player: :user },
                     pod: [{ round: :results }, { seatings: { event_participant: { player: :user } } }] }.freeze
@@ -50,9 +50,13 @@ class LeaguesController < ApplicationController
     end
   end
 
-  # The Standings tab, 16 places a page.
+  # The Standings tab, 20 places a page, narrowed by the search box (?q=) with every row keeping its place.
   def load_standings
-    @standings = Kaminari.paginate_array(@league.standings_order).page(params[:page]).per(STANDINGS_PER_PAGE)
+    order = @league.standings_order
+    @standings_query = params[:q].to_s.strip.first(60)
+    @standings_places = helpers.standings_places(order)
+    rows = helpers.standings_matching(order, @standings_query)
+    @standings = Kaminari.paginate_array(rows).page(params[:page]).per(STANDINGS_PER_PAGE)
   end
 
   # The viewer's registration (enrolled, waitlisted or dropped), for the sign-up card.

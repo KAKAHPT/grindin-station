@@ -1,0 +1,42 @@
+import { Controller } from "@hotwired/stimulus"
+
+// Event tickets lean slightly towards the mouse while it is over them (a few degrees, lifted a little) and settle
+// back when it leaves. Only with a mouse; never for touch or with reduced motion.
+export default class extends Controller {
+  static MAX_X = 7
+  static MAX_Y = 9
+
+  connect() {
+    this.enabled = window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (!this.enabled) return
+
+    this.move = this.move.bind(this)
+    this.leave = this.leave.bind(this)
+    this.element.classList.add("tilt")
+    this.element.addEventListener("mousemove", this.move)
+    this.element.addEventListener("mouseleave", this.leave)
+  }
+
+  disconnect() {
+    if (!this.enabled) return
+
+    this.element.removeEventListener("mousemove", this.move)
+    this.element.removeEventListener("mouseleave", this.leave)
+    this.element.style.transform = ""
+  }
+
+  move(event) {
+    const box = this.element.getBoundingClientRect()
+    const x = (event.clientX - box.left) / box.width
+    const y = (event.clientY - box.top) / box.height
+    const rotateX = (0.5 - y) * this.constructor.MAX_X
+    const rotateY = (x - 0.5) * this.constructor.MAX_Y
+    this.element.style.transform =
+      `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-3px)`
+  }
+
+  leave() {
+    this.element.style.transform = ""
+  }
+}

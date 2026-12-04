@@ -9,7 +9,7 @@
 <% banner = cover&.attached? %>
 <% picture = @organizer.picture %>
 <%# Hero: the banner behind the organizer's logo, name, location, description and links. %>
-<section class="card col-span-full circuit-hero <%= "circuit-hero-banner" if banner %>" data-organizer-header
+<section class="card col-span-full circuit-hero hero-relief <%= "circuit-hero-banner" if banner %>" data-organizer-header
          <% if banner %>style="background-image: url('<%= url_for(cover.variant(:wide)) %>')" data-organizer-banner<% end %>>
   <div class="circuit-hero-in">
     <%# Phones: Follow and the counts wrap to their own row under the name (on one row they squeezed the name to

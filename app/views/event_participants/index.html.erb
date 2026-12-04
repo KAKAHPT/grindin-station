@@ -58,9 +58,23 @@
   <% rows = ranked ? Feeds::Standings.ranked(@tournament, @standings) : @standings.reject(&:waitlisted?).sort_by(&:name) %>
   <%# With no page asked for, a player lands on the page their own row is on. %>
   <% own_page = (rows.index { |row| row.id == me_id }.to_i / 20) + 1 if me_id %>
+  <%# A search box above the table narrows the list to matching names; each row keeps its real place. %>
+  <% query = (params[:q].to_s.strip.first(60) unless @standings_in_modal).to_s %>
+  <% places = standings_places(rows) %>
+  <% unless @standings_in_modal %>
+    <div data-standings-search>
+      <%= render "shared/filter_bar", url: request.path, hidden: params[:locale].present? ? { locale: params[:locale] } : {},
+                 fields: [[:q, :search, t("standings.search"), query]],
+                 count: (t("standings.matches", count: standings_matching(rows, query).size) if query.present?) %>
+    </div>
+    <% if query.present? %>
+      <% rows = standings_matching(rows, query) %>
+      <% own_page = nil %>
+    <% end %>
+  <% end %>
   <% rows = Kaminari.paginate_array(rows).page(params[:page].presence || own_page).per(20) unless @standings_in_modal %>
   <% rank_offset = @standings_in_modal ? 0 : rows.offset_value %>
-  <div class="<%= @standings_in_modal ? "-m-4 md:-m-5 overflow-x-auto" : "-mx-4 sm:mx-0 rounded-none sm:rounded-xl bg-surface border-y sm:border border-line shadow-card overflow-clip" %>">
+  <div class="<%= @standings_in_modal ? "-m-4 md:-m-5 overflow-x-auto" : "-mx-4 sm:mx-0 rounded-none sm:rounded-xl bg-surface border-y sm:border border-line shadow-card overflow-clip" %>"<% unless @standings_in_modal %> data-standings-card<% end %>>
   <%# In the narrow play column (a container) OWR, Beaten and Unique (1v1: GW% and OGW%) show only from 32rem up; the modal shows all. %>
   <% wide_only = @standings_in_modal ? "" : "hidden @lg:table-cell" %>
   <% pad = @standings_in_modal ? "px-3" : "px-2 @lg:px-3" %>
@@ -206,10 +220,13 @@
     </thead>
     <tbody id="<%= dom_id(@tournament, :event_participants) %>" class="divide-y divide-line/60">
       <!-- TODO updated by turbo stream -->
-      <%= render partial: "event_participants/event_participant", collection: rows, locals: { wide_only: wide_only, pad: pad, final: ranked && @tournament.finished?, path_dialog: ranked && path_dialog, me_id: me_id, show_beaten: show_beaten, show_unique: show_unique, avatars: avatars, rank_offset: rank_offset, decklists: decklists } %>
+      <%= render partial: "event_participants/event_participant", collection: rows, locals: { wide_only: wide_only, pad: pad, final: ranked && @tournament.finished?, path_dialog: ranked && path_dialog, me_id: me_id, show_beaten: show_beaten, show_unique: show_unique, avatars: avatars, rank_offset: rank_offset, places: places, decklists: decklists } %>
     </tbody>
   </table>
   </div>
+  <% if rows.empty? %>
+    <p class="px-4 py-6 text-center text-[12.5px] text-muted" data-standings-no-match><%= t("standings.no_match") %></p>
+  <% end %>
   </div>
   <% unless @standings_in_modal || rows.total_pages < 2 %>
     <div class="mt-3 flex items-center justify-between gap-3" data-standings-pages>

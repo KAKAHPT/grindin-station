@@ -264,9 +264,12 @@ module Organizer
         .page(params[:page]).per(15)
     end
 
-    # The Standings tab: the same table the players see, 16 places a page.
+    # The Standings tab: the same table the players see (20 places a page, the same search box).
     def load_standings
-      @standings = Kaminari.paginate_array(@league.standings_order).page(params[:page])
+      order = @league.standings_order
+      @standings_query = params[:q].to_s.strip.first(60)
+      @standings_places = helpers.standings_places(order)
+      @standings = Kaminari.paginate_array(helpers.standings_matching(order, @standings_query)).page(params[:page])
         .per(::LeaguesController::STANDINGS_PER_PAGE)
     end
 

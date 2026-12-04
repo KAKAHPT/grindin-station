@@ -1262,6 +1262,11 @@ es:
   common:
     close: "Cerrar"
   standings:
+    search: "Buscar jugador"
+    matches:
+      one: "1 jugador"
+      other: "%{count} jugadores"
+    no_match: "Ningún jugador coincide con la búsqueda."
     hidden_until_finished: "La clasificación se publica cuando termine el torneo"
     columns:
       rank: "Puesto"

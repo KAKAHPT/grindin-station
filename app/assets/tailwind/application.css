@@ -4294,3 +4294,530 @@
 .pf-card {
   border: 0;
 }
+
+/* Organizer and circuit page heroes, in the profile's style: no grey outline, a dark fade rising from the bottom, and
+   a fine relief edge (light top line, dark bottom line) with a soft drop shadow so the banner stands off the page. */
+.hero-relief {
+  border: 0;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.38);
+}
+
+.hero-relief.circuit-hero-banner::before {
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.6) 0%, rgb(0 0 0 / 0.3) 35%, rgb(0 0 0 / 0) 70%),
+    linear-gradient(to top, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.55) 45%, rgb(0 0 0 / 0.1) 90%);
+}
+
+.hero-relief::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1px 0 rgb(0 0 0 / 0.3);
+  pointer-events: none;
+}
+
+/* Circuit "How points are given": no outline, the grey of the profile's stats band; the tier cards sit raised in
+   their metal, like the profile's achievement tiles. */
+.circuit-points {
+  border: 0;
+  background: var(--color-surface-raised);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
+}
+
+.tier-card {
+  /* Depth: a light sheen from the top-left, a metal wash, darker towards the bottom; a bright bevel on top, a dark
+     one below, and a close shadow plus a long soft one so the card lifts off the background. */
+  border: 1px solid color-mix(in srgb, var(--tier) 30%, transparent);
+  border-top-color: color-mix(in srgb, var(--tier) 55%, white 10%);
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.09), transparent 55%),
+    linear-gradient(150deg, color-mix(in srgb, var(--tier) 30%, transparent), rgb(255 255 255 / 0.03) 65%),
+    linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.28));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -2px 0 rgb(0 0 0 / 0.35),
+    inset 0 0 0 1px rgb(255 255 255 / 0.03),
+    0 2px 3px rgb(0 0 0 / 0.45),
+    0 12px 24px -6px rgb(0 0 0 / 0.6);
+}
+
+.tier-card-name {
+  text-shadow: 0 0 12px color-mix(in srgb, var(--tier) 45%, transparent);
+}
+
+.circuit-points > .card-title {
+  background: transparent;
+  border-bottom: 0;
+}
+
+/* On the circuit page the banner and "How points are given" are one block, like the profile's cover and stats: no
+   gap or rounded corners where they meet, and the points card starts near black (where the banner ends dark) and
+   eases down to the grey. */
+.hero-relief:has(+ .circuit-points) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: none;
+}
+
+.hero-relief:has(+ .circuit-points)::after {
+  border-bottom: 0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+.hero-relief + .circuit-points {
+  margin-top: -16px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  background: linear-gradient(180deg, #050506, var(--color-surface-raised) 260px, color-mix(in srgb, var(--color-surface-raised) 88%, white));
+}
+
+/* On the circuit page the tier cards keep a modest width and sit centred instead of stretching across the row. */
+.circuit-points [data-circuit-rules] > .grid {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 240px));
+  justify-content: center;
+  gap: 16px;
+}
+
+.circuit-points .tier-card {
+  padding: 16px 18px;
+}
+
+.circuit-points .tier-card-rows {
+  margin-top: 12px;
+}
+
+.circuit-points .tier-card-rows > div {
+  padding: 8px 0;
+}
+
+.hero-relief + .circuit-points > .card-title {
+  padding-top: 28px;
+}
+
+/* No coloured outline on the circuit page: the depth comes from the light, the bevel and the shadows alone. */
+.circuit-points .tier-card {
+  border-color: transparent;
+}
+
+/* Circuit standings in the same lighter greys as "How points are given": no outline, a soft shadow, the title on the
+   grey, a slightly darker header row, light row lines and a gentle hover. */
+.circuit-standings {
+  border: 0;
+  background: color-mix(in srgb, var(--color-surface-raised) 88%, white);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
+}
+
+.circuit-standings > .card-title {
+  background: rgb(0 0 0 / 0.28);
+  border-bottom: 0;
+  padding-top: 16px;
+}
+
+.circuit-standings .ctable th {
+  background: rgb(0 0 0 / 0.14);
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.circuit-standings .ctable td {
+  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+}
+
+.circuit-standings .ctable tbody tr:nth-child(odd) td {
+  background: rgb(255 255 255 / 0.06);
+}
+
+.circuit-standings .ctable tbody tr:nth-child(even) td {
+  background: rgb(0 0 0 / 0.08);
+}
+
+.circuit-standings .ctable tbody tr:hover td {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.circuit-standings .text-muted {
+  color: #aab2bb;
+}
+
+.circuit-standings > .border-t {
+  border-top-color: rgb(255 255 255 / 0.08);
+}
+
+/* Ticket buttons (View event, Register, Join waiting list): no edge line and no tight dark rim, only a soft shadow
+   underneath, so they read as clean solid buttons. */
+.lp-evr-stub .btn {
+  border-color: transparent;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.28);
+}
+
+.lp-evr-stub .btn:active {
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.25);
+}
+
+/* Event tickets lean towards the mouse (tilt_controller.js, mouse only, not with reduced motion). */
+.lp-evr.tilt {
+  transition: transform 0.15s ease, box-shadow 0.25s ease;
+  will-change: transform;
+}
+
+.lp-evr.tilt:hover {
+  box-shadow: 0 22px 40px -16px rgb(0 0 0 / 0.95);
+}
+
+.circuit-points > .card-title {
+  text-align: center;
+}
+
+.circuit-points [data-circuit-rules] > .flex {
+  justify-content: center;
+}
+
+.circuit-points [data-circuit-ties] {
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* Home "Featured circuits": taller cards with the profile's relief, the banner darkening from the bottom, a bigger
+   name and a trophy, lifted on hover, and a slow light sweep crossing the cards one after another, so the row stands
+   out above the upcoming event tickets. No sweep with reduced motion. */
+.lp-crl .org-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 9.5rem;
+  border: 0;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--color-surface-raised) 80%, white);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(0 0 0 / 0.3), 0 10px 24px -10px rgb(0 0 0 / 0.8);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lp-crl .org-card:not(.org-card-banner) {
+  background-image:
+    radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.1), transparent 60%),
+    linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 0.35));
+}
+
+.lp-crl .org-card-banner::before {
+  background: linear-gradient(to top, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.1) 95%);
+}
+
+.lp-crl .org-card h3 {
+  font-size: 17px;
+}
+
+.lp-crl-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #d5dbe1;
+}
+
+.lp-crl .org-card:hover {
+  transform: translateY(-4px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 18px 32px -12px rgb(0 0 0 / 0.95);
+}
+
+.lp-crl .org-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.13) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: lp-crl-sweep 7s ease-in-out infinite;
+}
+
+.lp-crl .org-card:nth-child(4n + 2)::after { animation-delay: 0.5s; }
+.lp-crl .org-card:nth-child(4n + 3)::after { animation-delay: 1s; }
+.lp-crl .org-card:nth-child(4n + 4)::after { animation-delay: 1.5s; }
+
+@keyframes lp-crl-sweep {
+  0%, 70% { transform: translateX(-120%); }
+  85%, 100% { transform: translateX(120%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-crl .org-card::after { animation: none; display: none; }
+  .lp-crl .org-card:hover { transform: none; }
+}
+
+/* List banners (Events, My events, Tournaments, Leagues): no grey outline; the same relief edge and deeper shadow as
+   the profile and circuit heroes, so the banner stands off the page. */
+.evb {
+  border: 0;
+  box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.85);
+}
+
+.evb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  pointer-events: none;
+}
+
+/* Event tickets: no grey outline either, only a deeper shadow. */
+.lp-evr {
+  border-color: transparent;
+  box-shadow: 0 16px 34px -16px rgb(0 0 0 / 0.95);
+}
+
+/* Pairing tables (events and leagues): a lighter card whose edge is the same dark as its "Table N" band, so the
+   outline melts into the header instead of drawing a grey line; a soft shadow lifts it off the page. The viewer's
+   own table keeps its highlighted edge. */
+[data-pairing-table] {
+  --pod-band: #262b31;
+  background: color-mix(in srgb, var(--color-surface-raised) 88%, white);
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.85);
+}
+
+[data-pairing-table]:not([data-my-table]) {
+  border-color: var(--pod-band);
+}
+
+[data-pairing-table] > .band {
+  background: var(--pod-band);
+  border-bottom: 0;
+}
+
+[data-pairing-table] .pod-rows > li:nth-of-type(odd) {
+  background: rgb(255 255 255 / 0.03);
+}
+
+[data-pairing-table] .pod-rows > li:nth-of-type(even) {
+  background: rgb(0 0 0 / 0.12);
+}
+
+/* The table's winner: a soft green row with a green edge on the left and a green trophy, so it reads at a glance. */
+[data-pairing-table] .pod-rows > li[data-winner] {
+  background: rgb(74 222 128 / 0.14);
+  box-shadow: inset 3px 0 0 rgb(74 222 128 / 0.75);
+}
+
+[data-pairing-table] .pod-rows > li[data-winner] > span:first-child,
+[data-pairing-table] .pod-rows > li[data-winner] svg {
+  color: #86efac;
+}
+
+/* Public standings page: the same look as the pairing tables, a lighter card whose edge is the colour of its header
+   row, a soft shadow and clearer alternating rows (the viewer's own row keeps its highlight). */
+[data-standings-card] {
+  --pod-band: #262b31;
+  background: color-mix(in srgb, var(--color-surface-raised) 88%, white);
+  border-color: var(--pod-band);
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.85);
+}
+
+[data-standings-card] thead {
+  background: var(--pod-band);
+  border-bottom: 0;
+  backdrop-filter: none;
+}
+
+[data-standings-card] tbody tr:not([data-me]):nth-child(odd) {
+  background: rgb(255 255 255 / 0.03);
+}
+
+[data-standings-card] tbody tr:not([data-me]):nth-child(even) {
+  background: rgb(0 0 0 / 0.12);
+}
+
+[data-standings-card] tbody tr:not([data-me]):hover {
+  background: rgb(255 255 255 / 0.07);
+}
+
+/* Player path (final standings dialog), in the profile's style: a dark name block, the profile's stats strip, and
+   round cards like the pairing tables, a won round marked green like the winner's row. */
+[data-player-path] .path-head {
+  background: linear-gradient(180deg, #050506, color-mix(in srgb, var(--color-surface-raised) 62%, black));
+}
+
+[data-player-path] .path-stats {
+  /* No dividers; the strip darkens downwards and melts into the rounds below. */
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  margin-bottom: 8px;
+}
+
+[data-player-path] .path-stats > div {
+  border-right: 0;
+}
+
+/* Round cards with depth: a light top edge, a dark bottom edge, a soft sheen and a shadow under them. */
+[data-player-path] .path-step {
+  border-color: transparent;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.07), transparent 60%),
+    linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 0.18)),
+    color-mix(in srgb, var(--color-surface-raised) 88%, white);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 -2px 0 rgb(0 0 0 / 0.3),
+    0 2px 3px rgb(0 0 0 / 0.35),
+    0 10px 20px -8px rgb(0 0 0 / 0.8);
+}
+
+[data-player-path] .path-step[data-tone="win"] {
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.07), transparent 60%),
+    linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 0.18)),
+    linear-gradient(rgb(74 222 128 / 0.12), rgb(74 222 128 / 0.12)),
+    color-mix(in srgb, var(--color-surface-raised) 88%, white);
+}
+
+/* The timeline dot sits at the middle of its round card, whatever the card's height. */
+[data-player-path] .path-step > [data-path-dot] {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* The result faces stay quiet: a fine line, faded into the card. */
+[data-player-path] [data-path-face] {
+  opacity: 0.6;
+}
+
+/* League standings, the same look as the tournament standings and the pairing tables: a lighter card whose edge and
+   header carry the tables' band colour, and clearer alternating rows. */
+[data-league-standings] {
+  --pod-band: #262b31;
+  background: color-mix(in srgb, var(--color-surface-raised) 88%, white);
+  border-color: var(--pod-band);
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.85);
+}
+
+[data-league-standings] > .card-title,
+[data-league-standings] .ctable th {
+  background: var(--pod-band);
+  border-bottom: 0;
+}
+
+[data-league-standings] .ctable tbody tr:nth-child(n) td {
+  border-bottom: 0;
+}
+
+[data-league-standings] .ctable tbody tr:nth-child(odd) td {
+  background: rgb(255 255 255 / 0.03);
+}
+
+[data-league-standings] .ctable tbody tr:nth-child(even) td {
+  background: rgb(0 0 0 / 0.12);
+}
+
+[data-league-standings] .ctable tbody tr:hover td {
+  background: rgb(255 255 255 / 0.07);
+}
+
+/* Standings search box: in the tables' lighter grey with a soft inner shade, not the page's near-black field. */
+[data-standings-search] label {
+  flex: 0 1 300px;
+  border-color: #262b31;
+  background: color-mix(in srgb, var(--color-surface-raised) 72%, white);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.35), 0 1px 0 rgb(255 255 255 / 0.04);
+  color: #aab2bb;
+}
+
+[data-standings-search] label input::placeholder {
+  color: #aab2bb;
+}
+
+/* League page (open tables), in the look of the profile, circuits and pairing tables: lighter cards with depth whose
+   title band is the tables' band colour, pod cards with clearer rows and a green winner, a feed with coloured marks. */
+body:has(.league-page) .evhead {
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 -1px 0 rgb(0 0 0 / 0.3), 0 10px 24px -12px rgb(0 0 0 / 0.85);
+}
+
+.league-page {
+  --pod-band: #262b31;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 70%, var(--color-ground)), color-mix(in srgb, var(--color-surface) 35%, var(--color-ground)));
+}
+
+.league-page .card {
+  border-color: transparent;
+  background-color: color-mix(in srgb, var(--color-surface-raised) 88%, white);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 10px 24px -14px rgb(0 0 0 / 0.85);
+}
+
+.league-page .card > .card-title,
+.league-page .game-card > .band {
+  background: var(--pod-band);
+  border-bottom: 0;
+}
+
+/* Pod cards: alternating rows like the pairing tables, the winner's row green. */
+.league-page .game-card ol > li:nth-child(odd) { background: rgb(255 255 255 / 0.03); }
+.league-page .game-card ol > li:nth-child(even) { background: rgb(0 0 0 / 0.12); }
+.league-page .game-card ol { border: 0; }
+.league-page .game-card ol > li { border-top: 0; }
+
+.league-page .game-card ol > li[data-winner] {
+  background: rgb(74 222 128 / 0.14);
+  box-shadow: inset 3px 0 0 rgb(74 222 128 / 0.75);
+}
+
+.league-page .game-card ol > li[data-winner] > span:first-child,
+.league-page .game-card ol > li[data-winner] svg {
+  color: #86efac;
+}
+
+/* The viewer's own table keeps a fine light edge. */
+.league-page .game-card[data-my-table] {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), 0 10px 24px -14px rgb(0 0 0 / 0.85);
+}
+
+/* Feed: alternating rows, a green trophy for a win and a yellow handshake for a draw. */
+.league-page [data-league-feed] li:nth-child(odd) { background: rgb(255 255 255 / 0.03); }
+.league-page [data-league-feed] li:nth-child(even) { background: rgb(0 0 0 / 0.12); }
+.league-page [data-league-feed] ul { border-top: 0; }
+.league-page [data-league-feed] li { border-color: transparent; }
+.league-page [data-feed-game="win"] > span:first-child { color: rgb(134 239 172 / 0.8); }
+.league-page [data-feed-game="draw"] > span:first-child { color: rgb(250 204 21 / 0.7); }
+
+/* About: the wager figure lifted like the profile's numbers. */
+.league-page [data-league-wager] .text-2xl {
+  font-size: 2rem;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.55), 0 0 14px rgb(255 255 255 / 0.12);
+}
+
+/* Empty states inside a card section ("No table is waiting") read on the lighter card. */
+.league-page .card .text-muted { color: #aab2bb; }
+
+/* League folder tabs with relief: no outlines; each tab a raised grey tab with a light top edge, the open one lighter
+   and joined seamlessly to the page under it, which has the same relief and a shadow instead of a frame. */
+body:has(.league-page) .tabs-pages .tab {
+  border: 0;
+  color: #aab2bb;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-raised) 70%, white), var(--color-surface-raised));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 -2px 8px -4px rgb(0 0 0 / 0.6);
+  transition: color 0.15s, background 0.15s;
+}
+
+body:has(.league-page) .tabs-pages .tab:hover {
+  color: var(--color-ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-raised) 60%, white), color-mix(in srgb, var(--color-surface-raised) 85%, white));
+}
+
+body:has(.league-page) .tabs-pages .tab-on,
+body:has(.league-page) .tabs-pages .tab-on:hover {
+  color: var(--color-ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-raised) 55%, white), color-mix(in srgb, var(--color-surface) 70%, var(--color-ground)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 -3px 10px -4px rgb(0 0 0 / 0.7);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+
+.league-page.tab-page {
+  border: 0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 14px 30px -14px rgb(0 0 0 / 0.85);
+}
+
+/* The page under the tabs starts in the open tab's grey and darkens towards the bottom, so the tab flows into it. */
+.league-page.tab-page {
+  background: linear-gradient(180deg, var(--color-surface-raised) 0, color-mix(in srgb, var(--color-surface) 60%, var(--color-ground)) 420px, color-mix(in srgb, var(--color-surface) 30%, var(--color-ground)));
+}
+
+body:has(.league-page) .tabs-pages .tab-on,
+body:has(.league-page) .tabs-pages .tab-on:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-raised) 65%, white), var(--color-surface-raised));
+}

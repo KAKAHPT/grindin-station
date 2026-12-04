@@ -1,8 +1,14 @@
 <%# Standings of an open-tables league: score, win rate, opponents' win rate, games, wins, draws, losses (narrow, centred); who has too few games for the cut
-    is marked. Locals: league, standings (League#ranked_participants, one page of 16).
+    is marked. Locals: league, standings (League#ranked_participants, one page of 20; query: the search text, places: each row's place in the full order).
     Phones show rank, player, score, win rate and games; the other columns start at the sm breakpoint. %>
 <section class="col-span-full card overflow-clip mx-auto w-full min-w-0 max-w-6xl" data-league-standings>
   <h2 class="card-title"><%= t("lists.league.standings") %></h2>
+  <% query = local_assigns[:query].to_s %>
+  <div class="px-4" data-standings-search>
+    <%= render "shared/filter_bar", url: request.path, hidden: { tab: "standings", locale: params[:locale] }.compact_blank,
+               fields: [[:q, :search, t("standings.search"), query]],
+               count: (t("standings.matches", count: standings.total_count) if query.present?) %>
+  </div>
   <% if standings.any? %>
     <div class="overflow-x-auto">
       <table class="ctable league-standings">
@@ -23,7 +29,7 @@
           <% standings.each.with_index(standings.offset_value + 1) do |participant, rank| %>
             <% short = participant.league_games < league.min_games_for_cut %>
             <tr data-league-row="<%= participant.id %>">
-              <td class="r font-display font-semibold text-muted"><%= league.finished? && participant.final_position ? participant.final_position : rank %></td>
+              <td class="r font-display font-semibold text-muted"><%= league.finished? && participant.final_position ? participant.final_position : local_assigns[:places]&.dig(participant.id) || rank %></td>
               <td class="text-ink"><%= league_player(participant) %></td>
               <td class="r font-mono whitespace-nowrap"><%= number_with_precision(participant.league_score, precision: 0, delimiter: " ") %></td>
               <td class="r" data-league-win-rate><%= (rate = participant.win_rate) ? number_to_percentage(rate * 100, precision: 0) : "–" %></td>
@@ -42,6 +48,6 @@
       <p class="border-t border-line px-4 py-2.5 text-[12px] text-muted"><%= t("leagues.standings.min_games_note", count: league.min_games_for_cut) %></p>
     <% end %>
   <% else %>
-    <p class="px-4 py-6 text-center text-[12.5px] text-muted"><%= t("lists.league.standings_empty") %></p>
+    <p class="px-4 py-6 text-center text-[12.5px] text-muted"><%= query.present? ? t("standings.no_match") : t("lists.league.standings_empty") %></p>
   <% end %>
 </section>

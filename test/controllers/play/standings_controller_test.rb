@@ -24,6 +24,21 @@ module Play
       assert_select "turbo-frame#modal", count: 0
     end
 
+    test "the search box narrows the standings to matching names, each keeping its place" do
+      rows = Feeds::Standings.ranked(@tournament, EventParticipant.standings_for(@tournament))
+      target = rows[5]
+
+      get play_standings_path(@tournament.slug, q: target.name.swapcase)
+
+      assert_select "[data-standings-search] input[name=q][value=?]", target.name.swapcase
+      assert_select "tbody tr", 1
+      assert_select "tbody tr##{ActionView::RecordIdentifier.dom_id(target)} th:first-child", text: "6"
+
+      get play_standings_path(@tournament.slug, q: "zzz-nobody")
+      assert_select "tbody tr", 0
+      assert_select "[data-standings-no-match]"
+    end
+
     test "a signed-in player's row is highlighted with You; there are no seats" do
       me = @tournament.event_participants.order(:created_at).first
       me.player.user.update!(password: "password123")

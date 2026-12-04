@@ -9,7 +9,7 @@
 <% sold_out = local_assigns.fetch(:sold_out) { event.sold_out?(enrolled) } %>
 <% large = local_assigns[:large] %>
 <% href = ticket_href(event) %>
-<%= tag.article class: ["card lp-evr", ("lp-evr-lg" if large)], data: { upcoming_event: event.slug, sold_out: ticket_sold_out?(event, sold_out) || nil } do %>
+<%= tag.article class: ["card lp-evr", ("lp-evr-lg" if large)], data: { controller: "tilt", upcoming_event: event.slug, sold_out: ticket_sold_out?(event, sold_out) || nil } do %>
   <div class="lp-evr-cov">
     <%= ticket_cover(event) %>
     <div class="lp-evr-shade" aria-hidden="true"></div>
