@@ -3,6 +3,8 @@
 require "test_helper"
 
 class ProfilesHelperTest < ActionView::TestCase
+  include ProfileMarksHelper
+
   test "a country's flag is built from its two letters" do
     assert_equal "🇵🇹", country_flag("PT")
     assert_equal "🇳🇴", country_flag("no")
@@ -29,14 +31,14 @@ class ProfilesHelperTest < ActionView::TestCase
     assert_includes tag["class"].split, "shrink-0"
   end
 
-  test "before the event name: a trophy for a win, a medal for 2nd to 4th, a shield for another cut, else nothing" do
+  test "before the event name: a trophy for a win, a medal for 2nd to 4th, a plain medal for a cut, else nothing" do
     row = Struct.new(:position, :made_cut)
     { [1, true] => %w[win Won], [3, true] => ["top4", "Top 4"], [9, true] => ["cut", "Top cut"],
       [nil, true] => ["cut", "Top cut"] }.each do |(position, cut), (kind, title)|
       mark = Nokogiri::HTML.fragment(profile_achievement_mark(row.new(position, cut))).at("[data-achievement-mark]")
       assert_equal kind, mark["data-achievement-mark"]
       assert_equal title, mark.at("title").text
-      assert_equal PROFILE_ACHIEVEMENT_PATHS.fetch(kind.to_sym), mark.at("path")["d"]
+      assert_equal PROFILE_ACHIEVEMENT_SHAPES.fetch(kind.to_sym).size, mark.element_children.size - 1
       assert_includes mark["class"].split, "pf-mark-#{kind}" # gold, silver or bronze
     end
     assert_nil profile_achievement_mark(row.new(12, false))
