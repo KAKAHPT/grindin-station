@@ -13,6 +13,11 @@ module ProfileBandHelper
     end
   end
 
+  # A commander name with each partner on its own line, so a long pair never gets cut mid-name.
+  def profile_commander_lines(name)
+    safe_join(name.split(%r{\s+/\s+}).map { |part| tag.span(part, class: "block truncate") })
+  end
+
   def profile_commander_initials(name)
     name.split(%r{[\s/+&,]+}).reject(&:empty?).map(&:chr).join.first(2).upcase
   end

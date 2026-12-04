@@ -218,7 +218,9 @@ export default class extends Controller {
     const main = element("div", "pf-cmd-main");
     main.dataset.commanderMain = "";
     const cap = element("div", "pf-cmd-cap");
-    cap.append(element("b", "font-display text-base font-bold text-ink truncate", name),
+    const title = element("b", "font-display text-base font-bold leading-snug text-ink min-w-0");
+    name.split(/\s+\/\s+/).forEach((part) => title.append(element("span", "block truncate", part)));
+    cap.append(title,
       element("span", "text-xs text-muted tabular", line(count)));
     main.append(commanderArt(name, arts[name], "pf-cmd-arts"), cap);
     const list = element("ul", "pf-cmd-rest");

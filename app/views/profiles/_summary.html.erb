@@ -1,8 +1,8 @@
 <%# The profile band: stats strip, achievements box and most played commanders (server totals; the profile
     events controller recomputes them from the visible rows). %>
 <% label = "text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted" %>
-<% number = "block font-display text-xl font-bold text-ink tabular leading-tight" %>
-<div data-profile-summary class="bg-surface-raised border-t border-line rounded-b-[12px]">
+<% number = "block font-display text-3xl max-sm:text-2xl font-bold text-ink tabular leading-tight mb-1" %>
+<div data-profile-summary class="bg-surface-raised rounded-b-[12px]">
   <div class="pf-stats">
     <% { events: [:events, summary.events], top_cuts: [:top_cuts, summary.top_cuts],
          win_rate: [:win_rate, profile_percent(summary.win_rate)],
@@ -61,7 +61,7 @@
         <div data-commander-main class="pf-cmd-main">
           <%= profile_commander_art(name, commander_arts[name], "pf-cmd-arts") %>
           <div class="pf-cmd-cap">
-            <b class="font-display text-base font-bold text-ink truncate"><%= name %></b>
+            <b class="font-display text-base font-bold leading-snug text-ink min-w-0"><%= profile_commander_lines(name) %></b>
             <span class="text-xs text-muted tabular"><%= count %> · <%= profile_percent(profile_share(count, summary.events)) %></span>
           </div>
         </div>
