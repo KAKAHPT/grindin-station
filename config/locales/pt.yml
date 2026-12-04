@@ -1817,6 +1817,9 @@ pt:
     file:
       choose: "Escolher ficheiro"
       none: "Nenhum ficheiro escolhido"
+      too_big_title: "Imagem demasiado grande"
+      too_big: "Esta imagem tem %{size} MB. O limite é %{max} MB: escolhe uma mais pequena."
+      ok: "OK"
   events:
     sort:
       label: "Ordenar por"

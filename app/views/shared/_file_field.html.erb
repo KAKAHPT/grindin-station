@@ -1,9 +1,22 @@
 <%# File picker with the site's look. Browsers draw the native control their own way (Safari lets the button out of the
     box and cuts the file name in the middle), so the real input lies invisible over the whole box and stays the thing
     that is tapped, focused and submitted; the button and the file name are ours. Local: input (a file field with class
-    "file-field-input"). %>
-<span class="file-field" data-controller="file-field" data-action="change->file-field#show">
+    "file-field-input"); optional max_bytes (default 4 MB, the banner and cover limit): a bigger file is refused at once
+    in a dialog and the field is emptied, so it is never sent (above 10 MB the proxy would answer with a bare page). %>
+<% max_bytes = local_assigns.fetch(:max_bytes, User::BANNER_MAX_SIZE) %>
+<span class="file-field" data-controller="file-field" data-action="change->file-field#show"
+      data-file-field-max-value="<%= max_bytes %>">
   <%= input %>
   <span class="file-field-button" aria-hidden="true"><%= t("helpers.file.choose") %></span>
   <span class="file-field-name" aria-hidden="true" data-file-field-target="name" data-empty="<%= t("helpers.file.none") %>"><%= t("helpers.file.none") %></span>
+  <dialog data-file-field-target="dialog" data-file-too-big class="card m-auto w-[min(24rem,92vw)] p-0 text-ink backdrop:bg-black/60"
+          data-message="<%= t("helpers.file.too_big", size: "%{size}", max: (max_bytes / 1.megabyte.to_f).round(1).to_s.delete_suffix(".0")) %>">
+    <div class="p-4">
+      <h3 class="font-display text-[15px] font-semibold"><%= t("helpers.file.too_big_title") %></h3>
+      <p class="mt-1 text-[12.5px] text-muted" data-file-field-target="message"></p>
+      <div class="mt-4 flex justify-end">
+        <button type="button" class="<%= button_classes(:secondary, size: :sm) %>" data-action="file-field#close"><%= t("helpers.file.ok") %></button>
+      </div>
+    </div>
+  </dialog>
 </span>
