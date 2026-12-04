@@ -22,7 +22,7 @@ class FileTooBigTest < ApplicationSystemTestCase
       box = page.evaluate_script(<<~JS)
         (() => {
           const r = document.querySelector("dialog[open]").getBoundingClientRect();
-          return [r.left, window.innerWidth - r.right];
+          return [r.left, document.documentElement.clientWidth - r.right];
         })()
       JS
       assert_in_delta box[0], box[1], 2
