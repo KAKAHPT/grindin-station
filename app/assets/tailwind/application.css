@@ -4857,3 +4857,23 @@ body:has(.league-page) .tabs-pages .tab-on,
 body:has(.league-page) .tabs-pages .tab-on:hover {
   background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-raised) 65%, white), var(--color-surface-raised));
 }
+
+/* The ✕ that clears a search box: Chrome's own is a dim blue that barely shows on the dark fields, so it is drawn
+   here as a white cross (the ink colour through an SVG mask). Clicking it clears the filter at once (application.js). */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-inline-start: 6px;
+  background-color: var(--color-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3l10 10M13 3L3 13' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3l10 10M13 3L3 13' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+input[type="search"]::-webkit-search-cancel-button:hover {
+  opacity: 1;
+}
