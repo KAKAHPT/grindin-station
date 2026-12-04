@@ -1675,6 +1675,10 @@ es:
       wins: "Victorias"
       top4: "Top 4"
       top_cuts: "Top cuts"
+    marks:
+      win: "Victoria"
+      top4: "Top 4"
+      cut: "Top cut"
     commanders: "Comandantes más jugados"
     search_placeholder: "Busca eventos, organizadores, comandantes…"
     all_years: "Todos"

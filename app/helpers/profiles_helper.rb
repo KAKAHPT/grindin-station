@@ -3,6 +3,13 @@
 module ProfilesHelper
   PROFILE_TAG = "inline-flex items-center px-1.5 border border-line-strong rounded text-muted uppercase " \
                 "text-[10px] font-semibold tracking-[0.06em] leading-4"
+  # The achievement icons (24x24 line paths): trophy for a win, medal for 2nd to 4th, shield for another top cut.
+  # Shared by the profile band and the marks before each event's name.
+  PROFILE_ACHIEVEMENT_PATHS = {
+    win: "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3",
+    top4: "M12 10a5 5 0 1 0 0 10a5 5 0 1 0 0-10Z m-3.5 .5-3-7.5h4l2.5 5 2.5-5h4l-3 7.5",
+    cut: "M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z m-3 9 2 2 4-4"
+  }.freeze
 
   # The name linked to the profile when an anonymous visitor could open it (public), else plain text.
   # A person's name linked to their player profile, or to their organizer page when organizer_page is true (the
@@ -64,6 +71,28 @@ module ProfilesHelper
   # Whole percent of part in whole, nil when whole is zero.
   def profile_share(part, whole)
     (part * 100.0 / whole).round unless whole.zero?
+  end
+
+  # The line icon of an achievement, with its name as the tooltip.
+  def profile_achievement_icon(kind, css, title: nil, data: {})
+    tag.svg(viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "1.8",
+            "stroke-linecap": "round", "stroke-linejoin": "round", class: css, data: data,
+            role: (title ? "img" : nil), "aria-hidden": (title ? nil : "true")) do
+      safe_join([(tag.title(title) if title), tag.path(d: PROFILE_ACHIEVEMENT_PATHS.fetch(kind))].compact)
+    end
+  end
+
+  # The small icon before an event's name: won it, 2nd to 4th, or another top cut (the band's achievements).
+  def profile_achievement_mark(row)
+    kind =
+      if row.position == 1 then :win
+      elsif row.position&.between?(2, 4) then :top4
+      elsif row.made_cut then :cut
+      end
+    return unless kind
+
+    profile_achievement_icon(kind, "size-4 shrink-0 #{kind == :win ? 'text-ink' : 'text-muted'}",
+                             title: t("profiles.marks.#{kind}"), data: { achievement_mark: kind })
   end
 
   # Grey outlined "Top 4" after the event name when the player made the cut of a known size.

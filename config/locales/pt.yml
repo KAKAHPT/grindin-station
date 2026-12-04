@@ -1675,6 +1675,10 @@ pt:
       wins: "Vitórias"
       top4: "Top 4"
       top_cuts: "Top cuts"
+    marks:
+      win: "Vitória"
+      top4: "Top 4"
+      cut: "Top cut"
     commanders: "Comandantes mais jogados"
     search_placeholder: "Procura eventos, organizadores, comandantes…"
     all_years: "Todos"

@@ -11,6 +11,7 @@
   <td class="hidden sm:table-cell tabular text-muted whitespace-nowrap"><%= l(date) %></td>
   <td class="w-full max-w-0 sm:w-auto sm:max-w-none">
     <div class="flex items-center gap-2.5 font-semibold">
+      <%= profile_achievement_mark(row) %>
       <%= link_to event.name, polymorphic_path(event, locale: params[:locale]), class: "min-w-0 truncate hover:underline" %>
       <%= profile_cut_tag(row) %>
     </div>

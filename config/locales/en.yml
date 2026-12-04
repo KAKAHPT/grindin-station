@@ -1675,6 +1675,10 @@ en:
       wins: "Wins"
       top4: "Top 4"
       top_cuts: "Top cuts"
+    marks:
+      win: "Won"
+      top4: "Top 4"
+      cut: "Top cut"
     commanders: "Most played commanders"
     search_placeholder: "Search events, organizers, commanders…"
     all_years: "All"
