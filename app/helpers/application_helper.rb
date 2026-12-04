@@ -60,38 +60,10 @@ module ApplicationHelper
     controller_path.start_with?("admin/")
   end
 
-  # The user menu's Organizer mode line. On a public page: the organizer page of the tournament or league in view when
-  # the viewer works it, else the dashboard. In Organizer mode: back to the same route in the public namespace.
-  def organizer_path_builder
-    return public_twin_path if organizer_mode?
-
-    event = organizer_entry_event
-    locale = params[:locale].presence
-    return organizer_root_path(locale: locale) unless event && current_user&.staff_role_for(event)
-
-    event.is_a?(League) ? organizer_league_path(event, locale: locale) : organizer_tournament_path(event, locale: locale)
-  end
-
-  # The tournament or league the public page shows: /t/:slug (and its play pages), /tournaments/:id, /leagues/:id and
-  # the pages nested under them. Only path parameters are read, never the query string.
-  def organizer_entry_event
-    path = request.path_parameters
-    return Event.find_by(slug: path[:slug]) if controller_path.start_with?("play/")
-    return Tournament.find_by(id: path[:tournament_id]) if path[:tournament_id]
-    return League.find_by(id: path[:league_id]) if path[:league_id]
-
-    { "tournaments" => Tournament, "leagues" => League }[controller_path]&.find_by(id: path[:id])
-  end
-
-  # The same route in the public namespace, built from the path parameters only. The query string is never handed to
-  # url_for: keys such as host, protocol or script_name would steer the link to another origin.
-  def public_twin_path
-    route = request.path_parameters.except(:controller, :action, :format).to_h.symbolize_keys
-    route[:locale] = params[:locale] if params[:locale].present?
-    url_for(route.merge(controller: "/#{controller_path.delete_prefix('organizer/')}", action: params[:action], only_path: true))
-  rescue ActionController::UrlGenerationError
-    url_for(:tournaments)
-  end
+  # The user menu's Organizer mode line: always the dashboard (its left menu leads to each event's organizer page),
+  # from public pages and from inside Organizer mode alike; it never jumps between an event's public and organizer
+  # pages (owner's decision, 2026-12-04).
+  def organizer_path_builder = organizer_root_path(locale: params[:locale].presence)
 
   # The body style that hands .mosaic-bg its picture (the upright card mosaic).
   # Organizer mode and the admin area (every /organizer and /admin page): cards, lines and small print use lighter greys.

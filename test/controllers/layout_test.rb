@@ -51,7 +51,7 @@ class LayoutTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     href = css_select("[data-topbar] [data-organizer-mode]").first["href"]
-    assert_equal "/tournaments", href
+    assert_equal "/organizer", href
   end
 
   test "an organizer page has the top bar with the organizer mode chip and the account links" do
