@@ -4236,18 +4236,20 @@
 /* Phones: the mark stays beside the number (not on top of it), a little smaller, with the label under the number. */
 @media (max-width: 639px) {
   .pf-ach {
-    gap: 8px;
-    padding: 10px;
+    gap: 6px;
+    padding: 10px 8px;
   }
 
   .pf-ach .pf-mark {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
+  /* The label never wraps (a two-line "Top cuts" made its tile taller and lifted its number). */
   .pf-ach span {
-    font-size: 9.5px;
-    letter-spacing: 0.04em;
+    font-size: 9px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
   }
 }
 

@@ -36,4 +36,27 @@ class PlayerProfilePhoneTest < ApplicationSystemTestCase
       })()
     JS
   end
+  # The three achievement tiles: each label on one line and the numbers level, so no tile is taller than the others
+  # (es has the longest label, "Victorias").
+  [[390, :en], [360, :es]].each do |width, locale|
+    test "achievement tiles keep one-line labels and level numbers at #{width} px (#{locale})" do
+      use_phone_viewport(width: width, height: 800)
+      visit profile_path("rita", locale: locale)
+
+      tiles = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll(".pf-ach")].map((tile) => {
+          const label = tile.querySelector("span");
+          return { lines: Math.round(label.getBoundingClientRect().height / parseFloat(getComputedStyle(label).lineHeight)),
+                   top: Math.round(tile.querySelector("b").getBoundingClientRect().top),
+                   height: Math.round(tile.getBoundingClientRect().height),
+                   fits: label.getBoundingClientRect().right <= tile.getBoundingClientRect().right - 4 };
+        })
+      JS
+      assert_equal 3, tiles.size
+      assert_equal [1, 1, 1], tiles.pluck("lines")
+      assert_equal 1, tiles.pluck("top").uniq.size
+      assert_equal 1, tiles.pluck("height").uniq.size
+      assert(tiles.all? { |tile| tile["fits"] }, "a label spills out of its tile")
+    end
+  end
 end
