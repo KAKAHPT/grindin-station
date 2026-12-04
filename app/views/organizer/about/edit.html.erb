@@ -30,7 +30,7 @@
     <% end %>
     <div class="field">
       <%= f.label :logo, t("organizer.about.logo_file") %>
-      <%= render "shared/file_field", input: f.file_field(:logo, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
+      <%= render "shared/file_field", max_bytes: User::AVATAR_MAX_SIZE, input: f.file_field(:logo, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
       <p class="form-help"><%= t("organizer.about.logo_help") %></p>
     </div>
 

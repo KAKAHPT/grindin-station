@@ -1817,6 +1817,9 @@ en:
     file:
       choose: "Choose file"
       none: "No file chosen"
+      too_big_title: "Picture too big"
+      too_big: "This picture is %{size} MB. The limit is %{max} MB: choose a smaller one."
+      ok: "OK"
   events:
     sort:
       label: "Sort by"
