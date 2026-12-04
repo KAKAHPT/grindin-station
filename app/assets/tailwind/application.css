@@ -4610,6 +4610,19 @@
   color: #86efac;
 }
 
+/* My table (play/tables/table): the winner's row in the same soft green as on the pairing tables, with the green
+   edge on the left and the seat, trophy and "Winner" in green. */
+#my_table li[data-winner-row] {
+  background: rgb(74 222 128 / 0.14);
+  box-shadow: inset 3px 0 0 rgb(74 222 128 / 0.75);
+}
+
+#my_table li[data-winner-row] > span:first-child,
+#my_table li[data-winner-row] [data-winner],
+#my_table li[data-winner-row] [data-score] {
+  color: #86efac;
+}
+
 /* Public standings page: the same look as the pairing tables, a lighter card whose edge is the colour of its header
    row, a soft shadow and clearer alternating rows (the viewer's own row keeps its highlight). */
 [data-standings-card] {
