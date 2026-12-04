@@ -90,7 +90,7 @@
       <% end %>
     </div>
 
-    <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" class="card w-[min(28rem,92vw)] p-0 text-ink">
+    <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" class="card m-auto w-[min(28rem,92vw)] p-0 text-ink backdrop:bg-black/60">
       <%= form_with url: cancel_league_table_path(league, table, locale: locale), class: "p-4" do |form| %>
         <h3 class="font-display text-[15px] font-semibold"><%= t("leagues.tables.cancel_title") %></h3>
         <p class="mt-1 text-[12.5px] text-muted"><%= t("leagues.tables.cancel_lead") %></p>

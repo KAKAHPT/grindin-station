@@ -44,6 +44,14 @@ class PlayEventPhoneTest < ApplicationSystemTestCase
 
     within("[data-you]") { click_button "Drop" }
     assert_selector "[data-drop-dialog][open]"
+    # Centred on the screen, not stuck to its top corner.
+    left, right = page.evaluate_script(<<~JS)
+      (() => {
+        const r = document.querySelector("[data-drop-dialog]").getBoundingClientRect();
+        return [r.left, document.documentElement.clientWidth - r.right];
+      })()
+    JS
+    assert_in_delta left, right, 2
     within("[data-drop-dialog]") { click_button "Keep my place" }
     assert_no_selector "[data-drop-dialog][open]"
     assert EventParticipant.exists?(@me.id)
