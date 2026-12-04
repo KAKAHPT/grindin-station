@@ -1,5 +1,5 @@
 <%# "You" card of a participant (enrolled or waitlisted): own chips, self check-in (M16), own decklist link
-    (editable until the swiss starts, then read-only) and Cancel registration (before the swiss). Nobody else's data. %>
+    (editable until the swiss starts, then read-only) and Drop (before the swiss, confirmed in a dialog). Nobody else's data. %>
 <section data-you class="card card-soft">
   <h2 class="card-title"><%= t("play.events.you") %></h2>
   <div class="p-4 flex flex-col gap-3">
@@ -7,7 +7,7 @@
       <% if participant.waitlisted? %>
         <span data-you-state><%= desk_chip(:info) { t("play.events.you_are_waitlisted", position: participant.waitlist_position) } %></span>
       <% else %>
-        <span data-you-state><%= desk_chip(:ok) { t("play.events.you_are_enrolled") } %></span>
+        <span data-you-state="enrolled"><%= desk_chip(:ok) { t("play.events.you_are_enrolled") } %></span>
       <% end %>
       <% if participant.checked_in? %>
         <span data-checked-in><%= desk_chip(:ok) { t("play.events.checked_in") } %></span>
@@ -41,7 +41,7 @@
       <div class="flex items-center justify-between gap-2 mb-1.5">
         <label for="event_participant_decklist" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.events.your_decklist") %></label>
         <% if participant.decklist.blank? %>
-          <%= desk_chip(:missing) { t("play.events.decklist_missing") } %>
+          <span data-decklist-missing><%= desk_chip(:missing) { t("play.events.decklist_missing") } %></span>
         <% end %>
       </div>
       <% if locked %>
@@ -58,10 +58,22 @@
       <% end %>
     </div>
 
+    <%# Drop (before the swiss): a red button that asks first, in a dialog; the Drop inside it leaves the event. %>
     <% unless event.points_locked? %>
-      <%= button_to t("play.events.cancel_registration"), tournament_event_participant_path(event, participant, locale: params[:locale]),
-                    method: :delete, form: { class: "self-start" }, class: button_classes(:ghost, size: :sm),
-                    data: { turbo_confirm: t("play.events.cancel_confirm") } %>
+      <div data-controller="dialog" class="self-start">
+        <button type="button" data-action="dialog#open" data-drop-open class="<%= button_classes(:ghost, "you-drop", size: :sm) %>"><%= t("play.events.cancel_registration") %></button>
+        <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" data-drop-dialog class="card w-[min(24rem,92vw)] p-0 text-ink">
+          <div class="p-4">
+            <h3 class="font-display text-[15px] font-semibold"><%= t("play.events.drop_title") %></h3>
+            <p class="mt-1 text-[12.5px] text-muted"><%= t("play.events.cancel_confirm") %></p>
+            <div class="mt-4 flex justify-end gap-2">
+              <button type="button" class="<%= button_classes(:ghost, size: :sm) %>" data-action="dialog#close"><%= t("play.events.drop_keep") %></button>
+              <%= button_to t("play.events.cancel_registration"), tournament_event_participant_path(event, participant, locale: params[:locale]),
+                            method: :delete, class: button_classes(:ghost, "you-drop you-drop-confirm", size: :sm), data: { drop_confirm: true } %>
+            </div>
+          </div>
+        </dialog>
+      </div>
     <% end %>
   </div>
 </section>

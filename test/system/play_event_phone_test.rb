@@ -36,4 +36,21 @@ class PlayEventPhoneTest < ApplicationSystemTestCase
     assert_equal 375, page.evaluate_script("window.innerWidth")
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 375
   end
+
+  test "Drop asks in a dialog first: keeping the place closes it, Drop leaves the event" do
+    use_phone_viewport(width: 375, height: 812)
+    sign_in_as(@me.player.user)
+    visit play_event_path(@tournament.slug)
+
+    within("[data-you]") { click_button "Drop" }
+    assert_selector "[data-drop-dialog][open]"
+    within("[data-drop-dialog]") { click_button "Keep my place" }
+    assert_no_selector "[data-drop-dialog][open]"
+    assert EventParticipant.exists?(@me.id)
+
+    within("[data-you]") { click_button "Drop" }
+    within("[data-drop-dialog]") { click_button "Drop" }
+    assert_no_selector "[data-you]"
+    assert_not EventParticipant.exists?(@me.id)
+  end
 end

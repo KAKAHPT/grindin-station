@@ -4233,12 +4233,21 @@
 .pf-ach-win { --pf-metal: #f2c94c; }
 .pf-ach-top4 { --pf-metal: #b9c6d6; }
 .pf-ach-cut { --pf-metal: #d68c52; }
+/* Phones: the mark stays beside the number (not on top of it), a little smaller, with the label under the number. */
 @media (max-width: 639px) {
   .pf-ach {
-    flex-direction: column;
-    align-items: flex-start;
     gap: 8px;
-    padding: 12px;
+    padding: 10px;
+  }
+
+  .pf-ach .pf-mark {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .pf-ach span {
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
   }
 }
 
@@ -4871,4 +4880,30 @@ input[type="search"]::-webkit-search-cancel-button {
 
 input[type="search"]::-webkit-search-cancel-button:hover {
   opacity: 1;
+}
+
+/* Event "You" card: registered in the soft green of the results, a missing decklist in a soft orange, Drop in red. */
+[data-you] [data-you-state="enrolled"] > span {
+  background: rgb(74 222 128 / 0.16);
+  color: #86efac;
+}
+
+[data-you] [data-decklist-missing] > span {
+  border-color: rgb(251 146 60 / 0.5);
+  background: rgb(251 146 60 / 0.12);
+  color: #fdba74;
+}
+
+.you-drop {
+  color: #f87171;
+}
+
+.you-drop:hover {
+  color: #fca5a5;
+  background: rgb(248 113 113 / 0.1);
+}
+
+.you-drop-confirm {
+  border-color: rgb(248 113 113 / 0.45);
+  background: rgb(248 113 113 / 0.14);
 }
