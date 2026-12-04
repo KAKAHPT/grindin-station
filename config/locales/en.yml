@@ -1680,6 +1680,7 @@ en:
       top4: "Top 4"
       cut: "Top cut"
     commanders: "Most played commanders"
+    art_by: "Art: %{artist}"
     search_placeholder: "Search events, organizers, commanders…"
     all_years: "All"
     all_seasons: "All seasons"

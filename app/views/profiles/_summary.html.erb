@@ -14,14 +14,15 @@
     <% end %>
   </div>
 
-  <div class="mx-4 mt-3 grid grid-cols-3 border border-line-strong rounded-[10px] bg-surface">
+  <%# Wins, top 4 and other cuts in gold, silver and bronze, like the marks on the event rows. %>
+  <div class="mx-4 mt-3 grid grid-cols-3 gap-2">
     <% { wins: [:wins, summary.wins, :win], top4: [:top4, summary.top4, :top4],
          cuts: [:top_cuts, summary.other_cuts, :cut] }.each do |ach, (key, value, icon_kind)| %>
-      <div class="flex items-center gap-3 px-4 py-3 min-w-0">
-        <%= profile_achievement_icon(icon_kind, "size-7 shrink-0 text-muted max-sm:hidden") %>
+      <div class="pf-ach pf-ach-<%= icon_kind %>">
+        <%= profile_achievement_icon(icon_kind, "pf-mark pf-mark-#{icon_kind} size-10 max-sm:size-7 shrink-0") %>
         <div class="min-w-0">
-          <b data-ach="<%= ach %>" class="<%= number %>"><%= value %></b>
-          <span class="<%= label %>"><%= t("profiles.achievements.#{key}") %></span>
+          <b data-ach="<%= ach %>" class="block font-display text-3xl max-sm:text-2xl font-bold text-ink tabular leading-none"><%= value %></b>
+          <span class="mt-1 block <%= label %>"><%= t("profiles.achievements.#{key}") %></span>
         </div>
       </div>
     <% end %>
@@ -29,18 +30,30 @@
 
   <div class="px-4 pt-3 pb-3.5">
     <h2 class="mb-1.5 <%= label %>"><%= t("profiles.commanders") %></h2>
-    <ul data-commanders class="grid grid-cols-1 sm:grid-cols-2 gap-x-[18px] gap-y-1">
-      <% summary.commanders.each do |name, count| %>
-        <% share = profile_share(count, summary.events) %>
-        <li class="grid grid-cols-[1fr_auto] items-center gap-x-2.5 text-[12.5px]">
-          <b class="font-display text-xs font-semibold text-ink truncate"><%= name %></b>
-          <span class="text-[11.5px] text-muted tabular"><%= count %> · <%= profile_percent(share) %></span>
-          <span class="col-span-full h-[3px] rounded-sm bg-line" aria-hidden="true"><i class="block h-full rounded-sm bg-muted" style="width: <%= share %>%"></i></span>
-        </li>
+    <%# The most played commander as a wide band with its card art, the others as small round arts beside their
+        names (Scryfall art, looked up automatically; initials when the name is not found). %>
+    <div data-commanders data-arts="<%= profile_commander_arts_json(commander_arts) %>">
+      <% name, count = summary.commanders.first %>
+      <% if name %>
+        <div data-commander-main class="pf-cmd-main">
+          <%= profile_commander_art(name, commander_arts[name], "pf-cmd-arts") %>
+          <div class="pf-cmd-cap">
+            <b class="font-display text-base font-bold text-ink truncate"><%= name %></b>
+            <span class="text-xs text-muted tabular"><%= count %> · <%= profile_percent(profile_share(count, summary.events)) %></span>
+          </div>
+        </div>
+        <ul class="pf-cmd-rest">
+          <% summary.commanders.drop(1).each do |name, count| %>
+            <li class="flex items-center gap-2 min-w-0">
+              <%= profile_commander_art(name, commander_arts[name], "pf-cmd-ava") %>
+              <b class="font-display text-xs font-semibold text-ink truncate"><%= name %></b>
+              <span class="text-[11.5px] text-muted tabular whitespace-nowrap"><%= count %> · <%= profile_percent(profile_share(count, summary.events)) %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-[11.5px] text-muted">–</p>
       <% end %>
-      <% if summary.commanders.empty? %>
-        <li class="text-[11.5px] text-muted">–</li>
-      <% end %>
-    </ul>
+    </div>
   </div>
 </div>

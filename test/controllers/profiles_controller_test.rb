@@ -116,9 +116,9 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "[data-ach=wins]", text: "1"
       assert_select "[data-ach=top4]", text: "2"
       assert_select "[data-ach=cuts]", text: "0" # the one cut was the win, counted there
-      assert_select "[data-commanders] li", 2
-      assert_select "[data-commanders] li:nth-child(1)", text: /Kinnan, Bonder Prodigy\s*1 · 33%/
-      assert_select "[data-commanders] li:nth-child(2)", text: /Mono-U Tempo\s*1 · 33%/
+      assert_select "[data-commander-main]", text: /Kinnan, Bonder Prodigy\s*1 · 33%/
+      assert_select "[data-commanders] li", 1
+      assert_select "[data-commanders] li", text: /Mono-U Tempo\s*1 · 33%/
     end
   end
 
@@ -201,7 +201,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-profile-summary] [data-stat=events]", text: "0"
     assert_select "[data-profile-summary] [data-stat=win_rate]", text: "–"
     assert_select "[data-profile-summary] [data-ach=wins]", text: "0"
-    assert_select "[data-profile-summary] [data-commanders] li", text: "–"
+    assert_select "[data-profile-summary] [data-commanders] p", text: "–"
     assert_select "[data-profile-tools]", 0
     assert_select "[data-profile-events]", 0
     assert_select "[data-profile-empty] p", text: "No events played yet."

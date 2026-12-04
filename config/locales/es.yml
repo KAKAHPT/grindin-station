@@ -1680,6 +1680,7 @@ es:
       top4: "Top 4"
       cut: "Top cut"
     commanders: "Comandantes más jugados"
+    art_by: "Arte: %{artist}"
     search_placeholder: "Busca eventos, organizadores, comandantes…"
     all_years: "Todos"
     all_seasons: "Todas las temporadas"

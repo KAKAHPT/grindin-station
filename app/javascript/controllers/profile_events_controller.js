@@ -162,27 +162,37 @@ export default class extends Controller {
     this.renderCommanders(rows);
   }
 
+  // Same shape as profiles/_summary: the most played commander as a band with its art, the others as small round
+  // arts. Arts come from the band's data-arts ({ name: { urls, title } }); a name without one shows initials.
   renderCommanders(rows) {
     const tally = new Map();
     rows.forEach(({ dataset: { commander } }) => {
       if (commander) tally.set(commander, (tally.get(commander) || 0) + 1);
     });
-    const top = [...tally].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0)).slice(0, 4);
-    const items = top.map(([name, count]) => {
-      const share = Math.round((count * 100) / rows.length);
-      const li = element("li", "grid grid-cols-[1fr_auto] items-center gap-x-2.5 text-[12.5px]");
-      li.append(element("b", "font-display text-xs font-semibold text-ink truncate", name),
-        element("span", "text-[11.5px] text-muted tabular", `${count} · ${share}%`));
-      const bar = element("span", "col-span-full h-[3px] rounded-sm bg-line");
-      const fill = element("i", "block h-full rounded-sm bg-muted");
-      fill.style.width = `${share}%`;
-      bar.setAttribute("aria-hidden", "true");
-      bar.append(fill);
-      li.append(bar);
-      return li;
+    const top = [...tally].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0)).slice(0, 6);
+    const box = this.summary.querySelector("[data-commanders]");
+    const arts = JSON.parse(box.dataset.arts || "{}");
+    const line = (count) => `${count} · ${Math.round((count * 100) / rows.length)}%`;
+    if (top.length === 0) {
+      box.replaceChildren(element("p", "text-[11.5px] text-muted", "–"));
+      return;
+    }
+    const [[name, count], ...rest] = top;
+    const main = element("div", "pf-cmd-main");
+    main.dataset.commanderMain = "";
+    const cap = element("div", "pf-cmd-cap");
+    cap.append(element("b", "font-display text-base font-bold text-ink truncate", name),
+      element("span", "text-xs text-muted tabular", line(count)));
+    main.append(commanderArt(name, arts[name], "pf-cmd-arts"), cap);
+    const list = element("ul", "pf-cmd-rest");
+    rest.forEach(([other, times]) => {
+      const li = element("li", "flex items-center gap-2 min-w-0");
+      li.append(commanderArt(other, arts[other], "pf-cmd-ava"),
+        element("b", "font-display text-xs font-semibold text-ink truncate", other),
+        element("span", "text-[11.5px] text-muted tabular whitespace-nowrap", line(times)));
+      list.append(li);
     });
-    if (items.length === 0) items.push(element("li", "text-[11.5px] text-muted", "–"));
-    this.summary.querySelector("[data-commanders]").replaceChildren(...items);
+    box.replaceChildren(main, list);
   }
 }
 
@@ -195,4 +205,25 @@ function element(tag, className, text) {
   node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
+}
+
+// A commander's card art (partners side by side) or its initials, like ProfilesHelper#profile_commander_art.
+function commanderArt(name, art, className) {
+  if (!art) {
+    const initials = name.split(/[\s/+&,]+/).filter(Boolean).map((word) => word[0]).join("").slice(0, 2).toUpperCase();
+    const span = element("span", `${className} pf-cmd-ini`, initials);
+    span.setAttribute("aria-hidden", "true");
+    return span;
+  }
+  const span = element("span", className);
+  span.title = art.title;
+  span.dataset.commanderArt = "";
+  art.urls.forEach((url) => {
+    const img = element("img", "pf-cmd-img");
+    img.src = url;
+    img.alt = "";
+    img.referrerPolicy = "no-referrer";
+    span.append(img);
+  });
+  return span;
 }

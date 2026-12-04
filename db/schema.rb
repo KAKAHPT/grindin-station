@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -102,6 +102,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_150000) do
     t.boolean "accepts_requests", default: false, null: false
     t.index ["event_organizer_id"], name: "index_circuits_on_event_organizer_id"
     t.index ["featured"], name: "index_circuits_on_featured", where: "featured"
+  end
+
+  create_table "commander_arts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name_key", null: false
+    t.string "card_names", default: [], null: false, array: true
+    t.string "art_urls", default: [], null: false, array: true
+    t.string "artists", default: [], null: false, array: true
+    t.datetime "looked_up_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name_key"], name: "index_commander_arts_on_name_key", unique: true
   end
 
   create_table "csp_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

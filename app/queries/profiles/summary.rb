@@ -5,9 +5,11 @@ module Profiles
   # its own award, never also a top 4), other cuts (cuts
   # outside the top 4, so a win or a top 4 is not counted again in the achievements), win rate
   # (wins over games), conversion rate (cuts over events) in whole percents (nil without a denominator),
-  # and the four most played commanders as [[name, count], ...].
+  # and the six most played commanders as [[name, count], ...].
   class Summary
     Result = Data.define(:events, :top_cuts, :win_rate, :conversion_rate, :wins, :top4, :other_cuts, :commanders)
+
+    COMMANDERS = 6
 
     def self.call(rows) = new(rows).call
 
@@ -36,7 +38,7 @@ module Profiles
     end
 
     def commanders
-      @rows.filter_map(&:commander).tally.sort_by { |name, count| [-count, name] }.first(4)
+      @rows.filter_map(&:commander).tally.sort_by { |name, count| [-count, name] }.first(COMMANDERS)
     end
   end
 end
