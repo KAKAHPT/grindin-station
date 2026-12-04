@@ -1357,9 +1357,11 @@
   }
 }
 
-/* Public top-cut bracket (play/pairings/bracket): from 640 px the cards keep between 190 and 240 px, so long
-   names truncate inside them and a Top 40 row fits a wide monitor; under 640 px one stage shows at a time
-   (bracket_controller sets data-open) and cards take the width. */
+/* Public top-cut bracket (play/pairings/bracket): from 640 px a card is never wider than a card of the swiss
+   rounds' grid (two columns from 640 px, three from 1024 px, inside max-w-6xl), so the final and a short cut
+   look like the pods played during the swiss; a long row (Top 16, Top 40) shares the width, down to 190 px, and
+   long names truncate inside. Under 640 px one stage shows at a time (bracket_controller sets data-open) and
+   cards take the width, like the one-column grid. */
 @layer components {
   .bracket-cards > * {
     width: 100%;
@@ -1369,7 +1371,13 @@
     .bracket-cards > * {
       flex: 1 1 190px;
       min-width: 190px;
-      max-width: 240px;
+      max-width: min(calc((100% - 0.75rem) / 2), calc((72rem - 2rem - 0.75rem) / 2));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .bracket-cards > * {
+      max-width: min(calc((100% - 1.5rem) / 3), calc((72rem - 2rem - 1.5rem) / 3));
     }
   }
 
