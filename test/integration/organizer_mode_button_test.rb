@@ -2,8 +2,8 @@
 
 require "test_helper"
 
-# The Organizer mode button: on the page of an event the viewer works, that event's organizer page; anywhere else,
-# the dashboard.
+# The Organizer mode button always opens the dashboard (its left menu leads on), from any public page, an event the
+# viewer works included, and from inside Organizer mode: it never jumps between an event's public and organizer pages.
 class OrganizerModeButtonTest < ActionDispatch::IntegrationTest
   def sign_in(user)
     post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
@@ -37,32 +37,36 @@ class OrganizerModeButtonTest < ActionDispatch::IntegrationTest
     assert_select "a[data-organizer-mode].on", count: 0
   end
 
-  test "from the page of an event the viewer organizes, it opens that event's organizer page" do
+  test "from the page of an event the viewer organizes, it opens the dashboard" do
     sign_in users(:organizer_user)
 
     [tournament_path(@tournament), play_event_path(@tournament.slug)].each do |page|
       get page
-      assert_organizer_mode_leads_to organizer_tournament_path(@tournament), page
+      assert_organizer_mode_leads_to organizer_root_path, page
     end
   end
 
-  test "a league page opens the league's organizer page" do
+  test "a league page opens the dashboard, and so does the league's organizer page" do
     sign_in users(:organizer_user)
     league = leagues(:standard_league)
 
     get league_path(league)
+    assert_organizer_mode_leads_to organizer_root_path
 
-    assert_organizer_mode_leads_to organizer_league_path(league)
+    get organizer_league_path(league)
+    assert_response :success
+    assert_organizer_mode_leads_to organizer_root_path
+    assert_select "a[data-organizer-mode].on"
   end
 
-  test "staff on the event get its organizer page too" do
+  test "staff on the event get the dashboard too" do
     judge = User.create!(name: "Floor Judge", email_address: "judge@example.com", password: "password123")
     EventStaff.create!(event: @tournament, user: judge, role: "judge")
     sign_in judge
 
     get tournament_path(@tournament)
 
-    assert_organizer_mode_leads_to organizer_tournament_path(@tournament)
+    assert_organizer_mode_leads_to organizer_root_path
   end
 
   test "from another organizer's event, it opens the dashboard, never a page that refuses them" do
