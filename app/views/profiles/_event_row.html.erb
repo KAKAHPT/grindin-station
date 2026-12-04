@@ -6,16 +6,21 @@
     data-commander="<%= row.commander %>" data-format="<%= row.format_line %>" data-year="<%= date.year %>"
     data-season="<%= row.season %>" data-position="<%= row.position %>" data-participants="<%= row.participants %>"
     data-wins="<%= row.wins %>" data-losses="<%= row.losses %>" data-draws="<%= row.draws %>"
-    data-cut="<%= row.made_cut ? 1 : 0 %>">
+    data-cut="<%= row.made_cut ? 1 : 0 %>" data-achievement="<%= profile_achievement_kind(row) %>">
   <%# Phones: no date or commander column; the date goes under the name, so the result and + stay in view. %>
   <td class="hidden sm:table-cell tabular text-muted whitespace-nowrap"><%= l(date) %></td>
   <td class="w-full max-w-0 sm:w-auto sm:max-w-none">
-    <div class="flex items-center gap-2.5 font-semibold">
-      <%= profile_achievement_mark(row) %>
-      <%= link_to event.name, polymorphic_path(event, locale: params[:locale]), class: "min-w-0 truncate hover:underline" %>
-      <%= profile_cut_tag(row) %>
+    <%# The win / top 4 / cut icon takes the row's height; rows without one keep its room, so the names line up. %>
+    <div class="flex items-center gap-3">
+      <%= profile_achievement_mark(row) || tag.span(class: "size-7 shrink-0", "aria-hidden": "true") %>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2.5 font-semibold">
+          <%= link_to event.name, polymorphic_path(event, locale: params[:locale]), class: "min-w-0 truncate hover:underline" %>
+          <%= profile_cut_tag(row) %>
+        </div>
+        <div class="truncate text-[11.5px] text-muted"><span class="tabular sm:hidden" data-date-inline><%= l(date) %> · </span><%= [row.organizer_name.presence, row.format_line].compact.join(" · ") %></div>
+      </div>
     </div>
-    <div class="truncate text-[11.5px] text-muted"><span class="tabular sm:hidden" data-date-inline><%= l(date) %> · </span><%= [row.organizer_name.presence, row.format_line].compact.join(" · ") %></div>
   </td>
   <td class="r whitespace-nowrap"><span data-result><%= profile_position(row) %></span></td>
   <td class="hidden sm:table-cell text-muted"><%= row.commander || "–" %></td>

@@ -4061,3 +4061,34 @@
 .screen-tables [data-pairing-table] .pod-rows > li .text-xs {
   font-size: 16px;
 }
+
+/* Profile events: lighter rows; a win, top 4 or cut row gets a soft light of its metal from the left, and its
+   icon (as tall as the row) is gold, silver or bronze with a glow. Unlayered, so it wins over .ctable. */
+.pf-events tbody tr[data-event] td {
+  background-color: rgb(255 255 255 / 0.05);
+}
+
+.pf-events tbody tr[data-achievement="win"],
+.pf-events tbody tr[data-achievement="top4"],
+.pf-events tbody tr[data-achievement="cut"] {
+  background-image: linear-gradient(90deg, var(--pf-metal-tint), transparent 55%);
+}
+
+.pf-events tbody tr[data-achievement="win"] { --pf-metal-tint: rgb(242 201 76 / 0.2); }
+.pf-events tbody tr[data-achievement="top4"] { --pf-metal-tint: rgb(168 184 204 / 0.18); }
+.pf-events tbody tr[data-achievement="cut"] { --pf-metal-tint: rgb(214 140 82 / 0.18); }
+
+.pf-mark-win {
+  color: #f2c94c;
+  filter: drop-shadow(0 0 6px rgb(242 201 76 / 0.55));
+}
+
+.pf-mark-top4 {
+  color: #b9c6d6;
+  filter: drop-shadow(0 0 6px rgb(185 198 214 / 0.55));
+}
+
+.pf-mark-cut {
+  color: #d68c52;
+  filter: drop-shadow(0 0 6px rgb(214 140 82 / 0.5));
+}

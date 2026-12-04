@@ -82,17 +82,22 @@ module ProfilesHelper
     end
   end
 
-  # The small icon before an event's name: won it, 2nd to 4th, or another top cut (the band's achievements).
+  # The icon before an event's name, as tall as the row: won it (gold), 2nd to 4th (silver), or another top cut
+  # (bronze), the band's achievement icons with a soft glow.
   def profile_achievement_mark(row)
-    kind =
-      if row.position == 1 then :win
-      elsif row.position&.between?(2, 4) then :top4
-      elsif row.made_cut then :cut
-      end
+    kind = profile_achievement_kind(row)
     return unless kind
 
-    profile_achievement_icon(kind, "size-4 shrink-0 #{kind == :win ? 'text-ink' : 'text-muted'}",
-                             title: t("profiles.marks.#{kind}"), data: { achievement_mark: kind })
+    profile_achievement_icon(kind, "pf-mark pf-mark-#{kind} size-7 shrink-0", title: t("profiles.marks.#{kind}"),
+                                                                              data: { achievement_mark: kind })
+  end
+
+  # :win (1st), :top4 (2nd to 4th), :cut (another top cut) or nil.
+  def profile_achievement_kind(row)
+    if row.position == 1 then :win
+    elsif row.position&.between?(2, 4) then :top4
+    elsif row.made_cut then :cut
+    end
   end
 
   # Grey outlined "Top 4" after the event name when the player made the cut of a known size.

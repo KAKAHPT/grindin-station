@@ -37,6 +37,7 @@ class ProfilesHelperTest < ActionView::TestCase
       assert_equal kind, mark["data-achievement-mark"]
       assert_equal title, mark.at("title").text
       assert_equal PROFILE_ACHIEVEMENT_PATHS.fetch(kind.to_sym), mark.at("path")["d"]
+      assert_includes mark["class"].split, "pf-mark-#{kind}" # gold, silver or bronze
     end
     assert_nil profile_achievement_mark(row.new(12, false))
   end
