@@ -28,6 +28,35 @@
     <% end %>
   </div>
 
+  <%# Events per month: one dot per event in the 12 months up to the newest one, in the colour of its result. %>
+  <% months = profile_months(rows) %>
+  <div data-profile-months class="px-4 pt-3 <%= "hidden" if months.empty? %>"
+       data-names="<%= t("date.abbr_month_names").drop(1).to_json %>"
+       data-one="<%= t("profiles.monthly.total.one") %>" data-other="<%= t("profiles.monthly.total.other") %>">
+    <h2 class="mb-2 flex items-baseline justify-between gap-3 <%= label %>">
+      <span><%= t("profiles.monthly.title") %></span>
+      <span data-months-total class="normal-case tracking-normal font-medium"><%= t("profiles.monthly.total", count: months.sum { |_, events| events.size }) %></span>
+    </h2>
+    <div data-months-grid class="pf-months">
+      <% months.each do |month, events| %>
+        <div class="pf-month">
+          <div class="pf-month-dots">
+            <% events.each do |kind, name| %>
+              <i class="pf-dot pf-dot-<%= kind || "played" %>" title="<%= name %>"></i>
+            <% end %>
+          </div>
+          <span class="pf-month-name"><%= t("date.abbr_month_names")[month.month] %></span>
+        </div>
+      <% end %>
+    </div>
+    <p class="pf-months-legend">
+      <% { win: t("profiles.marks.win"), top4: t("profiles.marks.top4"), cut: t("profiles.marks.cut"),
+           played: t("profiles.monthly.other") }.each do |kind, text| %>
+        <span><i class="pf-dot pf-dot-<%= kind %>"></i><%= text %></span>
+      <% end %>
+    </p>
+  </div>
+
   <div class="px-4 pt-3 pb-3.5">
     <h2 class="mb-1.5 <%= label %>"><%= t("profiles.commanders") %></h2>
     <%# The most played commander as a wide band with its card art, the others as small round arts beside their

@@ -1681,6 +1681,12 @@ es:
       cut: "Top cut"
     commanders: "Comandantes más jugados"
     art_by: "Arte: %{artist}"
+    monthly:
+      title: "Torneos por mes"
+      total:
+        one: "%{count} torneo en 12 meses"
+        other: "%{count} torneos en 12 meses"
+      other: "Otro resultado"
     search_placeholder: "Busca eventos, organizadores, comandantes…"
     all_years: "Todos"
     all_seasons: "Todas las temporadas"

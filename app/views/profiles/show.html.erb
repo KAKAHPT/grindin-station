@@ -44,7 +44,7 @@
     <% end %>
   </div>
   <%# The band shows from day one, with zeros and dashes, so a new player sees what will fill in. %>
-  <%= render "profiles/summary", summary: @summary, commander_arts: @commander_arts %>
+  <%= render "profiles/summary", summary: @summary, commander_arts: @commander_arts, rows: @history %>
 </section>
 
 <% if @history.any? %>

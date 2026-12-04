@@ -132,24 +132,4 @@ module ProfilesHelper
     link_to url.sub(%r{\Ahttps?://}i, "").truncate(40), url, target: "_blank", rel: "noopener nofollow",
                                                              class: "text-ink underline-offset-2 hover:underline"
   end
-
-  # A commander's card art (partners side by side), or its initials when Scryfall has no card for the name.
-  def profile_commander_art(name, art, css)
-    unless art
-      return tag.span(profile_commander_initials(name), class: "#{css} pf-cmd-ini", aria: { hidden: true })
-    end
-
-    tag.span(class: css, title: art.credit, data: { commander_art: true }) do
-      safe_join(art.art_urls.map { |url| image_tag(url, alt: "", class: "pf-cmd-img", referrerpolicy: "no-referrer") })
-    end
-  end
-
-  def profile_commander_initials(name)
-    name.split(%r{[\s/+&,]+}).reject(&:empty?).map(&:chr).join.first(2).upcase
-  end
-
-  # { name => { urls:, title: } } for the profile script, which redraws the commanders after a filter.
-  def profile_commander_arts_json(arts)
-    arts.compact.transform_values { |art| { urls: art.art_urls, title: art.credit } }.to_json
-  end
 end

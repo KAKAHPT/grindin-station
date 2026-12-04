@@ -4198,3 +4198,56 @@
     padding: 12px;
   }
 }
+
+/* Profile "Events per month": one dot per event, stacked by month, in the colour of its result. */
+.pf-months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+}
+.pf-month {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.pf-month-dots {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 4px;
+  min-height: 12px;
+}
+.pf-month-name {
+  font-size: 10px;
+  color: var(--color-muted);
+  text-transform: capitalize;
+}
+.pf-dot {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  flex: none;
+}
+.pf-dot-played { background: rgb(255 255 255 / 0.22); }
+.pf-dot-win { background: #f2c94c; box-shadow: 0 0 7px rgb(242 201 76 / 0.65); }
+.pf-dot-top4 { background: #b9c6d6; box-shadow: 0 0 7px rgb(185 198 214 / 0.55); }
+.pf-dot-cut { background: #d68c52; box-shadow: 0 0 7px rgb(214 140 82 / 0.55); }
+.pf-months-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--color-muted);
+}
+.pf-months-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pf-months-legend .pf-dot {
+  width: 9px;
+  height: 9px;
+}

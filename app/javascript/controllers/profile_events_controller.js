@@ -160,6 +160,43 @@ export default class extends Controller {
     // cuts outside the top 4: a win or a top 4 is already counted beside it
     set("[data-ach=cuts]", rows.filter((row) => row.dataset.cut === "1" && !top4(row)).length);
     this.renderCommanders(rows);
+    this.renderMonths(rows);
+  }
+
+  // Same shape as profiles/_summary: one dot per event in the 12 months up to the newest matching one, best result
+  // on top of each month.
+  renderMonths(rows) {
+    const box = this.summary.querySelector("[data-profile-months]");
+    if (!box) return;
+    const dates = rows.map((row) => row.dataset.date).sort();
+    box.classList.toggle("hidden", dates.length === 0);
+    if (dates.length === 0) return;
+    const [lastYear, lastMonth] = dates.at(-1).split("-").map(Number);
+    const months = Array.from({ length: 12 }, (_, i) => {
+      const index = lastYear * 12 + (lastMonth - 1) - (11 - i);
+      return { year: Math.floor(index / 12), month: (index % 12) + 1, events: [] };
+    });
+    rows.forEach((row) => {
+      const [year, month] = row.dataset.date.split("-").map(Number);
+      const slot = months.find((m) => m.year === year && m.month === month);
+      if (slot) slot.events.push(row);
+    });
+    const rank = { "": 0, cut: 1, top4: 2, win: 3 };
+    const names = JSON.parse(box.dataset.names);
+    const total = months.reduce((n, m) => n + m.events.length, 0);
+    box.querySelector("[data-months-total]").textContent =
+      (total === 1 ? box.dataset.one : box.dataset.other).replace("%{count}", total);
+    box.querySelector("[data-months-grid]").replaceChildren(...months.map(({ month, events }) => {
+      const dots = element("div", "pf-month-dots");
+      events.sort((a, b) => rank[a.dataset.achievement] - rank[b.dataset.achievement]).forEach((row) => {
+        const dot = element("i", `pf-dot pf-dot-${row.dataset.achievement || "played"}`);
+        dot.title = row.dataset.name;
+        dots.append(dot);
+      });
+      const cell = element("div", "pf-month");
+      cell.append(dots, element("span", "pf-month-name", names[month - 1]));
+      return cell;
+    }));
   }
 
   // Same shape as profiles/_summary: the most played commander as a band with its art, the others as small round
