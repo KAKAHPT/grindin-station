@@ -1357,9 +1357,11 @@
   }
 }
 
-/* Public top-cut bracket (play/pairings/bracket): from 640 px the cards keep between 190 and 240 px, so long
-   names truncate inside them and a Top 40 row fits a wide monitor; under 640 px one stage shows at a time
-   (bracket_controller sets data-open) and cards take the width. */
+/* Public top-cut bracket (play/pairings/bracket): from 640 px a card is never wider than a card of the swiss
+   rounds' grid (two columns from 640 px, three from 1024 px, inside max-w-6xl), so the final and a short cut
+   look like the pods played during the swiss; a long row (Top 16, Top 40) shares the width, down to 190 px, and
+   long names truncate inside. Under 640 px one stage shows at a time (bracket_controller sets data-open) and
+   cards take the width, like the one-column grid. */
 @layer components {
   .bracket-cards > * {
     width: 100%;
@@ -1369,7 +1371,13 @@
     .bracket-cards > * {
       flex: 1 1 190px;
       min-width: 190px;
-      max-width: 240px;
+      max-width: min(calc((100% - 0.75rem) / 2), calc((72rem - 2rem - 0.75rem) / 2));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .bracket-cards > * {
+      max-width: min(calc((100% - 1.5rem) / 3), calc((72rem - 2rem - 1.5rem) / 3));
     }
   }
 
@@ -4599,6 +4607,34 @@
 
 [data-pairing-table] .pod-rows > li[data-winner] > span:first-child,
 [data-pairing-table] .pod-rows > li[data-winner] svg {
+  color: #86efac;
+}
+
+/* My table (play/tables/table): the seats and names on the lighter grey of the player profile's summary
+   ([data-profile-summary]), under the darker head, with clearer lines between the seats. */
+#my_table [data-table-card] {
+  background-color: color-mix(in srgb, var(--color-surface-raised) 90%, white);
+  border-color: var(--color-line-strong);
+}
+
+#my_table [data-table-card] [data-table-head] {
+  background-color: var(--pod-band, #262b31);
+}
+
+#my_table [data-table-card] > ol > li {
+  border-color: var(--color-line-strong);
+}
+
+/* My table (play/tables/table): the winner's row in the same soft green as on the pairing tables, with the green
+   edge on the left and the seat, trophy and "Winner" in green. */
+#my_table li[data-winner-row] {
+  background: rgb(74 222 128 / 0.14);
+  box-shadow: inset 3px 0 0 rgb(74 222 128 / 0.75);
+}
+
+#my_table li[data-winner-row] > span:first-child,
+#my_table li[data-winner-row] [data-winner],
+#my_table li[data-winner-row] [data-score] {
   color: #86efac;
 }
 

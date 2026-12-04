@@ -55,6 +55,24 @@ class TopCutBracketTest < ApplicationSystemTestCase
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 375
   end
 
+  test "the final of a Top 4 is as wide as a table of the swiss rounds, on a desktop and on a phone" do
+    final = top_four_final
+
+    visit play_pairings_path(final.slug, round: 1)
+    swiss = card_width("[data-pairings] article[data-pairing-table]")
+    visit play_pairings_path(final.slug)
+
+    assert_selector "[data-bracket-stage='2'] article[data-pairing-table]", count: 1
+    assert_in_delta swiss, card_width("[data-bracket] article[data-pairing-table]"), 1
+
+    use_phone_viewport(width: 375, height: 812)
+    visit play_pairings_path(final.slug, round: 1)
+    swiss = card_width("[data-pairings] article[data-pairing-table]")
+    visit play_pairings_path(final.slug)
+
+    assert_in_delta swiss, card_width("[data-bracket] article[data-pairing-table]"), 1
+  end
+
   private
 
   # Names whose box ends past the right edge of the card they are in (1 px of rounding allowed).
@@ -65,5 +83,22 @@ class TopCutBracketTest < ApplicationSystemTestCase
         .filter((el) => el.getBoundingClientRect().right > el.closest("[data-bracket-card]").getBoundingClientRect().right + 1)
         .map((el) => el.dataset.name)
     JS
+  end
+
+  # A 16-player tournament after one swiss round, its Top 4 final published.
+  def top_four_final
+    tournament = TournamentBuilder.build(players: 16, organizer: event_organizers(:standard_organizer),
+                                         state: :single_elimination)
+    tournament.update_columns(swiss_rounds_count: 1, top_cut_size: 4) # rubocop:disable Rails/SkipsModelValidations
+    tournament.rounds.create!(type: SwissRound, number: 1)
+    TournamentBuilder.play_round!(tournament, winners: (1..4).index_with(0))
+    final = tournament.rounds.create!(type: SingleEliminationRound, number: 2)
+    final.update!(published: true, started_at: 5.minutes.ago)
+    tournament
+  end
+
+  def card_width(selector)
+    find(selector, match: :first)
+    page.evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().width")
   end
 end

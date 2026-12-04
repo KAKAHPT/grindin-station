@@ -5,7 +5,7 @@
 <% one_v_one = event.one_v_one? %>
 <div id="my_table">
   <% if pod %>
-    <section class="p-4 rounded-2xl bg-surface border border-line shadow-raised">
+    <section data-table-card class="p-4 rounded-2xl bg-surface border border-line shadow-raised">
       <%# The head (round, clock, state, table) a shade lighter, so it reads at a glance. %>
       <div data-table-head class="-mx-4 -mt-4 rounded-t-2xl bg-line px-4 pt-4 pb-3">
         <div class="flex items-center justify-between gap-3">
@@ -38,7 +38,9 @@
         <% seatings.each do |seating| %>
           <% seated = seating.event_participant %>
           <% me = seated.id == participant.id %>
-          <%= tag.li data: { me: (true if me) }, class: ["py-2 flex items-center gap-3", ("font-semibold bg-accent/[0.08] -mx-4 px-4" if me)] do %>
+          <% won = winner&.event_participant_id == seated.id %>
+          <%= tag.li data: { me: (true if me), winner_row: (true if won) },
+                     class: ["py-2 flex items-center gap-3", ("-mx-4 px-4" if me || won), ("font-semibold bg-accent/[0.08]" if me)] do %>
             <% unless one_v_one %>
               <span class="min-w-[5.5rem] shrink-0 text-[11px] font-semibold uppercase tracking-wide <%= me ? "text-accent" : "text-muted" %>"><%= t("play.tables.seat") %> <%= tag.span seating.order, class: "font-display text-sm", data: { seat_number: (true if me) } %></span>
             <% end %>
@@ -49,7 +51,7 @@
                 <span class="block text-xs font-normal text-muted"><%= commander_text(seated) %></span>
               <% end %>
             </span>
-            <% if winner&.event_participant_id == seated.id %>
+            <% if won %>
               <% if one_v_one && (score = winner.score) %>
                 <span data-score class="font-display text-[15px] font-semibold text-accent"><%= score %></span>
               <% else %>

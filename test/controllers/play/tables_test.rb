@@ -127,6 +127,15 @@ module Play
       assert_select "[data-table-help] button[data-call-judge]"
     end
 
+    test "once the table is done, the winner's row is marked, as on the pairings page" do
+      Results::Apply.call(pod: @pod, type: "Win", winner: @seats[0])
+      sign_in(@me)
+      get play_me_path(@tournament.slug)
+
+      assert_select "#my_table li[data-winner-row]", count: 1, text: /#{@seats[0].name}.*Winner/m
+      assert_select "#my_table li[data-me][data-winner-row]", count: 0
+    end
+
     test "someone not in the event is redirected" do
       outsider = User.create!(name: "Outsider", email_address: "out-#{SecureRandom.hex(3)}@example.com",
                               password: "password123")
