@@ -32,6 +32,21 @@ class PlayerPathTest < ApplicationSystemTestCase
     assert_no_selector "turbo-frame#player_path h3", visible: :all
   end
 
+  test "on a small phone the four numbers each stay on one line" do
+    use_phone_viewport(width: 360, height: 780)
+    visit play_standings_path(@tournament.slug)
+    click_link @winner.name
+
+    within "dialog[data-player-path-dialog][open] [data-path-stats]" do
+      assert_selector "b", count: 4
+      lines = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll("[data-path-stats] b")].map((b) =>
+          Math.round(b.getBoundingClientRect().height / parseFloat(getComputedStyle(b).lineHeight)))
+      JS
+      assert_equal [1, 1, 1, 1], lines
+    end
+  end
+
   test "the × is a small light round button and opening the dialog does not ring it" do
     visit play_standings_path(@tournament.slug)
     click_link @winner.name

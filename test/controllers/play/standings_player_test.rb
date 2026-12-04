@@ -91,6 +91,23 @@ module Play
       assert_select "[data-path-round='2'] [data-path-result=eliminated]"
     end
 
+    test "a player who missed the cut has no cut round in their path, not a bye" do
+      @tournament.update_columns(top_cut_size: 4) # rubocop:disable Rails/SkipsModelValidations
+      final = @tournament.rounds.create!(type: SingleEliminationRound, number: 2)
+      final.update!(published: true, started_at: 1.hour.ago)
+      seated = final.pods.flat_map(&:seatings).map(&:event_participant_id)
+      out = @tournament.event_participants.where.not(id: seated).first
+      Eliminated.find_or_create_by!(round: final, event_participant: out)
+      final.update!(finished_at: Time.current)
+      @tournament.update_columns(state: Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
+
+      get play_standing_player_path(@tournament.slug, out)
+      assert_response :success
+      assert_select "[data-path-round='1']"
+      assert_select "[data-path-round='2']", 0
+      assert_select "[data-path-result=bye]", 0
+    end
+
     test "an unknown player, or one of another event, answers 404" do
       @tournament.update!(state: :finished)
       other = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))

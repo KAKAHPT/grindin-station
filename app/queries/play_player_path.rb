@@ -19,7 +19,7 @@ class PlayPlayerPath
     rounds.filter_map do |round|
       pod = round.pods.find { |p| p.seatings.any? { |s| s.event_participant_id == @participant.id } }
       result = round.results.find { |r| r.event_participant_id == @participant.id }
-      step(round, pod, result) if pod || result
+      step(round, pod, result) if played?(pod, result)
     end
   end
 
@@ -28,6 +28,14 @@ class PlayPlayerPath
   def rounds
     @event.rounds.finished.order(:number)
       .preload(:results, pods: { seatings: { event_participant: { player: :user } } }).to_a
+  end
+
+  # A table or a result, except the Eliminated with no table that missing the cut leaves in the first cut round:
+  # not a game, so no step (it would read as a bye).
+  def played?(pod, result)
+    return true if pod
+
+    result.present? && !result.is_a?(Eliminated)
   end
 
   def step(round, pod, result)
