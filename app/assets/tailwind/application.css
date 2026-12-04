@@ -5036,3 +5036,12 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   /* No tab sits on the page any more: its top corners round like the others. */
   body:has(.tabs-drawer-bar) .tab-page { border-radius: 12px; }
 }
+
+/* Player path numbers stay on one line (a W-L-D like 2-0-2 broke at its dashes on phones): less side padding,
+   and a size down on the narrowest screens. */
+[data-player-path] .path-stats > div { padding-inline: 4px; }
+[data-player-path] .path-stats b { white-space: nowrap; }
+
+@media (max-width: 380px) {
+  [data-player-path] .path-stats b { font-size: 1.05rem; }
+}
