@@ -59,16 +59,7 @@
               <% if step.pod %>
                 <span class="text-muted">· <%= t("play.tables.table") %> <%= step.pod.number %><% if step.seat && !@player.event.one_v_one? %> · <%= t("play.path.seat", seat: step.seat) %><% end %></span>
               <% end %>
-              <%# A won, lost or drawn round shows a face (happy, sad, straight) in the result's colour; the word stays for screen readers. %>
-              <% mouth = { "win" => "M8 14.5c1 1.3 2.4 2 4 2s3-.7 4-2", "loss" => "M8 16.5c1-1.3 2.4-2 4-2s3 .7 4 2", "draw" => "M8.5 15.5h7" }[dot_kind] %>
-              <span class="ms-auto text-[11px] font-semibold uppercase tracking-wide <%= word_classes %>" data-path-result="<%= step.result %>">
-                <% if mouth %>
-                  <svg aria-hidden="true" data-path-face="<%= dot_kind %>" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" class="block"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/><path d="<%= mouth %>"/></svg>
-                  <span class="sr-only"><%= t("play.path.results.#{step.result}") %></span>
-                <% else %>
-                  <%= t("play.path.results.#{step.result}") %>
-                <% end %>
-              </span>
+              <span class="ms-auto text-[11px] font-semibold uppercase tracking-wide <%= word_classes %>" data-path-result="<%= step.result %>"><%= t("play.path.results.#{step.result}") %></span>
             </div>
             <% beaten_by = (step.others.find { |s| s.event_participant_id == step.winner } if step.result.in?(%w[loss eliminated])) %>
             <% if beaten_by %>
