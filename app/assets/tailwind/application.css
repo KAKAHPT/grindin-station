@@ -4234,20 +4234,3 @@
 .pf-dot-win { background: #f2c94c; box-shadow: 0 0 7px rgb(242 201 76 / 0.65); }
 .pf-dot-top4 { background: #b9c6d6; box-shadow: 0 0 7px rgb(185 198 214 / 0.55); }
 .pf-dot-cut { background: #d68c52; box-shadow: 0 0 7px rgb(214 140 82 / 0.55); }
-.pf-months-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-top: 10px;
-  font-size: 11px;
-  color: var(--color-muted);
-}
-.pf-months-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.pf-months-legend .pf-dot {
-  width: 9px;
-  height: 9px;
-}

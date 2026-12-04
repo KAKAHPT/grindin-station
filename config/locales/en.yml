@@ -1686,7 +1686,6 @@ en:
       total:
         one: "%{count} event in 12 months"
         other: "%{count} events in 12 months"
-      other: "Other result"
     search_placeholder: "Search events, organizers, commanders…"
     all_years: "All"
     all_seasons: "All seasons"
