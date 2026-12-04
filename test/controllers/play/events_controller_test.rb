@@ -132,7 +132,7 @@ module Play
         assert_select "input[type=checkbox][name='event_participant[accepted_terms]'][required]"
         assert_select "button", text: "Join waiting list"
       end
-      assert_select "button", text: "Cancel registration", count: 0
+      assert_select "button", text: "Drop", count: 0
 
       post tournament_event_participants_path(@tournament), params: { event_participant: { accepted_terms: "1" } }
       follow_redirect!
@@ -193,7 +193,7 @@ module Play
         end
         assert_select "form[action=?]", tournament_event_participant_path(@tournament, me) do
           assert_select "input[name=_method][value=delete]"
-          assert_select "button[data-turbo-confirm]", text: "Cancel registration"
+          assert_select "button[data-drop-confirm]", text: "Drop"
         end
       end
       (@enrolled - [me]).each { |participant| assert_not_includes response.body, participant.name }
@@ -230,7 +230,7 @@ module Play
       get play_event_path(@tournament.slug)
 
       assert_select "[data-you] [data-you-state]", text: "Waiting list #1"
-      assert_select "button", text: "Cancel registration"
+      assert_select "button", text: "Drop"
       assert_select "nav[data-play-nav] a", text: "My table", count: 0
       assert_select "[data-play-header-nav] a", text: "My table", count: 0
     end
