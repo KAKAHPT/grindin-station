@@ -11,5 +11,6 @@ class ProfilesController < ApplicationController
 
     @history = Profiles::History.call(user: @user)
     @summary = Profiles::Summary.call(@history)
+    @commander_arts = CommanderArt.for(@history.filter_map(&:commander))
   end
 end

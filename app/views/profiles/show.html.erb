@@ -44,13 +44,13 @@
     <% end %>
   </div>
   <%# The band shows from day one, with zeros and dashes, so a new player sees what will fill in. %>
-  <%= render "profiles/summary", summary: @summary %>
+  <%= render "profiles/summary", summary: @summary, commander_arts: @commander_arts, rows: @history %>
 </section>
 
 <% if @history.any? %>
   <%= render "profiles/toolbar", rows: @history %>
   <section class="card overflow-hidden">
-    <table data-profile-events class="ctable" data-profile-events-target="table">
+    <table data-profile-events class="ctable pf-events" data-profile-events-target="table">
       <thead>
         <tr>
           <th data-sort="date" aria-sort="descending" class="hidden sm:table-cell cursor-pointer text-ink" tabindex="0" data-profile-events-target="header" data-action="click->profile-events#sort keydown->profile-events#sort"><%= t("profiles.columns.date") %></th>

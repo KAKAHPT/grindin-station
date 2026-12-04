@@ -4061,3 +4061,181 @@
 .screen-tables [data-pairing-table] .pod-rows > li .text-xs {
   font-size: 16px;
 }
+
+/* Profile events: lighter rows; a win, top 4 or cut row gets a soft light of its metal from the left, and its
+   icon (as tall as the row) is gold, silver or bronze with a glow. Unlayered, so it wins over .ctable. */
+.pf-events tbody tr[data-event] td {
+  background-color: rgb(255 255 255 / 0.05);
+}
+
+.pf-events tbody tr[data-achievement="win"],
+.pf-events tbody tr[data-achievement="top4"],
+.pf-events tbody tr[data-achievement="cut"] {
+  background-image: linear-gradient(90deg, var(--pf-metal-tint), transparent 55%);
+}
+
+.pf-events tbody tr[data-achievement="win"] { --pf-metal-tint: rgb(242 201 76 / 0.2); }
+.pf-events tbody tr[data-achievement="top4"] { --pf-metal-tint: rgb(168 184 204 / 0.18); }
+.pf-events tbody tr[data-achievement="cut"] { --pf-metal-tint: rgb(214 140 82 / 0.18); }
+
+.pf-mark-win {
+  color: #f2c94c;
+  filter: drop-shadow(0 0 6px rgb(242 201 76 / 0.55));
+}
+
+.pf-mark-top4 {
+  color: #b9c6d6;
+  filter: drop-shadow(0 0 6px rgb(185 198 214 / 0.55));
+}
+
+.pf-mark-cut {
+  color: #d68c52;
+  filter: drop-shadow(0 0 6px rgb(214 140 82 / 0.5));
+}
+
+/* The "+" detail under an event: lighter than the rows, its seat boxes and round chips lighter too. */
+.pf-events tbody tr[data-event-detail] td {
+  background-color: rgb(255 255 255 / 0.17);
+}
+
+.pf-events .pf-detail .bg-surface-raised {
+  background-color: rgb(255 255 255 / 0.16);
+}
+
+/* Profile "Most played commanders": the top one as a band with its card art on the right fading into the band,
+   the others as small round arts beside their names. */
+.pf-cmd-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 84px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+}
+.pf-cmd-main .pf-cmd-arts {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 64%;
+  display: flex;
+}
+.pf-cmd-main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--color-surface) 36%, rgb(0 0 0 / 0) 80%);
+  pointer-events: none;
+}
+.pf-cmd-main .pf-cmd-ini {
+  font-size: 22px;
+  opacity: 0.6;
+}
+.pf-cmd-cap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  max-width: 60%;
+  padding: 0 16px;
+}
+.pf-cmd-img {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+.pf-cmd-rest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 10px;
+}
+.pf-cmd-rest:empty {
+  display: none;
+}
+.pf-cmd-ava {
+  display: flex;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--color-line-strong);
+}
+.pf-cmd-ini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--color-muted);
+  font: 600 11px var(--font-display);
+}
+
+/* Profile achievements (wins, top 4, other cuts): one tile each in the metal of the event-row marks. */
+.pf-ach {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--pf-metal) 40%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--pf-metal) 22%, transparent), rgb(255 255 255 / 0.03) 75%);
+}
+.pf-ach-win { --pf-metal: #f2c94c; }
+.pf-ach-top4 { --pf-metal: #b9c6d6; }
+.pf-ach-cut { --pf-metal: #d68c52; }
+@media (max-width: 639px) {
+  .pf-ach {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+  }
+}
+
+/* Profile "Events per month": one dot per event, stacked by month, in the colour of its result. */
+.pf-months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+}
+.pf-month {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.pf-month-dots {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 4px;
+  min-height: 12px;
+}
+.pf-month-name {
+  font-size: 10px;
+  color: var(--color-muted);
+  text-transform: capitalize;
+}
+.pf-dot {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  flex: none;
+}
+.pf-dot-played { background: rgb(255 255 255 / 0.22); }
+.pf-dot-win { background: #f2c94c; box-shadow: 0 0 7px rgb(242 201 76 / 0.65); }
+.pf-dot-top4 { background: #b9c6d6; box-shadow: 0 0 7px rgb(185 198 214 / 0.55); }
+.pf-dot-cut { background: #d68c52; box-shadow: 0 0 7px rgb(214 140 82 / 0.55); }
+
+/* The profile band (stats, achievements, months, commanders) a little lighter than the cards. */
+[data-profile-summary] {
+  background-color: color-mix(in srgb, var(--color-surface-raised) 90%, white);
+}

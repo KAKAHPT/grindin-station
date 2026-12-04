@@ -160,29 +160,76 @@ export default class extends Controller {
     // cuts outside the top 4: a win or a top 4 is already counted beside it
     set("[data-ach=cuts]", rows.filter((row) => row.dataset.cut === "1" && !top4(row)).length);
     this.renderCommanders(rows);
+    this.renderMonths(rows);
   }
 
+  // Same shape as profiles/_summary: one dot per event in the 12 months up to the newest matching one, best result
+  // on top of each month.
+  renderMonths(rows) {
+    const box = this.summary.querySelector("[data-profile-months]");
+    if (!box) return;
+    const dates = rows.map((row) => row.dataset.date).sort();
+    box.classList.toggle("hidden", dates.length === 0);
+    if (dates.length === 0) return;
+    const [lastYear, lastMonth] = dates.at(-1).split("-").map(Number);
+    const months = Array.from({ length: 12 }, (_, i) => {
+      const index = lastYear * 12 + (lastMonth - 1) - (11 - i);
+      return { year: Math.floor(index / 12), month: (index % 12) + 1, events: [] };
+    });
+    rows.forEach((row) => {
+      const [year, month] = row.dataset.date.split("-").map(Number);
+      const slot = months.find((m) => m.year === year && m.month === month);
+      if (slot) slot.events.push(row);
+    });
+    const rank = { "": 0, cut: 1, top4: 2, win: 3 };
+    const names = JSON.parse(box.dataset.names);
+    const total = months.reduce((n, m) => n + m.events.length, 0);
+    box.querySelector("[data-months-total]").textContent =
+      (total === 1 ? box.dataset.one : box.dataset.other).replace("%{count}", total);
+    box.querySelector("[data-months-grid]").replaceChildren(...months.map(({ month, events }) => {
+      const dots = element("div", "pf-month-dots");
+      events.sort((a, b) => rank[a.dataset.achievement] - rank[b.dataset.achievement]).forEach((row) => {
+        const dot = element("i", `pf-dot pf-dot-${row.dataset.achievement || "played"}`);
+        dot.title = row.dataset.name;
+        dots.append(dot);
+      });
+      const cell = element("div", "pf-month");
+      cell.append(dots, element("span", "pf-month-name", names[month - 1]));
+      return cell;
+    }));
+  }
+
+  // Same shape as profiles/_summary: the most played commander as a band with its art, the others as small round
+  // arts. Arts come from the band's data-arts ({ name: { urls, title } }); a name without one shows initials.
   renderCommanders(rows) {
     const tally = new Map();
     rows.forEach(({ dataset: { commander } }) => {
       if (commander) tally.set(commander, (tally.get(commander) || 0) + 1);
     });
-    const top = [...tally].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0)).slice(0, 4);
-    const items = top.map(([name, count]) => {
-      const share = Math.round((count * 100) / rows.length);
-      const li = element("li", "grid grid-cols-[1fr_auto] items-center gap-x-2.5 text-[12.5px]");
-      li.append(element("b", "font-display text-xs font-semibold text-ink truncate", name),
-        element("span", "text-[11.5px] text-muted tabular", `${count} · ${share}%`));
-      const bar = element("span", "col-span-full h-[3px] rounded-sm bg-line");
-      const fill = element("i", "block h-full rounded-sm bg-muted");
-      fill.style.width = `${share}%`;
-      bar.setAttribute("aria-hidden", "true");
-      bar.append(fill);
-      li.append(bar);
-      return li;
+    const top = [...tally].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0)).slice(0, 6);
+    const box = this.summary.querySelector("[data-commanders]");
+    const arts = JSON.parse(box.dataset.arts || "{}");
+    const line = (count) => `${count} · ${Math.round((count * 100) / rows.length)}%`;
+    if (top.length === 0) {
+      box.replaceChildren(element("p", "text-[11.5px] text-muted", "–"));
+      return;
+    }
+    const [[name, count], ...rest] = top;
+    const main = element("div", "pf-cmd-main");
+    main.dataset.commanderMain = "";
+    const cap = element("div", "pf-cmd-cap");
+    cap.append(element("b", "font-display text-base font-bold text-ink truncate", name),
+      element("span", "text-xs text-muted tabular", line(count)));
+    main.append(commanderArt(name, arts[name], "pf-cmd-arts"), cap);
+    const list = element("ul", "pf-cmd-rest");
+    rest.forEach(([other, times]) => {
+      const li = element("li", "flex items-center gap-2 min-w-0");
+      li.append(commanderArt(other, arts[other], "pf-cmd-ava"),
+        element("b", "font-display text-xs font-semibold text-ink truncate", other),
+        element("span", "text-[11.5px] text-muted tabular whitespace-nowrap", line(times)));
+      list.append(li);
     });
-    if (items.length === 0) items.push(element("li", "text-[11.5px] text-muted", "–"));
-    this.summary.querySelector("[data-commanders]").replaceChildren(...items);
+    box.replaceChildren(main, list);
   }
 }
 
@@ -195,4 +242,25 @@ function element(tag, className, text) {
   node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
+}
+
+// A commander's card art (partners side by side) or its initials, like ProfilesHelper#profile_commander_art.
+function commanderArt(name, art, className) {
+  if (!art) {
+    const initials = name.split(/[\s/+&,]+/).filter(Boolean).map((word) => word[0]).join("").slice(0, 2).toUpperCase();
+    const span = element("span", `${className} pf-cmd-ini`, initials);
+    span.setAttribute("aria-hidden", "true");
+    return span;
+  }
+  const span = element("span", className);
+  span.title = art.title;
+  span.dataset.commanderArt = "";
+  art.urls.forEach((url) => {
+    const img = element("img", "pf-cmd-img");
+    img.src = url;
+    img.alt = "";
+    img.referrerPolicy = "no-referrer";
+    span.append(img);
+  });
+  return span;
 }

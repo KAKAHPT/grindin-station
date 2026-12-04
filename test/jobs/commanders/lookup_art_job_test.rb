@@ -1,0 +1,38 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+module Commanders
+  class LookupArtJobTest < ActiveJob::TestCase
+    def stub_search(status:, body:)
+      stub_request(:get, %r{api.scryfall.com/cards/search}).to_return(status: status, body: body.to_json)
+    end
+
+    test "keeps the art found, under the typed name" do
+      stub_search(status: 200, body: { data: [{ name: "Sisay, Weatherlight Captain", artist: "Anna Steinbauer",
+                                                image_uris: { art_crop: "https://img/sisay.jpg" } }] })
+
+      LookupArtJob.perform_now("Sisay")
+
+      art = CommanderArt.find_by!(name_key: "sisay")
+      assert_equal ["https://img/sisay.jpg"], art.art_urls
+      assert_equal ["Sisay, Weatherlight Captain"], art.card_names
+    end
+
+    test "keeps a name not found, so it is not asked again every visit" do
+      stub_search(status: 404, body: { object: "error" })
+
+      LookupArtJob.perform_now("Blue Farm")
+
+      assert_not CommanderArt.find_by!(name_key: "blue farm").found?
+    end
+
+    test "does nothing for a name already known" do
+      CommanderArt.create!(name_key: "sisay", art_urls: ["https://img/sisay.jpg"], looked_up_at: Time.current)
+
+      LookupArtJob.perform_now("Sisay")
+
+      assert_not_requested :get, /api.scryfall.com/
+    end
+  end
+end

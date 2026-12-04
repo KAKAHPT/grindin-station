@@ -45,11 +45,12 @@ module Profiles
       assert_nil Summary.call([row(wins: 0, losses: 0, draws: 0)]).win_rate
     end
 
-    test "commanders: top 4 by count, then name A-Z, without nil" do
-      names = ["Tymna", "Kinnan", "Kinnan", "Rograkh", "Rograkh", "Blue Farm", "Atraxa", nil, nil, nil]
+    test "commanders: top 6 by count, then name A-Z, without nil" do
+      names = ["Tymna", "Kinnan", "Kinnan", "Rograkh", "Rograkh", "Blue Farm", "Atraxa", "Sisay", "Tivit", nil, nil]
       rows = names.map { |name| row(commander: name) }
 
-      assert_equal [["Kinnan", 2], ["Rograkh", 2], ["Atraxa", 1], ["Blue Farm", 1]], Summary.call(rows).commanders
+      assert_equal [["Kinnan", 2], ["Rograkh", 2], ["Atraxa", 1], ["Blue Farm", 1], ["Sisay", 1], ["Tivit", 1]],
+                   Summary.call(rows).commanders
     end
 
     private

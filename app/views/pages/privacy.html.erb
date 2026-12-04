@@ -29,7 +29,7 @@
 
   <h2 class="<%= heading %>"><%= t("privacy.recipients_title") %></h2>
   <ul class="<%= list %>">
-    <% %w[hosting email oauth fonts nominatim backups organisers].each do |key| %>
+    <% %w[hosting email oauth fonts scryfall nominatim backups organisers].each do |key| %>
       <li><%= t("privacy.recipients.#{key}") %></li>
     <% end %>
   </ul>
