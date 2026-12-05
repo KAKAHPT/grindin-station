@@ -5185,10 +5185,11 @@ input[type="search"]::-webkit-search-cancel-button:hover {
     width: min(300px, 82vw);
     height: 100dvh;
     overflow-y: auto;
-    border-right: 1px solid var(--color-line-strong);
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
+    border-right: 1px solid rgb(255 255 255 / 0.12);
+    /* A lighter grey that lets the page show through, softly blurred (owner, 2026-12-05). */
+    background: rgb(56 62 70 / 0.48);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
     box-shadow: 24px 0 60px -20px rgb(0 0 0 / 0.8);
     transform: translateX(-102%);
     visibility: hidden;
@@ -5267,7 +5268,7 @@ input[type="search"]::-webkit-search-cancel-button:hover {
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: rgb(5 6 8 / 0.55);
+    background: rgb(5 6 8 / 0.3);
   }
 
   .tabs-drawer:not([data-open="true"]) + .tabs-drawer-shade { display: none; }
