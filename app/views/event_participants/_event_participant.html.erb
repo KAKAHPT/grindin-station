@@ -1,5 +1,7 @@
 <% pad = local_assigns.fetch(:pad, "px-3") %>
 <% you = local_assigns[:me_id].present? && event_participant.id == me_id %>
+<% details = local_assigns[:details] %>
+<% detail_id = dom_id(event_participant, :standing_detail) %>
 <tr
   id="<%= dom_id(event_participant) %>"
   <% if you %>data-me<% end %>
@@ -54,7 +56,7 @@
     <td class="<%= pad %> py-0.5 tabular text-right"><%= win_rate_label(event_participant.win_rate) %></td>
   <% else %>
     <td class="<%= pad %> py-0.5 tabular text-right"><%= win_rate_label(event_participant.win_rate) %></td>
-    <td class="<%= pad %> py-0.5 tabular text-right">
+    <td class="<%= local_assigns[:wide_only] if details %> <%= pad %> py-0.5 tabular text-right">
       <%= number_to_percentage(columns[:owr] * 100, precision: 1) %>
     </td>
     <% if local_assigns[:show_beaten] %>
@@ -62,6 +64,15 @@
     <% end %>
     <% if local_assigns[:show_unique] %>
       <td class="<%= local_assigns[:wide_only] %> <%= pad %> py-0.5 tabular text-right"><%= columns[:unique] %></td>
+    <% end %>
+    <% if details %>
+      <%# Narrow column only: the "+" opens the row below with OWP and W-L-D, as on the profile. %>
+      <td class="@lg:hidden px-1 py-0.5 text-right">
+        <button type="button" data-standing-more data-action="row-expander#toggle" aria-controls="<%= detail_id %>" aria-expanded="false" title="<%= t("profiles.details") %>"
+                class="inline-flex size-[22px] items-center justify-center rounded-[5px] border border-line-strong text-muted font-display text-[13px] font-bold leading-none hover:text-ink aria-expanded:bg-ink aria-expanded:text-ground aria-expanded:border-ink">
+          <span data-sign aria-hidden="true">+</span><span class="sr-only"><%= t("profiles.details") %></span>
+        </button>
+      </td>
     <% end %>
   <% end %>
   <% if event_participant.event.one_v_one? %>
@@ -88,3 +99,34 @@
     <div class="tooltip-arrow" data-popper-arrow="true"></div>
   </div>
 </tr>
+<% if details %>
+  <% k = "text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted" %>
+  <% val = "mt-0.5 font-display text-base font-bold text-ink tabular" %>
+  <tr data-standing-detail id="<%= detail_id %>" class="@lg:hidden" hidden>
+    <%# Exactly the columns a phone shows (Rank, movement, Player, Pts, Win %, +): a wider span adds empty columns. %>
+    <td colspan="6" class="p-0">
+      <div class="flex flex-wrap gap-x-8 gap-y-2 px-4 py-2.5">
+        <div>
+          <div class="<%= k %>"><%= t("standings.columns.owr") %></div>
+          <div class="<%= val %>"><%= number_to_percentage(columns[:owr] * 100, precision: 1) %></div>
+        </div>
+        <div>
+          <div class="<%= k %>"><%= t("standings.columns.wld") %></div>
+          <div class="<%= val %>"><%= [event_participant.number_of_wins, event_participant.number_of_losses, event_participant.number_of_draws].join("-") %></div>
+        </div>
+        <% if local_assigns[:show_beaten] %>
+          <div>
+            <div class="<%= k %>"><%= t("standings.columns.beaten") %></div>
+            <div class="<%= val %>"><%= columns[:beaten] %></div>
+          </div>
+        <% end %>
+        <% if local_assigns[:show_unique] %>
+          <div>
+            <div class="<%= k %>"><%= t("standings.columns.unique") %></div>
+            <div class="<%= val %>"><%= columns[:unique] %></div>
+          </div>
+        <% end %>
+      </div>
+    </td>
+  </tr>
+<% end %>

@@ -77,7 +77,8 @@
   <div class="<%= @standings_in_modal ? "-m-4 md:-m-5 overflow-x-auto" : "rounded-xl bg-surface border border-line shadow-card overflow-clip" %>"<% unless @standings_in_modal %> data-standings-card<% end %>>
   <%# In the narrow play column (a container) Beaten and Unique (1v1: GW% and OGW%) show only from 32rem up; the
       modal shows all. Below 32rem a cEDH table has fixed column widths and the name gives way (cut with an ellipsis),
-      so Rank, Player, Pts, Win % and OWP always fit a phone without sideways scroll (owner, 2026-12-05). %>
+      so Rank, Player, Pts and Win % always fit a phone without sideways scroll; OWP (and W-L-D, Beaten, Unique) open under
+      a row's "+", as on the profile (owner, 2026-12-05). %>
   <% wide_only = @standings_in_modal ? "" : "hidden @lg:table-cell" %>
   <% pad = @standings_in_modal ? "px-3" : "px-2 @lg:px-3" %>
   <% fixed = !@standings_in_modal && !one_v_one %>
@@ -107,7 +108,7 @@
           <th scope="col" class="<%= pad %> py-2 whitespace-nowrap text-right"><%= t("standings.columns.win_rate") %></th>
         <% else %>
           <th scope="col" class="<%= width.("w-16") %> <%= pad %> py-2 whitespace-nowrap text-right"><%= t("standings.columns.win_rate") %></th>
-          <th scope="col" class="<%= width.("w-[4.25rem]") %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-owr">
+          <th scope="col" class="<%= wide_only if fixed %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-owr">
             <%= t("standings.columns.owr") %>
           </th>
           <% if show_beaten %>
@@ -120,6 +121,9 @@
               <%= t("standings.columns.unique") %>
             </th>
           <% end %>
+        <% end %>
+        <% if fixed %>
+          <th scope="col" class="w-9 @lg:hidden px-1 py-2"><span class="sr-only"><%= t("profiles.details") %></span></th>
         <% end %>
         <%# W-L-D only in 1v1; a multiplayer table leaves it out (owner, 2026-12-05). %>
         <% if one_v_one %>
@@ -227,9 +231,9 @@
         <% end %>
       </tr>
     </thead>
-    <tbody id="<%= dom_id(@tournament, :event_participants) %>" class="divide-y divide-line/60">
+    <tbody id="<%= dom_id(@tournament, :event_participants) %>" class="divide-y divide-line/60" <% if fixed %>data-controller="row-expander"<% end %>>
       <!-- TODO updated by turbo stream -->
-      <%= render partial: "event_participants/event_participant", collection: rows, locals: { wide_only: wide_only, pad: pad, final: ranked && @tournament.finished?, path_dialog: ranked && path_dialog, me_id: me_id, show_beaten: show_beaten, show_unique: show_unique, avatars: avatars, rank_offset: rank_offset, places: places, decklists: decklists } %>
+      <%= render partial: "event_participants/event_participant", collection: rows, locals: { wide_only: wide_only, pad: pad, final: ranked && @tournament.finished?, path_dialog: ranked && path_dialog, me_id: me_id, show_beaten: show_beaten, show_unique: show_unique, details: fixed, avatars: avatars, rank_offset: rank_offset, places: places, decklists: decklists } %>
     </tbody>
   </table>
   </div>

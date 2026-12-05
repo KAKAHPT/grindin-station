@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # The public event page on a 375 px phone: one header card, no list of players, the player saves a decklist.
-class PlayEventPhoneTest < ApplicationSystemTestCase
+class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   setup do
     @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                           state: :registration_open)
@@ -64,16 +64,12 @@ class PlayEventPhoneTest < ApplicationSystemTestCase
 
   # Tournament standings on a phone: Rank, Player, Pts, Win % and OWP fit the card, with no sideways scroll even
   # for a long name with the You chip (W-L-D shows from wider screens on; owner, 2026-12-05).
-  test "the standings fit a phone: OWP instead of W-L-D and no sideways scroll" do
-    @me.player.user.update!(name: "Maximiliano Bartolomeu Vasconcelos")
-    @tournament.update_column(:state, :swiss) # rubocop:disable Rails/SkipsModelValidations
-    use_phone_viewport(width: 375, height: 812)
-    sign_in_as(@me.player.user)
-    visit play_standings_path(@tournament.slug)
+  test "the standings fit a phone: no OWP or W-L-D columns, names keep their room, no sideways scroll" do
+    open_standings_on_a_phone
 
     within("[data-standings-card] thead") do
-      assert_selector "th", text: "OWP", visible: :visible
-      assert_no_selector "th", text: "W-L-D", visible: :visible
+      assert_no_selector "th", text: "OWP", visible: :visible
+      assert_no_selector "th", text: I18n.t("standings.columns.wld"), visible: :visible
     end
     assert_selector "tr[data-me] [data-you]", visible: :visible
     fits = page.evaluate_script(<<~JS)
@@ -81,10 +77,32 @@ class PlayEventPhoneTest < ApplicationSystemTestCase
         const scroller = document.querySelector("[data-standings-card] .overflow-x-auto");
         const card = document.querySelector("[data-standings-card]").getBoundingClientRect();
         const you = document.querySelector("tr[data-me] [data-you]").getBoundingClientRect();
-        return [scroller.scrollWidth <= scroller.clientWidth, you.right <= card.right];
+        const name = document.querySelector("tr[data-me] [data-you]").previousElementSibling.getBoundingClientRect();
+        return [scroller.scrollWidth <= scroller.clientWidth, you.right <= card.right, name.width >= 80];
       })()
     JS
-    assert_equal [true, true], fits
+    assert_equal [true, true, true], fits
+  end
+
+  test "on a phone a row's + opens OWP and W-L-D under it, without adding empty columns" do
+    open_standings_on_a_phone
+    detail = "tr[data-standing-detail]"
+    assert_no_selector detail, visible: :visible
+
+    find("tr[data-me] [data-standing-more]").click
+    opened = find(detail, visible: :visible)
+    assert_includes opened.text, "OWP"
+    assert_includes opened.text, I18n.t("standings.columns.wld")
+    edge_gap = page.evaluate_script(<<~JS)
+      (() => {
+        const more = document.querySelector("tr[data-me] [data-standing-more]").getBoundingClientRect();
+        return document.querySelector("[data-standings-card]").getBoundingClientRect().right - more.right;
+      })()
+    JS
+    assert_operator edge_gap, :<=, 20, "the open detail row adds no empty columns: the + stays at the card's right edge"
+
+    find("tr[data-me] [data-standing-more]").click
+    assert_no_selector detail, visible: :visible
   end
 
   test "Drop asks in a dialog first: keeping the place closes it, Drop leaves the event" do
@@ -110,5 +128,15 @@ class PlayEventPhoneTest < ApplicationSystemTestCase
     within("[data-drop-dialog]") { click_button "Drop" }
     assert_no_selector "[data-you]"
     assert_not EventParticipant.exists?(@me.id)
+  end
+
+  private
+
+  def open_standings_on_a_phone
+    @me.player.user.update!(name: "Maximiliano Bartolomeu Vasconcelos")
+    @tournament.update_column(:state, :swiss) # rubocop:disable Rails/SkipsModelValidations
+    use_phone_viewport(width: 375, height: 812)
+    sign_in_as(@me.player.user)
+    visit play_standings_path(@tournament.slug)
   end
 end

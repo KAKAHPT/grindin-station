@@ -16,7 +16,7 @@ module Play
 
       assert_response :success
       assert_select "[data-event-header] h1", text: "#{@tournament.name} · Standings"
-      assert_select "tbody tr", 8
+      assert_select "tbody tr:not([data-standing-detail])", 8
       assert_select "th", text: "Seats", count: 0
       assert_select "tbody span[role=img]", count: 0
       assert_select "tr[data-me]", count: 0
@@ -31,11 +31,11 @@ module Play
       get play_standings_path(@tournament.slug, q: target.name.swapcase)
 
       assert_select "[data-standings-search] input[name=q][value=?]", target.name.swapcase
-      assert_select "tbody tr", 1
+      assert_select "tbody tr:not([data-standing-detail])", 1
       assert_select "tbody tr##{ActionView::RecordIdentifier.dom_id(target)} th:first-child", text: "6"
 
       get play_standings_path(@tournament.slug, q: "zzz-nobody")
-      assert_select "tbody tr", 0
+      assert_select "tbody tr:not([data-standing-detail])", 0
       assert_select "[data-standings-no-match]"
     end
 
@@ -54,7 +54,7 @@ module Play
     test "the organizer modal has no Seats column either" do
       get tournament_event_participants_path(@tournament), headers: { "Turbo-Frame" => "modal" }
 
-      assert_select "tbody tr", 8
+      assert_select "tbody tr:not([data-standing-detail])", 8
       assert_select "th", text: "Seats", count: 0
       assert_select "tbody span[role=img]", count: 0
       assert_select "tr[data-me]", count: 0
@@ -96,7 +96,7 @@ module Play
       get play_standings_path(@tournament.slug)
 
       assert_select "[data-event-header] h1", text: "#{@tournament.name} · Final standings"
-      assert_select "tbody tr" do |rows|
+      assert_select "tbody tr:not([data-standing-detail])" do |rows|
         assert_equal [ranked.last, ranked.first].map { |p| "event_participant_#{p.id}" }, rows.first(2).pluck("id")
       end
       assert_select "tbody tr:first-child [data-final-position]", text: "1"
@@ -141,10 +141,11 @@ module Play
       assert_select "[role=tooltip]", text: I18n.t("standings.help.beaten"), count: 0
       assert_select "[role=tooltip]", text: I18n.t("standings.help.unique"), count: 0
       assert_select "thead th", text: /\A\s*OWP\s*\z/
-      # No W-L-D column in a multiplayer table (owner, 2026-12-05): Pts, Win %, OWP and the movement cell.
+      # No W-L-D column in a multiplayer table (owner, 2026-12-05): Pts, Win %, OWP, the movement cell and
+      # the phone's "+".
       assert_select "thead th", text: /\A\s*#{I18n.t('standings.columns.wld')}\s*\z/, count: 0
       assert_select "#tooltip-wld", count: 0
-      assert_select "tbody tr:first-child td", 4
+      assert_select "tbody tr:first-child td", 5
 
       @tournament.update_columns(show_beaten_in_standings: true, show_unique_in_standings: true) # rubocop:disable Rails/SkipsModelValidations
       get play_standings_path(@tournament.slug)
@@ -153,7 +154,7 @@ module Play
       assert_select "thead th", text: /\A\s*Unique\s*\z/, count: 1
       assert_select "[role=tooltip]", text: I18n.t("standings.help.beaten")
       assert_select "[role=tooltip]", text: I18n.t("standings.help.unique")
-      assert_select "tbody tr:first-child td", 6
+      assert_select "tbody tr:first-child td", 7
 
       @tournament.update_columns(show_unique_in_standings: false) # rubocop:disable Rails/SkipsModelValidations
       get tournament_event_participants_path(@tournament), headers: { "Turbo-Frame" => "modal" }
@@ -184,7 +185,7 @@ module Play
       get play_standings_path(@tournament.slug)
 
       assert_select "[data-standings-hidden]", count: 0
-      assert_select "tbody tr", 8
+      assert_select "tbody tr:not([data-standing-detail])", 8
     end
 
     test "the organizer roster shows Beaten and Unique and the full table whatever the display options" do
