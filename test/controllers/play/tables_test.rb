@@ -27,6 +27,24 @@ module Play
       assert_select "nav[data-play-nav]"
     end
 
+    # Owner, 2026-12-05: Call a judge only once the round has started; before that (waiting for pairings, or the
+    # round published but not started) the button is not there.
+    test "no Call a judge button before the round starts" do
+      @round.update!(started_at: nil)
+      sign_in(@me)
+      get play_me_path(@tournament.slug)
+      assert_select "[data-table-number]"
+      assert_select "button[data-call-judge]", count: 0
+    end
+
+    test "no Call a judge button while waiting for pairings" do
+      @round.destroy!
+      sign_in(@me)
+      get play_me_path(@tournament.slug)
+      assert_response :success
+      assert_select "button[data-call-judge]", count: 0
+    end
+
     test "no Call a judge button when the event turned its Judge Center off" do
       @tournament.update!(judge_center_enabled: false)
       sign_in(@me)

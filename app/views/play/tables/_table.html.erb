@@ -118,7 +118,7 @@
                  players: seatings.map { |seating| { seat: seating.order, name: seating.event_participant.name,
                                                      commander: (commander_text(seating.event_participant) if event.show_commanders_in_standings),
                                                      me: seating.event_participant_id == participant.id } },
-                 judge: ({ url: play_judge_calls_path(event.slug, locale: url_locale), called: judge_called } if event.judge_center_enabled) %>
+                 judge: ({ url: play_judge_calls_path(event.slug, locale: url_locale), called: judge_called } if event.judge_center_enabled && round.started?) %>
     <% end %>
     <% if pod && can_contest %>
       <details data-contest class="group">
@@ -130,6 +130,7 @@
         <% end %>
       </details>
     <% end %>
-    <%= render "play/tables/judge_button", called: judge_called, event: event, url_locale: url_locale %>
+    <%# Call a judge only once the round has started (owner, 2026-12-05). %>
+    <%= render "play/tables/judge_button", called: judge_called, event: event, url_locale: url_locale if judge_called || (pod && round&.started?) %>
   </div>
 </div>

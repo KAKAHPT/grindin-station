@@ -6,6 +6,11 @@
     <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span><%= t("play.judge_called") %>
   </p>
 <% elsif event.judge_center_enabled %>
+  <%# Small, centred, a muted orange and well below Open clock (owner, 2026-12-05): the full-width ghost button
+      was hard to see and easy to tap by mistake. %>
   <%= button_to t("play.call_judge"), play_judge_calls_path(event.slug, locale: url_locale),
-                class: button_classes(:ghost, "w-full"), data: { call_judge: true } %>
+                form_class: "mt-12 flex justify-center",
+                class: "inline-flex h-9 items-center rounded-full bg-[rgb(251_146_60/0.6)] px-5 font-display text-[13px] font-semibold " \
+                       "text-[#1a1d21] hover:bg-[rgb(251_146_60/0.75)]",
+                data: { call_judge: true } %>
 <% end %>
