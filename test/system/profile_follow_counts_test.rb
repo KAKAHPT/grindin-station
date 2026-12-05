@@ -14,9 +14,11 @@ class ProfileFollowCountsTest < ApplicationSystemTestCase
     })()
   JS
 
-  [[1280, 800], [390, 844]].each do |width, height|
+  # The phone is emulated (use_phone_viewport, undone after the test); resizing the window itself would leave
+  # later tests in the same browser at phone width.
+  [1280, 390].each do |width|
     test "at #{width} px the counts are on the Organizer page row, at the header's right edge" do
-      page.driver.browser.manage.window.resize_to(width, height)
+      use_phone_viewport(width: width) if width < 500
       visit profile_path(users(:organizer_user).handle)
 
       assert_selector "[data-profile-foot] [data-follow-counts]", text: /followers?/
