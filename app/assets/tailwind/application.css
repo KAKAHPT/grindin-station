@@ -5471,6 +5471,12 @@ button.lcx-mark:hover { transform: scale(1.05); }
   .lcx-center { transform: translate(-50%, -50%) rotate(90deg); }
 }
 
+/* The page canvas (what a phone shows when the page is pulled past its end) in the site footer's dark, so the footer
+   never looks unstuck from the bottom (owner, 2026-12-05). The body keeps its own background and mosaic. */
+html:has([data-site-footer]) {
+  background-color: #1b1e22;
+}
+
 /* Page background a little lighter and greyer than the near-black ground (owner, 2026-12-05, trial). */
 body.mosaic-bg,
 body:has(.feed-page) {
