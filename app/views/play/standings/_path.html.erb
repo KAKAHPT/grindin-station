@@ -3,10 +3,13 @@
     per round or game on a vertical line (a filled dot where they won); on a loss the table's winner gets their own
     line, so the player sees who beat them.
     Locals: player (EventParticipant), steps (PlayPlayerPath), tiles [[value, label]], path_url (->(participant) the
-    path of another player of the same event). %>
+    path of another player of the same event), link_data (optional data for those links, e.g. a frame to open in),
+    scroll (a league: the games scroll inside a box of fixed height), head (false: no picture and name block, when
+    the page already shows who it is, as My round does). %>
 <div data-player-path="<%= player.id %>">
   <%# Head in the profile's style: picture (or initials), name and the profile link on a dark block. %>
   <% user = player.player.user %>
+  <% if local_assigns.fetch(:head, true) %>
   <div class="path-head flex items-center gap-3.5 px-[18px] py-4">
     <% if user&.avatar&.attached? %>
       <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 48, height: 48, class: "size-12 shrink-0 rounded-full object-cover border border-line" %>
@@ -25,6 +28,7 @@
     <% end %>
   </div>
   </div>
+  <% end %>
 
   <dl class="pf-stats path-stats" style="grid-template-columns: repeat(<%= tiles.size %>, minmax(0, 1fr))" data-path-stats>
     <% tiles.each do |value, label| %>
@@ -39,7 +43,8 @@
   <% if steps.empty? %>
     <p class="mt-4 text-[13px] text-muted"><%= t("play.path.empty") %></p>
   <% else %>
-    <ol class="relative mt-4 flex flex-col gap-2 ps-6 before:absolute before:start-[7px] before:top-3 before:bottom-3 before:w-0.5 before:bg-line">
+    <% if local_assigns[:scroll] %><div class="path-scroll mt-4 max-h-[26rem] overflow-y-auto overscroll-contain pe-1" data-path-scroll><% end %>
+    <ol class="relative <%= "mt-4" unless local_assigns[:scroll] %> flex flex-col gap-2 ps-6 before:absolute before:start-[7px] before:top-3 before:bottom-3 before:w-0.5 before:bg-line">
       <% steps.each do |step| %>
         <%# The dot and the result word share the result's colour, kept subtle: greenish won, reddish lost, yellowish drew. %>
         <% tone = PlayPlayerPath::TONES.fetch(step.result) %>
@@ -64,18 +69,19 @@
             <p class="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-ink" data-path-lost-to>
               <%= icon("trophy", class: "text-[13px] text-accent") %>
               <span class="text-muted"><%= t("play.path.won_by") %></span>
-              <%= link_to beaten_by.event_participant.name, path_url.call(beaten_by.event_participant), class: "font-semibold hover:underline underline-offset-[3px]" %>
+              <%= link_to beaten_by.event_participant.name, path_url.call(beaten_by.event_participant), data: local_assigns[:link_data], class: "font-semibold hover:underline underline-offset-[3px]" %>
             </p>
           <% end %>
           <% if step.others.any? %>
             <p class="mt-1 text-[12px] text-muted">
               <%= t("play.path.with") %>
-              <% step.others.each_with_index do |seating, index| %><%= ", " unless index.zero? %><%= link_to seating.event_participant.name, path_url.call(seating.event_participant), class: "text-ink hover:underline underline-offset-[3px]" %><% unless player.event.one_v_one? %> <span class="tabular">(<%= seating.order %>)</span><% end %><% if step.winner == seating.event_participant_id %> <%= icon("trophy", class: "text-[12px] text-muted") %><span class="sr-only"><%= t("play.pairings.winner") %></span><% end %><% end %>
+              <% step.others.each_with_index do |seating, index| %><%= ", " unless index.zero? %><%= link_to seating.event_participant.name, path_url.call(seating.event_participant), data: local_assigns[:link_data], class: "text-ink hover:underline underline-offset-[3px]" %><% unless player.event.one_v_one? %> <span class="tabular">(<%= seating.order %>)</span><% end %><% if step.winner == seating.event_participant_id %> <%= icon("trophy", class: "text-[12px] text-muted") %><span class="sr-only"><%= t("play.pairings.winner") %></span><% end %><% end %>
             </p>
           <% end %>
         </li>
       <% end %>
     </ol>
+    <% if local_assigns[:scroll] %></div><% end %>
   <% end %>
   </div>
 </div>

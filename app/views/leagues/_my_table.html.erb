@@ -78,11 +78,12 @@
         <% end %>
       <% else %>
         <% how = league.result_confirmation == "none" ? "" : "_pending" %>
-        <div class="flex flex-wrap justify-center gap-2" data-report-form>
+        <%# Owner, 2026-12-05: two equal buttons with a wide gap, so nobody taps the wrong result. %>
+        <div class="mx-auto grid max-w-sm grid-cols-2 gap-6" data-report-form>
           <%= button_to t("leagues.tables.i_won"), report_league_table_path(league, table, locale: locale), params: { result: "win" },
-                        class: button_classes(:primary, size: :sm), form: { data: { report: "win", turbo_confirm: t("leagues.tables.confirm_win#{how}") } } %>
+                        class: button_classes(:primary, "w-full"), form: { data: { report: "win", turbo_confirm: t("leagues.tables.confirm_win#{how}") } } %>
           <%= button_to t("leagues.tables.was_draw"), report_league_table_path(league, table, locale: locale), params: { result: "draw" },
-                        class: button_classes(:secondary, size: :sm), form: { data: { report: "draw", turbo_confirm: t("leagues.tables.confirm_draw#{how}") } } %>
+                        class: button_classes(:secondary, "w-full"), form: { data: { report: "draw", turbo_confirm: t("leagues.tables.confirm_draw#{how}") } } %>
         </div>
       <% end %>
     </div>

@@ -167,7 +167,7 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     assert_equal 1, @players[0].reload.number_of_draws
   end
 
-  test "the running clock sits at the top of the page and the standings show the opponents' win rate" do
+  test "the running clock sits at the top of the page and the standings show the opponents' win rate" do # rubocop:disable Metrics/BlockLength
     LeagueBuilder.fill_table!(@league, @players.first(4))
     table = @league.league_tables.sole
     as(0) do
@@ -175,11 +175,16 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
       get league_path(@league, tab: "mine")
       assert_select "[data-my-table] [data-table-clock]", 0
       assert_select "[data-table-clock]", 1
-      assert_select "[data-my-games] [data-my-game]", 0
+      assert_select "[data-my-games] [data-path-round]", 0
       post report_league_table_path(@league, table), params: { result: "win" }
       get league_path(@league, tab: "mine")
-      assert_select "[data-my-games] [data-my-game=won]", 1
-      assert_select "[data-my-game] [data-my-game-seat]", 4
+      # My games read like the Player path (owner, 2026-12-05): the numbers, then one card per game; the other
+      # players open their own path in the standings' dialog.
+      assert_select "[data-my-games] [data-player-path='#{@players[0].id}'] [data-path-stats]"
+      assert_select "[data-my-games] .path-head", 0
+      assert_select "[data-my-games] [data-path-result=win]", 1
+      assert_select "[data-my-games] [data-path-round] a[data-turbo-frame=player_path]", 3
+      assert_select "[data-player-path-dialog] turbo-frame#player_path"
       assert_select "[data-league-me] [data-league-win-rate]", text: "100%"
       get league_path(@league, tab: "standings")
       assert_select "[data-league-row='#{@players[0].id}'] [data-league-opponents-win-rate]", text: "0%"
@@ -188,7 +193,8 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     end
     as(1) do
       get league_path(@league, tab: "mine")
-      assert_select "[data-my-games] [data-my-game=lost]", 1
+      assert_select "[data-my-games] [data-path-result=loss]", 1
+      assert_select "[data-my-games] [data-path-lost-to] a[data-turbo-frame=player_path]", text: @players[0].name
       get league_path(@league, tab: "feed")
       assert_select "[data-league-feed] [data-feed-game=win]", text: /#{@players[0].name} won Game 1/
       assert_select "[data-topbar] [data-user-menu] [data-user-menu-panel] a", text: "Logout"

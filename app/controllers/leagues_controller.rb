@@ -86,11 +86,14 @@ class LeaguesController < ApplicationController
     load_cut if @league.finals? || @league.finished?
   end
 
-  # My round: the viewer's own finished league games, latest first.
+  # My round: the viewer's own games as their Player path (place, numbers, one step per game).
   def load_my_games
-    @my_games = @league.league_tables.filled.joins(:seats, pod: :round)
-      .where(league_table_seats: { event_participant_id: @participant.id }).where.not(rounds: { finished_at: nil })
-      .order("rounds.finished_at DESC").preload(TABLE_PRELOAD).limit(20).to_a
+    ranked = @league.standings_order
+    @my_place =
+      if @league.finished? && @participant.final_position then @participant.final_position
+      else ranked.index { |participant| participant.id == @participant.id }&.+(1)
+      end
+    @my_steps = PlayPlayerPath.call(@league, @participant)
   end
 
   # The top cut's rounds, latest first, and the viewer's own table still to finish in the round being played.

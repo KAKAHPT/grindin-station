@@ -1,0 +1,17 @@
+<%# One player's path in a league: place, score, record and win rate, then their games (play/standings/path). Shown
+    in the standings' player dialog (leagues/standings/player) and as My games on the My round tab.
+    Their games come the latest first, in a box that scrolls.
+    Locals: league, player (an EventParticipant of the league), place, steps (PlayPlayerPath), link_data (data for
+    the links to other players' paths: the My round tab sends them into the dialog's frame), head (false on My round,
+    which already shows the viewer's name and picture at the top). %>
+<% wins, losses, draws = player.number_of_wins, player.number_of_losses, player.number_of_draws %>
+<% played = wins + losses + draws %>
+<% tiles = [[place ? t("play.path.stats.place_value", position: place) : "–", t("play.path.stats.place")],
+            [number_with_precision(player.league_score, precision: 0, delimiter: " "), t("lists.columns.score")],
+            ["#{wins}-#{losses}-#{draws}", t("play.path.stats.record")]] %>
+<% tiles << ["#{(wins * 100.0 / played).round}%", t("play.path.stats.win_rate")] if played.positive? %>
+<%# The latest game first; a long path scrolls inside its own box, the numbers staying above (owner, 2026-12-05). %>
+<%= render "play/standings/path", player: player, steps: steps.reverse, tiles: tiles, scroll: true,
+           head: local_assigns.fetch(:head, true),
+           link_data: local_assigns[:link_data],
+           path_url: ->(participant) { league_standing_player_path(league, participant, locale: params[:locale]) } %>

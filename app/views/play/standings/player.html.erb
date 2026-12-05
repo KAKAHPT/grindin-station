@@ -1,8 +1,8 @@
-<%# One player's path through a finished event, inside the final standings' dialog. @player, @steps (PlayPlayerPath). %>
+<%# One player's path through the event, inside the standings' dialog. @player, @place, @steps (PlayPlayerPath). %>
 <% wins, losses, draws = @player.number_of_wins, @player.number_of_losses, @player.number_of_draws %>
 <% played = wins + losses + draws %>
 <% tiles = [] %>
-<% tiles << [t("play.path.stats.place_value", position: @player.final_position), t("play.path.stats.place")] if @player.final_position %>
+<% tiles << [t("play.path.stats.place_value", position: @place), t("play.path.stats.place")] if @place %>
 <% tiles << [@player.standing_columns[:points], t("play.path.stats.points")] %>
 <% tiles << ["#{wins}-#{losses}-#{draws}", t("play.path.stats.record")] %>
 <% tiles << ["#{(wins * 100.0 / played).round}%", t("play.path.stats.win_rate")] if played.positive? %>

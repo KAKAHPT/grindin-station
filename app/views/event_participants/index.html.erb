@@ -18,10 +18,11 @@
     expanded row). Public standings mark the viewer's row "You"; both the page and the modal show the
     movement arrows (shared/_movement). %>
 <% me_id = (current_participant&.id unless @standings_in_modal) %>
-<%# Final standings page: a name opens that player's path (rounds, seats, opponents) in a dialog. %>
-<% path_dialog = @tournament.finished? && !@standings_in_modal %>
+<%# From the first round on (owner, 2026-12-05, as in the leagues): a name opens that player's path (rounds, seats,
+    opponents, the round being played) in a dialog. %>
+<% path_dialog = (@tournament.swiss? || @tournament.single_elimination? || @tournament.finished?) && !@standings_in_modal %>
 <%# Final standings with "show decklists" on: an icon beside the name opens the link the player gave. %>
-<% decklists = path_dialog && @tournament.show_decklists %>
+<% decklists = path_dialog && @tournament.finished? && @tournament.show_decklists %>
 <%# A picture slot before every name as soon as one listed player has a picture, so the names stay aligned. %>
 <% avatars = @standings.any? { |participant| participant.player.user&.avatar&.attached? } %>
 <% content_for :close do %>

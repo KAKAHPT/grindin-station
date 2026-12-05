@@ -12,15 +12,30 @@ module Play
       render "event_participants/index"
     end
 
-    # One player's path through a finished event, loaded into the final standings' dialog (frame "player_path").
+    # One player's path through the event, loaded into the standings' dialog (frame "player_path"): from the first
+    # round on, with their place (final, or their row in the standings while the event runs).
     def player
-      return head(:not_found) unless current_event.finished?
+      return head(:not_found) unless started?
 
-      @player = EventParticipant.standings_for(current_event).find { |p| p.id == params[:participant_id] }
+      standings = EventParticipant.standings_for(current_event)
+      @player = standings.find { |p| p.id == params[:participant_id] }
       return head(:not_found) unless @player&.ranked?
 
+      @place = place_of(@player, standings)
       @steps = PlayPlayerPath.call(current_event, @player)
       render layout: false
+    end
+
+    private
+
+    # From the first round on: Swiss or the cut running, or the event over.
+    def started? = current_event.swiss? || current_event.single_elimination? || current_event.finished?
+
+    # The final position once the event is over, else the player's row in the standings' order.
+    def place_of(player, standings)
+      return player.final_position if current_event.finished? && player.final_position
+
+      Feeds::Standings.ranked(current_event, standings).index { |row| row.id == player.id }&.+(1)
     end
   end
 end
