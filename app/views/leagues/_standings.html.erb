@@ -2,14 +2,17 @@
     is marked. Locals: league, standings (League#ranked_participants, one page of 20; query: the search text, places: each row's place in the full order).
     Phones show rank, player, score, win rate and games; the other columns start at the sm breakpoint. A name opens
     that player's path (their games) in a dialog (LeaguePlayersController, shared/player_path_dialog). %>
-<section class="col-span-full card overflow-clip mx-auto w-full min-w-0 max-w-6xl" data-league-standings>
-  <h2 class="card-title"><%= t("lists.league.standings") %></h2>
-  <% query = local_assigns[:query].to_s %>
-  <div class="px-4" data-standings-search>
+<%# The player search sits above the standings card, at its right (owner, 2026-12-05); full width on a phone. %>
+<% query = local_assigns[:query].to_s %>
+<div class="col-span-full mx-auto flex w-full min-w-0 max-w-6xl justify-end">
+  <div class="w-full sm:w-80 [&_form]:my-0" data-standings-search>
     <%= render "shared/filter_bar", url: request.path, hidden: { tab: "standings", locale: params[:locale] }.compact_blank,
                fields: [[:q, :search, t("standings.search"), query]],
                count: (t("standings.matches", count: standings.total_count) if query.present?) %>
   </div>
+</div>
+<section class="col-span-full card overflow-clip mx-auto w-full min-w-0 max-w-6xl" data-league-standings>
+  <h2 class="card-title"><%= t("lists.league.standings") %></h2>
   <% if standings.any? %>
     <div class="overflow-x-auto">
       <table class="ctable league-standings">
@@ -33,8 +36,8 @@
               <td class="r font-display font-semibold text-muted"><%= league.finished? && participant.final_position ? participant.final_position : local_assigns[:places]&.dig(participant.id) || rank %></td>
               <%# The name opens the player's path (their games) in the dialog below; the profile is linked from there. %>
               <td class="text-ink"><%= link_to participant.name, league_standing_player_path(league, participant, locale: params[:locale]),
-                                               data: { turbo_frame: "player_path", player_path: true }, class: "hover:underline underline-offset-[3px]" %></td>
-              <td class="r font-mono whitespace-nowrap"><%= number_with_precision(participant.league_score, precision: 0, delimiter: " ") %></td>
+                                               data: { turbo_frame: "player_path", player_path: true }, class: "font-bold hover:underline underline-offset-[3px]" %></td>
+              <td class="r font-mono font-bold whitespace-nowrap" data-league-score><%= number_with_precision(participant.league_score, precision: 0, delimiter: " ") %></td>
               <td class="r" data-league-win-rate><%= (rate = participant.win_rate) ? number_to_percentage(rate * 100, precision: 0) : "–" %></td>
               <td class="r hidden sm:table-cell" data-league-opponents-win-rate><%= (opponents = participant.league_opponents_win_rate) ? number_to_percentage(opponents * 100, precision: 0) : "–" %></td>
               <td class="r <%= "text-muted" if short %>" data-league-games><%= participant.league_games %><% if short %>*<% end %></td>

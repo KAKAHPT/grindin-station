@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
 # One participant's path through an event: a step per closed round they were in, with the table, the seat,
-# their result and who sat with them. Read by the final standings' player dialog (Play::StandingsController#player).
+# their result and who sat with them; in a tournament also the published round being played (Playing). Read by the
+# standings' player dialog (Play::StandingsController#player) and the leagues' paths.
 class PlayPlayerPath
   Step = Data.define(:round, :pod, :seat, :result, :others, :winner)
   # Tone of each outcome (status_chip and the timeline dot): green won, yellow drew, red lost.
-  TONES = { "win" => :ok, "advance" => :ok, "winner" => :ok, "draw" => :warn, "bye" => :ink,
+  TONES = { "win" => :ok, "advance" => :ok, "winner" => :ok, "draw" => :warn, "bye" => :ink, "playing" => :ink,
             "loss" => :danger, "eliminated" => :danger, "penalty" => :danger, "none" => :muted }.freeze
 
   def self.call(event, participant) = new(event, participant).steps
@@ -26,7 +27,9 @@ class PlayPlayerPath
   private
 
   def rounds
-    @event.rounds.finished.order(:number)
+    scope = @event.rounds.finished
+    scope = scope.or(@event.rounds.published.where(finished_at: nil)) if @event.is_a?(Tournament)
+    scope.order(:number)
       .preload(:results, pods: { seatings: { event_participant: { player: :user } } }).to_a
   end
 
@@ -53,8 +56,9 @@ class PlayPlayerPath
   end
 
   # win, loss, draw, penalty, advance, winner (advancing from the final), eliminated, bye (a result with no
-  # table) or none (no result recorded).
+  # table), playing (the round is still being played) or none (no result recorded).
   def outcome(result, pod, round)
+    return "playing" if result.nil? && round.finished_at.nil?
     return "none" unless result
     return "bye" if pod.nil?
     return "winner" if result.is_a?(Advance) && round.last_single_elimination_round?

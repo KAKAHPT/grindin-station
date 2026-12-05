@@ -75,6 +75,26 @@ class LeagueOpenTablesTest < ApplicationSystemTestCase
     assert(table.pod.results.merge(Result.current).all?(Draw))
   end
 
+  # Owner, 2026-12-05: "I won" and "It was a draw" are the same size, side by side, with room between them so a
+  # player does not tap the wrong one.
+  test "the two report buttons are the same size and kept apart" do
+    table = Leagues::Tables::Open.call(league: @league, participant: @players[0])
+    @players[1..3].each { |participant| Leagues::Tables::Join.call(table: table, participant: participant) }
+
+    phone(0) do
+      visit league_path(@league, tab: "mine")
+      won, draw =
+        %w[win draw].map do |kind|
+        page.evaluate_script("(() => { const r = document.querySelector('form[data-report=#{kind}] button')" \
+                             ".getBoundingClientRect(); return [r.left, r.right, r.width, r.height]; })()")
+      end
+      assert_in_delta won[2], draw[2], 1, "same width"
+      assert_in_delta won[3], draw[3], 1, "same height"
+      assert_operator draw[0] - won[1], :>=, 20, "a clear gap between them"
+      assert_fits_the_phone
+    end
+  end
+
   private
 
   def phone(index)

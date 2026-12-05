@@ -4633,6 +4633,26 @@
   color: #86efac;
 }
 
+/* Pairing pods a step lighter (owner, 2026-12-05), like the standings: the card in the league About grey and both
+   stripes light over it. The tables screen (TV) keeps its own look. */
+[data-pairing-table]:not(.screen-tables *) {
+  background: #464b51;
+}
+
+[data-pairing-table]:not(.screen-tables *) .pod-rows > li:nth-of-type(odd):not([data-winner]) {
+  background: rgb(255 255 255 / 0.08);
+}
+
+[data-pairing-table]:not(.screen-tables *) .pod-rows > li:nth-of-type(even):not([data-winner]) {
+  background: rgb(255 255 255 / 0.02);
+}
+
+/* A very thin light grey line around each table (owner, 2026-12-05), so the tables stand off the page instead of
+   melting into it. The viewer's own table keeps its highlighted edge. */
+[data-pairing-table]:not([data-my-table]):not(.screen-tables *) {
+  border-color: rgb(255 255 255 / 0.18);
+}
+
 /* My table (play/tables/table): the seats and names on the lighter grey of the player profile's summary
    ([data-profile-summary]), under the darker head, with clearer lines between the seats. */
 #my_table [data-table-card] {
@@ -4692,6 +4712,28 @@
 /* The opened detail row: a shade darker than the rows, as on the profile. */
 [data-standings-card] tbody tr[data-standing-detail] {
   background: rgb(0 0 0 / 0.22);
+}
+
+/* A step lighter (owner, 2026-12-05): the card in the league About grey and both stripes light over it, the darker
+   one no longer black; the opened detail row a touch darker than its row. */
+[data-standings-card] {
+  background: #464b51;
+}
+
+[data-standings-card] tbody tr:not([data-me]):nth-child(odd of :not([data-standing-detail])) {
+  background: rgb(255 255 255 / 0.08);
+}
+
+[data-standings-card] tbody tr:not([data-me]):nth-child(even of :not([data-standing-detail])) {
+  background: rgb(255 255 255 / 0.02);
+}
+
+[data-standings-card] tbody tr:not([data-me]):not([data-standing-detail]):hover {
+  background: rgb(255 255 255 / 0.13);
+}
+
+[data-standings-card] tbody tr[data-standing-detail] {
+  background: rgb(0 0 0 / 0.1);
 }
 
 /* Player path (final standings dialog), in the profile's style: a dark name block, the profile's stats strip, and
@@ -4883,6 +4925,101 @@ body:has(.league-page) .tabs-pages .tab-on:hover {
 body:has(.league-page) .tabs-pages .tab-on,
 body:has(.league-page) .tabs-pages .tab-on:hover {
   background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-raised) 65%, white), var(--color-surface-raised));
+}
+
+/* League page under the tabs (owner, 2026-12-05, trial): a gradient that starts in the open tab's grey, clearly
+   lighter than before, and darkens slowly towards the bottom; the open tab ends in the same grey, so they join. */
+.league-page.tab-page {
+  background: linear-gradient(180deg, #353a41 0, #2d3238 320px, #22262b);
+}
+
+body:has(.league-page) .tabs-pages .tab-on,
+body:has(.league-page) .tabs-pages .tab-on:hover {
+  background: linear-gradient(180deg, #4e555d, #353a41);
+}
+
+/* About and Tables boxes (and the other plain boxes of the league page) a step lighter, so they stand off the
+   lighter page (owner, 2026-12-05). The standings and the game cards get the same grey below. */
+.league-page .card:not(.game-card):not([data-league-standings]) {
+  background-color: #464b51;
+}
+
+/* Pod cards with light rows (owner, 2026-12-05, trial; not white): a light grey and a slightly darker
+   grey stripe with dark grey writing, the
+   header bands stay dark. The rows set their own ink, muted, line and seat-square colours, so the names, ranks, seat
+   numbers and the "You" chip all turn dark with them. The winner's row stays green, in a light green. */
+.league-page [data-league-standings],
+.league-page .game-card {
+  background-color: #464b51;
+}
+
+.league-page .game-card ol > li {
+  --color-ink: #1f2429;
+  --color-muted: #3f464e;
+  --color-accent: #1f2429;
+  --color-line: #8a929b;
+  --color-surface-raised: #8d959f;
+  color: #2b3036;
+}
+
+.league-page .game-card ol > li:nth-child(odd):not([data-winner]) {
+  background: #a7aeb6;
+}
+
+.league-page .game-card ol > li:nth-child(even):not([data-winner]) {
+  background: #98a0a9;
+}
+
+/* The league standings in the tournament standings' colours (owner, 2026-12-05): the About grey card, two light
+   stripes over it and white writing, like [data-standings-card]. */
+.league-page [data-league-standings] .ctable tbody tr:nth-child(odd) td {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.league-page [data-league-standings] .ctable tbody tr:nth-child(even) td {
+  background: rgb(255 255 255 / 0.02);
+}
+
+.league-page [data-league-standings] .ctable tbody tr:hover td {
+  background: rgb(255 255 255 / 0.13);
+}
+
+/* The league page's light-grey muted text (.card .text-muted) would vanish on these rows: seat numbers and ranks
+   take the rows' own dark muted grey. */
+.league-page .game-card ol > li .text-muted {
+  color: var(--color-muted);
+}
+
+.league-page .game-card ol > li [class*="bg-white/"] {
+  background: rgb(0 0 0 / 0.09);
+}
+
+.league-page .game-card ol > li[data-winner] {
+  background: #94b89e;
+  box-shadow: inset 3px 0 0 #15803d;
+}
+
+.league-page .game-card ol > li[data-winner] > span:first-child,
+.league-page .game-card ol > li[data-winner] svg {
+  color: #14532d;
+}
+
+/* The league standings' player search above the card: the field fills its box to the card's right edge, and the
+   empty match count takes no room (owner, 2026-12-05). */
+.league-page [data-standings-search] label { flex: 1 1 auto; }
+.league-page [data-standings-search] [data-filter-count]:empty { display: none; }
+
+/* Leave the league: a soft orange, the colour of a warning, like the Judge Center's Penalty button (owner, 2026-12-05). */
+.league-page button[data-league-leave] {
+  border-color: rgb(240 150 80 / 0.45);
+  background-color: rgb(240 150 80 / 0.14);
+  color: #f2c3a0;
+}
+
+.league-page button[data-league-leave]:hover {
+  border-color: rgb(240 150 80 / 0.6);
+  background-color: rgb(240 150 80 / 0.22);
+  color: #f7d6bd;
 }
 
 /* The ✕ that clears a search box: Chrome's own is a dim blue that barely shows on the dark fields, so it is drawn
@@ -5461,6 +5598,34 @@ a[data-judge-penalty]:hover {
 /* Public event tab: the Organizador box a step lighter than the other boxes (owner, 2026-12-05). */
 .card.card-soft[data-event-organizer-card] {
   background-color: #3d434b;
+}
+
+/* Public event page boxes a step lighter, like the league page's (owner, 2026-12-05): About, Registration and You in
+   the league About grey, the Organizer box still a step above; the About's text and labels lighter to match. Their
+   title bands (About, Organizer, Registration, You) dark, in the tables' band colour. */
+.card.card-soft[data-about],
+.card.card-soft[data-registration],
+.card.card-soft[data-you] {
+  background-color: #464b51;
+}
+
+.card.card-soft[data-event-organizer-card] {
+  background-color: #4d5359;
+}
+
+.card.card-soft:is([data-about], [data-registration], [data-you], [data-event-organizer-card]) > .card-title {
+  background: #262b31;
+  border-bottom-color: transparent;
+}
+
+.card.card-soft[data-about] .text-muted,
+.card.card-soft[data-registration] .text-muted,
+.card.card-soft[data-you] .text-muted {
+  color: #bcc3ca;
+}
+
+.card.card-soft[data-about] .markdown {
+  color: #d3d8dd;
 }
 
 /* The decklist field while typing: the same grey, also when Chrome fills it from its own suggestions. */

@@ -47,4 +47,21 @@ class LeaguePlayerPathTest < ActionDispatch::IntegrationTest
     get league_standing_player_path(@league, other.event_participants.first)
     assert_response :not_found
   end
+
+  test "a long path scrolls inside its own box, the latest game first, in the dialog and on My round" do
+    6.times do
+      pod = LeagueBuilder.fill_table!(@league, @players.first(4))
+      Results::Report.call(pod: pod, participant: @winner, type: "Win", winner: @winner)
+    end
+
+    get league_standing_player_path(@league, @winner)
+    assert_select "[data-path-scroll] [data-path-round]", 7
+    assert_select "[data-path-scroll] [data-path-round]:first-child b", text: "Game 7"
+    assert_select "[data-path-scroll] [data-path-round]:last-child b", text: "Game 1"
+
+    post session_path,
+         params: { session: { email_address: @winner.player.user.email_address, password: "password123" } }
+    get league_path(@league, tab: "mine")
+    assert_select "[data-my-games] [data-path-scroll] [data-path-round]", 7
+  end
 end

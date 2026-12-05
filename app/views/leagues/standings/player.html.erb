@@ -1,12 +1,5 @@
-<%# One player's path in a league, inside the standings' player dialog: place, score, record and win rate, then
-    their games. @league, @player (League#standings_order), @place, @steps (PlayPlayerPath). %>
-<% wins, losses, draws = @player.number_of_wins, @player.number_of_losses, @player.number_of_draws %>
-<% played = wins + losses + draws %>
-<% tiles = [[t("play.path.stats.place_value", position: @place), t("play.path.stats.place")],
-            [number_with_precision(@player.league_score, precision: 0, delimiter: " "), t("lists.columns.score")],
-            ["#{wins}-#{losses}-#{draws}", t("play.path.stats.record")]] %>
-<% tiles << ["#{(wins * 100.0 / played).round}%", t("play.path.stats.win_rate")] if played.positive? %>
+<%# One player's path in a league, inside the standings' player dialog. @league, @player (League#standings_order),
+    @place, @steps (PlayPlayerPath). %>
 <%= turbo_frame_tag "player_path" do %>
-  <%= render "play/standings/path", player: @player, steps: @steps, tiles: tiles,
-             path_url: ->(participant) { league_standing_player_path(@league, participant, locale: params[:locale]) } %>
+  <%= render "leagues/standings/path", league: @league, player: @player, place: @place, steps: @steps %>
 <% end %>

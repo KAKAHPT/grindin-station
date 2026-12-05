@@ -3,8 +3,8 @@
 require "test_helper"
 
 module Play
-  # The final standings' player dialog: a name opens that player's path through the event.
-  class StandingsPlayerTest < ActionDispatch::IntegrationTest
+  # The standings' player dialog: a name opens that player's path through the event, while it runs and at the end.
+  class StandingsPlayerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
     setup do
       @tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
       @tournament.update_columns(swiss_rounds_count: 1, top_cut_size: 0) # rubocop:disable Rails/SkipsModelValidations
@@ -15,11 +15,31 @@ module Play
       @winner, @loser = pod.seatings.order(:order).first(2).map(&:event_participant)
     end
 
-    test "while the event runs, names keep their profile link and a path answers 404" do
+    # Owner, 2026-12-05: as in the leagues, a name opens the player's path while the event runs too: the closed
+    # rounds, the round being played (Playing) and the player's place right now.
+    test "while the event runs, a name opens the path with the round being played and the current place" do
+      live = @tournament.rounds.create!(type: SwissRound, number: 2)
+      live.update!(published: true, started_at: 10.minutes.ago)
+
+      get play_standings_path(@tournament.slug)
+      assert_select "dialog[data-player-path-dialog] turbo-frame#player_path"
+      assert_select "a[data-player-path][data-turbo-frame=player_path][href=?]",
+                    play_standing_player_path(@tournament.slug, @winner)
+
+      get play_standing_player_path(@tournament.slug, @winner)
+      assert_response :success
+      assert_select "[data-path-round='1'] [data-path-result=win]"
+      assert_select "[data-path-round='2'] [data-path-result=playing]", text: /Playing/
+      rows = Feeds::Standings.ranked(@tournament, EventParticipant.standings_for(@tournament))
+      place = rows.index { |row| row.id == @winner.id } + 1
+      assert_select "[data-path-stats]", text: /##{place}/
+    end
+
+    test "before the first round, names keep their profile link and a path answers 404" do
+      @tournament.update_columns(state: Tournament.states[:registration_open]) # rubocop:disable Rails/SkipsModelValidations
+
       get play_standings_path(@tournament.slug)
       assert_select "a[data-player-path]", 0
-      assert_select "dialog[data-player-path-dialog]", 0
-
       get play_standing_player_path(@tournament.slug, @winner)
       assert_response :not_found
     end

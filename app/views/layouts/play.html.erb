@@ -13,8 +13,9 @@
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-  <%# The grey card mosaic, still and very faint, behind the page (.mosaic-bg). %>
-  <%= tag.body class: "mosaic-bg min-h-screen bg-ground text-ink font-body antialiased", style: mosaic_style do %>
+  <%# The grey card mosaic, still and very faint, behind the page (.mosaic-bg). A column at least as tall as the screen
+      whose main grows, so on a short page (Waiting for pairings) the footer still sits at the bottom (owner, 2026-12-05). %>
+  <%= tag.body class: "mosaic-bg flex min-h-dvh flex-col bg-ground text-ink font-body antialiased", style: mosaic_style do %>
     <%= render "shared/staging_strip" if Staging.on? %>
     <%= render "shared/topbar" %>
 
@@ -22,7 +23,7 @@
         without one gets the plain card with the name and keeps the tab row under it on every width. %>
     <% own_header = content_for?(:event_header) %>
     <% main_width = { "1" => "max-w-6xl", "full" => "max-w-[2000px]" }.fetch(content_for(:wide_main).to_s, "max-w-md") %>
-    <div class="<%= main_width %> mx-auto px-4 pt-5">
+    <div class="<%= main_width %> mx-auto w-full px-4 pt-5">
       <%= own_header ? yield(:event_header) : render("shared/event_header", event: current_event) %>
       <%# The event's pages. Phones: one button that opens them as a menu sliding in from the left (shared/tabs_drawer),
           with My table beside it for an enrolled player. A page without its own header keeps the row of tabs on
@@ -56,7 +57,7 @@
 
     <%# A page with a card grid (pairings) asks for a wider column with content_for(:wide_main, "1"); the top-cut
         bracket asks for the full width with "full". %>
-    <main class="<%= main_width %> mx-auto px-4 pt-4 pb-6">
+    <main class="<%= main_width %> mx-auto w-full flex-1 px-4 pt-4 pb-6">
       <%= yield %>
     </main>
 

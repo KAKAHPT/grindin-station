@@ -1,0 +1,74 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# Public event page (owner, 2026-12-05): the About box and its text a step lighter, like the league page's boxes, under
+# a dark title band; "Waiting for pairings", the standings' rows and the pairings' pods lighter too (the pods with a
+# thin light edge); on a short page the footer sits at the bottom of the screen.
+class EventPageBoxesTest < ApplicationSystemTestCase
+  include SeenColour
+
+  test "the About box and the text in it are lighter" do
+    tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+    tournament.update!(description: "A stop of the European cEDH League.")
+    visit play_event_path(tournament.slug)
+    assert_selector "[data-about] .markdown", text: "European cEDH League"
+
+    box, text = page.evaluate_script(<<~JS)
+      (() => {
+        const sum = (c) => c.match(/\\d+/g).slice(0, 3).map(Number).reduce((a, b) => a + b);
+        return [sum(getComputedStyle(document.querySelector("[data-about]")).backgroundColor),
+                sum(getComputedStyle(document.querySelector("[data-about] .markdown")).color)];
+      })()
+    JS
+    assert_operator box, :>=, 220, "the About box is lighter"
+    assert_operator seen("[data-about] > .card-title"), :<=, 150, "its title band stays dark"
+    assert_operator text, :>=, 600, "the text below is lighter"
+  end
+
+  test "waiting for pairings is lighter and the footer sits at the bottom of a short page" do
+    tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
+                                         state: :registration_open)
+    visit play_pairings_path(tournament.slug)
+    assert_text I18n.t("play.tables.waiting")
+    box = page.evaluate_script("getComputedStyle(document.querySelector('[data-waiting-pairings]')).backgroundColor" \
+                               ".match(/\\d+/g).slice(0, 3).map(Number).reduce((a, b) => a + b)")
+    assert_operator box, :>=, 220, "the waiting box is lighter"
+    assert_footer_at_the_bottom
+
+    visit play_standings_path(tournament.slug)
+    assert_footer_at_the_bottom
+  end
+
+  test "the standings rows are a step lighter, the darker stripe too" do
+    tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)
+    TournamentBuilder.play_round!(tournament, winners: { 1 => 0, 2 => 1 })
+    visit play_standings_path(tournament.slug)
+    assert_selector "[data-standings-card] tbody tr", minimum: 2
+    assert_operator seen("[data-standings-card] tbody tr:nth-child(2 of :not([data-standing-detail]))"), :>=, 215
+    assert_operator seen("[data-standings-card] tbody tr:nth-child(1 of :not([data-standing-detail]))"), :>=, 245
+  end
+
+  test "the pairings' pod rows are a step lighter, the darker stripe too, with a thin light edge" do
+    tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)
+    visit play_pairings_path(tournament.slug)
+    assert_selector "[data-pairing-table] .pod-rows > li", minimum: 2
+    assert_operator seen("[data-pairing-table] .pod-rows > li:nth-of-type(2)"), :>=, 215
+    assert_operator seen("[data-pairing-table] .pod-rows > li:nth-of-type(1)"), :>=, 245
+    # A very thin light grey line around each table, so it stands off the page.
+    card = "getComputedStyle(document.querySelector('[data-pairing-table]'))"
+    edge = page.evaluate_script("(() => { const c = #{card}; return [c.borderTopWidth, c.borderTopColor]; })()")
+    assert_equal "1px", edge[0]
+    assert_match(/rgba\(255, 255, 255, 0\.(1[5-9]|2\d)\)/, edge[1])
+  end
+
+  private
+
+  def assert_footer_at_the_bottom
+    footer = "document.querySelector('[data-site-footer]').getBoundingClientRect().bottom"
+    bottom, screen = page.evaluate_script("[#{footer} + scrollY, innerHeight]")
+    assert_operator bottom, :>=, screen - 1, "the footer reaches the bottom of the screen"
+  end
+end

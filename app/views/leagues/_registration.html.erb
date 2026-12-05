@@ -11,7 +11,7 @@
       </p>
       <% unless league.finished? || league.finals? %>
         <%= button_to t("leagues.registration.leave"), league_registration_path(league, locale: locale), method: :delete,
-                      class: button_classes(:ghost, size: :sm), form: { data: { turbo_confirm: t("leagues.registration.confirm_leave") } } %>
+                      class: button_classes(:ghost, size: :sm), data: { league_leave: true }, form: { data: { turbo_confirm: t("leagues.registration.confirm_leave") } } %>
       <% end %>
     </div>
   <% elsif !league.accepts_registrations? %>
