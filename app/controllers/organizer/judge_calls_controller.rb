@@ -2,14 +2,16 @@
 
 module Organizer
   # The Judge Center of one event, worked by its organizers and judges: the calls waiting (oldest first) and the
-  # ones a judge is on, who is where, the round's tables (penalties, extra time) and the calls that are over.
+  # ones a judge is on, who is where, the round's tables (penalties, extra time) and the calls that are over. A
+  # tournament's is this page (index); a league's is the Judge Center tab of the league page, worked by the same
+  # actions (organizer_league_judge_call_*).
   class JudgeCallsController < OrganizerController
     allow_roles :organizer, :judge
 
     before_action :require_judge_center, only: :create
 
     def index
-      @tournament = load_tournament
+      @tournament = load_event
       @tournament.judge_calls.stale.find_each(&:expire!)
       @desk = JudgeCalls::Desk.new(@tournament)
       @infractions = Infraction.where(event: @tournament).group(:player_id).count
@@ -19,9 +21,9 @@ module Organizer
     # A table called a judge without pressing the button: a judge opens the call for it, waiting or already given
     # to one of the event's judges.
     def create
-      pod = load_tournament.pods.find(params.expect(:pod_id))
+      pod = load_event.pods.find(params.expect(:pod_id))
       open_call_for(pod)
-      redirect_to judge_center_path, notice: t("flash.notice.judge_call_added", table: pod.number)
+      redirect_to judge_center_path, notice: t("flash.notice.judge_call_added", table: helpers.judge_table_name(pod))
     rescue ActiveRecord::RecordInvalid
       redirect_to judge_center_path, alert: t("flash.alert.judge_call_closed")
     end
@@ -53,7 +55,8 @@ module Organizer
       call = load_call
       call.give_time!
       redirect_to judge_center_path,
-                  notice: t("rounds.extra_time_set", table: call.pod.number, minutes: call.pod.extra_time)
+                  notice: t("rounds.extra_time_set", table: helpers.judge_table_name(call.pod),
+                                                     minutes: call.pod.extra_time)
     rescue ActiveRecord::RecordInvalid
       redirect_to judge_center_path, alert: t("flash.alert.judge_call_closed")
     end
@@ -68,7 +71,7 @@ module Organizer
 
     # Turns the viewer's bell for this event's judge calls off, or back on.
     def bell
-      mutes = load_tournament.judge_call_mutes
+      mutes = load_event.judge_call_mutes
       muted = mutes.find_by(user: current_user)
       muted ? muted.destroy! : mutes.create!(user: current_user)
       redirect_to judge_center_path, notice: t(muted ? "flash.notice.judge_bell_on" : "flash.notice.judge_bell_off")
@@ -77,7 +80,7 @@ module Organizer
     private
 
     def require_judge_center
-      return if load_tournament.judge_center_enabled
+      return if load_event.judge_center_enabled
 
       redirect_to judge_center_path, alert: t("flash.alert.judge_center_off")
     end
@@ -89,7 +92,7 @@ module Organizer
     end
 
     def judge_to_assign
-      JudgeCalls::Desk.new(load_tournament).judges.find { |user| user.id == params[:user_id] } ||
+      JudgeCalls::Desk.new(load_event).judges.find { |user| user.id == params[:user_id] } ||
         raise(ActiveRecord::RecordInvalid)
     end
 
@@ -101,15 +104,15 @@ module Organizer
     end
 
     def load_call
-      load_tournament.judge_calls.find(params.expect(:id))
+      load_event.judge_calls.find(params.expect(:id))
     end
 
-    def load_tournament
-      @load_tournament ||= Tournament.staffed_by(current_user).with_attached_cover.find(params.expect(:tournament_id))
+    def load_event
+      @load_event ||= staffed_event
     end
 
     def judge_center_path
-      organizer_tournament_judge_calls_path(params.expect(:tournament_id))
+      helpers.judge_center_path_for(load_event)
     end
   end
 end

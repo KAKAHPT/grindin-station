@@ -28,6 +28,17 @@
 
 <% if @league.play_mode_open_tables? %>
   <%= render "organizer/leagues/desk", league: @league %>
+  <%# A player called a judge: a red note on every tab but the Judge Center itself, for who answers the calls. The
+      Judge Center's stream refreshes the page when a call comes in (not while editing the league or its staff). %>
+  <% if league_desk_can?(:roster) && @tab.in?(%w[tables players feed standings details judge]) %>
+    <%= turbo_stream_from LiveBroadcasts.judge_center_stream(@league.id) %>
+  <% end %>
+  <% if league_desk_can?(:roster) && @judge_waiting.to_i.positive? && @tab != "judge" %>
+    <p class="col-span-full flex flex-wrap items-center gap-3 rounded-xl border border-danger bg-danger/10 px-4 py-3 text-[13px] font-semibold text-danger" data-league-judge-waiting>
+      <span class="min-w-0 flex-1"><%= t("league_desk.judge_waiting", count: @judge_waiting) %></span>
+      <%= link_to t("league_desk.judge_open"), organizer_league_path(@league, tab: "judge"), class: button_classes(:primary, size: :sm) %>
+    </p>
+  <% end %>
   <div class="col-span-full -mb-4 pt-2"><%= render "shared/tabs", pages: true, tabs: organizer_league_tabs(@league, @tab, owner: @owner) %></div>
 <% end %>
 
@@ -40,6 +51,8 @@
     <%= render "form", league: @league %>
     <div class="flex items-center border-t border-line px-[18px] py-3"><%= content_for(:footer) %></div>
   </section>
+<% elsif @league.play_mode_open_tables? && @tab == "judge" && @desk %>
+  <%= render "organizer/judge_calls/center", event: @league, desk: @desk, infractions: @infractions, bell_off: @bell_off %>
 <% elsif @league.play_mode_open_tables? && @tab == "tables" %>
   <%= render "organizer/leagues/desk_tables", league: @league %>
 <% elsif @league.play_mode_open_tables? && @tab == "feed" %>

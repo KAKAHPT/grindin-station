@@ -2,7 +2,8 @@
 
 module JudgeCalls
   # What the Judge Center of one event shows: the calls waiting (oldest first), the ones a judge is on, the latest
-  # ones that are over, who may take a call, and the tables of the round being played.
+  # ones that are over, who may take a call, and the tables being played: a tournament's round, or a league's
+  # tables in play (its games, then the cut round's tables).
   class Desk
     CLOSED_SHOWN = 20
     POD_PRELOAD = { seatings: { event_participant: { player: :user } } }.freeze
@@ -22,11 +23,21 @@ module JudgeCalls
       @judges ||= [event.event_organizer.user, *staff_judges].compact.uniq
     end
 
-    # The round being played: the latest published one. Its results are read from this one preload.
+    # The round being played: the latest published one. Its results are read from this one preload. A league has
+    # none: each table keeps its own clock.
     def round
       return @round if defined?(@round)
 
-      @round = event.rounds.published.includes(:results).order(:number).last
+      @round = event.is_a?(League) ? nil : event.rounds.published.includes(:results).order(:number).last
+    end
+
+    # When a table's time ends: the round's time (a league game: from its own Start round) plus the table's extra
+    # time; nil while its clock is not running or once it is over.
+    def ends_at(pod)
+      start = event.is_a?(League) ? pod.clock_started_at || pod.round.started_at : round&.started_at
+      return if start.nil? || pod.round.finished_at
+
+      start + pod.round.duration + pod.extra_time.minutes
     end
 
     # The round's tables that are not in a call above.
@@ -51,9 +62,18 @@ module JudgeCalls
     end
 
     def tables
+      return @tables ||= league_tables if event.is_a?(League)
       return [] if round.nil?
 
       @tables ||= round.pods.includes(POD_PRELOAD).order(:number).each { |pod| pod.association(:round).target = round }
+    end
+
+    def league_tables
+      games = event.league_tables.filled.order(:filled_at)
+        .includes(pod: [{ round: :results }, POD_PRELOAD]).select(&:in_play?).map(&:pod)
+      cut = LeagueCutRound.where(event: event, finished_at: nil).order(:number)
+        .includes(:results, pods: POD_PRELOAD).last
+      games + (cut ? cut.pods.sort_by(&:number).reject(&:finished?) : [])
     end
   end
 end

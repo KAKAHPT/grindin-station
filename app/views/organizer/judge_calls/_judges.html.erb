@@ -1,5 +1,5 @@
 <%# Who is where: the event's judges, each free or at the table of the call they took, and for how long; under them
-    the viewer's own bell switch. Locals: judges (users), busy (calls by judge id), tournament, bell_off. %>
+    the viewer's own bell switch. Locals: judges (users), busy (calls by judge id), event, bell_off. %>
 <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_calls.judges") %></h2>
 <ul class="card divide-y divide-line/60" data-judges>
   <% judges.each do |judge| %>
@@ -9,11 +9,11 @@
       <div class="min-w-0 flex-1">
         <p class="truncate text-[12.5px] font-semibold text-ink">
           <%= judge.name %>
-          <% if judge.id == tournament.event_organizer.user_id %><span class="font-normal text-muted">· <%= t("organizer.judge_calls.owner") %></span><% end %>
+          <% if judge.id == event.event_organizer.user_id %><span class="font-normal text-muted">· <%= t("organizer.judge_calls.owner") %></span><% end %>
         </p>
         <% if call %>
           <p class="text-[11.5px] text-warn" data-controller="call-clock" data-call-clock-since-value="<%= call.acknowledged_at.iso8601 %>">
-            <%= call.pod ? t("organizer.judge_calls.at_table", number: call.pod.number) : t("organizer.judge_calls.on_a_call") %>
+            <%= call.pod ? judge_table_name(call.pod) : t("organizer.judge_calls.on_a_call") %>
             · <span class="tabular" data-call-clock-target="elapsed"></span>
           </p>
         <% else %>
@@ -25,6 +25,6 @@
 </ul>
 <div class="mt-2 flex flex-wrap items-center gap-2 text-[11.5px] text-muted" data-judge-bell="<%= bell_off ? "off" : "on" %>">
   <span class="min-w-0 flex-1"><%= t(bell_off ? "organizer.judge_calls.bell_off" : "organizer.judge_calls.bell_on") %></span>
-  <%= button_to t(bell_off ? "organizer.judge_calls.bell_turn_on" : "organizer.judge_calls.bell_turn_off"), bell_organizer_tournament_judge_calls_path(tournament),
+  <%= button_to t(bell_off ? "organizer.judge_calls.bell_turn_on" : "organizer.judge_calls.bell_turn_off"), [:bell, :organizer, event, :judge_calls],
                 method: :patch, class: button_classes(:ghost, size: :xs) %>
 </div>

@@ -26,7 +26,7 @@ module Organizer
         rounds: :pods,
         event_participants: { player: :user }
       ).find(params[:id])
-      @tab = params[:tab].presence_in(%w[players feed standings details edit staff]) || "tables"
+      @tab = params[:tab].presence_in(%w[players feed standings details edit staff judge]) || "tables"
       load_tab if @league.play_mode_open_tables?
     rescue ActiveRecord::RecordNotFound
       redirect_to [:organizer, :leagues], alert: t("flash.alert.not_authorized_league")
@@ -251,9 +251,24 @@ module Organizer
     def load_tab
       @owner = @league.event_organizer_id == current_organizer&.id
       load_desk
+      load_judge_center
       load_feed if @tab == "feed"
       @staff = @league.event_staff.includes(:user).order(:created_at) if @tab == "staff" && @owner
       load_standings if @tab == "standings"
+    end
+
+    # The calls waiting, for the note above the tabs, and on the Judge Center tab (the organizer and the judges) what
+    # the tournaments' Judge Center shows: the calls, who is where, the tables in play, the latest calls.
+    def load_judge_center
+      @league.judge_calls.stale.find_each(&:expire!)
+      @judge_waiting = @league.judge_calls.where(status: "open").count
+      return unless @tab == "judge"
+      # A scorekeeper or a caster has no Judge Center: the Tables tab instead.
+      return @tab = "tables" unless staff_role(@league).in?(%w[organizer judge])
+
+      @desk = JudgeCalls::Desk.new(@league)
+      @infractions = Infraction.where(event: @league).group(:player_id).count
+      @bell_off = @league.judge_call_mutes.exists?(user: current_user)
     end
 
     # The Feed tab: the league's finished games, latest first, 15 a page; each can be opened and changed.
@@ -304,6 +319,7 @@ module Organizer
           result_confirmation
           live_counter_enabled
           pods_of_three
+          judge_center_enabled
         ]
       ).except(*locked_params)
     end

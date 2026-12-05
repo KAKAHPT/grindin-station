@@ -1,6 +1,7 @@
 <%# Standings of an open-tables league: score, win rate, opponents' win rate, games, wins, draws, losses (narrow, centred); who has too few games for the cut
     is marked. Locals: league, standings (League#ranked_participants, one page of 20; query: the search text, places: each row's place in the full order).
-    Phones show rank, player, score, win rate and games; the other columns start at the sm breakpoint. %>
+    Phones show rank, player, score, win rate and games; the other columns start at the sm breakpoint. A name opens
+    that player's path (their games) in a dialog (LeaguePlayersController, shared/player_path_dialog). %>
 <section class="col-span-full card overflow-clip mx-auto w-full min-w-0 max-w-6xl" data-league-standings>
   <h2 class="card-title"><%= t("lists.league.standings") %></h2>
   <% query = local_assigns[:query].to_s %>
@@ -30,7 +31,9 @@
             <% short = participant.league_games < league.min_games_for_cut %>
             <tr data-league-row="<%= participant.id %>">
               <td class="r font-display font-semibold text-muted"><%= league.finished? && participant.final_position ? participant.final_position : local_assigns[:places]&.dig(participant.id) || rank %></td>
-              <td class="text-ink"><%= league_player(participant) %></td>
+              <%# The name opens the player's path (their games) in the dialog below; the profile is linked from there. %>
+              <td class="text-ink"><%= link_to participant.name, league_standing_player_path(league, participant, locale: params[:locale]),
+                                               data: { turbo_frame: "player_path", player_path: true }, class: "hover:underline underline-offset-[3px]" %></td>
               <td class="r font-mono whitespace-nowrap"><%= number_with_precision(participant.league_score, precision: 0, delimiter: " ") %></td>
               <td class="r" data-league-win-rate><%= (rate = participant.win_rate) ? number_to_percentage(rate * 100, precision: 0) : "–" %></td>
               <td class="r hidden sm:table-cell" data-league-opponents-win-rate><%= (opponents = participant.league_opponents_win_rate) ? number_to_percentage(opponents * 100, precision: 0) : "–" %></td>
@@ -51,3 +54,4 @@
     <p class="px-4 py-6 text-center text-[12.5px] text-muted"><%= query.present? ? t("standings.no_match") : t("lists.league.standings_empty") %></p>
   <% end %>
 </section>
+<% if standings.any? %><%= render "shared/player_path_dialog" %><% end %>

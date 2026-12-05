@@ -70,9 +70,10 @@ Rails.application.routes.draw do
   constraints(Features.constraint(:leagues)) do
     resources :leagues, only: %i[index show] do
       resources :rounds, only: :show
+      get "standings/:participant_id", to: "league_players#show", as: :standing_player
       resources :tables, only: :create, controller: "league_tables" do
         member do
-          %i[join leave close start_three report confirm correction cancel clock].each { |action| post action }
+          %i[join leave close start_three report confirm correction cancel clock judge].each { |action| post action }
         end
       end
       resources :cut_pods, only: [], controller: "league_cut_pods" do
@@ -235,6 +236,13 @@ Rails.application.routes.draw do
             get "export/#{kind}", to: "exports##{kind}", as: "export_#{kind}"
           end
         end
+        # The league's Judge Center is a tab of its page (organizer_league_path tab: "judge"); these work its calls.
+        resources :judge_calls, only: :create do
+          patch :bell, on: :collection
+          member do
+            %i[acknowledge assign timer give_time close].each { |action| patch action }
+          end
+        end
         resources :infractions, only: %i[new create]
         resources :event_participants do
           resources :infractions, only: %i[index destroy]
@@ -248,6 +256,7 @@ Rails.application.routes.draw do
             patch :swap, on: :collection
           end
           resources :pods do
+            patch :extra_time, on: :member
             resources :results
             resources :infractions, only: %i[new create]
           end

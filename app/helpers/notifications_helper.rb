@@ -61,7 +61,7 @@ module NotificationsHelper
   def judge_call_path_for(event, locale)
     return organizer_tournament_judge_calls_path(event, locale: locale) unless event.is_a?(League)
 
-    organizer_league_path(event, locale: locale) if Features.on?(:leagues)
+    judge_center_path_for(event, locale: locale) if Features.on?(:leagues)
   end
 
   # Staff notices (a cancellation asked, a table stuck) lead to the organizer's league page; the players'

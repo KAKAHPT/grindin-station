@@ -104,6 +104,7 @@
       <%= render "shared/live_counter", key: pod.id, report: report,
                  clock: { label: t("live_counter.league_game"), started_at: pod.clock_started_at, seconds: league.round_minutes * 60, extra_minutes: pod.extra_time },
                  start_url: (clock_league_table_path(league, table, locale: locale) unless pod.clock_started_at),
+                 judge: ({ url: judge_league_table_path(league, table, locale: locale), called: pod.open_judge_call? } if league.judge_center_enabled),
                  players: pod.seatings.map { |seating| { seat: seating.order, name: seating.event_participant.name, me: seating.event_participant_id == participant.id } } %>
     </div>
     <% elsif !pod.clock_started_at %>

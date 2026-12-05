@@ -55,6 +55,11 @@ class PlayEventPhoneTest < ApplicationSystemTestCase
     assert_selector "[data-tabs-drawer-open]", text: "Standings"
     left = page.evaluate_script("document.querySelector('[data-standings-card]').getBoundingClientRect().left")
     assert_operator left, :>=, 8
+    # The table scrolls sideways inside its card but cannot be dragged past its edges (no rubber band, owner
+    # 2026-12-05).
+    assert_equal "none", page.evaluate_script(
+      "getComputedStyle(document.querySelector('[data-standings-card] .overflow-x-auto')).overscrollBehaviorX"
+    )
   end
 
   test "Drop asks in a dialog first: keeping the place closes it, Drop leaves the event" do
