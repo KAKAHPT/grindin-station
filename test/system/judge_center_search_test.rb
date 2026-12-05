@@ -10,7 +10,12 @@ class JudgeCenterSearchTest < ApplicationSystemTestCase
     round = tournament.rounds.create!(type: SwissRound, number: 1)
     round.update!(published: true, started_at: Time.current)
     first, second, third = round.pods.order(:number).to_a
-    second.seatings.order(:order).last.event_participant.player.update!(user: nil, guest_name: "Zebedeu Tavares")
+    # Names without digits, so a table number only finds its table (a name holding the digit would match too).
+    names = %w[Ana Bruno Carla Duarte Eva Filipe Gil Helena Ines Joao Luis Marta]
+    tournament.event_participants.order(:created_at).each_with_index do |participant, index|
+      participant.player.update!(user: nil, guest_name: names[index])
+    end
+    second.seatings.order(:order).last.event_participant.player.update!(guest_name: "Zebedeu Tavares")
 
     sign_in_as(users(:organizer_user))
     visit organizer_tournament_judge_calls_path(tournament)
