@@ -7,6 +7,8 @@
     <div class="flex flex-wrap gap-2.5 max-md:flex-nowrap" data-autoslide-target="track">
       <% events.each do |event| %>
         <article class="card lp-feat-mini" data-featured-event="<%= event.slug %>">
+          <%# The event's banner, faint behind the box, for a touch of colour (owner, 2026-12-05). %>
+          <span class="lp-feat-art" data-feat-art aria-hidden="true" style="background-image: url('<%= ticket_banner(event) %>')"></span>
           <img src="<%= ticket_banner(event, size: 160) %>" alt="" class="size-14 shrink-0 rounded-md object-cover" loading="lazy">
           <div class="min-w-0">
             <h3 class="truncate text-[13px] font-semibold text-ink"><%= link_to event.name, ticket_href(event), class: "hover:underline" %></h3>

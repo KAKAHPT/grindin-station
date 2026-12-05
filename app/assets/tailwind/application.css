@@ -4031,12 +4031,32 @@
   }
 
   .lp-feat-mini {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
     width: 260px;
     max-width: 100%;
     padding: 8px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* The event's banner behind the featured box, faint and fading towards the text on the left (owner, 2026-12-05). */
+  .lp-feat-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-position: center;
+    background-size: cover;
+    opacity: 0.6;
+  }
+
+  .lp-feat-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(63 69 77 / 0.9) 0%, rgb(63 69 77 / 0.65) 45%, rgb(63 69 77 / 0.15) 100%);
   }
 
   /* Phones: a single featured box on /events sits in the middle of the row. */
@@ -5671,6 +5691,25 @@ a[data-judge-penalty]:hover {
 .org-soft select.field-input option {
   background-color: #eef0f2;
   color: #2b3036;
+}
+
+/* Organizer pop-ups (Result for table N, …) on the organizer greys instead of a near-black body: a darker band for the
+   title and buttons, a lighter body under the light fields, a deep shadow (owner, 2026-12-05). */
+.org-soft [data-modal-card] {
+  border-color: #4a515a;
+  background-color: #2f343a;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.9);
+}
+
+.org-soft [data-modal-body] {
+  background-color: #3e444c;
+}
+
+/* The "later round already published" warning in the result dialog: a soft amber band on the lighter body. */
+.org-soft [data-later-round-warning] {
+  border-color: rgb(251 191 36 / 0.55);
+  background-color: rgb(251 191 36 / 0.14);
+  color: #fcd977;
 }
 
 /* Public event tab: the Organizador box a step lighter than the other boxes (owner, 2026-12-05). */

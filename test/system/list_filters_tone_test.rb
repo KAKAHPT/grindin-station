@@ -35,6 +35,25 @@ class ListFiltersToneTest < ApplicationSystemTestCase
     end
   end
 
+  test "a featured box shows its event's banner faintly behind it" do
+    event = Tournament.create!(name: "Star", event_organizer: event_organizers(:standard_organizer), state: :draft,
+                               start_time: 1.day.from_now, end_time: 2.days.from_now)
+    event.update_columns(state: Tournament.states[:registration_open], featured: true) # rubocop:disable Rails/SkipsModelValidations
+    visit events_path
+
+    art = page.evaluate_script(<<~JS)
+      (() => {
+        const art = document.querySelector(".lp-feat-mini [data-feat-art]");
+        const style = getComputedStyle(art);
+        return { image: style.backgroundImage, opacity: Number(style.opacity), width: art.offsetWidth,
+                 box: art.closest(".lp-feat-mini").offsetWidth };
+      })()
+    JS
+    assert_match(/url\(/, art["image"])
+    assert_operator art["opacity"], :>=, 0.3, "the banner cannot be seen"
+    assert_operator art["width"], :>=, art["box"] - 2, "the banner does not fill the box"
+  end
+
   test "the circuits filters and cards are as light as the tickets" do
     visit circuits_path
     assert_selector ".circuit-card"
