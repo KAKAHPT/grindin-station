@@ -1,4 +1,4 @@
-<%# Account (spec §4): the same cards (dark title band) and Settings-look fields as the organizer pages. %>
+<%# Account (spec §4): the event page's lighter grey boxes (card-soft) and grey fields (owner, 2026-12-05). %>
 <% input = "field-input" %>
 <% field = "field" %>
 <% hint = "form-help" %>
@@ -17,7 +17,7 @@
       </div>
     <% end %>
 
-    <section class="card">
+    <section class="card card-soft">
       <h2 class="card-title"><%= t(".profile") %></h2>
       <div class="p-4 space-y-4">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4" data-controller="image-preview" data-action="change->image-preview#show">
@@ -101,7 +101,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="card card-soft">
       <h2 class="card-title"><%= t(".password") %></h2>
       <div class="p-4 space-y-4">
         <% unless @user.password_set %>
@@ -131,7 +131,7 @@
 
   <%= render "accounts/team", user: @user if Features.on?(:teams) %>
 
-  <section class="card">
+  <section class="card card-soft">
     <h2 class="card-title"><%= t(".identities") %></h2>
     <div class="p-4 space-y-4">
       <% if @user.identities.empty? %>
@@ -166,7 +166,7 @@
     </div>
   </section>
 
-  <section class="card border-danger/40">
+  <section class="card card-soft border-danger/40">
     <h2 class="card-title text-danger"><%= t(".delete_title") %></h2>
     <div class="p-4 space-y-3">
       <p class="<%= hint %>"><%= t(".delete_explanation") %></p>

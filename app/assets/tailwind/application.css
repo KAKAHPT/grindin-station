@@ -5696,9 +5696,19 @@ a[data-judge-penalty]:hover {
    at once (owner, 2026-12-05; it was a shade darker than the box and disappeared). The same on a /my-events ticket
    (it was still near-black there). */
 .card-soft .field-input,
+.card-soft .file-field,
 [data-my-decklist-form] .field-input {
   border-color: #7a838e;
   background-color: #5d646e;
+}
+
+/* The account page's file pickers (avatar, banner) on the same grey: the button a shade darker, the name lighter. */
+.card-soft .file-field-button {
+  background-color: #4a515a;
+}
+
+.card-soft .file-field-name {
+  color: #c3c9d0;
 }
 
 .card-soft .field-input::placeholder,
