@@ -1,0 +1,14 @@
+<%# The standings' player dialog (Stimulus player-path): a name linked into the frame "player_path" opens it with
+    that player's path. Used by a finished tournament's standings and a league's standings. %>
+<div data-controller="player-path">
+  <%# tabindex -1: the dialog takes the focus itself on open (player-path#open), so the × shows no focus ring. %>
+  <dialog class="rk-dialog focus:outline-none" tabindex="-1" data-player-path-target="dialog" data-action="click->player-path#backdrop close->player-path#clear" data-player-path-dialog aria-label="<%= t("play.path.title") %>">
+    <div class="flex items-center justify-between px-[18px] py-3.5 border-b border-line">
+      <h2 class="font-display text-base font-semibold text-ink"><%= t("play.path.title") %></h2>
+      <%# A small light round ×, white cross. %>
+      <button type="button" class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white"
+              data-action="player-path#close" data-path-close aria-label="<%= t("common.close") %>"><%= icon("x", class: "text-[14px]") %></button>
+    </div>
+    <%= turbo_frame_tag "player_path", class: "block min-h-24", data: { player_path_target: "frame", action: "turbo:before-fetch-request->player-path#open" } %>
+  </dialog>
+</div>

@@ -86,6 +86,20 @@ class LeagueTablesController < ApplicationController
     done("clock_started")
   end
 
+  # Call a judge from the table's live counter (Judge Center on): the league's organizer and judges are told; a
+  # second call while one is open changes nothing.
+  def judge
+    raise Leagues::Tables::NotAllowed, "no_judge_center" unless @league.judge_center_enabled
+
+    pod = pod!
+    raise Leagues::Tables::NotAllowed, "not_member" unless pod.seated?(participant!)
+
+    unless pod.open_judge_call?
+      JudgeCalls::Open.call(event: @league, pod: pod, participant: participant, reason: t("play.judge_requested"))
+    end
+    redirect_to league_path(@league, tab: "mine", locale: params[:locale]), notice: t("play.notices.judge_called")
+  end
+
   private
 
   def load_league

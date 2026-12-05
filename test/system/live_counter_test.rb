@@ -104,7 +104,7 @@ class LiveCounterTest < ApplicationSystemTestCase
       assert_no_selector ".lcx-clock-time"
       assert_selector "[data-counter-start]"
       find("[data-quadrant='4'] .lcx-tap-minus").click
-      assert_no_selector "[data-call-judge]"
+      assert_selector "[data-call-judge]"
       click_button I18n.t("live_counter.start_clock")
     end
 

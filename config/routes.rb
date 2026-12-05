@@ -70,9 +70,10 @@ Rails.application.routes.draw do
   constraints(Features.constraint(:leagues)) do
     resources :leagues, only: %i[index show] do
       resources :rounds, only: :show
+      get "standings/:participant_id", to: "league_players#show", as: :standing_player
       resources :tables, only: :create, controller: "league_tables" do
         member do
-          %i[join leave close start_three report confirm correction cancel clock].each { |action| post action }
+          %i[join leave close start_three report confirm correction cancel clock judge].each { |action| post action }
         end
       end
       resources :cut_pods, only: [], controller: "league_cut_pods" do
@@ -227,6 +228,8 @@ Rails.application.routes.draw do
           patch "tables/:table_id/correction", action: :decide_correction, as: :table_correction
           patch "cut_rounds/:round_id/close", action: :close_cut_round, as: :close_cut_round
           patch "tables/:table_id/cancel", action: :cancel_table, as: :cancel_table
+          patch "judge_calls/:call_id/acknowledge", action: :acknowledge_judge_call, as: :acknowledge_judge_call
+          patch "judge_calls/:call_id/close", action: :close_judge_call, as: :close_judge_call
           patch "participants/:participant_id/drop", action: :drop_participant, as: :drop_participant
           patch "participants/:participant_id/readmit", action: :readmit_participant, as: :readmit_participant
           post "staff", action: :add_staff, as: :staff

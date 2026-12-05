@@ -27,10 +27,12 @@ class JudgeCall < ApplicationRecord
 
   after_create_commit { JudgeCalls::ExpireJob.schedule(id) }
 
-  # A call shows on the table (and the pod card when it has a pod) and in every open Judge Center.
+  # A call shows on the table (and the pod card when it has a pod) and in every open Judge Center. A league table
+  # lives on the league page, which refreshes as a whole.
   after_commit on: %i[create update] do
     LiveBroadcasts.refresh_judge_center(event_id)
-    if pod_id then Live::BroadcastPodJob.perform_later(pod_id: pod_id, pairings: false)
+    if event.is_a?(League) then Turbo::StreamsChannel.broadcast_refresh_later_to(event, :tables)
+    elsif pod_id then Live::BroadcastPodJob.perform_later(pod_id: pod_id, pairings: false)
     elsif event_participant_id then Live::BroadcastTableJob.perform_later(event_participant_id)
     end
   end
