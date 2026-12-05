@@ -1939,6 +1939,7 @@ en:
       standings: "Standings"
       standings_empty: "No standings yet."
   filters:
+    toggle: "Filters"
     apply: "Apply filters"
     search: "Search"
     remove: "Remove %{label}"

@@ -9,10 +9,10 @@
 <%= render "featured", events: @featured, enrolled: @enrolled %>
 
 <div class="col-span-full">
-  <%# On a phone the filters take the whole row and the Grid · List switch drops under them, at the right;
-      from sm up they share one row. %>
+  <%# From sm up the filters and the Grid · List switch share one row. On a phone (fold: true) the search, a Filters
+      button and Grid · List share one row and the other filters open under the button (owner, 2026-12-05). %>
   <div class="flex flex-wrap items-center gap-x-3 [&>form]:min-w-0 [&>form]:grow [&>form]:basis-full sm:[&>form]:basis-0 max-sm:[&>form]:mb-1 max-sm:[&>[data-view-switch]]:mb-3">
-    <%= render "shared/filter_bar", url: events_path, fields: event_filter_fields(@filters, @filter_options, kinds: true), hidden: base,
+    <%= render "shared/filter_bar", url: events_path, fields: event_filter_fields(@filters, @filter_options, kinds: true), hidden: base, fold: true,
                                     count: t("lists.events_count", count: @tournaments.total_count + @leagues.total_count + @next_up.size) %>
     <span class="seg ml-auto" role="group" aria-label="<%= t("events.view.label") %>" data-view-switch>
       <% EventsController::VIEWS.each do |view| %>
@@ -25,13 +25,13 @@
 </div>
 
 <% list = @view == "list" %>
-<%= render "shared/ticket_grid", events: @ongoing, enrolled: @enrolled, heading: t("lists.ongoing"), dense: true, list: list %>
+<%= render "shared/ticket_grid", events: @ongoing, enrolled: @enrolled, heading: t("lists.ongoing"), icon: :ongoing, dense: true, list: list %>
 <%# The next four events to start, before the lists of the rest. %>
-<div class="contents" data-next-up><%= render "shared/ticket_grid", events: @next_up, enrolled: @enrolled, heading: t("lists.next_up"), dense: true, list: list %></div>
+<div class="contents" data-next-up><%= render "shared/ticket_grid", events: @next_up, enrolled: @enrolled, heading: t("lists.next_up"), icon: :next_up, dense: true, list: list %></div>
 <%= render "shared/ticket_grid", events: @tournaments, enrolled: @enrolled, paginate: @tournaments, dense: true, list: list,
-                                 heading: (t("lists.tournaments.title") if @leagues.any? || @next_up.any?) %>
+                                 heading: (t("lists.tournaments.title") if @leagues.any? || @next_up.any?), icon: :tournaments %>
 <%= render "shared/ticket_grid", events: @leagues, enrolled: @enrolled, paginate: @leagues, dense: true, list: list,
-                                 heading: t("lists.leagues.title") %>
+                                 heading: t("lists.leagues.title"), icon: :leagues %>
 
 <% if @tournaments.none? && @leagues.none? && @next_up.none? %>
   <p class="col-span-full card px-4 py-8 text-center text-[13px] text-muted" data-list-empty>

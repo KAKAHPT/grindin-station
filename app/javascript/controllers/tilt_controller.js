@@ -3,7 +3,8 @@ import { Controller } from "@hotwired/stimulus"
 // Event tickets lean slightly towards the mouse while it is over them (a few degrees, lifted a little) and settle
 // back when it leaves. Only with a mouse; never for touch or with reduced motion.
 // On a touch screen a ticket grows a little while a finger presses it (owner, 2026-12-05), held a moment after a
-// quick tap so it shows; not when the finger is on the decklist field, and never with reduced motion.
+// quick tap so it shows; not when the finger is on a button (View event, Register: they must not move under the
+// finger) or the decklist field, and never with reduced motion.
 export default class extends Controller {
   static MAX_X = 7
   static MAX_Y = 9
@@ -68,7 +69,7 @@ export default class extends Controller {
 
   press(event) {
     if (event.pointerType !== "touch") return
-    if (event.target.closest("input, textarea, select, [data-my-decklist-form]")) return
+    if (event.target.closest("input, textarea, select, button, .btn, .lp-evr-act, [data-my-decklist-form]")) return
 
     clearTimeout(this.releaseTimer)
     this.pressedAt = Date.now()
