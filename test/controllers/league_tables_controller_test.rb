@@ -15,6 +15,29 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
       end
   end
 
+  test "My round offers the live counter, its clock only a Start round button until the table starts it" do
+    LeagueBuilder.fill_table!(@league, @players.first(4))
+    table = @league.league_tables.sole
+
+    as(0) do
+      get league_path(@league, tab: "mine")
+      assert_select "[data-league-counter] [data-open-clock]", 1
+      assert_select "dialog.lcx [data-counter-start]", 1
+      assert_select "dialog.lcx .lcx-clock-time", 0
+
+      post clock_league_table_path(@league, table)
+      get league_path(@league, tab: "mine")
+      assert_select "dialog.lcx [data-counter-start]", 0
+      assert_select "dialog.lcx .lcx-clock-time", 1
+
+      @league.update!(live_counter_enabled: false)
+      table.pod.update!(clock_started_at: nil)
+      get league_path(@league, tab: "mine")
+      assert_select "[data-open-clock]", 0
+      assert_select "[data-my-table] [data-counter-start]", 1
+    end
+  end
+
   test "a visitor sees the tables tab without buttons" do
     Leagues::Tables::Open.call(league: @league, participant: @players[0])
 

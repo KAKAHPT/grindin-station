@@ -1,0 +1,102 @@
+<%# The live counter of a table (owner, 2026-12-05): an Open clock button and the full-screen dialog it opens. Four
+    grey quadrants with the life totals in seat order, clockwise from the top left (on a phone each quadrant turns to
+    its player, the phone lying in the middle of the table), the Grindin Station mark in the centre (tap = report the
+    result), Call a judge above it and the round clock under it. Lives stay on this device (live_counter_controller).
+    Locals:
+      key       the pod id (the lives are kept per pod)
+      players   [{ seat:, name:, commander:, me: }] in seat order (a pod of three leaves the fourth quadrant empty)
+      clock     { label:, started_at: (Time or nil), seconds:, extra_minutes: } or nil (no clock: a final without time)
+      start_url the league table's Start round address while its clock is not running (the clock then shows
+                only that button), or nil
+      judge     { url:, called: } or nil (no Judge Center)
+      report    HTML of the result buttons (the same forms as the table), or nil when nothing can be reported %>
+<% clock = local_assigns[:clock] %>
+<% judge = local_assigns[:judge] %>
+<% report = local_assigns[:report] %>
+<% quadrants = players.first(4) + Array.new([4 - players.size, 0].max) %>
+<div data-controller="live-counter" data-live-counter-key-value="<%= key %>"
+     data-live-counter-started-at-value="<%= clock&.dig(:started_at)&.iso8601(3) %>"
+     data-live-counter-seconds-value="<%= clock&.dig(:seconds).to_i %>"
+     data-live-counter-extra-minutes-value="<%= clock&.dig(:extra_minutes).to_i %>"
+     data-live-counter-round-label-value="<%= clock&.dig(:label) %>"
+     data-live-counter-extra-label-value="<%= t("live_counter.extra_time") %>"
+     data-live-counter-up-label-value="<%= t("live_counter.time_up") %>">
+  <button type="button" data-action="live-counter#open" data-open-clock class="<%= button_classes(:secondary, "w-full") %>">
+    <%= icon("clock", class: "text-[16px]") %><%= t("live_counter.open") %>
+  </button>
+
+  <dialog data-live-counter-target="dialog" data-action="close->live-counter#closed" class="lcx" aria-label="<%= t("live_counter.title") %>">
+    <div class="lcx-grid">
+      <% quadrants.each_with_index do |player, index| %>
+        <% side = [0, 3].include?(index) ? "l" : "r" %>
+        <% if player %>
+          <%= tag.div class: "lcx-q lcx-#{side} lcx-pos-#{index + 1}", data: { quadrant: player[:seat], me: (true if player[:me]) } do %>
+            <div class="lcx-inner">
+              <div class="lcx-who">
+                <span class="lcx-seat"><%= t("live_counter.seat", number: player[:seat]) %></span>
+                <span class="lcx-name"><%= player[:name] %><% if player[:me] %><span class="lcx-you"><%= t("play.tables.you") %></span><% end %></span>
+                <% if player[:commander].present? %><span class="lcx-cmd"><%= player[:commander] %></span><% end %>
+              </div>
+              <span class="lcx-life" data-live-counter-target="life">40</span>
+              <span class="lcx-delta" data-live-counter-target="delta" hidden></span>
+              <span class="lcx-pm lcx-pm-minus" aria-hidden="true">−</span><span class="lcx-pm lcx-pm-plus" aria-hidden="true">+</span>
+              <button type="button" class="lcx-tap lcx-tap-minus" data-seat-index="<%= index %>" data-action="live-counter#minus"
+                      aria-label="<%= t("live_counter.minus", name: player[:name]) %>"></button>
+              <button type="button" class="lcx-tap lcx-tap-plus" data-seat-index="<%= index %>" data-action="live-counter#plus"
+                      aria-label="<%= t("live_counter.plus", name: player[:name]) %>"></button>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="lcx-q lcx-q-empty lcx-pos-<%= index + 1 %>" aria-hidden="true"></div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <button type="button" class="lcx-close" data-action="live-counter#close" aria-label="<%= t("live_counter.close") %>">×</button>
+
+    <div class="lcx-center">
+      <% if judge %>
+        <% if judge[:called] %>
+          <p class="lcx-judge lcx-judge-called" data-judge-called><span class="lcx-dot"></span><%= t("play.judge_called") %></p>
+        <% else %>
+          <%= button_to judge[:url], class: "lcx-judge", form_class: "lcx-judge-form", data: { call_judge: true } do %>
+            <span class="lcx-dot"></span><%= t("play.call_judge") %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <% if report %>
+        <button type="button" class="lcx-mark" data-action="live-counter#openSheet" aria-label="<%= t("live_counter.report") %>" data-counter-report>
+          <%= render "shared/mark", size: 92 %>
+        </button>
+      <% else %>
+        <span class="lcx-mark"><%= render "shared/mark", size: 92 %></span>
+      <% end %>
+      <% if local_assigns[:start_url] %>
+        <%# A league table whose clock is not running: no time yet, only the button that starts it. %>
+        <div class="lcx-clock" data-counter-clock>
+          <%= button_to t("live_counter.start_clock"), start_url, class: "lcx-start", data: { counter_start: true } %>
+        </div>
+      <% elsif clock %>
+        <div class="lcx-clock" data-counter-clock>
+          <span class="lcx-clock-label" data-live-counter-target="clockLabel"><%= clock[:label] %></span>
+          <span class="lcx-clock-time" data-live-counter-target="clockTime"></span>
+          <% if clock[:extra_minutes].to_i.positive? %>
+            <span class="lcx-extra" data-live-counter-target="extra" data-counter-extra>+<%= clock[:extra_minutes] %> min</span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <% if report %>
+      <div class="lcx-sheet" data-live-counter-target="sheet" hidden>
+        <div class="lcx-sheet-card" data-action="turbo:submit-start->live-counter#reported">
+          <h2 class="font-display text-base font-semibold"><%= t("live_counter.report_title") %></h2>
+          <%= report %>
+          <button type="button" class="<%= button_classes(:ghost, "mt-3 w-full") %>" data-action="live-counter#closeSheet"><%= t("live_counter.back") %></button>
+          <%# Closes the whole counter: back to My table / My round underneath. %>
+          <button type="button" class="<%= button_classes(:ghost, "w-full") %>" data-action="live-counter#close" data-counter-close><%= t("live_counter.close_clock") %></button>
+        </div>
+      </div>
+    <% end %>
+  </dialog>
+</div>

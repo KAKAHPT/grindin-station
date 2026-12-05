@@ -20,7 +20,7 @@ class PlayEventPhoneTest < ApplicationSystemTestCase
     assert_selector ".evhead", count: 1
     assert_selector "[data-event-header] h1", text: @tournament.name
     assert_no_selector "[data-play-header-nav]", visible: :visible
-    assert_selector "nav[data-play-nav]", visible: :visible
+    assert_selector "[data-play-nav-drawer] [data-tabs-drawer-open]", visible: :visible
     assert_no_selector "[data-enrolled], [data-waitlist]"
     others = @tournament.event_participants.where.not(id: @me.id).map(&:name)
     others.each { |name| assert_no_text name }
@@ -35,6 +35,26 @@ class PlayEventPhoneTest < ApplicationSystemTestCase
     assert_equal "https://moxfield.com/decks/phone", @me.reload.decklist
     assert_equal 375, page.evaluate_script("window.innerWidth")
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 375
+  end
+
+  test "the event's pages open as a menu from the left on a phone, and the standings sit in a framed card" do
+    use_phone_viewport(width: 375, height: 812)
+    sign_in_as(@me.player.user)
+    visit play_event_path(@tournament.slug)
+
+    assert_selector "[data-tabs-drawer-open]", visible: :visible, text: "Event"
+    assert_no_selector "nav[data-play-nav]", visible: :visible
+    find("[data-tabs-drawer-open]").click
+    within("nav[data-play-nav]") do
+      assert_link "Event"
+      assert_link "Pairings"
+      assert_link "My table"
+      click_link "Standings"
+    end
+    assert_current_path play_standings_path(@tournament.slug)
+    assert_selector "[data-tabs-drawer-open]", text: "Standings"
+    left = page.evaluate_script("document.querySelector('[data-standings-card]').getBoundingClientRect().left")
+    assert_operator left, :>=, 8
   end
 
   test "Drop asks in a dialog first: keeping the place closes it, Drop leaves the event" do

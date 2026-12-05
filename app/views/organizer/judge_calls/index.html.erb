@@ -133,7 +133,7 @@
                   <% end %>
                 </p>
               </div>
-              <%= desk_chip(call.unanswered? ? :bad : :neutral) { t("organizer.judge_calls.statuses.#{call.status}") } %>
+              <%= desk_chip(if call.unanswered? then :bad elsif call.closed? then :good else :neutral end) { t("organizer.judge_calls.statuses.#{call.status}") } %>
             </li>
           <% end %>
         </ul>
@@ -141,12 +141,19 @@
     <% end %>
   </aside>
 
-  <section class="min-w-0 lg:col-start-1 lg:row-start-2" data-judge-tables>
+  <section class="min-w-0 lg:col-start-1 lg:row-start-2" data-judge-tables data-controller="pod-filter" data-pod-filter-cards-value="[data-judge-table]">
     <% if on && pods.any? %>
+      <%# Search a player's name or a table number: only the matching tables stay (owner, 2026-12-05). %>
+      <label class="mb-3 flex h-10 items-center gap-2 rounded-md border border-line bg-surface px-3 text-muted sm:w-80">
+        <svg aria-hidden="true" class="size-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" autocomplete="off" placeholder="<%= t("organizer.judge_calls.search") %>" aria-label="<%= t("organizer.judge_calls.search") %>"
+               class="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-ink placeholder:text-muted focus:ring-0"
+               data-judge-search data-pod-filter-target="input" data-action="input->pod-filter#filter">
+      </label>
       <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_calls.tables", number: pods.first.round.number) %></h2>
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <% pods.each do |pod| %>
-          <div class="card p-3" data-judge-table="<%= pod.number %>">
+          <div class="card p-3" data-judge-table="<%= pod.number %>" data-table-number="<%= pod.number %>">
             <%= render "organizer/judge_calls/table", pod: pod, tournament: @tournament, infractions: @infractions %>
           </div>
         <% end %>

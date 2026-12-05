@@ -77,11 +77,33 @@
       <% end %>
     </div>
 
+    <%# The live counter: lives, the table's own clock and the result from its centre. Tables start when they are
+        ready, so the clock shows only a Start round button until a player taps it; from then it counts the league's
+        round time (it also runs at the top right of the page). %>
+    <% if league.live_counter_enabled %>
+    <div class="border-t border-line px-4 py-3" data-league-counter>
+      <% how = league.result_confirmation == "none" ? "" : "_pending" %>
+      <% report = (capture do %>
+        <div class="mt-4 flex flex-col gap-3">
+          <%= button_to t("leagues.tables.i_won"), report_league_table_path(league, table, locale: locale), params: { result: "win" },
+                        class: button_classes(:primary, "w-full h-14 text-base"), form: { data: { turbo_confirm: t("leagues.tables.confirm_win#{how}") } } %>
+          <%= button_to t("leagues.tables.was_draw"), report_league_table_path(league, table, locale: locale), params: { result: "draw" },
+                        class: button_classes(:secondary, "w-full h-14 text-base"), form: { data: { turbo_confirm: t("leagues.tables.confirm_draw#{how}") } } %>
+        </div>
+      <% end unless pod.pending_result) %>
+      <%= render "shared/live_counter", key: pod.id, report: report,
+                 clock: { label: t("live_counter.league_game"), started_at: pod.clock_started_at, seconds: league.round_minutes * 60, extra_minutes: pod.extra_time },
+                 start_url: (clock_league_table_path(league, table, locale: locale) unless pod.clock_started_at),
+                 players: pod.seatings.map { |seating| { seat: seating.order, name: seating.event_participant.name, me: seating.event_participant_id == participant.id } } %>
+    </div>
+    <% elsif !pod.clock_started_at %>
+      <%# No counter: the table still starts its own clock (it then runs at the top right of the page). %>
+      <div class="border-t border-line px-4 py-3">
+        <%= button_to t("live_counter.start_clock"), clock_league_table_path(league, table, locale: locale), class: button_classes(:secondary, size: :sm), data: { counter_start: true } %>
+      </div>
+    <% end %>
+
     <div class="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3 text-[13px]">
-      <%# Once started, the clock runs at the top right of the page (leagues/show). %>
-      <% unless pod.clock_started_at %>
-        <%= button_to t("leagues.tables.open_clock"), clock_league_table_path(league, table, locale: locale), class: button_classes(:secondary, size: :sm) %>
-      <% end %>
       <% if table.cancel_pending? %>
         <span class="text-muted" data-cancel-state="pending"><%= t("leagues.tables.cancel_pending") %></span>
       <% else %>

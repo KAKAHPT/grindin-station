@@ -53,6 +53,15 @@ module Organizer
       end
     end
 
+    test "a resolved call shows in the history in green" do
+      @call.acknowledge!(by: @users["judge"])
+      @call.close!(by: @users["judge"])
+      sign_in_as("judge")
+      get organizer_tournament_judge_calls_path(@tournament)
+
+      assert_select "[data-judge-over=closed] span.text-ok"
+    end
+
     test "a call is not expired before the five minutes, nor once a judge took it" do
       @call.expire!
       assert @call.reload.open?

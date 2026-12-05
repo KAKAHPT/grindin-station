@@ -1,0 +1,122 @@
+import { Controller } from "@hotwired/stimulus";
+
+// The live counter of a table (shared/_live_counter): four life totals in seat order, the round clock and the
+// report and judge buttons. The lives stay on this device only (sessionStorage, per pod), so a live refresh of the
+// table (a result, extra time) redraws the counter with the same lives and, if it was open, opens it again.
+//
+// The clock: the round time from its start; once it is over, the table's extra time counts down on its own; then
+// "Time's up". Without a start (a league table whose clock is not running) it shows the full time, stopped.
+export default class extends Controller {
+  static targets = ["dialog", "life", "delta", "clockLabel", "clockTime", "extra", "sheet"];
+  static values = {
+    key: String, startedAt: String, seconds: Number, extraMinutes: Number,
+    roundLabel: String, extraLabel: String, upLabel: String, startLife: { type: Number, default: 40 }
+  };
+
+  connect() {
+    this.state = this.load();
+    this.lifeTargets.forEach((el, i) => { el.textContent = this.state.lives[i]; this.mark(el, i); });
+    this.tick();
+    this.interval = setInterval(() => this.tick(), 1000);
+    if (this.state.open) this.show();
+  }
+
+  disconnect() {
+    clearInterval(this.interval);
+  }
+
+  open() {
+    this.state.open = true;
+    this.save();
+    this.show();
+  }
+
+  close() {
+    this.state.open = false;
+    this.save();
+    this.closeSheet();
+    if (this.dialogTarget.open) this.dialogTarget.close();
+  }
+
+  // Escape closes the dialog natively: remember it.
+  closed() {
+    if (this.state.open) { this.state.open = false; this.save(); }
+  }
+
+  // A tap on the left half of a quadrant takes one life, on the right half gives one.
+  minus(event) { this.change(event, -1); }
+  plus(event) { this.change(event, 1); }
+
+  openSheet() { this.sheetTarget.hidden = false; }
+  closeSheet() { this.sheetTarget.hidden = true; }
+
+  // A result was sent from the sheet: the counter closes (the page then shows the reported table).
+  reported() {
+    this.state.open = false;
+    this.save();
+  }
+
+  // showModal focuses the first button (seat 1's minus), which would draw a frame over seat 1: drop that focus.
+  show() {
+    if (this.dialogTarget.open) return;
+    this.dialogTarget.showModal();
+    if (this.dialogTarget.contains(document.activeElement)) document.activeElement.blur();
+  }
+
+  change(event, step) {
+    const index = Number(event.currentTarget.dataset.seatIndex);
+    this.state.lives[index] += step;
+    this.save();
+    const life = this.lifeTargets[index];
+    life.textContent = this.state.lives[index];
+    this.mark(life, index);
+    const delta = this.deltaTargets[index];
+    this.pending ??= {};
+    this.pending[index] = (this.pending[index] || 0) + step;
+    delta.textContent = (this.pending[index] > 0 ? "+" : "") + this.pending[index];
+    delta.hidden = false;
+    clearTimeout(this.deltaTimers?.[index]);
+    this.deltaTimers ??= {};
+    this.deltaTimers[index] = setTimeout(() => { delete this.pending[index]; delta.hidden = true; }, 1400);
+  }
+
+  mark(life, index) {
+    life.closest("[data-quadrant]").toggleAttribute("data-out", this.state.lives[index] <= 0);
+  }
+
+  tick() {
+    if (!this.hasClockTimeTarget) return;
+    const extra = this.extraMinutesValue * 60;
+    const elapsed = this.startedAtValue ? Math.floor((Date.now() - new Date(this.startedAtValue).getTime()) / 1000) : 0;
+    const left = this.secondsValue - Math.max(elapsed, 0);
+    let label = this.roundLabelValue, shown = left, phase = "round";
+    if (left <= 0 && left + extra > 0) { label = this.extraLabelValue; shown = left + extra; phase = "extra"; }
+    else if (left <= 0) { label = this.upLabelValue; shown = 0; phase = "up"; }
+    this.clockLabelTarget.textContent = label;
+    this.clockTimeTarget.textContent = this.format(shown);
+    this.element.dataset.clockPhase = phase;
+    if (this.hasExtraTarget) this.extraTarget.hidden = !(extra > 0 && phase === "round");
+  }
+
+  format(seconds) {
+    const s = Math.max(seconds, 0);
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  load() {
+    const fresh = { open: false, lives: this.lifeTargets.map(() => this.startLifeValue) };
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(this.storageKey) || "null");
+      if (saved && Array.isArray(saved.lives) && saved.lives.length === fresh.lives.length) return saved;
+    } catch { /* storage refused or broken: start fresh */ }
+    return fresh;
+  }
+
+  save() {
+    try { sessionStorage.setItem(this.storageKey, JSON.stringify(this.state)); } catch { /* storage refused */ }
+  }
+
+  get storageKey() {
+    return `live-counter:${this.keyValue}`;
+  }
+}
