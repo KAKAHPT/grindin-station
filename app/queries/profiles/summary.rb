@@ -4,10 +4,12 @@ module Profiles
   # Profile totals from Profiles::History rows: events, top cuts, wins (1st place), top 4 (2nd to 4th: a win is
   # its own award, never also a top 4), other cuts (cuts
   # outside the top 4, so a win or a top 4 is not counted again in the achievements), win rate
-  # (wins over games), conversion rate (cuts over events) in whole percents (nil without a denominator),
+  # (wins over games), the record (games won, lost and drawn), conversion rate (cuts over events) in whole
+  # percents (nil without a denominator),
   # and the six most played commanders as [[name, count], ...].
   class Summary
-    Result = Data.define(:events, :top_cuts, :win_rate, :conversion_rate, :wins, :top4, :other_cuts, :commanders)
+    Result = Data.define(:events, :top_cuts, :record, :win_rate, :conversion_rate, :wins, :top4, :other_cuts,
+                         :commanders)
 
     COMMANDERS = 6
 
@@ -19,7 +21,7 @@ module Profiles
 
     def call
       top_cuts = @rows.count(&:made_cut)
-      Result.new(events: @rows.size, top_cuts: top_cuts,
+      Result.new(events: @rows.size, top_cuts: top_cuts, record: %i[wins losses draws].map { |key| @rows.sum(&key) },
                  win_rate: percent(@rows.sum(&:wins), @rows.sum(&:games)),
                  conversion_rate: percent(top_cuts, @rows.size),
                  **placings, commanders: commanders)

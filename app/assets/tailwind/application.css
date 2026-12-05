@@ -2305,13 +2305,19 @@
 /* profile */
 @layer components {
   /* Stats strip of the profile band: four centred cells with grey dividers, two per line on phones. */
+  /* Events, top cuts, W-L-D, win rate and conversion: one row of five, on phones too (owner, 2026-12-05). */
   .pf-stats {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  }
+
+  /* The numbers never wrap (a W-L-D like 9-24-11 has the widest column). */
+  .pf-stats b {
+    white-space: nowrap;
   }
 
   .pf-stats > div {
-    padding: 14px 12px;
+    padding: 14px 6px;
     border-right: 1px solid var(--color-line-strong);
     text-align: center;
   }
@@ -2348,14 +2354,10 @@
   }
 
   @media (max-width: 560px) {
-    .pf-stats,
     .pf-detail {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .pf-stats > div:nth-child(2) {
-      border-right: 0;
-    }
   }
 }
 
@@ -5681,4 +5683,27 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
    no empty band shows beside them (iOS rubber band; owner 2026-12-05). Vertical scrolling is untouched. */
 .overflow-x-auto {
   overscroll-behavior-x: none;
+}
+
+/* Profile stats on phones: five narrow columns in one row, smaller numbers and labels, each on one line
+   (unlayered, so it wins over the numbers' max-sm:text-2xl). */
+@media (max-width: 560px) {
+  .pf-stats {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.85fr) minmax(0, 1.45fr) minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .pf-stats > div {
+    padding: 10px 2px;
+  }
+
+  .pf-stats b {
+    font-size: 1.05rem;
+  }
+
+  .pf-stats span {
+    display: block;
+    font-size: 8px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
 }

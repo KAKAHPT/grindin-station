@@ -1678,8 +1678,9 @@ en:
     stats:
       events: "Events"
       top_cuts: "Top cuts"
+      record: "W-L-D"
       win_rate: "Win rate"
-      conversion_rate: "Conversion rate"
+      conversion_rate: "Conversion"
     achievements:
       wins: "Wins"
       top4: "Top 4"

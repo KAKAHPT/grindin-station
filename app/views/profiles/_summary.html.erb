@@ -5,6 +5,7 @@
 <div data-profile-summary class="bg-surface-raised rounded-b-[12px]">
   <div class="pf-stats">
     <% { events: [:events, summary.events], top_cuts: [:top_cuts, summary.top_cuts],
+         record: [:record, summary.record.join("-")],
          win_rate: [:win_rate, profile_percent(summary.win_rate)],
          conversion: [:conversion_rate, profile_percent(summary.conversion_rate)] }.each do |stat, (key, value)| %>
       <div>

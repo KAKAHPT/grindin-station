@@ -152,6 +152,7 @@ export default class extends Controller {
     const set = (selector, value) => { this.summary.querySelector(selector).textContent = value; };
     set("[data-stat=events]", rows.length);
     set("[data-stat=top_cuts]", cuts);
+    set("[data-stat=record]", [sum("wins"), sum("losses"), sum("draws")].join("-"));
     set("[data-stat=win_rate]", percent(sum("wins"), sum("wins") + sum("losses") + sum("draws")));
     set("[data-stat=conversion]", percent(cuts, rows.length));
     set("[data-ach=wins]", positions.filter((p) => p === 1).length);

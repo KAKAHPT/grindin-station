@@ -1678,7 +1678,8 @@ pt:
     stats:
       events: "Eventos"
       top_cuts: "Top cuts"
-      win_rate: "Taxa de vitória"
+      record: "V-D-E"
+      win_rate: "% vitórias"
       conversion_rate: "Conversão"
     achievements:
       wins: "Vitórias"

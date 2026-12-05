@@ -63,7 +63,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get profile_path("rita")
 
-    assert_select "[data-profile-follow] [data-follow-counts]", text: /1 follower · 2 following/
+    assert_select "[data-profile-foot] [data-follow-counts]", text: /1 follower · 2 following/
   end
 
   test "an unknown handle is a 404" do
@@ -107,10 +107,14 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     get profile_path("rita")
 
     assert_response :success
-    win_rate = Profiles::Summary.call(Profiles::History.call(user: @owner)).win_rate
+    rows = Profiles::History.call(user: @owner)
+    win_rate = Profiles::Summary.call(rows).win_rate
+    record = %i[wins losses draws].map { |key| rows.sum(&key) }
+    assert_operator record.sum, :>, 0, "the events have games"
     assert_select "[data-profile-summary]" do
       assert_select "[data-stat=events]", text: "3"
       assert_select "[data-stat=top_cuts]", text: "1"
+      assert_select "[data-stat=record]", text: record.join("-") # W-L-D over every game (owner, 2026-12-05)
       assert_select "[data-stat=win_rate]", text: win_rate ? "#{win_rate}%" : "–"
       assert_select "[data-stat=conversion]", text: "33%"
       assert_select "[data-ach=wins]", text: "1"
