@@ -5528,6 +5528,14 @@ html.dark {
   background-color: #1b1e22;
 }
 
+/* The page itself does not bounce past its top or its end on a phone: the card mosaic behind it is fixed to the screen,
+   so a bounce showed it above the top bar and under the footer whatever the canvas colour (owner, 2026-12-05).
+   Boxes that scroll on their own keep their own scrolling. */
+html.dark,
+html.dark body {
+  overscroll-behavior-y: none;
+}
+
 /* Page background a little lighter and greyer than the near-black ground (owner, 2026-12-05, trial). */
 body.mosaic-bg,
 body:has(.feed-page) {
