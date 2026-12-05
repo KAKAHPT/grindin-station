@@ -4676,16 +4676,22 @@
   backdrop-filter: none;
 }
 
-[data-standings-card] tbody tr:not([data-me]):nth-child(odd) {
+/* Rows alternate by player: a phone's hidden detail row (opened by the "+") does not count. */
+[data-standings-card] tbody tr:not([data-me]):nth-child(odd of :not([data-standing-detail])) {
   background: rgb(255 255 255 / 0.03);
 }
 
-[data-standings-card] tbody tr:not([data-me]):nth-child(even) {
+[data-standings-card] tbody tr:not([data-me]):nth-child(even of :not([data-standing-detail])) {
   background: rgb(0 0 0 / 0.12);
 }
 
-[data-standings-card] tbody tr:not([data-me]):hover {
+[data-standings-card] tbody tr:not([data-me]):not([data-standing-detail]):hover {
   background: rgb(255 255 255 / 0.07);
+}
+
+/* The opened detail row: a shade darker than the rows, as on the profile. */
+[data-standings-card] tbody tr[data-standing-detail] {
+  background: rgb(0 0 0 / 0.22);
 }
 
 /* Player path (final standings dialog), in the profile's style: a dark name block, the profile's stats strip, and

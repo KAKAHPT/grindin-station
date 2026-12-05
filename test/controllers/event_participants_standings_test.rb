@@ -46,7 +46,7 @@ class EventParticipantsStandingsTest < ActionDispatch::IntegrationTest
     get play_standings_path(tournament.slug)
 
     assert_response :success
-    assert_select "tbody tr", 4
+    assert_select "tbody tr:not([data-standing-detail])", 4
     assert_no_match(/Espera Dois/, response.body)
     tournament.event_participants.where(waitlisted: false).includes(:player).find_each do |participant|
       assert_not_includes response.body, "##{participant.player.key[0, 5]}"
@@ -71,7 +71,7 @@ class EventParticipantsStandingsTest < ActionDispatch::IntegrationTest
     get play_standings_path(@tournament.slug)
 
     assert_response :success
-    assert_select "tbody tr", 8
+    assert_select "tbody tr:not([data-standing-detail])", 8
     assert_select "tbody", text: /Espera Um/, count: 0
   end
 
