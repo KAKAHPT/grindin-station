@@ -1,0 +1,20 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# Event tickets stand off the lighter page: each ticket is clearly lighter than the page behind it (owner, 2026-12-05).
+class EventTicketsContrastTest < ApplicationSystemTestCase
+  test "an event ticket is clearly lighter than the page" do
+    visit events_path
+    assert_selector ".lp-evr"
+
+    lightness = page.evaluate_script(<<~JS)
+      (() => {
+        const sum = (el) => getComputedStyle(el).backgroundColor.match(/\\d+/g).slice(0, 3).map(Number).reduce((a, b) => a + b);
+        return [sum(document.querySelector(".lp-evr")), sum(document.body)];
+      })()
+    JS
+    ticket, page_background = lightness
+    assert_operator ticket - page_background, :>=, 60, "the ticket does not stand off the page"
+  end
+end
