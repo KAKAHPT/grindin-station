@@ -2271,6 +2271,7 @@ en:
       wrong_reason: "What is wrong?"
       at_a_table: "You are at a table. The result is reported in My round."
       no_table: "You are not at a table right now."
+      enrol_first: "Sign up for the league to play at a table."
       none_played: "No game has finished yet."
       my_table: "My table"
       my_games: "My games"

@@ -2271,6 +2271,7 @@ pt:
       wrong_reason: "O que está errado?"
       at_a_table: "Estás numa mesa. O resultado reporta-se em A minha ronda."
       no_table: "Neste momento não estás em nenhuma mesa."
+      enrol_first: "Inscreve-te na liga para jogares numa mesa."
       none_played: "Ainda não terminou nenhum jogo."
       my_table: "A minha mesa"
       my_games: "Os meus jogos"

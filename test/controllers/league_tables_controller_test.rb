@@ -38,6 +38,15 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     end
   end
 
+  test "My round asks someone not in the league to sign up first, in words" do
+    outsider = User.create!(name: "Fora", email_address: "fora-#{SecureRandom.hex(4)}@example.com",
+                            password: "password123", confirmed_at: Time.current)
+    post session_path, params: { session: { email_address: outsider.email_address, password: "password123" } }
+    get league_path(@league, tab: "mine")
+    assert_select "p", text: I18n.t("leagues.tables.enrol_first")
+    assert_no_match(/translation missing|Enrol First/i, response.body)
+  end
+
   test "a visitor sees the tables tab without buttons" do
     Leagues::Tables::Open.call(league: @league, participant: @players[0])
 
