@@ -59,6 +59,8 @@
     <%= f.select_with_label :result_confirmation, League::CONFIRMATIONS.map { |mode| [t("league_desk.confirmation_#{mode}"), mode] },
                             { selected: league.result_confirmation }, label: { text: t("league_desk.confirmation") } %>
   </div>
+  <%= f.check_box_with_label :live_counter_enabled, label: { text: t("live_counter.setting") } %>
+  <p class="form-help -mt-3 mb-4 ms-6"><%= t("live_counter.setting_help") %></p>
 
   <h2 class="form-section"><%= t("league_desk.limits") %></h2>
   <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">

@@ -35,6 +35,8 @@ class PrivacyPageTest < ActionDispatch::IntegrationTest
 
     get play_event_path(events(:medium_tournament_registration_open).slug)
     assert_select "footer a[data-privacy-link][href=?]", privacy_path
+    # Inside an event the page ends with the same full site footer as the rest of the site.
+    assert_select "footer[data-site-footer]", 1
   end
 
   test "the sign-up form and the waiting list point to it" do

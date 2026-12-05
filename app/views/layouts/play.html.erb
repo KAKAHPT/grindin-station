@@ -24,18 +24,27 @@
     <% main_width = { "1" => "max-w-6xl", "full" => "max-w-[2000px]" }.fetch(content_for(:wide_main).to_s, "max-w-md") %>
     <div class="<%= main_width %> mx-auto px-4 pt-5">
       <%= own_header ? yield(:event_header) : render("shared/event_header", event: current_event) %>
-      <%# Phones: the event's pages as a row of tabs right under the banner (wider screens have them in the header). %>
-      <% nav = [[t("play.nav.event"), play_event_path(current_event.slug, locale: params[:locale])]]
-         nav << [t("play.nav.pairings"), play_pairings_path(current_event.slug, locale: params[:locale])]
-         nav << [t("play.nav.standings"), play_standings_path(current_event.slug, locale: params[:locale])]
-         nav << [t("play.nav.my_table"), play_me_path(current_event.slug, locale: params[:locale])] if current_participant&.enrolled? %>
-      <nav data-play-nav aria-label="<%= current_event.name %>"
-           class="seg play-tabs <%= "sm:hidden" if own_header %>">
-        <% nav.each do |label, path| %>
-          <% active = request.path == URI(path).path %>
-          <%= link_to label, path, class: ("seg-on" if active), "aria-current": ("page" if active) %>
-        <% end %>
-      </nav>
+      <%# The event's pages. Phones: one button that opens them as a menu sliding in from the left (shared/tabs_drawer),
+          with My table beside it for an enrolled player. A page without its own header keeps the row of tabs on
+          every width (wider screens have them in the header otherwise). %>
+      <% nav = [[:event, play_event_path(current_event.slug, locale: params[:locale])],
+                [:pairings, play_pairings_path(current_event.slug, locale: params[:locale])],
+                [:standings, play_standings_path(current_event.slug, locale: params[:locale])]]
+         nav << [:my_table, play_me_path(current_event.slug, locale: params[:locale])] if current_participant&.enrolled?
+         tabs = nav.map { |key, path| { key:, label: t("play.nav.#{key}"), path:, active: request.path == URI(path).path } } %>
+      <% if own_header %>
+        <% my_table = tabs.find { |tab| tab[:key] == :my_table } %>
+        <div class="mt-4 sm:hidden" data-play-nav-drawer>
+          <%= render "shared/tabs_drawer", tabs: tabs, title: current_event.name, nav_data: { play_nav: true },
+                     trailing: (link_to(my_table[:label], my_table[:path], class: button_classes(:primary, size: :sm)) if my_table && !my_table[:active]) %>
+        </div>
+      <% else %>
+        <nav data-play-nav aria-label="<%= current_event.name %>" class="seg play-tabs">
+          <% tabs.each do |tab| %>
+            <%= link_to tab[:label], tab[:path], class: ("seg-on" if tab[:active]), "aria-current": ("page" if tab[:active]) %>
+          <% end %>
+        </nav>
+      <% end %>
     </div>
 
     <% flash.each do |key, message| %>
@@ -51,9 +60,8 @@
       <%= yield %>
     </main>
 
-    <footer class="<%= main_width %> mx-auto px-4 pb-10 text-xs text-muted">
-      <%= link_to t("privacy.link"), privacy_path(locale: params[:locale]), class: "hover:text-ink", data: { privacy_link: true } %>
-    </footer>
+    <%# The full site footer, as on every other public page (owner, 2026-12-05), after a stretch of empty page. %>
+    <div class="mt-32 sm:mt-48"><%= render "shared/site_footer" %></div>
 
   <% end %>
 </html>

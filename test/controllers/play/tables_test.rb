@@ -38,6 +38,18 @@ module Play
       end
     end
 
+    test "My table offers the live counter unless the organizer turned it off" do
+      sign_in(@me)
+      get play_me_path(@tournament.slug)
+      assert_select "[data-table-help] [data-open-clock]", 1
+      assert_select "dialog.lcx [data-quadrant]", 4
+
+      @tournament.update!(live_counter_enabled: false)
+      get play_me_path(@tournament.slug)
+      assert_select "[data-open-clock]", 0
+      assert_select "dialog.lcx", 0
+    end
+
     test "the table shows the round clock while the round runs" do
       sign_in(@me)
       get play_me_path(@tournament.slug)

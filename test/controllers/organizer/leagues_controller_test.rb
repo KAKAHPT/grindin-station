@@ -21,6 +21,15 @@ module Organizer
       assert_equal "ES", league.reload.country
     end
 
+    test "the league Settings turn the live counter off and on" do
+      league = leagues(:standard_league)
+      get edit_organizer_league_path(league)
+      assert_select "input[type=checkbox][name='league[live_counter_enabled]'][checked]"
+
+      patch organizer_league_path(league), params: { league: { live_counter_enabled: "0" } }
+      assert_not league.reload.live_counter_enabled
+    end
+
     test "the league form offers only the organizer's own circuits" do
       mine = Circuit.create!(name: "My circuit", event_organizer: event_organizers(:standard_organizer))
       rival = User.create!(name: "Rival", email_address: "rival-#{SecureRandom.hex(3)}@example.com",

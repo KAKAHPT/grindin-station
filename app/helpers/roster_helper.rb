@@ -9,6 +9,8 @@ module RosterHelper
     bad: "text-danger bg-danger/[0.07]",
     info: "text-info bg-info/[0.07]",
     neutral: "text-muted bg-white/[0.05]",
+    # Something settled well (a resolved judge call): green.
+    good: "text-ok bg-ok/[0.1]",
     # A label that is not a warning or a count: white, no colour (event state, roles, "Registered").
     plain: "text-ink bg-white/[0.08]",
     # Must be seen at a glance (a table's extra time in the judge center): white on solid red.

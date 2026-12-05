@@ -2,20 +2,20 @@
     extra time (+5 / −5). Locals: pod, tournament, infractions (count by player id), heading (default true). %>
 <% round = pod.round.becomes(Round) %>
 <% if local_assigns.fetch(:heading, true) %>
-  <div class="mb-2 flex items-center gap-2">
+  <div class="-mx-3 -mt-3 mb-2 flex items-center gap-2 px-3 py-2.5" data-judge-table-head>
     <h3 class="font-display text-[14px] font-semibold text-ink"><%= t("organizer.judge_calls.table", number: pod.number) %></h3>
     <% if pod.extra_time.positive? %><span class="ms-auto" data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></span><% end %>
   </div>
 <% elsif pod.extra_time.positive? %>
   <p class="mb-2" data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></p>
 <% end %>
-<ul class="grid gap-1">
+<ul class="grid gap-1" data-judge-seats>
   <% pod.seatings.each do |seating| %>
     <% player = seating.event_participant.player %>
     <% count = infractions.fetch(player.id, 0) %>
-    <li class="flex items-center gap-2 text-[12.5px]">
+    <li class="-mx-1.5 flex items-center gap-2 rounded-md px-1.5 py-0.5 text-[12.5px]">
       <span class="w-3 shrink-0 tabular text-muted"><%= seating.order %></span>
-      <span class="min-w-0 flex-1 truncate text-ink"><%= player.name %></span>
+      <span class="min-w-0 flex-1 truncate text-ink" data-name="<%= player.name %>"><%= player.name %></span>
       <% if count.positive? %>
         <%= link_to [:organizer, tournament, seating.event_participant, :infractions], data: { turbo_frame: "modal", judge_penalties: true } do %>
           <%= desk_chip(:warn) { t("organizer.judge_calls.penalties", count: count) } %>

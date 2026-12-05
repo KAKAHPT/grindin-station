@@ -74,7 +74,7 @@
   <% end %>
   <% rows = Kaminari.paginate_array(rows).page(params[:page].presence || own_page).per(20) unless @standings_in_modal %>
   <% rank_offset = @standings_in_modal ? 0 : rows.offset_value %>
-  <div class="<%= @standings_in_modal ? "-m-4 md:-m-5 overflow-x-auto" : "-mx-4 sm:mx-0 rounded-none sm:rounded-xl bg-surface border-y sm:border border-line shadow-card overflow-clip" %>"<% unless @standings_in_modal %> data-standings-card<% end %>>
+  <div class="<%= @standings_in_modal ? "-m-4 md:-m-5 overflow-x-auto" : "rounded-xl bg-surface border border-line shadow-card overflow-clip" %>"<% unless @standings_in_modal %> data-standings-card<% end %>>
   <%# In the narrow play column (a container) OWR, Beaten and Unique (1v1: GW% and OGW%) show only from 32rem up; the modal shows all. %>
   <% wide_only = @standings_in_modal ? "" : "hidden @lg:table-cell" %>
   <% pad = @standings_in_modal ? "px-3" : "px-2 @lg:px-3" %>

@@ -1457,9 +1457,12 @@
 
   /* Event page cards (About, Registration, You): a lighter grey than the other cards, easier to read
      (owner 2026-11-29); labels in a lighter grey to match. */
+  /* A step lighter than the page (owner, 2026-12-05), with a soft shadow, so the boxes stand out from the lighter
+     page background. */
   .card.card-soft {
-    background: #2b3036;
-    border-color: #3c434c;
+    background: #343a41;
+    border-color: transparent;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.7);
   }
 
   .card.card-soft .card-title {
@@ -1585,8 +1588,8 @@
   /* Site footer of the landing (shared/_site_footer), after cedhpt.com's. */
   /* A lighter grey than the page, like the event cards, so the links read easily (owner 2026-11-29). */
   .sf {
-    border-top: 1px solid #3c434c;
-    background: #2b3036;
+    border-top: 1px solid #30363d;
+    background: #1b1e22;
     color: #a8b0b9;
     font-size: 13.5px;
   }
@@ -4751,17 +4754,20 @@
   background: rgb(255 255 255 / 0.07);
 }
 
-/* Standings search box: in the tables' lighter grey with a soft inner shade, not the page's near-black field. */
+/* Standings search box (owner, 2026-12-05: simpler and easy to read): a plain light field with dark text. */
 [data-standings-search] label {
   flex: 0 1 300px;
-  border-color: #262b31;
-  background: color-mix(in srgb, var(--color-surface-raised) 72%, white);
-  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.35), 0 1px 0 rgb(255 255 255 / 0.04);
-  color: #aab2bb;
+  border-color: transparent;
+  background: #e9ecef;
+  color: #5b636c;
+}
+
+[data-standings-search] label input {
+  color: #14171a;
 }
 
 [data-standings-search] label input::placeholder {
-  color: #aab2bb;
+  color: #5b636c;
 }
 
 /* League page (open tables), in the look of the profile, circuits and pairing tables: lighter cards with depth whose
@@ -5035,8 +5041,15 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 
   .tabs-drawer:not([data-open="true"]) + .tabs-drawer-shade { display: none; }
 
-  /* No tab sits on the page any more: its top corners round like the others. */
-  body:has(.tabs-drawer-bar) .tab-page { border-radius: 12px; }
+  /* No tab sits on the page any more, so no page box either (owner, 2026-12-05): the tab's own cards sit straight
+     on the background, no box around boxes. */
+  body:has(.tabs-drawer-bar) .tab-page {
+    padding: 0 0 24px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
 }
 
 /* Player path numbers stay on one line (a W-L-D like 2-0-2 broke at its dashes on phones): less side padding,
@@ -5047,3 +5060,405 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 @media (max-width: 380px) {
   [data-player-path] .path-stats b { font-size: 1.05rem; }
 }
+
+/* Live counter (shared/_live_counter, owner 2026-12-05): a full-screen dialog of four grey quadrants (the profile
+   band's grey) in seat order clockwise from the top left, the Grindin Station mark exactly in the centre, Call a
+   judge above it and the round clock under it. On a phone the phone lies in the middle of the table: each quadrant
+   turns to its player and the centre turns with seat 1's side. */
+.lcx {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #000;
+  color: var(--color-ink);
+  outline: none;
+  overflow: hidden;
+}
+
+.lcx::backdrop { background: #000; }
+
+.lcx-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+  background: var(--color-line-strong);
+}
+
+.lcx-pos-1 { grid-area: 1 / 1; }
+.lcx-pos-2 { grid-area: 1 / 2; }
+.lcx-pos-3 { grid-area: 2 / 2; }
+.lcx-pos-4 { grid-area: 2 / 1; }
+
+.lcx-q {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  background: radial-gradient(120% 90% at 50% 50%, #2b3036 0%, var(--color-surface-raised) 55%, #1d2126 100%);
+}
+
+.lcx-q-empty, .lcx-q[data-out] { background: #16181b; }
+.lcx-q[data-out] .lcx-life { color: #4a5059; text-shadow: none; }
+
+.lcx-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+}
+
+.lcx-who { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.lcx-seat { font: 600 10px var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); }
+.lcx-name { margin-top: 2px; font: 700 15px var(--font-display); white-space: nowrap; }
+.lcx-cmd { font-size: 11.5px; color: var(--color-muted); white-space: nowrap; }
+.lcx-you {
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgb(213 218 224 / 0.15);
+  font: 700 9.5px var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
+.lcx-life {
+  font: 800 clamp(64px, 13vmin, 140px) / 1 var(--font-display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.55), 0 0 22px rgb(255 255 255 / 0.14);
+}
+
+.lcx-delta { position: absolute; bottom: 22%; font: 700 18px var(--font-display); color: var(--color-muted); }
+.lcx-delta[hidden] { display: none; }
+
+.lcx-pm {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 300 28px var(--font-display);
+  color: rgb(238 240 242 / 0.35);
+  pointer-events: none;
+}
+
+.lcx-pm-minus { left: 9%; }
+.lcx-pm-plus { right: 9%; }
+
+.lcx-tap { position: absolute; top: 0; bottom: 0; width: 50%; border: 0; background: none; cursor: pointer; }
+.lcx-tap-minus { left: 0; }
+.lcx-tap-plus { right: 0; }
+/* A touch surface: no focus frame (opening the counter focuses seat 1's button); a keyboard gets a soft inner glow. */
+.lcx-tap:focus { outline: none; }
+.lcx-tap:focus-visible { box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.18); }
+.lcx-tap:active { background: rgb(255 255 255 / 0.04); }
+
+.lcx-close {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-line-strong);
+  background: rgb(17 19 21 / 0.9);
+  color: var(--color-ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* The mark sits on the cross of the quadrants; the judge button and the clock hang off it, so they never push it
+   off centre. */
+.lcx-center { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+
+.lcx-mark {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  filter: drop-shadow(0 4px 14px rgb(0 0 0 / 0.6));
+}
+
+button.lcx-mark { cursor: pointer; transition: transform 0.15s; }
+button.lcx-mark:hover { transform: scale(1.05); }
+
+.lcx-judge-form, .lcx-center > .lcx-judge {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%);
+}
+
+.lcx-judge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: rgb(17 19 21 / 0.92);
+  color: var(--color-ink);
+  font: 700 12px var(--font-display);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+.lcx-judge-called { color: var(--color-warn); border-color: rgb(251 191 36 / 0.5); background: rgb(40 32 10 / 0.95); cursor: default; }
+.lcx-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.lcx-clock {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 12px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 96px;
+  padding: 5px 12px 6px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 12px;
+  background: rgb(17 19 21 / 0.92);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  white-space: nowrap;
+}
+
+.lcx-clock-label { font: 600 8.5px var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); }
+.lcx-clock-time { font: 700 20px / 1.15 var(--font-display); font-variant-numeric: tabular-nums; }
+[data-clock-phase="extra"] .lcx-clock-time, [data-clock-phase="up"] .lcx-clock-time { color: var(--color-warn); }
+.lcx-extra { margin-top: 1px; font: 700 11px var(--font-body); color: var(--color-ok); }
+.lcx-extra[hidden] { display: none; }
+
+.lcx-start {
+  margin-top: 5px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-ink);
+  color: #111;
+  font: 700 12px var(--font-display);
+  cursor: pointer;
+}
+
+.lcx-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.72);
+}
+
+.lcx-sheet[hidden] { display: none; }
+
+.lcx-sheet-card {
+  width: min(360px, 90%);
+  padding: 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: 0 30px 70px rgb(0 0 0 / 0.6);
+  text-align: center;
+}
+
+.lcx-sheet-card form { margin: 0; }
+
+@media (max-width: 640px) {
+  .lcx-l .lcx-inner { transform: rotate(90deg); }
+  .lcx-r .lcx-inner { transform: rotate(-90deg); }
+  .lcx-life { font-size: 92px; }
+  .lcx-center { transform: translate(-50%, -50%) rotate(90deg); }
+}
+
+/* Page background a little lighter and greyer than the near-black ground (owner, 2026-12-05, trial). */
+body.mosaic-bg,
+body:has(.feed-page) {
+  background-color: #25292e;
+}
+
+/* The social feed's own veil over its mosaic, in the same lighter grey (not near-black). */
+.feed-vig {
+  background: rgb(37 41 46 / 0.45);
+}
+
+/* Filter bars (events, my events, circuits, organizers, rankings, the feed's organizer filter), the events' Grid · List switch and featured
+   boxes on the lighter page: raised grey fields with a visible edge instead of near-black holes. The standings
+   search keeps its own light field. */
+:not([data-standings-search]) > form[data-filter-bar] > label,
+form[data-filter-bar] .field-input,
+form[data-filter-bar] .seg,
+select[data-feed-organizer],
+[data-view-switch].seg,
+[data-featured-strip] .lp-feat-mini {
+  border-color: #464d56;
+  background-color: #31363c;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+:not([data-standings-search]) > form[data-filter-bar] > label {
+  color: #aab2bb;
+}
+
+:not([data-standings-search]) > form[data-filter-bar] > label input::placeholder {
+  color: #9aa3ad;
+}
+
+form[data-filter-bar] .seg a,
+[data-view-switch].seg a {
+  color: #b9c0c8;
+}
+
+form[data-filter-bar] .seg .seg-on,
+[data-view-switch].seg .seg-on {
+  background: #4b535d;
+  color: var(--color-ink);
+}
+
+/* Organizer mode on the lighter page (owner, 2026-12-05): the boxes and tables in the profile's look, a lighter grey
+   that stands off the page with a soft shadow, and rows a step lighter again, so they read at a glance. */
+.org-soft {
+  --color-surface: #33383f;
+  --color-surface-raised: #3e444c;
+  --color-line: #4a515a;
+  --color-line-strong: #545c66;
+}
+
+.org-soft .card {
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+}
+
+/* The organizer side panel stands off the page like the cards (it was see-through on the lighter page). */
+@media (min-width: 768px) {
+  .org-soft [data-organizer-sidebar] {
+    border-color: transparent;
+    background: var(--color-surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+  }
+}
+
+/* Dashboard Up next: each event a clearly lighter row inside its card, as the profile's event rows. */
+.org-soft [data-dashboard-up-next] a[data-event] {
+  border-color: transparent;
+  background: #40464e;
+}
+
+.org-soft [data-dashboard-up-next] a[data-event]:hover {
+  background: #49505a;
+}
+
+/* Organizer roster: every other player a lighter row, so the lines are easy to follow. Each player is two rows (the
+   row and its hidden stats row), so the lighter ones are the 1st, 5th, 9th… */
+[data-roster-rows] > tr:nth-child(4n + 1),
+[data-league-roster] > ul > li:nth-child(even) {
+  background-color: rgb(255 255 255 / 0.06);
+}
+
+/* Judge Center tables: seats 2 and 4 a touch lighter, so each player's line is easy to follow; the Penalty button
+   with a very soft orange, the colour of a warning. */
+[data-judge-seats] > li:nth-child(even) {
+  background-color: rgb(255 255 255 / 0.06);
+}
+
+a[data-judge-penalty] {
+  border-color: rgb(240 150 80 / 0.3);
+  background-color: rgb(240 150 80 / 0.1);
+  color: #f2c3a0;
+}
+
+a[data-judge-penalty]:hover {
+  border-color: rgb(240 150 80 / 0.45);
+  background-color: rgb(240 150 80 / 0.18);
+  color: #f7d6bd;
+}
+
+/* Judge Center: each table's title band (Table 1, its extra time) a shade darker than the player lines below. */
+[data-judge-table-head] {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  background-color: rgb(0 0 0 / 0.22);
+}
+
+/* Organizer forms (Settings, Staff…) and the public event boxes (the decklist field): fields a shade darker than the
+   box, not near-black. */
+.org-soft .field-input,
+.org-soft .file-field,
+.card-soft .field-input {
+  border-color: #59616b;
+  background-color: #3a4048;
+}
+
+.org-soft .field-input:focus,
+.card-soft .field-input:focus {
+  border-color: #7a838e;
+}
+
+/* Public event tab: the Organizador box a step lighter than the other boxes (owner, 2026-12-05). */
+.card.card-soft[data-event-organizer-card] {
+  background-color: #3d434b;
+}
+
+/* The decklist field while typing: the same grey, also when Chrome fills it from its own suggestions. */
+.card-soft .field-input:focus {
+  background-color: #40464f;
+}
+.card-soft .field-input:-webkit-autofill,
+.org-soft .field-input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-ink);
+  box-shadow: 0 0 0 1000px #3a4048 inset;
+  caret-color: var(--color-ink);
+}
+
+/* Feed composers (Publish about an event / a thought): fields in the same grey as the organizer forms, not near-black. */
+.feed-composer .field-input {
+  border-color: #59616b;
+  background-color: #3a4048;
+}
+.feed-composer .field-input:focus {
+  border-color: #7a838e;
+  background-color: #40464f;
+}
+
+/* The feed composers themselves, closed and open: the same lighter box as the public event boxes. */
+.feed-composer {
+  border-color: transparent;
+  background: #343a41;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+}
+.feed-composer[open] {
+  background: #393f47;
+}
+
+/* Public event pages on phones: the drawer button sits right under the event header, the page close below it. */
+@media (max-width: 639.98px) {
+  [data-play-nav-drawer] .tabs-drawer-bar { margin-bottom: 0; }
+}
+
+/* The pairings' player search: the same light field as the standings search. */
+input[data-pairings-search].field-input {
+  border-color: transparent;
+  background-color: #e9ecef;
+  color: #14171a;
+}
+input[data-pairings-search].field-input::placeholder { color: #5b636c; opacity: 1; }
+label:has(> input[data-pairings-search]) { color: #5b636c; }

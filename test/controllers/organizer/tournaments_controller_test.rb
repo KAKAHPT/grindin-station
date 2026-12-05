@@ -80,6 +80,15 @@ module Organizer
       assert_equal 1, tournament.rounds.count
     end
 
+    test "the tournament Settings turn the live counter off" do
+      tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+      get edit_organizer_tournament_path(tournament)
+      assert_select "input[type=checkbox][name='tournament[live_counter_enabled]'][checked]"
+
+      patch organizer_tournament_path(tournament), params: { tournament: { live_counter_enabled: "0" } }
+      assert_not tournament.reload.live_counter_enabled
+    end
+
     test "the new form offers the format, and the match length for 1v1 behind the format-fields toggle" do
       get new_organizer_tournament_path
 

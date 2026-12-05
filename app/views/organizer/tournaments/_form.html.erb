@@ -101,6 +101,8 @@
   <%= f.check_box_with_label :show_decklists %>
   <%= f.check_box_with_label :judge_center_enabled %>
   <p class="form-help mb-4"><%= t("organizer.judge_center_help") %></p>
+  <%= f.check_box_with_label :live_counter_enabled, label: { text: t("live_counter.setting") } %>
+  <p class="form-help -mt-3 mb-4 ms-6"><%= t("live_counter.setting_help") %></p>
 
   <h2 class="form-section"><%= t("organizer.settings.registration") %></h2>
   <%= f.check_box_with_label :invitation_only %>

@@ -302,6 +302,7 @@ module Organizer
           max_games_vs_same_opponent
           round_minutes
           result_confirmation
+          live_counter_enabled
         ]
       ).except(*locked_params)
     end

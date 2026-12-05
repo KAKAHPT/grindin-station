@@ -126,7 +126,7 @@
               <th scope="col" class="px-2.5 py-2 text-right"><%= t("organizer.roster.actions") %></th>
             </tr>
           </thead>
-          <tbody id="<%= dom_id(@event, :event_participants) %>" class="divide-y divide-line/60">
+          <tbody id="<%= dom_id(@event, :event_participants) %>" class="divide-y divide-line/60" data-roster-rows>
             <%= render partial: "organizer/event_participants/desk_row", collection: rows, locals: { order: order, standings: standings, seat_five: seat_five, scorekeeper: scorekeeper, read_only: read_only } %>
           </tbody>
         </table>
