@@ -39,7 +39,7 @@
       <%= link_to t("league_desk.judge_open"), organizer_league_path(@league, tab: "judge"), class: button_classes(:primary, size: :sm) %>
     </p>
   <% end %>
-  <div class="col-span-full -mb-4 pt-2"><%= render "shared/tabs", pages: true, tabs: organizer_league_tabs(@league, @tab, owner: @owner) %></div>
+  <div class="col-span-full -mb-4 pt-2"><%= render "shared/tabs", pages: true, drawer: true, drawer_title: @league.name, tabs: organizer_league_tabs(@league, @tab, owner: @owner) %></div>
 <% end %>
 
 <%# The open tab's page, joined to its tab. %>
