@@ -1,0 +1,38 @@
+import { Controller } from "@hotwired/stimulus";
+
+// /events, featured strip on a phone: the boxes sit in one row, one at a time, that the visitor swipes sideways; it
+// moves on to the next one by itself every interval (10 s), back to the first after the last. A touch restarts the
+// wait. Nothing moves where the row does not overflow (computers) or for a visitor who asked for reduced motion.
+export default class extends Controller {
+  static targets = ["track"];
+  static values = { interval: { type: Number, default: 10000 } };
+
+  connect() {
+    this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.restart = this.restart.bind(this);
+    this.trackTarget.addEventListener("pointerdown", this.restart, { passive: true });
+    this.trackTarget.addEventListener("touchstart", this.restart, { passive: true });
+    this.restart();
+  }
+
+  disconnect() {
+    clearInterval(this.timer);
+    this.trackTarget.removeEventListener("pointerdown", this.restart);
+    this.trackTarget.removeEventListener("touchstart", this.restart);
+  }
+
+  restart() {
+    clearInterval(this.timer);
+    if (!this.reduced) this.timer = setInterval(() => this.next(), this.intervalValue);
+  }
+
+  // The next box, or the first after the last; only when the row overflows (a phone).
+  next() {
+    const track = this.trackTarget;
+    if (track.scrollWidth - track.clientWidth <= 2) return;
+    const [first, second] = track.children;
+    const step = second ? second.offsetLeft - first.offsetLeft : track.clientWidth;
+    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + step, behavior: "smooth" });
+  }
+}

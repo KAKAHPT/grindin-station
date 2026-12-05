@@ -2,7 +2,8 @@
 
 require "application_system_test_case"
 
-# Event tickets stand off the lighter page: each ticket is clearly lighter than the page behind it (owner, 2026-12-05).
+# Event tickets stand off the lighter page: each ticket is clearly lighter than the page behind it (owner, 2026-12-05;
+# one step lighter again the same evening, option 1 of 3).
 class EventTicketsContrastTest < ApplicationSystemTestCase
   test "an event ticket is clearly lighter than the page" do
     visit events_path
@@ -15,6 +16,6 @@ class EventTicketsContrastTest < ApplicationSystemTestCase
       })()
     JS
     ticket, page_background = lightness
-    assert_operator ticket - page_background, :>=, 60, "the ticket does not stand off the page"
+    assert_operator ticket - page_background, :>=, 80, "the ticket does not stand off the page"
   end
 end
