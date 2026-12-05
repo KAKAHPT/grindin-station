@@ -1,0 +1,23 @@
+<%# One field of shared/filter_bar: [name, type, options, selected, label]; kept = the bar's own params. %>
+<% name, type, options, selected, label = field %>
+<% case type %>
+<% when :search %>
+  <label class="flex flex-1 min-w-[200px] items-center gap-2 h-9 px-2.5 rounded-md border border-line-strong bg-ground text-muted">
+    <svg aria-hidden="true" class="size-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <%= search_field_tag name, selected, id: nil, placeholder: options, "aria-label": options,
+                         class: "flex-1 min-w-0 border-0 bg-transparent p-0 text-[13px] text-ink placeholder:text-muted focus:ring-0" %>
+  </label>
+<% when :segment %>
+  <%= hidden_field_tag name, selected, id: nil %>
+  <span class="seg" role="group" aria-label="<%= label %>">
+    <% options.each do |text, value| %>
+      <% href = url_for(kept.merge(name.to_s => value, "only_path" => true)) %>
+      <%= link_to text, href, class: ("seg-on" if value.to_s == selected.to_s),
+                  "aria-current": (value.to_s == selected.to_s).to_s %>
+    <% end %>
+  </span>
+<% when :select %>
+  <%= select_tag name, options_for_select(options, selected), id: nil, "aria-label": label,
+                 class: "field-input w-auto h-9 pr-8 text-[12.5px] max-sm:flex-1 max-sm:min-w-[9rem]",
+                 data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
+<% end %>

@@ -1939,6 +1939,7 @@ pt:
       standings: "Classificação"
       standings_empty: "Ainda sem classificação."
   filters:
+    toggle: "Filtros"
     apply: "Aplicar filtros"
     search: "Pesquisar"
     remove: "Remover %{label}"
