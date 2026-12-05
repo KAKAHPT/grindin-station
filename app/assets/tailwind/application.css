@@ -5593,14 +5593,19 @@ a[data-judge-penalty]:hover {
   background-color: rgb(0 0 0 / 0.22);
 }
 
-/* The public event boxes (the decklist field): fields a shade darker than the box, not near-black. */
+/* The public event boxes (the decklist field): a clearly lighter grey than the box with a lighter edge, so it is seen
+   at once (owner, 2026-12-05; it was a shade darker than the box and disappeared). */
 .card-soft .field-input {
-  border-color: #59616b;
-  background-color: #3a4048;
+  border-color: #7a838e;
+  background-color: #5d646e;
+}
+
+.card-soft .field-input::placeholder {
+  color: #c3c9d0;
 }
 
 .card-soft .field-input:focus {
-  border-color: #7a838e;
+  border-color: #9aa3ad;
 }
 
 /* Organizer forms (tournament and league settings, staff, every organizer page): light, almost white fields with dark
@@ -5672,11 +5677,11 @@ a[data-judge-penalty]:hover {
 
 /* The decklist field while typing: the same grey, also when Chrome fills it from its own suggestions. */
 .card-soft .field-input:focus {
-  background-color: #40464f;
+  background-color: #656d77;
 }
 .card-soft .field-input:-webkit-autofill {
   -webkit-text-fill-color: var(--color-ink);
-  box-shadow: 0 0 0 1000px #3a4048 inset;
+  box-shadow: 0 0 0 1000px #5d646e inset;
   caret-color: var(--color-ink);
 }
 .org-soft .field-input:-webkit-autofill {
