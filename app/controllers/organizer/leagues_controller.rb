@@ -12,8 +12,7 @@ module Organizer
     allow_roles :organizer, :judge, :scorekeeper, :caster, only: :show
     allow_roles :organizer, only: %i[edit update transition create_pickup_pod]
     allow_roles(*SCORERS, only: %i[decide_cancel cancel_table enter_result decide_correction close_cut_round])
-    allow_roles :organizer, :judge,
-                only: %i[drop_participant readmit_participant acknowledge_judge_call close_judge_call]
+    allow_roles :organizer, :judge, only: %i[drop_participant readmit_participant]
     require_owner only: %i[add_staff remove_staff]
 
     layout "application"
@@ -27,7 +26,7 @@ module Organizer
         rounds: :pods,
         event_participants: { player: :user }
       ).find(params[:id])
-      @tab = params[:tab].presence_in(%w[players feed standings details edit staff]) || "tables"
+      @tab = params[:tab].presence_in(%w[players feed standings details edit staff judge]) || "tables"
       load_tab if @league.play_mode_open_tables?
     rescue ActiveRecord::RecordNotFound
       redirect_to [:organizer, :leagues], alert: t("flash.alert.not_authorized_league")
@@ -177,15 +176,6 @@ module Organizer
       redirect_to [:organizer, @league], alert: t("league_desk.e_transition")
     end
 
-    # A judge call from a league table: a judge says they are going ("On my way"), then resolves it.
-    def acknowledge_judge_call
-      judge_call_step { |call| call.acknowledge!(by: current_user) }
-    end
-
-    def close_judge_call
-      judge_call_step { |call| call.close!(by: current_user) }
-    end
-
     # Every table of the cut round has its winner: the round is closed and the next one (or the end) follows.
     def close_cut_round # rubocop:disable Metrics/AbcSize
       @league = League.staffed_by(current_user).find(params[:id])
@@ -261,10 +251,24 @@ module Organizer
     def load_tab
       @owner = @league.event_organizer_id == current_organizer&.id
       load_desk
-      load_judge_calls
+      load_judge_center
       load_feed if @tab == "feed"
       @staff = @league.event_staff.includes(:user).order(:created_at) if @tab == "staff" && @owner
       load_standings if @tab == "standings"
+    end
+
+    # The calls waiting, for the note above the tabs, and on the Judge Center tab (the organizer and the judges) what
+    # the tournaments' Judge Center shows: the calls, who is where, the tables in play, the latest calls.
+    def load_judge_center
+      @league.judge_calls.stale.find_each(&:expire!)
+      @judge_waiting = @league.judge_calls.where(status: "open").count
+      return unless @tab == "judge"
+      # A scorekeeper or a caster has no Judge Center: the Tables tab instead.
+      return @tab = "tables" unless staff_role(@league).in?(%w[organizer judge])
+
+      @desk = JudgeCalls::Desk.new(@league)
+      @infractions = Infraction.where(event: @league).group(:player_id).count
+      @bell_off = @league.judge_call_mutes.exists?(user: current_user)
     end
 
     # The Feed tab: the league's finished games, latest first, 15 a page; each can be opened and changed.
@@ -283,27 +287,6 @@ module Organizer
       @standings = Kaminari.paginate_array(helpers.standings_matching(order, @standings_query)).page(params[:page])
         .per(::LeaguesController::STANDINGS_PER_PAGE)
     end
-
-    # The judge calls still to answer, shown above the tabs.
-    def load_judge_calls
-      @judge_calls = @league.judge_calls.open_or_acknowledged.order(:created_at)
-        .preload(:acknowledged_by, participant: { player: :user },
-                                   pod: { seatings: { event_participant: { player: :user } } })
-    end
-
-    # An answered or resolved call goes back to the desk; one already over (or not this league's) is refused.
-    def judge_call_step
-      @league = League.staffed_by(current_user).find(params[:id])
-      call = @league.judge_calls.open_or_acknowledged.find_by(id: params[:call_id])
-      return judge_call_refused unless call
-
-      yield call
-      redirect_to [:organizer, @league], notice: t("league_desk.judge_call_updated")
-    rescue ActiveRecord::RecordInvalid
-      judge_call_refused
-    end
-
-    def judge_call_refused = redirect_to([:organizer, @league], alert: t("league_desk.e_transition"))
 
     def league_params
       params.expect(

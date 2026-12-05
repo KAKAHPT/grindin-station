@@ -46,20 +46,49 @@ class LeagueJudgeCallTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the organizer sees the call on the league page, goes there and resolves it" do
+  test "the organizer is told on every tab and works the call in the league's Judge Center" do
     call = JudgeCalls::Open.call(event: @league, pod: @pod, participant: @players[0], reason: "Judge requested")
     sign_in(@organizer.user)
 
-    get organizer_league_path(@league)
-    assert_select "[data-league-judge-call='#{call.id}']", text: /#{@players[0].name}/
+    get organizer_league_path(@league, tab: "players")
+    assert_select "[data-league-judge-waiting]", text: /1/
+    assert_select "[data-league-judge-waiting] a[href='#{organizer_league_path(@league, tab: 'judge')}']"
 
-    patch acknowledge_judge_call_organizer_league_path(@league, call_id: call.id)
+    # The tournaments' Judge Center, as a tab: the call card names the game, the table is in play.
+    get organizer_league_path(@league, tab: "judge")
+    assert_response :success
+    assert_select "[data-league-judge-waiting]", 0
+    assert_select "[data-judge-center] [data-judge-call='open']", text: /#{@pod.round.display_name}/
+    assert_select "[data-judges] [data-judge='free']", minimum: 1
+
+    patch acknowledge_organizer_league_judge_call_path(@league, call)
+    assert_redirected_to organizer_league_path(@league, tab: "judge")
     assert_predicate call.reload, :acknowledged?
-    patch close_judge_call_organizer_league_path(@league, call_id: call.id)
-    assert_predicate call.reload, :closed?
 
-    get organizer_league_path(@league)
-    assert_select "[data-league-judge-call]", 0
+    # The judge's stopwatch and the table's extra time work as in a tournament; the players see it on the counter.
+    patch timer_organizer_league_judge_call_path(@league, call)
+    assert call.reload.timer_running?
+    patch extra_time_organizer_league_round_pod_path(@league, @pod.round, @pod, back: "judge")
+    assert_redirected_to organizer_league_path(@league, tab: "judge")
+    assert_equal 5, @pod.reload.extra_time
+    get new_organizer_league_round_pod_infraction_path(@league, @pod.round, @pod,
+                                                       player_id: @players[1].player_id, back: "judge")
+    assert_response :success
+
+    patch close_organizer_league_judge_call_path(@league, call)
+    assert_predicate call.reload, :closed?
+    get organizer_league_path(@league, tab: "judge")
+    assert_select "[data-judge-history] [data-judge-over='closed']", 1
+  end
+
+  test "a scorekeeper has no Judge Center tab" do
+    scorekeeper = User.create!(name: "Score Keeper", email_address: "sk-#{SecureRandom.hex(4)}@example.com",
+                               password: "password123", confirmed_at: Time.current)
+    @league.event_staff.create!(user: scorekeeper, role: "scorekeeper")
+    sign_in(scorekeeper)
+    get organizer_league_path(@league, tab: "judge")
+    assert_select "[data-judge-center]", 0
+    assert_select "[data-tab-page='tables']"
   end
 
   test "the league Settings turn the Judge Center off" do

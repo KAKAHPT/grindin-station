@@ -228,14 +228,19 @@ Rails.application.routes.draw do
           patch "tables/:table_id/correction", action: :decide_correction, as: :table_correction
           patch "cut_rounds/:round_id/close", action: :close_cut_round, as: :close_cut_round
           patch "tables/:table_id/cancel", action: :cancel_table, as: :cancel_table
-          patch "judge_calls/:call_id/acknowledge", action: :acknowledge_judge_call, as: :acknowledge_judge_call
-          patch "judge_calls/:call_id/close", action: :close_judge_call, as: :close_judge_call
           patch "participants/:participant_id/drop", action: :drop_participant, as: :drop_participant
           patch "participants/:participant_id/readmit", action: :readmit_participant, as: :readmit_participant
           post "staff", action: :add_staff, as: :staff
           delete "staff/:staff_id", action: :remove_staff, as: :remove_staff
           %w[players melee standings rounds].each do |kind|
             get "export/#{kind}", to: "exports##{kind}", as: "export_#{kind}"
+          end
+        end
+        # The league's Judge Center is a tab of its page (organizer_league_path tab: "judge"); these work its calls.
+        resources :judge_calls, only: :create do
+          patch :bell, on: :collection
+          member do
+            %i[acknowledge assign timer give_time close].each { |action| patch action }
           end
         end
         resources :infractions, only: %i[new create]
@@ -251,6 +256,7 @@ Rails.application.routes.draw do
             patch :swap, on: :collection
           end
           resources :pods do
+            patch :extra_time, on: :member
             resources :results
             resources :infractions, only: %i[new create]
           end

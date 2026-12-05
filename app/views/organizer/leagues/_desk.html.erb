@@ -1,5 +1,5 @@
 <%# The organizer's controls of an open-tables league, above the tabs: where it stands and the next step.
-    Locals: league. Uses @pending_tables, @cut_field, @cut_round, @judge_calls. %>
+    Locals: league. Uses @pending_tables, @cut_field, @cut_round. %>
 <% step = ->(to, label, kind, confirm = nil) {
      button_to label, transition_organizer_league_path(league), method: :patch, params: { to: to }, class: button_classes(kind, size: :sm),
                form: { data: { turbo_confirm: confirm, league_step: to } }
@@ -48,36 +48,3 @@
   <% end %>
 </section>
 
-<%# Judge calls from the league's tables (Call a judge on a table's live counter), above the tabs so they show on
-    every tab: "On my way", then Resolved. The organizer and the judges answer them. %>
-<% if @judge_calls.any? %>
-  <section class="col-span-full card overflow-clip" data-league-judge-calls>
-    <h2 class="card-title"><%= t("league_desk.judge_calls") %></h2>
-    <ul class="divide-y divide-line text-[13px]">
-      <% @judge_calls.each do |call| %>
-        <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3" data-league-judge-call="<%= call.id %>">
-          <div>
-            <p class="text-ink">
-              <span class="font-semibold"><%= call.participant&.name %></span>
-              <% if call.pod %><span class="text-muted"> · <%= call.pod.seatings.map { |seating| seating.event_participant.name }.join(", ") %></span><% end %>
-            </p>
-            <p class="mt-1 text-[12px] text-muted">
-              <%= t("league_desk.judge_call_ago", time: time_ago_in_words(call.created_at)) %>
-              <% if call.acknowledged? %> · <%= t("league_desk.judge_call_on_way", name: call.acknowledged_by&.name) %><% end %>
-            </p>
-          </div>
-          <% if league_desk_can?(:roster) %>
-          <div class="flex flex-wrap gap-2">
-            <% if call.open? %>
-              <%= button_to t("league_desk.judge_call_acknowledge"), acknowledge_judge_call_organizer_league_path(league, call_id: call.id), method: :patch,
-                            class: button_classes(:secondary, size: :sm), form: { data: { judge_call_acknowledge: true } } %>
-            <% end %>
-            <%= button_to t("league_desk.judge_call_close"), close_judge_call_organizer_league_path(league, call_id: call.id), method: :patch,
-                          class: button_classes(:primary, size: :sm), form: { data: { judge_call_close: true } } %>
-          </div>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
-  </section>
-<% end %>

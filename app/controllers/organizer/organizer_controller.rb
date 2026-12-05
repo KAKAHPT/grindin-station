@@ -105,6 +105,14 @@ module Organizer
       current_organizer.circuits.find_by(id: id)
     end
 
+    # The tournament or league of a nested organizer address (path parameters only), among the events the viewer
+    # staffs.
+    def staffed_event
+      path = request.path_parameters
+      scope = path[:league_id] ? League : Tournament
+      scope.staffed_by(current_user).find(path[:league_id] || path[:tournament_id])
+    end
+
     private
 
     # A form that failed comes back inside the dialog when the dialog's frame asked for it, as a whole page otherwise
@@ -118,7 +126,7 @@ module Organizer
 
       # Path parameters only: a query or body tournament_id must not pick the event checked.
       path = request.path_parameters
-      @role_event = Event.find_by(id: path[:tournament_id] || path[:id])
+      @role_event = Event.find_by(id: path[:tournament_id] || path[:league_id] || path[:id])
     end
   end
 end

@@ -54,7 +54,7 @@ module Organizer
 
     # Recorded from the Judge Center (back: "judge"): back there; otherwise to the roster.
     def infraction_back
-      return organizer_tournament_judge_calls_path(@infraction.event) if params[:back] == "judge"
+      return helpers.judge_center_path_for(@infraction.event) if params[:back] == "judge"
 
       [:organizer, @infraction.event, :event_participants, { layout: "application" }]
     end
@@ -83,8 +83,9 @@ module Organizer
       load_tournament.pods.find(params[:pod_id]) if params[:pod_id].present?
     end
 
+    # The tournament or league the address names.
     def load_tournament
-      @load_tournament ||= Tournament.staffed_by(current_user).find params[:tournament_id]
+      @load_tournament ||= staffed_event
     end
   end
 end
