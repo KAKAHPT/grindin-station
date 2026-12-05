@@ -57,20 +57,9 @@
 
           <%= turbo_frame_tag "modal", data: ({ turbo_permanent: true } if content_for?(:permanent_modal)) %>
         <% end %>
-        <%# Every page ends with the full site footer of the landing; Organizer mode and the admin area, where people
-            work, keep the short line. %>
-        <% if organizer_pages? %>
-          <%# In the site footer's dark (.sf), like the page canvas past it, so on a phone the bottom never looks
-              unstuck when pulled past the end (owner, 2026-12-05). %>
-          <footer class="border-t border-[#30363d] bg-[#1b1e22] px-4 py-6 md:py-10 2xl:px-0" data-organizer-footer>
-            <div class="container mx-auto text-center text-muted text-xs">
-              <%= link_to t("privacy.link"), privacy_path(locale: params[:locale]), class: "underline", data: { privacy_link: true } %>
-            </div>
-          </footer>
-        <% else %>
-          <%# A good stretch of empty page before it, so the footer only shows at the very end. %>
-          <div class="mt-32 sm:mt-48"><%= render "shared/site_footer" %></div>
-        <% end %>
+        <%# Every page ends with the full site footer of the landing, Organizer mode and the admin area too (owner,
+            2026-12-05), after a good stretch of empty page so it only shows at the very end. %>
+        <div class="mt-32 sm:mt-48"><%= render "shared/site_footer" %></div>
       </div>
     </div>
   <% end %>

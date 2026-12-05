@@ -4031,18 +4031,58 @@
   }
 
   .lp-feat-mini {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
     width: 260px;
     max-width: 100%;
     padding: 8px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* The event's banner behind the featured box, faint and fading towards the text on the left (owner, 2026-12-05). */
+  .lp-feat-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-position: center;
+    background-size: cover;
+    opacity: 0.6;
+  }
+
+  .lp-feat-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(63 69 77 / 0.9) 0%, rgb(63 69 77 / 0.65) 45%, rgb(63 69 77 / 0.15) 100%);
   }
 
   /* Phones: a single featured box on /events sits in the middle of the row. */
   @media (max-width: 767.98px) {
     [data-featured-strip] > div:has(> :only-child) {
       justify-content: center;
+    }
+
+    /* Phones: the featured boxes in one row, one at a time, swiped sideways and moved on every 10 s by autoslide
+       (owner, 2026-12-05). The padding below leaves room for the floating shadow the scroll box would cut. */
+    [data-featured-strip] > [data-autoslide-target="track"] {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      margin-bottom: -18px;
+      padding-bottom: 18px;
+    }
+
+    [data-featured-strip] > [data-autoslide-target="track"]::-webkit-scrollbar {
+      display: none;
+    }
+
+    [data-featured-strip] .lp-feat-mini {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: start;
     }
   }
 }
@@ -4590,12 +4630,22 @@
 }
 
 /* Event tickets (events, my events, the landing) a few steps lighter, so they stand off the lighter page (owner,
-   2026-12-05, trial). */
+   2026-12-05; one step lighter again that evening, option 1 of 3). */
 .lp-evr {
-  --color-surface: #383e46;
-  --color-surface-raised: #424952;
-  --color-line: #4d555e;
-  --color-line-strong: #58606a;
+  --color-surface: #3f454d;
+  --color-surface-raised: #49505a;
+  --color-line: #545c66;
+  --color-line-strong: #5f6771;
+}
+
+/* Circuit cards (/circuits) in the same lighter greys as the event tickets, floating on the same deep shadow
+   (owner, 2026-12-05). */
+.circuit-card {
+  --color-surface: #3f454d;
+  --color-surface-raised: #49505a;
+  --color-line: #545c66;
+  --color-line-strong: #5f6771;
+  box-shadow: 0 16px 34px -16px rgb(0 0 0 / 0.95);
 }
 
 /* Pairing tables (events and leagues): a lighter card whose edge is the same dark as its "Table N" band, so the
@@ -5499,8 +5549,8 @@ body:has(.feed-page) {
 
 /* Filter bars (events, my events, circuits, organizers, rankings, the feed's organizer filter, the profile's search,
    year and season, owner 2026-12-05), the events' Grid · List switch and featured
-   boxes on the lighter page: raised grey fields with a visible edge instead of near-black holes. The standings
-   search keeps its own light field. */
+   boxes on the lighter page: raised grey fields with a visible edge instead of near-black holes, in the event
+   tickets' grey (one step lighter again the same evening). The standings search keeps its own light field. */
 :not([data-standings-search]) > form[data-filter-bar] > label,
 form[data-filter-bar] .field-input,
 form[data-filter-bar] .seg,
@@ -5509,9 +5559,10 @@ select[data-feed-organizer],
 [data-profile-tools] .field-input,
 [data-profile-tools] .seg,
 [data-featured-strip] .lp-feat-mini {
-  border-color: #464d56;
-  background-color: #31363c;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  border-color: #5f6771;
+  background-color: #3f454d;
+  /* A soft shadow underneath, so the filters seem to float over the page (owner, 2026-12-05). */
+  box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3);
 }
 
 :not([data-standings-search]) > form[data-filter-bar] > label {
@@ -5532,7 +5583,7 @@ form[data-filter-bar] .seg a,
 form[data-filter-bar] .seg .seg-on,
 [data-profile-tools] .seg .seg-on,
 [data-view-switch].seg .seg-on {
-  background: #4b535d;
+  background: #59626d;
   color: var(--color-ink);
 }
 
@@ -5648,6 +5699,25 @@ a[data-judge-penalty]:hover {
 .org-soft select.field-input option {
   background-color: #eef0f2;
   color: #2b3036;
+}
+
+/* Organizer pop-ups (Result for table N, …) on the organizer greys instead of a near-black body: a darker band for the
+   title and buttons, a lighter body under the light fields, a deep shadow (owner, 2026-12-05). */
+.org-soft [data-modal-card] {
+  border-color: #4a515a;
+  background-color: #2f343a;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.9);
+}
+
+.org-soft [data-modal-body] {
+  background-color: #3e444c;
+}
+
+/* The "later round already published" warning in the result dialog: a soft amber band on the lighter body. */
+.org-soft [data-later-round-warning] {
+  border-color: rgb(251 191 36 / 0.55);
+  background-color: rgb(251 191 36 / 0.14);
+  color: #fcd977;
 }
 
 /* Public event tab: the Organizador box a step lighter than the other boxes (owner, 2026-12-05). */
