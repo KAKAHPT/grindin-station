@@ -21,7 +21,7 @@ class AccountSoftBoxesTest < ApplicationSystemTestCase
       })()
     JS
     count.times { |i| assert_operator seen("[data-box='#{i}'] > div"), :>=, 170, "box #{i + 1} is lighter" }
-    assert_operator seen("[data-account] #user_name"), :>=, 290, "a text field is a clearly lighter grey"
-    assert_operator seen("[data-account] .file-field"), :>=, 290, "the avatar picker too"
+    assert_operator seen("[data-account] #user_name"), :>=, 340, "a text field is a clearly lighter grey"
+    assert_operator seen("[data-account] .file-field"), :>=, 340, "the avatar picker too"
   end
 end
