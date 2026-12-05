@@ -3,7 +3,7 @@
 require "test_helper"
 
 # Uploads only go through the signed-in forms: Active Storage's direct-upload endpoints answer 404 to everyone, while
-# the routes that serve the stored images (blobs, variants, the disk service) keep working.
+# the routes that serve the stored images (blobs and variants, through lasting proxy links) keep working.
 class ActiveStorageRoutesTest < ActionDispatch::IntegrationTest
   BLOB_PARAMS = { blob: { filename: "x.jpg", byte_size: 10, checksum: "1B2M2Y8AsgTpgAmY7PhCfg==",
                           content_type: "image/jpeg" } }.freeze
@@ -72,13 +72,18 @@ class ActiveStorageRoutesTest < ActionDispatch::IntegrationTest
     post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
   end
 
-  # The redirect route sends the browser to the disk service, which answers the image.
+  # Served at once from a lasting address (proxy route), kept by the browser: no redirect to a disk link that expired
+  # after 5 minutes, which a phone coming back to an open page asked for again and showed as a "?" (owner, 2026-12-05).
   def assert_image_served(path)
+    assert_no_match %r{/redirect/}, path
     get path
-    assert_response :redirect
-    assert_match %r{/rails/active_storage/disk/}, response.location
-    follow_redirect!
     assert_response :success
     assert_equal "image/jpeg", response.media_type
+    assert_kept_for_long response.headers["Cache-Control"]
+  end
+
+  def assert_kept_for_long(cache_control)
+    assert_match(/public/, cache_control)
+    assert_operator cache_control[/max-age=(\d+)/, 1].to_i, :>=, 1.year.to_i
   end
 end
