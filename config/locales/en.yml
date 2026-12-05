@@ -2483,3 +2483,6 @@ en:
     setting: "Live counter (Open clock)"
     setting_help: "Offers the players a life counter with the round clock, Call a judge and the result on My table."
     close_clock: "Close the clock"
+  share:
+    button: "Share"
+    copied: "Link copied"
