@@ -3,7 +3,10 @@
     Locals: events, enrolled (counts by event id). %>
 <% if events.any? %>
   <section class="col-span-full mt-4" data-featured-strip data-controller="autoslide" data-autoslide-interval-value="10000">
-    <h2 class="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted"><%= t("events.featured") %></h2>
+    <%# The title in white, after its star (owner, 2026-12-05). %>
+    <h2 class="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink">
+      <%= section_icon(:featured, small: true) %><%= t("events.featured") %>
+    </h2>
     <div class="flex flex-wrap gap-2.5 max-md:flex-nowrap" data-autoslide-target="track">
       <% events.each do |event| %>
         <article class="card lp-feat-mini" data-featured-event="<%= event.slug %>">

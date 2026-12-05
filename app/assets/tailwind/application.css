@@ -5970,3 +5970,41 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
     text-align: right;
   }
 }
+
+/* Section symbols on /events (SectionIconsHelper; owner, 2026-12-05): a square tinted with the section's colour. */
+.sec-ic {
+  --c: #eef0f2;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, #2f343b);
+  background: color-mix(in srgb, var(--c) 18%, #2f343b);
+  color: var(--c);
+  box-shadow: 0 6px 12px -6px rgb(0 0 0 / 0.9);
+}
+
+.sec-ic svg {
+  width: 17px;
+  height: 17px;
+}
+
+.sec-ic-sm {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.sec-ic-sm svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sec-ic-featured { --c: #f2c14e; }
+.sec-ic-next_up { --c: #5bb4f0; }
+.sec-ic-tournaments { --c: #f2894e; }
+.sec-ic-leagues { --c: #55cf8f; }
+.sec-ic-ongoing { --c: #ef6b6b; }
