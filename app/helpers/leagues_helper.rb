@@ -19,10 +19,16 @@ module LeaguesHelper
     t("leagues.tables.won", name: winner&.name)
   end
 
+  # The icon before each tab in the phone tabs menu (shared/tabs_drawer), public page and organizer desk alike.
+  LEAGUE_TAB_ICONS = { "about" => "info", "tables" => "users-three", "mine" => "user-circle",
+                       "played" => "calendar-check", "standings" => "ranking", "feed" => "newspaper",
+                       "players" => "user-list", "details" => "info", "judge" => "gavel", "edit" => "pencil",
+                       "staff" => "shield-check" }.freeze
+
   # The tabs of an open-tables league page.
   def league_tabs(league, active)
     %w[about tables mine played standings feed].map do |tab|
-      { label: t("leagues.tabs.#{tab}"), active: tab == active,
+      { label: t("leagues.tabs.#{tab}"), active: tab == active, icon: LEAGUE_TAB_ICONS[tab],
         path: league_path(league, tab: (tab unless tab == "about"), locale: params[:locale]) }
     end
   end
@@ -43,7 +49,7 @@ module LeaguesHelper
     tabs << "edit" if league_desk_can?(:run)
     tabs << "staff" if owner
     tabs.map do |tab|
-      { label: t("league_desk.tabs.#{tab}"), active: tab == active,
+      { label: t("league_desk.tabs.#{tab}"), active: tab == active, icon: LEAGUE_TAB_ICONS[tab],
         path: organizer_league_path(league, tab: (tab unless tab == "tables")) }
     end
   end
