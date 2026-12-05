@@ -2,7 +2,8 @@
 
 module Leagues
   module Tables
-    # The table has its four players: it becomes a game of the league. One LeagueGameRound with a single pod
+    # The table has its four players (or three, started by its opener in a league with pods of three): it becomes a
+    # game of the league. One LeagueGameRound with a single pod
     # is created, already started; the seat order is the fair one over the players' seats in this league.
     # Called by Join inside its transaction, with the table locked.
     class Fill
@@ -15,7 +16,7 @@ module Leagues
 
       def call
         @league.lock! # one game round number at a time
-        pod = round.pods.create!(number: 1, size: League::TABLE_SIZE)
+        pod = round.pods.create!(number: 1, size: @table.seats.count)
         seat(pod)
         @table.update!(state: "filled", pod: pod, filled_at: Time.current)
         Notify.participants(pod, kind: "league_table_full", subject: pod)

@@ -47,6 +47,29 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     assert_no_match(/translation missing|Enrol First/i, response.body)
   end
 
+  test "pods of three: the opener of a table of three starts it from My round" do
+    table = Leagues::Tables::Open.call(league: @league, participant: @players[0])
+    @players[1..2].each { |participant| Leagues::Tables::Join.call(table: table, participant: participant) }
+
+    as(0) do
+      get league_path(@league, tab: "mine")
+      assert_select "[data-start-three]", 0
+
+      @league.update!(pods_of_three: true)
+      get league_path(@league, tab: "mine")
+      assert_select "[data-start-three]", 1
+
+      post start_three_league_table_path(@league, table)
+      assert_redirected_to league_path(@league, tab: "mine")
+      assert_predicate table.reload, :filled?
+      assert_equal 3, table.pod.seatings.count
+    end
+    as(1) do
+      get league_path(@league, tab: "mine")
+      assert_select "[data-start-three]", 0
+    end
+  end
+
   test "a visitor sees the tables tab without buttons" do
     Leagues::Tables::Open.call(league: @league, participant: @players[0])
 

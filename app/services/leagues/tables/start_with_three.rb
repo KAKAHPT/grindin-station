@@ -1,0 +1,26 @@
+# frozen_string_literal: true
+
+module Leagues
+  module Tables
+    # A league that accepts pods of three (League#pods_of_three): the opener of a waiting table with exactly three
+    # players starts it at once instead of waiting for a fourth (Fill, a pod of three).
+    class StartWithThree
+      def self.call(table:, participant:)
+        LeagueTable.transaction do
+          table.lock!
+          check!(table, participant)
+          Fill.call(table: table)
+          table
+        end
+      end
+
+      def self.check!(table, participant)
+        raise NotAllowed, "no_pods_of_three" unless table.league.pods_of_three
+        raise NotAllowed, "not_waiting" if !table.waiting? || table.overdue?
+        raise NotAllowed, "not_opener" unless table.opener_id == participant.id
+        raise NotAllowed, "not_three" unless table.seats.count == 3
+      end
+      private_class_method :check!
+    end
+  end
+end
