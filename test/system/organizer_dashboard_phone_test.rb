@@ -1,0 +1,24 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# Organizer mode's dashboard on a phone (owner, 2026-12-05): a long event name in Up next is cut short inside its card,
+# so the card and its "Manage ›" stay inside the screen instead of running past the right edge.
+class OrganizerDashboardPhoneTest < ApplicationSystemTestCase
+  test "on a phone a long event name keeps the Up next card inside the dashboard" do
+    tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+    tournament.update!(name: "Torneio de Inverno de Commander Competitivo · Edição Especial de Lisboa 2026")
+    sign_in_as users(:organizer_user)
+    use_phone_viewport
+    visit organizer_root_path
+    assert_selector "[data-dashboard-up-next] [data-event='#{tournament.id}']"
+
+    edges = page.evaluate_script(<<~JS)
+      [document.querySelector("[data-organizer-dashboard]").getBoundingClientRect().right,
+       document.querySelector("[data-dashboard-up-next]").getBoundingClientRect().right,
+       document.querySelector("[data-dashboard-up-next] [data-event='#{tournament.id}']").getBoundingClientRect().right]
+    JS
+    assert_operator edges[1], :<=, edges[0] + 0.5, "the Up next card runs past the dashboard's right edge"
+    assert_operator edges[2], :<=, edges[1] - 15.5, "the event's row runs into the card's right padding"
+  end
+end
