@@ -1,6 +1,7 @@
 <%# Phones (under 640 px): one button with the open tab's name that opens the tabs as a menu sliding in from the
     left (Stimulus menu); wider screens hide it. Used by shared/tabs (drawer: true, leagues) and the public event
-    pages (layouts/play). Locals: tabs [{ label:, path:, active:, badge: }], title (the menu's heading), trailing
+    pages (layouts/play). Locals: tabs [{ label:, path:, active:, badge:, icon: }] (icon: a sprite name shown before
+    the label, owner 2026-12-05), title (the menu's heading), trailing
     (markup beside the button, or nil), nav_data (data attributes of the menu's nav, optional). %>
 <% trailing = local_assigns[:trailing] %>
 <% current = tabs.find { |tab| tab[:active] } || tabs.first %>
@@ -25,11 +26,12 @@
       <% tabs.each do |tab| %>
         <% if tab[:path] %>
           <%= link_to tab[:path], class: ("on" if tab[:active]), "aria-current": ("page" if tab[:active]) do %>
+            <%= icon(tab[:icon], class: "tab-icon") if tab[:icon] %>
             <span><%= tab[:label] %></span>
             <% if tab[:badge].present? %><%= tag.span tab[:badge], class: "tab-badge tabular" %><% end %>
           <% end %>
         <% else %>
-          <span class="tab-off" aria-disabled="true"><%= tab[:label] %></span>
+          <span class="tab-off" aria-disabled="true"><%= icon(tab[:icon], class: "tab-icon") if tab[:icon] %><%= tab[:label] %></span>
         <% end %>
       <% end %>
     <% end %>

@@ -55,4 +55,22 @@ class BrandNameTest < ApplicationSystemTestCase
     assert_operator gap, :<=, 16, "the menu sits at the right edge"
     assert_operator gap, :>=, 0, "and stays on the screen"
   end
+
+  # Owner, 2026-12-05: the viewer's menu in the lighter grey of the filters (option 1 of four), not near-black.
+  test "the viewer's menu is the lighter grey of the filters" do
+    sign_in_as(users(:organizer_user))
+    use_phone_viewport(width: 375, height: 812)
+    visit events_path
+
+    find("[data-user-menu] .topbar-me-trigger").click
+    assert_selector "[data-user-menu-panel] a", visible: :visible
+    look = page.evaluate_script(<<~JS)
+      (() => {
+        const card = getComputedStyle(document.querySelector(".topbar-me-card"));
+        return { image: card.backgroundImage, border: card.borderTopColor };
+      })()
+    JS
+    assert_includes look["image"], "rgb(63, 69, 77)", "the filters' grey"
+    assert_equal "rgb(95, 103, 113)", look["border"]
+  end
 end

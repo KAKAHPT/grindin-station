@@ -122,6 +122,10 @@ module OrganizerShellHelper # rubocop:disable Metrics/ModuleLength
   TAB_ROLES = { overview: nil, roster: nil, rounds: nil, judge: %w[organizer judge], invitations: %w[organizer],
                 staff: :owner, settings: %w[organizer] }.freeze
 
+  # The icon before each tab in the phone tabs menu (shared/tabs_drawer).
+  TAB_ICONS = { overview: "house", roster: "user-list", rounds: "swap", judge: "gavel", invitations: "user-plus",
+                staff: "shield-check", settings: "gear" }.freeze
+
   # The route tabs the viewer's role can open; Rounds is disabled until there is a round, and Invitations shows
   # only on an event by invitation.
   def tournament_tabs(tournament, role:, active:, open_calls:)
@@ -130,7 +134,7 @@ module OrganizerShellHelper # rubocop:disable Metrics/ModuleLength
       next if key == :invitations && !tournament.invitation_only
 
       tab = { key: key, path: tab_path(tournament, key), label: t("organizer.shell.tabs.#{key}"),
-              active: key == active }
+              icon: TAB_ICONS[key], active: key == active }
       key == :judge ? tab.merge(badge: open_calls.nonzero?, badge_data: { judge_calls_count: true }) : tab
     end
   end
