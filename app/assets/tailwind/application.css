@@ -4344,19 +4344,19 @@
   background-color: color-mix(in srgb, var(--color-surface-raised) 90%, white);
 }
 
-/* The profile cover darkens softly from the bottom up. */
+/* The profile cover darkens softly from the bottom up, into the name block's dark grey. */
 .pf-banner::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.55) 45%, rgb(0 0 0 / 0.1) 90%);
+  background: linear-gradient(to top, rgb(42 46 52 / 0.95), rgb(42 46 52 / 0.55) 45%, rgb(0 0 0 / 0.1) 90%);
   pointer-events: none;
 }
 
-/* The name block under the cover: near black at the top (where the cover ends dark), easing down to just a little
-   darker than the stats band below it. */
+/* The name block under the cover: a dark grey at the top (where the cover's fade ends), easing down to just a little
+   darker than the stats band below it. Two tones lighter than the old near black (owner, 2026-12-05, option 2). */
 .pf-head {
-  background: linear-gradient(180deg, #050506, color-mix(in srgb, var(--color-surface-raised) 62%, black));
+  background: linear-gradient(180deg, #2a2e34, color-mix(in srgb, var(--color-surface-raised) 88%, black));
 }
 
 /* The profile card has no outline: cover, name block and stats meet without lines. */
@@ -4531,6 +4531,17 @@
 }
 
 .lp-evr.tilt:hover {
+  box-shadow: 0 22px 40px -16px rgb(0 0 0 / 0.95);
+}
+
+/* On a touch screen a ticket grows a little while pressed (tilt_controller.js, owner 2026-12-05). */
+.lp-evr.press {
+  transition: transform 0.16s ease, box-shadow 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lp-evr.press.is-pressed {
+  transform: scale(1.03);
   box-shadow: 0 22px 40px -16px rgb(0 0 0 / 0.95);
 }
 
@@ -5669,17 +5680,21 @@ a[data-judge-penalty]:hover {
 }
 
 /* The public event boxes (the decklist field): a clearly lighter grey than the box with a lighter edge, so it is seen
-   at once (owner, 2026-12-05; it was a shade darker than the box and disappeared). */
-.card-soft .field-input {
+   at once (owner, 2026-12-05; it was a shade darker than the box and disappeared). The same on a /my-events ticket
+   (it was still near-black there). */
+.card-soft .field-input,
+[data-my-decklist-form] .field-input {
   border-color: #7a838e;
   background-color: #5d646e;
 }
 
-.card-soft .field-input::placeholder {
+.card-soft .field-input::placeholder,
+[data-my-decklist-form] .field-input::placeholder {
   color: #c3c9d0;
 }
 
-.card-soft .field-input:focus {
+.card-soft .field-input:focus,
+[data-my-decklist-form] .field-input:focus {
   border-color: #9aa3ad;
 }
 
@@ -5770,10 +5785,12 @@ a[data-judge-penalty]:hover {
 }
 
 /* The decklist field while typing: the same grey, also when Chrome fills it from its own suggestions. */
-.card-soft .field-input:focus {
+.card-soft .field-input:focus,
+[data-my-decklist-form] .field-input:focus {
   background-color: #656d77;
 }
-.card-soft .field-input:-webkit-autofill {
+.card-soft .field-input:-webkit-autofill,
+[data-my-decklist-form] .field-input:-webkit-autofill {
   -webkit-text-fill-color: var(--color-ink);
   box-shadow: 0 0 0 1000px #5d646e inset;
   caret-color: var(--color-ink);
