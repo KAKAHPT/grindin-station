@@ -4659,11 +4659,24 @@
    ([data-profile-summary]), under the darker head, with clearer lines between the seats. */
 #my_table [data-table-card] {
   background-color: color-mix(in srgb, var(--color-surface-raised) 90%, white);
-  border-color: var(--color-line-strong);
+  /* A thin light grey line around the card (owner, 2026-12-05). */
+  border-color: #6b737d;
 }
 
+/* The head one tone below the seats' grey (owner, 2026-12-05), not the near-black band of the pairing tables. */
 #my_table [data-table-card] [data-table-head] {
-  background-color: var(--pod-band, #262b31);
+  background-color: #2f343a;
+}
+
+/* The Open clock button (shared/live_counter, under My table and My round) in a lighter grey, near the seats' grey
+   (owner, 2026-12-05). */
+[data-open-clock] {
+  background: linear-gradient(180deg, #41474f 0%, #373d44 100%);
+  border-color: #58606a;
+}
+
+[data-open-clock]:hover {
+  background: linear-gradient(180deg, #474e56 0%, #373d44 100%);
 }
 
 #my_table [data-table-card] > ol > li {
@@ -5456,6 +5469,13 @@ button.lcx-mark:hover { transform: scale(1.05); }
   .lcx-r .lcx-inner { transform: rotate(-90deg); }
   .lcx-life { font-size: 92px; }
   .lcx-center { transform: translate(-50%, -50%) rotate(90deg); }
+}
+
+/* The page canvas (what a phone shows when a page is pulled past either end) in the dark of the top bar and of the
+   footers (the site footer, Organizer mode's short one), so neither looks unstuck, on every page (owner,
+   2026-12-05). The body keeps its own background and mosaic. */
+html.dark {
+  background-color: #1b1e22;
 }
 
 /* Page background a little lighter and greyer than the near-black ground (owner, 2026-12-05, trial). */
