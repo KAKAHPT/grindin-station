@@ -141,7 +141,10 @@ module Play
       assert_select "[role=tooltip]", text: I18n.t("standings.help.beaten"), count: 0
       assert_select "[role=tooltip]", text: I18n.t("standings.help.unique"), count: 0
       assert_select "thead th", text: /\A\s*OWP\s*\z/
-      assert_select "tbody tr:first-child td", 5
+      # No W-L-D column in a multiplayer table (owner, 2026-12-05): Pts, Win %, OWP and the movement cell.
+      assert_select "thead th", text: /\A\s*#{I18n.t('standings.columns.wld')}\s*\z/, count: 0
+      assert_select "#tooltip-wld", count: 0
+      assert_select "tbody tr:first-child td", 4
 
       @tournament.update_columns(show_beaten_in_standings: true, show_unique_in_standings: true) # rubocop:disable Rails/SkipsModelValidations
       get play_standings_path(@tournament.slug)
@@ -150,14 +153,14 @@ module Play
       assert_select "thead th", text: /\A\s*Unique\s*\z/, count: 1
       assert_select "[role=tooltip]", text: I18n.t("standings.help.beaten")
       assert_select "[role=tooltip]", text: I18n.t("standings.help.unique")
-      assert_select "tbody tr:first-child td", 7
+      assert_select "tbody tr:first-child td", 6
 
       @tournament.update_columns(show_unique_in_standings: false) # rubocop:disable Rails/SkipsModelValidations
       get tournament_event_participants_path(@tournament), headers: { "Turbo-Frame" => "modal" }
 
       assert_select "thead th", text: /\A\s*Beaten\s*\z/, count: 1
       assert_select "thead th", text: /\A\s*Unique\s*\z/, count: 0
-      assert_select "tbody tr:first-child td", 6
+      assert_select "tbody tr:first-child td", 5
     end
 
     test "hidden until the end: a running tournament shows the notice and no table, a finished one the table" do

@@ -1,0 +1,38 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# Organizer forms (tournament and league settings, staff…): light, almost white fields with dark grey text, so what the
+# organizer types reads at a glance (owner, 2026-12-05).
+class OrganizerFieldsTest < ApplicationSystemTestCase
+  FIELD_COLOURS = <<~JS
+    ((id) => {
+      const style = getComputedStyle(document.getElementById(id));
+      const channels = (colour) => colour.match(/\\d+/g).slice(0, 3).map(Number);
+      return [Math.min(...channels(style.backgroundColor)), Math.max(...channels(style.color))];
+    })
+  JS
+
+  setup { sign_in_as(users(:organizer_user)) }
+
+  test "tournament settings fields are light with dark text" do
+    visit new_organizer_tournament_path
+    fill_in "Name", with: "Torneio de teste"
+
+    assert_light_field "tournament_name"
+  end
+
+  test "league settings fields are light with dark text" do
+    visit new_organizer_league_path
+
+    assert_light_field "league_name"
+  end
+
+  private
+
+  def assert_light_field(id)
+    lightest_channel, darkest_text = page.evaluate_script("#{FIELD_COLOURS}(#{id.to_json})")
+    assert_operator lightest_channel, :>=, 225, "the field's background is not almost white"
+    assert_operator darkest_text, :<=, 70, "the typed text is not dark grey"
+  end
+end
