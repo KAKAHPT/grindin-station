@@ -30,7 +30,7 @@ class OrganizerDialogsColoursTest < ApplicationSystemTestCase
     visit organizer_tournament_judge_calls_path(tournament)
     find("[data-judge-add-call] summary").click
 
-    assert_equal "rgb(238, 240, 242)",
-                 page.evaluate_script("getComputedStyle(document.querySelector('[data-judge-add-call] select')).backgroundColor")
+    field = "getComputedStyle(document.querySelector('[data-judge-add-call] select')).backgroundColor"
+    assert_equal "rgb(238, 240, 242)", page.evaluate_script(field)
   end
 end
