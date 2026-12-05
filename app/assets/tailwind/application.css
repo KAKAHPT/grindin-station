@@ -4587,6 +4587,15 @@
   box-shadow: 0 16px 34px -16px rgb(0 0 0 / 0.95);
 }
 
+/* Event tickets (events, my events, the landing) a few steps lighter, so they stand off the lighter page (owner,
+   2026-12-05, trial). */
+.lp-evr {
+  --color-surface: #383e46;
+  --color-surface-raised: #424952;
+  --color-line: #4d555e;
+  --color-line-strong: #58606a;
+}
+
 /* Pairing tables (events and leagues): a lighter card whose edge is the same dark as its "Table N" band, so the
    outline melts into the header instead of drawing a grey line; a soft shadow lifts it off the page. The viewer's
    own table keeps its highlighted edge. */
