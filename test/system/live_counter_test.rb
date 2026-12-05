@@ -4,8 +4,10 @@ require "application_system_test_case"
 
 # The live counter (owner, 2026-12-05): opened from My table or My round, four lives in seat order clockwise from
 # the top left, the round clock (extra time counts down after it), Call a judge above the logo and the result
-# reported from the logo. The lives stay on the device across reloads.
-class LiveCounterTest < ApplicationSystemTestCase
+# reported from the logo. The lives stay on the device across reloads; the counter itself opens only from its button
+# (a reload or leaving the page closes it), stays open for its own buttons (judge, start clock), and its centre always
+# offers Close the clock.
+class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   test "a tournament table: lives, clock, extra time, judge and the result from the counter" do # rubocop:disable Metrics/BlockLength
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     tournament.update!(result_confirmation: "none", self_report_enabled: true)
@@ -38,9 +40,13 @@ class LiveCounterTest < ApplicationSystemTestCase
     # On a phone the centre turns to face seat 1's side and the quadrants turn to their players.
     assert_not_equal "none", page.evaluate_script("getComputedStyle(document.querySelector('.lcx-center')).transform")
 
-    # A judge gives the table extra time and the page reloads: the counter comes back open with the same lives.
+    # A judge gives the table extra time and the page reloads: the counter is closed (it opens only from its
+    # button) and opens again with the same lives.
     pod.update!(extra_time: 5)
     visit play_me_path(tournament.slug)
+    assert_selector "#my_table [data-table-number]"
+    assert_no_selector "dialog.lcx[open]"
+    find("[data-open-clock]").click
     within "dialog.lcx[open]" do
       assert_selector "[data-quadrant='2'] .lcx-life", text: "38"
       assert_selector "[data-counter-extra]", text: "+5 min"
@@ -49,6 +55,7 @@ class LiveCounterTest < ApplicationSystemTestCase
     # The round is over: the extra time counts down on its own, then time is up.
     round.update!(started_at: (minutes + 2).minutes.ago)
     visit play_me_path(tournament.slug)
+    find("[data-open-clock]").click
     within "dialog.lcx[open] [data-counter-clock]" do
       assert_text(/Extra time/i)
       assert_selector ".lcx-clock-time", text: /\A0[23]:\d\d\z/
@@ -56,6 +63,7 @@ class LiveCounterTest < ApplicationSystemTestCase
     end
     round.update!(started_at: (minutes + 6).minutes.ago)
     visit play_me_path(tournament.slug)
+    find("[data-open-clock]").click
     within("dialog.lcx[open] [data-counter-clock]") { assert_text(/Time's up/i) }
 
     # The sheet's Close the clock closes the counter: My table is underneath, and it stays closed after a reload.
@@ -81,6 +89,48 @@ class LiveCounterTest < ApplicationSystemTestCase
     assert_no_selector "dialog.lcx[open]"
     assert_selector "[data-report-status]", text: /finished/i
     assert_predicate pod.reload, :finished?
+
+    # Nothing left to report: the centre still opens the sheet, with Close the clock.
+    find("[data-open-clock]").click
+    within "dialog.lcx[open]" do
+      assert_no_selector "[data-counter-report]"
+      find("[data-counter-centre]").click
+      within(".lcx-sheet") { find("[data-counter-close]").click }
+    end
+    assert_no_selector "dialog.lcx[open]"
+    assert_selector "#my_table [data-table-number]"
+  end
+
+  # Owner, 2026-12-05: leaving My table with the counter open (the phone's back gesture, a link) must not bring the
+  # counter back when the player returns: it opens again only from its button.
+  test "leaving My table with the counter open does not bring it back" do
+    tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    tournament.update!(self_report_enabled: true)
+    round = tournament.rounds.create!(type: SwissRound, number: 1)
+    round.update!(published: true, started_at: 10.minutes.ago)
+    user = round.pods.order(:number).first.seatings.order(:order).first.event_participant.player.user
+    user.update!(password: "password123")
+
+    use_phone_viewport
+    sign_in_as(user)
+    visit play_me_path(tournament.slug)
+    find("[data-open-clock]").click
+    within("dialog.lcx[open]") { find("[data-quadrant='2'] .lcx-tap-minus").click }
+
+    page.execute_script("Turbo.visit(#{play_pairings_path(tournament.slug).to_json})")
+    assert_selector "[data-pairing-table]"
+    page.go_back
+    assert_selector "#my_table [data-table-number]"
+    assert_no_selector "dialog.lcx[open]"
+
+    page.execute_script("Turbo.visit(#{play_pairings_path(tournament.slug).to_json})")
+    assert_selector "[data-pairing-table]"
+    page.execute_script("Turbo.visit(#{play_me_path(tournament.slug).to_json})")
+    assert_selector "#my_table [data-table-number]"
+    assert_no_selector "dialog.lcx[open]"
+
+    find("[data-open-clock]").click
+    within("dialog.lcx[open]") { assert_selector "[data-quadrant='2'] .lcx-life", text: "39" }
   end
 
   test "a league table: the clock starts from the counter and the result is reported from its centre" do # rubocop:disable Metrics/BlockLength

@@ -1,7 +1,8 @@
 <%# The live counter of a table (owner, 2026-12-05): an Open clock button and the full-screen dialog it opens. Four
     grey quadrants with the life totals in seat order, clockwise from the top left (on a phone each quadrant turns to
-    its player, the phone lying in the middle of the table), the Grindin Station mark in the centre (tap = report the
-    result), Call a judge above it and the round clock under it. Lives stay on this device (live_counter_controller).
+    its player, the phone lying in the middle of the table), the Grindin Station mark in the centre (tap = a sheet with
+    the result buttons, when there is something to report, and always Close the clock), Call a judge above it and the
+    round clock under it. Lives stay on this device (live_counter_controller); the counter opens only from its button.
     Locals:
       key       the pod id (the lives are kept per pod)
       players   [{ seat:, name:, commander:, me: }] in seat order (a pod of three leaves the fourth quadrant empty)
@@ -25,7 +26,8 @@
     <%= icon("clock", class: "text-[16px]") %><%= t("live_counter.open") %>
   </button>
 
-  <dialog data-live-counter-target="dialog" data-action="close->live-counter#closed" class="lcx" aria-label="<%= t("live_counter.title") %>">
+  <dialog data-live-counter-target="dialog" data-action="close->live-counter#closed turbo:submit-start->live-counter#submitting"
+          class="lcx" aria-label="<%= t("live_counter.title") %>">
     <div class="lcx-grid">
       <% quadrants.each_with_index do |player, index| %>
         <% side = [0, 3].include?(index) ? "l" : "r" %>
@@ -64,12 +66,10 @@
           <% end %>
         <% end %>
       <% end %>
-      <% if report %>
-        <button type="button" class="lcx-mark" data-action="live-counter#openSheet" aria-label="<%= t("live_counter.report") %>" data-counter-report>
-          <%= render "shared/mark", size: 92 %>
-        </button>
-      <% else %>
-        <span class="lcx-mark"><%= render "shared/mark", size: 92 %></span>
+      <%# Always a button (owner, 2026-12-05): with nothing to report it still opens the sheet with Close the clock. %>
+      <%= tag.button type: "button", class: "lcx-mark", data: { action: "live-counter#openSheet", counter_centre: true, counter_report: (true if report) },
+                     "aria-label": t(report ? "live_counter.report" : "live_counter.close_clock") do %>
+        <%= render "shared/mark", size: 92 %>
       <% end %>
       <% if local_assigns[:start_url] %>
         <%# A league table whose clock is not running: no time yet, only the button that starts it. %>
@@ -87,16 +87,16 @@
       <% end %>
     </div>
 
-    <% if report %>
-      <div class="lcx-sheet" data-live-counter-target="sheet" hidden>
-        <div class="lcx-sheet-card" data-action="turbo:submit-start->live-counter#reported">
+    <div class="lcx-sheet" data-live-counter-target="sheet" hidden>
+      <div class="lcx-sheet-card" <% if report %>data-action="turbo:submit-start->live-counter#reported"<% end %>>
+        <% if report %>
           <h2 class="font-display text-base font-semibold"><%= t("live_counter.report_title") %></h2>
           <%= report %>
-          <button type="button" class="<%= button_classes(:ghost, "mt-3 w-full") %>" data-action="live-counter#closeSheet"><%= t("live_counter.back") %></button>
-          <%# Closes the whole counter: back to My table / My round underneath. %>
-          <button type="button" class="<%= button_classes(:ghost, "w-full") %>" data-action="live-counter#close" data-counter-close><%= t("live_counter.close_clock") %></button>
-        </div>
+        <% end %>
+        <button type="button" class="<%= button_classes(:ghost, report ? "mt-3 w-full" : "w-full") %>" data-action="live-counter#closeSheet"><%= t("live_counter.back") %></button>
+        <%# Closes the whole counter: back to My table / My round underneath. %>
+        <button type="button" class="<%= button_classes(:ghost, "w-full") %>" data-action="live-counter#close" data-counter-close><%= t("live_counter.close_clock") %></button>
       </div>
-    <% end %>
+    </div>
   </dialog>
 </div>

@@ -4,6 +4,10 @@ import { Controller } from "@hotwired/stimulus";
 // report and judge buttons. The lives stay on this device only (sessionStorage, per pod), so a live refresh of the
 // table (a result, extra time) redraws the counter with the same lives and, if it was open, opens it again.
 //
+// The counter opens only from its button (owner, 2026-12-05): leaving the page (a link, the back gesture) or
+// reloading it closes it, so coming back to My table never brings it up again on its own. Its own buttons (call a
+// judge, start the clock) post and come back to the page: the counter stays open across those.
+//
 // The clock: the round time from its start; once it is over, the table's extra time counts down on its own; then
 // "Time's up". Without a start (a league table whose clock is not running) it shows the full time, stopped.
 export default class extends Controller {
@@ -18,11 +22,35 @@ export default class extends Controller {
     this.lifeTargets.forEach((el, i) => { el.textContent = this.state.lives[i]; this.mark(el, i); });
     this.tick();
     this.interval = setInterval(() => this.tick(), 1000);
+    this.forget = this.forget.bind(this);
+    this.closeForCache = this.closeForCache.bind(this);
+    document.addEventListener("turbo:visit", this.forget);
+    document.addEventListener("turbo:before-cache", this.closeForCache);
+    window.addEventListener("pagehide", this.forget);
     if (this.state.open) this.show();
   }
 
   disconnect() {
     clearInterval(this.interval);
+    document.removeEventListener("turbo:visit", this.forget);
+    document.removeEventListener("turbo:before-cache", this.closeForCache);
+    window.removeEventListener("pagehide", this.forget);
+  }
+
+  // A form of the counter is being sent (judge, start the clock): the visit it leads to keeps the counter open.
+  submitting() {
+    this.keepOpen = true;
+  }
+
+  // The page is being left or reloaded: the counter will not open on its own when the player comes back.
+  forget() {
+    if (this.keepOpen) { this.keepOpen = false; return; }
+    if (this.state.open) { this.state.open = false; this.save(); }
+  }
+
+  // The page Turbo keeps for the back button is saved with the counter closed.
+  closeForCache() {
+    if (this.dialogTarget.open) this.dialogTarget.close();
   }
 
   open() {
