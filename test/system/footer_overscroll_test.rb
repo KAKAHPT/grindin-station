@@ -6,8 +6,8 @@ require "application_system_test_case"
 # under the site footer, so the footer looked unstuck from the bottom. The page canvas behind everything is the
 # footer's own dark (#1b1e22), so whatever shows past the end continues the footer. Pulled down from the top, the
 # same dark shows above the top bar, which is that dark too, so the header does not look unstuck either. Every page,
-# Organizer mode included, whose short footer is a band in the same dark. The card mosaic behind the page is fixed to
-# the screen, so the bounce still showed it under the footer on an iPhone: the page itself does not bounce past its
+# Organizer mode included (the full site footer there too since 2026-12-05). The card mosaic behind the page is fixed
+# to the screen, so the bounce still showed it under the footer on an iPhone: the page itself does not bounce past its
 # ends any more (overscroll-behavior-y: none on html and body).
 class FooterOverscrollTest < ApplicationSystemTestCase
   include SeenColour
@@ -28,13 +28,12 @@ class FooterOverscrollTest < ApplicationSystemTestCase
     end
   end
 
-  test "Organizer mode's short footer is the same dark band, and the canvas matches it" do
+  test "Organizer mode ends with the site footer, and the canvas matches it" do
     sign_in_as users(:organizer_user)
     use_phone_viewport
     visit organizer_root_path
-    footer = "getComputedStyle(document.querySelector('[data-organizer-footer]')).backgroundColor"
-    assert_equal "rgb(27, 30, 34)", page.evaluate_script(footer)
-    assert_equal "rgb(27, 30, 34)", page.evaluate_script(CANVAS)
+    assert_selector "[data-site-footer]"
+    assert_equal page.evaluate_script(FOOTER), page.evaluate_script(CANVAS)
     assert_in_delta seen("header.topbar"), 27 + 30 + 34, 12, "the top bar matches the canvas"
     assert_no_bounce organizer_root_path
   end

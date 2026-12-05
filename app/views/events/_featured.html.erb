@@ -1,11 +1,14 @@
-<%# The featured strip on /events: small boxes in one wrapping row (cover thumbnail, name, date and city, state).
+<%# The featured strip on /events: small boxes in one wrapping row (cover thumbnail, name, date and city, state); on a
+    phone one box at a time in a row that swipes sideways and moves on by itself every 10 seconds (autoslide).
     Locals: events, enrolled (counts by event id). %>
 <% if events.any? %>
-  <section class="col-span-full mt-4" data-featured-strip>
+  <section class="col-span-full mt-4" data-featured-strip data-controller="autoslide" data-autoslide-interval-value="10000">
     <h2 class="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted"><%= t("events.featured") %></h2>
-    <div class="flex flex-wrap gap-2.5">
+    <div class="flex flex-wrap gap-2.5 max-md:flex-nowrap" data-autoslide-target="track">
       <% events.each do |event| %>
         <article class="card lp-feat-mini" data-featured-event="<%= event.slug %>">
+          <%# The event's banner, faint behind the box, for a touch of colour (owner, 2026-12-05). %>
+          <span class="lp-feat-art" data-feat-art aria-hidden="true" style="background-image: url('<%= ticket_banner(event) %>')"></span>
           <img src="<%= ticket_banner(event, size: 160) %>" alt="" class="size-14 shrink-0 rounded-md object-cover" loading="lazy">
           <div class="min-w-0">
             <h3 class="truncate text-[13px] font-semibold text-ink"><%= link_to event.name, ticket_href(event), class: "hover:underline" %></h3>
