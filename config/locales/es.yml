@@ -1429,7 +1429,6 @@ es:
     continue_with_google: "Continuar con Google"
     continue_with_discord: "Continuar con Discord"
     email_unverified: "%{provider} no ha verificado tu correo electrónico. Entra con tu contraseña y vincula %{provider} en tu cuenta."
-    email_taken: "Ya existe una cuenta con este correo electrónico. Entra con tu contraseña y después vincula %{provider} en tu cuenta."
     identity_taken: "Esa cuenta de %{provider} ya está vinculada a otro usuario."
     linked: "%{provider} vinculado."
     oauth_failed: "No se ha podido entrar con esa cuenta. Inténtalo de nuevo o usa el correo electrónico y la contraseña."

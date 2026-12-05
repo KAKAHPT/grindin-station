@@ -5,8 +5,7 @@ class OmniauthCallbacksController < ApplicationController
   PROVIDER_NAMES = { "google_oauth2" => "Google", "discord" => "Discord" }.freeze
 
   # Refusals that send the visitor back to the sign-in page, with the alert to show.
-  REFUSALS = { Accounts::ConnectIdentity::UnverifiedEmail => "auth.email_unverified",
-               Accounts::ConnectIdentity::EmailTaken => "auth.email_taken" }.freeze
+  REFUSALS = { Accounts::ConnectIdentity::UnverifiedEmail => "auth.email_unverified" }.freeze
 
   allow_unauthenticated_access
   rate_limit to: 20, within: 3.minutes, only: :failure,

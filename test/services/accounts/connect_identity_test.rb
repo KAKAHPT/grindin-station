@@ -23,10 +23,28 @@ module Accounts
       end
     end
 
-    test "e-mail verificado de conta existente sem sessão recusa sem ligar" do
-      assert_no_difference [-> { User.count }, -> { Identity.count }] do
-        assert_raises(ConnectIdentity::EmailTaken) { ConnectIdentity.call(auth: auth(email: "  Player1@Example.com ")) }
+    test "e-mail verificado de conta confirmada liga a identidade a essa conta e mantém a palavra-passe" do
+      owner = users(:player_one)
+
+      assert_no_difference -> { User.count } do
+        assert_difference -> { Identity.count } => 1 do
+          assert_equal owner, ConnectIdentity.call(auth: auth(email: "  Player1@Example.com "))
+        end
       end
+      assert_equal owner, Identity.find_by(provider: "google_oauth2", uid: "g-1").user
+      assert owner.reload.password_set
+      assert owner.authenticate("password123")
+    end
+
+    test "conta por confirmar: liga, confirma e anula a palavra-passe de quem a criou" do
+      owner = users(:player_one)
+      owner.update_column(:confirmed_at, nil) # rubocop:disable Rails/SkipsModelValidations
+
+      assert_equal owner, ConnectIdentity.call(auth: auth)
+      owner.reload
+      assert owner.confirmed?
+      assert_not owner.password_set
+      assert_not owner.authenticate("password123")
     end
 
     test "user criado por OAuth fica sem palavra-passe definida" do
@@ -62,10 +80,8 @@ module Accounts
       end
     end
 
-    test "discord verificado de conta existente sem sessão recusa" do
-      assert_no_difference -> { Identity.count } do
-        assert_raises(ConnectIdentity::EmailTaken) { ConnectIdentity.call(auth: discord_auth(verified: true)) }
-      end
+    test "discord verificado de conta existente liga a essa conta" do
+      assert_equal users(:player_one), ConnectIdentity.call(auth: discord_auth(verified: true))
     end
 
     test "e-mail não verificado sem conta existente nunca cria user" do
