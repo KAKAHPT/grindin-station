@@ -5,7 +5,7 @@ require "test_helper"
 # The tournament pages of a 1v1 event: "Table N" with two names and no seat squares, the score next to
 # the winner, and the 1v1 standings columns (OMW%, GW%, OGW%; no Seats, Beaten or Unique).
 class OneVOnePagesTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
-  ONE_V_ONE_COLUMNS = ["Rank", "Movement since the last round", "Player", "Pts", "OMW%", "GW%", "OGW%", "Win %",
+  ONE_V_ONE_COLUMNS = ["Rank", "Player", "Pts", "OMW%", "GW%", "OGW%", "Win %",
                        "W-L-D"].freeze
 
   setup do
@@ -80,7 +80,9 @@ class OneVOnePagesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
 
     get organizer_tournament_event_participants_path(@t)
     assert_response :success
-    assert_equal(ONE_V_ONE_COLUMNS, css_select("thead th").map { |th| th.text.strip })
+    # The organizer roster keeps the movement arrows; the public standings do not (owner, 2026-12-05).
+    assert_equal(ONE_V_ONE_COLUMNS.dup.insert(1, "Movement since the last round"),
+                 css_select("thead th").map { |th| th.text.strip })
     assert_select "tbody span[role=img]", 0
 
     get organizer_tournament_event_participants_path(@t, layout: "application")

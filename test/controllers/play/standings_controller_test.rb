@@ -105,7 +105,7 @@ module Play
       assert_select "[data-event-header] h1", text: "#{@tournament.name} · Classificação final"
     end
 
-    test "movement arrows: up, down, unchanged, and blank without a previous rank" do
+    test "movement arrows: none in the public standings, up, down and unchanged in the organizer roster" do
       up, down, same, fresh = @tournament.event_participants.order(:created_at).first(4)
       { up => [3, 2], down => [1, 3], same => [2, 2], fresh => [nil, 4] }.each do |participant, ranks|
         ranks.each.with_index(1) do |rank, number|
@@ -115,21 +115,20 @@ module Play
         end
       end
 
+      # The public table is Rank, Player, Pts, Win %, ... (owner, 2026-12-05): no movement column.
       get play_standings_path(@tournament.slug)
-
-      assert_select "tr#event_participant_#{up.id} [data-movement]", text: /▲1/
-      assert_select "tr#event_participant_#{up.id} [data-movement][title=?]", "Up 1 place since the last round"
-      assert_select "tr#event_participant_#{down.id} [data-movement]", text: /▼2/
-      assert_select "tr#event_participant_#{same.id} [data-movement]", text: /–/
-      assert_select "tr#event_participant_#{fresh.id} [data-movement]", count: 0
-
+      assert_select "[data-movement]", count: 0
       get tournament_event_participants_path(@tournament), headers: { "Turbo-Frame" => "modal" }
-      assert_select "tr#event_participant_#{down.id} [data-movement]", text: /▼2/
+      assert_select "[data-movement]", count: 0
 
       post session_path,
            params: { session: { email_address: users(:organizer_user).email_address, password: "password123" } }
       get organizer_tournament_event_participants_path(@tournament)
       assert_select "tr#event_participant_#{up.id} [data-movement]", text: /▲1/
+      assert_select "tr#event_participant_#{up.id} [data-movement][title=?]", "Up 1 place since the last round"
+      assert_select "tr#event_participant_#{down.id} [data-movement]", text: /▼2/
+      assert_select "tr#event_participant_#{same.id} [data-movement]", text: /–/
+      assert_select "tr#event_participant_#{fresh.id} [data-movement]", count: 0
     end
 
     test "the Beaten and Unique columns and their help show only when the organizer turns them on" do
@@ -141,11 +140,11 @@ module Play
       assert_select "[role=tooltip]", text: I18n.t("standings.help.beaten"), count: 0
       assert_select "[role=tooltip]", text: I18n.t("standings.help.unique"), count: 0
       assert_select "thead th", text: /\A\s*OWP\s*\z/
-      # No W-L-D column in a multiplayer table (owner, 2026-12-05): Pts, Win %, OWP, the movement cell and
-      # the phone's "+".
+      # No W-L-D column in a multiplayer table (owner, 2026-12-05): Pts, Win %, OWP and the phone's "+" (no movement
+      # cell while no row has moved).
       assert_select "thead th", text: /\A\s*#{I18n.t('standings.columns.wld')}\s*\z/, count: 0
       assert_select "#tooltip-wld", count: 0
-      assert_select "tbody tr:first-child td", 5
+      assert_select "tbody tr:first-child td", 4
 
       @tournament.update_columns(show_beaten_in_standings: true, show_unique_in_standings: true) # rubocop:disable Rails/SkipsModelValidations
       get play_standings_path(@tournament.slug)
@@ -154,14 +153,14 @@ module Play
       assert_select "thead th", text: /\A\s*Unique\s*\z/, count: 1
       assert_select "[role=tooltip]", text: I18n.t("standings.help.beaten")
       assert_select "[role=tooltip]", text: I18n.t("standings.help.unique")
-      assert_select "tbody tr:first-child td", 7
+      assert_select "tbody tr:first-child td", 6
 
       @tournament.update_columns(show_unique_in_standings: false) # rubocop:disable Rails/SkipsModelValidations
       get tournament_event_participants_path(@tournament), headers: { "Turbo-Frame" => "modal" }
 
       assert_select "thead th", text: /\A\s*Beaten\s*\z/, count: 1
       assert_select "thead th", text: /\A\s*Unique\s*\z/, count: 0
-      assert_select "tbody tr:first-child td", 5
+      assert_select "tbody tr:first-child td", 4
     end
 
     test "hidden until the end: a running tournament shows the notice and no table, a finished one the table" do

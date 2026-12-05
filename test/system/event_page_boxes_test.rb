@@ -5,7 +5,7 @@ require "application_system_test_case"
 # Public event page (owner, 2026-12-05): the About box and its text a step lighter, like the league page's boxes, under
 # a dark title band; "Waiting for pairings", the standings' rows and the pairings' pods lighter too (the pods with a
 # thin light edge); on a short page the footer sits at the bottom of the screen.
-class EventPageBoxesTest < ApplicationSystemTestCase
+class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   include SeenColour
 
   test "the About box and the text in it are lighter" do
@@ -64,7 +64,65 @@ class EventPageBoxesTest < ApplicationSystemTestCase
     assert_match(/rgba\(255, 255, 255, 0\.(1[5-9]|2\d)\)/, edge[1])
   end
 
+  test "a finished event's standings: the name sits close to the rank, the trophy after it in a light yellow" do
+    tournament = finished_tournament
+    visit play_standings_path(tournament.slug)
+    assert_selector "[data-standings-card] [data-winner]"
+
+    gap, after, colour = page.evaluate_script(<<~JS)
+      (() => {
+        const row = document.querySelector("[data-standings-card] tbody tr");
+        const rank = row.querySelector("[data-final-position]").getBoundingClientRect();
+        const name = row.querySelector("[data-player-path]");
+        const cup = row.querySelector("[data-winner]");
+        const rgb = getComputedStyle(cup.querySelector("svg, i, span")).color.match(/\\d+/g).map(Number);
+        return [name.getBoundingClientRect().left - rank.right,
+                !!(name.compareDocumentPosition(cup) & Node.DOCUMENT_POSITION_FOLLOWING), rgb];
+      })()
+    JS
+    assert_operator gap, :<=, 32, "the name sits close to the rank (#{gap}px)"
+    assert after, "the trophy comes after the name"
+    assert_operator colour[0] - colour[2], :>=, 40, "the trophy is a light yellow (#{colour.inspect})"
+    assert_operator colour.sum, :>=, 550, "a light yellow (#{colour.inspect})"
+  end
+
+  test "on a phone a finished event's name sits close to the rank" do
+    tournament = finished_tournament
+    use_phone_viewport
+    visit play_standings_path(tournament.slug)
+    assert_selector "[data-standings-card] [data-winner]"
+    gap = page.evaluate_script(<<~JS)
+      (() => {
+        const row = document.querySelector("[data-standings-card] tbody tr");
+        return row.querySelector("[data-player-path]").getBoundingClientRect().left -
+               row.querySelector("[data-final-position]").getBoundingClientRect().right;
+      })()
+    JS
+    assert_operator gap, :<=, 24, "on a phone the name sits close to the rank (#{gap}px)"
+    rank_end, player_start = page.evaluate_script(<<~JS)
+      (() => {
+        const rank = document.querySelector("[data-standings-card] thead th");
+        const player = rank.nextElementSibling;
+        const text = document.createRange();
+        text.selectNodeContents(rank);
+        return [text.getBoundingClientRect().right, player.getBoundingClientRect().left];
+      })()
+    JS
+    assert_operator rank_end, :<=, player_start, "RANK does not run into PLAYER"
+  end
+
   private
+
+  def finished_tournament
+    tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)
+    TournamentBuilder.play_round!(tournament, winners: { 1 => 0, 2 => 1 })
+    EventParticipant.standings_for(tournament).each_with_index do |row, index|
+      row.update_columns(final_position: index + 1) # rubocop:disable Rails/SkipsModelValidations
+    end
+    tournament.update_column(:state, :finished) # rubocop:disable Rails/SkipsModelValidations
+    tournament
+  end
 
   def assert_footer_at_the_bottom
     footer = "document.querySelector('[data-site-footer]').getBoundingClientRect().bottom"

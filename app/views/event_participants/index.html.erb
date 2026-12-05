@@ -15,8 +15,8 @@
 <% show_beaten = !one_v_one && @tournament.show_beaten_in_standings %>
 <% show_unique = !one_v_one && @tournament.show_unique_in_standings %>
 <%# No Seats column for anyone (seat history is on the player's own table and in the organizer roster's
-    expanded row). Public standings mark the viewer's row "You"; both the page and the modal show the
-    movement arrows (shared/_movement). %>
+    expanded row). Public standings mark the viewer's row "You". No movement arrows here (owner, 2026-12-05: Rank,
+    Player, Pts, Win % and the phone's "+"); the organizer roster keeps them. %>
 <% me_id = (current_participant&.id unless @standings_in_modal) %>
 <%# From the first round on (owner, 2026-12-05, as in the leagues): a name opens that player's path (rounds, seats,
     opponents, the round being played) in a dialog. %>
@@ -84,19 +84,20 @@
   <% pad = @standings_in_modal ? "px-3" : "px-2 @lg:px-3" %>
   <% fixed = !@standings_in_modal && !one_v_one %>
   <% width = ->(narrow) { "#{narrow} @lg:w-auto" if fixed } %>
+  <%# Rank hugs its content at every width, so the name sits close to it (owner, 2026-12-05). %>
+  <% hug = ->(narrow) { fixed ? "#{narrow} @lg:w-px" : "w-px" } %>
   <div class="<%= "@container" unless @standings_in_modal %> overflow-x-auto">
   <table class="w-full text-[14px] text-left rtl:text-right text-ink <%= "table-fixed @lg:table-auto" if fixed %>">
     <thead class="sticky top-0 z-10 text-[11.5px] tracking-[0.06em] text-muted uppercase bg-surface-raised/95 backdrop-blur border-b border-line-strong">
       <tr>
         <th
           scope="col"
-          class="<%= width.("w-8") %> <%= pad %> py-2 text-center"
+          class="<%= hug.("w-12") %> <%= pad %> pe-1 @lg:pe-1 py-2 text-center whitespace-nowrap"
           data-tooltip-target="tooltip-rank"
         >
           <%= t("standings.columns.rank") %>
         </th>
-        <th scope="col" class="<%= width.("w-7") %> px-1 py-2"><span class="sr-only"><%= t("play.standings.movement") %></span></th>
-        <th scope="col" class="<%= pad %> py-2 whitespace-nowrap"><%= t("standings.columns.player") %></th>
+        <th scope="col" class="<%= pad %> ps-1 @lg:ps-1 py-2 whitespace-nowrap"><%= t("standings.columns.player") %></th>
         <th scope="col" class="<%= width.("w-11") %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-points">
           <%= t("standings.columns.points") %>
         </th>
