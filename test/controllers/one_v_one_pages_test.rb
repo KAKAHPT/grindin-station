@@ -86,7 +86,7 @@ class OneVOnePagesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
     get organizer_tournament_event_participants_path(@t, layout: "application")
     assert_response :success
     assert_select "thead th", text: "OMW%"
-    assert_select "thead th", text: "OWR", count: 0
+    assert_select "thead th", text: "OWP", count: 0
     assert_select "tbody span[role=img]", 0
     assert_select "tbody tr[id^=stats_]", text: /GW%/
     assert_select "tbody tr[id^=stats_]", text: /Seats/, count: 0

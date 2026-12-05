@@ -75,23 +75,27 @@
   <% rows = Kaminari.paginate_array(rows).page(params[:page].presence || own_page).per(20) unless @standings_in_modal %>
   <% rank_offset = @standings_in_modal ? 0 : rows.offset_value %>
   <div class="<%= @standings_in_modal ? "-m-4 md:-m-5 overflow-x-auto" : "rounded-xl bg-surface border border-line shadow-card overflow-clip" %>"<% unless @standings_in_modal %> data-standings-card<% end %>>
-  <%# In the narrow play column (a container) OWR, Beaten and Unique (1v1: GW% and OGW%) show only from 32rem up; the modal shows all. %>
+  <%# In the narrow play column (a container) W-L-D, Beaten and Unique (1v1: GW% and OGW%) show only from 32rem up; the
+      modal shows all. Below 32rem a cEDH table has fixed column widths and the name gives way (cut with an ellipsis),
+      so Rank, Player, Pts, Win % and OWP always fit a phone without sideways scroll (owner, 2026-12-05). %>
   <% wide_only = @standings_in_modal ? "" : "hidden @lg:table-cell" %>
   <% pad = @standings_in_modal ? "px-3" : "px-2 @lg:px-3" %>
+  <% fixed = !@standings_in_modal && !one_v_one %>
+  <% width = ->(narrow) { "#{narrow} @lg:w-auto" if fixed } %>
   <div class="<%= "@container" unless @standings_in_modal %> overflow-x-auto">
-  <table class="w-full text-[14px] text-left rtl:text-right text-ink">
+  <table class="w-full text-[14px] text-left rtl:text-right text-ink <%= "table-fixed @lg:table-auto" if fixed %>">
     <thead class="sticky top-0 z-10 text-[11.5px] tracking-[0.06em] text-muted uppercase bg-surface-raised/95 backdrop-blur border-b border-line-strong">
       <tr>
         <th
           scope="col"
-          class="<%= pad %> py-2 text-center"
+          class="<%= width.("w-8") %> <%= pad %> py-2 text-center"
           data-tooltip-target="tooltip-rank"
         >
           <%= t("standings.columns.rank") %>
         </th>
-        <th scope="col" class="px-1 py-2"><span class="sr-only"><%= t("play.standings.movement") %></span></th>
+        <th scope="col" class="<%= width.("w-7") %> px-1 py-2"><span class="sr-only"><%= t("play.standings.movement") %></span></th>
         <th scope="col" class="<%= pad %> py-2 whitespace-nowrap"><%= t("standings.columns.player") %></th>
-        <th scope="col" class="<%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-points">
+        <th scope="col" class="<%= width.("w-11") %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-points">
           <%= t("standings.columns.points") %>
         </th>
         <% if one_v_one %>
@@ -102,8 +106,8 @@
           <% end %>
           <th scope="col" class="<%= pad %> py-2 whitespace-nowrap text-right"><%= t("standings.columns.win_rate") %></th>
         <% else %>
-          <th scope="col" class="<%= pad %> py-2 whitespace-nowrap text-right"><%= t("standings.columns.win_rate") %></th>
-          <th scope="col" class="<%= wide_only %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-owr">
+          <th scope="col" class="<%= width.("w-16") %> <%= pad %> py-2 whitespace-nowrap text-right"><%= t("standings.columns.win_rate") %></th>
+          <th scope="col" class="<%= width.("w-[4.25rem]") %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-owr">
             <%= t("standings.columns.owr") %>
           </th>
           <% if show_beaten %>
@@ -117,7 +121,7 @@
             </th>
           <% end %>
         <% end %>
-        <th scope="col" class="<%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-wld">
+        <th scope="col" class="<%= wide_only unless one_v_one %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-wld">
           <%= t("standings.columns.wld") %>
         </th>
 
