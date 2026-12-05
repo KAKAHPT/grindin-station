@@ -24,6 +24,28 @@ class LeagueTabsDrawerTest < ApplicationSystemTestCase
     assert_no_selector ".tabs-drawer[data-open=true]"
   end
 
+  # Owner, 2026-12-05: the menu a lighter grey that lets the page show through it, and a lighter shade beside it.
+  test "on a phone the tabs menu is a see-through grey" do
+    use_phone_viewport
+    visit league_path(@league, tab: "tables")
+    find("[data-tabs-drawer-open]").click
+    assert_selector ".tabs-drawer[data-open=true]"
+
+    look = page.evaluate_script(<<~JS)
+      (() => {
+        const rgba = (el) => getComputedStyle(el).backgroundColor.match(/[\\d.]+/g).map(Number);
+        const drawer = document.querySelector(".tabs-drawer");
+        return { drawer: rgba(drawer), shade: rgba(document.querySelector(".tabs-drawer-shade")),
+                 blur: getComputedStyle(drawer).backdropFilter };
+      })()
+    JS
+    red, green, blue, alpha = look["drawer"]
+    assert_operator red + green + blue, :>=, 160, "the menu is not grey enough"
+    assert_includes 0.3..0.5, alpha, "the menu does not let the page show through"
+    assert_operator look["blur"][/blur\(([\d.]+)px\)/, 1].to_f, :<=, 6, "the page behind is blurred away"
+    assert_operator look["shade"][3], :<=, 0.35, "the shade beside the menu is too dark"
+  end
+
   test "on a wide screen the folder tabs stay and the menu button is hidden" do
     visit league_path(@league, tab: "tables")
     assert_selector "nav.tabs a", text: I18n.t("leagues.tabs.standings")
