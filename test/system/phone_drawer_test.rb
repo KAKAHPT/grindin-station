@@ -34,6 +34,21 @@ class PhoneDrawerTest < ApplicationSystemTestCase
     assert_current_path events_path, ignore_query: true
   end
 
+  test "the drawer keeps its dark glass but lets the page show through a little" do
+    use_phone_viewport(width: 375, height: 812)
+    visit events_path
+    find(".topbar-burger").click
+    assert_selector ".topbar-links a", visible: :visible
+
+    alphas = page.evaluate_script(<<~JS)
+      [...getComputedStyle(document.getElementById("topbar-panel")).backgroundImage
+        .matchAll(/rgba\\(\\s*(\\d+),\\s*(\\d+),\\s*(\\d+),\\s*([\\d.]+)\\)/g)]
+        .map((m) => Number(m[4])).filter((a) => a > 0.5)
+    JS
+    assert_equal 2, alphas.size, "both dark stops of the glass are see-through"
+    alphas.each { |a| assert_includes 0.7..0.9, a, "a little transparent, not much" }
+  end
+
   test "on a computer the links stay in the bar without icons" do
     visit events_path
     assert_selector ".topbar-links a", text: I18n.t("topbar.events"), visible: :visible

@@ -405,11 +405,12 @@
     padding-top: 8px;
   }
 
-  /* Frosted glass (also the phone drawer): a soft white glow in the top corner over a dark gradient. */
+  /* Frosted glass (also the phone drawer): a soft white glow in the top corner over a dark gradient, a little
+     see-through so the page shows behind the drawer (owner, 2026-12-05). */
   .topbar-me-card,
   .topbar-panel {
     --glass: radial-gradient(120% 40% at 0% 0%, rgb(255 255 255 / 0.07), transparent 60%),
-      linear-gradient(160deg, #22262b, #141619);
+      linear-gradient(160deg, rgb(34 38 43 / 0.88), rgb(20 22 25 / 0.88));
   }
 
   .topbar-me-card {
@@ -5735,9 +5736,30 @@ a[data-judge-penalty]:hover {
    at once (owner, 2026-12-05; it was a shade darker than the box and disappeared). The same on a /my-events ticket
    (it was still near-black there). */
 .card-soft .field-input,
+.card-soft .file-field,
 [data-my-decklist-form] .field-input {
   border-color: #7a838e;
   background-color: #5d646e;
+}
+
+/* The account page's file pickers (avatar, banner) on the same grey: the button a shade darker, the name lighter. */
+.card-soft .file-field-button {
+  background-color: #4a515a;
+}
+
+/* The account page's fields a step lighter again (owner's pick 1, 2026-12-05). */
+[data-account] .card-soft .field-input,
+[data-account] .card-soft .file-field {
+  border-color: #8d959f;
+  background-color: #6e7680;
+}
+
+[data-account] .card-soft .file-field-button {
+  background-color: #5d646e;
+}
+
+.card-soft .file-field-name {
+  color: #c3c9d0;
 }
 
 .card-soft .field-input::placeholder,
