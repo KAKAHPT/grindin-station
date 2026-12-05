@@ -75,7 +75,7 @@
   <% rows = Kaminari.paginate_array(rows).page(params[:page].presence || own_page).per(20) unless @standings_in_modal %>
   <% rank_offset = @standings_in_modal ? 0 : rows.offset_value %>
   <div class="<%= @standings_in_modal ? "-m-4 md:-m-5 overflow-x-auto" : "rounded-xl bg-surface border border-line shadow-card overflow-clip" %>"<% unless @standings_in_modal %> data-standings-card<% end %>>
-  <%# In the narrow play column (a container) W-L-D, Beaten and Unique (1v1: GW% and OGW%) show only from 32rem up; the
+  <%# In the narrow play column (a container) Beaten and Unique (1v1: GW% and OGW%) show only from 32rem up; the
       modal shows all. Below 32rem a cEDH table has fixed column widths and the name gives way (cut with an ellipsis),
       so Rank, Player, Pts, Win % and OWP always fit a phone without sideways scroll (owner, 2026-12-05). %>
   <% wide_only = @standings_in_modal ? "" : "hidden @lg:table-cell" %>
@@ -121,9 +121,12 @@
             </th>
           <% end %>
         <% end %>
-        <th scope="col" class="<%= wide_only unless one_v_one %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-wld">
-          <%= t("standings.columns.wld") %>
-        </th>
+        <%# W-L-D only in 1v1; a multiplayer table leaves it out (owner, 2026-12-05). %>
+        <% if one_v_one %>
+          <th scope="col" class="<%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-wld">
+            <%= t("standings.columns.wld") %>
+          </th>
+        <% end %>
 
         <div
           id="tooltip-rank"
@@ -208,18 +211,20 @@
             </div>
           <% end %>
         <% end %>
-        <div
-          id="tooltip-wld"
-          role="tooltip"
-          class="
-            absolute z-10 invisible inline-block px-3 py-2 text-sm
-            font-medium text-ink transition-opacity duration-300
-            bg-ground border border-line rounded-lg shadow-sm opacity-0 tooltip
-          "
-        >
-          <%= t("standings.help.wld") %>
-          <div class="tooltip-arrow" data-popper-arrow="true"></div>
-        </div>
+        <% if one_v_one %>
+          <div
+            id="tooltip-wld"
+            role="tooltip"
+            class="
+              absolute z-10 invisible inline-block px-3 py-2 text-sm
+              font-medium text-ink transition-opacity duration-300
+              bg-ground border border-line rounded-lg shadow-sm opacity-0 tooltip
+            "
+          >
+            <%= t("standings.help.wld") %>
+            <div class="tooltip-arrow" data-popper-arrow="true"></div>
+          </div>
+        <% end %>
       </tr>
     </thead>
     <tbody id="<%= dom_id(@tournament, :event_participants) %>" class="divide-y divide-line/60">

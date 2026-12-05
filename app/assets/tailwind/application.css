@@ -5399,18 +5399,48 @@ a[data-judge-penalty]:hover {
   background-color: rgb(0 0 0 / 0.22);
 }
 
-/* Organizer forms (Settings, Staff…) and the public event boxes (the decklist field): fields a shade darker than the
-   box, not near-black. */
-.org-soft .field-input,
-.org-soft .file-field,
+/* The public event boxes (the decklist field): fields a shade darker than the box, not near-black. */
 .card-soft .field-input {
   border-color: #59616b;
   background-color: #3a4048;
 }
 
-.org-soft .field-input:focus,
 .card-soft .field-input:focus {
   border-color: #7a838e;
+}
+
+/* Organizer forms (tournament and league settings, staff, every organizer page): light, almost white fields with dark
+   grey text, so what the organizer types reads at a glance (owner, 2026-12-05). */
+.org-soft .field-input,
+.org-soft .file-field {
+  border-color: #c9ced4;
+  background-color: #eef0f2;
+  color: #2b3036;
+  color-scheme: light;
+}
+
+.org-soft .field-input::placeholder {
+  color: #6b737c;
+  opacity: 1;
+}
+
+.org-soft .field-input:focus,
+.org-soft .file-field:focus-within {
+  border-color: #8a939e;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.35);
+}
+
+.org-soft .file-field-button {
+  background-color: #d5dadf;
+}
+
+.org-soft .file-field-name {
+  color: #5b636c;
+}
+
+.org-soft select.field-input option {
+  background-color: #eef0f2;
+  color: #2b3036;
 }
 
 /* Public event tab: the Organizador box a step lighter than the other boxes (owner, 2026-12-05). */
@@ -5422,11 +5452,15 @@ a[data-judge-penalty]:hover {
 .card-soft .field-input:focus {
   background-color: #40464f;
 }
-.card-soft .field-input:-webkit-autofill,
-.org-soft .field-input:-webkit-autofill {
+.card-soft .field-input:-webkit-autofill {
   -webkit-text-fill-color: var(--color-ink);
   box-shadow: 0 0 0 1000px #3a4048 inset;
   caret-color: var(--color-ink);
+}
+.org-soft .field-input:-webkit-autofill {
+  -webkit-text-fill-color: #2b3036;
+  box-shadow: 0 0 0 1000px #eef0f2 inset;
+  caret-color: #2b3036;
 }
 
 /* Feed composers (Publish about an event / a thought): fields in the same grey as the organizer forms, not near-black. */
