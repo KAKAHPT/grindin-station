@@ -1,5 +1,5 @@
 <%# Follow / Unfollow for the person `user` (nothing for yourself; a sign-in link for visitors), with how many
-    follow them and how many they follow. %>
+    follow them and how many they follow (counts: false leaves the counts to the page). %>
 <% url_locale = params[:locale] %>
 <div class="flex flex-col items-end gap-1">
 <% if !authenticated? %>
@@ -11,7 +11,5 @@
     <%= button_to t("profiles.follow"), follow_path(user.handle, locale: url_locale), method: :post, class: button_classes(:primary, size: :xs), "aria-pressed": false, data: { follow: "on" } %>
   <% end %>
 <% end %>
-<p class="text-[11.5px] text-muted whitespace-nowrap" data-follow-counts>
-  <%= t("follows.followers_count", count: user.followers.count) %> · <%= t("follows.following_count", count: user.followed_users.count) %>
-</p>
+<%= render "shared/follow_counts", user: user if local_assigns.fetch(:counts, true) %>
 </div>

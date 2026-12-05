@@ -1,0 +1,4 @@
+<%# How many follow `user` and how many they follow. %>
+<p class="text-[11.5px] text-muted whitespace-nowrap" data-follow-counts>
+  <%= t("follows.followers_count", count: user.followers.count) %> · <%= t("follows.following_count", count: user.followed_users.count) %>
+</p>
