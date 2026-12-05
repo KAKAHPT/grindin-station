@@ -62,6 +62,31 @@ class PlayEventPhoneTest < ApplicationSystemTestCase
     )
   end
 
+  # Tournament standings on a phone: Rank, Player, Pts, Win % and OWP fit the card, with no sideways scroll even
+  # for a long name with the You chip (W-L-D shows from wider screens on; owner, 2026-12-05).
+  test "the standings fit a phone: OWP instead of W-L-D and no sideways scroll" do
+    @me.player.user.update!(name: "Maximiliano Bartolomeu Vasconcelos")
+    @tournament.update_column(:state, :swiss) # rubocop:disable Rails/SkipsModelValidations
+    use_phone_viewport(width: 375, height: 812)
+    sign_in_as(@me.player.user)
+    visit play_standings_path(@tournament.slug)
+
+    within("[data-standings-card] thead") do
+      assert_selector "th", text: "OWP", visible: :visible
+      assert_no_selector "th", text: "W-L-D", visible: :visible
+    end
+    assert_selector "tr[data-me] [data-you]", visible: :visible
+    fits = page.evaluate_script(<<~JS)
+      (() => {
+        const scroller = document.querySelector("[data-standings-card] .overflow-x-auto");
+        const card = document.querySelector("[data-standings-card]").getBoundingClientRect();
+        const you = document.querySelector("tr[data-me] [data-you]").getBoundingClientRect();
+        return [scroller.scrollWidth <= scroller.clientWidth, you.right <= card.right];
+      })()
+    JS
+    assert_equal [true, true], fits
+  end
+
   test "Drop asks in a dialog first: keeping the place closes it, Drop leaves the event" do
     use_phone_viewport(width: 375, height: 812)
     sign_in_as(@me.player.user)

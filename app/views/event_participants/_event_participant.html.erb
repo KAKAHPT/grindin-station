@@ -21,26 +21,29 @@
     data-tooltip-target="tooltip-<%= event_participant.id %>"
     class="<%= pad %> py-0.5 font-semibold text-ink whitespace-nowrap"
   >
+    <%# One line: the name shrinks (ellipsis) so the marks beside it stay in view in a narrow fixed table. %>
+    <div class="flex min-w-0 items-center">
     <% if local_assigns[:final] && event_participant.final_position == 1 %>
-      <span data-winner class="me-1.5 align-middle"><%= icon("trophy", class: "text-[14px] text-muted") %><span class="sr-only"><%= t("play.pairings.winner") %></span></span>
+      <span data-winner class="me-1.5 shrink-0"><%= icon("trophy", class: "text-[14px] text-muted") %><span class="sr-only"><%= t("play.pairings.winner") %></span></span>
     <% end %>
     <% if local_assigns[:avatars] %>
       <% user = event_participant.player.user %>
       <% if user&.avatar&.attached? %>
-        <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 20, height: 20, data: { standings_avatar: true }, class: "inline-block align-middle me-1.5 size-5 rounded-full object-cover border border-line-strong" %>
+        <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 20, height: 20, data: { standings_avatar: true }, class: "inline-block shrink-0 me-1.5 size-5 rounded-full object-cover border border-line-strong" %>
       <% else %>
-        <span aria-hidden="true" class="inline-block align-middle me-1.5 size-5"></span>
+        <span aria-hidden="true" class="inline-block shrink-0 me-1.5 size-5"></span>
       <% end %>
     <% end %>
-    <span class="<%= "inline-block align-middle max-w-[7.5rem] truncate @lg:max-w-none" if local_assigns[:wide_only].present? %>"><% if local_assigns[:path_dialog] %><%= link_to truncate(event_participant.name), play_standing_player_path(event_participant.event.slug, event_participant, locale: params[:locale]), data: { turbo_frame: "player_path", player_path: true }, class: "hover:underline underline-offset-[3px]" %><% else %><%= profile_link(event_participant.player.user, truncate(event_participant.name)) %><% end %></span>
+    <span class="min-w-0 truncate"><% if local_assigns[:path_dialog] %><%= link_to truncate(event_participant.name), play_standing_player_path(event_participant.event.slug, event_participant, locale: params[:locale]), data: { turbo_frame: "player_path", player_path: true }, class: "hover:underline underline-offset-[3px]" %><% else %><%= profile_link(event_participant.player.user, truncate(event_participant.name)) %><% end %></span>
     <% if local_assigns[:decklists] && event_participant.decklist.to_s.match?(%r{\Ahttps?://}i) %>
       <%= link_to event_participant.decklist, target: "_blank", rel: "noopener nofollow", title: t("play.standings.decklist"), data: { decklist_link: true },
-                  class: "ms-1.5 inline-flex size-6 items-center justify-center rounded-[5px] border border-line-strong align-middle text-muted hover:text-ink" do %>
+                  class: "ms-1.5 inline-flex size-6 shrink-0 items-center justify-center rounded-[5px] border border-line-strong text-muted hover:text-ink" do %>
         <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="11" height="15" rx="2"/><path d="M9 21h8a2 2 0 0 0 2-2V8"/></svg>
         <span class="sr-only"><%= t("play.standings.decklist") %></span>
       <% end %>
     <% end %>
-    <% if you %><span data-you class="ms-1.5 align-middle"><%= desk_chip(:ok) { t("play.tables.you") } %></span><% end %>
+    <% if you %><span data-you class="ms-1.5 shrink-0"><%= desk_chip(:ok) { t("play.tables.you") } %></span><% end %>
+    </div>
   </th>
   <% columns = event_participant.standing_columns %>
   <td class="<%= pad %> py-0.5 tabular text-right font-display text-[14px] font-semibold text-ink"><%= columns[:points] %></td>
@@ -51,7 +54,7 @@
     <td class="<%= pad %> py-0.5 tabular text-right"><%= win_rate_label(event_participant.win_rate) %></td>
   <% else %>
     <td class="<%= pad %> py-0.5 tabular text-right"><%= win_rate_label(event_participant.win_rate) %></td>
-    <td class="<%= local_assigns[:wide_only] %> <%= pad %> py-0.5 tabular text-right">
+    <td class="<%= pad %> py-0.5 tabular text-right">
       <%= number_to_percentage(columns[:owr] * 100, precision: 1) %>
     </td>
     <% if local_assigns[:show_beaten] %>
@@ -61,7 +64,7 @@
       <td class="<%= local_assigns[:wide_only] %> <%= pad %> py-0.5 tabular text-right"><%= columns[:unique] %></td>
     <% end %>
   <% end %>
-  <td class="<%= pad %> py-0.5 tabular text-right text-nowrap">
+  <td class="<%= local_assigns[:wide_only] unless event_participant.event.one_v_one? %> <%= pad %> py-0.5 tabular text-right text-nowrap">
     <% wld = [event_participant.number_of_wins, event_participant.number_of_losses, event_participant.number_of_draws] %>
     <% if local_assigns[:wide_only].present? %>
       <span class="@lg:hidden"><%= wld.join("-") %></span>

@@ -140,7 +140,7 @@ module Play
       assert_select "#tooltip-beaten, #tooltip-unique", count: 0
       assert_select "[role=tooltip]", text: I18n.t("standings.help.beaten"), count: 0
       assert_select "[role=tooltip]", text: I18n.t("standings.help.unique"), count: 0
-      assert_select "thead th", text: /\A\s*OWR\s*\z/
+      assert_select "thead th", text: /\A\s*OWP\s*\z/
       assert_select "tbody tr:first-child td", 5
 
       @tournament.update_columns(show_beaten_in_standings: true, show_unique_in_standings: true) # rubocop:disable Rails/SkipsModelValidations
