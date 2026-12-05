@@ -2,14 +2,12 @@
 
 module Accounts
   # Finds or links the user behind an OmniAuth sign-in. A known identity signs its owner in; a signed-in
-  # user links the identity to themselves; otherwise a provider-verified e-mail that no account uses
-  # creates a new user with a random password. Local e-mails are never verified, so an e-mail match
-  # never auto-links: the owner signs in with the password and links from the account page.
+  # user links the identity to themselves; otherwise a provider-verified e-mail links to the account that
+  # uses it, or creates a new user with a random password. An account whose e-mail was never confirmed
+  # may have been opened by someone else with that address, so linking confirms it and voids its password.
   class ConnectIdentity
-    # The provider has not verified the e-mail, so it cannot create an account.
+    # The provider has not verified the e-mail, so it cannot create or link an account.
     class UnverifiedEmail < StandardError; end
-    # An account already uses this e-mail; it must sign in with its password and link from Account.
-    class EmailTaken < StandardError; end
     # A signed-in user tried to link an identity that belongs to another user.
     class IdentityTaken < StandardError; end
 
@@ -21,14 +19,19 @@ module Accounts
       return claimed(identity, current_user) if identity
       return link(current_user, auth) if current_user
 
-      ensure_new_account!(auth)
-      User.transaction { link(create_user(auth.info), auth) }
+      raise UnverifiedEmail unless email_verified?(auth)
+
+      User.transaction { link(existing_owner(auth.info.email) || create_user(auth.info), auth) }
     end
 
-    # Only a provider-verified e-mail that no account uses may create a user.
-    def self.ensure_new_account!(auth)
-      raise UnverifiedEmail unless email_verified?(auth)
-      raise EmailTaken if auth.info.email.present? && User.exists?(email_address: auth.info.email)
+    # The account that already uses the verified e-mail; if never confirmed, the e-mail owner takes it over.
+    def self.existing_owner(email)
+      user = email.present? && User.find_by(email_address: email)
+      return unless user
+      return user if user.confirmed?
+
+      user.update!(password: SecureRandom.base58(32), password_set: false, confirmed_at: Time.current)
+      user
     end
 
     def self.claimed(identity, current_user)
@@ -56,6 +59,6 @@ module Accounts
       Audit.record(:identity_linked, actor: user, subject: identity, provider: auth.provider)
       user
     end
-    private_class_method :claimed, :ensure_new_account!, :email_verified?, :create_user, :link
+    private_class_method :claimed, :existing_owner, :email_verified?, :create_user, :link
   end
 end

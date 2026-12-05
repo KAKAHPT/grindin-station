@@ -52,8 +52,8 @@ class AuditTrailTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics
       get "/auth/failure", params: { message: "invalid_credentials", strategy: "google_oauth2" }
     end
 
-    mock_google(uid: "g-2", email: @player.email_address)
-    audited("oauth_failed", actor: nil, data: { "provider" => "google_oauth2", "reason" => "email_taken" }) do
+    mock_google(uid: "g-2", email: @player.email_address, verified: false)
+    audited("oauth_failed", actor: nil, data: { "provider" => "google_oauth2", "reason" => "unverified_email" }) do
       post "/auth/google_oauth2"
       follow_redirect!
     end
@@ -285,10 +285,10 @@ class AuditTrailTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics
     TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: state)
   end
 
-  def mock_google(uid:, email:)
+  def mock_google(uid:, email:, verified: true)
     OmniAuth.config.mock_auth[:google_oauth2] = OmniAuth::AuthHash.new(
       provider: "google_oauth2", uid: uid, info: { email: email, name: "Google Person" },
-      extra: { raw_info: { email: email, email_verified: true } }
+      extra: { raw_info: { email: email, email_verified: verified } }
     )
   end
 end

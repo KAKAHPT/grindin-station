@@ -50,14 +50,17 @@ class OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest # ruboco
     assert_match(/blocked/, flash[:alert])
   end
 
-  test "verified e-mail of an existing account is refused without linking or a session" do
-    assert_no_difference [-> { Session.count }, -> { Identity.count }] do
-      post "/auth/google_oauth2"
-      follow_redirect!
+  test "verified e-mail of an existing account links Google to it and signs in" do
+    assert_no_difference -> { User.count } do
+      assert_difference -> { Session.count } => 1, -> { Identity.count } => 1 do
+        post "/auth/google_oauth2"
+        follow_redirect!
+      end
     end
 
-    assert_redirected_to new_session_path
-    assert_equal I18n.t("auth.email_taken", provider: "Google"), flash[:alert]
+    assert_redirected_to root_url
+    assert_equal users(:player_one), Session.last.user
+    assert_equal users(:player_one), Identity.find_by(uid: "g-123").user
   end
 
   test "unverified e-mail without an account never creates a user" do
