@@ -1,4 +1,5 @@
-<%# Notifications: one card, the dark title band carries the title and "Mark all as read". %>
+<%# Notifications: one card, the dark title band carries the title and "Mark all as read". Each notice starts with its
+    group's coloured symbol; unread ones are bold, read ones have a dimmed symbol. %>
 <div class="col-span-full max-w-xl mx-auto w-full py-4 text-ink">
   <section class="card card-soft notif-card">
     <div class="card-title flex items-center justify-between gap-3">
@@ -15,8 +16,8 @@
       <ol class="divide-y divide-[#3c434c]">
         <% @notifications.each do |notification| %>
           <%= tag.li data: { notification: true, unread: (true if notification.read_at.nil?) },
-                     class: ["px-4 py-3 flex items-start gap-3 text-sm", ("font-semibold" if notification.read_at.nil?)] do %>
-            <span class="mt-1.5 size-1.5 shrink-0 rounded-full <%= notification.read_at.nil? ? "bg-ink" : "bg-transparent" %>" aria-hidden="true"></span>
+                     class: ["px-4 py-3 flex items-center gap-3 text-sm", ("font-semibold" if notification.read_at.nil?)] do %>
+            <%= notification_icon(notification) %>
             <span class="flex-1 min-w-0">
               <%= notification_line(notification) %>
               <%= time_tag notification.created_at, l(notification.created_at, format: :short), class: "block text-xs font-normal text-muted" %>
