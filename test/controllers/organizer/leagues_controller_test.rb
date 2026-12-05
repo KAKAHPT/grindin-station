@@ -30,6 +30,15 @@ module Organizer
       assert_not league.reload.live_counter_enabled
     end
 
+    test "the league Settings accept pods of three" do
+      league = leagues(:standard_league)
+      get edit_organizer_league_path(league)
+      assert_select "input[type=checkbox][name='league[pods_of_three]']:not([checked])"
+
+      patch organizer_league_path(league), params: { league: { pods_of_three: "1" } }
+      assert league.reload.pods_of_three
+    end
+
     test "the league form offers only the organizer's own circuits" do
       mine = Circuit.create!(name: "My circuit", event_organizer: event_organizers(:standard_organizer))
       rival = User.create!(name: "Rival", email_address: "rival-#{SecureRandom.hex(3)}@example.com",

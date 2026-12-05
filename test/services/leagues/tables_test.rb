@@ -110,6 +110,37 @@ module Leagues
       assert Tables::Open.call(league: @league, participant: @players[0])
     end
 
+    test "pods of three: the opener starts a table of three at once, one game with three seats" do
+      @league.update!(pods_of_three: true)
+      table = Tables::Open.call(league: @league, participant: @players[0])
+      Tables::Join.call(table: table, participant: @players[1])
+      Tables::Join.call(table: table, participant: @players[2])
+
+      pod = Tables::StartWithThree.call(table: table, participant: @players[0]).pod
+
+      assert_predicate table.reload, :filled?
+      assert_equal 3, pod.size
+      assert_equal [1, 2, 3], pod.seatings.map(&:order)
+      assert_equal @players.first(3).map(&:id).sort, pod.seatings.map(&:event_participant_id).sort
+      assert_equal "not_waiting", assert_raises(Tables::NotAllowed) {
+        Tables::Join.call(table: table, participant: @players[3])
+      }.message
+    end
+
+    test "starting with three is refused without the setting, for anyone but the opener, or not at three" do
+      table = Tables::Open.call(league: @league, participant: @players[0])
+      Tables::Join.call(table: table, participant: @players[1])
+      start = ->(who) { assert_raises(Tables::NotAllowed) { Tables::StartWithThree.call(table: table, participant: who) }.message }
+
+      @league.update!(pods_of_three: true)
+      assert_equal "not_three", start.call(@players[0])
+      Tables::Join.call(table: table, participant: @players[2])
+      assert_equal "not_opener", start.call(@players[1])
+      @league.update!(pods_of_three: false)
+      assert_equal "no_pods_of_three", start.call(@players[0])
+      assert_predicate table.reload, :waiting?
+    end
+
     test "a table open for two hours expires, a younger one stays" do
       old = Tables::Open.call(league: @league, participant: @players[0])
       Tables::Join.call(table: old, participant: @players[1])

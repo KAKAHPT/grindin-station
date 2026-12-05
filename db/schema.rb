@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -278,6 +278,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
     t.boolean "split_final", default: false, null: false
     t.boolean "judge_center_enabled", default: true, null: false
     t.boolean "live_counter_enabled", default: true, null: false
+    t.boolean "pods_of_three", default: false, null: false
     t.index ["circuit_id"], name: "index_events_on_circuit_id"
     t.index ["event_organizer_id"], name: "index_events_on_event_organizer_id"
     t.index ["featured"], name: "index_events_on_featured"

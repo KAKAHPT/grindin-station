@@ -35,6 +35,12 @@ class LeagueTablesController < ApplicationController
     done("closed")
   end
 
+  # Pods of three: the opener starts their table of three without waiting for a fourth.
+  def start_three
+    Leagues::Tables::StartWithThree.call(table: @table, participant: participant!)
+    done("filled")
+  end
+
   # A player reports their own win ("win") or a draw ("draw"); nobody reports a win for someone else.
   # The game closes at once or, in a league that asks for it, waits for another player's confirmation.
   def report # rubocop:disable Metrics/AbcSize

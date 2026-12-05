@@ -303,6 +303,7 @@ module Organizer
           round_minutes
           result_confirmation
           live_counter_enabled
+          pods_of_three
         ]
       ).except(*locked_params)
     end
