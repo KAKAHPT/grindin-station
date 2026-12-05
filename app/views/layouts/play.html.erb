@@ -32,7 +32,8 @@
                 [:pairings, play_pairings_path(current_event.slug, locale: params[:locale])],
                 [:standings, play_standings_path(current_event.slug, locale: params[:locale])]]
          nav << [:my_table, play_me_path(current_event.slug, locale: params[:locale])] if current_participant&.enrolled?
-         tabs = nav.map { |key, path| { key:, label: t("play.nav.#{key}"), path:, active: request.path == URI(path).path } } %>
+         icons = { event: "house", pairings: "swap", standings: "ranking", my_table: "map-pin" }
+         tabs = nav.map { |key, path| { key:, label: t("play.nav.#{key}"), path:, icon: icons[key], active: request.path == URI(path).path } } %>
       <% if own_header %>
         <% my_table = tabs.find { |tab| tab[:key] == :my_table } %>
         <div class="mt-4 sm:hidden" data-play-nav-drawer>
