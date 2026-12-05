@@ -36,6 +36,24 @@ class PlayerProfilePhoneTest < ApplicationSystemTestCase
       })()
     JS
   end
+  # Follow and the follower counts sit at the header's right edge on a phone, not under the picture (owner,
+  # 2026-12-05).
+  test "on a phone Follow and the follower counts are on the right" do
+    use_phone_viewport
+    visit profile_path("rita")
+
+    gaps = page.evaluate_script(<<~JS)
+      (() => {
+        const head = document.querySelector(".pf-head").getBoundingClientRect();
+        const pad = parseFloat(getComputedStyle(document.querySelector(".pf-head")).paddingRight);
+        const button = document.querySelector("[data-follow]").getBoundingClientRect();
+        const counts = document.querySelector("[data-follow-counts]").getBoundingClientRect();
+        return [Math.round(head.right - pad - button.right), Math.round(head.right - pad - counts.right)];
+      })()
+    JS
+    assert_equal [0, 0], gaps
+  end
+
   # The three achievement tiles: each label on one line and the numbers level, so no tile is taller than the others
   # (es has the longest label, "Victorias").
   [[390, :en], [360, :es]].each do |width, locale|
