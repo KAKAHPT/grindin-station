@@ -69,6 +69,20 @@ class PlayerProfileTest < ApplicationSystemTestCase
     assert_selector "[data-stat=conversion]", text: "–"
   end
 
+  # Owner, 2026-12-05: the search, year and season filters were near-black holes; now the raised grey of the other
+  # filter bars.
+  test "the search, year and season filters are the lighter raised grey" do
+    visit profile_path("rita")
+    assert_selector "[data-profile-tools] select[data-season]"
+
+    fields = page.evaluate_script(<<~JS)
+      ["[data-profile-tools] input[type=search]", "[data-profile-tools] .seg", "[data-profile-tools] select"]
+        .map((s) => getComputedStyle(document.querySelector(s)).backgroundColor.match(/\\d+/g).slice(0, 3)
+          .map(Number).reduce((a, b) => a + b))
+    JS
+    fields.each { |sum| assert_operator sum, :>=, 150, "a filter is the lighter grey (#{fields.inspect})" }
+  end
+
   test "headers sort by click and by keyboard, the active one flips, and the stripes follow the visible rows" do
     visit profile_path("rita")
     assert_selector "tr[data-event]", count: 6

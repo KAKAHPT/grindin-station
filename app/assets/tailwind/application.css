@@ -4738,6 +4738,20 @@
   background: rgb(0 0 0 / 0.1);
 }
 
+/* The page behind the player path does not scroll while it is open, and a scroll that reaches the dialog's end
+   stays in it (owner, 2026-12-05). */
+html.path-open { overflow-y: hidden; }
+
+[data-player-path-dialog] { overscroll-behavior: contain; }
+
+/* The player path a step lighter, in step with the lighter standings and tables (owner, 2026-12-05). */
+[data-player-path-dialog] {
+  --color-surface: #30353b;
+  --color-surface-raised: #3a4047;
+  --color-line: #474e56;
+  --color-line-strong: #525a63;
+}
+
 /* Player path (final standings dialog), in the profile's style: a dark name block, the profile's stats strip, and
    round cards like the pairing tables, a won round marked green like the winner's row. */
 [data-player-path] .path-head {
@@ -5455,7 +5469,8 @@ body:has(.feed-page) {
   background: rgb(37 41 46 / 0.45);
 }
 
-/* Filter bars (events, my events, circuits, organizers, rankings, the feed's organizer filter), the events' Grid · List switch and featured
+/* Filter bars (events, my events, circuits, organizers, rankings, the feed's organizer filter, the profile's search,
+   year and season, owner 2026-12-05), the events' Grid · List switch and featured
    boxes on the lighter page: raised grey fields with a visible edge instead of near-black holes. The standings
    search keeps its own light field. */
 :not([data-standings-search]) > form[data-filter-bar] > label,
@@ -5463,6 +5478,8 @@ form[data-filter-bar] .field-input,
 form[data-filter-bar] .seg,
 select[data-feed-organizer],
 [data-view-switch].seg,
+[data-profile-tools] .field-input,
+[data-profile-tools] .seg,
 [data-featured-strip] .lp-feat-mini {
   border-color: #464d56;
   background-color: #31363c;
@@ -5473,16 +5490,19 @@ select[data-feed-organizer],
   color: #aab2bb;
 }
 
-:not([data-standings-search]) > form[data-filter-bar] > label input::placeholder {
+:not([data-standings-search]) > form[data-filter-bar] > label input::placeholder,
+[data-profile-tools] .field-input::placeholder {
   color: #9aa3ad;
 }
 
 form[data-filter-bar] .seg a,
+[data-profile-tools] .seg button,
 [data-view-switch].seg a {
   color: #b9c0c8;
 }
 
 form[data-filter-bar] .seg .seg-on,
+[data-profile-tools] .seg .seg-on,
 [data-view-switch].seg .seg-on {
   background: #4b535d;
   color: var(--color-ink);

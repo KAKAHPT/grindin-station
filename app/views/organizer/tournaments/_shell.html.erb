@@ -33,5 +33,7 @@
       <% end %>
     <% end %>
   <% end %>
-  <%= render "shared/tabs", pages: true, tabs: tournament_tabs(tournament, role: role, active: tournament_active_tab, open_calls: open_calls), trailing: open_clock %>
+  <%# On phones the tabs fold into a menu from the left, as on the public event pages (owner, 2026-12-05). %>
+  <%= render "shared/tabs", pages: true, drawer: true, drawer_title: tournament.name,
+             tabs: tournament_tabs(tournament, role: role, active: tournament_active_tab, open_calls: open_calls), trailing: open_clock %>
 <% end %>
