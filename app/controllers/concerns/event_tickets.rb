@@ -94,17 +94,22 @@ module EventTickets
     scope = scope.with_play(filters[:play]) if filters[:play]
     scope = scope.where(event_organizer_id: filters[:organizer].first) if filters[:organizer]
     scope = scope.where("#{SEASON_SQL} = ?", filters[:season]) if filters[:season]
-    scope = scope.where(id: events_with_players(filters[:players])) if filters[:players]
-    filters[:q] ? search_tickets(scope, filters[:q]) : scope
+    search_tickets(sized_tickets(scope, filters[:players]), filters[:q])
   end
 
-  # Ids of the events with at least this many players enrolled (dropped and waiting-list entries not counted).
-  def events_with_players(minimum)
-    EventParticipant.enrolled.group(:event_id).having("COUNT(*) >= ?", minimum).select(:event_id)
+  # Only the events with at least this many players enrolled (dropped and waiting-list entries not counted);
+  # every event without a minimum.
+  def sized_tickets(scope, minimum)
+    return scope unless minimum
+
+    scope.where(id: EventParticipant.enrolled.group(:event_id).having("COUNT(*) >= ?", minimum).select(:event_id))
   end
 
-  # The event name or address (spec M13 ruling R2: not the organizer, which has its own filter).
+  # The event name or address (spec M13 ruling R2: not the organizer, which has its own filter); every event
+  # without a text.
   def search_tickets(scope, text)
+    return scope unless text
+
     scope.where("events.name ILIKE :q OR events.address ILIKE :q", q: "%#{Event.sanitize_sql_like(text)}%")
   end
 

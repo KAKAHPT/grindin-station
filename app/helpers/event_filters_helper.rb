@@ -25,8 +25,7 @@ module EventFiltersHelper
        filters[:organizer]&.last, t("events.filters.organizer")],
       (kind_filter_field(filters) if kinds),
       play_filter_field(filters),
-      [:players, :select, all_option(:all_sizes) + EventTickets::SIZES.map { |size| [size_label(size), size] },
-       filters[:players], t("events.filters.players")],
+      size_filter_field(filters),
       [:sort, :select, sort_options(sorts, scope), params[:sort].to_s.presence_in(sorts) || sorts.first,
        t("#{scope}.sort.label")]
     ].compact
@@ -52,7 +51,13 @@ module EventFiltersHelper
 
   def all_option(key) = [[t("events.filters.#{key}"), ""]]
 
-  def size_label(size) = t("events.filters.at_least", count: size)
+  # "20+ players"; nil without a size.
+  def size_label(size) = (t("events.filters.at_least", count: size) if size)
+
+  def size_filter_field(filters)
+    [:players, :select, all_option(:all_sizes) + EventTickets::SIZES.map { |size| [size_label(size), size] },
+     filters[:players], t("events.filters.players")]
+  end
 
   # The Format select; nil while 1v1 is paused (config/features.yml): every event is Commander / cEDH.
   def play_filter_field(filters)
@@ -77,7 +82,7 @@ module EventFiltersHelper
       organizer: filters[:organizer]&.second, q: filters[:q],
       play: (play_label(filters[:play]) if filters[:play]),
       kind: (t("lists.#{filters[:kind]}.title") if filters[:kind]),
-      players: (size_label(filters[:players]) if filters[:players])
+      players: size_label(filters[:players])
     }
   end
 end
