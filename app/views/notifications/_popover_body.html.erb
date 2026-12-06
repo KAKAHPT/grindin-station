@@ -17,7 +17,7 @@
     <ol class="notif-list">
       <% notifications.each do |notification| %>
         <%= tag.li id: dom_id(notification, :popover), class: "notif-item", data: { popover_notification: true } do %>
-          <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-ink" aria-hidden="true"></span>
+          <%= notification_icon(notification) %>
           <span class="flex-1 min-w-0 text-[13.5px]">
             <%= notification_line(notification) %>
             <%= time_tag notification.created_at, l(notification.created_at, format: :short), class: "block text-xs text-muted" %>
