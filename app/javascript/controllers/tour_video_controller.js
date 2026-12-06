@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Landing, how it works: two recorded films of the site on a phone, the organizer's and the player's. The two
-// buttons (shown only with JavaScript) swap them; the picked film starts from the beginning and the other stops.
+// Landing, how it works: two recorded films of the site, the organizer's and the player's (each a computer and a
+// phone version, picked by the video's sources). The two buttons (shown only with JavaScript) swap them; the picked
+// film starts from the beginning and the other stops.
 // With reduced motion the picked film waits for its play button.
 export default class extends Controller {
   static targets = ["video", "modes"];

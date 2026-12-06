@@ -57,10 +57,11 @@
 
           <%= turbo_frame_tag "modal", data: ({ turbo_permanent: true } if content_for?(:permanent_modal)) %>
         <% end %>
-        <%# Every page ends with the full site footer of the landing, Organizer mode and the admin area too (owner,
-            2026-12-05), after a good stretch of empty page so it only shows at the very end. %>
-        <div class="mt-32 sm:mt-48"><%= render "shared/site_footer" %></div>
       </div>
     </div>
+    <%# Every page ends with the full site footer of the landing, Organizer mode and the admin area too (owner,
+        2026-12-05), after a good stretch of empty page so it only shows at the very end; outside the page's
+        2xl column, so it runs from edge to edge like the top bar on a wide window (owner, 2026-12-06). %>
+    <div class="mt-32 sm:mt-48"><%= render "shared/site_footer" %></div>
   <% end %>
 </html>

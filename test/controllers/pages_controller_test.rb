@@ -7,6 +7,19 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     @organizer = event_organizers(:standard_organizer)
   end
 
+  # A computer gets the film of the laptop and the phone side by side, a phone only the phone (owner, 2026-12-06).
+  test "each How it works film has a computer source and a phone source" do
+    get root_path
+
+    %w[player organizer].each do |side|
+      assert_select "[data-home-tour] video[data-side=#{side}] source", 2 do |sources|
+        desk, phone = sources.map { |source| [source["media"], source["src"]] }
+        assert_equal ["(min-width: 900px)", "/videos/how-it-works-#{side}-desk.mp4"], desk
+        assert_equal [nil, "/videos/how-it-works-#{side}.mp4"], phone
+      end
+    end
+  end
+
   test "the landing renders without signing in, with the hero copy and Why it is fair" do
     get root_path
 
@@ -28,9 +41,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-filters]", count: 0
     assert_select ".lp-why li[data-step='1']", 1
     assert_select "[data-home-tour] h2", text: "Run it as an organizer, play it as a player, on a computer and a phone"
-    tour = "[data-home-tour] video[data-side=player][src='/videos/how-it-works-player.mp4']"
-    assert_select "#{tour}[autoplay]:not([hidden])"
-    assert_select "[data-home-tour] video[data-side=organizer][src='/videos/how-it-works-organizer.mp4'][hidden]"
+    assert_select "[data-home-tour] video[data-side=player][autoplay]:not([hidden])"
+    assert_select "[data-home-tour] video[data-side=organizer][hidden]"
     assert_select "[data-home-tour] button[data-side=player][aria-pressed=true]", text: "See it as a player"
     assert_select "iframe", count: 0
     assert_select "[data-attribution]", text: /Wizards of the Coast/
