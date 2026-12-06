@@ -32,6 +32,29 @@ class EventsSwitchNoFlashTest < ApplicationSystemTestCase
       assert_selector "[data-list-filter] a[aria-current='page']", text: I18n.t(label)
     end
 
+    assert_in_place before
+  end
+
+  # Owner, 2026-12-06, on an iPhone: Grid · List still jumped to the top for a frame and came back.
+  test "Grid · List refreshes the page in place, without a frame at the top" do
+    page.execute_script("window.scrollTo(0, 0); window.scrollBy(0, document.querySelector('[data-view-switch]')" \
+                        ".getBoundingClientRect().top - 120)")
+    before = page.evaluate_script("window.scrollY")
+    assert_operator before, :>, 40, "the page is scrolled down"
+    page.execute_script(WATCH)
+
+    %w[list grid list].each do |view|
+      find("[data-view-switch] a", text: I18n.t("events.view.#{view}")).click
+      assert_current_path(/view=#{view}/)
+      assert_selector "[data-view-switch] a[aria-pressed='true']", text: I18n.t("events.view.#{view}")
+    end
+
+    assert_in_place before
+  end
+
+  private
+
+  def assert_in_place(before)
     assert page.evaluate_script("document.body === window.__switchBody"), "the page was swapped, not refreshed in place"
     lowest = page.evaluate_script("Math.min(...window.__switchFrames)")
     assert_operator lowest, :>=, before - 30, "a frame was drawn at #{lowest}, the page was at #{before}"

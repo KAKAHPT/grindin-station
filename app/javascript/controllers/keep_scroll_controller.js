@@ -1,12 +1,13 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Lists keep their place when the view or a filter changes (owner, 2026-12-05). Grid · List, the filter bar (its
-// segments, selects and search), and a chip's ✕ reload the page, and Turbo scrolls a new page to the
-// top. On the body of each layout: a click on one of those links, or the filter form's submit, remembers where the
-// page was; the next page on the same address scrolls back there once Turbo has rendered it.
+// Lists keep their place when a filter changes (owner, 2026-12-05). The filter bar (its segments, selects and
+// search) and a chip's ✕ reload the page, and Turbo scrolls a new page to the top. On the body of each layout: a
+// click on one of those links, or the filter form's submit, remembers where the page was; the next page on the same
+// address scrolls back there once Turbo has rendered it.
 const KEY = "keep-scroll";
-// Upcoming · Past ([data-list-filter]) refreshes in place and keeps its scroll on its own (application.js).
-const SOURCES = "form[data-filter-bar], [data-view-switch], [data-filter-chips]";
+// Upcoming · Past ([data-list-filter]) and Grid · List ([data-view-switch]) refresh in place and keep their scroll on
+// their own (application.js).
+const SOURCES = "form[data-filter-bar], [data-filter-chips]";
 
 export default class extends Controller {
   connect() {
