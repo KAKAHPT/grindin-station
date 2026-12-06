@@ -3872,6 +3872,187 @@
     border-top: 1px solid var(--color-line);
   }
 
+  /* /events?view=list (shared/_event_row): banner in front, then name, organizer, count and actions, the last
+     three centred in their columns. One column of blocks on phones. */
+  /* The list's box lets a little of the page background through (owner, 2026-12-06). */
+  .ev-list {
+    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  }
+
+  .ev-row {
+    display: grid;
+    grid-template-columns: 176px minmax(0, 2fr) minmax(0, 1fr) 120px 150px;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 18px;
+  }
+
+  .ev-row-cover {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--color-line-strong);
+  }
+
+  .ev-row-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ev-row-main {
+    min-width: 0;
+  }
+
+  .ev-row-main .lp-evr-state {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .ev-row-main h3 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 700 20px/1.25 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .ev-row-main h3 a:hover {
+    text-decoration: underline;
+  }
+
+  .ev-row-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 3px;
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  .ev-row-when {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .ev-row-org {
+    min-width: 0;
+    text-align: center;
+  }
+
+  .ev-row-org .lp-evr-org {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .ev-row-org .lp-evr-org img,
+  .ev-row-org .lp-evr-org i {
+    width: 48px;
+    height: 48px;
+  }
+
+  .ev-row-org .lp-evr-org i {
+    font-size: 15px;
+  }
+
+  .ev-row-n {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+
+  .ev-row-n b {
+    display: block;
+    font: 800 28px/1.05 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .ev-row-bar {
+    display: block;
+    height: 5px;
+    margin-top: 7px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--color-line-strong);
+  }
+
+  .ev-row-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: var(--color-ink);
+  }
+
+  .ev-row-act {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .ev-row-act .btn {
+    justify-content: center;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .ev-row-act [data-register],
+  .ev-row-act > :only-child {
+    height: 40px;
+    font-size: 13px;
+  }
+
+  /* Register is the strongest thing in the row: the primary (white) look, whatever the ticket button wears. */
+  .ev-row-act a[data-register],
+  .ev-row-act a[data-register]:hover {
+    background-color: #eef0f3;
+    background-image: linear-gradient(180deg, #ffffff 0%, #e6e9ed 100%);
+    border-color: #ffffff;
+    font-weight: 700;
+    color: var(--color-ground);
+  }
+
+  .ev-row-act [data-registered] {
+    justify-content: center;
+  }
+
+  @media (max-width: 899px) {
+    .ev-row {
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .ev-row-cover,
+    .ev-row-main,
+    .ev-row-act {
+      grid-column: 1 / -1;
+    }
+
+    .ev-row-main h3 {
+      white-space: normal;
+    }
+
+    .ev-row-act {
+      flex-direction: row;
+    }
+
+    .ev-row-act > * {
+      flex: 1;
+      height: 42px;
+      font-size: 13px;
+    }
+  }
+
   .lp-evr-state[data-tone="sold"] {
     font-weight: 800;
     font-size: 12px;

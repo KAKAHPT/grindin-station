@@ -276,6 +276,33 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "[data-event-row]"
   end
 
+  test "a list row shows the banner, the organizer, the count with its bar and Register without opening anything" do
+    event = upcoming("Lisbon Cup", country: "PT")
+    event.update!(maximum_participants: 8)
+
+    get events_path(view: "list")
+
+    assert_select "[data-event-row][data-upcoming-event='#{event.slug}']" do
+      assert_select "details", 0
+      assert_select "[data-row-cover] img"
+      assert_select "h3 a", text: "Lisbon Cup"
+      assert_select "[data-row-when]"
+      assert_select "[data-row-count] b", text: "0"
+      assert_select "[data-row-bar]"
+      assert_select "[data-row-actions] [data-register]"
+      assert_select "[data-row-actions] a", text: "View event"
+    end
+  end
+
+  test "a list row of an event without a player limit has no capacity bar" do
+    event = upcoming("Open Cup", country: "PT")
+
+    get events_path(view: "list")
+
+    assert_select "[data-upcoming-event='#{event.slug}'] [data-row-count]"
+    assert_select "[data-upcoming-event='#{event.slug}'] [data-row-bar]", 0
+  end
+
   test "the view cookie is HttpOnly and SameSite=Lax" do
     get events_path(view: "list")
 
