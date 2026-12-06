@@ -20,7 +20,7 @@
 <%= render "auth/oauth" %>
 
 <div class="auth-foot" data-sign-up-copy>
-  <%= t("auth.no_oauth_needed") %>
+  <%= oauth_t("auth.no_oauth_needed") %>
   <div class="mt-1"><%= t("auth.have_account") %> <%= link_to t("auth.sign_in"), new_session_path, data: modal_nav_data %></div>
 </div>
 <% if turbo_frame_request_id == "modal" %>

@@ -97,7 +97,7 @@ class AuthPagesTest < ActionDispatch::IntegrationTest
     get new_session_path(locale: "es")
 
     assert_select "[data-auth-card] h2", text: "Iniciar sesión"
-    assert_select "[data-sign-up-copy]", text: /No necesitas Google ni Discord/
+    assert_select "[data-sign-up-copy]", text: /No necesitas cuenta de Google/
     assert_select "[data-auth-card] .field span", text: "obligatorio"
     assert_select "[data-auth-card] label[for=session_email_address] span", text: "Correo electrónico"
     assert_select "[data-auth-card] label[for=session_password] span", text: "Contraseña"
@@ -117,7 +117,7 @@ class AuthPagesTest < ActionDispatch::IntegrationTest
     assert_select "[data-auth-card] .auth-mark .gsl-full[aria-label=?]", "Grindin Station", count: 1
     assert_select "[data-auth-card] h2", count: 1
     assert_select "[data-auth-card] [data-sign-up-copy]",
-                  text: /No Google or Discord needed\. You can link them later from your account\./
+                  text: /No Google account needed\. You can link one later from your account\./
   end
 
   def with_env(values)

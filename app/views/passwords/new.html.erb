@@ -15,7 +15,7 @@
 
 <div class="auth-foot" data-sign-up-copy>
   <%= t("auth.new_here") %> <%= link_to t("auth.create_account"), new_registration_path, data: modal_nav_data %>
-  <div class="mt-1 text-[11.5px]"><%= t("auth.no_oauth_needed") %></div>
+  <div class="mt-1 text-[11.5px]"><%= oauth_t("auth.no_oauth_needed") %></div>
 </div>
 <div class="mt-2 text-center text-xs text-muted">
   <%= link_to t("auth.cancel"), new_session_path, data: modal_nav_data, class: "hover:text-ink" %>
