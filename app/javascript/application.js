@@ -28,3 +28,14 @@ document.addEventListener("search", (event) => {
   const form = input.form;
   if (form && form.method === "get") form.requestSubmit();
 }, true);
+
+// iOS Safari's swipe from the side of the screen (back / forward) is off (owner, 2026-12-06): under a Turbo page
+// Safari had no picture of the previous page and slid in a blank white one. A one-finger touch that starts within
+// 24 px of the left or right edge has its default cancelled, which keeps Safari from starting the gesture; touches
+// anywhere else, and pinches, are left alone.
+const SWIPE_EDGE = 24;
+document.addEventListener("touchstart", (event) => {
+  if (event.touches.length !== 1) return;
+  const x = event.touches[0].clientX;
+  if (x < SWIPE_EDGE || x > window.innerWidth - SWIPE_EDGE) event.preventDefault();
+}, { passive: false });
