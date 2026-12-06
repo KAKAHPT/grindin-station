@@ -5399,30 +5399,23 @@ body:has(.league-page) .tabs-pages .tab-on:hover {
   background-color: #464b51;
 }
 
-/* Pod cards with light rows (owner, 2026-12-05, trial; not white): a light grey and a slightly darker
-   grey stripe with dark grey writing, the
-   header bands stay dark. The rows set their own ink, muted, line and seat-square colours, so the names, ranks, seat
-   numbers and the "You" chip all turn dark with them. The winner's row stays green, in a light green. */
+/* Pod cards like a tournament's pairing tables (owner, 2026-12-06; they had light grey rows for a day): the About
+   grey card, two light stripes over it, white writing and a thin light edge. The viewer's own table keeps its edge. */
 .league-page [data-league-standings],
 .league-page .game-card {
   background-color: #464b51;
 }
 
-.league-page .game-card ol > li {
-  --color-ink: #1f2429;
-  --color-muted: #3f464e;
-  --color-accent: #1f2429;
-  --color-line: #8a929b;
-  --color-surface-raised: #8d959f;
-  color: #2b3036;
+.league-page .game-card:not([data-my-table]) {
+  border-color: rgb(255 255 255 / 0.18);
 }
 
 .league-page .game-card ol > li:nth-child(odd):not([data-winner]) {
-  background: #a7aeb6;
+  background: rgb(255 255 255 / 0.08);
 }
 
 .league-page .game-card ol > li:nth-child(even):not([data-winner]) {
-  background: #98a0a9;
+  background: rgb(255 255 255 / 0.02);
 }
 
 /* The league standings in the tournament standings' colours (owner, 2026-12-05): the About grey card, two light
@@ -5437,26 +5430,6 @@ body:has(.league-page) .tabs-pages .tab-on:hover {
 
 .league-page [data-league-standings] .ctable tbody tr:hover td {
   background: rgb(255 255 255 / 0.13);
-}
-
-/* The league page's light-grey muted text (.card .text-muted) would vanish on these rows: seat numbers and ranks
-   take the rows' own dark muted grey. */
-.league-page .game-card ol > li .text-muted {
-  color: var(--color-muted);
-}
-
-.league-page .game-card ol > li [class*="bg-white/"] {
-  background: rgb(0 0 0 / 0.09);
-}
-
-.league-page .game-card ol > li[data-winner] {
-  background: #94b89e;
-  box-shadow: inset 3px 0 0 #15803d;
-}
-
-.league-page .game-card ol > li[data-winner] > span:first-child,
-.league-page .game-card ol > li[data-winner] svg {
-  color: #14532d;
 }
 
 /* The league standings' player search above the card: the field fills its box to the card's right edge, and the

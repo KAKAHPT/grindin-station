@@ -1,9 +1,11 @@
 <%# Standings of an open-tables league: score, win rate, opponents' win rate, games, wins, draws, losses (narrow, centred); who has too few games for the cut
     is marked. Locals: league, standings (League#ranked_participants, one page of 20; query: the search text, places: each row's place in the full order).
-    Phones show rank, player, score, win rate and games; the other columns start at the sm breakpoint. A name opens
+    The picture or initial, plain seat-free rows and one-decimal rates follow the tournament standings (owner,
+    2026-12-06). Phones show rank, player, score, win rate and games; the other columns start at the sm breakpoint. A name opens
     that player's path (their games) in a dialog (LeaguePlayersController, shared/player_path_dialog). %>
 <%# The player search sits above the standings card, at its right (owner, 2026-12-05); full width on a phone. %>
 <% query = local_assigns[:query].to_s %>
+<% preload_standings_avatars(standings) %>
 <div class="col-span-full mx-auto flex w-full min-w-0 max-w-6xl justify-end">
   <div class="w-full sm:w-80 [&_form]:my-0" data-standings-search>
     <%= render "shared/filter_bar", url: request.path, hidden: { tab: "standings", locale: params[:locale] }.compact_blank,
@@ -12,7 +14,6 @@
   </div>
 </div>
 <section class="col-span-full card overflow-clip mx-auto w-full min-w-0 max-w-6xl" data-league-standings>
-  <h2 class="card-title"><%= t("lists.league.standings") %></h2>
   <% if standings.any? %>
     <div class="overflow-x-auto">
       <table class="ctable league-standings">
@@ -36,12 +37,22 @@
             <tr data-league-row="<%= participant.id %>">
               <td class="r font-display font-semibold text-muted"><%= league.finished? && participant.final_position ? participant.final_position : local_assigns[:places]&.dig(participant.id) || rank %></td>
               <%# The name opens the player's path (their games) in the dialog below; the profile is linked from there. %>
-              <td class="text-ink max-w-0"><%= link_to participant.name, league_standing_player_path(league, participant, locale: params[:locale]),
-                                                       title: participant.name, data: { turbo_frame: "player_path", player_path: true },
-                                                       class: "block truncate font-bold hover:underline underline-offset-[3px]" %></td>
+              <td class="text-ink max-w-0">
+                <div class="flex min-w-0 items-center">
+                  <% user = participant.player.user %>
+                  <% if user&.avatar&.attached? %>
+                    <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 20, height: 20, data: { standings_avatar: true }, class: "inline-block shrink-0 me-1.5 size-5 rounded-full object-cover border border-line-strong" %>
+                  <% else %>
+                    <span aria-hidden="true" data-standings-initial class="inline-flex shrink-0 me-1.5 size-5 items-center justify-center rounded-full border border-line-strong bg-white/10 text-[10px] font-semibold leading-none text-muted"><%= participant.name.first.upcase %></span>
+                  <% end %>
+                  <%= link_to participant.name, league_standing_player_path(league, participant, locale: params[:locale]),
+                              title: participant.name, data: { turbo_frame: "player_path", player_path: true },
+                              class: "block min-w-0 truncate font-bold hover:underline underline-offset-[3px]" %>
+                </div>
+              </td>
               <td class="r font-mono font-bold whitespace-nowrap" data-league-score><%= number_with_precision(participant.league_score, precision: 0, delimiter: " ") %></td>
-              <td class="r" data-league-win-rate><%= (rate = participant.win_rate) ? number_to_percentage(rate * 100, precision: 0) : "–" %></td>
-              <td class="r hidden sm:table-cell" data-league-opponents-win-rate><%= (opponents = participant.league_opponents_win_rate) ? number_to_percentage(opponents * 100, precision: 0) : "–" %></td>
+              <td class="r" data-league-win-rate><%= (rate = participant.win_rate) ? number_to_percentage(rate * 100, precision: 1) : "–" %></td>
+              <td class="r hidden sm:table-cell" data-league-opponents-win-rate><%= (opponents = participant.league_opponents_win_rate) ? number_to_percentage(opponents * 100, precision: 1) : "–" %></td>
               <td class="r <%= "text-muted" if short %>" data-league-games><%= participant.league_games %><% if short %>*<% end %></td>
               <td class="r hidden sm:table-cell"><%= participant.number_of_wins %></td>
               <td class="r hidden sm:table-cell"><%= participant.number_of_draws %></td>

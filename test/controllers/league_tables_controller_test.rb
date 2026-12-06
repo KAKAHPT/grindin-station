@@ -187,8 +187,8 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
       assert_select "[data-player-path-dialog] turbo-frame#player_path"
       assert_select "[data-league-me] [data-league-win-rate]", text: "100%"
       get league_path(@league, tab: "standings")
-      assert_select "[data-league-row='#{@players[0].id}'] [data-league-opponents-win-rate]", text: "0%"
-      assert_select "[data-league-row='#{@players[1].id}'] [data-league-opponents-win-rate]", text: "33%"
+      assert_select "[data-league-row='#{@players[0].id}'] [data-league-opponents-win-rate]", text: "0.0%"
+      assert_select "[data-league-row='#{@players[1].id}'] [data-league-opponents-win-rate]", text: "33.3%"
       assert_select "[data-league-row='#{@players[4].id}'] [data-league-opponents-win-rate]", text: "–"
     end
     as(1) do
@@ -278,7 +278,7 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     get league_path(@league)
     assert_select "[data-league-me]", 0
     get league_path(@league, tab: "standings")
-    assert_select "[data-league-row]:first-child td", text: @players[3].name
+    assert_select "[data-league-row]:first-child td a", text: @players[3].name
     as(0) do
       get league_path(@league, tab: "tables")
       assert_select "[data-open-table]"

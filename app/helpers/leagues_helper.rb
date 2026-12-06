@@ -1,6 +1,12 @@
 # frozen_string_literal: true
 
 module LeaguesHelper
+  # Loads the pictures of one standings page's players in one go (the standings rows show them).
+  def preload_standings_avatars(participants)
+    users = participants.filter_map { |participant| participant.player&.user }
+    ActiveRecord::Associations::Preloader.new(records: users, associations: { avatar_attachment: :blob }).call
+  end
+
   # A league player's name, opening their profile when they have an account.
   def league_player(participant)
     user = participant.player&.user
