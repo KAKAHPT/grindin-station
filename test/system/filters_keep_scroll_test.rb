@@ -37,10 +37,11 @@ class FiltersKeepScrollTest < ApplicationSystemTestCase
 
   private
 
-  # Scrolls so the element sits a little below the bar and returns the page's scroll position.
+  # Scrolls so the element sits just below the bar and returns the page's scroll position (64, not 120: on a phone
+  # the banner is half as tall since 2026-12-06, so its switch starts higher up the page).
   def scroll_to(selector)
     page.execute_script("window.scrollTo(0, 0); window.scrollBy(0, document.querySelector(#{selector.to_json})" \
-                        ".getBoundingClientRect().top - 120)")
+                        ".getBoundingClientRect().top - 64)")
     scrolled = page.evaluate_script("window.scrollY")
     assert_operator scrolled, :>, 40, "the page is scrolled down"
     scrolled

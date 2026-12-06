@@ -20,7 +20,7 @@ class EventsSwitchNoFlashTest < ApplicationSystemTestCase
 
   test "Upcoming · Past refreshes the page in place, without a frame at the top" do
     page.execute_script("window.scrollTo(0, 0); window.scrollBy(0, document.querySelector('[data-list-filter]')" \
-                        ".getBoundingClientRect().top - 120)")
+                        ".getBoundingClientRect().top - 64)")
     before = page.evaluate_script("window.scrollY")
     assert_operator before, :>, 40, "the page is scrolled down"
     page.execute_script(WATCH)
@@ -52,7 +52,55 @@ class EventsSwitchNoFlashTest < ApplicationSystemTestCase
     assert_in_place before
   end
 
+  # Owner, 2026-12-06, on an iPhone with the filters closed: Upcoming → Past flashed the Filters button light and the
+  # row twitched. Past adds a hidden "filter" field to the bar's form; it was the form's first child, so the morph
+  # shifted every sibling by one: it took the Filters button, the shade and the panel out and turned the hidden
+  # submit button (transparent, light text) into the Filters button, whose colours then faded in. With the filters
+  # open the morph also dropped the open marks, which the controller put back a moment later.
+  FOLD_WATCH = <<~JS
+    (() => {
+      const form = document.querySelector("form[data-filter-fold]");
+      const marks = (node) => node.matches?.("[data-filter-fold-toggle], #filter-fold-panel, label, [data-filter-fold-shade]");
+      window.__fold = { button: form.querySelector("[data-filter-fold-toggle]"), moved: 0, flips: [] };
+      new MutationObserver((list) => list.forEach((change) => {
+        if (change.type === "childList") window.__fold.moved += [...change.removedNodes].filter(marks).length;
+        else if (change.oldValue !== change.target.getAttribute(change.attributeName)) window.__fold.flips.push(change.attributeName);
+      })).observe(form, { subtree: true, childList: true, attributes: true, attributeOldValue: true,
+                          attributeFilter: ["data-open", "aria-expanded", "class", "type"] });
+    })()
+  JS
+
+  test "Upcoming · Past leaves the closed Filters button and its row alone" do
+    assert_fold_untouched(open: false)
+  end
+
+  test "Upcoming · Past keeps the open filters open, without closing and reopening them" do
+    find("[data-filter-fold-toggle]").click
+    assert_selector "#filter-fold-panel[data-open]"
+    assert_fold_untouched(open: true)
+  end
+
   private
+
+  def assert_fold_untouched(open:)
+    page.execute_script(FOLD_WATCH)
+    switch_list("lists.past", /filter=past/)
+    switch_list("lists.upcoming", %r{/events\z})
+    switch_list("lists.past", /filter=past/)
+
+    assert page.evaluate_script("document.querySelector('[data-filter-fold-toggle]') === window.__fold.button"),
+           "the Filters button is another element"
+    assert_equal 0, page.evaluate_script("window.__fold.moved"), "the search, the button or the panel left the page"
+    assert_equal [], page.evaluate_script("window.__fold.flips"), "an attribute of the fold flipped"
+    assert_selector "[data-filter-fold-toggle][aria-expanded='#{open}']"
+    assert_selector "#filter-fold-panel#{open ? '[data-open]' : ':not([data-open])'}", visible: :all
+  end
+
+  def switch_list(label, path)
+    find("[data-list-filter] a", text: I18n.t(label)).click
+    assert_current_path(path)
+    assert_selector "[data-list-filter] a[aria-current='page']", text: I18n.t(label)
+  end
 
   def assert_in_place(before)
     assert page.evaluate_script("document.body === window.__switchBody"), "the page was swapped, not refreshed in place"

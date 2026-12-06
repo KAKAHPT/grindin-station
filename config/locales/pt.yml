@@ -1302,6 +1302,8 @@ pt:
     pagination:
       previous: "Anterior"
       next: "Seguinte"
+      first_page: "Primeira página"
+      last_page: "Última página"
   flash:
     notice:
       circuit_requested: "Pedido enviado para %{circuit}: o evento entra quando o organizador aprovar."

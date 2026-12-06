@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // A success notice leaves on its own; alerts stay until closed.
 export default class extends Controller {
-  static values = { after: { type: Number, default: 5000 } }
+  static values = { after: { type: Number, default: 2000 } }
 
   connect() {
     this.restart = this.restart.bind(this)
