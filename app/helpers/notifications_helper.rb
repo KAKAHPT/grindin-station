@@ -4,6 +4,46 @@ module NotificationsHelper
   STAFF_LEAGUE_KINDS = %w[league_cancel_requested league_table_stale league_correction_requested].freeze
   EVENT_PAGE_KINDS = %w[registered waitlisted waitlist_promoted waitlist_invited].freeze
 
+  # Each kind's group, shown as a coloured symbol before the notice (owner, 2026-12-05).
+  NOTIFICATION_GROUPS = {
+    "round" => %w[round_published league_table_full],
+    "ticket" => %w[registered waitlist_promoted],
+    "wait" => %w[waitlisted waitlist_invited],
+    "judge" => %w[judge_call result_contested],
+    "result" => %w[league_result_reported league_confirm_result league_correction_requested league_correction_done
+                   league_correction_kept],
+    "clock" => %w[league_table_stale league_cancel_requested league_cancel_approved league_cancel_refused],
+    "mention" => %w[mentioned],
+    "team" => %w[team_requested team_invited team_accepted],
+    "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined]
+  }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
+
+  # One stroked path per group (24×24); "other" for a kind without a group.
+  NOTIFICATION_ICON_PATHS = {
+    "round" => "M4 4l10.5 10.5M12.5 16.5l4-4M15 15l4.5 4.5M20 4 9.5 14.5M7.5 12.5l4 4M9 15l-4.5 4.5",
+    "ticket" => "M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM9 12l2 2 4-4",
+    "wait" => "M6 3h12M6 21h12M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9",
+    "judge" => "M12 3.5l9 16H3zM12 10v4.2M12 17.1v.1",
+    "result" => "M9 3.5h6v3H9zM7 5H5v15.5h14V5h-2M8.8 13.2l2.2 2.2 4.2-4.4",
+    "clock" => "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2",
+    "mention" => "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 " \
+                 "6.7",
+    "team" => "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.3a3.5 3.5 " \
+              "0 0 1 0 6.4M18 14.4c2 .6 3.5 2.6 3.5 5.6",
+    "circuit" => "M3 10h4v4H3zM17 4h4v4h-4zM17 16h4v4h-4zM7 12h5M12 6v12M12 6h5M12 18h5",
+    "other" => "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"
+  }.freeze
+
+  NOTIFICATION_SVG = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 1.7,
+                       "stroke-linecap": "round", "stroke-linejoin": "round" }.freeze
+
+  # The coloured symbol before a notice: a small tile in its group's colour (CSS .notif-ic-<group>).
+  def notification_icon(notification)
+    group = NOTIFICATION_GROUPS.fetch(notification.kind, "other")
+    svg = tag.svg(tag.path(d: NOTIFICATION_ICON_PATHS.fetch(group)), **NOTIFICATION_SVG)
+    tag.span(svg, class: ["notif-ic", "notif-ic-#{group}"], data: { notification_icon: group }, "aria-hidden": "true")
+  end
+
   # The line for one notification, linked to where it is dealt with when there is such a page.
   def notification_line(notification)
     subject = notification.subject
