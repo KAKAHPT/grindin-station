@@ -5,6 +5,9 @@ require "application_system_test_case"
 # The card mosaic behind every page (.mosaic-bg::before). Owner, 2026-12-05: on a phone the cards no longer showed.
 # The page edge's own colour (html.dark) had put the body's grey above the mosaic; the body now isolates, so the
 # mosaic paints over the body's grey again. Phones show it a little stronger (option 2 of 4), wide screens as before.
+# Owner, 2026-12-05: on an iPhone the cards moved a little while scrolling. Sized in % of the screen, the fixed layer
+# grew and shrank as Safari's address bar folded, and its tilt turned around a moving centre; it is now sized in lvh
+# (the screen with the bar folded away), which stays the same while the bar moves.
 class PageMosaicTest < ApplicationSystemTestCase
   MOSAIC = <<~JS
     (() => {
@@ -26,5 +29,29 @@ class PageMosaicTest < ApplicationSystemTestCase
     isolation, opacity = page.evaluate_script(MOSAIC)
     assert_equal "isolate", isolation
     assert_in_delta 0.035, opacity.to_f, 0.001
+  end
+
+  # Every declaration of a selector's rules, layers included, as "property: value" strings.
+  SIZING = <<~JS
+    (selector) => {
+      const found = [];
+      const walk = (rules) => [...rules].forEach((rule) => {
+        if (rule.selectorText === selector) [...rule.style].forEach((p) => found.push(`${p}: ${rule.style.getPropertyValue(p)}`));
+        if (rule.cssRules) walk(rule.cssRules);
+      });
+      [...document.styleSheets].forEach((sheet) => { try { walk(sheet.cssRules); } catch (e) {} });
+      return found;
+    }
+  JS
+
+  test "the fixed card layers do not follow the phone's address bar" do
+    use_phone_viewport
+    visit events_path
+    [".mosaic-bg::before", ".feed-mosaic"].each do |selector|
+      sizing = page.evaluate_script("(#{SIZING})(#{selector.to_json})")
+      vertical = sizing.grep(/\A(top|bottom|height):/)
+      assert vertical.any?, "#{selector} is sized"
+      vertical.each { |d| assert_match(/lvh|\A(bottom: auto)/, d, "#{selector}: #{d} stays put while the bar moves") }
+    end
   end
 end
