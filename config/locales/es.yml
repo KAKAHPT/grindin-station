@@ -424,6 +424,7 @@ es:
         bio: "Bio"
         team: "Equipo"
         visibility: "Visibilidad del perfil"
+        show_results: "Resultados en mi perfil"
         avatar: "Avatar"
         banner: "Banner"
         feed_scope: "El feed social muestra"
@@ -1459,6 +1460,10 @@ es:
       handle_hint: "De 3 a 30 letras minúsculas, cifras o guiones. Se usa en la dirección de tu perfil público."
       team: "Equipo"
       team_hint: "El grupo con el que pruebas y juegas. Aparece junto a tu nombre."
+      show_results:
+        shown: "Visibles"
+        hidden: "Ocultos"
+      show_results_hint: "Ocultos: quien visita ve tu perfil sin tus resultados y sin los eventos que jugaste. Tú los sigues viendo. Las páginas de los eventos y las clasificaciones no cambian."
       visibility:
         public: "Público"
         participants: "Solo jugadores de mis eventos"
@@ -1735,6 +1740,8 @@ es:
   profiles:
     organizer_page: "Perfil de organizador"
     organizes_as: "Organiza como %{name}"
+    results_hidden: "Este jugador mantiene privados sus resultados y eventos."
+    results_only_you: "Solo tú ves aquí tus resultados y eventos: están ocultos en tu perfil."
     description: "%{name} en Grindin Station: eventos y resultados."
     sign_in: "Iniciar sesión"
     follow: "Seguir"
