@@ -43,9 +43,8 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     event = load_event
     return redirect_to(event, alert: t("flash.alert.no_player")) if current_user.player.nil?
 
-    @event_participant = EventParticipant.new(event: event, player: current_user.player)
-    @event_participant.attributes = event_participant_params
-    return redirect_to(event, alert: registration_errors) unless terms_accepted? && decklist_given?
+    @event_participant = EventParticipant.new(event_participant_params.merge(event: event, player: current_user.player))
+    return redirect_to(event, alert: registration_errors) unless entry_complete?
 
     enroll(event)
   end
@@ -58,9 +57,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     return not_registered if @event_participant.nil?
     return redirect_to(@event, alert: t("flash.alert.decklist_required")) if decklist_missing?
 
-    @event_participant.update(event_participant_params)
-
-    redirect_to back_to(@event), notice: t("flash.notice.update_successful")
+    save_entry
   end
 
   # M16: the player's own check-in, from the event page, while the window is open (Event#check_in_open?).
@@ -153,13 +150,26 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     @event_participant.errors.exclude?(:accepted_terms)
   end
 
+  # After terms_accepted? validated the entry: a commander that is not in the list is refused, not dropped.
+  def commander_known? = @event_participant.errors.exclude?(:commander)
+
   def enroll(event)
     # Told in the notifications (bell) by Registrations::Enroll, not in a banner over the event page.
-    Registrations::Enroll.call(event: event, player: current_user.player, decklist: @event_participant.decklist)
+    Registrations::Enroll.call(event: event, player: current_user.player, decklist: @event_participant.decklist,
+                               commander: @event_participant.commander)
     redirect_to event
   rescue ActiveRecord::RecordInvalid => e
     @event_participant.errors.merge!(e.record.errors)
     redirect_to event, alert: registration_errors
+  end
+
+  def entry_complete? = terms_accepted? && decklist_given? && commander_known?
+
+  def save_entry
+    saved = @event_participant.update(event_participant_params)
+    return redirect_to(back_to(@event), notice: t("flash.notice.update_successful")) if saved
+
+    redirect_to back_to(@event), alert: registration_errors
   end
 
   # The inline form on the event page has no error list of its own: the messages travel as one alert.
@@ -170,7 +180,8 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
   def event_participant_params
     params.expect(event_participant: [
                     :accepted_terms,
-                    :decklist
+                    :decklist,
+                    { commanders: [] }
                   ])
   end
 

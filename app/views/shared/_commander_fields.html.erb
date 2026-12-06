@@ -1,0 +1,17 @@
+<%# The Commander and Partner fields of an event entry: each offers the real commander cards as the player types
+    (commander_picker, /commanders) and the server accepts only names from that list. Sent as
+    event_participant[commanders][]. Locals: participant, label_class (the form's own label look), input_class. %>
+<% label_class = local_assigns.fetch(:label_class, "field") %>
+<% input_class = local_assigns.fetch(:input_class, "field-input") %>
+<% list_id = "commanders_#{SecureRandom.hex(4)}" %>
+<div class="grid gap-2 sm:grid-cols-2" data-controller="commander-picker" data-commander-picker-url-value="<%= commanders_path %>" data-commander-fields>
+  <% [t("play.events.commander_label"), t("play.events.partner_label")].each_with_index do |label, index| %>
+    <label class="<%= label_class %>">
+      <%= label %>
+      <%= text_field_tag "event_participant[commanders][]", participant.commanders[index], id: nil, maxlength: 120, list: list_id,
+                         autocomplete: "off", class: input_class, placeholder: t("play.events.commander_placeholder"),
+                         data: { commander_field: index, action: "input->commander-picker#suggest" } %>
+    </label>
+  <% end %>
+  <datalist id="<%= list_id %>" data-commander-picker-target="list"></datalist>
+</div>

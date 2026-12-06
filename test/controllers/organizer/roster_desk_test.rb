@@ -9,7 +9,8 @@ module Organizer
       @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
       @tournament.update!(price: 10, currency: "euro")
       @tournament.rounds.create!(type: SwissRound, number: 1)
-      @tournament.event_participants.first.update!(checked_in: true, paid: true, decklist: "Kinnan, Bonder Prodigy")
+      @tournament.event_participants.first.update!(checked_in: true, paid: true)
+      @tournament.event_participants.first.update_columns(decklist: "Kinnan, Bonder Prodigy") # rubocop:disable Rails/SkipsModelValidations
       post session_path, params: { session: { email_address: users(:organizer_user).email_address,
                                               password: "password123" } }
     end

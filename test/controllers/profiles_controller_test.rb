@@ -340,11 +340,11 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     cut =
       history_event(@owner, position: 2, winner_seat: 0, top_cut_size: 4, rounds: 2, start_time: 1.day.ago,
                             circuit_id: circuits(:standard_circuit).id) do |t|
-        participant_of(t, @owner).update!(decklist: "Kinnan, Bonder Prodigy")
+        participant_of(t, @owner).update_columns(decklist: "Kinnan, Bonder Prodigy") # rubocop:disable Rails/SkipsModelValidations
         t.rounds.create!(type: SingleEliminationRound, number: 3)
       end
     [cut, history_event(@owner, position: 1, format: "one_v_one", start_time: 1.year.ago) do |t|
-      participant_of(t, @owner).update!(decklist: "Mono-U Tempo")
+      participant_of(t, @owner).update_columns(decklist: "Mono-U Tempo") # rubocop:disable Rails/SkipsModelValidations
     end]
   end
 

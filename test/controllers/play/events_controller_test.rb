@@ -10,7 +10,7 @@ module Play
       @tournament.update!(waitlist_enabled: true, maximum_participants: 4, description: "**Bring sleeves**",
                           prizes: "1st: Mana Crypt", address: "Rua do Grind 1, Lisboa", price: 10, currency: :euro)
       @enrolled = @tournament.event_participants.order(:created_at).to_a
-      @enrolled.first.update!(decklist: "Kinnan, Bonder Prodigy")
+      @enrolled.first.update_columns(decklist: "Kinnan, Bonder Prodigy") # rubocop:disable Rails/SkipsModelValidations
       @waiting = Array.new(2) { |i| waitlist!(i + 1) }
     end
 

@@ -92,7 +92,7 @@ module Play
     end
 
     test "commanders show only when the event allows it" do
-      @me.update!(decklist: "Kinnan, Bonder Prodigy")
+      @me.update_columns(decklist: "Kinnan, Bonder Prodigy") # rubocop:disable Rails/SkipsModelValidations
       sign_in(@me)
 
       get play_me_path(@tournament.slug)

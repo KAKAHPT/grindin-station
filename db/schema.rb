@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_201000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -115,6 +115,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
     t.index ["name_key"], name: "index_commander_arts_on_name_key", unique: true
   end
 
+  create_table "commander_cards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "name_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name_key"], name: "index_commander_cards_on_name_key", unique: true, opclass: :varchar_pattern_ops
+  end
+
   create_table "csp_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "document_uri"
     t.string "violated_directive"
@@ -207,6 +215,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
     t.datetime "checked_in_at"
     t.string "waitlist_invite"
     t.integer "fixed_table"
+    t.string "commander", limit: 120
     t.index ["event_id", "fixed_table"], name: "index_event_participants_on_event_id_and_fixed_table", unique: true, where: "(fixed_table IS NOT NULL)"
     t.index ["event_id", "player_id"], name: "index_event_participants_on_event_id_and_player_id", unique: true, where: "(player_id IS NOT NULL)"
     t.index ["event_id"], name: "index_event_participants_on_event_id"

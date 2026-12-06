@@ -110,7 +110,7 @@ class TournamentLifecycleTest < ApplicationSystemTestCase
     visit tournament_path(tournament)
     assert_current_path play_event_path(tournament.slug)
 
-    fill_in "Your decklist", with: "https://moxfield.com/test"
+    fill_in "Your decklist", with: "https://moxfield.com/decks/test"
     find_field(name: "event_participant[accepted_terms]").set(true)
     click_button "Register"
     assert_button "Drop"

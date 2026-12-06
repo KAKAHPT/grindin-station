@@ -143,7 +143,7 @@ users.map(&:player)[0...21].each do |p|
     {
       event: events.first,
       player: p,
-      decklist: "https://moxfield.com/decklist/#{p.user.email_address.split('@').first}",
+      decklist: "https://moxfield.com/decks/#{p.user.email_address.split('@').first.parameterize}",
       accepted_terms: true
     }
   )
@@ -157,7 +157,7 @@ events[1..].each do |event|
       {
         event: event,
         player: p,
-        decklist: "https://moxfield.com/decklist/#{p.user.email_address.split('@').first}",
+        decklist: "https://moxfield.com/decks/#{p.user.email_address.split('@').first.parameterize}",
         accepted_terms: true
       }
     )

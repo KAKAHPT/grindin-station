@@ -25,6 +25,9 @@ production:
   leagues_flag_stale_tables:
     class: Leagues::FlagStaleTablesJob
     schedule: every day at 6am
+  commander_cards_sync:
+    class: Commanders::SyncCardsJob
+    schedule: every day at 4:15am
   admin_trim:
     class: Admin::TrimJob
     schedule: every day at 4:30am

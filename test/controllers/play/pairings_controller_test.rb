@@ -132,7 +132,7 @@ module Play
     end
 
     test "commanders only when the event shows them" do
-      @round.pods.first.seatings.first.event_participant.update!(decklist: "Kinnan, Bonder Prodigy")
+      @round.pods.first.seatings.first.event_participant.update_columns(decklist: "Kinnan, Bonder Prodigy") # rubocop:disable Rails/SkipsModelValidations
 
       get play_pairings_path(@tournament.slug)
       assert_not_includes response.body, "Kinnan, Bonder Prodigy"
@@ -144,7 +144,7 @@ module Play
 
     test "a decklist that is a web address never shows, even with commanders on" do
       @tournament.update!(show_commanders_in_standings: true)
-      @round.pods.first.seatings.first.event_participant.update!(decklist: "http://moxfield.com/decks/secret")
+      @round.pods.first.seatings.first.event_participant.update_columns(decklist: "http://moxfield.com/decks/secret") # rubocop:disable Rails/SkipsModelValidations
 
       get play_pairings_path(@tournament.slug)
 
