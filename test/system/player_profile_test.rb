@@ -54,6 +54,8 @@ class PlayerProfileTest < ApplicationSystemTestCase
 
     assert_no_selector "[data-profile-tools] input[type=search]"
     assert_no_selector "[data-commanders]"
+    assert_no_selector "th", text: /commander/i
+    assert_no_text "Kinnan, Bonder Prodigy"
   end
 
   # Owner, 2026-12-05: the search, year and season filters were near-black holes; now the raised grey of the other
