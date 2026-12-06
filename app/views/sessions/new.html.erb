@@ -16,7 +16,7 @@
   <%= t("auth.new_here") %> <%= link_to t("auth.create_account"), new_registration_path, data: modal_nav_data %>
   <div class="mt-1 text-[11.5px]"><%= t("auth.no_oauth_needed") %></div>
 </div>
-<div class="mt-2 flex items-center justify-center gap-4 text-xs text-muted">
+<div class="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs text-muted">
   <%= link_to t("auth.forgot_password"), new_password_path, data: modal_nav_data, class: "hover:text-ink" %>
   ·
   <%= link_to t("auth.resend_confirmation"), new_confirmation_path, data: modal_nav_data, class: "hover:text-ink" %>

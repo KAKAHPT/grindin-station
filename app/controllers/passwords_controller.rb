@@ -16,9 +16,10 @@ class PasswordsController < ApplicationController
   def edit; end
 
   def create
-    if (user = User.find_by(email_address: params[:email_address]))
-      PasswordsMailer.reset(user).deliver_later
-    end
+    user = User.find_by(email_address: params[:email_address])
+    return staging_reset(user) if Staging.on?
+
+    PasswordsMailer.reset(user).deliver_later if user
     Audit.record(:password_reset_requested, actor: nil, subject: user,
                                             email: params[:email_address].to_s.strip.downcase)
 
@@ -40,6 +41,15 @@ class PasswordsController < ApplicationController
   end
 
   private
+
+  # The test site sends no mail (lib/staging.rb), so a reset there could never arrive: behind the site's entry
+  # password, the new password page opens at once. Never on the real site.
+  def staging_reset(user)
+    return redirect_to(new_password_path, alert: t("flash.alert.staging_no_account")) unless user
+
+    Audit.record(:password_reset_requested, actor: nil, subject: user, email: user.email_address)
+    redirect_to edit_password_path(user.password_reset_token), notice: t("flash.notice.staging_password_reset")
+  end
 
   # has_secure_password ignores a blank password, which would "succeed" without changing it.
   def reset_password
