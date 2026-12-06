@@ -3504,6 +3504,72 @@
     height: 150px;
   }
 
+  /* An event's share button (ShareHelper#share_button): a round glass button; on a ticket it sits on the
+     cover's top-right corner, in the event header after the title (owner, 2026-12-05). "Link copied" shows under it
+     for a moment where the browser has no share sheet. */
+  .share-btn {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .share-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .share-btn:hover {
+    background: rgb(255 255 255 / 0.18);
+  }
+
+  .share-btn[data-copied]::after {
+    content: attr(data-copied);
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #111315;
+    color: var(--color-ink);
+    font: 600 12px var(--font-body);
+    white-space: nowrap;
+  }
+
+  .share-btn-cov {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    width: 36px;
+    height: 36px;
+    background: rgb(20 22 25 / 0.55);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .evhead-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .evhead-title-row .evhead-title {
+    min-width: 0;
+    padding-right: 0;
+  }
+
+  .evhead-title-row .share-btn {
+    margin-right: 40px;
+  }
+
   /* A label on the cover's top-left corner (/my-events: the viewer's role, a league table's state). */
   .lp-evr-tag {
     position: absolute;
