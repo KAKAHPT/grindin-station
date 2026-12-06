@@ -6251,3 +6251,24 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
   from { transform: perspective(700px) rotateY(-90deg); }
   to { transform: none; }
 }
+
+/* The Upcoming · Past switch sits in the list banner's bottom-right corner, on computers and phones (owner,
+   2026-12-06); on a phone the text keeps room under it so the switch never covers the lead. */
+.evb-seg {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 1;
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .evb:has(.evb-seg) .evb-in {
+    padding-bottom: 56px;
+  }
+
+  .evb-seg {
+    right: 12px;
+    bottom: 12px;
+  }
+}
