@@ -72,6 +72,7 @@ class RankingsTest < ApplicationSystemTestCase
     visit events_path
     assert_selector "[data-upcoming-event='#{madrid.slug}']"
 
+    find("[data-filter-fold-toggle]").click # the filters sit in a drawer since 2026-12-06
     find("select[name=country]").select("Portugal")
     assert_current_path(/country=PT/)
     assert_selector "[data-upcoming-event='#{lisbon.slug}']"

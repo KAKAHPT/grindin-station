@@ -1,5 +1,5 @@
 <%# The signed-in player's own line beside the league tabs: picture, name and place in the standings,
-    and under them wins-losses-draws and the win rate. Locals: me (their participant, with results loaded), rank, players. %>
+    and under them wins-losses-draws and the win rate, in white (owner, 2026-12-06). Locals: me (their participant, with results loaded), rank, players. %>
 <% user = me.player.user %>
 <% rate = me.win_rate %>
 <span class="flex flex-col items-end gap-0.5 text-[12.5px]" data-league-me>
@@ -15,10 +15,10 @@
     <% end %>
   </span>
   <span class="flex items-center gap-2">
-    <span class="tabular text-muted" data-league-record title="<%= t("leagues.me.record_title") %>">
+    <span class="tabular text-ink" data-league-record title="<%= t("leagues.me.record_title") %>">
       <%= t("leagues.me.record", wins: me.number_of_wins, losses: me.number_of_losses, draws: me.number_of_draws) %>
     </span>
-    <span class="text-muted">
+    <span class="text-ink" data-league-win-label>
       <%= t("leagues.me.win_rate") %>
       <span class="tabular font-display font-semibold text-accent" data-league-win-rate><%= rate ? number_to_percentage(rate * 100, precision: 0) : "–" %></span>
     </span>

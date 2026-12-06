@@ -1,0 +1,47 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# Owner, 2026-12-06: on a computer the league's short notes were grey and hard to read; they are white now: Tables
+# ("Tables cannot be opened right now"), My round ("You are not at a table right now"), Games and Feed ("No game has
+# finished yet"), and the viewer's W-L-D and win rate under their name and place.
+class LeagueNotesWhiteTest < ApplicationSystemTestCase
+  WHITE = 650
+
+  setup do
+    @league = LeagueBuilder.build(players: 4, organizer: users(:organizer_user).event_organizer)
+    participant = @league.event_participants.order(:created_at).first
+    @user = User.create!(name: participant.name, email_address: "liga-white-#{SecureRandom.hex(4)}@example.com",
+                         password: "password123", confirmed_at: Time.current)
+    participant.update!(player: @user.player)
+    sign_in_as(@user)
+  end
+
+  test "the notes of My round, Games and Feed and the viewer's record are white" do
+    visit league_path(@league, tab: "mine")
+    assert_white "[data-no-table] p"
+    assert_white "[data-league-record]"
+    assert_white "[data-league-win-label]"
+
+    visit league_path(@league, tab: "played")
+    assert_white "[data-none-played]"
+
+    visit league_path(@league, tab: "feed")
+    assert_white "[data-none-played]"
+  end
+
+  test "the Tables note says white when tables cannot be opened" do
+    @league.update_column(:state, League.states.fetch("registration_closed")) # rubocop:disable Rails/SkipsModelValidations
+    visit league_path(@league, tab: "tables")
+    assert_white "[data-tables-closed]"
+  end
+
+  private
+
+  def assert_white(selector)
+    assert_selector selector
+    ink = page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).color.match(/\\d+/g)" \
+                               ".slice(0, 3).map(Number).reduce((a, b) => a + b)")
+    assert_operator ink, :>=, WHITE, "#{selector} is white"
+  end
+end

@@ -14,7 +14,7 @@
     </div>
   <% else %>
     <% unless league.tables_open? %>
-      <p class="card px-4 py-4 text-[13px] text-muted" data-tables-closed><%= t("leagues.tables.closed_#{league.play? ? "date" : "state"}") %></p>
+      <p class="card px-4 py-4 text-[13px] text-ink" data-tables-closed><%= t("leagues.tables.closed_#{league.play? ? "date" : "state"}") %></p>
     <% end %>
     <% unless @participant&.enrolled? %>
       <div data-tables-visitor><%= render "leagues/registration", league: league, registration: @registration %></div>
