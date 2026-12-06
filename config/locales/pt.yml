@@ -504,6 +504,7 @@ pt:
         other: "Só estes %{count} jogadores a recebem."
       none_found: "Nenhum jogador com esse nome no roster."
       remove: "Tirar %{name}"
+      sending: "A enviar…"
       send_some:
         one: "Enviar a 1 jogador"
         other: "Enviar a %{count} jogadores"

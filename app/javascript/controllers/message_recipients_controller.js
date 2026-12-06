@@ -52,6 +52,15 @@ export default class extends Controller {
     this.refresh()
   }
 
+  // The message went (the answer comes as a turbo stream, the page stays): close the dialog and empty it for the next.
+  sent({ detail: { success }, target: form }) {
+    if (!success) return
+    form.reset()
+    this.chosenTarget.replaceChildren()
+    this.refresh()
+    this.element.querySelector("dialog")?.close()
+  }
+
   refresh() {
     const count = this.chosenTarget.children.length
     const pick = (all, one, other) => (count === 0 ? all : count === 1 ? one : other.replace("{n}", count))

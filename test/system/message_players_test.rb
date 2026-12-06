@@ -60,4 +60,38 @@ class MessagePlayersTest < ApplicationSystemTestCase
     assert_text I18n.t("flash.notice.event_message_sent", count: 1)
     assert_equal [late.last.player.user_id], Notification.where(kind: "event_message").pluck(:user_id)
   end
+
+  # Owner, 2026-12-06 (staging): sending seemed to freeze the page, which waited with no sign and then loaded again.
+  test "sending answers in place: the dialog closes, the notice shows and the page is not loaded again" do
+    visit organizer_tournament_event_participants_path(@tournament, layout: "application")
+    execute_script("window.samePage = true")
+    find("[data-message-open]").click
+    within("[data-message-dialog]") do
+      assert_equal I18n.t("organizer.messages.sending"), find("[data-message-send]")["data-turbo-submits-with"]
+      find("textarea").fill_in with: "Round 2 starts in five minutes."
+      find("[data-message-send]").click
+    end
+    assert_text I18n.t("flash.notice.event_message_sent", count: 4)
+    assert_no_selector "[data-message-dialog][open]"
+    assert evaluate_script("window.samePage === true"), "the page was loaded again"
+    find("[data-message-open]").click
+    assert_equal "", find("[data-message-dialog] textarea").value
+  end
+
+  # Owner, 2026-12-06 (iPhone on staging): after a send the page stayed frozen until a reload. A modal <dialog> taken
+  # off the page while open (Turbo swapping the body) can leave an iPhone's page inert, so it closes first.
+  test "a dialog still open closes before Turbo swaps the page" do
+    visit organizer_tournament_event_participants_path(@tournament, layout: "application")
+    find("[data-message-open]").click
+    assert_selector "[data-message-dialog][open]"
+    execute_script(<<~JS)
+      const dialog = document.querySelector("[data-message-dialog]")
+      document.addEventListener("turbo:before-render", () => { window.openAtSwap = dialog.open }, { once: true })
+      document.addEventListener("turbo:load", () => { document.documentElement.dataset.swapped = "1" }, { once: true })
+      Turbo.visit(location.href)
+    JS
+    assert_selector "html[data-swapped]"
+    assert evaluate_script("window.openAtSwap === false"), "the open dialog was swapped out without being closed"
+    assert_no_selector "dialog[open]"
+  end
 end

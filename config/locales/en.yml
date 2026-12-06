@@ -504,6 +504,7 @@ en:
         other: "Only these %{count} players get it."
       none_found: "No player with that name in the roster."
       remove: "Remove %{name}"
+      sending: "Sending…"
       send_some:
         one: "Send to 1 player"
         other: "Send to %{count} players"
