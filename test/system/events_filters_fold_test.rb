@@ -115,7 +115,8 @@ class EventsFiltersFoldTest < ApplicationSystemTestCase
         const rect = panel.getBoundingClientRect();
         return { position: getComputedStyle(panel).position, right: Math.round(rect.right), top: Math.round(rect.top),
                  bottom: Math.round(rect.bottom), width: Math.round(rect.width),
-                 screen: window.innerWidth, height: window.innerHeight };
+                 // The page's own width and height: a visible scrollbar (Linux CI) is not part of it.
+                 screen: document.documentElement.clientWidth, height: document.documentElement.clientHeight };
       })()
     JS
   end
