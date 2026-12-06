@@ -1,10 +1,12 @@
 <%# One field of shared/filter_bar: [name, type, options, selected, label]; kept = the bar's own params. %>
+<%# A search box shows only "Search" (the longer hint was cut off on a phone; owner, 2026-12-06); the hint in options
+    stays its accessible name. %>
 <% name, type, options, selected, label = field %>
 <% case type %>
 <% when :search %>
   <label class="flex flex-1 min-w-[200px] items-center gap-2 h-9 px-2.5 rounded-md border border-line-strong bg-ground text-muted">
     <svg aria-hidden="true" class="size-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <%= search_field_tag name, selected, id: nil, placeholder: options, "aria-label": options,
+    <%= search_field_tag name, selected, id: nil, placeholder: t("filters.search"), "aria-label": options,
                          class: "flex-1 min-w-0 border-0 bg-transparent p-0 text-[13px] text-ink placeholder:text-muted focus:ring-0" %>
   </label>
 <% when :segment %>
