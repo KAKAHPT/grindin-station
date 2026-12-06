@@ -7,6 +7,8 @@
 <%# The player search sits above the standings card, at its right (owner, 2026-12-05); full width on a phone. %>
 <% query = local_assigns[:query].to_s %>
 <% preload_standings_avatars(standings) %>
+<%# One decimal only when a rate on the page needs it; a full 100 is always "100%" (owner, 2026-12-06). %>
+<% decimals = rates_need_decimals?(standings.flat_map { |participant| [participant.win_rate, participant.league_opponents_win_rate] }) %>
 <div class="col-span-full mx-auto flex w-full min-w-0 max-w-6xl justify-end">
   <div class="w-full sm:w-80 [&_form]:my-0" data-standings-search>
     <%= render "shared/filter_bar", url: request.path, hidden: { tab: "standings", locale: params[:locale] }.compact_blank,
@@ -55,8 +57,8 @@
                 </div>
               </td>
               <td class="r font-mono font-bold whitespace-nowrap" data-league-score><%= number_with_precision(participant.league_score, precision: 0, delimiter: " ") %></td>
-              <td class="r" data-league-win-rate><%= (rate = participant.win_rate) ? number_to_percentage(rate * 100, precision: 1) : "–" %></td>
-              <td class="r hidden sm:table-cell" data-league-opponents-win-rate><%= opponents ? number_to_percentage(opponents * 100, precision: 1) : "–" %></td>
+              <td class="r" data-league-win-rate><%= win_rate_label(participant.win_rate, decimals: decimals) %></td>
+              <td class="r hidden sm:table-cell" data-league-opponents-win-rate><%= win_rate_label(opponents, decimals: decimals) %></td>
               <td class="r hidden sm:table-cell <%= "text-muted" if short %>" data-league-games><%= participant.league_games %><% if short %>*<% end %></td>
               <td class="r hidden sm:table-cell"><%= participant.number_of_wins %></td>
               <td class="r hidden sm:table-cell"><%= participant.number_of_draws %></td>
@@ -82,7 +84,7 @@
                   </div>
                   <div>
                     <div class="<%= k %>"><%= t("leagues.standings.opponents_win_rate") %></div>
-                    <div class="<%= val %>"><%= opponents ? number_to_percentage(opponents * 100, precision: 1) : "–" %></div>
+                    <div class="<%= val %>"><%= win_rate_label(opponents, decimals: decimals) %></div>
                   </div>
                   <div>
                     <div class="<%= k %>"><%= t("standings.columns.wld") %></div>

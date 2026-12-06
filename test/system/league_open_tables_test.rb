@@ -46,7 +46,7 @@ class LeagueOpenTablesTest < ApplicationSystemTestCase
 
       find("[data-tabs-drawer-open]").click # on a phone the tabs are a menu from the left
       within(".tabs-drawer") { click_link I18n.t("leagues.tabs.standings") }
-      assert_selector "[data-league-row='#{@players[0].id}'] [data-league-win-rate]", text: "100.0%"
+      assert_selector "[data-league-row='#{@players[0].id}'] [data-league-win-rate]", text: /\A100%\z/
       assert_selector "[data-league-me]", text: "1"
       assert_fits_the_phone
     end

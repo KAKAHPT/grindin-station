@@ -1,6 +1,7 @@
 <% pad = local_assigns.fetch(:pad, "px-3") %>
 <% you = local_assigns[:me_id].present? && event_participant.id == me_id %>
 <% details = local_assigns[:details] %>
+<% decimals = local_assigns.fetch(:decimals, true) %>
 <% detail_id = dom_id(event_participant, :standing_detail) %>
 <tr
   id="<%= dom_id(event_participant) %>"
@@ -50,14 +51,14 @@
   <% columns = event_participant.standing_columns %>
   <td class="<%= pad %> py-0.5 tabular text-right font-display text-[14px] font-semibold text-ink"><%= columns[:points] %></td>
   <% if event_participant.event.one_v_one? %>
-    <td class="<%= pad %> py-0.5 tabular text-right"><%= rate_label(columns[:omw]) %></td>
-    <td class="<%= local_assigns[:wide_only] %> <%= pad %> py-0.5 tabular text-right"><%= rate_label(columns[:gw]) %></td>
-    <td class="<%= local_assigns[:wide_only] %> <%= pad %> py-0.5 tabular text-right"><%= rate_label(columns[:ogw]) %></td>
-    <td class="<%= pad %> py-0.5 tabular text-right"><%= win_rate_label(event_participant.win_rate) %></td>
+    <td class="<%= pad %> py-0.5 tabular text-right"><%= rate_label(columns[:omw], decimals: decimals) %></td>
+    <td class="<%= local_assigns[:wide_only] %> <%= pad %> py-0.5 tabular text-right"><%= rate_label(columns[:gw], decimals: decimals) %></td>
+    <td class="<%= local_assigns[:wide_only] %> <%= pad %> py-0.5 tabular text-right"><%= rate_label(columns[:ogw], decimals: decimals) %></td>
+    <td class="<%= pad %> py-0.5 tabular text-right"><%= win_rate_label(event_participant.win_rate, decimals: decimals) %></td>
   <% else %>
-    <td class="<%= pad %> py-0.5 tabular text-right"><%= win_rate_label(event_participant.win_rate) %></td>
+    <td class="<%= pad %> py-0.5 tabular text-right"><%= win_rate_label(event_participant.win_rate, decimals: decimals) %></td>
     <td class="<%= local_assigns[:wide_only] if details %> <%= pad %> py-0.5 tabular text-right">
-      <%= number_to_percentage(columns[:owr] * 100, precision: 1) %>
+      <%= rate_label(columns[:owr], decimals: decimals) %>
     </td>
     <% if local_assigns[:show_beaten] %>
       <td class="<%= local_assigns[:wide_only] %> <%= pad %> py-0.5 tabular text-right"><%= columns[:beaten] %></td>
@@ -108,7 +109,7 @@
       <div class="flex flex-wrap gap-x-8 gap-y-2 px-4 py-2.5">
         <div>
           <div class="<%= k %>"><%= t("standings.columns.owr") %></div>
-          <div class="<%= val %>"><%= number_to_percentage(columns[:owr] * 100, precision: 1) %></div>
+          <div class="<%= val %>"><%= rate_label(columns[:owr], decimals: decimals) %></div>
         </div>
         <div>
           <div class="<%= k %>"><%= t("standings.columns.wld") %></div>

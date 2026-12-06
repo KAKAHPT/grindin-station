@@ -4,7 +4,8 @@ require "application_system_test_case"
 
 # League page: the pods and the standings look like a tournament's (owner, 2026-12-06; the pods had light grey rows
 # since 2026-12-05): grey card, two light stripes, white writing, plain seat numbers, the player's picture or initial
-# in the standings, rates with one decimal. The player search sits above the standings card, at its right.
+# in the standings, rates as the tournament's (a decimal only when needed, never on 100).
+# The player search sits above the standings card, at its right.
 class LeaguePageLookTest < ApplicationSystemTestCase
   include SeenColour
 
@@ -49,7 +50,7 @@ class LeaguePageLookTest < ApplicationSystemTestCase
     assert_equal "rgba(0, 0, 0, 0)", page.evaluate_script(seat), "the seat number has no square"
   end
 
-  test "the standings show each player's picture or initial, no title of their own and rates with one decimal" do
+  test "the standings show each player's picture or initial, no title of their own and a full 100 without a decimal" do
     Results::Apply.call(pod: @league.league_tables.first.pod, type: "Win", winner: @players[0],
                         by: users(:organizer_user))
     visit league_path(@league, tab: "standings")
@@ -57,7 +58,7 @@ class LeaguePageLookTest < ApplicationSystemTestCase
     assert_selector "[data-league-standings] tbody tr [data-standings-initial], " \
                     "[data-league-standings] tbody tr [data-standings-avatar]", minimum: 2
     assert_no_selector "[data-league-standings] > .card-title"
-    assert_selector "[data-league-row='#{@players[0].id}'] [data-league-win-rate]", text: "100.0%"
+    assert_selector "[data-league-row='#{@players[0].id}'] [data-league-win-rate]", text: /\A100%\z/
   end
 
   # Owner, 2026-12-06: as in a tournament's standings, a phone shows place, player, score and win rate; the rest

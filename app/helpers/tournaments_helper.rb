@@ -177,8 +177,8 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
   end
 
   # "66.7%", or "–" before the player has a real game.
-  def win_rate_label(rate)
-    rate.nil? ? "–" : number_to_percentage(rate * 100, precision: 1)
+  def win_rate_label(rate, decimals: true)
+    rate.nil? ? "–" : rate_label(rate, decimals: decimals)
   end
 
   # True when anyone in the list sat in seat 5 of a swiss pod.
@@ -187,8 +187,17 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
   end
 
   # A 1v1 rate (OMW, GW, OGW) as "66.7%".
-  def rate_label(rate)
-    number_to_percentage(rate * 100, precision: 1)
+  # A rate as a percentage (owner, 2026-12-06): a full 100 is always "100%", never "100.0%"; the others show one
+  # decimal, or none when decimals is false (a table where no rate needs one, see rates_need_decimals?).
+  def rate_label(rate, decimals: true)
+    percent = (rate * 100).round(1)
+    number_to_percentage(percent, precision: decimals && percent != 100 ? 1 : 0)
+  end
+
+  # True when any of the rates (nil ones aside) is not a whole percentage once rounded to one decimal: then the whole
+  # table shows the decimal, so the figures line up (20.0% beside 22.1%).
+  def rates_need_decimals?(rates)
+    rates.compact.any? { |rate| (rate * 100).round(1) % 1 != 0 }
   end
 
   def number_to_currency_options(currency)
