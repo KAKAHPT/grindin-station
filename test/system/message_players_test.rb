@@ -39,4 +39,25 @@ class MessagePlayersTest < ApplicationSystemTestCase
     assert_text I18n.t("flash.notice.event_message_sent", count: 4)
     assert_equal ["Parking closes at 20:00, move your cars."], EventMessage.pluck(:body)
   end
+
+  test "typing a name lists the roster's players and the message goes only to the chosen ones" do
+    late = @tournament.event_participants.first(2)
+    visit organizer_tournament_event_participants_path(@tournament, layout: "application")
+    find("[data-message-open]").click
+    within("[data-message-dialog]") do
+      assert_no_selector "[data-message-option]", visible: :visible
+      late.each do |participant|
+        find("[data-message-search]").fill_in with: participant.player.name.first(6)
+        find("[data-message-option][data-id='#{participant.id}']").click
+      end
+      assert_selector "[data-message-chosen]", count: 2
+      assert_equal I18n.t("organizer.messages.send_some.other", count: 2), find("[data-message-send]").value
+      first("[data-message-chosen] button").click
+      assert_equal I18n.t("organizer.messages.send_some.one"), find("[data-message-send]").value
+      find("textarea").fill_in with: "You are late: table 2 is waiting."
+      find("[data-message-send]").click
+    end
+    assert_text I18n.t("flash.notice.event_message_sent", count: 1)
+    assert_equal [late.last.player.user_id], Notification.where(kind: "event_message").pluck(:user_id)
+  end
 end

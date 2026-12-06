@@ -45,5 +45,18 @@ module EventMessages
         @event.event_messages.destroy_all
       end
     end
+    test "with chosen players only they get it; players of another event or dropped ones never do" do
+      first, second, dropped, = @event.event_participants.to_a
+      dropped.update_columns(dropped: true) # rubocop:disable Rails/SkipsModelValidations
+      outsider = TournamentBuilder.build(players: 4,
+                                         organizer: event_organizers(:standard_organizer)).event_participants.first
+
+      sent = Send.call(event: @event, sender: @sender, body: "Table 3 is waiting for you",
+                       to: [first.id, second.id, dropped.id, outsider.id])
+
+      assert_equal 2, sent.recipients
+      assert_equal [first, second].map { |participant| participant.player.user_id }.sort,
+                   Notification.where(subject: sent.message).pluck(:user_id).sort
+    end
   end
 end

@@ -489,7 +489,7 @@ pt:
   organizer:
     messages:
       button: "Mensagem aos jogadores"
-      title: "Mensagem para todos os jogadores"
+      title: "Mensagem aos jogadores"
       lead:
         one: "1 jogador com conta recebe-a no sino."
         other: "%{count} jogadores com conta recebem-na no sino."
@@ -497,6 +497,16 @@ pt:
       write_label: "Escreve a tua mensagem"
       write_placeholder: "Escreve aqui o que os jogadores devem ler…"
       write_hint: "As tuas palavras, até %{count} caracteres."
+      to_label: "Quem recebe"
+      search_placeholder: "Só alguns? Escreve o nome de um jogador…"
+      some_lead:
+        one: "Só este jogador a recebe."
+        other: "Só estes %{count} jogadores a recebem."
+      none_found: "Nenhum jogador com esse nome no roster."
+      remove: "Tirar %{name}"
+      send_some:
+        one: "Enviar a 1 jogador"
+        other: "Enviar a %{count} jogadores"
       send: "Enviar a todos"
       cancel: "Cancelar"
       presets:

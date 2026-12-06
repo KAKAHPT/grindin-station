@@ -6184,6 +6184,24 @@ input[data-judge-search]::placeholder { color: #5b636c; opacity: 1; }
   background: linear-gradient(180deg, #7a828c, #6a727c);
 }
 
+/* The roster's players matching the typed name, and the chosen ones as light chips. */
+.card[data-message-dialog] .message-option {
+  background-color: rgb(255 255 255 / 0.07);
+}
+
+.card[data-message-dialog] .message-option:hover {
+  background-color: rgb(255 255 255 / 0.16);
+}
+
+.card[data-message-dialog] .message-chosen {
+  background-color: #eef0f2;
+  color: #2b3036;
+}
+
+.card[data-message-dialog] .message-chosen button:hover {
+  background-color: rgb(0 0 0 / 0.14);
+}
+
 /* The "later round already published" warning in the result dialog: a soft amber band on the lighter body. */
 .org-soft [data-later-round-warning] {
   border-color: rgb(251 191 36 / 0.55);

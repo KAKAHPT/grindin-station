@@ -1,9 +1,18 @@
 <%# Message players: a button that opens a dialog to send one message to every player of the event (each gets it on
     the bell). The organizer writes their own words in the box; the ready-made messages under it fill the box, where they can be
     changed (the hours) before sending. Shown to the
-    event's organizers and judges on the roster, the league's Players tab and the Judge Center. Local: event. %>
-<% recipients = event.event_participants.enrolled.joins(:player).where.not(players: { user_id: nil }).count %>
-<div data-controller="dialog message-presets" data-message-players>
+    event's organizers and judges on the roster, the league's Players tab and the Judge Center. The Who gets it
+    part lists the roster's players as the organizer types a name; the chosen ones (chips) are the only ones to get
+    it, none chosen = everyone. Local: event. %>
+<% recipients = EventMessages::Send.reachable(event).includes(player: :user).sort_by { |participant| participant.player.name.downcase } %>
+<div data-controller="dialog message-presets message-recipients" data-message-players
+     data-message-recipients-all-lead-value="<%= t("organizer.messages.lead", count: recipients.size) %>"
+     data-message-recipients-one-lead-value="<%= t("organizer.messages.some_lead.one") %>"
+     data-message-recipients-other-lead-value="<%= t("organizer.messages.some_lead.other", count: "{n}") %>"
+     data-message-recipients-all-send-value="<%= t("organizer.messages.send") %>"
+     data-message-recipients-one-send-value="<%= t("organizer.messages.send_some.one") %>"
+     data-message-recipients-other-send-value="<%= t("organizer.messages.send_some.other", count: "{n}") %>"
+     data-message-recipients-remove-value="<%= t("organizer.messages.remove", name: "{name}") %>">
   <button type="button" data-action="dialog#open" data-message-open class="<%= button_classes(:secondary, size: :sm) %>">
     <%= icon("megaphone", class: "me-1.5 h-4 w-4") %><%= t("organizer.messages.button") %>
   </button>
@@ -11,7 +20,24 @@
           class="card m-auto w-[min(30rem,94vw)] overflow-clip p-0 text-ink backdrop:bg-black/60">
     <h3 class="card-title"><%= t("organizer.messages.title") %></h3>
     <%= form_with url: [:organizer, event, :messages], scope: :message, class: "grid gap-3.5 p-4" do |f| %>
-      <p class="text-[12.5px] text-muted" data-message-recipients><%= t("organizer.messages.lead", count: recipients) %></p>
+      <div>
+        <div class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted"><%= t("organizer.messages.to_label") %></div>
+        <p class="mt-1 text-[12.5px] text-ink" data-message-recipients data-message-recipients-target="lead"><%= t("organizer.messages.lead", count: recipients.size) %></p>
+        <div class="mt-1.5 flex flex-wrap gap-1.5 empty:hidden" data-message-recipients-target="chosen"></div>
+        <%# Not a form field (no name): it only filters the roster's players below; the chosen ones are hidden fields. %>
+        <input type="text" autocomplete="off" class="field-input mt-1.5" data-message-search
+               placeholder="<%= t("organizer.messages.search_placeholder") %>" aria-label="<%= t("organizer.messages.search_placeholder") %>"
+               data-message-recipients-target="search"
+               data-action="input->message-recipients#filter keydown.enter->message-recipients#first">
+        <div class="mt-1 grid max-h-40 gap-0.5 overflow-y-auto" data-message-options>
+          <% recipients.each do |participant| %>
+            <button type="button" hidden data-message-option data-message-recipients-target="option" data-action="message-recipients#choose"
+                    data-id="<%= participant.id %>" data-name="<%= participant.player.name %>"
+                    class="message-option rounded-md px-2.5 py-1.5 text-start text-[13px] font-semibold text-ink"><%= participant.player.name %></button>
+          <% end %>
+          <p hidden class="px-1 py-1 text-[12.5px] text-muted" data-message-recipients-target="none"><%= t("organizer.messages.none_found") %></p>
+        </div>
+      </div>
       <label class="field">
         <%= t("organizer.messages.write_label") %>
         <%= f.text_area :body, rows: 4, maxlength: EventMessage::MAX_LENGTH, required: true, class: "field-input", id: nil,
@@ -30,7 +56,7 @@
       </div>
       <div class="flex justify-end gap-2">
         <button type="button" class="<%= button_classes(:ghost, size: :sm) %>" data-action="dialog#close"><%= t("organizer.messages.cancel") %></button>
-        <%= f.submit t("organizer.messages.send"), class: button_classes(:primary, size: :sm), data: { message_send: true } %>
+        <%= f.submit t("organizer.messages.send"), class: button_classes(:primary, size: :sm), data: { message_send: true, message_recipients_target: "send" } %>
       </div>
     <% end %>
   </dialog>

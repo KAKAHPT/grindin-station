@@ -489,7 +489,7 @@ en:
   organizer:
     messages:
       button: "Message players"
-      title: "Message to all players"
+      title: "Message to the players"
       lead:
         one: "1 player with an account gets it on the bell."
         other: "%{count} players with an account get it on the bell."
@@ -497,6 +497,16 @@ en:
       write_label: "Write your message"
       write_placeholder: "Write here what the players should read…"
       write_hint: "Your own words, up to %{count} characters."
+      to_label: "Who gets it"
+      search_placeholder: "Only some? Type a player's name…"
+      some_lead:
+        one: "Only this player gets it."
+        other: "Only these %{count} players get it."
+      none_found: "No player with that name in the roster."
+      remove: "Remove %{name}"
+      send_some:
+        one: "Send to 1 player"
+        other: "Send to %{count} players"
       send: "Send to all"
       cancel: "Cancel"
       presets:
