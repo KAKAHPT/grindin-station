@@ -1,8 +1,10 @@
 <%# The featured strip on /events: small boxes in one wrapping row (cover thumbnail, name, date and city, state); on a
-    phone one box at a time in a row that swipes sideways and moves on by itself every 10 seconds (autoslide).
-    Locals: events, enrolled (counts by event id). %>
+    phone one box at a time in a row that swipes sideways and moves on by itself every 10 seconds (autoslide). On a
+    computer the boxes turn over one after the other every 3 seconds to their back (date and time, city, format and
+    structure, players registered, View event) and back again; a box under the mouse stays turned (feat_flip,
+    owner's option B of four, 2026-12-06). Locals: events, enrolled (counts by event id). %>
 <% if events.any? %>
-  <section class="col-span-full mt-4" data-featured-strip data-controller="autoslide" data-autoslide-interval-value="10000">
+  <section class="col-span-full mt-4" data-featured-strip data-controller="autoslide feat-flip" data-autoslide-interval-value="10000">
     <%# The title in white, after its star (owner, 2026-12-05). %>
     <h2 class="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink">
       <%= section_icon(:featured, small: true) %><%= t("events.featured") %>
@@ -12,13 +14,26 @@
         <article class="card lp-feat-mini" data-featured-event="<%= event.slug %>">
           <%# The event's banner, faint behind the box, for a touch of colour (owner, 2026-12-05). %>
           <span class="lp-feat-art" data-feat-art aria-hidden="true" style="background-image: url('<%= ticket_banner(event) %>')"></span>
-          <img src="<%= ticket_banner(event, size: 160) %>" alt="" class="size-14 shrink-0 rounded-md object-cover" loading="lazy">
-          <div class="min-w-0">
-            <h3 class="truncate text-[13px] font-semibold text-ink"><%= link_to event.name, ticket_href(event), class: "hover:underline" %></h3>
-            <p class="truncate text-xs text-muted">
-              <%= safe_join([event_date(event, "%d %b %Y"), ticket_city(event)].compact, " · ") %>
+          <div class="contents" data-feat-front>
+            <img src="<%= ticket_banner(event, size: 160) %>" alt="" class="size-14 shrink-0 rounded-md object-cover" loading="lazy">
+            <div class="min-w-0">
+              <h3 class="truncate text-[13px] font-semibold text-ink"><%= link_to event.name, ticket_href(event), class: "hover:underline" %></h3>
+              <p class="truncate text-xs text-muted">
+                <%= safe_join([event_date(event, "%d %b %Y"), ticket_city(event)].compact, " · ") %>
+              </p>
+              <%= ticket_state_line(event, event.sold_out?(enrolled.fetch(event.id, 0))) %>
+            </div>
+          </div>
+          <%# The back, shown by feat_flip on a computer. %>
+          <div class="lp-feat-back" data-feat-back hidden inert>
+            <p class="truncate text-[12.5px] font-semibold text-ink">
+              <%= safe_join([event_date(event, t("play.events.time_format")), ticket_city(event)].compact, " · ") %>
             </p>
-            <%= ticket_state_line(event, event.sold_out?(enrolled.fetch(event.id, 0))) %>
+            <p class="truncate text-[11.5px] text-muted"><%= safe_join([play_label(event.play), *ticket_structure(event)].compact, " · ") %></p>
+            <p class="flex items-center justify-between gap-2 text-[11px] text-muted">
+              <span class="inline-flex min-w-0 gap-1 truncate"><%= ticket_enrolled(event, enrolled.fetch(event.id, 0)) %></span>
+              <%= link_to t("landing.upcoming.view"), ticket_href(event), class: "lp-feat-view" %>
+            </p>
           </div>
         </article>
       <% end %>

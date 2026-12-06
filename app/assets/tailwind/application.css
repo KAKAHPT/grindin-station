@@ -6337,3 +6337,68 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
   right: -8px;
   box-shadow: 0 0 0 2px #1b1e22, 0 2px 4px rgb(0 0 0 / 0.6);
 }
+
+/* Featured boxes on a computer turn over one after the other (feat_flip_controller, owner's option B of four,
+   2026-12-06): a quarter turn to the edge, the faces swapped, a quarter turn back to flat. The back covers the box
+   over a darker veil of the event's banner; the front keeps its place underneath so the box keeps its size. */
+.lp-feat-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 12px;
+  background: rgb(47 52 59 / 0.78);
+}
+
+.lp-feat-view {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #59626d;
+  color: #fff;
+  font-weight: 600;
+}
+
+.lp-feat-view:hover {
+  background: #6a737e;
+}
+
+.lp-feat-out {
+  animation: lp-feat-out 220ms ease-in forwards;
+}
+
+.lp-feat-in {
+  animation: lp-feat-in 260ms ease-out;
+}
+
+@keyframes lp-feat-out {
+  to { transform: perspective(700px) rotateY(90deg); }
+}
+
+@keyframes lp-feat-in {
+  from { transform: perspective(700px) rotateY(-90deg); }
+  to { transform: none; }
+}
+
+/* The Upcoming · Past switch sits in the list banner's bottom-right corner, on computers and phones (owner,
+   2026-12-06); on a phone the text keeps room under it so the switch never covers the lead. */
+.evb-seg {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 1;
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .evb:has(.evb-seg) .evb-in {
+    padding-bottom: 56px;
+  }
+
+  .evb-seg {
+    right: 12px;
+    bottom: 12px;
+  }
+}

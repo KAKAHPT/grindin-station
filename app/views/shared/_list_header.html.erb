@@ -1,5 +1,5 @@
 <%# Head of an event list (/events, /tournaments, /leagues, /my-events): a banner with the title, the lead and,
-    when path is given, the Upcoming · Past switch; behind them, on the right, a leaning, out-of-focus colour mosaic of
+    when path is given, the Upcoming · Past switch in the bottom-right corner; behind them, on the right, a leaning, out-of-focus colour mosaic of
     the 48 commander arts, each one once. Locals: title, lead; optional path (a lambda taking the filter, nil or
     "past") with past (bool). %>
 <header class="evb col-span-full" data-list-header>
@@ -11,11 +11,12 @@
   <div class="evb-in">
     <h1><%= title %></h1>
     <p class="evb-lead"><%= lead %></p>
-    <% if (path = local_assigns[:path]) %>
-      <span class="seg evb-seg" data-list-filter>
-        <%= link_to t("lists.upcoming"), path.(nil), class: ("seg-on" unless past), "aria-current": ("page" unless past) %>
-        <%= link_to t("lists.past"), path.("past"), class: ("seg-on" if past), "aria-current": ("page" if past) %>
-      </span>
-    <% end %>
   </div>
+  <%# The switch sits in the banner's bottom-right corner, on computers and phones (owner, 2026-12-06). %>
+  <% if (path = local_assigns[:path]) %>
+    <span class="seg evb-seg" data-list-filter>
+      <%= link_to t("lists.upcoming"), path.(nil), class: ("seg-on" unless past), "aria-current": ("page" unless past) %>
+      <%= link_to t("lists.past"), path.("past"), class: ("seg-on" if past), "aria-current": ("page" if past) %>
+    </span>
+  <% end %>
 </header>
