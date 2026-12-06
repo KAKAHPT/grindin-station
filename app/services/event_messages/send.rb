@@ -12,11 +12,20 @@ module EventMessages
         message = event.event_messages.create!(user: sender, body: body)
         players = reachable(event)
         players = players.where(id: to) if to.present?
-        user_ids = players.pluck("players.user_id")
-        notifications = Notify.create_for(user_ids, kind: "event_message", subject: message)
-        Audit.record("event_message_sent", actor: sender, event: event, recipients: notifications.size)
-        Sent.new(message: message, recipients: notifications.size)
+        user_ids = players.pluck("players.user_id").uniq
+        notify(user_ids, message)
+        Audit.record("event_message_sent", actor: sender, event: event, recipients: user_ids.size)
+        Sent.new(message: message, recipients: user_ids.size)
       end
+    end
+
+    # One insert for everybody (a big event has hundreds of players), not one per player.
+    def self.notify(user_ids, message)
+      return if user_ids.empty?
+
+      Notification.insert_all(user_ids.map do |user_id| # rubocop:disable Rails/SkipsModelValidations
+        { user_id: user_id, kind: "event_message", subject_type: "EventMessage", subject_id: message.id }
+      end)
     end
 
     # The players a message can reach: enrolled, with an account.
