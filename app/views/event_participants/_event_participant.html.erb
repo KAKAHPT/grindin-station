@@ -29,7 +29,7 @@
       <% if user&.avatar&.attached? %>
         <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 20, height: 20, data: { standings_avatar: true }, class: "inline-block shrink-0 me-1.5 size-5 rounded-full object-cover border border-line-strong" %>
       <% else %>
-        <span aria-hidden="true" class="inline-block shrink-0 me-1.5 size-5"></span>
+        <span aria-hidden="true" data-standings-initial class="inline-flex shrink-0 me-1.5 size-5 items-center justify-center rounded-full border border-line-strong bg-white/10 text-[10px] font-semibold leading-none text-muted"><%= event_participant.name.first.upcase %></span>
       <% end %>
     <% end %>
     <span class="min-w-0 truncate"><% if local_assigns[:path_dialog] %><%= link_to truncate(event_participant.name), play_standing_player_path(event_participant.event.slug, event_participant, locale: params[:locale]), data: { turbo_frame: "player_path", player_path: true }, class: "hover:underline underline-offset-[3px]" %><% else %><%= profile_link(event_participant.player.user, truncate(event_participant.name)) %><% end %></span>

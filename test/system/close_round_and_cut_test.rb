@@ -91,11 +91,23 @@ class CloseRoundAndCutTest < ApplicationSystemTestCase
 
     mark_winner(first, seat: 1)
     shown_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    sleep 3
+    sleep 1.2
     mark_winner(second, seat: 1)
 
-    sleep [shown_at + 5.5 - Process.clock_gettime(Process::CLOCK_MONOTONIC), 0].max # past the first notice's time
+    sleep [shown_at + 2.3 - Process.clock_gettime(Process::CLOCK_MONOTONIC), 0].max # past the first notice's time
     assert_selector "#flash-notice", text: I18n.t("flash.notice.result_submitted"), wait: 0
+  end
+
+  # Owner, 2026-12-06: "Result submitted successfully" stayed five seconds over the tables (and each new result
+  # started the five seconds again). A notice leaves after about two seconds.
+  test "the result notice leaves after about two seconds" do
+    sign_in_as(users(:organizer_user))
+    visit organizer_tournament_round_path(@tournament, @round)
+
+    mark_winner(@round.pods.order(:number).first, seat: 1)
+    assert_selector "#flash-notice[data-flash-after-value='2000']"
+    sleep 3
+    assert_no_selector "#flash-notice", wait: 0
   end
 
   private

@@ -1302,6 +1302,8 @@ en:
     pagination:
       previous: "Previous"
       next: "Next"
+      first_page: "First page"
+      last_page: "Last page"
   flash:
     notice:
       circuit_requested: "Request sent to %{circuit}: the event joins once its organizer approves."

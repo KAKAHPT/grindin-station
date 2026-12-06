@@ -17,6 +17,13 @@ export default class extends Controller {
     requestAnimationFrame(() => requestAnimationFrame(() => this.panelTarget.removeAttribute("data-instant")))
   }
 
+  // The page as the server sends it has the filters closed: a morph leaves the open marks as they are here, so open
+  // filters do not close and reopen (owner, 2026-12-06).
+  keep(event) {
+    const marked = [this.panelTarget, this.buttonTarget, this.hasShadeTarget && this.shadeTarget].includes(event.target)
+    if (marked && ["data-open", "aria-expanded", "data-instant"].includes(event.detail.attributeName)) event.preventDefault()
+  }
+
   toggle() {
     this.set(!this.panelTarget.hasAttribute("data-open"))
   }

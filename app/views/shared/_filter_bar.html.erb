@@ -11,11 +11,8 @@
 <% kept = params.permit(*fields.map { |field| field.first.to_s }).to_h.merge(hidden.stringify_keys).compact_blank %>
 <%= form_with url: url, method: :get, local: true,
               data: { turbo_frame: "_top", filter_bar: true, controller: ("filter-fold" if fold), filter_fold: (true if fold),
-                      action: ("keydown.esc@window->filter-fold#close turbo:morph@document->filter-fold#restore" if fold) },
+                      action: ("keydown.esc@window->filter-fold#close turbo:morph@document->filter-fold#restore turbo:before-morph-attribute->filter-fold#keep" if fold) },
               class: "flex flex-wrap items-center gap-2 my-3.5" do %>
-  <% hidden.each do |name, value| %>
-    <%= hidden_field_tag name, value, id: nil %>
-  <% end %>
   <% if fold %>
     <% searches, others = fields.partition { |field| field[1] == :search } %>
     <% searches.each do |field| %><%= render "shared/filter_field", field:, kept: %><% end %>
@@ -38,4 +35,10 @@
   <% end %>
   <button type="submit" class="sr-only"><%= t("filters.apply") %></button>
   <% unless fold %><span class="ml-auto text-xs text-muted" data-filter-count><%= count %></span><% end %>
+  <%# Last in the form: a refresh in place (morph) that adds or drops one (Past adds "filter") leaves the fields
+      before it alone. As the first children they shifted every sibling by one, and the morph rebuilt the Filters
+      button out of the hidden submit button, which flashed light on a phone (owner, 2026-12-06). %>
+  <% hidden.each do |name, value| %>
+    <%= hidden_field_tag name, value, id: nil %>
+  <% end %>
 <% end %>

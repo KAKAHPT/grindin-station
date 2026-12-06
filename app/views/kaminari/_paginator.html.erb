@@ -10,13 +10,15 @@
 
 <%= paginator.render do -%>
   <nav
-    class="pagination flex col-span-full"
+    class="pagination flex gap-1.5 col-span-full"
     role="navigation"
     aria-label="Pager"
   >
+    <%= first_page_tag unless current_page.first? %>
     <%= prev_page_tag unless current_page.first? %>
     <% unless current_page.out_of_range? %>
       <%= next_page_tag unless current_page.last? %>
+      <%= last_page_tag unless current_page.last? %>
     <% end %>
   </nav>
 <% end -%>

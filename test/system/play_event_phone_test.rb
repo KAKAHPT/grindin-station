@@ -84,6 +84,31 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_equal [true, true, true], fits
   end
 
+  # Owner, 2026-12-06: the rank column was 48 px wide and a row without a picture kept an empty slot, so a wide gap
+  # sat between the place and the name while names were cut. Rank is as wide as three digits need; the name follows.
+  test "on a phone the rank column is just wide enough for three digits and the name starts right after it" do
+    open_standings_on_a_phone
+
+    facts = page.evaluate_script(<<~JS)
+      (() => {
+        const table = document.querySelector("[data-standings-card] table");
+        const cell = table.querySelector("tbody tr th");
+        const place = cell.querySelector("span");
+        const name = table.querySelector("tbody tr th + th span.truncate").getBoundingClientRect();
+        const gap = name.left - place.getBoundingClientRect().right;
+        place.textContent = "100";
+        const big = place.getBoundingClientRect(), box = cell.getBoundingClientRect();
+        const head = table.querySelector("thead th"), label = head.querySelector("span").getBoundingClientRect();
+        return { rank: box.width, gap: gap, fits: big.left >= box.left && big.right <= box.right,
+                 head: label.left >= head.getBoundingClientRect().left && label.right <= head.getBoundingClientRect().right };
+      })()
+    JS
+    assert_operator facts["rank"], :<=, 38, "the rank column is narrow"
+    assert_operator facts["gap"], :<=, 20, "the name starts right after the place"
+    assert facts["fits"], "a three-digit place fits its cell"
+    assert facts["head"], "the header fits its cell"
+  end
+
   test "on a phone a row's + opens OWP and W-L-D under it, without adding empty columns" do
     open_standings_on_a_phone
     detail = "tr[data-standing-detail]"

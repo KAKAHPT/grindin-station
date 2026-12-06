@@ -23,7 +23,8 @@
 <% path_dialog = (@tournament.swiss? || @tournament.single_elimination? || @tournament.finished?) && !@standings_in_modal %>
 <%# Final standings with "show decklists" on: an icon beside the name opens the link the player gave. %>
 <% decklists = path_dialog && @tournament.finished? && @tournament.show_decklists %>
-<%# A picture slot before every name as soon as one listed player has a picture, so the names stay aligned. %>
+<%# A picture slot before every name as soon as one listed player has a picture, so the names stay aligned; a player
+    without a picture shows their initial there (owner, 2026-12-06: an empty slot left a hole before the name). %>
 <% avatars = @standings.any? { |participant| participant.player.user&.avatar&.attached? } %>
 <% content_for :close do %>
   <% if latest_published %>
@@ -92,10 +93,16 @@
       <tr>
         <th
           scope="col"
-          class="<%= hug.("w-12") %> <%= pad %> pe-1 @lg:pe-1 py-2 text-center whitespace-nowrap"
+          class="<%= hug.("w-9") %> <%= pad %> pe-1 @lg:pe-1 py-2 text-center whitespace-nowrap"
           data-tooltip-target="tooltip-rank"
+          <% if fixed %>aria-label="<%= t("standings.columns.rank") %>"<% end %>
         >
-          <%= t("standings.columns.rank") %>
+          <%# On a phone the column is as wide as three digits need, so its header is a "#" (owner, 2026-12-06). %>
+          <% if fixed %>
+            <span class="@lg:hidden" aria-hidden="true">#</span><span class="hidden @lg:inline"><%= t("standings.columns.rank") %></span>
+          <% else %>
+            <%= t("standings.columns.rank") %>
+          <% end %>
         </th>
         <th scope="col" class="<%= pad %> ps-1 @lg:ps-1 py-2 whitespace-nowrap"><%= t("standings.columns.player") %></th>
         <th scope="col" class="<%= width.("w-11") %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-points">
