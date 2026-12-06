@@ -102,14 +102,14 @@ export default class extends Controller {
     const right = W - w;
     const push = w * 0.14;
     const far = at(W * 1.1, -0.8 * H, 0.4, 0, 6);
-    const onRight = at(right + w * 0.04, 0, 0.88, 0.55);
-    const rightOut = at(right + w * 0.04 + push, 0, 0.8, 0.36, 1);
+    const onRight = at(right + w * 0.04, 0, 0.88, 0.85);
+    const rightOut = at(right + w * 0.04 + push, 0, 0.8, 0.7);
     // Landed: flat on the page, leaning back a little, before it takes off.
     const front = { ...at(right / 2, 0, 1, 1, 0, 2), transform: place(right / 2, 0, 1, 16) };
     const lifted = at(right / 2, 0, FRONT_SCALE, 1, 0, 2);
     const floated = at(right / 2, -10, FRONT_SCALE + 0.02, 1, 0, 2);
-    const onLeft = at(-w * 0.04, 0, 0.88, 0.55);
-    const leftOut = at(-w * 0.04 - push, 0, 0.8, 0.36, 1);
+    const onLeft = at(-w * 0.04, 0, 0.88, 0.85);
+    const leftOut = at(-w * 0.04 - push, 0, 0.8, 0.7);
     const gone = at(-w * 0.8, 0.1 * H, 0.6, 0, 4);
     const ease = "cubic-bezier(.4,0,.2,1)";
     const drop = "cubic-bezier(.2,.7,.2,1)";
@@ -120,7 +120,7 @@ export default class extends Controller {
     // offset, where the ticket is, the light on its box, easing to the next row
     const rows = [
       [0, far, DIM, drop],
-      [move * 0.45, at(W * 0.98, -0.4 * H, 0.6, 0.4, 3), DIM, drop],
+      [move * 0.45, at(W * 0.98, -0.4 * H, 0.6, 0.6, 2), DIM, drop],
       [widen[0], onRight, DIM, ease],
       [widen[1], rightOut, DIM],
       [narrow[0], rightOut, DIM, ease],

@@ -25,7 +25,14 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select ".lp-hero .lp-eyebrow", count: 0
     assert_select ".lp-why li b", count: 0
     assert_select ".lp-mosaic img", 192
-    assert_select "[data-home-filters] form[action=?][method=get] input[name=q]", events_path
+    assert_select "[data-home-filters]", count: 0
+    assert_select ".lp-why li[data-step='1']", 1
+    assert_select "[data-home-tour] h2", text: "Run it as an organizer, play it as a player, on a computer and a phone"
+    tour = "[data-home-tour] video[data-side=player][src='/videos/how-it-works-player.mp4']"
+    assert_select "#{tour}[autoplay]:not([hidden])"
+    assert_select "[data-home-tour] video[data-side=organizer][src='/videos/how-it-works-organizer.mp4'][hidden]"
+    assert_select "[data-home-tour] button[data-side=player][aria-pressed=true]", text: "See it as a player"
+    assert_select "iframe", count: 0
     assert_select "[data-attribution]", text: /Wizards of the Coast/
   end
 
@@ -62,6 +69,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_response :success
     assert_equal 2000, report["rounds"].size * report["tournaments_per_rounds"]
     assert_select "h1", text: "Fair seats, measured over 2000 tournaments"
+    assert_select "[data-fairness-video] video[src='/videos/fair-seats.mp4'][muted][playsinline]"
     assert_select "[data-rounds]", 4
     assert_select "[data-rounds='3'] .fr-bar[data-seating=fair][data-row=fair_rate] b",
                   text: format("%.1f %%", value.call("3", "fair", "fair_rate"))
@@ -88,36 +96,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     end
   end
 
-  test "Upcoming filters by format when more than one format is listed" do
-    cedh = upcoming(:registration_open, "Cedh Cup", 1.hour)
-    legacy = upcoming(:registration_open, "Legacy Cup", 2.hours)
-    legacy.update_columns(format: "one_v_one", game_format: "legacy") # rubocop:disable Rails/SkipsModelValidations
-
-    get root_path
-
-    assert_select "[data-upcoming-filter] select[name=play] option[selected]", text: "All formats"
-    assert_select "[data-upcoming-filter] option", text: "Legacy"
-    assert_select "[data-upcoming-event='#{cedh.slug}']"
-    assert_select "[data-upcoming-event='#{legacy.slug}']"
-
-    get root_path(play: "legacy")
-
-    assert_select "[data-upcoming-filter] select[name=play] option[selected]", text: "Legacy"
-    assert_select "[data-upcoming-event='#{legacy.slug}']"
-    assert_select "[data-upcoming-event='#{cedh.slug}']", count: 0
-
-    legacy.destroy!
-    get root_path(play: "legacy")
-
-    assert_select "[data-upcoming-filter]", { count: 0 }, "no filter with a single format"
-    assert_select "[data-upcoming-event='#{cedh.slug}']"
-  end
-
-  test "upcoming events show Register only while registration is open" do
+  test "upcoming events show Register only while registration is open (/events)" do
     open = upcoming(:registration_open, "Soon Open Cup", 1.hour)
     closed = upcoming(:registration_closed, "Soon Closed Cup", 2.hours)
 
-    get root_path
+    get events_path(view: "list")
 
     assert_select "[data-upcoming-event='#{open.slug}']" do
       assert_select "a[href=?]", play_event_path(open.slug), text: "View event"
@@ -130,7 +113,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     end
   end
 
-  test "a signed-in player sees Registered, not Register, on the events they are in (landing and /events)" do
+  test "a signed-in player sees Registered, not Register, on the events they are in (/events)" do
     mine = upcoming(:registration_open, "Soon Mine Cup", 1.hour)
     queued = upcoming(:registration_open, "Soon Queue Cup", 2.hours)
     other = upcoming(:registration_open, "Soon Other Cup", 3.hours)
@@ -138,7 +121,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     queued.event_participants.create!(player: players(:player_one), waitlisted: true, accepted_terms: true)
     post session_path, params: { session: { email_address: users(:player_one).email_address, password: "password123" } }
 
-    [root_path, events_path, events_path(view: "list")].each do |path|
+    [events_path, events_path(view: "list")].each do |path|
       get path
 
       assert_select "[data-upcoming-event='#{mine.slug}']" do
@@ -156,9 +139,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     finished = upcoming(:finished, "Done Cup", -3.hours)
     Tournament.where.not(id: [live.id, finished.id]).update_all(start_time: 1.year.from_now) # rubocop:disable Rails/SkipsModelValidations
 
-    get root_path
+    get events_path(view: "list")
 
-    assert_select "[data-upcoming-event]:first-child[data-upcoming-event='#{live.slug}']" do
+    assert_select "[data-upcoming-event='#{live.slug}']" do
       assert_select ".lp-evr-state", text: /Swiss round/
       assert_select "a[data-register]", count: 0
     end
@@ -170,19 +153,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     live.rounds.create!(type: SwissRound, number: 1).update!(published: true)
     live.rounds.create!(type: SwissRound, number: 2)
 
-    get root_path
+    get events_path(view: "list")
 
     assert_select "[data-upcoming-event='#{live.slug}'] .lp-evr-state", text: "Swiss round 1"
-  end
-
-  test "the open-for-registration count covers every listed event, not only the six shown" do
-    7.times { |index| upcoming(:registration_open, "Open #{index}", (index + 1).minutes) }
-    expected = PagesController.listed_tournaments.registration_open.count
-
-    get root_path
-
-    assert_operator expected, :>, 6
-    assert_select ".lp-upc-hd span", text: /#{expected} open for registration/
   end
 
   test "a cover is shown as a resized variant behind its row" do
@@ -190,23 +163,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     event.cover.attach(io: Rails.root.join("test/fixtures/files/cover1.jpg").open, filename: "cover1.jpg",
                        content_type: "image/jpeg")
 
-    get root_path
+    get events_path(view: "grid")
 
     assert_select "[data-upcoming-event='#{event.slug}'] .lp-evr-ban[style*='/rails/active_storage/representations/']"
-  end
-
-  test "draft, canceled and past events are not listed; soonest first, at most six" do
-    draft = upcoming(:draft, "Hidden Draft Cup", 1.minute)
-    canceled = upcoming(:canceled, "Hidden Canceled Cup", 1.minute)
-    past = upcoming(:registration_open, "Past Cup", -2.days)
-    soonest = upcoming(:registration_open, "Soonest Cup", 5.minutes)
-
-    get root_path
-
-    assert_select "[data-upcoming-event]", 6
-    assert_select "[data-upcoming-event]:first-child", text: /Soonest Cup/
-    [draft, canceled, past].each { |event| assert_select "[data-upcoming-event='#{event.slug}']", count: 0 }
-    assert_select "[data-upcoming-event='#{soonest.slug}']"
   end
 
   test "the Featured section is absent while nothing is featured" do
@@ -218,7 +177,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-featured-event]", count: 0
   end
 
-  test "up to nine featured tournaments sit on a rail above Upcoming as art tickets and stay in the Upcoming list" do
+  test "up to nine featured tournaments sit on a rail as art tickets, under a See all events link" do
     featured = Array.new(10) { |index| upcoming(:registration_open, "Star #{index}", (index + 1).minutes) }
     Tournament.where(id: featured.map(&:id)).update_all(featured: true) # rubocop:disable Rails/SkipsModelValidations
     hidden = upcoming(:draft, "Hidden Star", 1.minute)
@@ -227,8 +186,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
 
     get root_path
 
-    assert_select "section.lp-feat[data-featured] ~ section[data-upcoming]"
-    assert_select "[data-featured] h2", text: "Featured events"
+    assert_select "[data-featured] h2 a[data-see-all-events][href=?]", events_path, text: "See all events"
     assert_select "[data-featured] [data-rail-target=prev], [data-featured] [data-rail-target=next]", 2
     assert_select "[data-featured-event]", 9
     assert_select "[data-featured-event]:first-child[data-featured-event='#{featured.first.slug}']" do
@@ -245,10 +203,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-featured][data-controller~=featflow] [data-featflow-target=track]"
     assert_select "[data-featured-event='#{featured.last.slug}']", count: 0
     assert_select "[data-featured-event='#{hidden.slug}']", count: 0
-    assert_select "[data-upcoming] [data-upcoming-event='#{plain.slug}']"
-    # Upcoming is the next six by date, featured or not.
-    featured.first(5).each { |event| assert_select "[data-upcoming] [data-upcoming-event='#{event.slug}']" }
-    assert_select "[data-upcoming-event]", 6
+    # The landing lists no other events: See all events leads to them.
+    assert_select "[data-upcoming-event]", count: 0
+    assert_select "[data-featured-event='#{plain.slug}']", count: 0
   end
 
   test "a sold-out tournament shows the Sold out line and Join waiting list, on both tickets" do
@@ -259,20 +216,21 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     featured.update!(maximum_participants: 1, waitlist_enabled: true, featured: true)
     enrol(featured, 9)
 
-    get root_path
+    [[root_path, "[data-featured-event='#{featured.slug}']", featured],
+     [events_path(view: "list"), "[data-upcoming-event='#{event.slug}']", event]].each do |path, selector, tournament|
+      get path
 
-    [["[data-upcoming-event='#{event.slug}']", event], ["[data-featured-event='#{featured.slug}']", featured]]
-      .each do |selector, tournament|
-        assert_select "#{selector}[data-sold-out]" do
-          assert_select ".lp-evr-state[data-state-line=sold_out]", text: "Sold out"
-          assert_select ".lp-evr-state", text: "Registration open", count: 0
-          assert_select "a[data-register][href=?]", play_event_path(tournament.slug), text: "Join waiting list"
-        end
+      assert_select "#{selector}[data-sold-out]" do
+        assert_select ".lp-evr-state[data-state-line=sold_out]", text: "Sold out"
+        assert_select ".lp-evr-state", text: "Registration open", count: 0
+        assert_select "a[data-register][href=?]", play_event_path(tournament.slug), text: "Join waiting list"
       end
+    end
+    get root_path
     # The featured ticket carries no state colour: the Sold out tag says it.
     assert_select "[data-featured-event='#{featured.slug}'] > article[class='lp-ft']"
 
-    get root_path(locale: "es")
+    get events_path(view: "list", locale: "es")
     assert_select "[data-upcoming-event='#{event.slug}'] .lp-evr-state", text: "Agotado"
   end
 
@@ -281,7 +239,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     event.update!(maximum_participants: 1)
     enrol(event, 0)
 
-    get root_path
+    get events_path(view: "list")
 
     assert_select "[data-upcoming-event='#{event.slug}']" do
       assert_select ".lp-evr-state", text: "Sold out"
