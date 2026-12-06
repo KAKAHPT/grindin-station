@@ -34,16 +34,9 @@
     </div>
   </section>
 
-  <%# A small filter box that floats at the left edge of wide screens while the page scrolls; it opens /events
-      with the results. %>
-  <div class="lp-float" data-home-filters>
-    <%= render "shared/filter_bar", url: events_path(locale: url_locale), count: "",
-                                    fields: event_filter_fields({}, @filter_options, search: t("filters.search")).select { |name, *| name.in?(%i[q country organizer play]) } %>
-  </div>
-
   <% if @featured.any? %>
     <section class="lp-feat" data-featured data-controller="rail featflow">
-      <%= render "pages/rail_header", title: t("landing.featured.title") %>
+      <%= render "pages/rail_header", title: t("landing.featured.see_all"), link: events_path(locale: url_locale) %>
       <div class="lp-rail lp-ftl" data-rail-target="track" data-featflow-target="track">
         <% @featured.each do |event| %>
           <%= render "shared/featured_ticket", event: event, enrolled: @enrolled.fetch(event.id, 0) %>
@@ -52,52 +45,26 @@
     </section>
   <% end %>
 
-  <% if @featured_circuits.any? %>
-    <section class="lp-feat" data-featured-circuits data-controller="rail">
-      <%= render "pages/rail_header", title: t("landing.featured_circuits") %>
-      <div class="lp-rail lp-crl" data-rail-target="track">
-        <% @featured_circuits.each do |circuit| %>
-          <% banner = circuit.banner.attached? %>
-          <%= link_to circuit_path(circuit, locale: url_locale), class: "card org-card block p-4 hover:border-line-strong #{"org-card-banner" if banner}",
-                      style: ("background-image: url('#{url_for(circuit.banner.variant(:card))}')" if banner), data: { featured_circuit: circuit.id } do %>
-            <p class="lp-crl-kind text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= icon("trophy") %><%= t("lists.circuits.one") %></p>
-            <h3 class="mt-1 font-display text-[15px] font-semibold text-ink"><%= circuit.name %></h3>
-            <% if circuit.event_organizer %><p class="mt-0.5 text-[12px] text-muted"><%= t("lists.organized_by_html", name: circuit.event_organizer.name) %></p><% end %>
-          <% end %>
-        <% end %>
-      </div>
-    </section>
-  <% end %>
-
-  <section class="lp-upc" id="upcoming" data-upcoming>
-    <div class="lp-upc-hd">
-      <h2><%= t("landing.upcoming.title") %></h2>
-      <div class="lp-upc-side">
-        <span>
-          <% if @open_count.positive? %><%= t("landing.upcoming.open", count: @open_count) %> · <% end %>
-          <%= link_to t("landing.upcoming.see_all"), events_path(locale: url_locale) %>
-        </span>
-        <% if @plays.size > 1 %>
-          <%# Format filter: a small select (All formats, then every format with an upcoming event), submitted on change. %>
-          <%= form_with url: root_path(locale: url_locale, anchor: "upcoming"), method: :get, class: "lp-upc-filter", data: { upcoming_filter: true } do |f| %>
-            <%= f.label :play, t("landing.upcoming.format"), class: "sr-only" %>
-            <%= f.select :play, [[t("landing.upcoming.all_formats"), ""]] + @plays.map { |play| [play_label(play), play] },
-                         { selected: @play.to_s }, class: "field-input lp-upc-select",
-                         data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
-          <% end %>
-        <% end %>
-      </div>
+  <%# How it works (owner, 2026-12-06): the site used on a phone, recorded as two short films, the player's side
+      first; the two buttons swap them (tour_video). Without JavaScript the player's film shows alone. %>
+  <section class="lp-tour" data-home-tour data-controller="tour-video">
+    <p class="lp-tour-eyebrow"><%= t("landing.tour.eyebrow") %></p>
+    <h2 class="lp-tour-title"><%= t("landing.tour.title") %></h2>
+    <div class="lp-tour-film">
+      <video src="/videos/how-it-works-player.mp4" autoplay muted loop playsinline controls preload="metadata"
+             aria-label="<%= t("landing.tour.player") %>" data-tour-video-target="video" data-side="player" data-controller="motion-video"></video>
+      <video src="/videos/how-it-works-organizer.mp4" muted loop playsinline controls preload="none" hidden
+             aria-label="<%= t("landing.tour.organizer") %>" data-tour-video-target="video" data-side="organizer"></video>
     </div>
-    <% if @upcoming.any? %>
-      <div class="lp-evl">
-        <% @upcoming.each do |event| %>
-          <% count = @enrolled.fetch(event.id, 0) %>
-          <%= render "shared/event_ticket", event: event, enrolled: count, sold_out: event.sold_out?(count) %>
-        <% end %>
-      </div>
-    <% else %>
-      <p class="card lp-empty"><%= t("landing.upcoming.empty") %></p>
-    <% end %>
+    <div class="lp-tour-modes" role="group" aria-label="<%= t("landing.tour.eyebrow") %>" hidden data-tour-video-target="modes">
+      <button type="button" aria-pressed="false" data-side="organizer" data-action="tour-video#pick"><%= t("landing.tour.organizer") %></button>
+      <button type="button" aria-pressed="true" data-side="player" data-action="tour-video#pick"><%= t("landing.tour.player") %></button>
+    </div>
+  </section>
+
+  <%# The landing in its lighter look (owner, 2026-12-06): featured circuits, upcoming events and the left filter
+      box are gone (See all events leads to /events); the sign-up invitation for visitors stays. %>
+  <section class="lp-upc" data-upcoming>
     <% unless authenticated? %>
       <%# Players were filling in the organisers' waiting list to register: the way to an account sits here. %>
       <div class="lp-join" data-signup-cta>
@@ -120,8 +87,8 @@
           <% end %>
         </div>
         <ol>
-          <% t("landing.why.steps").each do |step| %>
-            <li data-steps-target="text"><span><strong><%= step[:title] %></strong> <%= step[:text] %></span></li>
+          <% t("landing.why.steps").each_with_index do |step, index| %>
+            <li data-steps-target="text" data-step="<%= index + 1 %>"><span><strong><%= step[:title] %></strong> <%= step[:text] %></span></li>
           <% end %>
         </ol>
       </div>

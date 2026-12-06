@@ -11,7 +11,7 @@ module Admin
       @circuit = Circuit.create!(name: "ECL 2026", event_organizer: event_organizers(:standard_organizer))
     end
 
-    test "the list has a Featured toggle; a featured circuit comes first on /circuits and shows on the landing" do
+    test "the list has a Featured toggle; a featured circuit comes first on /circuits" do
       get admin_circuits_path
       assert_response :success
       assert_select "[data-admin-circuits] tr[data-circuit='#{@circuit.id}'] button[aria-pressed=false]",
@@ -26,8 +26,9 @@ module Admin
       assert_select "a[data-circuit]:first-of-type[data-circuit='#{@circuit.id}']"
       assert_select "a[data-circuit='#{@circuit.id}']", text: /Featured/
 
+      # Featured circuits left the landing on 2026-12-06; /circuits is where they are shown.
       get root_path
-      assert_select "[data-featured-circuits] a[data-featured-circuit='#{@circuit.id}']", text: /ECL 2026/
+      assert_select "[data-featured-circuits]", count: 0
     end
 
     test "non-admins get a 404" do

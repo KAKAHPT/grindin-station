@@ -1790,11 +1790,17 @@ es:
         - title: "Empates por la semilla."
           text: "Lo que siga igualado se sortea con la semilla del evento, fijada en la ronda 1, así que nada se elige a mano."
     featured:
+      see_all: "Ver todos los eventos"
       when: Cuándo
       where: Lugar
       prizes: Premios
       title: "Eventos destacados"
     featured_circuits: "Circuitos destacados"
+    tour:
+      eyebrow: "Cómo funciona"
+      title: "Organiza como organizador, juega como jugador, en el ordenador y en el móvil"
+      organizer: "Modo organizador"
+      player: "Ver como jugador"
     rail:
       prev: "Anterior"
       next: "Siguiente"
@@ -2195,6 +2201,7 @@ es:
       worst: "Jugador con el reparto más desigual (veces en los asientos 1·2·3·4)"
     method: "Torneos de prueba ejecutados por el mismo código que empareja los eventos reales (puntos, reparación de repeticiones, mesas de tres, asientos por historial), con base de datos, generados el %{date}; el 30 % de las mesas empatan, el resto tiene un ganador al azar. Un simulador más ligero, en memoria, corre en cada cambio del código (2000 torneos por modo de emparejamiento) como barrera de regresión."
     back: "Volver a los asientos justos"
+    video: "Cómo Grindin Station sienta una mesa: puntos, sin repetir rivales, historial de asientos y, al final, la semilla del evento. Asientos ponderados, no sorteados."
   teams:
     title: "Equipo"
     none_hint: "El grupo con el que pruebas y juegas, mostrado junto a tu nombre. Pide plaza en un equipo o crea el tuyo."

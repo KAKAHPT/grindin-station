@@ -1790,11 +1790,17 @@ en:
         - title: "Ties from the seed."
           text: "Anything still equal is drawn from the event seed, fixed in round 1, so nothing is chosen by hand."
     featured:
+      see_all: "See all events"
       when: When
       where: Where
       prizes: Prizes
       title: "Featured events"
     featured_circuits: "Featured circuits"
+    tour:
+      eyebrow: "How it works"
+      title: "Run it as an organizer, play it as a player, on a computer and a phone"
+      organizer: "Organizer mode"
+      player: "See it as a player"
     rail:
       prev: "Previous"
       next: "Next"
@@ -2195,6 +2201,7 @@ en:
       worst: "Most uneven player seen (times in seats 1·2·3·4)"
     method: "Test tournaments run through the same code that pairs real events (points, rematch repair, tables of three, seats by history), with a database, generated on %{date}; 30 % of the tables draw, the rest have one random winner. A lighter in-memory simulator runs on every code change (2000 tournaments per pairing mode) as a regression gate."
     back: "Back to the fair seats"
+    video: "How Grindin Station seats a table: points, no rematches, seat history, then the event's seed. Weighted, not drawn."
   teams:
     title: "Team"
     none_hint: "The group you test and play with, shown next to your name. Ask a team for a place, or create your own."
