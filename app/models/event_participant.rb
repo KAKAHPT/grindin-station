@@ -55,6 +55,13 @@ class EventParticipant < ApplicationRecord
   attribute :accepted_terms, :boolean, default: false
   validates :player_id, uniqueness: { scope: :event_id, message: :taken_in_event }, allow_nil: true
   validates :drop_reason, inclusion: { in: DROP_REASONS }, allow_nil: true
+  # A decklist is a Moxfield deck link, nothing else (owner, 2026-12-06); checked only when it changes, so entries
+  # from before the rule (other sites, commander names) keep working. Stored with https://.
+  MOXFIELD_DECK = %r{\A(?:https?://)?((?:www\.)?moxfield\.com/decks/[A-Za-z0-9_-]+/?(?:\?\S*)?)\z}i
+  normalizes :decklist, with: ->(text) { (deck = text.strip[MOXFIELD_DECK, 1]) ? "https://#{deck}" : text.strip.presence }
+  validates :decklist, format: { with: MOXFIELD_DECK, message: :moxfield }, allow_blank: true,
+                       if: :will_save_change_to_decklist?
+  validate :commanders_in_the_list
   # Accessibility: the table this player keeps through the Swiss rounds (Tournaments::FixedTables); one player per
   # table.
   validates :fixed_table, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true,
@@ -160,11 +167,41 @@ class EventParticipant < ApplicationRecord
 
   def place_offered? = waitlisted? && waitlist_invite == "sent"
 
-  # The decklist field as commander text for public pages and feeds; nil when blank or a web address,
-  # so a decklist link never goes public before the event allows it.
+  # The commander is picked from the official list (CommanderCard), never free text: one card, or two for partners,
+  # kept as their real names joined with " / ". A name that is not in the list is refused.
+  def commanders=(names)
+    picked = Array(names).map { |name| name.to_s.squish }.compact_blank.first(2)
+    cards = CommanderCard.canonicals(picked)
+    @unknown_commander = (picked[cards.index(nil)] if cards.include?(nil))
+    self.commander = cards.uniq.join(" / ").presence unless @unknown_commander
+  end
+
+  def commanders = commander.to_s.split(" / ")
+
+  def commanders_in_the_list
+    errors.add(:commander, :not_in_list, name: @unknown_commander) if @unknown_commander
+  end
+
+  # The commander shown on public pages, profiles and feeds: the Commander field. Entries from before that field
+  # (2026-12-06) had the commander typed in the decklist field: that text still counts, never a web address, so a
+  # decklist link never goes public before the event allows it.
   def commander_text
+    return commander if commander.present?
+
     text = decklist.to_s.strip
     text unless text.empty? || text.match?(%r{\A(https?://|www\.|[a-z0-9-]+\.[a-z]{2,}(/|\z))}i)
+  end
+
+  # The decklist field as a web address the staff can open (roster, Judge Center): http(s) only, "https://" added to
+  # a bare "moxfield.com/…"; nil for commander names or anything else, so no other scheme ever becomes a link.
+  def decklist_url
+    text = decklist.to_s.strip
+    return if text.empty? || text.match?(/\s/) || !text.match?(%r{\A(https?://|www\.|[a-z0-9-]+\.[a-z]{2,}(/|\z))}i)
+
+    url = text.match?(%r{\Ahttps?://}i) ? text : "https://#{text}"
+    url if URI.parse(url).is_a?(URI::HTTP)
+  rescue URI::InvalidURIError
+    nil
   end
 
   # A short handle for staff tooltips: the player id, never the key (an unsalted hash of e-mail and name).

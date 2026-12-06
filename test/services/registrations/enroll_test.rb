@@ -10,11 +10,11 @@ module Registrations
     end
 
     test "enrolls a player while there is room" do
-      participant = Enroll.call(event: @tournament, player: players(:player_one), decklist: "https://moxfield.com/x")
+      participant = Enroll.call(event: @tournament, player: players(:player_one), decklist: "https://moxfield.com/decks/x")
 
       assert participant.persisted?
       assert_not participant.waitlisted?
-      assert_equal "https://moxfield.com/x", participant.decklist
+      assert_equal "https://moxfield.com/decks/x", participant.decklist
       assert_equal 5, @tournament.reload.playing_participants_count
     end
 

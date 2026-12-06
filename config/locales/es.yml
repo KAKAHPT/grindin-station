@@ -333,6 +333,10 @@ es:
               guest_name_taken: "nombre ya usado en este evento; añade un apellido o un número"
             player_id:
               taken_in_event: "ya está en este evento"
+            decklist:
+              moxfield: "La decklist tiene que ser un enlace de Moxfield (moxfield.com/decks/…)."
+            commander:
+              not_in_list: "%{name} no está en la lista de comandantes: elige un nombre de la lista."
         user:
           current_password_invalid: "La contraseña actual no es correcta"
           attributes:
@@ -483,6 +487,7 @@ es:
         description: "Descripción"
       event_participant:
         accepted_terms: "He leído y acepto las reglas de este evento."
+        commander: "Comandante"
       result:
         type: "Resultado"
         event_participant_id: "Jugador"
@@ -1088,7 +1093,11 @@ es:
       check_in_opens_at: "El check-in abre a las %{time}."
       your_decklist: "Tu decklist"
       decklist_missing: "Falta"
-      decklist_help: "Moxfield, Archidekt o cualquier enlace. Editable hasta que empiece el torneo."
+      decklist_help: "Solo enlace de Moxfield. Editable hasta que empiece el torneo."
+      commander_label: "Comandante (opcional)"
+      commander_placeholder: "Empieza a escribir y elige de la lista"
+      partner_label: "Compañero (opcional)"
+      commander_help: "Aparece en tu perfil y en la clasificación."
       decklist_placeholder: "https://moxfield.com/decks/…"
       decklist_locked: "El torneo ha empezado: la decklist está cerrada. Pide a un juez que la cambie."
       save: "Guardar"
@@ -1106,8 +1115,9 @@ es:
       manage: "Gestionar"
       enrol: "Inscribirme"
       sign_in_to_enrol: "Inicia sesión para inscribirte"
-      decklist_placeholder: "Decklist o comandante (opcional)"
-      decklist_placeholder_required: "Enlace de la decklist (obligatorio)"
+      decklist_placeholder: "Enlace de Moxfield (opcional)"
+      decklist_placeholder_required: "Enlace de Moxfield (obligatorio)"
+      decklist_later: "Puedes añadir o cambiar tu decklist más tarde en Mis eventos, hasta que empiece el torneo."
       cancel_registration: "Drop"
       cancel_confirm: "¿Salir de este evento? Tu plaza queda libre para otra persona; puedes volver a inscribirte mientras la inscripción esté abierta."
       drop_title: "Salir del evento"
@@ -2173,7 +2183,7 @@ es:
       oauth_title: "Entrar con Google o Discord"
       oauth: "Solo si usas estos botones: el id de la cuenta en el proveedor y el e-mail y el nombre que nos envía. Nunca vemos tu contraseña allí. Misma finalidad y base jurídica que tu cuenta."
       events_title: "Eventos en los que juegas"
-      events: "Inscripciones, check-in, el enlace de la decklist si lo añades, emparejamientos, asientos, resultados, abandonos, penalizaciones registradas por el staff del evento y llamadas al juez; los rankings y ratings se calculan a partir de los resultados. Un organizador también puede inscribir a un jugador sin cuenta, solo con el nombre. Tu nombre y resultados aparecen en las páginas públicas del evento (emparejamientos, clasificación) y en los rankings; tu página de perfil sigue la visibilidad que elijas. El organizador y el staff de un evento en el que te inscribes ven tu inscripción y pueden exportar la lista de jugadores con tu nombre y e-mail (o el e-mail de reporte que definas) para registrar el evento en otros sistemas de torneos. El equipo del evento puede enviar un mensaje corto a los jugadores del evento; se guarda con el evento y aparece en tus notificaciones. Base jurídica: el contrato (participar en el evento) y nuestro interés legítimo en publicar los resultados de competiciones públicas (art. 6.1.f)."
+      events: "Inscripciones, check-in, el enlace de la decklist y el comandante si los añades, emparejamientos, asientos, resultados, abandonos, penalizaciones registradas por el staff del evento y llamadas al juez; los rankings y ratings se calculan a partir de los resultados. Un organizador también puede inscribir a un jugador sin cuenta, solo con el nombre. Tu nombre y resultados aparecen en las páginas públicas del evento (emparejamientos, clasificación) y en los rankings; tu página de perfil sigue la visibilidad que elijas. El organizador y el staff de un evento en el que te inscribes ven tu inscripción y pueden exportar la lista de jugadores con tu nombre y e-mail (o el e-mail de reporte que definas) para registrar el evento en otros sistemas de torneos. El equipo del evento puede enviar un mensaje corto a los jugadores del evento; se guarda con el evento y aparece en tus notificaciones. Base jurídica: el contrato (participar en el evento) y nuestro interés legítimo en publicar los resultados de competiciones públicas (art. 6.1.f)."
       social_title: "Feed y equipos"
       social: "Publicaciones, me gusta, denuncias, seguimientos, equipos y notificaciones. Las publicaciones son públicas. Base jurídica: el contrato."
       waitlist_title: "Lista de espera de organizadores"

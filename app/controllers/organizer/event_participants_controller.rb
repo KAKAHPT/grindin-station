@@ -87,10 +87,13 @@ module Organizer
       @event = load_tournament
       @event_participant = load_event_participant(@event)
 
-      @event_participant.update(update_params)
+      back = [:organizer, @event, :event_participants, { layout: "application" }]
+      unless @event_participant.update(update_params)
+        return redirect_to(back, alert: @event_participant.errors.map(&:message).uniq.to_sentence)
+      end
+
       # TODO: stay in place or fix the updated item
-      redirect_to [:organizer, @event, :event_participants, { layout: "application" }],
-                  notice: "#{@event_participant.name} #{@event_participant.dropped? ? 'dropped' : 'updated'}!"
+      redirect_to back, notice: "#{@event_participant.name} #{@event_participant.dropped? ? 'dropped' : 'updated'}!"
     end
 
     # Everyone enrolled who is not checked in yet, in one go.
@@ -268,15 +271,9 @@ module Organizer
     end
 
     def event_participant_params
-      params.expect(event_participant: %i[
-                      dropped
-                      checked_in
-                      paid
-                      player_id
-                      player_email
-                      player_name
-                      decklist
-                      accepted_terms
+      params.expect(event_participant: [
+                      :dropped, :checked_in, :paid, :player_id, :player_email, :player_name, :decklist,
+                      :accepted_terms, { commanders: [] }
                     ])
     end
   end

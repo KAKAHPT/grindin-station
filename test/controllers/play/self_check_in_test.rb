@@ -99,17 +99,17 @@ module Play
     end
 
     test "the player edits the decklist until the swiss starts, then it is locked" do
-      patch tournament_event_participant_path(@tournament, @me), params: { event_participant: { decklist: "Kinnan" } }
-      assert_equal "Kinnan", @me.reload.decklist
+      patch tournament_event_participant_path(@tournament, @me), params: { event_participant: { decklist: "https://moxfield.com/decks/kinnan" } }
+      assert_equal "https://moxfield.com/decks/kinnan", @me.reload.decklist
 
       @tournament.update!(state: :registration_closed)
-      patch tournament_event_participant_path(@tournament, @me), params: { event_participant: { decklist: "Tymna" } }
-      assert_equal "Tymna", @me.reload.decklist
+      patch tournament_event_participant_path(@tournament, @me), params: { event_participant: { decklist: "https://moxfield.com/decks/tymna" } }
+      assert_equal "https://moxfield.com/decks/tymna", @me.reload.decklist
 
       @tournament.update_column(:state, Tournament.states[:swiss]) # rubocop:disable Rails/SkipsModelValidations
-      patch tournament_event_participant_path(@tournament, @me), params: { event_participant: { decklist: "Sisay" } }
+      patch tournament_event_participant_path(@tournament, @me), params: { event_participant: { decklist: "https://moxfield.com/decks/sisay" } }
       assert_equal I18n.t("flash.alert.decklist_locked"), flash[:alert]
-      assert_equal "Tymna", @me.reload.decklist
+      assert_equal "https://moxfield.com/decks/tymna", @me.reload.decklist
       get play_event_path(@tournament.slug)
       assert_select "[data-you] [data-decklist-locked]", count: 1
     end

@@ -35,6 +35,8 @@
             <%= f.text_field :decklist, class: "field-input",
                              placeholder: t(event.decklist_required ? "play.events.decklist_placeholder_required" : "play.events.decklist_placeholder") %>
           </label>
+          <% unless event.decklist_required %><p data-decklist-later class="-mt-1.5 text-[11.5px] text-muted"><%= t("play.events.decklist_later") %></p><% end %>
+          <%= render "shared/commander_fields", participant: f.object %>
           <label class="flex items-start gap-2 text-[13px]">
             <%= f.check_box :accepted_terms, required: true, class: "field-check mt-0.5" %>
             <span><%= EventParticipant.human_attribute_name(:accepted_terms) %></span>

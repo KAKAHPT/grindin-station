@@ -14,18 +14,18 @@ class DecklistLockTest < ActionDispatch::IntegrationTest
 
   test "a player edits the decklist until the swiss starts" do
     patch tournament_event_participant_path(@tournament, @participant),
-          params: { event_participant: { decklist: "Kinnan" } }
-    assert_equal "Kinnan", @participant.reload.decklist
+          params: { event_participant: { decklist: "https://moxfield.com/decks/kinnan" } }
+    assert_equal "https://moxfield.com/decks/kinnan", @participant.reload.decklist
 
     @tournament.update_column(:state, Tournament.states[:swiss]) # rubocop:disable Rails/SkipsModelValidations
     get edit_tournament_event_participant_path(@tournament, @participant)
     assert_equal I18n.t("flash.alert.decklist_locked"), flash[:alert]
 
     patch tournament_event_participant_path(@tournament, @participant),
-          params: { event_participant: { decklist: "Thrasios" } }
+          params: { event_participant: { decklist: "https://moxfield.com/decks/thrasios" } }
     assert_redirected_to tournament_path(@tournament)
     assert_equal I18n.t("flash.alert.decklist_locked"), flash[:alert]
-    assert_equal "Kinnan", @participant.reload.decklist
+    assert_equal "https://moxfield.com/decks/kinnan", @participant.reload.decklist
   end
 
   test "staff still change the decklist after the swiss starts" do
@@ -33,9 +33,9 @@ class DecklistLockTest < ActionDispatch::IntegrationTest
     sign_in(users(:organizer_user))
 
     patch organizer_tournament_event_participant_path(@tournament, @participant),
-          params: { event_participant: { decklist: "Tymna" } }
+          params: { event_participant: { decklist: "https://moxfield.com/decks/tymna" } }
 
-    assert_equal "Tymna", @participant.reload.decklist
+    assert_equal "https://moxfield.com/decks/tymna", @participant.reload.decklist
   end
 
   private
