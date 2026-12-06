@@ -9,7 +9,9 @@ class ProfilesController < ApplicationController
     @user = User.find_by(handle: params.expect(:handle))
     raise ActiveRecord::RecordNotFound unless @user&.profile_visible_to?(current_user)
 
-    @history = Profiles::History.call(user: @user)
+    # "Results on my profile" switched off (User#show_results): visitors get the profile without results or events.
+    @results_hidden = !@user.show_results? && current_user != @user
+    @history = @results_hidden ? [] : Profiles::History.call(user: @user)
     @summary = Profiles::Summary.call(@history)
     @commander_arts = CommanderArt.for(@history.filter_map(&:commander))
   end

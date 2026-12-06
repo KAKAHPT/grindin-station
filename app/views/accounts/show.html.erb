@@ -87,6 +87,12 @@
             <%= f.select :visibility, User::VISIBILITIES.map { |v| [ t(".visibility.#{v}"), v ] }, {}, class: input %>
           </div>
         </div>
+        <%# A public profile can keep its results and events to itself (owner, 2026-12-06); shown by default. %>
+        <div class="<%= field %>">
+          <%= f.label :show_results %>
+          <%= f.select :show_results, [[t(".show_results.shown"), true], [t(".show_results.hidden"), false]], {}, class: input %>
+          <p class="<%= hint %>"><%= t(".show_results_hint") %></p>
+        </div>
         <% if Features.on?(:feed) %>
           <div class="<%= field %>">
             <%= f.label :feed_scope %>

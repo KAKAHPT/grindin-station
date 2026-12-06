@@ -424,6 +424,7 @@ en:
         bio: "Bio"
         team: "Team"
         visibility: "Profile visibility"
+        show_results: "Results on my profile"
         avatar: "Avatar"
         banner: "Banner"
         feed_scope: "Social feed shows"
@@ -1459,6 +1460,10 @@ en:
       handle_hint: "3 to 30 lowercase letters, digits or hyphens. Used in your public profile address."
       team: "Team"
       team_hint: "The group you test and play with. Shown next to your name."
+      show_results:
+        shown: "Shown"
+        hidden: "Hidden"
+      show_results_hint: "Hidden: visitors see your profile without your results and the events you played. You still see them. Event pages and standings do not change."
       visibility:
         public: "Public"
         participants: "Only players of my events"
@@ -1735,6 +1740,8 @@ en:
   profiles:
     organizer_page: "Organizer page"
     organizes_as: "Organizes as %{name}"
+    results_hidden: "This player keeps their results and events private."
+    results_only_you: "Only you see your results and events here: they are hidden on your profile."
     description: "%{name} on Grindin Station: events and results."
     sign_in: "Sign in"
     follow: "Follow"
