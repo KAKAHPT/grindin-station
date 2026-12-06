@@ -51,10 +51,18 @@
     <p class="lp-tour-eyebrow"><%= t("landing.tour.eyebrow") %></p>
     <h2 class="lp-tour-title"><%= t("landing.tour.title") %></h2>
     <div class="lp-tour-film">
-      <video src="/videos/how-it-works-player.mp4" autoplay muted loop playsinline controls preload="metadata"
-             aria-label="<%= t("landing.tour.player") %>" data-tour-video-target="video" data-side="player" data-controller="motion-video"></video>
-      <video src="/videos/how-it-works-organizer.mp4" muted loop playsinline controls preload="none" hidden
-             aria-label="<%= t("landing.tour.organizer") %>" data-tour-video-target="video" data-side="organizer"></video>
+      <%# A computer (900 px and up) gets the laptop and the phone side by side, a phone only the phone (owner, 2026-12-06):
+          the browser picks the first source whose media matches when the film loads. %>
+      <video autoplay muted loop playsinline controls preload="metadata"
+             aria-label="<%= t("landing.tour.player") %>" data-tour-video-target="video" data-side="player" data-controller="motion-video">
+        <source src="/videos/how-it-works-player-desk.mp4" type="video/mp4" media="(min-width: 900px)">
+        <source src="/videos/how-it-works-player.mp4" type="video/mp4">
+      </video>
+      <video muted loop playsinline controls preload="none" hidden
+             aria-label="<%= t("landing.tour.organizer") %>" data-tour-video-target="video" data-side="organizer">
+        <source src="/videos/how-it-works-organizer-desk.mp4" type="video/mp4" media="(min-width: 900px)">
+        <source src="/videos/how-it-works-organizer.mp4" type="video/mp4">
+      </video>
     </div>
     <div class="lp-tour-modes" role="group" aria-label="<%= t("landing.tour.eyebrow") %>" hidden data-tour-video-target="modes">
       <button type="button" aria-pressed="false" data-side="organizer" data-action="tour-video#pick"><%= t("landing.tour.organizer") %></button>
