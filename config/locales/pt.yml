@@ -1117,6 +1117,7 @@ pt:
       sign_in_to_enrol: "Entrar para te inscreveres"
       decklist_placeholder: "Link do Moxfield (opcional)"
       decklist_placeholder_required: "Link do Moxfield (obrigatório)"
+      decklist_later: "Podes inserir ou trocar a decklist mais tarde em Os meus eventos, até o torneio começar."
       cancel_registration: "Drop"
       cancel_confirm: "Sair deste evento? O teu lugar fica livre para outra pessoa; podes voltar a inscrever-te enquanto as inscrições estiverem abertas."
       drop_title: "Sair do evento"
