@@ -1661,9 +1661,9 @@
     font-size: 13.5px;
   }
 
+  /* Edge to edge like the top bar (24 px in): in a 1040 px column it stayed in the middle of a wide window (owner,
+     2026-12-06). */
   .sf-in {
-    max-width: 1040px;
-    margin: 0 auto;
     padding: 56px 24px 28px;
   }
 
@@ -6560,6 +6560,14 @@ body:has(.landing) {
 
 .lp-tour-film video[hidden] {
   display: none;
+}
+
+/* From 900 px the film is the computer's (laptop and phone side by side), so it may grow. */
+@media (min-width: 900px) {
+  .lp-tour-film video {
+    width: min(100%, 1100px);
+    border-radius: 14px;
+  }
 }
 
 .lp-tour-modes {
