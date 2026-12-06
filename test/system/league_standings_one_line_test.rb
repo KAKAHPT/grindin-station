@@ -12,7 +12,7 @@ class LeagueStandingsOneLineTest < ApplicationSystemTestCase
     (() => {
       const table = document.querySelector("[data-league-standings] table");
       const link = [...table.querySelectorAll("tbody td a")].find((a) => a.textContent.includes("Bartholomew"));
-      const rows = [...table.querySelectorAll("tbody tr")].map((tr) => Math.round(tr.getBoundingClientRect().height));
+      const rows = [...table.querySelectorAll("tbody tr[data-league-row]")].map((tr) => Math.round(tr.getBoundingClientRect().height));
       const rank = table.querySelector("thead th").getBoundingClientRect().width;
       const scroller = table.parentElement;
       const lines = (el) => { const range = document.createRange(); range.selectNodeContents(el);
@@ -21,8 +21,8 @@ class LeagueStandingsOneLineTest < ApplicationSystemTestCase
       const facts = { lines: link.getClientRects().length, linkHeight: link.getBoundingClientRect().height, rows: rows,
                       rank: rank, overflow: scroller.scrollWidth - scroller.clientWidth, headers: headers };
       // A place of three digits, as in a league of a hundred players or more.
-      table.querySelectorAll("tbody tr td:first-child").forEach((td) => { td.textContent = "100"; });
-      facts.bigRows = [...table.querySelectorAll("tbody tr")].map((tr) => Math.round(tr.getBoundingClientRect().height));
+      table.querySelectorAll("tbody tr[data-league-row] td:first-child").forEach((td) => { td.textContent = "100"; });
+      facts.bigRows = [...table.querySelectorAll("tbody tr[data-league-row]")].map((tr) => Math.round(tr.getBoundingClientRect().height));
       facts.bigRankLines = lines(table.querySelector("tbody td:first-child"));
       facts.bigOverflow = scroller.scrollWidth - scroller.clientWidth;
       facts.widths = [...table.querySelectorAll("thead th")].filter((th) => th.offsetParent).map((th) => Math.round(th.getBoundingClientRect().width)).join(",") + " of " + scroller.clientWidth;
@@ -61,7 +61,7 @@ class LeagueStandingsOneLineTest < ApplicationSystemTestCase
   private
 
   def assert_one_line_and_fits
-    assert_selector "[data-league-standings] tbody tr", count: 5
+    assert_selector "[data-league-standings] tbody tr[data-league-row]", count: 5
     facts = page.evaluate_script(FACTS)
     assert_equal 1, facts["lines"], "the long name is one line"
     assert_operator facts["linkHeight"], :<, 24, "the long name is one line high"

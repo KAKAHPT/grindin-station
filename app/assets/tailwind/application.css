@@ -5254,15 +5254,15 @@ html.path-open { overflow-y: hidden; }
   border-bottom: 0;
 }
 
-[data-league-standings] .ctable tbody tr:nth-child(odd) td {
+[data-league-standings] .ctable tbody tr:nth-child(odd of :not([data-standing-detail])) td {
   background: rgb(255 255 255 / 0.03);
 }
 
-[data-league-standings] .ctable tbody tr:nth-child(even) td {
+[data-league-standings] .ctable tbody tr:nth-child(even of :not([data-standing-detail])) td {
   background: rgb(0 0 0 / 0.12);
 }
 
-[data-league-standings] .ctable tbody tr:hover td {
+[data-league-standings] .ctable tbody tr:not([data-standing-detail]):hover td {
   background: rgb(255 255 255 / 0.07);
 }
 
@@ -5420,16 +5420,21 @@ body:has(.league-page) .tabs-pages .tab-on:hover {
 
 /* The league standings in the tournament standings' colours (owner, 2026-12-05): the About grey card, two light
    stripes over it and white writing, like [data-standings-card]. */
-.league-page [data-league-standings] .ctable tbody tr:nth-child(odd) td {
+.league-page [data-league-standings] .ctable tbody tr:nth-child(odd of :not([data-standing-detail])) td {
   background: rgb(255 255 255 / 0.08);
 }
 
-.league-page [data-league-standings] .ctable tbody tr:nth-child(even) td {
+.league-page [data-league-standings] .ctable tbody tr:nth-child(even of :not([data-standing-detail])) td {
   background: rgb(255 255 255 / 0.02);
 }
 
-.league-page [data-league-standings] .ctable tbody tr:hover td {
+.league-page [data-league-standings] .ctable tbody tr:not([data-standing-detail]):hover td {
   background: rgb(255 255 255 / 0.13);
+}
+
+/* The opened detail row (phones): a touch darker than its row, as in the tournament standings. */
+.league-page [data-league-standings] .ctable tbody tr[data-standing-detail] td {
+  background: rgb(0 0 0 / 0.1);
 }
 
 /* The league standings' player search above the card: the field fills its box to the card's right edge, and the

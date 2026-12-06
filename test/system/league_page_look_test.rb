@@ -19,11 +19,13 @@ class LeaguePageLookTest < ApplicationSystemTestCase
   # white writing).
   test "the standings rows have the tournament standings' colours" do
     visit league_path(@league, tab: "standings")
-    assert_selector "[data-league-standings] tbody tr", minimum: 2
-    assert_includes 215..300, seen("[data-league-standings] tbody tr:nth-child(2) td")
-    assert_includes 245..330, seen("[data-league-standings] tbody tr:nth-child(1) td")
-    assert_operator ink("[data-league-standings] tbody tr:nth-child(2) td a"), :>=, 650, "the name is white"
-    assert_operator ink("[data-league-standings] tbody tr:nth-child(2) td"), :>=, 450, "the rank is a light grey"
+    assert_selector "[data-league-standings] tbody tr[data-league-row]", minimum: 2
+    assert_includes 215..300, seen("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td")
+    assert_includes 245..330, seen("[data-league-standings] tbody tr:nth-child(1 of [data-league-row]) td")
+    assert_operator ink("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td a"), :>=, 650,
+                    "the name is white"
+    assert_operator ink("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td"), :>=, 450,
+                    "the rank is a light grey"
     assert_operator weight("[data-league-standings] tbody td a"), :>=, 700, "the names are bold"
     assert_operator weight("[data-league-score]"), :>=, 700, "the score is bold"
   end
@@ -51,11 +53,36 @@ class LeaguePageLookTest < ApplicationSystemTestCase
     Results::Apply.call(pod: @league.league_tables.first.pod, type: "Win", winner: @players[0],
                         by: users(:organizer_user))
     visit league_path(@league, tab: "standings")
-    assert_selector "[data-league-standings] tbody tr", minimum: 2
+    assert_selector "[data-league-standings] tbody tr[data-league-row]", minimum: 2
     assert_selector "[data-league-standings] tbody tr [data-standings-initial], " \
                     "[data-league-standings] tbody tr [data-standings-avatar]", minimum: 2
     assert_no_selector "[data-league-standings] > .card-title"
     assert_selector "[data-league-row='#{@players[0].id}'] [data-league-win-rate]", text: "100.0%"
+  end
+
+  # Owner, 2026-12-06: as in a tournament's standings, a phone shows place, player, score and win rate; the rest
+  # (games, opponents' win rate, W-L-D) opens under the row's "+", so the name has the room.
+  test "on a phone the rest of a row opens under its plus" do
+    use_phone_viewport
+    visit league_path(@league, tab: "standings")
+    row = "[data-league-row='#{@players[0].id}']"
+    assert_no_selector "#{row} [data-league-games]", visible: :visible
+    assert_no_selector "[data-league-standings] tr[data-standing-detail]", visible: :visible
+    find("#{row} [data-standing-more]").click
+    within("[data-league-standings] tr[data-standing-detail]:not([hidden])") do
+      assert_text I18n.t("leagues.standings.games").upcase
+      assert_text I18n.t("leagues.standings.opponents_win_rate").upcase
+      assert_text I18n.t("standings.columns.wld").upcase
+    end
+    overflow = "(() => { const s = document.querySelector('[data-league-standings] .overflow-x-auto'); " \
+               "return s.scrollWidth - s.clientWidth; })()"
+    assert_operator page.evaluate_script(overflow), :<=, 0, "nothing scrolls sideways"
+  end
+
+  test "on a computer every column shows and there is no plus" do
+    visit league_path(@league, tab: "standings")
+    assert_selector "[data-league-row='#{@players[0].id}'] [data-league-games]"
+    assert_no_selector "[data-league-standings] [data-standing-more]", visible: :visible
   end
 
   private
