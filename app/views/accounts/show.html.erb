@@ -36,7 +36,8 @@
           </div>
         </div>
 
-        <% if @user.event_organizer %>
+        <%# Every account has a banner (owner, 2026-12-06): it tops the public profile; an organizer's is also behind
+            their card and page. %>
           <div class="<%= field %>" data-banner-field data-controller="image-preview" data-action="change->image-preview#show">
             <% if @user.banner.attached? && @user.banner.blob.persisted? %>
               <%= image_tag @user.banner.variant(:card), alt: "", class: "mb-2 h-24 w-full rounded-lg object-cover border border-line", data: { image_preview_target: "image" } %>
@@ -45,9 +46,8 @@
             <% end %>
             <%= f.label :banner %>
             <%= render "shared/file_field", input: f.file_field(:banner, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
-            <p class="<%= hint %>"><%= t(".banner_hint") %></p>
+            <p class="<%= hint %>"><%= t(@user.event_organizer ? ".banner_hint" : ".banner_hint_player") %></p>
           </div>
-        <% end %>
 
         <div class="<%= field %>">
           <%= f.label :name %>

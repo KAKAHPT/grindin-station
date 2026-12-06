@@ -103,11 +103,13 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_not_equal "No Spaces", @user.reload.handle
   end
 
-  test "an organizer uploads a banner; a player sees no banner field" do
+  test "every account uploads a banner: a player's help text names the profile only, an organizer's the page too" do
     get account_path
-    assert_select "[data-banner-field]", count: 0
+    assert_select "[data-banner-field] input[type=file][name='user[banner]']"
+    assert_select "[data-banner-field] p", text: I18n.t("accounts.show.banner_hint_player")
     EventOrganizer.create!(user: @user)
     get account_path
+    assert_select "[data-banner-field] p", text: I18n.t("accounts.show.banner_hint")
     assert_select "input[type=file][name='user[banner]']"
 
     patch account_path, params: { user: { banner: fixture_file_upload("cover1.jpg", "image/jpeg") } }

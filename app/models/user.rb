@@ -30,7 +30,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
     attachable.variant :thumb, resize_to_fill: [96, 96]
     attachable.variant :profile, resize_to_fill: [256, 256]
   end
-  # Organizers only: the banner behind their card on /organizers and their page header.
+  # The banner on top of the public profile; an organizer's is also behind their card on /organizers and their page.
   has_one_attached :banner do |attachable|
     attachable.variant :card, resize_to_fill: [800, 300]
     attachable.variant :wide, resize_to_fill: [1600, 400]
