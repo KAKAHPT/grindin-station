@@ -849,6 +849,15 @@
     font-size: 10.5px;
   }
 
+  /* On a phone the cells sit closer, so the long Portuguese and Spanish headers fit beside the name (2026-12-06). */
+  @media (width < 40rem) {
+    .ctable.league-standings th,
+    .ctable.league-standings td {
+      padding-left: 7px;
+      padding-right: 7px;
+    }
+  }
+
   /* The narrowest phones (320 px): a long "Sign in" (es "Iniciar sesión") beside the name no longer pushes the
      bar wider than the screen. */
   @media (max-width: 359.98px) {
