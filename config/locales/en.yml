@@ -333,6 +333,10 @@ en:
               guest_name_taken: "name already used in this event; add a surname or a number"
             player_id:
               taken_in_event: "is already in this event"
+            decklist:
+              moxfield: "The decklist must be a Moxfield link (moxfield.com/decks/…)."
+            commander:
+              not_in_list: "%{name} is not in the commander list: pick a name from the list."
         user:
           current_password_invalid: "Current password is incorrect"
           attributes:
@@ -483,6 +487,7 @@ en:
         description: "Description"
       event_participant:
         accepted_terms: "I have read and accepted the rules for this event."
+        commander: "Commander"
       result:
         type: "Result"
         event_participant_id: "Player"
@@ -1087,7 +1092,11 @@ en:
       check_in_opens_at: "Check-in opens at %{time}."
       your_decklist: "Your decklist"
       decklist_missing: "Missing"
-      decklist_help: "Moxfield, Archidekt or any link. Editable until the tournament starts."
+      decklist_help: "A Moxfield link only. Editable until the tournament starts."
+      commander_label: "Commander (optional)"
+      commander_placeholder: "Start typing and pick from the list"
+      partner_label: "Partner (optional)"
+      commander_help: "Shown on your profile and in the standings."
       decklist_placeholder: "https://moxfield.com/decks/…"
       decklist_locked: "The tournament has started: the decklist is locked. Ask a judge to change it."
       save: "Save"
@@ -1105,8 +1114,8 @@ en:
       manage: "Manage"
       enrol: "Register"
       sign_in_to_enrol: "Sign in to register"
-      decklist_placeholder: "Decklist or commander (optional)"
-      decklist_placeholder_required: "Decklist link (required)"
+      decklist_placeholder: "Moxfield link (optional)"
+      decklist_placeholder_required: "Moxfield link (required)"
       cancel_registration: "Drop"
       cancel_confirm: "Drop from this event? Your place is freed for someone else; you can register again while registration is open."
       drop_title: "Drop from the event"
@@ -2172,7 +2181,7 @@ en:
       oauth_title: "Sign in with Google or Discord"
       oauth: "Only if you use these buttons: the provider's account id and the e-mail and name it gives us. We never see your password there. Same purpose and legal basis as your account."
       events_title: "Events you play"
-      events: "Registrations, check-in, the decklist link if you add one, pairings, seats, results, drops, penalties recorded by the event staff and judge calls; rankings and ratings are calculated from the results. An organiser can also enter a player without an account, by name only. Your name and results appear on the event's public pages (pairings, standings) and in the rankings; your profile page follows the visibility you choose. The organiser and staff of an event you join see your registration and can export the player list with your name and e-mail (or the reporting e-mail you set) to file the event in other tournament systems. The event's staff can send a short message to the players of the event; it is kept with the event and shown in your notifications. Legal basis: the contract (taking part in the event) and our legitimate interest in publishing the results of public competitions (art. 6(1)(f))."
+      events: "Registrations, check-in, the decklist link and the commander if you add them, pairings, seats, results, drops, penalties recorded by the event staff and judge calls; rankings and ratings are calculated from the results. An organiser can also enter a player without an account, by name only. Your name and results appear on the event's public pages (pairings, standings) and in the rankings; your profile page follows the visibility you choose. The organiser and staff of an event you join see your registration and can export the player list with your name and e-mail (or the reporting e-mail you set) to file the event in other tournament systems. The event's staff can send a short message to the players of the event; it is kept with the event and shown in your notifications. Legal basis: the contract (taking part in the event) and our legitimate interest in publishing the results of public competitions (art. 6(1)(f))."
       social_title: "Feed and teams"
       social: "Posts, likes, reports, follows, team memberships and notifications. Posts are public. Legal basis: the contract."
       waitlist_title: "Organiser waiting list"

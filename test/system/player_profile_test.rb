@@ -117,7 +117,7 @@ class PlayerProfileTest < ApplicationSystemTestCase
   # A finished 4-player tournament with the user (one swiss round, a draw) on `date`.
   def finished_event(name, date, commander, circuit, position)
     event = TournamentBuilder.build(players: 3, organizer: event_organizers(:standard_organizer), state: :swiss)
-    me = event.event_participants.create!(player: @user.player, accepted_terms: true, decklist: commander)
+    me = event.event_participants.create!(player: @user.player, accepted_terms: true, commander: commander)
     event.update_columns(name: name, start_time: date.to_time.change(hour: 14), circuit_id: circuit&.id, # rubocop:disable Rails/SkipsModelValidations
                          swiss_rounds_count: 1, top_cut_size: 0)
     event.rounds.create!(type: SwissRound, number: 1)

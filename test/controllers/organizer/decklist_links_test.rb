@@ -12,8 +12,8 @@ module Organizer
       @round.update!(published: true, started_at: Time.current)
       @linked, @named, @unsafe, @empty = @round.pods.first.event_participants.to_a
       @linked.update!(decklist: "moxfield.com/decks/abc123")
-      @named.update!(decklist: "Kinnan, Bonder Prodigy")
-      @unsafe.update!(decklist: "javascript:alert(1)")
+      @named.update_columns(decklist: "Kinnan, Bonder Prodigy") # rubocop:disable Rails/SkipsModelValidations
+      @unsafe.update_columns(decklist: "javascript:alert(1)") # rubocop:disable Rails/SkipsModelValidations
       @empty.update!(decklist: nil)
       judge = User.create!(name: "Judge", email_address: "judge-#{SecureRandom.hex(3)}@example.com",
                            password: "password123")

@@ -59,7 +59,7 @@ module Profiles
       cut = { top_cut_size: 4, circuit_id: circuits(:standard_circuit).id, rounds: 2 }
       event =
         played_event(@user, position: 2, winner_seat: 0, **cut) do |t|
-          participant(t, @user).update!(decklist: "Kinnan, Bonder Prodigy")
+          participant(t, @user).update_columns(decklist: "Kinnan, Bonder Prodigy") # rubocop:disable Rails/SkipsModelValidations
           t.rounds.create!(type: SingleEliminationRound, number: 3)
         end
       seats = Seating.joins(pod: :round).where(rounds: { type: "SwissRound" })

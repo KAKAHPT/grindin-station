@@ -5,11 +5,11 @@ module Registrations
   # when the event is full the player joins the waitlist (when enabled) or is refused. The caller checks the terms
   # were accepted.
   class Enroll
-    def self.call(event:, player:, decklist: nil)
+    def self.call(event:, player:, decklist: nil, commander: nil)
       event.with_lock do
         guard!(event, player)
 
-        attributes = { event: event, player: player, decklist: decklist, accepted_terms: true }
+        attributes = { event: event, player: player, decklist: decklist, commander: commander, accepted_terms: true }
         if event.playing_participants_count >= event.maximum_participants
           raise Full unless event.waitlist_enabled
 

@@ -105,7 +105,7 @@ class TournamentManagementTest < ApplicationSystemTestCase # rubocop:disable Met
 
     fill_in "Player e-mail", with: "tiago@king.com"
     fill_in "Name for a new account", with: "Tiago Rei"
-    fill_in "Decklist", with: "https://moxfield.com/rog-si"
+    fill_in "Decklist", with: "https://moxfield.com/decks/rog-si"
     check "Player has read and accepted event rules"
     click_button "Add player"
 

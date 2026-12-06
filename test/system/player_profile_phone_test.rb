@@ -8,7 +8,8 @@ class PlayerProfilePhoneTest < ApplicationSystemTestCase
   setup do
     user = User.create!(name: "Rita Grind", handle: "rita", email_address: "rita@example.com", password: "password123")
     event = TournamentBuilder.build(players: 3, organizer: event_organizers(:standard_organizer), state: :swiss)
-    me = event.event_participants.create!(player: user.player, accepted_terms: true, decklist: "Kinnan, Bonder Prodigy")
+    me = event.event_participants.create!(player: user.player, accepted_terms: true,
+                                          commander: "Kinnan, Bonder Prodigy")
     event.update_columns(name: "A Long Tournament Name For A Phone", start_time: Time.zone.local(2026, 10, 10, 14), # rubocop:disable Rails/SkipsModelValidations
                          swiss_rounds_count: 1, top_cut_size: 0)
     event.rounds.create!(type: SwissRound, number: 1)
