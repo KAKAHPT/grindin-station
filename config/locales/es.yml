@@ -1856,6 +1856,9 @@ es:
       all_organizers: "Todos los organizadores"
       format: "Formato"
       all_formats: "Todos los formatos"
+      players: "Jugadores"
+      all_sizes: "Cualquier tamaño"
+      at_least: "%{count}+ jugadores"
       empty: "Ningún evento coincide con estos filtros."
   lists:
     circuits_count:
