@@ -19,7 +19,8 @@
   <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" data-message-dialog
           class="card m-auto w-[min(30rem,94vw)] overflow-clip p-0 text-ink backdrop:bg-black/60">
     <h3 class="card-title"><%= t("organizer.messages.title") %></h3>
-    <%= form_with url: [:organizer, event, :messages], scope: :message, class: "grid gap-3.5 p-4" do |f| %>
+    <%= form_with url: [:organizer, event, :messages], scope: :message, class: "grid gap-3.5 p-4",
+                  data: { turbo_stream: true, action: "turbo:submit-end->message-recipients#sent" } do |f| %>
       <div>
         <div class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted"><%= t("organizer.messages.to_label") %></div>
         <p class="mt-1 text-[12.5px] text-ink" data-message-recipients data-message-recipients-target="lead"><%= t("organizer.messages.lead", count: recipients.size) %></p>
@@ -56,7 +57,8 @@
       </div>
       <div class="flex justify-end gap-2">
         <button type="button" class="<%= button_classes(:ghost, size: :sm) %>" data-action="dialog#close"><%= t("organizer.messages.cancel") %></button>
-        <%= f.submit t("organizer.messages.send"), class: button_classes(:primary, size: :sm), data: { message_send: true, message_recipients_target: "send" } %>
+        <%= f.submit t("organizer.messages.send"), class: button_classes(:primary, size: :sm), data: { message_send: true, message_recipients_target: "send",
+                             turbo_submits_with: t("organizer.messages.sending") } %>
       </div>
     <% end %>
   </dialog>

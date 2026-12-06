@@ -74,5 +74,17 @@ module Organizer
     def sign_in(user)
       post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
     end
+    test "asked by the dialog (a turbo stream) it answers in place and updates the sender's own bell" do
+      sign_in users(:organizer_user)
+      post organizer_tournament_messages_path(@tournament), params: { message: { body: "Hello" } }, as: :turbo_stream
+      assert_response :success
+      assert_equal "text/vnd.turbo-stream.html", response.media_type
+      assert_includes response.body, I18n.t("flash.notice.event_message_sent", count: 4)
+      assert_includes response.body, "notifications_unread_count"
+
+      post organizer_tournament_messages_path(@tournament), params: { message: { body: " " } }, as: :turbo_stream
+      assert_response :unprocessable_content
+      assert_includes response.body, I18n.t("flash.alert.event_message_invalid", max: 300)
+    end
   end
 end
