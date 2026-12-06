@@ -10,6 +10,7 @@
     judges and latest calls on the right. %>
 <div class="col-span-full grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start" data-judge-center>
   <div class="grid gap-4 min-w-0">
+    <div class="flex justify-end" data-judge-message><%= render "organizer/event_messages/composer", event: event %></div>
     <% unless on %>
       <p class="card flex flex-wrap items-center gap-3 px-4 py-3 text-[12.5px] text-muted" data-judge-center-off>
         <span class="min-w-0 flex-1"><%= t("organizer.judge_calls.off_note") %></span>

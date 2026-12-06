@@ -181,6 +181,7 @@ Rails.application.routes.draw do
       end
       resources :staff, only: %i[index create destroy]
       resources :invitations, only: %i[index create destroy]
+      resources :messages, only: :create, controller: "event_messages"
       resources :judge_calls, only: %i[index create] do
         patch :bell, on: :collection
         member do
@@ -236,6 +237,7 @@ Rails.application.routes.draw do
             get "export/#{kind}", to: "exports##{kind}", as: "export_#{kind}"
           end
         end
+        resources :messages, only: :create, controller: "event_messages"
         # The league's Judge Center is a tab of its page (organizer_league_path tab: "judge"); these work its calls.
         resources :judge_calls, only: :create do
           patch :bell, on: :collection

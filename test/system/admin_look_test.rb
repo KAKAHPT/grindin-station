@@ -39,8 +39,8 @@ class AdminLookTest < ApplicationSystemTestCase
                  page.evaluate_script("getComputedStyle(document.querySelector('nav.tabs .tab-on')).borderTopWidth")
     tab = page.evaluate_script("getComputedStyle(document.querySelector('nav.tabs .tab-on')).backgroundImage")
     box = page.evaluate_script("getComputedStyle(document.querySelector('[data-admin-page]')).backgroundImage")
-    assert_includes tab, "rgb(53, 58, 65)"
-    assert_includes box, "rgb(53, 58, 65)"
+    assert_includes tab, "rgb(75, 81, 89)"
+    assert_includes box, "rgb(75, 81, 89)"
   end
 
   test "the admin tables have the tournament look: grey card, dark band, light stripes, white writing" do

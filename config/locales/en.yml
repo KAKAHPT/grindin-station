@@ -487,6 +487,37 @@ en:
         type: "Result"
         event_participant_id: "Player"
   organizer:
+    messages:
+      button: "Message players"
+      title: "Message to all players"
+      lead:
+        one: "1 player with an account gets it on the bell."
+        other: "%{count} players with an account get it on the bell."
+      presets_label: "Or start from a ready-made one"
+      write_label: "Write your message"
+      write_placeholder: "Write here what the players should read…"
+      write_hint: "Your own words, up to %{count} characters."
+      send: "Send to all"
+      cancel: "Cancel"
+      presets:
+        lunch:
+          label: "Lunch break"
+          text: "Lunch break from 13:00 to 14:00."
+        report:
+          label: "Report results"
+          text: "Please report your table's result."
+        next_round:
+          label: "Next round"
+          text: "The next round starts in 10 minutes. Please go to your table."
+        decklist:
+          label: "Decklists"
+          text: "Please submit your decklist before the first round."
+        top_cut:
+          label: "Top cut"
+          text: "The top cut starts at 17:00."
+        prizes:
+          label: "Prizes"
+          text: "Prize giving at 19:00. Please stay until the end."
     circuit_requests:
       closed: "This circuit does not take requests from other organizers."
       open_it: "Switch it on in Edit"
@@ -1324,6 +1355,9 @@ en:
       judge_bell_on: "You get a notification for each judge call again."
       judge_bell_off: "No more notifications for this event's judge calls."
       judge_call_added: "Call opened: %{table}."
+      event_message_sent:
+        one: "Message sent to 1 player."
+        other: "Message sent to %{count} players."
       update_successful: "Update successful!"
       checked_in_all: "%{count} players checked in."
       players_added: "%{count} players added."
@@ -1366,6 +1400,8 @@ en:
       already_enrolled: "You are already registered for this event."
       staff_user_not_found: "No user with that e-mail. They must sign up first."
       judge_call_closed: "That judge call was already handled."
+      event_message_limit: "Too many messages in a short time. Wait a few minutes."
+      event_message_invalid: "Write a message of up to %{max} characters."
       judge_center_off: "The Judge Center is off for this event."
       table_fixed_taken: "Table %{table} is already fixed for another player, or is not a valid number."
       not_authorized_circuit: "Not authorized to manage the selected circuit"
@@ -1560,6 +1596,7 @@ en:
       other: "%{count} more unread"
     empty: "No notifications yet."
     kinds:
+      event_message: "%{event}: %{message}"
       circuit_request_received: "%{event} asks to join your circuit %{circuit}."
       circuit_request_approved: "%{event} joined the circuit %{circuit}."
       circuit_request_declined: "%{event} was not accepted into the circuit %{circuit}."
@@ -2114,7 +2151,7 @@ en:
     title: "Privacy"
     description: "What personal data Grindin Station keeps, why, for how long, who receives it and how to use your rights."
     eyebrow: "Grindin Station · privacy"
-    updated: "Last updated: 4 December 2026"
+    updated: "Last updated: 6 December 2026"
     lead: "Grindin Station runs tournaments, leagues and rankings for card game events. This page explains what personal data the site keeps, why, for how long and what you can do about it, under the EU General Data Protection Regulation (GDPR)."
     controller_title: "Who is responsible"
     controller: "Grindin Station is operated from Portugal. Its operator decides how the data below is used and is the controller under the GDPR."
@@ -2125,7 +2162,7 @@ en:
       oauth_title: "Sign in with Google or Discord"
       oauth: "Only if you use these buttons: the provider's account id and the e-mail and name it gives us. We never see your password there. Same purpose and legal basis as your account."
       events_title: "Events you play"
-      events: "Registrations, check-in, the decklist link if you add one, pairings, seats, results, drops, penalties recorded by the event staff and judge calls; rankings and ratings are calculated from the results. An organiser can also enter a player without an account, by name only. Your name and results appear on the event's public pages (pairings, standings) and in the rankings; your profile page follows the visibility you choose. The organiser and staff of an event you join see your registration and can export the player list with your name and e-mail (or the reporting e-mail you set) to file the event in other tournament systems. Legal basis: the contract (taking part in the event) and our legitimate interest in publishing the results of public competitions (art. 6(1)(f))."
+      events: "Registrations, check-in, the decklist link if you add one, pairings, seats, results, drops, penalties recorded by the event staff and judge calls; rankings and ratings are calculated from the results. An organiser can also enter a player without an account, by name only. Your name and results appear on the event's public pages (pairings, standings) and in the rankings; your profile page follows the visibility you choose. The organiser and staff of an event you join see your registration and can export the player list with your name and e-mail (or the reporting e-mail you set) to file the event in other tournament systems. The event's staff can send a short message to the players of the event; it is kept with the event and shown in your notifications. Legal basis: the contract (taking part in the event) and our legitimate interest in publishing the results of public competitions (art. 6(1)(f))."
       social_title: "Feed and teams"
       social: "Posts, likes, reports, follows, team memberships and notifications. Posts are public. Legal basis: the contract."
       waitlist_title: "Organiser waiting list"

@@ -582,6 +582,7 @@
   .notif-ic-judge { --c: #ef6b6b; }
   .notif-ic-result { --c: #b48cf2; }
   .notif-ic-mention { --c: #f27fb2; }
+  .notif-ic-message { --c: #e9d58c; }
   .notif-ic-team { --c: #4fd1c5; }
   .notif-ic-circuit { --c: #f2c14e; }
 
@@ -6160,6 +6161,29 @@ input[data-judge-search]::placeholder { color: #5b636c; opacity: 1; }
   background-color: #3e444c;
 }
 
+/* Message players dialog (owner, 2026-12-06: not the old near-black): the lighter organizer greys, a dark title band,
+   ready-made messages as mid-grey pills. `.card` in the selector to beat `.org-soft .card`. */
+.card[data-message-dialog] {
+  border-color: #6b737d;
+  background-color: #464b51;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.9);
+  --color-muted: #d3d8de;
+}
+
+.card[data-message-dialog] .card-title {
+  background-color: #262b31;
+}
+
+.card[data-message-dialog] .message-preset {
+  border-color: #7d8691;
+  background: linear-gradient(180deg, #6c747e, #5e656e);
+  color: #fff;
+}
+
+.card[data-message-dialog] .message-preset:hover {
+  background: linear-gradient(180deg, #7a828c, #6a727c);
+}
+
 /* The "later round already published" warning in the result dialog: a soft amber band on the lighter body. */
 .org-soft [data-later-round-warning] {
   border-color: rgb(251 191 36 / 0.55);
@@ -7386,34 +7410,45 @@ body:has(.fr-wrap) {
   background: rgb(0 0 0 / 0.14);
 }
 
-/* The admin tabs on a computer, as a league page's: raised grey tabs without outlines, the open one lighter and
-   joined to the page under it, which starts in the tab's grey and darkens downwards. */
+/* The admin tabs on a computer, a league page's folder tabs but lighter and with more depth (owner, 2026-12-06):
+   light grey raised tabs (a bright top edge, a shadow behind and one where they sink into the page), the open one
+   lighter still, taller and joined to the page under it, which starts in the tab's grey and darkens downwards. */
+.admin-page .tabs-pages {
+  gap: 5px;
+}
+
 .admin-page .tabs-pages .tab {
   border: 0;
-  color: #aab2bb;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-raised) 70%, white), var(--color-surface-raised));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 -2px 8px -4px rgb(0 0 0 / 0.6);
-  transition: color 0.15s, background 0.15s;
+  color: #e3e7eb;
+  background: linear-gradient(180deg, #7b848e, #5d656f 55%, #4c535c);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -7px 8px -6px rgb(0 0 0 / 0.5), 0 -4px 12px -4px rgb(0 0 0 / 0.75);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+  transition: color 0.15s, background 0.15s, transform 0.15s;
 }
 
 .admin-page .tabs-pages .tab:hover {
-  color: var(--color-ink);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-raised) 60%, white), color-mix(in srgb, var(--color-surface-raised) 85%, white));
+  color: #fff;
+  background: linear-gradient(180deg, #8b949e, #6a727c 55%, #565d66);
 }
 
 .admin-page .tabs-pages .tab-on,
 .admin-page .tabs-pages .tab-on:hover {
-  color: var(--color-ink);
-  background: linear-gradient(180deg, #4e555d, #353a41);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 -3px 10px -4px rgb(0 0 0 / 0.7);
-  text-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+  color: #fff;
+  background: linear-gradient(180deg, #a3abb4, #747c86 45%, #4b5159);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 -6px 16px -4px rgb(0 0 0 / 0.85);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.55);
 }
 
 @media (min-width: 640px) {
   .admin-page .tab-page {
     border: 0;
-    background: linear-gradient(180deg, #353a41 0, #2d3238 320px, #22262b);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 14px 30px -14px rgb(0 0 0 / 0.85);
+    background: linear-gradient(180deg, #4b5159 0, #3a3f46 260px, #2a2e33);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 18px 34px -14px rgb(0 0 0 / 0.9);
+  }
+
+  /* On the lighter page the boxes keep standing off it. */
+  .admin-page .tab-page .card {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 10px 22px -12px rgb(0 0 0 / 0.85);
   }
 }
 

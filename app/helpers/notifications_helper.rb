@@ -2,7 +2,7 @@
 
 module NotificationsHelper
   STAFF_LEAGUE_KINDS = %w[league_cancel_requested league_table_stale league_correction_requested].freeze
-  EVENT_PAGE_KINDS = %w[registered waitlisted waitlist_promoted waitlist_invited].freeze
+  EVENT_PAGE_KINDS = %w[registered waitlisted waitlist_promoted waitlist_invited event_message].freeze
 
   # Each kind's group, shown as a coloured symbol before the notice (owner, 2026-12-05).
   NOTIFICATION_GROUPS = {
@@ -14,6 +14,7 @@ module NotificationsHelper
                    league_correction_kept],
     "clock" => %w[league_table_stale league_cancel_requested league_cancel_approved league_cancel_refused],
     "mention" => %w[mentioned],
+    "message" => %w[event_message],
     "team" => %w[team_requested team_invited team_accepted],
     "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined]
   }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
@@ -28,6 +29,7 @@ module NotificationsHelper
     "clock" => "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2",
     "mention" => "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 " \
                  "6.7",
+    "message" => "M4 10v4h3l8 4.5v-13L7 10zM18 9.5a4 4 0 0 1 0 5M8.5 14.5 10 20h2.5",
     "team" => "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.3a3.5 3.5 " \
               "0 0 1 0 6.4M18 14.4c2 .6 3.5 2.6 3.5 5.6",
     "circuit" => "M3 10h4v4H3zM17 4h4v4h-4zM17 16h4v4h-4zM7 12h5M12 6v12M12 6h5M12 18h5",
@@ -60,7 +62,7 @@ module NotificationsHelper
   def notification_words(subject, event)
     { event: event&.name, name: subject.try(:user).try(:display_name), team: subject.try(:team).try(:name),
       round: (subject.display_name if subject.is_a?(Round)), circuit: subject.try(:circuit).try(:name),
-      position: subject.try(:waitlist_position) }
+      position: subject.try(:waitlist_position), message: (subject.body if subject.is_a?(EventMessage)) }
   end
 
   # Judge call → the staff's Judge Center; contested result or published round → the player's table; mention → the
