@@ -7460,3 +7460,29 @@ body:has(.fr-wrap) {
     white-space: nowrap;
   }
 }
+
+/* Sign in / sign up / forgot / reset card (owner, 2026-12-06: not the old near-black): the lighter greys of the other
+   dialogs. A browser's saved-password fill keeps the field's own grey instead of its yellow. */
+.card.auth-card {
+  border-color: #6b737d;
+  background-color: #464b51;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.9);
+  --color-muted: #d3d8de;
+  --color-line: #6b737d;
+}
+
+.card.auth-card .field-input {
+  border-color: #7d8691;
+  background-color: #5a6068;
+}
+
+.card.auth-card .field-input::placeholder {
+  color: #b3bac2;
+}
+
+.card.auth-card .field-input:-webkit-autofill,
+.card.auth-card .field-input:autofill {
+  -webkit-text-fill-color: var(--color-ink);
+  box-shadow: 0 0 0 1000px #5a6068 inset;
+  caret-color: var(--color-ink);
+}

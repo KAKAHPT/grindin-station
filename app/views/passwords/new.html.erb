@@ -1,6 +1,10 @@
 <% content_for :title, t("auth.forgot_title") %>
 
-<p class="mb-4 text-[13px] text-muted"><%= t("auth.forgot_help") %></p>
+<% if Staging.on? %>
+  <p class="mb-4 text-[13px] text-muted" data-staging-reset><%= t("auth.forgot_help_staging") %></p>
+<% else %>
+  <p class="mb-4 text-[13px] text-muted"><%= t("auth.forgot_help") %></p>
+<% end %>
 
 <%= form_with url: passwords_path, builder: ModalFormBuilder, id: "password-reset-form", data: { turbo: false } do |f| %>
   <%= f.email_field_with_label :email_address, required: true, autofocus: true, autocomplete: "username",
