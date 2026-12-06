@@ -31,7 +31,8 @@
             </p>
             <p class="truncate text-[11.5px] text-muted"><%= safe_join([play_label(event.play), *ticket_structure(event)].compact, " · ") %></p>
             <p class="flex items-center justify-between gap-2 text-[11px] text-muted">
-              <span class="inline-flex min-w-0 gap-1 truncate"><%= ticket_enrolled(event, enrolled.fetch(event.id, 0)) %></span>
+              <%# The count in white and bold (owner, 2026-12-06). %>
+              <span class="inline-flex min-w-0 gap-1 truncate font-bold text-white" data-feat-count><%= ticket_enrolled(event, enrolled.fetch(event.id, 0)) %></span>
               <%= link_to t("landing.upcoming.view"), ticket_href(event), class: "lp-feat-view" %>
             </p>
           </div>
