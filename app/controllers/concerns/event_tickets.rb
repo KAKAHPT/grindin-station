@@ -20,13 +20,15 @@ module EventTickets
   # except: events already shown elsewhere on the page (the viewer's running now); filters: from ticket_filters.
   def ticket_scope(klass, past:, except: [], filters: {})
     scope = filter_tickets(klass.visible.where.not(id: except.map(&:id)), filters)
-    scope = scope.merge(past ? listed_past(klass) : listed_now(klass))
+    scope = past ? listed_past(scope, klass) : listed_now(scope)
     ticket_preload(sort_tickets(scope, past: past)).page(params[:page]).load
   end
 
-  def listed_now(klass) = klass.not_ended.or(klass.ongoing).where.not(state: :finished)
+  # Built on the visible scope itself, never merged into it: a merge keeps only its own condition on a column, and
+  # "not finished" replaced "not draft or canceled" (drafts were listed to everyone until 2026-12-06).
+  def listed_now(scope) = scope.not_ended.or(scope.ongoing).where.not(state: :finished)
 
-  def listed_past(klass) = klass.past.or(klass.where(state: :finished)).where.not(id: klass.ongoing.select(:id))
+  def listed_past(scope, klass) = scope.past.or(scope.where(state: :finished)).where.not(id: klass.ongoing.select(:id))
 
   def ticket_sort = params[:sort].to_s.presence_in(SORTS) || "date"
 

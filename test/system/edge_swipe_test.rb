@@ -16,17 +16,32 @@ class EdgeSwipeTest < ApplicationSystemTestCase
     assert_not touch_cancelled?(5, fingers: 2)
   end
 
+  # The organizer menu's tab sits on the left edge, 24 px wide: its taps were cancelled with the swipe, so the menu
+  # opened late or not at all on an iPhone (owner, 2026-12-06). A touch that starts on a control is a tap, not a swipe.
+  test "a touch on a control at the edge, as the organizer menu's tab, is not cancelled" do
+    use_phone_viewport(width: 390, height: 844)
+    sign_in_as(users(:organizer_user))
+    visit organizer_root_path
+
+    assert_selector "[data-organizer-menu-tab]"
+    assert_not touch_cancelled?(10, on: "[data-organizer-menu-tab]")
+    assert touch_cancelled?(5)
+
+    find("[data-organizer-menu-tab]").click
+    assert_selector "[data-organizer-sidebar] [data-sidebar-line=dashboard]"
+  end
+
   private
 
-  def touch_cancelled?(left, fingers: 1)
+  def touch_cancelled?(left, fingers: 1, on: nil)
     page.evaluate_script(<<~JS)
       (() => {
+        const target = #{on ? "document.querySelector(#{on.to_json})" : 'document.body'};
         const touches = Array.from({ length: #{fingers} }, (_, i) =>
-          new Touch({ identifier: i, target: document.body, clientX: #{left} + i * 40, clientY: 400 }));
+          new Touch({ identifier: i, target, clientX: #{left} + i * 40, clientY: 400 }));
         const event = new TouchEvent("touchstart", { touches, targetTouches: touches, changedTouches: touches,
                                                     bubbles: true, cancelable: true });
-        document.body.dispatchEvent(event);
-        return event.defaultPrevented;
+        target.dispatchEvent(event); return event.defaultPrevented;
       })()
     JS
   end
