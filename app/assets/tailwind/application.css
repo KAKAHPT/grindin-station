@@ -845,8 +845,15 @@
     font-size: 13px;
   }
 
-  .league-standings th {
+  /* Every header on one line ("Win %" broke in two on an iPhone), and a place of three digits too (2026-12-06). */
+  .league-standings th,
+  .league-standings td:first-child {
     font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  .league-standings td:first-child {
+    font-size: 13px;
   }
 
   /* On a phone the cells sit closer, so the long Portuguese and Spanish headers fit beside the name (2026-12-06). */
@@ -855,6 +862,12 @@
     .ctable.league-standings td {
       padding-left: 7px;
       padding-right: 7px;
+    }
+
+    /* One line each even in Spanish (PUNTUACIÓN, % VICTORIAS, PARTIDAS) on a 360 px phone. */
+    .ctable.league-standings th {
+      font-size: 9.5px;
+      letter-spacing: 0;
     }
   }
 

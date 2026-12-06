@@ -11,6 +11,32 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     @other = EventOrganizer.create!(user: other_user)
   end
 
+  # The list's "not finished" condition was merged over the "not draft or canceled" one (a merge keeps only the last
+  # condition on a column), so drafts and canceled events showed to everyone (found 2026-12-06).
+  test "draft and canceled events are never listed, upcoming or past, tournaments or leagues" do
+    shown = upcoming("Shown Cup")
+    hidden =
+      { draft: :draft, canceled: :canceled }.flat_map do |name, state|
+        [upcoming("#{name} soon"), upcoming("#{name} gone", start: 3.days.ago)].each do |event|
+          event.update_column(:state, Tournament.states[state]) # rubocop:disable Rails/SkipsModelValidations
+        end
+      end
+    league = League.create!(name: "Draft league", event_organizer: @organizer, state: :draft,
+                            start_time: 1.day.from_now, end_time: 5.days.from_now)
+
+    [events_path, events_path(view: "list"), events_path(filter: "past"), leagues_path,
+     events_path(sort: "name")].each do |path|
+      get path
+
+      hidden.each do |event|
+        assert_select "[data-upcoming-event=?]", event.slug, { count: 0 }, "#{event.name} on #{path}"
+      end
+      assert_select "[data-upcoming-event=?]", league.slug, { count: 0 }, "draft league on #{path}"
+    end
+    get events_path
+    assert_listed shown
+  end
+
   test "an event past its start and before its end stays listed: a league open for weeks, a late tournament" do
     late = upcoming("Late Cup", start: 1.hour.ago)
     league = League.create!(name: "Running league", event_organizer: @organizer, state: :registration_open,
