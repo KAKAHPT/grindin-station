@@ -84,7 +84,7 @@
                 <% end %>
               <% end %>
               <hr>
-              <%= link_to session_path(Current.session), class: "topbar-me-out", data: { turbo_method: :delete } do %><%= icon("sign-out", class: "w-[18px] h-[18px]") %><%= t("topbar.logout") %><% end %>
+              <%= link_to session_path, class: "topbar-me-out", data: { turbo_method: :delete } do %><%= icon("sign-out", class: "w-[18px] h-[18px]") %><%= t("topbar.logout") %><% end %>
             </div>
           </div>
         </div>

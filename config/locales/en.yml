@@ -916,6 +916,7 @@ en:
         in_event: "In this event"
         no_results: "No account found"
         pick_one: "Pick a player from the list, or add them by e-mail or manually."
+        email_needed: "Type the player's e-mail, or use the Manual tab for a player without an account."
         list_empty: "Write at least one name, one per line."
         list_too_long: "At most %{limit} names at a time."
         terms: "Player has read and accepted event rules"

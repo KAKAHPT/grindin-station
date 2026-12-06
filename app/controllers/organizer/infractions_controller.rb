@@ -2,7 +2,8 @@
 
 module Organizer
   class InfractionsController < OrganizerController
-    layout "modal"
+    # The dialog inside the modal frame; opened as a page (typed URL, reload, new tab), a whole page.
+    layout :modal_layout
     allow_roles :organizer, :judge
 
     def index

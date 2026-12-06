@@ -2,7 +2,8 @@
 
 module Organizer
   class EventParticipantsController < OrganizerController # rubocop:disable Metrics/ClassLength
-    layout "modal"
+    # The dialog inside the modal frame; opened as a page (typed URL, reload, new tab), a whole page.
+    layout :modal_layout
     DESK_ACTIONS = %i[update check_in undo_check_in check_in_all mark_paid mark_unpaid].freeze
     STATUSES = %w[enrolled checked_in waitlisted dropped].freeze
     # Roster filters on what the desk still has to do; each lists enrolled players only.
@@ -74,7 +75,7 @@ module Organizer
 
       @event_participant.attributes = event_participant_params
 
-      if picked_by_name? && @event_participant.save
+      if picked_by_name? && email_given? && @event_participant.save
         redirect_to [:organizer, @event_participant.event, :event_participants, { layout: "application" }],
                     notice: "#{@event_participant.name} added!"
       else
@@ -194,6 +195,14 @@ module Organizer
       return true unless @mode == "name" && @event_participant.player_id.blank?
 
       @event_participant.errors.add(:base, t("organizer.roster.add.pick_one"))
+      false
+    end
+
+    # The "by e-mail" tab needs the e-mail: without one the player would be saved as a guest called "Manual player N".
+    def email_given?
+      return true unless params[:mode] == "email" && @event_participant.player_email.blank?
+
+      @event_participant.errors.add(:base, t("organizer.roster.add.email_needed"))
       false
     end
 
