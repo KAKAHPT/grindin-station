@@ -5,7 +5,7 @@
 <% membership = user.team_membership %>
 <% team = membership&.team %>
 <% owner = team&.owned_by?(user) %>
-<section class="card" id="team" data-team-card>
+<section class="card card-soft" id="team" data-team-card>
   <h2 class="card-title"><%= t("teams.title") %></h2>
   <div class="p-4 space-y-4">
     <% if team %>
