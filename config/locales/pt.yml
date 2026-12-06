@@ -2483,3 +2483,6 @@ pt:
     setting: "Contador de vidas (Open clock)"
     setting_help: "Dá aos jogadores um contador de vidas com o relógio da ronda, Chamar juiz e o resultado na sua mesa."
     close_clock: "Fechar relógio"
+  share:
+    button: "Partilhar"
+    copied: "Link copiado"

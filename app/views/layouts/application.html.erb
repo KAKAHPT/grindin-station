@@ -21,7 +21,7 @@
   </head>
   <%# The grey card mosaic, still and very faint, behind the page (.mosaic-bg). %>
   <%# A column at least as tall as the screen, so on a short page the footer still sits at the bottom. %>
-  <%= tag.body class: "mosaic-bg bg-ground text-ink font-body antialiased flex min-h-dvh flex-col", style: mosaic_style do %>
+  <%= tag.body class: "mosaic-bg bg-ground text-ink font-body antialiased flex min-h-dvh flex-col", style: mosaic_style, data: { controller: "keep-scroll", action: "click->keep-scroll#remember submit->keep-scroll#remember" } do %>
     <%= render "shared/staging_strip" if Staging.on? %>
     <%= render "shared/topbar", modal_sign_in: true %>
     <% if flash.present? %>
