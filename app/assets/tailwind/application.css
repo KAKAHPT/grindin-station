@@ -7345,3 +7345,61 @@ body:has(.fr-wrap) {
     scroll-snap-align: center;
   }
 }
+
+/* Admin area in the tournament and league look (owner, 2026-12-06): grey boxes under the tables' dark band, two light
+   stripes, white writing and lighter small print; the open tab is the band's colour, so it joins the box under it. */
+.admin-page {
+  --pod-band: #262b31;
+  --color-muted: #c9cfd6;
+  --color-line: #59616b;
+  --color-line-strong: #6b737d;
+}
+
+.admin-page .card {
+  background: #464b51;
+}
+
+.admin-page .card-title,
+.admin-page .ctable thead th {
+  background: var(--pod-band);
+  border-bottom: 0;
+}
+
+.admin-page .ctable tbody tr:nth-child(n) td {
+  border-bottom: 0;
+}
+
+.admin-page .ctable tbody tr:nth-child(odd of :not([data-admin-detail])) td {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.admin-page .ctable tbody tr:nth-child(even of :not([data-admin-detail])) td {
+  background: rgb(255 255 255 / 0.02);
+}
+
+.admin-page .ctable tbody tr:not([data-admin-detail]):hover td {
+  background: rgb(255 255 255 / 0.13);
+}
+
+/* Phones: the row a "+" opens, a tone darker than the rows. */
+.admin-page .ctable tbody tr[data-admin-detail] td {
+  background: rgb(0 0 0 / 0.14);
+}
+
+.admin-page .tabs-pages .tab-on {
+  background: var(--pod-band);
+  color: var(--color-ink);
+}
+
+/* Phones: the name column takes the room the others leave and cuts a long name with "…" (the table never scrolls
+   sideways); the other columns shrink to their content. */
+@media (max-width: 639.98px) {
+  .admin-page .ctable td.admin-name {
+    width: 100%;
+    max-width: 0;
+  }
+
+  .admin-page .ctable th {
+    white-space: nowrap;
+  }
+}

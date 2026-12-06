@@ -20,31 +20,38 @@
   <h2 class="card-title"><%= t("admin.overview.health.title") %></h2>
   <% if @overview.health.any? %>
     <div class="overflow-x-auto">
-      <table class="ctable">
+      <table class="ctable" data-controller="row-expander">
         <thead>
           <tr>
             <th><%= t("admin.overview.health.event") %></th>
             <th class="r"><%= t("admin.overview.health.round") %></th>
-            <th class="r"><%= t("admin.overview.health.judge_calls") %></th>
-            <th class="r"><%= t("admin.overview.health.disputed") %></th>
-            <th class="r"><%= t("admin.overview.health.pending") %></th>
-            <th class="r"><%= t("admin.overview.health.review") %></th>
+            <th class="hidden sm:table-cell r"><%= t("admin.overview.health.judge_calls") %></th>
+            <th class="hidden sm:table-cell r"><%= t("admin.overview.health.disputed") %></th>
+            <th class="hidden sm:table-cell r"><%= t("admin.overview.health.pending") %></th>
+            <th class="hidden sm:table-cell r"><%= t("admin.overview.health.review") %></th>
             <th class="r"><%= t("admin.overview.health.late") %></th>
+            <th class="sm:hidden"></th>
           </tr>
         </thead>
         <tbody>
           <% @overview.health.each do |row| %>
             <tr data-health="<%= row.event.id %>">
-              <td class="font-semibold"><%= link_to row.event.name, [:organizer, row.event], class: "block max-w-56 truncate hover:text-accent", title: row.event.name %></td>
+              <td class="admin-name font-semibold"><%= link_to row.event.name, [:organizer, row.event], class: "block min-w-0 truncate hover:text-accent sm:max-w-56", title: row.event.name %></td>
               <td class="r tabular" data-col="round"><%= row.round_number || "—" %></td>
-              <td class="r tabular" data-col="judge_calls"><%= row.judge_calls %></td>
-              <td class="r tabular" data-col="disputed"><%= row.disputed %></td>
-              <td class="r tabular" data-col="pending"><%= row.pending %></td>
-              <td class="r tabular" data-col="review"><%= row.review %></td>
+              <td class="hidden sm:table-cell r tabular" data-col="judge_calls"><%= row.judge_calls %></td>
+              <td class="hidden sm:table-cell r tabular" data-col="disputed"><%= row.disputed %></td>
+              <td class="hidden sm:table-cell r tabular" data-col="pending"><%= row.pending %></td>
+              <td class="hidden sm:table-cell r tabular" data-col="review"><%= row.review %></td>
               <td class="r" data-col="late">
                 <%= row.late ? status_chip(:danger) { t("admin.overview.health.late_chip") } : status_chip(:muted) { t("admin.overview.health.on_time") } %>
               </td>
+              <%= admin_more("health-more-#{row.event.id}") %>
             </tr>
+            <%= admin_detail_row("health-more-#{row.event.id}", columns: 4) do %>
+              <% %i[judge_calls disputed pending review].each do |column| %>
+                <%= admin_detail(t("admin.overview.health.#{column}")) { row.public_send(column).to_s } %>
+              <% end %>
+            <% end %>
           <% end %>
         </tbody>
       </table>
@@ -58,26 +65,35 @@
   <h2 class="card-title"><%= t("admin.overview.upcoming.title") %></h2>
   <% if @overview.upcoming.any? %>
     <div class="overflow-x-auto">
-      <table class="ctable">
+      <table class="ctable" data-controller="row-expander">
         <thead>
           <tr>
             <th><%= t("admin.overview.upcoming.event") %></th>
-            <th><%= t("admin.overview.upcoming.organizer") %></th>
+            <th class="hidden sm:table-cell"><%= t("admin.overview.upcoming.organizer") %></th>
             <th><%= t("admin.overview.upcoming.state") %></th>
-            <th class="r"><%= t("admin.overview.upcoming.players") %></th>
-            <th class="r"><%= t("admin.overview.upcoming.start") %></th>
+            <th class="hidden sm:table-cell r"><%= t("admin.overview.upcoming.players") %></th>
+            <th class="r hidden sm:table-cell"><%= t("admin.overview.upcoming.start") %></th>
+            <th class="sm:hidden"></th>
           </tr>
         </thead>
         <tbody>
           <% @overview.upcoming.each do |event| %>
             <% seats = event.maximum_participants %>
+            <% organizer_name = event.event_organizer.user&.name || "—" %>
+            <% players = capture do %><%= event.event_participants_count %><% if seats.finite? %> <span class="text-muted">/ <%= seats.to_i %></span><% end %><% end %>
             <tr data-upcoming="<%= event.id %>">
-              <td class="font-semibold"><span class="block max-w-64 truncate" title="<%= event.name %>"><%= event.is_a?(League) && !Features.on?(:leagues) ? event.name : link_to(event.name, [:organizer, event], class: "hover:text-accent") %></span></td>
-              <td class="whitespace-nowrap text-muted"><%= event.event_organizer.user&.name || "—" %></td>
+              <td class="admin-name font-semibold"><span class="block min-w-0 truncate sm:max-w-64" title="<%= event.name %>"><%= event.is_a?(League) && !Features.on?(:leagues) ? event.name : link_to(event.name, [:organizer, event], class: "hover:text-accent") %></span></td>
+              <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= organizer_name %></td>
               <td><%= admin_state(event.state) %></td>
-              <td class="r tabular"><%= event.event_participants_count %><% if seats.finite? %> <span class="text-muted">/ <%= seats.to_i %></span><% end %></td>
-              <td class="r whitespace-nowrap text-muted tabular"><%= l(event.start_time.to_date) %></td>
+              <td class="r hidden sm:table-cell tabular"><%= players %></td>
+              <td class="r hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(event.start_time.to_date) %></td>
+              <%= admin_more("upcoming-more-#{event.id}") %>
             </tr>
+            <%= admin_detail_row("upcoming-more-#{event.id}", columns: 3) do %>
+              <%= admin_detail(t("admin.overview.upcoming.organizer")) { organizer_name } %>
+              <%= admin_detail(t("admin.overview.upcoming.players")) { players } %>
+              <%= admin_detail(t("admin.overview.upcoming.start")) { l(event.start_time.to_date) } %>
+            <% end %>
           <% end %>
         </tbody>
       </table>

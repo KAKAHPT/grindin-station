@@ -25,6 +25,37 @@ module AdminHelper
                                          data: { state: state }
   end
 
+  # Phones show the main columns of an admin table; the "+" at the end of a row opens the row below it with the
+  # rest (row-expander), as the standings do.
+  def admin_more(detail_id)
+    tag.td(class: "w-px px-1 text-right sm:hidden") do
+      tag.button(type: "button", title: t("profiles.details"), "aria-controls": detail_id, "aria-expanded": false,
+                 data: { admin_more: true, action: "row-expander#toggle" },
+                 class: "inline-flex size-[24px] items-center justify-center rounded-[5px] border border-line-strong " \
+                        "font-display text-[13px] font-bold leading-none text-muted hover:text-ink " \
+                        "aria-expanded:border-ink aria-expanded:bg-ink aria-expanded:text-ground") do
+        tag.span("+", "aria-hidden": true, data: { sign: true }) + tag.span(t("profiles.details"), class: "sr-only")
+      end
+    end
+  end
+
+  # The row a "+" opens: columns = the columns a phone shows, the "+" included (a wider span adds empty columns).
+  def admin_detail_row(detail_id, columns:, &block)
+    tag.tr(id: detail_id, hidden: true, class: "sm:hidden", data: { admin_detail: true }) do
+      tag.td(colspan: columns, class: "p-0") do
+        tag.div(class: "flex flex-wrap items-end gap-x-6 gap-y-2.5 px-3.5 py-3", &block)
+      end
+    end
+  end
+
+  # One labelled value of that row.
+  def admin_detail(label, &block)
+    tag.div(class: "min-w-0 max-w-full") do
+      tag.div(label, class: "text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted") +
+        tag.div(class: "mt-0.5 break-words text-[13px] text-ink", &block)
+    end
+  end
+
   # An audit action that records something going wrong (a failed sign-in, a rate limit) shows red, the rest green.
   def audit_action_tone(action) = action.end_with?("failed", "limited") ? :danger : :ok
 
