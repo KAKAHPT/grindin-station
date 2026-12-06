@@ -242,7 +242,7 @@
     </thead>
     <tbody id="<%= dom_id(@tournament, :event_participants) %>" class="divide-y divide-line/60" <% if fixed %>data-controller="row-expander"<% end %>>
       <!-- TODO updated by turbo stream -->
-      <%= render partial: "event_participants/event_participant", collection: rows, locals: { wide_only: wide_only, pad: pad, final: ranked && @tournament.finished?, path_dialog: ranked && path_dialog, me_id: me_id, show_beaten: show_beaten, show_unique: show_unique, details: fixed, avatars: avatars, rank_offset: rank_offset, places: places, decklists: decklists } %>
+      <%= render partial: "event_participants/event_participant", collection: rows, locals: { decimals: rates_need_decimals?(rows.flat_map { |row| [row.win_rate, *row.standing_columns.values_at(:owr, :omw, :gw, :ogw)] }), wide_only: wide_only, pad: pad, final: ranked && @tournament.finished?, path_dialog: ranked && path_dialog, me_id: me_id, show_beaten: show_beaten, show_unique: show_unique, details: fixed, avatars: avatars, rank_offset: rank_offset, places: places, decklists: decklists } %>
     </tbody>
   </table>
   </div>

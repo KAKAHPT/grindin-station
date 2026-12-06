@@ -20,7 +20,7 @@
     </span>
     <span class="text-ink" data-league-win-label>
       <%= t("leagues.me.win_rate") %>
-      <span class="tabular font-display font-semibold text-accent" data-league-win-rate><%= rate ? number_to_percentage(rate * 100, precision: 0) : "–" %></span>
+      <span class="tabular font-display font-semibold text-accent" data-league-win-rate><%= win_rate_label(rate, decimals: rates_need_decimals?([rate])) %></span>
     </span>
   </span>
 </span>
