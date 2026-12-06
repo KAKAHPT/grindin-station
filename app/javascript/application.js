@@ -1,5 +1,5 @@
 // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
-import "@hotwired/turbo-rails";
+import { Turbo } from "@hotwired/turbo-rails";
 import "controllers";
 
 // Links marked data-keep-scroll (Previous / Next under a list) open the next page at the same scroll position
@@ -14,20 +14,39 @@ document.addEventListener("turbo:load", () => {
   keptScroll = null;
 });
 
-// The ✕ inside a search box clears the filter at once. Filters run in the browser already follow the input event the
-// ✕ fires; a filter applied by the server (a GET form whose box came back with text) is sent again empty, so the
-// whole list comes back without pressing Enter. Enter keeps its own submit (noted so it is not sent twice).
-let searchEnterAt = -Infinity;
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && event.target.matches?.('input[type="search"]')) searchEnterAt = event.timeStamp;
-}, true);
-document.addEventListener("search", (event) => {
+// Search boxes filter as you type (owner, 2026-12-06): no Enter needed. A search box of a GET form whose address is
+// this page (filter bars, standings, admin lists) sends the form 300 ms after the last letter, and deleting the text
+// (or the ✕) brings the whole list back. The page is refreshed in place (morph, scroll kept), so the box stays the
+// same element with its focus and the phone keeps its keyboard; letters typed while the answer was on its way are
+// kept. A form aimed at a turbo-frame on the page refreshes only that frame. A form that leads to another page (the landing's
+// search, which opens /events) still waits for Enter. Filters run in the browser (pairings, Judge Center, profile)
+// are not in such a form and keep their own input handlers.
+const LIVE_SEARCH_DELAY = 300;
+let liveSearchTimer = null;
+document.addEventListener("input", (event) => {
   const input = event.target;
-  if (!(input instanceof HTMLInputElement) || input.value !== "" || input.defaultValue === "") return;
-  if (event.timeStamp - searchEnterAt < 500) return;
+  if (!(input instanceof HTMLInputElement) || input.type !== "search") return;
   const form = input.form;
-  if (form && form.method === "get") form.requestSubmit();
-}, true);
+  if (!form || form.method !== "get") return;
+  const url = new URL(form.action, window.location.href);
+  if (url.pathname !== window.location.pathname) return;
+  clearTimeout(liveSearchTimer);
+  liveSearchTimer = setTimeout(() => {
+    const frame = form.dataset.turboFrame;
+    if (frame && frame !== "_top" && document.getElementById(frame)) return form.requestSubmit();
+    url.search = new URLSearchParams(new FormData(form)).toString();
+    Turbo.visit(url, { action: "replace", refresh: { method: "morph", scroll: "preserve" } });
+  }, LIVE_SEARCH_DELAY);
+});
+// Enter still submits at once; the pending live search is dropped so the page is not asked for twice.
+document.addEventListener("submit", () => clearTimeout(liveSearchTimer), true);
+// The refresh would write the box's value back to what was sent; the box being typed in keeps its own text.
+document.addEventListener("turbo:before-morph-attribute", (event) => {
+  const target = event.target;
+  if (event.detail.attributeName === "value" && target === document.activeElement && target.type === "search") {
+    event.preventDefault();
+  }
+});
 
 // iOS Safari's swipe from the side of the screen (back / forward) is off (owner, 2026-12-06): under a Turbo page
 // Safari had no picture of the previous page and slid in a blank white one. A one-finger touch that starts within
