@@ -60,6 +60,26 @@ document.addEventListener("click", (event) => {
   Turbo.visit(link.href, { action: "replace", refresh: { method: "morph", scroll: "preserve" } });
 });
 
+// A standings page change (tournament and league standings, owner 2026-12-06) refreshes in place too. On a computer
+// the page stays where it was; on a phone (under 640 px) it then moves to the start of the standings, under the top
+// bar, since the reader was at the bottom of the list they have just left.
+const STANDINGS_START = "[data-standings-search], [data-standings-card], [data-league-standings]";
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.("[data-standings-pages] a[href]");
+  if (!link || event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (window.matchMedia("(max-width: 639px)").matches) {
+    document.addEventListener("turbo:render", () => {
+      const start = document.querySelector(STANDINGS_START);
+      if (!start) return;
+      const bar = document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0;
+      window.scrollTo(0, window.scrollY + start.getBoundingClientRect().top - bar - 10);
+    }, { once: true });
+  }
+  Turbo.visit(link.href, { action: "replace", refresh: { method: "morph", scroll: "preserve" } });
+});
+
 // iOS Safari's swipe from the side of the screen (back / forward) is off (owner, 2026-12-06): under a Turbo page
 // Safari had no picture of the previous page and slid in a blank white one. A one-finger touch that starts within
 // 24 px of the left or right edge has its default cancelled, which keeps Safari from starting the gesture; touches
