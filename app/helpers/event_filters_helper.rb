@@ -25,6 +25,8 @@ module EventFiltersHelper
        filters[:organizer]&.last, t("events.filters.organizer")],
       (kind_filter_field(filters) if kinds),
       play_filter_field(filters),
+      [:players, :select, all_option(:all_sizes) + EventTickets::SIZES.map { |size| [size_label(size), size] },
+       filters[:players], t("events.filters.players")],
       [:sort, :select, sort_options(sorts, scope), params[:sort].to_s.presence_in(sorts) || sorts.first,
        t("#{scope}.sort.label")]
     ].compact
@@ -40,7 +42,7 @@ module EventFiltersHelper
   def event_filter_chips(filters, base, path: method(:events_path))
     query = event_filter_query(filters)
     values = event_filter_values(filters)
-    %i[season country organizer play kind q].select { |key| query.key?(key) }.map do |key|
+    %i[season country organizer play kind players q].select { |key| query.key?(key) }.map do |key|
       label = t("events.filters.#{EVENT_FILTER_LABELS.fetch(key, key)}")
       [label, values[key], path.call(**base, **query.except(key))]
     end
@@ -49,6 +51,8 @@ module EventFiltersHelper
   private
 
   def all_option(key) = [[t("events.filters.#{key}"), ""]]
+
+  def size_label(size) = t("events.filters.at_least", count: size)
 
   # The Format select; nil while 1v1 is paused (config/features.yml): every event is Commander / cEDH.
   def play_filter_field(filters)
@@ -72,7 +76,8 @@ module EventFiltersHelper
       season: filters[:season].to_s, country: (country_name(filters[:country]) if filters[:country]),
       organizer: filters[:organizer]&.second, q: filters[:q],
       play: (play_label(filters[:play]) if filters[:play]),
-      kind: (t("lists.#{filters[:kind]}.title") if filters[:kind])
+      kind: (t("lists.#{filters[:kind]}.title") if filters[:kind]),
+      players: (size_label(filters[:players]) if filters[:players])
     }
   end
 end
