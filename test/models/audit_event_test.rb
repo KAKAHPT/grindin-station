@@ -14,7 +14,7 @@ class AuditEventTest < ActiveSupport::TestCase
                   staff_added staff_removed result_corrected round_undone round_closed participant_dropped
                   participant_readmitted
                   event_state_changed infraction_added infraction_removed featured_changed rate_limited
-                  admin_granted admin_revoked error_resolved data_exported tier_changed
+                  admin_granted admin_revoked organizes_as_set error_resolved data_exported tier_changed
                   organizer_approved organizer_declined organizer_revoked organizer_suspended organizer_restored
                   post_removed post_kept feed_paused
                   email_confirmed confirmation_resent

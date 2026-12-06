@@ -11,6 +11,9 @@
     </div>
   <% end %>
   <% organizer_link = Features.on?(:organizers) && @user.event_organizer && !@user.event_organizer.suspended? %>
+  <%# A personal account that runs its events through a separate organizer account (User#organizes_as). %>
+  <% organizes_as = @user.organizes_as unless organizer_link %>
+  <% organizes_as = nil if organizes_as&.suspended? || organizes_as&.user&.handle.blank? %>
   <div class="pf-head p-5">
     <%# Phones: Follow wraps to its own row under the name (on one row it squeezed the name out), at the right edge;
         the follower counts sit in the header's bottom-right corner (owner, 2026-12-05). %>
@@ -39,12 +42,18 @@
     </div>
     <%# A player who also organizes: a quiet link to their organizer page (/o/:handle) under the name and country;
         the follower counts sit at the right end of that row (owner, 2026-12-05). %>
-    <% if organizer_link || Features.on?(:feed) %>
+    <% if organizer_link || organizes_as || Features.on?(:feed) %>
       <div class="mt-3 flex items-center justify-between gap-3" data-profile-foot>
         <% if organizer_link %>
           <%= link_to t("profiles.organizer_page"), organizer_profile_path(@user.handle, locale: params[:locale]),
                       class: "inline-block rounded-full px-3 py-1 text-xs text-muted hover:text-ink shadow-[0_0_14px_rgba(255,255,255,0.10)] hover:shadow-[0_0_16px_rgba(255,255,255,0.18)] transition-[color,box-shadow]",
                       data: { profile_organizer: true } %>
+        <% elsif organizes_as %>
+          <% handle = organizes_as.user.handle %>
+          <%= link_to t("profiles.organizes_as", name: organizes_as.name),
+                      Features.on?(:organizers) ? organizer_profile_path(handle, locale: params[:locale]) : profile_path(handle, locale: params[:locale]),
+                      class: "inline-block rounded-full px-3 py-1 text-xs text-muted hover:text-ink shadow-[0_0_14px_rgba(255,255,255,0.10)] hover:shadow-[0_0_16px_rgba(255,255,255,0.18)] transition-[color,box-shadow]",
+                      data: { profile_organizes_as: true } %>
         <% else %>
           <span></span>
         <% end %>

@@ -1734,6 +1734,7 @@ es:
       other: "%{count} eventos"
   profiles:
     organizer_page: "Perfil de organizador"
+    organizes_as: "Organiza como %{name}"
     description: "%{name} en Grindin Station: eventos y resultados."
     sign_in: "Iniciar sesión"
     follow: "Seguir"
