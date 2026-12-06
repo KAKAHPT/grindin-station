@@ -5,7 +5,9 @@
 module EventTickets
   extend ActiveSupport::Concern
 
-  FILTER_KEYS = %i[q season country organizer play].freeze
+  FILTER_KEYS = %i[q season country organizer play players].freeze
+  # ?players=: only events with at least this many players enrolled (owner, 2026-12-06).
+  SIZES = [20, 50, 100].freeze
   # ?sort=: date (upcoming soonest first, past latest first), organizer (by name, then date) or name.
   SORTS = %w[date organizer name].freeze
   SEASON_SQL = "EXTRACT(YEAR FROM events.start_time)::integer"
@@ -42,8 +44,8 @@ module EventTickets
   end
 
   # The /events filters from the URL (spec M13 D13), unknown values dropped: q, season (Integer), country,
-  # organizer ([id, name, handle] of a listed organizer) and play (one of Event::PLAYS, M15 D5; `format` is Rails'
-  # request format).
+  # organizer ([id, name, handle] of a listed organizer), play (one of Event::PLAYS, M15 D5; `format` is Rails'
+  # request format) and players (one of SIZES).
   def ticket_filters # rubocop:disable Metrics/AbcSize,Metrics/MethodLength -- one entry per filter
     @ticket_filters ||=
       begin
@@ -54,7 +56,8 @@ module EventTickets
           season: given[:season].to_i.presence_in(options[:seasons]),
           country: given[:country].to_s.upcase.presence_in(options[:countries]),
           organizer: options[:organizers].find { |_, _, handle| handle == given[:organizer] },
-          play: given[:play].presence_in(Event::PLAYS)
+          play: given[:play].presence_in(Event::PLAYS),
+          players: given[:players].to_i.presence_in(SIZES)
         }.compact
       end
   end
@@ -91,11 +94,22 @@ module EventTickets
     scope = scope.with_play(filters[:play]) if filters[:play]
     scope = scope.where(event_organizer_id: filters[:organizer].first) if filters[:organizer]
     scope = scope.where("#{SEASON_SQL} = ?", filters[:season]) if filters[:season]
-    filters[:q] ? search_tickets(scope, filters[:q]) : scope
+    search_tickets(sized_tickets(scope, filters[:players]), filters[:q])
   end
 
-  # The event name or address (spec M13 ruling R2: not the organizer, which has its own filter).
+  # Only the events with at least this many players enrolled (dropped and waiting-list entries not counted);
+  # every event without a minimum.
+  def sized_tickets(scope, minimum)
+    return scope unless minimum
+
+    scope.where(id: EventParticipant.enrolled.group(:event_id).having("COUNT(*) >= ?", minimum).select(:event_id))
+  end
+
+  # The event name or address (spec M13 ruling R2: not the organizer, which has its own filter); every event
+  # without a text.
   def search_tickets(scope, text)
+    return scope unless text
+
     scope.where("events.name ILIKE :q OR events.address ILIKE :q", q: "%#{Event.sanitize_sql_like(text)}%")
   end
 
