@@ -916,6 +916,7 @@ es:
         in_event: "Ya en el evento"
         no_results: "Ninguna cuenta encontrada"
         pick_one: "Elige un jugador de la lista, o añádelo por e-mail o manualmente."
+        email_needed: "Escribe el e-mail del jugador, o usa la pestaña Manual para un jugador sin cuenta."
         list_empty: "Escribe al menos un nombre, uno por línea."
         list_too_long: "Como máximo %{limit} nombres cada vez."
         terms: "El jugador ha leído y aceptado las reglas del evento"

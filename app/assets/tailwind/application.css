@@ -6626,6 +6626,28 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
     align-self: flex-end;
     margin: 0 12px 12px 8px;
   }
+
+  /* Smaller and set into the banner, like a recess in it, in its own see-through grey (owner, 2026-12-06). */
+  .seg.evb-seg {
+    padding: 2px;
+    border-color: rgb(255 255 255 / 0.12);
+    border-radius: 8px;
+    background: rgb(70 77 86 / 0.45);
+    box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.55), 0 1px 0 rgb(255 255 255 / 0.07);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .seg.evb-seg a {
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+  }
+
+  .seg.evb-seg .seg-on {
+    background: rgb(132 141 152 / 0.55);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.4);
+  }
 }
 
 /* (owner, 2026-12-06) The landing in the lighter look of the other pages. */

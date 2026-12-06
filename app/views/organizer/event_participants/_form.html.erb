@@ -66,7 +66,8 @@
   <%= tag.div data: { add_player_target: "single" }, hidden: mode == "list" do %>
     <%= f.text_field_with_label :decklist, placeholder: "https://moxfield.com/xyz" %>
   <% end %>
-  <%= f.check_box_with_label :accepted_terms, label: { text: t("organizer.roster.add.terms") } %>
+  <%# required: the browser asks for the tick before sending, instead of the form coming back with an error. %>
+  <%= f.check_box_with_label :accepted_terms, required: true, label: { text: t("organizer.roster.add.terms") } %>
 
   <% content_for :footer do %>
     <%= f.submit t("organizer.roster.add.submit") %>
