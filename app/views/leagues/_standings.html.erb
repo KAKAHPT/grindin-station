@@ -19,7 +19,8 @@
         <thead>
           <tr>
             <th class="r w-12"><%= t("lists.columns.rank") %></th>
-            <th><%= t("lists.columns.player") %></th>
+            <%# The player column takes what is left and cuts a long name with an ellipsis, so every row stays one line. %>
+            <th class="w-full"><%= t("lists.columns.player") %></th>
             <th class="r"><%= t("lists.columns.score") %></th>
             <th class="r sm:w-24"><%= t("leagues.standings.win_rate") %></th>
             <th class="r hidden w-28 sm:table-cell"><%= t("leagues.standings.opponents_win_rate") %></th>
@@ -35,8 +36,9 @@
             <tr data-league-row="<%= participant.id %>">
               <td class="r font-display font-semibold text-muted"><%= league.finished? && participant.final_position ? participant.final_position : local_assigns[:places]&.dig(participant.id) || rank %></td>
               <%# The name opens the player's path (their games) in the dialog below; the profile is linked from there. %>
-              <td class="text-ink"><%= link_to participant.name, league_standing_player_path(league, participant, locale: params[:locale]),
-                                               data: { turbo_frame: "player_path", player_path: true }, class: "font-bold hover:underline underline-offset-[3px]" %></td>
+              <td class="text-ink max-w-0"><%= link_to participant.name, league_standing_player_path(league, participant, locale: params[:locale]),
+                                                       title: participant.name, data: { turbo_frame: "player_path", player_path: true },
+                                                       class: "block truncate font-bold hover:underline underline-offset-[3px]" %></td>
               <td class="r font-mono font-bold whitespace-nowrap" data-league-score><%= number_with_precision(participant.league_score, precision: 0, delimiter: " ") %></td>
               <td class="r" data-league-win-rate><%= (rate = participant.win_rate) ? number_to_percentage(rate * 100, precision: 0) : "–" %></td>
               <td class="r hidden sm:table-cell" data-league-opponents-win-rate><%= (opponents = participant.league_opponents_win_rate) ? number_to_percentage(opponents * 100, precision: 0) : "–" %></td>
