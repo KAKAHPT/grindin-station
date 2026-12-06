@@ -10,7 +10,9 @@ class FooterFullWidthTest < ApplicationSystemTestCase
     (() => {
       const box = (sel) => document.querySelector(sel).getBoundingClientRect();
       const brand = box("header.topbar .topbar-brand"), foot = box("[data-site-footer] .sf-in"), grid = box("[data-site-footer] .sf-grid");
-      return { brand: brand.left, left: grid.left, right: innerWidth - grid.right, foot: foot.width, width: innerWidth };
+      // The page's own width, without a scrollbar (CI's Chrome draws one, a Mac hides it).
+      const page = document.documentElement.clientWidth;
+      return { brand: brand.left, left: grid.left, right: page - grid.right, foot: foot.width, page: page, width: innerWidth };
     })()
   JS
 
@@ -27,7 +29,7 @@ class FooterFullWidthTest < ApplicationSystemTestCase
       assert_equal 2200, edges["width"]
       assert_in_delta edges["brand"], edges["left"], 1, "the footer starts where the top bar does on #{path}"
       assert_in_delta 24, edges["right"], 1, "the footer ends 24 px from the right edge on #{path}"
-      assert_in_delta 2200, edges["foot"], 1, "the footer box spans the window on #{path}"
+      assert_in_delta edges["page"], edges["foot"], 1, "the footer box spans the window on #{path}"
     end
   end
 end
