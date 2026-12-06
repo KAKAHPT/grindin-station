@@ -35,7 +35,7 @@ class PlayerProfileTest < ApplicationSystemTestCase
     assert_equal "false", button["aria-expanded"]
   end
 
-  test "six rows, show all, search, year, season, details and an empty filter" do
+  test "six rows, show all, year, season and details; no search box, no commanders block" do
     visit profile_path("rita")
 
     assert_selector "tr[data-event]", count: 6
@@ -43,40 +43,27 @@ class PlayerProfileTest < ApplicationSystemTestCase
     assert_selector "tr[data-event]", count: 8
     assert_button "Show less"
 
-    fill_in placeholder: "Search events, organizers, commanders…", with: "kinnan"
-    assert_selector "tr[data-event]", count: 3
-    assert_selector "[data-stat=events]", text: "3"
-    # Kinnan rows: Lisbon (1st), Braga (3rd), Coimbra (2nd) -> 1 win, 3 top-4 finishes, one commander at 3 of 3
-    assert_selector "[data-ach=wins]", text: "1"
-    assert_selector "[data-ach=top4]", text: "2"
-    assert_selector "[data-commander-main]", text: /Kinnan, Bonder Prodigy\s+3 · 100%/
-    assert_no_button "Show less"
-    fill_in placeholder: "Search events, organizers, commanders…", with: ""
-
     click_button "2025"
     assert_selector "button[data-year='2025'][aria-pressed=true].seg-on"
     assert_selector "[data-count]", text: "3 of 8 events"
+    assert_selector "[data-stat=events]", text: "3"
     find("select[data-season]").select("Second Circuit")
     assert_selector "[data-count]", text: "1 of 8 events"
 
     assert_opens_details("Evora Grind")
 
-    fill_in placeholder: "Search events, organizers, commanders…", with: "nothing like this"
-    assert_text "No events match."
-    assert_no_selector "tr[data-event]"
-    assert_no_selector "tr[data-event-detail]"
-    assert_selector "[data-stat=win_rate]", text: "–"
-    assert_selector "[data-stat=conversion]", text: "–"
+    assert_no_selector "[data-profile-tools] input[type=search]"
+    assert_no_selector "[data-commanders]"
   end
 
   # Owner, 2026-12-05: the search, year and season filters were near-black holes; now the raised grey of the other
   # filter bars.
-  test "the search, year and season filters are the lighter raised grey" do
+  test "the year and season filters are the lighter raised grey" do
     visit profile_path("rita")
     assert_selector "[data-profile-tools] select[data-season]"
 
     fields = page.evaluate_script(<<~JS)
-      ["[data-profile-tools] input[type=search]", "[data-profile-tools] .seg", "[data-profile-tools] select"]
+      ["[data-profile-tools] .seg", "[data-profile-tools] select"]
         .map((s) => getComputedStyle(document.querySelector(s)).backgroundColor.match(/\\d+/g).slice(0, 3)
           .map(Number).reduce((a, b) => a + b))
     JS

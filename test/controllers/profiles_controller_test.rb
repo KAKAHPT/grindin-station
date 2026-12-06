@@ -101,7 +101,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     end
   end
 
-  test "three events: the band totals, achievements and commanders" do
+  test "three events: the band totals and achievements, no commanders" do
     three_events
 
     get profile_path("rita")
@@ -120,20 +120,17 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "[data-ach=wins]", text: "1"
       assert_select "[data-ach=top4]", text: "2"
       assert_select "[data-ach=cuts]", text: "0" # the one cut was the win, counted there
-      assert_select "[data-commander-main]", text: /Kinnan, Bonder Prodigy\s*1 · 33%/
-      assert_select "[data-commanders] li", 1
-      assert_select "[data-commanders] li", text: /Mono-U Tempo\s*1 · 33%/
+      assert_select "[data-commanders]", 0
     end
   end
 
-  test "three events: the toolbar with search, years newest first, the season and the count" do
+  test "three events: the toolbar without a search box, years newest first, the season and the count" do
     three_events
 
     get profile_path("rita")
 
     assert_select "[data-profile-tools]" do
-      assert_select "input[type=search][data-profile-events-target=search][placeholder=?]",
-                    "Search events, organizers, commanders…"
+      assert_select "input[type=search]", 0
       assert_select "button[data-year=all]", text: "All"
       years = css_select("button[data-year]").pluck("data-year")
       assert_equal ["all", Date.current.year.to_s, 1.year.ago.year.to_s], years
@@ -205,7 +202,6 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-profile-summary] [data-stat=events]", text: "0"
     assert_select "[data-profile-summary] [data-stat=win_rate]", text: "–"
     assert_select "[data-profile-summary] [data-ach=wins]", text: "0"
-    assert_select "[data-profile-summary] [data-commanders] p", text: "–"
     assert_select "[data-profile-tools]", 0
     assert_select "[data-profile-events]", 0
     assert_select "[data-profile-empty] p", text: "No events played yet."
