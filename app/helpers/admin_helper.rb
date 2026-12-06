@@ -2,6 +2,11 @@
 
 # The /admin pages: the sparkline and the compact audit details.
 module AdminHelper
+  # The admin tab a controller's pages belong to (layouts/admin).
+  def admin_tab
+    { "dashboard" => :overview, "audit_events" => :audit }.fetch(controller_name) { controller_name.to_sym }
+  end
+
   # Inline SVG polyline of values (oldest first), scaled to the box; no axes. The stroke is the text colour.
   def sparkline(values, width: 120, height: 28)
     tag.svg(class: "sparkline text-accent", viewBox: "0 0 #{width} #{height}", preserveAspectRatio: "none",

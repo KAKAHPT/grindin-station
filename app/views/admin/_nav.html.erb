@@ -1,5 +1,5 @@
 <%# Admin area tabs (on phones one button that opens them as a menu from the left, shared/tabs drawer: true). Local: active (:overview, :audit, :errors, :events, :accounts, :circuits, :invitational, :organizers or :modules). %>
-<div class="col-span-full -mb-4 pt-2">
+<div class="col-span-full -mb-4 pt-2" data-admin-tabs>
   <%= render "shared/tabs", pages: true, drawer: true, drawer_title: t("admin.title"), tabs: [
     { label: t("admin.nav.overview"), path: admin_root_path, active: active == :overview, icon: "house" },
     { label: t("admin.nav.audit"), path: admin_audit_path, active: active == :audit, icon: "shield-check" },

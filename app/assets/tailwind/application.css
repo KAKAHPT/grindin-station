@@ -7386,9 +7386,35 @@ body:has(.fr-wrap) {
   background: rgb(0 0 0 / 0.14);
 }
 
-.admin-page .tabs-pages .tab-on {
-  background: var(--pod-band);
+/* The admin tabs on a computer, as a league page's: raised grey tabs without outlines, the open one lighter and
+   joined to the page under it, which starts in the tab's grey and darkens downwards. */
+.admin-page .tabs-pages .tab {
+  border: 0;
+  color: #aab2bb;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-raised) 70%, white), var(--color-surface-raised));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 -2px 8px -4px rgb(0 0 0 / 0.6);
+  transition: color 0.15s, background 0.15s;
+}
+
+.admin-page .tabs-pages .tab:hover {
   color: var(--color-ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-raised) 60%, white), color-mix(in srgb, var(--color-surface-raised) 85%, white));
+}
+
+.admin-page .tabs-pages .tab-on,
+.admin-page .tabs-pages .tab-on:hover {
+  color: var(--color-ink);
+  background: linear-gradient(180deg, #4e555d, #353a41);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 -3px 10px -4px rgb(0 0 0 / 0.7);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+
+@media (min-width: 640px) {
+  .admin-page .tab-page {
+    border: 0;
+    background: linear-gradient(180deg, #353a41 0, #2d3238 320px, #22262b);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 14px 30px -14px rgb(0 0 0 / 0.85);
+  }
 }
 
 /* Phones: the name column takes the room the others leave and cuts a long name with "…" (the table never scrolls

@@ -1,5 +1,3 @@
-<%= render "admin/nav", active: :audit %>
-
 <section class="col-span-full card overflow-clip" data-audit>
   <h2 class="card-title"><%= t("admin.audit.title") %></h2>
   <%= form_with url: admin_audit_path, method: :get, class: "flex flex-wrap items-end gap-2 border-b border-line px-3.5 py-3" do |f| %>

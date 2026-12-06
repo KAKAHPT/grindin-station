@@ -34,6 +34,13 @@ class AdminLookTest < ApplicationSystemTestCase
     visit admin_root_path
     assert_selector "nav.tabs a", text: I18n.t("admin.nav.accounts")
     assert_no_selector "[data-tabs-drawer-open]"
+    # As a league page's tabs: no outlines, the open tab ends in the grey the page under it starts with.
+    assert_equal "0px",
+                 page.evaluate_script("getComputedStyle(document.querySelector('nav.tabs .tab-on')).borderTopWidth")
+    tab = page.evaluate_script("getComputedStyle(document.querySelector('nav.tabs .tab-on')).backgroundImage")
+    box = page.evaluate_script("getComputedStyle(document.querySelector('[data-admin-page]')).backgroundImage")
+    assert_includes tab, "rgb(53, 58, 65)"
+    assert_includes box, "rgb(53, 58, 65)"
   end
 
   test "the admin tables have the tournament look: grey card, dark band, light stripes, white writing" do
