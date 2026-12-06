@@ -46,6 +46,25 @@ class FeaturedFlipTest < ApplicationSystemTestCase
     assert_equal "back", sides[2]
   end
 
+  # The turn squeezed the box to its edge, so a mouse near the side was no longer over it: the box turned back, grew
+  # under the mouse again and turned over again, shaking (owner, 2026-12-06). One turn in, one turn out.
+  test "a box under the mouse near its side turns once, and once back when the mouse leaves" do
+    visit events_path
+    box = find("[data-featured-event='#{@events[2].slug}']")
+    page.execute_script(<<~JS, box)
+      window.__featTurns = [];
+      new MutationObserver(() => window.__featTurns.push(arguments[0].dataset.featSide))
+        .observe(arguments[0], { attributes: true, attributeFilter: ["data-feat-side"] });
+    JS
+    page.driver.browser.action.move_to(box.native, -110, 0).perform
+    sleep 1.5
+    assert_equal %w[back], page.evaluate_script("window.__featTurns")
+
+    page.driver.browser.action.move_to(find("h1").native).perform
+    sleep 1.5
+    assert_equal %w[back front], page.evaluate_script("window.__featTurns")
+  end
+
   test "on a phone the boxes do not turn" do
     use_phone_viewport(width: 390, height: 844)
     visit events_path

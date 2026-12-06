@@ -5,8 +5,12 @@ import { Controller } from "@hotwired/stimulus";
 // back to its front, one after the other along the row. A box under the mouse turns to its back and stays there until
 // the mouse leaves. The turn is two halves (to the edge, swap the faces, back to flat), so no face is ever mirrored.
 // Nothing turns on a phone (the strip swipes sideways there) or for a visitor who asked for reduced motion.
+// While a box turns it is squeezed to its edge, so a mouse near its side is briefly not over it: that mouseleave is
+// not a leave (it turned the box back, it grew under the mouse again and turned over again, shaking; owner,
+// 2026-12-06). Once the box is flat again the mouse's last position says whether it is still over it.
 const WIDE = "(min-width: 768px)";
 const HALF_MS = 220;
+const IN_MS = 260;
 
 export default class extends Controller {
   static values = { interval: { type: Number, default: 3000 } };
@@ -18,6 +22,9 @@ export default class extends Controller {
     this.next = 0;
     this.hovered = null;
     this.reset = this.reset.bind(this);
+    this.pointer = null;
+    this.track = (event) => { this.pointer = { x: event.clientX, y: event.clientY }; };
+    document.addEventListener("mousemove", this.track, { passive: true });
     this.boxes.forEach((box) => {
       box.addEventListener("mouseenter", () => this.hover(box));
       box.addEventListener("mouseleave", () => this.leave(box));
@@ -29,6 +36,7 @@ export default class extends Controller {
   disconnect() {
     clearInterval(this.timer);
     document.removeEventListener("turbo:before-cache", this.reset);
+    document.removeEventListener("mousemove", this.track);
   }
 
   step() {
@@ -46,7 +54,7 @@ export default class extends Controller {
   }
 
   leave(box) {
-    if (this.hovered !== box) return;
+    if (this.hovered !== box || box.featTurning) return;
     this.hovered = null;
     this.turn(box, "front");
   }
@@ -57,12 +65,27 @@ export default class extends Controller {
     box.dataset.featSide = side;
     if (this.reduced) return this.show(box, side);
     clearTimeout(box.featTurn);
+    box.featTurning = true;
     box.classList.remove("lp-feat-in");
     box.classList.add("lp-feat-out");
     box.featTurn = setTimeout(() => {
       this.show(box, box.dataset.featSide);
       box.classList.replace("lp-feat-out", "lp-feat-in");
+      box.featTurn = setTimeout(() => this.settled(box), IN_MS);
     }, HALF_MS);
+  }
+
+  // The turn is over and the box flat: a hovered box the mouse is no longer over now turns back.
+  settled(box) {
+    box.featTurning = false;
+    if (this.hovered === box && !this.under(box)) this.leave(box);
+  }
+
+  under(box) {
+    if (!this.pointer) return false;
+    const rect = box.getBoundingClientRect();
+    const { x, y } = this.pointer;
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
   }
 
   show(box, side) {
@@ -79,6 +102,7 @@ export default class extends Controller {
     this.hovered = null;
     this.boxes.forEach((box) => {
       clearTimeout(box.featTurn);
+      box.featTurning = false;
       box.classList.remove("lp-feat-out", "lp-feat-in");
       delete box.dataset.featSide;
       this.show(box, "front");

@@ -48,6 +48,17 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
   }
 });
 
+// Upcoming · Past on the event lists refreshes the page in place (owner, 2026-12-06): as a plain visit, Turbo first
+// painted its stored copy of the other list at the top, then swapped the whole page and scrolled back down, which
+// flashed on a phone. Morphing keeps the page, its banner art and the scroll position; only what changed is redrawn.
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.("[data-list-filter] a[href]");
+  if (!link || event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  Turbo.visit(link.href, { action: "replace", refresh: { method: "morph", scroll: "preserve" } });
+});
+
 // iOS Safari's swipe from the side of the screen (back / forward) is off (owner, 2026-12-06): under a Turbo page
 // Safari had no picture of the previous page and slid in a blank white one. A one-finger touch that starts within
 // 24 px of the left or right edge has its default cancelled, which keeps Safari from starting the gesture; touches
