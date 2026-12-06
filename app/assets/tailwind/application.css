@@ -6052,15 +6052,145 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
   }
 }
 
-/* Filter fold (shared/_filter_bar fold: true; owner, 2026-12-05). From sm up the panel melts into the bar and the
-   Filters button is hidden. On a phone the search, the Filters button and the page's Grid · List share one row;
-   the other filters open under them in two columns. */
-.filter-fold-btn {
+/* Filter fold (shared/_filter_bar fold: true; owner, 2026-12-05). The search, the Filters button and the page's
+   Grid · List share one row. On a phone the other filters open under them in two columns; from sm up they come in
+   from the right edge in a glass drawer over a shade (owner's option C of three, 2026-12-06). */
+.filter-fold-title,
+.filter-fold-close,
+.filter-fold-shade {
   display: none;
 }
 
-.filter-fold-panel {
-  display: contents;
+@media (width >= 40rem) {
+  form[data-filter-fold] {
+    flex-wrap: nowrap;
+  }
+
+  form[data-filter-fold] > label {
+    flex: 0 1 420px;
+    min-width: 0;
+  }
+
+  form[data-filter-fold] .filter-fold-btn {
+    display: inline-flex;
+    flex: none;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-color: #5f6771;
+    background: #3f454d;
+    color: #b9c0c8;
+    box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3);
+  }
+
+  form[data-filter-fold] .filter-fold-btn[aria-expanded="true"] {
+    background: #59626d;
+    color: var(--color-ink);
+  }
+
+  .filter-fold-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 64px 20px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: rgb(56 62 70 / 0.92);
+    backdrop-filter: blur(6px);
+    border-left: 1px solid #5f6771;
+    box-shadow: -20px 0 50px -20px #000;
+    transform: translateX(105%);
+    visibility: hidden;
+    transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s linear 0.3s;
+  }
+
+  .filter-fold-panel[data-open] {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  .filter-fold-panel[data-instant] {
+    transition: none;
+  }
+
+  .filter-fold-panel .seg {
+    display: flex;
+  }
+
+  .filter-fold-panel .seg > a {
+    flex: 1 1 0;
+    text-align: center;
+  }
+
+  .filter-fold-panel select {
+    width: 100%;
+  }
+
+  .filter-fold-panel [data-filter-count] {
+    margin: 4px 0 0;
+    text-align: right;
+  }
+
+  .filter-fold-title {
+    display: block;
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    margin: 0;
+    font: 700 16px var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .filter-fold-close {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid #5f6771;
+    background: #3f454d;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .filter-fold-close:hover {
+    background: #4b525b;
+  }
+
+  .filter-fold-shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 69;
+    background: rgb(0 0 0 / 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .filter-fold-shade[data-open] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filter-fold-panel,
+    .filter-fold-panel[data-open],
+    .filter-fold-shade {
+      transition: none;
+    }
+  }
 }
 
 @media (width < 40rem) {
