@@ -13,6 +13,11 @@ class OpenClockTest < ApplicationSystemTestCase
     sign_in_as(users(:organizer_user))
   end
 
+  # Touch emulation outlives the test in the shared browser; left on, a later mouse test ran as a touch screen.
+  teardown do
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
+  end
+
   test "on a phone each tap opens a fresh clock tab and closes the one before" do
     use_phone_viewport(width: 390, height: 844)
     page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 5)
