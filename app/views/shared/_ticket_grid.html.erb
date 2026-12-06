@@ -10,7 +10,7 @@
       </h2>
     <% end %>
     <% if local_assigns[:list] %>
-      <div class="card divide-y divide-line" data-event-list>
+      <div class="card ev-list divide-y divide-line" data-event-list>
         <% events.each do |event| %>
           <%= render "shared/event_row", event: event, enrolled: enrolled.fetch(event.id, 0) %>
         <% end %>
