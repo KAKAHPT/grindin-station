@@ -167,6 +167,18 @@ class EventParticipant < ApplicationRecord
     text unless text.empty? || text.match?(%r{\A(https?://|www\.|[a-z0-9-]+\.[a-z]{2,}(/|\z))}i)
   end
 
+  # The decklist field as a web address the staff can open (roster, Judge Center): http(s) only, "https://" added to
+  # a bare "moxfield.com/…"; nil for commander names or anything else, so no other scheme ever becomes a link.
+  def decklist_url
+    text = decklist.to_s.strip
+    return if text.empty? || text.match?(/\s/) || !text.match?(%r{\A(https?://|www\.|[a-z0-9-]+\.[a-z]{2,}(/|\z))}i)
+
+    url = text.match?(%r{\Ahttps?://}i) ? text : "https://#{text}"
+    url if URI.parse(url).is_a?(URI::HTTP)
+  rescue URI::InvalidURIError
+    nil
+  end
+
   # A short handle for staff tooltips: the player id, never the key (an unsalted hash of e-mail and name).
   def obfuscated_key
     "##{player.id.to_s.first(5)}"
