@@ -77,4 +77,21 @@ class MessagePlayersTest < ApplicationSystemTestCase
     find("[data-message-open]").click
     assert_equal "", find("[data-message-dialog] textarea").value
   end
+
+  # Owner, 2026-12-06 (iPhone on staging): after a send the page stayed frozen until a reload. A modal <dialog> taken
+  # off the page while open (Turbo swapping the body) can leave an iPhone's page inert, so it closes first.
+  test "a dialog still open closes before Turbo swaps the page" do
+    visit organizer_tournament_event_participants_path(@tournament, layout: "application")
+    find("[data-message-open]").click
+    assert_selector "[data-message-dialog][open]"
+    execute_script(<<~JS)
+      const dialog = document.querySelector("[data-message-dialog]")
+      document.addEventListener("turbo:before-render", () => { window.openAtSwap = dialog.open }, { once: true })
+      document.addEventListener("turbo:load", () => { document.documentElement.dataset.swapped = "1" }, { once: true })
+      Turbo.visit(location.href)
+    JS
+    assert_selector "html[data-swapped]"
+    assert evaluate_script("window.openAtSwap === false"), "the open dialog was swapped out without being closed"
+    assert_no_selector "dialog[open]"
+  end
 end
