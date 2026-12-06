@@ -1,7 +1,7 @@
 <%# Event header card (evhead): the event cover blurred behind (the ticket's fallback art without one, so the page
     matches its ticket on the landing and the lists), the eyebrow
     (state · format · live), the title, one info line, the actions on the right (stacked on phones) and the
-    rotating mark half out of the top-right corner. A share button follows the title.
+    rotating mark half out of the top-right corner. A share button sits in the bottom-right corner.
     render "shared/event_header", event:, eyebrow:, title:, line:, actions: capture { ... }
     Only event is required; title defaults to the event name. The cover is the 960 px variant like the tickets'
     (the original upload when it cannot be resized; EventTicketHelper#ticket_banner picks the fallback art), blurred
@@ -18,10 +18,7 @@
       <% if local_assigns[:eyebrow].present? %>
         <p class="evhead-eyebrow"><%= eyebrow %></p>
       <% end %>
-      <div class="evhead-title-row">
-        <h1 class="evhead-title"><%= title %></h1>
-        <%= share_button(event) %>
-      </div>
+      <h1 class="evhead-title"><%= title %></h1>
       <% if local_assigns[:line].present? %>
         <p class="evhead-line"><%= line %></p>
       <% end %>
@@ -30,4 +27,7 @@
       <div class="evhead-actions"><%= actions %></div>
     <% end %>
   </div>
+  <%# In the card's bottom-right corner, the same place on every page of the event (it followed the title and moved
+      with its length; owner, 2026-12-06). %>
+  <%= share_button(event) %>
 </section>
