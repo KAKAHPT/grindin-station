@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_201000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -636,8 +636,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_201000) do
     t.datetime "confirmed_at", default: -> { "CURRENT_TIMESTAMP" }
     t.string "unconfirmed_email"
     t.datetime "blocked_at"
+    t.uuid "organizes_as_id"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["handle"], name: "index_users_on_handle", unique: true
+    t.index ["organizes_as_id"], name: "index_users_on_organizes_as_id"
   end
 
   create_table "waitlist_signups", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -722,5 +724,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_201000) do
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
   add_foreign_key "teams", "users", column: "owner_id"
+  add_foreign_key "users", "event_organizers", column: "organizes_as_id", on_delete: :nullify
   add_foreign_key "waitlist_signups", "users", column: "approved_by_id", on_delete: :nullify
 end

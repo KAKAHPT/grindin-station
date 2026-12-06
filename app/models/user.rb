@@ -42,6 +42,9 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_one :player, dependent: :nullify
   accepts_nested_attributes_for :player, update_only: true
   has_one :event_organizer, dependent: :nullify
+  # A personal account that runs its events through a separate organizer account: the profile links to that
+  # organizer ("Organizes as …"). Set with `rails grindin:organizes_as[player_email,organizer_email]` only.
+  belongs_to :organizes_as, class_name: "EventOrganizer", optional: true
   has_many :event_staff, class_name: "EventStaff", dependent: :destroy
   has_many :event_invitations, dependent: :destroy
   has_many :notifications, dependent: :destroy
