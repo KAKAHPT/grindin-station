@@ -20,7 +20,8 @@ class AuditEventTest < ActiveSupport::TestCase
                   email_confirmed confirmation_resent
                   account_blocked account_unblocked account_deleted_by_admin
                   league_table_cancel_decided league_end_changed module_switched circuit_rules_changed
-                  circuit_request_sent circuit_request_approved circuit_request_declined circuit_event_removed]
+                  circuit_request_sent circuit_request_approved circuit_request_declined circuit_event_removed
+                  event_message_sent]
     assert_equal expected.sort, AuditEvent::ACTIONS.sort
   end
 

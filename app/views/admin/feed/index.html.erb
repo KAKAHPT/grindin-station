@@ -1,5 +1,3 @@
-<%= render "admin/nav", active: :feed %>
-
 <section class="col-span-full card" data-admin-feed-switch>
   <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
     <div class="text-[13px]">
@@ -18,9 +16,9 @@
       <thead>
         <tr>
           <th><%= t("admin.feed.post") %></th>
-          <th><%= t("admin.feed.author") %></th>
-          <th><%= t("admin.feed.event") %></th>
-          <th class="r"><%= t("admin.feed.reports") %></th>
+          <th class="hidden sm:table-cell"><%= t("admin.feed.author") %></th>
+          <th class="hidden sm:table-cell"><%= t("admin.feed.event") %></th>
+          <th class="hidden sm:table-cell r"><%= t("admin.feed.reports") %></th>
           <th><%= t("admin.feed.state") %></th>
           <th class="r"><%= t("admin.feed.actions") %></th>
         </tr>
@@ -29,9 +27,9 @@
         <% @posts.each do |post| %>
           <tr data-reported-post="<%= post.id %>">
             <td class="max-w-md whitespace-pre-line text-ink"><%= truncate(post.body, length: 240) %></td>
-            <td><span class="block max-w-56 truncate" title="<%= post.user.display_name %>"><%= post.user.display_name %></span></td>
-            <td><%= link_to post.event.name, play_event_path(post.event.slug), class: "block max-w-56 truncate hover:underline", title: post.event.name %></td>
-            <td class="r tabular"><%= post.reports_count %></td>
+            <td class="hidden sm:table-cell"><span class="block max-w-56 truncate" title="<%= post.user.display_name %>"><%= post.user.display_name %></span></td>
+            <td class="hidden sm:table-cell"><%= link_to post.event.name, play_event_path(post.event.slug), class: "block max-w-56 truncate hover:underline", title: post.event.name %></td>
+            <td class="hidden sm:table-cell r tabular"><%= post.reports_count %></td>
             <td><%= post.hidden ? desk_chip(:warn) { t("admin.feed.hidden") } : desk_chip(:ok) { t("admin.feed.visible") } %></td>
             <td class="r whitespace-nowrap">
               <%= button_to t("admin.feed.keep"), admin_keep_feed_path(post), method: :patch, class: button_classes(:light, size: :sm), form: { class: "inline" } %>

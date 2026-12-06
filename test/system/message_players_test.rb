@@ -1,0 +1,63 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# Owner, 2026-12-06: the organizer sends one message to all the players (a ready-made one, changed or not, or their
+# own words) and each player gets it on the bell.
+class MessagePlayersTest < ApplicationSystemTestCase
+  setup do
+    @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+    sign_in_as users(:organizer_user)
+  end
+
+  test "a ready-made message fills the box, can be changed and reaches every player" do
+    visit organizer_tournament_event_participants_path(@tournament, layout: "application")
+    find("[data-message-open]").click
+    within("[data-message-dialog]") do
+      find("[data-message-preset=lunch]").click
+      box = find("textarea")
+      assert_equal I18n.t("organizer.messages.presets.lunch.text"), box.value
+      box.fill_in with: "Lunch break from 12:30 to 13:30."
+      find("[data-message-send]").click
+    end
+    assert_text I18n.t("flash.notice.event_message_sent", count: 4)
+    assert_equal(["Lunch break from 12:30 to 13:30."] * 4,
+                 Notification.where(kind: "event_message").map { |notification| notification.subject.body })
+  end
+
+  test "the organizer writes their own words, in a dialog on the lighter greys" do
+    visit organizer_tournament_event_participants_path(@tournament, layout: "application")
+    find("[data-message-open]").click
+    within("[data-message-dialog]") do
+      box = find("textarea")
+      assert_equal I18n.t("organizer.messages.write_placeholder"), box[:placeholder]
+      assert_equal "rgb(70, 75, 81)",
+                   evaluate_script("getComputedStyle(document.querySelector('[data-message-dialog]')).backgroundColor")
+      box.fill_in with: "Parking closes at 20:00, move your cars."
+      find("[data-message-send]").click
+    end
+    assert_text I18n.t("flash.notice.event_message_sent", count: 4)
+    assert_equal ["Parking closes at 20:00, move your cars."], EventMessage.pluck(:body)
+  end
+
+  test "typing a name lists the roster's players and the message goes only to the chosen ones" do
+    late = @tournament.event_participants.first(2)
+    visit organizer_tournament_event_participants_path(@tournament, layout: "application")
+    find("[data-message-open]").click
+    within("[data-message-dialog]") do
+      assert_no_selector "[data-message-option]", visible: :visible
+      late.each do |participant|
+        find("[data-message-search]").fill_in with: participant.player.name.first(6)
+        find("[data-message-option][data-id='#{participant.id}']").click
+      end
+      assert_selector "[data-message-chosen]", count: 2
+      assert_equal I18n.t("organizer.messages.send_some.other", count: 2), find("[data-message-send]").value
+      first("[data-message-chosen] button").click
+      assert_equal I18n.t("organizer.messages.send_some.one"), find("[data-message-send]").value
+      find("textarea").fill_in with: "You are late: table 2 is waiting."
+      find("[data-message-send]").click
+    end
+    assert_text I18n.t("flash.notice.event_message_sent", count: 1)
+    assert_equal [late.last.player.user_id], Notification.where(kind: "event_message").pluck(:user_id)
+  end
+end

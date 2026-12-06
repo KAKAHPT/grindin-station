@@ -1,31 +1,38 @@
-<%= render "admin/nav", active: :errors %>
-
 <section class="col-span-full card overflow-clip" data-errors>
   <h2 class="card-title"><%= t("admin.errors.title") %></h2>
   <div class="overflow-x-auto">
-    <table class="ctable">
+    <table class="ctable" data-controller="row-expander">
       <thead>
         <tr>
           <th class="r"><%= t("admin.errors.count") %></th>
-          <th><%= t("admin.errors.last_seen") %></th>
+          <th class="hidden sm:table-cell"><%= t("admin.errors.last_seen") %></th>
           <th><%= t("admin.errors.error_class") %></th>
-          <th><%= t("admin.errors.message") %></th>
-          <th><%= t("admin.errors.source") %></th>
-          <th class="r"><span class="sr-only"><%= t("admin.errors.resolve") %></span></th>
+          <th class="hidden sm:table-cell"><%= t("admin.errors.message") %></th>
+          <th class="hidden sm:table-cell"><%= t("admin.errors.source") %></th>
+          <th class="r hidden sm:table-cell"><span class="sr-only"><%= t("admin.errors.resolve") %></span></th>
+          <th class="sm:hidden"></th>
         </tr>
       </thead>
       <tbody>
         <% @groups.each do |group| %>
+          <% detail_id = "error-more-#{group.fingerprint}" %>
           <tr data-error="<%= group.fingerprint %>">
             <td class="r tabular" data-col="count"><%= group.count %></td>
-            <td class="whitespace-nowrap text-muted tabular"><%= l(group.last_seen_at, format: :short) %></td>
-            <td class="whitespace-nowrap font-semibold text-danger" data-col="error_class"><%= link_to group.latest&.error_class, admin_error_path(group.fingerprint), class: "hover:underline" %></td>
-            <td class="text-muted break-all"><%= truncate(group.latest&.message, length: 140) %></td>
-            <td><%= status_chip(:muted) { group.latest&.source.to_s } %></td>
-            <td class="r">
+            <td class="hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(group.last_seen_at, format: :short) %></td>
+            <td class="admin-name font-semibold text-danger sm:whitespace-nowrap" data-col="error_class"><%= link_to group.latest&.error_class, admin_error_path(group.fingerprint), class: "block min-w-0 truncate hover:underline sm:max-w-none", title: group.latest&.error_class %></td>
+            <td class="hidden sm:table-cell text-muted break-all"><%= truncate(group.latest&.message, length: 140) %></td>
+            <td class="hidden sm:table-cell"><%= status_chip(:muted) { group.latest&.source.to_s } %></td>
+            <td class="r hidden sm:table-cell">
               <%= button_to t("admin.errors.resolve"), resolve_admin_error_path(group.fingerprint), class: button_classes(:ghost, size: :sm) %>
             </td>
+            <%= admin_more(detail_id) %>
           </tr>
+          <%= admin_detail_row(detail_id, columns: 3) do %>
+            <%= admin_detail(t("admin.errors.last_seen")) { l(group.last_seen_at, format: :short) } %>
+            <%= admin_detail(t("admin.errors.source")) { group.latest&.source.to_s } %>
+            <div class="w-full"><%= admin_detail(t("admin.errors.message")) { truncate(group.latest&.message, length: 140) } %></div>
+            <%= button_to t("admin.errors.resolve"), resolve_admin_error_path(group.fingerprint), class: button_classes(:ghost, size: :sm) %>
+          <% end %>
         <% end %>
       </tbody>
     </table>

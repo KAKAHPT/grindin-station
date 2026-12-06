@@ -1,28 +1,40 @@
 <%# Audit rows (newest first). Local: audit_events. %>
 <div class="overflow-x-auto">
-  <table class="ctable">
+  <table class="ctable" data-controller="row-expander">
     <thead>
       <tr>
         <th><%= t("admin.audit.when") %></th>
         <th><%= t("admin.audit.action") %></th>
-        <th><%= t("admin.audit.actor") %></th>
-        <th><%= t("admin.audit.event") %></th>
-        <th><%= t("admin.audit.subject") %></th>
-        <th><%= t("admin.audit.ip") %></th>
-        <th><%= t("admin.audit.details") %></th>
+        <th class="hidden sm:table-cell"><%= t("admin.audit.actor") %></th>
+        <th class="hidden sm:table-cell"><%= t("admin.audit.event") %></th>
+        <th class="hidden sm:table-cell"><%= t("admin.audit.subject") %></th>
+        <th class="hidden sm:table-cell"><%= t("admin.audit.ip") %></th>
+        <th class="hidden sm:table-cell"><%= t("admin.audit.details") %></th>
+        <th class="sm:hidden"></th>
       </tr>
     </thead>
     <tbody>
       <% audit_events.each do |audit_event| %>
+        <% detail_id = "audit-more-#{audit_event.id}" %>
+        <% actor = audit_event.actor_user&.email_address || "—" %>
+        <% subject = audit_event.subject_type ? "#{audit_event.subject_type} #{audit_event.subject_id.to_s.first(8)}" : "—" %>
         <tr>
           <td class="whitespace-nowrap text-muted tabular"><%= l(audit_event.created_at, format: :short) %></td>
           <td><%= status_chip(audit_action_tone(audit_event.action)) { audit_event.action } %></td>
-          <td class="whitespace-nowrap text-muted"><%= audit_event.actor_user&.email_address || "—" %></td>
-          <td><span class="block max-w-56 truncate" title="<%= audit_event.event&.name %>"><%= audit_event.event&.name || "—" %></span></td>
-          <td class="whitespace-nowrap <%= audit_event.subject_type ? "text-orange" : "text-muted" %>" data-col="subject"><%= audit_event.subject_type ? "#{audit_event.subject_type} #{audit_event.subject_id.to_s.first(8)}" : "—" %></td>
-          <td class="text-muted tabular"><%= audit_event.ip || "—" %></td>
-          <td class="text-muted break-all"><%= audit_details(audit_event.data) %></td>
+          <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= actor %></td>
+          <td class="hidden sm:table-cell"><span class="block max-w-56 truncate" title="<%= audit_event.event&.name %>"><%= audit_event.event&.name || "—" %></span></td>
+          <td class="hidden sm:table-cell whitespace-nowrap <%= audit_event.subject_type ? "text-orange" : "text-muted" %>" data-col="subject"><%= subject %></td>
+          <td class="hidden sm:table-cell text-muted tabular"><%= audit_event.ip || "—" %></td>
+          <td class="hidden sm:table-cell text-muted break-all"><%= audit_details(audit_event.data) %></td>
+          <%= admin_more(detail_id) %>
         </tr>
+        <%= admin_detail_row(detail_id, columns: 3) do %>
+          <%= admin_detail(t("admin.audit.actor")) { actor } %>
+          <%= admin_detail(t("admin.audit.event")) { audit_event.event&.name || "—" } %>
+          <%= admin_detail(t("admin.audit.subject")) { subject } %>
+          <%= admin_detail(t("admin.audit.ip")) { audit_event.ip || "—" } %>
+          <div class="w-full"><%= admin_detail(t("admin.audit.details")) { audit_details(audit_event.data) } %></div>
+        <% end %>
       <% end %>
     </tbody>
   </table>

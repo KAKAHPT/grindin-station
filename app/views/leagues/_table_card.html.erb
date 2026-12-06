@@ -29,7 +29,7 @@
       <% you = viewer && seated.id == viewer.id %>
       <% won = done && results[seated.id].is_a?(Win) %>
       <%= tag.li data: { seat: order, me: (true if you), winner: (true if won) }, class: ["flex items-center gap-2.5 px-4 py-1.5 min-h-9", ((done ? "bg-accent/[0.045]" : "bg-accent/[0.08]") if you || won)] do %>
-        <span class="<%= PaletteHelper::SEAT_SQUARE_SM %> <%= you || won ? (done ? "text-ink" : "text-accent") : "text-muted" %>"><%= order || "·" %></span>
+        <span class="<%= PaletteHelper::SEAT_NUMBER_SM %> <%= you || won ? (done ? "text-ink" : "text-accent") : "text-muted" %>"><%= order || "·" %></span>
         <span class="flex flex-1 items-center gap-1.5 min-w-0 text-[13px]">
           <span class="truncate <%= "font-semibold text-ink" if you || won %>"><%= league_player(seated) %></span>
           <% if you %><%= desk_chip(:ok) { t("play.tables.you") } %><% end %>

@@ -63,7 +63,10 @@
   <%# Who is in the league, by registration; the organizer can take a player out until the cut, or readmit one. %>
   <% roster = @league.event_participants.sort_by(&:created_at) %>
   <section class="col-span-full card overflow-clip" data-league-roster>
-    <h2 class="card-title"><%= t("league_desk.players", count: roster.count(&:enrolled?)) %></h2>
+    <div class="card-title flex flex-wrap items-center justify-between gap-2">
+      <h2><%= t("league_desk.players", count: roster.count(&:enrolled?)) %></h2>
+      <%= render "organizer/event_messages/composer", event: @league if league_desk_can?(:roster) %>
+    </div>
     <% if roster.any? %>
       <ul class="divide-y divide-line text-[13px]">
         <% roster.each do |participant| %>

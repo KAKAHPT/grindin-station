@@ -39,7 +39,7 @@
         "
       >
         <%# Organizer pages run on lighter greys (.org-soft). %>
-        <%= tag.main class: ["flex-1", ("org-soft" if organizer_pages?)] do %>
+        <%= tag.main class: ["flex-1", ("org-soft" if organizer_pages?), ("admin-page" if controller_path.start_with?("admin/"))] do %>
           <div
             class="
               grid grid-cols-1 gap-4 px-4 mb-4 md:grid-cols-2 lg:grid-cols-3

@@ -60,6 +60,7 @@
                     class: "inline-flex h-7 items-center gap-1.5 rounded-full border border-line px-2.5 hover:text-ink aria-[current]:border-ink aria-[current]:bg-white/[0.08] aria-[current]:text-ink" %>
       <% end %>
       <div class="ms-auto flex w-full flex-wrap items-center gap-2 sm:w-auto">
+        <%= render "organizer/event_messages/composer", event: @event if role.in?(%w[organizer judge]) %>
       <div class="relative w-full sm:w-auto">
         <label for="query" class="sr-only">Search</label>
       <%= form_tag [:organizer, @event, :event_participants], data: { turbo_frame: "player_list" }, method: "get", remote: true do %>

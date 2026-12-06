@@ -1,0 +1,7 @@
+<%# Admin area: the tabs, then the open tab's page joined to its tab (as on a league page), inside the application
+    layout. %>
+<% content_for :page_content do %>
+  <%= render "admin/nav", active: admin_tab %>
+  <div class="col-span-full tab-page grid gap-4" data-admin-page><%= yield %></div>
+<% end %>
+<%= render template: "layouts/application" %>

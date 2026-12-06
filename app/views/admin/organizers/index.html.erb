@@ -1,4 +1,3 @@
-<%= render "admin/nav", active: :organizers %>
 <% back = { filter: (@filter unless @filter == "pending"), q: @q.presence }.compact %>
 
 <section class="col-span-full card overflow-clip" data-admin-signups>
@@ -16,42 +15,51 @@
     <%= link_to t("admin.organizers.clear"), admin_organizers_path, class: button_classes(:ghost, size: :sm) %>
   <% end %>
   <div class="overflow-x-auto">
-    <table class="ctable">
+    <table class="ctable" data-controller="row-expander">
       <thead>
         <tr>
           <th><%= t("admin.organizers.name") %></th>
-          <th><%= t("admin.organizers.email") %></th>
-          <th class="r"><%= t("admin.organizers.date") %></th>
+          <th class="hidden sm:table-cell"><%= t("admin.organizers.email") %></th>
+          <th class="hidden sm:table-cell r"><%= t("admin.organizers.date") %></th>
           <th><%= t("admin.organizers.account") %></th>
-          <th class="r"><%= t("admin.organizers.actions") %></th>
+          <th class="r hidden sm:table-cell"><%= t("admin.organizers.actions") %></th>
+          <th class="sm:hidden"></th>
         </tr>
       </thead>
       <tbody>
         <% @signups.each do |signup| %>
           <% account = @accounts[signup.email] %>
+          <% detail_id = "signup-more-#{signup.id}" %>
+          <% actions = capture do %>
+            <% if signup.pending? %>
+              <div class="inline-flex items-center gap-1.5">
+                <% if signup.approvable?(account) %>
+                  <%= button_to t("admin.organizers.approve"), approve_admin_organizer_path(signup, **back), method: :patch, class: button_classes(:light, size: :sm) %>
+                <% end %>
+                <%= button_to t("admin.organizers.decline"), decline_admin_organizer_path(signup, **back), method: :patch, class: button_classes(:secondary, size: :sm) %>
+              </div>
+            <% elsif signup.approved_at %>
+              <%= desk_chip(:ok) { t("admin.organizers.approved_on", date: l(signup.approved_at.to_date)) } %>
+            <% else %>
+              <%= desk_chip(:bad) { t("admin.organizers.declined_on", date: l(signup.declined_at.to_date)) } %>
+            <% end %>
+          <% end %>
           <tr data-signup="<%= signup.id %>">
             <%# As on Accounts: the name keeps one line and sets the column's width; a very long one is cut with "…". %>
-            <td class="font-semibold"><span class="block max-w-56 truncate" title="<%= signup.name %>" data-signup-name><%= signup.name %></span></td>
-            <td class="whitespace-nowrap text-muted"><%= signup.email %></td>
-            <td class="r whitespace-nowrap text-muted tabular"><%= l(signup.created_at.to_date) %></td>
+            <td class="admin-name font-semibold"><span class="block min-w-0 truncate sm:max-w-56" title="<%= signup.name %>" data-signup-name><%= signup.name %></span></td>
+            <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= signup.email %></td>
+            <td class="r hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(signup.created_at.to_date) %></td>
             <td class="whitespace-nowrap">
               <span class="text-[12px] font-semibold <%= account ? "text-ok" : "text-danger" %>" data-account="<%= account ? "yes" : "no" %>"><%= t("admin.organizers.#{account ? "has_account" : "no_account"}") %></span>
             </td>
-            <td class="r">
-              <% if signup.pending? %>
-                <div class="inline-flex items-center gap-1.5">
-                  <% if signup.approvable?(account) %>
-                    <%= button_to t("admin.organizers.approve"), approve_admin_organizer_path(signup, **back), method: :patch, class: button_classes(:light, size: :sm) %>
-                  <% end %>
-                  <%= button_to t("admin.organizers.decline"), decline_admin_organizer_path(signup, **back), method: :patch, class: button_classes(:secondary, size: :sm) %>
-                </div>
-              <% elsif signup.approved_at %>
-                <%= desk_chip(:ok) { t("admin.organizers.approved_on", date: l(signup.approved_at.to_date)) } %>
-              <% else %>
-                <%= desk_chip(:bad) { t("admin.organizers.declined_on", date: l(signup.declined_at.to_date)) } %>
-              <% end %>
-            </td>
+            <td class="r hidden sm:table-cell"><%= actions %></td>
+            <%= admin_more(detail_id) %>
           </tr>
+          <%= admin_detail_row(detail_id, columns: 3) do %>
+            <%= admin_detail(t("admin.organizers.email")) { signup.email } %>
+            <%= admin_detail(t("admin.organizers.date")) { l(signup.created_at.to_date) } %>
+            <div class="w-full"><%= actions %></div>
+          <% end %>
         <% end %>
       </tbody>
     </table>
@@ -65,31 +73,23 @@
 <section class="col-span-full card overflow-clip" data-admin-organizers>
   <h2 class="card-title"><%= t("admin.organizers.organizers_title") %></h2>
   <div class="overflow-x-auto">
-    <table class="ctable">
+    <table class="ctable" data-controller="row-expander">
       <thead>
         <tr>
           <th><%= t("admin.organizers.name") %></th>
-          <th><%= t("admin.organizers.email") %></th>
+          <th class="hidden sm:table-cell"><%= t("admin.organizers.email") %></th>
           <th class="r"><%= t("admin.organizers.events") %></th>
-          <th class="r"><%= t("admin.organizers.since") %></th>
-          <th class="r"><%= t("admin.organizers.actions") %></th>
+          <th class="hidden sm:table-cell r"><%= t("admin.organizers.since") %></th>
+          <th class="r hidden sm:table-cell"><%= t("admin.organizers.actions") %></th>
+          <th class="sm:hidden"></th>
         </tr>
       </thead>
       <tbody>
         <% @organizers.each do |organizer| %>
           <% events_count = @events_counts.fetch(organizer.id, 0) %>
-          <tr data-organizer="<%= organizer.id %>">
-            <td class="font-semibold">
-              <div class="flex items-center gap-1.5 whitespace-nowrap">
-                <span class="block max-w-56 truncate" title="<%= organizer.user.name %>" data-organizer-name><%= organizer.user.name %></span>
-                <% if organizer.suspended? %><span data-suspended><%= desk_chip(:bad) { t("admin.organizers.suspended_chip") } %></span><% end %>
-              </div>
-            </td>
-            <td class="whitespace-nowrap text-muted"><%= organizer.user.email_address %></td>
-            <td class="r tabular"><%= events_count %></td>
-            <td class="r whitespace-nowrap text-muted tabular"><%= l(organizer.created_at.to_date) %></td>
-            <td class="r">
-              <div class="inline-flex items-center gap-1.5">
+          <% detail_id = "organizer-more-#{organizer.id}" %>
+          <% actions = capture do %>
+            <div class="inline-flex items-center gap-1.5">
               <% if organizer.suspended? %>
                 <%= button_to t("admin.organizers.restore"), admin_restore_organizer_path(organizer, **back), method: :patch, class: button_classes(:secondary, size: :sm) %>
               <% else %>
@@ -98,9 +98,26 @@
               <% if events_count.zero? && @circuits_counts.fetch(organizer.id, 0).zero? %>
                 <%= button_to t("admin.organizers.revoke"), admin_revoke_organizer_path(organizer, **back), method: :patch, class: button_classes(:secondary, size: :sm), form: { data: { turbo_confirm: t("admin.organizers.revoke_confirm", email: organizer.user.email_address) } } %>
               <% end %>
+            </div>
+          <% end %>
+          <tr data-organizer="<%= organizer.id %>">
+            <td class="admin-name font-semibold">
+              <div class="flex items-center gap-1.5 whitespace-nowrap">
+                <span class="block min-w-0 truncate sm:max-w-56" title="<%= organizer.user.name %>" data-organizer-name><%= organizer.user.name %></span>
+                <% if organizer.suspended? %><span data-suspended><%= desk_chip(:bad) { t("admin.organizers.suspended_chip") } %></span><% end %>
               </div>
             </td>
+            <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= organizer.user.email_address %></td>
+            <td class="r tabular"><%= events_count %></td>
+            <td class="r hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(organizer.created_at.to_date) %></td>
+            <td class="r hidden sm:table-cell"><%= actions %></td>
+            <%= admin_more(detail_id) %>
           </tr>
+          <%= admin_detail_row(detail_id, columns: 3) do %>
+            <%= admin_detail(t("admin.organizers.email")) { organizer.user.email_address } %>
+            <%= admin_detail(t("admin.organizers.since")) { l(organizer.created_at.to_date) } %>
+            <div class="w-full"><%= actions %></div>
+          <% end %>
         <% end %>
       </tbody>
     </table>

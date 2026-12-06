@@ -1,5 +1,3 @@
-<%= render "admin/nav", active: :events %>
-
 <section class="col-span-full card overflow-clip" data-admin-events>
   <h2 class="card-title"><%= t("admin.events.title") %></h2>
   <%= form_with url: admin_events_path, method: :get, class: "flex flex-wrap items-end gap-2 border-b border-line px-3.5 py-3" do |f| %>
@@ -27,41 +25,56 @@
     <%= link_to t("admin.events.clear"), admin_events_path, class: button_classes(:ghost, size: :sm) %>
   <% end %>
   <div class="overflow-x-auto">
-    <table class="ctable">
+    <table class="ctable" data-controller="row-expander">
       <thead>
         <tr>
           <th><%= t("admin.events.name") %></th>
-          <th><%= t("admin.events.organizer") %></th>
+          <th class="hidden sm:table-cell"><%= t("admin.events.organizer") %></th>
           <th><%= t("admin.events.state") %></th>
-          <th><%= t("admin.events.format") %></th>
-          <th class="r"><%= t("admin.events.players") %></th>
-          <th class="r"><%= t("admin.events.start") %></th>
-          <th><%= t("admin.events.tier") %></th>
-          <th class="r"><%= t("admin.events.featured") %></th>
+          <th class="hidden sm:table-cell"><%= t("admin.events.format") %></th>
+          <th class="r hidden sm:table-cell"><%= t("admin.events.players") %></th>
+          <th class="r hidden sm:table-cell"><%= t("admin.events.start") %></th>
+          <th class="hidden sm:table-cell"><%= t("admin.events.tier") %></th>
+          <th class="r hidden sm:table-cell"><%= t("admin.events.featured") %></th>
+          <th class="sm:hidden"></th>
         </tr>
       </thead>
       <tbody>
         <% @events.each do |event| %>
+          <% detail_id = "event-more-#{event.id}" %>
+          <% organizer_email = event.event_organizer.user&.email_address || "—" %>
+          <% back = { filters: @filters.to_h.compact_blank.presence, page: params[:page] } %>
+          <% tier = capture do %>
+            <%= form_with url: tier_admin_event_path(event, **back), method: :patch, class: "flex items-center gap-1.5" do %>
+              <%= select_tag :tier, options_for_select(Event::TIERS.map { |tier| [t("admin.tiers.#{tier}"), tier] }, event.tier), id: nil, class: "field-input py-1 text-[12px]", "aria-label": t("admin.events.tier_for", name: event.name), data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
+              <noscript><%= button_tag t("admin.events.set_tier"), class: button_classes(:ghost, size: :sm) %></noscript>
+            <% end %>
+          <% end %>
+          <% featured = capture do %>
+            <%= button_to featured_admin_event_path(event, **back), method: :patch, class: button_classes(event.featured ? :primary : :ghost, size: :sm), "aria-pressed": event.featured do %>
+              <%= event.featured ? t("admin.events.featured_on") : t("admin.events.featured_off") %>
+            <% end %>
+          <% end %>
           <tr data-event="<%= event.id %>">
             <%# A league has no page to open while leagues are paused (config/features.yml). %>
-            <td class="font-semibold"><span class="block max-w-56 truncate" title="<%= event.name %>"><%= event.is_a?(League) && !Features.on?(:leagues) ? event.name : link_to(event.name, [:organizer, event], class: "hover:text-accent") %></span></td>
-            <td class="whitespace-nowrap text-muted"><%= event.event_organizer.user&.email_address || "—" %></td>
+            <td class="admin-name font-semibold"><span class="block min-w-0 truncate sm:max-w-56" title="<%= event.name %>"><%= event.is_a?(League) && !Features.on?(:leagues) ? event.name : link_to(event.name, [:organizer, event], class: "hover:text-accent") %></span></td>
+            <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= organizer_email %></td>
             <td><%= admin_state(event.state) %></td>
-            <td class="whitespace-nowrap text-muted"><%= event_format_label(event) %></td>
-            <td class="r tabular"><%= event.event_participants_count %></td>
-            <td class="r whitespace-nowrap text-muted tabular"><%= l(event.start_time.to_date) %></td>
-            <td>
-              <%= form_with url: tier_admin_event_path(event, filters: @filters.to_h.compact_blank.presence, page: params[:page]), method: :patch, class: "flex items-center gap-1.5" do %>
-                <%= select_tag :tier, options_for_select(Event::TIERS.map { |tier| [t("admin.tiers.#{tier}"), tier] }, event.tier), class: "field-input py-1 text-[12px]", "aria-label": t("admin.events.tier_for", name: event.name), data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
-                <noscript><%= button_tag t("admin.events.set_tier"), class: button_classes(:ghost, size: :sm) %></noscript>
-              <% end %>
-            </td>
-            <td class="r">
-              <%= button_to featured_admin_event_path(event, filters: @filters.to_h.compact_blank.presence, page: params[:page]), method: :patch, class: button_classes(event.featured ? :primary : :ghost, size: :sm), "aria-pressed": event.featured do %>
-                <%= event.featured ? t("admin.events.featured_on") : t("admin.events.featured_off") %>
-              <% end %>
-            </td>
+            <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= event_format_label(event) %></td>
+            <td class="r hidden sm:table-cell tabular"><%= event.event_participants_count %></td>
+            <td class="r hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(event.start_time.to_date) %></td>
+            <td class="hidden sm:table-cell"><%= tier %></td>
+            <td class="r hidden sm:table-cell"><%= featured %></td>
+            <%= admin_more(detail_id) %>
           </tr>
+          <%= admin_detail_row(detail_id, columns: 3) do %>
+            <%= admin_detail(t("admin.events.organizer")) { organizer_email } %>
+            <%= admin_detail(t("admin.events.format")) { event_format_label(event) } %>
+            <%= admin_detail(t("admin.events.players")) { event.event_participants_count.to_s } %>
+            <%= admin_detail(t("admin.events.start")) { l(event.start_time.to_date) } %>
+            <%= admin_detail(t("admin.events.tier")) { tier } %>
+            <%= admin_detail(t("admin.events.featured")) { featured } %>
+          <% end %>
         <% end %>
       </tbody>
     </table>

@@ -25,7 +25,7 @@ module Admin
       get admin_audit_path
 
       assert_response :success
-      rows = css_select("table.ctable tbody tr").map(&:text)
+      rows = css_select("table.ctable tbody tr:not([data-admin-detail])").map(&:text)
       staff = rows.index { |text| text.include?("staff_added") }
       sign_in_row = rows.rindex { |text| text.include?("sign_in") }
       assert_operator staff, :<, sign_in_row
@@ -36,20 +36,20 @@ module Admin
     test "filters by action" do
       get admin_audit_path, params: { action_name: "sign_in" }
 
-      assert_select "table.ctable tbody tr", count: AuditEvent.for_action("sign_in").count
+      assert_select "table.ctable tbody tr:not([data-admin-detail])", count: AuditEvent.for_action("sign_in").count
       assert_select "table.ctable tbody", text: /staff_added/, count: 0
     end
 
     test "filters by actor e-mail and event name" do
       get admin_audit_path, params: { user: "ADMIN@" }
 
-      assert_select "table.ctable tbody tr", count: AuditEvent.where(actor_user: @admin).count
+      assert_select "table.ctable tbody tr:not([data-admin-detail])", count: AuditEvent.where(actor_user: @admin).count
       assert_select "table.ctable tbody", text: /staff_added/, count: 0
 
       get admin_audit_path, params: { event: @event.name.upcase }
 
-      assert_select "table.ctable tbody tr", count: 1
-      assert_select "table.ctable tbody tr", text: /staff_added/
+      assert_select "table.ctable tbody tr:not([data-admin-detail])", count: 1
+      assert_select "table.ctable tbody tr:not([data-admin-detail])", text: /staff_added/
     end
 
     test "filters by date range" do
@@ -58,7 +58,7 @@ module Admin
       get admin_audit_path, params: { from: 2.days.ago.to_date.iso8601, to: Date.current.iso8601 }
 
       assert_select "table.ctable tbody", text: /sign_in/, count: 0
-      assert_select "table.ctable tbody tr", text: /staff_added/
+      assert_select "table.ctable tbody tr:not([data-admin-detail])", text: /staff_added/
 
       get admin_audit_path, params: { from: 11.days.ago.to_date.iso8601, to: 9.days.ago.to_date.iso8601 }
 
@@ -69,7 +69,7 @@ module Admin
       get admin_audit_path, params: { user: ["admin"], from: ["2026-01-01"] }
 
       assert_response :success
-      assert_select "table.ctable tbody tr", count: AuditEvent.count
+      assert_select "table.ctable tbody tr:not([data-admin-detail])", count: AuditEvent.count
     end
 
     private

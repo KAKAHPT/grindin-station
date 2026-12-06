@@ -487,6 +487,47 @@ es:
         type: "Resultado"
         event_participant_id: "Jugador"
   organizer:
+    messages:
+      button: "Mensaje a los jugadores"
+      title: "Mensaje a los jugadores"
+      lead:
+        one: "1 jugador con cuenta lo recibe en la campana."
+        other: "%{count} jugadores con cuenta lo reciben en la campana."
+      presets_label: "O parte de un mensaje listo"
+      write_label: "Escribe tu mensaje"
+      write_placeholder: "Escribe aquí lo que deben leer los jugadores…"
+      write_hint: "Tus palabras, hasta %{count} caracteres."
+      to_label: "Quién lo recibe"
+      search_placeholder: "¿Solo algunos? Escribe el nombre de un jugador…"
+      some_lead:
+        one: "Solo este jugador lo recibe."
+        other: "Solo estos %{count} jugadores lo reciben."
+      none_found: "Ningún jugador con ese nombre en el roster."
+      remove: "Quitar a %{name}"
+      send_some:
+        one: "Enviar a 1 jugador"
+        other: "Enviar a %{count} jugadores"
+      send: "Enviar a todos"
+      cancel: "Cancelar"
+      presets:
+        lunch:
+          label: "Pausa de comida"
+          text: "Pausa para comer de 13:00 a 14:00."
+        report:
+          label: "Reportar resultados"
+          text: "Por favor, reportad el resultado de vuestra mesa."
+        next_round:
+          label: "Próxima ronda"
+          text: "La próxima ronda empieza en 10 minutos. Por favor, id a vuestra mesa."
+        decklist:
+          label: "Decklists"
+          text: "Por favor, enviad la decklist antes de la primera ronda."
+        top_cut:
+          label: "Top cut"
+          text: "El top cut empieza a las 17:00."
+        prizes:
+          label: "Premios"
+          text: "Entrega de premios a las 19:00. Por favor, quedaos hasta el final."
     circuit_requests:
       closed: "Este circuito no acepta solicitudes de otros organizadores."
       open_it: "Actívalo en Editar"
@@ -1324,6 +1365,9 @@ es:
       judge_bell_on: "Vuelves a recibir una notificación por cada llamada de juez."
       judge_bell_off: "Ya no recibes notificaciones de las llamadas de juez de este evento."
       judge_call_added: "Llamada abierta: %{table}."
+      event_message_sent:
+        one: "Mensaje enviado a 1 jugador."
+        other: "Mensaje enviado a %{count} jugadores."
       update_successful: "¡Actualización completada!"
       checked_in_all: "Check-in hecho a %{count} jugadores."
       players_added: "%{count} jugadores añadidos."
@@ -1366,6 +1410,8 @@ es:
       already_enrolled: "Ya estás inscrito en este evento."
       staff_user_not_found: "No hay ningún usuario con ese correo electrónico. Tiene que registrarse primero."
       judge_call_closed: "Esa llamada de juez ya se ha atendido."
+      event_message_limit: "Demasiados mensajes en poco tiempo. Espera unos minutos."
+      event_message_invalid: "Escribe un mensaje de hasta %{max} caracteres."
       judge_center_off: "El Judge Center está desactivado en este evento."
       table_fixed_taken: "La mesa %{table} ya está fijada para otro jugador, o no es un número válido."
       not_authorized_circuit: "No tienes permiso para gestionar el circuito seleccionado"
@@ -1560,6 +1606,7 @@ es:
       other: "%{count} más sin leer"
     empty: "Aún no hay notificaciones."
     kinds:
+      event_message: "%{event}: %{message}"
       circuit_request_received: "%{event} pide unirse a tu circuito %{circuit}."
       circuit_request_approved: "%{event} entró en el circuito %{circuit}."
       circuit_request_declined: "%{event} no fue aceptado en el circuito %{circuit}."
@@ -2114,7 +2161,7 @@ es:
     title: "Privacidad"
     description: "Qué datos personales guarda Grindin Station, por qué, durante cuánto tiempo, quién los recibe y cómo ejercer tus derechos."
     eyebrow: "Grindin Station · privacidad"
-    updated: "Última actualización: 4 de diciembre de 2026"
+    updated: "Última actualización: 6 de diciembre de 2026"
     lead: "Grindin Station gestiona torneos, ligas y rankings de eventos de juegos de cartas. Esta página explica qué datos personales guarda el sitio, por qué, durante cuánto tiempo y qué puedes hacer, según el Reglamento General de Protección de Datos (RGPD)."
     controller_title: "Quién es responsable"
     controller: "Grindin Station se opera desde Portugal. Su operador decide cómo se usan los datos de abajo y es el responsable del tratamiento según el RGPD."
@@ -2125,7 +2172,7 @@ es:
       oauth_title: "Entrar con Google o Discord"
       oauth: "Solo si usas estos botones: el id de la cuenta en el proveedor y el e-mail y el nombre que nos envía. Nunca vemos tu contraseña allí. Misma finalidad y base jurídica que tu cuenta."
       events_title: "Eventos en los que juegas"
-      events: "Inscripciones, check-in, el enlace de la decklist si lo añades, emparejamientos, asientos, resultados, abandonos, penalizaciones registradas por el staff del evento y llamadas al juez; los rankings y ratings se calculan a partir de los resultados. Un organizador también puede inscribir a un jugador sin cuenta, solo con el nombre. Tu nombre y resultados aparecen en las páginas públicas del evento (emparejamientos, clasificación) y en los rankings; tu página de perfil sigue la visibilidad que elijas. El organizador y el staff de un evento en el que te inscribes ven tu inscripción y pueden exportar la lista de jugadores con tu nombre y e-mail (o el e-mail de reporte que definas) para registrar el evento en otros sistemas de torneos. Base jurídica: el contrato (participar en el evento) y nuestro interés legítimo en publicar los resultados de competiciones públicas (art. 6.1.f)."
+      events: "Inscripciones, check-in, el enlace de la decklist si lo añades, emparejamientos, asientos, resultados, abandonos, penalizaciones registradas por el staff del evento y llamadas al juez; los rankings y ratings se calculan a partir de los resultados. Un organizador también puede inscribir a un jugador sin cuenta, solo con el nombre. Tu nombre y resultados aparecen en las páginas públicas del evento (emparejamientos, clasificación) y en los rankings; tu página de perfil sigue la visibilidad que elijas. El organizador y el staff de un evento en el que te inscribes ven tu inscripción y pueden exportar la lista de jugadores con tu nombre y e-mail (o el e-mail de reporte que definas) para registrar el evento en otros sistemas de torneos. El equipo del evento puede enviar un mensaje corto a los jugadores del evento; se guarda con el evento y aparece en tus notificaciones. Base jurídica: el contrato (participar en el evento) y nuestro interés legítimo en publicar los resultados de competiciones públicas (art. 6.1.f)."
       social_title: "Feed y equipos"
       social: "Publicaciones, me gusta, denuncias, seguimientos, equipos y notificaciones. Las publicaciones son públicas. Base jurídica: el contrato."
       waitlist_title: "Lista de espera de organizadores"
