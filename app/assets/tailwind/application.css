@@ -3543,7 +3543,7 @@
   }
 
   /* An event's share button (ShareHelper#share_button): a round glass button; on a ticket it sits on the
-     cover's top-right corner, in the event header after the title (owner, 2026-12-05). "Link copied" shows under it
+     cover's top-right corner, in the event header in the bottom-right corner (owner, 2026-12-05 and 06). "Link copied" shows under it
      for a moment where the browser has no share sheet. */
   .share-btn {
     position: relative;
@@ -3588,24 +3588,33 @@
     z-index: 3;
     width: 36px;
     height: 36px;
-    background: rgb(20 22 25 / 0.55);
+    /* 0.55 until 2026-12-06: the owner asked for it a little more opaque. */
+    background: rgb(20 22 25 / 0.8);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
   }
 
-  .evhead-title-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  /* The event header's share button: fixed in the card's bottom-right corner on every page, darker and less
+     see-through than the glass one; the text and the actions keep clear of it (owner, 2026-12-06). */
+  .evhead > .share-btn {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+    background: rgb(20 22 25 / 0.8);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
   }
 
-  .evhead-title-row .evhead-title {
-    min-width: 0;
-    padding-right: 0;
+  .evhead > .share-btn[data-copied]::after {
+    top: auto;
+    bottom: calc(100% + 6px);
   }
 
-  .evhead-title-row .share-btn {
-    margin-right: 40px;
+  .evhead:has(> .share-btn) .evhead-in {
+    padding-right: 46px;
   }
 
   /* A label on the cover's top-left corner (/my-events: the viewer's role, a league table's state). */
