@@ -4722,6 +4722,27 @@
   border-color: rgb(255 255 255 / 0.18);
 }
 
+/* The Byes box in the tone of the tables beside it (owner, 2026-12-05): the same card grey, dark band, thin light
+   edge, shadow and striped rows, so it no longer sits in the old dark tone. */
+[data-byes] {
+  background: #464b51;
+  border-color: rgb(255 255 255 / 0.18);
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.85);
+}
+
+[data-byes] > .band {
+  background: #262b31;
+  border-bottom: 0;
+}
+
+[data-byes] li:nth-of-type(odd) {
+  background: rgb(255 255 255 / 0.08);
+}
+
+[data-byes] li:nth-of-type(even) {
+  background: rgb(255 255 255 / 0.02);
+}
+
 /* My table (play/tables/table): the seats and names on the lighter grey of the player profile's summary
    ([data-profile-summary]), under the darker head, with clearer lines between the seats. */
 #my_table [data-table-card] {
