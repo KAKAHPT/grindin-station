@@ -8128,20 +8128,18 @@ body:has(.fr-wrap) {
 /* Each event's row a little taller. */
 .cp-ev { padding-block: 15px; }
 
-/* Event boxes on a phone (owner, 2026-12-07): the line under the name almost white, the organizer's name and the
-   registered count white (they were grey on grey). */
-@media (max-width: 639.98px) {
-  .lp-evr .lp-evr-m,
-  .lp-evr .lp-evr-x {
-    color: #e3e6ea;
-  }
+/* Event boxes (owner, 2026-12-07): the line under the name almost white, the organizer's name and the registered
+   count white (they were grey on grey). First on phones; later that day computers too, the same tones. */
+.lp-evr .lp-evr-m,
+.lp-evr .lp-evr-x {
+  color: #e3e6ea;
+}
 
-  .lp-evr .lp-evr-org,
-  .lp-evr .lp-evr-org a,
-  .lp-evr .lp-evr-n,
-  .lp-evr .lp-evr-n * {
-    color: #fff;
-  }
+.lp-evr .lp-evr-org,
+.lp-evr .lp-evr-org a,
+.lp-evr .lp-evr-n,
+.lp-evr .lp-evr-n * {
+  color: #fff;
 }
 
 /* Circuit page on a phone (owner, 2026-12-07): in the grey Circuit info box every text is white with the important
@@ -8764,17 +8762,4 @@ body:has(.fr-wrap) {
   border-bottom: 0;
   border-radius: 13px 13px 0 0;
   pointer-events: none;
-}
-
-/* Event tickets on a computer (owner, 2026-12-07): the grey text (the line under the name, the organizer, the state,
-   "registered") one tone lighter; a sold-out event keeps its red. Phones already have it near white (above). */
-@media (min-width: 640px) {
-  .lp-evr .lp-evr-m,
-  .lp-evr .lp-evr-m *,
-  .lp-evr .lp-evr-org,
-  .lp-evr .lp-evr-org a,
-  .lp-evr .lp-evr-state:not([data-tone="sold"]),
-  .lp-evr .lp-evr-n {
-    color: #cdd3da;
-  }
 }
