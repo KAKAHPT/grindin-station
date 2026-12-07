@@ -91,6 +91,20 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
     assert_equal "rgb(227, 230, 234)", colour_of("[data-path-profile]")
   end
 
+  test "on a computer the decklist and commander fields' hint and text are almost white" do
+    event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
+                                    state: :registration_open)
+    me = event.event_participants.order(:created_at).first
+    me.player.user.update!(password: "password123")
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    sign_in_as(me.player.user)
+    visit play_event_path(event.slug)
+
+    assert_equal ["rgb(227, 230, 234)", "1"], page.evaluate_script(<<~JS)
+      (() => { const s = getComputedStyle(document.querySelector("[data-you] input.field-input"), "::placeholder"); return [s.color, s.opacity] })()
+    JS
+  end
+
   private
 
   def colour_of(css)

@@ -8875,3 +8875,19 @@ form[data-filter-bar] [data-filter-count] {
 .evb .evb-seg a {
   color: #fff;
 }
+
+/* Decklist and commander fields on their grey (owner, 2026-12-07): the hint and the typed text almost white. Phones
+   keep the You and Registration boxes' light fields with dark text. */
+[data-my-decklist-form] .field-input,
+[data-my-decklist-form] .field-input::placeholder {
+  color: #e3e6ea;
+  opacity: 1;
+}
+
+@media (min-width: 640px) {
+  .card-soft:is([data-you], [data-registration]) .field-input,
+  .card-soft:is([data-you], [data-registration]) .field-input::placeholder {
+    color: #e3e6ea;
+    opacity: 1;
+  }
+}
