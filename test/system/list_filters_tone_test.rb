@@ -6,7 +6,7 @@ require "application_system_test_case"
 class ListFiltersToneTest < ApplicationSystemTestCase
   TICKET = "rgb(63, 69, 77)"
   FLOATING = ["[data-filter-bar] label", "[data-filter-bar] select", "[data-filter-bar] .seg", "[data-view-switch]",
-              ".lp-feat-mini"].freeze
+              ".feat-card"].freeze
 
   # The largest blur in the element's box-shadow, in px: the filters and cards float over the page (owner, 2026-12-05).
   def shadow_blur(selector)
@@ -23,7 +23,7 @@ class ListFiltersToneTest < ApplicationSystemTestCase
                                start_time: 1.day.from_now, end_time: 2.days.from_now)
     event.update_columns(state: Tournament.states[:registration_open], featured: true) # rubocop:disable Rails/SkipsModelValidations
     visit events_path
-    assert_selector ".lp-feat-mini"
+    assert_selector ".feat-card"
     assert_selector "[data-filter-bar]"
 
     assert_equal TICKET, background("[data-filter-bar] label"), "search field"
@@ -43,10 +43,10 @@ class ListFiltersToneTest < ApplicationSystemTestCase
 
     art = page.evaluate_script(<<~JS)
       (() => {
-        const art = document.querySelector(".lp-feat-mini [data-feat-art]");
+        const art = document.querySelector(".feat-card [data-feat-art]");
         const style = getComputedStyle(art);
         return { image: style.backgroundImage, opacity: Number(style.opacity), width: art.offsetWidth,
-                 box: art.closest(".lp-feat-mini").offsetWidth };
+                 box: art.closest(".feat-card").offsetWidth };
       })()
     JS
     assert_match(/url\(/, art["image"])
