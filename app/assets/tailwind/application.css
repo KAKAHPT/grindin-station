@@ -8122,12 +8122,8 @@ body:has(.fr-wrap) {
 .cp-btn { background: #eef0f2; color: #1f2328; }
 .cp-btn:hover { background: #fff; }
 
-/* Each event's row with the event's banner blurred behind it, darkened so the text stays readable. */
-.cp-ev { position: relative; isolation: isolate; overflow: hidden; padding-block: 15px; }
-.cp-ev .cp-n, .cp-ev .cp-m, .cp-ev .cp-p { text-shadow: 0 1px 4px rgb(0 0 0 / 0.85); }
-.cp-bg { position: absolute; z-index: -1; inset: -14px; background: center / cover; filter: blur(4px) brightness(0.8) saturate(1.15); }
-.cp-ev::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgb(37 41 46 / 0.72), rgb(37 41 46 / 0.3) 55%, rgb(37 41 46 / 0.55)); }
-.cp-off .cp-bg { filter: blur(4px) brightness(0.4) grayscale(0.7); }
+/* Each event's row a little taller. */
+.cp-ev { padding-block: 15px; }
 
 /* Event boxes on a phone (owner, 2026-12-07): the line under the name almost white, the organizer's name and the
    registered count white (they were grey on grey). */
@@ -8607,4 +8603,102 @@ body:has(.fr-wrap) {
   [data-organizer-filters] form > label:has(input[type="search"]) {
     flex: 0 1 340px;
   }
+}
+
+/* /organizers on a phone: the search and the country filter share one line, like the search and Filters on
+   /circuits; the count goes under them (owner, 2026-12-07). */
+@media (max-width: 639.98px) {
+  [data-organizer-filters] form > label:has(input[type="search"]) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  [data-organizer-filters] form > select {
+    flex: none;
+    min-width: 0;
+    width: auto;
+  }
+
+  [data-organizer-filters] form > [data-filter-count] {
+    flex-basis: 100%;
+    text-align: right;
+  }
+}
+
+/* Circuit player panel, every screen (owner, 2026-12-07, option 3 of 3): no event banners behind the rows; plain dark
+   rows with a bar in the tier's colour on the left, and the strip of points, place and events almost black. */
+.cp-stats { background: #1a1d21; border-color: #2e3339; }
+.cp-stats div + div { border-color: #2e3339; }
+.cp-ev { --bar: #7a838e; padding-left: 12px; border-left: 4px solid var(--bar); background: #2a2e34; }
+.cp-ev[data-tone="bronze"] { --bar: #d39a68; }
+.cp-ev[data-tone="silver"] { --bar: #c9d1da; }
+.cp-ev[data-tone="gold"] { --bar: #e5c062; }
+.cp-ev[data-tone="platinum"] { --bar: #d8e7f3; }
+.cp-ev.cp-off { --bar: #5a626c; }
+
+/* Organizer page on a phone (owner, 2026-12-07): Events and Circuits on the left, Followers apart on the right, all
+   three plain, each number centred over its word. */
+@media (max-width: 639.98px) {
+  [data-organizer-header] .org-stats {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 10px 0;
+    text-align: center;
+  }
+
+  [data-organizer-header] .org-stats > div {
+    padding: 0;
+  }
+
+  [data-organizer-header] .org-stats [data-stat="circuits"] {
+    order: 1;
+  }
+
+  [data-organizer-header] .org-stats [data-stat="followers"] {
+    order: 2;
+    margin-left: auto;
+  }
+
+  [data-organizer-header] .org-stats dd {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  /* Under the figures (Follow, the text, the links) the card is a touch lighter, down to its bottom edge. */
+  [data-organizer-header] .circuit-hero-in {
+    isolation: isolate;
+  }
+
+  [data-organizer-header] .org-stats {
+    position: relative;
+  }
+
+  [data-organizer-header] .org-stats::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: calc(100% + 1px);
+    left: -16px;
+    right: -16px;
+    height: 2000px;
+    background-color: rgb(255 255 255 / 0.035);
+    pointer-events: none;
+  }
+}
+
+/* Circuit player panel, smooth (owner, 2026-12-07): scrolling inside it never moves the page behind; another player
+   picked while it is open swaps in place (no second slide); closing slides it out (circuit_panel_controller.js). */
+.cp-panel,
+.cp-list { overscroll-behavior: contain; }
+.cp-panel.cp-swap,
+.cp-veil.cp-swap { animation: none; }
+.cp-leaving .cp-panel { animation: cp-slide-out .24s ease-in forwards; }
+.cp-leaving .cp-veil { animation: cp-fade-out .24s ease-in forwards; }
+@keyframes cp-slide-out { to { transform: translateX(100%); } }
+@keyframes cp-fade-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cp-panel,
+  .cp-veil { animation: none; }
 }

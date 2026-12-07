@@ -171,7 +171,7 @@
 </div>
 
 <%# A standings name loads that player's side panel here (circuits/player). %>
-<%= turbo_frame_tag "circuit_player" %>
+<%= turbo_frame_tag "circuit_player", data: { controller: "circuit-panel", action: "keydown.esc@window->circuit-panel#close" } %>
 
 <%# Upcoming / Past swap inside this frame, so the page stays where it is scrolled; other links leave the frame. %>
 <%= turbo_frame_tag "circuit_events", target: "_top", class: "contents" do %>
