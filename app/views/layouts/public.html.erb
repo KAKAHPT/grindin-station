@@ -14,7 +14,7 @@
   </head>
   <%# The grey card mosaic, still and very faint, behind every page but the landing, which brings its own hero. %>
   <% mosaic = !content_for?(:full_main) %>
-  <%= tag.body class: ["min-h-screen bg-ground text-ink font-body antialiased", ("mosaic-bg" if mosaic)], style: (mosaic_style if mosaic), data: { controller: "keep-scroll", action: "click->keep-scroll#remember submit->keep-scroll#remember" } do %>
+  <%= tag.body class: ["flex min-h-dvh flex-col bg-ground text-ink font-body antialiased", ("mosaic-bg" if mosaic)], style: (mosaic_style if mosaic), data: { controller: "keep-scroll", action: "click->keep-scroll#remember submit->keep-scroll#remember" } do %>
     <%= render "shared/staging_strip" if Staging.on? %>
     <%= render "shared/topbar" %>
 
@@ -34,7 +34,9 @@
 
     <%# A full-width page (the landing) sets content_for(:full_main) and lays out its own columns; a wider one (the
         profile) sets content_for(:wide_main). %>
-    <main class="<%= content_for?(:full_main) ? "pb-12" : content_for?(:wide_main) ? "max-w-2xl mx-auto px-4 pt-4 pb-12" : "max-w-md mx-auto px-4 pt-4 pb-12" %>">
+    <%# The body is a full-height column and the page takes the room left, so a short page (a profile with few
+        events) keeps the footer at the bottom of the screen (owner, 2026-12-07). %>
+    <main class="w-full flex-1 <%= content_for?(:full_main) ? "pb-12" : content_for?(:wide_main) ? "max-w-2xl mx-auto px-4 pt-4 pb-12" : "max-w-md mx-auto px-4 pt-4 pb-12" %>">
       <%= yield %>
     </main>
 
