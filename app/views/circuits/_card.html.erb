@@ -1,10 +1,10 @@
 <%# One circuit card (/circuits and the organizer page), the owner's option 4 of four (2026-12-07): the banner as a
-    cover on top (a plain grey cover without one), the name over its edge, the organizer, then a band of three
+    cover on top (the automatic banner without one), the name over its edge, the organizer, then a band of three
     numbers: events, different players, season. Locals: circuit, events_count, players_count, season. %>
 <% banner = circuit.banner.attached? %>
 <%= link_to circuit_path(circuit, locale: params[:locale]), class: "circuit-card", data: { circuit: circuit.id, circuit_banner: banner || nil } do %>
   <div class="cc-cov">
-    <% if banner %><div class="cc-ban" style="background-image: url('<%= url_for(circuit.banner.variant(:card)) %>')"></div><% end %>
+    <% if banner %><div class="cc-ban" style="background-image: url('<%= url_for(circuit.banner.variant(:card)) %>')"></div><% else %><%= auto_banner(circuit) %><% end %>
     <% if circuit.featured %><span class="cc-feat" data-circuit-featured><%= t("lists.circuits.featured") %></span><% end %>
   </div>
   <div class="cc-hd">

@@ -7777,7 +7777,7 @@ body:has(.fr-wrap) {
 .cx-rules { max-height: 186px; padding: 8px 16px 12px; }
 .cx-rules li { position: relative; padding: 3px 0 3px 14px; font-size: 13px; color: #fff; }
 .cx-rules li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 5px; height: 5px; border-radius: 999px; background: #dfe3e8; }
-.cx-rules p { margin-top: 8px; text-align: left; font-size: 12px; line-height: 1.45; color: #e3e7eb; }
+.cx-rules p[data-circuit-ties] { margin: 8px 0 0; max-width: none; text-align: left; font-size: 12px; line-height: 1.45; color: #e3e7eb; }
 .cx-rules p b { color: #fff; }
 .cx-nextbox { flex: 1; display: flex; flex-direction: column; }
 .cx-ev { position: relative; isolation: isolate; overflow: hidden; flex: 1; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px;
@@ -7814,3 +7814,11 @@ body:has(.fr-wrap) {
   .cx-ev { padding-block: 9px; }
 }
 @media (prefers-reduced-motion: reduce) { .cx-zone .tier-card { transition: none; } }
+
+/* A circuit without a banner: the automatic one (AutoBannerHelper) on its card and behind its page's hero. */
+.cc-cov { container-type: inline-size; }
+.cc-cov .lp-evr-auto ~ .cc-feat { left: auto; right: 12px; }
+.cx-hero > .lp-evr-auto { z-index: 0; background: transparent; }
+.cx-hero > .lp-evr-auto .lp-evr-auto-art img { filter: blur(2px) saturate(.9) brightness(.75); }
+.cx-hero::before { z-index: 1; }
+.cx-hero-in { z-index: 2; }

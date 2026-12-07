@@ -1,19 +1,17 @@
 # frozen_string_literal: true
 
-# The banner the site draws for an event without a cover (owner 2026-11-29): a leaning, out-of-focus mosaic of
-# card arts picked from the slug, with the event's name in the logo's tiles (.lp-evr-auto).
+# The banner the site draws for an event without a cover (owner 2026-11-29) and for a circuit without a banner
+# (owner 2026-12-07): a leaning, out-of-focus mosaic of card arts picked from the slug (the id for a circuit), with
+# the name in the logo's tiles (.lp-evr-auto). flaps: false leaves the name out (the circuit page has its own box).
 module AutoBannerHelper
   # The name in tiles: at most LINE letters a line and LINES lines.
   LINE = 12
   LINES = 3
   ARTS = 12
 
-  def auto_banner(event)
-    lines = banner_lines(event.name)
-    flaps = tag.div(safe_join(lines.map { |line| banner_line(line) }), class: "lp-evr-flaps",
-                                                                       style: "--n: #{lines.map(&:length).max}")
-    tag.div(safe_join([tag.div(safe_join(banner_arts(event)), class: "lp-evr-auto-art"), flaps]),
-            class: "lp-evr-auto", "aria-hidden": true, data: { auto_banner: true })
+  def auto_banner(event, flaps: true)
+    parts = [tag.div(safe_join(banner_arts(event)), class: "lp-evr-auto-art"), (banner_flaps(event.name) if flaps)]
+    tag.div(safe_join(parts.compact), class: "lp-evr-auto", "aria-hidden": true, data: { auto_banner: true })
   end
 
   # The name in capitals wrapped at LINE letters; a longer word and whatever is past the last line end in "…".
@@ -25,6 +23,12 @@ module AutoBannerHelper
   end
 
   private
+
+  def banner_flaps(name)
+    lines = banner_lines(name)
+    tag.div(safe_join(lines.map { |line| banner_line(line) }), class: "lp-evr-flaps",
+                                                               style: "--n: #{lines.map(&:length).max}")
+  end
 
   # Words joined into lines while they fit.
   def banner_wrap(words)
@@ -41,7 +45,7 @@ module AutoBannerHelper
   end
 
   def banner_arts(event)
-    first = Zlib.crc32(event.slug)
+    first = Zlib.crc32(event.try(:slug) || event.id.to_s)
     Array.new(ARTS) do |index|
       image_tag("landing/c#{((first + index) % 48) + 1}.jpg", alt: "", width: 240, height: 175, loading: "lazy")
     end

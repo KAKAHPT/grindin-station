@@ -12,9 +12,10 @@
 <% upcoming = events.select { |event| event.end_time && !over.call(event) }.min_by(&:start_time) %>
 <% next_events = events.select { |event| event.end_time && !over.call(event) }.sort_by { |event| event.start_time.to_i }.first(5) %>
 <% rules = @circuit.rules %>
-<%# Hero: the banner (when the organizer set one) fading down into the page, the circuit's name in a glass box at the
+<%# Hero: the banner (the automatic one when the organizer set none) fading down into the page, the circuit's name in a glass box at the
     top left and the points tiers as a deck at the top right (tier_deck_controller: the front card goes to the back). %>
 <section class="col-span-full circuit-hero cx-hero"<% if banner %> style="background-image: url('<%= url_for(@circuit.banner.variant(:wide)) %>')" data-circuit-banner<% end %> data-circuit-hero>
+  <%= auto_banner(@circuit, flaps: false) unless banner %>
   <div class="cx-hero-in">
     <div class="cx-name">
       <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">

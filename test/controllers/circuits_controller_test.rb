@@ -69,6 +69,22 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-next-events] a[data-next-event=open-one][href=?]", play_event_path("open-one")
   end
 
+  test "a circuit without a banner gets the automatic one on its card and on its page" do
+    get circuits_path
+    card = "a[data-circuit='#{@circuit.id}']"
+    assert_select "#{card} .cc-cov [data-auto-banner] .lp-evr-flaps", 1, "name in tiles on the card"
+
+    get circuit_path(@circuit)
+    assert_select "[data-circuit-hero] [data-auto-banner]", 1
+    assert_select "[data-circuit-hero] [data-auto-banner] .lp-evr-flaps", 0, "the page has the name in its own box"
+
+    @circuit.banner.attach(io: file_fixture("cover1.jpg").open, filename: "b.jpg", content_type: "image/jpeg")
+    get circuits_path
+    assert_select "a[data-circuit='#{@circuit.id}'] [data-auto-banner]", 0
+    get circuit_path(@circuit)
+    assert_select "[data-circuit-hero] [data-auto-banner]", 0
+  end
+
   test "an event finished before its dates is listed under Past, not Upcoming" do
     Tournament.create!(name: "Early End", event_organizer: event_organizers(:standard_organizer), circuit: @circuit,
                        state: :finished, start_time: 1.week.from_now, end_time: 1.week.from_now + 8.hours)
