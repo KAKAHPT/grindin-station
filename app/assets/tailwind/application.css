@@ -8891,3 +8891,54 @@ form[data-filter-bar] [data-filter-count] {
     opacity: 1;
   }
 }
+
+/* Organizer page on a phone (owner, 2026-12-07): no line above Events · Circuits · Followers; the line under them runs
+   across the whole card; below it the card darkens softly towards its bottom; Follow sits in the bottom right corner,
+   level with the links. */
+@media (max-width: 639.98px) {
+  [data-organizer-header] {
+    overflow: hidden;
+  }
+
+  [data-organizer-header] .circuit-hero-in {
+    position: relative;
+  }
+
+  [data-organizer-header] .org-stats {
+    width: calc(100% + 32px);
+    margin-inline: -16px;
+    padding-inline: 16px;
+    border-top: 0;
+  }
+
+  [data-organizer-header] .org-stats::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: -1;
+    height: 2000px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.04) 0, rgb(0 0 0 / 0.12) 40px, rgb(0 0 0 / 0.3) 110px,
+        rgb(0 0 0 / 0.42) 220px);
+    pointer-events: none;
+  }
+
+  [data-organizer-header] [data-organizer-actions]:has(*) {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1;
+    width: auto;
+  }
+
+  /* Room for Follow: beside the links, or a row of its own when the card has nothing under the figures. */
+  [data-organizer-header]:has([data-organizer-actions] *) [data-organizer-links] {
+    min-height: 34px;
+    padding-right: 110px;
+  }
+
+  [data-organizer-header]:has([data-organizer-actions] *):not(:has([data-organizer-links])) .circuit-hero-in {
+    padding-bottom: 62px;
+  }
+}

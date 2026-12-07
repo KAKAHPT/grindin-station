@@ -21,7 +21,8 @@ class OrganizerStatsPhoneTest < ApplicationSystemTestCase
       });
       const boxed = getComputedStyle(document.querySelector("[data-stat=followers]")).borderTopWidth !== "0px";
       return { centred, boxed, order: events.left < circuits.left && circuits.right < followers.left,
-               apart: followers.left - circuits.right, right: row.right - followers.right };
+               apart: followers.left - circuits.right,
+               right: row.right - parseFloat(getComputedStyle(document.querySelector("[data-organizer-stats]")).paddingRight) - followers.right };
     })()
   JS
 
@@ -41,8 +42,8 @@ class OrganizerStatsPhoneTest < ApplicationSystemTestCase
     assert_operator box["right"], :<=, 4, "Followers is not on the right"
   end
 
-  # Owner, 2026-12-07: under the figures (Follow, the text, the links) the card is a touch lighter, just noticeable.
-  test "on a phone the part under the figures is a touch lighter than the card" do
+  # Owner, 2026-12-07: under the figures (Follow, the text, the links) the card darkens softly towards its bottom.
+  test "on a phone the part under the figures fades darker towards the bottom" do
     user = User.create!(name: "Porto Grinders", email_address: "org-#{SecureRandom.hex(3)}@example.com",
                         password: "password123", handle: "porto-grinders-org")
     EventOrganizer.create!(user: user)
@@ -53,14 +54,15 @@ class OrganizerStatsPhoneTest < ApplicationSystemTestCase
     tint = page.evaluate_script(<<~JS)
       (() => {
         const after = getComputedStyle(document.querySelector("[data-organizer-stats]"), "::after");
-        const alpha = Number((after.backgroundColor.match(/[0-9.]+/g) || [])[3] || 0);
+        const alphas = (after.backgroundImage.match(/rgba([^)]*)/g) || []).map((c) => Number(c.match(/[0-9.]+/g)[3]));
+        const alpha = alphas[alphas.length - 1] || 0;
         const stats = document.querySelector("[data-organizer-stats]").getBoundingClientRect();
         const follow = document.querySelector("[data-organizer-actions]").getBoundingClientRect();
         return { alpha, below: follow.top >= stats.bottom };
       })()
     JS
-    assert_operator tint["alpha"], :>, 0.02, "not lighter"
-    assert_operator tint["alpha"], :<, 0.07, "too light"
+    assert_operator tint["alpha"], :>, 0.25, "the bottom does not darken"
+    assert_operator tint["alpha"], :<, 0.6, "the bottom is too dark"
     assert tint["below"]
   end
 end
