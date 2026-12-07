@@ -8719,3 +8719,13 @@ body:has(.fr-wrap) {
   [data-organizer-header] .org-ph-banner + .circuit-hero-in [data-organizer-player] { top: 12px; left: 104px; }
   [data-organizer-header] [data-organizer-description] { color: #fff; }
 }
+
+/* Circuit page on a phone (owner, 2026-12-07): the name stays on one line (fit_line_controller.js shrinks it), the
+   title bands of the boxes are darker, the big figures in "Circuit info" near black, the part under them darker. */
+@media (max-width: 639.98px) {
+  .cx-name h1 { white-space: nowrap; }
+  .cx-box > .card-title { background: #202328; }
+  .cx-info { background: #474d55; }
+  .cx-info .cx-stats { background: #16181b; border-color: #2e3339; }
+  .cx-info .cx-stats > div + div { border-color: #2e3339; }
+}
