@@ -2,10 +2,8 @@
 <% content_for :description, t("seo.circuits_description") %>
 <%# Circuits: every circuit as a card (banner behind when the organizer set one, name with the grey trophy, organizer, number of open events). %>
 <% url_locale = params[:locale] %>
-<div class="col-span-full pt-2">
-  <h1 class="font-display text-2xl font-semibold text-ink"><%= t("lists.circuits.title") %></h1>
-  <p class="mt-1 text-[13px] text-muted"><%= t("lists.circuits.lead") %></p>
-</div>
+<%# The same short banner as /events and /my-events (owner, 2026-12-07); circuits have no Upcoming · Past switch. %>
+<%= render "shared/list_header", title: t("lists.circuits.title"), lead: t("lists.circuits.lead") %>
 
 <% base = { locale: url_locale, sort: params[:sort].to_s.presence_in(CircuitsController::SORTS) }.compact %>
 <div class="col-span-full">

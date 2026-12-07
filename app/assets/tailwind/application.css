@@ -4117,9 +4117,12 @@
     margin-left: auto;
   }
 
+  /* Two buttons side by side keep some air on each side and between them, not the whole foot (owner, 2026-12-07). */
   .lp-evr-stub > .lp-evr-act {
     flex-wrap: wrap;
+    gap: 10px;
     margin-left: 0;
+    padding-inline: 16px;
   }
 
   .lp-evr-stub > .lp-evr-act > * {
@@ -4889,17 +4892,6 @@
 }
 
 .lp-evr.tilt:hover {
-  box-shadow: 0 22px 40px -16px rgb(0 0 0 / 0.95);
-}
-
-/* On a touch screen a ticket grows a little while pressed (tilt_controller.js, owner 2026-12-05). */
-.lp-evr.press {
-  transition: transform 0.16s ease, box-shadow 0.25s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.lp-evr.press.is-pressed {
-  transform: scale(1.03);
   box-shadow: 0 22px 40px -16px rgb(0 0 0 / 0.95);
 }
 
@@ -8559,4 +8551,53 @@ body:has(.fr-wrap) {
 
 .circuit-card .cc-band span {
   color: #c9cfd6;
+}
+
+/* Touch screens (owner, 2026-12-07): a ticket has no extra motion; the banner does not zoom under a finger. */
+@media (hover: none) {
+  .lp-evr:hover .lp-evr-ban {
+    transform: scale(1.02);
+  }
+}
+
+/* List banner on a computer (Events, Tournaments, Leagues, My events; owner, 2026-12-07): smaller, 132 px instead
+   of 176. Phones keep their own, smaller banner. */
+@media (min-width: 721px) {
+  .evb {
+    min-height: 132px;
+  }
+
+  .evb-in {
+    padding: 18px 26px;
+  }
+
+  .evb h1 {
+    font-size: 30px;
+  }
+}
+
+/* Featured row on a computer (owner, 2026-12-07): the row clipped the cards' shadows in a straight line under them,
+   so they looked like floating in a band. The row reaches 40 px lower (the shadows fade out inside it) and takes
+   the same room on the page as before. */
+@media (min-width: 768px) {
+  .feat-row {
+    height: 366px;
+    margin-bottom: -40px;
+  }
+}
+
+
+/* Owner, 2026-12-07: under its banner a ticket fades, in a tighter fall, into a much darker grey than before; the
+   foot with the buttons keeps its lighter grey. */
+.lp-evr {
+  --color-surface: #363b42;
+}
+
+.lp-evr .lp-evr-shade {
+  background: linear-gradient(180deg, rgb(17 19 21 / 0) 35%, rgb(54 59 66 / 0.5) 70%, var(--color-surface) 96%);
+}
+
+/* ... and right above the foot the body darkens once more, so the line to the foot is sharp (owner, 2026-12-07). */
+.lp-evr .lp-evr-bd {
+  background: linear-gradient(180deg, rgb(28 31 35 / 0) 45%, #1c1f23);
 }

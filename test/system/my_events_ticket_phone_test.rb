@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-05, on a phone: the decklist field on a /my-events ticket was still the old near-black, and a ticket
-# should grow a little while it is pressed, but not while a finger is on its buttons.
+# Owner, 2026-12-05, on a phone: the decklist field on a /my-events ticket was still the old near-black. A pressed
+# ticket stays still (2026-12-07).
 class MyEventsTicketPhoneTest < ApplicationSystemTestCase
   include SeenColour
 
@@ -24,24 +24,16 @@ class MyEventsTicketPhoneTest < ApplicationSystemTestCase
     assert_operator seen(field), :>=, seen(@ticket) + 40, "the decklist field is not clearly lighter than the ticket"
   end
 
-  test "a ticket grows a little while a finger presses it, not on its buttons or while typing in its field" do
-    press =
-      lambda do |target|
-        page.evaluate_script(<<~JS)
-          (() => {
-            const el = document.querySelector("#{@ticket}").querySelector("#{target}");
-            el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
-            return document.querySelector("#{@ticket}").classList.contains("is-pressed");
-          })()
-        JS
-      end
-
-    assert_not press.call("input[type=text]"), "pressing the decklist field does not grow the ticket"
-    # Owner, 2026-12-05: the ticket must not move while a finger is on one of its buttons.
-    assert_not press.call(".lp-evr-act .btn"), "pressing View event does not grow the ticket"
-    assert press.call(".lp-evr-cov"), "pressing the ticket grows it"
-    sleep 0.4 # the 0.16 s growth
-    scale = page.evaluate_script("new DOMMatrix(getComputedStyle(document.querySelector(\"#{@ticket}\")).transform).a")
-    assert_in_delta 1.03, scale, 0.005
+  # Owner, 2026-12-07: with the groups sliding sideways on a phone, a pressed ticket stays still: no growth, no
+  # banner zoom (the growth of 2026-12-05 is gone).
+  test "a ticket does not grow or move while a finger presses it" do
+    page.execute_script(<<~JS)
+      document.querySelector("#{@ticket} .lp-evr-cov")
+        .dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
+    JS
+    sleep 0.3
+    transform = page.evaluate_script("getComputedStyle(document.querySelector(\"#{@ticket}\")).transform")
+    assert_includes ["none", "matrix(1, 0, 0, 1, 0, 0)"], transform
+    assert_no_selector "#{@ticket}.is-pressed"
   end
 end

@@ -24,10 +24,11 @@ class ListBannerPhoneTest < ApplicationSystemTestCase
     assert_operator banner_height, :<=, 96
   end
 
-  test "on a computer the banner keeps its height" do
+  # Owner, 2026-12-07: on a computer too the banner was still too tall; 176 px became 132.
+  test "on a computer the banner is 132 px tall" do
     visit events_path
     assert_selector "[data-list-filter]"
-    assert_equal 176, banner_height
+    assert_equal 132, banner_height
   end
 
   private
