@@ -49,7 +49,7 @@
 <% elsif @league.play_mode_open_tables? && @tab == "edit" && league_desk_can?(:run) %>
   <section class="card overflow-clip" data-league-edit>
     <%= render "form", league: @league %>
-    <div class="flex items-center border-t border-line px-[18px] py-3"><%= content_for(:footer) %></div>
+    <div class="flex items-center border-t border-line px-[18px] py-3" data-form-footer><%= content_for(:footer) %></div>
   </section>
 <% elsif @league.play_mode_open_tables? && @tab == "judge" && @desk %>
   <%= render "organizer/judge_calls/center", event: @league, desk: @desk, infractions: @infractions, bell_off: @bell_off %>

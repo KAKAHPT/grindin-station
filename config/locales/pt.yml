@@ -566,6 +566,30 @@ pt:
       up_next: "A seguir"
       profile: "Perfil de organizador"
       edit_profile: "Editar perfil"
+      profile_short: "Perfil"
+      in_play: "A decorrer"
+      players:
+        one: "%{count} jogador"
+        other: "%{count} jogadores"
+      players_of:
+        one: "%{count}/%{max} jogadores"
+        other: "%{count}/%{max} jogadores"
+      state:
+        draft: "Rascunho"
+        registration_open: "Abertas"
+        registration_closed: "Fechadas"
+        closed: "Fechada"
+      next:
+        draft: "A seguir: abrir inscrições"
+        registration_open: "A seguir: fechar inscrições"
+        registration_closed_tournament: "A seguir: começar o suíço"
+        registration_closed_league: "A seguir: começar a liga"
+        swiss: "Rondas suíças a decorrer"
+        single_elimination: "Top cut a decorrer"
+        play: "Liga a decorrer"
+        closing: "A fechar: as últimas mesas continuam"
+        closed: "A seguir: fazer o corte"
+        finals: "Finais a decorrer"
       manage: "Gerir"
       nothing_next: "Nada agendado. Cria um evento com o + à esquerda."
       kinds:
