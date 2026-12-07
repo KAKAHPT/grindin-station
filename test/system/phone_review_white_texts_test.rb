@@ -4,7 +4,8 @@ require "application_system_test_case"
 
 # Owner, 2026-12-07 (second phone review): no grey letters on grey boxes. Form labels and help lines, the Judge
 # Center, the featured boxes and filter bars on Events, the event's You box and a player's path are white; dates sit
-# in the middle of their field; on a phone a field's text is 16 px so Safari does not zoom in when it is tapped.
+# in the middle of their field; on a phone a field's text is 16 px (the iPhone's zoom is stopped by its viewport, see
+# test/integration/iphone_no_zoom_test.rb).
 class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
   WHITE = "rgb(255, 255, 255)"
   FIELD_SIZE = "getComputedStyle(document.querySelector('form[data-filter-bar] input')).fontSize"

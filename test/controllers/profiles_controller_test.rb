@@ -86,7 +86,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     get profile_path("rita")
 
     assert_response :success
-    assert_select "p", text: "@rita"
+    assert_select "[data-profile-handle]", text: "@rita"
     assert_select "[data-profile-country]", text: "Portugal"
     assert_select "[data-profile-bio] p", 2
     assert_select "[data-profile-initials]", text: "RG"

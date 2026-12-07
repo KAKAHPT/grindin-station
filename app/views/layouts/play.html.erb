@@ -2,7 +2,7 @@
 <html lang="<%= I18n.locale %>" class="dark">
   <head>
     <title><%= current_event.name %> · <%= t("app.name") %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= viewport_meta %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <link rel="icon" type="image/svg+xml" href="<%= asset_path("mark.svg") %>">
