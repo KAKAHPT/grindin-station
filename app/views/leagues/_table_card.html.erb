@@ -37,6 +37,16 @@
         <% if won %><%= icon("trophy", class: "text-[14px] text-muted") %><span class="sr-only"><%= t("play.pairings.winner") %></span><% end %>
       <% end %>
     <% end %>
+    <%# A waiting table shows its free seats too, so it has the four rows of a table being played (computers only;
+        owner, 2026-12-07). %>
+    <% unless pod %>
+      <% free.times do %>
+        <li class="hidden sm:flex items-center gap-2.5 px-4 py-1.5 min-h-9" data-free-seat>
+          <span class="<%= PaletteHelper::SEAT_NUMBER_SM %> text-muted">·</span>
+          <span class="text-[13px] italic text-muted"><%= t("leagues.tables.free_seat") %></span>
+        </li>
+      <% end %>
+    <% end %>
   </ol>
   <% if correctable || (done && table.correction_state) %>
     <div class="mt-auto flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-[12px] text-muted" data-correction="<%= table.correction_state || "none" %>">
@@ -60,7 +70,7 @@
     <% end %>
   <% end %>
   <% if table.waiting? %>
-    <div class="mt-auto flex items-center justify-between gap-3 border-t border-line px-4 py-2.5">
+    <div class="mt-auto flex items-center justify-between gap-3 border-t border-line px-4 py-2.5" data-waiting-foot>
       <span class="text-[12px] text-muted"><%= t("leagues.tables.closes_at", time: l(table.expires_at, format: :short)) %></span>
       <%# Join: a signed-in, enrolled player who is free. A visitor is sent to sign in; anyone else sees why not. %>
       <% if joinable %>

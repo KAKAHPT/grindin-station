@@ -1,12 +1,13 @@
 <%# A modal-style page (sign in, sign up, new/edit forms) opened as a full page: the modal card inside the application layout. %>
 <% content_for :page_content do %>
   <div class="col-span-full mx-auto w-full max-w-xl py-8 font-body text-ink">
-    <div class="bg-surface border border-line rounded-2xl shadow-card overflow-hidden">
+    <%# The same marks as the modal layout, so a form opened as a page wears the pop-ups' greys (owner, 2026-12-07). %>
+    <div class="bg-surface border border-line rounded-2xl shadow-card overflow-hidden" data-modal-card>
       <div class="flex items-center justify-between p-4 md:p-5 border-b border-line">
         <h3 class="font-display text-xl font-semibold text-ink"><%= yield :title %></h3>
         <%= yield :close %>
       </div>
-      <div class="p-4 md:p-5 bg-ground"><%= yield %></div>
+      <div class="p-4 md:p-5 bg-ground" data-modal-body><%= yield %></div>
       <% if content_for?(:footer) %>
         <div class="flex items-center p-4 md:p-5 border-t border-line" data-form-footer><%= yield :footer %></div>
       <% end %>

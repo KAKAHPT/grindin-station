@@ -22,6 +22,16 @@ class OrganizerDialogsColoursTest < ApplicationSystemTestCase
     assert_operator rgb_sum("[data-modal-body]"), :>=, 180, "the dialog body is still near-black"
   end
 
+  # Owner, 2026-12-07: New circuit from the dashboard opens the form as a whole page (modal_page), which kept the
+  # near-black body.
+  test "a form opened as a whole page (New circuit) has the same light grey body" do
+    sign_in_as(users(:organizer_user))
+    visit new_organizer_circuit_path
+    assert_selector "[data-modal-body]"
+
+    assert_operator rgb_sum("[data-modal-body]"), :>=, 180, "the page form's body is still near-black"
+  end
+
   test "Add call in the Judge Center uses the light organizer fields" do
     tournament = TournamentBuilder.build(players: 12, organizer: event_organizers(:standard_organizer))
     round = tournament.rounds.create!(type: SwissRound, number: 1)

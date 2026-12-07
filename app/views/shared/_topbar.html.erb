@@ -21,6 +21,8 @@
     </button>
     <%= link_to root_path(locale: params[:locale]), class: "topbar-brand" do %>
       <%= render "shared/mark", size: 28 %>
+      <%# Computers: STATION beside the G tile, centred on it (owner's trial, 2026-12-07). %>
+      <span class="topbar-station max-sm:hidden" aria-hidden="true"><%= render "shared/logo", station_only: true %></span>
       <span class="sr-only"><%= t("app.name") %></span>
     <% end %>
 

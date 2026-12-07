@@ -46,9 +46,43 @@ class LeagueTabsDrawerTest < ApplicationSystemTestCase
     assert_operator look["shade"][3], :<=, 0.35, "the shade beside the menu is too dark"
   end
 
-  test "on a wide screen the folder tabs stay and the menu button is hidden" do
+  # Owner, 2026-12-07: on a computer the league's tabs are the tournaments' row under the header, its page straight
+  # on the background (no folder box), in the tournaments' column width; phones keep the menu button.
+  test "on a wide screen the tabs are the tournaments' row under the header and the menu button is hidden" do
     visit league_path(@league, tab: "tables")
-    assert_selector "nav.tabs a", text: I18n.t("leagues.tabs.standings")
+    assert_no_selector "nav.tabs a", text: I18n.t("leagues.tabs.standings")
     assert_no_selector "[data-tabs-drawer-open]"
+    within("nav.event-tabs[data-league-tab-row]") do
+      assert_selector "a.on[aria-current=page]", text: I18n.t("leagues.tabs.tables")
+      click_link I18n.t("leagues.tabs.standings")
+    end
+    assert_selector "[data-tab-page=standings]"
+    assert_selector "nav.event-tabs a.on", text: I18n.t("leagues.tabs.standings")
+    assert_equal "rgba(0, 0, 0, 0)", background_of("[data-tab-page]")
+  end
+
+  # Owner, 2026-12-07: on a computer "Sign in to register." and the Waiting for players title in white bold.
+  test "on a wide screen the sign-in note and the waiting title are white bold" do
+    visit league_path(@league, tab: "tables")
+    looks = page.evaluate_script(<<~JS)
+      ['[data-registration="sign_in"] p', "[data-waiting-title]"].map((css) => {
+        const s = getComputedStyle(document.querySelector(css)); return [s.color, s.fontWeight] })
+    JS
+    assert_equal [["rgb(255, 255, 255)", "700"]] * 2, looks
+
+    visit league_path(@league, tab: "about")
+    assert_equal "rgba(0, 0, 0, 0)", background_of("[data-league-registration]")
+  end
+
+  test "on a phone the tournaments' row of tabs is hidden" do
+    use_phone_viewport
+    visit league_path(@league, tab: "tables")
+    assert_no_selector "nav.event-tabs a", text: I18n.t("leagues.tabs.standings")
+  end
+
+  private
+
+  def background_of(css)
+    page.evaluate_script("getComputedStyle(document.querySelector(#{css.to_json})).backgroundColor")
   end
 end

@@ -7764,20 +7764,24 @@ body:has(.fr-wrap) {
   --color-line: #6b737d;
 }
 
-.card.auth-card .field-input {
-  border-color: #7d8691;
-  background-color: #5a6068;
+/* Its fields white with black text (owner, 2026-12-07: grey on grey was hard to read). */
+.card.auth-card .field-input,
+.card.auth-card .field-input:focus {
+  border-color: #c3c9d0;
+  background-color: #fff;
+  color: #111316;
 }
 
 .card.auth-card .field-input::placeholder {
-  color: #b3bac2;
+  color: #5b636c;
+  opacity: 1;
 }
 
 .card.auth-card .field-input:-webkit-autofill,
 .card.auth-card .field-input:autofill {
-  -webkit-text-fill-color: var(--color-ink);
-  box-shadow: 0 0 0 1000px #5a6068 inset;
-  caret-color: var(--color-ink);
+  -webkit-text-fill-color: #111316;
+  box-shadow: 0 0 0 1000px #fff inset;
+  caret-color: #111316;
 }
 
 /* Circuit standings: a player's side panel (circuits/player), sliding in from the right over the page. */
@@ -9337,3 +9341,304 @@ form[data-filter-bar] [data-filter-count] {
 /* Circuit info (owner, 2026-12-07): the description and "How points are given" show all their text, never a box
    that scrolls. */
 .cx-rules, .cx-meta [data-circuit-description] { max-height: none; overflow: visible; }
+
+/* Event page on a computer (owner, 2026-12-07; phones already had it): the You box's fields (decklist, commander,
+   partner) light, almost white, with dark text, like the organizer pages' fields; the Organizer box dark under its
+   banner, its place, circuit line and Organizer page link in white. */
+@media (min-width: 640px) {
+  .card-soft[data-you] .field-input,
+  .card-soft[data-you] .field-input:focus {
+    border-color: #c3c9d0;
+    background-color: #eef0f2;
+    color: #2b3036;
+  }
+
+  .card-soft[data-you] .field-input::placeholder {
+    color: #5b636c;
+    opacity: 1;
+  }
+
+  .card-soft[data-you] .field-input:-webkit-autofill {
+    -webkit-text-fill-color: #2b3036;
+    box-shadow: 0 0 0 1000px #eef0f2 inset;
+    caret-color: #2b3036;
+  }
+
+  .card.card-soft[data-event-organizer-card] {
+    background-color: #1c1f23;
+  }
+
+  [data-event-organizer-card] .text-muted,
+  [data-event-organizer-card] [data-event-circuit] {
+    color: #fff;
+  }
+
+  [data-event-organizer-card] .organizer-page-link {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.45), 0 0 14px rgb(255 255 255 / 0.18);
+    color: #fff;
+    font-weight: 600;
+  }
+}
+
+/* Event page on a computer (owner, 2026-12-07): every text in the About and Registration boxes white; About's labels
+   (When, Where, Organizer, Price, Format) and the registered count bold. */
+@media (min-width: 640px) {
+  .card.card-soft:is([data-about], [data-registration]) .text-muted,
+  .card.card-soft[data-about] .markdown,
+  .card.card-soft[data-about] dd {
+    color: #fff;
+  }
+
+  .card.card-soft[data-about] dt,
+  .card.card-soft[data-registration] [data-counters] {
+    font-weight: 700;
+  }
+}
+
+/* League page on a computer (owner, 2026-12-07): the tournaments' layout. Its tabs are the row under the header
+   (leagues/show, .event-tabs) and the open tab's page sits straight on the background, without the folder box. */
+@media (min-width: 640px) {
+  .league-page.tab-page {
+    margin-top: 0;
+    padding: 16px 0 32px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  [data-league-tab-row] a {
+    padding-inline: 18px;
+  }
+}
+
+/* League Tables on a computer (owner, 2026-12-07): "Sign in to register.", the Waiting for players title and its
+   "No table is waiting" note in white bold. */
+@media (min-width: 640px) {
+  .league-page [data-league-registration] [data-registration="sign_in"] p.text-muted,
+  .league-page [data-waiting-title].text-muted,
+  .league-page[data-tab-page="tables"] h2.text-muted {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .league-page [data-none-waiting].text-muted {
+    color: #fff;
+  }
+
+  /* Tables tab: no boxes round the sign-in line and the "no table waiting" note, they sit on the background; the
+     table cards float on a deeper shadow. */
+  .league-page[data-tab-page="tables"] .card[data-league-registration],
+  .league-page[data-tab-page="tables"] .card[data-none-waiting] {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+
+  .league-page[data-tab-page="tables"] [data-none-waiting] {
+    text-align: start;
+    padding-block: 4px;
+  }
+
+  .league-page[data-tab-page="tables"] .game-card {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 18px 34px -12px rgb(0 0 0 / 0.9);
+  }
+}
+
+/* League page on a computer (owner, 2026-12-07): the one-line notes with their button float on the background, no box:
+   My round's "You are not at a table right now" + Tables, and on Tables "You are at a table" + My round, "Open a
+   table" + Open, "Tables cannot be opened". Their text white. */
+@media (min-width: 640px) {
+  .league-page.tab-page .card:is([data-no-table], [data-go-to-mine], [data-open-table], [data-tables-closed], [data-none-played]) {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+
+  .league-page :is([data-go-to-mine], [data-open-table]) p.text-muted {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .league-page [data-no-table] p {
+    font-weight: 700;
+  }
+}
+
+/* League table waiting for players, on a computer (owner, 2026-12-07): the look of a table being played. Its free seats
+   are rows of their own (data-free-seat), the striped rows in the same white tints, and the foot (closes by itself,
+   Join) on the band's dark with white text. */
+@media (min-width: 640px) {
+  /* Free seats in green so they stand out (owner, 2026-12-07). */
+  .league-page .game-card [data-free-seat] {
+    color: #7ee2a0;
+    box-shadow: inset 3px 0 0 rgb(110 220 150 / 0.75);
+  }
+
+  .league-page .game-card [data-free-seat] .text-muted {
+    color: #7ee2a0;
+    font-weight: 600;
+  }
+
+  .league-page .game-card [data-waiting-foot] {
+    border-top-color: transparent;
+    background: #262b31;
+  }
+
+  .league-page .game-card [data-waiting-foot] .text-muted {
+    color: #fff;
+  }
+}
+
+/* Games and Feed with nothing yet (owner, 2026-12-07): "No game has finished yet" on the background, at the left. */
+@media (min-width: 640px) {
+  .league-page.tab-page [data-none-played] {
+    padding-block: 4px;
+    text-align: start;
+  }
+}
+
+/* League registration line on a computer (owner, 2026-12-07): no box on any tab (About too): "Registration for this
+   league is closed", sign in, signed up, the sign-up form; its notes in white bold. */
+@media (min-width: 640px) {
+  .league-page.tab-page .card[data-league-registration] {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+
+  .league-page [data-league-registration] [data-registration="closed"].text-muted,
+  .league-page [data-league-registration] [data-registration="dropped"].text-muted {
+    color: #fff;
+    font-weight: 700;
+  }
+}
+
+/* League My round on a computer (owner, 2026-12-07): Open clock a clearer grey, and Cancel table easier to see
+   (a soft red outline instead of a bare ghost button). Phones unchanged. */
+@media (min-width: 640px) {
+  .league-page [data-open-clock] {
+    background: linear-gradient(180deg, #737b86 0%, #646c76 100%);
+    border-color: #8b939e;
+    color: #fff;
+  }
+
+  .league-page [data-open-clock]:hover {
+    background: linear-gradient(180deg, #7d8590 0%, #6c747e 100%);
+  }
+
+  .league-page [data-cancel-open] {
+    border: 1px solid rgb(240 128 128 / 0.6);
+    background-color: rgb(220 80 80 / 0.14);
+    color: #f6b8b8;
+    font-weight: 600;
+  }
+
+  .league-page [data-cancel-open]:hover {
+    background-color: rgb(220 80 80 / 0.24);
+    color: #fff;
+  }
+}
+
+/* League My round on a computer (owner, 2026-12-07): the viewer's table in the same format as the pods on the
+   Tables tab: thin rows, plain seat numbers, 13 px names, You next to the name, the pod card's width. */
+@media (min-width: 640px) {
+  .league-page .game-card[data-my-table] {
+    max-width: 22.75rem;
+  }
+
+  .league-page .game-card[data-my-table] ol > li {
+    gap: 10px;
+    padding-block: 6px;
+    min-height: 36px;
+  }
+
+  .league-page .game-card[data-my-table] ol > li > span:first-child {
+    width: 22px;
+    height: 22px;
+    background: none;
+    border-radius: 0;
+    font-size: 11px;
+  }
+
+  .league-page .game-card[data-my-table] ol > li > span:nth-child(2) {
+    flex: 0 1 auto;
+    font-size: 13px;
+  }
+}
+
+/* League Games on a computer (owner, 2026-12-07): "Ask for a correction" easier to see, a soft amber outline,
+   and the correction's state line in white. Phones unchanged. */
+@media (min-width: 640px) {
+  .league-page [data-correction-open] {
+    border: 1px solid rgb(240 190 110 / 0.6);
+    background-color: rgb(230 170 80 / 0.14);
+    color: #f5d6a3;
+    font-weight: 600;
+  }
+
+  .league-page [data-correction-open]:hover {
+    background-color: rgb(230 170 80 / 0.24);
+    color: #fff;
+  }
+
+  .league-page [data-correction] > span {
+    color: #fff;
+  }
+}
+
+/* League Feed on a computer (owner, 2026-12-07): every text white (against whom, the players of a draw, the time,
+   the draw's handshake). Phones unchanged. */
+@media (min-width: 640px) {
+  .league-page [data-league-feed] .text-muted {
+    color: #fff;
+  }
+}
+
+/* League Tables on a computer (owner, 2026-12-07): Join table pure white with dark green text, like the free seats,
+   white on hover too. When the viewer cannot join (already at a table) it keeps the same colours, faded. Phones
+   unchanged. */
+@media (min-width: 640px) {
+  .league-page .game-card [data-waiting-foot] :is(button, a),
+  .league-page .game-card [data-waiting-foot] :is(button, a):hover {
+    background-color: #fff;
+    background-image: none;
+    border-color: #fff;
+    color: #146c3a;
+    font-weight: 700;
+  }
+
+  .league-page .game-card [data-waiting-foot] :is(button, a):not([disabled]):hover {
+    color: #0d5229;
+  }
+}
+
+/* Top bar on a computer (owner's trial, 2026-12-07): the word STATION from the logo, its O the gear, beside the
+   G tile and centred on it. */
+.topbar-station {
+  display: inline-flex;
+  align-items: center;
+  margin-inline: -3px 14px;
+}
+
+/* Phones keep the G tile alone (this rule is unlayered, so the max-sm:hidden utility alone would lose). */
+@media (max-width: 639.98px) {
+  .topbar-station {
+    display: none;
+  }
+}
+
+.topbar-station .gsl-station-only {
+  font-size: 21px;
+  /* On the same line as Home, Events, Circuits…: the letters sit on the nav's baseline. */
+  transform: translateY(1.5px);
+}
+
+.topbar-station .gsl-station {
+  gap: 0.34em;
+  padding: 0;
+  justify-content: flex-start;
+}
