@@ -17,8 +17,8 @@ class SecondaryButtonToneTest < ApplicationSystemTestCase
 
     button = "[data-upcoming-event='#{tournament.slug}'] .btn-secondary"
     assert_selector button
-    image = page.evaluate_script("getComputedStyle(document.querySelector(#{button.to_json})).backgroundImage")
-    assert_equal "linear-gradient(rgb(120, 128, 139), rgb(106, 114, 125))", image
+    assert_equal "rgb(113, 121, 133)", style_of(button, "backgroundColor")
+    assert_steady_on_hover button
     assert_equal "12px", page.evaluate_script("getComputedStyle(document.querySelector(#{button.to_json})).fontSize")
   end
 
@@ -31,11 +31,25 @@ class SecondaryButtonToneTest < ApplicationSystemTestCase
 
     ticket = "[data-upcoming-event='#{tournament.slug}']"
     assert_selector "#{ticket} [data-register]"
-    register = "#{ticket} [data-register]".to_json
-    image = page.evaluate_script("getComputedStyle(document.querySelector(#{register})).backgroundImage")
-    assert_equal "linear-gradient(rgb(255, 255, 255), rgb(230, 233, 237))", image
+    assert_equal "rgb(240, 242, 245)", style_of("#{ticket} [data-register]", "backgroundColor")
+    assert_steady_on_hover "#{ticket} [data-register]"
     cover = "#{ticket} .lp-evr-cov".to_json
     assert_equal "hidden", page.evaluate_script("getComputedStyle(document.querySelector(#{cover})).overflow"),
                  "the cover is clipped, so the banner's hover zoom cannot show under the shade"
+  end
+
+  private
+
+  def style_of(selector, property)
+    page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).#{property}")
+  end
+
+  # The button blinked under the mouse (owner, 2026-12-07): the hover swapped its gradient at once while the colour
+  # under it eased in from nothing. Now the sheen on top never changes and only the solid colour under it eases.
+  def assert_steady_on_hover(selector)
+    sheen = style_of(selector, "backgroundImage")
+    first(selector).hover
+    assert_equal sheen, style_of(selector, "backgroundImage"), "the hover swaps the button's gradient, so it blinks"
+    assert_not_equal "rgba(0, 0, 0, 0)", style_of(selector, "backgroundColor")
   end
 end

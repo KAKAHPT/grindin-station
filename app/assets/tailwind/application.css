@@ -4874,21 +4874,27 @@
 /* Register on a ticket is white with dark text, so the stub is not grey on grey and the way in stands out (owner,
    2026-12-07, option 2 of 4). View event (and Drop, Leave) is a tone lighter than the secondary grey elsewhere, which
    was too dark beside it; Join waiting list keeps its orange. */
-.lp-evr-stub .btn-secondary {
-  background: linear-gradient(180deg, #78808b, #6a727d);
+/* No blink under the mouse (owner, 2026-12-07): the sheen on top is the same at rest and on hover, and only the solid
+   colour under it eases. Swapping one gradient for another happens at once, with the colour easing in from nothing. */
+.lp-evr-stub .btn-secondary,
+.lp-evr-stub .btn-secondary:hover {
+  background-color: #717985;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(0 0 0 / 0.07));
 }
 
 .lp-evr-stub .btn-secondary:hover {
-  background: linear-gradient(180deg, #838b96, #757d88);
+  background-color: #7d8591;
 }
 
-.lp-evr-stub .btn-light:not([data-waitlist]) {
-  background: linear-gradient(180deg, #ffffff, #e6e9ed);
+.lp-evr-stub .btn-light:not([data-waitlist]),
+.lp-evr-stub .btn-light:not([data-waitlist]):hover {
+  background-color: #f0f2f5;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.7), rgb(0 0 0 / 0.04));
   color: var(--color-ground);
 }
 
 .lp-evr-stub .btn-light:not([data-waitlist]):hover {
-  background: #ffffff;
+  background-color: #ffffff;
 }
 
 /* Event tickets lean towards the mouse (tilt_controller.js, mouse only, not with reduced motion). */
@@ -6655,6 +6661,80 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
 @keyframes lp-feat-in {
   from { transform: perspective(700px) rotateY(-90deg); }
   to { transform: none; }
+}
+
+/* On a computer the featured boxes on /events are one and a half times the phone's size (owner, 2026-12-07; twice was too big): 390 px wide, an 84 px picture
+   and the text scaled with them, front and back. Phones keep the small boxes. */
+@media (min-width: 768px) {
+  [data-featured-strip] > h2 {
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+
+  [data-featured-strip] > [data-autoslide-target="track"] {
+    gap: 14px;
+  }
+
+  [data-featured-strip] .lp-feat-mini {
+    gap: 14px;
+    width: 390px;
+    padding: 11px;
+  }
+
+  [data-featured-strip] [data-feat-front] img {
+    width: 84px;
+    height: 84px;
+    border-radius: 8px;
+  }
+
+  [data-featured-strip] [data-feat-front] h3 {
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  [data-featured-strip] [data-feat-front] p {
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  [data-featured-strip] [data-feat-front] .lp-evr-state {
+    font-size: 12px;
+  }
+
+  [data-featured-strip] .lp-feat-back {
+    gap: 5px;
+    padding: 11px 16px;
+  }
+
+  [data-featured-strip] .lp-feat-back > p:nth-child(1) {
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  [data-featured-strip] .lp-feat-back > p:nth-child(2) {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  [data-featured-strip] .lp-feat-back > p:nth-child(3) {
+    font-size: 13px;
+  }
+
+  [data-featured-strip] .lp-feat-view {
+    padding: 4px 12px;
+  }
+
+  /* A box turned to its back carries a soft gold line that gives off a little light (the featured star's gold);
+     back on its front it is grey again (owner, 2026-12-07: subtle, like a glow, not a hard line). */
+  [data-featured-strip] .lp-feat-mini {
+    transition: border-color 0.5s ease, box-shadow 0.5s ease;
+  }
+
+  [data-featured-strip] .lp-feat-mini[data-feat-side="back"] {
+    border-color: rgb(242 201 76 / 0.55);
+    box-shadow: 0 0 16px rgb(242 201 76 / 0.28), 0 0 4px rgb(242 201 76 / 0.3), 0 10px 18px -8px rgb(0 0 0 / 0.85);
+  }
 }
 
 /* The Upcoming · Past switch sits in the list banner's bottom-right corner, on computers and phones (owner,

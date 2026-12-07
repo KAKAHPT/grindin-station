@@ -2,7 +2,8 @@
     phone one box at a time in a row that swipes sideways and moves on by itself every 10 seconds (autoslide). On a
     computer the boxes turn over one after the other every 3 seconds to their back (date and time, city, format and
     structure, players registered, View event) and back again; a box under the mouse stays turned (feat_flip,
-    owner's option B of four, 2026-12-06). Locals: events, enrolled (counts by event id). %>
+    owner's option B of four, 2026-12-06). On a computer the boxes are one and a half times the phone's size (CSS, 2026-12-07).
+    Locals: events, enrolled (counts by event id). %>
 <% if events.any? %>
   <section class="col-span-full mt-4" data-featured-strip data-controller="autoslide feat-flip" data-autoslide-interval-value="10000">
     <%# The title in white, after its star (owner, 2026-12-05). %>
@@ -15,7 +16,7 @@
           <%# The event's banner, faint behind the box, for a touch of colour (owner, 2026-12-05). %>
           <span class="lp-feat-art" data-feat-art aria-hidden="true" style="background-image: url('<%= ticket_banner(event) %>')"></span>
           <div class="contents" data-feat-front>
-            <img src="<%= ticket_banner(event, size: 160) %>" alt="" class="size-14 shrink-0 rounded-md object-cover" loading="lazy">
+            <img src="<%= ticket_banner(event, size: 240) %>" alt="" class="size-14 shrink-0 rounded-md object-cover" loading="lazy">
             <div class="min-w-0">
               <h3 class="truncate text-[13px] font-semibold text-ink"><%= link_to event.name, ticket_href(event), class: "hover:underline" %></h3>
               <p class="truncate text-xs text-muted">
