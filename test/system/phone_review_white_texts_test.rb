@@ -86,6 +86,7 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
     assert_equal WHITE, colour_of(".path-step .text-muted")
     # The labels under the four numbers: a much lighter grey, not white.
     assert_equal "rgb(213, 218, 224)", colour_of("[data-player-path] .path-stats dt")
+    assert_equal "rgb(227, 230, 234)", colour_of("[data-path-profile]")
   end
 
   private

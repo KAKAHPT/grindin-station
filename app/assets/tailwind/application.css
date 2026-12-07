@@ -8845,20 +8845,23 @@ form[data-filter-bar] [data-filter-count] {
   color: #d5dae0;
 }
 
-/* Drop on a phone: a bordeaux button with white letters instead of the hard red (owner, 2026-12-07). */
-@media (max-width: 639.98px) {
-  .you-drop,
-  .you-drop-confirm {
-    border-color: #8e2a37;
-    background: #6e1a26;
-    color: #fff;
-  }
+/* Drop, every screen: a bordeaux button with white letters instead of the hard red (owner, 2026-12-07). */
+.you-drop,
+.you-drop-confirm {
+  border: 1px solid #8e2a37;
+  background: #6e1a26;
+  color: #fff;
+}
 
-  .you-drop:hover {
-    border-color: #a3344a;
-    background: #82202f;
-    color: #fff;
-  }
+.you-drop:hover {
+  border-color: #a3344a;
+  background: #82202f;
+  color: #fff;
+}
+
+/* Player path: View profile (and the no-profile / private notes) beside the name, much lighter. */
+[data-path-profile] {
+  color: #e3e6ea;
 }
 
 /* Event banners (event page, organizer's event pages): the date / players / format line in white (owner, 2026-12-07). */
