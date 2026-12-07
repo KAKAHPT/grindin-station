@@ -566,6 +566,30 @@ es:
       up_next: "A continuación"
       profile: "Perfil de organizador"
       edit_profile: "Editar perfil"
+      profile_short: "Perfil"
+      in_play: "En juego"
+      players:
+        one: "%{count} jugador"
+        other: "%{count} jugadores"
+      players_of:
+        one: "%{count}/%{max} jugadores"
+        other: "%{count}/%{max} jugadores"
+      state:
+        draft: "Borrador"
+        registration_open: "Abiertas"
+        registration_closed: "Cerradas"
+        closed: "Cerrada"
+      next:
+        draft: "Siguiente: abrir inscripciones"
+        registration_open: "Siguiente: cerrar inscripciones"
+        registration_closed_tournament: "Siguiente: empezar el suizo"
+        registration_closed_league: "Siguiente: empezar la liga"
+        swiss: "Rondas suizas en juego"
+        single_elimination: "Top cut en juego"
+        play: "Liga en juego"
+        closing: "Cerrando: las últimas mesas siguen"
+        closed: "Siguiente: hacer el corte"
+        finals: "Finales en juego"
       manage: "Gestionar"
       nothing_next: "Nada programado. Crea un evento con el + de la izquierda."
       kinds:

@@ -51,6 +51,23 @@ module Organizer
       assert_not_includes hrefs, organizer_tournament_path(events(:finished_tournament))
     end
 
+    test "each Up next card shows its state, its players and the next step" do
+      event = events(:small_tournament)
+      event.update!(maximum_participants: 32)
+      event.update_columns(start_time: 1.hour.from_now, state: Tournament.states[:registration_open]) # rubocop:disable Rails/SkipsModelValidations
+      enrolled = event.event_participants.enrolled.count
+      sign_in users(:organizer_user)
+
+      get organizer_root_path
+
+      assert_select "a[data-event=?]", event.id do
+        assert_select ".od-chip", text: "Open"
+        assert_select ".od-kind", text: %r{#{enrolled}/32 players}
+        assert_select "[data-next-step]", text: /Next: close registration/
+      end
+      assert_select "li.od-now a[data-event=?]", event.id
+    end
+
     test "another organizer's events are not shown" do
       other = new_user("Other Organizer")
       other.initialize_organizer

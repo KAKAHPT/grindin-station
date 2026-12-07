@@ -566,6 +566,30 @@ en:
       up_next: "Up next"
       profile: "Organizer profile"
       edit_profile: "Edit profile"
+      profile_short: "Profile"
+      in_play: "In play"
+      players:
+        one: "%{count} player"
+        other: "%{count} players"
+      players_of:
+        one: "%{count}/%{max} players"
+        other: "%{count}/%{max} players"
+      state:
+        draft: "Draft"
+        registration_open: "Open"
+        registration_closed: "Closed"
+        closed: "Closed"
+      next:
+        draft: "Next: open registration"
+        registration_open: "Next: close registration"
+        registration_closed_tournament: "Next: start the swiss"
+        registration_closed_league: "Next: start the league"
+        swiss: "Swiss rounds in play"
+        single_elimination: "Top cut in play"
+        play: "League in play"
+        closing: "Closing: the last tables play on"
+        closed: "Next: make the cut"
+        finals: "Finals in play"
       manage: "Manage"
       nothing_next: "Nothing coming up. Create an event with the + on the left."
       kinds:
