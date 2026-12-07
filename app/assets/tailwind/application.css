@@ -8730,3 +8730,14 @@ body:has(.fr-wrap) {
 @media (max-width: 639.98px) {
   .cx-name h1 { white-space: nowrap; }
 }
+
+/* Player profile (owner, 2026-12-07): the grey text is much lighter, near white, and Follow (Unfollow, the visitor's
+   sign-in link) is a white button with dark text as on the rest of the site; phones and computers alike. */
+[data-profile-page] { --color-muted: #dde1e6; }
+[data-profile-follow] :is(a, button) {
+  border-color: transparent;
+  background: #eef0f2;
+  color: #1f2328;
+  text-shadow: none;
+}
+[data-profile-follow] :is(a, button):hover { background: #fff; }
