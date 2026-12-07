@@ -8832,3 +8832,31 @@ form[data-filter-bar] [data-filter-count] {
     font-size: 16px !important;
   }
 }
+
+/* Judge Center: the section titles (Waiting, Judges of the event...) in bold (owner, 2026-12-07). */
+[data-judge-center] h2 {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Player path: the labels under the four numbers (place, points, W-L-D, win rate) in a much lighter grey, not white. */
+[data-player-path] .path-stats dt {
+  color: #d5dae0;
+}
+
+/* Drop on a phone: a bordeaux button with white letters instead of the hard red (owner, 2026-12-07). */
+@media (max-width: 639.98px) {
+  .you-drop,
+  .you-drop-confirm {
+    border-color: #8e2a37;
+    background: #6e1a26;
+    color: #fff;
+  }
+
+  .you-drop:hover {
+    border-color: #a3344a;
+    background: #82202f;
+    color: #fff;
+  }
+}

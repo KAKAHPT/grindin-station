@@ -32,6 +32,8 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
     visit organizer_tournament_judge_calls_path(tournament)
 
     assert_equal WHITE, colour_of("[data-judge-waiting] h2")
+    assert_equal "700",
+                 page.evaluate_script("getComputedStyle(document.querySelector('[data-judge-waiting] h2')).fontWeight")
   end
 
   test "events: the featured box's date and the filter bar's texts are white, and a field's text is 16 px" do
@@ -56,6 +58,9 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
     visit play_event_path(event.slug)
 
     assert_equal WHITE, colour_of("[data-you] label.text-muted")
+    # Drop is bordeaux, not the hard red.
+    assert_equal "rgb(110, 26, 38)",
+                 page.evaluate_script("getComputedStyle(document.querySelector('.you-drop')).backgroundColor")
   end
 
   test "a player's path: table, seat and With: are white" do
@@ -71,6 +76,8 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
 
     within("dialog[data-player-path-dialog][open]") { assert_selector ".path-step" }
     assert_equal WHITE, colour_of(".path-step .text-muted")
+    # The labels under the four numbers: a much lighter grey, not white.
+    assert_equal "rgb(213, 218, 224)", colour_of("[data-player-path] .path-stats dt")
   end
 
   private
