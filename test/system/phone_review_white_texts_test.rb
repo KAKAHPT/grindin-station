@@ -4,10 +4,10 @@ require "application_system_test_case"
 
 # Owner, 2026-12-07 (second phone review): no grey letters on grey boxes. Form labels and help lines, the Judge
 # Center, the featured boxes and filter bars on Events, the event's You box and a player's path are white; dates sit
-# in the middle of their field; on a phone a field's text is 16 px so Safari does not zoom in when it is tapped.
+# in the middle of their field. (Fields keep their own size on a phone: an iPhone's viewport stops the zoom, see
+# test/integration/iphone_no_zoom_test.rb.)
 class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
   WHITE = "rgb(255, 255, 255)"
-  FIELD_SIZE = "getComputedStyle(document.querySelector('form[data-filter-bar] input')).fontSize"
 
   setup do
     @organizer = users(:organizer_user)
@@ -36,7 +36,7 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
                  page.evaluate_script("getComputedStyle(document.querySelector('[data-judge-waiting] h2')).fontWeight")
   end
 
-  test "events: the featured box's date and the filter bar's texts are white, and a field's text is 16 px" do
+  test "events: the featured box's date and the filter bar's texts are white" do
     event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                     state: :registration_open)
     event.update_columns(featured: true) # rubocop:disable Rails/SkipsModelValidations
@@ -47,8 +47,6 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
     assert_equal WHITE, colour_of("[data-featured-strip] .lp-feat-mini .text-muted")
     assert_equal WHITE, colour_of("form[data-filter-fold] .filter-fold-btn")
     assert_equal WHITE, colour_of("[data-view-switch].seg a:not(.seg-on)")
-    assert_equal "16px",
-                 page.evaluate_script(FIELD_SIZE)
   end
 
   test "an event banner's date and players line is white" do

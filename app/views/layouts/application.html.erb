@@ -5,7 +5,7 @@
     <title><%= [(strip_tags(content_for(:title)).squish if content_for?(:title)), t("app.name")].compact_blank.join(" · ") %></title>
     <meta name="description" content="<%= content_for?(:description) ? content_for(:description) : t("app.description") %>">
 
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= viewport_meta %>
 
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
