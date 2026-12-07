@@ -4,14 +4,27 @@
 <% content_for :description, t("seo.league_description", league: @league.name) %>
 <% league = @league %>
 <% playing = league.event_participants.reject(&:dropped) %>
+<% content_for :page_width, "max-w-6xl" if @tab %>
 <% content_for :event_header do %>
   <%= render "shared/event_header", event: league,
                                     eyebrow: (league.play? ? t("lists.league.ongoing") : event_state_label(league, nil)),
                                     line: play_info_line(league, playing.size) %>
+  <%# On a computer the league's tabs are the tournaments' row of tabs under the header, the player's own line at its
+      right end (owner, 2026-12-07); phones keep the menu button below. %>
+  <% if @tab %>
+    <nav class="event-tabs" data-league-tab-row aria-label="<%= league.name %>">
+      <% league_tabs(league, @tab).each do |tab| %>
+        <%= link_to tab[:path], class: ("on" if tab[:active]), "aria-current": ("page" if tab[:active]), data: { keep_scroll: true } do %>
+          <%= icon(tab[:icon], class: "w-4 h-4") %><span><%= tab[:label] %></span>
+        <% end %>
+      <% end %>
+      <% if @me %><span class="ms-auto self-center ps-3 pb-1"><%= render "leagues/me", me: @me, rank: @my_rank, players: @ranked_count %></span><% end %>
+    </nav>
+  <% end %>
 <% end %>
 
 <% if @tab %>
-  <div class="col-span-full -mb-4 pt-2">
+  <div class="col-span-full -mb-4 pt-2 sm:hidden">
     <%= render "shared/tabs", pages: true, drawer: true, drawer_title: league.name, tabs: league_tabs(league, @tab), trailing: (render("leagues/me", me: @me, rank: @my_rank, players: @ranked_count) if @me) %>
   </div>
 <% end %>
@@ -38,6 +51,10 @@
 <%# Someone not in the league yet finds the way in first; a player's own registration sits beside About. %>
 <% if @tab && @registration.nil? %>
   <div class="col-span-full"><%= render "leagues/registration", league: league, registration: nil %></div>
+<% elsif @tab %>
+  <%# On a computer a player's own registration line sits above About and the wager, so the two boxes start level
+      (owner, 2026-12-07); phones keep it beside About, below. %>
+  <div class="col-span-full max-sm:hidden"><%= render "leagues/registration", league: league, registration: @registration %></div>
 <% end %>
 <div class="col-span-full grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr] items-start <%= "pt-4" unless @tab %>">
   <section data-about class="card">
@@ -80,7 +97,7 @@
   </section>
 
   <div class="grid gap-4">
-    <% if @tab && @registration %><%= render "leagues/registration", league: league, registration: @registration %><% end %>
+    <% if @tab && @registration %><div class="sm:hidden"><%= render "leagues/registration", league: league, registration: @registration %></div><% end %>
     <% if league.wager_percentage.present? %>
       <section class="card" data-league-wager>
         <h2 class="card-title"><%= t("lists.league.wager") %></h2>

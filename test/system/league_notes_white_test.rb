@@ -36,6 +36,15 @@ class LeagueNotesWhiteTest < ApplicationSystemTestCase
     assert_white "[data-tables-closed]"
   end
 
+  # Owner, 2026-12-07: on a computer the one-line notes with their button float on the background, without a box.
+  test "on a computer My round's and Tables' notes have no box" do
+    visit league_path(@league, tab: "mine")
+    assert_equal "rgba(0, 0, 0, 0)", background_of("[data-no-table]")
+
+    visit league_path(@league, tab: "tables")
+    assert_equal "rgba(0, 0, 0, 0)", background_of("[data-open-table]")
+  end
+
   private
 
   def assert_white(selector)
@@ -43,5 +52,9 @@ class LeagueNotesWhiteTest < ApplicationSystemTestCase
     ink = page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).color.match(/\\d+/g)" \
                                ".slice(0, 3).map(Number).reduce((a, b) => a + b)")
     assert_operator ink, :>=, WHITE, "#{selector} is white"
+  end
+
+  def background_of(css)
+    page.evaluate_script("getComputedStyle(document.querySelector(#{css.to_json})).backgroundColor")
   end
 end
