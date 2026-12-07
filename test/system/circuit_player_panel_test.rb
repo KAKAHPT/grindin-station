@@ -24,7 +24,8 @@ class CircuitPlayerPanelTest < ApplicationSystemTestCase
     visit circuit_path(@circuit)
     first("[data-circuit-standings] a[data-turbo-frame=circuit_player]").click
     assert_selector "[data-circuit-player]"
-    assert_equal "contain", page.evaluate_script("getComputedStyle(document.querySelector('.cp-list')).overscrollBehaviorY")
+    overscroll = page.evaluate_script("getComputedStyle(document.querySelector('.cp-list')).overscrollBehaviorY")
+    assert_equal "contain", overscroll
 
     all("[data-circuit-standings] a[data-turbo-frame=circuit_player]", minimum: 2)[1]
       .execute_script("this.click()")

@@ -5,6 +5,26 @@ require "application_system_test_case"
 # Owner, 2026-12-07: on a phone the organizer's figures are split: Events and Circuits on the left, Followers apart
 # on the right, all three plain, each number centred over its word.
 class OrganizerStatsPhoneTest < ApplicationSystemTestCase
+  # Where the three figures sit, whether each number is centred over its word and whether Followers is boxed.
+  STATS_LAYOUT = <<~JS
+    (() => {
+      const at = (key) => document.querySelector(`[data-organizer-stats] [data-stat=${key}]`).getBoundingClientRect();
+      const row = document.querySelector("[data-organizer-stats]").getBoundingClientRect();
+      const [events, circuits, followers] = [at("events"), at("circuits"), at("followers")];
+      const centred = ["events", "circuits", "followers"].every((key) => {
+        const stat = document.querySelector(`[data-organizer-stats] [data-stat=${key}]`);
+        const [dd, dt] = [stat.querySelector("dd"), stat.querySelector("dt")].map((el) => {
+          const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect();
+          return b.left + b.width / 2;
+        });
+        return Math.abs(dd - dt) < 2;
+      });
+      const boxed = getComputedStyle(document.querySelector("[data-stat=followers]")).borderTopWidth !== "0px";
+      return { centred, boxed, order: events.left < circuits.left && circuits.right < followers.left,
+               apart: followers.left - circuits.right, right: row.right - followers.right };
+    })()
+  JS
+
   test "on a phone events and circuits sit on the left and followers apart on the right" do
     user = User.create!(name: "Porto Grinders", email_address: "org-#{SecureRandom.hex(3)}@example.com",
                         password: "password123", handle: "porto-grinders-org")
@@ -13,24 +33,7 @@ class OrganizerStatsPhoneTest < ApplicationSystemTestCase
     visit organizer_profile_path("porto-grinders-org")
     assert_selector "[data-organizer-stats] [data-stat=followers]"
 
-    box = page.evaluate_script(<<~JS)
-      (() => {
-        const at = (key) => document.querySelector(`[data-organizer-stats] [data-stat=${key}]`).getBoundingClientRect();
-        const row = document.querySelector("[data-organizer-stats]").getBoundingClientRect();
-        const [events, circuits, followers] = [at("events"), at("circuits"), at("followers")];
-        const centred = ["events", "circuits", "followers"].every((key) => {
-          const stat = document.querySelector(`[data-organizer-stats] [data-stat=${key}]`);
-          const [dd, dt] = [stat.querySelector("dd"), stat.querySelector("dt")].map((el) => {
-            const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect();
-            return b.left + b.width / 2;
-          });
-          return Math.abs(dd - dt) < 2;
-        });
-        const boxed = getComputedStyle(document.querySelector("[data-stat=followers]")).borderTopWidth !== "0px";
-        return { centred, boxed, order: events.left < circuits.left && circuits.right < followers.left,
-                 apart: followers.left - circuits.right, right: row.right - followers.right };
-      })()
-    JS
+    box = page.evaluate_script(STATS_LAYOUT)
     assert box["order"], "not Events, Circuits, then Followers"
     assert box["centred"], "a number is not centred over its word"
     assert_not box["boxed"], "Followers sits in a box"
