@@ -55,7 +55,7 @@ class ModalFormBuilder < ActionView::Helpers::FormBuilder
     label_html = label(
       method,
       options.dig(:label, :text),
-      { class: "#{LABEL_CLASSES} ms-2 text-ink/90" }.merge(options[:label] || {})
+      { class: "inline-flex items-center gap-2 text-[12px] ms-2 text-white" }.merge(options[:label] || {})
     )
     check_box_html = check_box(
       method,

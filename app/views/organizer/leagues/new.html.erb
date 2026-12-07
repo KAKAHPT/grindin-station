@@ -5,7 +5,7 @@
     <h1 class="mb-3.5 font-display text-2xl font-semibold text-ink"><%= t("league_desk.new_title") %></h1>
     <div class="card">
       <%= render "form", league: @league %>
-      <div class="flex items-center border-t border-line p-[18px]"><%= content_for(:footer) %></div>
+      <div class="flex items-center border-t border-line p-[18px]" data-form-footer><%= content_for(:footer) %></div>
     </div>
   </div>
   <aside class="hidden lg:block sticky top-4 self-start" data-live-preview-pane>

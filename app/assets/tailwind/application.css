@@ -8949,3 +8949,11 @@ form[data-filter-bar] [data-filter-count] {
 [data-my-panel] .text-muted {
   color: #fff;
 }
+
+/* Organizer forms (new/edit tournament, league, circuit): the Back / Cancel link beside the submit button in white,
+   like the labels and help lines (owner, 2026-12-07). The checkbox labels are white in ModalFormBuilder. */
+/* (the league and circuit forms put it in the page footer, [data-form-footer]) */
+.org-soft form a.btn-ghost:not(.btn-ghost-danger),
+[data-form-footer] a.btn-ghost:not(.btn-ghost-danger) {
+  color: #fff;
+}
