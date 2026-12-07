@@ -4,14 +4,11 @@
 <% content_for :description, t("organizers.index_lead") %>
 <% url_locale = params[:locale] %>
 
-<div class="col-span-full flex flex-wrap items-end justify-between gap-3 pt-2" data-list-header>
-  <div class="min-w-0">
-    <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizers.index_title") %></h1>
-    <p class="mt-1 text-[13px] text-muted"><%= t("organizers.index_lead") %></p>
-  </div>
-</div>
+<%# The same short banner as Events, My events and Circuits (owner, 2026-12-07). %>
+<%= render "shared/list_header", title: t("organizers.index_title"), lead: t("organizers.index_lead") %>
 
-<div class="col-span-full">
+<%# On a computer the search takes only a short box on the left, the country filter beside it (owner, 2026-12-07). %>
+<div class="col-span-full" data-organizer-filters>
   <%= render "shared/filter_bar", url: organizers_path, hidden: { locale: url_locale }.compact,
              fields: [[:q, :search, t("organizers.search"), @q, nil],
                       [:country, :select, [[t("organizers.all_countries"), ""]] + @countries.map { |c| [country_name(c), c] }, @country, t("organizers.country")]],

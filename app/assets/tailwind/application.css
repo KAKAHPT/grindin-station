@@ -8601,3 +8601,10 @@ body:has(.fr-wrap) {
 .lp-evr .lp-evr-bd {
   background: linear-gradient(180deg, rgb(28 31 35 / 0) 45%, #1c1f23);
 }
+
+/* /organizers on a computer: a short search box on the left, the country filter beside it (owner, 2026-12-07). */
+@media (min-width: 640px) {
+  [data-organizer-filters] form > label:has(input[type="search"]) {
+    flex: 0 1 340px;
+  }
+}
