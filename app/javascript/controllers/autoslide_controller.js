@@ -4,12 +4,14 @@ import { Controller } from "@hotwired/stimulus";
 // moves on to the next one by itself every interval (10 s), back to the first after the last. A touch restarts the
 // wait. Nothing moves where the row does not overflow (computers) or for a visitor who asked for reduced motion.
 export default class extends Controller {
-  static targets = ["track"];
+  static targets = ["track", "dot"];
   static values = { interval: { type: Number, default: 10000 } };
 
   connect() {
     this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.restart = this.restart.bind(this);
+    this.mark = this.mark.bind(this);
+    this.trackTarget.addEventListener("scroll", this.mark, { passive: true });
     this.trackTarget.addEventListener("pointerdown", this.restart, { passive: true });
     this.trackTarget.addEventListener("touchstart", this.restart, { passive: true });
     this.restart();
@@ -17,6 +19,7 @@ export default class extends Controller {
 
   disconnect() {
     clearInterval(this.timer);
+    this.trackTarget.removeEventListener("scroll", this.mark);
     this.trackTarget.removeEventListener("pointerdown", this.restart);
     this.trackTarget.removeEventListener("touchstart", this.restart);
   }
@@ -24,6 +27,25 @@ export default class extends Controller {
   restart() {
     clearInterval(this.timer);
     if (!this.reduced) this.timer = setInterval(() => this.next(), this.intervalValue);
+  }
+
+  // The dots under a group of /events: the one of the box on screen is on.
+  mark() {
+    if (!this.hasDotTarget) return;
+    const track = this.trackTarget;
+    const [first, second] = track.children;
+    const step = second ? second.offsetLeft - first.offsetLeft : track.clientWidth;
+    const current = Math.round(track.scrollLeft / (step || 1));
+    this.dotTargets.forEach((dot, index) => dot.classList.toggle("on", index === current));
+  }
+
+  // "See all" on a group of /events (phones): the row opens into the whole list below, and closes back.
+  toggle(event) {
+    const button = event.currentTarget;
+    const open = this.element.classList.toggle("ev-slide-open");
+    button.setAttribute("aria-expanded", String(open));
+    button.textContent = open ? button.dataset.openLabel : button.dataset.closedLabel;
+    if (!open) this.trackTarget.scrollTo({ left: 0 });
   }
 
   // The next box, or the first after the last; only when the row overflows (a phone).

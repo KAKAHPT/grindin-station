@@ -3,7 +3,7 @@
 <div class="col-span-full flex flex-wrap items-center justify-between gap-3">
   <div>
     <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.about.title") %></h1>
-    <p class="mt-1 text-[13px] text-muted"><%= t("organizer.about.lead") %></p>
+    <p class="about-lead mt-1 text-[13px] text-muted"><%= t("organizer.about.lead") %></p>
   </div>
   <%= link_to t("organizer.about.view_page"), organizer_profile_path(current_user.handle), class: button_classes(:secondary, size: :xs), target: "_blank", rel: "noopener" %>
 </div>

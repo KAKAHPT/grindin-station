@@ -1722,6 +1722,10 @@ pt:
       result: "Resultado"
     result_body: "%{winner} venceu o %{event} (%{count} jogadores). Parabéns!"
   organizers:
+    stats:
+      events: "Eventos"
+      followers: "Seguidores"
+      circuits: "Circuitos"
     title: "Organizador"
     index_title: "Organizadores"
     index_lead: "Quem organiza eventos na Grindin Station. Abre um organizador para ver os eventos dele."
@@ -1937,6 +1941,9 @@ pt:
       at_least: "%{count}+ jogadores"
       empty: "Nenhum evento corresponde a estes filtros."
   lists:
+    slide:
+      see_all: "Ver todos (%{count})"
+      less: "Mostrar menos"
     circuits_count:
       zero: "Sem circuitos"
       one: "1 circuito"

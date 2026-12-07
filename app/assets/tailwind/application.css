@@ -8064,3 +8064,398 @@ body:has(.fr-wrap) {
     color: #fff;
   }
 }
+
+/* Phones only (owner, 2026-12-07: "leave the computer page as it is for now"). Readable texts: the standings' place
+   number is white; in the organizer card and in the player's own cards the small grey texts (place, circuit line,
+   field labels, help lines) are white, the circuit's name bold, the fields light, almost white, with dark text like
+   the organizer pages' fields (a dark field disappeared in the grey card, owner 2026-12-05), and the link to the organizer's page has a clear light ring; Drop is a red button with white
+   letters. */
+@media (max-width: 639.98px) {
+  .standings-place.text-muted,
+  [data-event-organizer-card] .text-muted,
+  [data-you] .text-muted,
+  [data-registration] .text-muted,
+  [data-registration] .field {
+    color: #eef0f2;
+  }
+
+  .event-circuit-name {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  [data-you] .field-input,
+  [data-registration] .field-input {
+    border-color: #c3c9d0;
+    background-color: #eef0f2;
+    color: #2b3036;
+  }
+
+  [data-you] .field-input::placeholder,
+  [data-registration] .field-input::placeholder {
+    color: #5b636c;
+    opacity: 1;
+  }
+
+  .organizer-page-link.text-muted {
+    padding: 5px 13px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.45), 0 0 14px rgb(255 255 255 / 0.22);
+    color: #eef0f2;
+    font-weight: 600;
+  }
+
+  .you-drop,
+  .you-drop:hover,
+  .you-drop-confirm {
+    border-color: #dc2626;
+    background: #b91c1c;
+    color: #fff;
+  }
+}
+
+/* Circuit player panel, every screen (owner, 2026-12-07): no grey on grey. The handle, the labels and each event's date
+   and place are white, the tier has its colour, and the profile button is white with dark letters. A result that does
+   not count stays dimmed. */
+.cp-id span,
+.cp-stats span,
+.cp-cap,
+.cp-m { color: #eef0f2; }
+.cp-off .cp-m { color: #aab2bb; }
+.cp-tier { font-weight: 700; }
+.cp-tier[data-tone="bronze"] { color: #d39a68; }
+.cp-tier[data-tone="silver"] { color: #c9d1da; }
+.cp-tier[data-tone="gold"] { color: #e5c062; }
+.cp-tier[data-tone="platinum"] { color: #d8e7f3; }
+.cp-off .cp-tier { opacity: 0.7; }
+.cp-btn { background: #eef0f2; color: #1f2328; }
+.cp-btn:hover { background: #fff; }
+
+/* Each event's row with the event's banner blurred behind it, darkened so the text stays readable. */
+.cp-ev { position: relative; isolation: isolate; overflow: hidden; padding-block: 15px; }
+.cp-ev .cp-n, .cp-ev .cp-m, .cp-ev .cp-p { text-shadow: 0 1px 4px rgb(0 0 0 / 0.85); }
+.cp-bg { position: absolute; z-index: -1; inset: -14px; background: center / cover; filter: blur(4px) brightness(0.8) saturate(1.15); }
+.cp-ev::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgb(37 41 46 / 0.72), rgb(37 41 46 / 0.3) 55%, rgb(37 41 46 / 0.55)); }
+.cp-off .cp-bg { filter: blur(4px) brightness(0.4) grayscale(0.7); }
+
+/* Event boxes on a phone (owner, 2026-12-07): the line under the name almost white, the organizer's name and the
+   registered count white (they were grey on grey). */
+@media (max-width: 639.98px) {
+  .lp-evr .lp-evr-m,
+  .lp-evr .lp-evr-x {
+    color: #e3e6ea;
+  }
+
+  .lp-evr .lp-evr-org,
+  .lp-evr .lp-evr-org a,
+  .lp-evr .lp-evr-n,
+  .lp-evr .lp-evr-n * {
+    color: #fff;
+  }
+}
+
+/* Circuit page on a phone (owner, 2026-12-07): in the grey Circuit info box every text is white with the important
+   parts bold (organizer, next event, the rule lines, "Ties"), and Show all / Show top is a white button with dark
+   letters (it could not be seen). */
+@media (max-width: 639.98px) {
+  .cx-info .cx-meta,
+  .cx-info .cx-meta *,
+  .cx-info .cx-sub,
+  .cx-info .cx-stats span,
+  .cx-info .cx-next,
+  .cx-info .cx-rules li,
+  .cx-info .cx-rules p[data-circuit-ties] {
+    color: #fff;
+  }
+
+  .cx-info [data-circuit-organizer] b,
+  .cx-info [data-circuit-organizer] a,
+  .cx-info .cx-next a,
+  .cx-info .cx-rules p b {
+    font-weight: 700;
+  }
+
+  .cx-info .cx-sub,
+  .cx-info .cx-rules li {
+    font-weight: 600;
+  }
+
+  a[data-show-all],
+  a[data-show-top] {
+    border-color: #eef0f2;
+    background: #eef0f2;
+    color: #1f2328;
+    font-weight: 600;
+  }
+}
+
+/* Account page, every screen (owner, 2026-12-07): no grey on grey. Labels, help lines and small texts are white; the
+   fields and file pickers are light, almost white, with dark text, like the organizer pages' fields. */
+[data-account] .card-soft .field,
+[data-account] .card-soft .form-help,
+[data-account] .card-soft .text-muted {
+  color: #fff;
+}
+
+[data-account] .card-soft .field-input,
+[data-account] .card-soft .file-field {
+  border-color: #c9ced4;
+  background-color: #eef0f2;
+  color: #2b3036;
+  color-scheme: light;
+}
+
+[data-account] .card-soft .field-input::placeholder {
+  color: #6b737c;
+  opacity: 1;
+}
+
+[data-account] .card-soft .file-field-button {
+  background-color: #d5dadf;
+  color: #2b3036;
+}
+
+[data-account] .card-soft .file-field-name {
+  color: #5b636c;
+}
+
+[data-account] .card-soft select.field-input option {
+  background-color: #eef0f2;
+  color: #2b3036;
+}
+
+/* Organizer mode, About, every screen (owner, 2026-12-07): grey letters on the grey card become white. */
+.about-lead.text-muted,
+[data-organizer-about] .field,
+[data-organizer-about] .field label,
+[data-organizer-about] .form-help,
+[data-organizer-about] .form-section {
+  color: #fff;
+}
+
+/* Organizer page on a phone (owner, 2026-12-07): the banner is a clean strip on top; the logo sits on its edge with
+   the name beside it; events, followers and circuits in a row below. Larger screens keep the banner hero. */
+.org-ph-banner,
+.org-stats {
+  display: none;
+}
+
+@media (max-width: 639.98px) {
+  [data-organizer-header].circuit-hero-banner {
+    min-height: 0;
+    background-image: none !important;
+  }
+
+  [data-organizer-header].circuit-hero-banner::before {
+    content: none;
+  }
+
+  [data-organizer-header] .org-ph-banner {
+    display: block;
+    height: 150px;
+    background-size: cover;
+    background-position: center;
+  }
+
+  [data-organizer-header] .circuit-hero-in {
+    min-height: 0;
+    padding: 14px 16px 16px;
+  }
+
+  [data-organizer-header] .org-ph-banner + .circuit-hero-in {
+    padding-top: 0;
+  }
+
+  [data-organizer-header] .org-ph-row {
+    align-items: flex-start;
+  }
+
+  [data-organizer-header] .org-ph-banner + .circuit-hero-in .org-ph-row > .min-w-0 {
+    padding-top: 10px;
+  }
+
+  [data-organizer-header] .org-ph-banner + .circuit-hero-in .org-ph-avatar {
+    width: 76px;
+    height: 76px;
+    margin-top: -30px;
+    border: 2px solid #eef0f2;
+  }
+
+  [data-organizer-header] .org-ph-off {
+    display: none;
+  }
+
+  [data-organizer-header] .text-muted {
+    color: #fff;
+  }
+
+  [data-organizer-header] .org-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    margin: 2px 0 0;
+    border-block: 1px solid rgb(255 255 255 / 0.16);
+    text-align: center;
+  }
+
+  .org-stats > div {
+    padding: 9px 0;
+  }
+
+  .org-stats dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .org-stats dt {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #d5dadf;
+  }
+}
+
+/* Organizer page on a phone (owner, 2026-12-07): the events as a short list, one row per event (small cover, name,
+   date and place, an arrow), instead of the tickets, which took a screen each. */
+.org-ev-list {
+  display: none;
+}
+
+@media (max-width: 639.98px) {
+  .org-ev-grid {
+    display: none;
+  }
+
+  .org-ev-list {
+    display: block;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 12px;
+    background-color: var(--color-surface);
+  }
+
+  .org-ev-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    color: #fff;
+  }
+
+  .org-ev-row + .org-ev-row {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  .org-ev-cover {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .org-ev-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .org-ev-text b {
+    display: block;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .org-ev-text i {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-style: normal;
+    color: #e3e6ea;
+  }
+
+  .org-ev-go {
+    flex: none;
+    font-size: 16px;
+    color: #fff;
+  }
+
+  .org-ev-past .org-ev-cover {
+    filter: grayscale(1);
+  }
+
+  .org-ev-past .org-ev-text b {
+    color: #d5dadf;
+  }
+}
+
+/* /events on a phone (owner, 2026-12-07): each group shows one ticket at a time in a row that swipes sideways
+   (autoslide moves it on every 10 s); "See all" (.ev-slide-open) opens the whole group below. */
+.ev-slide-toggle,
+.ev-slide-dots {
+  display: none;
+}
+
+@media (max-width: 639.98px) {
+  .ev-slide:not(.ev-slide-open) .lp-evl {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .ev-slide:not(.ev-slide-open) .lp-evl::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ev-slide:not(.ev-slide-open) .lp-evl > * {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .ev-slide:not(.ev-slide-open) .ev-slide-more {
+    display: none;
+  }
+
+  .ev-slide-toggle {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px 12px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    color: #fff;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .ev-slide:not(.ev-slide-open) .ev-slide-dots {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 10px;
+  }
+
+  .ev-slide-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background-color: #5a626c;
+    transition: width 0.2s, background-color 0.2s;
+  }
+
+  .ev-slide-dots span.on {
+    width: 18px;
+    background-color: #fff;
+  }
+}

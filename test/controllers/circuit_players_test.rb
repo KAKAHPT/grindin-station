@@ -27,6 +27,8 @@ class CircuitPlayersTest < ActionDispatch::IntegrationTest
       assert_select "[data-player-event][data-counts=true]", 3
       assert_select "[data-player-event][data-counts=false]", 1, "the fourth result is left out"
       assert_select "[data-player-event]:first-child", text: /Stage 1.*Bronze.*1000/m
+      assert_select "[data-player-event]:first-child [data-player-tier][data-tone=bronze]", text: "Bronze"
+      assert_select "[data-player-event] [data-player-event-banner][style*=background-image]", 4
       assert_select "a[data-player-profile][data-turbo-frame=_top][href=?]", profile_path("player-one")
     end
   end
