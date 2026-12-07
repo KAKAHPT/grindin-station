@@ -8765,3 +8765,16 @@ body:has(.fr-wrap) {
   border-radius: 13px 13px 0 0;
   pointer-events: none;
 }
+
+/* Event tickets on a computer (owner, 2026-12-07): the grey text (the line under the name, the organizer, the state,
+   "registered") one tone lighter; a sold-out event keeps its red. Phones already have it near white (above). */
+@media (min-width: 640px) {
+  .lp-evr .lp-evr-m,
+  .lp-evr .lp-evr-m *,
+  .lp-evr .lp-evr-org,
+  .lp-evr .lp-evr-org a,
+  .lp-evr .lp-evr-state:not([data-tone="sold"]),
+  .lp-evr .lp-evr-n {
+    color: #cdd3da;
+  }
+}
