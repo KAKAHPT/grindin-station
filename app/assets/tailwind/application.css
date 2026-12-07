@@ -3538,9 +3538,11 @@
     box-shadow: 0 14px 34px -18px rgb(0 0 0 / 0.9);
   }
 
+  /* Clipped: the cover grows on hover, and without this it came out under the shade as a blurred line. */
   .lp-evr-cov {
     position: relative;
     height: 150px;
+    overflow: hidden;
   }
 
   /* An event's share button (ShareHelper#share_button): a round glass button; on a ticket it sits on the
@@ -4862,6 +4864,31 @@
 
 .lp-evr-stub .btn:active {
   box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.25);
+}
+
+/* Ticket buttons one size up: 12 px text (it was 11). */
+.lp-evr-stub .btn {
+  font-size: 12px;
+}
+
+/* Register on a ticket is white with dark text, so the stub is not grey on grey and the way in stands out (owner,
+   2026-12-07, option 2 of 4). View event (and Drop, Leave) is a tone lighter than the secondary grey elsewhere, which
+   was too dark beside it; Join waiting list keeps its orange. */
+.lp-evr-stub .btn-secondary {
+  background: linear-gradient(180deg, #78808b, #6a727d);
+}
+
+.lp-evr-stub .btn-secondary:hover {
+  background: linear-gradient(180deg, #838b96, #757d88);
+}
+
+.lp-evr-stub .btn-light:not([data-waitlist]) {
+  background: linear-gradient(180deg, #ffffff, #e6e9ed);
+  color: var(--color-ground);
+}
+
+.lp-evr-stub .btn-light:not([data-waitlist]):hover {
+  background: #ffffff;
 }
 
 /* Event tickets lean towards the mouse (tilt_controller.js, mouse only, not with reduced motion). */
