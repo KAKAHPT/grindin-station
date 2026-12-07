@@ -11,15 +11,17 @@
 <%# Hero: the banner behind the organizer's logo, name, location, description and links. %>
 <section class="card col-span-full circuit-hero hero-relief <%= "circuit-hero-banner" if banner %>" data-organizer-header
          <% if banner %>style="background-image: url('<%= url_for(cover.variant(:wide)) %>')" data-organizer-banner<% end %>>
+  <%# Phones (owner, 2026-12-07): the banner is a clean strip on top and the details sit below it, on the card. %>
+  <% if banner %><div class="org-ph-banner" aria-hidden="true" style="background-image: url('<%= url_for(cover.variant(:wide)) %>')"></div><% end %>
   <div class="circuit-hero-in">
     <%# Phones: Follow and the counts wrap to their own row under the name (on one row they squeezed the name to
         nothing and the counts over the event count). %>
-    <div class="flex flex-wrap items-end gap-x-4 gap-y-3">
+    <div class="org-ph-row flex flex-wrap items-end gap-x-4 gap-y-3">
       <% if picture&.attached? %>
-        <%= image_tag url_for(picture.variant(:thumb)), alt: "", width: 64, height: 64, class: "size-16 shrink-0 rounded-full object-cover border border-line", data: { organizer_logo: true } %>
+        <%= image_tag url_for(picture.variant(:thumb)), alt: "", width: 64, height: 64, class: "org-ph-avatar size-16 shrink-0 rounded-full object-cover border border-line", data: { organizer_logo: true } %>
       <% else %>
         <span data-profile-initials aria-hidden="true"
-              class="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-xl font-semibold text-muted"><%= @organizer.initials %></span>
+              class="org-ph-avatar inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-xl font-semibold text-muted"><%= @organizer.initials %></span>
       <% end %>
       <div class="min-w-0 flex-1">
         <p class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted"><%= t("organizers.title") %></p>
@@ -33,12 +35,22 @@
           <% end %>
         </div>
         <p class="text-[13px] text-muted" data-organizer-count>
-          <% if @organizer.location.present? %><span data-organizer-location><%= icon("map-pin", class: "me-1") %><%= @organizer.location %></span> · <% end %>
-          <%= t("organizers.events_count", count: @events_count) %>
+          <% if @organizer.location.present? %><span data-organizer-location><%= icon("map-pin", class: "me-1") %><%= @organizer.location %></span><span class="org-ph-off"> · </span><% end %>
+          <span class="org-ph-off"><%= t("organizers.events_count", count: @events_count) %></span>
         </p>
       </div>
+      <%# Phones: the three figures of an organizer. Organizers follow nobody, so there is no "following". %>
+      <% followers = @user.followers.count %>
+      <dl class="org-stats" data-organizer-stats>
+        <% { events: @events_count, followers: followers, circuits: @circuits.size }.each do |key, figure| %>
+          <div data-stat="<%= key %>"><dd><%= figure %></dd><dt><%= t("organizers.stats.#{key}") %></dt></div>
+        <% end %>
+      </dl>
       <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto" data-organizer-actions>
-        <%= render "shared/follow_button", user: @user %>
+        <div class="flex flex-col items-end gap-1">
+          <%= render "shared/follow_button", user: @user, counts: false %>
+          <p class="org-ph-off text-[11.5px] text-muted whitespace-nowrap" data-organizer-followers><%= t("follows.followers_count", count: followers) %></p>
+        </div>
       </div>
     </div>
     <% if @organizer.description.present? %>
@@ -74,8 +86,8 @@
 <% end %>
 
 <div class="col-span-full mt-2 space-y-8">
-  <%= render "shared/ticket_grid", events: @upcoming, enrolled: @enrolled, heading: t("organizers.upcoming"), dense: true %>
-  <%= render "shared/ticket_grid", events: @past, enrolled: @enrolled, paginate: @past, heading: t("organizers.past"), dense: true %>
+  <%= render "shared/ticket_grid", events: @upcoming, enrolled: @enrolled, heading: t("organizers.upcoming"), dense: true, phone_rows: true %>
+  <%= render "shared/ticket_grid", events: @past, enrolled: @enrolled, paginate: @past, heading: t("organizers.past"), dense: true, phone_rows: true, past: true %>
   <% if @upcoming.none? && @past.none? %>
     <p class="card px-4 py-8 text-center text-[13px] text-muted" data-list-empty><%= t("organizers.no_events") %></p>
   <% end %>

@@ -28,7 +28,7 @@
     </div>
     <% if page %>
       <%= link_to t("profiles.organizer_page"), organizer_profile_path(handle, locale: params[:locale]),
-                  class: "shrink-0 rounded-full px-3 py-1 text-xs text-muted hover:text-ink shadow-[0_0_14px_rgba(255,255,255,0.10)] hover:shadow-[0_0_16px_rgba(255,255,255,0.18)] transition-[color,box-shadow]",
+                  class: "organizer-page-link shrink-0 rounded-full px-3 py-1 text-xs text-muted hover:text-ink shadow-[0_0_14px_rgba(255,255,255,0.10)] hover:shadow-[0_0_16px_rgba(255,255,255,0.18)] transition-[color,box-shadow]",
                   data: { event_organizer_page: true } %>
     <% end %>
   </div>
@@ -36,7 +36,7 @@
     <p class="px-4 pb-4 -mt-1 text-[12.5px] text-muted" data-event-circuit>
       <% if event.circuit %>
         <%= icon("trophy", class: "me-1") %><%= t("play.events.circuit") %>:
-        <%= link_to event.circuit.name, circuit_path(event.circuit, locale: params[:locale]), class: "text-ink hover:underline" %>
+        <%= link_to event.circuit.name, circuit_path(event.circuit, locale: params[:locale]), class: "event-circuit-name text-ink hover:underline" %>
         <% if (tier = circuit_event_tier(event.circuit.rules, enrolled)) %>
           <span class="tier-word ms-1.5" data-tone="<%= tier[:tone] %>" data-ticket-tier><%= tier[:name] %></span>
         <% end %>

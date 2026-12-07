@@ -1,9 +1,13 @@
 <%# A grid of event tickets (shared/_event_ticket) under an optional heading. Locals: events, enrolled (counts by
     event id), heading (optional), paginate (optional Kaminari collection), large (optional: the organizer page's
     tickets), icon (optional: a SectionIconsHelper symbol before the heading), dense (optional: /events, up to four per row), list (optional: /events?view=list, one shared/_event_row
-    per event in a card), tiers (optional, circuit pages: the circuit tier per event id, see shared/_event_ticket). %>
+    per event in a card), phone_rows (optional, the organizer page: on phones a short list replaces the tickets; past: true greys it), tiers (optional, circuit pages: the circuit tier per event id, see shared/_event_ticket). %>
+<%# slide (optional, /events grid view): on a phone one ticket at a time in a row that swipes sideways and moves on
+    every 10 seconds (autoslide), with a See all button that opens the whole group below. %>
+<% slide = local_assigns[:slide] && !local_assigns[:list] && events.size > 1 %>
 <% if events.any? %>
-  <section class="col-span-full" data-ticket-grid>
+  <section class="<%= class_names("col-span-full", "ev-slide" => slide) %>" data-ticket-grid
+           <% if slide %>data-controller="autoslide" data-autoslide-interval-value="10000"<% end %>>
     <% if local_assigns[:heading] %>
       <h2 class="mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink">
         <%= section_icon(icon) if local_assigns[:icon] %><%= heading %>
@@ -16,15 +20,38 @@
         <% end %>
       </div>
     <% else %>
-      <div class="<%= class_names("lp-evl", "lp-evl-lg" => local_assigns[:large], "lp-evl-dense" => local_assigns[:dense]) %>">
+      <% if local_assigns[:phone_rows] %>
+        <%# Phones (the organizer page): one short row per event instead of the tickets. %>
+        <div class="org-ev-list" data-event-phone-list>
+          <% events.each do |event| %>
+            <%= link_to ticket_href(event), class: class_names("org-ev-row", "org-ev-past" => local_assigns[:past]), data: { event_phone_row: event.slug } do %>
+              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('<%= ticket_banner(event) %>')"></span>
+              <span class="org-ev-text">
+                <b data-row-name><%= event.name %></b>
+                <i><%= safe_join([event_date(event, "%d %b %Y"), ticket_city(event), event_format_label(event)].compact, " · ") %></i>
+              </span>
+              <%= icon("caret-right", class: "org-ev-go") %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+      <div class="<%= class_names("lp-evl", "lp-evl-lg" => local_assigns[:large], "lp-evl-dense" => local_assigns[:dense], "org-ev-grid" => local_assigns[:phone_rows]) %>"<% if slide %> data-autoslide-target="track"<% end %>>
         <% events.each do |event| %>
           <% count = enrolled.fetch(event.id, 0) %>
           <%= render "shared/event_ticket", event: event, enrolled: count, sold_out: event.sold_out?(count), large: local_assigns[:large], participant: local_assigns[:participants]&.[](event.id), tier: local_assigns[:tiers]&.[](event.id) %>
         <% end %>
       </div>
     <% end %>
+    <% if slide %>
+      <div class="ev-slide-dots" aria-hidden="true" data-slide-dots>
+        <% events.each_with_index do |_, index| %><span class="<%= "on" if index.zero? %>" data-autoslide-target="dot"></span><% end %>
+      </div>
+      <% all = local_assigns[:paginate]&.total_count || events.size %>
+      <button type="button" class="ev-slide-toggle" aria-expanded="false" data-slide-toggle data-action="autoslide#toggle"
+              data-open-label="<%= t("lists.slide.less") %>" data-closed-label="<%= t("lists.slide.see_all", count: all) %>"><%= t("lists.slide.see_all", count: all) %></button>
+    <% end %>
     <% if local_assigns[:paginate] %>
-      <div class="mt-4"><%= paginate paginate %></div>
+      <div class="mt-4 ev-slide-more"><%= paginate paginate %></div>
     <% end %>
   </section>
 <% end %>

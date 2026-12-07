@@ -25,12 +25,12 @@
 </div>
 
 <% list = @view == "list" %>
-<%= render "shared/ticket_grid", events: @ongoing, enrolled: @enrolled, heading: t("lists.ongoing"), icon: :ongoing, dense: true, list: list %>
+<%= render "shared/ticket_grid", events: @ongoing, enrolled: @enrolled, heading: t("lists.ongoing"), icon: :ongoing, dense: true, list: list, slide: true %>
 <%# The next four events to start, before the lists of the rest. %>
-<div class="contents" data-next-up><%= render "shared/ticket_grid", events: @next_up, enrolled: @enrolled, heading: t("lists.next_up"), icon: :next_up, dense: true, list: list %></div>
-<%= render "shared/ticket_grid", events: @tournaments, enrolled: @enrolled, paginate: @tournaments, dense: true, list: list,
+<div class="contents" data-next-up><%= render "shared/ticket_grid", events: @next_up, enrolled: @enrolled, heading: t("lists.next_up"), icon: :next_up, dense: true, list: list, slide: true %></div>
+<%= render "shared/ticket_grid", events: @tournaments, enrolled: @enrolled, paginate: @tournaments, dense: true, list: list, slide: true,
                                  heading: (t("lists.tournaments.title") if @leagues.any? || @next_up.any?), icon: :tournaments %>
-<%= render "shared/ticket_grid", events: @leagues, enrolled: @enrolled, paginate: @leagues, dense: true, list: list,
+<%= render "shared/ticket_grid", events: @leagues, enrolled: @enrolled, paginate: @leagues, dense: true, list: list, slide: true,
                                  heading: t("lists.leagues.title"), icon: :leagues %>
 
 <% if @tournaments.none? && @leagues.none? && @next_up.none? %>

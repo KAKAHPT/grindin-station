@@ -1722,6 +1722,10 @@ en:
       result: "Result"
     result_body: "%{winner} won %{event} (%{count} players). Congratulations!"
   organizers:
+    stats:
+      events: "Events"
+      followers: "Followers"
+      circuits: "Circuits"
     title: "Organizer"
     index_title: "Organizers"
     index_lead: "Who runs events on Grindin Station. Open an organizer to see their events."
@@ -1937,6 +1941,9 @@ en:
       at_least: "%{count}+ players"
       empty: "No events match these filters."
   lists:
+    slide:
+      see_all: "See all %{count}"
+      less: "Show less"
     circuits_count:
       zero: "No circuits"
       one: "1 circuit"

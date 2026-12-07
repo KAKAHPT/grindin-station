@@ -40,6 +40,9 @@ class CircuitsController < ApplicationController
 
     @place, @standing = ranked_standing(params[:player_id])
     @results = Circuits::PlayerResults.call(@circuit, @standing.player)
+    # Each row shows its event's banner: the covers in one query.
+    covers = { cover_attachment: :blob }
+    ActiveRecord::Associations::Preloader.new(records: @results.map(&:event), associations: covers).call
   end
 
   private
