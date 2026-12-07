@@ -8943,3 +8943,9 @@ form[data-filter-bar] [data-filter-count] {
     padding-bottom: 62px;
   }
 }
+
+/* My events, a ticket's own panel: "Starts...", the desk check-in note and the decklist title in white (owner,
+   2026-12-07). */
+[data-my-panel] .text-muted {
+  color: #fff;
+}
