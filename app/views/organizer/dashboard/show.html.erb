@@ -1,5 +1,6 @@
-<%# Organizer mode's entrance (owner's option C2, 2026-12-07): the organizer card with the counts, then Up next as a
-    timeline, the soonest first, each event a card with its banner faint behind it and its next step. %>
+<%# Organizer mode's entrance (owner, 2026-12-07): option C2 on phones (the organizer card with the counts, then Up next
+    as a timeline, the soonest first, each event a card with its banner faint behind it and its next step), option E2
+    from 1024 px (the organizer card a band across the top, one row per event: name, players with a bar, next step). %>
 <% content_for :title, t("organizer.dashboard.title") %>
 <%= render layout: "organizer/frame" do %>
   <div class="col-span-full grid gap-4" data-organizer-dashboard>
@@ -13,12 +14,12 @@
           <% else %>
             <span class="od-logo od-logo-initials" aria-hidden="true"><%= organizer.initials %></span>
           <% end %>
-          <div class="min-w-0">
+          <div class="od-who">
             <h1 class="od-name"><%= organizer.name %></h1>
             <% if organizer.location.present? %><p class="od-place"><%= organizer.location %></p><% end %>
           </div>
           <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: "od-edit" do %>
-            <%= icon("pencil") %><span><%= t("organizer.dashboard.profile_short") %></span>
+            <%= icon("pencil") %><span class="od-edit-short"><%= t("organizer.dashboard.profile_short") %></span><span class="od-edit-long"><%= t("organizer.dashboard.edit_profile") %></span>
           <% end %>
         </div>
         <div class="od-nums" data-dashboard-pills>
@@ -34,7 +35,16 @@
     <section data-dashboard-up-next>
       <div class="od-sec">
         <h2 class="od-label"><%= t("organizer.dashboard.up_next") %></h2>
-        <%= render "organizer/create_menu" %>
+        <div class="od-create-menu"><%= render "organizer/create_menu" %></div>
+        <% if current_user.organizer? %>
+          <div class="od-create" data-dashboard-create>
+            <% organizer_counts.each_key.with_index do |kind, index| %>
+              <%= link_to public_send(organizer_kind(kind)[:new]), class: (index.zero? ? "od-new od-new-main" : "od-new") do %>
+                <%= icon("plus") %><%= t("organizer.dashboard.new.#{kind}") %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
       </div>
       <% if @up_next.any? %>
         <ol class="od-tl">
@@ -50,11 +60,17 @@
               <%= link_to (league ? organizer_league_path(event) : organizer_tournament_path(event)), class: "od-card", data: { event: event.id } do %>
                 <span class="od-art" style="background-image: url('<%= ticket_banner(event) %>')" aria-hidden="true"></span>
                 <span class="od-top">
-                  <span class="min-w-0">
+                  <span class="od-titles">
                     <span class="od-ev"><%= event.name %></span>
-                    <span class="od-kind"><%= icon(league ? "calendar-dots" : "trophy") %><%= t("organizer.dashboard.kind_one.#{league ? 'league' : 'tournament'}") %><% if enrolled.positive? || event.maximum_participants.finite? %> · <%= dashboard_players(enrolled, event.maximum_participants) %><% end %></span>
+                    <span class="od-kind"><%= icon(league ? "calendar-dots" : "trophy") %><%= t("organizer.dashboard.kind_one.#{league ? 'league' : 'tournament'}") %><% if enrolled.positive? || event.maximum_participants.finite? %><span class="od-count"> · <%= dashboard_players(enrolled, event.maximum_participants) %></span><% end %><% if event.start_time %><span class="od-date"> · <%= l(event.start_time.to_date, format: :long) %></span><% end %></span>
                   </span>
                   <span class="od-chip od-chip-<%= live ? 'live' : event.state %>"><% if live %><i aria-hidden="true"></i><% end %><%= dashboard_state_label(event) %></span>
+                </span>
+                <span class="od-players" data-players>
+                  <span class="od-players-n"><%= dashboard_players(enrolled, event.maximum_participants) %></span>
+                  <% if event.maximum_participants.finite? %>
+                    <span class="od-bar"><i style="width: <%= [(100.0 * enrolled / [event.maximum_participants, 1].max).round, 100].min %>%"></i></span>
+                  <% end %>
                 </span>
                 <span class="od-next" data-next-step><span><%= icon(live ? "clock" : "caret-right") %><%= dashboard_next_step(event) %></span><%= icon("caret-right") %></span>
               <% end %>
