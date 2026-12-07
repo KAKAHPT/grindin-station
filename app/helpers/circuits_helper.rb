@@ -10,7 +10,7 @@ module CircuitsHelper
     t("lists.circuits.rules.events_counted", played: standing.events_count, counted: standing.events_counted)
   end
 
-  TIER_TONES = %w[bronze silver gold platinum].freeze
+  TIER_TONES = %w[bronze silver gold platinum diamond].freeze
   CHART_PLACES = %i[first second_to_fourth rest_of_cut].freeze
 
   # The points rules, one card per tier (lowest first): its name, the field it covers and three rows (1st, 2nd–4th,
@@ -26,7 +26,7 @@ module CircuitsHelper
 
     tier = rules.tier_for(players.to_i)
     index = rules.tiers.index(tier)
-    { name: circuit_tier_name(rules, tier), tone: TIER_TONES.fetch(index, "platinum") }
+    { name: circuit_tier_name(rules, tier), tone: TIER_TONES.fetch(index, "diamond") }
   end
 
   # Participation, best results and the split, each a short pill under the cards.
@@ -41,7 +41,7 @@ module CircuitsHelper
 
   def circuit_tier_card(rules, tier, index)
     { name: circuit_tier_name(rules, tier), range: circuit_tier_players(rules, tier, rules.tiers[index + 1]),
-      tone: rules.tiers.one? ? "silver" : TIER_TONES.fetch(index, "platinum"),
+      tone: rules.tiers.one? ? "silver" : TIER_TONES.fetch(index, "diamond"),
       steps: CHART_PLACES.map { |place| circuit_step(place, tier[place].to_i) } }
   end
 

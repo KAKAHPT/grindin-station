@@ -12,6 +12,9 @@
 <section class="card col-span-full circuit-hero hero-relief <%= "circuit-hero-banner" if banner %>" data-organizer-header
          <% if banner %>style="background-image: url('<%= url_for(cover.variant(:wide)) %>')" data-organizer-banner<% end %>>
   <%# Phones (owner, 2026-12-07): the banner is a clean strip on top and the details sit below it, on the card. %>
+  <%# From 640 px up (owner, 2026-12-07, option C): the banner darkens from its right edge towards the middle, under
+      the figures. %>
+  <% if banner %><span class="org-shade" aria-hidden="true"></span><% end %>
   <% if banner %><div class="org-ph-banner" aria-hidden="true" style="background-image: url('<%= url_for(cover.variant(:wide)) %>')"></div><% end %>
   <div class="circuit-hero-in">
     <%# Phones: Follow and the counts wrap to their own row under the name (on one row they squeezed the name to
@@ -83,9 +86,32 @@
   </section>
 <% end %>
 
-<div class="col-span-full mt-2 space-y-8">
-  <%= render "shared/ticket_grid", events: @upcoming, enrolled: @enrolled, heading: t("organizers.upcoming"), dense: true, phone_rows: true %>
-  <%= render "shared/ticket_grid", events: @past, enrolled: @enrolled, paginate: @past, heading: t("organizers.past"), dense: true, phone_rows: true, past: true %>
+<%# Computers (640 px and up; owner, 2026-12-07, phones stay as they were): the events a little further from the
+    circuits, Grid · List over them as on /events (the same remembered choice), and the past events folded behind a
+    button (a checkbox the button is the label of; a later page of them opens unfolded). %>
+<div class="col-span-full mt-2 space-y-8 sm:mt-8">
+  <% list = @view == "list" %>
+  <% if @upcoming.any? || @past.any? %>
+    <div class="flex justify-end max-sm:hidden" data-organizer-view>
+      <span class="seg" role="group" aria-label="<%= t("events.view.label") %>" data-view-switch>
+        <% EventTickets::VIEWS.each do |view| %>
+          <%= link_to t("events.view.#{view}"), organizer_profile_path(params[:handle], view: view, page: params[:page].presence, locale: params[:locale]),
+                      class: ("seg-on" if view == @view), "aria-pressed": (view == @view).to_s %>
+        <% end %>
+      </span>
+    </div>
+  <% end %>
+  <%= render "organizers/events", events: @upcoming, list: list, heading: t("organizers.upcoming") %>
+  <% if @past.any? %>
+    <div class="col-span-full" data-organizer-past>
+      <%= check_box_tag "organizer_past", "1", params[:page].present?, class: "sr-only org-past-check", data: { organizer_past_check: true } %>
+      <label for="organizer_past" class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer org-past-btn" data-organizer-past-toggle><%= t("organizers.show_past", count: @past.total_count) %></label>
+      <div class="org-past-events">
+        <h2 class="mb-3 font-display text-[17px] font-semibold text-ink sm:hidden"><%= t("organizers.past") %></h2>
+        <%= render "organizers/events", events: @past, list: list, paginate: @past, past: true %>
+      </div>
+    </div>
+  <% end %>
   <% if @upcoming.none? && @past.none? %>
     <p class="card px-4 py-8 text-center text-[13px] text-muted" data-list-empty><%= t("organizers.no_events") %></p>
   <% end %>

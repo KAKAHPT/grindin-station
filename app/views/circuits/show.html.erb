@@ -12,8 +12,8 @@
 <% upcoming = events.select { |event| event.end_time && !over.call(event) }.min_by(&:start_time) %>
 <% next_events = events.select { |event| event.end_time && !over.call(event) }.sort_by { |event| event.start_time.to_i }.first(5) %>
 <% rules = @circuit.rules %>
-<%# Hero: the banner (the automatic one when the organizer set none) fading down into the page, the circuit's name in a glass box at the
-    top left and the points tiers as a deck at the top right (tier_deck_controller: the front card goes to the back). %>
+<%# Hero: the banner (the automatic one when the organizer set none) fading down into the page, the circuit's name at the top left (no box and no trophy:
+    owner, 2026-12-07) and the points tiers as a deck at the top right (tier_deck_controller: the front card goes to the back). %>
 <section class="col-span-full circuit-hero cx-hero"<% if banner %> style="background-image: url('<%= url_for(@circuit.banner.variant(:wide)) %>')" data-circuit-banner<% end %> data-circuit-hero>
   <%= auto_banner(@circuit, flaps: false) unless banner %>
   <div class="cx-hero-in">
@@ -23,7 +23,7 @@
         <% if @circuit.featured %> · <span class="text-accent"><%= t("lists.circuits.featured") %></span><% end %>
       </p>
       <h1 class="mt-1 flex items-center gap-2 font-display text-3xl font-semibold text-ink" data-controller="fit-line">
-        <%= icon("trophy", class: "text-muted text-2xl") %><%= @circuit.name %>
+        <%= @circuit.name %>
       </h1>
     </div>
     <div class="cx-deck" data-controller="tier-deck" data-circuit-deck>
@@ -31,7 +31,13 @@
       <div class="cx-zone">
         <% circuit_tier_cards(rules).each_with_index do |card, index| %>
           <div class="tier-card" data-tone="<%= card[:tone] %>" data-pos="<%= index %>" data-tier-deck-target="card" data-circuit-tier-card>
-            <h4 class="tier-card-name truncate"><%= card[:name] %></h4>
+            <%# Option B (owner, 2026-12-07): the name in the tier colour and the 1st place points large beside it. %>
+            <div class="tier-card-hd">
+              <h4 class="tier-card-name truncate"><%= card[:name] %></h4>
+              <% if (first = card[:steps].first) %>
+                <span class="tier-card-first" data-tier-first><b><%= first[:points] %></b><i><%= t("lists.circuits.rules.pts_first", label: first[:label]) %></i></span>
+              <% end %>
+            </div>
             <p class="tier-card-range"><%= card[:range] %></p>
             <dl class="tier-card-rows">
               <% card[:steps].each do |step| %>
@@ -50,10 +56,10 @@
 <div class="col-span-full cx-row">
 <div class="cx-left">
   <section class="card cx-box cx-info circuit-points" data-circuit-points>
-    <h2 class="card-title"><%= t("lists.circuits.info.title") %></h2>
+    <h2 class="card-title"><span class="md:hidden"><%= t("lists.circuits.info.title") %></span><span class="max-md:hidden"><%= t("lists.circuits.info.title_named", name: @circuit.name) %></span></h2>
     <div class="cx-meta">
       <% if @circuit.description.present? %>
-        <p class="cx-scroll" data-circuit-description><%= simple_format(@circuit.description, {}, wrapper_tag: "span") %></p>
+        <p data-circuit-description><%= simple_format(@circuit.description, {}, wrapper_tag: "span") %></p>
       <% end %>
       <% if @circuit.event_organizer %>
         <span data-circuit-organizer>
@@ -80,7 +86,7 @@
       <% end %>
     </p>
     <p class="cx-sub"><%= t("lists.circuits.rules.title") %></p>
-    <div class="cx-rules cx-scroll" data-circuit-rules>
+    <div class="cx-rules" data-circuit-rules>
       <ul>
         <% circuit_rules_pills(rules).each do |pill| %><li><%= pill %></li><% end %>
       </ul>
@@ -173,21 +179,41 @@
 <%# A standings name loads that player's side panel here (circuits/player). %>
 <%= turbo_frame_tag "circuit_player", data: { controller: "circuit-panel", action: "keydown.esc@window->circuit-panel#close" } %>
 
-<%# Upcoming / Past swap inside this frame, so the page stays where it is scrolled; other links leave the frame. %>
-<%= turbo_frame_tag "circuit_events", target: "_top", class: "contents" do %>
-<div class="col-span-full flex flex-wrap items-center justify-between gap-3" data-circuit-events-switch>
-  <h2 class="font-display text-lg font-semibold text-ink"><%= t("lists.circuits.events") %></h2>
-  <span class="seg">
-    <%= link_to t("lists.upcoming"), circuit_path(@circuit, all: (1 if @show_all), locale: url_locale), class: ("seg-on" unless @past), "aria-current": ("page" unless @past), data: { turbo_frame: "circuit_events", turbo_action: "advance" } %>
-    <%= link_to t("lists.past"), circuit_path(@circuit, filter: "past", all: (1 if @show_all), locale: url_locale), class: ("seg-on" if @past), "aria-current": ("page" if @past), data: { turbo_frame: "circuit_events", turbo_action: "advance" } %>
-  </span>
+<%# The circuit's events stay folded behind a See all events button (owner, 2026-12-07; phones too), a checkbox the
+    button is the label of, checked when the address already asks for a list (Upcoming · Past or Grid · List was
+    picked). Grid · List as on /events on computers; phones keep the tickets.
+    Both switches swap inside the frame, so the page stays where it is scrolled; other links leave the frame. %>
+<% if events.any? %>
+<div class="col-span-full" data-circuit-all-events>
+  <%= check_box_tag "circuit_all_events", "1", params[:filter].present? || params[:view].present?, class: "sr-only cx-all-check", data: { circuit_all_events_check: true } %>
+  <label for="circuit_all_events" class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer cx-all-btn" data-circuit-all-events-toggle><%= t("lists.circuits.see_all_events", count: events.size) %></label>
+  <%= turbo_frame_tag "circuit_events", target: "_top", class: "cx-all-events grid gap-4" do %>
+  <div class="flex flex-wrap items-center justify-between gap-3" data-circuit-events-switch>
+    <span class="seg">
+      <%= link_to t("lists.upcoming"), circuit_path(@circuit, all: (1 if @show_all), view: @view, locale: url_locale), class: ("seg-on" unless @past), "aria-current": ("page" unless @past), data: { turbo_frame: "circuit_events", turbo_action: "advance" } %>
+      <%= link_to t("lists.past"), circuit_path(@circuit, filter: "past", all: (1 if @show_all), view: @view, locale: url_locale), class: ("seg-on" if @past), "aria-current": ("page" if @past), data: { turbo_frame: "circuit_events", turbo_action: "advance" } %>
+    </span>
+    <span class="seg max-md:hidden" role="group" aria-label="<%= t("events.view.label") %>" data-view-switch>
+      <% EventTickets::VIEWS.each do |view| %>
+        <%= link_to t("events.view.#{view}"), circuit_path(@circuit, filter: (@past ? "past" : nil), all: (1 if @show_all), view: view, locale: url_locale),
+                    class: ("seg-on" if view == @view), "aria-pressed": (view == @view).to_s, data: { turbo_frame: "circuit_events", turbo_action: "advance" } %>
+      <% end %>
+    </span>
+  </div>
+  <% if listed.any? %>
+    <% tiers = listed.index_by(&:id).transform_values { |event| circuit_event_tier(rules, @enrolled.fetch(event.id, 0)) }.compact %>
+    <% if @view == "list" %>
+      <%# List on computers only; phones keep the tickets. %>
+      <div class="max-md:hidden"><%= render "shared/ticket_grid", events: listed, enrolled: @enrolled, tiers: tiers, list: true %></div>
+      <div class="md:hidden"><%= render "shared/ticket_grid", events: listed, enrolled: @enrolled, tiers: tiers %></div>
+    <% else %>
+      <%= render "shared/ticket_grid", events: listed, enrolled: @enrolled, tiers: tiers %>
+    <% end %>
+  <% else %>
+    <p class="card px-4 py-8 text-center text-[13px] text-muted"><%= t(@past ? "lists.empty_past" : "lists.circuits.no_upcoming_events") %></p>
+  <% end %>
+  <% end %>
 </div>
-<% if listed.any? %>
-  <% tiers = listed.index_by(&:id).transform_values { |event| circuit_event_tier(rules, @enrolled.fetch(event.id, 0)) }.compact %>
-  <%= render "shared/ticket_grid", events: listed, enrolled: @enrolled, tiers: tiers %>
-<% else %>
-  <p class="col-span-full card px-4 py-8 text-center text-[13px] text-muted"><%= t(@past ? "lists.empty_past" : "lists.circuits.no_upcoming_events") %></p>
-<% end %>
 <% end %>
 
 <% if @posts.any? %>

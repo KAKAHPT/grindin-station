@@ -1764,6 +1764,7 @@ en:
     lead: "Events organised on Grindin Station"
     upcoming: "Upcoming events"
     past: "Past events"
+    show_past: "Past events (%{count})"
     no_events: "No public events yet."
     events_count:
       one: "%{count} event"
@@ -2014,11 +2015,13 @@ en:
       no_upcoming: "No upcoming event yet."
       show_top: "Show the top %{count}"
       no_upcoming_events: "No upcoming events in this circuit."
+      see_all_events: "See all events (%{count})"
       empty: "No circuits yet."
       standings: "Standings"
       standings_empty: "No standings yet."
       info:
         title: "Circuit info"
+        title_named: "Circuit %{name}"
         next_events: "Next events"
         no_more_events: "No more events"
         tba: "TBA"
@@ -2038,7 +2041,6 @@ en:
         view_profile: "View profile"
         close: "Close"
         place: "Place"
-      events: "Events"
       events_empty: "No events in this circuit yet."
       rules:
         title: "How points are given"
@@ -2057,6 +2059,7 @@ en:
           one: "1 pt"
           other: "%{count} pts"
         ties_title: "Ties"
+        pts_first: "pts · %{label}"
         ties: "With the same points, the best result in a single event comes first, then more events counted. Still level: whoever played more swiss tables in seat 4, then seat 3, seat 2 and seat 1; then whoever won more tables from seat 4, then seat 3, seat 2 and seat 1. Last, a fixed draw."
         players_up_to: "up to %{to} players"
         players_range: "%{from} to %{to} players"

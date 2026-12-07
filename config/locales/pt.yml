@@ -1764,6 +1764,7 @@ pt:
     lead: "Eventos organizados na Grindin Station"
     upcoming: "Próximos eventos"
     past: "Eventos passados"
+    show_past: "Eventos passados (%{count})"
     no_events: "Ainda sem eventos públicos."
     events_count:
       one: "%{count} evento"
@@ -2014,11 +2015,13 @@ pt:
       no_upcoming: "Ainda sem próximo evento."
       show_top: "Mostrar os %{count} primeiros"
       no_upcoming_events: "Sem próximos eventos neste circuito."
+      see_all_events: "Ver todos os eventos (%{count})"
       empty: "Ainda não há circuitos."
       standings: "Classificação"
       standings_empty: "Ainda sem classificação."
       info:
         title: "Informação do circuito"
+        title_named: "Circuito %{name}"
         next_events: "Próximos eventos"
         no_more_events: "Sem mais eventos"
         tba: "A anunciar"
@@ -2038,7 +2041,6 @@ pt:
         view_profile: "Ver perfil"
         close: "Fechar"
         place: "Lugar"
-      events: "Eventos"
       events_empty: "Ainda não há eventos neste circuito."
       rules:
         title: "Como se ganham pontos"
@@ -2057,6 +2059,7 @@ pt:
           one: "1 pt"
           other: "%{count} pts"
         ties_title: "Empates"
+        pts_first: "pts · %{label}"
         ties: "Com os mesmos pontos, fica à frente o melhor resultado num só evento e depois quem tem mais eventos a contar. Se continuar empatado: quem jogou mais mesas das rondas suíças no 4.º lugar, depois no 3.º, no 2.º e no 1.º; a seguir, quem ganhou mais mesas a partir do 4.º lugar, depois do 3.º, do 2.º e do 1.º. Por fim, um sorteio fixo."
         players_up_to: "até %{to} jogadores"
         players_range: "%{from} a %{to} jogadores"

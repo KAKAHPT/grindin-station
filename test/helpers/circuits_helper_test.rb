@@ -17,6 +17,18 @@ class CircuitsHelperTest < ActionView::TestCase
     I18n.with_locale(:pt) { assert_equal "até 24 jogadores", circuit_tier_cards(rules).first[:range] }
   end
 
+  # Owner, 2026-12-07: a fifth tier is Diamond, a colour of its own, not a second Platinum.
+  test "five tiers get five tones, the fifth Diamond" do
+    tiers =
+      [1, 25, 40, 64, 100].each_with_index.map do |min, index|
+        { "name" => "T#{index}", "min_players" => min, "first" => 1000, "second_to_fourth" => 50,
+          "rest_of_cut" => 20 }
+      end
+    rules = Circuits::Rules.new(Circuits::Rules::DEFAULT.merge("tiers" => tiers))
+
+    assert_equal %w[bronze silver gold platinum diamond], circuit_tier_cards(rules).pluck(:tone)
+  end
+
   test "a fixed table is one card for every event; no best X means every result counts" do
     fixed = { "mode" => "fixed", "tiers" => [Circuits::Rules.default_fixed_tier], "best_results" => nil,
               "split_final" => false, "participation" => 2 }
