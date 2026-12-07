@@ -60,6 +60,31 @@ document.addEventListener("click", (event) => {
   Turbo.visit(link.href, { action: "replace", refresh: { method: "morph", scroll: "preserve" } });
 });
 
+// The filters refresh in place as well (owner, 2026-12-07): a select, a season button or a chip's ✕ loaded a whole new
+// page, so on a computer the open filters drawer was drawn closed and opened again, a flash. A filter bar whose
+// address is this page is sent as the same in-place refresh the search uses; its buttons and chips are links to this
+// page and go the same way. A bar aimed at a turbo-frame, or at another page, is left alone.
+const IN_PLACE = { action: "replace", refresh: { method: "morph", scroll: "preserve" } };
+document.addEventListener("submit", (event) => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement) || !form.matches("[data-filter-bar]") || form.method !== "get") return;
+  const frame = form.dataset.turboFrame;
+  if (frame && frame !== "_top") return;
+  const url = new URL(form.action, window.location.href);
+  if (url.pathname !== window.location.pathname) return;
+  event.preventDefault();
+  url.search = new URLSearchParams(new FormData(form)).toString();
+  Turbo.visit(url, IN_PLACE);
+});
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.("[data-filter-bar] .seg a[href], [data-filter-chips] a[href]");
+  if (!link || event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (link.closest("turbo-frame") || new URL(link.href).pathname !== window.location.pathname) return;
+  event.preventDefault();
+  Turbo.visit(link.href, IN_PLACE);
+});
+
 // A standings page change (tournament and league standings, owner 2026-12-06) refreshes in place too. On a computer
 // the page stays where it was; on a phone (under 640 px) it then moves to the start of the standings, under the top
 // bar, since the reader was at the bottom of the list they have just left.
