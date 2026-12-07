@@ -4864,14 +4864,17 @@
    was too dark beside it; Join waiting list keeps its orange. */
 /* No blink under the mouse (owner, 2026-12-07): the sheen on top is the same at rest and on hover, and only the solid
    colour under it eases. Swapping one gradient for another happens at once, with the colour easing in from nothing. */
+/* Owner, later on 2026-12-07: that lighter grey clashed with the foot; View event (Drop, Leave) is a dark grey with
+   white text now, on phones and computers (option B of 3). */
 .lp-evr-stub .btn-secondary,
 .lp-evr-stub .btn-secondary:hover {
-  background-color: #717985;
+  background-color: #2a2e34;
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(0 0 0 / 0.07));
+  color: #fff;
 }
 
 .lp-evr-stub .btn-secondary:hover {
-  background-color: #7d8591;
+  background-color: #343940;
 }
 
 .lp-evr-stub .btn-light:not([data-waitlist]),
@@ -8122,27 +8125,21 @@ body:has(.fr-wrap) {
 .cp-btn { background: #eef0f2; color: #1f2328; }
 .cp-btn:hover { background: #fff; }
 
-/* Each event's row with the event's banner blurred behind it, darkened so the text stays readable. */
-.cp-ev { position: relative; isolation: isolate; overflow: hidden; padding-block: 15px; }
-.cp-ev .cp-n, .cp-ev .cp-m, .cp-ev .cp-p { text-shadow: 0 1px 4px rgb(0 0 0 / 0.85); }
-.cp-bg { position: absolute; z-index: -1; inset: -14px; background: center / cover; filter: blur(4px) brightness(0.8) saturate(1.15); }
-.cp-ev::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgb(37 41 46 / 0.72), rgb(37 41 46 / 0.3) 55%, rgb(37 41 46 / 0.55)); }
-.cp-off .cp-bg { filter: blur(4px) brightness(0.4) grayscale(0.7); }
+/* Each event's row a little taller. */
+.cp-ev { padding-block: 15px; }
 
-/* Event boxes on a phone (owner, 2026-12-07): the line under the name almost white, the organizer's name and the
-   registered count white (they were grey on grey). */
-@media (max-width: 639.98px) {
-  .lp-evr .lp-evr-m,
-  .lp-evr .lp-evr-x {
-    color: #e3e6ea;
-  }
+/* Event boxes (owner, 2026-12-07): the line under the name almost white, the organizer's name and the registered
+   count white (they were grey on grey). First on phones; later that day computers too, the same tones. */
+.lp-evr .lp-evr-m,
+.lp-evr .lp-evr-x {
+  color: #e3e6ea;
+}
 
-  .lp-evr .lp-evr-org,
-  .lp-evr .lp-evr-org a,
-  .lp-evr .lp-evr-n,
-  .lp-evr .lp-evr-n * {
-    color: #fff;
-  }
+.lp-evr .lp-evr-org,
+.lp-evr .lp-evr-org a,
+.lp-evr .lp-evr-n,
+.lp-evr .lp-evr-n * {
+  color: #fff;
 }
 
 /* Circuit page on a phone (owner, 2026-12-07): in the grey Circuit info box every text is white with the important
@@ -8607,4 +8604,162 @@ body:has(.fr-wrap) {
   [data-organizer-filters] form > label:has(input[type="search"]) {
     flex: 0 1 340px;
   }
+}
+
+/* /organizers on a phone: the search and the country filter share one line, like the search and Filters on
+   /circuits; the count goes under them (owner, 2026-12-07). */
+@media (max-width: 639.98px) {
+  [data-organizer-filters] form > label:has(input[type="search"]) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  [data-organizer-filters] form > select {
+    flex: none;
+    min-width: 0;
+    width: auto;
+  }
+
+  [data-organizer-filters] form > [data-filter-count] {
+    flex-basis: 100%;
+    text-align: right;
+  }
+}
+
+/* Circuit player panel, every screen (owner, 2026-12-07, option 3 of 3): no event banners behind the rows; plain dark
+   rows with a bar in the tier's colour on the left, and the strip of points, place and events almost black. */
+.cp-stats { background: #1a1d21; border-color: #2e3339; }
+.cp-stats div + div { border-color: #2e3339; }
+.cp-ev { --bar: #7a838e; padding-left: 12px; border-left: 4px solid var(--bar); background: #2a2e34; }
+.cp-ev[data-tone="bronze"] { --bar: #d39a68; }
+.cp-ev[data-tone="silver"] { --bar: #c9d1da; }
+.cp-ev[data-tone="gold"] { --bar: #e5c062; }
+.cp-ev[data-tone="platinum"] { --bar: #d8e7f3; }
+.cp-ev.cp-off { --bar: #5a626c; }
+
+/* Organizer page on a phone (owner, 2026-12-07): Events and Circuits on the left, Followers apart on the right, all
+   three plain, each number centred over its word. */
+@media (max-width: 639.98px) {
+  [data-organizer-header] .org-stats {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 10px 0;
+    text-align: center;
+  }
+
+  [data-organizer-header] .org-stats > div {
+    padding: 0;
+  }
+
+  [data-organizer-header] .org-stats [data-stat="circuits"] {
+    order: 1;
+  }
+
+  [data-organizer-header] .org-stats [data-stat="followers"] {
+    order: 2;
+    margin-left: auto;
+  }
+
+  [data-organizer-header] .org-stats dd {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  /* Under the figures (Follow, the text, the links) the card is a touch lighter, down to its bottom edge. */
+  [data-organizer-header] .circuit-hero-in {
+    isolation: isolate;
+  }
+
+  [data-organizer-header] .org-stats {
+    position: relative;
+  }
+
+  [data-organizer-header] .org-stats::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: calc(100% + 1px);
+    left: -16px;
+    right: -16px;
+    height: 2000px;
+    background-color: rgb(255 255 255 / 0.035);
+    pointer-events: none;
+  }
+}
+
+/* Circuit player panel, smooth (owner, 2026-12-07): scrolling inside it never moves the page behind; another player
+   picked while it is open swaps in place (no second slide); closing slides it out (circuit_panel_controller.js). */
+.cp-panel,
+.cp-list { overscroll-behavior: contain; }
+.cp-panel.cp-swap,
+.cp-veil.cp-swap { animation: none; }
+.cp-leaving .cp-panel { animation: cp-slide-out .24s ease-in forwards; }
+.cp-leaving .cp-veil { animation: cp-fade-out .24s ease-in forwards; }
+@keyframes cp-slide-out { to { transform: translateX(100%); } }
+@keyframes cp-fade-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cp-panel,
+  .cp-veil { animation: none; }
+}
+
+/* Organizer header on a phone (owner, 2026-12-07): the name goes under the logo on one line, the @handle sits right
+   beside the logo, and the description is plain white. */
+@media (max-width: 639.98px) {
+  [data-organizer-header] .circuit-hero-in { position: relative; }
+  [data-organizer-header] .org-ph-row > .min-w-0 { flex-basis: 100%; margin-top: -4px; }
+  [data-organizer-header] .org-ph-banner + .circuit-hero-in .org-ph-row > .min-w-0 { padding-top: 0; }
+  [data-organizer-header] .org-ph-row h1 {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  [data-organizer-header] [data-organizer-player] { position: absolute; top: 31px; left: 92px; }
+  [data-organizer-header] .org-ph-banner + .circuit-hero-in [data-organizer-player] { top: 12px; left: 104px; }
+  [data-organizer-header] [data-organizer-description] { color: #fff; }
+}
+
+/* Circuit page (owner, 2026-12-07): the title bands of the boxes are darker, the big figures in "Circuit info" near
+   black, the part under them darker, on every screen; on a phone the name also stays on one line
+   (fit_line_controller.js shrinks it). */
+.cx-box > .card-title { background: #202328; }
+.cx-info { background: #474d55; }
+.cx-info .cx-stats { background: #16181b; border-color: #2e3339; }
+.cx-info .cx-stats > div + div { border-color: #2e3339; }
+@media (max-width: 639.98px) {
+  .cx-name h1 { white-space: nowrap; }
+}
+
+/* Player profile (owner, 2026-12-07): the grey text is much lighter, near white, and Follow (Unfollow, the visitor's
+   sign-in link) is a white button with dark text as on the rest of the site; phones and computers alike. */
+[data-profile-page] { --color-muted: #dde1e6; }
+[data-profile-follow] :is(a, button) {
+  border-color: transparent;
+  background: #eef0f2;
+  color: #1f2328;
+  text-shadow: none;
+}
+[data-profile-follow] :is(a, button):hover { background: #fff; }
+
+/* /my-events on a phone (owner, 2026-12-07): the tiles are two to a row, too narrow for a lone button's 132 px plus
+   the foot's side padding, so "Manage event" spilled off to the right. The lone button never outgrows its foot and
+   these small tiles drop the inner side padding, so it sits in the middle. */
+.lp-evr-stub > .lp-evr-act > :only-child { min-width: min(132px, 100%); }
+@media (max-width: 539px) {
+  .lp-evl-mine .lp-evr-stub > .lp-evr-act { padding-inline: 0; }
+}
+
+/* Event tickets (owner, 2026-12-07, option B): a very thin grey line round the banner part, top and sides, none
+   under it, to lift it a little; phones and computers alike. */
+.lp-evr-cov::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-bottom: 0;
+  border-radius: 13px 13px 0 0;
+  pointer-events: none;
 }

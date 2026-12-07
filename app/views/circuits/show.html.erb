@@ -22,7 +22,7 @@
         <%= link_to t("lists.circuits.title"), circuits_path(locale: url_locale), class: "hover:text-ink" %>
         <% if @circuit.featured %> · <span class="text-accent"><%= t("lists.circuits.featured") %></span><% end %>
       </p>
-      <h1 class="mt-1 flex items-center gap-2 font-display text-3xl font-semibold text-ink">
+      <h1 class="mt-1 flex items-center gap-2 font-display text-3xl font-semibold text-ink" data-controller="fit-line">
         <%= icon("trophy", class: "text-muted text-2xl") %><%= @circuit.name %>
       </h1>
     </div>
@@ -171,7 +171,7 @@
 </div>
 
 <%# A standings name loads that player's side panel here (circuits/player). %>
-<%= turbo_frame_tag "circuit_player" %>
+<%= turbo_frame_tag "circuit_player", data: { controller: "circuit-panel", action: "keydown.esc@window->circuit-panel#close" } %>
 
 <%# Upcoming / Past swap inside this frame, so the page stays where it is scrolled; other links leave the frame. %>
 <%= turbo_frame_tag "circuit_events", target: "_top", class: "contents" do %>

@@ -4,9 +4,9 @@
 <% user = player.user %>
 <% visible = ranking_visible?(user) %>
 <%= turbo_frame_tag "circuit_player" do %>
-  <div class="cp-veil" data-controller="modal-close" data-action="click->modal-close#close"></div>
-  <aside class="cp-panel" data-circuit-player data-controller="modal-close" data-action="keydown.esc@window->modal-close#close">
-    <button type="button" class="cp-x" aria-label="<%= t("lists.circuits.player.close") %>" data-action="modal-close#close">&times;</button>
+  <div class="cp-veil" data-action="click->circuit-panel#close"></div>
+  <aside class="cp-panel" data-circuit-player>
+    <button type="button" class="cp-x" aria-label="<%= t("lists.circuits.player.close") %>" data-action="circuit-panel#close">&times;</button>
     <div class="cp-top"<% if user&.banner&.attached? %> style="background-image: url('<%= url_for(user.banner.variant(:card)) %>')"<% end %>></div>
     <div class="cp-id">
       <% if user&.avatar&.attached? %>
@@ -29,13 +29,11 @@
     <p class="cp-cap"><%= t("lists.circuits.player.heading", circuit: @circuit.name) %> · <%= best ? t("lists.circuits.player.best", count: best) : t("lists.circuits.player.all_count") %></p>
     <div class="cp-list">
       <% @results.each do |result| %>
-        <div class="cp-ev <%= "cp-off" unless result.counts %>" data-player-event data-counts="<%= result.counts %>">
-          <%# The event's own banner, blurred, behind its row (owner, 2026-12-07). %>
-          <span class="cp-bg" aria-hidden="true" data-player-event-banner style="background-image: url('<%= ticket_banner(result.event) %>')"></span>
+        <%# The tier in its own colour (owner, 2026-12-07), from the players the event had; also a bar on the row. %>
+        <% tone = circuit_event_tier(@circuit.rules, result.field)&.dig(:tone) %>
+        <div class="cp-ev <%= "cp-off" unless result.counts %>" data-player-event data-counts="<%= result.counts %>" data-tone="<%= tone %>">
           <span class="min-w-0">
             <%= link_to result.event.name, ticket_href(result.event), class: "cp-n hover:underline", data: { turbo_frame: "_top" } %>
-            <%# The tier in its own colour (owner, 2026-12-07), from the players the event had. %>
-            <% tone = circuit_event_tier(@circuit.rules, result.field)&.dig(:tone) %>
             <% tier = (tag.span(result.tier, class: "cp-tier", data: { tone: tone, player_tier: true }) if result.tier.present?) %>
             <span class="cp-m"><%= safe_join([(event_date(result.event, "%d %b %Y") if result.event.start_time), tier, t("lists.circuits.player.result", position: result.position, count: result.field)].compact, " · ") %></span>
           </span>
