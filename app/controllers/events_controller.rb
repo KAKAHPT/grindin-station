@@ -9,7 +9,7 @@ class EventsController < ApplicationController
   skip_before_action :require_authentication
 
   VIEWS = %w[grid list].freeze
-  FEATURED_LIMIT = 6
+  FEATURED_LIMIT = 10
   NEXT_UP = 4
   KINDS = %w[tournaments leagues].freeze
 
