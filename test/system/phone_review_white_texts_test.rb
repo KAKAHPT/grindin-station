@@ -49,6 +49,14 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
                  page.evaluate_script(FIELD_SIZE)
   end
 
+  test "an event banner's date and players line is white" do
+    event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
+                                    state: :registration_open)
+    visit play_event_path(event.slug)
+
+    assert_equal WHITE, colour_of(".evhead-line")
+  end
+
   test "the You box's titles and help line are white" do
     event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                     state: :registration_open)

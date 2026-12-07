@@ -8860,3 +8860,8 @@ form[data-filter-bar] [data-filter-count] {
     color: #fff;
   }
 }
+
+/* Event banners (event page, organizer's event pages): the date / players / format line in white (owner, 2026-12-07). */
+.evhead .evhead-line {
+  color: #fff;
+}
