@@ -8702,3 +8702,20 @@ body:has(.fr-wrap) {
   .cp-panel,
   .cp-veil { animation: none; }
 }
+
+/* Organizer header on a phone (owner, 2026-12-07): the name goes under the logo on one line, the @handle sits right
+   beside the logo, and the description is plain white. */
+@media (max-width: 639.98px) {
+  [data-organizer-header] .circuit-hero-in { position: relative; }
+  [data-organizer-header] .org-ph-row > .min-w-0 { flex-basis: 100%; margin-top: -4px; }
+  [data-organizer-header] .org-ph-banner + .circuit-hero-in .org-ph-row > .min-w-0 { padding-top: 0; }
+  [data-organizer-header] .org-ph-row h1 {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  [data-organizer-header] [data-organizer-player] { position: absolute; top: 31px; left: 92px; }
+  [data-organizer-header] .org-ph-banner + .circuit-hero-in [data-organizer-player] { top: 12px; left: 104px; }
+  [data-organizer-header] [data-organizer-description] { color: #fff; }
+}
