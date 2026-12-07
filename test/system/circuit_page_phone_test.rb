@@ -4,6 +4,7 @@ require "application_system_test_case"
 
 # Owner, 2026-12-07: on a phone a circuit's name stays on one line (the font shrinks to fit), the title bands of its
 # boxes are darker, the big figures in "Circuit info" are near black, and the part under them is a little darker.
+# The colours apply on computers too (owner, same day).
 class CircuitPagePhoneTest < ApplicationSystemTestCase
   setup do
     @circuit = circuits(:standard_circuit)
@@ -37,5 +38,14 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
     assert_equal "rgb(32, 35, 40)", look["standings"]
     assert_equal "rgb(22, 24, 27)", look["stats"]
     assert_equal "rgb(71, 77, 85)", look["info"]
+  end
+
+  test "on a computer the info box has the same darker colours" do
+    visit circuit_path(@circuit)
+    assert_selector "[data-circuit-points] .cx-stats"
+    bg = ->(sel) { page.evaluate_script("getComputedStyle(document.querySelector('#{sel}')).backgroundColor") }
+    assert_equal "rgb(32, 35, 40)", bg.call("[data-circuit-points] > .card-title")
+    assert_equal "rgb(22, 24, 27)", bg.call("[data-circuit-points] .cx-stats")
+    assert_equal "rgb(71, 77, 85)", bg.call("[data-circuit-points]")
   end
 end
