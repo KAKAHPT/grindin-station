@@ -8752,3 +8752,16 @@ body:has(.fr-wrap) {
 @media (max-width: 539px) {
   .lp-evl-mine .lp-evr-stub > .lp-evr-act { padding-inline: 0; }
 }
+
+/* Event tickets (owner, 2026-12-07, option B): a very thin grey line round the banner part, top and sides, none
+   under it, to lift it a little; phones and computers alike. */
+.lp-evr-cov::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-bottom: 0;
+  border-radius: 13px 13px 0 0;
+  pointer-events: none;
+}
