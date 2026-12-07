@@ -108,6 +108,8 @@
           <span class="cx-ev-c"><%= @enrolled.fetch(event.id, 0) %><% if max.finite? && max.positive? %> / <%= max %><% end %></span>
         <% end %>
       <% end %>
+      <%# Fewer than five: each event keeps one row and the rest of the box says there are no more (owner, 2026-12-07). %>
+      <% if next_events.size < 5 %><p class="cx-ev-none" data-no-more-events><%= t("lists.circuits.info.no_more_events") %></p><% end %>
     </section>
   <% end %>
 </div>

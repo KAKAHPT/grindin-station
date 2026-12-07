@@ -21,7 +21,6 @@ class OrganizerPagePhoneTest < ActionDispatch::IntegrationTest
     assert_select "[data-organizer-stats] [data-stat=events]", text: /1\s*Events/
     assert_select "[data-organizer-stats] [data-stat=followers]", text: /0\s*Followers/
     assert_select "[data-organizer-stats] [data-stat=circuits]", text: /0\s*Circuits/
-    assert_select "[data-organizer-followers]", text: "0 followers"
     assert_select "[data-organizer-header]", text: /following/, count: 0
   end
 

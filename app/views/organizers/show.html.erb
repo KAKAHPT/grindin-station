@@ -35,11 +35,12 @@
           <% end %>
         </div>
         <p class="text-[13px] text-muted" data-organizer-count>
-          <% if @organizer.location.present? %><span data-organizer-location><%= icon("map-pin", class: "me-1") %><%= @organizer.location %></span><span class="org-ph-off"> · </span><% end %>
-          <span class="org-ph-off"><%= t("organizers.events_count", count: @events_count) %></span>
+          <% if @organizer.location.present? %><span data-organizer-location><%= icon("map-pin", class: "me-1") %><%= @organizer.location %></span><span class="org-count-off"> · </span><% end %>
+          <span class="org-count-off"><%= t("organizers.events_count", count: @events_count) %></span>
         </p>
       </div>
-      <%# Phones: the three figures of an organizer. Organizers follow nobody, so there is no "following". %>
+      <%# The three figures of an organizer: a row under the name on phones, a glass panel in the banner's bottom right
+          corner on larger screens (Follow goes to the top right). Organizers follow nobody: no "following". %>
       <% followers = @user.followers.count %>
       <dl class="org-stats" data-organizer-stats>
         <% { events: @events_count, followers: followers, circuits: @circuits.size }.each do |key, figure| %>
@@ -47,14 +48,11 @@
         <% end %>
       </dl>
       <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto" data-organizer-actions>
-        <div class="flex flex-col items-end gap-1">
-          <%= render "shared/follow_button", user: @user, counts: false %>
-          <p class="org-ph-off text-[11.5px] text-muted whitespace-nowrap" data-organizer-followers><%= t("follows.followers_count", count: followers) %></p>
-        </div>
+        <%= render "shared/follow_button", user: @user, counts: false %>
       </div>
     </div>
     <% if @organizer.description.present? %>
-      <p class="mt-3 max-w-2xl text-[13.5px] text-ink/85" data-organizer-description><%= simple_format(@organizer.description, {}, wrapper_tag: "span") %></p>
+      <p class="org-desc mt-3 max-w-2xl text-[13.5px] text-ink/85" data-organizer-description><%= simple_format(@organizer.description, {}, wrapper_tag: "span") %></p>
     <% end %>
     <% if @organizer.link_list.any? %>
       <div class="mt-3 flex flex-wrap gap-2" data-organizer-links>
