@@ -8763,3 +8763,72 @@ body:has(.fr-wrap) {
   border-radius: 13px 13px 0 0;
   pointer-events: none;
 }
+
+/* Second phone review (owner, 2026-12-07): no grey letters on grey boxes. */
+
+/* Every form in the site's field look (event and league settings, results, circuits, account, sign in): labels, the
+   REQUIRED tag, section titles and help lines are white. The fields keep their own colours. */
+.field > label,
+.field > label > span,
+.form-help,
+.form-section {
+  color: #fff;
+}
+
+/* Dates and times sit in the middle of their box like the other fields (Safari on a phone put them at the top). */
+input[type="datetime-local"].field-input,
+input[type="date"].field-input,
+input[type="time"].field-input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+}
+
+input.field-input::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: left;
+}
+
+/* Judge Center: the off note, the section titles and the empty lines in white. */
+[data-judge-center] .text-muted {
+  color: #fff;
+}
+
+/* Events, featured boxes: the date and place under the name in white. */
+[data-featured-strip] .lp-feat-mini .text-muted {
+  color: #fff;
+}
+
+/* Filter bars and the Grid · List switch: the search text, Filters, the switch's other side and the count in white. */
+:not([data-standings-search]) > form[data-filter-bar] > label,
+:not([data-standings-search]) > form[data-filter-bar] > label input::placeholder,
+[data-profile-tools] .field-input::placeholder,
+form[data-filter-bar] .seg a,
+[data-profile-tools] .seg button,
+[data-view-switch].seg a,
+form[data-filter-fold] .filter-fold-btn,
+form[data-filter-bar] [data-filter-count] {
+  color: #fff;
+}
+
+/* The event's You box (registration, check-in, decklist): the grey lines and titles in white (as strong as the
+   box's own grey rule, which won over the phone's white one). */
+.card.card-soft[data-you] .text-muted {
+  color: #fff;
+}
+
+/* A player's path, round by round: table, seat, With: and the seat numbers in white, on the grey and green boxes. */
+.path-step .text-muted {
+  color: #fff;
+}
+
+/* Phones: a field's text at 16 px, so Safari no longer zooms the page in when a search or form field is tapped; only
+   the keyboard comes up and the page stays where it was. */
+@media (max-width: 639.98px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
