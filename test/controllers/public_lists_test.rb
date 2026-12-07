@@ -92,7 +92,7 @@ class PublicListsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "[data-circuit-standings] tbody tr", 2
     assert_select "[data-circuit-standings] tbody tr:first-child td", text: "12"
-    assert_select "[data-circuit-standings] tbody tr:first-child td", text: players(:player_two).name
+    assert_select "[data-circuit-standings] tbody tr:first-child td a", text: players(:player_two).name
   end
   test "the events list ends with the full site footer of the landing" do
     get events_path

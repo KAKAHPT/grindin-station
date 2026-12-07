@@ -1920,21 +1920,6 @@
     display: none;
   }
 
-  /* Circuit cards (/circuits, organizer page): a wide rectangle, the banner filling it, the text at the bottom. */
-  .circuit-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: 12.5rem;
-  }
-
-  .circuit-card.org-card-banner::before {
-    /* Like the circuit page hero: dark on the left, where the name and lines sit, and towards the bottom. */
-    background:
-      linear-gradient(90deg, rgb(17 19 21 / 0.9) 0%, rgb(17 19 21 / 0.72) 40%, rgb(17 19 21 / 0.25) 72%, rgb(17 19 21 / 0) 95%),
-      linear-gradient(180deg, rgb(17 19 21 / 0.1) 0%, rgb(17 19 21 / 0.45) 50%, rgb(17 19 21 / 0.9) 100%);
-  }
-
   /* Circuit page hero: a tall banner with the text at the bottom over a vertical shade. */
   .circuit-hero {
     position: relative;
@@ -5034,7 +5019,120 @@
   --color-surface-raised: #49505a;
   --color-line: #545c66;
   --color-line-strong: #5f6771;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  background-color: var(--color-surface);
   box-shadow: 0 16px 34px -16px rgb(0 0 0 / 0.95);
+}
+
+/* The card's parts (owner's option 4 of four, 2026-12-07): the banner as a cover that fades into the card, the
+   name over the cover's edge, then a band of three numbers (events, players, season). */
+.cc-cov {
+  position: relative;
+  height: 140px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #565e69, #3f454d);
+}
+
+.cc-ban {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.6s ease;
+}
+
+.circuit-card:hover .cc-ban {
+  transform: scale(1.05);
+}
+
+.cc-cov::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #3f454d, rgb(63 69 77 / 0.35) 55%, rgb(0 0 0 / 0.05));
+}
+
+.cc-feat {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgb(17 19 21 / 0.78);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f2c94c;
+}
+
+.cc-hd {
+  position: relative;
+  margin-top: -34px;
+  padding: 0 16px 12px;
+}
+
+.cc-name {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cc-org {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: #a8b0b9;
+}
+
+.cc-band {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: auto;
+  background: var(--color-surface-raised);
+  border-top: 1px solid var(--color-line);
+}
+
+.cc-band > div {
+  padding: 10px 0 11px;
+  text-align: center;
+}
+
+.cc-band > div + div {
+  border-left: 1px solid var(--color-line);
+}
+
+.cc-band b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-ink);
+}
+
+.cc-band span {
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a8b0b9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-ban {
+    transition: none;
+  }
 }
 
 /* Pairing tables (events and leagues): a lighter card whose edge is the same dark as its "Table N" band, so the
@@ -7593,3 +7691,134 @@ body:has(.fr-wrap) {
   box-shadow: 0 0 0 1000px #5a6068 inset;
   caret-color: var(--color-ink);
 }
+
+/* Circuit standings: a player's side panel (circuits/player), sliding in from the right over the page. */
+.cp-veil { position: fixed; inset: 0; z-index: 70; background: rgb(17 19 21 / .6); animation: cp-fade .2s ease; }
+.cp-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 71; width: min(400px, 100vw); display: flex; flex-direction: column;
+  overflow: hidden; background: #2f343a; border-left: 1px solid #6b737d; box-shadow: -18px 0 30px -12px rgb(0 0 0 / .8); color: #eef0f2;
+  animation: cp-slide .28s ease; }
+.cp-x { position: absolute; z-index: 3; top: 10px; right: 12px; width: 30px; height: 30px; border-radius: 999px; background: rgb(17 19 21 / .65);
+  color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+.cp-top { position: relative; flex: none; height: 120px; background: linear-gradient(135deg, #4a515b, #2a2e34) center / cover; }
+.cp-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(47 52 58 / .1), #2a2e34); }
+.cp-id { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 12px; margin-top: -40px; padding: 0 16px 12px; background: linear-gradient(to bottom, transparent 40px, #2a2e34 40px); }
+.cp-id b { font: 700 19px var(--font-display); }
+.cp-id span { font-size: 12px; color: #c3c9d0; }
+.cp-av { flex: none; width: 68px; height: 68px; border-radius: 999px; object-fit: cover; border: 2px solid #eef0f2; }
+.cp-av-none { display: inline-flex; align-items: center; justify-content: center; background: #49505a; font: 700 20px var(--font-display); color: #c3c9d0; }
+.cp-stats { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); background: #606872; border-block: 1px solid #7a838e; }
+.cp-stats div { padding: 9px 0 10px; text-align: center; }
+.cp-stats div + div { border-left: 1px solid #7a838e; }
+.cp-stats b { display: block; font: 800 21px/1.1 var(--font-display); text-shadow: 0 1px 3px rgb(0 0 0 / .5); }
+.cp-stats span { font: 700 9.5px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #e3e6ea; }
+.cp-cap { flex: none; padding: 12px 16px 6px; font: 600 10.5px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #aab2bb; }
+.cp-list { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8a939e transparent; }
+.cp-ev { display: grid; grid-template-columns: minmax(0, 1fr) auto 70px; align-items: center; gap: 10px; padding: 9px 16px; border-top: 1px solid rgb(255 255 255 / .08); }
+.cp-n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13.5px var(--font-display); }
+.cp-m { display: block; font-size: 11.5px; color: #aab2bb; }
+.cp-p { text-align: right; font: 700 14px var(--font-display); }
+.cp-off .cp-n, .cp-off .cp-p { color: #aab2bb; }
+.cp-off .cp-p { text-decoration: line-through; }
+.cp-tag { padding: 2px 8px; border-radius: 999px; font: 700 9.5px var(--font-display); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.cp-in { background: #eef0f2; color: #1f2328; }
+.cp-out { border: 1px solid #7a838e; color: #aab2bb; }
+.cp-foot { flex: none; padding: 12px 16px; border-top: 1px solid #5a626c; background: #353b43; }
+.cp-btn { display: flex; align-items: center; justify-content: center; height: 34px; border-radius: 6px; background: #717985; color: #fff;
+  font: 600 12.5px var(--font-display); box-shadow: 0 2px 6px rgb(0 0 0 / .28); }
+.cp-btn:hover { background: #7f8894; }
+@keyframes cp-slide { from { transform: translateX(100%); } }
+@keyframes cp-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cp-panel, .cp-veil { animation: none; } }
+
+/* Circuit page (circuits/show): the banner fading into the page with the name in a glass box and the tiers as a
+   deck; under it Circuit info and Next events beside the standings, each box with a thin grey line for depth. */
+.cx-hero { position: relative; overflow: hidden; min-height: 25rem; border-radius: 14px 14px 0 0;
+  background: linear-gradient(135deg, #4a515b, #2a2e34) center / cover; }
+.cx-hero::before { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgb(37 41 46 / 0) 30%, rgb(37 41 46 / .45) 58%, rgb(37 41 46 / .85) 82%, var(--color-canvas, #25292e)); }
+.cx-hero-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; padding: 20px; }
+.cx-name { justify-self: start; max-width: 560px; padding: 14px 20px; border-radius: 14px; background: rgb(24 27 31 / .72);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / .12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 14px 30px -14px rgb(0 0 0 / .9); }
+.cx-cap { font: 600 11px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / .9); }
+.cx-zone { position: relative; width: 400px; height: 316px; }
+.cx-zone .tier-card { position: absolute; left: 0; bottom: 0; width: 350px; padding: 20px 24px; background-color: rgb(24 27 31 / .78);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: transform .7s cubic-bezier(.3, .7, .2, 1), filter .7s, opacity .7s; }
+.cx-zone .tier-card-name { font-size: 19px; }
+.cx-zone .tier-card-range { font-size: 14px; }
+.cx-zone .tier-card-rows { margin-top: 14px; }
+.cx-zone .tier-card-rows > div { padding: 11px 0; }
+.cx-zone .tier-card-rows dt { font-size: 15px; }
+.cx-zone .tier-card-rows dd { font-size: 18px; }
+.cx-zone .tier-card[data-pos="0"] { z-index: 4; }
+.cx-zone .tier-card[data-pos="1"] { z-index: 3; transform: translate(24px, -20px) scale(.95); filter: brightness(.62); }
+.cx-zone .tier-card[data-pos="2"] { z-index: 2; transform: translate(48px, -40px) scale(.9); filter: brightness(.4); }
+.cx-zone .tier-card:not([data-pos="0"], [data-pos="1"], [data-pos="2"]) { z-index: 1; transform: translate(48px, -40px) scale(.9); filter: brightness(.4); opacity: 0; }
+.cx-zone .tier-card.fly { transform: translate(-70px, 30px) rotate(-7deg) scale(1.02); opacity: 0; }
+
+.cx-row { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.cx-left { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.cx-box { margin: 0; overflow: hidden; border: 1px solid #6b737d; border-radius: 12px; background: #464b51; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .75); }
+.cx-box > .card-title { padding: 12px 16px 10px; text-align: left; background: #353b43; border-bottom: 1px solid #5a626c; }
+.cx-info { background: #606872; }
+.cx-meta { padding: 12px 16px 10px; background: linear-gradient(180deg, #2a2e34, #3a4047); font-size: 13px; color: #c9cfd6; }
+.cx-meta [data-circuit-description] { max-height: 102px; margin-bottom: 8px; padding-right: 6px; font-size: 13.5px; line-height: 1.45; color: #fff; }
+.cx-meta a { color: #fff; font-weight: 600; }
+.cx-scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8a939e transparent; }
+.cx-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-block: 1px solid #7a838e; }
+.cx-stats > div { padding: 8px 6px; text-align: center; }
+.cx-stats > div + div { border-left: 1px solid #7a838e; }
+.cx-stats b { display: block; font: 700 24px/1.1 var(--font-display); color: #fff; text-shadow: 0 2px 6px rgb(0 0 0 / .55), 0 0 14px rgb(255 255 255 / .12); }
+.cx-stats span { font: 700 9.5px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #dfe3e8; }
+.cx-next { margin: 10px 16px 0; font-size: 13px; color: #e3e7eb; }
+.cx-next a { color: #fff; font-weight: 600; }
+.cx-sub { margin: 10px 16px 0; padding-top: 10px; border-top: 1px solid #7a838e; font: 600 11px var(--font-display); letter-spacing: .12em;
+  text-transform: uppercase; color: #dfe3e8; }
+.cx-rules { max-height: 186px; padding: 8px 16px 12px; }
+.cx-rules li { position: relative; padding: 3px 0 3px 14px; font-size: 13px; color: #fff; }
+.cx-rules li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 5px; height: 5px; border-radius: 999px; background: #dfe3e8; }
+.cx-rules p[data-circuit-ties] { margin: 8px 0 0; max-width: none; text-align: left; font-size: 12px; line-height: 1.45; color: #e3e7eb; }
+.cx-rules p b { color: #fff; }
+.cx-nextbox { flex: 1; display: flex; flex-direction: column; }
+.cx-ev { position: relative; isolation: isolate; overflow: hidden; flex: 1; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px;
+  align-items: center; padding: 5px 16px; }
+.cx-ev + .cx-ev { border-top: 1px solid rgb(255 255 255 / .08); }
+.cx-ev:hover { background: rgb(255 255 255 / .09); }
+.cx-ev::before { content: ""; position: absolute; z-index: -1; inset: 0 38% 0 0; background: var(--art) center / cover; opacity: .75;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / .75) 30%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / .75) 30%, transparent 100%); transition: opacity .3s; }
+.cx-ev:hover::before { opacity: 1; }
+.cx-ev-d { padding: 4px; border-radius: 8px; text-align: center; background: rgb(24 27 31 / .82); box-shadow: 0 2px 8px rgb(0 0 0 / .5); }
+.cx-ev-d b { display: block; font: 700 12px/1.15 var(--font-display); color: #fff; }
+.cx-ev-d i { display: block; font: 700 9.5px/1.15 var(--font-display); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: #c3c9d0; }
+.cx-ev-n, .cx-ev-m { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 3px rgb(0 0 0 / .75); }
+.cx-ev-n { font: 600 13.5px var(--font-display); color: #fff; }
+.cx-ev-m { font-size: 12px; color: #c9cfd6; }
+.cx-ev-c { font: 700 12px var(--font-display); color: #fff; white-space: nowrap; }
+@media (max-width: 767px) {
+  .cx-hero { min-height: 0; }
+  .cx-hero-in { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px; }
+  .cx-name { max-width: none; justify-self: stretch; }
+  .cx-zone { width: 100%; height: 238px; }
+  .cx-zone .tier-card { width: calc(100% - 44px); padding: 14px 16px; }
+  .cx-zone .tier-card-name { font-size: 16px; }
+  .cx-zone .tier-card-rows { margin-top: 8px; }
+  .cx-zone .tier-card-rows > div { padding: 7px 0; }
+  .cx-zone .tier-card-rows dt { font-size: 13.5px; }
+  .cx-zone .tier-card-rows dd { font-size: 15.5px; }
+  .cx-row { grid-template-columns: minmax(0, 1fr); }
+  .cx-left { display: contents; }
+  .cx-info { order: 1; }
+  .cx-row .circuit-standings { order: 2; }
+  .cx-nextbox { order: 3; }
+  .cx-ev { padding-block: 9px; }
+}
+@media (prefers-reduced-motion: reduce) { .cx-zone .tier-card { transition: none; } }
+
+/* A circuit without a banner: the automatic one (AutoBannerHelper) on its card and behind its page's hero. */
+.cc-cov { container-type: inline-size; }
+.cc-cov .lp-evr-auto ~ .cc-feat { left: auto; right: 12px; }
+.cx-hero > .lp-evr-auto { z-index: 0; background: transparent; }
+.cx-hero > .lp-evr-auto .lp-evr-auto-art img { filter: blur(2px) saturate(.9) brightness(.75); }
+.cx-hero::before { z-index: 1; }
+.cx-hero-in { z-index: 2; }

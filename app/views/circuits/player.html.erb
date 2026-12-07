@@ -1,0 +1,49 @@
+<%# The standings' side panel (owner's "Profile" look): banner and picture, three big numbers, then the player's
+    events in the circuit with the points each paid, marked Counts / Not counted, and the way to their profile. %>
+<% player = @standing.player %>
+<% user = player.user %>
+<% visible = ranking_visible?(user) %>
+<%= turbo_frame_tag "circuit_player" do %>
+  <div class="cp-veil" data-controller="modal-close" data-action="click->modal-close#close"></div>
+  <aside class="cp-panel" data-circuit-player data-controller="modal-close" data-action="keydown.esc@window->modal-close#close">
+    <button type="button" class="cp-x" aria-label="<%= t("lists.circuits.player.close") %>" data-action="modal-close#close">&times;</button>
+    <div class="cp-top"<% if user&.banner&.attached? %> style="background-image: url('<%= url_for(user.banner.variant(:card)) %>')"<% end %>></div>
+    <div class="cp-id">
+      <% if user&.avatar&.attached? %>
+        <%= image_tag url_for(user.avatar.variant(:profile)), alt: "", width: 68, height: 68, class: "cp-av", data: { player_avatar: true } %>
+      <% else %>
+        <span aria-hidden="true" class="cp-av cp-av-none"><%= ranking_initials(player.name) %></span>
+      <% end %>
+      <div class="min-w-0">
+        <b class="block truncate" data-player-name><%= player.name %></b>
+        <% meta = [("@#{user.handle}" if visible), (country_name(user.country) if user&.country.present?)].compact %>
+        <% if meta.any? %><span class="block truncate"><%= meta.join(" · ") %></span><% end %>
+      </div>
+    </div>
+    <div class="cp-stats">
+      <div><b data-player-points><%= number_with_precision(@standing.points, precision: 2, strip_insignificant_zeros: true) %></b><span><%= t("lists.columns.points") %></span></div>
+      <div><b data-player-place>#<%= @place %></b><span><%= t("lists.circuits.player.place") %></span></div>
+      <div><b><%= @results.size %></b><span><%= t("lists.columns.events") %></span></div>
+    </div>
+    <% best = @circuit.rules.best_results %>
+    <p class="cp-cap"><%= t("lists.circuits.player.heading", circuit: @circuit.name) %> · <%= best ? t("lists.circuits.player.best", count: best) : t("lists.circuits.player.all_count") %></p>
+    <div class="cp-list">
+      <% @results.each do |result| %>
+        <div class="cp-ev <%= "cp-off" unless result.counts %>" data-player-event data-counts="<%= result.counts %>">
+          <span class="min-w-0">
+            <%= link_to result.event.name, ticket_href(result.event), class: "cp-n hover:underline", data: { turbo_frame: "_top" } %>
+            <span class="cp-m"><%= [(event_date(result.event, "%d %b %Y") if result.event.start_time), result.tier.presence, t("lists.circuits.player.result", position: result.position, count: result.field)].compact.join(" · ") %></span>
+          </span>
+          <span class="cp-tag <%= result.counts ? "cp-in" : "cp-out" %>"><%= t(result.counts ? "lists.circuits.player.counts" : "lists.circuits.player.not_counted") %></span>
+          <span class="cp-p"><%= number_with_precision(result.points, precision: 2, strip_insignificant_zeros: true) %> pts</span>
+        </div>
+      <% end %>
+    </div>
+    <% if visible %>
+      <div class="cp-foot">
+        <%= link_to t("lists.circuits.player.view_profile"), profile_path(user.handle, locale: params[:locale]),
+                    class: "cp-btn", data: { player_profile: true, turbo_frame: "_top" } %>
+      </div>
+    <% end %>
+  </aside>
+<% end %>

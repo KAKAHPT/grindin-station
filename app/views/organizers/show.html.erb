@@ -65,8 +65,9 @@
     <h2 class="mb-3 font-display text-[17px] font-semibold text-ink"><%= t("lists.circuits.title") %></h2>
     <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
       <% @circuits.each do |circuit| %>
-        <% leagues_count = @league_counts.fetch(circuit.id, 0) %>
-        <%= render "circuits/card", circuit: circuit, leagues_count: leagues_count, events_count: @tournament_counts.fetch(circuit.id, 0) + leagues_count %>
+        <% events_count = @tournament_counts.fetch(circuit.id, 0) + @league_counts.fetch(circuit.id, 0) %>
+        <%= render "circuits/card", circuit: circuit, events_count: events_count,
+                                  players_count: @card_figures[:players].fetch(circuit.id, 0), season: @card_figures[:seasons][circuit.id] %>
       <% end %>
     </div>
   </section>

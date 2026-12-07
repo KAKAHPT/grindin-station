@@ -19,7 +19,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_response :success
     assert_includes response.body, "Open One"
     assert_not_includes response.body, "Draft One"
-    assert_select "[data-circuit-events]", text: /\b1 event\b/
+    assert_select "[data-circuit-events] [data-stat=events]", text: /\A\s*1\s*Event\s*\z/
   end
 
   test "the page shows the circuit's points rules, the ties note, one place per player and events played / counted" do
@@ -30,15 +30,59 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get circuit_path(@circuit)
 
-    assert_select "[data-circuit-rules] [data-circuit-tier-card]", 3
-    assert_select "[data-circuit-rules] [data-circuit-tier-card][data-tone=gold]", text: /40 or more players/
+    assert_select "[data-circuit-hero] [data-circuit-deck] [data-circuit-tier-card]", 3
+    assert_select "[data-circuit-deck] [data-circuit-tier-card][data-tone=gold]", text: /40 or more players/
     assert_equal(["1st1000 pts", "2nd–4th200 pts", "Rest of the top cut80 pts"],
                  css_select("[data-circuit-tier-card][data-tone=gold] dl div").map { |row| row.text.squish })
-    assert_select "[data-circuit-points] + turbo-frame > [data-circuit-standings]", 1, "points come before standings"
+    assert_select ".cx-row > .cx-left > [data-circuit-points]", 1
+    assert_select ".cx-row > turbo-frame > [data-circuit-standings]", 1, "the info sits beside the standings"
     assert_select "[data-circuit-rules] [data-circuit-ties]", text: /seat 4.*fixed draw/m
     assert_equal(%w[1 2], css_select("[data-circuit-standings] tbody tr td:first-child").map { |cell| cell.text.strip })
-    assert_select "[data-circuit-standings] tbody tr:first-child td", text: players(:player_two).name
+    assert_select "[data-circuit-standings] tbody tr:first-child td a.truncate", text: players(:player_two).name
     assert_select "[data-circuit-standings] tbody td", text: "4 (3 count)"
+  end
+
+  test "a standings row shows the player's profile picture, or the initials without one" do
+    users(:player_one).avatar.attach(io: file_fixture("cover1.jpg").open, filename: "a.jpg", content_type: "image/jpeg")
+    @circuit.circuit_standings.create!(player: players(:player_one), points: 9, best_result: 9, events_count: 1,
+                                       events_counted: 1, tiebreak: [1])
+    @circuit.circuit_standings.create!(player: players(:player_two), points: 5, best_result: 5, events_count: 1,
+                                       events_counted: 1, tiebreak: [2])
+
+    get circuit_path(@circuit)
+
+    assert_select "[data-circuit-standings] tbody tr:nth-child(1) img[data-standings-avatar]", 1
+    assert_select "[data-circuit-standings] tbody tr:nth-child(2) img[data-standings-avatar]", 0
+    assert_select "[data-circuit-standings] tbody tr:nth-child(2) [data-standings-initials]",
+                  text: players(:player_two).name.split.first(2).pluck(0).join.upcase
+  end
+
+  test "the info box has the description and the organizer, and the next events box lists the open events" do
+    @circuit.update!(description: "A season of stages.")
+
+    get circuit_path(@circuit)
+
+    assert_select "[data-circuit-points] .card-title", text: "Circuit info"
+    assert_select "[data-circuit-points] [data-circuit-description]", text: "A season of stages."
+    assert_select "[data-circuit-points] [data-circuit-organizer]", text: /Organized by/
+    assert_select "[data-circuit-next-events] a[data-next-event]", 1
+    assert_select "[data-circuit-next-events] a[data-next-event=open-one][href=?]", play_event_path("open-one")
+  end
+
+  test "a circuit without a banner gets the automatic one on its card and on its page" do
+    get circuits_path
+    card = "a[data-circuit='#{@circuit.id}']"
+    assert_select "#{card} .cc-cov [data-auto-banner] .lp-evr-flaps", 1, "name in tiles on the card"
+
+    get circuit_path(@circuit)
+    assert_select "[data-circuit-hero] [data-auto-banner]", 1
+    assert_select "[data-circuit-hero] [data-auto-banner] .lp-evr-flaps", 0, "the page has the name in its own box"
+
+    @circuit.banner.attach(io: file_fixture("cover1.jpg").open, filename: "b.jpg", content_type: "image/jpeg")
+    get circuits_path
+    assert_select "a[data-circuit='#{@circuit.id}'] [data-auto-banner]", 0
+    get circuit_path(@circuit)
+    assert_select "[data-circuit-hero] [data-auto-banner]", 0
   end
 
   test "an event finished before its dates is listed under Past, not Upcoming" do
@@ -65,40 +109,61 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "turbo-frame#circuit_standings[target=_top] [data-circuit-standings]"
   end
 
-  test "standings stop at 16 with Show all; events switch between upcoming and past" do
+  test "standings stop at 20 with Show all; events switch between upcoming and past" do
     organizer = event_organizers(:standard_organizer)
     Tournament.create!(name: "Past One", event_organizer: organizer, circuit: @circuit, state: :finished,
                        start_time: 3.weeks.ago, end_time: 3.weeks.ago + 8.hours)
-    20.times do |i|
+    24.times do |i|
       player = Player.create!(key: "circuit-#{i}-#{SecureRandom.hex(3)}", guest_name: "Grinder #{i}")
       @circuit.circuit_standings.create!(player: player, points: 100 - i, events_count: 1)
     end
 
     get circuit_path(@circuit)
-    assert_select "[data-circuit-standings] tbody tr", 16
+    assert_select "[data-circuit-standings] tbody tr", 20
     assert_select "[data-circuit-standings] a[data-show-all][href=?]", circuit_path(@circuit, all: 1),
-                  text: "Show all 20"
-    assert_select "[data-circuit-players]", text: "20 players ranked"
+                  text: "Show all 24"
+    assert_select "[data-circuit-players]", text: /\A\s*24\s*Players ranked\s*\z/
     assert_select "[data-ticket-grid] [data-upcoming-event='open-one'] [data-ticket-tier][data-tone=bronze]",
                   text: "Bronze"
     assert_select "[data-ticket-grid] [data-upcoming-event='past-one']", 0
 
     get circuit_path(@circuit, all: 1, filter: "past")
-    assert_select "[data-circuit-standings] tbody tr", 20
+    assert_select "[data-circuit-standings] tbody tr", 24
     assert_select "[data-circuit-standings] a[data-show-top][data-turbo-frame=circuit_standings]"
     assert_select "[data-circuit-events-switch] a.seg-on", text: "Past"
     assert_select "[data-ticket-grid] [data-upcoming-event='past-one']"
     assert_select "[data-ticket-grid] [data-upcoming-event='open-one']", 0
     # The hero still names the next event (no Register button: the tickets below have it).
     assert_select "[data-circuit-next] a[href=?]", play_event_path("open-one")
-    assert_select "[data-circuit-events]", text: /\b2 events\b/
+    assert_select "[data-circuit-events] [data-stat=events]", text: /\A\s*2\s*Events\s*\z/
   end
 
   test "index counts only the open tournament" do
     get circuits_path
 
     assert_response :success
-    assert_select "[data-circuit=?] [data-circuit-events]", @circuit.id, text: /\b1 event\b/
+    assert_select "[data-circuit=?] [data-circuit-events]", @circuit.id, text: /\A\s*1\s*Event\s*\z/
+  end
+
+  test "an index card shows the events, the different players entered and the season" do
+    [players(:player_one), players(:player_two)].each do |player|
+      @open.event_participants.create!(player: player, accepted_terms: true)
+    end
+    @open.event_participants.create!(player: players(:player_three), accepted_terms: true, waitlisted: true,
+                                     waitlist_position: 1)
+    @draft.event_participants.create!(player: players(:player_four), accepted_terms: true)
+    second = Tournament.create!(name: "Open Two", event_organizer: @circuit.event_organizer, circuit: @circuit,
+                                state: :registration_open, start_time: 1.week.from_now, end_time: 2.weeks.from_now)
+    second.event_participants.create!(player: players(:player_one), accepted_terms: true)
+
+    get circuits_path
+
+    card = "[data-circuit='#{@circuit.id}']"
+    assert_select "#{card} [data-circuit-events] b", text: "2"
+    assert_select "#{card} [data-card-players] b", text: "2",
+                                                   message: "one person twice, waiting list and drafts left out"
+    assert_select "#{card} [data-card-players] span", text: "Players"
+    assert_select "#{card} [data-card-season] b", text: 1.week.from_now.year.to_s
   end
   test "index sorts featured first by default, by name or by organizer on request" do
     other_user = User.create!(name: "Aveiro Org", handle: "aveiro-org", password: "password123",

@@ -1961,6 +1961,14 @@ pt:
       one: "1 liga"
       other: "%{count} ligas"
     circuits:
+      card:
+        events:
+          one: "Evento"
+          other: "Eventos"
+        players:
+          one: "Jogador"
+          other: "Jogadores"
+        season: "Época"
       title: "Circuitos"
       lead: "Os circuitos somam os pontos que os jogadores ganham nos seus eventos."
       featured: "Em destaque"
@@ -1975,6 +1983,26 @@ pt:
       empty: "Ainda não há circuitos."
       standings: "Classificação"
       standings_empty: "Ainda sem classificação."
+      info:
+        title: "Informação do circuito"
+        next_events: "Próximos eventos"
+        tba: "A anunciar"
+        leagues:
+          one: "Liga"
+          other: "Ligas"
+        players_ranked:
+          one: "Jogador classificado"
+          other: "Jogadores classificados"
+      player:
+        heading: "Eventos em %{circuit}"
+        best: "contam os %{count} melhores"
+        all_count: "contam todos os resultados"
+        counts: "Conta"
+        not_counted: "Não conta"
+        result: "lugar %{position} de %{count}"
+        view_profile: "Ver perfil"
+        close: "Fechar"
+        place: "Lugar"
       events: "Eventos"
       events_empty: "Ainda não há eventos neste circuito."
       rules:
