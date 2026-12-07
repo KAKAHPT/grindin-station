@@ -8741,3 +8741,11 @@ body:has(.fr-wrap) {
   text-shadow: none;
 }
 [data-profile-follow] :is(a, button):hover { background: #fff; }
+
+/* /my-events on a phone (owner, 2026-12-07): the tiles are two to a row, too narrow for a lone button's 132 px plus
+   the foot's side padding, so "Manage event" spilled off to the right. The lone button never outgrows its foot and
+   these small tiles drop the inner side padding, so it sits in the middle. */
+.lp-evr-stub > .lp-evr-act > :only-child { min-width: min(132px, 100%); }
+@media (max-width: 539px) {
+  .lp-evl-mine .lp-evr-stub > .lp-evr-act { padding-inline: 0; }
+}
