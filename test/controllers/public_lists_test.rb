@@ -118,4 +118,13 @@ class PublicListsTest < ActionDispatch::IntegrationTest
     assert_select "footer[data-site-footer]", 1
     assert_select "footer", 1
   end
+
+  test "circuits open with the same short banner as events and my events, without the Upcoming and Past switch" do
+    get circuits_path
+
+    assert_response :success
+    assert_select "header.evb[data-list-header] h1", text: "Circuits"
+    assert_select "header.evb .evb-lead"
+    assert_select "header.evb [data-list-filter]", 0
+  end
 end
