@@ -8907,7 +8907,8 @@ form[data-filter-bar] [data-filter-count] {
   [data-organizer-header] .org-stats {
     width: calc(100% + 32px);
     margin-inline: -16px;
-    padding-inline: 16px;
+    /* The figures sit a little in from the card's sides (owner, 2026-12-07: "centre them a bit more"). */
+    padding-inline: 38px;
     border-top: 0;
   }
 
