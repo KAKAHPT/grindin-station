@@ -1,11 +1,11 @@
-<%# The featured strip on /events: small boxes in one wrapping row (cover thumbnail, name, date and city, state); on a
-    phone one box at a time in a row that swipes sideways and moves on by itself every 10 seconds (autoslide). On a
-    computer the boxes turn over one after the other every 3 seconds to their back (date and time, city, format and
-    structure, players registered, View event) and back again; a box under the mouse stays turned (feat_flip,
-    owner's option B of four, 2026-12-06). On a computer the boxes are one and a half times the phone's size (CSS, 2026-12-07).
+<%# The featured strip on /events. On a phone: small boxes (cover thumbnail, name, date and city, state), one at a
+    time in a row that swipes sideways and moves on by itself every 10 seconds (autoslide). On a computer (768 px and
+    up): a row of tilted boxes (feat_row, owner 2026-12-07): while they all fit they stand still, spaced out, and take
+    turns facing the visitor; when they no longer fit they pass slowly from right to left; a box under the mouse faces
+    the visitor. The row is turbo-permanent, so the filters and the search (morph refreshes) never rebuild it.
     Locals: events, enrolled (counts by event id). %>
 <% if events.any? %>
-  <section class="col-span-full mt-4" data-featured-strip data-controller="autoslide feat-flip" data-autoslide-interval-value="10000">
+  <section class="col-span-full mt-4" data-featured-strip data-controller="autoslide" data-autoslide-interval-value="10000">
     <%# The title in white, after its star (owner, 2026-12-05). %>
     <h2 class="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink">
       <%= section_icon(:featured, small: true) %><%= t("events.featured") %>
@@ -25,20 +25,34 @@
               <%= ticket_state_line(event, event.sold_out?(enrolled.fetch(event.id, 0))) %>
             </div>
           </div>
-          <%# The back, shown by feat_flip on a computer. %>
-          <div class="lp-feat-back" data-feat-back hidden inert>
-            <p class="truncate text-[12.5px] font-semibold text-ink">
-              <%= safe_join([event_date(event, t("play.events.time_format")), ticket_city(event)].compact, " · ") %>
-            </p>
-            <p class="truncate text-[11.5px] text-muted"><%= safe_join([play_label(event.play), *ticket_structure(event)].compact, " · ") %></p>
-            <p class="flex items-center justify-between gap-2 text-[11px] text-muted">
-              <%# The count in white and bold (owner, 2026-12-06). %>
-              <span class="inline-flex min-w-0 gap-1 truncate font-bold text-white" data-feat-count><%= ticket_enrolled(event, enrolled.fetch(event.id, 0)) %></span>
-              <%= link_to t("landing.upcoming.view"), ticket_href(event), class: "lp-feat-view" %>
-            </p>
-          </div>
         </article>
       <% end %>
+    </div>
+    <div id="featured-row" class="feat-row" data-feat-row data-turbo-permanent data-controller="feat-row">
+      <div class="feat-row-track" data-feat-track data-feat-row-target="track">
+        <% events.each do |event| %>
+          <%= link_to ticket_href(event), class: "feat-card", data: { feat_card: event.slug, feat_row_target: "card" } do %>
+            <span class="feat-card-art" data-feat-art aria-hidden="true" style="background-image: url('<%= ticket_banner(event) %>')"></span>
+            <span class="feat-card-chip"><%= t("events.featured") %></span>
+            <span class="feat-card-date">
+              <% if event.date_tba %>
+                <b><%= t("play.events.date_tba_short") %></b>
+              <% else %>
+                <b><%= l(event.start_time, format: "%-d") %></b><span><%= l(event.start_time, format: "%b %Y") %></span>
+              <% end %>
+            </span>
+            <span class="feat-card-body">
+              <%= ticket_state_line(event, event.sold_out?(enrolled.fetch(event.id, 0))) %>
+              <span class="feat-card-name"><%= event.name %></span>
+              <span class="feat-card-meta"><%= safe_join([ticket_city(event), play_label(event.play), *ticket_structure(event)].compact, " · ") %></span>
+              <span class="feat-card-foot">
+                <span class="feat-card-count" data-feat-count><%= ticket_enrolled(event, enrolled.fetch(event.id, 0)) %></span>
+                <span class="feat-card-view"><%= t("landing.upcoming.view") %></span>
+              </span>
+            </span>
+          <% end %>
+        <% end %>
+      </div>
     </div>
   </section>
 <% end %>

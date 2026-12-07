@@ -37,6 +37,7 @@ class FeaturedSlideTest < ApplicationSystemTestCase
     use_phone_viewport
     visit events_path
     assert_selector "[data-featured-strip] .lp-feat-mini", count: 3
+    assert_selector "[data-feat-row]", visible: :hidden # the computer's row of tilted boxes is not for phones
     assert_equal "10000", find("[data-featured-strip]")["data-autoslide-interval-value"]
 
     state = track_state
@@ -53,12 +54,6 @@ class FeaturedSlideTest < ApplicationSystemTestCase
            "it does not reach the last"
     advance
     assert wait_until { track_state["left"].zero? }, "it does not go back to the first after the last"
-  end
-
-  test "on a computer the featured events stay as they are" do
-    visit events_path
-    assert_selector "[data-featured-strip] .lp-feat-mini", count: 3
-    assert_equal "visible", track_state["overflow"]
   end
 
   private
