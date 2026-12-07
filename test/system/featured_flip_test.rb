@@ -65,6 +65,31 @@ class FeaturedFlipTest < ApplicationSystemTestCase
     assert_equal %w[back front], page.evaluate_script("window.__featTurns")
   end
 
+  # Owner, 2026-12-07: on a computer the boxes are one and a half times the size they were (260 px wide, a 56 px
+  # picture, 13 px name; twice was too big); on a phone they stay as they were.
+  test "on a computer the boxes are bigger, on a phone they keep their size" do
+    visit events_path
+    assert_equal({ "width" => 390, "picture" => 84, "name" => "18px" }, box_sizes)
+
+    use_phone_viewport(width: 390, height: 844)
+    visit events_path
+    assert_equal({ "picture" => 56, "name" => "13px" }, box_sizes.except("width"))
+  end
+
+  # Owner, 2026-12-07: a box turned to its back has a soft gold line around it, with a little glow; back on its
+  # front the line is grey again.
+  test "a turned box has a gold line around it, a box on its front does not" do
+    visit events_path
+    page.document.synchronize(5) { raise Capybara::ExpectationNotMet unless sides.count("back") == 1 }
+    sleep 0.8 # the line eases in
+
+    colours = page.evaluate_script("[...document.querySelectorAll('[data-featured-strip] .lp-feat-mini')]" \
+                                   ".map((box) => getComputedStyle(box).borderTopColor)")
+    turned = sides.index("back")
+    assert_equal "rgba(242, 201, 76, 0.55)", colours[turned]
+    assert_equal ["rgb(95, 103, 113)"], (colours - [colours[turned]]).uniq
+  end
+
   test "on a phone the boxes do not turn" do
     use_phone_viewport(width: 390, height: 844)
     visit events_path
@@ -73,6 +98,18 @@ class FeaturedFlipTest < ApplicationSystemTestCase
   end
 
   private
+
+  def box_sizes
+    assert_selector "[data-featured-strip] .lp-feat-mini"
+    page.evaluate_script(<<~JS)
+      (() => {
+        const box = document.querySelector("[data-featured-strip] .lp-feat-mini");
+        return { width: Math.round(box.getBoundingClientRect().width),
+                 picture: Math.round(box.querySelector("img").getBoundingClientRect().width),
+                 name: getComputedStyle(box.querySelector("h3")).fontSize };
+      })()
+    JS
+  end
 
   def sides
     page.evaluate_script("[...document.querySelectorAll('[data-featured-strip] .lp-feat-mini')]" \
