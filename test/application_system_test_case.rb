@@ -46,9 +46,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   end
 
   # No test may leave an uncaught JavaScript error in the browser console (reading the log also empties it, so the
-  # next test starts clean).
+  # next test starts clean). Turbo's own "signal is aborted" is left out: it is Turbo cancelling its fetch when a
+  # test leaves the page mid-load, not a page error (it failed CI on main once, 2026-12-07).
+  TURBO_ABORT = /turbo\.min-\h+\.js .*Uncaught DOMException: signal is aborted/
   teardown do
-    uncaught = page.driver.browser.logs.get(:browser).map(&:message).grep(/Uncaught/)
+    uncaught = page.driver.browser.logs.get(:browser).map(&:message).grep(/Uncaught/).grep_v(TURBO_ABORT)
     assert_empty uncaught, "JavaScript errors in the browser console"
   end
 
