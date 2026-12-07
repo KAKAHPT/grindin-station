@@ -1996,6 +1996,7 @@ es:
       info:
         title: "Información del circuito"
         next_events: "Próximos eventos"
+        no_more_events: "No hay más eventos"
         tba: "Por anunciar"
         leagues:
           one: "Liga"

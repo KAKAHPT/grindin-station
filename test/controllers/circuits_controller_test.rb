@@ -66,6 +66,8 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-points] [data-circuit-description]", text: "A season of stages."
     assert_select "[data-circuit-points] [data-circuit-organizer]", text: /Organized by/
     assert_select "[data-circuit-next-events] a[data-next-event]", 1
+    # One event keeps one row; the rest of the box says there are no more (owner, 2026-12-07).
+    assert_select "[data-circuit-next-events] [data-no-more-events]", text: "No more events"
     assert_select "[data-circuit-next-events] a[data-next-event=open-one][href=?]", play_event_path("open-one")
   end
 

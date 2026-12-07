@@ -1996,6 +1996,7 @@ en:
       info:
         title: "Circuit info"
         next_events: "Next events"
+        no_more_events: "No more events"
         tba: "TBA"
         leagues:
           one: "League"
