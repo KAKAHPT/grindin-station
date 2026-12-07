@@ -8823,6 +8823,16 @@ form[data-filter-bar] [data-filter-count] {
   color: #fff;
 }
 
+/* Phones: a field's text at 16 px (the owner likes the larger letters, 2026-12-07); the iPhone's zoom on a tapped field
+   is stopped by its viewport (ViewportHelper). The profile's year and season filters keep their small size. */
+@media (max-width: 639.98px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  select:not([data-profile-tools] select),
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 /* Judge Center: the section titles (Waiting, Judges of the event...) in bold (owner, 2026-12-07). */
 [data-judge-center] h2 {
   font-family: var(--font-display);

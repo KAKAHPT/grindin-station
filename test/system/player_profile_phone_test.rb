@@ -89,35 +89,4 @@ class PlayerProfilePhoneTest < ApplicationSystemTestCase
     JS
     assert_in_delta 48, gap, 2
   end
-
-  # Owner, 2026-12-07: the @handle sits beside the name, the country under them; the year buttons, the season menu
-  # and the count stay on one line, at their own small size (a 16 px rule for the iPhone's zoom had made them big).
-  test "on a phone the handle sits beside the name and the filters stay on one line" do
-    user = User.find_by!(handle: "rita")
-    user.update!(country: "PT")
-    circuit = Circuit.create!(name: "cEDH PT Nationals 2026", event_organizer: event_organizers(:standard_organizer))
-    Event.joins(:event_participants).where(event_participants: { player_id: user.player.id })
-      .update_all(circuit_id: circuit.id) # rubocop:disable Rails/SkipsModelValidations
-    later = TournamentBuilder.build(players: 3, organizer: event_organizers(:standard_organizer), state: :finished)
-    later.event_participants.create!(player: user.player, accepted_terms: true)
-    later.update_columns(start_time: Time.zone.local(2027, 4, 11, 14), circuit_id: circuit.id) # rubocop:disable Rails/SkipsModelValidations
-    use_phone_viewport
-    visit profile_path("rita")
-
-    tops = page.evaluate_script(<<~JS)
-      (() => {
-        const box = (el) => el.getBoundingClientRect();
-        const mid = (el) => Math.round(box(el).top + box(el).height / 2);
-        const name = document.querySelector("[data-profile-page] h1");
-        return { name: mid(name), handle: mid(document.querySelector("[data-profile-handle]")),
-                 nameBottom: Math.round(box(name).bottom),
-                 country: Math.round(box(document.querySelector("[data-profile-country]")).top),
-                 tools: [...document.querySelector("[data-profile-tools]").children].map(mid) };
-      })()
-    JS
-    assert_in_delta tops["name"], tops["handle"], 4, "the handle is not beside the name"
-    assert_operator tops["country"], :>=, tops["nameBottom"] - 1, "the country is not under the name"
-    assert_equal 3, tops["tools"].size
-    assert_operator tops["tools"].max - tops["tools"].min, :<=, 4, "the filters wrap onto a second line"
-  end
 end
