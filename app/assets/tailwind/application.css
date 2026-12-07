@@ -7844,7 +7844,8 @@ body:has(.fr-wrap) {
 .cx-zone .tier-card:not([data-pos="0"], [data-pos="1"], [data-pos="2"]) { z-index: 1; transform: translate(48px, -40px) scale(.9); filter: brightness(.4); opacity: 0; }
 .cx-zone .tier-card.fly { transform: translate(-70px, 30px) rotate(-7deg) scale(1.02); opacity: 0; }
 
-.cx-row { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: stretch; }
+/* The standings take half the window, Circuit info and Next events the other half (owner, 2026-12-07). */
+.cx-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
 .cx-left { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .cx-box { margin: 0; overflow: hidden; border: 1px solid #6b737d; border-radius: 12px; background: #464b51; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .75); }
 .cx-box > .card-title { padding: 12px 16px 10px; text-align: left; background: #353b43; border-bottom: 1px solid #5a626c; }
@@ -7852,7 +7853,6 @@ body:has(.fr-wrap) {
 .cx-meta { padding: 12px 16px 10px; background: linear-gradient(180deg, #2a2e34, #3a4047); font-size: 13px; color: #c9cfd6; }
 .cx-meta [data-circuit-description] { max-height: 102px; margin-bottom: 8px; padding-right: 6px; font-size: 13.5px; line-height: 1.45; color: #fff; }
 .cx-meta a { color: #fff; font-weight: 600; }
-.cx-scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8a939e transparent; }
 .cx-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-block: 1px solid #7a838e; }
 .cx-stats > div { padding: 8px 6px; text-align: center; }
 .cx-stats > div + div { border-left: 1px solid #7a838e; }
@@ -9187,3 +9187,153 @@ form[data-filter-bar] [data-filter-count] {
   [data-profile-tools] > [data-count] { flex-shrink: 0; }
   [data-profile-tools] > select { flex: 0 1 auto; min-width: 0; field-sizing: content; }
 }
+
+/* Organizer page from 640 px up (owner, 2026-12-07, option C of three): no glass box round the figures. The banner
+   darkens from its right edge towards the middle (`.org-shade`), the figures sit straight on it: Events and Circuits
+   together, Followers apart at the right, after a thin line. Phones keep their row under the name. */
+.org-shade { display: none; }
+
+@media (min-width: 640px) {
+  [data-organizer-header] .org-shade {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: block;
+    width: 58%;
+    background: linear-gradient(270deg, rgb(8 10 12 / 0.85), rgb(8 10 12 / 0.5) 50%, transparent);
+    pointer-events: none;
+  }
+
+  [data-organizer-header] .org-stats {
+    right: 28px;
+    bottom: 18px;
+    align-items: center;
+    width: min(520px, 44%);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  [data-organizer-header] .org-stats > div { padding: 8px 20px; }
+  [data-organizer-header] .org-stats > div + div { border-left: 0; }
+  [data-organizer-header] .org-stats [data-stat="circuits"] { order: 1; }
+
+  [data-organizer-header] .org-stats [data-stat="followers"] {
+    order: 2;
+    margin-left: auto;
+    padding-left: 34px;
+    border-left: 1px solid rgb(255 255 255 / 0.22);
+  }
+
+  [data-organizer-header] .org-stats dd,
+  [data-organizer-header] .org-stats dt { text-shadow: 0 2px 10px rgb(0 0 0 / 0.7); }
+}
+
+/* Organizer page: the Grid · List switch sits at the right end of the first events heading's line, not on a line of
+   its own: its row takes no height and no gap (space-y-8 puts its gap under each child). */
+[data-organizer-view] {
+  position: relative;
+  z-index: 1;
+  align-items: flex-start;
+  height: 0;
+  margin-bottom: 0 !important;
+}
+
+[data-organizer-view] > .seg { transform: translateY(-2px); }
+
+/* Circuit info gradients on computers (owner, 2026-12-07): the top part (description, organizer) fades down from the dark title
+   band, and the part under the figures (next event) fades down from the figures' near black to the box grey, ending
+   where "How points are given" starts. */
+@media (min-width: 768px) {
+  .cx-info .cx-meta { background: linear-gradient(180deg, #202328, #474d55); }
+  .cx-info .cx-next { margin: 0; padding: 10px 16px 14px; background: linear-gradient(180deg, #16181b, #474d55); }
+  .cx-info .cx-sub { margin-top: 0; }
+}
+
+/* "How points are given" centred over the front tier card of the deck, computers (owner, 2026-12-07). */
+@media (min-width: 768px) { .cx-cap { width: 350px; text-align: center; } }
+
+/* Circuit hero (owner, 2026-12-07; phones too since the same day): the name and "Circuits · Featured" sit straight on
+   the banner, without the glass box (a shadow under the letters keeps them readable), and "How points are given" is larger and bold. */
+.cx-name { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.cx-name p, .cx-name h1 { text-shadow: 0 2px 10px rgb(0 0 0 / .85), 0 1px 3px rgb(0 0 0 / .9); }
+@media (min-width: 768px) {
+  .cx-cap { font: 800 14px var(--font-display); letter-spacing: .12em; }
+}
+
+/* Circuit hero on computers (owner, 2026-12-07): a black shade on the banner's left and right sides, under the name and the
+   points deck, so their letters read on a bright banner; the fade into the page at the bottom stays. */
+@media (min-width: 768px) {
+  .cx-hero::before {
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / .72), rgb(0 0 0 / .35) 22%, transparent 42%, transparent 58%, rgb(0 0 0 / .35) 78%, rgb(0 0 0 / .72)),
+      linear-gradient(to bottom, rgb(37 41 46 / 0) 30%, rgb(37 41 46 / .45) 58%, rgb(37 41 46 / .85) 82%, var(--color-canvas, #25292e));
+  }
+}
+
+/* Circuit page tier cards, option B (owner, 2026-12-07; phones too): dark glass with an edge and a soft glow in the
+   tier colour, a bright line across the top, the name in the tier colour beside the 1st place points in large, and
+   the rows in a lighter inset box. */
+.cx-zone .tier-card { padding: 0 0 14px; overflow: hidden; border-radius: 16px; background: rgb(18 20 24 / .97);
+  border: 1px solid color-mix(in srgb, var(--tier) 70%, transparent);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .4), 0 0 26px -6px color-mix(in srgb, var(--tier) 70%, transparent), 0 18px 34px -14px rgb(0 0 0 / .9);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.cx-zone .tier-card::before { content: ""; display: block; height: 6px; background: linear-gradient(90deg, transparent, var(--tier), transparent); }
+.cx-zone .tier-card-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 2px; }
+.cx-zone .tier-card-name { font: 800 20px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--tier); }
+.cx-zone .tier-card-first { flex-shrink: 0; text-align: right; }
+.cx-zone .tier-card-first b { display: block; font: 800 30px/1 var(--font-display); color: #fff; }
+.cx-zone .tier-card-first i { font: 700 10px var(--font-display); font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: #c9cfd6; }
+.cx-zone .tier-card-range { padding: 0 20px; color: #dfe3e8; }
+.cx-zone .tier-card-rows { margin: 12px 14px 0; border-radius: 10px; background: rgb(255 255 255 / .06); }
+.cx-zone .tier-card-rows > div { padding: 9px 12px; border: 0; }
+.cx-zone .tier-card-rows > div + div { border-top: 1px solid rgb(255 255 255 / .08); }
+.cx-zone .tier-card-rows dt { color: #e3e6ea; }
+.cx-zone .tier-card-rows dd { color: #fff; }
+
+/* See all events (circuit page, phones and computers; owner, 2026-12-07): the events open under the button only while
+   its checkbox is checked. */
+.cx-all-check:focus-visible + .cx-all-btn { outline: 2px solid #fff; outline-offset: 2px; }
+.cx-all-check:checked + .cx-all-btn + .cx-all-events { margin-top: 16px; }
+.cx-all-check:not(:checked) + .cx-all-btn + .cx-all-events { display: none; }
+
+/* Organizer page, computers (owner, 2026-12-07): the past events open under their button only while its checkbox
+   is checked; phones never show the button and keep the past events open under their heading. */
+.org-past-btn { display: none; }
+@media (min-width: 640px) {
+  .org-past-btn { display: inline-flex; }
+  .org-past-check:focus-visible + .org-past-btn { outline: 2px solid #fff; outline-offset: 2px; }
+  .org-past-check:checked + .org-past-btn + .org-past-events { margin-top: 16px; }
+  .org-past-check:not(:checked) + .org-past-btn + .org-past-events { display: none; }
+}
+
+/* A fifth circuit tier and above (owner, 2026-12-07): Diamond, a cool blue, so it is not a second Platinum. */
+.tier-card[data-tone="diamond"] { --tier: #8fd3f0; }
+.tier-word[data-tone="diamond"], .cp-tier[data-tone="diamond"] { color: #a6dcf2; }
+.cp-ev[data-tone="diamond"] { --bar: #a6dcf2; }
+/* Phones: the option B card is taller (the 1st place points in large), so the deck's box grows to hold it and the two
+   cards rising behind it, which otherwise climbed over "How points are given" and the name. */
+@media (max-width: 767px) { .cx-zone { height: 300px; } }
+
+/* Phones (owner, 2026-12-07): the banner darkens from its top, under "Circuits · Featured", the name and "How points
+   are given", so they read on a bright banner; the fade into the page at the bottom stays. */
+@media (max-width: 767px) {
+  .cx-hero::before {
+    background:
+      linear-gradient(to bottom, rgb(0 0 0 / .7), rgb(0 0 0 / .45) 30%, transparent 55%),
+      linear-gradient(to bottom, rgb(37 41 46 / 0) 30%, rgb(37 41 46 / .45) 58%, rgb(37 41 46 / .85) 82%, var(--color-canvas, #25292e));
+  }
+}
+
+/* Phones (owner, 2026-12-07): the top bar's Sign in is white with black text. */
+@media (max-width: 639.98px) {
+  a[data-topbar-sign-in] { border-color: #fff; background: #fff; color: #111316; }
+  a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6ea; color: #111316; }
+}
+
+/* Circuit info (owner, 2026-12-07): the description and "How points are given" show all their text, never a box
+   that scrolls. */
+.cx-rules, .cx-meta [data-circuit-description] { max-height: none; overflow: visible; }

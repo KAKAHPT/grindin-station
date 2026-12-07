@@ -8,7 +8,6 @@ class EventsController < ApplicationController
 
   skip_before_action :require_authentication
 
-  VIEWS = %w[grid list].freeze
   FEATURED_LIMIT = 10
   NEXT_UP = 4
   KINDS = %w[tournaments leagues].freeze
@@ -34,19 +33,6 @@ class EventsController < ApplicationController
   end
 
   private
-
-  # A known ?view= wins and is remembered for a year; an unknown one is the grid for this request only; without it,
-  # the cookie or the grid.
-  def events_view
-    if VIEWS.include?(params[:view])
-      cookies[:events_view] = { value: params[:view], expires: 1.year, httponly: true, same_site: :lax }
-      params[:view]
-    elsif params.key?(:view)
-      "grid"
-    else
-      VIEWS.include?(cookies[:events_view]) ? cookies[:events_view] : "grid"
-    end
-  end
 
   def kind_filter = (params.permit(:kind)[:kind].presence_in(KINDS) if Features.on?(:leagues))
 

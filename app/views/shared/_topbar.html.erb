@@ -94,7 +94,7 @@
             other. Each form links to the other one. %>
         <% modal = ({ turbo_frame: "modal" } if local_assigns[:modal_sign_in]) %>
         <% if cookies[:known_account].present? %>
-          <%= link_to t("topbar.sign_in"), new_session_path(locale: params[:locale]), data: modal, class: small_button_classes(:secondary) %>
+          <%= link_to t("topbar.sign_in"), new_session_path(locale: params[:locale]), data: (modal || {}).merge(topbar_sign_in: true), class: small_button_classes(:secondary) %>
         <% else %>
           <%= link_to t("topbar.sign_up"), new_registration_path(locale: params[:locale]), data: (modal || {}).merge(topbar_sign_up: true), class: small_button_classes(:primary) %>
         <% end %>

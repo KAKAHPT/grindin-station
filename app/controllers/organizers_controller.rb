@@ -24,6 +24,7 @@ class OrganizersController < ApplicationController
   end
 
   def show
+    @view = events_view
     @upcoming = current_or_upcoming
     @past = past_page
     @events_count = visible_events.count

@@ -11,8 +11,25 @@ module EventTickets
   # ?sort=: date (upcoming soonest first, past latest first), organizer (by name, then date) or name.
   SORTS = %w[date organizer name].freeze
   SEASON_SQL = "EXTRACT(YEAR FROM events.start_time)::integer"
+  # ?view=: tickets in a grid or one row per event (/events and the organizer page share the choice).
+  VIEWS = %w[grid list].freeze
 
   private
+
+  # A known ?view= wins and is remembered for a year; an unknown one is the grid for this request only; without it,
+  # the cookie or the grid.
+  def events_view
+    view = params[:view]
+    return remember_events_view(view) if VIEWS.include?(view)
+    return "grid" if params.key?(:view)
+
+    cookies[:events_view].presence_in(VIEWS) || "grid"
+  end
+
+  def remember_events_view(view)
+    cookies[:events_view] = { value: view, expires: 1.year, httponly: true, same_site: :lax }
+    view
+  end
 
   # Visible (not draft or canceled) events of a type, upcoming soonest first or past latest first, one page.
   # "Upcoming" is everything not over yet: still to start, or past its start and before its end (a league with

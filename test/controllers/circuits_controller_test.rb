@@ -62,7 +62,9 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get circuit_path(@circuit)
 
-    assert_select "[data-circuit-points] .card-title", text: "Circuit info"
+    # Phones read "Circuit info", computers "Circuit <name>".
+    assert_select "[data-circuit-points] .card-title .md\\:hidden", text: "Circuit info"
+    assert_select "[data-circuit-points] .card-title .max-md\\:hidden", text: "Circuit #{@circuit.name}"
     assert_select "[data-circuit-points] [data-circuit-description]", text: "A season of stages."
     assert_select "[data-circuit-points] [data-circuit-organizer]", text: /Organized by/
     assert_select "[data-circuit-next-events] a[data-next-event]", 1
@@ -104,11 +106,26 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     get circuit_path(@circuit)
 
     assert_select "turbo-frame#circuit_events[target=_top] [data-circuit-events-switch]" do
-      assert_select "a[data-turbo-frame=circuit_events]", 2
+      # Upcoming · Past, then Grid · List.
+      assert_select "a[data-turbo-frame=circuit_events]", 4
+      assert_select "[data-view-switch] a.seg-on", text: "Grid"
     end
     assert_select "turbo-frame#circuit_events [data-ticket-grid]"
     # Show all swaps the standings alone, so the events keep their filter.
     assert_select "turbo-frame#circuit_standings[target=_top] [data-circuit-standings]"
+  end
+
+  test "computers: the events stay folded behind See all events until a list is asked for; List shows rows" do
+    get circuit_path(@circuit)
+    assert_select "[data-circuit-all-events] input#circuit_all_events:not([checked])"
+    assert_select "[data-circuit-all-events] label[for=circuit_all_events]", text: /\ASee all events \(\d+\)\z/
+
+    get circuit_path(@circuit, view: "list")
+    assert_select "[data-circuit-all-events] input#circuit_all_events[checked]"
+    # The list is for computers; phones keep the tickets.
+    assert_select "[data-circuit-all-events] .max-md\\:hidden [data-event-list]"
+    assert_select "[data-circuit-all-events] .md\\:hidden [data-ticket-grid]"
+    assert_equal "list", cookies[:events_view]
   end
 
   test "standings stop at 20 with Show all; events switch between upcoming and past" do

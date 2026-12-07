@@ -1,0 +1,11 @@
+<%# The organizer page's upcoming or past events. List (computers only) is the /events rows; phones keep their short
+    list (phone_rows), so with List picked both are drawn and the screen width shows one. Locals: events, list,
+    heading, paginate, past (all but events optional). %>
+<% options = { events: events, enrolled: @enrolled, dense: true, phone_rows: true, heading: local_assigns[:heading],
+               paginate: local_assigns[:paginate], past: local_assigns[:past] }.compact %>
+<% if list && events.any? %>
+  <div class="max-sm:hidden"><%= render "shared/ticket_grid", **options, list: true %></div>
+  <div class="sm:hidden"><%= render "shared/ticket_grid", **options %></div>
+<% else %>
+  <%= render "shared/ticket_grid", **options %>
+<% end %>

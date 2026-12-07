@@ -28,6 +28,7 @@ class CircuitsController < ApplicationController
     @standings = @circuit.standings.preload(player: { user: { avatar_attachment: :blob } }).to_a
     @show_all = params[:all].present?
     @past = params[:filter] == "past"
+    @view = events_view
     load_events
     load_posts
   end
