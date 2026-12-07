@@ -9,7 +9,8 @@
 
 <% base = { locale: url_locale, sort: params[:sort].to_s.presence_in(CircuitsController::SORTS) }.compact %>
 <div class="col-span-full">
-  <%= render "shared/filter_bar", url: circuits_path, hidden: base, count: t("lists.circuits_count", count: @circuits.total_count),
+  <%# The same filters as /events (owner, 2026-12-07): the search and a Filters button; the rest opens in the drawer. %>
+  <%= render "shared/filter_bar", url: circuits_path, hidden: base, fold: true, count: t("lists.circuits_count", count: @circuits.total_count),
                                   fields: event_filter_fields(@filters, @filter_options, search: t("circuits.filters.search"),
                                                               sort: [CircuitsController::SORTS, "circuits"]) %>
   <%= render "shared/filter_chips", chips: event_filter_chips(@filters, base, path: method(:circuits_path)),
@@ -19,8 +20,9 @@
 <% if @circuits.any? %>
   <div class="col-span-full grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
     <% @circuits.each do |circuit| %>
-      <% leagues_count = @league_counts.fetch(circuit.id, 0) %>
-      <%= render "circuits/card", circuit: circuit, leagues_count: leagues_count, events_count: @tournament_counts.fetch(circuit.id, 0) + leagues_count %>
+      <% events_count = @tournament_counts.fetch(circuit.id, 0) + @league_counts.fetch(circuit.id, 0) %>
+      <%= render "circuits/card", circuit: circuit, events_count: events_count,
+                                  players_count: @card_figures[:players].fetch(circuit.id, 0), season: @card_figures[:seasons][circuit.id] %>
     <% end %>
   </div>
   <div class="col-span-full"><%= paginate @circuits %></div>

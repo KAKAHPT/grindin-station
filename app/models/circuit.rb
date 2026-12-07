@@ -21,6 +21,16 @@ class Circuit < ApplicationRecord
   validate :banner_type_and_size
   validate :points_rules_valid
 
+  # What a circuit card shows besides its events, per circuit id, over the given events: the different players
+  # entered (a person in three events counts once; the waiting list is left out) and the season (the year of the
+  # latest event).
+  def self.card_figures(events)
+    players = EventParticipant.where(waitlisted: false, event_id: events.select(:id)).joins(:event)
+      .group("events.circuit_id").distinct.count(:player_id)
+    seasons = events.group(:circuit_id).maximum(:start_time).transform_values { |time| time&.year }
+    { players: players, seasons: seasons }
+  end
+
   def standings
     circuit_standings.ranked
   end

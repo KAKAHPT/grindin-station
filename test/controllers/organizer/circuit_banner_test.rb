@@ -21,7 +21,7 @@ module Organizer
       assert @circuit.reload.banner.attached?
 
       get circuits_path
-      assert_select "a[data-circuit='#{@circuit.id}'][data-circuit-banner][style*='background-image']"
+      assert_select "a[data-circuit='#{@circuit.id}'][data-circuit-banner] .cc-ban[style*='background-image']"
       get circuit_path(@circuit)
       assert_select "[data-circuit-banner]"
     end

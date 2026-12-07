@@ -37,9 +37,10 @@ class OrganizersController < ApplicationController
   def load_circuits
     @circuits = Circuit.where(event_organizer: @organizer).with_attached_banner.preload(event_organizer: :user)
       .order(featured: :desc, name: :asc).to_a
-    ids = @circuits.map(&:id)
-    @tournament_counts = public_events.where(type: "Tournament", circuit_id: ids).group(:circuit_id).count
-    @league_counts = public_events.where(type: "League", circuit_id: ids).group(:circuit_id).count
+    events = public_events.where(circuit_id: @circuits.map(&:id))
+    @tournament_counts = events.where(type: "Tournament").group(:circuit_id).count
+    @league_counts = events.where(type: "League").group(:circuit_id).count
+    @card_figures = Circuit.card_figures(events)
   end
 
   def listed_organizers

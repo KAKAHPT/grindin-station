@@ -17,22 +17,39 @@ class CircuitsController < ApplicationController
     @filter_options = ticket_filter_options
     @circuits = filter_circuits(sorted_circuits, @filters).preload(event_organizer: :user).with_attached_banner
       .page(params[:page])
-    @tournament_counts, @league_counts = event_counts(@circuits.map(&:id))
+    @tournament_counts, @league_counts, @card_figures = event_counts(@circuits.map(&:id))
   end
 
-  STANDINGS_SHOWN = 16
+  STANDINGS_SHOWN = 20
 
-  # Standings show the top 16 unless ?all=1; events show the upcoming ones (end_time from now) unless ?filter=past.
+  # Standings show the top 20 unless ?all=1; events show the upcoming ones (end_time from now) unless ?filter=past.
   def show
     @circuit = Circuit.preload(event_organizer: :user).find(params[:id])
-    @standings = @circuit.standings.preload(player: :user).to_a
+    @standings = @circuit.standings.preload(player: { user: { avatar_attachment: :blob } }).to_a
     @show_all = params[:all].present?
     @past = params[:filter] == "past"
     load_events
     load_posts
   end
 
+  # The side panel a standings name opens (a turbo frame of the circuit page): the player's place, their events
+  # with the points each paid and which ones count. Its address alone goes to the circuit page.
+  def player
+    @circuit = Circuit.find(params[:id])
+    return redirect_to circuit_path(@circuit, locale: params[:locale]) unless turbo_frame_request?
+
+    @place, @standing = ranked_standing(params[:player_id])
+    @results = Circuits::PlayerResults.call(@circuit, @standing.player)
+  end
+
   private
+
+  # A player's place in the circuit and their standings row; not found when they are not ranked.
+  def ranked_standing(player_id)
+    standings = @circuit.standings.to_a
+    index = standings.index { |standing| standing.player_id == player_id } || raise(ActiveRecord::RecordNotFound)
+    [index + 1, standings[index]]
+  end
 
   # The filter bar's choices come from the events of circuits only.
   def visible_events = super.where.not(circuit_id: nil)
@@ -48,7 +65,8 @@ class CircuitsController < ApplicationController
 
   def event_counts(ids)
     [Tournament.visible.where(circuit_id: ids).group(:circuit_id).count,
-     League.visible.where(circuit_id: ids).group(:circuit_id).count]
+     League.visible.where(circuit_id: ids).group(:circuit_id).count,
+     Circuit.card_figures(visible_events.where(circuit_id: ids))]
   end
 
   def sorted_circuits

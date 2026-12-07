@@ -1961,6 +1961,14 @@ en:
       one: "1 league"
       other: "%{count} leagues"
     circuits:
+      card:
+        events:
+          one: "Event"
+          other: "Events"
+        players:
+          one: "Player"
+          other: "Players"
+        season: "Season"
       title: "Circuits"
       lead: "Circuits add up the points players earn across their events."
       featured: "Featured"
@@ -1975,6 +1983,26 @@ en:
       empty: "No circuits yet."
       standings: "Standings"
       standings_empty: "No standings yet."
+      info:
+        title: "Circuit info"
+        next_events: "Next events"
+        tba: "TBA"
+        leagues:
+          one: "League"
+          other: "Leagues"
+        players_ranked:
+          one: "Player ranked"
+          other: "Players ranked"
+      player:
+        heading: "Events in %{circuit}"
+        best: "best %{count} count"
+        all_count: "all results count"
+        counts: "Counts"
+        not_counted: "Not counted"
+        result: "place %{position} of %{count}"
+        view_profile: "View profile"
+        close: "Close"
+        place: "Place"
       events: "Events"
       events_empty: "No events in this circuit yet."
       rules:
