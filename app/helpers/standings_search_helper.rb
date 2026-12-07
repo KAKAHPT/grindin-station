@@ -14,7 +14,44 @@ module StandingsSearchHelper
   # Each row's place in the full order, by id, so a filtered list still shows the real rank.
   def standings_places(rows) = rows.each_with_index.to_h { |row, index| [row.id, index + 1] }
 
+  # Columns the tournament standings can be ordered by, with the order a first click gives.
+  STANDINGS_SORTS = { "rank" => "asc", "player" => "asc", "points" => "desc", "win" => "desc", "owr" => "desc",
+                      "omw" => "desc", "gw" => "desc", "ogw" => "desc", "beaten" => "desc", "unique" => "desc" }.freeze
+
+  # The order asked for in the address: [column, direction], the rank ascending unless both are known.
+  def standings_sort
+    key = params[:sort].to_s.presence_in(STANDINGS_SORTS.keys) || "rank"
+    [key, params[:dir].to_s.presence_in(%w[asc desc]) || STANDINGS_SORTS.fetch(key)]
+  end
+
+  # The rows in that order; equal values keep the standings' order. A player without a figure yet comes last.
+  def standings_sorted(rows, key, dir)
+    return dir == "asc" ? rows : rows.reverse if key == "rank"
+
+    turn = dir == "asc" ? 1 : -1
+    sorted = rows.each_with_index.sort_by { |row, at| [standings_sort_value(row, key), at * turn] }.map(&:first)
+    dir == "asc" ? sorted : sorted.reverse
+  end
+
+  # A column header as a link: it orders by that column, or turns the order round when already ordered by it.
+  def standings_sort_link(key, label, sort)
+    active = sort.first == key
+    dir = active ? (%w[asc desc] - [sort.last]).first : STANDINGS_SORTS.fetch(key)
+    link_to url_for(request.query_parameters.except("page").merge("sort" => key, "dir" => dir)),
+            class: "standings-sort", data: { standings_sort: key, on: (sort.last if active) } do
+      label
+    end
+  end
+
   private
 
   def standings_search_key(text) = I18n.transliterate(text.to_s).downcase.squish
+
+  def standings_sort_value(row, key)
+    case key
+    when "player" then standings_search_key(row.name)
+    when "win" then row.win_rate || -1
+    else row.standing_columns[key.to_sym] || -1
+    end
+  end
 end

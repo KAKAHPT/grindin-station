@@ -63,14 +63,24 @@
   <%# A search box above the table narrows the list to matching names; each row keeps its real place. %>
   <% query = (params[:q].to_s.strip.first(60) unless @standings_in_modal).to_s %>
   <% places = standings_places(rows) %>
+  <%# From the start on, each header orders the page by its column (owner, 2026-12-07); the rows keep their places. %>
+  <% sort = (standings_sort if ranked && !@standings_in_modal) %>
+  <% head = ->(key, label) { sort ? standings_sort_link(key, label, sort) : label } %>
+  <% aria = ->(key) { sort && sort.first == key ? "#{sort.last}ending" : "none" } %>
+  <% me = (@standings.find { |row| row.id == me_id } if me_id && ranked) %>
   <% unless @standings_in_modal %>
     <div data-standings-search>
-      <%= render "shared/filter_bar", url: request.path, hidden: params[:locale].present? ? { locale: params[:locale] } : {},
+      <%= render "shared/filter_bar", url: request.path, hidden: { locale: params[:locale], sort: params[:sort], dir: params[:dir] }.compact_blank,
                  fields: [[:q, :search, t("standings.search"), query]],
                  count: (t("standings.matches", count: standings_matching(rows, query).size) if query.present?) %>
+      <%= render "play/standings/me", me: me, place: (@tournament.finished? && me.final_position) || places[me.id], players: rows.size if me && places[me.id] %>
     </div>
     <% if query.present? %>
       <% rows = standings_matching(rows, query) %>
+      <% own_page = nil %>
+    <% end %>
+    <% if sort && sort != %w[rank asc] %>
+      <% rows = standings_sorted(rows, *sort) %>
       <% own_page = nil %>
     <% end %>
   <% end %>
@@ -94,40 +104,40 @@
         <th
           scope="col"
           class="<%= hug.("w-9") %> <%= pad %> pe-1 @lg:pe-1 py-2 text-center whitespace-nowrap"
-          data-tooltip-target="tooltip-rank"
+          data-tooltip-target="tooltip-rank" aria-sort="<%= aria.("rank") %>"
           <% if fixed %>aria-label="<%= t("standings.columns.rank") %>"<% end %>
         >
           <%# On a phone the column is as wide as three digits need, so its header is a "#" (owner, 2026-12-06). %>
           <% if fixed %>
-            <span class="@lg:hidden" aria-hidden="true">#</span><span class="hidden @lg:inline"><%= t("standings.columns.rank") %></span>
+            <%= head.("rank", safe_join([tag.span("#", class: "@lg:hidden", aria: { hidden: true }), tag.span(t("standings.columns.rank"), class: "hidden @lg:inline")])) %>
           <% else %>
-            <%= t("standings.columns.rank") %>
+            <%= head.("rank", t("standings.columns.rank")) %>
           <% end %>
         </th>
-        <th scope="col" class="<%= pad %> ps-1 @lg:ps-1 py-2 whitespace-nowrap"><%= t("standings.columns.player") %></th>
-        <th scope="col" class="<%= width.("w-11") %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-points">
-          <%= t("standings.columns.points") %>
+        <th scope="col" class="<%= pad %> ps-1 @lg:ps-1 py-2 whitespace-nowrap" aria-sort="<%= aria.("player") %>"><%= head.("player", t("standings.columns.player")) %></th>
+        <th scope="col" class="<%= width.("w-11") %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-points" aria-sort="<%= aria.("points") %>">
+          <%= head.("points", t("standings.columns.points")) %>
         </th>
         <% if one_v_one %>
           <% %w[omw gw ogw].each do |column| %>
-            <th scope="col" class="<%= wide_only unless column == "omw" %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-<%= column %>">
-              <%= t("standings.columns.#{column}") %>
+            <th scope="col" class="<%= wide_only unless column == "omw" %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-<%= column %>" aria-sort="<%= aria.(column) %>">
+              <%= head.(column, t("standings.columns.#{column}")) %>
             </th>
           <% end %>
-          <th scope="col" class="<%= pad %> py-2 whitespace-nowrap text-right"><%= t("standings.columns.win_rate") %></th>
+          <th scope="col" class="<%= pad %> py-2 whitespace-nowrap text-right" aria-sort="<%= aria.("win") %>"><%= head.("win", t("standings.columns.win_rate")) %></th>
         <% else %>
-          <th scope="col" class="<%= width.("w-16") %> <%= pad %> py-2 whitespace-nowrap text-right"><%= t("standings.columns.win_rate") %></th>
-          <th scope="col" class="<%= wide_only if fixed %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-owr">
-            <%= t("standings.columns.owr") %>
+          <th scope="col" class="<%= width.("w-16") %> <%= pad %> py-2 whitespace-nowrap text-right" aria-sort="<%= aria.("win") %>"><%= head.("win", t("standings.columns.win_rate")) %></th>
+          <th scope="col" class="<%= wide_only if fixed %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-owr" aria-sort="<%= aria.("owr") %>">
+            <%= head.("owr", t("standings.columns.owr")) %>
           </th>
           <% if show_beaten %>
-            <th scope="col" class="<%= wide_only %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-beaten">
-              <%= t("standings.columns.beaten") %>
+            <th scope="col" class="<%= wide_only %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-beaten" aria-sort="<%= aria.("beaten") %>">
+              <%= head.("beaten", t("standings.columns.beaten")) %>
             </th>
           <% end %>
           <% if show_unique %>
-            <th scope="col" class="<%= wide_only %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-unique">
-              <%= t("standings.columns.unique") %>
+            <th scope="col" class="<%= wide_only %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-unique" aria-sort="<%= aria.("unique") %>">
+              <%= head.("unique", t("standings.columns.unique")) %>
             </th>
           <% end %>
         <% end %>

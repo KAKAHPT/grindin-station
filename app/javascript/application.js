@@ -85,12 +85,13 @@ document.addEventListener("click", (event) => {
   Turbo.visit(link.href, IN_PLACE);
 });
 
-// A standings page change (tournament and league standings, owner 2026-12-06) refreshes in place too. On a computer
+// A standings page change (tournament and league standings, owner 2026-12-06) refreshes in place too, and so does
+// a click on a column header that orders the tournament standings (owner, 2026-12-07). On a computer
 // the page stays where it was; on a phone (under 640 px) it then moves to the start of the standings, under the top
 // bar, since the reader was at the bottom of the list they have just left.
 const STANDINGS_START = "[data-standings-search], [data-standings-card], [data-league-standings]";
 document.addEventListener("click", (event) => {
-  const link = event.target.closest?.("[data-standings-pages] a[href]");
+  const link = event.target.closest?.("[data-standings-pages] a[href], a[data-standings-sort]");
   if (!link || event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();

@@ -37,7 +37,9 @@ module Play
       assert_select "[data-event-header] h1", text: @tournament.name
       assert_select ".evhead-eyebrow", text: "Sold out · Commander / cEDH"
       assert_select ".evhead-line", text: /Lisboa · 4 players/
-      assert_select "[data-event-header] nav.seg a.seg-on[aria-current=page]", text: "Event"
+      assert_select "nav[data-play-tab-row] a.on[aria-current=page]", text: "Event"
+      assert_select "nav[data-play-tab-row] a", count: 3
+      assert_select "[data-event-header] nav.seg", count: 0
       assert_select "[data-about] .markdown strong", text: "Bring sleeves"
       assert_select "[data-about] h3", text: "Prizes"
       assert_select "[data-about] .markdown", text: /1st: Mana Crypt/

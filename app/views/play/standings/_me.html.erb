@@ -1,0 +1,20 @@
+<%# The signed-in player's own line at the right end of the standings' search row, on a computer only (CSS): picture,
+    name with their place under it, then win rate and W-L-D (owner, 2026-12-07, like the league page's).
+    Locals: me (their participant, results loaded), place, players. %>
+<% user = me.player.user %>
+<% rate = me.win_rate %>
+<div class="standings-me" data-standings-me aria-label="<%= t("standings.me.label") %>">
+  <% if user&.avatar&.attached? %>
+    <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 36, height: 36, class: "standings-me-pic" %>
+  <% else %>
+    <span class="standings-me-pic" data-me-initials aria-hidden="true"><%= me.name.split.first(2).pluck(0).join.upcase %></span>
+  <% end %>
+  <span class="standings-me-who">
+    <span class="standings-me-name" data-me-name><%= me.name %></span>
+    <span class="standings-me-place" data-me-place>#<%= place %> <small><%= t("standings.me.of", count: players) %></small></span>
+  </span>
+  <span class="standings-me-stats">
+    <span><b data-me-win><%= win_rate_label(rate, decimals: rates_need_decimals?([rate])) %></b><small><%= t("standings.columns.win_rate") %></small></span>
+    <span><b data-me-record><%= [me.number_of_wins, me.number_of_losses, me.number_of_draws].join("-") %></b><small><%= t("standings.columns.wld") %></small></span>
+  </span>
+</div>

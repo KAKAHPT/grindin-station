@@ -7915,3 +7915,152 @@ body:has(.fr-wrap) {
 .cx-hero > .lp-evr-auto .lp-evr-auto-art img { filter: blur(2px) saturate(.9) brightness(.75); }
 .cx-hero::before { z-index: 1; }
 .cx-hero-in { z-index: 2; }
+
+/* Tournament standings (owner, 2026-12-07). A column header orders the page: a plain link in the header's own look,
+   with a small mark (CSS, so the header's text stays the plain label) on the column the page is ordered by. */
+.standings-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+}
+
+.standings-sort:hover,
+.standings-sort[data-on] {
+  color: #eef0f2;
+}
+
+.standings-sort[data-on]::after {
+  content: "▲";
+  font-size: 8px;
+}
+
+.standings-sort[data-on="desc"]::after {
+  content: "▼";
+}
+
+/* The viewer's own line at the right end of the search row, straight on the page, on a computer only: picture, name
+   with the place under it, then win rate and W-L-D after a thin line. */
+.standings-me {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  [data-standings-search]:has(.standings-me) {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  [data-standings-search]:has(.standings-me) > form {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .standings-me {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    margin-right: 14px;
+    color: #eef0f2;
+  }
+
+  .standings-me-pic {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #7a838e;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.1);
+    object-fit: cover;
+    color: #c3c9d0;
+    font: 600 12px var(--font-display);
+  }
+
+  .standings-me-who {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.1;
+  }
+
+  .standings-me-name {
+    max-width: 180px;
+    overflow: hidden;
+    font: 600 14px var(--font-display);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .standings-me-place {
+    color: #c3c9d0;
+    font: 700 12px var(--font-display);
+  }
+
+  .standings-me-place small {
+    color: #aab2bb;
+    font: 600 10.5px var(--font-body);
+  }
+
+  .standings-me-stats {
+    display: flex;
+    gap: 8px;
+    margin-left: 2px;
+    padding-left: 10px;
+    border-left: 1px solid rgb(255 255 255 / 0.14);
+  }
+
+  .standings-me-stats > span {
+    text-align: center;
+  }
+
+  .standings-me-stats b {
+    display: block;
+    font: 700 14px/1.1 var(--font-display);
+  }
+
+  .standings-me-stats small {
+    color: #aab2bb;
+    font: 700 8.5px var(--font-display);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+}
+
+/* The event's pages on a computer (owner, 2026-12-07): a row of tabs under the event header, the open page
+   underlined. Phones keep their menu button. */
+.event-tabs {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .event-tabs {
+    display: flex;
+    margin-top: 10px;
+    border-bottom: 1px solid #5a626c;
+  }
+
+  .event-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: -1px;
+    padding: 11px 22px;
+    border-bottom: 3px solid transparent;
+    color: #aab2bb;
+    font: 600 14px var(--font-display);
+  }
+
+  .event-tabs a:hover {
+    color: #eef0f2;
+  }
+
+  .event-tabs a.on {
+    border-bottom-color: #eef0f2;
+    color: #fff;
+  }
+}

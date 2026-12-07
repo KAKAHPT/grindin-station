@@ -1,6 +1,7 @@
 <%# Event header card of the public event pages, given to the play layout as content_for(:event_header).
     Local section: :event, :pairings, :standings or :my_table; players: the enrolled count (counted when not
-    given). The segmented nav and "My table" sit on the right from 640 px up; phones use the tab row under the header (layouts/play). %>
+    given). From 640 px up the event's pages are a row of tabs under the header and "My table" sits on the header's right;
+    phones use the menu button under the header (layouts/play). %>
 <% event = current_event %>
 <% url_locale = params[:locale] %>
 <% players = local_assigns[:players] || event.event_participants.enrolled.count %>
@@ -11,11 +12,6 @@
              standings: play_standings_path(event.slug, locale: url_locale) } %>
 <% actions = capture do %>
   <div data-play-header-nav class="hidden sm:flex flex-wrap items-center gap-2">
-    <nav class="seg" aria-label="<%= event.name %>">
-      <% links.each do |key, path| %>
-        <%= link_to t("play.nav.#{key}"), path, class: ("seg-on" if key == section), "aria-current": ("page" if key == section) %>
-      <% end %>
-    </nav>
     <% if current_participant&.enrolled? %>
       <%= link_to t("play.nav.my_table"), play_me_path(event.slug, locale: url_locale),
                   class: button_classes(section == :my_table ? :secondary : :primary, size: :sm),
@@ -26,4 +22,14 @@
 <% content_for :event_header do %>
   <%= render "shared/event_header", event: event, title: title, eyebrow: play_eyebrow(event, current_round, players),
                                     line: play_info_line(event, players), actions: actions %>
+  <%# The event's pages on a computer: a row of tabs right under the header, the open page underlined (owner,
+      2026-12-07: the small switch inside the header was hard to find). Phones keep their menu button (layouts/play). %>
+  <% icons = { event: "house", pairings: "swap", standings: "ranking" } %>
+  <nav class="event-tabs" data-play-tab-row aria-label="<%= event.name %>">
+    <% links.each do |key, path| %>
+      <%= link_to path, class: ("on" if key == section), "aria-current": ("page" if key == section) do %>
+        <%= icon(icons[key], class: "w-4 h-4") %><span><%= t("play.nav.#{key}") %></span>
+      <% end %>
+    <% end %>
+  </nav>
 <% end %>

@@ -1327,6 +1327,9 @@ pt:
       other: "%{count} jogadores"
     no_match: "Nenhum jogador corresponde à pesquisa."
     hidden_until_finished: "As classificações são publicadas quando o torneio terminar"
+    me:
+      label: "A tua classificação"
+      of: "de %{count}"
     columns:
       rank: "Posição"
       player: "Jogador"

@@ -1327,6 +1327,9 @@ en:
       other: "%{count} players"
     no_match: "No player matches this search."
     hidden_until_finished: "Standings are published when the tournament ends"
+    me:
+      label: "Your standing"
+      of: "of %{count}"
     columns:
       rank: "Rank"
       player: "Player"
