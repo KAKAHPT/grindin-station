@@ -42,6 +42,8 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
     event.update_columns(featured: true) # rubocop:disable Rails/SkipsModelValidations
     visit events_path
 
+    assert_equal WHITE, colour_of(".evb .evb-lead")
+    assert_equal WHITE, colour_of(".evb .evb-seg a:not(.seg-on)")
     assert_equal WHITE, colour_of("[data-featured-strip] .lp-feat-mini .text-muted")
     assert_equal WHITE, colour_of("form[data-filter-fold] .filter-fold-btn")
     assert_equal WHITE, colour_of("[data-view-switch].seg a:not(.seg-on)")

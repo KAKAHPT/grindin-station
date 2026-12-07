@@ -8868,3 +8868,10 @@ form[data-filter-bar] [data-filter-count] {
 .evhead .evhead-line {
   color: #fff;
 }
+
+/* List banners (Events, Tournaments, Leagues, My events, Circuits, Organizers): the lead line and the switch's other
+   side (Past or Upcoming) in white (owner, 2026-12-07). */
+.evb .evb-lead,
+.evb .evb-seg a {
+  color: #fff;
+}
