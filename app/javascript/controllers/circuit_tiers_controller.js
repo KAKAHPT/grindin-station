@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The circuit's Points card: the mode shows the tiers or the fixed table; tiers are added from the template and
-// removed (the last one stays). Without JavaScript both tables show and the chosen mode still decides.
+// The circuit's Points card: the mode shows the tier cards or the fixed card; tier cards are added from the template
+// (before the "+ Add a tier" card) and removed (the last one stays). Without JavaScript both show and the chosen mode
+// still decides.
 export default class extends Controller {
-  static targets = ["bySize", "fixed", "rows", "row", "template"]
+  static targets = ["bySize", "fixed", "rows", "row", "template", "adder"]
 
   switch(event) {
     const bySize = event.target.value === "by_size"
@@ -12,10 +13,11 @@ export default class extends Controller {
   }
 
   add() {
-    this.rowsTarget.insertAdjacentHTML("beforeend", this.templateTarget.innerHTML)
+    this.adderTarget.insertAdjacentHTML("beforebegin", this.templateTarget.innerHTML)
+    this.adderTarget.previousElementSibling.querySelector("input")?.focus()
   }
 
   remove(event) {
-    if (this.rowTargets.length > 1) event.target.closest("tr").remove()
+    if (this.rowTargets.length > 1) event.target.closest("[data-circuit-tiers-target='row']").remove()
   }
 }

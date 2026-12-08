@@ -1,79 +1,137 @@
+<%# The organizer's circuit page (owner's option 3, 2026-12-08): the banner with the actions and four figures, a bar of
+    shortcuts that stays under the top bar (section_nav), then Requests (owner: always first), Events (tickets, the split switch on finished ones),
+    Points (the tier cards the players see, edited in place), Standings (podium + table) and Settings. %>
 <%= render layout: "organizer/frame" do %>
-<div class="col-span-full flex flex-wrap items-end justify-between gap-3">
-  <div class="min-w-0">
-    <%= link_to t("organizer.circuits.title"), organizer_circuits_path, class: "text-[12px] font-semibold uppercase tracking-[0.08em] text-ink hover:underline" %>
-    <h1 class="mt-1 font-display text-2xl font-semibold text-ink"><%= @circuit.name %></h1>
-    <% if @circuit.event_organizer %>
-      <p class="mt-1 text-[13px] text-muted"><%= t("organizer.circuits.organized_by", name: @circuit.event_organizer.name) %></p>
-    <% end %>
-  </div>
-  <div class="flex flex-wrap gap-2">
-    <%= link_to t("organizer.shell.view_public"), circuit_path(@circuit), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm) %>
-    <%= link_to t("organizer.tournaments.edit"), edit_organizer_circuit_path(@circuit), class: button_classes(:ghost, size: :sm) %>
-    <%# New events start in this circuit (the form opens with it chosen). %>
-    <%= link_to t("organizer.tournaments.new"), new_organizer_tournament_path(circuit_id: @circuit.id), class: button_classes(:primary, size: :sm), data: { circuit_new: "tournament" } %>
-    <% if Features.on?(:leagues) %>
-      <%= link_to t("organizer.leagues.new"), new_organizer_league_path(circuit_id: @circuit.id), class: button_classes(:secondary, size: :sm), data: { circuit_new: "league" } %>
-    <% end %>
-    <%# Add existing event: the organizer's own tournaments and leagues already created, each with Add. %>
-    <details class="relative" data-circuit-add-existing>
-      <summary class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer list-none [&::-webkit-details-marker]:hidden"><%= t("organizer.circuits.add_existing.button") %></summary>
-      <div class="card absolute end-0 z-20 mt-1.5 w-80 max-w-[calc(100vw-2rem)] overflow-clip shadow-card">
-        <p class="px-3 pt-3 pb-2 text-[12px] text-muted"><%= t("organizer.circuits.add_existing.hint") %></p>
-        <% if @addable_events.any? %>
-          <ul class="max-h-80 overflow-y-auto divide-y divide-line border-t border-line">
-            <% @addable_events.each do |event| %>
-              <li class="flex items-center justify-between gap-3 px-3 py-2" data-addable-event="<%= event.id %>">
-                <div class="min-w-0">
-                  <p class="truncate text-[13px] font-semibold text-ink"><%= event.name %></p>
-                  <p class="truncate text-[11.5px] text-muted">
-                    <%= [(l(event.start_time.to_date, format: :long) if event.start_time), (t("organizer.circuits.add_existing.in_circuit", circuit: event.circuit.name) if event.circuit)].compact.join(" · ") %>
-                  </p>
-                </div>
-                <%= button_to t("organizer.circuits.add_existing.add"), organizer_circuit_events_path(@circuit), params: { event_id: event.id }, class: button_classes(:secondary, size: :xs), form: { class: "shrink-0", data: { turbo: false } } %>
-              </li>
-            <% end %>
-          </ul>
-        <% else %>
-          <p class="border-t border-line px-3 py-3 text-[12.5px] text-muted"><%= t("organizer.circuits.add_existing.empty") %></p>
-        <% end %>
-      </div>
-    </details>
-  </div>
-</div>
-
-<%= render "organizer/circuits/requests", circuit: @circuit, requests: @requests, guest_events: @guest_events %>
-<%# Under the requests, the circuit's events, then how points work, then the standings (owner 2026-12-01). %>
 <% own_events = @circuit.events.select { |event| event.event_organizer_id == @circuit.event_organizer_id } %>
-<%= render "organizer/circuits/events", circuit: @circuit, events: own_events.sort_by { |event| event.start_time || Time.zone.at(0) }.reverse %>
-<%= render "organizer/circuits/points", circuit: @circuit, finished_events: @finished_events %>
+<% events = @circuit.events.to_a %>
+<% finished = events.count(&:finished?) %>
+<% next_event = events.reject(&:finished?).select { |event| event.start_time && event.start_time > Time.current }.min_by(&:start_time) %>
+<% banner = @circuit.banner.attached? && @circuit.banner.blob.persisted? %>
+<% sections = [["requests", t("organizer.circuits.page.nav.requests")], ["events", t("organizer.circuits.page.nav.events")],
+               ["points", t("organizer.circuits.page.nav.points")], ["standings", t("organizer.circuits.page.nav.standings")],
+               ["settings", t("organizer.circuits.page.nav.settings")]] %>
 
-<section class="col-span-full card overflow-clip" data-circuit-standings>
-  <h2 class="card-title"><%= t("organizer.circuits.standings") %></h2>
-  <% if @circuit.circuit_standings.any? %>
-    <table class="ctable">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th><%= t("organizer.circuits.player") %></th>
-          <th class="r"><%= t("standings.columns.points") %></th>
-          <th class="r"><%= t("organizer.circuits.events_column") %></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% standings = @circuit.circuit_standings.sort_by(&:rank_key).reverse %>
-        <% standings.each_with_index do |standing, idx| %>
-          <tr>
-            <td class="text-muted tabular"><%= idx + 1 %></td>
-            <td class="font-semibold"><%= standing.player.name %></td>
-            <td class="r font-display font-semibold text-accent tabular"><%= number_with_precision(standing.points, precision: 2, strip_insignificant_zeros: true) %></td>
-            <td class="r tabular"><%= circuit_events(standing) %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+<section class="col-span-full co-hero" data-circuit-hero>
+  <% if banner %>
+    <div class="co-hero-art" style="background-image: url('<%= url_for(@circuit.banner.variant(:wide)) %>')" aria-hidden="true"></div>
   <% else %>
-    <p class="px-4 py-6 text-center text-[12px] text-muted"><%= t("organizer.circuits.no_standings") %></p>
+    <div class="co-hero-art"><%= auto_banner(@circuit, flaps: false) %></div>
   <% end %>
+  <div class="co-hero-in">
+    <%= link_to t("organizer.circuits.title"), organizer_circuits_path, class: "co-eyebrow" %>
+    <h1 class="co-title"><%= @circuit.name %></h1>
+    <% if @circuit.event_organizer %>
+      <p class="co-sub"><%= t("organizer.circuits.organized_by", name: @circuit.event_organizer.name) %></p>
+    <% end %>
+    <div class="co-acts">
+      <%# New events start in this circuit (the form opens with it chosen). %>
+      <%= link_to t("organizer.tournaments.new"), new_organizer_tournament_path(circuit_id: @circuit.id), class: button_classes(:primary, size: :sm), data: { circuit_new: "tournament" } %>
+      <% if Features.on?(:leagues) %>
+        <%= link_to t("organizer.leagues.new"), new_organizer_league_path(circuit_id: @circuit.id), class: button_classes(:secondary, size: :sm), data: { circuit_new: "league" } %>
+      <% end %>
+      <%= render "organizer/circuits/add_existing", circuit: @circuit, addable_events: @addable_events %>
+      <%= link_to t("organizer.shell.view_public"), circuit_path(@circuit), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm) %>
+    </div>
+    <dl class="co-stats">
+      <div><dt><%= t("organizer.circuits.page.stats.events") %></dt><dd><%= events.size %></dd></div>
+      <div><dt><%= t("organizer.circuits.page.stats.players") %></dt><dd><%= Circuit.card_figures(@circuit.events)[:players].fetch(@circuit.id, 0) %></dd></div>
+      <div><dt><%= t("organizer.circuits.page.stats.finished") %></dt><dd><%= t("organizer.circuits.page.stats.of", done: finished, total: events.size) %></dd></div>
+      <div><dt><%= t("organizer.circuits.page.stats.next") %></dt><dd><%= next_event ? l(next_event.start_time.to_date, format: :short) : "–" %></dd></div>
+    </dl>
+  </div>
+</section>
+
+<nav class="col-span-full co-jump" data-controller="section-nav" aria-label="<%= @circuit.name %>">
+  <% sections.each_with_index do |(id, label), index| %>
+    <a href="#circuit-<%= id %>" class="<%= "on" if index.zero? %>" data-section-nav-target="link">
+      <%= label %>
+      <% if id == "requests" && @requests.any? %><i><%= @requests.size %></i><% end %>
+      <% if id == "events" %><i><%= events.size %></i><% end %>
+    </a>
+  <% end %>
+</nav>
+
+<%= render "organizer/circuits/requests", circuit: @circuit, requests: @requests %>
+<%= render "organizer/circuits/events", circuit: @circuit, events: own_events.sort_by { |event| event.start_time || Time.zone.at(0) }.reverse, guest_events: @guest_events %>
+<%= render "organizer/circuits/points", circuit: @circuit %>
+
+<section id="circuit-standings" class="col-span-full co-sec" data-circuit-standings data-section-nav-target="section">
+  <div class="co-sec-t">
+    <div>
+      <h2><%= t("organizer.circuits.standings") %></h2>
+      <p><%= t("organizer.circuits.page.standings_help", count: @circuit.circuit_standings.size) %></p>
+    </div>
+  </div>
+  <% standings = @circuit.circuit_standings.sort_by(&:rank_key).reverse %>
+  <% if standings.any? %>
+    <% podium = standings.first(3) %>
+    <div class="co-podium">
+      <% [1, 0, 2].each do |index| %>
+        <% standing = podium[index] or next %>
+        <% user = standing.player.user %>
+        <div class="co-pod<%= " co-pod-1" if index.zero? %>">
+          <span class="co-pod-place"><%= t("organizer.circuits.page.place", place: index + 1) %></span>
+          <% if user&.avatar&.attached? %>
+            <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 48, height: 48, class: "co-av co-av-lg" %>
+          <% else %>
+            <span class="co-av co-av-lg" aria-hidden="true"><%= ranking_initials(standing.player.name) %></span>
+          <% end %>
+          <b><%= standing.player.name %></b>
+          <span class="co-pod-pts"><%= t("organizer.circuits.page.pts", points: number_with_precision(standing.points, precision: 2, strip_insignificant_zeros: true)) %></span>
+        </div>
+      <% end %>
+    </div>
+    <div class="card overflow-clip co-table">
+      <table class="ctable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th><%= t("organizer.circuits.player") %></th>
+            <th class="r"><%= t("standings.columns.points") %></th>
+            <th class="r"><%= t("organizer.circuits.events_column") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% standings.each_with_index do |standing, idx| %>
+            <% user = standing.player.user %>
+            <tr>
+              <td class="tabular"><%= idx + 1 %></td>
+              <td class="font-semibold">
+                <span class="flex items-center gap-2.5 min-w-0">
+                  <% if user&.avatar&.attached? %>
+                    <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 28, height: 28, class: "co-av" %>
+                  <% else %>
+                    <span class="co-av" aria-hidden="true"><%= ranking_initials(standing.player.name) %></span>
+                  <% end %>
+                  <span class="truncate"><%= standing.player.name %></span>
+                </span>
+              </td>
+              <td class="r font-display font-semibold tabular"><%= number_with_precision(standing.points, precision: 2, strip_insignificant_zeros: true) %></td>
+              <td class="r tabular"><%= circuit_events(standing) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="co-empty"><%= t("organizer.circuits.no_standings") %></p>
+  <% end %>
+</section>
+
+
+<section id="circuit-settings" class="col-span-full co-sec" data-circuit-settings data-section-nav-target="section">
+  <div class="co-sec-t">
+    <div>
+      <h2><%= t("organizer.circuits.page.nav.settings") %></h2>
+      <p><%= t("organizer.circuits.page.settings_help") %></p>
+    </div>
+    <%= link_to t("organizer.circuits.page.edit"), edit_organizer_circuit_path(@circuit), class: button_classes(:primary, size: :sm) %>
+  </div>
+  <div class="card co-settings">
+    <div><dt><%= t("organizer.circuits.page.name") %></dt><dd><%= @circuit.name %></dd></div>
+    <div><dt><%= t("organizer.circuits.page.description") %></dt><dd><%= @circuit.description.presence || tag.span(t("organizer.circuits.page.none"), class: "co-dim") %></dd></div>
+    <div><dt><%= t("organizer.circuits.page.banner") %></dt><dd><%= banner ? t("organizer.circuits.page.banner_own") : t("organizer.circuits.page.banner_auto") %></dd></div>
+    <div><dt><%= t("organizer.circuits.page.requests") %></dt><dd><%= @circuit.accepts_requests? ? t("organizer.circuits.page.requests_on") : t("organizer.circuits.page.requests_off") %></dd></div>
+  </div>
 </section>
 <% end %>

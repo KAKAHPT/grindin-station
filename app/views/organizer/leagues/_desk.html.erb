@@ -1,12 +1,21 @@
-<%# The organizer's controls of an open-tables league, above the tabs: where it stands and the next step.
-    Locals: league. Uses @pending_tables, @cut_field, @cut_round. %>
+<%# The organizer's open-tables league as a banner (owner, 2026-12-08, like the circuit page): the league's cover or its
+    automatic banner fading into the page, the name, where it stands, the next step and View public page, then four
+    figures and the step's hint. Locals: league. Uses @pending_tables, @cut_field, @cut_round. %>
 <% step = ->(to, label, kind, confirm = nil) {
      button_to label, transition_organizer_league_path(league), method: :patch, params: { to: to }, class: button_classes(kind, size: :sm),
                form: { data: { turbo_confirm: confirm, league_step: to } }
    } %>
-<section class="col-span-full card overflow-clip" data-league-desk="<%= league.state %>">
-  <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-    <p class="text-[13px] text-ink" data-league-state>
+<%# A full table stays "filled" after its game (each game is its own round): one whose round has a result is a game played. %>
+<% filled = league.league_tables.filled %>
+<% played = filled.joins(:pod).where(pods: { round_id: Result.where(superseded_by_id: nil).select(:round_id) }).count %>
+<% playing = filled.count - played %>
+<section class="col-span-full co-hero" data-league-desk="<%= league.state %>">
+  <div class="co-hero-art"><%= league.cover.attached? ? ticket_cover(league) : auto_banner(league, flaps: false) %></div>
+  <div class="co-hero-in">
+    <%= link_to t("organizer.leagues.title"), organizer_leagues_path, class: "co-eyebrow" %>
+    <h1 class="co-title"><%= league.name %></h1>
+    <p class="co-sub" data-league-state>
+      <span class="lg-dot" data-tone="<%= league.state %>" aria-hidden="true"></span>
       <% if league.state == "closing" %>
         <%= t("league_desk.state_closing", count: @pending_tables.size) %>
       <% elsif league.state.in?(%w[play closed finals finished]) %>
@@ -15,36 +24,42 @@
         <%= event_state_label(league, nil) %>
       <% end %>
     </p>
-    <%# The steps are the organizer's; closing a cut round is also the scorekeeper's and the judge's. %>
-    <% if league_desk_can?(league.finals? ? :score : :run) %>
-    <div class="flex flex-wrap gap-2">
-      <% if league.registration_open? || league.registration_closed? %>
-        <%= step.("play", t("league_desk.start"), :primary) %>
-      <% elsif league.play? %>
-        <%= step.("closing", t("league_desk.close"), :primary, t("league_desk.confirm_close")) %>
-      <% elsif league.closing? %>
-        <%= step.("reopen", t("league_desk.reopen"), :secondary) %>
-      <% elsif league.closed? %>
-        <%= step.("reopen", t("league_desk.reopen"), :secondary) %>
-        <% if league.cut_size_for_field.positive? %>
-          <%= step.("finals", t("league_desk.make_cut"), :primary, t("league_desk.confirm_cut")) %>
-        <% else %>
-          <%= step.("finished", t("league_desk.finish"), :primary, t("league_desk.confirm_finish")) %>
+    <div class="co-acts">
+      <%# The steps are the organizer's; closing a cut round is also the scorekeeper's and the judge's. %>
+      <% if league_desk_can?(league.finals? ? :score : :run) %>
+        <% if league.registration_open? || league.registration_closed? %>
+          <%= step.("play", t("league_desk.start"), :primary) %>
+        <% elsif league.play? %>
+          <%= step.("closing", t("league_desk.close"), :primary, t("league_desk.confirm_close")) %>
+        <% elsif league.closing? %>
+          <%= step.("reopen", t("league_desk.reopen"), :secondary) %>
+        <% elsif league.closed? %>
+          <%= step.("reopen", t("league_desk.reopen"), :secondary) %>
+          <% if league.cut_size_for_field.positive? %>
+            <%= step.("finals", t("league_desk.make_cut"), :primary, t("league_desk.confirm_cut")) %>
+          <% else %>
+            <%= step.("finished", t("league_desk.finish"), :primary, t("league_desk.confirm_finish")) %>
+          <% end %>
+        <% elsif league.finals? && @cut_round&.finished? && @cut_round.finished_at.nil? %>
+          <%= button_to t("league_desk.close_round"), close_cut_round_organizer_league_path(league, round_id: @cut_round.id), method: :patch,
+                        class: button_classes(:primary, size: :sm), form: { data: { close_cut_round: true } } %>
         <% end %>
-      <% elsif league.finals? && @cut_round&.finished? && @cut_round.finished_at.nil? %>
-        <%= button_to t("league_desk.close_round"), close_cut_round_organizer_league_path(league, round_id: @cut_round.id), method: :patch,
-                      class: button_classes(:primary, size: :sm), form: { data: { close_cut_round: true } } %>
       <% end %>
+      <%= link_to t("organizer.shell.view_public"), league_path(league), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm) %>
     </div>
+    <dl class="co-stats">
+      <div><dt><%= t("league_desk.hero.players") %></dt><dd><%= league.event_participants.count(&:enrolled?) %></dd></div>
+      <div><dt><%= t("league_desk.hero.playing") %></dt><dd><%= playing %></dd></div>
+      <div><dt><%= t("league_desk.hero.played") %></dt><dd><%= played %></dd></div>
+      <div><dt><%= t("league_desk.hero.ends") %></dt><dd><%= league.end_time ? l(league.end_time.to_date, format: :short) : "–" %></dd></div>
+    </dl>
+    <% if league.play? %><p class="lg-hint"><%= t("league_desk.extend_hint") %></p><% end %>
+    <% if league.closed? %>
+      <% size = league.cut_size_for_field %>
+      <p class="lg-hint" data-cut-lead>
+        <%= t("league_desk.cut_lead", qualified: @cut_field.size, games: league.min_games_for_cut,
+                                      cut: size.zero? ? t("league_desk.no_cut") : t("league_desk.top", size: size)) %>
+      </p>
     <% end %>
   </div>
-  <% if league.play? %><p class="border-t border-line px-4 py-2 text-[12px] text-muted"><%= t("league_desk.extend_hint") %></p><% end %>
-  <% if league.closed? %>
-    <% size = league.cut_size_for_field %>
-    <p class="border-t border-line px-4 py-2 text-[12px] text-muted" data-cut-lead>
-      <%= t("league_desk.cut_lead", qualified: @cut_field.size, games: league.min_games_for_cut,
-                                    cut: size.zero? ? t("league_desk.no_cut") : t("league_desk.top", size: size)) %>
-    </p>
-  <% end %>
 </section>
-

@@ -1,62 +1,71 @@
-<%# The organizer's own events in the circuit as one list, easy to manage: name (to its organizer page) with the tier
-    it is in now, date, registered, state, then Edit and Remove from circuit. Other organizers' events sit in the
-    Requests area. Locals: circuit, events (own tournaments and leagues). %>
+<%# The circuit's events as tickets (owner's option 3, 2026-12-08): the cover with its tier, name (to its organizer page),
+    date, players and state, then a foot with the "Final split" switch on a finished event (it was a separate list under
+    the points) and Manage / Remove from circuit. Other organizers' events joined through a request follow, with "by X"
+    and Remove. Locals: circuit, events (own tournaments and leagues), guest_events. %>
 <% rules = circuit.rules %>
-<section class="col-span-full card overflow-clip" data-circuit-events-list>
-  <h2 class="card-title"><%= t("organizer.circuits.list.title", count: events.size) %></h2>
-  <% if events.any? %>
-    <div class="overflow-x-auto">
-      <table class="ctable">
-        <thead>
-          <tr>
-            <th><%= t("organizer.circuits.list.event") %></th>
-            <th class="hidden sm:table-cell"><%= t("organizer.circuits.list.date") %></th>
-            <th class="r hidden sm:table-cell"><%= t("organizer.circuits.list.registered") %></th>
-            <th class="hidden sm:table-cell"><%= t("organizer.circuits.list.state") %></th>
-            <th class="hidden sm:table-cell"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <% events.each do |event| %>
-            <% league = event.is_a?(League) %>
-            <% page = league ? organizer_league_path(event) : organizer_tournament_path(event) %>
-            <% state_word = league ? organizer_state_word(event.state, event_state_label(event, nil)) : organizer_state_chip(event) %>
-            <%# Edit and Remove: under the name on phones, in their own column from sm up. %>
-            <% actions = capture do %>
-              <%= link_to t("organizer.tournaments.edit"), league ? page : organizer_tournament_event_participants_path(event, layout: "application"), class: button_classes(:secondary, size: :xs) %>
-              <%= button_to t("organizer.circuits.list.remove"), organizer_circuit_event_path(circuit, event), method: :delete, class: button_classes(:ghost, size: :xs), form: { data: { turbo: false, turbo_confirm: t("organizer.circuits.list.remove_confirm", event: event.name) } } %>
+<section id="circuit-events" class="col-span-full co-sec" data-circuit-events-list data-section-nav-target="section">
+  <div class="co-sec-t">
+    <div>
+      <h2><%= t("organizer.circuits.list.title", count: events.size) %></h2>
+      <p><%= t("organizer.circuits.page.events_help") %></p>
+    </div>
+  </div>
+  <% if events.any? || guest_events.any? %>
+    <div class="co-tix">
+      <% events.each do |event| %>
+        <% league = event.is_a?(League) %>
+        <% page = league ? organizer_league_path(event) : organizer_tournament_path(event) %>
+        <% tier = circuit_event_tier(rules, event.event_participants_count) %>
+        <article class="co-tik" data-circuit-event="<%= event.id %>"<% if event.finished? %> data-circuit-split="<%= event.id %>"<% end %>>
+          <div class="co-tik-cov">
+            <%= event.cover.attached? ? ticket_cover(event) : auto_banner(event, flaps: false) %>
+            <% if tier %><span class="co-tik-tier tier-word" data-tone="<%= tier[:tone] %>" data-ticket-tier><%= tier[:name] %></span><% end %>
+            <span class="co-tik-kind"><%= league ? t("organizer.circuits.page.league") : t("organizer.circuits.page.tournament") %></span>
+          </div>
+          <div class="co-tik-bd">
+            <%= link_to event.name, page, class: "co-tik-name" %>
+            <p class="co-tik-line">
+              <%= [(event_date(event, "%-d %b %Y") if event.start_time), t("organizer.tournaments.enrolled", count: event.event_participants_count)].compact.join(" · ") %>
+            </p>
+            <p class="co-tik-state"><%= league ? organizer_state_word(event.state, event_state_label(event, nil)) : organizer_state_chip(event) %></p>
+          </div>
+          <div class="co-tik-ft">
+            <% if event.finished? %>
+              <%= button_to split_organizer_circuit_path(circuit), method: :patch, params: { event_id: event.id, split: event.split_final ? "0" : "1" },
+                            class: "co-switch", form: { class: "co-split" },
+                            aria: { pressed: event.split_final, label: t(event.split_final ? "organizer.circuits.points.unmark_split" : "organizer.circuits.points.mark_split") } do %>
+                <span class="co-sw<%= " on" if event.split_final %>" aria-hidden="true"></span>
+                <span><%= t("organizer.circuits.page.split") %></span>
+              <% end %>
+            <% else %>
+              <span class="co-tik-when"><%= t("organizer.circuits.page.not_finished") %></span>
             <% end %>
-            <tr data-circuit-event="<%= event.id %>">
-              <td>
-                <span class="flex items-baseline gap-2 min-w-0">
-                  <%= link_to event.name, page, class: "truncate font-semibold text-ink hover:underline" %>
-                  <% if (tier = circuit_event_tier(rules, event.event_participants_count)) %>
-                    <span class="tier-word shrink-0" data-tone="<%= tier[:tone] %>" data-ticket-tier><%= tier[:name] %></span>
-                  <% end %>
-                </span>
-                <%# Phones: date, registered and state under the name (their columns are hidden). %>
-                <span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted sm:hidden" data-circuit-event-meta>
-                  <%= [(l(event.start_time.to_date, format: :long) if event.start_time), t("organizer.tournaments.enrolled", count: event.event_participants_count)].compact.join(" · ") %>
-                  <%= state_word %>
-                </span>
-                <span class="mt-2 flex gap-2 sm:hidden">
-                  <%= actions %>
-                </span>
-              </td>
-              <td class="hidden whitespace-nowrap text-muted sm:table-cell"><%= event.start_time ? l(event.start_time.to_date, format: :long) : "–" %></td>
-              <td class="r tabular hidden sm:table-cell"><%= event.event_participants_count %></td>
-              <td class="hidden sm:table-cell"><%= state_word %></td>
-              <td class="r hidden sm:table-cell">
-                <span class="inline-flex gap-2">
-                  <%= actions %>
-                </span>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
+            <span class="co-tik-acts">
+              <%= link_to t("organizer.circuits.page.manage"), league ? page : organizer_tournament_event_participants_path(event, layout: "application"), class: button_classes(:secondary, size: :xs) %>
+              <%= button_to organizer_circuit_event_path(circuit, event), method: :delete, class: "co-x", title: t("organizer.circuits.list.remove"),
+                            aria: { label: t("organizer.circuits.list.remove") }, form: { data: { turbo: false, turbo_confirm: t("organizer.circuits.list.remove_confirm", event: event.name) } } do %>✕<% end %>
+            </span>
+          </div>
+        </article>
+      <% end %>
+      <% guest_events.sort_by { |event| event.start_time || Time.zone.at(0) }.each do |event| %>
+        <article class="co-tik co-tik-guest" data-circuit-guest-event="<%= event.id %>">
+          <div class="co-tik-cov">
+            <%= event.cover.attached? ? ticket_cover(event) : auto_banner(event, flaps: false) %>
+            <span class="co-tik-kind"><%= t("organizer.circuit_requests.by", name: event.event_organizer.name) %></span>
+          </div>
+          <div class="co-tik-bd">
+            <%= link_to event.name, play_event_path(event.slug), class: "co-tik-name", target: "_blank", rel: "noopener" %>
+            <p class="co-tik-line"><%= [(event_date(event, "%-d %b %Y") if event.start_time), t("organizer.tournaments.enrolled", count: event.event_participants_count)].compact.join(" · ") %></p>
+          </div>
+          <div class="co-tik-ft">
+            <span class="co-tik-when"><%= t("organizer.circuits.page.guest") %></span>
+            <%= button_to t("organizer.circuit_requests.remove"), remove_event_organizer_circuit_path(circuit, event_id: event.id), method: :patch, class: button_classes(:ghost, size: :xs), form: { data: { turbo: false, turbo_confirm: t("organizer.circuit_requests.remove_confirm", event: event.name) } } %>
+          </div>
+        </article>
+      <% end %>
     </div>
   <% else %>
-    <p class="px-4 py-6 text-center text-[13px] text-muted"><%= t("organizer.circuits.no_events") %></p>
+    <p class="co-empty"><%= t("organizer.circuits.no_events") %></p>
   <% end %>
 </section>

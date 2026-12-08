@@ -15,7 +15,7 @@
     <% if local_assigns[:final] && event_participant.final_position %>
       <span data-final-position class="tabular font-semibold text-ink"><%= event_participant.final_position %></span>
     <% else %>
-      <span class="tabular text-muted standings-place"><%= local_assigns[:places]&.dig(event_participant.id) || local_assigns.fetch(:rank_offset, 0) + event_participant_iteration.index + 1 %></span>
+      <span class="tabular font-semibold text-ink standings-place"><%= local_assigns[:places]&.dig(event_participant.id) || local_assigns.fetch(:rank_offset, 0) + event_participant_iteration.index + 1 %></span>
     <% end %>
   </th>
   <th

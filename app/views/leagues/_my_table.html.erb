@@ -22,7 +22,7 @@
       <% end %>
     </ol>
     <div class="border-t border-line px-4 py-3 text-[13px]">
-      <p class="text-muted">
+      <p class="text-ink" data-waiting-line>
         <%= t("leagues.tables.seats_left", count: League::TABLE_SIZE - table.participants.size) %> ·
         <%= t("leagues.tables.closes_at", time: l(table.expires_at, format: :short)) %>
       </p>
@@ -30,13 +30,14 @@
         <% if table.opener_id == participant.id %>
           <% if league.pods_of_three && table.participants.size == 3 %>
             <%# Pods of three: the opener starts the table now instead of waiting for a fourth. %>
-            <p class="mb-2 text-muted"><%= t("leagues.tables.start_three_help") %></p>
+            <p class="mb-2 text-ink"><%= t("leagues.tables.start_three_help") %></p>
             <div class="flex flex-wrap gap-2">
               <%= button_to t("leagues.tables.start_three"), start_three_league_table_path(league, table, locale: locale), class: button_classes(:primary, size: :sm), form: { data: { start_three: true } } %>
               <%= button_to t("leagues.tables.close"), close_league_table_path(league, table, locale: locale), class: button_classes(:secondary, size: :sm) %>
             </div>
           <% else %>
-            <%= button_to t("leagues.tables.close"), close_league_table_path(league, table, locale: locale), class: button_classes(:secondary, size: :sm) %>
+            <%# White with dark text, like the other main buttons (owner, 2026-12-08). %>
+            <%= button_to t("leagues.tables.close"), close_league_table_path(league, table, locale: locale), class: button_classes(:primary, size: :sm), data: { close_table: true } %>
           <% end %>
         <% else %>
           <%= button_to t("leagues.tables.leave"), leave_league_table_path(league, table, locale: locale), class: button_classes(:secondary, size: :sm) %>

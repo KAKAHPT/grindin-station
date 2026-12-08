@@ -1,9 +1,0 @@
-<%# One tier of the Points card (by event size). Locals: tier (string keys), base, fields, num. %>
-<tr data-circuit-tiers-target="row">
-  <td><input type="text" autocomplete="off" maxlength="30" name="<%= base %>[tiers][][name]" value="<%= tier["name"] %>" class="field-input w-28" aria-label="<%= t("organizer.circuits.points.tier") %>"></td>
-  <td><input type="number" autocomplete="off" min="1" step="1" name="<%= base %>[tiers][][min_players]" value="<%= tier["min_players"] %>" class="<%= num %>" aria-label="<%= t("organizer.circuits.points.from") %>"></td>
-  <% fields.each do |field| %>
-    <td><input type="number" autocomplete="off" min="0" step="1" name="<%= base %>[tiers][][<%= field %>]" value="<%= tier[field] %>" class="<%= num %>" aria-label="<%= t("organizer.circuits.points.#{field}") %>"></td>
-  <% end %>
-  <td class="r"><button type="button" class="<%= icon_button_classes(size: :xs) %>" data-action="circuit-tiers#remove" aria-label="<%= t("organizer.circuits.points.remove_tier") %>">✕</button></td>
-</tr>

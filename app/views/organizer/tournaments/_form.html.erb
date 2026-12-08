@@ -124,7 +124,7 @@
   <p class="form-help mb-4"><%= t("organizer.settings.standings_help") %></p>
 
   <div class="mt-2 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
-    <%= link_to t("organizer.settings.back"), (tournament.persisted? ? organizer_tournament_path(tournament) : organizer_tournaments_path), class: button_classes(:ghost, size: :sm) %>
+    <%= link_to t("organizer.settings.back"), (tournament.persisted? ? organizer_tournament_path(tournament) : organizer_tournaments_path), class: button_classes(:ghost, size: :sm), data: { settings_back: true } %>
     <%= f.submit %>
   </div>
 <% end %>

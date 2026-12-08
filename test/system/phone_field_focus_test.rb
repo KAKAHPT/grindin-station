@@ -4,10 +4,10 @@ require "application_system_test_case"
 
 # Owner, 2026-12-08, on an iPhone: in the event's Registration box the Commander field turned dark grey while typing,
 # with the dark letters almost unreadable, while the other fields stay light. On a phone the Registration and You
-# boxes' fields stay light with dark text while typing and when a pick from the commander list fills them.
+# boxes' fields stay white with black text while typing and when a pick from the commander list fills them.
 class PhoneFieldFocusTest < ApplicationSystemTestCase
-  LIGHT = "rgb(238, 240, 242)"
-  DARK_TEXT = "rgb(43, 48, 54)"
+  LIGHT = "rgb(255, 255, 255)"
+  DARK_TEXT = "rgb(17, 19, 21)"
   # The phone rule's box-shadow for a field filled from the list, as the browser reads it.
   AUTOFILL_SHADOW_JS = <<~JS
     (() => {
@@ -46,7 +46,7 @@ class PhoneFieldFocusTest < ApplicationSystemTestCase
     assert look["focused"]
     assert_equal LIGHT, look["bg"]
     assert_equal DARK_TEXT, look["color"]
-    assert_equal "rgb(238, 240, 242) 0px 0px 0px 1000px inset", autofill_shadow
+    assert_equal "rgb(255, 255, 255) 0px 0px 0px 1000px inset", autofill_shadow
   end
 
   private

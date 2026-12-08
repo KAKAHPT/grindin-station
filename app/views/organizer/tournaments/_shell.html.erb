@@ -1,15 +1,11 @@
-<%# The tournament page shell: event header card + route tabs (Overview, Roster, Rounds, Judge Center, Staff,
+<%# The tournament page shell: banner + route tabs (Overview, Roster, Rounds, Judge Center, Staff,
     Settings), rendered at the top of each tab's view. Local tournament:. %>
 <% role = staff_role(tournament) %>
 <% structure = tournament_structure(tournament) %>
 <% open_calls = tournament.judge_calls.where(status: "open").count %>
 <% manager = %w[organizer judge].include?(role) %>
 <% next_state = tournament_next_state(tournament) if manager %>
-<% content_for :event_header do %>
-  <%= render "shared/event_header", event: tournament,
-             eyebrow: tournament_eyebrow(tournament),
-             line: tournament_info_line(tournament, structure),
-             actions: capture {
+<% actions = capture {
                concat link_to(t("organizer.shell.view_public"), play_event_path(tournament.slug), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm))
                if next_state
                  concat button_to(transition_for(state: next_state), organizer_tournament_path(tournament),
@@ -24,16 +20,21 @@
                  }
                end
              } %>
-  <%# Open clock: the TV screen (clock, results, tables) in its own window, to drag to a second monitor. %>
-  <% open_clock = capture do %>
-    <% unless tournament.state.in?(Event::HIDDEN_STATES) %>
-      <%= link_to play_screen_path(tournament.slug), target: "grindin_clock", rel: "noopener", class: button_classes(:secondary, size: :xs),
-                  data: { controller: "popup", action: "popup#open", open_clock: true } do %>
-        <%= icon("clock", class: "me-1.5") %><%= t("organizer.shell.open_clock") %>
-      <% end %>
+<%# Open clock: the TV screen (clock, results, tables) in its own window, to drag to a second monitor. %>
+<% open_clock = capture do %>
+  <% unless tournament.state.in?(Event::HIDDEN_STATES) %>
+    <%= link_to play_screen_path(tournament.slug), target: "grindin_clock", rel: "noopener", class: button_classes(:secondary, size: :xs),
+                data: { controller: "popup", action: "popup#open", open_clock: true } do %>
+      <%= icon("clock", class: "me-1.5") %><%= t("organizer.shell.open_clock") %>
     <% end %>
   <% end %>
-  <%# On phones the tabs fold into a menu from the left, as on the public event pages (owner, 2026-12-05). %>
-  <%= render "shared/tabs", pages: true, drawer: true, drawer_title: tournament.name,
-             tabs: tournament_tabs(tournament, role: role, active: tournament_active_tab, open_calls: open_calls), trailing: open_clock %>
+<% end %>
+<%# The banner and the tab bar at the top of the page, above a tab's own sub navigation (layouts/application), like the
+    league desk (owner, 2026-12-08). On phones the tabs fold into the drawer button, in a glass bar under the top bar. %>
+<% content_for :page_top do %>
+  <%= render "organizer/tournaments/hero", tournament: tournament, structure: structure, actions: actions + open_clock %>
+  <div class="col-span-full lg-tabs">
+    <%= render "shared/tabs", pages: true, drawer: true, drawer_title: tournament.name,
+               tabs: tournament_tabs(tournament, role: role, active: tournament_active_tab, open_calls: open_calls) %>
+  </div>
 <% end %>

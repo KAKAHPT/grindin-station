@@ -54,13 +54,13 @@ module Play
       assert_select "[data-standings-search] form input[type=hidden][name=dir][value=asc]"
     end
 
-    test "a signed-in player sees their picture, place, win rate and record beside the search" do
+    test "a signed-in player sees their picture, place, win rate and record at the end of the event tabs" do
       me = @ranked[2]
       me.player.user.update!(password: "password123")
       post session_path, params: { session: { email_address: me.player.user.email_address, password: "password123" } }
       get play_standings_path(@tournament.slug)
 
-      assert_select "[data-standings-search] [data-standings-me]" do
+      assert_select "[data-play-tab-row] [data-standings-me]" do
         assert_select "[data-me-name]", text: me.name
         assert_select "[data-me-place]", text: /#3\s+of 8/
         assert_select "[data-me-record]", text: [me.number_of_wins, me.number_of_losses, me.number_of_draws].join("-")

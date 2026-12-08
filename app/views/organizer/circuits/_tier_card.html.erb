@@ -1,0 +1,19 @@
+<%# One tier of the Points card (by event size) as the card the players see, edited in place. Locals: tier (string
+    keys), base, fields, tone. %>
+<div class="co-tier" data-tone="<%= tone %>" data-circuit-tiers-target="row" data-tier-card>
+  <div class="co-tier-top">
+    <input type="text" autocomplete="off" maxlength="30" name="<%= base %>[tiers][][name]" value="<%= tier["name"] %>" class="co-tier-name" placeholder="<%= t("organizer.circuits.points.tier") %>" aria-label="<%= t("organizer.circuits.points.tier") %>">
+    <button type="button" class="co-x" data-action="circuit-tiers#remove" aria-label="<%= t("organizer.circuits.points.remove_tier") %>" title="<%= t("organizer.circuits.points.remove_tier") %>">✕</button>
+  </div>
+  <label class="co-tier-from">
+    <span><%= t("organizer.circuits.page.from") %></span>
+    <input type="number" autocomplete="off" min="1" step="1" name="<%= base %>[tiers][][min_players]" value="<%= tier["min_players"] %>" class="co-num co-num-sm" aria-label="<%= t("organizer.circuits.points.from") %>">
+    <span><%= t("organizer.circuits.page.players") %></span>
+  </label>
+  <% fields.each do |field| %>
+    <label class="co-tier-row">
+      <span><%= t("organizer.circuits.points.#{field}") %></span>
+      <span class="co-pts"><input type="number" autocomplete="off" min="0" step="1" name="<%= base %>[tiers][][<%= field %>]" value="<%= tier[field] %>" class="co-num" aria-label="<%= t("organizer.circuits.points.#{field}") %>"></span>
+    </label>
+  <% end %>
+</div>

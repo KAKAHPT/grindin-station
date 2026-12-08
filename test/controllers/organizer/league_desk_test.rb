@@ -88,6 +88,22 @@ module Organizer
       assert_select "[data-league-desk=finished]"
     end
 
+    test "the Tables and Players tabs offer a player search over the seated and registered names" do
+      league = LeagueBuilder.build(players: 4, organizer: @organizer)
+      players = league.event_participants.order(:created_at).to_a
+      LeagueBuilder.fill_table!(league, players)
+
+      get organizer_league_path(league)
+      assert_select "[data-pending-tables][data-controller=pod-filter]" \
+                    "[data-pod-filter-cards-value='[data-pending-table]']"
+      assert_select "[data-pending-tables] [data-player-search] input[data-pod-filter-target=input]"
+      assert_select "[data-pending-table] [data-seat] [data-name=?]", players.first.name
+
+      get organizer_league_path(league, tab: "players")
+      assert_select "[data-league-roster][data-controller=pod-filter] [data-player-search] input"
+      assert_select "[data-roster-player] [data-name=?]", players.first.name
+    end
+
     test "the organizer enters the result of a table that is stuck" do
       league = LeagueBuilder.build(players: 4, organizer: @organizer)
       players = league.event_participants.order(:created_at).to_a

@@ -57,13 +57,14 @@ class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_in_delta left, right, 2, "the box is centred"
   end
 
-  test "the standings rows are a step lighter, the darker stripe too" do
+  # 2026-12-08: the owner asked for the stripes further apart, so the darker stripe is darker again (not black).
+  test "the standings rows are a step lighter, the darker stripe a little darker" do
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)
     TournamentBuilder.play_round!(tournament, winners: { 1 => 0, 2 => 1 })
     visit play_standings_path(tournament.slug)
     assert_selector "[data-standings-card] tbody tr", minimum: 2
-    assert_operator seen("[data-standings-card] tbody tr:nth-child(2 of :not([data-standing-detail]))"), :>=, 215
+    assert_operator seen("[data-standings-card] tbody tr:nth-child(2 of :not([data-standing-detail]))"), :>=, 195
     assert_operator seen("[data-standings-card] tbody tr:nth-child(1 of :not([data-standing-detail]))"), :>=, 245
   end
 

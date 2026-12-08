@@ -17,10 +17,10 @@ class EventPageComputerTonesTest < ApplicationSystemTestCase
     sign_in_as(me.player.user)
     visit play_event_path(event.slug)
 
-    assert_equal ["rgb(91, 99, 108)", "1"], page.evaluate_script(<<~JS)
+    assert_equal ["rgb(107, 115, 125)", "1"], page.evaluate_script(<<~JS)
       (() => { const s = getComputedStyle(document.querySelector("[data-you] input.field-input"), "::placeholder"); return [s.color, s.opacity] })()
     JS
-    assert_equal ["rgb(238, 240, 242)", "rgb(43, 48, 54)"], page.evaluate_script(<<~JS)
+    assert_equal ["rgb(255, 255, 255)", "rgb(17, 19, 21)"], page.evaluate_script(<<~JS)
       (() => { const s = getComputedStyle(document.querySelector("[data-you] input.field-input")); return [s.backgroundColor, s.color] })()
     JS
     assert_equal "rgb(28, 31, 35)", page.evaluate_script(

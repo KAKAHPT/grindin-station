@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The league's decklist and commander fields are light with dark text on phones and computers (2026-12-08).
+# The league's decklist and commander fields are white with black text on phones and computers (2026-12-08).
 class LeagueDeckFieldsTest < ApplicationSystemTestCase
   setup do
     @league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
@@ -34,7 +34,7 @@ class LeagueDeckFieldsTest < ApplicationSystemTestCase
   private
 
   def assert_light(field)
-    assert_equal "rgb(238, 240, 242)", field.evaluate_script("getComputedStyle(this).backgroundColor")
-    assert_equal "rgb(43, 48, 54)", field.evaluate_script("getComputedStyle(this).color")
+    assert_equal "rgb(255, 255, 255)", field.evaluate_script("getComputedStyle(this).backgroundColor")
+    assert_equal "rgb(17, 19, 21)", field.evaluate_script("getComputedStyle(this).color")
   end
 end

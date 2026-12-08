@@ -61,8 +61,8 @@ module Organizer
       get organizer_root_path
 
       assert_select "a[data-event=?]", event.id do
-        assert_select ".od-chip", text: "Open"
-        assert_select ".od-kind", text: %r{#{enrolled}/32 players}
+        assert_select ".od2-state[data-tone=registration_open]", text: "Open"
+        assert_select "[data-players]", text: %r{#{enrolled}/32 players}
         assert_select "[data-next-step]", text: /Next: close registration/
       end
       assert_select "li.od-now a[data-event=?]", event.id
