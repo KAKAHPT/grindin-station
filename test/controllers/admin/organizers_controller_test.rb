@@ -22,6 +22,25 @@ module Admin
       assert_select "tr[data-signup='#{@without_account.id}'] button", text: I18n.t("admin.organizers.decline")
     end
 
+    test "each request shows its answers and description under its row, on phones and computers" do
+      @with_account.update!(kind: "community", events_per_month: "6_10", players_per_event: "32_64",
+                            description: "We run the Porto cEDH group\nand want monthly events.")
+
+      get admin_organizers_path
+
+      assert_select "tr[data-signup-about]", 4
+      assert_select "tr.hidden.sm\\:table-row[data-signup-about] td[colspan='5']", 2
+      assert_select "tr.sm\\:hidden[data-signup-about] td[colspan='3']", 2
+      assert_select "tr[data-signup='#{@with_account.id}'] + tr[data-signup-about]" do
+        assert_select "[data-signup-description]", text: /We run the Porto cEDH group\s+and want monthly events\./
+        assert_select "*", text: /Community or group/
+        assert_select "*", text: /6–10/
+        assert_select "*", text: /32–64/
+      end
+      assert_select "tr[data-signup='#{@without_account.id}'] + tr[data-signup-about] [data-signup-no-details]",
+                    text: I18n.t("admin.organizers.no_details")
+    end
+
     test "names keep one line and are cut when very long; e-mails are never broken mid-word" do
       EventOrganizer.find_or_create_by!(user: users(:player_one))
 

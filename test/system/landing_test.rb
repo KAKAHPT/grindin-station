@@ -14,11 +14,15 @@ class LandingTest < ApplicationSystemTestCase
       find("summary").click
       fill_in "waitlist_signup_name", with: "Ana"
       fill_in "waitlist_signup_email", with: "ana@example.com"
+      select "Store", from: "waitlist_signup_kind"
+      select "3–5", from: "waitlist_signup_events_per_month"
+      select "16–32", from: "waitlist_signup_players_per_event"
+      fill_in "waitlist_signup_description", with: "Store in Lisbon, cEDH on Fridays, about 24 players each time."
       click_on "Join"
       assert_text "You're on the list"
     end
     assert_current_path root_path
-    assert WaitlistSignup.exists?(email: "ana@example.com")
+    assert WaitlistSignup.exists?(email: "ana@example.com", kind: "store", events_per_month: "3_5")
 
     errors = page.driver.browser.logs.get(:browser).select { |entry| entry.level == "SEVERE" }.map(&:message)
     assert_empty errors, "console errors on the landing"

@@ -6,9 +6,11 @@ class WaitlistSignupsController < ApplicationController
   rate_limit to: 5, within: 10.minutes, only: :create,
              with: -> { respond(WaitlistSignup.new, :too_many_requests, state: :limited) }
 
+  FIELDS = %i[name email kind events_per_month players_per_event description].freeze
+
   def create
-    signup = WaitlistSignup.new(params.expect(waitlist_signup: %i[name email]))
-    signup.save
+    signup = WaitlistSignup.new(params.expect(waitlist_signup: FIELDS))
+    signup.save(context: :request)
     signup.errors.delete(:email, :taken)
     signup.errors.empty? ? respond(signup, :ok, state: :done) : respond(signup, :unprocessable_content)
   rescue ActiveRecord::RecordNotUnique

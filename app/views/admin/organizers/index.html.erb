@@ -55,6 +55,14 @@
             <td class="r hidden sm:table-cell"><%= actions %></td>
             <%= admin_more(detail_id) %>
           </tr>
+          <% about = render("admin/organizers/signup_about", signup: signup) %>
+          <%# Two copies so the cell spans exactly the columns each screen shows (a wider span adds empty columns). %>
+          <tr class="hidden sm:table-row" data-admin-detail data-signup-about>
+            <td colspan="5" class="px-3.5 pb-3 pt-2"><%= about %></td>
+          </tr>
+          <tr class="sm:hidden" data-admin-detail data-signup-about>
+            <td colspan="3" class="px-3.5 pb-3 pt-2"><%= about %></td>
+          </tr>
           <%= admin_detail_row(detail_id, columns: 3) do %>
             <%= admin_detail(t("admin.organizers.email")) { signup.email } %>
             <%= admin_detail(t("admin.organizers.date")) { l(signup.created_at.to_date) } %>
