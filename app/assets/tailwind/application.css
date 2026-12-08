@@ -9055,3 +9055,9 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .me-rw-u { grid-template-columns: 64px minmax(0, 1fr) 136px; }
   .me-rw-u .me-acts > *, .me-rw-u .me-acts form > * { width: 100%; padding-inline: 8px; white-space: nowrap; }
 }
+
+/* Circuit standings in white (owner, 2026-12-08): the headers, the places, the names, the initials and the figures. */
+.cx-board .ctable th,
+.cx-board .ctable td,
+.cx-board .ctable td a,
+.cx-board .ctable [data-standings-initials] { color: #fff; }
