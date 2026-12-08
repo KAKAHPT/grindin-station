@@ -77,6 +77,38 @@ class FollowsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-profile-follow] a[data-follow=sign_in][href=?]", new_session_path
   end
 
+  # Owner, 2026-12-08, on staging: Follow / Unfollow on an organizer's page did nothing when the organizer's player
+  # profile was not public (the request answered 404). An organizer's page is public, so following them always works.
+  test "an organizer is followed and unfollowed from their page even when their profile is not public" do
+    @organizer.update!(visibility: "private")
+    get organizer_profile_path(@organizer.handle)
+    assert_select "[data-organizer-actions] form[action=?] [data-follow=on]", follow_path(@organizer.handle)
+
+    post follow_path(@organizer.handle), headers: { "Referer" => organizer_profile_url(@organizer.handle) }
+    assert_redirected_to organizer_profile_url(@organizer.handle)
+    assert @me.reload.following?(@organizer)
+
+    delete follow_path(@organizer.handle), headers: { "Referer" => organizer_profile_url(@organizer.handle) }
+    assert_redirected_to organizer_profile_url(@organizer.handle)
+    assert_not @me.reload.following?(@organizer)
+
+    @organizer.update!(visibility: "participants")
+    post follow_path(@organizer.handle)
+    assert @me.reload.following?(@organizer)
+  end
+
+  test "with the organizers' pages paused, an organizer with a hidden profile stays unknown" do
+    @organizer.update!(visibility: "private")
+    Features.settings = Features::NAMES.index_with(true).merge(organizers: false)
+
+    post follow_path(@organizer.handle)
+
+    assert_response :not_found
+    assert_not @me.reload.following?(@organizer)
+  ensure
+    Features.settings = nil
+  end
+
   test "you cannot follow yourself" do
     post follow_path(@me.handle)
     assert_equal 0, Follow.count
