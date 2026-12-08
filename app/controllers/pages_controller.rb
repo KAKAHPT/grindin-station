@@ -20,6 +20,7 @@ class PagesController < ApplicationController
     @featured = self.class.listed_tournaments.where(featured: true).order(:start_time).limit(FEATURED_LIMIT).to_a
     @enrolled = ticket_counts(@featured)
     @waitlist_signup = WaitlistSignup.new
+    @proof = seat_proof
   end
 
   # /fairness: the seat report of real test tournaments (config/seat_fairness.json, regenerated with
@@ -35,6 +36,30 @@ class PagesController < ApplicationController
   def privacy; end
 
   private
+
+  # The landing's seat proof, from the same report as /fairness: the fair rate per round count for weighted and
+  # random seats, the headline (6 rounds, or the longest run when 6 is missing) and who never had seat 1 there.
+  def seat_proof
+    report = JSON.parse(Rails.root.join("config/seat_fairness.json").read)
+    rounds = report["rounds"]
+    head = seat_head(rounds)
+    { rows: rounds.map { |count, block| seat_row(count, block) }, players: report["players"],
+      tournaments: report["tournaments_per_rounds"] * rounds.size,
+      headline: seat_figure(head, rounds[head], "fair_rate"), never: seat_figure(head, rounds[head], "never_first") }
+  end
+
+  # The headline uses 6 rounds, a common cEDH day, or the longest run in the report.
+  def seat_head(rounds)
+    rounds.key?("6") ? "6" : rounds.keys.max_by(&:to_i)
+  end
+
+  def seat_figure(count, block, key)
+    { rounds: count.to_i, fair: block["fair"][key].round(1), random: block["random"][key].round(1) }
+  end
+
+  def seat_row(count, block)
+    { rounds: count.to_i, fair: block["fair"]["fair_rate"], random: block["random"]["fair_rate"] }
+  end
 
   def average_fair_rate(seating)
     (@rounds.values.sum { |block| block[seating]["fair_rate"] } / @rounds.size).round(1)

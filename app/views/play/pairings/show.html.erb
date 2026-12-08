@@ -74,5 +74,9 @@
     </section>
   <% end %>
 <% else %>
-  <%= render "play/tables/waiting" %>
+  <%# Before the first round: the same narrow centred column as My table (owner, 2026-12-08); the pods' grid above
+      keeps the full width. %>
+  <div class="max-w-md mx-auto">
+    <%= render "play/tables/waiting" %>
+  </div>
 <% end %>

@@ -28,9 +28,9 @@ class StagingGateTest < ActiveSupport::TestCase
   end
 
   # An iPhone plays a film through its own media loader, which sends neither the password nor the pass cookie, so the
-  # landing's and /fairness's films (public on the real site anyway) are served without them (owner, 2026-12-06).
+  # site's films, such as /fairness's (public on the real site anyway), are served without them (owner, 2026-12-06).
   test "the site's films pass without the password; nothing else under them does" do
-    %w[/videos/fair-seats.mp4 /videos/how-it-works-player-desk.mp4].each do |path|
+    %w[/videos/fair-seats.mp4 /videos/any-film.mp4].each do |path|
       response = @request.get(path)
       assert_equal 200, response.status, path
       assert_equal "ok", response.body
