@@ -5,23 +5,49 @@ require "test_helper"
 class WaitlistSignupsControllerTest < ActionDispatch::IntegrationTest
   include RateLimitStore
 
+  DESCRIPTION = "Store in Lisbon, cEDH on Fridays, about 24 players each time."
+
   test "a waiting-list signup is stored and answered in place" do
     assert_difference -> { WaitlistSignup.count }, 1 do
-      post waitlist_signups_path, params: { waitlist_signup: { name: "Ana", email: "Ana@Example.com " } },
+      post waitlist_signups_path, params: { waitlist_signup: answers(name: "Ana", email: "Ana@Example.com ") },
                                   as: :turbo_stream
     end
 
     assert_response :success
     assert_includes response.body, %(target="waitlist")
     assert_includes response.body, "You&#39;re on the list"
-    assert_equal "ana@example.com", WaitlistSignup.last.email
+    signup = WaitlistSignup.last
+    assert_equal "ana@example.com", signup.email
+    assert_equal %w[store 3_5 16_32], [signup.kind, signup.events_per_month, signup.players_per_event]
+    assert_equal DESCRIPTION, signup.description
+  end
+
+  test "a request without the answers or with a short description is refused in place" do
+    bad_answers = [{ kind: "" }, { events_per_month: "weekly" }, { players_per_event: nil },
+                   { description: "Hi, I run events." }]
+    bad_answers.each do |bad|
+      assert_no_difference -> { WaitlistSignup.count } do
+        post waitlist_signups_path, params: { waitlist_signup: answers(name: "Ana", email: "ana@example.com", **bad) },
+                                    as: :turbo_stream
+      end
+      assert_response :unprocessable_content
+      assert_includes response.body, "Check your name, e-mail and answers"
+    end
+  end
+
+  test "the form asks the three questions and for a description" do
+    get root_path
+    assert_select "#waitlist select[name='waitlist_signup[kind]'] option[value='independent_to']"
+    assert_select "#waitlist select[name='waitlist_signup[events_per_month]'] option[value='6_10']"
+    assert_select "#waitlist select[name='waitlist_signup[players_per_event]'] option[value='up_to_16']"
+    assert_select "#waitlist textarea[name='waitlist_signup[description]'][minlength='30'][maxlength='1000'][required]"
   end
 
   test "a known e-mail gets the same answer and no second row" do
     WaitlistSignup.create!(name: "Ana", email: "ana@example.com")
 
     assert_no_difference -> { WaitlistSignup.count } do
-      post waitlist_signups_path, params: { waitlist_signup: { name: "Other", email: "ANA@example.com" } },
+      post waitlist_signups_path, params: { waitlist_signup: answers(name: "Other", email: "ANA@example.com") },
                                   as: :turbo_stream
     end
 
@@ -31,16 +57,16 @@ class WaitlistSignupsControllerTest < ActionDispatch::IntegrationTest
 
   test "an invalid e-mail is refused in place" do
     assert_no_difference -> { WaitlistSignup.count } do
-      post waitlist_signups_path, params: { waitlist_signup: { name: "Ana", email: "not-an-email" } },
+      post waitlist_signups_path, params: { waitlist_signup: answers(name: "Ana", email: "not-an-email") },
                                   as: :turbo_stream
     end
 
     assert_response :unprocessable_content
-    assert_includes response.body, "Check your name and e-mail."
+    assert_includes response.body, "Check your name, e-mail and answers"
   end
 
   test "without Turbo the signup redirects back to the landing with a notice" do
-    post waitlist_signups_path, params: { waitlist_signup: { name: "Ana", email: "ana@example.com" } }
+    post waitlist_signups_path, params: { waitlist_signup: answers(name: "Ana", email: "ana@example.com") }
 
     assert_redirected_to root_path(anchor: "waitlist")
     assert_equal "You're on the list", flash[:notice]
@@ -49,20 +75,26 @@ class WaitlistSignupsControllerTest < ActionDispatch::IntegrationTest
   test "the waiting list allows five signups per address in ten minutes" do
     with_memory_rate_limit_store do
       5.times do |index|
-        post waitlist_signups_path, params: { waitlist_signup: { name: "N#{index}", email: "n#{index}@example.com" } },
-                                    as: :turbo_stream
+        post waitlist_signups_path,
+             params: { waitlist_signup: answers(name: "N#{index}", email: "n#{index}@example.com") }, as: :turbo_stream
         assert_response :success
       end
 
-      post waitlist_signups_path, params: { waitlist_signup: { name: "N", email: "n@example.com" } },
+      post waitlist_signups_path, params: { waitlist_signup: answers(name: "N", email: "n@example.com") },
                                   as: :turbo_stream
       assert_response :too_many_requests
       assert_includes response.body, "Too many tries."
 
-      post waitlist_signups_path, params: { waitlist_signup: { name: "N", email: "n@example.com" } }
+      post waitlist_signups_path, params: { waitlist_signup: answers(name: "N", email: "n@example.com") }
       assert_redirected_to root_path(anchor: "waitlist")
       assert_equal "Too many tries. Try again in a few minutes.", flash[:alert]
     end
     assert_equal 5, WaitlistSignup.count
+  end
+
+  private
+
+  def answers(**fields)
+    { kind: "store", events_per_month: "3_5", players_per_event: "16_32", description: DESCRIPTION }.merge(fields)
   end
 end

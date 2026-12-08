@@ -1,0 +1,16 @@
+<%# What the request said about them (2026-12-08), under its row on every screen, so it is read before Approve or
+    Decline. Requests sent before the questions existed have none. Local: signup (WaitlistSignup). %>
+<% if signup.description.present? %>
+  <div class="flex flex-wrap gap-x-6 gap-y-1.5">
+    <% [[:kind, "kinds"], [:events_per_month, "events_per_month_options"], [:players_per_event, "players_per_event_options"]].each do |field, scope| %>
+      <% value = signup.public_send(field) %>
+      <%= admin_detail(t("admin.organizers.#{field}")) { value.present? ? t("landing.waitlist.#{scope}.#{value}") : "–" } %>
+    <% end %>
+  </div>
+  <div class="mt-2.5">
+    <div class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted"><%= t("admin.organizers.description") %></div>
+    <p class="mt-0.5 max-w-3xl whitespace-pre-line break-words text-[13px] leading-relaxed text-ink" data-signup-description><%= signup.description %></p>
+  </div>
+<% else %>
+  <p class="text-[12px] text-muted" data-signup-no-details><%= t("admin.organizers.no_details") %></p>
+<% end %>

@@ -8825,3 +8825,23 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .me-ag-c { padding: 10px 12px; }
   .me-ag-c::before { background: linear-gradient(90deg, #31363c 55%, rgb(49 54 60 / 0.7)), var(--art) right / 60% auto no-repeat; }
 }
+
+/* Organizers' request (2026-12-08): name and e-mail, three questions with their labels, then "Tell us about you"
+   across, the button at the end. One column on a phone. */
+.lp-wl-form { grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; }
+.lp-wl-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lp-wl-half { grid-column: span 3; }
+.lp-wl-third { grid-column: span 2; }
+.lp-wl-full { grid-column: 1 / -1; }
+.lp-wl-form input[type="submit"] { grid-column: 1 / -1; justify-self: end; }
+.lp-wl-l { font: 700 12.5px "Sora", sans-serif; }
+.lp-wl-form textarea.field-input { height: auto; min-height: 110px; padding: 10px 14px; line-height: 1.5; resize: vertical; }
+.hc-join-in .lp-wl-l { color: #16181b; }
+.hc-join-in .lp-wl-form textarea.field-input { height: auto; padding: 12px 14px; }
+.hc-join-in .lp-wl-form textarea.field-input::placeholder { color: #5b626b; }
+.hc-join-in .lp-wl-form select.field-input { color: #16181b; }
+@media (max-width: 760px) {
+  .lp-wl-form { grid-template-columns: minmax(0, 1fr); }
+  .lp-wl-half, .lp-wl-third { grid-column: 1 / -1; }
+  .lp-wl-form input[type="submit"] { justify-self: stretch; }
+}
