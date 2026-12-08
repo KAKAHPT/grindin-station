@@ -8744,7 +8744,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .me-chip-win { color: #fde68a; }
 .me-chip-cut { color: #fff; }
 .me-chip-plain { color: #e3e6ea; }
-.me-btn-warn { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 8px; background: #fff; color: #16181b; box-shadow: inset 4px 0 0 #f59e0b; padding-left: 16px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.me-btn-warn { display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 10px 0 14px; border-radius: 6px; background: #fff; color: #16181b; box-shadow: inset 4px 0 0 #f59e0b; font-family: var(--font-display); font-size: 11px; font-weight: 700; white-space: nowrap; }
 
 .me-th { display: block; width: 96px; height: 54px; border-radius: 8px; background: #2b3036 center / cover no-repeat; }
 .me-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
@@ -8760,7 +8760,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 /* Rows */
 .me-rows { border-radius: 14px; overflow: hidden; background: #31363c; box-shadow: 0 10px 24px -14px #000c; }
 .me-rw { display: grid; gap: 16px; align-items: center; padding: 10px 16px; }
-.me-rw-u { grid-template-columns: 96px minmax(0, 2.4fr) 110px 170px 140px 290px; }
+.me-rw-u { grid-template-columns: 96px minmax(0, 2.4fr) 110px 170px 140px 230px; }
 .me-rw-p { grid-template-columns: 96px minmax(0, 2.4fr) 110px 170px 90px 230px; }
 .me-rw + .me-rw { border-top: 1px solid rgb(255 255 255 / 0.07); }
 .me-rw:nth-child(odd of .me-rw:not(.me-rw-h)) { background: rgb(255 255 255 / 0.03); }
@@ -8804,7 +8804,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 
 /* Narrow (phones): rows keep the picture, the name and the buttons; the date and where the viewer stands go
    under the name. */
-@container (max-width: 760px) {
+@container (max-width: 960px) {
   .me-rw-u, .me-rw-p { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; padding: 10px 12px; }
   .me-rw .me-th { width: 64px; height: 48px; }
   .me-w, .me-rw-h { display: none; }
@@ -8876,7 +8876,12 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 }
 .me-rw .me-acts .btn-secondary:hover { background-color: #343940; }
 [data-my-playing] .btn-secondary[data-my-drop],
-[data-my-playing] .btn-secondary[data-my-drop]:hover { border-color: transparent; background-color: #4a2328; color: #fff; }
+[data-my-playing] .btn-secondary[data-my-drop]:hover {
+  border-color: transparent;
+  background-color: #4a2328;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(0 0 0 / 0.07));
+  color: #fff;
+}
 [data-my-playing] .btn-secondary[data-my-drop]:hover { background-color: #582a30; }
 
 /* My events tickets (owner, 2026-12-08): Registered and Checked in in the green of the rows' Registered, and the
@@ -8885,3 +8890,11 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 [data-my-panel] [data-my-checked-in] { color: #86efac; }
 [data-my-decklist-form] .field-input { border-color: transparent; background: #fff; color: #16181b; }
 [data-my-decklist-form] .field-input::placeholder { color: #5b626b; opacity: 1; }
+
+/* Upcoming rows on a wide screen: View event and Drop always sit side by side at the right, in the same place on
+   every row; Add decklist and Check in take a line of their own above them (owner, 2026-12-08: keep the columns). */
+@container (min-width: 960.02px) {
+  .me-rw-u .me-acts { display: grid; grid-template-columns: auto auto; justify-content: end; }
+  .me-rw-u .me-acts > .me-btn-warn,
+  .me-rw-u .me-acts > [data-my-row-check-in] { grid-column: 1 / -1; justify-self: end; }
+}
