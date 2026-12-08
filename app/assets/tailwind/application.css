@@ -319,9 +319,21 @@
     top: 0;
     z-index: 30;
     border-bottom: 1px solid var(--color-line);
+    /* The bar's glass is on ::before, not on the bar: a backdrop-filter on the bar would stop the blur of the glass
+       hanging from it (bell pop-up, the viewer's menu, the drawer), which then showed the page sharp behind them on
+       an iPhone (owner, 2026-12-08). contain: layout keeps the bar the box of the drawer's fixed elements. */
+    contain: layout;
+  }
+
+  .topbar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: rgb(27 30 34 / 0.9);
-    backdrop-filter: blur(8px);
+    /* -webkit- first: in the other order the CSS build keeps only the prefixed one. */
     -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
 
   .topbar-in {
@@ -735,7 +747,7 @@
       display: grid;
     }
 
-    /* The drawer: slides in from the left over the page. The bar's backdrop-filter makes the bar the box of these
+    /* The drawer: slides in from the left over the page. The bar's contain: layout makes the bar the box of these
        fixed elements, so they size themselves to the screen (100vw / 100dvh) instead of using bottom/right. */
     .topbar-panel {
       position: fixed;
