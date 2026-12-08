@@ -9047,3 +9047,11 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 }
 
 .cxn-count b { margin-right: .3em; }
+
+/* My events rows (owner, 2026-12-08): the line under the name stays on one line, and on a phone the buttons' column
+   has one width on every row, so View event, Drop and Leave line up from row to row. */
+.me-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (max-width: 1060px) {
+  .me-rw-u { grid-template-columns: 64px minmax(0, 1fr) 136px; }
+  .me-rw-u .me-acts > *, .me-rw-u .me-acts form > * { width: 100%; padding-inline: 8px; white-space: nowrap; }
+}

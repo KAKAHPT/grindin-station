@@ -49,6 +49,12 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "[data-my-rows=upcoming] [data-my-row] .me-n", visible: :visible, minimum: 1
     assert_equal page.evaluate_script("document.documentElement.clientWidth"),
                  page.evaluate_script("document.documentElement.scrollWidth")
+    # Owner, 2026-12-08: the buttons have one width on every row.
+    widths = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("[data-my-rows=upcoming] .me-acts a, [data-my-rows=upcoming] .me-acts button")]
+        .map((el) => Math.round(el.getBoundingClientRect().width))
+    JS
+    assert_equal 1, widths.uniq.size, "button widths differ: #{widths.inspect}"
     # Owner, 2026-12-08: no coloured bar between the day and the agenda card (phones and computers).
     assert_selector "[data-my-staffed] .me-ag-c", minimum: 1
     assert_equal "none", page.evaluate_script(

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-class MyEventsControllerTest < ActionDispatch::IntegrationTest
+class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   setup do
     @mine = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                     state: :registration_open)
@@ -30,6 +30,13 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-my-row='#{@mine.slug}'] [data-my-status]", count: 0
     assert_select "[data-my-row='#{@mine.slug}'] a[data-my-add-decklist][href=?]", play_event_path(@mine.slug)
     assert_select ".topbar-links a.on[href=?]", my_events_path, text: I18n.t("topbar.my_events")
+  end
+
+  test "a long address without a comma is cut short under the name" do
+    @mine.update!(address: "Rua dos Missionarios Combonianos LOT 8 1DT")
+    sign_in
+    get my_events_path
+    assert_select "[data-my-row='#{@mine.slug}'] .me-name small", text: /· Rua dos Missionarios…\z/
   end
 
   test "the ticket shows the check-in, takes the decklist and comes back to the list" do

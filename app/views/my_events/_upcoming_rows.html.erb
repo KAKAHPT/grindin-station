@@ -12,7 +12,7 @@
       <%= tag.span class: "me-th", style: my_cover_style(event), "aria-hidden": true %>
       <div class="me-name">
         <h3><%= link_to event.name, href %></h3>
-        <small><%= [t("my_events.kind.#{event.is_a?(League) ? "league" : "tournament"}"), ticket_city(event)].compact.join(" · ") %></small>
+        <small><%= [t("my_events.kind.#{event.is_a?(League) ? "league" : "tournament"}"), my_city(event)].compact.join(" · ") %></small>
         <div class="me-n"><%= event_date(event, "%-d %b · %a") %> <%= my_row_status(participant) if participant %></div>
       </div>
       <div class="me-w me-dt">

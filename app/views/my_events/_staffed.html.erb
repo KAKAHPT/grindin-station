@@ -22,7 +22,7 @@
         <%= tag.div class: "me-ag-c", data: { tone: my_state_tone(event) }, style: "--art: url('#{ticket_banner(event, size: 480)}')" do %>
           <div class="me-ag-tx">
             <h4><%= link_to event.name, manage %></h4>
-            <p><%= [t("my_events.kind.#{event.is_a?(League) ? "league" : "tournament"}"), ticket_city(event), t("my_events.players", count: @staff_enrolled.fetch(event.id, 0))].compact.join(" · ") %></p>
+            <p><%= [t("my_events.kind.#{event.is_a?(League) ? "league" : "tournament"}"), my_city(event), t("my_events.players", count: @staff_enrolled.fetch(event.id, 0))].compact.join(" · ") %></p>
             <div class="me-ag-ln">
               <%= tag.b event_state_label(event, event.latest_published_round_number), data: { my_state: event.state } %>
               <span><%= t("my_events.your_role") %> <%= tag.i t("organizer.staff.roles.#{role}"), data: { my_role: role } %></span>

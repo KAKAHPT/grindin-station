@@ -15,6 +15,10 @@ module MyEventsHelper
     my_chip(:ok, t("play.events.checked_in")) if participant.checked_in?
   end
 
+  # The place under an event's name, cut short (owner, 2026-12-08): an address without a comma (a league's street) came
+  # out whole and broke the rows' columns.
+  def my_city(event) = ticket_city(event)&.truncate(24, separator: " ", omission: "…")
+
   # A tournament still taking decklists, without the viewer's.
   def my_decklist_missing?(event, participant)
     event.is_a?(Tournament) && participant.decklist.blank? && !event.points_locked? && participant.enrolled?
