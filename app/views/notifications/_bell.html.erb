@@ -12,6 +12,16 @@
     <span class="sr-only"><%= t("notifications.title") %></span>
     <%= render "notifications/unread_count", unread: unread %>
   <% end %>
+  <%# A short notice under the bell (flash bell_notice, e.g. a saved decklist): leaves after 4 s, never stored. Taken out
+      of the flash here, so the layouts' own banners (drawn after the top bar) do not show it again. %>
+  <% bell_notice = flash[:bell_notice] %>
+  <% flash.delete(:bell_notice) %>
+  <% if bell_notice.present? %>
+    <div class="notif-toast" role="status" data-bell-notice data-controller="flash" data-flash-after-value="4000">
+      <span class="notif-ic notif-ic-ticket"><%= icon("check", class: "w-4 h-4") %></span>
+      <span class="min-w-0 text-[13.5px] font-semibold"><%= bell_notice %></span>
+    </div>
+  <% end %>
   <div id="notifications-popover" class="notif-pop" data-notifications-target="panel" tabindex="-1" hidden>
     <%= turbo_frame_tag "notifications_popover", src: popover_notifications_path(locale: params[:locale]), loading: :lazy, target: "_top",
                                                  data: { notifications_target: "frame" } %>

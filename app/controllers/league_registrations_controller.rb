@@ -35,7 +35,8 @@ class LeagueRegistrationsController < ApplicationController
     return redirect_to(back, alert: t("flash.alert.not_registered")) if participant.nil? || participant.dropped?
     return redirect_to(back, alert: t("leagues.registration.deck_closed")) if @league.finished?
 
-    return redirect_to(back, notice: t("leagues.registration.notices.deck_saved")) if participant.update(deck_params)
+    saved = t("flash.bell.decklist_saved", event: @league.name)
+    return redirect_to(back, flash: { bell_notice: saved }) if participant.update(deck_params)
 
     redirect_to back, alert: participant.errors.map(&:message).uniq.to_sentence
   end

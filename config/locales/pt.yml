@@ -1392,6 +1392,9 @@ pt:
       first_page: "Primeira página"
       last_page: "Última página"
   flash:
+    # Shown for a few seconds under the bell, never stored (owner, 2026-12-08).
+    bell:
+      decklist_saved: "%{event}: decklist guardada"
     notice:
       circuit_requested: "Pedido enviado para %{circuit}: o evento entra quando o organizador aprovar."
       checked_in: "Check-in feito. Até já nas mesas!"
@@ -2600,7 +2603,6 @@ pt:
       notices:
         registered: "Inscrição feita: bons jogos!"
         left: "Saíste da liga."
-        deck_saved: "Decklist guardada."
   league_desk:
     judge_center: "Judge Center (os jogadores podem chamar um juiz)"
     judge_waiting:

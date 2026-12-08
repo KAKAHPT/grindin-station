@@ -129,7 +129,8 @@ class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest # rubo
           params: { event_participant: { decklist: "https://moxfield.com/decks/xyz",
                                          commanders: ["Tymna the Weaver", "Kraum, Ludevic's Opus"] } }
 
-    assert_equal I18n.t("leagues.registration.notices.deck_saved"), flash[:notice]
+    assert_equal "#{@league.name}: decklist saved", flash[:bell_notice]
+    assert_nil flash[:notice]
     participant = @league.event_participants.find_by!(player: @user.player)
     assert_equal "https://moxfield.com/decks/xyz", participant.decklist
     assert_equal "Tymna the Weaver / Kraum, Ludevic's Opus", participant.commander
