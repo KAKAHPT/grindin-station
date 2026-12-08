@@ -2091,7 +2091,15 @@ pt:
       empty: "Ainda não há circuitos."
       standings: "Classificação"
       standings_empty: "Ainda sem classificação."
+      board:
+        live: "Atualizada após cada evento"
+        gap: "Diferença"
+        leader: "Líder"
       info:
+        played: "%{played} jogados · %{left} por jogar"
+        in_standings: "na classificação"
+        season: "Temporada"
+        season_played_html: "<b>%{played}</b> de %{total} eventos jogados"
         title: "Informação do circuito"
         title_named: "Circuito %{name}"
         next_events: "Próximos eventos"

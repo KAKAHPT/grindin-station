@@ -2091,7 +2091,15 @@ en:
       empty: "No circuits yet."
       standings: "Standings"
       standings_empty: "No standings yet."
+      board:
+        live: "Updated after every event"
+        gap: "Gap"
+        leader: "Leader"
       info:
+        played: "%{played} played · %{left} to play"
+        in_standings: "in the standings"
+        season: "Season"
+        season_played_html: "<b>%{played}</b> of %{total} events played"
         title: "Circuit info"
         title_named: "Circuit %{name}"
         next_events: "Next events"

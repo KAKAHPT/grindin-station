@@ -10,10 +10,13 @@
 <% banner = @circuit.banner.attached? %>
 <% organizer_user = @circuit.event_organizer&.user %>
 <% upcoming = events.select { |event| event.end_time && !over.call(event) }.min_by(&:start_time) %>
-<% next_events = events.select { |event| event.end_time && !over.call(event) }.sort_by { |event| event.start_time.to_i }.first(5) %>
+<% coming = events.select { |event| event.end_time && !over.call(event) }.sort_by { |event| event.start_time.to_i } %>
+<% next_events = coming.first(5) %>
+<% played = events.count { |event| event.end_time && over.call(event) } %>
+<% leader = @standings.first %>
 <% rules = @circuit.rules %>
 <%# Hero: the banner (the automatic one when the organizer set none) fading down into the page, the circuit's name at the top left (no box and no trophy:
-    owner, 2026-12-07) and the points tiers as a deck at the top right (tier_deck_controller: the front card goes to the back). %>
+    owner, 2026-12-07). %>
 <section class="col-span-full circuit-hero cx-hero"<% if banner %> style="background-image: url('<%= url_for(@circuit.banner.variant(:wide)) %>')" data-circuit-banner<% end %> data-circuit-hero>
   <%= auto_banner(@circuit, flaps: false) unless banner %>
   <div class="cx-hero-in">
@@ -26,7 +29,61 @@
         <%= @circuit.name %>
       </h1>
     </div>
-    <div class="cx-deck" data-controller="tier-deck" data-circuit-deck>
+  </div>
+</section>
+
+<%# Under the banner's bottom edge (owner, 2026-12-08): on a computer the circuit's coming events pass from right to left
+    as the /events featured row (feat_row), smaller, with the points tiers as a deck beside them (tier_deck: the front
+    card goes to the back); on a phone the coming events are the /events featured strip (one small box at a time,
+    moving on every 10 s: autoslide) and the deck sits under it. %>
+<div class="col-span-full cxn<%= " cxn-none" if coming.empty? %>" data-circuit-strip>
+  <% if coming.any? %>
+    <section class="cxn-mini" data-featured-strip data-controller="autoslide" data-autoslide-interval-value="10000" data-circuit-coming-phone>
+      <h2 class="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink"><%= t("lists.circuits.info.next_events") %> · <%= coming.size %></h2>
+      <div class="flex gap-2.5 max-md:flex-nowrap" data-autoslide-target="track">
+        <% coming.each do |event| %>
+          <% tier = circuit_event_tier(rules, @enrolled.fetch(event.id, 0)) %>
+          <article class="card lp-feat-mini" data-coming-event="<%= event.slug %>">
+            <span class="lp-feat-art" aria-hidden="true" style="background-image: url('<%= ticket_banner(event) %>')"></span>
+            <img src="<%= ticket_banner(event, size: 240) %>" alt="" class="size-14 shrink-0 rounded-md object-cover" loading="lazy">
+            <div class="min-w-0">
+              <h3 class="truncate text-[13px] font-semibold text-ink"><%= link_to event.name, ticket_href(event), class: "hover:underline" %></h3>
+              <p class="truncate text-xs text-muted"><%= safe_join([event_date(event, "%d %b %Y"), ticket_city(event), tier&.dig(:name)].compact_blank, " · ") %></p>
+              <span class="lp-evr-state cxn-count"><%= ticket_enrolled(event, @enrolled.fetch(event.id, 0)) %></span>
+            </div>
+          </article>
+        <% end %>
+      </div>
+    </section>
+    <p class="cxn-label"><%= t("lists.circuits.info.next_events") %> · <%= coming.size %></p>
+    <div class="feat-row" data-controller="feat-row" data-circuit-coming>
+      <div class="feat-row-track" data-feat-row-target="track">
+        <% coming.each do |event| %>
+          <% tier = circuit_event_tier(rules, @enrolled.fetch(event.id, 0)) %>
+          <%= link_to ticket_href(event), class: "feat-card", data: { feat_row_target: "card", coming_event: event.slug, tone: tier&.dig(:tone) } do %>
+            <span class="feat-card-art" aria-hidden="true" style="background-image: url('<%= ticket_banner(event) %>')"></span>
+            <% if tier %><span class="feat-card-chip"><%= tier[:name] %></span><% end %>
+            <span class="feat-card-date">
+              <% if event.date_tba %>
+                <b><%= t("play.events.date_tba_short") %></b>
+              <% else %>
+                <b><%= l(event.start_time, format: "%-d") %></b><span><%= l(event.start_time, format: "%b %Y") %></span>
+              <% end %>
+            </span>
+            <span class="feat-card-body">
+              <span class="feat-card-name"><%= event.name %></span>
+              <span class="feat-card-meta"><%= ticket_city(event) %></span>
+              <span class="feat-card-foot">
+                <span class="feat-card-count"><%= ticket_enrolled(event, @enrolled.fetch(event.id, 0)) %></span>
+                <span class="feat-card-view"><%= t("landing.upcoming.view") %></span>
+              </span>
+            </span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+  <div class="cx-deck" data-controller="tier-deck" data-circuit-deck>
       <p class="cx-cap"><%= t("lists.circuits.rules.title") %></p>
       <div class="cx-zone">
         <% circuit_tier_cards(rules).each_with_index do |card, index| %>
@@ -48,21 +105,25 @@
         <% end %>
       </div>
     </div>
-  </div>
-</section>
+</div>
 
 <%# Under the banner: Circuit info and the next five events on the left, the standings on the right. On a phone:
     info, standings, next events. %>
 <div class="col-span-full cx-row">
 <div class="cx-left">
-  <section class="card cx-box cx-info circuit-points" data-circuit-points>
+  <%# Circuit info (owner, 2026-12-08): the next event's banner faint behind the description, the organizer as a pill,
+      three raised figures that count up when the box comes into view (count_up), the season as a bar, the next event
+      with a green dot and the rules as rows with a tick. %>
+  <section class="card cx-box cx-info circuit-points" data-circuit-points data-controller="count-up">
     <h2 class="card-title"><span class="md:hidden"><%= t("lists.circuits.info.title") %></span><span class="max-md:hidden"><%= t("lists.circuits.info.title_named", name: @circuit.name) %></span></h2>
-    <div class="cx-meta">
+    <% art = coming.first || events.max_by { |event| event.start_time.to_i } %>
+    <div class="cx-meta"<% if art %> style="--art: url('<%= ticket_banner(art) %>')"<% end %>>
       <% if @circuit.description.present? %>
         <p data-circuit-description><%= simple_format(@circuit.description, {}, wrapper_tag: "span") %></p>
       <% end %>
       <% if @circuit.event_organizer %>
-        <span data-circuit-organizer>
+        <span class="cx-org" data-circuit-organizer>
+          <i aria-hidden="true"><%= ranking_initials(@circuit.event_organizer.name) %></i>
           <% if organizer_user&.handle %>
             <%= t("lists.organized_by_html", name: link_to(@circuit.event_organizer.name, organizer_profile_path(organizer_user.handle, locale: url_locale), class: "hover:underline")) %>
           <% else %>
@@ -72,12 +133,33 @@
       <% end %>
     </div>
     <div class="cx-stats" data-circuit-events>
-      <div data-stat="events"><b><%= events.size %></b><span><%= t("lists.circuits.card.events", count: events.size) %></span></div>
+      <div class="cx-tile">
+        <div data-stat="events"><b data-count-up-target="number"><%= events.size %></b><span><%= t("lists.circuits.card.events", count: events.size) %></span></div>
+        <small><%= t("lists.circuits.info.played", played: played, left: events.size - played) %></small>
+      </div>
       <% if @leagues.any? %>
-        <div data-stat="leagues"><b><%= @leagues.size %></b><span><%= t("lists.circuits.info.leagues", count: @leagues.size) %></span></div>
+        <div class="cx-tile">
+          <div data-stat="leagues"><b data-count-up-target="number"><%= @leagues.size %></b><span><%= t("lists.circuits.info.leagues", count: @leagues.size) %></span></div>
+        </div>
       <% end %>
-      <div data-circuit-players><b><%= @standings.size %></b><span><%= t("lists.circuits.info.players_ranked", count: @standings.size) %></span></div>
+      <div class="cx-tile">
+        <div data-circuit-players><b data-count-up-target="number"><%= @standings.size %></b><span><%= t("lists.circuits.info.players_ranked", count: @standings.size) %></span></div>
+        <small><%= t("lists.circuits.info.in_standings") %></small>
+      </div>
+      <% if leader %>
+        <div class="cx-tile" data-circuit-leader>
+          <div><b data-count-up-target="number"><%= number_with_precision(leader.points, precision: 2, strip_insignificant_zeros: true) %></b><span><%= t("lists.circuits.board.leader") %></span></div>
+          <small><%= leader.player.name %></small>
+        </div>
+      <% end %>
     </div>
+    <% if events.any? %>
+      <div class="cx-season" data-circuit-season>
+        <p><span><%= t("lists.circuits.info.season") %></span><span><%= t("lists.circuits.info.season_played_html", played: played, total: events.size) %></span></p>
+        <div class="cx-bar"><i style="width: <%= (played * 100.0 / events.size).round(1) %>%"></i></div>
+        <div class="cx-ticks" aria-hidden="true"><% events.size.times do |index| %><u<% if index < played %> class="on"<% end %>></u><% end %></div>
+      </div>
+    <% end %>
     <p class="cx-next" data-circuit-next>
       <% if upcoming %>
         <%= t("lists.circuits.next_event", name: link_to(upcoming.name, ticket_href(upcoming), class: "hover:underline"), date: event_date(upcoming, "%d %b %Y")).html_safe %>
@@ -88,7 +170,9 @@
     <p class="cx-sub"><%= t("lists.circuits.rules.title") %></p>
     <div class="cx-rules" data-circuit-rules>
       <ul>
-        <% circuit_rules_pills(rules).each do |pill| %><li><%= pill %></li><% end %>
+        <% circuit_rules_pills(rules).each do |pill| %>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg><%= pill %></li>
+        <% end %>
       </ul>
       <p data-circuit-ties><b><%= t("lists.circuits.rules.ties_title") %></b> <%= t("lists.circuits.rules.ties") %></p>
     </div>
@@ -116,14 +200,18 @@
       <% end %>
       <%# Fewer than five: each event keeps one row and the rest of the box says there are no more (owner, 2026-12-07). %>
       <% if next_events.size < 5 %><p class="cx-ev-none" data-no-more-events><%= t("lists.circuits.info.no_more_events") %></p><% end %>
+      <%# Opens the circuit's events under the boxes (the See all events checkbox below). %>
+      <label for="circuit_all_events" class="cx-ev-all" data-circuit-see-all><%= t("lists.circuits.see_all_events", count: events.size) %></label>
     </section>
   <% end %>
 </div>
 
 <%# Show all / Show top swap inside this frame: the page stays where it is and the events below keep their filter. %>
 <%= turbo_frame_tag "circuit_standings", target: "_top", class: "contents" do %>
-<section class="card cx-box circuit-standings overflow-clip" data-circuit-standings>
-  <h2 class="card-title"><%= t("lists.circuits.standings") %></h2>
+<%# The standings as a broadcast board in the site's own table sizes (owner, 2026-12-08): rows slide in, the leader on a
+    taller row with a gold edge, the gap to the leader; Events and Gap leave on a phone. %>
+<section class="card cx-box circuit-standings cx-board overflow-clip" data-circuit-standings>
+  <h2 class="card-title"><%= t("lists.circuits.standings") %><span class="cx-live" data-standings-live><%= t("lists.circuits.board.live") %></span></h2>
   <% if @standings.any? %>
     <div class="overflow-x-auto">
       <table class="ctable">
@@ -131,13 +219,14 @@
           <tr>
             <th class="r w-12"><%= t("lists.columns.rank") %></th>
             <th><%= t("lists.columns.player") %></th>
+            <th class="r cx-hide-phone"><%= t("lists.columns.events") %></th>
+            <th class="r cx-hide-phone"><%= t("lists.circuits.board.gap") %></th>
             <th class="r"><%= t("lists.columns.points") %></th>
-            <th class="r"><%= t("lists.columns.events") %></th>
           </tr>
         </thead>
         <tbody>
           <% shown.each_with_index do |standing, index| %>
-            <tr>
+            <tr<% if index.zero? %> data-leader<% end %> style="--i: <%= [index, 20].min %>">
               <td class="r font-display font-semibold text-muted"><%= index + 1 %></td>
               <td class="text-ink">
                 <% user = standing.player.user %>
@@ -151,8 +240,9 @@
                               class: "truncate hover:underline", data: { turbo_frame: "circuit_player" } %>
                 </span>
               </td>
+              <td class="r cx-hide-phone"><%= circuit_events(standing) %></td>
+              <td class="r cx-hide-phone cx-gap" data-standing-gap><%= index.zero? ? t("lists.circuits.board.leader") : "−#{number_with_precision(leader.points - standing.points, precision: 2, strip_insignificant_zeros: true)}" %></td>
               <td class="r font-display font-semibold"><%= number_with_precision(standing.points, precision: 2, strip_insignificant_zeros: true) %></td>
-              <td class="r"><%= circuit_events(standing) %></td>
             </tr>
           <% end %>
         </tbody>
@@ -161,12 +251,12 @@
     <% if @standings.size > shown.size %>
       <div class="border-t border-line px-4 py-2.5 text-center">
         <%= link_to t("rankings.show_all", count: @standings.size), circuit_path(@circuit, all: 1, filter: (@past ? "past" : nil), locale: url_locale),
-                    class: button_classes(:ghost, size: :sm), data: { show_all: true, turbo_frame: "circuit_standings" } %>
+                    class: "#{button_classes(:ghost, size: :sm)} cx-white", data: { show_all: true, turbo_frame: "circuit_standings" } %>
       </div>
     <% elsif @show_all && @standings.size > CircuitsController::STANDINGS_SHOWN %>
       <div class="border-t border-line px-4 py-2.5 text-center">
         <%= link_to t("lists.circuits.show_top", count: CircuitsController::STANDINGS_SHOWN), circuit_path(@circuit, filter: (@past ? "past" : nil), locale: url_locale),
-                    class: button_classes(:ghost, size: :sm), data: { show_top: true, turbo_frame: "circuit_standings" } %>
+                    class: "#{button_classes(:ghost, size: :sm)} cx-white", data: { show_top: true, turbo_frame: "circuit_standings" } %>
       </div>
     <% end %>
   <% else %>

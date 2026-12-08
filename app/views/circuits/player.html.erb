@@ -37,7 +37,17 @@
             <% tier = (tag.span(result.tier, class: "cp-tier", data: { tone: tone, player_tier: true }) if result.tier.present?) %>
             <span class="cp-m"><%= safe_join([(event_date(result.event, "%d %b %Y") if result.event.start_time), tier, t("lists.circuits.player.result", position: result.position, count: result.field)].compact, " · ") %></span>
           </span>
-          <span class="cp-tag <%= result.counts ? "cp-in" : "cp-out" %>"><%= t(result.counts ? "lists.circuits.player.counts" : "lists.circuits.player.not_counted") %></span>
+          <%# A green tick on a result that counts, a red cross on one that does not (owner, 2026-12-08); the words stay for
+              screen readers and on hover. %>
+          <% word = t(result.counts ? "lists.circuits.player.counts" : "lists.circuits.player.not_counted") %>
+          <span class="cp-tag <%= result.counts ? "cp-in" : "cp-out" %>" title="<%= word %>" data-counts-mark>
+            <span class="sr-only"><%= word %></span>
+            <% if result.counts %>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>
+            <% else %>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>
+            <% end %>
+          </span>
           <span class="cp-p"><%= number_with_precision(result.points, precision: 2, strip_insignificant_zeros: true) %> pts</span>
         </div>
       <% end %>

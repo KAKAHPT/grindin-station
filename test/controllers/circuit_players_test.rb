@@ -26,6 +26,9 @@ class CircuitPlayersTest < ActionDispatch::IntegrationTest
       assert_select "[data-player-event]", 4
       assert_select "[data-player-event][data-counts=true]", 3
       assert_select "[data-player-event][data-counts=false]", 1, "the fourth result is left out"
+      # A green tick or a red cross instead of the words (owner, 2026-12-08); the word stays for screen readers.
+      assert_select "[data-player-event][data-counts=true] .cp-in[data-counts-mark][title=Counts] svg", 3
+      assert_select "[data-player-event][data-counts=false] .cp-out[data-counts-mark] .sr-only", text: "Not counted"
       assert_select "[data-player-event]:first-child", text: /Stage 1.*Bronze.*1000/m
       assert_select "[data-player-event]:first-child [data-player-tier][data-tone=bronze]", text: "Bronze"
       # Each row carries its tier's colour as a bar on the left (owner, 2026-12-07).

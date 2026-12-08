@@ -3,8 +3,8 @@
 require "application_system_test_case"
 
 # Owner, 2026-12-07: on a phone a circuit's name stays on one line (the font shrinks to fit), the title bands of its
-# boxes are darker, the big figures in "Circuit info" are near black, and the part under them is a little darker.
-# The colours apply on computers too (owner, same day).
+# boxes are darker. Since 2026-12-08 (option B) the figures in "Circuit info" are raised near-black tiles and the box
+# is a grey gradient. The colours apply on computers too.
 class CircuitPagePhoneTest < ApplicationSystemTestCase
   setup do
     @circuit = circuits(:standard_circuit)
@@ -28,7 +28,8 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
                                    return new Set([...r.getClientRects()].filter((b) => b.width > 30).map((b) => Math.round(b.top))).size === 1; })(),
                  size: parseFloat(getComputedStyle(h1).fontSize),
                  title: bg("[data-circuit-points] > .card-title"), standings: bg("[data-circuit-standings] > .card-title"),
-                 stats: bg("[data-circuit-points] .cx-stats"), info: bg("[data-circuit-points]") };
+                 stats: getComputedStyle(document.querySelector("[data-circuit-points] .cx-tile")).backgroundImage,
+                 info: getComputedStyle(document.querySelector("[data-circuit-points]")).backgroundImage };
       })()
     JS
     assert look["fits"], "the circuit name overflows its box"
@@ -36,8 +37,8 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
     assert_operator look["size"], :<, 30, "the name did not shrink"
     assert_equal "rgb(32, 35, 40)", look["title"]
     assert_equal "rgb(32, 35, 40)", look["standings"]
-    assert_equal "rgb(22, 24, 27)", look["stats"]
-    assert_equal "rgb(71, 77, 85)", look["info"]
+    assert_includes look["stats"], "rgb(35, 39, 44)"
+    assert_includes look["info"], "rgb(58, 64, 71)"
   end
 
   test "on a computer the info box has the same darker colours" do
@@ -45,7 +46,8 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
     assert_selector "[data-circuit-points] .cx-stats"
     bg = ->(sel) { page.evaluate_script("getComputedStyle(document.querySelector('#{sel}')).backgroundColor") }
     assert_equal "rgb(32, 35, 40)", bg.call("[data-circuit-points] > .card-title")
-    assert_equal "rgb(22, 24, 27)", bg.call("[data-circuit-points] .cx-stats")
-    assert_equal "rgb(71, 77, 85)", bg.call("[data-circuit-points]")
+    image = ->(sel) { page.evaluate_script("getComputedStyle(document.querySelector('#{sel}')).backgroundImage") }
+    assert_includes image.call("[data-circuit-points] .cx-tile"), "rgb(35, 39, 44)"
+    assert_includes image.call("[data-circuit-points]"), "rgb(58, 64, 71)"
   end
 end
