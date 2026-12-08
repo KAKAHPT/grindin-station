@@ -5,6 +5,8 @@
 <% input_class = local_assigns.fetch(:input_class, "field-input") %>
 <% list_id = "commanders_#{SecureRandom.hex(4)}" %>
 <div class="grid gap-2 sm:grid-cols-2" data-controller="commander-picker" data-commander-picker-url-value="<%= commanders_path %>" data-commander-fields>
+  <%# A short note over the two fields (owner, 2026-12-08). %>
+  <p class="text-xs text-ink sm:col-span-2" data-commander-note><%= t("play.events.commander_note") %></p>
   <% [t("play.events.commander_label"), t("play.events.partner_label")].each_with_index do |label, index| %>
     <label class="<%= label_class %>">
       <%= label %>

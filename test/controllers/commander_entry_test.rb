@@ -18,6 +18,10 @@ class CommanderEntryTest < ActionDispatch::IntegrationTest
     get play_event_path(@tournament.slug)
     assert_select "form[data-decklist-form] [data-commander-fields] input[name='event_participant[commanders][]']",
                   count: 2
+    # Owner, 2026-12-08: a note over the commanders, and the Moxfield box without "(optional)".
+    assert_select "[data-commander-fields] [data-commander-note]",
+                  text: "If you want to track your commanders, add them here."
+    assert_select "form[data-decklist-form] input[placeholder='Moxfield link']"
 
     patch tournament_event_participant_path(@tournament, @participant),
           params: { event_participant: { decklist: "moxfield.com/decks/abc123",

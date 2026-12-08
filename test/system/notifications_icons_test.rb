@@ -2,12 +2,10 @@
 
 require "application_system_test_case"
 
-# The bell's pop-up (owner, 2026-12-05): a lighter grey, and a coloured symbol before each notice by its kind; the
-# notifications page shows the same symbols.
+# The bell's pop-up: a coloured symbol before each notice by its kind (owner, 2026-12-05), the notifications page
+# shows the same symbols; the pop-up is smoked glass (owner's option A3, 2026-12-08).
 class NotificationsIconsTest < ApplicationSystemTestCase
-  include SeenColour
-
-  test "each notice has its group's symbol and the pop-up is lighter" do
+  test "each notice has its group's symbol and the pop-up is smoked glass" do
     user = users(:player_one)
     %w[round_published mentioned result_contested].each { |kind| Notification.create!(user: user, kind: kind) }
     sign_in_as(user)
@@ -18,7 +16,14 @@ class NotificationsIconsTest < ApplicationSystemTestCase
     %w[round mention judge].each do |group|
       assert_selector "[data-popover-notification] [data-notification-icon='#{group}'] svg"
     end
-    assert_operator seen(".notif-pop"), :>=, 210, "the pop-up is a lighter grey"
+    pop = page.evaluate_script(<<~JS)
+      (() => {
+        const s = getComputedStyle(document.querySelector(".notif-pop"));
+        return { bg: s.backgroundColor, blur: s.backdropFilter };
+      })()
+    JS
+    assert_equal "rgba(28, 31, 35, 0.66)", pop["bg"]
+    assert_equal "blur(14px)", pop["blur"]
 
     visit notifications_path
     assert_selector "[data-notification] [data-notification-icon='round'] svg"

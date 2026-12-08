@@ -1126,6 +1126,7 @@ pt:
       decklist_help: "Só link do Moxfield. Editável até o torneio começar."
       commander_label: "Comandante (opcional)"
       commander_placeholder: "Começa a escrever e escolhe da lista"
+      commander_note: "Se quiseres registar os teus comandantes, adiciona-os aqui."
       partner_label: "Parceiro (opcional)"
       commander_help: "Aparece no teu perfil e na classificação."
       decklist_placeholder: "https://moxfield.com/decks/…"
@@ -1145,7 +1146,7 @@ pt:
       manage: "Gerir"
       enrol: "Inscrever"
       sign_in_to_enrol: "Entrar para te inscreveres"
-      decklist_placeholder: "Link do Moxfield (opcional)"
+      decklist_placeholder: "Link do Moxfield"
       decklist_placeholder_required: "Link do Moxfield (obrigatório)"
       decklist_later: "Podes inserir ou trocar a decklist mais tarde em Os meus eventos, até o torneio começar."
       cancel_registration: "Drop"
@@ -1391,6 +1392,9 @@ pt:
       first_page: "Primeira página"
       last_page: "Última página"
   flash:
+    # Shown for a few seconds under the bell, never stored (owner, 2026-12-08).
+    bell:
+      decklist_saved: "%{event}: decklist guardada"
     notice:
       circuit_requested: "Pedido enviado para %{circuit}: o evento entra quando o organizador aprovar."
       checked_in: "Check-in feito. Até já nas mesas!"
@@ -2599,7 +2603,6 @@ pt:
       notices:
         registered: "Inscrição feita: bons jogos!"
         left: "Saíste da liga."
-        deck_saved: "Decklist guardada."
   league_desk:
     judge_center: "Judge Center (os jogadores podem chamar um juiz)"
     judge_waiting:

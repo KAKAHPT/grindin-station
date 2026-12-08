@@ -56,8 +56,8 @@ class BrandNameTest < ApplicationSystemTestCase
     assert_operator gap, :>=, 0, "and stays on the screen"
   end
 
-  # Owner, 2026-12-05: the viewer's menu in the lighter grey of the filters (option 1 of four), not near-black.
-  test "the viewer's menu is the lighter grey of the filters" do
+  # Owner, 2026-12-08: the viewer's menu wears the bell pop-up's smoked glass (option A3).
+  test "the viewer's menu is the bell pop-up's smoked glass" do
     sign_in_as(users(:organizer_user))
     use_phone_viewport(width: 375, height: 812)
     visit events_path
@@ -67,10 +67,11 @@ class BrandNameTest < ApplicationSystemTestCase
     look = page.evaluate_script(<<~JS)
       (() => {
         const card = getComputedStyle(document.querySelector(".topbar-me-card"));
-        return { image: card.backgroundImage, border: card.borderTopColor };
+        return { bg: card.backgroundColor, blur: card.backdropFilter, border: card.borderTopColor };
       })()
     JS
-    assert_includes look["image"], "rgb(63, 69, 77)", "the filters' grey"
-    assert_equal "rgb(95, 103, 113)", look["border"]
+    assert_equal "rgba(28, 31, 35, 0.66)", look["bg"]
+    assert_equal "blur(14px)", look["blur"]
+    assert_equal "rgba(255, 255, 255, 0.12)", look["border"]
   end
 end

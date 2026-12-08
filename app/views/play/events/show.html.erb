@@ -14,7 +14,8 @@
       <%= render "play/events/registration", event: event, enrolled: @enrolled_count, waitlist: @waitlist_count %>
     <% end %>
     <% if @staff_role %>
-      <%= link_to t("play.events.manage"), organizer_tournament_path(event, locale: params[:locale]), class: button_classes(:ghost, "w-full", size: :sm) %>
+      <%# White with dark text, like Register (owner, 2026-12-08: the ghost button could hardly be seen). %>
+      <%= link_to t("play.events.manage"), organizer_tournament_path(event, locale: params[:locale]), class: button_classes(:primary, "w-full", size: :sm), data: { manage_event: true } %>
     <% end %>
   </div>
 </div>

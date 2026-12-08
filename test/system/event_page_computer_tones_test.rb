@@ -29,6 +29,24 @@ class EventPageComputerTonesTest < ApplicationSystemTestCase
     assert_equal WHITE, colour_of("[data-event-organizer-card] [data-event-circuit]")
   end
 
+  # Owner, 2026-12-08: the staff's Manage button under the You box is white with dark text (the ghost one vanished).
+  test "on a phone the organizer's Manage button is white with dark text" do
+    event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
+                                    state: :registration_open)
+    user = event_organizers(:standard_organizer).user
+    user.update!(password: "password123")
+    use_phone_viewport
+    sign_in_as(user)
+    visit play_event_path(event.slug)
+
+    assert_selector "a[data-manage-event]", text: "Manage", visible: :visible
+    bg, fg = page.evaluate_script(<<~JS)
+      (() => { const s = getComputedStyle(document.querySelector("a[data-manage-event]")); return [s.backgroundColor, s.color] })()
+    JS
+    assert bg.scan(/\d+/).first(3).map(&:to_i).all? { |c| c > 230 }, "Manage is not white: #{bg}"
+    assert fg.scan(/\d+/).first(3).map(&:to_i).all? { |c| c < 60 }, "Manage's text is not dark: #{fg}"
+  end
+
   # Owner, 2026-12-07: the sign-in card's fields white with black text (they were grey on grey).
   test "the sign-in, sign-up and forgot password fields are white with black text" do
     [new_session_path, new_registration_path, new_password_path].each do |path|

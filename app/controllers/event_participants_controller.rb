@@ -167,7 +167,9 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
 
   def save_entry
     saved = @event_participant.update(event_participant_params)
-    return redirect_to(back_to(@event), notice: t("flash.notice.update_successful")) if saved
+    # Told for a few seconds under the bell, not in a banner over the page (owner, 2026-12-08).
+    notice = t("flash.bell.decklist_saved", event: @event.name)
+    return redirect_to(back_to(@event), flash: { bell_notice: notice }) if saved
 
     redirect_to back_to(@event), alert: registration_errors
   end

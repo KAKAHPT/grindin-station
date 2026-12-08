@@ -418,13 +418,13 @@
     flex-direction: column;
     min-width: 13rem;
     padding: 6px 0;
-    /* The lighter grey of the filters, with the same soft glow (owner's pick, 2026-12-05); the phone drawer keeps
-       the dark glass. */
-    border: 1px solid #5f6771;
-    border-radius: 12px;
-    background: radial-gradient(120% 40% at 0% 0%, rgb(255 255 255 / 0.1), transparent 60%),
-      linear-gradient(160deg, #3f454d, #33383f);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 20px 50px -16px rgb(0 0 0 / 0.85);
+    /* The bell pop-up's smoked glass (owner's option A3, 2026-12-08); the phone drawer keeps its own dark glass. */
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 14px;
+    background: rgb(28 31 35 / 0.66);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 24px 50px -16px #000;
     font-size: 13.5px;
   }
 
@@ -440,7 +440,7 @@
   }
 
   .topbar-me-card a svg {
-    color: var(--color-muted);
+    color: #c9cfd6;
   }
 
   .topbar-me-card a.on svg {
@@ -453,7 +453,7 @@
   }
 
   .topbar-me-card a:hover {
-    background: rgb(255 255 255 / 0.05);
+    background: rgb(255 255 255 / 0.06);
   }
 
   .topbar-me-card a.on {
@@ -463,7 +463,7 @@
   .topbar-me-card hr {
     margin: 6px 0;
     border: 0;
-    border-top: 1px solid var(--color-line);
+    border-top: 1px solid rgb(255 255 255 / 0.08);
   }
 
   /* Phones: the picture is not the last thing in the bar (the bell and the menu button follow it), so the menu
@@ -497,18 +497,49 @@
     width: 22rem;
     max-width: calc(100vw - 24px);
     overflow: hidden;
-    border: 1px solid #646c77;
-    border-radius: 12px;
-    /* Lighter, greyer glass than the profile menu, so the notices stand out from the page (owner 2026-11-29); a step
-       lighter again (owner, 2026-12-05). */
-    background: radial-gradient(120% 40% at 0% 0%, rgb(255 255 255 / 0.12), transparent 60%),
-      linear-gradient(160deg, #4a5059, #3d424a) #43484f;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 20px 50px -16px rgb(0 0 0 / 0.85);
+    /* Smoked glass (owner's option A3, 2026-12-08): dark, a little see-through, the page blurred behind it; the title
+       band and the foot almost solid. The viewer's menu wears the same glass. */
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 14px;
+    background: rgb(28 31 35 / 0.66);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 24px 50px -16px #000;
     color: var(--color-ink);
   }
 
   .notif-pop[hidden] {
     display: none;
+  }
+
+  /* A short notice under the bell (notifications/_bell, flash bell_notice): the pop-up's smoked glass, one line. */
+  .notif-toast {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    max-width: min(22rem, calc(100vw - 24px));
+    padding: 10px 16px 10px 12px;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 14px;
+    background: rgb(28 31 35 / 0.66);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 24px 50px -16px #000;
+    color: #fff;
+    animation: notif-toast-in 0.2s ease-out;
+  }
+
+  @keyframes notif-toast-in {
+    from { opacity: 0; transform: translateY(-6px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .notif-toast { animation: none; }
   }
 
   .notif-pop:focus {
@@ -522,7 +553,7 @@
     gap: 10px;
     min-height: 46px;
     padding: 0 10px 0 16px;
-    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+    background: rgb(18 20 23 / 0.85);
   }
 
   .notif-all {
@@ -530,7 +561,7 @@
     border-radius: 7px;
     font-size: 12px;
     font-weight: 600;
-    color: var(--color-muted);
+    color: #fff;
     cursor: pointer;
   }
 
@@ -549,12 +580,15 @@
     align-items: center;
     gap: 12px;
     padding: 11px 8px 11px 14px;
-    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
   }
 
-  .notif-item .text-muted,
-  .notif-foot {
-    color: #b9c0c8;
+  .notif-item:nth-child(odd) {
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .notif-item .text-muted {
+    color: #e3e6ea;
   }
 
   /* A notice's symbol (notification_icon): a small tile in its group's colour, like the Events section symbols. */
@@ -609,10 +643,11 @@
   .notif-foot {
     display: block;
     padding: 12px 16px;
+    background: rgb(18 20 23 / 0.85);
     text-align: center;
     font-size: 13px;
     font-weight: 600;
-    color: var(--color-muted);
+    color: #fff;
   }
 
   .notif-foot:hover {
@@ -630,6 +665,10 @@
       left: 12px;
       width: auto;
       max-width: none;
+    }
+
+    .notif-toast {
+      right: 12px;
     }
   }
 
@@ -8744,7 +8783,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .me-chip-win { color: #fde68a; }
 .me-chip-cut { color: #fff; }
 .me-chip-plain { color: #e3e6ea; }
-.me-btn-warn { display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 10px 0 14px; border-radius: 6px; background: #fff; color: #16181b; box-shadow: inset 4px 0 0 #f59e0b, 0 2px 6px rgb(0 0 0 / 0.28); font-family: var(--font-display); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.me-btn-warn { display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 12px; border-radius: 6px; background: #fff; color: #16181b; box-shadow: 0 2px 6px rgb(0 0 0 / 0.28); font-family: var(--font-display); font-size: 11px; font-weight: 700; white-space: nowrap; }
 
 .me-th { display: block; width: 96px; height: 54px; border-radius: 8px; background: #2b3036 center / cover no-repeat; }
 .me-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
@@ -8793,11 +8832,10 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .me-ag-tx { flex: 1; min-width: 180px; }
 .me-ag-tx h4 { margin: 0 0 3px; font-family: var(--font-display); font-size: 16px; font-weight: 700; color: #fff; }
 .me-ag-tx p { margin: 0; color: #e3e6ea; font-size: 13px; }
-.me-ag-c { --tone: #4ade80; padding-left: 20px; }
+.me-ag-c { --tone: #4ade80; }
 .me-ag-c[data-tone="open"] { --tone: #93c5fd; }
 .me-ag-c[data-tone="closed"] { --tone: #fcd34d; }
 .me-ag-c[data-tone="draft"] { --tone: #aab2bb; }
-.me-ag-c::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tone); }
 .me-ag-ln { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: #aab2bb; }
 .me-ag-ln b { color: var(--tone); font-weight: 700; }
 .me-ag-ln i { font-style: normal; font-weight: 700; color: #fff; }
@@ -9048,3 +9086,20 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 }
 
 .cxn-count b { margin-right: .3em; }
+
+/* My events rows (owner, 2026-12-08): the line under the name stays on one line, and on a phone the buttons' column
+   has one width on every row, so View event, Drop and Leave line up from row to row. */
+.me-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (max-width: 1060px) {
+  .me-rw-u { grid-template-columns: 64px minmax(0, 1fr) 136px; }
+  .me-rw-u .me-acts > *, .me-rw-u .me-acts form > * { width: 100%; padding-inline: 8px; white-space: nowrap; }
+}
+
+/* Circuit standings in white (owner, 2026-12-08): the headers, the places, the names, the initials and the figures. */
+.cx-board .ctable th,
+.cx-board .ctable td,
+.cx-board .ctable td a,
+.cx-board .ctable [data-standings-initials] { color: #fff; }
+.cx-board .ctable td a { font-weight: 700; }
+/* The registered count in the circuit's phone strip in white (owner, 2026-12-08: grey could not be read). */
+.cxn-mini .cxn-count, .cxn-mini .cxn-count b { color: #fff; }

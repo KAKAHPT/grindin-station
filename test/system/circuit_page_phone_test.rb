@@ -50,4 +50,37 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
     assert_includes image.call("[data-circuit-points] .cx-tile"), "rgb(35, 39, 44)"
     assert_includes image.call("[data-circuit-points]"), "rgb(58, 64, 71)"
   end
+
+  test "the standings are white: headers, places, names, initials and points (owner, 2026-12-08)" do
+    @circuit.circuit_standings.create!(player: players(:player_one), points: 9, best_result: 9, events_count: 1,
+                                       events_counted: 1, tiebreak: [1])
+    @circuit.circuit_standings.create!(player: players(:player_two), points: 5, best_result: 5, events_count: 1,
+                                       events_counted: 1, tiebreak: [2])
+    use_phone_viewport(width: 375, height: 812)
+    visit circuit_path(@circuit)
+    assert_selector "[data-circuit-standings] tbody tr", count: 2
+    colours = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("[data-circuit-standings] th, [data-circuit-standings] td, " +
+        "[data-circuit-standings] td a, [data-circuit-standings] [data-standings-initials]")]
+        .filter((el) => el.offsetParent).map((el) => getComputedStyle(el).color)
+    JS
+    assert_equal ["rgb(255, 255, 255)"], colours.uniq
+    weights = page.evaluate_script(
+      "[...document.querySelectorAll('[data-circuit-standings] td a')].map((el) => getComputedStyle(el).fontWeight)"
+    )
+    assert_equal ["700"], weights.uniq, "the names are bold"
+  end
+
+  test "on a phone the registered count of the coming events is white (owner, 2026-12-08)" do
+    Tournament.create!(name: "Stage 2", event_organizer: event_organizers(:standard_organizer), circuit: @circuit,
+                       state: :registration_open, start_time: 3.weeks.from_now, end_time: 3.weeks.from_now + 8.hours)
+    use_phone_viewport(width: 375, height: 812)
+    visit circuit_path(@circuit)
+    assert_selector "[data-circuit-coming-phone] .cxn-count", visible: :visible
+    colours = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("[data-circuit-coming-phone] .cxn-count, [data-circuit-coming-phone] .cxn-count b")]
+        .map((el) => getComputedStyle(el).color)
+    JS
+    assert_equal ["rgb(255, 255, 255)"], colours.uniq
+  end
 end
