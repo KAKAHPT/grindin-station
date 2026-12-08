@@ -5,7 +5,7 @@ require "application_system_test_case"
 # Owner's pick (2026-12-08): /my-events shows the events the player plays in first (J1: running now as live cards,
 # Upcoming · Past as rows by default, Grid · List, a search), then the events they run or work at as a month agenda
 # (C).
-class MyEventsLayoutTest < ApplicationSystemTestCase
+class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   setup do
     @user = User.create!(name: "Kaká Teste", email_address: "kk-layout@example.com", password: "password123")
     @organizer = event_organizers(:standard_organizer)
@@ -48,6 +48,41 @@ class MyEventsLayoutTest < ApplicationSystemTestCase
     assert_selector "[data-my-rows=upcoming] [data-my-row] .me-n", visible: :visible, minimum: 1
     assert_equal page.evaluate_script("document.documentElement.clientWidth"),
                  page.evaluate_script("document.documentElement.scrollWidth")
+  end
+
+  test "the search box's text and its Search hint are white, on a phone and a computer" do
+    sign_in_as(@user)
+    [-> { use_phone_viewport }, -> { page.driver.browser.manage.window.resize_to(1440, 900) }].each do |screen|
+      screen.call
+      visit my_events_path
+      box = find(".me-search .field-input")
+      assert_equal "rgb(255, 255, 255)", box.evaluate_script("getComputedStyle(this).color")
+      assert_equal "rgb(255, 255, 255)", box.evaluate_script("getComputedStyle(this, '::placeholder').color")
+    end
+  end
+
+  test "Add decklist is white, View event matches the tickets, Drop is dark red, the agenda days are lighter" do
+    page.driver.browser.manage.window.resize_to(1440, 900)
+    sign_in_as(@user)
+    style = ->(el, prop) { el.evaluate_script("getComputedStyle(this).#{prop}") }
+    visit my_events_path
+    assert_equal "rgb(255, 255, 255)", style.call(find("[data-my-add-decklist]"), "backgroundColor")
+    list_view = find("[data-my-rows=upcoming] .me-acts .btn-secondary", match: :first)
+    assert_equal "rgb(72, 78, 86)",
+                 style.call(find("[data-my-staffed] .me-ag:not(.me-ag-today) .me-ag-d", match: :first),
+                            "backgroundColor")
+    list_bg = style.call(list_view, "backgroundColor")
+    assert_equal "rgb(74, 35, 40)", style.call(find("[data-my-rows=upcoming] [data-my-drop]", match: :first),
+                                               "backgroundColor")
+
+    visit my_events_path(view: "grid")
+    assert_equal list_bg,
+                 style.call(find(".lp-evr-stub .btn-secondary:not([data-my-drop])", match: :first), "backgroundColor")
+    assert_equal "rgb(74, 35, 40)", style.call(find(".lp-evr-stub [data-my-drop]", match: :first), "backgroundColor")
+    assert_equal "rgb(134, 239, 172)", style.call(find("[data-my-panel] [data-my-registered]", match: :first), "color")
+    field = find("[data-my-decklist-form] .field-input", match: :first)
+    assert_equal ["rgb(255, 255, 255)", "rgb(22, 24, 27)"],
+                 [style.call(field, "backgroundColor"), style.call(field, "color")]
   end
 
   private

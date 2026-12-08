@@ -30,7 +30,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get circuit_path(@circuit)
 
-    assert_select "[data-circuit-hero] [data-circuit-deck] [data-circuit-tier-card]", 3
+    assert_select "[data-circuit-strip] [data-circuit-deck] [data-circuit-tier-card]", 3
     assert_select "[data-circuit-deck] [data-circuit-tier-card][data-tone=gold]", text: /40 or more players/
     assert_equal(["1st1000 pts", "2nd–4th200 pts", "Rest of the top cut80 pts"],
                  css_select("[data-circuit-tier-card][data-tone=gold] dl div").map { |row| row.text.squish })
@@ -40,6 +40,28 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_equal(%w[1 2], css_select("[data-circuit-standings] tbody tr td:first-child").map { |cell| cell.text.strip })
     assert_select "[data-circuit-standings] tbody tr:first-child td a.truncate", text: players(:player_two).name
     assert_select "[data-circuit-standings] tbody td", text: "4 (3 count)"
+    assert_select "[data-circuit-standings] tbody tr[data-leader]", 1
+    assert_select "[data-circuit-standings] tbody tr:first-child [data-standing-gap]", text: "Leader"
+    assert_select "[data-circuit-standings] tbody tr:nth-child(2) [data-standing-gap]", text: "−0"
+    assert_select "[data-circuit-standings] [data-standings-live]", text: "Updated after every event"
+    assert_select "[data-circuit-leader] small", text: players(:player_two).name
+  end
+
+  test "the coming events pass under the banner (row on computers, strip on phones) and the season bar counts them" do
+    Tournament.create!(name: "Done One", event_organizer: event_organizers(:standard_organizer), circuit: @circuit,
+                       state: :finished, start_time: 3.weeks.ago, end_time: 3.weeks.ago)
+
+    get circuit_path(@circuit)
+
+    assert_select "[data-circuit-strip] [data-circuit-coming] [data-coming-event]", 1
+    assert_select "[data-circuit-strip] [data-circuit-coming-phone] [data-coming-event]", 1
+    assert_select "[data-circuit-coming] [data-coming-event]", text: /Open One/
+    assert_select "[data-circuit-season]", text: /1\s*of 2 events played/
+    assert_select "[data-circuit-season] .cx-ticks u", 2
+    assert_select "[data-circuit-season] .cx-ticks u.on", 1
+    assert_select "[data-circuit-events] [data-stat=events] ~ small", text: "1 played · 1 to play"
+    assert_select "[data-circuit-next-events] [data-circuit-see-all][for=circuit_all_events]",
+                  text: "See all events (2)"
   end
 
   test "a standings row shows the player's profile picture, or the initials without one" do
