@@ -24,12 +24,10 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest
     sign_in
     get my_events_path
     assert_response :success
-    assert_select "[data-ticket-grid] a[href=?]", play_event_path(@mine.slug)
+    assert_select "[data-my-rows=upcoming] [data-my-row='#{@mine.slug}'] a[href=?]", play_event_path(@mine.slug)
     assert_select "a[href=?]", play_event_path(@other.slug), count: 0
-    assert_select "[data-ticket-grid] [data-register]", count: 0
-    assert_select "[data-my-decklist]", text: I18n.t("my_events.add_decklist")
-    assert_select "form[action=?] [data-my-drop]",
-                  tournament_event_participant_path(@mine, @mine.event_participants.find_by!(player: @user.player))
+    assert_select "[data-my-row='#{@mine.slug}'] [data-my-status=warn]", text: I18n.t("my_events.decklist_missing")
+    assert_select "[data-my-row='#{@mine.slug}'] a[data-my-add-decklist][href=?]", play_event_path(@mine.slug)
     assert_select ".topbar-links a.on[href=?]", my_events_path, text: I18n.t("topbar.my_events")
   end
 
@@ -39,7 +37,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest
     participant = @mine.event_participants.find_by!(player: @user.player)
     sign_in
 
-    get my_events_path
+    get my_events_path(view: "grid")
     assert_select "[data-my-panel] [data-my-check-in=soon]"
     assert_select "[data-my-events] header.evb h1", text: I18n.t("my_events.title")
     assert_select "[data-my-events] [data-list-filter]", count: 0
@@ -78,10 +76,13 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest
     @mine.update_columns(start_time: 3.days.ago, end_time: 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
     sign_in
     get my_events_path
-    assert_select "h2", text: I18n.t("my_events.running")
-    assert_select "details[data-my-past]:not([open]) summary", text: I18n.t("my_events.show_past", count: 1)
-    assert_select "details[data-my-past] [data-ticket-grid]"
-    assert_select "h2", text: I18n.t("my_events.upcoming"), count: 0
+    assert_select "[data-my-running] [data-my-live='#{running.slug}']"
+    assert_select "[data-my-tabs] a", text: I18n.t("my_events.tab_past", count: 1)
+    assert_select "[data-my-none]", text: /#{Regexp.escape(I18n.t('my_events.none_upcoming'))}/
+    assert_select "[data-my-row]", count: 0
+
+    get my_events_path(show: "past")
+    assert_select "[data-my-rows=past] [data-my-row='#{@mine.slug}']"
   end
 
   test "drop cancels the registration before the swiss and drops the player once it runs" do
@@ -95,7 +96,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest
     seat = running.event_participants.first
     seat.update!(player: @user.player)
     get my_events_path
-    assert_select "[data-my-drop]", count: 1
+    assert_select "[data-my-live='#{running.slug}'] [data-my-drop]", count: 1
     assert_select "[data-my-decklist]", count: 0
     delete tournament_event_participant_path(running, seat)
     assert_predicate seat.reload, :dropped?

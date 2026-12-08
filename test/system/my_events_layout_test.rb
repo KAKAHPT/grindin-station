@@ -1,0 +1,118 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# Owner's pick (2026-12-08): /my-events shows the events the player plays in first (J1: running now as live cards,
+# Upcoming · Past as rows by default, Grid · List, a search), then the events they run or work at as a month agenda
+# (C).
+class MyEventsLayoutTest < ApplicationSystemTestCase
+  setup do
+    @user = User.create!(name: "Kaká Teste", email_address: "kk-layout@example.com", password: "password123")
+    @organizer = event_organizers(:standard_organizer)
+    build_running
+    build_upcoming
+    build_past
+    build_staffed
+  end
+
+  test "on a computer the player's events come first, as rows, then the staffed agenda" do
+    page.driver.browser.manage.window.resize_to(1440, 900)
+    sign_in_as(@user)
+    visit my_events_path
+
+    assert_selector "[data-my-playing] [data-my-live='#{@running.slug}']", text: /Table \d/
+    assert_selector "[data-my-rows=upcoming] [data-my-row]", count: 5
+    assert_selector "[data-my-status=wait]", text: "Waiting list #3"
+    assert_selector "[data-my-status=warn]", text: I18n.t("my_events.decklist_missing")
+    assert_selector "[data-my-staffed] [data-my-month]", minimum: 2
+    playing, staffed =
+      %w[[data-my-playing] [data-my-staffed]].map do |css|
+      find(css).evaluate_script("this.getBoundingClientRect().top")
+    end
+    assert_operator playing, :<, staffed
+
+    find("[data-my-tabs] a", text: /Past|Passados/).click
+    assert_selector "[data-my-rows=past] [data-my-place=win]"
+    assert_selector "[data-my-rows=past] [data-my-record]", text: /\d-\d-\d/
+
+    find("[data-view-switch] a", text: "Grid").click
+    assert_selector "[data-my-playing] [data-ticket-grid] .lp-evr", count: 6
+    find("[data-view-switch] a", text: "List").click
+    assert_selector "[data-my-rows=past]"
+  end
+
+  test "on a phone nothing scrolls sideways and the rows keep the name and the buttons" do
+    use_phone_viewport
+    sign_in_as(@user)
+    visit my_events_path
+    assert_selector "[data-my-rows=upcoming] [data-my-row] .me-n", visible: :visible, minimum: 1
+    assert_equal page.evaluate_script("document.documentElement.clientWidth"),
+                 page.evaluate_script("document.documentElement.scrollWidth")
+  end
+
+  private
+
+  def tournament(name, players:, state:, starts:, **attrs)
+    event = TournamentBuilder.build(players: players, organizer: @organizer, state: state)
+    limit = attrs.delete(:maximum_participants)
+    event.update_columns(name: name, start_time: starts, end_time: starts + 10.hours, slug: name.parameterize, **attrs) # rubocop:disable Rails/SkipsModelValidations
+    event.update_columns(participants_range: 2..limit) if limit # rubocop:disable Rails/SkipsModelValidations
+    event.reload
+  end
+
+  def enter(event, **attrs)
+    event.event_participants.create!(player: @user.player, accepted_terms: true).tap do |entry|
+      entry.update_columns(**attrs) if attrs.any? # rubocop:disable Rails/SkipsModelValidations
+    end
+  end
+
+  def build_running
+    @running = tournament("Lisbon cEDH Cup", players: 7, state: :swiss, starts: 2.hours.ago,
+                                             address: "Rua Augusta 10, Lisboa", maximum_participants: 32)
+    enter(@running)
+    @running.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: 10.minutes.ago)
+  end
+
+  def build_upcoming
+    [["Porto Weekly #42", 11, "Porto", 7, {}],
+     ["Setúbal Showdown", 15, "Setúbal", 16, { decklist: "https://moxfield.com/decks/abc" }],
+     ["Coimbra Open", 23, "Coimbra", 28, { decklist: "https://moxfield.com/decks/def" }],
+     ["Winter Clash", 11, "Lisboa", 42, { waitlisted: true, waitlist_position: 3 }],
+     ["Braga Spring Open", 19, "Braga", 70,
+      { decklist: "https://moxfield.com/decks/ghi" }]].each do |name, players, city, days, entry|
+      event = tournament(name, players: players, state: :registration_open, starts: days.days.from_now,
+                               address: "Centro, #{city}", maximum_participants: 32)
+      enter(event, **entry)
+    end
+  end
+
+  def build_past
+    [["Lisbon Weekly #38", 1, 6], ["cEDH PT Nationals 2026", 3, 20], ["Autumn Clash", 9, 35], ["Coimbra Cup", 2, 50],
+     ["Halloween Brawl", 12, 60], ["Gaia Night #7", 5, 80]].each do |name, place, days|
+      event = tournament(name, players: 11, state: :swiss, starts: days.days.ago, address: "Centro, Lisboa",
+                               swiss_rounds_count: 2, top_cut_size: 4)
+      finish(event, enter(event), place)
+    end
+  end
+
+  # Two swiss rounds played, the viewer's final place, the tournament finished.
+  def finish(event, entry, place)
+    2.times do |i|
+      event.rounds.create!(type: SwissRound, number: i + 1)
+      TournamentBuilder.play_round!(event, winners: [1, 2, 3].index_with { |pod| (pod + i + place) % 4 })
+    end
+    entry.update_columns(final_position: place) # rubocop:disable Rails/SkipsModelValidations
+    event.update_column(:state, Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
+  end
+
+  def build_staffed
+    [["Northgate Grand Open", :swiss, 0, "organizer"], ["Gaia's Eye Cradle", :registration_open, 5, "organizer"],
+     ["Weekly #42", :registration_open, 9, "judge"], ["Braga Masters", :registration_open, 12, "scorekeeper"],
+     ["New Year Brawl", :registration_closed, 24, "organizer"], ["P9Q Qualifier", :registration_open, 33, "organizer"],
+     ["Algarve Open", :draft, 60, "organizer"]].each do |name, state, days, role|
+      event = tournament(name, players: 9, state: state, starts: days.days.from_now.change(hour: 10),
+                               address: "Centro, Lisboa", maximum_participants: 48)
+      EventStaff.create!(event: event, user: @user, role: role)
+    end
+  end
+end

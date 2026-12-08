@@ -1,0 +1,36 @@
+<%# The events the viewer runs or works at (option C): a month agenda, soonest first, the day in a box on the left
+    (today's in white), the event's picture fading in on the right; under the name its state in its colour and the
+    viewer's role, a bar of the state's colour on the left edge (owner's option B, 2026-12-08), and Manage event. %>
+<section class="col-span-full me-zone" data-my-staffed>
+  <div class="me-head">
+    <h2><%= t("my_events.staffed") %></h2>
+    <span class="me-count"><%= @staffed.size %></span>
+  </div>
+  <% my_staffed_months(@staffed).each do |month, entries| %>
+    <h3 class="me-month" data-my-month><%= my_month_title(month) %></h3>
+    <% entries.each do |event, role| %>
+      <% manage = event.is_a?(League) ? organizer_league_path(event) : organizer_tournament_path(event) %>
+      <% today = !event.date_tba && event.start_time.to_date == Time.zone.today %>
+      <%= tag.div class: class_names("me-ag", "me-ag-today" => today), data: { staffed_event: event.id } do %>
+        <div class="me-ag-d">
+          <% if event.date_tba %>
+            <b>?</b><span><%= t("play.events.date_tba_short") %></span>
+          <% else %>
+            <b><%= event.start_time.day %></b><span><%= l(event.start_time, format: "%a") %></span>
+          <% end %>
+        </div>
+        <%= tag.div class: "me-ag-c", data: { tone: my_state_tone(event) }, style: "--art: url('#{ticket_banner(event, size: 480)}')" do %>
+          <div class="me-ag-tx">
+            <h4><%= link_to event.name, manage %></h4>
+            <p><%= [t("my_events.kind.#{event.is_a?(League) ? "league" : "tournament"}"), ticket_city(event), t("my_events.players", count: @staff_enrolled.fetch(event.id, 0))].compact.join(" · ") %></p>
+            <div class="me-ag-ln">
+              <%= tag.b event_state_label(event, event.latest_published_round_number), data: { my_state: event.state } %>
+              <span><%= t("my_events.your_role") %> <%= tag.i t("organizer.staff.roles.#{role}"), data: { my_role: role } %></span>
+            </div>
+          </div>
+          <%= link_to t("my_events.manage"), manage, class: button_classes(:primary, size: :xs) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

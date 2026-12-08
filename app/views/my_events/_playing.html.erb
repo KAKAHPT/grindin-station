@@ -1,0 +1,80 @@
+<%# The events the viewer plays in (option J1): what is running now as live cards on top, then Upcoming · Past,
+    as rows (default) or as the event tickets, and a search by name. %>
+<% here = ->(extra = {}) { my_events_path({ show: (@past_tab ? "past" : nil), view: @view, q: @q.presence, locale: params[:locale] }.merge(extra).compact) } %>
+<% total = @running.size + @upcoming.size + @past.size %>
+<section class="col-span-full me-zone" data-my-playing>
+  <div class="me-head">
+    <h2><%= t("my_events.playing") %></h2>
+    <span class="me-count"><%= total %></span>
+    <div class="me-tools">
+      <%= form_with url: my_events_path, method: :get, data: { filter_bar: true }, class: "me-search" do %>
+        <%= hidden_field_tag :show, "past", id: nil if @past_tab %>
+        <%= hidden_field_tag :locale, params[:locale], id: nil if params[:locale].present? %>
+        <%= search_field_tag :q, @q, id: nil, placeholder: t("filters.search"), "aria-label": t("filters.search"), class: "field-input" %>
+      <% end %>
+      <span class="seg" data-view-switch>
+        <%= link_to t("events.view.grid"), here.(view: "grid"), class: ("seg-on" if @view == "grid"), "aria-current": (@view == "grid").to_s %>
+        <%= link_to t("events.view.list"), here.(view: "list"), class: ("seg-on" if @view == "list"), "aria-current": (@view == "list").to_s %>
+      </span>
+    </div>
+  </div>
+
+  <%# Running now: the tournaments the viewer is seated in, the leagues in play and the league tables they sit at. %>
+  <% if @running.any? || @league_tables.present? %>
+    <div class="me-lives" data-my-running>
+      <% @running.each do |event| %>
+        <% participant = @participants[event.id] %>
+        <% state = @tables[event.id] %>
+        <%= tag.article class: "me-live", data: { my_live: event.slug } do %>
+          <%= tag.span class: "me-th", style: my_cover_style(event), "aria-hidden": true %>
+          <div class="me-live-tx">
+            <span class="me-chip me-chip-live"><%= t("my_events.playing_now") %></span>
+            <h3><%= link_to event.name, ticket_href(event) %></h3>
+            <p><%= event.is_a?(Tournament) ? my_table_line(event, state) : t("my_events.league_in_play") %></p>
+          </div>
+          <div class="me-acts">
+            <% if event.is_a?(Tournament) && participant&.playing? %>
+              <%= link_to t("play.nav.my_table"), play_me_path(event.slug, locale: params[:locale]), class: button_classes(:primary, size: :xs) %>
+              <%= link_to t("play.nav.pairings"), play_pairings_path(event.slug, locale: params[:locale]), class: button_classes(:secondary, size: :xs) %>
+            <% else %>
+              <%= link_to t("landing.upcoming.view"), ticket_href(event), class: button_classes(:primary, size: :xs) %>
+            <% end %>
+            <%# Drop (or Leave) while the event runs: the event page offers it only before the swiss. %>
+            <%= render "shared/event_ticket_mine", event: event, participant: participant if participant %>
+          </div>
+        <% end %>
+      <% end %>
+      <% Array(@league_tables).each do |table| %>
+        <% open = league_path(table.league, tab: "mine", locale: params[:locale]) %>
+        <%= tag.article class: "me-live", data: { my_league_table: table.id } do %>
+          <%= tag.span class: "me-th", style: my_cover_style(table.league), "aria-hidden": true %>
+          <div class="me-live-tx">
+            <span class="me-chip me-chip-live"><%= t("my_events.league_table_#{table.state}") %></span>
+            <h3><%= link_to table.league.name, open %></h3>
+            <p><%= table.participants.map(&:name).join(", ") %></p>
+          </div>
+          <div class="me-acts"><%= link_to t("my_events.league_table_open"), open, class: button_classes(:primary, size: :xs) %></div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="me-bar-row">
+    <span class="seg" data-view-switch data-my-tabs>
+      <%= link_to t("my_events.tab_upcoming", count: @upcoming.size), here.(show: nil), class: ("seg-on" unless @past_tab), "aria-current": (!@past_tab).to_s %>
+      <%= link_to t("my_events.tab_past", count: @past.size), here.(show: "past"), class: ("seg-on" if @past_tab), "aria-current": @past_tab.to_s %>
+    </span>
+  </div>
+
+  <% list = @past_tab ? @past : @upcoming %>
+  <% if list.empty? %>
+    <p class="me-none" data-my-none><%= t(@q.present? ? "my_events.none_found" : (@past_tab ? "my_events.none_past" : "my_events.none_upcoming")) %>
+      <% unless @past_tab || @q.present? %><%= link_to t("my_events.browse"), events_path(locale: params[:locale]) %><% end %></p>
+  <% elsif @view == "grid" %>
+    <%= render "shared/ticket_grid", events: list, enrolled: @enrolled, dense: true, participants: @participants %>
+  <% elsif @past_tab %>
+    <%= render "my_events/past_rows", events: list %>
+  <% else %>
+    <%= render "my_events/upcoming_rows", events: list %>
+  <% end %>
+</section>

@@ -15,7 +15,7 @@ class SecondaryButtonToneTest < ApplicationSystemTestCase
     tournament.event_participants.first.update!(player: user.player)
     use_phone_viewport
     sign_in_as(user)
-    visit my_events_path
+    visit my_events_path(view: "grid")
 
     button = "[data-upcoming-event='#{tournament.slug}'] .btn-secondary"
     assert_selector button
