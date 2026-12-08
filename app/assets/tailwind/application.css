@@ -7003,6 +7003,13 @@ body:has(.fr-wrap) {
     color: #2b3036;
   }
 
+  /* And when a pick from the commander list or the browser's suggestions fills the field (autofill look). */
+  .card-soft:is([data-you], [data-registration]) .field-input:-webkit-autofill {
+    -webkit-text-fill-color: #2b3036;
+    box-shadow: 0 0 0 1000px #eef0f2 inset;
+    caret-color: #2b3036;
+  }
+
   [data-you] .field-input::placeholder,
   [data-registration] .field-input::placeholder {
     color: #5b636c;
