@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest
+class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   setup do
     @organizer = event_organizers(:standard_organizer)
     @league = LeagueBuilder.build(players: 4, organizer: @organizer, state: :registration_open, starting_points: 500)
@@ -85,6 +85,70 @@ class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal I18n.t("leagues.tables.not_allowed.finish_first"), flash[:alert]
     assert_not participant.reload.dropped?
+  end
+
+  test "the sign-up form asks for the decklist and the commanders, and stores them" do
+    CommanderCard.create!(name: "Kinnan, Bonder Prodigy")
+    sign_in
+    get league_path(@league, tab: "tables")
+    assert_select "form[data-registration=open] input[name='event_participant[decklist]']"
+    assert_select "form[data-registration=open] input[name='event_participant[commanders][]']", 2
+
+    post league_registration_path(@league),
+         params: { accepted_terms: "1",
+                   event_participant: { decklist: "moxfield.com/decks/abc123",
+                                        commanders: ["kinnan, bonder prodigy", ""] } }
+
+    participant = @league.event_participants.find_by!(player: @user.player)
+    assert_equal "https://moxfield.com/decks/abc123", participant.decklist
+    assert_equal "Kinnan, Bonder Prodigy", participant.commander
+  end
+
+  test "a decklist that is not a Moxfield link or an unknown commander refuses the sign-up" do
+    sign_in
+
+    assert_no_difference -> { @league.event_participants.count } do
+      post league_registration_path(@league),
+           params: { accepted_terms: "1", event_participant: { decklist: "https://archidekt.com/decks/1" } }
+      post league_registration_path(@league),
+           params: { accepted_terms: "1", event_participant: { commanders: ["Not A Real Card"] } }
+    end
+    assert_redirected_to league_path(@league)
+    assert_predicate flash[:alert], :present?
+  end
+
+  test "a registered player changes the decklist and commanders until the league ends" do
+    CommanderCard.create!(name: "Tymna the Weaver")
+    CommanderCard.create!(name: "Kraum, Ludevic's Opus")
+    sign_in
+    post league_registration_path(@league), params: { accepted_terms: "1" }
+    get league_path(@league)
+    assert_select "form[data-league-deck-form] input[name='event_participant[decklist]']"
+
+    patch league_registration_path(@league),
+          params: { event_participant: { decklist: "https://moxfield.com/decks/xyz",
+                                         commanders: ["Tymna the Weaver", "Kraum, Ludevic's Opus"] } }
+
+    assert_equal I18n.t("leagues.registration.notices.deck_saved"), flash[:notice]
+    participant = @league.event_participants.find_by!(player: @user.player)
+    assert_equal "https://moxfield.com/decks/xyz", participant.decklist
+    assert_equal "Tymna the Weaver / Kraum, Ludevic's Opus", participant.commander
+
+    patch league_registration_path(@league), params: { event_participant: { decklist: "not a link" } }
+    assert_predicate flash[:alert], :present?
+    assert_equal "https://moxfield.com/decks/xyz", participant.reload.decklist
+
+    @league.update_column(:state, League.states.fetch("finished")) # rubocop:disable Rails/SkipsModelValidations
+    patch league_registration_path(@league),
+          params: { event_participant: { decklist: "https://moxfield.com/decks/new" } }
+    assert_equal I18n.t("leagues.registration.deck_closed"), flash[:alert]
+    assert_equal "https://moxfield.com/decks/xyz", participant.reload.decklist
+  end
+
+  test "someone not registered cannot save a decklist" do
+    sign_in
+    patch league_registration_path(@league), params: { event_participant: { decklist: "https://moxfield.com/decks/x" } }
+    assert_equal I18n.t("flash.alert.not_registered"), flash[:alert]
   end
 
   private

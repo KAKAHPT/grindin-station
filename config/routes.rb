@@ -79,7 +79,7 @@ Rails.application.routes.draw do
       resources :cut_pods, only: [], controller: "league_cut_pods" do
         member { post :report }
       end
-      resource :registration, only: %i[create destroy], controller: "league_registrations"
+      resource :registration, only: %i[create update destroy], controller: "league_registrations"
 
       resources :event_participants do
         collection do

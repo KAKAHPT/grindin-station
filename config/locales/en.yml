@@ -2585,9 +2585,13 @@ en:
       sign_in_lead: "Sign in to register."
       sign_in: "Sign in"
       accept_terms: "Accept the event rules to register."
+      deck_title: "Your decklist"
+      deck_help: "Optional: a Moxfield link and your commander. You can change them until the league ends."
+      deck_closed: "The league has ended: the decklist can no longer be changed."
       notices:
         registered: "You are registered: good games!"
         left: "You left the league."
+        deck_saved: "Decklist saved."
   league_desk:
     judge_center: "Judge Center (players can call a judge)"
     judge_waiting:
