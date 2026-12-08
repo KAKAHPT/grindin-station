@@ -7,69 +7,58 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     @organizer = event_organizers(:standard_organizer)
   end
 
-  # A computer gets the film of the laptop and the phone side by side, a phone only the phone (owner, 2026-12-06).
-  test "each How it works film has a computer source and a phone source" do
-    get root_path
-
-    %w[player organizer].each do |side|
-      assert_select "[data-home-tour] video[data-side=#{side}] source", 2 do |sources|
-        desk, phone = sources.map { |source| [source["media"], source["src"]] }
-        assert_equal ["(min-width: 900px)", "/videos/how-it-works-#{side}-desk.mp4"], desk
-        assert_equal [nil, "/videos/how-it-works-#{side}.mp4"], phone
-      end
-    end
-  end
-
-  test "the landing renders without signing in, with the hero copy and Why it is fair" do
+  # The landing, owner's option C (2026-12-08): logo on top, the claim, the seat proof, the four rules, three cards.
+  test "the landing renders without signing in: logo, claim, seat proof, the four rules and the cards" do
     get root_path
 
     assert_response :success
-    assert_select "h1", text: "The grind never stops."
-    assert_select ".lp-sub", text: /\AThe tournament software with fair seats\./
     assert_select "title", text: "#{I18n.t('seo.home_title')} · Grindin Station"
-    assert_includes response.body, "Built for cEDH and multiplayer games, but open to every format."
-    assert_select "[data-seat-board]", count: 0
-    assert_select "h2", text: "Seats are weighted, not drawn"
-    assert_select ".lp-why li", 4
-    assert_select ".lp-why [data-controller=steps] .lp-steps button[data-steps-target=tab]", 4
-    assert_select ".lp-why .lp-steps button[aria-pressed=true]", text: "1Points first", count: 1
-    assert_select ".lp-mark .gsl-full[data-controller=logo][aria-label=?]", "Grindin Station", count: 1
-    assert_select ".lp-mark [data-logo-target=letter]", 7
-    assert_select ".lp-hero .lp-eyebrow", count: 0
-    assert_select ".lp-why li b", count: 0
-    assert_select ".lp-mosaic img", 192
-    assert_select "[data-home-filters]", count: 0
-    assert_select ".lp-why li[data-step='1']", 1
-    assert_select "[data-home-tour] h2", text: "Run it as an organizer, play it as a player, on a computer and a phone"
-    assert_select "[data-home-tour] video[data-side=player][autoplay]:not([hidden])"
-    assert_select "[data-home-tour] video[data-side=organizer][hidden]"
-    assert_select "[data-home-tour] button[data-side=player][aria-pressed=true]", text: "See it as a player"
-    assert_select "iframe", count: 0
+    assert_select "[data-home-brand] .gsl-full[data-controller=logo][aria-label=?]", "Grindin Station", count: 1
+    assert_select "[data-home-brand] [data-logo-target=letter]", 7
+    assert_select "[data-home-brand] .hc-tagline", text: "The tournament software with fair seats."
+    assert_select "h1", text: "No one sitsin seat 4 all day."
+    # Tests run with every module on; with 1v1 paused the line says cEDH (launch_phase_test).
+    assert_select ".hc-lead", text: "Grindin Station is the tournament software that weighs every seat. " \
+                                    "Tested on 2 000 tournaments, live on every phone."
+    assert_select ".hc-proof", text: /Tested, not promised/, count: 0
+    assert_select "#about .hc-ti", 4
+    assert_select "#about .hc-ti[data-step='1'] h3", text: "Points first"
+    assert_select "[data-home-card]", 3
+    assert_select "[data-organizers-box] summary", text: /Join the organizers' list\./
+    assert_select "[data-organizers-box]", text: /Players never pay/, count: 0
+    assert_select "[data-organizers-box] [data-waitlist] form[action=?]", waitlist_signups_path
+    assert_select "[data-home-tour], video, iframe", count: 0
     assert_select "[data-attribution]", text: /Wizards of the Coast/
   end
 
-  test "a visitor gets a sign-up row under the upcoming events; a signed-in player does not" do
-    get root_path
-    assert_select "[data-upcoming] [data-signup-cta] a[href=?]", new_registration_path, text: "Sign up"
-    assert_select "[data-organizers-box] h2", text: "Waiting list for organizers"
-    assert_select "[data-organizers-box] [data-waitlist]"
+  test "the seat proof reads config/seat_fairness.json: six rounds on top, every round count for both seatings" do
+    report = JSON.parse(Rails.root.join("config/seat_fairness.json").read)
+    six = report.dig("rounds", "6")
 
-    post session_path, params: { session: { email_address: users(:player_one).email_address, password: "password123" } }
     get root_path
-    assert_select "[data-signup-cta]", count: 0
+
+    assert_select ".hc-big [data-seat-proof-target=big][data-fair=?][data-random=?]",
+                  six["fair"]["fair_rate"].to_s, six["random"]["fair_rate"].to_s, text: six["fair"]["fair_rate"].to_s
+    assert_select ".hc-proof h2", text: "of players get a fair spread of seats over 6 rounds."
+    assert_select "[data-seat-row]", report["rounds"].size
+    report["rounds"].each do |count, block|
+      assert_select "[data-seat-row='#{count}'] b[data-fair=?][data-random=?]",
+                    "#{block['fair']['fair_rate']}%", "#{block['random']['fair_rate']}%"
+    end
+    assert_select "[data-seat-proof-target=mode]", 2
   end
 
   test "the landing is translated" do
     get root_path(locale: "pt")
 
-    assert_select "h1", text: "O grind nunca pára."
+    assert_select "h1", text: "Ninguém ficano lugar 4 o dia todo."
+    assert_select "[data-organizers-box] summary strong", text: "Tens uma loja ou uma liga?"
   end
 
   test "the landing links to the seat tests" do
     get root_path
 
-    assert_select ".lp-sub a[data-tests][href=?]", fairness_path, text: "See our tests"
-    assert_select ".lp-why a[data-tests]", count: 0
+    assert_select ".hc-proof a[data-tests][href=?]", fairness_path, text: "See our tests"
   end
 
   test "the seat tests page renders config/seat_fairness.json: four round counts, both seatings, translated" do
@@ -180,17 +169,18 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-upcoming-event='#{event.slug}'] .lp-evr-ban[style*='/rails/active_storage/representations/']"
   end
 
-  test "the Featured section is absent while nothing is featured" do
+  test "the spotlight is absent while nothing is featured; the claim stays" do
     upcoming(:registration_open, "Plain Cup", 1.hour)
 
     get root_path
 
     assert_select "[data-featured]", count: 0
     assert_select "[data-featured-event]", count: 0
+    assert_select ".hc-spot-solo h1"
   end
 
-  test "up to nine featured tournaments sit on a rail as art tickets, under a See all events link" do
-    featured = Array.new(10) { |index| upcoming(:registration_open, "Star #{index}", (index + 1).minutes) }
+  test "up to nine featured tournaments take turns in the spotlight, the first shown, with a countdown" do
+    featured = Array.new(10) { |index| upcoming(:registration_open, "Star #{index}", (index + 1).days) }
     Tournament.where(id: featured.map(&:id)).update_all(featured: true) # rubocop:disable Rails/SkipsModelValidations
     hidden = upcoming(:draft, "Hidden Star", 1.minute)
     hidden.update_column(:featured, true) # rubocop:disable Rails/SkipsModelValidations
@@ -198,26 +188,36 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
 
     get root_path
 
-    assert_select "[data-featured] h2 a[data-see-all-events][href=?]", events_path, text: "See all events"
-    assert_select "[data-featured] [data-rail-target=prev], [data-featured] [data-rail-target=next]", 2
+    assert_select "[data-featured][data-controller]", count: 0
+    assert_select ".hc-spot[data-controller=spotlight]"
     assert_select "[data-featured-event]", 9
-    assert_select "[data-featured-event]:first-child[data-featured-event='#{featured.first.slug}']" do
-      assert_select ".lp-ft-stub b", text: l_day(featured.first)
+    assert_select "[data-featured-event][hidden]", 8
+    assert_select "[data-featured-event='#{featured.first.slug}']:not([hidden])" do
+      assert_select "h3 a[href=?]", play_event_path(featured.first.slug), text: "Star 0"
+      assert_select "[data-countdown] [data-unit=days]", text: "00"
       assert_select "a[data-register][href=?]", play_event_path(featured.first.slug), text: "Register"
-      assert_select ".lp-evr-org", text: /#{@organizer.name}/
-      # The cover sits whole on top with nothing over it; the body is name, organizer and enrolled; the format
-      # line sits in the details underneath; the actions sit outside the box.
-      assert_select "article.lp-ft > a > img.lp-ft-cover"
-      assert_select "article.lp-ft a[data-register]", count: 0
-      assert_select "> .lp-ft-acts a[data-register]"
-      assert_select "[data-ft-more] p", text: /Commander/
+      assert_select "a[href=?]", play_event_path(featured.first.slug), text: "View event"
+      assert_select ".hc-live-m", text: /Commander/
     end
-    assert_select "[data-featured][data-controller~=featflow] [data-featflow-target=track]"
+    assert_select "[data-featured-event='#{featured.first.slug}'][data-starts=?]", featured.first.start_time.to_i.to_s
+    assert_select ".hc-thumbs button[data-spotlight-target=thumb]", 9
+    assert_select "[data-spotlight-target=backdrop]", 9
+    assert_select "[data-featured] a[data-see-all-events][href=?]", events_path, text: "See all events"
     assert_select "[data-featured-event='#{featured.last.slug}']", count: 0
     assert_select "[data-featured-event='#{hidden.slug}']", count: 0
-    # The landing lists no other events: See all events leads to them.
-    assert_select "[data-upcoming-event]", count: 0
     assert_select "[data-featured-event='#{plain.slug}']", count: 0
+    assert_select "[data-upcoming-event]", count: 0
+  end
+
+  test "a featured event with the date to be announced says so instead of counting down" do
+    event = upcoming(:registration_open, "Someday Cup", 3.days)
+    event.update_columns(featured: true, date_tba: true) # rubocop:disable Rails/SkipsModelValidations
+
+    get root_path
+
+    assert_select "[data-featured-event='#{event.slug}'][data-starts='']"
+    assert_select "[data-featured-event='#{event.slug}'] [data-date-tba]", text: "Date to be announced"
+    assert_select "[data-featured-event='#{event.slug}'] [data-unit]", count: 0
   end
 
   test "a sold-out tournament shows the Sold out line and Join waiting list, on both tickets" do
@@ -238,9 +238,6 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
         assert_select "a[data-register][href=?]", play_event_path(tournament.slug), text: "Join waiting list"
       end
     end
-    get root_path
-    # The featured ticket carries no state colour: the Sold out tag says it.
-    assert_select "[data-featured-event='#{featured.slug}'] > article[class='lp-ft']"
 
     get events_path(view: "list", locale: "es")
     assert_select "[data-upcoming-event='#{event.slug}'] .lp-evr-state", text: "Agotado"

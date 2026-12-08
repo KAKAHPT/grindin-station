@@ -1852,18 +1852,56 @@ en:
     circuit_description: "%{circuit}: circuit standings, events and points rules."
     league_description: "%{league}: tables, standings and results."
   landing:
+    home:
+      eyebrow: "The grind never stops"
+      title_html: "No one sits<br>in seat 4 all day."
+      lead: "Grindin Station is the tournament software that weighs every seat. Tested on %{count} tournaments, live on every phone."
+      lead_cedh: "Grindin Station is the cEDH tournament software that weighs every seat. Tested on %{count} tournaments, live on every phone."
+      find_event: "Find an event"
+      see_numbers: "See the numbers"
+      featured: "★ Featured"
+      all_events: "See all events"
+      countdown:
+        days: "Days"
+        hours: "Hours"
+        minutes: "Min"
+        seconds: "Sec"
+      proof_title: "of players get a fair spread of seats over %{rounds} rounds."
+      proof_text: "Fair spread: the seat a player had most and the one they had least differ by one at most, and nobody misses seat 1. We ran %{count} test tournaments of %{min} to %{max} players through the same code that pairs real events."
+      grindin: "Grindin"
+      random: "Random draw"
+      swiss_rounds: "Swiss rounds"
+      caption_fair: "Grindin · fair spread"
+      caption_random: "Random draw · fair spread"
+      rounds:
+        one: "%{count} round"
+        other: "%{count} rounds"
+      never_first: "never seat 1 in %{rounds} rounds"
+      tournaments: "tournaments"
+      by_hand: "seats picked by hand"
+      how_eyebrow: "How a round is built"
+      how_title: "Four rules, every round, in this order."
+      cards:
+        players:
+          kicker: "Players"
+          title: "Your table finds you"
+          text: "My table opens when the round starts: table, seat, opponents, clock and life totals. Report the winner from the table."
+        organizers:
+          kicker: "Organizers"
+          title: "One screen for the day"
+          text: "Rounds in one click, Judge Center, messages to every player, printed slips and exports for EventLink and Melee."
+        community:
+          kicker: "Community"
+          title: "Circuits and rankings"
+          text: "Points by tier added up across events, profiles with every result, live feeds for your stream."
+      join_title: "Running a store or a league?"
+      join_text: "Join the organizers' list."
+      join_button: "Join the list"
     description: "Tournament software with fair seats. Built for cEDH and multiplayer games, open to every format, live on every phone."
     description_cedh: "Tournament software with fair seats. Built for cEDH, live on every phone."
-    headline: "The grind never stops."
     tagline_html: "The tournament software with <em>fair seats</em>."
-    lead: "Built for cEDH and multiplayer games, but open to every format. Pairings, standings and tables update live on every phone."
-    lead_cedh: "Built for cEDH. Pairings, standings and tables update live on every phone."
     attribution: "Card art is unofficial Fan Content permitted under the Fan Content Policy. Not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC."
-    signup:
-      title: "Want to play?"
-      text: "Create your free player account to register for tournaments."
     waitlist:
-      heading: "Waiting list for organizers"
       title: "Organising is by invitation for now"
       text: "Join the waiting list and we will get in touch with your store or community."
       name: "Your name"
@@ -1884,9 +1922,6 @@ en:
       note: "Seat 1 is dealt to whoever has had it least, the other seats follow at the lowest cost, and nobody meets the same opponent twice."
     why:
       eyebrow: "Why it is fair"
-      title: "Seats are weighted, not drawn"
-      intro: "Every round is scored before it is published, in this order:"
-      audit: "Every seating stores who decided it and at what cost, open to any judge."
       tests: "See our tests"
       steps:
         - title: "Points first."
@@ -1898,20 +1933,8 @@ en:
         - title: "Ties from the seed."
           text: "Anything still equal is drawn from the event seed, fixed in round 1, so nothing is chosen by hand."
     featured:
-      see_all: "See all events"
-      when: When
-      where: Where
-      prizes: Prizes
       title: "Featured events"
     featured_circuits: "Featured circuits"
-    tour:
-      eyebrow: "How it works"
-      title: "Run it as an organizer, play it as a player, on a computer and a phone"
-      organizer: "Organizer mode"
-      player: "See it as a player"
-    rail:
-      prev: "Previous"
-      next: "Next"
     upcoming:
       title: "Upcoming events"
       all_formats: "All formats"

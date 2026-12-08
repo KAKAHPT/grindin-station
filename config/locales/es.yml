@@ -1852,18 +1852,56 @@ es:
     circuit_description: "%{circuit}: clasificación del circuito, eventos y reglas de puntos."
     league_description: "%{league}: mesas, clasificación y resultados."
   landing:
+    home:
+      eyebrow: "El grind nunca para"
+      title_html: "Nadie se queda<br>en el asiento 4 todo el día."
+      lead: "Grindin Station es el software de torneos que pesa cada asiento. Probado en %{count} torneos, en directo en todos los móviles."
+      lead_cedh: "Grindin Station es el software de torneos de cEDH que pesa cada asiento. Probado en %{count} torneos, en directo en todos los móviles."
+      find_event: "Buscar un evento"
+      see_numbers: "Ver los números"
+      featured: "★ Destacado"
+      all_events: "Ver todos los eventos"
+      countdown:
+        days: "Días"
+        hours: "Horas"
+        minutes: "Min"
+        seconds: "Seg"
+      proof_title: "de los jugadores tienen los asientos bien repartidos en %{rounds} rondas."
+      proof_text: "Bien repartidos: el asiento que un jugador tuvo más veces y el que tuvo menos difieren como mucho en uno, y nadie se queda sin el asiento 1. Pasamos %{count} torneos de prueba de %{min} a %{max} jugadores por el mismo código que empareja los eventos reales."
+      grindin: "Grindin"
+      random: "Sorteo aleatorio"
+      swiss_rounds: "Rondas suizas"
+      caption_fair: "Grindin · bien repartidos"
+      caption_random: "Sorteo aleatorio · bien repartidos"
+      rounds:
+        one: "%{count} ronda"
+        other: "%{count} rondas"
+      never_first: "nunca en el asiento 1 en %{rounds} rondas"
+      tournaments: "torneos"
+      by_hand: "asientos elegidos a mano"
+      how_eyebrow: "Cómo se hace una ronda"
+      how_title: "Cuatro reglas, en cada ronda, en este orden."
+      cards:
+        players:
+          kicker: "Jugadores"
+          title: "Tu mesa te encuentra"
+          text: "Mi mesa se abre cuando empieza la ronda: mesa, asiento, rivales, reloj y vidas. Reporta el ganador desde la mesa."
+        organizers:
+          kicker: "Organizadores"
+          title: "Una pantalla para todo el día"
+          text: "Rondas en un clic, Judge Center, mensajes a todos los jugadores, papeletas impresas y exportación para EventLink y Melee."
+        community:
+          kicker: "Comunidad"
+          title: "Circuitos y rankings"
+          text: "Puntos por nivel sumados entre eventos, perfiles con todos los resultados, feeds en directo para tu stream."
+      join_title: "¿Tienes una tienda o una liga?"
+      join_text: "Únete a la lista de organizadores."
+      join_button: "Unirme a la lista"
     description: "Software de torneos con asientos justos. Hecho para cEDH y juegos multijugador, abierto a todos los formatos, en directo en todos los móviles."
     description_cedh: "Software de torneos con asientos justos. Hecho para cEDH, en directo en todos los móviles."
-    headline: "El grind nunca para."
     tagline_html: "El software de torneos con <em>asientos justos</em>."
-    lead: "Hecho para cEDH y juegos multijugador, pero abierto a todos los formatos. Emparejamientos, clasificaciones y mesas se actualizan en directo en todos los móviles."
-    lead_cedh: "Hecho para cEDH. Emparejamientos, clasificaciones y mesas se actualizan en directo en todos los móviles."
     attribution: "Las ilustraciones de las cartas son Fan Content no oficial, permitido por la Fan Content Policy. No aprobado ni respaldado por Wizards. Partes de los materiales usados son propiedad de Wizards of the Coast. ©Wizards of the Coast LLC."
-    signup:
-      title: "¿Quieres jugar?"
-      text: "Crea tu cuenta de jugador, gratis, para inscribirte en los torneos."
     waitlist:
-      heading: "Lista de espera para organizadores"
       title: "Por ahora, organizar es solo por invitación"
       text: "Únete a la lista de espera y contactaremos con tu tienda o comunidad."
       name: "Tu nombre"
@@ -1884,9 +1922,6 @@ es:
       note: "El asiento 1 va para quien lo ha tenido menos veces, los demás asientos siguen al menor coste, y nadie se enfrenta dos veces al mismo rival."
     why:
       eyebrow: "Por qué es justo"
-      title: "Los asientos se ponderan, no se sortean"
-      intro: "Cada ronda se evalúa antes de publicarse, en este orden:"
-      audit: "Cada asiento guarda quién lo decidió y con qué coste, abierto a cualquier juez."
       tests: "Ver nuestras pruebas"
       steps:
         - title: "Primero los puntos."
@@ -1898,20 +1933,8 @@ es:
         - title: "Empates por la semilla."
           text: "Lo que siga igualado se sortea con la semilla del evento, fijada en la ronda 1, así que nada se elige a mano."
     featured:
-      see_all: "Ver todos los eventos"
-      when: Cuándo
-      where: Lugar
-      prizes: Premios
       title: "Eventos destacados"
     featured_circuits: "Circuitos destacados"
-    tour:
-      eyebrow: "Cómo funciona"
-      title: "Organiza como organizador, juega como jugador, en el ordenador y en el móvil"
-      organizer: "Modo organizador"
-      player: "Ver como jugador"
-    rail:
-      prev: "Anterior"
-      next: "Siguiente"
     upcoming:
       title: "Próximos eventos"
       all_formats: "Todos los formatos"
