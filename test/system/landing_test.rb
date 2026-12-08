@@ -65,6 +65,55 @@ class LandingTest < ApplicationSystemTestCase
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
   end
 
+  # Owner, 2026-12-08: the timeline's line ran over the step numbers.
+  test "the how-it-works line passes under the step numbers" do
+    visit root_path
+    # Shown at once: while a step slides in, its own layer is drawn over the line and hides the fault.
+    page.execute_script(<<~JS)
+      document.querySelectorAll(".hc-ti").forEach((item) => { item.style.transition = "none"; item.classList.add("in") })
+    JS
+
+    on_top = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll(".hc-ti-dot")].map((dot) => {
+        dot.scrollIntoView({ block: "center" })
+        const box = dot.getBoundingClientRect()
+        return dot.contains(document.elementFromPoint(box.left + box.width / 2, box.top + 2))
+      })
+    JS
+    assert_equal [true] * 4, on_top
+  end
+
+  # Owner, 2026-12-08: the opened organizers' form was the dark landing card inside the white box.
+  test "the opened organizers' form is light grey with white fields, also on a phone, with room under it" do
+    [nil, :phone].each do |screen|
+      use_phone_viewport if screen
+      visit root_path
+      find("[data-organizers-box] summary").click
+
+      colours = page.evaluate_script(<<~JS)
+        (() => {
+          const box = document.querySelector("[data-organizers-box] .lp-wl")
+          const field = box.querySelector("input[type=email]")
+          const card = document.querySelector(".hc-join-in")
+          return [ getComputedStyle(box).backgroundColor, getComputedStyle(field).backgroundColor,
+                   getComputedStyle(field).color, card.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom ]
+        })()
+      JS
+      assert_equal ["rgb(227, 230, 234)", "rgb(255, 255, 255)", "rgb(22, 24, 27)"], colours.first(3), screen.inspect
+      assert_operator colours.last, :>=, 20, screen.inspect
+    end
+  end
+
+  test "on a phone every how-it-works step reads from the left" do
+    use_phone_viewport
+    visit root_path
+
+    aligns = page.evaluate_script(
+      "[...document.querySelectorAll('.hc-ti-txt')].map((text) => getComputedStyle(text).textAlign)"
+    )
+    assert_equal ["left"] * 4, aligns
+  end
+
   test "the signed-in notice beside the account menu leaves on its own" do
     sign_in_as users(:organizer_user)
 

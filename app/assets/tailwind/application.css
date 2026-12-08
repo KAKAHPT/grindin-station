@@ -2676,13 +2676,6 @@
     border-radius: 10px;
   }
 
-  /* Grey box around the waiting-list card, labelled for organisers so players do not take it for the sign-up. */
-
-  /* The end of the landing: the waiting list over the card wall, which scrolls down: the cards come out of
-     nothing at the top and sink into nothing at the bottom. */
-
-  /* Sign-up row under the upcoming tournaments (signed-out visitors). */
-
   .lp-wl-t {
     font: 600 13px var(--font-display);
   }
@@ -8634,7 +8627,7 @@ form[data-filter-bar] [data-filter-count] {
 .hc-how h2 { margin: 8px 0 50px; font-size: 36px; font-weight: 800; }
 .hc-tl { position: relative; max-width: 1000px; margin: 0 auto; padding: 0; list-style: none; display: grid; gap: 30px; text-align: left; }
 .hc-tl::before { content: ""; position: absolute; left: 50%; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(#fff, #3a4048); }
-.hc-ti { display: grid; grid-template-columns: 1fr 60px 1fr; column-gap: 14px; align-items: center; transition: opacity 0.7s, transform 0.7s; }
+.hc-ti { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 60px 1fr; column-gap: 14px; align-items: center; transition: opacity 0.7s, transform 0.7s; }
 .reveal-on .hc-ti:not(.in) { opacity: 0; transform: translateY(30px); }
 .hc-ti-dot { justify-self: center; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #111; font: 800 17px "Sora", sans-serif; box-shadow: 0 0 0 8px #1c1f23; }
 .hc-ti-txt h3 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
@@ -8649,19 +8642,34 @@ form[data-filter-bar] [data-filter-count] {
 .hc-ti-vis i.x { background: #5b2a2f; box-shadow: inset 0 0 0 1px #f87171; }
 
 .hc-feats { max-width: 1240px; margin: 0 auto; padding: 80px 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.hc-ft { padding: 26px; border-radius: 16px; background: #31363c; box-shadow: inset 0 0 0 1px #474d55; }
+/* Raised cards: lighter top, a light upper edge, two soft shadows below; they lift a little under the mouse. */
+.hc-ft { position: relative; padding: 26px; border-radius: 16px; background: linear-gradient(165deg, #424850 0%, #343940 55%, #2b3036 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 2px 4px rgb(0 0 0 / 0.35), 0 18px 36px -12px rgb(0 0 0 / 0.65); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.hc-ft::before { content: ""; position: absolute; left: 26px; top: 0; width: 46px; height: 3px; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #fff, rgb(255 255 255 / 0.25)); }
+.hc-ft:hover { transform: translateY(-4px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(255 255 255 / 0.09), 0 4px 8px rgb(0 0 0 / 0.35), 0 28px 48px -14px rgb(0 0 0 / 0.75); }
 .hc-ft-k { margin: 0; font: 800 13px "Sora", sans-serif; color: var(--hc-dim); letter-spacing: 0.14em; text-transform: uppercase; }
 .hc-ft h3 { margin: 10px 0 8px; font-size: 21px; font-weight: 800; }
 .hc-ft p:last-child { margin: 0; color: var(--hc-mut); font-size: 14px; line-height: 1.55; }
 
 .hc-join { max-width: 1240px; margin: 0 auto 80px; padding: 0 28px; }
-.hc-join-in { border-radius: 18px; background: #fff; color: #16181b; }
+.hc-join-in { display: flow-root; border-radius: 18px; background: #fff; color: #16181b; }
 .hc-join-in summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 30px 36px; list-style: none; cursor: pointer; }
 .hc-join-in summary::-webkit-details-marker { display: none; }
 .hc-join-in summary strong { display: block; margin-bottom: 4px; font: 800 26px "Sora", sans-serif; }
 .hc-join-in summary span span { color: #4a515a; }
 .hc-join-in[open] summary .hc-btn { display: none; }
 .hc-join-in .lp-wl { margin: 0 36px 30px; }
+/* The opened organizers' form: a light grey box with black text, white fields with black text, a dark button. */
+.hc-join-in .lp-wl { max-width: none; padding: 20px 22px; gap: 12px 14px; background: #e3e6ea; border: 1px solid #cdd2d8; backdrop-filter: none; -webkit-backdrop-filter: none; color: #16181b; box-shadow: inset 0 1px 0 #fff; }
+.hc-join-in .lp-wl-t { font-size: 15px; font-weight: 700; color: #16181b; }
+.hc-join-in .lp-wl-m { font-size: 13px; color: #3a4048; }
+.hc-join-in .lp-wl-m a { color: #16181b; }
+.hc-join-in .lp-wl-form .field-input { height: 44px; padding: 0 14px; font-size: 14px; background: #fff; color: #16181b; border: 1px solid #b8bfc7; border-radius: 10px; }
+.hc-join-in .lp-wl-form .field-input::placeholder { color: #6b737d; }
+.hc-join-in .lp-wl-form .field-input:focus { outline: 2px solid #16181b; outline-offset: 1px; border-color: #16181b; }
+.hc-join-in .lp-wl-form input[type="submit"] { height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: #16181b; background-image: none; color: #fff; box-shadow: none; font: 700 14px "Sora", sans-serif; cursor: pointer; }
+.hc-join-in .lp-wl-done { color: #3a4048; }
+.hc-join-in .lp-wl-done strong { color: #16181b; }
+.hc-join-in .lp-wl-error { color: #b42318; }
 
 @media (max-width: 899.98px) {
   .hc-brand { height: 260px; }
@@ -8684,7 +8692,7 @@ form[data-filter-bar] [data-filter-count] {
   .hc-tl::before { left: 22px; }
   .hc-ti, .hc-ti:nth-child(even) { grid-template-columns: 44px 1fr; gap: 8px 16px; }
   .hc-ti .hc-ti-dot, .hc-ti:nth-child(even) .hc-ti-dot { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
-  .hc-ti .hc-ti-txt, .hc-ti:nth-child(even) .hc-ti-txt { grid-column: 2; grid-row: 1; text-align: left; }
+  .hc-ti .hc-ti-txt, .hc-ti:nth-child(n) .hc-ti-txt { grid-column: 2; grid-row: 1; text-align: left; }
   .hc-ti .hc-ti-vis, .hc-ti:nth-child(even) .hc-ti-vis { grid-column: 2; grid-row: 2; justify-self: start; }
   .hc-ti-vis i { width: 34px; height: 34px; font-size: 12px; }
   .hc-feats { grid-template-columns: 1fr; padding: 60px 18px; }
@@ -8696,4 +8704,5 @@ form[data-filter-bar] [data-filter-count] {
 @media (prefers-reduced-motion: reduce) {
   .hc-wall, .hc-thumbs button.on::after { animation: none; }
   .hc-spot-bg { transition: none; }
+  .hc-ft, .hc-ft:hover { transition: none; transform: none; }
 }
