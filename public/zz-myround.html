@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>Liga · entrar numa mesa</title>
+<style>
+body{margin:0;background:#1b1e22;color:#eef0f2;font:16px system-ui;display:flex;flex-direction:column;align-items:center;padding:18px}
+#cap{font-weight:700;font-size:19px;margin:0 0 12px;min-height:26px}
+.stage{position:relative;width:min(1300px,96vw);aspect-ratio:1440/1000}
+.stage img{position:absolute;inset:0;width:100%;border-radius:10px;border:1px solid #3a4047;opacity:0;transition:opacity .6s}
+.stage img.on{opacity:1}
+.bar{margin-top:12px;display:flex;gap:10px;align-items:center}
+button{background:#3a4047;color:#fff;border:1px solid #5f6771;border-radius:8px;padding:6px 14px;font:600 14px system-ui;cursor:pointer}
+.dots span{display:inline-block;width:9px;height:9px;border-radius:9px;background:#4a515a;margin:0 3px}.dots span.on{background:#fff}
+</style>
+<p id="cap"></p>
+<div class="stage" id="st"></div>
+<div class="bar"><button id="pv">‹</button><span class="dots" id="dt"></span><button id="nx">›</button><button id="pp">Pausa</button></div>
+<script>
+const steps=[
+ ["1 · My round: ainda não estás numa mesa (sem caixa, a flutuar)",1],
+ ["2 · Tables: abrir uma mesa ou esperar que apareça uma",2],
+ ["3 · Aparece a mesa do Jogador 5 em Waiting for players · carregas em Join this table",3],
+ ["4 · Entraste: My round mostra a tua mesa (2 de 4) e o aviso You joined the table",4],
+ ["5 · A mesa enche (4 de 4): o jogo começa, I won / It was a draw e Open clock",5],
+ ["6 · Tables: a tua mesa passa para Being played, com o You",6]];
+const st=document.getElementById("st"),dt=document.getElementById("dt"),cap=document.getElementById("cap");
+steps.forEach(([_,n])=>{const i=new Image();i.src=`/zz-myround-${n}.png`;st.appendChild(i);dt.appendChild(document.createElement("span"))});
+let k=0,play=true;const show=j=>{k=(j+steps.length)%steps.length;[...st.children].forEach((e,i)=>e.classList.toggle("on",i==k));[...dt.children].forEach((e,i)=>e.classList.toggle("on",i==k));cap.textContent=steps[k][0]};
+show(0);setInterval(()=>play&&show(k+1),3500);
+pv.onclick=()=>show(k-1);nx.onclick=()=>show(k+1);pp.onclick=()=>{play=!play;pp.textContent=play?"Pausa":"Continuar"};
+</script>

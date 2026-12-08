@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<title>Featured events · 3D row</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/assets/tailwind-393ffead.css">
+<style>
+  body { margin: 0; padding: 26px 0 80px; background: #25292e; color: #eef0f2; font-family: var(--font-body, sans-serif); overflow-x: hidden; }
+  .wrap { padding: 0 28px; }
+  h1 { font: 700 24px var(--font-display, sans-serif); margin: 0 0 4px; }
+  .lead { color: #aab2bb; font-size: 13px; margin: 0 0 22px; }
+  .eyebrow { margin: 0 28px 2px; font: 700 11px var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: #f2c94c; }
+  h2 { margin: 0 28px 6px; font: 700 20px var(--font-display); }
+  .stage { position: relative; height: 400px; overflow: hidden;
+           -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+  .track { position: absolute; top: 44px; left: 0; display: flex; gap: 6px; width: max-content;
+           animation: pass 110s linear infinite; }
+  .stage:hover .track, .stage.hold .track { animation-play-state: paused; }
+  @keyframes pass { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .fc { position: relative; flex: none; width: 290px; height: 310px; border-radius: 16px; overflow: hidden; background: #3f454d; color: inherit; text-decoration: none;
+        border: 1px solid rgb(255 255 255 / .14); box-shadow: 26px 30px 40px -22px rgb(0 0 0 / .9);
+        transform: perspective(900px) rotateY(-30deg); transform-origin: 50% 50%; transition: transform .55s cubic-bezier(.2, .8, .2, 1), box-shadow .55s, filter .55s; filter: brightness(.82); }
+  .fc:hover, .fc.on { transform: perspective(900px) rotateY(0) scale(1.08); filter: none; box-shadow: 0 34px 50px -20px #000, 0 0 0 1px rgb(242 201 76 / .55); z-index: 5; }
+  .fc .art { position: absolute; inset: 0 0 96px; background-size: cover; background-position: center; }
+  .fc .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(0 0 0 / .05) 40%, #3f454d); }
+  .fc .feat { position: absolute; z-index: 1; top: 12px; left: 12px; padding: 3px 8px; border-radius: 4px; background: rgb(17 19 21 / .78);
+              font: 700 10px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: #f2c94c; }
+  .fc .date { position: absolute; z-index: 1; top: 10px; right: 12px; text-align: right; text-shadow: 0 2px 8px rgb(0 0 0 / .8); }
+  .fc .date b { display: block; font: 800 30px/1 var(--font-display); } .fc .date span { font: 700 9.5px var(--font-display); letter-spacing: .12em; }
+  .fc .bd { position: absolute; inset: auto 0 0; padding: 0 16px 14px; }
+  .fc .n { font: 700 18px/1.2 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fc .m { margin-top: 3px; font-size: 12.5px; color: #c3c9d0; }
+  .fc .row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+  .fc .cnt { font-size: 12px; color: #c3c9d0; } .fc .cnt b { color: #fff; font: 700 14px var(--font-display); }
+  .btn2 { display: inline-flex; align-items: center; height: 28px; padding: 0 14px; border-radius: 6px; background: #717985; color: #fff; font: 600 12px var(--font-display); }
+  .fc:hover .btn2, .fc.on .btn2 { background: #eef0f2; color: #1f2328; }
+  .note { margin: 18px 28px 0; font-size: 12.5px; color: #aab2bb; }
+  @media (prefers-reduced-motion: reduce) { .track { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Featured events · a slow 3D row</h1>
+  <p class="lead">Mockup with example events. The boxes come in from the right, half turned, and pass slowly. Put the mouse over one: the row stops and that box turns to face you.</p>
+</div>
+<p class="eyebrow">Featured</p>
+<h2>Featured events</h2>
+<div class="stage"><div class="track" id="track"></div></div>
+<p class="note">Speed, tilt, box size and direction are easy to change: say what feels off.</p>
+<script>
+  const ev = [
+    ["ECL Final 2026", "Porto · cEDH", "19", "DEC · SAT", "9 / 16", "c1-7e2d9e95"],
+    ["Coimbra Winter Open", "Coimbra · cEDH", "03", "JAN · SUN", "22 / 48", "c12-ca95901f"],
+    ["Lisboa League Night", "Lisboa · cEDH", "09", "JAN · SAT", "31 / 40", "c15-f49e3eaa"],
+    ["National Commander Champs", "Porto · cEDH", "19", "JAN · TUE", "40 / 48", "c10-1b227c80"],
+    ["Braga Cup 2027", "Braga · cEDH", "23", "JAN · SAT", "12 / 48", "c16-fd31e1d8"],
+    ["Algarve Open", "Faro · cEDH", "06", "FEB · SAT", "5 / 32", "c14-78c569a2"],
+  ];
+  const card = (e) => '<a class="fc" href="#"><div class="art" style="background-image:url(\'/assets/landing/' + e[5] + '.jpg\')"></div>' +
+    '<span class="feat">Featured</span><span class="date"><b>' + e[2] + '</b><span>' + e[3] + '</span></span>' +
+    '<div class="bd"><div class="n">' + e[0] + '</div><div class="m">' + e[1] + '</div>' +
+    '<div class="row"><span class="cnt"><b>' + e[4].split(" / ")[0] + '</b> / ' + e[4].split(" / ")[1] + ' players</span><span class="btn2">Register</span></div></div></a>';
+  // Twice the set, so the row loops without a seam.
+  document.getElementById("track").innerHTML = (ev.map(card).join("")).repeat(4);
+</script>
+</body>
+</html>

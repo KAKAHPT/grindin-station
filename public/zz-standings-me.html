@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<title>My standing on the Standings page · options</title>
+<style>
+  body { margin: 0; padding: 22px 26px 80px; background: #1b1e22; color: #eef0f2; font-family: -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .lead { color: #aab2bb; font-size: 13px; margin: 0 0 6px; }
+  h2 { font-size: 16px; margin: 26px 0 8px; }
+  h2 small { font-weight: 500; font-size: 13px; color: #aab2bb; margin-left: 8px; }
+  iframe { display: block; width: 1320px; height: 470px; border: 1px solid #5a626c; border-radius: 12px; background: #25292e; }
+</style>
+</head>
+<body>
+<h1>My standing on a tournament's Standings page · option 2</h1>
+<p class="lead">Computer only. Example numbers and a temporary picture. Shown only to a signed-in player who is in the tournament, only on Standings.</p>
+
+<h2>Option 2: the place under the name <small>straight on the page background, at the right end of the search row</small></h2>
+<iframe data-v="2" src="/t/braga-cup-2026/standings"></iframe>
+
+<script>
+  const CSS = `
+    .zz-me{display:flex;align-items:center;gap:12px;color:#eef0f2;font-family:var(--font-body)}
+    .zz-av{width:44px;height:44px;flex:none;border-radius:99px;background:url('/assets/landing/c12-ca95901f.jpg') center/cover;border:1px solid #7a838e;box-shadow:0 4px 10px rgb(0 0 0/.5)}
+    .zz-nm{font:600 15px var(--font-display);white-space:nowrap}
+    .zz-rk{font:800 24px/1 var(--font-display)}
+    .zz-rk small{font:600 11px var(--font-body);color:#aab2bb;margin-left:4px}
+    .zz-st{display:flex;gap:16px}
+    .zz-st div{text-align:center}
+    .zz-st b{display:block;font:700 16px/1.1 var(--font-display)}
+    .zz-st span{font:700 9.5px var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:#aab2bb}
+    .zz-v1{margin-top:10px;justify-content:flex-end;padding:8px 14px;border-radius:12px;background:rgb(24 27 31/.72);backdrop-filter:blur(8px);border:1px solid rgb(255 255 255/.12)}
+    .zz-v1 .zz-av{width:38px;height:38px}
+    .zz-v2{flex:none;gap:10px;margin-left:auto}
+    .zz-v2 .zz-av{width:36px;height:36px;box-shadow:none}
+    .zz-who{display:flex;flex-direction:column;gap:2px;line-height:1.1}
+    .zz-v2 .zz-nm{font-size:14px}
+    .zz-v2 .zz-rk{font:700 12px var(--font-display);color:#c3c9d0}
+    .zz-v2 .zz-rk small{font-size:10.5px;margin-left:3px}
+    .zz-v2 .zz-st{gap:14px;margin-left:8px;padding-left:16px;border-left:1px solid rgb(255 255 255/.14)}
+    .zz-v2 .zz-st b{font-size:14px}
+    .zz-v2 .zz-st span{font-size:8.5px}
+    .zz-v3{margin:0 0 12px;padding:10px 18px;border-radius:12px;background:linear-gradient(90deg,#464b51,#3a4047);border:1px solid rgb(255 255 255/.14);box-shadow:0 12px 22px -12px rgb(0 0 0/.9)}
+    .zz-v3 .zz-st{margin-left:auto;gap:28px}
+    .zz-v3 .zz-lbl{font:700 10px var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:#aab2bb}
+  `;
+  const stats = '<div class="zz-st"><div><b>62%</b><span>Win rate</span></div><div><b>4-2-1</b><span>W-L-D</span></div></div>';
+  const me = (v) => `<div class="zz-me zz-v${v}"><span class="zz-av"></span><span class="zz-who"><span class="zz-nm">KK</span><span class="zz-rk">#5<small>of 40</small></span></span>${stats}</div>`;
+  document.querySelectorAll("iframe").forEach((frame) => frame.addEventListener("load", () => {
+    const doc = frame.contentDocument, v = frame.dataset.v;
+    if (doc.getElementById("zz-me-css")) return;
+    const st = doc.createElement("style"); st.id = "zz-me-css"; st.textContent = CSS; doc.head.append(st);
+    const hold = doc.createElement("div");
+    if (v === "1") {
+      hold.innerHTML = me(1);
+      const actions = doc.querySelector(".evhead-actions");
+      actions.style.flexDirection = "column"; actions.style.alignItems = "flex-end";
+      actions.append(hold.firstChild);
+    } else if (v === "2") {
+      hold.innerHTML = me(2);
+      const form = doc.querySelector("[data-standings-search] form");
+      form.querySelector("label").style.maxWidth = "420px";
+      form.append(hold.firstChild);
+    } else {
+      hold.innerHTML = me(3, '<span class="zz-lbl">Your standing</span>');
+      doc.querySelector("[data-standings-card]").before(hold.firstChild);
+    }
+  }));
+</script>
+</body>
+</html>

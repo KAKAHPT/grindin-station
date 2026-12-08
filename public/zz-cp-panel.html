@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en" class="dark"><head><meta charset="utf-8"><title>Circuit player panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/assets/tailwind-9d01ed0d.css">
+<style>
+body{margin:0;padding:26px;background:#16181b;color:#eef0f2;font-family:var(--font-body)}
+h1{font:700 22px var(--font-display);margin:0 0 4px}.lead{color:#aab2bb;font-size:13px;margin:0 0 18px}
+.row{display:flex;gap:34px;flex-wrap:wrap}
+.col p{font:700 15px var(--font-display);margin:0 0 4px}.col small{display:block;color:#aab2bb;font-size:12px;margin-bottom:10px;max-width:375px}
+.ph{width:375px;height:700px;border:10px solid #000;border-radius:38px;overflow:hidden;position:relative;box-shadow:0 20px 50px #000}
+.ph .cp-panel{position:absolute;width:100%;border-left:0;animation:none}
+/* 1 · plain dark rows */
+#o1 .cp-stats{background:#24282d;border-color:#3a4047}#o1 .cp-stats div+div{border-color:#3a4047}
+#o1 .cp-bg,#o1 .cp-ev::after{display:none}#o1 .cp-ev{background:#2f343a}#o1 .cp-ev:nth-child(even){background:#353b42}
+#o1 .cp-ev .cp-n,#o1 .cp-ev .cp-m,#o1 .cp-ev .cp-p{text-shadow:none}
+/* 2 · banner kept, very dark and grey */
+#o2 .cp-stats{background:#1f2328;border-color:#343a41}#o2 .cp-stats div+div{border-color:#343a41}
+#o2 .cp-bg{filter:blur(6px) brightness(.3) grayscale(1)}#o2 .cp-ev::after{background:rgb(31 35 40 / .55)}
+/* 3 · dark rows with the tier's colour as a bar on the left */
+#o3 .cp-stats{background:#1a1d21;border-color:#2e3339}#o3 .cp-stats div+div{border-color:#2e3339}
+#o3 .cp-bg,#o3 .cp-ev::after{display:none}#o3 .cp-ev{background:#2a2e34;border-left:4px solid var(--bar);padding-left:12px}
+#o3 .cp-ev .cp-n,#o3 .cp-ev .cp-m,#o3 .cp-ev .cp-p{text-shadow:none}
+</style></head><body>
+<h1>Player in the circuit · 3 ways to colour it (phone)</h1>
+<p class="lead">Example data; temporary pictures.</p>
+<div class="row" id="row"></div>
+<template id="panel">
+<aside class="cp-panel"><button class="cp-x">&times;</button>
+<div class="cp-top" style="background-image:url('/assets/landing/c13-c5175b59.jpg')"></div>
+<div class="cp-id"><img class="cp-av" src="/assets/landing/c1-7e2d9e95.jpg" alt=""><div class="min-w-0"><b class="block truncate">Cedhpt</b><span class="block truncate">@cedhpt · Portugal</span></div></div>
+<div class="cp-stats"><div><b>2200</b><span>Points</span></div><div><b>#1</b><span>Place</span></div><div><b>3</b><span>Events</span></div></div>
+<p class="cp-cap">Events in Circuito de Teste 2026 · Best 3 count</p>
+<div class="cp-list">
+<div class="cp-ev" style="--bar:#d39a68"><span class="cp-bg" style="background-image:url('/assets/landing/c11-7576465f.jpg')"></span><span class="min-w-0"><a class="cp-n">Torneio de Teste 20</a><span class="cp-m">10 Jan 2027 · <span class="cp-tier" data-tone="bronze">Bronze</span> · place 1 of 22</span></span><span class="cp-tag cp-in">Counts</span><span class="cp-p">1000 pts</span></div>
+<div class="cp-ev" style="--bar:#e5c062"><span class="cp-bg" style="background-image:url('/assets/landing/c12-ca95901f.jpg')"></span><span class="min-w-0"><a class="cp-n">Torneio de Teste 60</a><span class="cp-m">14 Mar 2027 · <span class="cp-tier" data-tone="gold">Gold</span> · place 3 of 61</span></span><span class="cp-tag cp-in">Counts</span><span class="cp-p">200 pts</span></div>
+<div class="cp-ev" style="--bar:#c9d1da"><span class="cp-bg" style="background-image:url('/assets/landing/c10-1b227c80.jpg')"></span><span class="min-w-0"><a class="cp-n">Torneio de Teste 30</a><span class="cp-m">11 Apr 2027 · <span class="cp-tier" data-tone="silver">Silver</span> · place 1 of 30</span></span><span class="cp-tag cp-in">Counts</span><span class="cp-p">1000 pts</span></div>
+</div>
+<div class="cp-foot"><a class="cp-btn">View profile</a></div></aside>
+</template>
+<script>
+const opts=[["o1","1 · Plain rows","No banners: each event on a plain grey row, every other row a step lighter. Numbers strip dark grey."],
+["o2","2 · Faint banner","The banner stays, but blurred, black and white and very dark, only a texture. Numbers strip darker."],
+["o3","3 · Tier bar","Plain dark rows with a thin bar in the tier's colour (bronze, silver, gold) on the left. Numbers strip almost black."]];
+const row=document.getElementById("row"),tpl=document.getElementById("panel");
+for(const [id,t,d] of opts){const c=document.createElement("div");c.className="col";c.innerHTML=`<p>${t}</p><small>${d}</small>`;
+const ph=document.createElement("div");ph.className="ph";ph.id=id;ph.append(tpl.content.cloneNode(true));c.append(ph);row.append(c);}
+</script></body></html>

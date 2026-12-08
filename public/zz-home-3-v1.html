@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home · Option C · The proof</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/zz-home-base.css">
+<script src="/zz-home-data.js"></script>
+<style>
+  /* HERO: the spotlight event fills the screen, the claim sits over it */
+  .spot { position: relative; height: 640px; overflow: hidden; }
+  .spot-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.06); transition: opacity .9s, transform 7s linear; }
+  .spot-bg.on { transform: scale(1); }
+  .spot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #16181b 0%, rgb(22 24 27 / .92) 38%, rgb(22 24 27 / .35) 70%, rgb(22 24 27 / .7)), linear-gradient(transparent 60%, var(--bg)); }
+  .spot-in { position: relative; z-index: 1; max-width: 1240px; height: 100%; margin: 0 auto; padding: 0 28px; display: grid; grid-template-columns: 1fr 380px; align-items: center; gap: 40px; }
+  .claim h1 { margin: 14px 0 16px; font: 800 64px/1 var(--disp); letter-spacing: -.03em; }
+  .claim p { margin: 0 0 26px; max-width: 520px; color: var(--mut); font-size: 18px; line-height: 1.55; }
+  .claim .cta { display: flex; gap: 12px; }
+
+  .live { padding: 22px; border-radius: 18px; background: rgb(30 33 37 / .72); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14), 0 30px 60px -30px #000; }
+  .live .eyebrow { color: var(--gold); }
+  .live h3 { margin: 8px 0 4px; font: 800 24px var(--disp); }
+  .live .m { color: var(--mut); font-size: 14px; }
+  .cd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 0; }
+  .cd div { padding: 10px 0; border-radius: 10px; background: rgb(0 0 0 / .35); text-align: center; font: 800 26px var(--disp); }
+  .cd small { display: block; font: 700 9px var(--body); letter-spacing: .14em; color: var(--dim); }
+  .live .bar { height: 6px; border-radius: 3px; background: rgb(255 255 255 / .12); overflow: hidden; margin: 6px 0 16px; }
+  .live .bar i { display: block; height: 100%; background: #fff; transition: width .8s; }
+  .live .pl { display: flex; justify-content: space-between; font: 700 13px var(--disp); }
+  .live .act { display: flex; gap: 8px; }
+  .thumbs { display: flex; gap: 8px; margin-top: 18px; }
+  .thumbs button { position: relative; flex: 1; height: 46px; border-radius: 8px; border: 0; padding: 0; background-size: cover; background-position: center; cursor: pointer; opacity: .45; overflow: hidden; transition: opacity .3s; }
+  .thumbs button.on { opacity: 1; box-shadow: 0 0 0 2px #fff; }
+  .thumbs button.on::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; background: #fff; animation: prog 6s linear forwards; }
+  @keyframes prog { from { width: 0; } to { width: 100%; } }
+
+  /* PROOF: random draw against Grindin */
+  .proof { max-width: 1240px; margin: 0 auto; padding: 40px 28px 80px; display: grid; grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: center; }
+  .big { font: 800 132px/0.9 var(--disp); letter-spacing: -.04em; }
+  .big small { font-size: 54px; }
+  .proof h2 { margin: 16px 0 12px; font: 800 30px/1.15 var(--disp); }
+  .proof p { color: var(--mut); font-size: 16px; line-height: 1.6; margin: 0 0 20px; }
+  .seg { display: inline-flex; padding: 4px; border-radius: 12px; background: #1c1f23; box-shadow: inset 0 0 0 1px #393f46; }
+  .seg button { height: 38px; padding: 0 18px; border: 0; border-radius: 9px; background: transparent; color: var(--mut); font: 700 13px var(--body); cursor: pointer; }
+  .seg button.on { background: #fff; color: #111; }
+  .chart { padding: 26px; border-radius: 18px; background: #2a2e34; box-shadow: inset 0 0 0 1px #393f46; }
+  .chart-h { display: flex; justify-content: space-between; margin-bottom: 22px; font: 700 12px var(--disp); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  .crow { display: grid; grid-template-columns: 90px 1fr 70px; gap: 14px; align-items: center; margin-bottom: 16px; }
+  .crow span { font: 700 14px var(--disp); }
+  .track { position: relative; height: 34px; border-radius: 8px; background: #1c1f23; overflow: hidden; }
+  .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: linear-gradient(90deg, #cfd4da, #fff); transition: width 1s cubic-bezier(.3, .7, .2, 1); }
+  .track i.rand { background: linear-gradient(90deg, #4f565f, #6c747e); }
+  .crow b { font: 800 22px var(--disp); text-align: right; }
+  .chart-f { margin-top: 18px; padding-top: 16px; border-top: 1px solid #393f46; display: flex; gap: 22px; color: var(--mut); font-size: 13px; }
+  .chart-f b { color: #fff; font: 800 18px var(--disp); display: block; }
+
+  /* HOW: a vertical timeline with the pod drawn at each step */
+  .how { background: var(--bg2); padding: 80px 28px; }
+  .how-in { max-width: 1000px; margin: 0 auto; }
+  .how h2 { text-align: center; margin: 8px 0 50px; font: 800 36px var(--disp); }
+  .how .eyebrow { text-align: center; }
+  .tl { position: relative; display: grid; gap: 30px; }
+  .tl::before { content: ""; position: absolute; left: 50%; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(#fff, #3a4048); }
+  .ti { display: grid; grid-template-columns: 1fr 60px 1fr; align-items: center; opacity: 0; transform: translateY(30px); transition: opacity .7s, transform .7s; }
+  .ti.in { opacity: 1; transform: none; }
+  .ti .dot { justify-self: center; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #111; font: 800 17px var(--disp); box-shadow: 0 0 0 8px var(--bg2); }
+  .ti .txt h3 { margin: 0 0 6px; font: 800 22px var(--disp); }
+  .ti .txt p { margin: 0; color: var(--mut); line-height: 1.55; }
+  .ti:nth-child(odd) .txt { text-align: right; }
+  .ti:nth-child(even) .txt { grid-column: 3; } .ti:nth-child(even) .dot { grid-column: 2; grid-row: 1; } .ti:nth-child(even) .vis { grid-column: 1; grid-row: 1; justify-self: end; }
+  .vis { display: flex; gap: 6px; }
+  .vis i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: #3a4048; font: 800 13px var(--disp); font-style: normal; box-shadow: inset 0 0 0 1px #4f565f; }
+  .vis i.w { background: #fff; color: #111; }
+  .vis i.x { background: #5b2a2f; box-shadow: inset 0 0 0 1px var(--red); }
+
+  /* FEATURES: one band of three */
+  .feats { max-width: 1240px; margin: 0 auto; padding: 80px 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .ft { padding: 26px; border-radius: 16px; background: #31363c; box-shadow: inset 0 0 0 1px #474d55; }
+  .ft .k { font: 800 13px var(--disp); color: var(--dim); letter-spacing: .14em; }
+  .ft h3 { margin: 10px 0 8px; font: 800 21px var(--disp); }
+  .ft p { margin: 0; color: var(--mut); font-size: 14px; line-height: 1.55; }
+  .join { max-width: 1240px; margin: 0 auto 80px; padding: 0 28px; }
+  .join-in { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 30px 36px; border-radius: 18px; background: #fff; color: #16181b; }
+  .join-in h3 { margin: 0 0 4px; font: 800 26px var(--disp); } .join-in p { margin: 0; color: #4a515a; }
+  .join-in .btn-w { background: #16181b; color: #fff; }
+</style>
+</head>
+<body>
+<div class="mock-flag">Option C · The proof</div>
+<header class="tb">
+  <a class="tb-logo" href="#"><span class="tb-g">G</span>STATION</a>
+  <nav><a href="#">Home</a><a href="/events">Events</a><a href="/circuits">Circuits</a><a href="/organizers">Organizers</a></nav>
+  <div class="tb-r"><a class="btn btn-w btn-sm" href="#">Sign in</a></div>
+</header>
+
+<section class="spot" id="spot">
+  <div class="spot-in">
+    <div class="claim">
+      <div class="eyebrow">The grind never stops</div>
+      <h1>No one sits<br>in seat 4 all day.</h1>
+      <p>Grindin is the cEDH tournament software that weighs every seat. Tested on 2 000 tournaments, live on every phone.</p>
+      <div class="cta"><a class="btn btn-w" href="/events">Find an event</a><a class="btn btn-g" href="#proof">See the numbers</a></div>
+    </div>
+    <div class="live" id="live">
+      <div class="eyebrow">★ Featured</div>
+      <h3 id="lv-name"></h3><div class="m" id="lv-meta"></div>
+      <div class="cd" id="cd"></div>
+      <div class="pl"><span id="lv-pl"></span><span id="lv-st"></span></div><div class="bar"><i id="lv-bar"></i></div>
+      <div class="act"><a class="btn btn-w btn-sm" id="lv-go" href="#">Register</a><a class="btn btn-g btn-sm" href="/events">All events</a></div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+  </div>
+</section>
+
+<section class="proof" id="proof">
+  <div>
+    <div class="eyebrow">Tested, not promised</div>
+    <div class="big"><span id="bign">98.8</span><small>%</small></div>
+    <h2>of players get a fair spread of seats over six rounds.</h2>
+    <p>Fair spread: the seat a player had most and the one they had least differ by one at most, and nobody misses seat 1. We ran 2 000 test tournaments of 50 to 60 players through the same code that pairs real events.</p>
+    <div class="seg" id="seg"><button class="on" data-k="fair">Grindin</button><button data-k="random">Random draw</button></div>
+  </div>
+  <div class="chart">
+    <div class="chart-h"><span>Swiss rounds</span><span id="ch-k">Grindin · fair spread</span></div>
+    <div id="rows"></div>
+    <div class="chart-f"><div><b id="nf">0%</b>never seat 1 in 6 rounds</div><div><b>2 000</b>tournaments</div><div><b>0</b>seats picked by hand</div></div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="how-in">
+    <div class="eyebrow">How a round is built</div>
+    <h2>Four rules, every round, in this order.</h2>
+    <div class="tl">
+      <div class="ti"><div class="txt"><h3>Points first</h3><p>Pods are made from the standings, as in any Swiss.</p></div><div class="dot">1</div><div class="vis"><i class="w">14</i><i class="w">14</i><i>8</i><i>8</i></div></div>
+      <div class="ti"><div class="txt"><h3>No rematches</h3><p>Players who already met are swapped apart, nearest pods and closest points first.</p></div><div class="dot">2</div><div class="vis"><i>A</i><i class="x">B</i><i class="x">B</i><i>C</i></div></div>
+      <div class="ti"><div class="txt"><h3>Seats by history</h3><p>Seat 1 goes to whoever had it least; the rest take the order that costs the table least.</p></div><div class="dot">3</div><div class="vis"><i class="w">1</i><i>2</i><i>3</i><i>4</i></div></div>
+      <div class="ti"><div class="txt"><h3>Ties by the seed</h3><p>What is still equal is drawn with the event's seed, fixed at round 1. Every seat is logged with its reason.</p></div><div class="dot">4</div><div class="vis"><i>7f</i><i>3a</i><i>91</i><i>c2</i></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="feats">
+  <div class="ft"><div class="k">PLAYERS</div><h3>Your table finds you</h3><p>My table opens when the round starts: table, seat, opponents, clock and life totals. Report the winner from the table.</p></div>
+  <div class="ft"><div class="k">ORGANIZERS</div><h3>One screen for the day</h3><p>Rounds in one click, Judge Center, messages to every player, printed slips and exports for EventLink and Melee.</p></div>
+  <div class="ft"><div class="k">COMMUNITY</div><h3>Circuits and rankings</h3><p>Points by tier added up across events, profiles with every result, live feeds for your stream.</p></div>
+</section>
+<section class="join"><div class="join-in"><div><h3>Running a store or a league?</h3><p>Join the organizers' list. Players never pay.</p></div><a class="btn btn-w" href="#">Join the list</a></div></section>
+<footer class="foot"><span>Grindin Station</span><span>Privacy · Discord</span></footer>
+
+<script>
+  // Spotlight: the featured events take turns behind the claim, each with its countdown.
+  const spot = document.getElementById("spot"), thumbs = document.getElementById("thumbs");
+  const starts = [new Date(Date.now() + 26 * 3600e3 + 42 * 60e3), null, new Date("2026-12-14T10:00"), new Date("2026-12-19T10:00"), new Date("2026-12-20T10:00"), new Date("2027-01-03T10:00"), new Date("2027-01-07T10:00")];
+  const lab = { open: "Register", live: "Follow live", full: "Join waiting list", closed: "View event" };
+  const stl = { open: "Registration open", live: "Starts soon", full: "Sold out", closed: "Registration closed" };
+  const bgs = GS_EVENTS.map(e => { const d = document.createElement("div"); d.className = "spot-bg"; d.style.backgroundImage = `url('${e.cover}')`; d.style.opacity = 0; spot.prepend(d); return d; });
+  GS_EVENTS.forEach((e, i) => { const b = document.createElement("button"); b.style.backgroundImage = `url('${e.cover}')`; b.title = e.name; b.onclick = () => pick(i); thumbs.append(b); });
+  let cur = 0, tm;
+  function pick(i) { cur = i; const e = GS_EVENTS[i];
+    bgs.forEach((b, k) => { b.style.opacity = k === i ? 1 : 0; b.classList.toggle("on", k === i); });
+    [...thumbs.children].forEach((b, k) => { b.classList.remove("on"); void b.offsetWidth; b.classList.toggle("on", k === i); });
+    document.getElementById("lv-name").textContent = e.name; document.getElementById("lv-meta").textContent = `${e.city} · cEDH · ${e.structure}`;
+    document.getElementById("lv-pl").textContent = `${e.players}${e.cap ? " of " + e.cap : ""} players`; document.getElementById("lv-st").textContent = stl[e.status];
+    document.getElementById("lv-bar").style.width = (e.cap ? e.players / e.cap * 100 : 100) + "%";
+    const go = document.getElementById("lv-go"); go.textContent = lab[e.status]; go.href = e.url;
+    tick(); clearTimeout(tm); tm = setTimeout(() => pick((cur + 1) % GS_EVENTS.length), 6000); }
+  function tick() { const s = starts[cur], cd = document.getElementById("cd");
+    if (!s) { cd.innerHTML = `<div style="grid-column:1/-1;font-size:18px">Date to be announced</div>`; return; }
+    let t = Math.max(0, (s - Date.now()) / 1000); const v = [Math.floor(t / 86400), Math.floor(t % 86400 / 3600), Math.floor(t % 3600 / 60), Math.floor(t % 60)];
+    cd.innerHTML = v.map((x, k) => `<div>${String(x).padStart(2, "0")}<small>${["DAYS","HOURS","MIN","SEC"][k]}</small></div>`).join(""); }
+  setInterval(tick, 1000); pick(0);
+
+  // Proof: fair spread per number of Swiss rounds, from config/seat_fairness.json.
+  const data = { fair: { 3: 93.5, 5: 94.2, 6: 98.8, 7: 91.6, never: 0.0 }, random: { 3: 37.8, 5: 23.5, 6: 26.2, 7: 15.1, never: 16.9 } };
+  const rows = document.getElementById("rows");
+  [3, 5, 6, 7].forEach(r => rows.insertAdjacentHTML("beforeend", `<div class="crow"><span>${r} rounds</span><div class="track"><i data-r="${r}" style="width:0"></i></div><b data-v="${r}">0%</b></div>`));
+  function show(k) { document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+    document.querySelectorAll(".track i").forEach(i => { i.style.width = data[k][i.dataset.r] + "%"; i.classList.toggle("rand", k === "random"); });
+    document.querySelectorAll("b[data-v]").forEach(b => b.textContent = data[k][b.dataset.v] + "%");
+    document.getElementById("nf").textContent = data[k].never + "%"; document.getElementById("ch-k").textContent = (k === "fair" ? "Grindin" : "Random draw") + " · fair spread";
+    count(document.getElementById("bign"), data[k][6]); }
+  function count(el, to) { const from = parseFloat(el.textContent) || 0, t0 = performance.now(); (function f(t) { const p = Math.min(1, (t - t0) / 900); el.textContent = (from + (to - from) * (1 - Math.pow(1 - p, 3))).toFixed(1); if (p < 1) requestAnimationFrame(f); })(t0); }
+  document.querySelectorAll("#seg button").forEach(b => b.onclick = () => show(b.dataset.k));
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { show("fair"); o.disconnect(); } }), { threshold: .3 }).observe(document.getElementById("proof"));
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { threshold: .4 });
+  document.querySelectorAll(".ti").forEach(t => io.observe(t));
+</script>
+</body>
+</html>

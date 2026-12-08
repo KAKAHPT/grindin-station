@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<title>Player side panel · options</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/assets/tailwind-cee1b072.css">
+<style>
+  body { margin: 0; padding: 24px 28px 60px; background: #25292e; color: #eef0f2; font-family: var(--font-body, sans-serif); }
+  h1 { font: 700 24px var(--font-display, sans-serif); margin: 0 0 4px; }
+  .lead { color: #aab2bb; font-size: 13px; margin: 0 0 18px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 400px); gap: 26px; align-items: start; }
+  h2 { font: 700 16px var(--font-display, sans-serif); margin: 0 0 10px; }
+  h2 small { display: block; margin-top: 2px; font: 500 12.5px var(--font-body, sans-serif); color: #aab2bb; }
+  .panel { position: relative; height: 640px; display: flex; flex-direction: column; overflow: hidden; background: #2f343a; border: 1px solid #6b737d; border-radius: 12px;
+           box-shadow: -18px 0 30px -12px rgb(0 0 0 / .8); }
+  .x { position: absolute; z-index: 3; top: 10px; right: 12px; width: 28px; height: 28px; border-radius: 99px; border: 0; background: rgb(17 19 21 / .6); color: #fff; font-size: 17px; cursor: pointer; }
+  .av { border-radius: 99px; background: url('/assets/landing/c10-1b227c80.jpg') center/cover; border: 2px solid #eef0f2; flex: none; }
+  .list { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8a939e transparent; }
+  .foot { padding: 12px 16px; border-top: 1px solid #5a626c; background: #353b43; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: #c3c9d0; }
+  .btn2 { display: inline-flex; align-items: center; height: 32px; padding: 0 16px; border-radius: 6px; background: #717985; color: #fff; font: 600 12.5px var(--font-display); text-decoration: none; box-shadow: 0 2px 6px rgb(0 0 0 / .28); }
+  .btn2.wide { flex: 1; justify-content: center; }
+  .tag { padding: 2px 8px; border-radius: 99px; font: 700 9.5px var(--font-display); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  .tag.in { background: #eef0f2; color: #1f2328; } .tag.out { border: 1px solid #7a838e; color: #aab2bb; }
+  .cap { margin: 0; padding: 12px 16px 6px; font: 600 10.5px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #aab2bb; }
+
+  /* A · profile look */
+  #a .top { position: relative; height: 120px; background: url('/assets/landing/c13-c5175b59.jpg') center/cover; }
+  #a .top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(47 52 58 / .1), #2a2e34); }
+  #a .id { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 12px; margin-top: -40px; padding: 0 16px 12px; }
+  #a .av { width: 68px; height: 68px; }
+  #a .id b { display: block; font: 700 19px var(--font-display); } #a .id span { font-size: 12px; color: #c3c9d0; }
+  #a .stats { display: grid; grid-template-columns: repeat(3, 1fr); background: #606872; border-block: 1px solid #7a838e; }
+  #a .stats div { padding: 9px 0 10px; text-align: center; } #a .stats div + div { border-left: 1px solid #7a838e; }
+  #a .stats b { display: block; font: 800 21px/1.1 var(--font-display); text-shadow: 0 1px 3px rgb(0 0 0 / .5); }
+  #a .stats span { font: 700 9.5px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #e3e6ea; }
+  #a .ev { display: grid; grid-template-columns: 1fr auto 70px; align-items: center; gap: 10px; padding: 9px 16px; border-top: 1px solid rgb(255 255 255 / .08); }
+  .n { font: 600 13.5px var(--font-display); } .m { font-size: 11.5px; color: #aab2bb; } .p { text-align: right; font: 700 14px var(--font-display); }
+  .off .n, .off .p { color: #aab2bb; } .off .p { text-decoration: line-through; }
+
+  /* B · event banners */
+  #b .top { display: flex; align-items: center; gap: 12px; padding: 16px 48px 14px 16px; background: linear-gradient(180deg, #2a2e34, #3a4047); border-bottom: 1px solid #5a626c; }
+  #b .av { width: 52px; height: 52px; }
+  #b .top b { display: block; font: 700 18px var(--font-display); } #b .top span { font-size: 12px; color: #c3c9d0; }
+  #b .tot { margin-left: auto; text-align: right; } #b .tot b { font: 800 24px/1 var(--font-display); }
+  #b .tot span { display: block; font: 700 9.5px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #aab2bb; }
+  #b .ev { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; margin: 8px 12px 0; padding: 12px 14px 12px 120px; min-height: 64px;
+           border-radius: 10px; overflow: hidden; background: #49505a; border: 1px solid #6b737d; }
+  #b .ev::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 150px; background: var(--art) center/cover;
+                   -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent); mask-image: linear-gradient(90deg, #000 45%, transparent); }
+  #b .ev.on { border-left: 4px solid #eef0f2; }
+  #b .ev.off { background: #3a4047; border-style: dashed; } #b .ev.off::before { filter: grayscale(1) brightness(.6); }
+  #b .ev .p { font-size: 17px; } #b .ev .p small { display: block; margin-top: 3px; font: 700 9px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: #c3c9d0; text-decoration: none; }
+  #b .ev.off .p small { color: #8a939e; }
+
+  /* C · timeline */
+  #c .top { padding: 18px 48px 14px 16px; background: linear-gradient(180deg, #2a2e34, #3a4047); border-bottom: 1px solid #5a626c; }
+  #c .who { display: flex; align-items: center; gap: 12px; } #c .av { width: 46px; height: 46px; }
+  #c .who b { display: block; font: 700 17px var(--font-display); } #c .who span { font-size: 12px; color: #c3c9d0; }
+  #c .big { margin-top: 14px; display: flex; align-items: baseline; gap: 8px; } #c .big b { font: 800 34px/1 var(--font-display); } #c .big span { font-size: 12.5px; color: #c3c9d0; }
+  #c .bar { display: flex; gap: 3px; height: 8px; margin-top: 10px; } #c .bar i { display: block; border-radius: 99px; background: #eef0f2; min-width: 6px; } #c .bar i.off { background: #5f6771; }
+  #c .tl { position: relative; margin: 6px 16px 0 28px; padding: 6px 0 6px 22px; border-left: 2px solid #5f6771; }
+  #c .ev { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; }
+  #c .ev::before { content: ""; position: absolute; left: -30px; top: 50%; width: 12px; height: 12px; margin-top: -8px; border-radius: 99px; background: #eef0f2; border: 2px solid #2f343a; box-shadow: 0 0 0 2px #eef0f2; }
+  #c .ev.off::before { background: #2f343a; box-shadow: 0 0 0 2px #7a838e; }
+  #c .d { font: 600 10.5px var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: #aab2bb; }
+  #c .ev .p { font-size: 16px; }
+</style>
+</head>
+<body>
+<h1>Side panel of a player in the circuit · 3 options</h1>
+<p class="lead">Example data, temporary pictures. The panel slides in from the right over the standings; the list scrolls inside when it is long.</p>
+<div class="cols">
+  <div><h2>1 · Profile <small>banner and picture like the profile, three big numbers, a simple list</small></h2><div class="panel" id="a"></div></div>
+  <div><h2>2 · Event banners <small>each event is a bar with its banner; the ones that count stand out</small></h2><div class="panel" id="b"></div></div>
+  <div><h2>3 · Timeline <small>the season in order, a bar showing where the points came from</small></h2><div class="panel" id="c"></div></div>
+</div>
+<script>
+  const ev = [
+    { d: "14 Mar 2026", n: "ECL Stage 1 · Lisboa", m: "Gold · 1st of 46", p: 1000, c: true, a: "c1-7e2d9e95" },
+    { d: "09 May 2026", n: "ECL Stage 3 · Porto", m: "Silver · Top cut", p: 40, c: true, a: "c12-ca95901f" },
+    { d: "20 Jun 2026", n: "ECL Stage 4 · Braga", m: "Bronze · Top cut", p: 20, c: true, a: "c15-f49e3eaa" },
+    { d: "12 Sep 2026", n: "ECL Stage 6 · Coimbra", m: "Bronze · 14th of 20", p: 1, c: false, a: "c16-fd31e1d8" },
+    { d: "24 Oct 2026", n: "ECL Stage 7 · Faro", m: "Bronze · 9th of 18", p: 1, c: false, a: "c14-78c569a2" },
+  ];
+  const tag = (e) => `<span class="tag ${e.c ? "in" : "out"}">${e.c ? "Counts" : "Not counted"}</span>`;
+  const x = '<button class="x" aria-label="Close">×</button>';
+  document.getElementById("a").innerHTML = x + `<div class="top"></div>
+    <div class="id"><span class="av"></span><div><b>Lucas Gibson</b><span>@lucasg · Portugal</span></div></div>
+    <div class="stats"><div><b>1060</b><span>Points</span></div><div><b>#2</b><span>Place</span></div><div><b>5</b><span>Events</span></div></div>
+    <p class="cap">Events in ECL 2026 · best 3 count</p>
+    <div class="list">${ev.map((e) => `<div class="ev ${e.c ? "" : "off"}"><span><div class="n">${e.n}</div><div class="m">${e.d} · ${e.m}</div></span>${tag(e)}<span class="p">${e.p} pts</span></div>`).join("")}</div>
+    <div class="foot"><a class="btn2 wide" href="#">View profile</a></div>`;
+  document.getElementById("b").innerHTML = x + `<div class="top"><span class="av"></span><div><b>Lucas Gibson</b><span>#2 in ECL 2026</span></div><div class="tot"><b>1060</b><span>Points</span></div></div>
+    <p class="cap">Counting · best 3 results</p>
+    <div class="list" style="padding-bottom:12px">${ev.filter((e) => e.c).map((e) => `<div class="ev on" style="--art:url('/assets/landing/${e.a}.jpg')"><span><div class="n">${e.n}</div><div class="m">${e.d} · ${e.m}</div></span><span class="p">${e.p}<small>pts</small></span></div>`).join("")}
+      <p class="cap" style="padding:14px 4px 0 16px">Not counted</p>
+      ${ev.filter((e) => !e.c).map((e) => `<div class="ev off" style="--art:url('/assets/landing/${e.a}.jpg')"><span><div class="n">${e.n}</div><div class="m">${e.d} · ${e.m}</div></span><span class="p">${e.p}<small>pts</small></span></div>`).join("")}</div>
+    <div class="foot"><span>5 events played</span><a class="btn2" href="#">View profile</a></div>`;
+  document.getElementById("c").innerHTML = x + `<div class="top"><div class="who"><span class="av"></span><div><b>Lucas Gibson</b><span>#2 in ECL 2026 · 5 events played</span></div></div>
+      <div class="big"><b>1060</b><span>points from the best 3 results</span></div>
+      <div class="bar">${ev.map((e) => `<i class="${e.c ? "" : "off"}" style="flex:${Math.max(e.p, 30)}" title="${e.n}"></i>`).join("")}</div></div>
+    <div class="list"><div class="tl">${ev.map((e) => `<div class="ev ${e.c ? "" : "off"}"><span><div class="d">${e.d}</div><div class="n">${e.n}</div><div class="m">${e.m}</div><div style="margin-top:5px">${tag(e)}</div></span><span class="p">${e.p} pts</span></div>`).join("")}</div></div>
+    <div class="foot"><span>Best 3 results count</span><a class="btn2" href="#">View profile</a></div>`;
+</script>
+</body>
+</html>

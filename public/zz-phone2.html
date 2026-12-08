@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Phone · readable texts</title>
+<style>body{margin:0;padding:20px;background:#17191c;color:#eef0f2;font:13px sans-serif;display:flex;gap:28px;justify-content:center;align-items:flex-start}
+figure{margin:0}figcaption{margin-bottom:8px;font-weight:700}
+iframe{width:390px;height:760px;border:8px solid #000;border-radius:34px;background:#25292e}</style></head>
+<body>
+<figure><figcaption>Phone · event page cards</figcaption><iframe id="f1" src="/zz-readable.html"></iframe></figure>
+<figure><figcaption>Phone · circuit player panel</figcaption><iframe id="f2" src="/circuits/38459dec-d949-439c-a5ae-b4e72d8e00a9"></iframe></figure>
+<script>
+  f1.addEventListener("load", () => { const d = f1.contentDocument; d.body.style.padding = "12px"; d.querySelector(".cap").remove();
+    d.querySelectorAll("[data-event-organizer-card] .p-4.flex").forEach((r) => { if (!r.querySelector(".organizer-page-link")) r.insertAdjacentHTML("beforeend",
+      '<a class="organizer-page-link shrink-0 rounded-full px-3 py-1 text-xs text-muted" href="#">Organizer page</a>'); });
+    d.querySelectorAll("img").forEach((i) => { i.src = "/assets/landing/c13-c5175b59.jpg"; }); });
+  f2.addEventListener("load", () => { const d = f2.contentDocument; setTimeout(() => { d.querySelector("[data-circuit-standings] tbody a").click();
+    setTimeout(() => { const im = d.querySelector("[data-player-avatar]"); if (im) im.src = "/assets/landing/c1-7e2d9e95.jpg";
+      const top = d.querySelector(".cp-top"); if (top) top.style.backgroundImage = "url('/assets/landing/c13-c5175b59.jpg')"; }, 1300); }, 800); }, { once: true });
+</script></body></html>
