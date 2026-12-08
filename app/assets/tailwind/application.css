@@ -8744,7 +8744,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .me-chip-win { color: #fde68a; }
 .me-chip-cut { color: #fff; }
 .me-chip-plain { color: #e3e6ea; }
-.me-btn-warn { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 8px; background: #f59e0b; color: #1c1205; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.me-btn-warn { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 8px; background: #fff; color: #16181b; box-shadow: inset 4px 0 0 #f59e0b; padding-left: 16px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 
 .me-th { display: block; width: 96px; height: 54px; border-radius: 8px; background: #2b3036 center / cover no-repeat; }
 .me-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
@@ -8781,9 +8781,9 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .me-month { margin: 22px 0 8px; display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-size: 12px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #aab2bb; }
 .me-month::after { content: ""; flex: 1; height: 1px; background: #3a4048; }
 .me-ag { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; margin-bottom: 8px; }
-.me-ag-d { border-radius: 12px; background: #31363c; text-align: center; padding: 10px 0; box-shadow: inset 0 0 0 1px #474d55; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+.me-ag-d { border-radius: 12px; background: #484e56; text-align: center; padding: 10px 0; box-shadow: inset 0 0 0 1px #5d646c; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
 .me-ag-d b { display: block; font-family: var(--font-display); font-size: 24px; font-weight: 800; line-height: 1; color: #fff; }
-.me-ag-d span { margin-top: 3px; font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #c3c9d0; }
+.me-ag-d span { margin-top: 3px; font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #dde1e6; }
 .me-ag-today .me-ag-d { background: #fff; box-shadow: none; }
 .me-ag-today .me-ag-d b { color: #16181b; }
 .me-ag-today .me-ag-d span { color: #3a4048; }
@@ -8863,3 +8863,18 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   box-shadow: 0 0 0 1000px #eef0f2 inset;
   caret-color: #2b3036;
 }
+
+/* My events (owner, 2026-12-08): View event on the list rows looks like View event on the tickets (dark grey, white
+   text, no edge, soft shadow), and Drop on a ticket is a dark red, so leaving is told from the rest. */
+.me-rw .me-acts .btn-secondary,
+.me-rw .me-acts .btn-secondary:hover {
+  border-color: transparent;
+  background-color: #2a2e34;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(0 0 0 / 0.07));
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.28);
+  color: #fff;
+}
+.me-rw .me-acts .btn-secondary:hover { background-color: #343940; }
+.lp-evr-stub .btn-secondary[data-my-drop],
+.lp-evr-stub .btn-secondary[data-my-drop]:hover { background-color: #4a2328; }
+.lp-evr-stub .btn-secondary[data-my-drop]:hover { background-color: #582a30; }

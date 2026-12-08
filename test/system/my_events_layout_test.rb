@@ -61,6 +61,24 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     end
   end
 
+  test "Add decklist is white, View event matches the tickets, Drop is dark red, the agenda days are lighter" do
+    page.driver.browser.manage.window.resize_to(1440, 900)
+    sign_in_as(@user)
+    style = ->(el, prop) { el.evaluate_script("getComputedStyle(this).#{prop}") }
+    visit my_events_path
+    assert_equal "rgb(255, 255, 255)", style.call(find("[data-my-add-decklist]"), "backgroundColor")
+    list_view = find("[data-my-rows=upcoming] .me-acts .btn-secondary", match: :first)
+    assert_equal "rgb(72, 78, 86)",
+                 style.call(find("[data-my-staffed] .me-ag:not(.me-ag-today) .me-ag-d", match: :first),
+                            "backgroundColor")
+    list_bg = style.call(list_view, "backgroundColor")
+
+    visit my_events_path(view: "grid")
+    assert_equal list_bg,
+                 style.call(find(".lp-evr-stub .btn-secondary:not([data-my-drop])", match: :first), "backgroundColor")
+    assert_equal "rgb(74, 35, 40)", style.call(find(".lp-evr-stub [data-my-drop]", match: :first), "backgroundColor")
+  end
+
   private
 
   def tournament(name, players:, state:, starts:, **attrs)
