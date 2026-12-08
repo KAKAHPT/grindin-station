@@ -8844,6 +8844,8 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .lp-wl-form { grid-template-columns: minmax(0, 1fr); }
   .lp-wl-half, .lp-wl-third { grid-column: 1 / -1; }
   .lp-wl-form input[type="submit"] { justify-self: stretch; }
+}
+
 /* League decklist and commanders (2026-12-08), at sign-up and once registered, on every screen: light fields with
    dark text (also while typing and after a pick from the commander list), white labels and help, as the event
    page's Registration and You boxes. */
