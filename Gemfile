@@ -27,7 +27,7 @@ gem "turbo-rails"
 gem "stimulus-rails"
 gem "tailwindcss-rails", "~> 4.7"
 gem "commonmarker"
-gem "image_processing", "~> 2.2"
+gem "image_processing", "~> 2.3"
 # image_processing 2 no longer pulls in a processor: Active Storage variants (avatars, banners) use libvips.
 # Loaded only when an image is processed, so booting the app does not need libvips installed.
 gem "ruby-vips", "~> 2.2", require: false
