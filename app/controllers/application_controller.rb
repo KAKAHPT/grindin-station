@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class ApplicationController < ActionController::Base
+  # A short notice under the bell for a few seconds (notifications/_bell), never stored; confirmations of what a
+  # player does go there, not in a banner (owner, 2026-12-08). Errors, sign-in and e-mail, Organizer mode and admin
+  # keep the banner (notice / alert).
+  add_flash_types :bell_notice
   include Authentication
 
   # Modal-style pages render inside the modal frame when requested by it, else as a full page.

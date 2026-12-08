@@ -69,7 +69,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     end
 
     participant.update!(checked_in: true) unless participant.checked_in?
-    redirect_to back_to(@event), notice: t("flash.notice.checked_in")
+    redirect_to back_to(@event), bell_notice: t("flash.notice.checked_in")
   end
 
   # The answer to the organizer's offer of a place off the waiting list (EventParticipant#offer_place!).
@@ -81,7 +81,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     end
 
     @event.promote_from_waitlist!(participant)
-    redirect_to @event, notice: t("flash.notice.waitlist_invite_accepted")
+    redirect_to @event, bell_notice: t("flash.notice.waitlist_invite_accepted")
   end
 
   def decline_invite
@@ -90,7 +90,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     return redirect_to @event, alert: t("flash.alert.waitlist_invite_gone") unless participant&.place_offered?
 
     participant.decline_place!
-    redirect_to @event, notice: t("flash.notice.waitlist_invite_declined")
+    redirect_to @event, bell_notice: t("flash.notice.waitlist_invite_declined")
   end
 
   def destroy

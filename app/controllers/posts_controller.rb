@@ -30,7 +30,7 @@ class PostsController < ApplicationController
     @post = build_post
 
     if @post.save
-      redirect_to feed_path, notice: t("feed.posted")
+      redirect_to feed_path, bell_notice: t("feed.posted")
     else
       redirect_to feed_path, alert: @post.errors.full_messages.to_sentence
     end
@@ -41,7 +41,7 @@ class PostsController < ApplicationController
     return redirect_to(feed_path, alert: t("flash.alert.not_allowed")) unless post.removable_by?(current_user)
 
     remove!(post)
-    redirect_to feed_path, notice: t("feed.removed")
+    redirect_to feed_path, bell_notice: t("feed.removed")
   end
 
   # Toggle: a second tap takes the like back.
@@ -56,7 +56,7 @@ class PostsController < ApplicationController
   def report
     post = Post.find(params.expect(:id))
     post.post_reports.create!(user: current_user) if post.reportable_by?(current_user)
-    redirect_back_or_to(feed_path, notice: t("feed.reported"))
+    redirect_back_or_to(feed_path, bell_notice: t("feed.reported"))
   end
 
   private

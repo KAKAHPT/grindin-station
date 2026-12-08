@@ -15,7 +15,7 @@ class LeagueCutPodsController < ApplicationController
       .find(params.expect(:id))
     win!(pod, current_user.player && league.event_participants.find_by(player: current_user.player))
     Turbo::StreamsChannel.broadcast_refresh_later_to(league, :tables)
-    redirect_to mine_tab, notice: t("leagues.tables.notices.cut_reported")
+    redirect_to mine_tab, bell_notice: t("leagues.tables.notices.cut_reported")
   end
 
   private

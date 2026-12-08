@@ -13,7 +13,7 @@ class AccountsController < ApplicationController
       render :show, status: :unprocessable_content
     elsif @user.update(attrs)
       credentials_saved
-      back_to_account notice: flash[:notice] || t("accounts.flash.updated")
+      back_to_account(**saved_notice)
     else
       render :show, status: :unprocessable_content
     end
@@ -25,7 +25,7 @@ class AccountsController < ApplicationController
 
     identity.destroy
     Audit.record(:identity_unlinked, subject: identity, provider: identity.provider)
-    back_to_account notice: t("accounts.flash.unlinked")
+    back_to_account bell_notice: t("accounts.flash.unlinked")
   end
 
   def destroy
@@ -41,6 +41,11 @@ class AccountsController < ApplicationController
 
   def set_user
     @user = current_user
+  end
+
+  # A pending e-mail change keeps its banner (what to do next); a plain save is told under the bell.
+  def saved_notice
+    flash[:notice] ? { notice: flash[:notice] } : { bell_notice: t("accounts.flash.updated") }
   end
 
   def back_to_account(**flash)

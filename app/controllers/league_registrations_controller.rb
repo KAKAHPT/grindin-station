@@ -27,7 +27,7 @@ class LeagueRegistrationsController < ApplicationController
 
     participant = Registrations::Enroll.call(event: @league, player: current_user.player, decklist: deck.decklist,
                                              commander: deck.commander)
-    redirect_to back, notice: registered_notice(participant)
+    redirect_to back, bell_notice: registered_notice(participant)
   end
 
   def update # rubocop:disable Metrics/AbcSize

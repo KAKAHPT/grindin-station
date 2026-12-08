@@ -27,7 +27,7 @@ class OmniauthCallbacksController < ApplicationController
   def create
     signed_in = current_user
     user = Accounts::ConnectIdentity.call(auth: request.env["omniauth.auth"], current_user: signed_in)
-    return redirect_to(account_path, notice: t("auth.linked", provider: provider_name)) if signed_in
+    return redirect_to(account_path, bell_notice: t("auth.linked", provider: provider_name)) if signed_in
 
     sign_in_with_provider(user)
   end

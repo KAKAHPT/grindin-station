@@ -23,7 +23,7 @@ module Play
         patch check_in_tournament_event_participants_path(@tournament)
 
         assert_redirected_to @tournament
-        assert_equal I18n.t("flash.notice.checked_in"), flash[:notice]
+        assert_equal I18n.t("flash.notice.checked_in"), flash[:bell_notice]
         assert @me.reload.checked_in?
         assert_in_delta Time.current, @me.checked_in_at, 1
 
