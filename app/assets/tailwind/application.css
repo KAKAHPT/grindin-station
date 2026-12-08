@@ -430,10 +430,11 @@
     flex-direction: column;
     min-width: 13rem;
     padding: 6px 0;
-    /* The bell pop-up's smoked glass (owner's option A3, 2026-12-08); the phone drawer keeps its own dark glass. */
+    /* The bell pop-up's smoked glass (owner's option A3, 2026-12-08), less see-through (0.86, owner the same day: hard
+       to read over the page on an iPhone); the phone drawer keeps its own dark glass. */
     border: 1px solid rgb(255 255 255 / 0.12);
     border-radius: 14px;
-    background: rgb(28 31 35 / 0.66);
+    background: rgb(28 31 35 / 0.86);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     box-shadow: 0 24px 50px -16px #000;
