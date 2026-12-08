@@ -8793,11 +8793,10 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .me-ag-tx { flex: 1; min-width: 180px; }
 .me-ag-tx h4 { margin: 0 0 3px; font-family: var(--font-display); font-size: 16px; font-weight: 700; color: #fff; }
 .me-ag-tx p { margin: 0; color: #e3e6ea; font-size: 13px; }
-.me-ag-c { --tone: #4ade80; padding-left: 20px; }
+.me-ag-c { --tone: #4ade80; }
 .me-ag-c[data-tone="open"] { --tone: #93c5fd; }
 .me-ag-c[data-tone="closed"] { --tone: #fcd34d; }
 .me-ag-c[data-tone="draft"] { --tone: #aab2bb; }
-.me-ag-c::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tone); }
 .me-ag-ln { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: #aab2bb; }
 .me-ag-ln b { color: var(--tone); font-weight: 700; }
 .me-ag-ln i { font-style: normal; font-weight: 700; color: #fff; }
