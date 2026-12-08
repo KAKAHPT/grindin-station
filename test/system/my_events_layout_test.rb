@@ -72,11 +72,17 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
                  style.call(find("[data-my-staffed] .me-ag:not(.me-ag-today) .me-ag-d", match: :first),
                             "backgroundColor")
     list_bg = style.call(list_view, "backgroundColor")
+    assert_equal "rgb(74, 35, 40)", style.call(find("[data-my-rows=upcoming] [data-my-drop]", match: :first),
+                                               "backgroundColor")
 
     visit my_events_path(view: "grid")
     assert_equal list_bg,
                  style.call(find(".lp-evr-stub .btn-secondary:not([data-my-drop])", match: :first), "backgroundColor")
     assert_equal "rgb(74, 35, 40)", style.call(find(".lp-evr-stub [data-my-drop]", match: :first), "backgroundColor")
+    assert_equal "rgb(134, 239, 172)", style.call(find("[data-my-panel] [data-my-registered]", match: :first), "color")
+    field = find("[data-my-decklist-form] .field-input", match: :first)
+    assert_equal ["rgb(255, 255, 255)", "rgb(22, 24, 27)"],
+                 [style.call(field, "backgroundColor"), style.call(field, "color")]
   end
 
   private

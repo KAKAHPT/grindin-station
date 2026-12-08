@@ -33,6 +33,7 @@
                         method: :patch, params: { from: "my_events" }, form_class: "contents", class: button_classes(:primary, size: :xs), data: { my_row_check_in: true } %>
         <% end %>
         <%= link_to t("landing.upcoming.view"), href, class: button_classes(:secondary, size: :xs) %>
+        <%= render "shared/event_ticket_mine", event: event, participant: participant if participant %>
       </div>
     <% end %>
   <% end %>
