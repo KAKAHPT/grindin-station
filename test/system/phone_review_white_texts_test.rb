@@ -98,7 +98,7 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
     me = event.event_participants.order(:created_at).first
     me.player.user.update!(password: "password123")
     sign_in_as(me.player.user)
-    visit my_events_path
+    visit my_events_path(view: "grid")
 
     assert_equal WHITE, colour_of("[data-my-starts]")
     assert_equal WHITE, colour_of("[data-my-decklist]")

@@ -329,13 +329,13 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     LeagueBuilder.fill_table!(@league, @players.first(4))
     as(0) do
       get my_events_path
-      assert_select "[data-my-league-tables] a[href=?]", league_path(@league, tab: "mine")
+      assert_select "[data-my-league-table] a[href=?]", league_path(@league, tab: "mine")
     end
     as(4) do
       get my_events_path
       get league_path(@league, tab: "mine")
       assert_select "[data-no-table]"
-      assert_select "[data-my-league-tables]", 0
+      assert_select "[data-my-league-table]", 0
     end
   end
 

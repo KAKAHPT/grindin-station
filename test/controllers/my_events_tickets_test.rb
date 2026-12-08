@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# What the player's own tickets on /my-events leave out, against the public /events list.
+# The player's own tickets on /my-events (Grid view): their actions, and what they leave out against /events.
 class MyEventsTicketsTest < ActionDispatch::IntegrationTest
   setup do
     @mine = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
@@ -11,10 +11,21 @@ class MyEventsTicketsTest < ActionDispatch::IntegrationTest
     Registrations::Enroll.call(event: @mine, player: @user.player)
   end
 
+  test "in the grid each ticket carries the player's decklist and Drop, never Register" do
+    post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
+    get my_events_path(view: "grid")
+
+    assert_select "[data-ticket-grid] a[href=?]", play_event_path(@mine.slug)
+    assert_select "[data-ticket-grid] [data-register]", count: 0
+    assert_select "[data-my-decklist]", text: I18n.t("my_events.add_decklist")
+    assert_select "form[action=?] [data-my-drop]",
+                  tournament_event_participant_path(@mine, @mine.event_participants.find_by!(player: @user.player))
+  end
+
   test "the player's own tickets leave out the rounds and the top cut (the event page has them)" do
     @mine.update_columns(swiss_rounds_count: 3, top_cut_size: 4) # rubocop:disable Rails/SkipsModelValidations
     post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
-    get my_events_path
+    get my_events_path(view: "grid")
 
     assert_response :success
     assert_select "[data-ticket-grid] .lp-evr-m", text: /cEDH/

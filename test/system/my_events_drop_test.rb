@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Drop on a /my-events ticket asks first: nothing happens unless the player confirms.
+# Drop on the /my-events "Playing now" card asks first: nothing happens unless the player confirms.
 class MyEventsDropTest < ApplicationSystemTestCase
   setup do
     @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :swiss)
@@ -14,7 +14,7 @@ class MyEventsDropTest < ApplicationSystemTestCase
   test "Drop asks for confirmation: cancelling keeps the player in, accepting drops them" do
     sign_in_as(@user)
     visit my_events_path
-    ticket = "[data-upcoming-event='#{@tournament.slug}']"
+    ticket = "[data-my-live='#{@tournament.slug}']"
 
     message = dismiss_confirm { within(ticket) { click_button I18n.t("my_events.drop") } }
     assert_equal I18n.t("my_events.drop_confirm"), message

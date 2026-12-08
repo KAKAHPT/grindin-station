@@ -15,7 +15,7 @@ class MyEventsTicketPhoneTest < ApplicationSystemTestCase
     @ticket = "[data-upcoming-event='#{@tournament.slug}']"
     use_phone_viewport
     sign_in_as(@user)
-    visit my_events_path
+    visit my_events_path(view: "grid")
   end
 
   test "the ticket's decklist field is a lighter grey than the ticket" do

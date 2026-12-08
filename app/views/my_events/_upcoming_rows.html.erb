@@ -1,0 +1,39 @@
+<%# The viewer's upcoming events, one row each: date, where they stand (registered, waiting list, decklist missing,
+    checked in), the players with a bar, and the right button. Locals: events. %>
+<div class="me-rows" data-my-rows="upcoming">
+  <div class="me-rw me-rw-u me-rw-h" aria-hidden="true">
+    <span></span><span><%= t("my_events.col.event") %></span><span><%= t("my_events.col.date") %></span>
+    <span><%= t("my_events.col.you") %></span><span><%= t("my_events.col.players") %></span><span></span>
+  </div>
+  <% events.each do |event| %>
+    <% participant = @participants[event.id] %>
+    <% href = ticket_href(event) %>
+    <%= tag.div class: "me-rw me-rw-u", data: { my_row: event.slug } do %>
+      <%= tag.span class: "me-th", style: my_cover_style(event), "aria-hidden": true %>
+      <div class="me-name">
+        <h3><%= link_to event.name, href %></h3>
+        <small><%= [t("my_events.kind.#{event.is_a?(League) ? "league" : "tournament"}"), ticket_city(event)].compact.join(" · ") %></small>
+        <div class="me-n"><%= event_date(event, "%-d %b · %a") %> <%= my_event_status(event, participant) if participant %></div>
+      </div>
+      <div class="me-w me-dt">
+        <% if event.date_tba %>
+          <b><%= t("play.events.date_tba_short") %></b><span><%= t("play.events.date_tba") %></span>
+        <% else %>
+          <b><%= l(event.start_time, format: "%-d %b") %></b><span><%= l(event.start_time, format: "%a · %H:%M") %></span>
+        <% end %>
+      </div>
+      <div class="me-w"><%= my_event_status(event, participant) if participant %></div>
+      <div class="me-w me-pl"><%= my_event_players(event, @enrolled.fetch(event.id, 0)) %></div>
+      <div class="me-acts">
+        <% if participant && my_decklist_missing?(event, participant) %>
+          <%= link_to t("my_events.add_decklist"), href, class: "me-btn-warn", data: { my_add_decklist: true } %>
+        <% end %>
+        <% if participant&.enrolled? && event.is_a?(Tournament) && !participant.checked_in? && event.self_check_in_enabled && event.check_in_open? && !event.points_locked? %>
+          <%= button_to t("play.events.check_in"), check_in_tournament_event_participants_path(event, locale: params[:locale]),
+                        method: :patch, params: { from: "my_events" }, form_class: "contents", class: button_classes(:primary, size: :xs), data: { my_row_check_in: true } %>
+        <% end %>
+        <%= link_to t("landing.upcoming.view"), href, class: button_classes(:secondary, size: :xs) %>
+      </div>
+    <% end %>
+  <% end %>
+</div>
