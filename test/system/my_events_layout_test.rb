@@ -23,7 +23,8 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "[data-my-playing] [data-my-live='#{@running.slug}']", text: /Table \d/
     assert_selector "[data-my-rows=upcoming] [data-my-row]", count: 5
     assert_selector "[data-my-status=wait]", text: "Waiting list #3"
-    assert_selector "[data-my-status=warn]", text: I18n.t("my_events.decklist_missing")
+    assert_no_selector "[data-my-rows] [data-my-status=warn]"
+    assert_no_selector "[data-my-rows] [data-my-status=ok]", text: I18n.t("play.events.registered")
     assert_selector "[data-my-staffed] [data-my-month]", minimum: 2
     playing, staffed =
       %w[[data-my-playing] [data-my-staffed]].map do |css|

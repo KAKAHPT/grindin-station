@@ -3,17 +3,16 @@
 # /my-events (owner's pick 2026-12-08: J1 for the player's events, C for the staffed ones, the player's part first):
 # the small pieces of its rows, live cards and agenda.
 module MyEventsHelper
-  # The viewer's standing in an upcoming event, as a coloured word (no pill, owner's option B).
-  def my_event_status(event, participant)
+  # A list row says only what its buttons do not (owner, 2026-12-08): the waiting-list place or Checked in. Registered
+  # and Decklist missing are left out (Drop and Add decklist already tell).
+  def my_row_status(participant)
     if participant.waitlisted?
       return my_chip(:wait,
                      t("play.events.you_are_waitlisted",
                        position: participant.waitlist_position))
     end
-    return my_chip(:warn, t("my_events.decklist_missing")) if my_decklist_missing?(event, participant)
-    return my_chip(:ok, t("play.events.checked_in")) if participant.checked_in?
 
-    my_chip(:ok, t("play.events.registered"))
+    my_chip(:ok, t("play.events.checked_in")) if participant.checked_in?
   end
 
   # A tournament still taking decklists, without the viewer's.

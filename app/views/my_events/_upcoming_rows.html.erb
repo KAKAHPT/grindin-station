@@ -1,5 +1,5 @@
-<%# The viewer's upcoming events, one row each: date, where they stand (registered, waiting list, decklist missing,
-    checked in), the players with a bar, and the right button. Locals: events. %>
+<%# The viewer's upcoming events, one row each: date, where they stand (only the waiting-list place
+    or checked in), the players with a bar, and the right button. Locals: events. %>
 <div class="me-rows" data-my-rows="upcoming">
   <div class="me-rw me-rw-u me-rw-h" aria-hidden="true">
     <span></span><span><%= t("my_events.col.event") %></span><span><%= t("my_events.col.date") %></span>
@@ -13,7 +13,7 @@
       <div class="me-name">
         <h3><%= link_to event.name, href %></h3>
         <small><%= [t("my_events.kind.#{event.is_a?(League) ? "league" : "tournament"}"), ticket_city(event)].compact.join(" · ") %></small>
-        <div class="me-n"><%= event_date(event, "%-d %b · %a") %> <%= my_event_status(event, participant) if participant %></div>
+        <div class="me-n"><%= event_date(event, "%-d %b · %a") %> <%= my_row_status(participant) if participant %></div>
       </div>
       <div class="me-w me-dt">
         <% if event.date_tba %>
@@ -22,7 +22,7 @@
           <b><%= l(event.start_time, format: "%-d %b") %></b><span><%= l(event.start_time, format: "%a · %H:%M") %></span>
         <% end %>
       </div>
-      <div class="me-w"><%= my_event_status(event, participant) if participant %></div>
+      <div class="me-w"><%= my_row_status(participant) if participant %></div>
       <div class="me-w me-pl"><%= my_event_players(event, @enrolled.fetch(event.id, 0)) %></div>
       <div class="me-acts">
         <% if participant && my_decklist_missing?(event, participant) %>

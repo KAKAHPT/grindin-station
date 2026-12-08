@@ -26,7 +26,8 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "[data-my-rows=upcoming] [data-my-row='#{@mine.slug}'] a[href=?]", play_event_path(@mine.slug)
     assert_select "a[href=?]", play_event_path(@other.slug), count: 0
-    assert_select "[data-my-row='#{@mine.slug}'] [data-my-status=warn]", text: I18n.t("my_events.decklist_missing")
+    # Owner, 2026-12-08: no Registered / Decklist missing words on the rows; Add decklist says it.
+    assert_select "[data-my-row='#{@mine.slug}'] [data-my-status]", count: 0
     assert_select "[data-my-row='#{@mine.slug}'] a[data-my-add-decklist][href=?]", play_event_path(@mine.slug)
     assert_select ".topbar-links a.on[href=?]", my_events_path, text: I18n.t("topbar.my_events")
   end
