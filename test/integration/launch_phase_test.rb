@@ -136,7 +136,7 @@ class LaunchPhaseTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
     assert_select "form[action='#{waitlist_signups_path}']"
     assert_select "#about .hc-ti", 4
     assert_select "[data-featured-circuits], [data-upcoming-filter]", count: 0
-    assert_select ".hc-lead", text: I18n.t("landing.home.lead_cedh", count: "2 000")
+    assert_select ".hc-lead", text: I18n.t("landing.home.lead_cedh", count: "2\u00A0000")
   end
 
   test "a new tournament is always Commander / cEDH" do

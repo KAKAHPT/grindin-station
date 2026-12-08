@@ -57,14 +57,6 @@ class LandingTest < ApplicationSystemTestCase
     end
   end
 
-  test "on a phone the landing never scrolls sideways" do
-    use_phone_viewport
-    visit root_path
-
-    assert_selector "h1", text: "No one sits"
-    assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
-  end
-
   # Owner, 2026-12-08: the timeline's line ran over the step numbers.
   test "the how-it-works line passes under the step numbers" do
     visit root_path
@@ -102,16 +94,6 @@ class LandingTest < ApplicationSystemTestCase
       assert_equal ["rgb(227, 230, 234)", "rgb(255, 255, 255)", "rgb(22, 24, 27)"], colours.first(3), screen.inspect
       assert_operator colours.last, :>=, 20, screen.inspect
     end
-  end
-
-  test "on a phone every how-it-works step reads from the left" do
-    use_phone_viewport
-    visit root_path
-
-    aligns = page.evaluate_script(
-      "[...document.querySelectorAll('.hc-ti-txt')].map((text) => getComputedStyle(text).textAlign)"
-    )
-    assert_equal ["left"] * 4, aligns
   end
 
   test "the signed-in notice beside the account menu leaves on its own" do

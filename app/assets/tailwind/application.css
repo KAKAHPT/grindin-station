@@ -8674,6 +8674,8 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .hc-brand .gsl { font-size: 38px; }
   .hc-tagline { margin-top: 18px; font-size: 15px; padding: 0 20px; }
   .hc-spot-in { grid-template-columns: 1fr; padding: 32px 18px; gap: 28px; }
+  /* The two buttons share the row, so it is centred under the text (owner, 2026-12-08). */
+  .hc-cta .hc-btn { flex: 1 1 0; padding: 0 12px; white-space: nowrap; }
   .hc-spot::after { background: linear-gradient(#1c1f23, rgb(22 24 27 / 0.82) 30%, rgb(22 24 27 / 0.9)), linear-gradient(transparent 60%, #25292e); }
   .hc-claim h1 { font-size: 40px; }
   .hc-lead { font-size: 16px; }

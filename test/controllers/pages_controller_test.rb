@@ -19,7 +19,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "h1", text: "No one sitsin seat 4 all day."
     # Tests run with every module on; with 1v1 paused the line says cEDH (launch_phase_test).
     assert_select ".hc-lead", text: "Grindin Station is the tournament software that weighs every seat. " \
-                                    "Tested on 2 000 tournaments, live on every phone."
+                                    "Tested on 2\u00A0000 tournaments, live on every phone."
     assert_select ".hc-proof", text: /Tested, not promised/, count: 0
     assert_select "#about .hc-ti", 4
     assert_select "#about .hc-ti[data-step='1'] h3", text: "Points first"

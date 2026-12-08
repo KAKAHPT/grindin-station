@@ -32,7 +32,7 @@
       <div class="hc-claim">
         <p class="hc-eyebrow"><%= t("landing.home.eyebrow") %></p>
         <h1><%= t("landing.home.title_html") %></h1>
-        <p class="hc-lead"><%= t(cedh_only ? "landing.home.lead_cedh" : "landing.home.lead", count: number_with_delimiter(@proof[:tournaments], delimiter: " ")) %></p>
+        <p class="hc-lead"><%= t(cedh_only ? "landing.home.lead_cedh" : "landing.home.lead", count: number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0")) %></p>
         <div class="hc-cta">
           <%= link_to t("landing.home.find_event"), events_path(locale: url_locale), class: "hc-btn hc-btn-w" %>
           <a class="hc-btn hc-btn-g" href="#proof"><%= t("landing.home.see_numbers") %></a>
@@ -93,7 +93,7 @@
     <div>
       <div class="hc-big"><span data-seat-proof-target="big" data-fair="<%= @proof[:headline][:fair] %>" data-random="<%= @proof[:headline][:random] %>"><%= @proof[:headline][:fair] %></span><small>%</small></div>
       <h2><%= t("landing.home.proof_title", rounds: @proof[:headline][:rounds]) %></h2>
-      <p><%= t("landing.home.proof_text", count: number_with_delimiter(@proof[:tournaments], delimiter: " "), min: @proof[:players].first, max: @proof[:players].last) %></p>
+      <p><%= t("landing.home.proof_text", count: number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0"), min: @proof[:players].first, max: @proof[:players].last) %></p>
       <div class="hc-seg" role="group">
         <button type="button" class="on" aria-pressed="true" data-seat-proof-target="mode" data-action="seat-proof#pick" data-mode="fair"><%= t("landing.home.grindin") %></button>
         <button type="button" aria-pressed="false" data-seat-proof-target="mode" data-action="seat-proof#pick" data-mode="random"><%= t("landing.home.random") %></button>
@@ -113,7 +113,7 @@
       <% end %>
       <div class="hc-chart-f">
         <div><b data-seat-proof-target="never" data-fair="<%= @proof[:never][:fair] %>%" data-random="<%= @proof[:never][:random] %>%"><%= @proof[:never][:fair] %>%</b><%= t("landing.home.never_first", rounds: @proof[:never][:rounds]) %></div>
-        <div><b><%= number_with_delimiter(@proof[:tournaments], delimiter: " ") %></b><%= t("landing.home.tournaments") %></div>
+        <div><b><%= number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0") %></b><%= t("landing.home.tournaments") %></div>
         <div><b>0</b><%= t("landing.home.by_hand") %></div>
       </div>
     </div>
