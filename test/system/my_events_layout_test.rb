@@ -5,7 +5,7 @@ require "application_system_test_case"
 # Owner's pick (2026-12-08): /my-events shows the events the player plays in first (J1: running now as live cards,
 # Upcoming · Past as rows by default, Grid · List, a search), then the events they run or work at as a month agenda
 # (C).
-class MyEventsLayoutTest < ApplicationSystemTestCase
+class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   setup do
     @user = User.create!(name: "Kaká Teste", email_address: "kk-layout@example.com", password: "password123")
     @organizer = event_organizers(:standard_organizer)
@@ -48,6 +48,17 @@ class MyEventsLayoutTest < ApplicationSystemTestCase
     assert_selector "[data-my-rows=upcoming] [data-my-row] .me-n", visible: :visible, minimum: 1
     assert_equal page.evaluate_script("document.documentElement.clientWidth"),
                  page.evaluate_script("document.documentElement.scrollWidth")
+  end
+
+  test "the search box's text and its Search hint are white, on a phone and a computer" do
+    sign_in_as(@user)
+    [-> { use_phone_viewport }, -> { page.driver.browser.manage.window.resize_to(1440, 900) }].each do |screen|
+      screen.call
+      visit my_events_path
+      box = find(".me-search .field-input")
+      assert_equal "rgb(255, 255, 255)", box.evaluate_script("getComputedStyle(this).color")
+      assert_equal "rgb(255, 255, 255)", box.evaluate_script("getComputedStyle(this, '::placeholder').color")
+    end
   end
 
   private
