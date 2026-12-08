@@ -69,7 +69,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     end
 
     participant.update!(checked_in: true) unless participant.checked_in?
-    redirect_to back_to(@event), notice: t("flash.notice.checked_in")
+    redirect_to back_to(@event), bell_notice: t("flash.notice.checked_in")
   end
 
   # The answer to the organizer's offer of a place off the waiting list (EventParticipant#offer_place!).
@@ -81,7 +81,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     end
 
     @event.promote_from_waitlist!(participant)
-    redirect_to @event, notice: t("flash.notice.waitlist_invite_accepted")
+    redirect_to @event, bell_notice: t("flash.notice.waitlist_invite_accepted")
   end
 
   def decline_invite
@@ -90,7 +90,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     return redirect_to @event, alert: t("flash.alert.waitlist_invite_gone") unless participant&.place_offered?
 
     participant.decline_place!
-    redirect_to @event, notice: t("flash.notice.waitlist_invite_declined")
+    redirect_to @event, bell_notice: t("flash.notice.waitlist_invite_declined")
   end
 
   def destroy
@@ -101,8 +101,10 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     cancel_registration(@destroyed_participant)
     @event_participant = EventParticipant.new
 
-    # Dropped from a /my-events ticket: back to that list, where the ticket now reads Dropped.
-    redirect_to back_to(@event), notice: t("flash.notice.registration_canceled")
+    # Dropped from a /my-events ticket: back to that list, where the ticket now reads Dropped. Told under the bell for
+    # a few seconds, not in a banner (owner, 2026-12-08).
+    canceled = t("flash.bell.registration_canceled", event: @event.name)
+    redirect_to back_to(@event), flash: { bell_notice: canceled }
   end
 
   private

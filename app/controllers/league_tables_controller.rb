@@ -55,7 +55,7 @@ class LeagueTablesController < ApplicationController
     Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
     # A closed game is in Completed rounds (where a correction is asked); one to confirm stays in My round.
     redirect_to league_path(@league, tab: closed ? "played" : "mine", locale: params[:locale]),
-                notice: t("leagues.tables.notices.#{closed ? 'reported' : 'reported_pending'}")
+                bell_notice: t("leagues.tables.notices.#{closed ? 'reported' : 'reported_pending'}")
   end
 
   # Another player of the table confirms the reported result: the game closes.
@@ -63,7 +63,7 @@ class LeagueTablesController < ApplicationController
     Results::Confirm.call(pod: pod!, participant: participant!)
     Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
     redirect_to league_path(@league, tab: "played", locale: params[:locale]),
-                notice: t("leagues.tables.notices.confirmed")
+                bell_notice: t("leagues.tables.notices.confirmed")
   end
 
   # The reported result is wrong: the player asks the staff to correct it.
@@ -71,7 +71,7 @@ class LeagueTablesController < ApplicationController
     Leagues::Tables::RequestCorrection.call(table: @table, participant: participant!, reason: params[:reason])
     Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
     redirect_to league_path(@league, tab: pod!.finished? ? "played" : "mine", locale: params[:locale]),
-                notice: t("leagues.tables.notices.correction_requested")
+                bell_notice: t("leagues.tables.notices.correction_requested")
   end
 
   def cancel
@@ -97,7 +97,7 @@ class LeagueTablesController < ApplicationController
     unless pod.open_judge_call?
       JudgeCalls::Open.call(event: @league, pod: pod, participant: participant, reason: t("play.judge_requested"))
     end
-    redirect_to league_path(@league, tab: "mine", locale: params[:locale]), notice: t("play.notices.judge_called")
+    redirect_to league_path(@league, tab: "mine", locale: params[:locale]), bell_notice: t("play.notices.judge_called")
   end
 
   private
@@ -128,6 +128,6 @@ class LeagueTablesController < ApplicationController
   # Everyone looking at the league's tables sees the change.
   def done(key)
     Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
-    redirect_to tables_tab, notice: t("leagues.tables.notices.#{key}")
+    redirect_to tables_tab, bell_notice: t("leagues.tables.notices.#{key}")
   end
 end

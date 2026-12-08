@@ -2,8 +2,8 @@
 
 require "test_helper"
 
-# Owner, 2026-12-08: a player who saves their decklist is told for a few seconds under the bell, not by the
-# "Update successful!" banner over the page; the notice is never stored as a notification.
+# Owner, 2026-12-08: a player who saves their decklist, or cancels their registration, is told for a few seconds
+# under the bell, not by a banner over the page; the notice is never stored as a notification.
 class DecklistBellNoticeTest < ActionDispatch::IntegrationTest
   setup do
     @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
@@ -36,6 +36,18 @@ class DecklistBellNoticeTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "[data-bell-notice]", text: "#{@tournament.name}: decklist saved"
     assert_select "#flash-notice", count: 0
+  end
+
+  test "cancelling the registration is told under the bell, not in a banner" do
+    assert_no_difference -> { Notification.count } do
+      delete tournament_event_participant_path(@tournament, @participant)
+    end
+
+    assert_equal "#{@tournament.name}: registration canceled", flash[:bell_notice]
+    assert_nil flash[:notice]
+    follow_redirect! while response.redirect?
+    assert_select "[data-bell-notice]", text: "#{@tournament.name}: registration canceled"
+    assert_select "[data-flash]", count: 0
   end
 
   private

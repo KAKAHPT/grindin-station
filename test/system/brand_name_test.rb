@@ -56,7 +56,7 @@ class BrandNameTest < ApplicationSystemTestCase
     assert_operator gap, :>=, 0, "and stays on the screen"
   end
 
-  # Owner, 2026-12-08: the viewer's menu wears the bell pop-up's smoked glass (option A3).
+  # Owner, 2026-12-08: the viewer's menu wears the bell pop-up's smoked glass (option A3), less see-through (0.86).
   test "the viewer's menu is the bell pop-up's smoked glass" do
     sign_in_as(users(:organizer_user))
     use_phone_viewport(width: 375, height: 812)
@@ -70,8 +70,24 @@ class BrandNameTest < ApplicationSystemTestCase
         return { bg: card.backgroundColor, blur: card.backdropFilter, border: card.borderTopColor };
       })()
     JS
-    assert_equal "rgba(28, 31, 35, 0.66)", look["bg"]
+    assert_equal "rgba(28, 31, 35, 0.86)", look["bg"]
     assert_equal "blur(14px)", look["blur"]
     assert_equal "rgba(255, 255, 255, 0.12)", look["border"]
+  end
+
+  # Owner, 2026-12-08 (iPhone): the page showed sharp behind the menu. A backdrop-filter on the bar stops the blur of
+  # any glass inside it, so the bar's own blur sits on its ::before and the bar itself has none.
+  test "the top bar does not stop the blur of the menu and the bell pop-up" do
+    visit events_path
+    look = page.evaluate_script(<<~JS)
+      (() => {
+        const bar = document.querySelector(".topbar");
+        const before = getComputedStyle(bar, "::before");
+        return { bar: getComputedStyle(bar).backdropFilter, before: before.backdropFilter, bg: before.backgroundColor };
+      })()
+    JS
+    assert_equal "none", look["bar"]
+    assert_equal "blur(8px)", look["before"]
+    assert_equal "rgba(27, 30, 34, 0.9)", look["bg"]
   end
 end

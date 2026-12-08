@@ -17,7 +17,7 @@ class CircuitsController < ApplicationController
     @filter_options = ticket_filter_options
     @circuits = filter_circuits(sorted_circuits, @filters).preload(event_organizer: :user).with_attached_banner
       .page(params[:page])
-    @tournament_counts, @league_counts, @card_figures = event_counts(@circuits.map(&:id))
+    @tournament_counts, @league_counts, @card_figures = circuit_card_counts(@circuits.map(&:id))
   end
 
   STANDINGS_SHOWN = 20
@@ -65,12 +65,6 @@ class CircuitsController < ApplicationController
     return scope if through_events.empty?
 
     scope.where(id: filter_tickets(visible_events, through_events).select(:circuit_id))
-  end
-
-  def event_counts(ids)
-    [Tournament.visible.where(circuit_id: ids).group(:circuit_id).count,
-     League.visible.where(circuit_id: ids).group(:circuit_id).count,
-     Circuit.card_figures(visible_events.where(circuit_id: ids))]
   end
 
   def sorted_circuits

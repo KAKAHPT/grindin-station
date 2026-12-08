@@ -33,6 +33,8 @@
 <%= render "shared/ticket_grid", events: @leagues, enrolled: @enrolled, paginate: @leagues, dense: true, list: list, slide: true,
                                  heading: t("lists.leagues.title"), icon: :leagues %>
 
+<%= render "events/circuits", circuits: @circuits, counts: @circuit_counts if @circuits.any? %>
+
 <% if @tournaments.none? && @leagues.none? && @next_up.none? %>
   <p class="col-span-full card px-4 py-8 text-center text-[13px] text-muted" data-list-empty>
     <%= t(@filters.any? ? "events.filters.empty" : (@past ? "lists.empty_past" : "lists.empty_upcoming")) %>

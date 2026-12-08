@@ -14,7 +14,7 @@ class TeamMembershipsController < ApplicationController
     return failed(membership) unless membership.persisted?
 
     notify(membership)
-    back_to_team notice: t("teams.flash.#{membership.status}", name: team.name)
+    back_to_team bell_notice: t("teams.flash.#{membership.status}", name: team.name)
   end
 
   # Accepting: the owner on a request, the player on an invitation.
@@ -23,7 +23,7 @@ class TeamMembershipsController < ApplicationController
     return failed(@membership) unless @membership.update(status: "accepted")
 
     notify_accepted
-    back_to_team notice: t("teams.flash.accepted", name: @membership.team.name)
+    back_to_team bell_notice: t("teams.flash.accepted", name: @membership.team.name)
   end
 
   # Declining, leaving or removing: the player or the team's owner.
@@ -33,7 +33,7 @@ class TeamMembershipsController < ApplicationController
 
     @membership.destroy!
     team.hand_over! if @membership.accepted? && team.owned_by?(@membership.user)
-    back_to_team notice: t("teams.flash.left", name: team.name)
+    back_to_team bell_notice: t("teams.flash.left", name: team.name)
   end
 
   private

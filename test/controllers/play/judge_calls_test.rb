@@ -60,7 +60,7 @@ module Play
 
       with_memory_rate_limit_store do
         5.times { post play_judge_calls_path(@tournament.slug) }
-        assert_equal I18n.t("play.notices.judge_called"), flash[:notice]
+        assert_equal I18n.t("play.notices.judge_called"), flash[:bell_notice]
 
         post play_judge_calls_path(@tournament.slug)
         assert_equal I18n.t("flash.alert.try_again_later"), flash[:alert]

@@ -9,7 +9,7 @@ class TeamsController < ApplicationController
     return back_to_team alert: t("teams.flash.already_in_a_team") if current_user.team_membership
 
     team = create_team(params.expect(team: [:name])[:name])
-    back_to_team notice: t("teams.flash.created", name: team.name)
+    back_to_team bell_notice: t("teams.flash.created", name: team.name)
   rescue ActiveRecord::RecordInvalid => e
     back_to_team alert: e.record.errors.full_messages.to_sentence
   end

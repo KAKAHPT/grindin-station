@@ -13,17 +13,17 @@ module Play
       winner = @pod.event_participants.find_by(id: params[:winner_id]) if params[:type] == "Win"
       Results::Report.call(pod: @pod, participant: current_participant, type: params[:type], winner: winner,
                            games: reported_games)
-      redirect_to my_table_path, notice: t("play.notices.reported")
+      redirect_to my_table_path, bell_notice: t("play.notices.reported")
     end
 
     def confirm
       Results::Confirm.call(pod: @pod, participant: current_participant)
-      redirect_to my_table_path, notice: t("play.notices.confirmed")
+      redirect_to my_table_path, bell_notice: t("play.notices.confirmed")
     end
 
     def contest
       Results::Contest.call(pod: @pod, participant: current_participant, reason: params[:reason])
-      redirect_to my_table_path, notice: t("play.notices.contested")
+      redirect_to my_table_path, bell_notice: t("play.notices.contested")
     end
 
     private

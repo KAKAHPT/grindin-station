@@ -14,7 +14,7 @@ module Play
         JudgeCalls::Open.call(event: current_event, pod: current_pod, participant: current_participant,
                               reason: reason)
       end
-      redirect_to my_table_path, notice: t("play.notices.judge_called")
+      redirect_to my_table_path, bell_notice: t("play.notices.judge_called")
     end
   end
 end
