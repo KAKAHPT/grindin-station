@@ -8845,3 +8845,21 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .lp-wl-half, .lp-wl-third { grid-column: 1 / -1; }
   .lp-wl-form input[type="submit"] { justify-self: stretch; }
 }
+
+/* League decklist and commanders (2026-12-08), at sign-up and once registered, on every screen: light fields with
+   dark text (also while typing and after a pick from the commander list), white labels and help, as the event
+   page's Registration and You boxes. */
+[data-league-deck] .field,
+[data-league-deck] .text-muted { color: #eef0f2; }
+[data-league-deck] .field-input,
+[data-league-deck] .field-input:focus {
+  border-color: #c3c9d0;
+  background-color: #eef0f2;
+  color: #2b3036;
+}
+[data-league-deck] .field-input::placeholder { color: #5b636c; opacity: 1; }
+[data-league-deck] .field-input:-webkit-autofill {
+  -webkit-text-fill-color: #2b3036;
+  box-shadow: 0 0 0 1000px #eef0f2 inset;
+  caret-color: #2b3036;
+}

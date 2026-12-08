@@ -2585,9 +2585,13 @@ pt:
       sign_in_lead: "Entra na tua conta para te inscreveres."
       sign_in: "Entrar"
       accept_terms: "Aceita as regras do evento para te inscreveres."
+      deck_title: "A tua decklist"
+      deck_help: "Opcional: um link do Moxfield e o teu comandante. Podes mudá-los até a liga acabar."
+      deck_closed: "A liga acabou: a decklist já não pode ser mudada."
       notices:
         registered: "Inscrição feita: bons jogos!"
         left: "Saíste da liga."
+        deck_saved: "Decklist guardada."
   league_desk:
     judge_center: "Judge Center (os jogadores podem chamar um juiz)"
     judge_waiting:

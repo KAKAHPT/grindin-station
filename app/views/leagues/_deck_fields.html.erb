@@ -1,0 +1,10 @@
+<%# The league entry's decklist (a Moxfield link) and Commander / Partner, optional; the same fields as a
+    tournament entry. Locals: form (builder for event_participant), participant (EventParticipant). %>
+<div class="grid gap-2" data-league-deck>
+  <label class="field">
+    <%= t("leagues.registration.deck_title") %>
+    <%= form.text_field :decklist, id: nil, class: "field-input", placeholder: t("play.events.decklist_placeholder") %>
+  </label>
+  <%= render "shared/commander_fields", participant: participant %>
+  <p class="text-[11.5px] text-muted"><%= t("leagues.registration.deck_help") %></p>
+</div>

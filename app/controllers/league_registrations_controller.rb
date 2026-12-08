@@ -2,6 +2,8 @@
 
 # A player signs up for a league from its page, and leaves it. An open-tables league takes players while it is
 # in play too. Leaving before the start removes the registration; afterwards it is a drop (the games stay).
+# The decklist (a Moxfield link) and the commanders are optional at sign-up and can be changed until the league
+# ends (2026-12-08); they do not go to the profile.
 class LeagueRegistrationsController < ApplicationController
   include PublicEvent
 
@@ -20,18 +22,26 @@ class LeagueRegistrationsController < ApplicationController
     return redirect_to(back, alert: t("flash.alert.no_player")) if current_user.player.nil?
     return redirect_to(back, alert: t("leagues.registration.accept_terms")) unless params[:accepted_terms] == "1"
 
-    participant = Registrations::Enroll.call(event: @league, player: current_user.player)
-    notice =
-      if participant.waitlisted?
-        t("flash.notice.registration_waitlisted", position: participant.waitlist_position)
-      else
-        t("leagues.registration.notices.registered")
-      end
-    redirect_to back, notice: notice
+    deck = deck_entry
+    return redirect_to(back, alert: deck_errors(deck)) unless deck_valid?(deck)
+
+    participant = Registrations::Enroll.call(event: @league, player: current_user.player, decklist: deck.decklist,
+                                             commander: deck.commander)
+    redirect_to back, notice: registered_notice(participant)
   end
 
-  def destroy # rubocop:disable Metrics/AbcSize
-    participant = current_user.player && @league.event_participants.find_by(player: current_user.player)
+  def update # rubocop:disable Metrics/AbcSize
+    participant = own_registration
+    return redirect_to(back, alert: t("flash.alert.not_registered")) if participant.nil? || participant.dropped?
+    return redirect_to(back, alert: t("leagues.registration.deck_closed")) if @league.finished?
+
+    return redirect_to(back, notice: t("leagues.registration.notices.deck_saved")) if participant.update(deck_params)
+
+    redirect_to back, alert: participant.errors.map(&:message).uniq.to_sentence
+  end
+
+  def destroy
+    participant = own_registration
     return redirect_to(back, alert: t("flash.alert.not_registered")) if participant.nil? || participant.dropped?
 
     Leagues::Leave.call(league: @league, participant: participant, by: current_user)
@@ -42,6 +52,31 @@ class LeagueRegistrationsController < ApplicationController
   end
 
   private
+
+  def own_registration = current_user.player && @league.event_participants.find_by(player: current_user.player)
+
+  def registered_notice(participant)
+    return t("leagues.registration.notices.registered") unless participant.waitlisted?
+
+    t("flash.notice.registration_waitlisted", position: participant.waitlist_position)
+  end
+
+  def deck_params
+    params.fetch(:event_participant, {}).permit(:decklist, commanders: [])
+  end
+
+  # The sign-up's decklist and commanders, checked before the entry is made: a link that is not Moxfield's or a
+  # commander outside the list refuses the sign-up with the reason.
+  def deck_entry = EventParticipant.new(deck_params)
+
+  def deck_valid?(deck)
+    deck.validate
+    deck.errors.exclude?(:decklist) && deck.errors.exclude?(:commander)
+  end
+
+  def deck_errors(entry)
+    entry.errors.select { |error| %i[decklist commander].include?(error.attribute) }.map(&:message).uniq.to_sentence
+  end
 
   def load_league
     @league = ensure_public!(League.find(params.expect(:league_id)))
