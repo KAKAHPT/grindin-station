@@ -1,0 +1,1353 @@
+<!-- BEGIN app/views/layouts/application.html.erb
+--><!DOCTYPE html>
+
+<html lang="en" class="dark">
+  <head><meta charset='utf-8'>
+    <title>Northgate Gaming · Organizer · Grindin Station</title>
+    <meta name="description" content="Events organised on Grindin Station">
+
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="m8VfJ7ZeJvuFne5fh96G2EGq418-nJX6bVdd9ywPibbI93frC8UfAueVaGcd167VJSvKRS8QxtOFn5H05K_TfA" />
+    <meta name="csp-nonce" content="Zd0sJTm6rZKD+sL3t/oVyQ==" />
+    <link rel="icon" type="image/svg+xml" href="/assets/mark-cd383f8a.svg">
+    <link rel="alternate" hreflang="en" href="http://localhost:3006/o/demo-organizer">
+<link rel="alternate" hreflang="pt" href="http://localhost:3006/o/demo-organizer?locale=pt">
+<link rel="alternate" hreflang="es" href="http://localhost:3006/o/demo-organizer?locale=es">
+<link rel="alternate" hreflang="x-default" href="http://localhost:3006/o/demo-organizer">
+<link rel="canonical" href="http://localhost:3006/o/demo-organizer">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@300;600;700;800&display=swap">
+    <link rel="stylesheet" href="/assets/tailwind-41fb991a.css" data-turbo-track="reload" />
+    <link rel="stylesheet" href="/assets/application-4f8a7ba6.css" data-turbo-track="reload" />
+    
+<link rel="modulepreload" href="/assets/reactionview.esm-bf787d63.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/application-731e40d1.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/organizer-ef117119.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/turbo.min-9fd88cd5.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/stimulus.min-4b1e420e.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/stimulus-loading-1fc53fe7.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/flowbite-776dddb8.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/add_player_controller-ba811cac.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/application-3affb389.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/autoslide_controller-5edea708.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/big_timer_controller-125e4814.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/bracket_controller-5059b5a0.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/call_clock_controller-9c6f0cd9.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/circuit_panel_controller-a2e4c0c8.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/circuit_tiers_controller-8f04f371.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/commander_picker_controller-c59dfc16.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/date_controller-103d2a9d.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/deadline_controller-d4c9edd4.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/dialog_controller-509d619f.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/dismiss_controller-2b2ebb4b.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/feat_row_controller-22015fae.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/featflow_controller-e56ac6aa.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/file_field_controller-0f76bc54.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/filter_fold_controller-6d5f931d.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/flash_controller-a232810f.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/format_fields_controller-443a0553.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/image_preview_controller-3c5eeba0.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/index-6aaba0e5.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/keep_scroll_controller-eb1e3705.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/live_counter_controller-c56561f9.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/live_preview_controller-50316861.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/logo_controller-833580cd.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/menu_controller-8607883b.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/message_presets_controller-05034547.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/message_recipients_controller-b96e8bdb.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/modal_close_controller-e25864ba.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/motion_video_controller-9ccd7d99.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/notifications_controller-68f5541d.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/player_path_controller-e199a6d5.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/pod_filter_controller-07170a79.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/pod_result_controller-0fc09643.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/popup_controller-5afd25ba.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/profile_events_controller-bd272571.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/rail_controller-e443d887.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/round_timer_controller-bd129766.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/row_expander_controller-66ef5504.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/screen_fit_controller-12c98c5b.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/screen_pages_controller-bf19dcb2.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/share_controller-697c4dcd.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/steps_controller-fccca927.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/submit_on_change_controller-48db049f.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/swap_controller-86684560.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/tabscroll_controller-2de2dc40.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/tier_deck_controller-85f8be3b.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/tilt_controller-757c3201.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+<link rel="modulepreload" href="/assets/controllers/tour_video_controller-145debbc.js" nonce="Zd0sJTm6rZKD+sL3t/oVyQ==">
+
+    
+  </head>
+  <body class="mosaic-bg bg-ground text-ink font-body antialiased flex min-h-dvh flex-col" style="--mosaic: url(&#39;/assets/mosaic-57747ccf.jpg&#39;)" data-controller="keep-scroll" data-action="click-&gt;keep-scroll#remember submit-&gt;keep-scroll#remember">
+    
+    <!-- BEGIN app/views/shared/_topbar.html.erb
+-->
+<header class="topbar" data-controller="menu" data-action="keydown.esc@window->menu#close turbo:before-cache@document->menu#close" data-topbar>
+  <div class="topbar-in">
+    <button type="button" class="topbar-burger" data-menu-target="button" data-action="menu#toggle"
+            aria-controls="topbar-panel" aria-expanded="false">
+      <span class="sr-only">Menu</span>
+      <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] w-5 h-5" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#list" /></svg>
+    </button>
+<a class="topbar-brand" href="/">      <!-- BEGIN app/views/shared/_mark.html.erb
+-->
+<span class="gslogo gsl" style="font-size: 21.54px" aria-hidden="true"><span class="gsl-flap"><span>G</span></span></span>
+<!-- END app/views/shared/_mark.html.erb -->
+      <span class="sr-only">Grindin Station</span>
+</a>
+    <div id="topbar-panel" class="topbar-panel" data-menu-target="panel" data-open="false">
+      <div class="topbar-drawer-head">
+        <a class="topbar-drawer-logo" href="/"><!-- BEGIN app/views/shared/_logo.html.erb
+-->
+<span class="gsl gsl-full" role="img" aria-label="Grindin Station" style="font-size: 17px">
+  <span class="gsl-flaps" aria-hidden="true"><span class="gsl-flap"><span>G</span></span><span class="gsl-flap"><span>R</span></span><span class="gsl-flap"><span>I</span></span><span class="gsl-flap"><span>N</span></span><span class="gsl-flap"><span>D</span></span><span class="gsl-flap"><span>I</span></span><span class="gsl-flap"><span>N</span></span></span>
+  <span class="gsl-station" aria-hidden="true"><span>S</span><span>T</span><span>A</span><span>T</span><span>I</span><svg class="gsl-gear" viewBox="0 0 100 100" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M42.1 11.8L42.0 1.7L58.0 1.7L57.9 11.8A39 39 0 0 1 71.4 17.4L78.6 10.2L89.8 21.4L82.6 28.6A39 39 0 0 1 88.2 42.1L98.3 42.0L98.3 58.0L88.2 57.9A39 39 0 0 1 82.6 71.4L89.8 78.6L78.6 89.8L71.4 82.6A39 39 0 0 1 57.9 88.2L58.0 98.3L42.0 98.3L42.1 88.2A39 39 0 0 1 28.6 82.6L21.4 89.8L10.2 78.6L17.4 71.4A39 39 0 0 1 11.8 57.9L1.7 58.0L1.7 42.0L11.8 42.1A39 39 0 0 1 17.4 28.6L10.2 21.4L21.4 10.2L28.6 17.4A39 39 0 0 1 42.1 11.8ZM50 22A28 28 0 1 0 50.01 22Z"/></svg><span>N</span></span>
+</span>
+<!-- END app/views/shared/_logo.html.erb --></a>
+        <button type="button" class="topbar-close" data-action="menu#close">
+          <span class="sr-only">Close menu</span>
+          <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] w-[18px] h-[18px]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-double-left" /></svg>
+        </button>
+      </div>
+      <nav class="topbar-links" aria-label="Grindin Station">
+          <a href="/"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em] topbar-link-icon w-5 h-5 md:hidden" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#house" /></svg><span>Home</span></a>
+          <a href="/events"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em] topbar-link-icon w-5 h-5 md:hidden" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#calendar-dots" /></svg><span>Events</span></a>
+          <a href="/circuits"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em] topbar-link-icon w-5 h-5 md:hidden" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#tree-structure" /></svg><span>Circuits</span></a>
+          <a class="on" aria-current="page" href="/organizers"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em] topbar-link-icon w-5 h-5 md:hidden" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#users-three" /></svg><span>Organizers</span></a>
+          <a href="/feed"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em] topbar-link-icon w-5 h-5 md:hidden" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#newspaper" /></svg><span>Social feed</span></a>
+      </nav>
+      <span class="topbar-sp"></span>
+      <span class="lang" title="Language" data-lang-switch>
+        <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] topbar-lang-icon w-5 h-5 md:hidden" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#translate" /></svg>
+          <form class="contents" method="post" action="/locale"><button class="on" lang="en" data-locale="en" aria-pressed="true" type="submit">EN</button><input type="hidden" name="authenticity_token" value="aDYbQtLkWdhPr_LH4pouMYTxVr-sGHFH8qlT9kCtQelJxrc4uHhRXM_C0uyFcoHoZMSjBQDZURGesZL56dw3VA" autocomplete="off" /><input type="hidden" name="locale" value="en" autocomplete="off" /></form>
+          <form class="contents" method="post" action="/locale"><button lang="pt" data-locale="pt" aria-pressed="false" type="submit">PT</button><input type="hidden" name="authenticity_token" value="tAAFrcHts1HDayz3WhiqRa6fxg7h7YQ0BzefsawQ0jKV8KnXq3G71UMGDNw98AWcTqoztE0spGJrL16-BWGkjw" autocomplete="off" /><input type="hidden" name="locale" value="pt" autocomplete="off" /></form>
+          <form class="contents" method="post" action="/locale"><button lang="es" data-locale="es" aria-pressed="false" type="submit">ES</button><input type="hidden" name="authenticity_token" value="APPD64J782vWcT9XRi56EHbtvhPOdJFoqZ_Zr_CAP8shA2-R6Of771YcH3whxtXJlthLqWK1sT7FhxigWfFJdg" autocomplete="off" /><input type="hidden" name="locale" value="es" autocomplete="off" /></form>
+      </span>
+    </div>
+    <div class="topbar-shade" data-action="click->menu#close" aria-hidden="true"></div>
+
+    <div class="topbar-end">
+        
+          <a data-turbo-frame="modal" data-topbar-sign-up="true" class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-8 px-3 text-[12px] btn-primary" href="/registrations/new">Sign up</a>
+    </div>
+  </div>
+</header>
+<!-- END app/views/shared/_topbar.html.erb -->
+    <div class="flex flex-1 pt-4 overflow-hidden">
+      <div
+        class="
+          relative flex w-full max-w-screen-2xl flex-col mx-auto overflow-y-auto
+        "
+      >
+<main class="flex-1">          <div
+            class="
+              grid grid-cols-1 gap-4 px-4 mb-4 md:grid-cols-2 lg:grid-cols-3
+              xl:grid-cols-4
+            "
+          >
+
+            <!-- BEGIN app/views/organizers/show.html.erb
+-->
+
+
+
+
+<section class="card col-span-full circuit-hero hero-relief circuit-hero-banner" data-organizer-header
+         style="background-image: url('/assets/landing/c1-7e2d9e95.jpg')" data-organizer-banner>
+  <div class="org-ph-banner" aria-hidden="true" style="background-image: url('/assets/landing/c10-1b227c80.jpg')"></div>
+  <div class="circuit-hero-in">
+    <div class="org-ph-row flex flex-wrap items-end gap-x-4 gap-y-3">
+        <img alt="" width="64" height="64" class="org-ph-avatar size-16 shrink-0 rounded-full object-cover border border-line" data-organizer-logo="true" src="/assets/landing/c11-7576465f.jpg" />
+      <div class="min-w-0 flex-1">
+        <p class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">Organizer</p>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+          <h1 class="font-display text-2xl font-semibold break-words sm:truncate sm:text-3xl min-w-0">Northgate Gaming</h1>
+            <a class="shrink-0 rounded-full px-3 py-1 text-xs text-muted hover:text-ink shadow-[0_0_14px_rgba(255,255,255,0.10)] hover:shadow-[0_0_16px_rgba(255,255,255,0.18)] transition-[color,box-shadow]" data-organizer-player="true" href="/p/demo-organizer">@demo-organizer</a>
+        </div>
+        <p class="text-[13px] text-muted" data-organizer-count>
+          <span data-organizer-location><svg class="inline-block size-[1em] shrink-0 align-[-0.125em] me-1" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#map-pin" /></svg>Lisboa, Portugal</span><span class="org-count-off"> · </span>
+          <span class="org-count-off">27 events</span>
+        </p>
+      </div>
+      <dl class="org-stats" data-organizer-stats>
+          <div data-stat="events"><dd>27</dd><dt>Events</dt></div>
+          <div data-stat="followers"><dd>0</dd><dt>Followers</dt></div>
+          <div data-stat="circuits"><dd>6</dd><dt>Circuits</dt></div>
+      </dl>
+      <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto" data-organizer-actions>
+        <!-- BEGIN app/views/shared/_follow_button.html.erb
+-->
+<div class="flex flex-col items-end gap-1">
+  <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" data-follow="sign_in" href="/session/new">Follow</a>
+
+
+</div>
+<!-- END app/views/shared/_follow_button.html.erb -->
+      </div>
+    </div>
+      <p class="org-desc mt-3 max-w-2xl text-[13.5px] text-ink/85" data-organizer-description><span>Organizamos cEDH em Lisboa desde 2022: ligas mensais, o P9Q e as etapas do ECL.
+<br />Juízes certificados em todos os eventos. Fala connosco no Discord.</span></p>
+      <div class="mt-3 flex flex-wrap gap-2" data-organizer-links>
+          
+<a target="_blank" rel="noopener nofollow" title="Website" aria-label="Website" class="inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface-raised text-[17px] text-muted transition-colors hover:border-line-strong hover:text-ink" data-organizer-link="website" href="https://cedhpt.com">            <svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#globe" /></svg>
+</a>          
+<a target="_blank" rel="noopener nofollow" title="Instagram" aria-label="Instagram" class="inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface-raised text-[17px] text-muted transition-colors hover:border-line-strong hover:text-ink" data-organizer-link="instagram" href="https://instagram.com/cedhpt">            <svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#instagram" /></svg>
+</a>          
+<a target="_blank" rel="noopener nofollow" title="Discord" aria-label="Discord" class="inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface-raised text-[17px] text-muted transition-colors hover:border-line-strong hover:text-ink" data-organizer-link="discord" href="https://discord.gg/example">            <svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#discord" /></svg>
+</a>          
+<a target="_blank" rel="noopener nofollow" title="YouTube" aria-label="YouTube" class="inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface-raised text-[17px] text-muted transition-colors hover:border-line-strong hover:text-ink" data-organizer-link="youtube" href="https://youtube.com/@cedhpt">            <svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#youtube" /></svg>
+</a>          
+<a target="_blank" rel="noopener nofollow" title="Twitch" aria-label="Twitch" class="inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface-raised text-[17px] text-muted transition-colors hover:border-line-strong hover:text-ink" data-organizer-link="twitch" href="https://twitch.tv/cedhpt">            <svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#twitch" /></svg>
+</a>          
+<a target="_blank" rel="noopener nofollow" title="X" aria-label="X" class="inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface-raised text-[17px] text-muted transition-colors hover:border-line-strong hover:text-ink" data-organizer-link="x" href="https://x.com/cedhpt">            <svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#x-logo" /></svg>
+</a>      </div>
+  </div>
+</section>
+
+  <section class="col-span-full" data-organizer-circuits>
+    <h2 class="mb-3 font-display text-[17px] font-semibold text-ink">Circuits</h2>
+    <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+        <!-- BEGIN app/views/circuits/_card.html.erb
+-->
+<a class="circuit-card" data-circuit="a3def856-b9ba-4965-b5de-8c7ca4571e67" href="/circuits/a3def856-b9ba-4965-b5de-8c7ca4571e67">  <div class="cc-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c17-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c18-97e5f9b7.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c19-f47cde02.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c20-c2895c9c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c21-bd50dbdb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c22-ca9f95b4.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c23-4f643982.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c24-0a3948cb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c25-12ae57df.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c26-af5ffaf1.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c27-88ee998c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c28-de59e18d.jpg" /></div><div class="lp-evr-flaps" style="--n: 12"><div class="line"><i>A</i><i>L</i><i>G</i><i>A</i><i>R</i><i>V</i><i>E</i><i class="sp"></i><i>O</i><i>P</i><i>E</i><i>N</i></div><div class="line"><i>S</i><i>E</i><i>R</i><i>I</i><i>E</i><i>S</i></div></div></div>
+    <span class="cc-feat" data-circuit-featured>Featured</span>
+  </div>
+  <div class="cc-hd">
+    <h2 class="cc-name" title="Algarve Open Series">Algarve Open Series</h2>
+    <p class="cc-org">Organized by Northgate Gaming</p>
+  </div>
+  <div class="cc-band">
+    <div data-circuit-events><b>0</b><span>Events</span></div>
+    <div data-card-players><b>0</b><span>Players</span></div>
+    <div data-card-season><b>–</b><span>Season</span></div>
+  </div>
+</a><!-- END app/views/circuits/_card.html.erb -->
+        <!-- BEGIN app/views/circuits/_card.html.erb
+-->
+<a class="circuit-card" data-circuit="8fb96cf2-0e22-4b09-b689-08a153c6a4c5" data-circuit-banner="true" href="/circuits/8fb96cf2-0e22-4b09-b689-08a153c6a4c5">  <div class="cc-cov">
+    <div class="cc-ban" style="background-image: url('/assets/landing/c12-ca95901f.jpg')"></div>
+    <span class="cc-feat" data-circuit-featured>Featured</span>
+  </div>
+  <div class="cc-hd">
+    <h2 class="cc-name" title="Centro Cup 2026">Centro Cup 2026</h2>
+    <p class="cc-org">Organized by Northgate Gaming</p>
+  </div>
+  <div class="cc-band">
+    <div data-circuit-events><b>10</b><span>Events</span></div>
+    <div data-card-players><b>89</b><span>Players</span></div>
+    <div data-card-season><b>2027</b><span>Season</span></div>
+  </div>
+</a><!-- END app/views/circuits/_card.html.erb -->
+        <!-- BEGIN app/views/circuits/_card.html.erb
+-->
+<a class="circuit-card" data-circuit="eccf9a45-f0d1-43af-addc-d7491b689f15" href="/circuits/eccf9a45-f0d1-43af-addc-d7491b689f15">  <div class="cc-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c44-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c45-8dc27b39.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c46-87c486b8.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c47-4d62b61d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c48-c43ea8e9.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c1-7e2d9e95.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c2-4f643982.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c3-fe147fc0.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c4-562ab635.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c5-638cce57.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c6-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c7-9760b903.jpg" /></div><div class="lp-evr-flaps" style="--n: 12"><div class="line"><i>C</i><i>O</i><i>A</i><i>S</i><i>T</i><i>A</i><i>L</i></div><div class="line"><i>C</i><i>I</i><i>R</i><i>C</i><i>U</i><i>I</i><i>T</i><i class="sp"></i><i>2</i><i>0</i><i>2</i><i>6</i></div></div></div>
+    <span class="cc-feat" data-circuit-featured>Featured</span>
+  </div>
+  <div class="cc-hd">
+    <h2 class="cc-name" title="Coastal Circuit 2026">Coastal Circuit 2026</h2>
+    <p class="cc-org">Organized by Northgate Gaming</p>
+  </div>
+  <div class="cc-band">
+    <div data-circuit-events><b>2</b><span>Events</span></div>
+    <div data-card-players><b>64</b><span>Players</span></div>
+    <div data-card-season><b>2027</b><span>Season</span></div>
+  </div>
+</a><!-- END app/views/circuits/_card.html.erb -->
+        <!-- BEGIN app/views/circuits/_card.html.erb
+-->
+<a class="circuit-card" data-circuit="38459dec-d949-439c-a5ae-b4e72d8e00a9" data-circuit-banner="true" href="/circuits/38459dec-d949-439c-a5ae-b4e72d8e00a9">  <div class="cc-cov">
+    <div class="cc-ban" style="background-image: url('/assets/landing/c13-c5175b59.jpg')"></div>
+    <span class="cc-feat" data-circuit-featured>Featured</span>
+  </div>
+  <div class="cc-hd">
+    <h2 class="cc-name" title="ECL 2026">ECL 2026</h2>
+    <p class="cc-org">Organized by Northgate Gaming</p>
+  </div>
+  <div class="cc-band">
+    <div data-circuit-events><b>11</b><span>Events</span></div>
+    <div data-card-players><b>51</b><span>Players</span></div>
+    <div data-card-season><b>2027</b><span>Season</span></div>
+  </div>
+</a><!-- END app/views/circuits/_card.html.erb -->
+        <!-- BEGIN app/views/circuits/_card.html.erb
+-->
+<a class="circuit-card" data-circuit="bbd8709a-fa8c-448d-9b49-8cf52313cd6c" href="/circuits/bbd8709a-fa8c-448d-9b49-8cf52313cd6c">  <div class="cc-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c6-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c7-9760b903.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c8-08df6299.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c9-6802bb46.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c10-1b227c80.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c11-7576465f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c12-ca95901f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c13-c5175b59.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c14-78c569a2.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c15-f49e3eaa.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c16-fd31e1d8.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c17-f41eb46f.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>L</i><i>I</i><i>S</i><i>B</i><i>O</i><i>A</i></div><div class="line"><i>L</i><i>E</i><i>A</i><i>G</i><i>U</i><i>E</i><i class="sp"></i><i>2</i><i>0</i><i>2</i><i>6</i></div></div></div>
+    <span class="cc-feat" data-circuit-featured>Featured</span>
+  </div>
+  <div class="cc-hd">
+    <h2 class="cc-name" title="Lisboa League 2026">Lisboa League 2026</h2>
+    <p class="cc-org">Organized by Northgate Gaming</p>
+  </div>
+  <div class="cc-band">
+    <div data-circuit-events><b>0</b><span>Events</span></div>
+    <div data-card-players><b>0</b><span>Players</span></div>
+    <div data-card-season><b>–</b><span>Season</span></div>
+  </div>
+</a><!-- END app/views/circuits/_card.html.erb -->
+        <!-- BEGIN app/views/circuits/_card.html.erb
+-->
+<a class="circuit-card" data-circuit="b23fce51-e252-4cc7-a3ae-aec6717a342e" href="/circuits/b23fce51-e252-4cc7-a3ae-aec6717a342e">  <div class="cc-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c19-f47cde02.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c20-c2895c9c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c21-bd50dbdb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c22-ca9f95b4.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c23-4f643982.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c24-0a3948cb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c25-12ae57df.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c26-af5ffaf1.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c27-88ee998c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c28-de59e18d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c29-cc700a31.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c30-11b4f34b.jpg" /></div><div class="lp-evr-flaps" style="--n: 12"><div class="line"><i>N</i><i>O</i><i>R</i><i>T</i><i>E</i><i class="sp"></i><i>S</i><i>E</i><i>R</i><i>I</i><i>E</i><i>S</i></div><div class="line"><i>2</i><i>0</i><i>2</i><i>6</i></div></div></div>
+    <span class="cc-feat" data-circuit-featured>Featured</span>
+  </div>
+  <div class="cc-hd">
+    <h2 class="cc-name" title="Norte Series 2026">Norte Series 2026</h2>
+    <p class="cc-org">Organized by Northgate Gaming</p>
+  </div>
+  <div class="cc-band">
+    <div data-circuit-events><b>0</b><span>Events</span></div>
+    <div data-card-players><b>0</b><span>Players</span></div>
+    <div data-card-season><b>–</b><span>Season</span></div>
+  </div>
+</a><!-- END app/views/circuits/_card.html.erb -->
+    </div>
+  </section>
+
+<div class="col-span-full mt-2 space-y-8">
+  <!-- BEGIN app/views/shared/_ticket_grid.html.erb
+-->
+
+  <section class="col-span-full" data-ticket-grid
+           >
+      <h2 class="mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink">
+        Upcoming events
+      </h2>
+        <div class="org-ev-list" data-event-phone-list>
+<a class="org-ev-row" data-event-phone-row="liga-centro---outono-2026" href="/leagues/a04c541a-1d25-4ac5-873a-6da3f8d50880">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c28-de59e18d.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Midland League · Autumn 2026</b>
+                <i>10 Nov 2026 · Leiria · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row" data-event-phone-row="ecl-2026-stage-7-porto" href="/t/ecl-2026-stage-7-porto">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c14-78c569a2.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>ECL Stage 7 · Porto</b>
+                <i>Date to be announced · Porto · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row" data-event-phone-row="braga-cup" href="/t/braga-cup">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c11-7576465f.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Braga Legacy Open</b>
+                <i>14 Dec 2026 · Braga · Legacy · Bo3</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row" data-event-phone-row="ecl-2026-final" href="/t/ecl-2026-final">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c23-4f643982.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>ECL Final 2026</b>
+                <i>19 Dec 2026 · Porto · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row" data-event-phone-row="porto-open-ii" href="/t/porto-open-ii">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c1-7e2d9e95.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Porto Open II</b>
+                <i>20 Dec 2026 · Porto · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row" data-event-phone-row="liga-centro---inverno-2027" href="/leagues/5486c374-7d73-4063-9330-9d7c5f387f24">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c15-f49e3eaa.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Midland League · Winter 2027</b>
+                <i>22 Dec 2026 · Coimbra · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row" data-event-phone-row="coimbra-winter-open" href="/t/coimbra-winter-open">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c10-1b227c80.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Coimbra Winter Open</b>
+                <i>03 Jan 2027 · Lisboa · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row" data-event-phone-row="faro-cedh-day" href="/t/faro-cedh-day">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c11-7576465f.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Faro cEDH Day</b>
+                <i>07 Jan 2027 · Porto · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row" data-event-phone-row="madrid-mana-invitational" href="/t/madrid-mana-invitational">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c33-8efeb40b.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Madrid Mana Invitational</b>
+                <i>11 Jan 2027 · Braga · Legacy · Bo3</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row" data-event-phone-row="aveiro-pods-night" href="/t/aveiro-pods-night">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c3-fe147fc0.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Aveiro Pods Night</b>
+                <i>15 Jan 2027 · Lisboa · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row" data-event-phone-row="lisboa-new-year-cup" href="/t/lisboa-new-year-cup">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c22-ca9f95b4.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>National Commander Championship 2027</b>
+                <i>19 Jan 2027 · Porto · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row" data-event-phone-row="braga-cup-2027" href="/t/braga-cup-2027">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c12-ca95901f.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Braga Cup 2027</b>
+                <i>23 Jan 2027 · Lisboa · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a>        </div>
+      <div class="lp-evl lp-evl-dense org-ev-grid">
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="liga-centro---outono-2026">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c28-de59e18d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c29-cc700a31.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c30-11b4f34b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c31-a25c2a93.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c32-f65f766f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c33-8efeb40b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c34-986b3b79.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c35-5ebc12d9.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c36-91d4b369.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c37-598115ea.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c38-de3e215d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c39-f62eb677.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>M</i><i>I</i><i>D</i><i>L</i><i>A</i><i>N</i><i>D</i></div><div class="line"><i>L</i><i>E</i><i>A</i><i>G</i><i>U</i><i>E</i><i class="sp"></i><i>·</i></div><div class="line"><i>A</i><i>U</i><i>T</i><i>U</i><i>M</i><i>N</i><i class="sp"></i><i>2</i><i>0</i><i>2</i><i>6</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/leagues/a04c541a-1d25-4ac5-873a-6da3f8d50880" data-share-title-value="Midland League · Autumn 2026" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>10</b>
+        <span>Nov · Tue</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/leagues/a04c541a-1d25-4ac5-873a-6da3f8d50880">Midland League · Autumn 2026</a></h3>
+    <p class="lp-evr-m">Leiria · Commander / cEDH · Top 16 · <span class="whitespace-nowrap">Free entry</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c13-c5175b59.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="play">Playing</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>28</b>registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/leagues/a04c541a-1d25-4ac5-873a-6da3f8d50880">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="ecl-2026-stage-7-porto">  <div class="lp-evr-cov">
+    <div class="lp-evr-ban" style="background-image: url(&#39;/assets/landing/c14-78c569a2.jpg)" aria-hidden="true"></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/ecl-2026-stage-7-porto" data-share-title-value="ECL Stage 7 · Porto" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b data-date-tba>TBA</b>
+        <span>Date to be announced</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/ecl-2026-stage-7-porto">ECL Stage 7 · Porto</a></h3>
+    <p class="lp-evr-m">Porto · Commander / cEDH · 4 Swiss rounds · Top 16 · <span class="whitespace-nowrap">15,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c1-7e2d9e95.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>43</b>of 48 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/ecl-2026-stage-7-porto">View event</a>
+        <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-light" data-register="true" href="/t/ecl-2026-stage-7-porto">Register</a>
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="braga-cup" data-sold-out="true">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c11-7576465f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c12-ca95901f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c13-c5175b59.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c14-78c569a2.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c15-f49e3eaa.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c16-fd31e1d8.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c17-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c18-97e5f9b7.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c19-f47cde02.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c20-c2895c9c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c21-bd50dbdb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c22-ca9f95b4.jpg" /></div><div class="lp-evr-flaps" style="--n: 12"><div class="line"><i>B</i><i>R</i><i>A</i><i>G</i><i>A</i><i class="sp"></i><i>L</i><i>E</i><i>G</i><i>A</i><i>C</i><i>Y</i></div><div class="line"><i>O</i><i>P</i><i>E</i><i>N</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/braga-cup" data-share-title-value="Braga Legacy Open" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>14</b>
+        <span>Dec · Mon</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/braga-cup">Braga Legacy Open</a></h3>
+    <p class="lp-evr-m">Braga · Legacy · Bo3 · 4 Swiss rounds · Top 4 · <span class="whitespace-nowrap">Free entry</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c10-1b227c80.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="sold_out" data-tone="sold">Sold out</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>8</b>of 8 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/braga-cup">View event</a>
+        <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-light" data-register="true" data-waitlist="true" href="/t/braga-cup">Join waiting list</a>
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="ecl-2026-final">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c23-4f643982.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c24-0a3948cb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c25-12ae57df.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c26-af5ffaf1.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c27-88ee998c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c28-de59e18d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c29-cc700a31.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c30-11b4f34b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c31-a25c2a93.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c32-f65f766f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c33-8efeb40b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c34-986b3b79.jpg" /></div><div class="lp-evr-flaps" style="--n: 9"><div class="line"><i>E</i><i>C</i><i>L</i><i class="sp"></i><i>F</i><i>I</i><i>N</i><i>A</i><i>L</i></div><div class="line"><i>2</i><i>0</i><i>2</i><i>6</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/ecl-2026-final" data-share-title-value="ECL Final 2026" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>19</b>
+        <span>Dec · Sat</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/ecl-2026-final">ECL Final 2026</a></h3>
+    <p class="lp-evr-m">Porto · Commander / cEDH · 4 Swiss rounds · Top 4 · <span class="whitespace-nowrap">15,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c11-7576465f.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="registration_closed">Registration closed</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>9</b>of 16 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/ecl-2026-final">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="porto-open-ii">  <div class="lp-evr-cov">
+    <div class="lp-evr-ban" style="background-image: url(&#39;/assets/landing/c12-ca95901f.jpg)" aria-hidden="true"></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/porto-open-ii" data-share-title-value="Porto Open II" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>20</b>
+        <span>Dec · Sun</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/porto-open-ii">Porto Open II</a></h3>
+    <p class="lp-evr-m">Porto · Commander / cEDH · 6 Swiss rounds · Top 16 · <span class="whitespace-nowrap">15,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c13-c5175b59.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>1</b>of 64 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/porto-open-ii">View event</a>
+        <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-light" data-register="true" href="/t/porto-open-ii">Register</a>
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="liga-centro---inverno-2027">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c15-f49e3eaa.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c16-fd31e1d8.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c17-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c18-97e5f9b7.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c19-f47cde02.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c20-c2895c9c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c21-bd50dbdb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c22-ca9f95b4.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c23-4f643982.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c24-0a3948cb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c25-12ae57df.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c26-af5ffaf1.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>M</i><i>I</i><i>D</i><i>L</i><i>A</i><i>N</i><i>D</i></div><div class="line"><i>L</i><i>E</i><i>A</i><i>G</i><i>U</i><i>E</i><i class="sp"></i><i>·</i></div><div class="line"><i>W</i><i>I</i><i>N</i><i>T</i><i>E</i><i>R</i><i class="sp"></i><i>2</i><i>0</i><i>2</i><i>7</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/leagues/5486c374-7d73-4063-9330-9d7c5f387f24" data-share-title-value="Midland League · Winter 2027" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>22</b>
+        <span>Dec · Tue</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/leagues/5486c374-7d73-4063-9330-9d7c5f387f24">Midland League · Winter 2027</a></h3>
+    <p class="lp-evr-m">Coimbra · Commander / cEDH · Top 16 · <span class="whitespace-nowrap">Free entry</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c14-78c569a2.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>12</b>registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/leagues/5486c374-7d73-4063-9330-9d7c5f387f24">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="coimbra-winter-open">  <div class="lp-evr-cov">
+    <div class="lp-evr-ban" style="background-image: url(&#39;/assets/landing/c1-7e2d9e95.jpg)" aria-hidden="true"></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/coimbra-winter-open" data-share-title-value="Coimbra Winter Open" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>03</b>
+        <span>Jan · Sun</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/coimbra-winter-open">Coimbra Winter Open</a></h3>
+    <p class="lp-evr-m">Lisboa · Commander / cEDH · 5 Swiss rounds · Top 10 · <span class="whitespace-nowrap">10,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c10-1b227c80.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>0</b>of 48 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/coimbra-winter-open">View event</a>
+        <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-light" data-register="true" href="/t/coimbra-winter-open">Register</a>
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="faro-cedh-day">  <div class="lp-evr-cov">
+    <div class="lp-evr-ban" style="background-image: url(&#39;/assets/landing/c11-7576465f.jpg)" aria-hidden="true"></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/faro-cedh-day" data-share-title-value="Faro cEDH Day" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>07</b>
+        <span>Jan · Thu</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/faro-cedh-day">Faro cEDH Day</a></h3>
+    <p class="lp-evr-m">Porto · Commander / cEDH · 6 Swiss rounds · Top 16 · <span class="whitespace-nowrap">15,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c12-ca95901f.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>0</b>of 64 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/faro-cedh-day">View event</a>
+        <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-light" data-register="true" href="/t/faro-cedh-day">Register</a>
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="madrid-mana-invitational">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c33-8efeb40b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c34-986b3b79.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c35-5ebc12d9.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c36-91d4b369.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c37-598115ea.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c38-de3e215d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c39-f62eb677.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c40-0598aed1.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c41-0160960a.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c42-ad423b05.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c43-c7dbfbd5.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c44-f41eb46f.jpg" /></div><div class="lp-evr-flaps" style="--n: 12"><div class="line"><i>M</i><i>A</i><i>D</i><i>R</i><i>I</i><i>D</i><i class="sp"></i><i>M</i><i>A</i><i>N</i><i>A</i></div><div class="line"><i>I</i><i>N</i><i>V</i><i>I</i><i>T</i><i>A</i><i>T</i><i>I</i><i>O</i><i>N</i><i>A</i><i>L</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/madrid-mana-invitational" data-share-title-value="Madrid Mana Invitational" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>11</b>
+        <span>Jan · Mon</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/madrid-mana-invitational">Madrid Mana Invitational</a></h3>
+    <p class="lp-evr-m">Braga · Legacy · Bo3 · 4 Swiss rounds · Top 4 · <span class="whitespace-nowrap">Free entry</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c13-c5175b59.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>0</b>of 8 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/madrid-mana-invitational">View event</a>
+        <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-light" data-register="true" href="/t/madrid-mana-invitational">Register</a>
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="aveiro-pods-night">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c3-fe147fc0.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c4-562ab635.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c5-638cce57.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c6-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c7-9760b903.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c8-08df6299.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c9-6802bb46.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c10-1b227c80.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c11-7576465f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c12-ca95901f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c13-c5175b59.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c14-78c569a2.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>A</i><i>V</i><i>E</i><i>I</i><i>R</i><i>O</i><i class="sp"></i><i>P</i><i>O</i><i>D</i><i>S</i></div><div class="line"><i>N</i><i>I</i><i>G</i><i>H</i><i>T</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/aveiro-pods-night" data-share-title-value="Aveiro Pods Night" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>15</b>
+        <span>Jan · Fri</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/aveiro-pods-night">Aveiro Pods Night</a></h3>
+    <p class="lp-evr-m">Lisboa · Commander / cEDH · 6 Swiss rounds · Top 16 · <span class="whitespace-nowrap">Free entry</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c14-78c569a2.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>0</b>registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/aveiro-pods-night">View event</a>
+        <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-light" data-register="true" href="/t/aveiro-pods-night">Register</a>
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="lisboa-new-year-cup">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c22-ca9f95b4.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c23-4f643982.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c24-0a3948cb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c25-12ae57df.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c26-af5ffaf1.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c27-88ee998c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c28-de59e18d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c29-cc700a31.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c30-11b4f34b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c31-a25c2a93.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c32-f65f766f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c33-8efeb40b.jpg" /></div><div class="lp-evr-flaps" style="--n: 12"><div class="line"><i>N</i><i>A</i><i>T</i><i>I</i><i>O</i><i>N</i><i>A</i><i>L</i></div><div class="line"><i>C</i><i>O</i><i>M</i><i>M</i><i>A</i><i>N</i><i>D</i><i>E</i><i>R</i></div><div class="line"><i>C</i><i>H</i><i>A</i><i>M</i><i>P</i><i>I</i><i>O</i><i>N</i><i>S</i><i>H</i><i>I</i><i>…</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/lisboa-new-year-cup" data-share-title-value="National Commander Championship 2027" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>19</b>
+        <span>Jan · Tue</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/lisboa-new-year-cup">National Commander Championship 2027</a></h3>
+    <p class="lp-evr-m">Porto · Commander / cEDH · 4 Swiss rounds · Top 16 · <span class="whitespace-nowrap">15,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c1-7e2d9e95.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>0</b>of 48 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/lisboa-new-year-cup">View event</a>
+        <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-light" data-register="true" href="/t/lisboa-new-year-cup">Register</a>
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="braga-cup-2027">  <div class="lp-evr-cov">
+    <div class="lp-evr-ban" style="background-image: url(&#39;/assets/landing/c10-1b227c80.jpg)" aria-hidden="true"></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/braga-cup-2027" data-share-title-value="Braga Cup 2027" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>23</b>
+        <span>Jan · Sat</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/braga-cup-2027">Braga Cup 2027</a></h3>
+    <p class="lp-evr-m">Lisboa · Commander / cEDH · 5 Swiss rounds · Top 10 · <span class="whitespace-nowrap">10,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c11-7576465f.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>0</b>of 48 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/braga-cup-2027">View event</a>
+        <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-light" data-register="true" href="/t/braga-cup-2027">Register</a>
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+      </div>
+  </section>
+<!-- END app/views/shared/_ticket_grid.html.erb -->
+  <!-- BEGIN app/views/shared/_ticket_grid.html.erb
+-->
+
+  <section class="col-span-full" data-ticket-grid
+           >
+      <h2 class="mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink">
+        Past events
+      </h2>
+        <div class="org-ev-list" data-event-phone-list>
+<a class="org-ev-row org-ev-past" data-event-phone-row="ecl-2026-stage-4-madrid" href="/t/ecl-2026-stage-4-madrid">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c25-12ae57df.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>ECL Stage 4 · Madrid</b>
+                <i>12 Dec 2026 · Madrid · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="advanced-swiss--demo-local-" href="/t/advanced-swiss--demo-local-">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c22-ca9f95b4.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Advanced Swiss (demo local)</b>
+                <i>06 Dec 2026 · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="lisbon-monthly" href="/t/lisbon-monthly">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c12-ca95901f.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Lisbon Monthly</b>
+                <i>06 Dec 2026 · Lisboa · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="torneio-demo---20-jogadores" href="/t/torneio-demo---20-jogadores">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c40-0598aed1.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Stonehaven Open</b>
+                <i>05 Dec 2026 · Porto · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="demo-big" href="/t/demo-big">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c13-c5175b59.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Northgate Grand Open</b>
+                <i>04 Nov 2026 · Lisboa · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="demo-cup" href="/t/demo-cup">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c24-0a3948cb.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Riverside Cup</b>
+                <i>04 Nov 2026 · Porto · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="demo-open" href="/t/demo-open">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c47-4d62b61d.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Harbor Lights Open</b>
+                <i>03 Nov 2026 · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="autumn-open-2026" href="/t/autumn-open-2026">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c32-f65f766f.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Autumn Open 2026</b>
+                <i>18 Oct 2026 · Portugal · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="ecl-2026-stage-6-lisboa" href="/t/ecl-2026-stage-6-lisboa">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c15-f49e3eaa.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>ECL Stage 6 · Lisboa</b>
+                <i>26 Sep 2026 · Lisboa · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="liga-de-lisboa-2026" href="/leagues/506159d8-2acc-41d8-af75-2852619816fd">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c39-f62eb677.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Capital League 2026</b>
+                <i>01 Aug 2026 · Lisboa · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="ecl-2026-stage-5-coimbra" href="/t/ecl-2026-stage-5-coimbra">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c8-08df6299.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>ECL Stage 5 · Coimbra</b>
+                <i>20 Jun 2026 · Coimbra · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="ecl-2026-stage-3-braga" href="/t/ecl-2026-stage-3-braga">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c40-0598aed1.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>ECL Stage 3 · Braga</b>
+                <i>28 Mar 2026 · Braga · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="ecl-2026-stage-2-porto" href="/t/ecl-2026-stage-2-porto">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c48-c43ea8e9.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>ECL Stage 2 · Porto</b>
+                <i>21 Feb 2026 · Porto · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="ecl-2026-stage-1-lisboa" href="/t/ecl-2026-stage-1-lisboa">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c24-0a3948cb.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>ECL Stage 1 · Lisboa</b>
+                <i>17 Jan 2026 · Lisboa · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a><a class="org-ev-row org-ev-past" data-event-phone-row="porto-open-2025" href="/t/porto-open-2025">              <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('/assets/landing/c15-f49e3eaa.jpg')"></span>
+              <span class="org-ev-text">
+                <b data-row-name>Porto Open 2025</b>
+                <i>11 Oct 2025 · Portugal · Commander / cEDH</i>
+              </span>
+              <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] org-ev-go" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-right" /></svg>
+</a>        </div>
+      <div class="lp-evl lp-evl-dense org-ev-grid">
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="ecl-2026-stage-4-madrid">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c25-12ae57df.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c26-af5ffaf1.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c27-88ee998c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c28-de59e18d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c29-cc700a31.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c30-11b4f34b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c31-a25c2a93.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c32-f65f766f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c33-8efeb40b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c34-986b3b79.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c35-5ebc12d9.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c36-91d4b369.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>E</i><i>C</i><i>L</i><i class="sp"></i><i>S</i><i>T</i><i>A</i><i>G</i><i>E</i><i class="sp"></i><i>4</i></div><div class="line"><i>·</i><i class="sp"></i><i>M</i><i>A</i><i>D</i><i>R</i><i>I</i><i>D</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/ecl-2026-stage-4-madrid" data-share-title-value="ECL Stage 4 · Madrid" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>12</b>
+        <span>Dec · Sat</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/ecl-2026-stage-4-madrid">ECL Stage 4 · Madrid</a></h3>
+    <p class="lp-evr-m">Madrid · Commander / cEDH · 4 Swiss rounds · Top 16 · <span class="whitespace-nowrap">15,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c14-78c569a2.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="finished">Finished</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>36</b>of 36 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/ecl-2026-stage-4-madrid">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="advanced-swiss--demo-local-">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c22-ca9f95b4.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c23-4f643982.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c24-0a3948cb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c25-12ae57df.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c26-af5ffaf1.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c27-88ee998c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c28-de59e18d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c29-cc700a31.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c30-11b4f34b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c31-a25c2a93.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c32-f65f766f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c33-8efeb40b.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>A</i><i>D</i><i>V</i><i>A</i><i>N</i><i>C</i><i>E</i><i>D</i></div><div class="line"><i>S</i><i>W</i><i>I</i><i>S</i><i>S</i><i class="sp"></i><i>(</i><i>D</i><i>E</i><i>M</i><i>O</i></div><div class="line"><i>L</i><i>O</i><i>C</i><i>A</i><i>L</i><i>)</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/advanced-swiss--demo-local-" data-share-title-value="Advanced Swiss (demo local)" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>06</b>
+        <span>Dec · Sun</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/advanced-swiss--demo-local-">Advanced Swiss (demo local)</a></h3>
+    <p class="lp-evr-m">Commander / cEDH · 3 Swiss rounds · Top 4 · <span class="whitespace-nowrap">Free entry</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c1-7e2d9e95.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="swiss">Swiss round 2</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>16</b>registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/advanced-swiss--demo-local-">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="lisbon-monthly">  <div class="lp-evr-cov">
+    <div class="lp-evr-ban" style="background-image: url(&#39;/assets/landing/c10-1b227c80.jpg)" aria-hidden="true"></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/lisbon-monthly" data-share-title-value="Lisbon Monthly" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>06</b>
+        <span>Dec · Sun</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/lisbon-monthly">Lisbon Monthly</a></h3>
+    <p class="lp-evr-m">Lisboa · Commander / cEDH · 5 Swiss rounds · Top 10 · <span class="whitespace-nowrap">10,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c11-7576465f.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>2</b>of 48 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/lisbon-monthly">View event</a>
+        <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-light" data-register="true" href="/t/lisbon-monthly">Register</a>
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="torneio-demo---20-jogadores">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c40-0598aed1.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c41-0160960a.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c42-ad423b05.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c43-c7dbfbd5.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c44-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c45-8dc27b39.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c46-87c486b8.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c47-4d62b61d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c48-c43ea8e9.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c1-7e2d9e95.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c2-4f643982.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c3-fe147fc0.jpg" /></div><div class="lp-evr-flaps" style="--n: 10"><div class="line"><i>S</i><i>T</i><i>O</i><i>N</i><i>E</i><i>H</i><i>A</i><i>V</i><i>E</i><i>N</i></div><div class="line"><i>O</i><i>P</i><i>E</i><i>N</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/torneio-demo---20-jogadores" data-share-title-value="Stonehaven Open" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>05</b>
+        <span>Dec · Sat</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/torneio-demo---20-jogadores">Stonehaven Open</a></h3>
+    <p class="lp-evr-m">Porto · Commander / cEDH · 4 Swiss rounds · Top 4 · <span class="whitespace-nowrap">15,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c12-ca95901f.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="swiss">Swiss round 3</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>20</b>registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/torneio-demo---20-jogadores">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="demo-big">  <div class="lp-evr-cov">
+    <div class="lp-evr-ban" style="background-image: url(&#39;/assets/landing/c13-c5175b59.jpg)" aria-hidden="true"></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/demo-big" data-share-title-value="Northgate Grand Open" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>04</b>
+        <span>Nov · Wed</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/demo-big">Northgate Grand Open</a></h3>
+    <p class="lp-evr-m">Lisboa · Commander / cEDH · 6 Swiss rounds · Top 16 · <span class="whitespace-nowrap">Free entry</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c14-78c569a2.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="swiss">Swiss round 1</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>64</b>registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/demo-big">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="demo-cup">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c24-0a3948cb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c25-12ae57df.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c26-af5ffaf1.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c27-88ee998c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c28-de59e18d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c29-cc700a31.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c30-11b4f34b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c31-a25c2a93.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c32-f65f766f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c33-8efeb40b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c34-986b3b79.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c35-5ebc12d9.jpg" /></div><div class="lp-evr-flaps" style="--n: 9"><div class="line"><i>R</i><i>I</i><i>V</i><i>E</i><i>R</i><i>S</i><i>I</i><i>D</i><i>E</i></div><div class="line"><i>C</i><i>U</i><i>P</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/demo-cup" data-share-title-value="Riverside Cup" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>04</b>
+        <span>Nov · Wed</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/demo-cup">Riverside Cup</a></h3>
+    <p class="lp-evr-m">Porto · Commander / cEDH · 4 Swiss rounds · Top 4 · <span class="whitespace-nowrap">Free entry</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c1-7e2d9e95.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="finished">Finished</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>15</b>registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/demo-cup">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="demo-open">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c47-4d62b61d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c48-c43ea8e9.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c1-7e2d9e95.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c2-4f643982.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c3-fe147fc0.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c4-562ab635.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c5-638cce57.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c6-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c7-9760b903.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c8-08df6299.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c9-6802bb46.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c10-1b227c80.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>H</i><i>A</i><i>R</i><i>B</i><i>O</i><i>R</i></div><div class="line"><i>L</i><i>I</i><i>G</i><i>H</i><i>T</i><i>S</i><i class="sp"></i><i>O</i><i>P</i><i>E</i><i>N</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/demo-open" data-share-title-value="Harbor Lights Open" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>03</b>
+        <span>Nov · Tue</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/demo-open">Harbor Lights Open</a></h3>
+    <p class="lp-evr-m">Commander / cEDH · 4 Swiss rounds · Top 4 · <span class="whitespace-nowrap">Free entry</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c10-1b227c80.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="finished">Finished</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>16</b>registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/demo-open">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="autumn-open-2026">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c32-f65f766f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c33-8efeb40b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c34-986b3b79.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c35-5ebc12d9.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c36-91d4b369.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c37-598115ea.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c38-de3e215d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c39-f62eb677.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c40-0598aed1.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c41-0160960a.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c42-ad423b05.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c43-c7dbfbd5.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>A</i><i>U</i><i>T</i><i>U</i><i>M</i><i>N</i><i class="sp"></i><i>O</i><i>P</i><i>E</i><i>N</i></div><div class="line"><i>2</i><i>0</i><i>2</i><i>6</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/autumn-open-2026" data-share-title-value="Autumn Open 2026" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>18</b>
+        <span>Oct · Sun</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/autumn-open-2026">Autumn Open 2026</a></h3>
+    <p class="lp-evr-m">Portugal · Commander / cEDH · 4 Swiss rounds · <span class="whitespace-nowrap">Free entry</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c11-7576465f.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="finished">Finished</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>32</b>registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/autumn-open-2026">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="ecl-2026-stage-6-lisboa">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c15-f49e3eaa.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c16-fd31e1d8.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c17-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c18-97e5f9b7.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c19-f47cde02.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c20-c2895c9c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c21-bd50dbdb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c22-ca9f95b4.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c23-4f643982.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c24-0a3948cb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c25-12ae57df.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c26-af5ffaf1.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>E</i><i>C</i><i>L</i><i class="sp"></i><i>S</i><i>T</i><i>A</i><i>G</i><i>E</i><i class="sp"></i><i>6</i></div><div class="line"><i>·</i><i class="sp"></i><i>L</i><i>I</i><i>S</i><i>B</i><i>O</i><i>A</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/ecl-2026-stage-6-lisboa" data-share-title-value="ECL Stage 6 · Lisboa" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>26</b>
+        <span>Sep · Sat</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/ecl-2026-stage-6-lisboa">ECL Stage 6 · Lisboa</a></h3>
+    <p class="lp-evr-m">Lisboa · Commander / cEDH · 4 Swiss rounds · Top 16 · <span class="whitespace-nowrap">15,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c12-ca95901f.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="finished">Finished</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>40</b>of 40 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/ecl-2026-stage-6-lisboa">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="liga-de-lisboa-2026">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c39-f62eb677.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c40-0598aed1.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c41-0160960a.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c42-ad423b05.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c43-c7dbfbd5.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c44-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c45-8dc27b39.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c46-87c486b8.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c47-4d62b61d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c48-c43ea8e9.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c1-7e2d9e95.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c2-4f643982.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>C</i><i>A</i><i>P</i><i>I</i><i>T</i><i>A</i><i>L</i></div><div class="line"><i>L</i><i>E</i><i>A</i><i>G</i><i>U</i><i>E</i><i class="sp"></i><i>2</i><i>0</i><i>2</i><i>6</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/leagues/506159d8-2acc-41d8-af75-2852619816fd" data-share-title-value="Capital League 2026" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>01</b>
+        <span>Aug · Sat</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/leagues/506159d8-2acc-41d8-af75-2852619816fd">Capital League 2026</a></h3>
+    <p class="lp-evr-m">Lisboa · Commander / cEDH · Top 16 · <span class="whitespace-nowrap">Free entry</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c13-c5175b59.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="finished">Finished</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>18</b>registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/leagues/506159d8-2acc-41d8-af75-2852619816fd">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="ecl-2026-stage-5-coimbra">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c8-08df6299.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c9-6802bb46.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c10-1b227c80.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c11-7576465f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c12-ca95901f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c13-c5175b59.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c14-78c569a2.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c15-f49e3eaa.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c16-fd31e1d8.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c17-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c18-97e5f9b7.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c19-f47cde02.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>E</i><i>C</i><i>L</i><i class="sp"></i><i>S</i><i>T</i><i>A</i><i>G</i><i>E</i><i class="sp"></i><i>5</i></div><div class="line"><i>·</i><i class="sp"></i><i>C</i><i>O</i><i>I</i><i>M</i><i>B</i><i>R</i><i>A</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/ecl-2026-stage-5-coimbra" data-share-title-value="ECL Stage 5 · Coimbra" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>20</b>
+        <span>Jun · Sat</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/ecl-2026-stage-5-coimbra">ECL Stage 5 · Coimbra</a></h3>
+    <p class="lp-evr-m">Coimbra · Commander / cEDH · 4 Swiss rounds · Top 4 · <span class="whitespace-nowrap">15,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c14-78c569a2.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="finished">Finished</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>30</b>of 30 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/ecl-2026-stage-5-coimbra">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="ecl-2026-stage-3-braga">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c40-0598aed1.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c41-0160960a.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c42-ad423b05.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c43-c7dbfbd5.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c44-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c45-8dc27b39.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c46-87c486b8.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c47-4d62b61d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c48-c43ea8e9.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c1-7e2d9e95.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c2-4f643982.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c3-fe147fc0.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>E</i><i>C</i><i>L</i><i class="sp"></i><i>S</i><i>T</i><i>A</i><i>G</i><i>E</i><i class="sp"></i><i>3</i></div><div class="line"><i>·</i><i class="sp"></i><i>B</i><i>R</i><i>A</i><i>G</i><i>A</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/ecl-2026-stage-3-braga" data-share-title-value="ECL Stage 3 · Braga" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>28</b>
+        <span>Mar · Sat</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/ecl-2026-stage-3-braga">ECL Stage 3 · Braga</a></h3>
+    <p class="lp-evr-m">Braga · Commander / cEDH · 4 Swiss rounds · Top 4 · <span class="whitespace-nowrap">15,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c1-7e2d9e95.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="finished">Finished</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>24</b>of 24 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/ecl-2026-stage-3-braga">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="ecl-2026-stage-2-porto">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c48-c43ea8e9.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c1-7e2d9e95.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c2-4f643982.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c3-fe147fc0.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c4-562ab635.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c5-638cce57.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c6-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c7-9760b903.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c8-08df6299.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c9-6802bb46.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c10-1b227c80.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c11-7576465f.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>E</i><i>C</i><i>L</i><i class="sp"></i><i>S</i><i>T</i><i>A</i><i>G</i><i>E</i><i class="sp"></i><i>2</i></div><div class="line"><i>·</i><i class="sp"></i><i>P</i><i>O</i><i>R</i><i>T</i><i>O</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/ecl-2026-stage-2-porto" data-share-title-value="ECL Stage 2 · Porto" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>21</b>
+        <span>Feb · Sat</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/ecl-2026-stage-2-porto">ECL Stage 2 · Porto</a></h3>
+    <p class="lp-evr-m">Porto · Commander / cEDH · 4 Swiss rounds · Top 16 · <span class="whitespace-nowrap">15,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c10-1b227c80.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="finished">Finished</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>32</b>of 32 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/ecl-2026-stage-2-porto">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="ecl-2026-stage-1-lisboa">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c24-0a3948cb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c25-12ae57df.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c26-af5ffaf1.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c27-88ee998c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c28-de59e18d.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c29-cc700a31.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c30-11b4f34b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c31-a25c2a93.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c32-f65f766f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c33-8efeb40b.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c34-986b3b79.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c35-5ebc12d9.jpg" /></div><div class="lp-evr-flaps" style="--n: 11"><div class="line"><i>E</i><i>C</i><i>L</i><i class="sp"></i><i>S</i><i>T</i><i>A</i><i>G</i><i>E</i><i class="sp"></i><i>1</i></div><div class="line"><i>·</i><i class="sp"></i><i>L</i><i>I</i><i>S</i><i>B</i><i>O</i><i>A</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/ecl-2026-stage-1-lisboa" data-share-title-value="ECL Stage 1 · Lisboa" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>17</b>
+        <span>Jan · Sat</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/ecl-2026-stage-1-lisboa">ECL Stage 1 · Lisboa</a></h3>
+    <p class="lp-evr-m">Lisboa · Commander / cEDH · 4 Swiss rounds · Top 4 · <span class="whitespace-nowrap">15,00 €</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c11-7576465f.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="finished">Finished</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>28</b>of 28 registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/ecl-2026-stage-1-lisboa">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+          <!-- BEGIN app/views/shared/_event_ticket.html.erb
+-->
+
+<article class="card lp-evr" data-controller="tilt" data-upcoming-event="porto-open-2025">  <div class="lp-evr-cov">
+    <div class="lp-evr-auto" aria-hidden="true" data-auto-banner="true"><div class="lp-evr-auto-art"><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c15-f49e3eaa.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c16-fd31e1d8.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c17-f41eb46f.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c18-97e5f9b7.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c19-f47cde02.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c20-c2895c9c.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c21-bd50dbdb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c22-ca9f95b4.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c23-4f643982.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c24-0a3948cb.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c25-12ae57df.jpg" /><img alt="" width="240" height="175" loading="lazy" src="/assets/landing/c26-af5ffaf1.jpg" /></div><div class="lp-evr-flaps" style="--n: 10"><div class="line"><i>P</i><i>O</i><i>R</i><i>T</i><i>O</i><i class="sp"></i><i>O</i><i>P</i><i>E</i><i>N</i></div><div class="line"><i>2</i><i>0</i><i>2</i><i>5</i></div></div></div>
+    <button type="button" class="share-btn share-btn-cov" title="Share" aria-label="Share" data-controller="share" data-action="share#open" data-share-button="true" data-share-url-value="http://localhost:3006/t/porto-open-2025" data-share-title-value="Porto Open 2025" data-share-copied-value="Link copied"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5H16" /></svg></button>
+    <div class="lp-evr-shade" aria-hidden="true"></div>
+    <div class="lp-evr-date">
+        <b>11</b>
+        <span>Oct · Sat</span>
+    </div>
+  </div>
+  <div class="lp-evr-bd">
+      <h3 class="lp-evr-t"><a href="/t/porto-open-2025">Porto Open 2025</a></h3>
+    <p class="lp-evr-m">Portugal · Commander / cEDH · 4 Swiss rounds · <span class="whitespace-nowrap">Free entry</span></p>
+    <div class="lp-evr-orgrow">
+      <p class="lp-evr-org"><img alt="" width="18" height="18" data-organizer-avatar="true" src="/assets/landing/c12-ca95901f.jpg" /><a href="/o/demo-organizer">Northgate Gaming</a></p>
+      <span class="lp-evr-state" data-state-line="finished">Finished</span>
+    </div>
+  </div>
+  
+  <div class="lp-evr-stub">
+    <p class="lp-evr-n"><b>24</b>registered</p>
+    <div class="lp-evr-act">
+      <a class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-7 px-2.5 text-[11px] btn-secondary" href="/t/porto-open-2025">View event</a>
+        
+    </div>
+  </div>
+</article><!-- END app/views/shared/_event_ticket.html.erb -->
+      </div>
+      <div class="mt-4 ev-slide-more"><!-- BEGIN app/views/kaminari/_paginator.html.erb
+-->
+<!-- END app/views/kaminari/_paginator.html.erb --></div>
+  </section>
+<!-- END app/views/shared/_ticket_grid.html.erb -->
+</div>
+<!-- END app/views/organizers/show.html.erb -->
+          </div>
+
+          <turbo-frame id="modal"></turbo-frame>
+</main>      </div>
+    </div>
+    <div class="mt-32 sm:mt-48"><!-- BEGIN app/views/shared/_site_footer.html.erb
+-->
+<footer class="sf" data-site-footer>
+  <div class="sf-in">
+    <div class="sf-grid">
+      <div>
+<a class="sf-brand" href="/">          <!-- BEGIN app/views/shared/_logo.html.erb
+-->
+<span class="gsl gsl-full" role="img" aria-label="Grindin Station" style="font-size: 17px">
+  <span class="gsl-flaps" aria-hidden="true"><span class="gsl-flap"><span>G</span></span><span class="gsl-flap"><span>R</span></span><span class="gsl-flap"><span>I</span></span><span class="gsl-flap"><span>N</span></span><span class="gsl-flap"><span>D</span></span><span class="gsl-flap"><span>I</span></span><span class="gsl-flap"><span>N</span></span></span>
+  <span class="gsl-station" aria-hidden="true"><span>S</span><span>T</span><span>A</span><span>T</span><span>I</span><svg class="gsl-gear" viewBox="0 0 100 100" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M42.1 11.8L42.0 1.7L58.0 1.7L57.9 11.8A39 39 0 0 1 71.4 17.4L78.6 10.2L89.8 21.4L82.6 28.6A39 39 0 0 1 88.2 42.1L98.3 42.0L98.3 58.0L88.2 57.9A39 39 0 0 1 82.6 71.4L89.8 78.6L78.6 89.8L71.4 82.6A39 39 0 0 1 57.9 88.2L58.0 98.3L42.0 98.3L42.1 88.2A39 39 0 0 1 28.6 82.6L21.4 89.8L10.2 78.6L17.4 71.4A39 39 0 0 1 11.8 57.9L1.7 58.0L1.7 42.0L11.8 42.1A39 39 0 0 1 17.4 28.6L10.2 21.4L21.4 10.2L28.6 17.4A39 39 0 0 1 42.1 11.8ZM50 22A28 28 0 1 0 50.01 22Z"/></svg><span>N</span></span>
+</span>
+<!-- END app/views/shared/_logo.html.erb -->
+</a>        <p class="sf-tag">Fair seats and live tables for cEDH tournaments. Made by cEDH PT.</p>
+        <div class="sf-soc">
+            <a href="https://www.facebook.com/cedhpt" target="_blank" rel="noopener" aria-label="Facebook"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#facebook" /></svg></a>
+            <a href="https://www.instagram.com/cedhpt" target="_blank" rel="noopener" aria-label="Instagram"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#instagram" /></svg></a>
+            <a href="https://x.com/cedhpt" target="_blank" rel="noopener" aria-label="X"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#x-logo" /></svg></a>
+            <a href="https://www.youtube.com/cedhpt" target="_blank" rel="noopener" aria-label="YouTube"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#youtube" /></svg></a>
+            <a href="https://discord.gg/Vb3GTrHPsW" target="_blank" rel="noopener" aria-label="Discord"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#discord" /></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4>Play</h4>
+        <ul>
+          <li><a href="/events">Events</a></li>
+            <li><a href="/registrations/new">Sign up</a></li>
+            <li><a href="/session/new">Sign in</a></li>
+            <li><a href="/fairness">How seats are kept fair</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>cEDH PT</h4>
+        <ul>
+          <li><a href="https://cedhpt.com" target="_blank" rel="noopener">cEDH PT website</a></li>
+          <li><a href="https://docs.google.com/document/d/10Sf3yDoIZmVr0PQ8f9vVwqJnXkiqL9UnVJsq2cPWuIw/edit?usp=sharing" target="_blank" rel="noopener">Rules &amp; policy</a></li>
+          <li><a href="https://www.patreon.com/cedhpt" target="_blank" rel="noopener">Support us on Patreon</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:player@example.com">player@example.com</a></li>
+          <li><a href="https://discord.gg/Vb3GTrHPsW" target="_blank" rel="noopener">Discord</a></li>
+          <li><a data-privacy-link="true" href="/privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sf-legal">
+      <p data-attribution>Card art is unofficial Fan Content permitted under the Fan Content Policy. Not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+      <p>© 2026 Grindin Station · cEDH PT</p>
+    </div>
+  </div>
+</footer>
+<!-- END app/views/shared/_site_footer.html.erb --></div>
+</body></html>
+<!-- END app/views/layouts/application.html.erb -->

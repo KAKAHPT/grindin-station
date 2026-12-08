@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt" class="dark">
+<head>
+<meta charset="utf-8">
+<title>Cartões dos tiers · 3 opções</title>
+<link rel="stylesheet" href="/assets/tailwind-b5fa4e76.css">
+<style>
+  body { margin: 0; padding: 28px 32px 60px; background: #25292e; color: #fff; font-family: var(--font-body, Manrope), system-ui, sans-serif; }
+  h1 { font: 700 22px var(--font-display, Sora); margin: 0 0 4px; }
+  .lead { margin: 0 0 26px; color: #c9cfd6; font-size: 14px; }
+  .opt { margin-bottom: 34px; }
+  .opt-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .opt-h b { font: 800 26px var(--font-display, Sora); }
+  .opt-h span { font-size: 14px; color: #dfe3e8; }
+  .stage { position: relative; overflow: hidden; border-radius: 14px; padding: 34px 40px; background: url(/assets/landing/c28-de59e18d.jpg) center 35% / cover; }
+  .stage::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgb(0 0 0 / .72), rgb(0 0 0 / .35) 22%, rgb(0 0 0 / .2) 50%, rgb(0 0 0 / .35) 78%, rgb(0 0 0 / .72)); }
+  .row { position: relative; display: flex; justify-content: center; gap: 26px; flex-wrap: wrap; }
+  .cap { position: relative; text-align: center; margin: 0 0 18px; font: 800 14px var(--font-display, Sora); letter-spacing: .12em; text-transform: uppercase;
+    text-shadow: 0 2px 10px rgb(0 0 0 / .85); }
+  dl { margin: 0; } dt, dd { margin: 0; }
+  .rows > div { display: flex; justify-content: space-between; align-items: baseline; }
+
+  /* ---------- A · Metal ---------- */
+  .a { width: 300px; padding: 20px 22px 16px; border-radius: 18px; color: #1d1f22; position: relative; overflow: hidden;
+    box-shadow: 0 18px 34px -14px rgb(0 0 0 / .9), inset 0 1px 0 rgb(255 255 255 / .7), inset 0 -2px 0 rgb(0 0 0 / .18); }
+  .a::after { content: ""; position: absolute; inset: -40% -20%; background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / .38) 48%, transparent 56%); }
+  .a.bronze { background: linear-gradient(140deg, #f1c79a, #c98a52 45%, #8f5a2e 100%); }
+  .a.silver { background: linear-gradient(140deg, #ffffff, #c9ced6 45%, #8b929c 100%); }
+  .a.gold   { background: linear-gradient(140deg, #fff2b8, #e3bb4c 45%, #a9791d 100%); }
+  .a .nm { font: 800 21px var(--font-display, Sora); letter-spacing: .06em; text-transform: uppercase; }
+  .a .rg { font-size: 13px; font-weight: 600; opacity: .75; margin-top: 2px; }
+  .a .rows { margin-top: 14px; }
+  .a .rows > div { padding: 9px 0; border-top: 1px solid rgb(0 0 0 / .16); }
+  .a dt { font-size: 14px; font-weight: 600; }
+  .a dd { font: 800 18px var(--font-display, Sora); }
+
+  /* ---------- B · Glass with a coloured edge ---------- */
+  .b { --t: #d39a63; width: 300px; padding: 0 0 14px; border-radius: 16px; overflow: hidden; background: rgb(18 20 24 / .78);
+    backdrop-filter: blur(10px); border: 1px solid color-mix(in srgb, var(--t) 70%, transparent);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / .4), 0 0 26px -6px color-mix(in srgb, var(--t) 70%, transparent), 0 18px 34px -14px rgb(0 0 0 / .9); }
+  .b.silver { --t: #cfd5dd; } .b.gold { --t: #f0c95a; }
+  .b .top { height: 6px; background: linear-gradient(90deg, transparent, var(--t), transparent); }
+  .b .hd { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 4px; }
+  .b .nm { font: 800 20px var(--font-display, Sora); letter-spacing: .1em; text-transform: uppercase; color: var(--t); }
+  .b .first { text-align: right; }
+  .b .first b { display: block; font: 800 30px/1 var(--font-display, Sora); color: #fff; }
+  .b .first i { font: 700 10px var(--font-display, Sora); font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: #c9cfd6; }
+  .b .rg { padding: 0 20px; font-size: 13px; color: #dfe3e8; }
+  .b .rows { margin: 12px 14px 0; border-radius: 10px; background: rgb(255 255 255 / .06); }
+  .b .rows > div { padding: 9px 12px; }
+  .b .rows > div + div { border-top: 1px solid rgb(255 255 255 / .08); }
+  .b dt { font-size: 14px; color: #e3e6ea; }
+  .b dd { font: 700 17px var(--font-display, Sora); color: #fff; }
+
+  /* ---------- C · Medal ticket ---------- */
+  .c { --t1: #e8b27e; --t2: #9a5f30; width: 290px; position: relative; padding-top: 34px; filter: drop-shadow(0 18px 22px rgb(0 0 0 / .7)); }
+  .c.silver { --t1: #f4f6f9; --t2: #8d949e; } .c.gold { --t1: #ffe58a; --t2: #b5841f; }
+  .c .medal { position: absolute; top: 0; left: 50%; translate: -50% 0; z-index: 2; width: 64px; height: 64px; border-radius: 999px;
+    display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, var(--t1), var(--t2)); border: 3px solid #1b1e22;
+    font: 800 24px var(--font-display, Sora); color: #1b1e22; box-shadow: inset 0 2px 0 rgb(255 255 255 / .5); }
+  .c .body { border-radius: 16px; background: #2a2e34;
+    -webkit-mask: radial-gradient(circle 11px at 0 62%, transparent 98%, #000) , radial-gradient(circle 11px at 100% 62%, transparent 98%, #000);
+    -webkit-mask-composite: source-in; mask-composite: intersect; overflow: hidden; }
+  .c .band { padding: 40px 18px 14px; text-align: center; background: linear-gradient(180deg, var(--t1), var(--t2)); color: #1b1e22; }
+  .c .nm { font: 800 20px var(--font-display, Sora); letter-spacing: .14em; text-transform: uppercase; }
+  .c .rg { font-size: 12.5px; font-weight: 700; opacity: .8; }
+  .c .rows { padding: 10px 18px 14px; border-top: 2px dashed rgb(255 255 255 / .25); }
+  .c .rows > div { padding: 8px 0; }
+  .c .rows > div + div { border-top: 1px solid rgb(255 255 255 / .08); }
+  .c dt { font-size: 14px; color: #e3e6ea; }
+  .c dd { font: 800 17px var(--font-display, Sora); color: #fff; }
+</style>
+</head>
+<body>
+<h1>Cartões dos pontos (Bronze · Silver · Gold) · 3 opções</h1>
+<p class="lead">Os três tiers lado a lado sobre o banner, com a sombra dos lados. Na página ficam empilhados como agora (a carta da frente vai para trás de 3 em 3 segundos).</p>
+
+<section class="opt">
+  <div class="opt-h"><b>A</b><span>Metal: a carta inteira na cor do metal, com um brilho na diagonal e letras escuras</span></div>
+  <div class="stage"><p class="cap">How points are given</p><div class="row" id="rowA"></div></div>
+</section>
+
+<section class="opt">
+  <div class="opt-h"><b>B</b><span>Vidro escuro com a borda e o nome na cor do tier, os pontos do 1.º em grande</span></div>
+  <div class="stage"><p class="cap">How points are given</p><div class="row" id="rowB"></div></div>
+</section>
+
+<section class="opt">
+  <div class="opt-h"><b>C</b><span>Bilhete com medalha: medalha redonda em cima, faixa de cor, recortes dos lados e linha picotada</span></div>
+  <div class="stage"><p class="cap">How points are given</p><div class="row" id="rowC"></div></div>
+</section>
+
+<script>
+  const tiers = [
+    { k: "bronze", n: "Bronze", r: "up to 24 players", p: [1000, 50, 20] },
+    { k: "silver", n: "Silver", r: "from 25 players", p: [1000, 100, 40] },
+    { k: "gold",   n: "Gold",   r: "from 40 players", p: [1000, 200, 80] },
+  ];
+  const labels = ["1st", "2nd–4th", "Rest of the top cut"];
+  const rows = (t) => `<dl class="rows">${t.p.map((v, i) => `<div><dt>${labels[i]}</dt><dd>${v} pts</dd></div>`).join("")}</dl>`;
+  document.getElementById("rowA").innerHTML = tiers.map(t =>
+    `<div class="a ${t.k}"><div class="nm">${t.n}</div><div class="rg">${t.r}</div>${rows(t)}</div>`).join("");
+  document.getElementById("rowB").innerHTML = tiers.map(t =>
+    `<div class="b ${t.k}"><div class="top"></div><div class="hd"><span class="nm">${t.n}</span><span class="first"><b>${t.p[0]}</b><i>pts · 1st</i></span></div><div class="rg">${t.r}</div>${rows(t)}</div>`).join("");
+  document.getElementById("rowC").innerHTML = tiers.map(t =>
+    `<div class="c ${t.k}"><div class="medal">${t.n[0]}</div><div class="body"><div class="band"><div class="nm">${t.n}</div><div class="rg">${t.r}</div></div>${rows(t)}</div></div>`).join("");
+</script>
+</body>
+</html>

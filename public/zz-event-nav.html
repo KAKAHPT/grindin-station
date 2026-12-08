@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<title>Event · Pairings · Standings · options</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Use the app's own stylesheet (fonts and colours) without hard-coding its digest.
+  fetch("/t/braga-cup-2026/standings").then((r) => r.text()).then((t) => {
+    const m = t.match(/href="(\/assets\/tailwind-[^"]+\.css)"/);
+    if (m) document.head.insertAdjacentHTML("afterbegin", `<link rel="stylesheet" href="${m[1]}">`);
+  });
+</script>
+<style>
+  body { margin: 0; padding: 26px 28px 120px; background: #25292e; color: #eef0f2; font-family: var(--font-body, sans-serif); }
+  h1 { font: 700 24px var(--font-display, sans-serif); margin: 0 0 4px; }
+  .lead { color: #aab2bb; font-size: 13px; margin: 0 0 8px; }
+  h2 { font: 700 17px var(--font-display, sans-serif); margin: 38px 0 10px; }
+  h2 small { font: 500 13px var(--font-body, sans-serif); color: #aab2bb; margin-left: 8px; }
+  .stage { max-width: 960px; }
+  .hero { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 18px; min-height: 94px; box-sizing: border-box;
+          border-radius: 12px; overflow: hidden; background: linear-gradient(90deg, rgb(37 41 46 / .92) 30%, rgb(37 41 46 / .55)), url('/assets/landing/c13-c5175b59.jpg') center/cover; }
+  .hero p { margin: 0; font: 600 9.5px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #c3c9d0; }
+  .hero b { display: block; margin: 3px 0; font: 600 24px var(--font-display); }
+  .hero span.m { font-size: 12px; color: #aab2bb; }
+  .seg { display: inline-flex; padding: 3px; border: 1px solid #6b737d; border-radius: 8px; background: rgb(24 27 31 / .7); }
+  .seg a { padding: 5px 11px; border-radius: 6px; font: 600 11.5px var(--font-display); color: #c3c9d0; text-decoration: none; }
+  .seg a.on { background: #717985; color: #fff; }
+  .body { margin-top: 14px; border-radius: 12px; overflow: hidden; border: 1px solid #4a5059; }
+  .body div { display: flex; justify-content: space-between; padding: 8px 14px; font-size: 13px; background: #3f454d; }
+  .body div:nth-child(odd) { background: #49505a; }
+  .body div.th { background: #1f2328; font: 600 10px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: #aab2bb; }
+  svg { width: 16px; height: 16px; flex: none; }
+
+  /* 1 · tab row under the banner */
+  .tabs { display: flex; margin-top: 12px; border-bottom: 1px solid #5a626c; }
+  .tabs a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; font: 600 14px var(--font-display); color: #aab2bb; text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+  .tabs a:hover { color: #eef0f2; }
+  .tabs a.on { color: #fff; border-bottom-color: #eef0f2; }
+
+  /* 2 · three big buttons across the page */
+  .big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .big a { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid #5a626c; border-radius: 10px; background: #353b43; color: #c3c9d0; text-decoration: none; }
+  .big a:hover { border-color: #aab2bb; }
+  .big a b { display: block; font: 600 14.5px var(--font-display); color: #eef0f2; }
+  .big a small { font-size: 11.5px; color: #aab2bb; }
+  .big a.on { background: #eef0f2; border-color: #eef0f2; color: #1f2328; }
+  .big a.on b { color: #1f2328; } .big a.on small { color: #4a5059; }
+  .big svg { width: 22px; height: 22px; }
+
+  /* 3 · bar that stays at the top while scrolling */
+  .scroller { height: 380px; overflow: auto; border-radius: 12px; border: 1px dashed #5a626c; padding: 0 14px 14px; }
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 18px; margin: 0 -14px 14px; padding: 0 18px; height: 50px; background: #1b1e22; border-bottom: 1px solid #5a626c; }
+  .bar .ev { font: 600 13.5px var(--font-display); color: #eef0f2; margin-right: auto; white-space: nowrap; }
+  .bar a { display: inline-flex; align-items: center; gap: 7px; height: 50px; box-sizing: border-box; padding: 0 6px; font: 600 13.5px var(--font-display); color: #aab2bb; text-decoration: none; border-bottom: 3px solid transparent; }
+  .bar a.on { color: #fff; border-bottom-color: #eef0f2; }
+</style>
+</head>
+<body>
+<h1>Moving between Event, Pairings and Standings · on a computer</h1>
+<p class="lead">Example data, temporary banner. "Today" is what the site has now; then 3 options.</p>
+
+<template id="icons">
+  <svg data-i="event" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+  <svg data-i="pairings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+  <svg data-i="standings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V10M12 21V4M19 21v-7"/></svg>
+</template>
+
+<h2>Today <small>small switch at the right end of the banner</small></h2>
+<div class="stage">
+  <div class="hero"><div><p>Finished · Commander / cEDH</p><b>Braga Cup 2026 · Final standings</b><span class="m">30 Aug 2026 · Portugal · 24 players</span></div>
+    <div class="seg"><a href="#">Event</a><a href="#">Pairings</a><a href="#" class="on">Standings</a></div></div>
+</div>
+
+<h2>1 · Tab row <small>a row of tabs right under the banner, the open page underlined</small></h2>
+<div class="stage" id="o1">
+  <div class="hero"><div><p>Finished · Commander / cEDH</p><b>Braga Cup 2026 · Final standings</b><span class="m">30 Aug 2026 · Portugal · 24 players</span></div></div>
+  <nav class="tabs"><a href="#" data-i="event">Event</a><a href="#" data-i="pairings">Pairings</a><a href="#" data-i="standings" class="on">Standings</a></nav>
+  <div class="body"></div>
+</div>
+
+<h2>2 · Big buttons <small>three wide buttons across the page, each with a short line saying what is there</small></h2>
+<div class="stage" id="o2">
+  <div class="hero"><div><p>Finished · Commander / cEDH</p><b>Braga Cup 2026 · Final standings</b><span class="m">30 Aug 2026 · Portugal · 24 players</span></div></div>
+  <nav class="big">
+    <a href="#" data-i="event"><span><b>Event</b><small>Details, players, decklists</small></span></a>
+    <a href="#" data-i="pairings"><span><b>Pairings</b><small>Tables of every round</small></span></a>
+    <a href="#" data-i="standings" class="on"><span><b>Standings</b><small>Final places and points</small></span></a>
+  </nav>
+  <div class="body"></div>
+</div>
+
+<h2>3 · Fixed bar <small>a bar with the event name and the three pages that stays at the top while you scroll (scroll inside the box)</small></h2>
+<div class="stage" id="o3">
+  <div class="scroller">
+    <nav class="bar"><span class="ev">Braga Cup 2026</span><a href="#" data-i="event">Event</a><a href="#" data-i="pairings">Pairings</a><a href="#" data-i="standings" class="on">Standings</a></nav>
+    <div class="hero"><div><p>Finished · Commander / cEDH</p><b>Braga Cup 2026 · Final standings</b><span class="m">30 Aug 2026 · Portugal · 24 players</span></div></div>
+    <div class="body"></div>
+  </div>
+</div>
+
+<script>
+  const icons = document.getElementById("icons").content;
+  document.querySelectorAll("a[data-i]").forEach((a) => a.prepend(icons.querySelector(`svg[data-i=${a.dataset.i}]`).cloneNode(true)));
+  const names = ["Poppy Barker", "Max Thornton", "Nora Hughes", "Jacob Fox", "Clara Barker", "Ruby Norris", "Finn Carter", "Rose Fisher", "Maya Holland", "Alfie Fisher", "Toby Norris", "Henry Webb"];
+  document.querySelectorAll(".body").forEach((b, k) => {
+    b.innerHTML = '<div class="th"><span>Rank · Player</span><span>Pts</span></div>' +
+      names.slice(0, k === 2 ? 12 : 4).map((n, i) => `<div><span>${i + 1} &nbsp; ${n}</span><span>${21 - i * 2}</span></div>`).join("");
+  });
+  document.querySelectorAll("nav").forEach((nav) => nav.addEventListener("click", (e) => {
+    const a = e.target.closest("a"); if (!a) return; e.preventDefault();
+    nav.querySelectorAll("a").forEach((x) => x.classList.toggle("on", x === a));
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt"><head><meta charset="utf-8"><title>Organizer: números no banner</title>
+<style>
+  body { margin: 0; padding: 24px 32px 60px; background: #16181b; color: #fff; font: 15px/1.4 -apple-system, system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; } p.lead { margin: 0 0 22px; color: #c3c9d0; }
+  .opt { margin: 0 0 34px; }
+  .opt h2 { font-size: 17px; margin: 0 0 4px; } .opt p { margin: 0 0 10px; color: #c3c9d0; }
+  .frame { width: 1280px; height: 470px; overflow: hidden; border-radius: 12px; border: 1px solid #333a42; }
+  iframe { width: 1280px; height: 900px; border: 0; display: block; pointer-events: none; }
+</style></head><body>
+<h1>Organizer — os números no banner (computador)</h1>
+<p class="lead">Sem caixa: uma zona mais escura esbatida. Events e Circuits mais à esquerda, Followers à direita.</p>
+<div class="opt"><h2>Agora</h2><p>A caixa de vidro, como está no staging.</p><div class="frame"><iframe scrolling="no" data-v="now" src="/o/demo-organizer"></iframe></div></div>
+<div class="opt"><h2>Opção A — esbatido no canto</h2><p>Uma sombra escura redonda no canto de baixo à direita; Events e Circuits juntos, Followers encostado à direita.</p><div class="frame"><iframe scrolling="no" data-v="a" src="/o/demo-organizer"></iframe></div></div>
+<div class="opt"><h2>Opção B — faixa escura em baixo</h2><p>O fundo do banner escurece de cima para baixo em toda a largura; Events e Circuits mais à esquerda, Followers na ponta direita.</p><div class="frame"><iframe scrolling="no" data-v="b" src="/o/demo-organizer"></iframe></div></div>
+<div class="opt"><h2>Opção C — esbatido largo com linha</h2><p>Esbatido escuro da direita para o meio; uma linha fina separa Followers de Events e Circuits.</p><div class="frame"><iframe scrolling="no" data-v="c" src="/o/demo-organizer"></iframe></div></div>
+<script>
+const BASE = `
+  [data-topbar], .staging-strip { display: none !important; }
+  [data-organizer-header] .org-stats { border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; backdrop-filter: none !important; }
+  [data-organizer-header] .org-stats > div + div { border-left: 0 !important; }
+  [data-organizer-header] .org-stats [data-stat="circuits"] { order: 1; }
+  [data-organizer-header] .org-stats [data-stat="followers"] { order: 2; margin-left: auto; }
+  [data-organizer-header] .org-stats dd, [data-organizer-header] .org-stats dt { text-shadow: 0 2px 10px rgb(0 0 0 / .7); }
+  [data-organizer-header] .org-stats { z-index: 2; }
+  [data-organizer-header] .circuit-hero-in { position: relative; z-index: 2; }
+  .zz-shade { position: absolute; pointer-events: none; z-index: 1; }
+`;
+const V = {
+  now: `[data-topbar], .staging-strip { display: none !important; }`,
+  a: BASE + `
+    [data-organizer-header] .org-stats { right: 28px; bottom: 18px; width: 470px; padding: 0; }
+    [data-organizer-header] .org-stats > div { padding: 8px 18px; }
+    .zz-shade { right: 0; bottom: 0; width: 62%; height: 85%;
+      background: radial-gradient(ellipse 70% 80% at 100% 100%, rgb(8 10 12 / .9), rgb(8 10 12 / .55) 45%, transparent 75%); }`,
+  b: BASE + `
+    [data-organizer-header] .org-stats { right: 28px; bottom: 16px; width: 560px; padding: 0; }
+    [data-organizer-header] .org-stats > div { padding: 8px 20px; }
+    .zz-shade { left: 0; right: 0; bottom: 0; height: 55%;
+      background: linear-gradient(180deg, transparent, rgb(8 10 12 / .55) 45%, rgb(8 10 12 / .88)); }`,
+  c: BASE + `
+    [data-organizer-header] .org-stats { right: 28px; bottom: 18px; width: 520px; padding: 0; align-items: center; }
+    [data-organizer-header] .org-stats > div { padding: 8px 20px; }
+    [data-organizer-header] .org-stats [data-stat="followers"] { border-left: 1px solid rgb(255 255 255 / .22) !important; padding-left: 34px; }
+    .zz-shade { right: 0; top: 0; bottom: 0; width: 58%;
+      background: linear-gradient(270deg, rgb(8 10 12 / .85), rgb(8 10 12 / .5) 50%, transparent); }`,
+};
+document.querySelectorAll("iframe").forEach((f) => f.addEventListener("load", () => {
+  const d = f.contentDocument, s = d.createElement("style"); s.textContent = V[f.dataset.v]; d.head.appendChild(s);
+  const h = d.querySelector("[data-organizer-header]");
+  const art = [...d.querySelectorAll("[style*='background-image']")].map((e) => e.style.backgroundImage).find((u) => u.includes("/landing/"));
+  if (h && art) { h.style.backgroundImage = art; h.style.backgroundSize = "cover"; h.style.backgroundPosition = "center 30%"; }
+  if (h && f.dataset.v !== "now") { const sh = d.createElement("div"); sh.className = "zz-shade"; h.appendChild(sh); }
+  if (h) f.contentWindow.scrollTo(0, h.getBoundingClientRect().top + f.contentWindow.scrollY - 16);
+}));
+</script>
+</body></html>

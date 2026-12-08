@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home · Option A · Departures board</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/zz-home-base.css">
+<script src="/zz-home-data.js"></script>
+<style>
+  /* HERO: copy on the left, a live round on the right */
+  .hero { position: relative; display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; max-width: 1240px; margin: 0 auto; padding: 72px 28px 64px; }
+  .hero h1 { margin: 14px 0 16px; font: 800 58px/1.02 var(--disp); letter-spacing: -.02em; }
+  .hero h1 span { color: transparent; -webkit-text-stroke: 1.5px #fff; }
+  .hero p { margin: 0 0 28px; max-width: 470px; font-size: 18px; line-height: 1.55; color: var(--mut); }
+  .hero .cta { display: flex; gap: 12px; }
+  .hero .proof { margin-top: 30px; display: flex; gap: 26px; color: var(--mut); font-size: 13px; }
+  .hero .proof b { display: block; font: 800 24px var(--disp); color: #fff; }
+
+  .sim { position: relative; padding: 22px; border-radius: 18px; background: linear-gradient(160deg, #353a41, #2a2e34); box-shadow: 0 40px 80px -30px #000, inset 0 0 0 1px #4a515a; }
+  .sim-h { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+  .sim-h b { font: 800 15px var(--disp); letter-spacing: .06em; text-transform: uppercase; }
+  .sim-h span { font-size: 12px; color: var(--dim); }
+  .rounds { display: flex; gap: 6px; }
+  .rounds i { width: 26px; height: 6px; border-radius: 3px; background: #4a515a; transition: background .4s; }
+  .rounds i.on { background: #fff; }
+  .pods { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pod { border-radius: 12px; overflow: hidden; background: #464b51; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
+  .pod-t { padding: 7px 12px; background: var(--band); font: 700 11px var(--disp); letter-spacing: .12em; text-transform: uppercase; color: var(--mut); display: flex; justify-content: space-between; }
+  .seat { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; height: 34px; padding: 0 12px; font-size: 13px; font-weight: 600; }
+  .seat:nth-child(odd) { background: rgb(255 255 255 / .05); }
+  .seat .n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: #2a2e34; font: 800 11px var(--disp); }
+  .seat.first .n { background: #fff; color: #16181b; }
+  .seat .h { display: flex; gap: 3px; }
+  .seat .h i { width: 7px; height: 7px; border-radius: 50%; background: #5a616b; }
+  .seat .h i.s1 { background: #fff; }
+  .flip { animation: flip .5s cubic-bezier(.3, .7, .3, 1) both; transform-origin: 50% 50%; }
+  @keyframes flip { 0% { transform: rotateX(90deg); opacity: .2; } 100% { transform: rotateX(0); opacity: 1; } }
+  .sim-note { margin-top: 14px; display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--mut); min-height: 20px; }
+  .sim-note i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgb(74 222 128 / .2); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgb(74 222 128 / 0); } }
+
+  /* DEPARTURES BOARD: featured events */
+  .board-wrap { max-width: 1240px; margin: 0 auto; padding: 30px 28px 70px; }
+  .board-h { display: flex; align-items: end; justify-content: space-between; margin-bottom: 18px; }
+  .board-h h2 { margin: 6px 0 0; font: 800 32px var(--disp); }
+  .board { border-radius: 16px; background: #15171a; padding: 10px; box-shadow: 0 30px 60px -30px #000, inset 0 0 0 1px #2c3137; }
+  .brow { display: grid; grid-template-columns: 110px 1.6fr 0.9fr 1fr 150px 120px; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 10px; transition: background .25s; }
+  .brow.head { font: 700 10px var(--disp); letter-spacing: .18em; color: #6c747e; padding-bottom: 4px; }
+  a.brow:hover { background: #1f2226; }
+  a.brow + a.brow { border-top: 1px solid #22262a; }
+  .flaps { display: flex; gap: 2px; font: 700 17px var(--disp); }
+  .flaps b { display: grid; place-items: center; min-width: 17px; height: 28px; padding: 0 2px; border-radius: 3px; background: linear-gradient(#26292e 50%, #1f2226 50%); color: #f4f5f6; box-shadow: inset 0 -1px 0 #000; }
+  .flaps b.go { animation: flap .09s steps(1) infinite; }
+  @keyframes flap { 50% { color: #8b939d; } }
+  .bname { font: 700 16px var(--disp); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bsub { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  .bcity { font-weight: 600; color: var(--mut); }
+  .bar { height: 6px; border-radius: 3px; background: #2c3137; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; background: #fff; }
+  .bnum { font: 700 14px var(--disp); }
+  .st { justify-self: start; padding: 5px 10px; border-radius: 5px; font: 800 10.5px var(--disp); letter-spacing: .12em; text-transform: uppercase; }
+  .st.open { background: rgb(74 222 128 / .15); color: var(--green); }
+  .st.live { background: #fff; color: #111; }
+  .st.full, .st.closed { background: #2c3137; color: var(--dim); }
+
+  /* ENGINE: the four steps as a strip */
+  .engine { background: var(--bg2); padding: 70px 28px; }
+  .engine-in { max-width: 1240px; margin: 0 auto; }
+  .engine h2 { margin: 8px 0 10px; font: 800 36px var(--disp); }
+  .engine > div > p { max-width: 620px; color: var(--mut); font-size: 17px; line-height: 1.55; margin: 0 0 36px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: s; }
+  .step { position: relative; padding: 22px; border-radius: 14px; background: #2a2e34; box-shadow: inset 0 0 0 1px #393f46; transition: transform .3s, background .3s; }
+  .step:hover { transform: translateY(-4px); background: #31363d; }
+  .step .k { font: 800 48px/1 var(--disp); color: #3d434b; }
+  .step h3 { margin: 12px 0 8px; font: 700 18px var(--disp); }
+  .step p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--mut); }
+  .step svg { position: absolute; right: 18px; top: 22px; width: 44px; height: 44px; color: #fff; opacity: .85; }
+  .engine-foot { margin-top: 26px; display: flex; gap: 18px; align-items: center; color: var(--mut); font-size: 14px; }
+
+  /* TWO SIDES */
+  .sides { max-width: 1240px; margin: 0 auto; padding: 70px 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .side { padding: 30px; border-radius: 16px; background: #31363c; box-shadow: inset 0 0 0 1px #474d55; }
+  .side h3 { margin: 8px 0 18px; font: 800 26px var(--disp); }
+  .side ul { margin: 0 0 24px; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .side li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 15px; color: var(--mut); line-height: 1.45; }
+  .side li b { color: #fff; }
+  .side li::before { content: ""; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l3 3 7-7' stroke='%2316181b' stroke-width='2.4' fill='none'/%3E%3C/svg%3E") center/12px no-repeat; }
+</style>
+</head>
+<body>
+<div class="mock-flag">Option A · Departures board</div>
+<header class="tb">
+  <a class="tb-logo" href="#"><span class="tb-g">G</span>STATI<svg class="tb-gear" viewBox="0 0 100 100"><path fill="currentColor" fill-rule="evenodd" d="M42.1 11.8L42 1.7h16l-.1 10.1a39 39 0 0 1 13.5 5.6l7.2-7.2 11.2 11.2-7.2 7.2a39 39 0 0 1 5.6 13.5l10.1-.1v16l-10.1-.1a39 39 0 0 1-5.6 13.5l7.2 7.2-11.2 11.2-7.2-7.2a39 39 0 0 1-13.5 5.6l.1 10.1H42l.1-10.1a39 39 0 0 1-13.5-5.6l-7.2 7.2-11.2-11.2 7.2-7.2a39 39 0 0 1-5.6-13.5l-10.1.1V42l10.1.1a39 39 0 0 1 5.6-13.5l-7.2-7.2 11.2-11.2 7.2 7.2a39 39 0 0 1 13.5-5.6zM50 22a28 28 0 1 0 .01 0z"/></svg>N</a>
+  <nav><a href="#">Home</a><a href="/events">Events</a><a href="/circuits">Circuits</a><a href="/organizers">Organizers</a></nav>
+  <div class="tb-r"><a class="btn btn-w btn-sm" href="#">Sign in</a></div>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow">cEDH tournament software</div>
+    <h1>Fair seats.<br><span>Every round.</span></h1>
+    <p>Grindin builds every pod from the standings, keeps rematches apart and gives seat 1 to whoever had it least. Pairings, standings and your table live on every phone.</p>
+    <div class="cta"><a class="btn btn-w" href="#board">Find an event</a><a class="btn btn-g" href="#sides">Run a tournament</a></div>
+    <div class="proof"><div><b>98.8%</b>fair seats over 6 rounds</div><div><b>2 000</b>tournaments tested</div><div><b>0</b>seats picked by hand</div></div>
+  </div>
+  <div class="sim" aria-label="A round being built, as an example">
+    <div class="sim-h"><b>Round <span id="rn">1</span> of 6</b><div class="rounds" id="rbar"></div></div>
+    <div class="pods" id="pods"></div>
+    <div class="sim-note"><i></i><span id="note">Round 1: pods dealt from the seeded draw.</span></div>
+  </div>
+</section>
+
+<section class="board-wrap" id="board">
+  <div class="board-h">
+    <div><div class="eyebrow">Featured events</div><h2>Next departures</h2></div>
+    <a class="btn btn-g btn-sm" href="/events">See all events →</a>
+  </div>
+  <div class="board" id="brd">
+    <div class="brow head"><span>DATE</span><span>EVENT</span><span>CITY</span><span>PLAYERS</span><span>FORMAT</span><span>STATUS</span></div>
+  </div>
+</section>
+
+<section class="engine">
+  <div class="engine-in">
+    <div class="eyebrow">The pairing engine</div>
+    <h2>Seats are weighed, not drawn.</h2>
+    <p>Four rules, in this order, every round. Each seat is written down with the reason it was given, so any player can check it.</p>
+    <div class="steps">
+      <div class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><div class="k">01</div><h3>Points first</h3><p>Pods are made from the standings, as in any Swiss.</p></div>
+      <div class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 7h10l-3-3M17 17H7l3 3"/></svg><div class="k">02</div><h3>No rematches</h3><p>Players who already met are swapped apart, nearest pods and closest points first.</p></div>
+      <div class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M7 6v3"/></svg><div class="k">03</div><h3>Seats by history</h3><p>Seat 1 goes to whoever had it least; the rest take the cheapest order.</p></div>
+      <div class="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg><div class="k">04</div><h3>Ties by the seed</h3><p>What is still equal is drawn with the event's seed, fixed at round 1.</p></div>
+    </div>
+    <div class="engine-foot"><a class="btn btn-w btn-sm" href="/fairness">See our tests</a>Random draw over 6 rounds: 26.2% of players get a fair spread. Grindin: 98.8%.</div>
+  </div>
+</section>
+
+<section class="sides" id="sides">
+  <div class="side">
+    <div class="eyebrow">For players</div><h3>Your table, on your phone.</h3>
+    <ul>
+      <li><span><b>My table</b> opens on its own when the round starts: table, seat and opponents.</span></li>
+      <li><span><b>Report from the table</b>: tap the winner, the others confirm.</span></li>
+      <li><span><b>Live standings</b> with the path of every player, round by round.</span></li>
+      <li><span><b>Life counter and clock</b> for the pod, and a judge one tap away.</span></li>
+    </ul>
+    <a class="btn btn-w" href="/events">Find an event</a>
+  </div>
+  <div class="side">
+    <div class="eyebrow">For organizers</div><h3>Run the day from one screen.</h3>
+    <ul>
+      <li><span><b>Pairings in one click</b>, pods of 3 or byes for odd fields.</span></li>
+      <li><span><b>Judge Center</b>: calls, timers, extra time and penalties.</span></li>
+      <li><span><b>Message every player</b> at once, printed slips, TV clock.</span></li>
+      <li><span><b>Export</b> for EventLink and Melee, and circuits that add up the points.</span></li>
+    </ul>
+    <a class="btn btn-g" href="#">Join the organizers' list</a>
+  </div>
+</section>
+<footer class="foot"><span>Grindin Station</span><span>Privacy · Discord</span></footer>
+
+<script>
+  // Departures board: every field flaps through letters before it settles.
+  const CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  function flaps(text, delay) {
+    const el = document.createElement("span"); el.className = "flaps";
+    [...text].forEach((c, i) => {
+      const b = document.createElement("b"); b.textContent = c === " " ? " " : CH[(i * 7) % CH.length]; b.classList.add("go"); el.append(b);
+      let n = 0; const t = setInterval(() => { b.textContent = CH[(n++ * 5 + i) % CH.length]; }, 55);
+      setTimeout(() => { clearInterval(t); b.textContent = c === " " ? " " : c; b.classList.remove("go"); }, delay + i * 70);
+    });
+    return el;
+  }
+  const brd = document.getElementById("brd");
+  const label = { open: "Boarding", live: "Live now", full: "Sold out", closed: "Closed" };
+  GS_EVENTS.forEach((e, r) => {
+    const a = document.createElement("a"); a.className = "brow"; a.href = e.url;
+    const d = document.createElement("span"); d.append(flaps(e.day === "TBA" ? "TBA" : e.day + e.mon, 300 + r * 260));
+    const pct = e.cap ? Math.round(e.players / e.cap * 100) : 100;
+    a.append(d);
+    a.insertAdjacentHTML("beforeend", `<span><div class="bname">${e.name}</div><div class="bsub">${e.when}</div></span>
+      <span class="bcity">${e.city}</span>
+      <span><span class="bnum">${e.players}${e.cap ? " / " + e.cap : ""}</span><div class="bar"><i style="width:${pct}%"></i></div></span>
+      <span class="bsub" style="font-size:13px;color:var(--mut)">cEDH · ${e.structure}</span>
+      <span class="st ${e.status}">${label[e.status]}</span>`);
+    brd.append(a);
+  });
+
+  // A round being built: 8 players, 2 pods, 6 rounds; seat 1 goes to whoever had it least.
+  const names = ["Ana", "Bruno", "Carla", "Duarte", "Eva", "Filipe", "Gil", "Helena"];
+  const hist = names.map(() => []);
+  const rounds = [
+    [[0,1,2,3],[4,5,6,7]], [[1,4,7,2],[5,0,3,6]], [[2,6,0,5],[7,3,1,4]],
+    [[3,7,5,0],[6,2,4,1]], [[4,2,1,6],[0,7,5,3]], [[5,3,6,1],[2,4,7,0]]
+  ];
+  const notes = ["Round 1: pods dealt from the seeded draw.", "Round 2: seat 1 goes to players who have not had it.",
+                 "Round 3: a rematch was swapped apart before seating.", "Round 4: seats follow each player's history.",
+                 "Round 5: a tie for seat 1, drawn with the event seed.", "Round 6: every player has had seat 1 at least once."];
+  const rbar = document.getElementById("rbar"); for (let i = 0; i < 6; i++) rbar.append(document.createElement("i"));
+  let r = 0;
+  function round() {
+    const pods = document.getElementById("pods"); pods.innerHTML = "";
+    rounds[r].forEach((pod, p) => {
+      pod.forEach((pl, s) => hist[pl].push(s + 1));
+      const el = document.createElement("div"); el.className = "pod";
+      el.innerHTML = `<div class="pod-t"><span>Table ${p + 1}</span><span>${r === 0 ? "0" : 7 * Math.max(0, 2 - p)} pts</span></div>` +
+        pod.map((pl, s) => `<div class="seat flip ${s === 0 ? "first" : ""}" style="animation-delay:${(p * 4 + s) * 70}ms"><span class="n">${s + 1}</span><span>${names[pl]}</span><span class="h">${hist[pl].map(x => `<i class="${x === 1 ? "s1" : ""}"></i>`).join("")}</span></div>`).join("");
+      pods.append(el);
+    });
+    document.getElementById("rn").textContent = r + 1;
+    document.getElementById("note").textContent = notes[r];
+    [...rbar.children].forEach((i, k) => i.classList.toggle("on", k <= r));
+    r++;
+    if (r === 6) { setTimeout(() => { r = 0; hist.forEach(h => h.length = 0); round(); }, 5200); } else setTimeout(round, 3200);
+  }
+  round();
+</script>
+</body>
+</html>

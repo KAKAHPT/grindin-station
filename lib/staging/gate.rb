@@ -4,7 +4,7 @@ module Staging
   # HTTP Basic in front of the whole test site (pages, assets, uploads, API, cable), so nothing of it is public.
   # The right password also leaves a 30-day pass cookie (a keyed hash of the password, so a new password voids it):
   # phones forget Basic credentials whenever the browser is put away, and asked again on every visit.
-  # /up stays open for the kamal-proxy health check, and so do the site's films (FILM); robots.txt tells crawlers to
+  # /up stays open for the kamal-proxy health check; robots.txt tells crawlers to
   # stay away; every answer carries X-Robots-Tag. Off staging the request goes straight through.
   class Gate
     REALM = 'Basic realm="Grindin Station staging"'
@@ -12,9 +12,6 @@ module Staging
     NOINDEX = "noindex, nofollow"
     PASS_COOKIE = "staging_pass"
     PASS_AGE = 30 * 24 * 60 * 60
-    # The site's films (public/videos, public on the real site too): an iPhone fetches a film through its own media
-    # loader, which sends neither Basic credentials nor the pass cookie, so behind the gate they never played there.
-    FILM = %r{\A/videos/[a-z0-9-]+\.mp4\z}
 
     def initialize(app)
       @app = app
@@ -25,7 +22,7 @@ module Staging
 
       status, headers, body =
         case env["PATH_INFO"]
-        when "/up", FILM then @app.call(env)
+        when "/up" then @app.call(env)
         when "/robots.txt" then [200, { "content-type" => "text/plain" }, [ROBOTS]]
         else enter(env)
         end

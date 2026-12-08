@@ -1,0 +1,369 @@
+<!-- BEGIN app/views/layouts/application.html.erb
+--><!DOCTYPE html>
+
+<html lang="en" class="dark">
+  <head><meta charset='utf-8'>
+    <title>Organizers · Grindin Station</title>
+    <meta name="description" content="Who runs events on Grindin Station. Open an organizer to see their events.">
+
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="7hO_IcbUXtacGQfwEf68zx_aOozqVWo6rBQGeC08ZVi7Y1RJz3UGrPoDsL4LOkLrYioHWAxgutbUfiWw4jHbsg" />
+    <meta name="csp-nonce" content="ysdGXi745QkB5/CYL2S5vQ==" />
+    <link rel="icon" type="image/svg+xml" href="/assets/mark-cd383f8a.svg">
+    <link rel="alternate" hreflang="en" href="http://localhost:3006/organizers">
+<link rel="alternate" hreflang="pt" href="http://localhost:3006/organizers?locale=pt">
+<link rel="alternate" hreflang="es" href="http://localhost:3006/organizers?locale=es">
+<link rel="alternate" hreflang="x-default" href="http://localhost:3006/organizers">
+<link rel="canonical" href="http://localhost:3006/organizers">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@300;600;700;800&display=swap">
+    <link rel="stylesheet" href="/assets/tailwind-9d01ed0d.css" data-turbo-track="reload" />
+    <link rel="stylesheet" href="/assets/application-4f8a7ba6.css" data-turbo-track="reload" />
+    
+<link rel="modulepreload" href="/assets/reactionview.esm-bf787d63.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/application-731e40d1.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/organizer-ef117119.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/turbo.min-9fd88cd5.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/stimulus.min-4b1e420e.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/stimulus-loading-1fc53fe7.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/flowbite-776dddb8.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/add_player_controller-ba811cac.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/application-3affb389.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/autoslide_controller-5edea708.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/big_timer_controller-125e4814.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/bracket_controller-5059b5a0.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/call_clock_controller-9c6f0cd9.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/circuit_tiers_controller-8f04f371.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/commander_picker_controller-c59dfc16.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/date_controller-103d2a9d.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/deadline_controller-d4c9edd4.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/dialog_controller-509d619f.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/dismiss_controller-2b2ebb4b.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/feat_row_controller-22015fae.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/featflow_controller-e56ac6aa.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/file_field_controller-0f76bc54.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/filter_fold_controller-6d5f931d.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/flash_controller-a232810f.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/format_fields_controller-443a0553.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/image_preview_controller-3c5eeba0.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/index-6aaba0e5.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/keep_scroll_controller-eb1e3705.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/live_counter_controller-c56561f9.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/live_preview_controller-50316861.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/logo_controller-833580cd.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/menu_controller-8607883b.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/message_presets_controller-05034547.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/message_recipients_controller-b96e8bdb.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/modal_close_controller-e25864ba.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/motion_video_controller-9ccd7d99.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/notifications_controller-68f5541d.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/player_path_controller-e199a6d5.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/pod_filter_controller-07170a79.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/pod_result_controller-0fc09643.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/popup_controller-5afd25ba.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/profile_events_controller-bd272571.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/rail_controller-e443d887.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/round_timer_controller-bd129766.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/row_expander_controller-66ef5504.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/screen_fit_controller-12c98c5b.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/screen_pages_controller-bf19dcb2.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/share_controller-697c4dcd.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/steps_controller-fccca927.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/submit_on_change_controller-48db049f.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/swap_controller-86684560.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/tabscroll_controller-2de2dc40.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/tier_deck_controller-85f8be3b.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/tilt_controller-757c3201.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+<link rel="modulepreload" href="/assets/controllers/tour_video_controller-145debbc.js" nonce="ysdGXi745QkB5/CYL2S5vQ==">
+
+    
+  </head>
+  <body class="mosaic-bg bg-ground text-ink font-body antialiased flex min-h-dvh flex-col" style="--mosaic: url(&#39;/assets/mosaic-57747ccf.jpg&#39;)" data-controller="keep-scroll" data-action="click-&gt;keep-scroll#remember submit-&gt;keep-scroll#remember">
+    
+    <!-- BEGIN app/views/shared/_topbar.html.erb
+-->
+<header class="topbar" data-controller="menu" data-action="keydown.esc@window->menu#close turbo:before-cache@document->menu#close" data-topbar>
+  <div class="topbar-in">
+    <button type="button" class="topbar-burger" data-menu-target="button" data-action="menu#toggle"
+            aria-controls="topbar-panel" aria-expanded="false">
+      <span class="sr-only">Menu</span>
+      <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] w-5 h-5" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#list" /></svg>
+    </button>
+<a class="topbar-brand" href="/">      <!-- BEGIN app/views/shared/_mark.html.erb
+-->
+<span class="gslogo gsl" style="font-size: 21.54px" aria-hidden="true"><span class="gsl-flap"><span>G</span></span></span>
+<!-- END app/views/shared/_mark.html.erb -->
+      <span class="sr-only">Grindin Station</span>
+</a>
+    <div id="topbar-panel" class="topbar-panel" data-menu-target="panel" data-open="false">
+      <div class="topbar-drawer-head">
+        <a class="topbar-drawer-logo" href="/"><!-- BEGIN app/views/shared/_logo.html.erb
+-->
+<span class="gsl gsl-full" role="img" aria-label="Grindin Station" style="font-size: 17px">
+  <span class="gsl-flaps" aria-hidden="true"><span class="gsl-flap"><span>G</span></span><span class="gsl-flap"><span>R</span></span><span class="gsl-flap"><span>I</span></span><span class="gsl-flap"><span>N</span></span><span class="gsl-flap"><span>D</span></span><span class="gsl-flap"><span>I</span></span><span class="gsl-flap"><span>N</span></span></span>
+  <span class="gsl-station" aria-hidden="true"><span>S</span><span>T</span><span>A</span><span>T</span><span>I</span><svg class="gsl-gear" viewBox="0 0 100 100" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M42.1 11.8L42.0 1.7L58.0 1.7L57.9 11.8A39 39 0 0 1 71.4 17.4L78.6 10.2L89.8 21.4L82.6 28.6A39 39 0 0 1 88.2 42.1L98.3 42.0L98.3 58.0L88.2 57.9A39 39 0 0 1 82.6 71.4L89.8 78.6L78.6 89.8L71.4 82.6A39 39 0 0 1 57.9 88.2L58.0 98.3L42.0 98.3L42.1 88.2A39 39 0 0 1 28.6 82.6L21.4 89.8L10.2 78.6L17.4 71.4A39 39 0 0 1 11.8 57.9L1.7 58.0L1.7 42.0L11.8 42.1A39 39 0 0 1 17.4 28.6L10.2 21.4L21.4 10.2L28.6 17.4A39 39 0 0 1 42.1 11.8ZM50 22A28 28 0 1 0 50.01 22Z"/></svg><span>N</span></span>
+</span>
+<!-- END app/views/shared/_logo.html.erb --></a>
+        <button type="button" class="topbar-close" data-action="menu#close">
+          <span class="sr-only">Close menu</span>
+          <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] w-[18px] h-[18px]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#caret-double-left" /></svg>
+        </button>
+      </div>
+      <nav class="topbar-links" aria-label="Grindin Station">
+          <a href="/"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em] topbar-link-icon w-5 h-5 md:hidden" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#house" /></svg><span>Home</span></a>
+          <a href="/events"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em] topbar-link-icon w-5 h-5 md:hidden" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#calendar-dots" /></svg><span>Events</span></a>
+          <a href="/circuits"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em] topbar-link-icon w-5 h-5 md:hidden" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#tree-structure" /></svg><span>Circuits</span></a>
+          <a class="on" aria-current="page" href="/organizers"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em] topbar-link-icon w-5 h-5 md:hidden" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#users-three" /></svg><span>Organizers</span></a>
+          <a href="/feed"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em] topbar-link-icon w-5 h-5 md:hidden" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#newspaper" /></svg><span>Social feed</span></a>
+      </nav>
+      <span class="topbar-sp"></span>
+      <span class="lang" title="Language" data-lang-switch>
+        <svg class="inline-block size-[1em] shrink-0 align-[-0.125em] topbar-lang-icon w-5 h-5 md:hidden" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#translate" /></svg>
+          <form class="contents" method="post" action="/locale"><button class="on" lang="en" data-locale="en" aria-pressed="true" type="submit">EN</button><input type="hidden" name="authenticity_token" value="SSTPpoB-e1zUKbg2v7qEqiuX5hK6QS5WzD0JVoeHfcDGOwCVgeJDVmQnVRxJsHqeP39WEU7iTcN9qjn3ZIUtqA" autocomplete="off" /><input type="hidden" name="locale" value="en" autocomplete="off" /></form>
+          <form class="contents" method="post" action="/locale"><button lang="pt" data-locale="pt" aria-pressed="false" type="submit">PT</button><input type="hidden" name="authenticity_token" value="Uxg8j0xRFaj9Mq7cLl19jpMU7oe8Xb-muLR1Yo9qzx3cB_O8Tc0tok08Q_bYV4O6h_xehEj-3DMJI0XDbGifdQ" autocomplete="off" /><input type="hidden" name="locale" value="pt" autocomplete="off" /></form>
+          <form class="contents" method="post" action="/locale"><button lang="es" data-locale="es" aria-pressed="false" type="submit">ES</button><input type="hidden" name="authenticity_token" value="APWw0Eup6tDgwULtGjfNPDt-04XRQs3MN08vFHdvqaSP6n_jSjXS2lDPr8fsPTMIL5ZjhiXhrlmG2B-1lG35zA" autocomplete="off" /><input type="hidden" name="locale" value="es" autocomplete="off" /></form>
+      </span>
+    </div>
+    <div class="topbar-shade" data-action="click->menu#close" aria-hidden="true"></div>
+
+    <div class="topbar-end">
+        
+          <a data-turbo-frame="modal" data-topbar-sign-up="true" class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-8 px-3 text-[12px] btn-primary" href="/registrations/new">Sign up</a>
+    </div>
+  </div>
+</header>
+<!-- END app/views/shared/_topbar.html.erb -->
+    <div class="flex flex-1 pt-4 overflow-hidden">
+      <div
+        class="
+          relative flex w-full max-w-screen-2xl flex-col mx-auto overflow-y-auto
+        "
+      >
+<main class="flex-1">          <div
+            class="
+              grid grid-cols-1 gap-4 px-4 mb-4 md:grid-cols-2 lg:grid-cols-3
+              xl:grid-cols-4
+            "
+          >
+
+            <!-- BEGIN app/views/organizers/index.html.erb
+-->
+
+
+<!-- BEGIN app/views/shared/_list_header.html.erb
+--><header class="evb col-span-full" data-list-header>
+  <div class="evb-art" aria-hidden="true">
+      <img src="/assets/landing/c1-7e2d9e95.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c2-4f643982.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c3-fe147fc0.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c4-562ab635.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c5-638cce57.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c6-f41eb46f.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c7-9760b903.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c8-08df6299.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c9-6802bb46.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c10-1b227c80.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c11-7576465f.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c12-ca95901f.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c13-c5175b59.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c14-78c569a2.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c15-f49e3eaa.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c16-fd31e1d8.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c17-f41eb46f.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c18-97e5f9b7.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c19-f47cde02.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c20-c2895c9c.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c21-bd50dbdb.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c22-ca9f95b4.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c23-4f643982.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c24-0a3948cb.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c25-12ae57df.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c26-af5ffaf1.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c27-88ee998c.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c28-de59e18d.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c29-cc700a31.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c30-11b4f34b.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c31-a25c2a93.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c32-f65f766f.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c33-8efeb40b.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c34-986b3b79.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c35-5ebc12d9.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c36-91d4b369.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c37-598115ea.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c38-de3e215d.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c39-f62eb677.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c40-0598aed1.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c41-0160960a.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c42-ad423b05.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c43-c7dbfbd5.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c44-f41eb46f.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c45-8dc27b39.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c46-87c486b8.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c47-4d62b61d.jpg" alt="" width="240" height="175" decoding="async">
+      <img src="/assets/landing/c48-c43ea8e9.jpg" alt="" width="240" height="175" decoding="async">
+  </div>
+  <div class="evb-in">
+    <h1>Organizers</h1>
+    <p class="evb-lead">Who runs events on Grindin Station. Open an organizer to see their events.</p>
+  </div>
+</header>
+<!-- END app/views/shared/_list_header.html.erb -->
+
+<div class="col-span-full" data-organizer-filters>
+  <!-- BEGIN app/views/shared/_filter_bar.html.erb
+-->
+
+<form class="flex flex-wrap items-center gap-2 my-3.5" data-turbo-frame="_top" data-filter-bar="true" action="/organizers" accept-charset="UTF-8" method="get">
+    <!-- BEGIN app/views/shared/_filter_field.html.erb
+-->
+
+  <label class="flex flex-1 min-w-[200px] items-center gap-2 h-9 px-2.5 rounded-md border border-line-strong bg-ground text-muted">
+    <svg aria-hidden="true" class="size-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" name="q" value="" placeholder="Search" aria-label="Search organizers" class="flex-1 min-w-0 border-0 bg-transparent p-0 text-[13px] text-ink placeholder:text-muted focus:ring-0" />
+  </label>
+<!-- END app/views/shared/_filter_field.html.erb --><!-- BEGIN app/views/shared/_filter_field.html.erb
+-->
+  <select name="country" aria-label="Country" class="field-input w-auto h-9 pr-8 text-[12.5px] max-sm:flex-1 max-sm:min-w-[9rem]" data-controller="submit-on-change" data-action="change-&gt;submit-on-change#submit"><option value="">All countries</option>
+<option value="ES">Spain</option>
+<option value="PT">Portugal</option></select>
+<!-- END app/views/shared/_filter_field.html.erb -->
+  <button type="submit" class="sr-only">Apply filters</button>
+  <span class="ml-auto text-xs text-muted" data-filter-count>5 organizers</span>
+</form>
+<!-- END app/views/shared/_filter_bar.html.erb -->
+</div>
+
+  <ul class="col-span-full grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-organizers>
+      <li class="card org-card flex items-center gap-3 p-4 org-card-banner" data-organizer="braga-grinders"
+          style="background-image: url('/assets/landing/c10-1b227c80.jpg')" data-organizer-banner>
+          <img alt="" width="48" height="48" class="size-12 shrink-0 rounded-full object-cover border border-line" src="/assets/landing/c11-7576465f.jpg" />
+        <div class="min-w-0 flex-1">
+          <h2 class="font-display text-[15px] font-semibold truncate">
+            <a class="hover:text-accent hover:underline" href="/o/braga-grinders">Braga Grinders</a>
+          </h2>
+          <p class="text-[12px] text-muted truncate">
+            <span data-organizer-country>Portugal</span> · <span data-organizer-events>2 events</span>
+          </p>
+        </div>
+      </li>
+      <li class="card org-card flex items-center gap-3 p-4 " data-organizer="kakah-demo"
+          >
+          <img alt="" width="48" height="48" class="size-12 shrink-0 rounded-full object-cover border border-line" src="/assets/landing/c12-ca95901f.jpg" />
+        <div class="min-w-0 flex-1">
+          <h2 class="font-display text-[15px] font-semibold truncate">
+            <a class="hover:text-accent hover:underline" href="/o/kakah-demo">Kakah Demo</a>
+          </h2>
+          <p class="text-[12px] text-muted truncate">
+            <span data-organizer-events>5 events</span>
+          </p>
+            <p class="mt-1 text-[12px] text-ink truncate" data-organizer-next>
+              Next: <a class="hover:text-accent hover:underline" href="/t/liga-cedh-pt-de-dezembro">December Commander League</a> · 23 Nov 18:39
+            </p>
+        </div>
+      </li>
+      <li class="card org-card flex items-center gap-3 p-4 " data-organizer="lisboa-cedh"
+          >
+          <img alt="" width="48" height="48" class="size-12 shrink-0 rounded-full object-cover border border-line" src="/assets/landing/c13-c5175b59.jpg" />
+        <div class="min-w-0 flex-1">
+          <h2 class="font-display text-[15px] font-semibold truncate">
+            <a class="hover:text-accent hover:underline" href="/o/lisboa-cedh">Lisboa cEDH</a>
+          </h2>
+          <p class="text-[12px] text-muted truncate">
+            <span data-organizer-country>Portugal</span> · <span data-organizer-events>4 events</span>
+          </p>
+        </div>
+      </li>
+      <li class="card org-card flex items-center gap-3 p-4 " data-organizer="madrid-mana"
+          >
+          <img alt="" width="48" height="48" class="size-12 shrink-0 rounded-full object-cover border border-line" src="/assets/landing/c14-78c569a2.jpg" />
+        <div class="min-w-0 flex-1">
+          <h2 class="font-display text-[15px] font-semibold truncate">
+            <a class="hover:text-accent hover:underline" href="/o/madrid-mana">Madrid Mana</a>
+          </h2>
+          <p class="text-[12px] text-muted truncate">
+            <span data-organizer-country>Spain</span> · <span data-organizer-events>3 events</span>
+          </p>
+        </div>
+      </li>
+      <li class="card org-card flex items-center gap-3 p-4 org-card-banner" data-organizer="demo-organizer"
+          style="background-image: url('/assets/landing/c1-7e2d9e95.jpg')" data-organizer-banner>
+          <img alt="" width="48" height="48" class="size-12 shrink-0 rounded-full object-cover border border-line" src="/assets/landing/c10-1b227c80.jpg" />
+        <div class="min-w-0 flex-1">
+          <h2 class="font-display text-[15px] font-semibold truncate">
+            <a class="hover:text-accent hover:underline" href="/o/demo-organizer">Northgate Gaming</a>
+          </h2>
+          <p class="text-[12px] text-muted truncate">
+            <span data-organizer-events>27 events</span>
+          </p>
+            <p class="mt-1 text-[12px] text-ink truncate" data-organizer-next>
+              Next: <a class="hover:text-accent hover:underline" href="/t/liga-centro---outono-2026">Midland League · Autumn 2026</a> · 10 Nov 20:53
+            </p>
+        </div>
+      </li>
+  </ul>
+<!-- END app/views/organizers/index.html.erb -->
+          </div>
+
+          <turbo-frame id="modal"></turbo-frame>
+</main>      </div>
+    </div>
+    <div class="mt-32 sm:mt-48"><!-- BEGIN app/views/shared/_site_footer.html.erb
+-->
+<footer class="sf" data-site-footer>
+  <div class="sf-in">
+    <div class="sf-grid">
+      <div>
+<a class="sf-brand" href="/">          <!-- BEGIN app/views/shared/_logo.html.erb
+-->
+<span class="gsl gsl-full" role="img" aria-label="Grindin Station" style="font-size: 17px">
+  <span class="gsl-flaps" aria-hidden="true"><span class="gsl-flap"><span>G</span></span><span class="gsl-flap"><span>R</span></span><span class="gsl-flap"><span>I</span></span><span class="gsl-flap"><span>N</span></span><span class="gsl-flap"><span>D</span></span><span class="gsl-flap"><span>I</span></span><span class="gsl-flap"><span>N</span></span></span>
+  <span class="gsl-station" aria-hidden="true"><span>S</span><span>T</span><span>A</span><span>T</span><span>I</span><svg class="gsl-gear" viewBox="0 0 100 100" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M42.1 11.8L42.0 1.7L58.0 1.7L57.9 11.8A39 39 0 0 1 71.4 17.4L78.6 10.2L89.8 21.4L82.6 28.6A39 39 0 0 1 88.2 42.1L98.3 42.0L98.3 58.0L88.2 57.9A39 39 0 0 1 82.6 71.4L89.8 78.6L78.6 89.8L71.4 82.6A39 39 0 0 1 57.9 88.2L58.0 98.3L42.0 98.3L42.1 88.2A39 39 0 0 1 28.6 82.6L21.4 89.8L10.2 78.6L17.4 71.4A39 39 0 0 1 11.8 57.9L1.7 58.0L1.7 42.0L11.8 42.1A39 39 0 0 1 17.4 28.6L10.2 21.4L21.4 10.2L28.6 17.4A39 39 0 0 1 42.1 11.8ZM50 22A28 28 0 1 0 50.01 22Z"/></svg><span>N</span></span>
+</span>
+<!-- END app/views/shared/_logo.html.erb -->
+</a>        <p class="sf-tag">Fair seats and live tables for cEDH tournaments. Made by cEDH PT.</p>
+        <div class="sf-soc">
+            <a href="https://www.facebook.com/cedhpt" target="_blank" rel="noopener" aria-label="Facebook"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#facebook" /></svg></a>
+            <a href="https://www.instagram.com/cedhpt" target="_blank" rel="noopener" aria-label="Instagram"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#instagram" /></svg></a>
+            <a href="https://x.com/cedhpt" target="_blank" rel="noopener" aria-label="X"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#x-logo" /></svg></a>
+            <a href="https://www.youtube.com/cedhpt" target="_blank" rel="noopener" aria-label="YouTube"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#youtube" /></svg></a>
+            <a href="https://discord.gg/Vb3GTrHPsW" target="_blank" rel="noopener" aria-label="Discord"><svg class="inline-block size-[1em] shrink-0 align-[-0.125em]" fill="currentColor" aria-hidden="true"><use href="/assets/icons-2cdf628f.svg#discord" /></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4>Play</h4>
+        <ul>
+          <li><a href="/events">Events</a></li>
+            <li><a href="/registrations/new">Sign up</a></li>
+            <li><a href="/session/new">Sign in</a></li>
+            <li><a href="/fairness">How seats are kept fair</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>cEDH PT</h4>
+        <ul>
+          <li><a href="https://cedhpt.com" target="_blank" rel="noopener">cEDH PT website</a></li>
+          <li><a href="https://docs.google.com/document/d/10Sf3yDoIZmVr0PQ8f9vVwqJnXkiqL9UnVJsq2cPWuIw/edit?usp=sharing" target="_blank" rel="noopener">Rules &amp; policy</a></li>
+          <li><a href="https://www.patreon.com/cedhpt" target="_blank" rel="noopener">Support us on Patreon</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:player@example.com">player@example.com</a></li>
+          <li><a href="https://discord.gg/Vb3GTrHPsW" target="_blank" rel="noopener">Discord</a></li>
+          <li><a data-privacy-link="true" href="/privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sf-legal">
+      <p data-attribution>Card art is unofficial Fan Content permitted under the Fan Content Policy. Not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+      <p>© 2026 Grindin Station · cEDH PT</p>
+    </div>
+  </div>
+</footer>
+<!-- END app/views/shared/_site_footer.html.erb --></div>
+</body></html>
+<!-- END app/views/layouts/application.html.erb -->

@@ -16,12 +16,6 @@
   <h1><%= t("fairness.headline", count: total) %></h1>
   <p class="fr-lead"><%= t("fairness.lead", count: total, min: min, max: max, per: @report["tournaments_per_rounds"]) %></p>
 
-  <%# The fair-seats film (points, no rematches, history, seed); motion_video stops it for reduced motion. %>
-  <figure class="fr-video" data-fairness-video>
-    <video src="/videos/fair-seats.mp4" autoplay muted loop playsinline controls preload="metadata" data-controller="motion-video"></video>
-    <figcaption><%= t("fairness.video") %></figcaption>
-  </figure>
-
   <div class="fr-sum">
     <div class="card"><b><%= pct.call(@averages["fair"]) %></b><%= t("fairness.summary.fair") %></div>
     <div class="card"><b><%= pct.call(@averages["random"]) %></b><%= t("fairness.summary.random") %></div>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Phone · account</title>
+<style>body{margin:0;padding:20px;background:#17191c;color:#eef0f2;font:13px sans-serif;display:flex;gap:28px;justify-content:center}
+figure{margin:0}figcaption{margin-bottom:8px;font-weight:700}
+iframe{width:390px;height:780px;border:8px solid #000;border-radius:34px;background:#25292e}</style></head>
+<body><figure><figcaption>Phone · account, top</figcaption><iframe id="f1" src="/zz-account.html"></iframe></figure>
+<figure><figcaption>Phone · account, password</figcaption><iframe id="f2" src="/zz-account.html"></iframe></figure>
+<script>
+f2.addEventListener("load", () => setTimeout(() => [...f2.contentDocument.querySelectorAll(".card-title")][1]?.scrollIntoView({ block: "start" }), 500));
+for (const f of [f1, f2]) f.addEventListener("load", () => f.contentDocument.querySelectorAll("img").forEach((i) => { i.src = "/assets/landing/c12-ca95901f.jpg"; }));
+</script></body></html>

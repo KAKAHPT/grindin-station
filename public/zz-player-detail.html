@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<title>Player in the circuit · options</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/assets/tailwind-cee1b072.css">
+<style>
+  body { margin: 0; padding: 26px 28px 120px; background: #25292e; color: #eef0f2; font-family: var(--font-body, sans-serif); }
+  h1 { font: 700 24px var(--font-display, sans-serif); margin: 0 0 4px; }
+  .lead { color: #aab2bb; font-size: 13px; margin: 0 0 8px; }
+  h2 { font: 700 17px var(--font-display, sans-serif); margin: 34px 0 10px; }
+  h2 small { font: 500 13px var(--font-body, sans-serif); color: #aab2bb; margin-left: 8px; }
+  .stage { position: relative; max-width: 980px; }
+  .box { border: 1px solid #6b737d; border-radius: 12px; overflow: hidden; background: #3f454d; box-shadow: 0 16px 34px -16px rgb(0 0 0 / .9); }
+  .box > h3 { margin: 0; padding: 11px 16px; font: 600 15px var(--font-display); background: #353b43; border-bottom: 1px solid #5a626c; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { padding: 7px 14px; text-align: left; font: 600 10px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: #aab2bb; background: #3a4047; }
+  td { padding: 7px 14px; }
+  .r { text-align: right; }
+  tbody tr.pl { cursor: pointer; }
+  tbody tr.pl:nth-child(odd) { background: #49505a; }
+  tbody tr.pl:hover, tbody tr.pl.on { background: #5a626c; }
+  .who { display: flex; align-items: center; gap: 8px; }
+  .av { width: 24px; height: 24px; border-radius: 99px; background-size: cover; background-position: center; border: 1px solid #7a838e; flex: none; }
+  .av.big { width: 46px; height: 46px; }
+  .num { font: 600 13px var(--font-display); }
+  .chev { color: #aab2bb; transition: transform .2s; display: inline-block; }
+  tr.on .chev { transform: rotate(90deg); }
+
+  /* the detail, shared pieces */
+  .hd { display: flex; align-items: center; gap: 12px; }
+  .hd b { display: block; font: 700 17px var(--font-display); }
+  .hd span { font-size: 12px; color: #c3c9d0; }
+  .sum { margin-left: auto; text-align: right; }
+  .sum b { font: 800 22px/1 var(--font-display); }
+  .sum span { display: block; font: 700 9.5px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #aab2bb; }
+  .evs { margin: 12px 0 0; padding: 0; list-style: none; }
+  .evs li { display: grid; grid-template-columns: 54px 1fr auto 84px; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid rgb(255 255 255 / .1); }
+  .evs .d { font: 600 11px var(--font-display); color: #c3c9d0; text-transform: uppercase; }
+  .evs .n { font: 600 13.5px var(--font-display); }
+  .evs .m { font-size: 11.5px; color: #aab2bb; }
+  .evs .p { text-align: right; font: 700 14px var(--font-display); }
+  .tag { padding: 2px 8px; border-radius: 99px; font: 700 9.5px var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+  .tag.in { background: #eef0f2; color: #1f2328; }
+  .tag.out { border: 1px solid #7a838e; color: #aab2bb; }
+  .evs li.off .n, .evs li.off .p { color: #aab2bb; }
+  .evs li.off .p { text-decoration: line-through; }
+  .ft { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .1); font-size: 12px; color: #c3c9d0; }
+  .btn2 { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 6px; background: #717985; color: #fff; font: 600 12px var(--font-display); text-decoration: none; box-shadow: 0 2px 6px rgb(0 0 0 / .28); }
+  .x { margin-left: 10px; background: none; border: 0; color: #c3c9d0; font-size: 20px; cursor: pointer; }
+
+  /* 1 · the row opens */
+  #o1 tr.det td { padding: 14px 18px 16px 52px; background: #2f343a; border-top: 1px solid #5a626c; border-bottom: 1px solid #5a626c; }
+  /* 2 · side panel */
+  #o2 { overflow: hidden; border-radius: 12px; }
+  #o2 .panel { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; padding: 18px; background: #2f343a; border-left: 1px solid #6b737d; border-radius: 0 12px 12px 0;
+               box-shadow: -18px 0 30px -12px rgb(0 0 0 / .8); transform: translateX(105%); transition: transform .3s ease; overflow: auto; }
+  #o2.open .panel { transform: none; }
+  #o2 .evs li, #o4 .evs li { grid-template-columns: 1fr auto 70px; } #o2 .evs .d, #o4 .evs .d { display: none; }
+  /* 3 · window in the middle */
+  #o3 .veil { position: absolute; inset: 0; display: none; place-items: center; background: rgb(17 19 21 / .66); border-radius: 12px; }
+  #o3.open .veil { display: grid; }
+  #o3 .win { width: 520px; padding: 20px; border-radius: 14px; background: #2f343a; border: 1px solid #6b737d; box-shadow: 0 24px 50px -16px #000; }
+  /* 4 · small card next to the name */
+  #o4 .pop { position: absolute; z-index: 2; left: 250px; width: 360px; padding: 14px 16px; border-radius: 12px; background: #2f343a; border: 1px solid #7a838e;
+             box-shadow: 0 18px 36px -12px #000; display: none; }
+  #o4.open .pop { display: block; }
+  #o4 .pop::before { content: ""; position: absolute; left: -7px; top: 18px; width: 12px; height: 12px; background: #2f343a; border-left: 1px solid #7a838e; border-bottom: 1px solid #7a838e; transform: rotate(45deg); }
+  #o4 .hd b { font-size: 15px; } #o4 .av.big { width: 36px; height: 36px; } #o4 .evs li { padding: 6px 0; }
+</style>
+</head>
+<body>
+<h1>Clicking a player in the circuit standings · 4 options</h1>
+<p class="lead">Example data, temporary pictures. Click any player in each table. "Counts" marks the best 3 results; the others are shown crossed out.</p>
+
+<h2>1 · The row opens <small>the events appear right under the player, inside the table</small></h2>
+<div class="stage" id="o1"></div>
+
+<h2>2 · Side panel <small>a panel slides in from the right, the table stays behind</small></h2>
+<div class="stage" id="o2"></div>
+
+<h2>3 · Window <small>a window in the middle of the page, the rest goes dark</small></h2>
+<div class="stage" id="o3"></div>
+
+<h2>4 · Small card <small>a small card next to the name, like a tooltip</small></h2>
+<div class="stage" id="o4"></div>
+
+<script>
+  const arts = ["c1-7e2d9e95", "c10-1b227c80", "c11-7576465f", "c12-ca95901f", "c14-78c569a2", "c15-f49e3eaa"];
+  const art = (k) => "/assets/landing/" + arts[k % arts.length] + ".jpg";
+  const players = [
+    { n: "Clara Barker", p: 1051, e: "4 (3 count)" }, { n: "Lucas Gibson", p: 1002, e: "4 (3 count)" }, { n: "Isla Hale", p: 1002, e: "3" },
+    { n: "Clara Porter", p: 1001, e: "2" }, { n: "Megan Moss", p: 1001, e: "2" }, { n: "Holly Lawson", p: 250, e: "5 (3 count)" },
+  ];
+  const events = [
+    { d: "14 Mar", n: "ECL Stage 1 · Lisboa", m: "Gold · 1st of 46", p: 1000, c: true },
+    { d: "09 May", n: "ECL Stage 3 · Porto", m: "Silver · Top cut", p: 40, c: true },
+    { d: "20 Jun", n: "ECL Stage 4 · Braga", m: "Bronze · 12th of 22", p: 1, c: false },
+    { d: "12 Sep", n: "ECL Stage 6 · Coimbra", m: "Bronze · Top cut", p: 20, c: false },
+  ].map((e, i, all) => e);
+  events[3].c = false; events[2].c = true; events[2].p = 11; events[2].m = "Bronze · Top cut"; events[3].p = 1; events[3].m = "Bronze · 14th of 20";
+
+  const table = (id) => `<div class="box"><h3>Standings</h3><table><thead><tr><th class="r" style="width:40px">#</th><th>Player</th><th class="r">Points</th><th class="r">Events</th></tr></thead><tbody>` +
+    players.map((pl, k) => `<tr class="pl" data-k="${k}"><td class="r num" style="color:#aab2bb">${k + 1}</td>
+      <td><span class="who"><span class="av" style="background-image:url('${art(k)}')"></span>${pl.n}${id === "o1" ? ' <span class="chev">›</span>' : ""}</span></td>
+      <td class="r num">${pl.p}</td><td class="r">${pl.e}</td></tr>`).join("") + `</tbody></table></div>`;
+  const detail = (k, close) => { const pl = players[k]; return `
+    <div class="hd"><span class="av big" style="background-image:url('${art(k)}')"></span><div><b>${pl.n}</b><span>#${k + 1} in ECL 2026 · 4 events played</span></div>
+      <div class="sum"><b>${pl.p}</b><span>Points</span></div>${close ? '<button class="x" aria-label="Close">×</button>' : ""}</div>
+    <ul class="evs">${events.map((e) => `<li class="${e.c ? "" : "off"}"><span class="d">${e.d}</span><span><div class="n">${e.n}</div><div class="m">${e.m}</div></span>
+      <span class="tag ${e.c ? "in" : "out"}">${e.c ? "Counts" : "Not counted"}</span><span class="p">${e.p} pts</span></li>`).join("")}</ul>
+    <div class="ft"><span>Best 3 results count</span><a class="btn2" href="#">View profile</a></div>`; };
+
+  // 1
+  { const el = document.getElementById("o1"); el.innerHTML = table("o1");
+    const open = (tr) => { const was = tr.classList.contains("on");
+      el.querySelectorAll("tr.det").forEach((d) => d.remove()); el.querySelectorAll("tr.on").forEach((t) => t.classList.remove("on"));
+      if (was) return; tr.classList.add("on");
+      const d = document.createElement("tr"); d.className = "det"; d.innerHTML = `<td colspan="4">${detail(+tr.dataset.k)}</td>`; tr.after(d); };
+    el.querySelectorAll("tr.pl").forEach((tr) => tr.addEventListener("click", () => open(tr))); open(el.querySelectorAll("tr.pl")[1]); }
+  // 2 and 3
+  for (const [id, wrap] of [["o2", (h) => `<div class="panel">${h}</div>`], ["o3", (h) => `<div class="veil"><div class="win">${h}</div></div>`]]) {
+    const el = document.getElementById(id); el.innerHTML = table(id) + wrap("");
+    const slot = el.querySelector(".panel, .win");
+    const open = (tr) => { el.querySelectorAll("tr.on").forEach((t) => t.classList.remove("on")); tr.classList.add("on");
+      slot.innerHTML = detail(+tr.dataset.k, true); el.classList.add("open");
+      slot.querySelector(".x").addEventListener("click", () => { el.classList.remove("open"); tr.classList.remove("on"); }); };
+    el.querySelectorAll("tr.pl").forEach((tr) => tr.addEventListener("click", () => open(tr))); open(el.querySelectorAll("tr.pl")[1]); }
+  // 4
+  { const el = document.getElementById("o4"); el.innerHTML = table("o4") + '<div class="pop"></div>'; const pop = el.querySelector(".pop");
+    const open = (tr) => { const was = tr.classList.contains("on"); el.querySelectorAll("tr.on").forEach((t) => t.classList.remove("on")); el.classList.remove("open");
+      if (was) return; tr.classList.add("on"); pop.innerHTML = detail(+tr.dataset.k); pop.style.top = (tr.offsetTop + tr.closest("table").offsetTop + 40 - 12) + "px"; el.classList.add("open"); };
+    el.querySelectorAll("tr.pl").forEach((tr) => tr.addEventListener("click", () => open(tr))); open(el.querySelectorAll("tr.pl")[0]); }
+</script>
+</body>
+</html>

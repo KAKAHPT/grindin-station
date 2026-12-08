@@ -1,0 +1,51 @@
+<!-- BEGIN app/views/play/events/_you.html.erb
+--><section data-you class="card card-soft">
+  <h2 class="card-title">You</h2>
+  <div class="p-4 flex flex-col gap-3">
+    <div class="flex flex-wrap items-center gap-2">
+        <span data-you-state="enrolled"><span class="inline-flex items-center h-5 px-1.5 rounded text-[10.5px] font-semibold tracking-[0.02em] whitespace-nowrap text-ink bg-white/[0.08]">You are registered</span></span>
+    </div>
+
+
+
+    <div>
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <label for="event_participant_decklist" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted">Your decklist</label>
+          <span data-decklist-missing><span class="inline-flex items-center h-5 px-1.5 rounded text-[10.5px] font-semibold tracking-[0.02em] whitespace-nowrap text-[#a3adb8] bg-[#a3adb8]/10 border border-dashed border-[#a3adb8]/45">Missing</span></span>
+      </div>
+<form class="grid gap-2" data-decklist-form="true" action="/tournaments/4858d071-95cf-48b1-9968-fcec9bcd60bf/event_participants/024ab167-0e41-4640-8e2a-75aa5b91044e" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="patch" autocomplete="off" />          <input placeholder="Moxfield link (optional)" class="field-input min-w-0" type="text" name="event_participant[decklist]" id="event_participant_decklist" />
+          <!-- BEGIN app/views/shared/_commander_fields.html.erb
+-->
+
+<div class="grid gap-2 sm:grid-cols-2" data-controller="commander-picker" data-commander-picker-url-value="/commanders" data-commander-fields>
+    <label class="grid gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+      Commander (optional)
+      <input type="text" name="event_participant[commanders][]" maxlength="120" list="commanders_764a76e5" autocomplete="off" class="field-input min-w-0 font-normal normal-case tracking-normal" placeholder="Start typing and pick from the list" data-commander-field="0" data-action="input-&gt;commander-picker#suggest" />
+    </label>
+    <label class="grid gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+      Partner (optional)
+      <input type="text" name="event_participant[commanders][]" maxlength="120" list="commanders_764a76e5" autocomplete="off" class="field-input min-w-0 font-normal normal-case tracking-normal" placeholder="Start typing and pick from the list" data-commander-field="1" data-action="input-&gt;commander-picker#suggest" />
+    </label>
+  <datalist id="commanders_764a76e5" data-commander-picker-target="list"></datalist>
+</div>
+<!-- END app/views/shared/_commander_fields.html.erb -->
+          <button name="button" type="submit" class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-8 px-3 text-[12px] btn-primary justify-self-start">Save</button>
+</form>        <p class="mt-2 text-[11.5px] text-muted">A Moxfield link only. Editable until the tournament starts.</p>
+    </div>
+
+      <div data-controller="dialog" class="self-start">
+        <button type="button" data-action="dialog#open" data-drop-open class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-8 px-3 text-[12px] btn-ghost you-drop">Drop</button>
+        <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" data-drop-dialog class="card m-auto w-[min(24rem,92vw)] p-0 text-ink backdrop:bg-black/60">
+          <div class="p-4">
+            <h3 class="font-display text-[15px] font-semibold">Drop from the event</h3>
+            <p class="mt-1 text-[12.5px] text-muted">Drop from this event? Your place is freed for someone else; you can register again while registration is open.</p>
+            <div class="mt-4 flex justify-end gap-2">
+              <button type="button" class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-8 px-3 text-[12px] btn-ghost" data-action="dialog#close">Keep my place</button>
+              <form class="button_to" method="post" action="/tournaments/4858d071-95cf-48b1-9968-fcec9bcd60bf/event_participants/024ab167-0e41-4640-8e2a-75aa5b91044e"><input type="hidden" name="_method" value="delete" autocomplete="off" /><button class="btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-display font-semibold tracking-[0.01em] h-8 px-3 text-[12px] btn-ghost you-drop you-drop-confirm" data-drop-confirm="true" type="submit">Drop</button></form>
+            </div>
+          </div>
+        </dialog>
+      </div>
+  </div>
+</section>
+<!-- END app/views/play/events/_you.html.erb -->

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<title>Tier animation · options</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/assets/tailwind-7bd0d4d6.css">
+<style>
+  body { margin: 0; padding: 26px 28px 90px; background: #25292e; color: #eef0f2; font-family: var(--font-body, sans-serif); }
+  h1 { font: 700 24px var(--font-display, sans-serif); margin: 0 0 4px; }
+  .lead { color: #aab2bb; font-size: 13px; margin: 0 0 8px; }
+  h2 { font: 700 17px var(--font-display, sans-serif); margin: 30px 0 10px; }
+  h2 small { font: 500 13px var(--font-body, sans-serif); color: #aab2bb; margin-left: 8px; }
+  .hero { position: relative; height: 330px; border-radius: 14px 14px 0 0; overflow: hidden;
+          background: url('/assets/landing/c13-c5175b59.jpg') center/cover; }
+  .hero::before { content: ""; position: absolute; inset: 0;
+                  background: linear-gradient(to bottom, rgb(37 41 46 / 0) 30%, rgb(37 41 46 / .45) 58%, rgb(37 41 46 / .85) 82%, #25292e); }
+  .name { position: absolute; top: 20px; left: 20px; padding: 14px 20px; border-radius: 14px; background: rgb(24 27 31 / .72);
+          backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / .12); box-shadow: 0 14px 30px -14px rgb(0 0 0 / .9); }
+  .name p { margin: 0; font: 600 11px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #aab2bb; }
+  .name b { display: block; margin-top: 4px; font: 600 30px var(--font-display); }
+  .cap { position: absolute; z-index: 2; font: 600 11px var(--font-display); letter-spacing: .12em; text-transform: uppercase;
+         color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / .9); }
+  .tier-card { width: 250px; padding: 14px 16px; backdrop-filter: blur(8px); background-color: rgb(24 27 31 / .78); }
+  .tier-card-rows { margin-top: 10px; }
+  .tier-card-rows > div { padding: 7px 0; }
+  .zone { position: absolute; top: 20px; right: 20px; }
+
+  /* A · turn over, like the featured events */
+  #a .zone { width: 250px; height: 200px; perspective: 900px; top: 44px; }
+  #a .cap { top: 20px; right: 20px; width: 250px; }
+  #a .tier-card { position: absolute; inset: 0 auto auto 0; transform: rotateY(-90deg); opacity: 0;
+                  transition: transform .45s ease-in, opacity .1s linear .35s; }
+  #a .tier-card.on { transform: rotateY(0); opacity: 1; transition: transform .45s ease-out .45s, opacity .1s linear .45s; }
+  #a .tier-card.out { transform: rotateY(90deg); opacity: 0; }
+
+  /* B · slide across the banner */
+  #b .zone { width: 250px; height: 200px; top: 44px; }
+  #b .cap { top: 20px; right: 20px; width: 250px; }
+  #b .tier-card { position: absolute; inset: 0 auto auto 0; transform: translateX(120px); opacity: 0;
+                  transition: transform .7s cubic-bezier(.2, .8, .2, 1), opacity .5s ease; }
+  #b .tier-card.on { transform: none; opacity: 1; }
+  #b .tier-card.out { transform: translateX(-90px); opacity: 0; }
+
+  /* C · a deck: the front card goes to the back */
+  #c .zone { width: 290px; height: 230px; top: 64px; }
+  #c .cap { top: 20px; right: 20px; width: 250px; }
+  #c .tier-card { position: absolute; left: 0; bottom: 0; transition: transform .7s cubic-bezier(.3, .7, .2, 1), filter .7s, opacity .7s; }
+  #c .tier-card[data-pos="0"] { z-index: 3; }
+  #c .tier-card[data-pos="1"] { z-index: 2; transform: translate(18px, -16px) scale(.95); filter: brightness(.62); }
+  #c .tier-card[data-pos="2"] { z-index: 1; transform: translate(36px, -32px) scale(.9); filter: brightness(.4); }
+  #c .tier-card.fly { transform: translate(-70px, 30px) rotate(-7deg) scale(1.02); opacity: 0; }
+
+  /* D · the three side by side, coming up one by one, the light passing from one to the next */
+  #d .zone { display: flex; gap: 12px; top: 44px; }
+  #d .cap { top: 20px; right: 20px; width: 606px; }
+  #d .tier-card { width: 194px; padding: 12px 14px; opacity: 0; transform: translateY(26px);
+                  transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .6s, filter .6s, box-shadow .6s; }
+  #d .tier-card.in { opacity: 1; transform: none; filter: brightness(.6); }
+  #d .tier-card.in.on { filter: none; transform: translateY(-6px) scale(1.04);
+                        box-shadow: 0 0 22px color-mix(in srgb, var(--tier) 45%, transparent), 0 14px 26px -8px rgb(0 0 0 / .8); }
+  #d .tier-card-rows dt { font-size: 12px; } #d .tier-card-rows dd { font-size: 13.5px; }
+</style>
+</head>
+<body>
+<h1>How points are given · 4 ways to animate the tiers on the banner</h1>
+<p class="lead">Temporary banner. Each one runs on its own; watch it for a few seconds.</p>
+
+<template id="cards">
+  <div class="tier-card" data-tone="bronze"><h4 class="tier-card-name">Bronze</h4><p class="tier-card-range">up to 24 players</p>
+    <dl class="tier-card-rows"><div><dt>1st</dt><dd>1000 pts</dd></div><div><dt>2nd–4th</dt><dd>50 pts</dd></div><div><dt>Rest of the top cut</dt><dd>20 pts</dd></div></dl></div>
+  <div class="tier-card" data-tone="silver"><h4 class="tier-card-name">Silver</h4><p class="tier-card-range">25 to 39 players</p>
+    <dl class="tier-card-rows"><div><dt>1st</dt><dd>1000 pts</dd></div><div><dt>2nd–4th</dt><dd>100 pts</dd></div><div><dt>Rest of the top cut</dt><dd>40 pts</dd></div></dl></div>
+  <div class="tier-card" data-tone="gold"><h4 class="tier-card-name">Gold</h4><p class="tier-card-range">40 or more players</p>
+    <dl class="tier-card-rows"><div><dt>1st</dt><dd>1000 pts</dd></div><div><dt>2nd–4th</dt><dd>200 pts</dd></div><div><dt>Rest of the top cut</dt><dd>80 pts</dd></div></dl></div>
+</template>
+
+<h2>1 · Turn <small>one block that turns over to the next tier, like the featured events</small></h2>
+<div class="hero" id="a"><div class="name"><p>Circuits · Featured</p><b>ECL 2026</b></div><span class="cap">How points are given</span><div class="zone"></div></div>
+
+<h2>2 · Slide <small>each tier slides in from the right and leaves to the left</small></h2>
+<div class="hero" id="b"><div class="name"><p>Circuits · Featured</p><b>ECL 2026</b></div><span class="cap">How points are given</span><div class="zone"></div></div>
+
+<h2>3 · Deck <small>the three stacked; the front one flies off and goes to the back</small></h2>
+<div class="hero" id="c"><div class="name"><p>Circuits · Featured</p><b>ECL 2026</b></div><span class="cap">How points are given</span><div class="zone"></div></div>
+
+<h2>4 · Row <small>the three side by side, rising one by one, then the light passes from tier to tier</small></h2>
+<div class="hero" id="d"><div class="name"><p>Circuits · Featured</p><b>ECL 2026</b></div><span class="cap">How points are given</span><div class="zone"></div></div>
+
+<script>
+  const fill = (id) => {
+    const zone = document.querySelector(id + " .zone");
+    zone.append(document.getElementById("cards").content.cloneNode(true));
+    return [...zone.children];
+  };
+
+  // 1 and 2: one at a time; the one leaving gets .out, then goes back to its waiting side.
+  for (const id of ["#a", "#b"]) {
+    const cards = fill(id); let i = 0; cards[0].classList.add("on");
+    setInterval(() => {
+      const old = cards[i]; i = (i + 1) % cards.length;
+      old.classList.remove("on"); old.classList.add("out");
+      cards[i].classList.add("on");
+      setTimeout(() => { old.style.transition = "none"; old.classList.remove("out"); old.offsetWidth; old.style.transition = ""; }, 1000);
+    }, 3000);
+  }
+
+  // 3: deck positions 0 (front) 1 2; the front flies off, then lands at the back.
+  {
+    const cards = fill("#c"); let order = [0, 1, 2];
+    const place = () => order.forEach((c, pos) => (cards[c].dataset.pos = pos));
+    place();
+    setInterval(() => {
+      const front = cards[order[0]]; front.classList.add("fly");
+      setTimeout(() => { order.push(order.shift()); place(); front.classList.remove("fly"); }, 600);
+    }, 3000);
+  }
+
+  // 4: rise one by one, then the light moves along.
+  {
+    const cards = fill("#d");
+    cards.forEach((c, k) => setTimeout(() => c.classList.add("in"), 300 + k * 350));
+    let i = -1;
+    setTimeout(() => { const step = () => { i = (i + 1) % cards.length; cards.forEach((c, k) => c.classList.toggle("on", k === i)); }; step(); setInterval(step, 2500); }, 1600);
+  }
+</script>
+</body>
+</html>

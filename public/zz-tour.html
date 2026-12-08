@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Liga · sessão iniciada</title>
+<style>
+body{margin:0;background:#1b1e22;color:#eef0f2;font:16px system-ui;display:flex;flex-direction:column;align-items:center;padding:18px}
+#cap{font-weight:700;font-size:19px;margin:0 0 12px;min-height:26px}
+.stage{position:relative;width:min(1300px,96vw);aspect-ratio:1440/1100}
+.stage img{position:absolute;inset:0;width:100%;border-radius:10px;border:1px solid #3a4047;opacity:0;transition:opacity .5s}
+.stage img.on{opacity:1}
+.bar{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+button{background:#3a4047;color:#fff;border:1px solid #5f6771;border-radius:8px;padding:6px 14px;font:600 14px system-ui;cursor:pointer}
+button.on{background:#eef0f2;color:#111316}
+</style>
+<p id="cap"></p>
+<div class="bar" id="bt"></div>
+<div class="stage" id="st" style="margin-top:12px"></div>
+<script>
+const steps=[["About","1 · About: a tua linha à direita dos separadores (Jogador 1 · #3 · 1W 1L 0D · Win rate 50%), inscrição por cima, About e Wager ao mesmo nível"],
+["Tables","2 · Tables: estás numa mesa → texto a flutuar com o botão My round; mesa à espera com Free seats; a tua mesa em Being played"],
+["My round","3 · My round: a tua mesa a decorrer (no formato dos pods, Open clock mais claro, Cancel table a vermelho) e o Road so far com os teus jogos"],
+["Games","4 · Games: os jogos acabados, Ask for a correction em âmbar"],
+["Standings","5 · Standings"],
+["Feed","6 · Feed: todo o texto a branco"],
+["Join table","7 · Tables quando não estás numa mesa: mesa com 3, Free seat a verde, Join table branco com texto verde"]];
+const st=document.getElementById("st"),bt=document.getElementById("bt"),cap=document.getElementById("cap");
+steps.forEach(([l],i)=>{const im=new Image();im.src=(i==6?`/zz-three.png`:`/zz-tour-${i+1}.png`)+`?t=${Date.now()}`;st.appendChild(im);const b=document.createElement("button");b.textContent=l;b.onclick=()=>show(i);bt.appendChild(b)});
+const show=k=>{[...st.children].forEach((e,i)=>e.classList.toggle("on",i==k));[...bt.children].forEach((e,i)=>e.classList.toggle("on",i==k));cap.textContent=steps[k][1]};show(0);
+</script>

@@ -70,7 +70,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_response :success
     assert_equal 2000, report["rounds"].size * report["tournaments_per_rounds"]
     assert_select "h1", text: "Fair seats, measured over 2000 tournaments"
-    assert_select "[data-fairness-video] video[src='/videos/fair-seats.mp4'][muted][playsinline]"
+    assert_select "video", 0
     assert_select "[data-rounds]", 4
     assert_select "[data-rounds='3'] .fr-bar[data-seating=fair][data-row=fair_rate] b",
                   text: format("%.1f %%", value.call("3", "fair", "fair_rate"))

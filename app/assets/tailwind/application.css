@@ -6351,31 +6351,6 @@ body:has(.fr-wrap) {
   color: #aab2bb;
 }
 
-.fr-video {
-  margin: 28px 0 0;
-  padding: 10px;
-  border: 1px solid #5f6771;
-  border-radius: 22px;
-  background: linear-gradient(160deg, #464c54, #3a4047);
-  box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3), 0 30px 60px -30px rgb(0 0 0 / 0.9);
-}
-
-.fr-video video {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  border-radius: 14px;
-  background: #1b1e22;
-}
-
-.fr-video figcaption {
-  padding: 12px 8px 4px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: #c9cfd6;
-}
-
 .fr-sum,
 .fr-how {
   gap: 14px;
@@ -6545,21 +6520,6 @@ body:has(.fr-wrap) {
 @media (max-width: 760px) {
   .fr-wrap {
     padding: 24px 16px 44px;
-  }
-
-  .fr-video {
-    margin-top: 22px;
-    padding: 6px;
-    border-radius: 16px;
-  }
-
-  .fr-video video {
-    border-radius: 11px;
-  }
-
-  .fr-video figcaption {
-    padding: 10px 6px 4px;
-    font-size: 12.5px;
   }
 
   .fr-sum {

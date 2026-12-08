@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Circuit cards · options</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/assets/tailwind-55ecfc5f.css">
+<style>
+  body { margin: 0; padding: 28px 24px 80px; background: #1f2328; color: #eef0f2; font-family: var(--font-body, sans-serif); }
+  h1 { font: 700 26px var(--font-display, sans-serif); margin: 0 0 4px; }
+  .lead { color: #9aa3ad; font-size: 13px; margin: 0 0 26px; }
+  h2 { font: 700 17px var(--font-display, sans-serif); margin: 34px 0 4px; }
+  h2 small { font: 500 13px var(--font-body, sans-serif); color: #9aa3ad; margin-left: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 12px; }
+  .grid.two { grid-template-columns: repeat(2, 1fr); }
+  a { color: inherit; text-decoration: none; }
+  .trophy { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .feat { font: 700 10px var(--font-display, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: #f2c94c; }
+
+  /* 1 · Ticket */
+  .c1 { display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: #3f454d;
+        box-shadow: 0 16px 34px -16px rgb(0 0 0 / .95); transition: transform .15s ease; }
+  .c1:hover { transform: translateY(-2px); }
+  .c1 .cov { position: relative; height: 150px; overflow: hidden; }
+  .c1 .ban { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform .6s ease; }
+  .c1:hover .ban { transform: scale(1.05); }
+  .c1 .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(17 19 21 / .05), rgb(27 30 34 / .1) 55%, #3f454d); }
+  .c1 .mark { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 34px; height: 34px;
+              border-radius: 999px; background: rgb(17 19 21 / .7); border: 1px solid rgb(255 255 255 / .2); }
+  .c1 .tag { position: absolute; top: 14px; left: 12px; padding: 3px 8px; border-radius: 4px; background: rgb(17 19 21 / .78); }
+  .c1 .bd { padding: 2px 14px 12px; }
+  .c1 .t { font: 700 18px/1.25 var(--font-display, sans-serif); }
+  .c1 .m { margin-top: 3px; font-size: 12.5px; color: #a8b0b9; }
+  .c1 .stub { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px 12px;
+              background: #49505a; border-top: 1px solid #545c66; font-size: 12px; color: #c3cad2; }
+  .c1 .stub b { color: #fff; font: 700 14px var(--font-display, sans-serif); }
+  .btn2 { display: inline-flex; align-items: center; height: 28px; padding: 0 14px; border-radius: 6px; background: #717985;
+          color: #fff; font: 600 12px var(--font-display, sans-serif); box-shadow: 0 2px 6px rgb(0 0 0 / .28); }
+
+  /* 2 · Poster */
+  .c2 { position: relative; display: block; height: 230px; overflow: hidden; border-radius: 14px;
+        box-shadow: 0 16px 34px -16px rgb(0 0 0 / .95); }
+  .c2 .ban { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform .6s ease; }
+  .c2:hover .ban { transform: scale(1.05); }
+  .c2::after { content: ""; position: absolute; inset: 0;
+               background: linear-gradient(to top, rgb(17 19 21 / .96), rgb(17 19 21 / .6) 45%, rgb(0 0 0 / .08) 85%); }
+  .c2 .in { position: absolute; inset: auto 16px 14px 16px; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .c2 .t { font: 700 22px/1.2 var(--font-display, sans-serif); }
+  .c2 .m { margin-top: 4px; font-size: 12.5px; color: #c3cad2; }
+  .c2 .nums { display: flex; gap: 14px; text-align: right; }
+  .c2 .nums b { display: block; font: 800 24px/1 var(--font-display, sans-serif); }
+  .c2 .nums span { font: 700 9.5px var(--font-display, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #c3cad2; }
+  .c2 .top { position: absolute; z-index: 1; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .c2 .top .feat { padding: 3px 8px; border-radius: 4px; background: rgb(17 19 21 / .7); }
+
+  /* 3 · Strip */
+  .c3 { position: relative; display: flex; align-items: center; gap: 18px; height: 116px; padding: 0 20px 0 0; overflow: hidden;
+        border-radius: 14px; background: #3f454d; box-shadow: 0 16px 34px -16px rgb(0 0 0 / .95); }
+  .c3 .ban { flex: none; align-self: stretch; width: 42%; background-size: cover; background-position: center;
+             -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent); mask-image: linear-gradient(90deg, #000 55%, transparent); }
+  .c3 .tx { min-width: 0; flex: 1; margin-left: -40px; }
+  .c3 .t { font: 700 19px/1.25 var(--font-display, sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c3 .m { margin-top: 3px; font-size: 12.5px; color: #a8b0b9; }
+  .c3 .nums { display: flex; gap: 16px; text-align: center; }
+  .c3 .nums b { display: block; font: 800 22px/1 var(--font-display, sans-serif); }
+  .c3 .nums span { font: 700 9.5px var(--font-display, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #a8b0b9; }
+  .c3 .go { font-size: 22px; color: #a8b0b9; }
+  .c3:hover .go { color: #fff; }
+
+  /* 4 · Cover + stats band */
+  .c4 { display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: #3f454d;
+        box-shadow: 0 16px 34px -16px rgb(0 0 0 / .95); }
+  .c4 .cov { position: relative; height: 140px; overflow: hidden; }
+  .c4 .ban { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform .6s ease; }
+  .c4:hover .ban { transform: scale(1.05); }
+  .c4 .cov::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, #3f454d, rgb(63 69 77 / .35) 55%, rgb(0 0 0 / .05)); }
+  .c4 .hd { position: relative; margin-top: -34px; padding: 0 16px 12px; }
+  .c4 .t { font: 700 20px/1.2 var(--font-display, sans-serif); }
+  .c4 .m { margin-top: 3px; font-size: 12.5px; color: #a8b0b9; }
+  .c4 .band { display: grid; grid-template-columns: repeat(3, 1fr); background: #49505a; border-top: 1px solid #545c66; }
+  .c4 .band div { padding: 10px 0 11px; text-align: center; }
+  .c4 .band div + div { border-left: 1px solid #545c66; }
+  .c4 .band b { display: block; font: 800 19px/1.1 var(--font-display, sans-serif); }
+  .c4 .band span { font: 700 9.5px var(--font-display, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #a8b0b9; }
+  .c4 .cov .feat { position: absolute; z-index: 1; top: 12px; left: 12px; padding: 3px 8px; border-radius: 4px; background: rgb(17 19 21 / .78); }
+</style>
+</head>
+<body>
+<h1>Circuit cards · 4 options</h1>
+<p class="lead">Mockups with temporary banners. Today's cards are on /circuits. Hover the cards.</p>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="tr" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></symbol></svg>
+
+<h2>1 · Ticket <small>like the event tickets: cover, name, a stub with the counts and a button</small></h2>
+<div class="grid" id="g1"></div>
+
+<h2>2 · Poster <small>the banner fills the card, name and big numbers over it</small></h2>
+<div class="grid" id="g2"></div>
+
+<h2>3 · Strip <small>wide rows, the banner fading in from the left, two per row</small></h2>
+<div class="grid two" id="g3"></div>
+
+<h2>4 · Cover + numbers band <small>cover on top, the name over its edge, three numbers underneath</small></h2>
+<div class="grid" id="g4"></div>
+
+<script>
+  const data = [
+    { n: "ECL 2026", o: "Northgate Gaming", e: 11, l: 0, p: 200, y: 2026, f: true, b: "/assets/landing/c1-7e2d9e95.jpg" },
+    { n: "Centro Cup 2026", o: "Northgate Gaming", e: 10, l: 2, p: 148, y: 2026, f: true, b: "/assets/landing/c12-ca95901f.jpg" },
+    { n: "Lisboa League 2026", o: "Madrid Mana", e: 4, l: 1, p: 36, y: 2026, f: false, b: "/assets/landing/c15-f49e3eaa.jpg" },
+  ];
+  const tr = '<svg class="trophy"><use href="#tr"/></svg>';
+  const counts = (c) => `<b>${c.e}</b> events` + (c.l ? ` · <b>${c.l}</b> ${c.l === 1 ? "league" : "leagues"}` : "");
+  const html = {
+    g1: (c) => `<a href="#" class="c1"><div class="cov"><div class="ban" style="background-image:url('${c.b}')"></div><div class="shade"></div>
+      ${c.f ? '<span class="tag feat">Featured</span>' : ""}<span class="mark">${tr}</span></div>
+      <div class="bd"><div class="t">${c.n}</div><div class="m">Organized by ${c.o}</div></div>
+      <div class="stub"><span>${counts(c)}</span><span class="btn2">View circuit</span></div></a>`,
+    g2: (c) => `<a href="#" class="c2"><div class="ban" style="background-image:url('${c.b}')"></div>
+      <div class="top">${c.f ? '<span class="feat">Featured</span>' : "<span></span>"}${tr}</div>
+      <div class="in"><div><div class="t">${c.n}</div><div class="m">Organized by ${c.o}</div></div>
+      <div class="nums"><div><b>${c.e}</b><span>Events</span></div>${c.l ? `<div><b>${c.l}</b><span>Leagues</span></div>` : ""}</div></div></a>`,
+    g3: (c) => `<a href="#" class="c3"><div class="ban" style="background-image:url('${c.b}')"></div>
+      <div class="tx">${c.f ? '<div class="feat">Featured</div>' : ""}<div class="t">${c.n}</div><div class="m">Organized by ${c.o}</div></div>
+      <div class="nums"><div><b>${c.e}</b><span>Events</span></div>${c.l ? `<div><b>${c.l}</b><span>Leagues</span></div>` : ""}</div>
+      <span class="go">›</span></a>`,
+    g4: (c) => `<a href="#" class="c4"><div class="cov"><div class="ban" style="background-image:url('${c.b}')"></div>${c.f ? '<span class="feat">Featured</span>' : ""}</div>
+      <div class="hd"><div class="t">${c.n}</div><div class="m">Organized by ${c.o}</div></div>
+      <div class="band"><div><b>${c.e}</b><span>Events</span></div><div><b>${c.p}</b><span>Players</span></div><div><b>${c.y}</b><span>Season</span></div></div></a>`,
+  };
+  for (const [id, make] of Object.entries(html)) document.getElementById(id).innerHTML = data.map(make).join("");
+</script>
+</body>
+</html>

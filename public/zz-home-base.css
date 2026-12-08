@@ -1,0 +1,22 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@300;600;700;800&display=swap");
+:root { --bg: #25292e; --bg2: #1c1f23; --card: #3f454d; --card2: #464b51; --band: #262b31; --line: #5f6771; --ink: #eef0f2; --mut: #c3c9d0; --dim: #8b939d;
+        --gold: #f2c94c; --green: #4ade80; --red: #f87171; --disp: "Sora", sans-serif; --body: "Manrope", sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+.mock-flag { position: fixed; z-index: 99; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 6px; background: #f2c94c; color: #111; font: 800 11px var(--disp); letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 6px 20px #0008; }
+.tb { position: sticky; top: 0; z-index: 50; height: 60px; display: flex; align-items: center; gap: 28px; padding: 0 28px; background: #1b1e22; border-bottom: 1px solid #2c3137; }
+.tb-logo { display: flex; align-items: center; gap: 8px; font: 800 17px var(--disp); letter-spacing: .14em; }
+.tb-g { display: grid; place-items: center; width: 30px; height: 34px; border-radius: 5px; background: linear-gradient(#3a4048 50%, #2d3238 50%); font: 800 20px var(--disp); box-shadow: inset 0 0 0 1px #4a515a; }
+.tb-gear { width: 14px; height: 14px; display: inline-block; vertical-align: -1px; }
+.tb nav { display: flex; gap: 22px; font: 600 14px var(--body); color: var(--mut); }
+.tb nav a:first-child { color: #fff; }
+.tb-r { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font: 700 14px var(--body); cursor: pointer; border: 0; transition: transform .2s, background .2s; }
+.btn:hover { transform: translateY(-1px); }
+.btn-w { background: #fff; color: #16181b; }
+.btn-g { background: #3a4048; color: #fff; box-shadow: inset 0 0 0 1px #5f6771; }
+.btn-sm { height: 34px; padding: 0 14px; font-size: 13px; border-radius: 8px; }
+.eyebrow { font: 700 11px var(--disp); letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+.foot { padding: 34px 28px; background: #16181b; color: var(--dim); font-size: 13px; display: flex; justify-content: space-between; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

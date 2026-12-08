@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Phone preview</title>
+<style>body{margin:0;background:#16181b;display:flex;gap:40px;justify-content:center;padding:24px;font-family:sans-serif;color:#aab2bb}
+.ph{width:375px;height:760px;border:10px solid #000;border-radius:38px;overflow:hidden;box-shadow:0 20px 50px #000}
+iframe{width:375px;height:760px;border:0}</style></head>
+<body><div><p id="cap">Phone</p><div class="ph"><iframe id="f"></iframe></div></div>
+<script>const u=new URLSearchParams(location.search).get("u")||"/";document.getElementById("f").src=u;document.getElementById("cap").textContent=u;</script></body></html>
