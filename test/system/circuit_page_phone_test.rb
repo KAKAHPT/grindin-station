@@ -70,4 +70,17 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
     )
     assert_equal ["700"], weights.uniq, "the names are bold"
   end
+
+  test "on a phone the registered count of the coming events is white (owner, 2026-12-08)" do
+    Tournament.create!(name: "Stage 2", event_organizer: event_organizers(:standard_organizer), circuit: @circuit,
+                       state: :registration_open, start_time: 3.weeks.from_now, end_time: 3.weeks.from_now + 8.hours)
+    use_phone_viewport(width: 375, height: 812)
+    visit circuit_path(@circuit)
+    assert_selector "[data-circuit-coming-phone] .cxn-count", visible: :visible
+    colours = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("[data-circuit-coming-phone] .cxn-count, [data-circuit-coming-phone] .cxn-count b")]
+        .map((el) => getComputedStyle(el).color)
+    JS
+    assert_equal ["rgb(255, 255, 255)"], colours.uniq
+  end
 end

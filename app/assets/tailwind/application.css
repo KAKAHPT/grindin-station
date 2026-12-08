@@ -9062,3 +9062,5 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .cx-board .ctable td a,
 .cx-board .ctable [data-standings-initials] { color: #fff; }
 .cx-board .ctable td a { font-weight: 700; }
+/* The registered count in the circuit's phone strip in white (owner, 2026-12-08: grey could not be read). */
+.cxn-mini .cxn-count, .cxn-mini .cxn-count b { color: #fff; }
