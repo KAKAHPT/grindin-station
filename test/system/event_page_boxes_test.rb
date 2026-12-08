@@ -40,6 +40,23 @@ class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_footer_at_the_bottom
   end
 
+  # Owner, 2026-12-08: on a computer Pairings showed "Waiting for pairings" across the whole page, My table in a narrow
+  # column in the middle; Pairings now has the same column.
+  test "on a computer waiting for pairings sits in a narrow centred column, as on My table" do
+    tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
+                                         state: :registration_open)
+    visit play_pairings_path(tournament.slug)
+    assert_selector "[data-waiting-pairings]"
+    width, left, right = page.evaluate_script(<<~JS)
+      (() => {
+        const box = document.querySelector("[data-waiting-pairings]").getBoundingClientRect();
+        return [box.width, box.left, document.documentElement.clientWidth - box.right];
+      })()
+    JS
+    assert_operator width, :<=, 448, "the box is as narrow as My table's column (#{width}px)"
+    assert_in_delta left, right, 2, "the box is centred"
+  end
+
   test "the standings rows are a step lighter, the darker stripe too" do
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)
