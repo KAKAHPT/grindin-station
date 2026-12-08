@@ -2644,80 +2644,9 @@
     font-family: "Manrope", "Manrope fallback", sans-serif;
   }
 
-  .lp-hero {
-    position: relative;
-    overflow: hidden;
-    padding: 56px 24px 52px;
-    text-align: center;
-  }
-
   /* The hero's backdrop (art sheet and shade), faded out towards the bottom: no edge against the page. */
-  .lp-backdrop {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 96%);
-    mask-image: linear-gradient(180deg, #000 50%, transparent 96%);
-  }
 
   /* Card art sheet, tilted and scrolled up by one sheet every 90 s (two identical sheets make the loop). */
-  .lp-mosaic {
-    position: absolute;
-    left: -6%;
-    right: -6%;
-    top: -8%;
-    height: 220%;
-    pointer-events: none;
-    filter: blur(3px) saturate(0.85) brightness(0.85);
-    opacity: 0.5;
-    transform: rotate(-6deg);
-    animation: lp-sheet 90s linear infinite;
-    will-change: transform;
-    content-visibility: auto;
-  }
-
-  .lp-sheet {
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    gap: 12px;
-    height: 50%;
-  }
-
-  .lp-sheet img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 10px;
-    background: var(--color-surface-raised);
-  }
-
-  .lp-sheet img:nth-child(odd) {
-    transform: translateY(26px);
-  }
-
-  .lp-vig {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(ellipse 50% 46% at 50% 42%, rgb(17 19 21 / 0.6), rgb(17 19 21 / 0.55) 55%,
-        rgb(17 19 21 / 0.8) 100%);
-  }
-
-  .lp-hero-in {
-    position: relative;
-    z-index: 1;
-    max-width: 960px;
-    margin: 0 auto;
-  }
-
-  .lp-mark {
-    margin: 0 auto 22px;
-    line-height: 0;
-    font-size: 38px;
-  }
 
   .lp-eyebrow {
     font: 600 10.5px var(--font-body);
@@ -2726,51 +2655,7 @@
     color: var(--color-accent);
   }
 
-  .lp-hero h1 {
-    margin: 0 0 12px;
-    font: 700 38px/1.08 "Sora", "Sora fallback", sans-serif;
-    letter-spacing: -0.02em;
-  }
-
-  .lp-hero h1 em {
-    font-style: normal;
-    color: var(--color-accent);
-  }
-
   /* The tagline under the headline, one line; the lead below it, smaller still. */
-  .lp-sub {
-    margin: 0 0 10px;
-    font: 600 16px/1.25 var(--font-display);
-    color: var(--color-ink);
-  }
-
-  .lp-sub em {
-    font-style: normal;
-    color: var(--color-ink);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    text-decoration-thickness: 1px;
-  }
-
-  .lp-sub-a {
-    margin-left: 8px;
-    font: 500 12.5px var(--font-body);
-    color: var(--color-muted);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    white-space: nowrap;
-  }
-
-  .lp-sub-a:hover {
-    color: var(--color-ink);
-  }
-
-  .lp-lead {
-    max-width: 520px;
-    margin: 0 auto;
-    font-size: 12px;
-    color: var(--color-muted);
-  }
 
   /* Waiting-list card */
   .lp-wl {
@@ -2792,64 +2677,11 @@
   }
 
   /* Grey box around the waiting-list card, labelled for organisers so players do not take it for the sign-up. */
-  .lp-org {
-    position: relative;
-    z-index: 1;
-    max-width: 680px;
-    margin: 0 auto;
-  }
-
-  .lp-org-t {
-    font: 600 12px var(--font-display);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-align: center;
-    color: var(--color-muted);
-  }
 
   /* The end of the landing: the waiting list over the card wall, which scrolls down: the cards come out of
      nothing at the top and sink into nothing at the bottom. */
-  .lp-end {
-    position: relative;
-    overflow: hidden;
-    margin-top: 36px;
-    padding: 96px 24px 120px;
-  }
-
-  .lp-backdrop-end {
-    -webkit-mask-image: linear-gradient(180deg, transparent 4%, #000 45%, #000 62%, transparent 97%);
-    mask-image: linear-gradient(180deg, transparent 4%, #000 45%, #000 62%, transparent 97%);
-  }
-
-  .lp-backdrop-end .lp-mosaic {
-    animation-direction: reverse;
-  }
-
-  .lp-org .lp-wl {
-    max-width: none;
-    margin-top: 10px;
-  }
 
   /* Sign-up row under the upcoming tournaments (signed-out visitors). */
-  .lp-join {
-    margin-top: 16px;
-    padding: 14px 16px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-line-strong);
-    border-radius: 10px;
-    font-size: 13.5px;
-    color: var(--color-muted);
-  }
-
-  .lp-join strong {
-    color: var(--color-ink);
-    font-family: var(--font-display);
-  }
 
   .lp-wl-t {
     font: 600 13px var(--font-display);
@@ -2890,77 +2722,8 @@
   }
 
   /* Seat board + why it is fair */
-  .lp-fair {
-    position: relative;
-    z-index: 1;
-    max-width: 980px;
-    margin: 72px auto 0;
-    padding: 0 24px 8px;
-  }
-
-  .lp-why {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 20px 0 22px;
-  }
-
-  .lp-why h2 {
-    font: 600 22px var(--font-display);
-    letter-spacing: -0.01em;
-  }
-
-  .lp-why p {
-    font-size: 13px;
-    line-height: 1.55;
-    color: var(--color-muted);
-  }
-
-  .lp-why ol {
-    display: grid;
-    gap: 8px;
-    margin-top: 4px;
-  }
-
-  .lp-why li {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    font-size: 12.5px;
-  }
 
   /* The steps on one line (steps_controller): only the picked one's text shows. */
-  .lp-steps {
-    display: none;
-    flex-wrap: wrap;
-    gap: 6px 22px;
-    border-bottom: 1px solid var(--color-line);
-  }
-
-  .steps-on .lp-steps {
-    display: flex;
-  }
-
-  .lp-steps button {
-    margin-bottom: -1px;
-    padding: 0 0 8px;
-    border-bottom: 2px solid transparent;
-    color: var(--color-muted);
-    font-weight: 600;
-    font-size: 12.5px;
-    cursor: pointer;
-    transition: color 0.2s, border-color 0.2s;
-  }
-
-  .lp-steps button i {
-    margin-right: 6px;
-    font: 600 11px var(--font-display);
-  }
-
-  .lp-steps button[aria-pressed="true"] {
-    color: var(--color-ink);
-    border-color: var(--color-ink);
-  }
 
   .steps-on ol {
     min-height: 40px;
@@ -2985,10 +2748,6 @@
       opacity: 0;
       transform: translateY(6px);
     }
-  }
-
-  .lp-why li strong {
-    color: var(--color-ink);
   }
 
   /* Seat-fairness report (/fairness) */
@@ -3140,48 +2899,6 @@
   }
 
   /* Upcoming events */
-  .lp-upc {
-    max-width: 980px;
-    margin: 36px auto 0;
-    padding: 0 24px;
-  }
-
-  .lp-upc-hd {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: end;
-    gap: 4px 12px;
-    margin-bottom: 12px;
-  }
-
-  .lp-upc-hd h2 {
-    font: 600 22px var(--font-display);
-    letter-spacing: -0.01em;
-  }
-
-  .lp-upc-hd span {
-    font-size: 12.5px;
-    color: var(--color-muted);
-  }
-
-  .lp-upc-hd > span a {
-    color: var(--color-accent);
-  }
-
-  .lp-upc-side {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
-  }
-
-  .lp-upc-select {
-    width: auto;
-    height: 30px;
-    padding: 0 30px 0 10px;
-    font-size: 12px;
-  }
 
   .lp-evl {
     display: grid;
@@ -3189,323 +2906,32 @@
     gap: 14px;
   }
 
-  .lp-empty {
-    padding: 18px;
-    font-size: 13px;
-    color: var(--color-muted);
-  }
-
   /* The landing's floating filters: a small dark box, thinly outlined, that stays at the left edge while the
      page scrolls. Only where the page has a free margin beside its 980 px column. */
-  .lp-float {
-    display: none;
-  }
-
-  @media (min-width: 1380px) {
-    .lp-float {
-      display: block;
-      position: fixed;
-      top: 96px;
-      left: 20px;
-      z-index: 20;
-      box-sizing: border-box;
-      width: 190px;
-      padding: 2px 10px;
-      border: 1px solid rgb(255 255 255 / 0.06);
-      border-radius: 12px;
-      background: rgb(17 19 21 / 0.3);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-    }
-
-    /* The fields are see-through too, so the box does not read as a black block. */
-    .lp-float form > label,
-    .lp-float form select {
-      border-color: rgb(255 255 255 / 0.08) !important;
-      background-color: rgb(17 19 21 / 0.25) !important;
-    }
-
-    /* The bar's own utility classes (a row, min width, auto width) give way inside the narrow box. */
-    .lp-float form {
-      flex-direction: column !important;
-      align-items: stretch !important;
-      gap: 6px !important;
-      margin: 8px 0 !important;
-    }
-
-    .lp-float form > label {
-      flex: none !important;
-      width: 100%;
-      min-width: 0 !important;
-      height: 32px !important;
-    }
-
-    .lp-float form select {
-      width: 100% !important;
-      height: 32px !important;
-      font-size: 12px !important;
-    }
-
-    .lp-float [data-filter-count] {
-      display: none;
-    }
-  }
 
   /* Featured events (option 4B, the art ticket): above Upcoming, two per row; an odd first one spans the row. */
-  .lp-feat {
-    max-width: 980px;
-    margin: 36px auto 0;
-    padding: 0 24px;
-  }
 
   /* The rail titles read like "Upcoming events". */
-  .lp-feat .lp-rail-hd h2 {
-    margin-bottom: 12px;
-    font: 600 22px var(--font-display);
-    letter-spacing: -0.01em;
-  }
 
   /* Rails: featured events (3 per view) and featured circuits (4 per view) scroll sideways; the header's arrows
      page them and only show when the rail overflows (data-overflow set by rail_controller). */
-  .lp-rail-hd {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .lp-rail-nav {
-    display: none;
-    gap: 2px;
-    margin-bottom: 10px;
-    color: var(--color-muted);
-  }
-
-  [data-overflow] .lp-rail-nav {
-    display: flex;
-  }
-
-  .lp-rail-nav button:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-
-  .lp-rail {
-    --rail-gap: 14px;
-    display: flex;
-    gap: var(--rail-gap);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    padding-bottom: 4px;
-  }
 
   /* Featured tickets in motion (featflow_controller): each ticket is placed by its animation. */
-  .lp-rail.lp-flow {
-    position: relative;
-    margin-top: 40px;
-    display: block;
-    overflow: visible;
-    scroll-snap-type: none;
-  }
-
-  .lp-rail.lp-flow > * {
-    position: absolute;
-    top: 0;
-    left: 0;
-    transform-origin: 50% 0;
-    will-change: transform, opacity;
-  }
 
   /* Shut until the ticket is at the front (the animation opens the details and shows the actions); open and
      shown where nothing moves. */
-  .lp-flow .lp-ft-more {
-    max-height: 0;
-    opacity: 0;
-  }
-
-  .lp-flow .lp-ft-acts {
-    visibility: hidden;
-    opacity: 0;
-  }
 
   /* The streak of light that crosses the front ticket (moved by featflow_controller). */
-  .lp-flow .lp-ft::after {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    z-index: 1;
-    width: 45%;
-    background: linear-gradient(90deg, transparent, rgb(255 244 214 / 0.1), transparent);
-    opacity: 0;
-    pointer-events: none;
-  }
 
   /* The featured title sits in the middle; the arrows (phones) stay at the right edge. */
-  .lp-feat .lp-rail-hd {
-    position: relative;
-    justify-content: center;
-  }
-
-  .lp-feat .lp-rail-nav {
-    position: absolute;
-    right: 0;
-  }
 
   /* The arrows page a rail; a row in motion has nothing to page. */
-  .lp-feat:has(.lp-flow) .lp-rail-nav {
-    display: none;
-  }
-
-  .lp-ft-more {
-    grid-column: 1 / -1;
-    overflow: hidden;
-    border-top: 1px dashed var(--color-line);
-    background: rgb(17 19 21 / 0.96);
-    font-size: 12px;
-    line-height: 1.45;
-    color: var(--color-muted, #a8b0b6);
-  }
-
-  .lp-ft-more > div {
-    padding: 10px 14px 12px;
-  }
-
-  .lp-ft-desc {
-    margin-top: 6px;
-  }
-
-  .lp-ft-more b {
-    margin-right: 6px;
-    color: #fff;
-    font-weight: 600;
-  }
-
-  .lp-rail::-webkit-scrollbar {
-    display: none;
-  }
-
-  .lp-rail > * {
-    flex: 0 0 auto;
-    scroll-snap-align: start;
-  }
-
-  .lp-ftl > * {
-    width: calc((100% - 2 * var(--rail-gap)) / 3);
-  }
-
-  .lp-crl {
-    --rail-gap: 12px;
-  }
-
-  .lp-crl > * {
-    width: calc((100% - 3 * var(--rail-gap)) / 4);
-  }
-
-  .lp-fw {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .lp-ft {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    border: 1px solid var(--color-line);
-    border-radius: 14px;
-    background: #111315;
-    box-shadow: 0 14px 34px -18px #000;
-  }
 
   /* The cover whole, with nothing over it. */
-  .lp-ft-cover {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-  }
-
-  .lp-ft-info {
-    display: grid;
-    grid-template-columns: 84px 1fr;
-    border-top: 1px solid var(--color-line);
-  }
 
   /* Outside the box, under it. */
-  .lp-ft-acts {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 12px;
-  }
-
-  .lp-ft-stub {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 2px;
-    padding: 12px 8px;
-    text-align: center;
-  }
-
-  .lp-ft-stub::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: -1px;
-    width: 1px;
-    background: var(--color-line-strong);
-  }
-
-  .lp-ft-stub b {
-    font: 800 34px var(--font-display);
-    line-height: 1;
-    color: var(--color-ink);
-  }
 
   /* "TBA" in place of the day number: three letters in the stub's width. */
-  .lp-ft-stub .lp-ft-tba {
-    font-size: 24px;
-  }
-
-  .lp-ft-stub small {
-    font: 700 10px var(--font-body);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #c9d1d9;
-  }
-
-  .lp-ft-stub span {
-    margin-top: 6px;
-    font: 600 10px var(--font-body);
-    color: var(--color-muted);
-  }
-
-  .lp-ft-bd {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-    padding: 14px 16px;
-  }
-
-  .lp-ft-t {
-    font: 700 16px var(--font-display);
-    letter-spacing: -0.01em;
-  }
-
-  .lp-ft-t a:hover {
-    color: var(--color-accent);
-  }
-
-  .lp-ft-m {
-    font-size: 12px;
-    line-height: 1.5;
-    color: #aeb6bf;
-  }
 
   /* One ticket (option 4C): cover, body, perforated stub. The box under the cover runs on the lighter greys of the
      event page cards (owner 2026-11-29), so the lines of small print read better. */
@@ -3846,15 +3272,6 @@
     display: none;
   }
 
-  .lp-evr-more {
-    font: 600 11px var(--font-display);
-    color: var(--color-muted);
-  }
-
-  .lp-evr-more i {
-    font-style: normal;
-  }
-
   .ev-more:not([open]) [data-less],
   .ev-more[open] [data-more] {
     display: none;
@@ -4155,39 +3572,9 @@
   }
 
   @media (max-width: 760px) {
-    .lp-mosaic {
-      filter: blur(2px) saturate(0.9) brightness(0.9);
-      opacity: 0.6;
-    }
-
-    .lp-sheet {
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-    }
-
-    .lp-hero {
-      padding: 36px 16px 40px;
-      min-height: 0;
-    }
-
-    .lp-mark {
-      font-size: 32px;
-    }
-
-    .lp-hero h1 {
-      font-size: 28px;
-    }
-
-    .lp-lead {
-      font-size: 13px;
-    }
 
     .lp-wl-form {
       grid-template-columns: 1fr;
-    }
-
-    .lp-fair {
-      padding: 0 16px 8px;
     }
 
     .fr-wrap {
@@ -4287,44 +3674,12 @@
       mix-blend-mode: normal;
     }
 
-    .lp-upc,
-    .lp-feat {
-      padding: 0 16px;
-    }
-
-    .lp-ftl > * {
-      width: 88%;
-    }
-
     /* A single featured ticket sits in the middle, not against the left edge. */
-    .lp-ftl:has(> :only-child) {
-      justify-content: center;
-    }
-
-    .lp-crl > * {
-      width: 70%;
-    }
 
     .lp-evl,
     .lp-evl-lg {
       grid-template-columns: 1fr;
     }
-  }
-}
-
-@keyframes lp-sheet {
-  from {
-    transform: rotate(-6deg) translateY(0);
-  }
-
-  to {
-    transform: rotate(-6deg) translateY(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lp-mosaic {
-    animation: none;
   }
 }
 
@@ -4914,67 +4269,6 @@
 /* Home "Featured circuits": taller cards with the profile's relief, the banner darkening from the bottom, a bigger
    name and a trophy, lifted on hover, and a slow light sweep crossing the cards one after another, so the row stands
    out above the upcoming event tickets. No sweep with reduced motion. */
-.lp-crl .org-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 9.5rem;
-  border: 0;
-  border-radius: 12px;
-  background-color: color-mix(in srgb, var(--color-surface-raised) 80%, white);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(0 0 0 / 0.3), 0 10px 24px -10px rgb(0 0 0 / 0.8);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.lp-crl .org-card:not(.org-card-banner) {
-  background-image:
-    radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.1), transparent 60%),
-    linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 0.35));
-}
-
-.lp-crl .org-card-banner::before {
-  background: linear-gradient(to top, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.1) 95%);
-}
-
-.lp-crl .org-card h3 {
-  font-size: 17px;
-}
-
-.lp-crl-kind {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #d5dbe1;
-}
-
-.lp-crl .org-card:hover {
-  transform: translateY(-4px);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 18px 32px -12px rgb(0 0 0 / 0.95);
-}
-
-.lp-crl .org-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.13) 50%, transparent 65%);
-  transform: translateX(-120%);
-  animation: lp-crl-sweep 7s ease-in-out infinite;
-}
-
-.lp-crl .org-card:nth-child(4n + 2)::after { animation-delay: 0.5s; }
-.lp-crl .org-card:nth-child(4n + 3)::after { animation-delay: 1s; }
-.lp-crl .org-card:nth-child(4n + 4)::after { animation-delay: 1.5s; }
-
-@keyframes lp-crl-sweep {
-  0%, 70% { transform: translateX(-120%); }
-  85%, 100% { transform: translateX(120%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lp-crl .org-card::after { animation: none; display: none; }
-  .lp-crl .org-card:hover { transform: none; }
-}
 
 /* List banners (Events, My events, Tournaments, Leagues): no grey outline; the same relief edge and deeper shadow as
    the profile and circuit heroes, so the banner stands off the page. */
@@ -6977,315 +6271,29 @@ body:has(.landing) {
   background-color: #25292e;
 }
 
-.landing .lp-vig {
-  background: radial-gradient(ellipse 50% 46% at 50% 42%, rgb(37 41 46 / 0.5), rgb(37 41 46 / 0.45) 55%,
-      rgb(37 41 46 / 0.75) 100%);
-}
-
-.landing .lp-mosaic {
-  opacity: 0.6;
-  filter: blur(3px) saturate(0.9) brightness(1);
-}
-
-.landing .lp-ft {
-  background: #3f454d;
-  border-color: #5f6771;
-}
-
-.landing .lp-ft-more {
-  background: #49505a;
-  border-top-color: #5f6771;
-  color: #c3c9d0;
-}
-
 /* The featured rail's title is a link to /events ("See all events"). */
-.lp-rail-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-ink);
-  transition: color 0.15s ease;
-}
-
-.lp-rail-link svg {
-  width: 18px;
-  height: 18px;
-  transition: transform 0.15s ease;
-}
-
-.lp-rail-link:hover {
-  color: #fff;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  text-decoration-thickness: 1px;
-}
-
-.lp-rail-link:hover svg {
-  transform: translateX(3px);
-}
 
 /* The tickets fly in over the header: keep the link above them so it always takes the click. */
-.lp-feat .lp-rail-hd {
-  z-index: 3;
-}
 
 /* The organizers' waiting list box in the lighter greys (box as the tickets, fields a step lighter). */
-.landing .lp-org .lp-wl {
-  background: rgb(63 69 77 / 0.92);
-  border-color: #5f6771;
-  box-shadow: 0 18px 40px -20px #000, 0 2px 6px rgb(0 0 0 / 0.3);
-}
-
-.landing .lp-org .field-input {
-  background: #6e7680;
-  border-color: #8a929c;
-  color: #fff;
-}
-
-.landing .lp-org .field-input::placeholder {
-  color: #dfe3e7;
-}
 
 /* The registered count on the featured tickets in white, in a light pill, so it stands
    out (owner, 2026-12-06). */
-.landing .lp-ft .lp-evr-n {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  margin-top: 6px;
-  padding: 3px 10px 4px;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.14);
-  box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.9);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.landing .lp-ft .lp-evr-n b {
-  margin-right: 0;
-  font: 800 17px var(--font-display);
-  color: #fff;
-}
 
 /* How it works under the featured events (owner, 2026-12-06): the recorded phone film, and the two buttons that
    swap the organizer's and the player's film (tour_video_controller). */
-.landing .lp-tour {
-  position: relative;
-  z-index: 2;
-  max-width: 1180px;
-  margin: 28px auto 0;
-  padding: 0 16px;
-  text-align: center;
-}
-
-.lp-tour-eyebrow {
-  margin: 0;
-  font: 600 11px var(--font-display);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-
-.lp-tour-title {
-  margin: 6px auto 24px;
-  max-width: 760px;
-  font: 700 clamp(22px, 3.2vw, 28px) / 1.2 var(--font-display);
-  letter-spacing: -0.01em;
-  color: var(--color-ink);
-}
-
-.lp-tour-film video {
-  display: block;
-  width: min(100%, 380px);
-  height: auto;
-  margin: 0 auto;
-  border-radius: 18px;
-  background: transparent;
-}
-
-.lp-tour-film video[hidden] {
-  display: none;
-}
 
 /* From 900 px the film is the computer's (laptop and phone side by side), so it may grow. */
-@media (min-width: 900px) {
-  .lp-tour-film video {
-    width: min(100%, 1100px);
-    border-radius: 14px;
-  }
-}
-
-.lp-tour-modes {
-  display: flex;
-  width: max-content;
-  margin: 20px auto 0;
-  padding: 4px;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: #2b3036;
-}
-
-.lp-tour-modes[hidden] {
-  display: none;
-}
-
-.lp-tour-modes button {
-  height: 38px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-muted);
-  font: 600 13px var(--font-display);
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-}
-
-.lp-tour-modes button:hover {
-  color: var(--color-ink);
-}
-
-.lp-tour-modes button[aria-pressed="true"] {
-  background: #eef0f3;
-  color: #1b1e22;
-}
 
 /* Why it is fair on the landing, bigger and livelier (owner, 2026-12-06): a large title, the four steps as raised
    tabs with a numbered disc, the picked one filling a bar in 5 s before the next follows (steps_controller, paused
    under the pointer or the focus), and its text in a raised box with a large number that slides in. */
-.lp-fair {
-  max-width: 1100px;
-  margin-top: 96px;
-}
-
-.lp-why {
-  gap: 16px;
-  padding: 28px 0 30px;
-}
-
-.lp-why h2 {
-  font: 700 clamp(30px, 4.2vw, 46px) / 1.08 var(--font-display);
-  letter-spacing: -0.025em;
-}
-
-.lp-why > p {
-  font-size: 16px;
-  color: #aab2bb;
-}
-
-.lp-steps {
-  gap: 10px 12px;
-  border-bottom: 0;
-}
-
-.lp-steps button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 10px 16px 12px 10px;
-  overflow: hidden;
-  border: 1px solid #4a525c;
-  border-radius: 14px;
-  background: #2f343b;
-  color: #aab2bb;
-  font-size: 16px;
-  transition: color 0.25s, background-color 0.25s, border-color 0.25s, transform 0.25s, box-shadow 0.25s;
-}
-
-.lp-steps button i {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  margin: 0;
-  border-radius: 50%;
-  background: #444b54;
-  color: #eef0f3;
-  font: 700 14px var(--font-display);
-  font-style: normal;
-  transition: background-color 0.25s, color 0.25s;
-}
-
-.lp-steps button:hover {
-  color: #eef0f3;
-}
-
-.lp-steps button[aria-pressed="true"] {
-  border-color: #8a939d;
-  background: #3f454d;
-  color: #fff;
-  transform: translateY(-2px);
-  box-shadow: 0 14px 26px -14px #000;
-}
-
-.lp-steps button[aria-pressed="true"] i {
-  background: #eef0f3;
-  color: #1b1e22;
-}
-
-.lp-steps button::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 3px;
-  background: #eef0f3;
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.lp-why ol {
-  margin-top: 6px;
-}
 
 .steps-on ol {
   min-height: 140px;
 }
 
-.lp-why li {
-  position: relative;
-  align-items: center;
-  min-height: 132px;
-  padding: 26px 30px 26px 128px;
-  overflow: hidden;
-  border: 1px solid #4a525c;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #373d44, #2a2f35);
-  box-shadow: 0 20px 40px -24px #000;
-  color: #dfe3e7;
-  font-size: 18px;
-  line-height: 1.55;
-}
-
-.lp-why li::before {
-  content: attr(data-step);
-  position: absolute;
-  left: 34px;
-  top: 50%;
-  translate: 0 -50%;
-  color: #eef0f3;
-  font: 800 92px / 1 var(--font-display);
-  letter-spacing: -0.04em;
-}
-
-.lp-why > p:last-child {
-  font-size: 14px;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .lp-steps button[aria-pressed="true"]::after {
-    animation: step-progress 5s linear forwards;
-  }
-
-  [data-controller="steps"]:hover .lp-steps button::after,
-  [data-controller="steps"]:focus-within .lp-steps button::after {
-    animation-play-state: paused;
-  }
 
   .steps-on li.step-on {
     animation: step-in-big 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -7306,51 +6314,6 @@ body:has(.landing) {
 
 @keyframes step-number {
   from { opacity: 0; scale: 0.5; }
-}
-
-@media (max-width: 639.98px) {
-  /* The four steps on one line of four on a phone, the number above the name (they wrapped over three lines;
-     owner, 2026-12-06). */
-  .steps-on .lp-steps {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .lp-steps button {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 6px;
-    min-width: 0;
-    padding: 8px 4px 10px;
-    border-radius: 12px;
-    font-size: 11.5px;
-    line-height: 1.25;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-
-  .lp-steps button i {
-    width: 24px;
-    height: 24px;
-    font-size: 12px;
-  }
-
-  /* The phone's How it works film a size smaller (owner, 2026-12-06). */
-  .lp-tour-film video {
-    width: min(100%, 300px);
-  }
-
-  .lp-why li {
-    min-height: 112px;
-    padding: 20px 18px 20px 84px;
-    font-size: 16px;
-  }
-
-  .lp-why li::before {
-    left: 20px;
-    font-size: 64px;
-  }
 }
 
 /* The seat tests page (/fairness) in the lighter look of the other pages (owner, 2026-12-06).
@@ -7648,16 +6611,6 @@ body:has(.fr-wrap) {
 /* Featured events on the landing, phones: every ticket stops in the middle of the screen, the first and the
    last included, with a sliver of its neighbours at each side (owner, 2026-12-06). The rail's side padding is
    the room the first and last need to reach the middle; each ticket fills the padded width. */
-@media (max-width: 760px) {
-  .lp-ftl:not(.lp-flow) {
-    padding-inline: 6%;
-  }
-
-  .lp-ftl:not(.lp-flow) > * {
-    width: 100%;
-    scroll-snap-align: center;
-  }
-}
 
 /* Admin area in the tournament and league look (owner, 2026-12-06): grey boxes under the tables' dark band, two light
    stripes, white writing and lighter small print; the open tab is the band's colour, so it joins the box under it. */
@@ -8273,7 +7226,6 @@ body:has(.fr-wrap) {
     border: 2px solid #eef0f2;
   }
 
-
   [data-organizer-header] .text-muted {
     color: #fff;
   }
@@ -8527,7 +7479,6 @@ body:has(.fr-wrap) {
   }
 }
 
-
 /* Organizer page: Follow (and Unfollow, and the visitor's sign-in link) is a white button with dark text. */
 [data-organizer-header] [data-organizer-actions] :is(a, button) {
   border-color: transparent;
@@ -8586,7 +7537,6 @@ body:has(.fr-wrap) {
     margin-bottom: -40px;
   }
 }
-
 
 /* Owner, 2026-12-07: under its banner a ticket fades, in a tighter fall, into a much darker grey than before; the
    foot with the buttons keeps its lighter grey. */
