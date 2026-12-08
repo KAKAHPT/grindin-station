@@ -101,8 +101,10 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     cancel_registration(@destroyed_participant)
     @event_participant = EventParticipant.new
 
-    # Dropped from a /my-events ticket: back to that list, where the ticket now reads Dropped.
-    redirect_to back_to(@event), notice: t("flash.notice.registration_canceled")
+    # Dropped from a /my-events ticket: back to that list, where the ticket now reads Dropped. Told under the bell for
+    # a few seconds, not in a banner (owner, 2026-12-08).
+    canceled = t("flash.bell.registration_canceled", event: @event.name)
+    redirect_to back_to(@event), flash: { bell_notice: canceled }
   end
 
   private

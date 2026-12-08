@@ -1395,6 +1395,8 @@ pt:
     # Shown for a few seconds under the bell, never stored (owner, 2026-12-08).
     bell:
       decklist_saved: "%{event}: decklist guardada"
+      left_league: "%{event}: saíste da liga"
+      registration_canceled: "%{event}: inscrição cancelada"
     notice:
       circuit_requested: "Pedido enviado para %{circuit}: o evento entra quando o organizador aprovar."
       checked_in: "Check-in feito. Até já nas mesas!"
@@ -1419,7 +1421,6 @@ pt:
       update_successful: "Atualização concluída com sucesso!"
       checked_in_all: "Check-in feito a %{count} jogadores."
       players_added: "%{count} jogadores adicionados."
-      registration_canceled: "Inscrição cancelada!"
       circuit_created: "Circuito criado com sucesso"
       circuit_updated: "Circuito atualizado com sucesso"
       infraction_added: "Infração adicionada com sucesso"
@@ -2602,7 +2603,6 @@ pt:
       deck_closed: "A liga acabou: a decklist já não pode ser mudada."
       notices:
         registered: "Inscrição feita: bons jogos!"
-        left: "Saíste da liga."
   league_desk:
     judge_center: "Judge Center (os jogadores podem chamar um juiz)"
     judge_waiting:

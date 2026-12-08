@@ -56,6 +56,8 @@ class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest # rubo
     delete league_registration_path(@league)
 
     assert_not @league.event_participants.exists?(player: @user.player)
+    # Told under the bell, not in a banner (owner, 2026-12-08).
+    assert_equal "#{@league.name}: you left the league", flash[:bell_notice]
   end
 
   test "leaving a league in play is a drop that closes the table the player opened" do

@@ -41,13 +41,13 @@ class LeagueRegistrationsController < ApplicationController
     redirect_to back, alert: participant.errors.map(&:message).uniq.to_sentence
   end
 
-  def destroy
+  def destroy # rubocop:disable Metrics/AbcSize
     participant = own_registration
     return redirect_to(back, alert: t("flash.alert.not_registered")) if participant.nil? || participant.dropped?
 
     Leagues::Leave.call(league: @league, participant: participant, by: current_user)
     Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
-    redirect_to back, notice: t("leagues.registration.notices.left")
+    redirect_to back, flash: { bell_notice: t("flash.bell.left_league", event: @league.name) }
   rescue Leagues::Tables::NotAllowed => e
     redirect_to back, alert: t("leagues.tables.not_allowed.#{e.message}")
   end
