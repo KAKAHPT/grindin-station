@@ -11,6 +11,7 @@ class EventsController < ApplicationController
   FEATURED_LIMIT = 10
   NEXT_UP = 4
   KINDS = %w[tournaments leagues].freeze
+  CIRCUITS_LIMIT = 9
 
   def index
     @past = params[:filter] == "past"
@@ -30,9 +31,24 @@ class EventsController < ApplicationController
     @leagues = @leagues.none unless Features.on?(:leagues) && @filters[:kind] != "tournaments"
     @tournaments = @tournaments.none if @filters[:kind] == "leagues"
     @enrolled = enrolled_counts(@tournaments.to_a + @leagues.to_a + @ongoing + @featured + @next_up)
+    load_circuits
   end
 
   private
+
+  # Circuits, after Leagues (owner, 2026-12-08): the circuits of the events this page lists (so the filters and
+  # Upcoming · Past apply), featured first, then the newest; none when the page is narrowed to one kind of event.
+  def load_circuits
+    @circuits = []
+    return unless Features.on?(:circuits) && @filters[:kind].nil?
+
+    lists = [@tournaments, @leagues].map { |scope| scope.except(:limit, :offset, :order).select(:circuit_id) }
+    ids = (@ongoing + @next_up).filter_map(&:circuit_id)
+    @circuits = Circuit.where(id: ids).or(Circuit.where(id: lists[0])).or(Circuit.where(id: lists[1]))
+      .order(featured: :desc, created_at: :desc).limit(CIRCUITS_LIMIT)
+      .preload(event_organizer: :user).with_attached_banner.to_a
+    @circuit_counts = circuit_card_counts(@circuits.map(&:id))
+  end
 
   def kind_filter = (params.permit(:kind)[:kind].presence_in(KINDS) if Features.on?(:leagues))
 

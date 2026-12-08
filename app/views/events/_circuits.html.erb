@@ -1,0 +1,25 @@
+<%# Circuits after Leagues (owner, 2026-12-08): the circuits of the listed events as circuits/_card. On a phone one
+    card at a time in a row that swipes sideways (autoslide, the dots and See all as the event groups). Locals:
+    circuits, counts (EventTickets#circuit_card_counts). %>
+<% tournaments, leagues, figures = counts %>
+<% slide = circuits.size > 1 %>
+<section class="<%= class_names("col-span-full", "ev-slide" => slide) %>" data-events-circuits
+         <% if slide %>data-controller="autoslide" data-autoslide-interval-value="10000"<% end %>>
+  <h2 class="mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink">
+    <%= section_icon(:circuits) %><%= t("lists.circuits.title") %>
+    <%= link_to t("lists.circuits.all_link"), circuits_path(locale: params[:locale]), class: "ml-auto text-[13px] font-semibold text-white hover:underline", data: { circuits_all: true } %>
+  </h2>
+  <div class="ev-circ-grid grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3"<% if slide %> data-autoslide-target="track"<% end %>>
+    <% circuits.each do |circuit| %>
+      <%= render "circuits/card", circuit: circuit, events_count: tournaments.fetch(circuit.id, 0) + leagues.fetch(circuit.id, 0),
+                                  players_count: figures[:players].fetch(circuit.id, 0), season: figures[:seasons][circuit.id] %>
+    <% end %>
+  </div>
+  <% if slide %>
+    <div class="ev-slide-dots" aria-hidden="true" data-slide-dots>
+      <% circuits.each_with_index do |_, index| %><span class="<%= "on" if index.zero? %>" data-autoslide-target="dot"></span><% end %>
+    </div>
+    <button type="button" class="ev-slide-toggle" aria-expanded="false" data-slide-toggle data-action="autoslide#toggle"
+            data-open-label="<%= t("lists.slide.less") %>" data-closed-label="<%= t("lists.slide.see_all", count: circuits.size) %>"><%= t("lists.slide.see_all", count: circuits.size) %></button>
+  <% end %>
+</section>

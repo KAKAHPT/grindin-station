@@ -17,6 +17,10 @@ module SectionIconsHelper
     leagues: [[:rect, { **FAN_CARD, transform: "rotate(-18 12 19)" }],
               [:rect, { **FAN_CARD, transform: "rotate(18 12 19)" }],
               [:rect, FAN_CARD]],
+    # Circuits: three stops joined into one road (owner, 2026-12-08: circuits on /events).
+    circuits: [[:circle, { cx: 5.5, cy: 17.5, r: 2.3 }], [:circle, { cx: 12, cy: 6.5, r: 2.3 }],
+               [:circle, { cx: 18.5, cy: 17.5, r: 2.3 }],
+               [:path, { d: "M6.7 15.5 10.8 8.5M13.2 8.5l4.1 7M7.8 17.5h8.4" }]],
     ongoing: [[:path, { d: "M12 2.8c.8 3.6 5.8 5.7 5.8 11a5.8 5.8 0 0 1-11.6 0c0-2.8 1.7-4 2-5.8 1.2.9 2 2.1 2.1 " \
                            "3.3.3-3 .9-6.1 1.7-8.5z" }]]
   }.freeze

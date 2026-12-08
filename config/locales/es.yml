@@ -2073,6 +2073,7 @@ es:
       one: "1 liga"
       other: "%{count} ligas"
     circuits:
+      all_link: "Todos los circuitos"
       card:
         events:
           one: "Evento"

@@ -6028,6 +6028,7 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
 .sec-ic-next_up { --c: #5bb4f0; }
 .sec-ic-tournaments { --c: #f2894e; }
 .sec-ic-leagues { --c: #55cf8f; }
+.sec-ic-circuits { --c: #4cc9d6; }
 .sec-ic-ongoing { --c: #ef6b6b; }
 
 /* The bell (owner's option C of four, 2026-12-06): a round dark button with a thin light edge; with unread
@@ -7367,7 +7368,8 @@ body:has(.fr-wrap) {
 }
 
 @media (max-width: 639.98px) {
-  .ev-slide:not(.ev-slide-open) .lp-evl {
+  .ev-slide:not(.ev-slide-open) .lp-evl,
+  .ev-slide:not(.ev-slide-open) .ev-circ-grid {
     display: flex;
     gap: 12px;
     overflow-x: auto;
@@ -7375,11 +7377,13 @@ body:has(.fr-wrap) {
     scrollbar-width: none;
   }
 
-  .ev-slide:not(.ev-slide-open) .lp-evl::-webkit-scrollbar {
+  .ev-slide:not(.ev-slide-open) .lp-evl::-webkit-scrollbar,
+  .ev-slide:not(.ev-slide-open) .ev-circ-grid::-webkit-scrollbar {
     display: none;
   }
 
-  .ev-slide:not(.ev-slide-open) .lp-evl > * {
+  .ev-slide:not(.ev-slide-open) .lp-evl > *,
+  .ev-slide:not(.ev-slide-open) .ev-circ-grid > * {
     flex: 0 0 100%;
     min-width: 0;
     scroll-snap-align: start;
