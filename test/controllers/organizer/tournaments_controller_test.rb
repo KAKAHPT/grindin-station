@@ -176,7 +176,7 @@ module Organizer
 
       get organizer_tournament_path(duel)
       assert_select "[data-overview-format] tr", text: /Legacy/
-      assert_select ".evhead-eyebrow", text: /· Legacy · Bo3\z/
+      assert_select "[data-tournament-hero] .co-sub", text: /· Legacy · Bo3\s*\z/
 
       pods = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                      state: :registration_open)
@@ -408,20 +408,18 @@ module Organizer
       assert_select "[data-overview-format] tr", text: /Uneven field/, count: 0
     end
 
-    test "the Overview and the header line name the pairing mode, multiplayer only" do
+    test "the Overview names the pairing mode, multiplayer only" do
       tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                            state: :registration_open)
       tournament.update!(pairing_mode: "power")
 
       get organizer_tournament_path(tournament)
       assert_select "[data-overview-format] tr", text: /Pairing\s*Power pods/
-      assert_select ".evhead-line", text: /Swiss rounds · Power pods ·/
 
       duel = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                      state: :registration_open, format: "one_v_one")
       get organizer_tournament_path(duel)
       assert_select "[data-overview-format] tr", text: /Pairing/, count: 0
-      assert_select ".evhead-line", text: /pods/, count: 0
     end
 
     test "the index shows the active tournaments as cards with state chips and the Active/Past switch" do
@@ -450,7 +448,7 @@ module Organizer
       assert_select "##{ActionView::RecordIdentifier.dom_id(active, :card)}", 0
     end
 
-    test "the tournament page is the Overview tab of the shell: header, six tabs, counters, format, lately" do
+    test "the tournament page is the Overview tab of the shell: banner, six tabs, counters, format, lately" do
       tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                            state: :registration_open)
       tournament.update!(price: 10, currency: "euro")
@@ -459,15 +457,15 @@ module Organizer
       get organizer_tournament_path(tournament)
 
       assert_response :success
-      assert_select "[data-event-header]" do
-        assert_select ".evhead-eyebrow", text: /Tournament · Registration open · Multiplayer pods/
+      assert_select "[data-tournament-hero]" do
+        assert_select ".co-sub", text: /Registration open · Multiplayer pods/
         assert_select "a[href=?][target=_blank]", play_event_path(tournament.slug), text: "View public page"
         assert_select "form input[name='tournament[state]'][value=registration_closed]"
         assert_select "input[name='tournament[state]'][value=canceled]", 0
       end
       assert_tabs active: "Overview", open_calls: 1
-      assert_select "[data-tabs] a[data-open-clock][data-controller=popup][href=?]", play_screen_path(tournament.slug),
-                    text: /Open clock/
+      assert_select "[data-tournament-hero] a[data-open-clock][data-controller=popup][href=?]",
+                    play_screen_path(tournament.slug), text: /Open clock/
       assert_select "[data-overview-next]", text: /Next step\s*Close registration when you are ready/
       assert_select "[data-overview-next] form input[name='tournament[state]'][value=registration_closed]"
       assert_select "[data-overview-counters] .card", 4
@@ -546,7 +544,7 @@ module Organizer
         get path
 
         assert_response :success, path
-        assert_select "[data-event-header] .evhead-title", text: tournament.name
+        assert_select "[data-tournament-hero] .co-title", text: tournament.name
         assert_tabs active: tab, open_calls: 1
         assert_no_legacy_classes
       end
@@ -578,7 +576,7 @@ module Organizer
       get organizer_tournament_path(tournament)
 
       assert_select "[data-tabs] .tab", 3
-      assert_select "[data-event-header] input[name='tournament[state]']", 0
+      assert_select "[data-tournament-hero] input[name='tournament[state]']", 0
       assert_select "[data-overview-export]", 1
     end
 
@@ -618,15 +616,15 @@ module Organizer
       assert_select "[data-tabs] a[href=?]", organizer_tournament_round_path(tournament, later), text: "Rounds"
     end
 
-    test "registration_closed with no swiss rounds offers single elimination in the header" do
+    test "registration_closed with no swiss rounds offers single elimination in the banner" do
       tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer),
                                            state: :registration_closed, format: "one_v_one")
       tournament.update_columns(swiss_rounds_count: 0, top_cut_size: 4) # rubocop:disable Rails/SkipsModelValidations
 
       get organizer_tournament_path(tournament)
 
-      assert_select "[data-event-header] form input[name='tournament[state]'][value=single_elimination]"
-      assert_select "[data-event-header] input[name='tournament[state]'][value=swiss]", 0
+      assert_select "[data-tournament-hero] form input[name='tournament[state]'][value=single_elimination]"
+      assert_select "[data-tournament-hero] input[name='tournament[state]'][value=swiss]", 0
     end
 
     private

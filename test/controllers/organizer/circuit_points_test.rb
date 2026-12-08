@@ -32,20 +32,20 @@ module Organizer
 
       assert_response :success
       tier_sizes = "input[name='circuit[points_rules][tiers][][min_players]']"
-      assert_select "[data-circuit-points] tbody[data-circuit-tiers-target=rows] #{tier_sizes}", 3
+      assert_select "[data-circuit-points] [data-circuit-tiers-target=rows] #{tier_sizes}", 3
       assert_select "[data-circuit-points] form[data-turbo-confirm]"
       assert_select "[data-circuit-split='#{@event.id}']", 1
     end
 
-    test "under the form, the saved rules as one card per tier with its points, and the extras as pills" do
+    test "the saved rules are edited in place, one card per tier with its points, then the extras" do
       sign_in users(:organizer_user)
       get organizer_circuit_path(@circuit)
 
-      assert_select "[data-circuit-points-chart] [data-circuit-tier-card]", 3
-      assert_select "[data-circuit-tier-card][data-tone=bronze] .tier-card-name", text: "Bronze"
-      assert_select "[data-circuit-tier-card][data-tone=gold]", text: /40 or more players/
-      assert_select "[data-circuit-tier-card][data-tone=gold] [data-tier-points]", text: "200 pts"
-      assert_select "[data-circuit-points-chart] span", text: "the best 3 results count"
+      assert_select "[data-circuit-points] [data-circuit-tiers-target=rows] [data-tier-card]", 3
+      assert_select "[data-tier-card][data-tone=bronze] input.co-tier-name[value=Bronze]"
+      assert_select "[data-tier-card][data-tone=gold] input[name$='[min_players]'][value='40']"
+      assert_select "[data-tier-card][data-tone=gold] input[name$='[second_to_fourth]'][value='200']"
+      assert_select "[data-circuit-points] input[name='circuit[points_rules][best_results]'][value='3']"
       assert_select "[data-circuit-event='#{@event.id}'] [data-ticket-tier][data-tone=silver]",
                     text: "Silver" # 30 registered: the Silver tier
     end
@@ -55,9 +55,9 @@ module Organizer
       patch points_organizer_circuit_path(@circuit), params: rules_params(mode: "fixed")
       get organizer_circuit_path(@circuit)
 
-      assert_select "[data-circuit-tier-card]", 1
-      assert_select "[data-circuit-tier-card] .tier-card-name", text: I18n.t("lists.circuits.rules.every_event")
-      assert_select "[data-circuit-tier-card] [data-tier-points]", text: "700 pts"
+      assert_select "[data-circuit-tiers-target=fixed]:not([hidden]) .co-tier", 1
+      assert_select "[data-circuit-tiers-target=fixed] .co-tier-name", text: I18n.t("lists.circuits.rules.every_event")
+      assert_select "[data-circuit-tiers-target=fixed] input[name$='[fixed_tier][first]'][value='700']"
     end
 
     test "saving new rules stores them, rebuilds the standings and is audited" do

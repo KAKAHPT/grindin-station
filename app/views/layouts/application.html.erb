@@ -48,6 +48,7 @@
               xl:grid-cols-4
             "
           >
+            <%= yield :page_top %>
             <% if content_for?(:sub_navigation) %>
               <div class="my-4 col-span-full xl:my-2">
                 <%= yield :sub_navigation %>

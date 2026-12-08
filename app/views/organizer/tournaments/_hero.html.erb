@@ -1,0 +1,25 @@
+<%# The organizer's tournament as a banner (owner, 2026-12-08, like the circuit page and the league
+    desk): the cover or the automatic banner fading into the page, the name, where it stands, the next step, View public
+    page and Open clock, then four figures and the when/where line. Locals: tournament, structure, actions. %>
+<% counters = tournament_counters(tournament) %>
+<% seats = tournament.maximum_participants %>
+<% closed_swiss = tournament.rounds.count { |round| round.is_a?(SwissRound) && round.finished_at.present? } %>
+<section class="col-span-full co-hero" data-tournament-hero="<%= tournament.state %>">
+  <div class="co-hero-art"><%= tournament.cover.attached? ? ticket_cover(tournament) : auto_banner(tournament, flaps: false) %></div>
+  <div class="co-hero-in">
+    <%= link_to t("organizer.tournaments.title"), organizer_tournaments_path, class: "co-eyebrow" %>
+    <h1 class="co-title"><%= tournament.name %></h1>
+    <p class="co-sub">
+      <span class="lg-dot" data-tone="<%= tournament.state.in?(%w[swiss single_elimination]) ? "play" : tournament.state %>" aria-hidden="true"></span>
+      <%= tournament_eyebrow(tournament).split(" · ").drop(1).join(" · ") %>
+    </p>
+    <div class="co-acts"><%= actions %></div>
+    <dl class="co-stats">
+      <div><dt><%= t("tournament_hero.players") %></dt><dd><%= counters[:enrolled] %><% if seats.finite? %><small> / <%= seats.to_i %></small><% end %></dd></div>
+      <div><dt><%= t("tournament_hero.checked_in") %></dt><dd><%= counters[:checked_in] %><small> / <%= counters[:enrolled] %></small></dd></div>
+      <div><dt><%= t("tournament_hero.rounds") %></dt><dd><%= closed_swiss %><small> / <%= structure[:swiss] %></small></dd></div>
+      <div><dt><%= t("tournament_hero.cut") %></dt><dd><%= structure[:cut].positive? ? "Top #{structure[:cut]}" : t("tournament_hero.no_cut") %></dd></div>
+    </dl>
+    <p class="lg-hint"><%= [tournament_when(tournament), tournament.address.presence, tournament_price(tournament)].compact.join(" · ") %></p>
+  </div>
+</section>

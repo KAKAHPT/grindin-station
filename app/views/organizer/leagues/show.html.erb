@@ -1,3 +1,4 @@
+<% unless @league.play_mode_open_tables? %>
 <div class="col-span-full flex flex-wrap items-end justify-between gap-3">
   <div class="min-w-0">
     <%= link_to t("organizer.leagues.title"), organizer_leagues_path, class: "text-[12px] font-semibold uppercase tracking-[0.08em] text-ink hover:underline" %>
@@ -25,6 +26,7 @@
     <% end %>
   </div>
 </div>
+<% end %>
 
 <% if @league.play_mode_open_tables? %>
   <%= render "organizer/leagues/desk", league: @league %>
@@ -39,11 +41,11 @@
       <%= link_to t("league_desk.judge_open"), organizer_league_path(@league, tab: "judge"), class: button_classes(:primary, size: :sm) %>
     </p>
   <% end %>
-  <div class="col-span-full -mb-4 pt-2"><%= render "shared/tabs", pages: true, drawer: true, drawer_title: @league.name, tabs: organizer_league_tabs(@league, @tab, owner: @owner) %></div>
+  <div class="col-span-full lg-tabs max-sm:-mb-4 max-sm:pt-2"><%= render "shared/tabs", pages: true, drawer: true, drawer_title: @league.name, tabs: organizer_league_tabs(@league, @tab, owner: @owner) %></div>
 <% end %>
 
 <%# The open tab's page, joined to its tab. %>
-<% if @league.play_mode_open_tables? %><div class="col-span-full tab-page grid gap-4" data-tab-page="<%= @tab %>"><% end %>
+<% if @league.play_mode_open_tables? %><div class="col-span-full tab-page lg-page grid gap-4" data-tab-page="<%= @tab %>"><% end %>
 <% if @league.play_mode_open_tables? && @tab == "staff" && @owner %>
   <%= render "organizer/leagues/desk_staff", league: @league %>
 <% elsif @league.play_mode_open_tables? && @tab == "edit" && league_desk_can?(:run) %>
@@ -62,16 +64,17 @@
 <% elsif @league.play_mode_open_tables? && @tab == "players" %>
   <%# Who is in the league, by registration; the organizer can take a player out until the cut, or readmit one. %>
   <% roster = @league.event_participants.sort_by(&:created_at) %>
-  <section class="col-span-full card overflow-clip" data-league-roster>
+  <section class="col-span-full card overflow-clip" data-league-roster data-controller="pod-filter" data-pod-filter-cards-value="[data-roster-player]">
     <div class="card-title flex flex-wrap items-center justify-between gap-2">
       <h2><%= t("league_desk.players", count: roster.count(&:enrolled?)) %></h2>
       <%= render "organizer/event_messages/composer", event: @league if league_desk_can?(:roster) %>
     </div>
+    <% if roster.any? %><div class="px-4 pb-3 pt-1"><%= render "organizer/leagues/player_search" %></div><% end %>
     <% if roster.any? %>
       <ul class="divide-y divide-line text-[13px]">
         <% roster.each do |participant| %>
           <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-2" data-roster-player="<%= participant.id %>">
-            <span class="<%= participant.dropped? ? "text-muted line-through" : "text-ink" %>"><%= participant.name %></span>
+            <span class="<%= participant.dropped? ? "text-muted line-through" : "text-ink" %>" data-name="<%= participant.name %>"><%= participant.name %></span>
             <span class="flex items-center gap-3">
               <% if participant.dropped? %>
                 <span class="text-[12px] text-muted"><%= t("league_desk.dropped") %></span>

@@ -1,116 +1,94 @@
-<%# The circuit's Points card (spec docs/superpowers/specs/2026-12-01-circuit-points-design.md): the rules as the
-    organizer edits them, then the finished events with their "split in the final" mark. Values come from the stored
-    (or just submitted) points_rules, so a refused save shows what was typed. %>
+<%# The circuit's Points card (spec docs/superpowers/specs/2026-12-01-circuit-points-design.md; owner's option B,
+    2026-12-08): the tiers are the cards the players see on the circuit page, edited in place, then participation,
+    best results and the split, and a save bar. Values come from the stored (or just submitted) points_rules, so a
+    refused save shows what was typed. Which finished events split is set on their tickets (organizer/circuits/_events). %>
 <% raw = circuit.points_rules.to_h.deep_stringify_keys %>
 <% by_size = raw["mode"] != "fixed" %>
 <% tiers = Array(raw["tiers"]).presence || Circuits::Rules::DEFAULT["tiers"] %>
 <% fixed = by_size ? Circuits::Rules.default_fixed_tier : (tiers.first || Circuits::Rules.default_fixed_tier) %>
 <% fields = %w[first second_to_fourth rest_of_cut] %>
-<% num = "field-input w-20 text-right tabular" %>
 <% base = "circuit[points_rules]" %>
 
-<section class="col-span-full card overflow-clip" data-circuit-points>
-  <div class="card-title flex items-center justify-between gap-3">
-    <span><%= t("organizer.circuits.points.title") %></span>
-    <%= button_to t("organizer.circuits.points.reset"), points_organizer_circuit_path(circuit), method: :patch, params: { reset: "1" }, class: button_classes(:ghost, size: :xs), form: { class: "inline", data: { turbo_confirm: t("organizer.circuits.points.confirm_reset") } } %>
-  </div>
-
-  <%= form_with url: points_organizer_circuit_path(circuit), method: :patch, class: "p-4 space-y-5", data: { controller: "circuit-tiers", turbo_confirm: t("organizer.circuits.points.confirm_save") } do %>
-    <% if circuit.errors[:points_rules].any? %>
-      <p class="p-3 rounded-md border border-danger/40 text-danger text-sm" role="alert"><%= t("organizer.circuits.points.invalid") %></p>
-    <% end %>
-
-    <fieldset class="field">
-      <legend class="form-help mb-1"><%= t("organizer.circuits.points.mode") %></legend>
-      <div class="seg">
+<section id="circuit-points" class="col-span-full co-sec" data-circuit-points data-section-nav-target="section">
+  <%= form_with url: points_organizer_circuit_path(circuit), method: :patch, class: "card co-points", data: { controller: "circuit-tiers", turbo_confirm: t("organizer.circuits.points.confirm_save") } do %>
+    <div class="co-points-h">
+      <div>
+        <h2><%= t("organizer.circuits.points.title") %></h2>
+        <p><%= t("organizer.circuits.page.points_help") %></p>
+      </div>
+      <fieldset class="co-seg">
+        <legend class="sr-only"><%= t("organizer.circuits.points.mode") %></legend>
         <% [["by_size", by_size], ["fixed", !by_size]].each do |mode, checked| %>
           <label>
             <%= radio_button_tag "#{base}[mode]", mode, checked, id: "circuit_points_mode_#{mode}", class: "sr-only", data: { action: "circuit-tiers#switch" } %>
-            <span><%= t("organizer.circuits.points.mode_#{mode}") %></span>
+            <span><%= t("organizer.circuits.page.mode_#{mode}") %></span>
           </label>
         <% end %>
-      </div>
-    </fieldset>
-
-    <%= tag.div hidden: !by_size, class: "overflow-x-auto", data: { circuit_tiers_target: "bySize" } do %>
-      <table class="ctable">
-        <thead>
-          <tr>
-            <th><%= t("organizer.circuits.points.tier") %></th>
-            <th><%= t("organizer.circuits.points.from") %></th>
-            <% fields.each do |field| %><th><%= t("organizer.circuits.points.#{field}") %></th><% end %>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody data-circuit-tiers-target="rows">
-          <% tiers.each do |tier| %>
-            <%= render "organizer/circuits/tier_row", tier: tier, base: base, fields: fields, num: num %>
-          <% end %>
-        </tbody>
-      </table>
-      <template data-circuit-tiers-target="template">
-        <%= render "organizer/circuits/tier_row", tier: { "name" => "", "min_players" => "", "first" => "", "second_to_fourth" => "", "rest_of_cut" => "" }, base: base, fields: fields, num: num %>
-      </template>
-      <button type="button" class="<%= button_classes(:secondary, "mt-2", size: :sm) %>" data-action="circuit-tiers#add"><%= t("organizer.circuits.points.add_tier") %></button>
-    <% end %>
-
-    <%= tag.div hidden: by_size, class: "overflow-x-auto", data: { circuit_tiers_target: "fixed" } do %>
-      <table class="ctable">
-        <thead><tr><% fields.each do |field| %><th><%= t("organizer.circuits.points.#{field}") %></th><% end %></tr></thead>
-        <tbody>
-          <tr>
-            <% fields.each do |field| %>
-              <td><input type="number" autocomplete="off" min="0" step="1" name="<%= base %>[fixed_tier][<%= field %>]" value="<%= fixed[field] %>" class="<%= num %>" aria-label="<%= t("organizer.circuits.points.#{field}") %>"></td>
-            <% end %>
-          </tr>
-        </tbody>
-      </table>
-      <input type="hidden" name="<%= base %>[fixed_tier][min_players]" value="1">
-    <% end %>
-
-    <div class="flex flex-wrap gap-4">
-      <label class="field">
-        <span class="form-help"><%= t("organizer.circuits.points.participation") %></span>
-        <input type="number" autocomplete="off" min="0" step="1" name="<%= base %>[participation]" value="<%= raw["participation"] %>" class="<%= num %>">
-      </label>
-      <label class="field">
-        <span class="form-help"><%= t("organizer.circuits.points.best_results") %></span>
-        <input type="number" autocomplete="off" min="1" step="1" name="<%= base %>[best_results]" value="<%= raw["best_results"] %>" class="<%= num %>" placeholder="–">
-      </label>
+      </fieldset>
     </div>
-    <p class="form-help -mt-3"><%= t("organizer.circuits.points.best_results_hint") %></p>
 
-    <label class="flex items-start gap-2 text-[13px]">
-      <input type="hidden" name="<%= base %>[split_final]" value="0">
-      <%= check_box_tag "#{base}[split_final]", "1", ActiveModel::Type::Boolean.new.cast(raw["split_final"]), id: "circuit_points_split_final", class: "mt-0.5" %>
-      <span><%= t("organizer.circuits.points.split_final") %></span>
-    </label>
+    <div class="co-points-b">
+      <% if circuit.errors[:points_rules].any? %>
+        <p class="co-alert" role="alert"><%= t("organizer.circuits.points.invalid") %></p>
+      <% end %>
 
-    <p class="form-help"><%= t("organizer.circuits.points.recalc_hint") %></p>
-    <button type="submit" class="<%= button_classes(:primary, size: :sm) %>"><%= t("organizer.circuits.points.save") %></button>
-  <% end %>
-
-  <%= render "circuits/points_chart", circuit: circuit if circuit.rules.valid? && circuit.errors[:points_rules].none? %>
-
-  <div class="border-t border-line">
-    <h3 class="px-4 pt-3 font-display text-[14px] font-semibold"><%= t("organizer.circuits.points.events_title") %></h3>
-    <p class="px-4 pb-2 form-help"><%= t("organizer.circuits.points.events_hint") %></p>
-    <% if finished_events.any? %>
-      <table class="ctable">
-        <tbody>
-          <% finished_events.each do |event| %>
-            <tr data-circuit-split="<%= event.id %>">
-              <td class="font-semibold"><%= event.name %></td>
-              <td><%= event.split_final ? desk_chip(:warn) { t("organizer.circuits.points.split_on") } : tag.span(t("organizer.circuits.points.split_off"), class: "text-muted") %></td>
-              <td class="r">
-                <%= button_to t(event.split_final ? "organizer.circuits.points.unmark_split" : "organizer.circuits.points.mark_split"), split_organizer_circuit_path(circuit), method: :patch, params: { event_id: event.id, split: event.split_final ? "0" : "1" }, class: button_classes(:secondary, size: :xs), form: { class: "inline" } %>
-              </td>
-            </tr>
+      <%= tag.div hidden: !by_size, data: { circuit_tiers_target: "bySize" } do %>
+        <div class="co-tiers" data-circuit-tiers-target="rows">
+          <% tiers.each_with_index do |tier, index| %>
+            <%= render "organizer/circuits/tier_card", tier: tier, base: base, fields: fields, tone: CircuitsHelper::TIER_TONES.fetch(index, "diamond") %>
           <% end %>
-        </tbody>
-      </table>
-    <% else %>
-      <p class="px-4 pb-4 text-[12px] text-muted"><%= t("organizer.circuits.points.events_empty") %></p>
-    <% end %>
-  </div>
+          <button type="button" class="co-tier-add" data-action="circuit-tiers#add" data-circuit-tiers-target="adder"><%= t("organizer.circuits.points.add_tier") %></button>
+        </div>
+        <template data-circuit-tiers-target="template">
+          <%= render "organizer/circuits/tier_card", tier: { "name" => "", "min_players" => "", "first" => "", "second_to_fourth" => "", "rest_of_cut" => "" }, base: base, fields: fields, tone: "new" %>
+        </template>
+      <% end %>
+
+      <%= tag.div hidden: by_size, data: { circuit_tiers_target: "fixed" } do %>
+        <div class="co-tiers">
+          <div class="co-tier" data-tone="silver">
+            <div class="co-tier-top"><span class="co-tier-name"><%= t("lists.circuits.rules.every_event") %></span></div>
+            <p class="co-tier-from"><span><%= t("lists.circuits.rules.any_size") %></span></p>
+            <% fields.each do |field| %>
+              <label class="co-tier-row">
+                <span><%= t("organizer.circuits.points.#{field}") %></span>
+                <span class="co-pts"><input type="number" autocomplete="off" min="0" step="1" name="<%= base %>[fixed_tier][<%= field %>]" value="<%= fixed[field] %>" class="co-num" aria-label="<%= t("organizer.circuits.points.#{field}") %>"></span>
+              </label>
+            <% end %>
+          </div>
+        </div>
+        <input type="hidden" name="<%= base %>[fixed_tier][min_players]" value="1">
+      <% end %>
+
+      <div class="co-extras">
+        <label class="co-extra">
+          <b><%= t("organizer.circuits.page.participation") %></b>
+          <span class="co-pts"><input type="number" autocomplete="off" min="0" step="1" name="<%= base %>[participation]" value="<%= raw["participation"] %>" class="co-num"></span>
+          <small><%= t("organizer.circuits.page.participation_help") %></small>
+        </label>
+        <label class="co-extra">
+          <b><%= t("organizer.circuits.points.best_results") %></b>
+          <input type="number" autocomplete="off" min="1" step="1" name="<%= base %>[best_results]" value="<%= raw["best_results"] %>" class="co-num" placeholder="–">
+          <small><%= t("organizer.circuits.points.best_results_hint") %></small>
+        </label>
+        <label class="co-extra co-extra-sw">
+          <input type="hidden" name="<%= base %>[split_final]" value="0">
+          <%= check_box_tag "#{base}[split_final]", "1", ActiveModel::Type::Boolean.new.cast(raw["split_final"]), id: "circuit_points_split_final", class: "co-check" %>
+          <span>
+            <b><%= t("organizer.circuits.page.split") %></b>
+            <small><%= t("organizer.circuits.page.split_help") %></small>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <div class="co-savebar">
+      <p><%= t("organizer.circuits.points.recalc_hint") %></p>
+      <button type="submit" form="circuit-points-reset" class="<%= button_classes(:secondary, size: :sm) %>"><%= t("organizer.circuits.points.reset") %></button>
+      <button type="submit" class="<%= button_classes(:primary, size: :sm) %>"><%= t("organizer.circuits.page.save") %></button>
+    </div>
+  <% end %>
+  <%= form_with url: points_organizer_circuit_path(circuit), method: :patch, id: "circuit-points-reset", class: "hidden", data: { turbo_confirm: t("organizer.circuits.points.confirm_reset") } do %>
+    <input type="hidden" name="reset" value="1">
+  <% end %>
 </section>

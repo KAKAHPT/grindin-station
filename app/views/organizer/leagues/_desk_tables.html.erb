@@ -29,9 +29,10 @@
 <% end %>
 
 <% if league.play? || league.closing? %>
-  <section class="col-span-full card overflow-clip" data-pending-tables>
+  <section class="col-span-full card overflow-clip" data-pending-tables data-controller="pod-filter" data-pod-filter-cards-value="[data-pending-table]">
     <h2 class="card-title"><%= t("league_desk.pending_title") %></h2>
     <% if @pending_tables.any? %>
+      <div class="px-4 pt-4"><%= render "organizer/leagues/player_search" %></div>
       <%# Each table being played as a pod card, like the players see it; the organizer marks the winner (or a
           draw) on the card itself. %>
       <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -46,8 +47,7 @@
               <% pod.seatings.sort_by(&:order).each do |seating| %>
                 <% seated = seating.event_participant %>
                 <li class="flex items-center gap-2.5 px-4 py-1.5 min-h-10" data-seat="<%= seating.order %>">
-                  <span class="<%= PaletteHelper::SEAT_SQUARE_SM %> text-muted"><%= seating.order %></span>
-                  <span class="min-w-0 flex-1 truncate text-[13px] text-ink"><%= seated.name %></span>
+                  <span class="min-w-0 flex-1 truncate text-[13px] text-ink" data-name="<%= seated.name %>"><%= seated.name %></span>
                   <% if league_desk_can?(:score) %>
                     <%= button_to t("league_desk.mark_winner"), pod_result_organizer_league_path(league, pod_id: pod.id), method: :patch, params: { result: seated.id },
                                   class: button_classes(:ghost, size: :xs),

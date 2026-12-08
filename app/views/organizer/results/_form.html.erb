@@ -32,8 +32,8 @@
 
   <% content_for :footer do %>
     <%= f.submit t("results.save") %>
-    <%= link_to [:organizer, @result.event, @result.round.becomes(Round)], class: "ms-3 #{small_button_classes(:ghost)}" do %>
-      Cancel
+    <%= link_to [:organizer, @result.event, @result.round.becomes(Round)], class: "ms-3 #{small_button_classes(:ghost)}", data: { result_cancel: true } do %>
+      <%= t("rounds.cancel") %>
     <% end %>
   <% end %>
 <% end %>

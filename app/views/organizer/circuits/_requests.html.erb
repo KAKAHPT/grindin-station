@@ -1,51 +1,40 @@
-<%# Other organizers' requests to join the circuit, always shown: the pending ones to approve or decline (or a line
-    saying there are none, or that the circuit takes none, with the way to switch them on), then the other organizers'
-    events already in (each to its public page, with Remove). Locals: circuit, requests (pending), guest_events. %>
-<section class="col-span-full card overflow-clip" data-circuit-requests>
-  <h2 class="card-title"><%= t("organizer.circuit_requests.title") %></h2>
+<%# Other organizers' requests to join the circuit: the pending ones to approve or decline, or a line saying there are
+    none, or that the circuit takes none with the way to switch them on. Their events already in sit with the circuit's
+    events (organizer/circuits/_events). Locals: circuit, requests (pending). %>
+<section id="circuit-requests" class="col-span-full co-sec" data-circuit-requests data-section-nav-target="section">
+  <div class="co-sec-t">
+    <div>
+      <h2><%= t("organizer.circuit_requests.title") %></h2>
+      <p><%= t("organizer.circuit_requests.accepts_help") %></p>
+    </div>
+  </div>
   <% if requests.any? %>
-    <ul class="divide-y divide-line">
+    <div class="co-reqs">
       <% requests.each do |request| %>
         <% event = request.event %>
-        <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3" data-circuit-request="<%= request.id %>">
-          <div class="min-w-0">
+        <div class="co-req" data-circuit-request="<%= request.id %>">
+          <span class="co-req-dot" aria-hidden="true"></span>
+          <div class="min-w-0 flex-1">
             <%= link_to event.name, play_event_path(event.slug), class: "font-semibold text-ink hover:underline", target: "_blank", rel: "noopener" %>
-            <p class="text-[12px] text-muted">
+            <p class="co-req-line">
               <%= t("organizer.circuit_requests.by", name: event.event_organizer.name) %> ·
               <%= t("organizer.circuit_requests.players", count: event.event_participants_count.to_i) %>
               <% if event.start_time %> · <%= l(event.start_time.to_date, format: :long) %><% end %>
             </p>
           </div>
           <div class="flex shrink-0 gap-2">
-            <%= button_to t("organizer.circuit_requests.approve"), approve_organizer_circuit_request_path(request), method: :patch, class: button_classes(:primary, size: :xs), form: { data: { turbo: false } } %>
-            <%= button_to t("organizer.circuit_requests.decline"), decline_organizer_circuit_request_path(request), method: :patch, class: button_classes(:ghost, size: :xs), form: { data: { turbo: false, turbo_confirm: t("organizer.circuit_requests.decline_confirm") } } %>
+            <%= button_to t("organizer.circuit_requests.decline"), decline_organizer_circuit_request_path(request), method: :patch, class: button_classes(:secondary, size: :sm), form: { data: { turbo: false, turbo_confirm: t("organizer.circuit_requests.decline_confirm") } } %>
+            <%= button_to t("organizer.circuit_requests.approve"), approve_organizer_circuit_request_path(request), method: :patch, class: button_classes(:primary, size: :sm), form: { data: { turbo: false } } %>
           </div>
-        </li>
+        </div>
       <% end %>
-    </ul>
+    </div>
   <% elsif circuit.accepts_requests? %>
-    <p class="px-4 py-4 text-[13px] text-muted"><%= t("organizer.circuit_requests.none") %></p>
+    <p class="co-empty"><%= t("organizer.circuit_requests.none") %></p>
   <% else %>
-    <p class="px-4 py-4 text-[13px] text-muted" data-circuit-requests-closed>
+    <p class="co-empty" data-circuit-requests-closed>
       <%= t("organizer.circuit_requests.closed") %>
-      <%= link_to t("organizer.circuit_requests.open_it"), edit_organizer_circuit_path(circuit), class: "text-ink underline-offset-2 hover:underline" %>
+      <%= link_to t("organizer.circuit_requests.open_it"), edit_organizer_circuit_path(circuit), class: "font-semibold text-ink underline underline-offset-2" %>
     </p>
   <% end %>
 </section>
-
-<% if guest_events.any? %>
-  <section class="col-span-full card overflow-clip" data-circuit-guests>
-    <h2 class="card-title"><%= t("organizer.circuit_requests.guests_title") %></h2>
-    <ul class="divide-y divide-line">
-      <% guest_events.sort_by { |event| event.start_time || Time.zone.at(0) }.each do |event| %>
-        <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3" data-circuit-guest-event="<%= event.id %>">
-          <div class="min-w-0">
-            <%= link_to event.name, play_event_path(event.slug), class: "font-semibold text-ink hover:underline", target: "_blank", rel: "noopener" %>
-            <p class="text-[12px] text-muted"><%= t("organizer.circuit_requests.by", name: event.event_organizer.name) %><% if event.start_time %> · <%= l(event.start_time.to_date, format: :long) %><% end %></p>
-          </div>
-          <%= button_to t("organizer.circuit_requests.remove"), remove_event_organizer_circuit_path(circuit, event_id: event.id), method: :patch, class: button_classes(:ghost, size: :xs), form: { data: { turbo: false, turbo_confirm: t("organizer.circuit_requests.remove_confirm", event: event.name) } } %>
-        </li>
-      <% end %>
-    </ul>
-  </section>
-<% end %>
