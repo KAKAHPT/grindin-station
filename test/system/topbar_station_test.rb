@@ -30,4 +30,14 @@ class TopbarStationTest < ApplicationSystemTestCase
     assert_selector ".topbar-brand .gslogo", visible: :visible
     assert_no_selector ".topbar-station", visible: :visible
   end
+
+  # Owner, 2026-12-08: on a computer too, Sign in in the top bar is white with black text.
+  test "on a computer the top bar's Sign in is white with black text" do
+    visit_as_returning root_path
+
+    sign = page.evaluate_script(<<~JS)
+      (() => { const style = getComputedStyle(document.querySelector("a[data-topbar-sign-in]")); return [style.backgroundColor, style.color] })()
+    JS
+    assert_equal ["rgb(255, 255, 255)", "rgb(17, 19, 22)"], sign
+  end
 end

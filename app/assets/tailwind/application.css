@@ -8235,11 +8235,9 @@ form[data-filter-bar] [data-filter-count] {
   }
 }
 
-/* Phones (owner, 2026-12-07): the top bar's Sign in is white with black text. */
-@media (max-width: 639.98px) {
-  a[data-topbar-sign-in] { border-color: #fff; background: #fff; color: #111316; }
-  a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6ea; color: #111316; }
-}
+/* The top bar's Sign in is white with black text on every screen (owner: phones 2026-12-07, computers 2026-12-08). */
+a[data-topbar-sign-in] { border-color: #fff; background: #fff; background-image: none; color: #111316; }
+a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6ea; color: #111316; }
 
 /* Circuit info (owner, 2026-12-07): the description and "How points are given" show all their text, never a box
    that scrolls. */
