@@ -14,6 +14,16 @@ module StandingsSearchHelper
   # Each row's place in the full order, by id, so a filtered list still shows the real rank.
   def standings_places(rows) = rows.each_with_index.to_h { |row, index| [row.id, index + 1] }
 
+  # The signed-in player's own standing for the event header, from the first round on: [row, place, players], or nil
+  # for a visitor, a player not in the event, or before the start. The final position once the event is over.
+  def my_event_standing(event, participant)
+    return unless participant && !event.state.in?(%w[registration_open registration_closed])
+
+    rows = Feeds::Standings.ranked(event, EventParticipant.standings_for(event, avatars: true))
+    me = rows.find { |row| row.id == participant.id } or return
+    [me, (event.finished? && me.final_position) || standings_places(rows)[me.id], rows.size]
+  end
+
   # Columns the tournament standings can be ordered by, with the order a first click gives.
   STANDINGS_SORTS = { "rank" => "asc", "player" => "asc", "points" => "desc", "win" => "desc", "owr" => "desc",
                       "omw" => "desc", "gw" => "desc", "ogw" => "desc", "beaten" => "desc", "unique" => "desc" }.freeze

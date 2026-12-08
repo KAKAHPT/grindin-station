@@ -31,5 +31,10 @@
         <%= icon(icons[key], class: "w-4 h-4") %><span><%= t("play.nav.#{key}") %></span>
       <% end %>
     <% end %>
+    <%# The signed-in player's picture, place, win rate and W-L-D at the right end of the tabs, on a computer only
+        (owner, 2026-12-08, like the league page). %>
+    <% if (mine = my_event_standing(event, current_participant)) %>
+      <%= render "play/standings/me", me: mine[0], place: mine[1], players: mine[2] %>
+    <% end %>
   </nav>
 <% end %>

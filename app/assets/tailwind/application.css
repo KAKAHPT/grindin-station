@@ -9520,3 +9520,43 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 [data-standings-card] tbody tr:not([data-me]):nth-child(even of :not([data-standing-detail])) { background: rgb(0 0 0 / 0.08); }
 [data-standings-card] tbody tr:not([data-me]):not([data-standing-detail]):is(:nth-child(odd of :not([data-standing-detail])), :nth-child(even of :not([data-standing-detail]))):hover { background: rgb(0 0 0 / 0.32); }
 [data-standings-card] tbody > tr + tr { border-top-color: rgb(0 0 0 / 0.45); }
+/* The player's own line at the right end of the event's tab row (owner, 2026-12-08), on a computer only: the picture,
+   beside it the name and the place, and under them the record (no W-L-D label) and the win rate. */
+@media (min-width: 768px) {
+  .event-tabs .standings-me { display: grid; grid-template-columns: auto minmax(0, auto) auto; grid-template-rows: auto auto;
+    column-gap: 10px; row-gap: 2px; align-items: baseline; align-self: center; margin: 0 4px 6px auto; }
+  .event-tabs .standings-me-pic { grid-row: 1 / span 2; align-self: center; width: 40px; height: 40px; }
+  .event-tabs .standings-me-who { display: contents; }
+  .event-tabs .standings-me-stats { grid-column: 2 / span 2; grid-row: 2; display: flex; gap: 14px; align-items: baseline;
+    margin: 0; padding: 0; border: 0; }
+  .event-tabs .standings-me-name { grid-column: 2; grid-row: 1; font-size: 14px; }
+  .event-tabs .standings-me-place { grid-column: 3; grid-row: 1; color: #fff; font-size: 13px; }
+  .event-tabs .standings-me-stats > span:first-child { order: 2; display: flex; gap: 4px; align-items: baseline; }
+  .event-tabs .standings-me-stats > span:last-child { order: 1; display: flex; align-items: baseline; }
+  .event-tabs .standings-me-stats > span:last-child small { display: none; }
+  .event-tabs .standings-me-stats b { display: inline; color: #fff; font: 500 12px/1.1 var(--font-display); }
+  /* A long name ends in "…" so the line never wraps or pushes the tabs. */
+  .event-tabs .standings-me { min-width: 0; max-width: 46%; }
+  .event-tabs .standings-me-name { min-width: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .event-tabs .standings-me-place { white-space: nowrap; }
+}
+/* A drawn table's "Draw" chip with yellow text (owner, 2026-12-08: the grey text could not be seen). */
+[data-draw], [data-draw] * { color: #f2c94c !important; }
+/* League standings in the same colours as the tournament standings (owner, 2026-12-08): white place, the same stripes,
+   dark lines between the players and the row under the pointer clearly darker. */
+.league-page [data-league-standings] .ctable tbody tr[data-league-row] > td:first-child { color: #fff; }
+.league-page [data-league-standings] .ctable tbody tr:nth-child(odd of :not([data-standing-detail])) td { background: rgb(255 255 255 / 0.11); }
+.league-page [data-league-standings] .ctable tbody tr:nth-child(even of :not([data-standing-detail])) td { background: rgb(0 0 0 / 0.08); }
+.league-page [data-league-standings] .ctable tbody tr:not([data-standing-detail]):hover td { background: rgb(0 0 0 / 0.32); }
+.league-page [data-league-standings] .ctable tbody > tr + tr > td { border-top: 1px solid rgb(0 0 0 / 0.45); }
+/* League About tab (owner, 2026-12-08): About and Wager a little see-through like the event page's boxes, and the
+   player's decklist (or the sign-up form) back in a box of the same style. */
+.league-page .card.card:not(.game-card):is([data-about], [data-league-wager]) { background-color: rgb(70 75 81 / 0.5); }
+.league-page.tab-page .card[data-league-registration]:has([data-league-deck-form], [data-registration="open"]) {
+  border: 1px solid transparent; background: rgb(70 75 81 / 0.5); padding-inline: 16px;
+  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.7);
+}
+/* League Feed (owner, 2026-12-08): the list a little see-through, like About and Wager. */
+.league-page [data-league-feed] .card.card:not(.game-card) { background-color: rgb(70 75 81 / 0.5); }
+/* A waiting league table's "Closes by itself at …" in white (owner, 2026-12-08: grey on the grey foot). */
+.league-page [data-waiting-foot] > span.text-muted { color: #fff; }

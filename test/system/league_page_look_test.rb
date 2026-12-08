@@ -16,13 +16,13 @@ class LeaguePageLookTest < ApplicationSystemTestCase
     @players[1..3].each { |participant| Leagues::Tables::Join.call(table: table, participant: participant) }
   end
 
-  # Owner, 2026-12-05: the league standings in the tournament standings' colours (grey card, two light stripes,
-  # white writing).
+  # Owner, 2026-12-05: the league standings in the tournament standings' colours (grey card, two stripes, white
+  # writing); 2026-12-08: the same stripes as the tournament's (odd lighter, even a touch darker).
   test "the standings rows have the tournament standings' colours" do
     visit league_path(@league, tab: "standings")
     assert_selector "[data-league-standings] tbody tr[data-league-row]", minimum: 2
-    assert_includes 215..300, seen("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td")
-    assert_includes 245..330, seen("[data-league-standings] tbody tr:nth-child(1 of [data-league-row]) td")
+    assert_includes 190..230, seen("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td")
+    assert_includes 260..320, seen("[data-league-standings] tbody tr:nth-child(1 of [data-league-row]) td")
     assert_operator ink("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td a"), :>=, 650,
                     "the name is white"
     assert_operator ink("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td"), :>=, 450,
