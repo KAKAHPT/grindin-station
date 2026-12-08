@@ -514,7 +514,7 @@
        band and the foot almost solid. The viewer's menu wears the same glass. */
     border: 1px solid rgb(255 255 255 / 0.12);
     border-radius: 14px;
-    background: rgb(28 31 35 / 0.66);
+    background: rgb(28 31 35 / 0.86);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     box-shadow: 0 24px 50px -16px #000;
@@ -539,7 +539,7 @@
     padding: 10px 16px 10px 12px;
     border: 1px solid rgb(255 255 255 / 0.12);
     border-radius: 14px;
-    background: rgb(28 31 35 / 0.66);
+    background: rgb(28 31 35 / 0.86);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     box-shadow: 0 24px 50px -16px #000;

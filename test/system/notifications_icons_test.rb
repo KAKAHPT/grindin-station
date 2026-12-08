@@ -22,7 +22,7 @@ class NotificationsIconsTest < ApplicationSystemTestCase
         return { bg: s.backgroundColor, blur: s.backdropFilter };
       })()
     JS
-    assert_equal "rgba(28, 31, 35, 0.66)", pop["bg"]
+    assert_equal "rgba(28, 31, 35, 0.86)", pop["bg"]
     assert_equal "blur(14px)", pop["blur"]
 
     visit notifications_path
