@@ -97,6 +97,26 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
                  [style.call(field, "backgroundColor"), style.call(field, "color")]
   end
 
+  # Owner, 2026-12-08: the Grid · List switch on My events wears the /events switch's colours.
+  test "Grid · List on My events looks like the one on Events" do
+    page.driver.browser.manage.window.resize_to(1440, 900)
+    sign_in_as(@user)
+    look = lambda do
+      page.evaluate_script(<<~JS)
+        (() => {
+          const seg = document.querySelector("[data-view-switch]:not([data-my-tabs])");
+          const on = getComputedStyle(seg.querySelector(".seg-on"));
+          const off = getComputedStyle(seg.querySelector("a:not(.seg-on)"));
+          return [getComputedStyle(seg).backgroundColor, on.backgroundColor, on.color, off.color];
+        })()
+      JS
+    end
+    visit events_path
+    events = look.call
+    visit my_events_path
+    assert_equal events, look.call
+  end
+
   private
 
   def tournament(name, players:, state:, starts:, **attrs)
