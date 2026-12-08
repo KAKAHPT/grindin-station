@@ -65,5 +65,9 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
         .filter((el) => el.offsetParent).map((el) => getComputedStyle(el).color)
     JS
     assert_equal ["rgb(255, 255, 255)"], colours.uniq
+    weights = page.evaluate_script(
+      "[...document.querySelectorAll('[data-circuit-standings] td a')].map((el) => getComputedStyle(el).fontWeight)"
+    )
+    assert_equal ["700"], weights.uniq, "the names are bold"
   end
 end
