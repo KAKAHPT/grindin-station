@@ -8651,15 +8651,15 @@ form[data-filter-bar] [data-filter-count] {
 .hc-ft p:last-child { margin: 0; color: var(--hc-mut); font-size: 14px; line-height: 1.55; }
 
 .hc-join { max-width: 1240px; margin: 0 auto 80px; padding: 0 28px; }
-.hc-join-in { display: flow-root; border-radius: 18px; background: #fff; color: #16181b; }
+.hc-join-in { display: flow-root; border-radius: 18px; background: #c8cdd3; color: #16181b; }
 .hc-join-in summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 30px 36px; list-style: none; cursor: pointer; }
 .hc-join-in summary::-webkit-details-marker { display: none; }
 .hc-join-in summary strong { display: block; margin-bottom: 4px; font: 800 26px "Sora", sans-serif; }
-.hc-join-in summary span span { color: #4a515a; }
+.hc-join-in summary span span { color: #3a4048; }
 .hc-join-in[open] summary .hc-btn { display: none; }
 .hc-join-in .lp-wl { margin: 0 36px 30px; }
 /* The opened organizers' form: a light grey box with black text, white fields with black text, a dark button. */
-.hc-join-in .lp-wl { max-width: none; padding: 20px 22px; gap: 12px 14px; background: #e3e6ea; border: 1px solid #cdd2d8; backdrop-filter: none; -webkit-backdrop-filter: none; color: #16181b; box-shadow: inset 0 1px 0 #fff; }
+.hc-join-in .lp-wl { max-width: none; padding: 20px 22px; gap: 12px 14px; background: #e3e6ea; border: 1px solid #b3bac2; backdrop-filter: none; -webkit-backdrop-filter: none; color: #16181b; box-shadow: inset 0 1px 0 #fff, 0 8px 20px -10px rgb(0 0 0 / 0.35); }
 .hc-join-in .lp-wl-t { font-size: 15px; font-weight: 700; color: #16181b; }
 .hc-join-in .lp-wl-m { font-size: 13px; color: #3a4048; }
 .hc-join-in .lp-wl-m a { color: #16181b; }
