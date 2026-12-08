@@ -6996,6 +6996,13 @@ body:has(.fr-wrap) {
     color: #2b3036;
   }
 
+  /* Also while typing: `.card-soft .field-input:focus` (the computer's grey) turned a tapped field dark grey with the
+     dark letters unreadable (owner on an iPhone, 2026-12-08). */
+  .card-soft:is([data-you], [data-registration]) .field-input:focus {
+    background-color: #eef0f2;
+    color: #2b3036;
+  }
+
   [data-you] .field-input::placeholder,
   [data-registration] .field-input::placeholder {
     color: #5b636c;
