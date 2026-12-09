@@ -21,4 +21,28 @@ class MyDecksTest < ApplicationSystemTestCase
     JS
     assert_equal ["rgb(134, 232, 168)", "500", "rgba(0, 0, 0, 0)"], style
   end
+
+  # Owner, 2026-12-09, in Chrome: the card a darker grey that sits back, "100 cards" white, the buttons white with
+  # black text, and the link box the events' search field (short, raised grey), not a full-width box.
+  test "the card sits back, its count and buttons are clear, the link box is the events' field" do
+    previous = ENV.fetch("MOXFIELD_USER_AGENT", nil)
+    ENV["MOXFIELD_USER_AGENT"] = "MoxKey; test"
+    sign_in_as users(:player_one)
+    visit decks_path
+    css =
+      lambda { |selector, prop|
+        page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).#{prop}")
+      }
+    assert_equal "rgb(57, 62, 69)", css.call("[data-deck=ready]", "backgroundColor")
+    assert_equal "rgb(255, 255, 255)", css.call("[data-deck=ready] [data-deck-count]", "color")
+    %w[button.btn-secondary a.btn-secondary button.btn-danger].each do |button|
+      assert_equal "rgb(240, 242, 245)", css.call("[data-deck=ready] .deck-acts #{button}", "backgroundColor"), button
+      assert_equal "rgb(17, 19, 22)", css.call("[data-deck=ready] .deck-acts #{button}", "color"), button
+    end
+    assert_equal "rgb(63, 69, 77)", css.call("[data-deck-add] label", "backgroundColor")
+    assert_operator page.evaluate_script("document.querySelector('[data-deck-add] label').offsetWidth"), :<=, 440
+    assert_equal "rgb(240, 242, 245)", css.call("[data-deck-add] [type=submit]", "backgroundColor")
+  ensure
+    ENV["MOXFIELD_USER_AGENT"] = previous
+  end
 end

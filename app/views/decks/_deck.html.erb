@@ -22,7 +22,7 @@
       <h3><%= deck.name %></h3>
       <p class="deck-cm"><%= safe_join(Array(data["commanders"]), tag.br) %></p>
       <%= mana_symbols(data["color_identity"]) %>
-      <p class="deck-upd"><%= deck_updated(deck.imported_at) %><span><%= t("decks.cards", count: data["card_count"].to_i) %></span></p>
+      <p class="deck-upd"><%= deck_updated(deck.imported_at) %><span data-deck-count><%= t("decks.cards", count: data["card_count"].to_i) %></span></p>
     <% end %>
     <% unless deck.importing? %>
       <div class="deck-acts">

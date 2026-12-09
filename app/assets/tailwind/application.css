@@ -9794,16 +9794,23 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 /* My decks (2026-12-09): Moxfield deck cards, mana symbols, the update date in green (fresh) or orange (old),
    plain letters at weight 500, no box (owner). */
 .deck-page { display: grid; gap: 18px; }
-.deck-add { display: flex; gap: 10px; align-items: center; padding: 14px 16px; background: #464b51; }
-.deck-add .deck-add-field { flex: 1; min-width: 0; background: #eef0f2; color: #2b3036; }
+/* The add box is the events' search field: short, raised grey, white text (owner, 2026-12-09). */
+.deck-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.deck-add-box { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; flex: 0 1 420px; min-width: 0;
+                border: 1px solid #5f6771; border-radius: 6px; background: #3f454d; color: #fff;
+                box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3); }
+.deck-add-box input { flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; color: #fff; font-size: 13px; }
+.deck-add-box input:focus { box-shadow: none; outline: none; }
+.deck-add-box input::placeholder { color: #fff; opacity: 0.85; }
+@media (max-width: 639.98px) { .deck-add-box { flex: 1 1 0; } .deck-add-box input { font-size: 16px; } }
 .deck-off, .deck-empty { color: #fff; font-size: 14px; }
 .deck-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-.deck-card { background: #464b51; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 40px -26px #000;
+.deck-card { background: #393e45; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 40px -26px #000;
              display: flex; flex-direction: column; }
 .deck-art { height: 118px; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
 .deck-art.one { grid-template-columns: 1fr; }
 .deck-art > div { background-size: cover; background-position: center 30%; }
-.deck-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #464b51); }
+.deck-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #393e45); }
 .deck-art .deck-art-ph { background: linear-gradient(135deg, #59626d, #3f454d); display: grid; place-items: center;
                          font: 800 26px Sora, sans-serif; color: #c3c9d0; }
 .deck-body { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; color: #fff; }
@@ -9822,6 +9829,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .deck-err { background: rgb(240 120 120 / 0.12); box-shadow: inset 0 0 0 1px rgb(240 120 120 / 0.35); border-radius: 8px;
             padding: 8px 10px; font-size: 12.5px; color: #ffd6d6; }
 .deck-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+/* A darker card that sits back, "100 cards" white, every button white with black text (owner, 2026-12-09). */
+.deck-upd [data-deck-count] { color: #fff; }
+.deck-acts .btn, .deck-acts .btn:hover, .deck-add .btn-light, .deck-add .btn-light:hover {
+  background: #f0f2f5; color: #111316; border-color: transparent; }
 .deck-legend { color: #dde1e6; font-size: 12.5px; }
 
 /* The deck box on registration forms (Moxfield decks, 2026-12-09). */
