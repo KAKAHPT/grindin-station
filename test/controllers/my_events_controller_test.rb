@@ -122,18 +122,20 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
   # Saved events (owner, 2026-12-09): a third tab beside Upcoming · Past.
   test "the Saved tab lists saved events not over and not registered, soonest first" do
-    later, soon, over = [[9, 10], [2, 3], [-3, -2]].map do |from, to|
-      event = TournamentBuilder.build(players: 0, organizer: event_organizers(:standard_organizer),
-                                      state: :registration_open)
-      event.update_columns(start_time: from.days.from_now, end_time: to.days.from_now) # rubocop:disable Rails/SkipsModelValidations
-      event
-    end
+    later, soon, over =
+      [[9, 10], [2, 3], [-3, -2]].map do |from, to|
+        event = TournamentBuilder.build(players: 0, organizer: event_organizers(:standard_organizer),
+                                        state: :registration_open)
+        event.update_columns(start_time: from.days.from_now, end_time: to.days.from_now) # rubocop:disable Rails/SkipsModelValidations
+        event
+      end
     [later, soon, over, @mine].each { |event| SavedEvent.create!(user: @user, event: event) }
     sign_in
     get my_events_path(show: "saved", view: "list")
     assert_response :success
     assert_select "[data-my-tabs] a[aria-current=true]", text: I18n.t("my_events.tab_saved", count: 2)
-    assert_equal [soon.slug, later.slug], css_select("[data-my-rows=saved] [data-my-row]").map { |row| row["data-my-row"] }
+    rows = css_select("[data-my-rows=saved] [data-my-row]").pluck("data-my-row")
+    assert_equal [soon.slug, later.slug], rows
 
     get my_events_path(show: "saved", view: "grid")
     assert_select "[data-save-event='#{soon.id}'] [aria-pressed=true]"
@@ -142,7 +144,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   test "an empty Saved tab says how to save" do
     sign_in
     get my_events_path(show: "saved")
-    assert_select "[data-my-none]", text: /#{Regexp.escape(I18n.t("my_events.none_saved"))}/
+    assert_select "[data-my-none]", text: /#{Regexp.escape(I18n.t('my_events.none_saved'))}/
   end
 
   test "a player with only saved events sees the tabs" do

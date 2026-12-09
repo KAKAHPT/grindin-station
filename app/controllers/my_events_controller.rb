@@ -7,8 +7,10 @@ class MyEventsController < ApplicationController
   include EventTickets
 
   LIMIT = 100
+  FINISHED = Tournament.states.fetch("finished")
 
-  # ?show=past swaps Upcoming for Past, ?show=saved for the events the player saved (saved events, 2026-12-09); ?view=grid|list (remembered in a cookie, list by default) draws the
+  # ?show=past swaps Upcoming for Past, ?show=saved for the events the player saved (saved events, 2026-12-09);
+  # ?view=grid|list (remembered in a cookie, list by default) draws the
   # player's events as the event tickets or one row each; ?q= narrows them by name.
   def index
     events = my_events
@@ -16,8 +18,7 @@ class MyEventsController < ApplicationController
     @past, @upcoming = rest.partition { |event| event.finished? || event.end_time.past? }
     @upcoming.reverse!
     @participants = my_registrations(events)
-    @saved = saved_events
-    @enrolled = enrolled_counts(events + @saved)
+    load_saved(events)
     load_choices
     load_extras
     load_staffed
@@ -116,14 +117,21 @@ class MyEventsController < ApplicationController
     end
   end
 
+  # The Saved tab and the players counted on every event of the page.
+  def load_saved(events)
+    @saved = saved_events
+    @enrolled = enrolled_counts(events + @saved)
+  end
+
   # The visible events the player saved and is not playing in (a dropped entry counts as not playing), not over,
   # soonest first.
   def saved_events
-    inside = @participants.select { |_, participant| participant.playing? }.keys
-    ticket_preload(visible_events.where(id: current_user.saved_events.select(:event_id)).where.not(id: inside)
-      .where.not(state: Tournament.states.fetch("finished")).where(end_time: Time.current..))
-      .order(:start_time).limit(LIMIT).to_a
+    scope = visible_events.where(id: current_user.saved_events.select(:event_id)).where.not(id: playing_in)
+    ticket_preload(scope.where.not(state: FINISHED).where(end_time: Time.current..)).order(:start_time)
+      .limit(LIMIT).to_a
   end
+
+  def playing_in = @participants.select { |_, participant| participant.playing? }.keys
 
   def my_events
     ticket_preload(visible_events.for_player(current_user.player)).order(start_time: :desc).limit(LIMIT).to_a
