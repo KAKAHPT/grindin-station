@@ -9524,12 +9524,21 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 [data-pending-tables] article[data-pending-table] [data-cancel-table] > summary { text-align: right; }
 /* Event page (owner, 2026-12-08): the About, Registration and You boxes a little see-through, not too much. */
 .card.card-soft:is([data-about], [data-registration], [data-you]) { background-color: rgb(70 75 81 / 0.5); }
-/* Standings (owner, 2026-12-08): the stripes further apart (odd rows lighter, even rows a touch darker), darker lines
-   between the players, and the row under the pointer clearly darker than both stripes. */
-[data-standings-card] tbody tr:not([data-me]):nth-child(odd of :not([data-standing-detail])) { background: rgb(255 255 255 / 0.11); }
-[data-standings-card] tbody tr:not([data-me]):nth-child(even of :not([data-standing-detail])) { background: rgb(0 0 0 / 0.08); }
-[data-standings-card] tbody tr:not([data-me]):not([data-standing-detail]):is(:nth-child(odd of :not([data-standing-detail])), :nth-child(even of :not([data-standing-detail]))):hover { background: rgb(0 0 0 / 0.32); }
-[data-standings-card] tbody > tr + tr { border-top-color: rgb(0 0 0 / 0.45); }
+/* Tournament standings in the league standings' look, which is the organizer desk's (owner, 2026-12-09, computers and
+   phones): a see-through glass card with a thin light edge, a dark see-through header, white writing and faint
+   stripes, no lines between players. The viewer's own row keeps its highlight. */
+[data-standings-card] { background: linear-gradient(180deg, rgb(63 69 77 / 0.72), rgb(43 48 54 / 0.6));
+  border-color: transparent; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 20px 40px -28px #000;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+[data-standings-card] thead, [data-standings-card] thead th { background: rgb(22 24 27 / 0.55); color: #dde1e6; }
+[data-standings-card] thead th { background: none; }
+[data-standings-card] tbody td { color: #fff; }
+[data-standings-card] tbody tr:not([data-me]):nth-child(odd of :not([data-standing-detail])) { background: rgb(255 255 255 / 0.03); }
+[data-standings-card] tbody tr:not([data-me]):nth-child(even of :not([data-standing-detail])) { background: rgb(0 0 0 / 0.12); }
+/* The rows keep their stripe under the pointer (owner, 2026-12-09: the colours must not change). */
+[data-standings-card] tbody tr:not([data-me]):not([data-standing-detail]):nth-child(odd of :not([data-standing-detail])):hover { background: rgb(255 255 255 / 0.03); }
+[data-standings-card] tbody tr:not([data-me]):not([data-standing-detail]):nth-child(even of :not([data-standing-detail])):hover { background: rgb(0 0 0 / 0.12); }
+[data-standings-card] tbody > tr + tr { border-top-color: transparent; }
 /* The player's own line at the right end of the event's tab row (owner, 2026-12-08), on a computer only: the picture,
    beside it the name and the place, and under them the record (no W-L-D label) and the win rate. */
 @media (min-width: 768px) {
@@ -9552,13 +9561,19 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 }
 /* A drawn table's "Draw" chip with yellow text (owner, 2026-12-08: the grey text could not be seen). */
 [data-draw], [data-draw] * { color: #f2c94c !important; }
-/* League standings in the same colours as the tournament standings (owner, 2026-12-08): white place, the same stripes,
-   dark lines between the players and the row under the pointer clearly darker. */
-.league-page [data-league-standings] .ctable tbody tr[data-league-row] > td:first-child { color: #fff; }
-.league-page [data-league-standings] .ctable tbody tr:nth-child(odd of :not([data-standing-detail])) td { background: rgb(255 255 255 / 0.11); }
-.league-page [data-league-standings] .ctable tbody tr:nth-child(even of :not([data-standing-detail])) td { background: rgb(0 0 0 / 0.08); }
-.league-page [data-league-standings] .ctable tbody tr:not([data-standing-detail]):hover td { background: rgb(0 0 0 / 0.32); }
-.league-page [data-league-standings] .ctable tbody > tr + tr > td { border-top: 1px solid rgb(0 0 0 / 0.45); }
+/* League standings as the organizer's desk shows them (owner, 2026-12-09, computers and phones): a see-through glass
+   card with a thin light edge, a dark see-through header, white writing and faint stripes, no lines between players. */
+.league-page [data-league-standings] { background: linear-gradient(180deg, rgb(63 69 77 / 0.72), rgb(43 48 54 / 0.6));
+  border-color: transparent; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 20px 40px -28px #000;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.league-page [data-league-standings] .ctable th { background: rgb(22 24 27 / 0.55); color: #dde1e6; }
+.league-page [data-league-standings] .ctable td { color: #fff; }
+.league-page [data-league-standings] .ctable tbody tr:nth-child(odd of :not([data-standing-detail])) td { background: rgb(255 255 255 / 0.03); }
+.league-page [data-league-standings] .ctable tbody tr:nth-child(even of :not([data-standing-detail])) td { background: rgb(0 0 0 / 0.12); }
+/* The rows keep their stripe under the pointer, here and on the organizer desk (owner, 2026-12-09: the colours must
+   not change). */
+[data-league-standings] .ctable tbody tr:not([data-standing-detail]):nth-child(odd of :not([data-standing-detail])):hover td { background: rgb(255 255 255 / 0.03); }
+[data-league-standings] .ctable tbody tr:not([data-standing-detail]):nth-child(even of :not([data-standing-detail])):hover td { background: rgb(0 0 0 / 0.12); }
 /* League About tab (owner, 2026-12-08): About and Wager a little see-through like the event page's boxes, and the
    player's decklist (or the sign-up form) back in a box of the same style. */
 .league-page .card.card:not(.game-card):is([data-about], [data-league-wager]) { background-color: rgb(70 75 81 / 0.5); }

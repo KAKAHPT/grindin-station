@@ -16,19 +16,30 @@ class LeaguePageLookTest < ApplicationSystemTestCase
     @players[1..3].each { |participant| Leagues::Tables::Join.call(table: table, participant: participant) }
   end
 
-  # Owner, 2026-12-05: the league standings in the tournament standings' colours (grey card, two stripes, white
-  # writing); 2026-12-08: the same stripes as the tournament's (odd lighter, even a touch darker).
-  test "the standings rows have the tournament standings' colours" do
+  # Owner, 2026-12-09: the league standings as the organizer's desk shows them (see-through glass card, faint stripes:
+  # odd a touch lighter, even darker, white writing).
+  test "the standings rows have the organizer standings' colours" do
     visit league_path(@league, tab: "standings")
     assert_selector "[data-league-standings] tbody tr[data-league-row]", minimum: 2
-    assert_includes 190..230, seen("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td")
-    assert_includes 260..320, seen("[data-league-standings] tbody tr:nth-child(1 of [data-league-row]) td")
+    assert_includes 95..125, seen("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td")
+    assert_includes 130..160, seen("[data-league-standings] tbody tr:nth-child(1 of [data-league-row]) td")
     assert_operator ink("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td a"), :>=, 650,
                     "the name is white"
     assert_operator ink("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td"), :>=, 450,
                     "the rank is a light grey"
     assert_operator weight("[data-league-standings] tbody td a"), :>=, 700, "the names are bold"
     assert_operator weight("[data-league-score]"), :>=, 700, "the score is bold"
+  end
+
+  # Owner, 2026-12-09: the rows keep their colour under the pointer.
+  test "the standings rows do not change colour under the pointer" do
+    visit league_path(@league, tab: "standings")
+    %w[1 2].each do |n|
+      row = "[data-league-standings] tbody tr:nth-child(#{n} of [data-league-row]) td"
+      before = seen(row)
+      find("[data-league-standings] tbody tr:nth-child(#{n} of [data-league-row])").hover
+      assert_equal before, seen(row), "row #{n} keeps its stripe"
+    end
   end
 
   test "the player search sits above the standings card, at its right" do

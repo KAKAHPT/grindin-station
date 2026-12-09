@@ -57,15 +57,29 @@ class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_in_delta left, right, 2, "the box is centred"
   end
 
-  # 2026-12-08: the owner asked for the stripes further apart, so the darker stripe is darker again (not black).
-  test "the standings rows are a step lighter, the darker stripe a little darker" do
+  # 2026-12-09: the owner asked for the league standings' look, the organizer desk's (glass card, faint stripes).
+  test "the standings rows have the league standings' stripes" do
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)
     TournamentBuilder.play_round!(tournament, winners: { 1 => 0, 2 => 1 })
     visit play_standings_path(tournament.slug)
     assert_selector "[data-standings-card] tbody tr", minimum: 2
-    assert_operator seen("[data-standings-card] tbody tr:nth-child(2 of :not([data-standing-detail]))"), :>=, 195
-    assert_operator seen("[data-standings-card] tbody tr:nth-child(1 of :not([data-standing-detail]))"), :>=, 245
+    assert_includes 95..125, seen("[data-standings-card] tbody tr:nth-child(2 of :not([data-standing-detail]))")
+    assert_includes 130..160, seen("[data-standings-card] tbody tr:nth-child(1 of :not([data-standing-detail]))")
+  end
+
+  # Owner, 2026-12-09: the rows keep their colour under the pointer.
+  test "the standings rows do not change colour under the pointer" do
+    tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)
+    TournamentBuilder.play_round!(tournament, winners: { 1 => 0, 2 => 1 })
+    visit play_standings_path(tournament.slug)
+    %w[1 2].each do |n|
+      row = "[data-standings-card] tbody tr:nth-child(#{n} of :not([data-standing-detail]))"
+      before = seen(row)
+      find(row).hover
+      assert_equal before, seen(row), "row #{n} keeps its stripe"
+    end
   end
 
   test "the pairings' pod rows are a step lighter, the darker stripe too, with a thin light edge" do
