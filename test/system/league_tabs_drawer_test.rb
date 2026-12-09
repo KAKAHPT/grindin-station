@@ -41,7 +41,7 @@ class LeagueTabsDrawerTest < ApplicationSystemTestCase
     JS
     red, green, blue, alpha = look["drawer"]
     assert_operator red + green + blue, :>=, 160, "the menu is not grey enough"
-    assert_includes 0.3..0.6, alpha, "the menu does not let the page show through"
+    assert_includes 0.3..0.75, alpha, "the menu does not let the page show through"
     assert_operator look["blur"][/blur\(([\d.]+)px\)/, 1].to_f, :<=, 6, "the page behind is blurred away"
     assert_operator look["shade"][3], :<=, 0.35, "the shade beside the menu is too dark"
   end
