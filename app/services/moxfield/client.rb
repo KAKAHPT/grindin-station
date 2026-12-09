@@ -15,10 +15,11 @@ module Moxfield
     SHAPE_ERRORS = [TypeError, NoMethodError, KeyError].freeze
     SCRYFALL_ID = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
 
-    def self.fetch(public_id) = new.fetch(public_id)
+    def self.fetch(public_id, before_send: nil) = new.fetch(public_id, before_send: before_send)
 
-    def fetch(public_id)
-      response = request(public_id)
+    # before_send (the throttle's go) runs once the connection is open, right before the one GET goes out.
+    def fetch(public_id, before_send: nil)
+      response = request(public_id, before_send)
       case response.code.to_i
       when 200 then snapshot(public_id, JSON.parse(response.body))
       when 404 then raise Unreadable, "Moxfield could not read the deck (status 404)"
@@ -30,15 +31,24 @@ module Moxfield
 
     private
 
-    def request(public_id)
-      http = Net::HTTP.new(HOST, 443)
-      http.use_ssl = true
-      http.open_timeout = TIMEOUT
-      http.read_timeout = TIMEOUT
+    def request(public_id, before_send)
       get = Net::HTTP::Get.new("/v3/decks/all/#{ERB::Util.url_encode(public_id)}")
       get["User-Agent"] = Moxfield.user_agent
       get["Accept"] = "application/json"
-      http.request(get)
+      connection.start do |http|
+        before_send&.call
+        http.request(get)
+      end
+    end
+
+    # One request per call: Net::HTTP would send a failed GET a second time by itself (max_retries 1).
+    def connection
+      Net::HTTP.new(HOST, 443).tap do |http|
+        http.use_ssl = true
+        http.open_timeout = TIMEOUT
+        http.read_timeout = TIMEOUT
+        http.max_retries = 0
+      end
     end
 
     def snapshot(public_id, data) # rubocop:disable Metrics/AbcSize

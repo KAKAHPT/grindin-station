@@ -29,7 +29,7 @@ module Moxfield
     private
 
     def import(target)
-      snapshot = Throttle.call { Client.fetch(target.moxfield_id) }
+      snapshot = Throttle.call { |go| Client.fetch(target.moxfield_id, before_send: go) }
       Moxfield.mark_up!
       target.apply_import(snapshot)
     end

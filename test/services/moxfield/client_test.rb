@@ -8,6 +8,21 @@ module Moxfield
 
     def fetch = with_env("MOXFIELD_USER_AGENT" => "MoxKey; test") { Client.fetch("jrEYWVwmNkmcu1ykoAIHBg") }
 
+    # Owner, 2026-12-09: one request per call. Net::HTTP repeats a failed GET once by itself; ours never does, and the
+    # request goes out only after the throttle's go (the connection is opened before it).
+    test "the request goes out after the go, and Net::HTTP never repeats it" do
+      order = []
+      stub_request(:get, URL).to_return do
+        order << :send
+        { status: 200, body: file_fixture("moxfield/deck.json").read }
+      end
+      with_env("MOXFIELD_USER_AGENT" => "MoxKey; test") do
+        Client.fetch("jrEYWVwmNkmcu1ykoAIHBg", before_send: -> { order << :go })
+      end
+      assert_equal %i[go send], order
+      assert_equal 0, Client.new.send(:connection).max_retries
+    end
+
     test "fetch turns a deck into a snapshot" do
       stub_request(:get, URL).with(headers: { "User-Agent" => "MoxKey; test" })
         .to_return(status: 200, body: file_fixture("moxfield/deck.json").read,

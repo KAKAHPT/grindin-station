@@ -15,9 +15,29 @@ module Moxfield
   def self.user_agent = ENV["MOXFIELD_USER_AGENT"].to_s.strip.presence
   def self.enabled? = user_agent.present?
 
-  # Seconds between two requests: 2 on the real site, 4 on staging (together under one a second), none in tests.
+  # Seconds between two requests: 2 on the real site, 4 on staging, none in tests.
   def self.interval = Rails.env.test? ? 0 : live_interval
-  def self.live_interval = defined?(Staging) && Staging.on? ? 4 : 2
+  def self.live_interval = staging? ? 4 : 2
+
+  # The real site and staging run on one VPS: one IP and one clock, but two databases, so neither sees the other's
+  # last call. Time is cut into 3 s cycles: the real site starts a call only in the first 0.25 s of a cycle, staging
+  # only in the 0.25 s from 1.5 s in. Any request of ours is then at least 1.25 s after any other (owner, 2026-12-09:
+  # one a second, with a margin). The request goes out right at the start: the connection is opened before the wait.
+  CYCLE = 3.0
+  WINDOW = 0.25
+  TURNS = { real: 0.0, staging: 1.5 }.freeze
+
+  def self.turn_for(site) = TURNS.fetch(site)
+
+  def self.turn
+    if Rails.env.test?
+      nil
+    else
+      turn_for(staging? ? :staging : :real)
+    end
+  end
+
+  def self.staging? = defined?(Staging) && Staging.on?
 
   # After Moxfield fails to answer, registrations keep the plain link for a while instead of waiting for a copy.
   DOWN_KEY = "moxfield.down_until"
