@@ -47,6 +47,8 @@ class PhoneDrawerTest < ApplicationSystemTestCase
     JS
     assert_equal 2, alphas.size, "both dark stops of the glass are see-through"
     alphas.each { |a| assert_includes 0.7..0.9, a, "a little transparent, not much" }
+    blur = page.evaluate_script("getComputedStyle(document.getElementById('topbar-panel')).backdropFilter")
+    assert_equal "blur(14px)", blur, "the page behind the drawer is blurred, not sharp"
   end
 
   test "on a computer the links stay in the bar without icons" do
