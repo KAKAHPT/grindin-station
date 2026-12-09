@@ -39,6 +39,10 @@ class MyDecksTest < ApplicationSystemTestCase
       assert_equal "rgb(240, 242, 245)", css.call("[data-deck=ready] .deck-acts #{button}", "backgroundColor"), button
       assert_equal "rgb(17, 19, 22)", css.call("[data-deck=ready] .deck-acts #{button}", "color"), button
     end
+    tops = page.evaluate_script("[...document.querySelectorAll('[data-deck=ready] .deck-acts .btn')]" \
+                                ".map((b) => Math.round(b.getBoundingClientRect().top))")
+    assert_equal 3, tops.size
+    assert_equal 1, tops.uniq.size, "Refresh, Open on Moxfield and Remove share one row"
     assert_equal "rgb(63, 69, 77)", css.call("[data-deck-add] label", "backgroundColor")
     assert_operator page.evaluate_script("document.querySelector('[data-deck-add] label').offsetWidth"), :<=, 440
     assert_equal "rgb(240, 242, 245)", css.call("[data-deck-add] [type=submit]", "backgroundColor")

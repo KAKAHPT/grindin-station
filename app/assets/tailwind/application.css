@@ -9831,6 +9831,11 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .deck-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 /* A darker card that sits back, "100 cards" white, every button white with black text (owner, 2026-12-09). */
 .deck-upd [data-deck-count] { color: #fff; }
+/* The three buttons on one row, sharing the card's width (owner, 2026-12-09). */
+.deck-acts { flex-wrap: nowrap; gap: 6px; }
+.deck-acts > form, .deck-acts > a { flex: 1 1 auto; min-width: 0; }
+.deck-acts > form .btn { width: 100%; }
+.deck-acts .btn { padding-left: 8px; padding-right: 8px; white-space: nowrap; font-size: 12px; justify-content: center; }
 .deck-acts .btn, .deck-acts .btn:hover, .deck-add .btn-light, .deck-add .btn-light:hover {
   background: #f0f2f5; color: #111316; border-color: transparent; }
 .deck-legend { color: #dde1e6; font-size: 12.5px; }
