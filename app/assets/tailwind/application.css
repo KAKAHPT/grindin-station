@@ -10007,6 +10007,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .dk-preview { position: sticky; top: 76px; }
 .dk-preview img { display: block; width: 100%; border-radius: 15px; box-shadow: 0 24px 44px -18px #000; }
 .dk-preview p { margin: 10px 0 0; text-align: center; color: #fff; font: 700 14px Sora, sans-serif; }
+.dk-cmdrs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.dk-cmdrs > * { display: block; width: 100%; border-radius: 9px; box-shadow: 0 14px 26px -14px #000; transition: transform 0.15s; }
+.dk-cmdrs > img:hover { transform: translateY(-4px); }
 @media (prefers-reduced-motion: reduce) { .dk-pile > *, .dk-grid > * { transition: none; } }
 /* Phones keep My decks as it was: no View cards, no panel. */
 @media (max-width: 639.98px) {

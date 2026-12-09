@@ -19,6 +19,17 @@ class DeckCardsTest < ActionDispatch::IntegrationTest
     deck
   end
 
+  # Owner, 2026-12-09: under the large preview, the pictures of the deck's two commanders.
+  test "the commanders' pictures sit under the large preview" do
+    sign_in
+    deck = with_card_data(decks(:four_c_p))
+    get cards_deck_path(deck), headers: { "Turbo-Frame" => "deck_cards" }
+    assert_select ".dk-preview [data-deck-preview-image] ~ [data-deck-commanders] img[data-deck-card]", count: 2
+    assert_select "[data-deck-commanders] img[src*='20e13fc2-c4dd-4875-be32-e04d954e658d'][alt=?]",
+                  "Kraum, Ludevic's Opus"
+    assert_select "[data-deck-commanders] img[src*='cec4983f-c2ec-4bf5-9f14-e75f0a2788a6'][alt=?]", "Tymna the Weaver"
+  end
+
   test "My decks gives each ready deck a View cards button beside Refresh, Open on Moxfield under them" do
     sign_in
     get decks_path

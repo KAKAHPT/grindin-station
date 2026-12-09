@@ -93,6 +93,13 @@
         <img alt="" hidden data-deck-preview-image>
         <p data-deck-preview-name></p>
       <% end %>
+      <% commanders = Array(data["commander_scryfall_ids"]).zip(Array(data["commanders"])).map { |id, name| { "scryfall_id" => id, "name" => name } } %>
+      <% if commanders.any? %>
+        <%# Owner, 2026-12-09: the commanders' pictures under the large preview (the mouse on one shows it above). %>
+        <div class="dk-cmdrs" data-deck-commanders data-action="mouseover->deck-cards#hover">
+          <% commanders.each do |commander| %><%= deck_card_picture(commander) %><% end %>
+        </div>
+      <% end %>
     </aside>
   </div>
 </section>
