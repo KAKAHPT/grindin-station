@@ -95,8 +95,11 @@
     <div class="lcx-sheet" data-live-counter-target="sheet" hidden>
       <div class="lcx-sheet-card" <% if report %>data-action="turbo:submit-start->live-counter#reported"<% end %>>
         <%# Where seat 1 sits (owner, 2026-12-09): a tap on a corner puts seat 1 there and the others follow to its
-            left, clockwise on the screen; the corners are the screen's own, filled in by live_counter. %>
-        <div class="lcx-seats" data-counter-seats>
+            left, clockwise on the screen; the corners are the screen's own, filled in by live_counter. Once chosen,
+            the sheet goes back to the counter and afterwards shows only Change seats (live_counter folds it). %>
+        <button type="button" class="lcx-change-seats" data-change-seats data-live-counter-target="seatsToggle"
+                data-action="live-counter#changeSeats" hidden><%= t("live_counter.change_seats") %></button>
+        <div class="lcx-seats" data-counter-seats data-live-counter-target="seats">
           <h2 class="font-display text-base font-semibold"><%= t("live_counter.seat_one_title") %></h2>
           <p class="lcx-seats-help"><%= t("live_counter.seat_one_help") %></p>
           <div class="lcx-seats-table">

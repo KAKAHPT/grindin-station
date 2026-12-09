@@ -2996,6 +2996,7 @@ pt:
     close_clock: "Fechar relógio"
     seat_one_title: "Onde está o lugar 1?"
     seat_one_help: "Toca num canto. Os outros seguem para a esquerda."
+    change_seats: "Mudar lugares"
   saves:
     save: "Guardar"
     saved: "Guardado"

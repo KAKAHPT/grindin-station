@@ -11,7 +11,8 @@ import { Controller } from "@hotwired/stimulus";
 // The clock: the round time from its start; once it is over, the table's extra time counts down on its own; then
 // "Time's up". Without a start (a league table whose clock is not running) it shows the full time, stopped.
 export default class extends Controller {
-  static targets = ["dialog", "life", "delta", "clockLabel", "clockTime", "extra", "sheet", "quadrant", "corner"];
+  static targets = ["dialog", "life", "delta", "clockLabel", "clockTime", "extra", "sheet", "quadrant", "corner", "seats",
+    "seatsToggle"];
   static values = {
     key: String, startedAt: String, seconds: Number, extraMinutes: Number,
     roundLabel: String, extraLabel: String, upLabel: String, startLife: { type: Number, default: 40 },
@@ -99,13 +100,27 @@ export default class extends Controller {
   minus(event) { this.change(event, -1); }
   plus(event) { this.change(event, 1); }
 
-  openSheet() { this.sheetTarget.hidden = false; }
+  // Once seat 1's place is chosen, the sheet shows only Change seats above the result (owner, 2026-12-09).
+  openSheet() {
+    this.foldSeats(Boolean(this.state.placed));
+    this.sheetTarget.hidden = false;
+  }
 
-  // A corner of the sheet's little table puts seat 1 there; the others follow to its left (owner, 2026-12-09).
+  changeSeats() { this.foldSeats(false); }
+
+  foldSeats(folded) {
+    this.seatsTarget.hidden = folded;
+    this.seatsToggleTarget.hidden = !folded;
+  }
+
+  // A corner of the sheet's little table puts seat 1 there; the others follow to its left, and the sheet goes back
+  // to the counter (owner, 2026-12-09).
   placeSeatOne(event) {
     this.state.start = Number(event.currentTarget.dataset.corner);
+    this.state.placed = true;
     this.save();
     this.arrange();
+    this.closeSheet();
   }
 
   // Corners are counted clockwise on the screen from the top left (0 top left, 1 top right, 2 bottom right,

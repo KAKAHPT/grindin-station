@@ -273,8 +273,9 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
   end
 
   # Owner, 2026-12-09: from the centre the table chooses where seat 1 sits; the others follow to its left (clockwise
-  # on the screen), the lives stay with their players and the choice stays on the phone.
-  test "the centre chooses where seat 1 sits and the others follow to its left" do
+  # on the screen), the lives stay with their players and the choice stays on the phone. Once chosen, the sheet goes
+  # back to the counter and afterwards shows only a small Change seats line.
+  test "the centre chooses where seat 1 sits and the others follow to its left" do # rubocop:disable Metrics/BlockLength
     user, tournament = counter_player
     use_phone_viewport(width: 390, height: 844)
     sign_in_as(user)
@@ -285,20 +286,30 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
       find("[data-quadrant='2'] .lcx-tap-minus").click
       find("[data-counter-centre]").click
       within(".lcx-sheet") do
+        assert_no_selector "[data-change-seats]"
         assert_selector "[data-corner='0'][aria-pressed='true']", text: I18n.t("live_counter.seat", number: 1)
         find("[data-corner='3']").click
-        assert_selector "[data-corner='3'][aria-pressed='true']", text: I18n.t("live_counter.seat", number: 1)
-        assert_selector "[data-corner='0']", text: I18n.t("live_counter.seat", number: 2)
-        click_button I18n.t("live_counter.back")
       end
+      assert_no_selector ".lcx-sheet"
     end
     assert_equal %w[bottom-left top-left top-right bottom-right], seat_corners
     assert_selector "[data-quadrant='2'] .lcx-life", text: "39"
 
     visit play_me_path(tournament.slug)
     find("[data-open-clock]").click
-    assert_selector "dialog.lcx[open]"
     assert_equal %w[bottom-left top-left top-right bottom-right], seat_corners, "the choice stays on the phone"
+    within "dialog.lcx[open]" do
+      find("[data-counter-centre]").click
+      within(".lcx-sheet") do
+        assert_no_selector "[data-corner]"
+        click_button I18n.t("live_counter.change_seats")
+        assert_selector "[data-corner='3'][aria-pressed='true']", text: I18n.t("live_counter.seat", number: 1)
+        assert_selector "[data-corner='0']", text: I18n.t("live_counter.seat", number: 2)
+        find("[data-corner='1']").click
+      end
+      assert_no_selector ".lcx-sheet"
+    end
+    assert_equal %w[top-right bottom-right bottom-left top-left], seat_corners
   end
 
   private
