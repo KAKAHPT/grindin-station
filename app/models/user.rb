@@ -47,6 +47,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   belongs_to :organizes_as, class_name: "EventOrganizer", optional: true
   has_many :event_staff, class_name: "EventStaff", dependent: :destroy
   has_many :judge_requests, dependent: :destroy
+  has_many :decks, dependent: :destroy
   has_many :event_invitations, dependent: :destroy
   has_many :notifications, dependent: :destroy
   has_many :posts, dependent: :destroy
