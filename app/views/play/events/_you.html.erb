@@ -38,12 +38,18 @@
     <% end %>
 
     <div>
-      <div class="flex items-center justify-between gap-2 mb-1.5">
-        <label for="event_participant_decklist" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.events.your_decklist") %></label>
-        <% if participant.decklist.blank? %>
-          <span data-decklist-missing><%= desk_chip(:missing) { t("play.events.decklist_missing") } %></span>
-        <% end %>
-      </div>
+      <%# With the Moxfield import the deck box has its own "Your deck" title, so this one goes (owner, 2026-12-09). %>
+      <% decklist_title = locked || !Moxfield.enabled? %>
+      <% if decklist_title || participant.decklist.blank? %>
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <% if decklist_title %>
+            <label for="event_participant_decklist" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.events.your_decklist") %></label>
+          <% end %>
+          <% if participant.decklist.blank? %>
+            <span data-decklist-missing><%= desk_chip(:missing) { t("play.events.decklist_missing") } %></span>
+          <% end %>
+        </div>
+      <% end %>
       <% if locked %>
         <% if participant.deck_snapshot.present? %>
           <%= render "decks/copy", participant: participant %>
