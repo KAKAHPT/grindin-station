@@ -9,23 +9,26 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+    <!-- The site's own look (owner, 2026-12-09): the page grey, the sign-in card's grey box, white text and a white
+         button with dark text; monochrome, no accent colour. -->
     <style>
       *, *::before, *::after { box-sizing: border-box; margin: 0; }
-      html { background: #111315; color: #eef0f2; }
+      html { background: #25292e; color: #fff; }
       body { min-height: 100vh; display: grid; place-items: center; padding: 24px; font: 15px/1.55 Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-      main { width: 100%; max-width: 440px; padding: 28px 28px 24px; text-align: center; background: #1b1e22; border: 1px solid #2a2f36; border-radius: 16px; box-shadow: 0 24px 60px -30px #000; }
-      img { width: 56px; height: 56px; margin: 0 auto 14px; display: block; }
-      p.code { font: 600 10.5px Manrope, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #2dd4bf; }
-      h1 { margin-top: 6px; font: 700 24px/1.2 Sora, system-ui, sans-serif; letter-spacing: -0.02em; }
-      p.text { margin-top: 10px; font-size: 13.5px; color: #8b949e; }
-      a { display: inline-flex; align-items: center; height: 36px; margin-top: 20px; padding: 0 16px; border-radius: 8px; background: #2dd4bf; color: #0d0f11; font: 600 13px Manrope, sans-serif; text-decoration: none; }
-      a:hover { background: #6ff2e0; }
-      footer { margin-top: 18px; font-size: 11.5px; color: #5b6672; }
+      main { width: 100%; max-width: 440px; padding: 30px 28px 24px; text-align: center; background: #464b51; border: 1px solid #6b737d; border-radius: 16px; box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.9); }
+      svg { display: block; margin: 0 auto 16px; }
+      p.code { font: 600 10.5px Manrope, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #d3d8de; }
+      h1 { margin-top: 6px; font: 700 24px/1.2 Sora, system-ui, sans-serif; letter-spacing: -0.02em; color: #fff; }
+      p.text { margin-top: 10px; font-size: 14px; color: #e3e6ea; }
+      a { display: inline-flex; align-items: center; height: 40px; margin-top: 22px; padding: 0 18px; border-radius: 8px; background: #fff; color: #111316; font: 600 13.5px Manrope, sans-serif; text-decoration: none; box-shadow: 0 1px 2px rgb(0 0 0 / 0.45); }
+      a:hover { background: #e3e6ea; }
+      footer { margin-top: 20px; font-size: 11.5px; color: #c3c9d0; }
     </style>
   </head>
   <body>
     <main>
-      <img src="/icon.svg" alt="">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="46 31 108 138" width="44" height="56" aria-hidden="true"><defs><mask id="t0"><rect x="50" y="35" width="100" height="130" rx="14" fill="#fff"/><path d="M100.777 128.48999999999998Q93.155 128.48999999999998 87.679 125.93699999999998Q82.203 123.38399999999999 78.725 119.23999999999998Q75.247 115.09599999999999 73.619 110.21199999999999Q71.991 105.32799999999999 71.991 100.666V99.038Q71.991 94.006 73.693 89.085Q75.395 84.16399999999999 78.836 80.16799999999999Q82.277 76.172 87.457 73.767Q92.637 71.362 99.593 71.362Q107.06700000000001 71.362 112.802 74.1Q118.537 76.838 122.015 81.68499999999999Q125.493 86.53199999999998 126.08500000000001 92.89599999999999H112.321Q111.87700000000001 90.454 110.17500000000001 88.493Q108.473 86.53199999999998 105.77199999999999 85.38499999999999Q103.071 84.238 99.593 84.238Q96.263 84.238 93.71000000000001 85.38499999999999Q91.157 86.53199999999998 89.418 88.64099999999999Q87.679 90.75 86.791 93.636Q85.903 96.52199999999999 85.903 99.92599999999999Q85.903 103.32999999999998 86.86500000000001 106.25299999999999Q87.827 109.17599999999999 89.67699999999999 111.35899999999998Q91.527 113.54199999999999 94.339 114.726Q97.151 115.91 100.777 115.91Q105.36500000000001 115.91 108.69500000000001 113.98599999999999Q112.025 112.062 113.357 108.88L112.321 117.02V105.25399999999999H124.901V116.35399999999998Q121.497 122.19999999999999 115.244 125.34499999999998Q108.991 128.48999999999998 100.777 128.48999999999998ZM99.297 107.91799999999999V98.29799999999999H129.341V107.91799999999999Z" fill="#000"/><rect x="50" y="97.75" width="100" height="4.5" fill="#000"/></mask></defs><g fill="#f4f5f6"><rect x="50" y="35" width="100" height="130" rx="14" mask="url(#t0)"/></g></svg>
+
       <p class="code">Error 400</p>
       <h1>Bad request</h1>
       <p class="text">The request could not be read. Go back and try again.</p>
