@@ -53,10 +53,11 @@ module Moxfield
     def entries(board) = (board || {}).fetch("cards", {}).values
 
     def rows(entries)
-      rows = entries.map do |entry|
-        { "name" => entry.dig("card", "name").to_s, "quantity" => entry["quantity"].to_i,
-          "group" => group(entry.dig("card", "type_line")) }
-      end
+      rows =
+        entries.map do |entry|
+          { "name" => entry.dig("card", "name").to_s, "quantity" => entry["quantity"].to_i,
+            "group" => group(entry.dig("card", "type_line")) }
+        end
       rows.sort_by { |row| row["name"] }
     end
 
