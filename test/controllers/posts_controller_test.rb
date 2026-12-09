@@ -89,6 +89,18 @@ class PostsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-post='#{result.id}'][data-post-kind=result]"
   end
 
+  # Owner on staging, 2026-12-09: with the Social feed switched off, the circuit page's "See all" led to a 404.
+  # A paused feed shows no posts, likes or link on the circuit page.
+  test "with the feed switched off the circuit page shows no feed" do
+    Tournaments::FinishTournamentJob.perform_now(@t)
+    Features.switch!(:feed, false)
+
+    get circuit_path(circuits(:standard_circuit))
+    assert_response :success
+    assert_select "[data-circuit-feed]", count: 0
+    assert_select "a[href^='/feed']", count: 0
+  end
+
   test "insults are refused; three reports hide a post until an admin keeps or removes it on /admin/feed" do
     sign_in(@player)
     post feed_posts_path, params: { post: { event_id: @t.id, body: "The judge is an asshole" } }

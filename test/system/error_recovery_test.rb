@@ -18,7 +18,8 @@ class ErrorRecoveryTest < ApplicationSystemTestCase
     # Cancel requires a confirm dialog
     click_link "Settings"
     accept_confirm { click_button "Cancel event" }
-    assert_text "Tournament updated successfully"
+    # The notice leaves after 2 s (flash_controller), so a slow run could miss it: wait for the canceled header.
+    assert_text "Canceled ·"
 
     tournament.reload
     assert_equal "canceled", tournament.state

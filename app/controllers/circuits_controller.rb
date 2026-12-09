@@ -75,8 +75,11 @@ class CircuitsController < ApplicationController
     end
   end
 
-  # The circuit's feed: the latest posts about its events.
+  # The circuit's feed: the latest posts about its events. None while the Social feed is off: its link and likes
+  # would lead to the feed's 404 (owner on staging, 2026-12-09).
   def load_posts
+    return @posts = [] unless Features.on?(:feed)
+
     @posts = circuit_posts.recent.preload(:event, user: [:event_organizer, { avatar_attachment: :blob }]).limit(3).to_a
     @posts_count = circuit_posts.count
     @liked_ids =
