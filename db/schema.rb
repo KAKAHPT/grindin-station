@@ -398,20 +398,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
     t.index ["user_id"], name: "index_judge_requests_one_pending", unique: true, where: "((approved_at IS NULL) AND (declined_at IS NULL))"
   end
 
-  create_table "last_round_skip_offers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "event_id", null: false
-    t.uuid "event_participant_id", null: false
-    t.integer "round_number", null: false
-    t.string "kind", null: false
-    t.string "answer"
-    t.datetime "expires_at", null: false
-    t.datetime "answered_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["event_id", "round_number", "event_participant_id"], name: "index_skip_offers_on_round_and_participant", unique: true
-    t.index ["event_participant_id"], name: "index_last_round_skip_offers_on_event_participant_id"
-  end
-
   create_table "league_table_seats", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "league_table_id", null: false
     t.uuid "event_participant_id", null: false
@@ -596,7 +582,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
     t.boolean "published", default: false, null: false
     t.boolean "is_play_round", default: false, null: false
     t.boolean "is_finals_round", default: false, null: false
-    t.string "pairing_variant"
     t.index ["event_id"], name: "index_rounds_on_event_id"
   end
 
@@ -747,8 +732,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   add_foreign_key "judge_calls", "users", column: "acknowledged_by_user_id", on_delete: :nullify
   add_foreign_key "judge_requests", "users"
   add_foreign_key "judge_requests", "users", column: "decided_by_id", on_delete: :nullify
-  add_foreign_key "last_round_skip_offers", "event_participants"
-  add_foreign_key "last_round_skip_offers", "events"
   add_foreign_key "league_table_seats", "event_participants", on_delete: :cascade
   add_foreign_key "league_table_seats", "league_tables", on_delete: :cascade
   add_foreign_key "league_tables", "event_participants", column: "cancel_requested_by_id", on_delete: :nullify

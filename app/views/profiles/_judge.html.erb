@@ -67,8 +67,9 @@
         <span><%= t("profiles.judge.chips.leagues", count: record.leagues_count) %></span>
         <% record.countries.each do |code, count| %><span><%= country_flag(code) %> <%= country_name(code) %> · <%= count %></span><% end %>
         <span><%= t("profiles.judge.chips.largest", count: record.largest_event) %></span>
-        <span><%= t("profiles.judge.chips.corrected", count: record.results_corrected) %></span>
-        <span><%= t("profiles.judge.chips.rounds_closed", count: record.rounds_closed) %></span>
+        <%# Read from the audit, kept 12 months: the chips say so (spec). %>
+        <span data-judge-audit-chip><%= t("profiles.judge.chips.corrected", count: record.results_corrected) %> · <%= t("profiles.judge.last_12_months") %></span>
+        <span data-judge-audit-chip><%= t("profiles.judge.chips.rounds_closed", count: record.rounds_closed) %> · <%= t("profiles.judge.last_12_months") %></span>
       </div>
     <% end %>
 

@@ -76,6 +76,19 @@ class JudgesDecisionsTest < ActiveSupport::TestCase
     assert_equal :not_approved, Judges::Revoke.call(request, by: @admin)
   end
 
+  test "revoking one of a judge's approved requests ends them all, so nothing is left to revoke" do
+    first = JudgeRequest.create!(certified(@user))
+    Judges::Approve.call(first, by: @admin)
+    travel 1.day
+    second = JudgeRequest.create!(certified(@user).merge(level: "Level 3"))
+    Judges::Approve.call(second, by: @admin)
+
+    assert Judges::Revoke.call(first.reload, by: @admin)
+    assert_empty @user.judge_requests.approved
+    assert_equal :not_approved, Judges::Revoke.call(second.reload, by: @admin)
+    assert_equal 1, Notification.where(user: @user, kind: "judge_revoked").count
+  end
+
   private
 
   def certified(user)
