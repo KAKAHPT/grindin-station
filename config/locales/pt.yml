@@ -2980,7 +2980,6 @@ pt:
   live_counter:
     open: "Open clock"
     title: "Contador de vidas"
-    close: "Fechar"
     seat: "Lugar %{number}"
     minus: "Tirar uma vida a %{name}"
     plus: "Dar uma vida a %{name}"
@@ -2995,6 +2994,9 @@ pt:
     setting: "Contador de vidas (Open clock)"
     setting_help: "Dá aos jogadores um contador de vidas com o relógio da ronda, Chamar juiz e o resultado na sua mesa."
     close_clock: "Fechar relógio"
+    seat_one_title: "Onde está o lugar 1?"
+    seat_one_help: "Toca num canto. Os outros seguem para a esquerda."
+    change_seats: "Mudar lugares"
   saves:
     save: "Guardar"
     saved: "Guardado"
