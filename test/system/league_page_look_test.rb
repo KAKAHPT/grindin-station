@@ -31,6 +31,17 @@ class LeaguePageLookTest < ApplicationSystemTestCase
     assert_operator weight("[data-league-score]"), :>=, 700, "the score is bold"
   end
 
+  # Owner, 2026-12-09: the rows keep their colour under the pointer.
+  test "the standings rows do not change colour under the pointer" do
+    visit league_path(@league, tab: "standings")
+    %w[1 2].each do |n|
+      row = "[data-league-standings] tbody tr:nth-child(#{n} of [data-league-row]) td"
+      before = seen(row)
+      find("[data-league-standings] tbody tr:nth-child(#{n} of [data-league-row])").hover
+      assert_equal before, seen(row), "row #{n} keeps its stripe"
+    end
+  end
+
   test "the player search sits above the standings card, at its right" do
     visit league_path(@league, tab: "standings")
     band = box("[data-league-standings]")
