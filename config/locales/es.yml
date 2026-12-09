@@ -2857,6 +2857,11 @@ es:
       notices:
         registered: "Inscripción hecha: ¡buenas partidas!"
   league_desk:
+    mark_paid: "Marcar pagado"
+    undo_paid: "Deshacer pagado"
+    unpaid_count:
+      one: "%{count} sin pagar"
+      other: "%{count} sin pagar"
     judge_center: "Judge Center (los jugadores pueden llamar a un juez)"
     judge_waiting:
       one: "%{count} llamada a juez en espera"
@@ -2869,7 +2874,7 @@ es:
     change_lead: "Nuevo resultado:"
     change_locked: "Una vez hecho el corte, los resultados de las partidas ya no se cambian."
     read_only: "Estás aquí para seguir la liga: los resultados los introduce el organizador, el juez o el scorekeeper."
-    staff_help: "Organizador: todo menos esta lista. Juez: resultados, correcciones, cancelaciones y los jugadores. Scorekeeper: resultados, correcciones y cancelaciones. Caster: solo ve."
+    staff_help: "Organizador: todo menos esta lista. Juez: resultados, correcciones, cancelaciones y los jugadores. Scorekeeper: resultados, correcciones, cancelaciones y pagos. Caster: solo ve."
     tabs:
       judge: "Judge Center"
       tables: "Mesas"

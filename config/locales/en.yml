@@ -2857,6 +2857,11 @@ en:
       notices:
         registered: "You are registered: good games!"
   league_desk:
+    mark_paid: "Mark paid"
+    undo_paid: "Undo paid"
+    unpaid_count:
+      one: "%{count} unpaid"
+      other: "%{count} unpaid"
     judge_center: "Judge Center (players can call a judge)"
     judge_waiting:
       one: "%{count} judge call waiting"
@@ -2869,7 +2874,7 @@ en:
     change_lead: "New result:"
     change_locked: "After the cut is made the results of the games no longer change."
     read_only: "You are here to follow the league: results are entered by the organizer, the judge or the scorekeeper."
-    staff_help: "Organizer: everything except this list. Judge: results, corrections, cancellations and the players. Scorekeeper: results, corrections and cancellations. Caster: reads only."
+    staff_help: "Organizer: everything except this list. Judge: results, corrections, cancellations and the players. Scorekeeper: results, corrections, cancellations and payments. Caster: reads only."
     tabs:
       judge: "Judge Center"
       tables: "Tables"

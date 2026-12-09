@@ -254,6 +254,7 @@ Rails.application.routes.draw do
           patch "tables/:table_id/cancel", action: :cancel_table, as: :cancel_table
           patch "participants/:participant_id/drop", action: :drop_participant, as: :drop_participant
           patch "participants/:participant_id/readmit", action: :readmit_participant, as: :readmit_participant
+          patch "participants/:participant_id/paid", action: :paid_participant, as: :paid_participant
           post "staff", action: :add_staff, as: :staff
           delete "staff/:staff_id", action: :remove_staff, as: :remove_staff
           patch "staff/:staff_id/head_judge", action: :head_judge_staff, as: :head_judge_staff,
