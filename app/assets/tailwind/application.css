@@ -635,6 +635,7 @@
   .notif-ic-team { --c: #4fd1c5; }
   .notif-ic-circuit { --c: #f2c14e; }
   .notif-ic-badge { --c: #e9d58c; }
+  .notif-ic-saved { --c: #7fd4a0; }
 
   /* The notifications page: a read notice's symbol dimmed. */
   [data-notification]:not([data-unread]) .notif-ic {
@@ -10037,3 +10038,24 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .lp-evr > [data-my-panel] { flex: 1 1 auto; }
 [data-my-panel] > [data-my-deck], [data-my-deck] > [data-my-decklist-form] { flex: 1 1 auto; }
 [data-my-deck] > [data-my-decklist-form] > button[type=submit] { margin-top: auto; }
+
+/* Saved events (owner, 2026-12-09): the save button is the bookmark alone, no circle around it (owner's option A
+   of four): white at 60 % while not saved, filled and almost white once saved. The tap area stays 30-36 px.
+   On a ticket it sits at the right of the stub, beside the enrolled count (the cover's bottom-right holds the date),
+   in an event's header left of share, on a list row before the buttons. */
+.save-wrap, .save-wrap form { display: contents; }
+.save-btn {
+  position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 8px; background: none; color: rgb(255 255 255 / 0.6); cursor: pointer;
+}
+.save-btn svg { width: 18px; height: 18px; }
+.save-btn:hover, .save-btn:focus-visible { color: rgb(255 255 255 / 0.85); }
+.save-btn[aria-pressed="true"] { color: rgb(255 255 255 / 0.9); }
+.save-btn[aria-pressed="true"] svg path { fill: currentColor; }
+.save-at-stub { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.save-at-stub .save-btn { width: 30px; height: 30px; }
+.save-at-head { position: absolute; right: 58px; bottom: 14px; z-index: 2; }
+.evhead:has(> .save-at-head) .evhead-in { padding-right: 92px; }
+.save-at-row { display: flex; align-items: center; }
+/* On a /my-events Saved row the bookmark keeps its own size; the row's buttons fill the line on a phone. */
+.me-acts > .save-at-row { flex: 0 0 auto; width: auto; align-self: center; }

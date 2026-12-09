@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
-module NotificationsHelper
+module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   STAFF_LEAGUE_KINDS = %w[league_cancel_requested league_table_stale league_correction_requested].freeze
-  EVENT_PAGE_KINDS = %w[registered waitlisted waitlist_promoted waitlist_invited event_message].freeze
+  EVENT_PAGE_KINDS = %w[registered waitlisted waitlist_promoted waitlist_invited event_message
+                        saved_few_seats saved_date_announced].freeze
 
   # Each kind's group, shown as a coloured symbol before the notice (owner, 2026-12-05).
   NOTIFICATION_GROUPS = {
@@ -17,7 +18,8 @@ module NotificationsHelper
     "message" => %w[event_message],
     "team" => %w[team_requested team_invited team_accepted],
     "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined],
-    "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked]
+    "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked],
+    "saved" => %w[saved_few_seats saved_date_announced]
   }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
 
   # One stroked path per group (24×24); "other" for a kind without a group.
@@ -35,6 +37,7 @@ module NotificationsHelper
               "0 0 1 0 6.4M18 14.4c2 .6 3.5 2.6 3.5 5.6",
     "circuit" => "M3 10h4v4H3zM17 4h4v4h-4zM17 16h4v4h-4zM7 12h5M12 6v12M12 6h5M12 18h5",
     "badge" => "M14 4l6 6M10 8l6 6M12 6l-8 8 4 4 8-8M3 21h9",
+    "saved" => "M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z",
     "other" => "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"
   }.freeze
 

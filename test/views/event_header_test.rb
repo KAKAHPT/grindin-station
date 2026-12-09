@@ -5,6 +5,8 @@ require "test_helper"
 class EventHeaderTest < ActionView::TestCase
   setup do
     @event = TournamentBuilder.build(players: 2, organizer: event_organizers(:standard_organizer))
+    # The header's save button asks whether someone is signed in (a controller helper, absent in view tests).
+    view.define_singleton_method(:authenticated?) { false }
   end
 
   test "without a cover: corner mark, title, eyebrow, line and actions over the ticket's fallback art" do

@@ -120,7 +120,10 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :events, only: %i[index]
+  resources :events, only: %i[index] do
+    # Saved events (owner, 2026-12-09): POST saves, DELETE unsaves.
+    resource :save, only: %i[create destroy], controller: "saved_events"
+  end
   get "/my-events", to: "my_events#index", as: :my_events
   resources :decks, only: %i[index create destroy] do
     patch :refresh, on: :member

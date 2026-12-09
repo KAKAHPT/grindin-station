@@ -5,7 +5,8 @@
     computed from enrolled when not given), large (optional: the /events variant with a taller cover, the time and
     address and a description excerpt), participant (optional, /my-events: the viewer's own registration, so Decklist and Drop take the place of Register),
     tier (optional, circuit pages: { name:, tone: } of the circuit tier the event is in now, after the event name).
-    A share button sits on the cover's top-right corner.
+    A share button sits on the cover's top-right corner, the save button (saved events) at the stub's top right,
+    beside the enrolled count (the cover's bottom-right holds the date).
     Pieces from EventTicketHelper. %>
 <% sold_out = local_assigns.fetch(:sold_out) { event.sold_out?(enrolled) } %>
 <% large = local_assigns[:large] %>
@@ -48,7 +49,10 @@
   </div>
   <% if local_assigns[:participant] %><%= render "shared/event_ticket_panel", event: event, participant: participant %><% end %>
   <div class="lp-evr-stub">
-    <p class="lp-evr-n"><%= ticket_enrolled(event, enrolled) %></p>
+    <div class="save-at-stub">
+      <p class="lp-evr-n"><%= ticket_enrolled(event, enrolled) %></p>
+      <%= save_button(event) %>
+    </div>
     <div class="lp-evr-act">
       <%= link_to t("landing.upcoming.view"), href, class: button_classes(:secondary, size: :xs) %>
       <% if local_assigns[:participant] %>

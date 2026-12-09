@@ -24,6 +24,7 @@
     <% end %>
   </div>
   <div class="ev-row-act" data-row-actions>
+    <div class="save-at-row"><%= save_button(event) %></div>
     <%= ticket_register_button(event, sold_out) %>
     <%= link_to t("landing.upcoming.view"), href, class: button_classes(:secondary, size: :xs) %>
   </div>

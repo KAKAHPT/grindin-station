@@ -5,6 +5,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   belongs_to :event_organizer
   has_many :rounds, dependent: :destroy
   has_many :event_participants, dependent: :destroy
+  has_many :saved_events, dependent: :delete_all
   has_many :infractions, dependent: :destroy
   has_many :rooms, dependent: :destroy
   has_many :pods, through: :rounds
@@ -111,6 +112,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   after_update :perform_state_based_actions, if: -> { state_previously_changed? }
   after_save :geocode_address, if: -> { address_previously_changed? }
   after_commit :rebuild_circuit_standings, if: -> { saved_change_to_circuit_id? && try(:finished?) }
+  # Saved events (owner, 2026-12-09): a tournament's date to be announced now set.
+  after_update_commit :notify_savers
 
   # read_attribute: a record loaded against a schema without the column (or a stale schema cache) would otherwise
   # fall through to Kernel#format and raise "too few arguments".
@@ -307,6 +310,12 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   private
+
+  def notify_savers
+    return unless is_a?(Tournament) && saved_change_to_date_tba == [true, false]
+
+    SavedEvents::Notify.call(self, "saved_date_announced")
+  end
 
   def slugs_starting_with(base)
     Event.where(slug: base).or(Event.where("slug LIKE ?", "#{Event.sanitize_sql_like(base)}-%")).pluck(:slug).to_set

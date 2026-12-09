@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -605,6 +605,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
     t.index ["event_id"], name: "index_rounds_on_event_id"
   end
 
+  create_table "saved_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "event_id", null: false
+    t.string "notified", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_saved_events_on_event_id"
+    t.index ["user_id", "event_id"], name: "index_saved_events_on_user_id_and_event_id", unique: true
+  end
+
   create_table "seatings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "pod_id"
     t.uuid "event_participant_id"
@@ -783,6 +793,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
   add_foreign_key "results", "users", column: "recorded_by_user_id", on_delete: :nullify
   add_foreign_key "rooms", "events"
   add_foreign_key "rounds", "events"
+  add_foreign_key "saved_events", "events"
+  add_foreign_key "saved_events", "users"
   add_foreign_key "seatings", "event_participants"
   add_foreign_key "seatings", "pods"
   add_foreign_key "sessions", "users"

@@ -50,6 +50,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :decks, dependent: :destroy
   has_many :event_invitations, dependent: :destroy
   has_many :notifications, dependent: :destroy
+  has_many :saved_events, dependent: :delete_all
   has_many :posts, dependent: :destroy
   has_many :post_likes, dependent: :destroy
   has_many :post_reports, dependent: :destroy

@@ -30,4 +30,6 @@
   <%# In the card's bottom-right corner, the same place on every page of the event (it followed the title and moved
       with its length; owner, 2026-12-06). %>
   <%= share_button(event) %>
+  <%# Saved events (owner, 2026-12-09): beside share, not in Organizer mode. %>
+  <% unless organizer_pages? %><div class="save-at-head"><%= save_button(event) %></div><% end %>
 </section>
