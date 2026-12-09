@@ -16,11 +16,7 @@ class PhoneDrawerTest < ApplicationSystemTestCase
     burger.click
     assert_selector ".topbar-links a", text: I18n.t("topbar.events"), visible: :visible
     assert_selector ".topbar-drawer-head .gsl-full", visible: :visible
-    # The drawer slides in (0.22 s): wait until it rests at the left edge.
-    page.document.synchronize do
-      left = page.evaluate_script("document.getElementById('topbar-panel').getBoundingClientRect().left").round
-      raise Capybara::ExpectationNotMet, "drawer at #{left}" unless left.zero?
-    end
+    wait_for_drawer_at_rest
     assert_equal "true", burger["aria-expanded"]
     hidden = page.evaluate_script(<<~JS)
       [".topbar-burger", ".topbar-brand"].map((s) => getComputedStyle(document.querySelector(s)).visibility)
@@ -63,6 +59,8 @@ class PhoneDrawerTest < ApplicationSystemTestCase
     find(".topbar-burger").click
     assert_selector ".topbar-links a", visible: :visible
     assert_selector ".topbar-me", visible: :hidden
+    # A click while the drawer still slides can miss the close button on a slow machine (failed twice on CI).
+    wait_for_drawer_at_rest
     find(".topbar-close").click
     assert_selector ".topbar-me", visible: :visible
   end
@@ -72,5 +70,15 @@ class PhoneDrawerTest < ApplicationSystemTestCase
     assert_selector ".topbar-links a", text: I18n.t("topbar.events"), visible: :visible
     assert_no_selector ".topbar-links .topbar-link-icon", visible: :visible
     assert_no_selector ".topbar-burger", visible: :visible
+  end
+
+  private
+
+  # The drawer slides in (0.22 s): wait until it rests at the left edge.
+  def wait_for_drawer_at_rest
+    page.document.synchronize do
+      left = page.evaluate_script("document.getElementById('topbar-panel').getBoundingClientRect().left").round
+      raise Capybara::ExpectationNotMet, "drawer at #{left}" unless left.zero?
+    end
   end
 end
