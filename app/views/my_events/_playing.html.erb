@@ -42,6 +42,10 @@
             <%# Drop (or Leave) while the event runs: the event page offers it only before the swiss. %>
             <%= render "shared/event_ticket_mine", event: event, participant: participant if participant %>
           </div>
+          <%# A league runs for weeks: its decklist stays open to change, folded in one line with a + (owner, 2026-12-09). %>
+          <% if event.is_a?(League) && participant&.playing? %>
+            <div class="me-live-deck"><%= render "shared/ticket_deck", event: event, participant: participant, always: true %></div>
+          <% end %>
         <% end %>
       <% end %>
       <% Array(@league_tables).each do |table| %>

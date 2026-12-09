@@ -122,6 +122,57 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
   private
 
+  # Owner, 2026-12-09: a decklist given on the league page never showed on My events (the box was for tournaments
+  # only). A league ticket now has the same box, saved on the league registration, until the league ends.
+  test "a league ticket shows the decklist and saves it on the league registration" do
+    league = LeagueBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
+                                 state: :registration_open, start_time: 2.days.from_now, end_time: 1.month.from_now)
+    entry = league.event_participants.first
+    entry.update_columns(player_id: @user.player.id, decklist: "https://moxfield.com/decks/league1") # rubocop:disable Rails/SkipsModelValidations
+    sign_in
+
+    get my_events_path(view: "grid")
+    assert_select "[data-upcoming-event='#{league.slug}'] [data-my-panel] form[data-my-decklist-form][action=?]",
+                  league_registration_path(league)
+    assert_select "[data-upcoming-event='#{league.slug}'] input[name='event_participant[decklist]'][value=?]",
+                  "https://moxfield.com/decks/league1"
+
+    patch league_registration_path(league),
+          params: { from: "my_events", event_participant: { decklist: "https://moxfield.com/decks/league2" } }
+    assert_redirected_to my_events_path
+    assert_equal "https://moxfield.com/decks/league2", entry.reload.decklist
+  end
+
+  # Owner, 2026-12-09: a league decklist is always optional (players swap decks; even the top cut does not require
+  # one), so a league row never asks for it.
+  test "a league without a decklist never shows Add decklist on its row" do
+    league = LeagueBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
+                                 state: :registration_open, start_time: 2.days.from_now, end_time: 1.month.from_now)
+    league.event_participants.first.update_columns(player_id: @user.player.id) # rubocop:disable Rails/SkipsModelValidations
+    sign_in
+
+    get my_events_path
+    assert_select "[data-my-row='#{league.slug}']"
+    assert_select "[data-my-row='#{league.slug}'] a[data-my-add-decklist]", count: 0
+  end
+
+  # A league in play sits in the live cards on top: its decklist is one line with a + on every screen.
+  test "a running league's live card has its decklist in one line that opens the box" do
+    league = LeagueBuilder.build(players: 2, organizer: event_organizers(:standard_organizer))
+    entry = league.event_participants.first
+    entry.update_columns(player_id: @user.player.id) # rubocop:disable Rails/SkipsModelValidations
+    sign_in
+
+    get my_events_path
+    assert_select "[data-my-live='#{league.slug}'] .me-deck-all [data-my-deck-summary]", text: "Decklist (optional)"
+    assert_select "[data-my-live='#{league.slug}'] form[data-my-decklist-form][action=?]",
+                  league_registration_path(league)
+
+    entry.update_columns(decklist: "https://moxfield.com/decks/league1") # rubocop:disable Rails/SkipsModelValidations
+    get my_events_path
+    assert_select "[data-my-live='#{league.slug}'] [data-my-deck-summary]", text: /Decklist submitted/
+  end
+
   def sign_in
     post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
   end
