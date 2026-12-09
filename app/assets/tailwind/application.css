@@ -10034,3 +10034,21 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .lp-evr > [data-my-panel] { flex: 1 1 auto; }
 [data-my-panel] > [data-my-deck], [data-my-deck] > [data-my-decklist-form] { flex: 1 1 auto; }
 [data-my-deck] > [data-my-decklist-form] > button[type=submit] { margin-top: auto; }
+
+/* Saved events (owner, 2026-12-09): the save button, a round bookmark like the share button, filled green once
+   saved. On a ticket it sits in the cover's bottom-right corner, in an event's header left of share, on a list row
+   before the buttons. */
+.save-wrap, .save-wrap form { display: contents; }
+.save-btn {
+  position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.22); color: #fff; cursor: pointer;
+  background: rgb(20 22 25 / 0.8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.save-btn svg { width: 17px; height: 17px; }
+.save-btn:hover { background: rgb(40 44 50 / 0.9); }
+.save-btn[aria-pressed="true"] { color: #7fd4a0; border-color: rgb(127 212 160 / 0.55); }
+.save-btn[aria-pressed="true"] svg path { fill: currentColor; }
+.save-at-cov { position: absolute; right: 10px; bottom: 10px; z-index: 3; }
+.save-at-head { position: absolute; right: 58px; bottom: 14px; z-index: 2; }
+.evhead:has(> .save-at-head) .evhead-in { padding-right: 92px; }
+.save-at-row { display: flex; align-items: center; }
