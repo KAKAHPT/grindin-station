@@ -39,6 +39,15 @@ class MyEventsDeckFoldTest < ApplicationSystemTestCase
       assert_button "Save"
       # The line is the title: no second "Decklist" label over "Your deck".
       assert_no_selector "[data-my-decklist]", visible: :visible
+      # Owner, 2026-12-09: Save in the middle of the box.
+      centres = evaluate_script(<<~JS)
+        (() => {
+          const form = document.querySelector("#{@ticket} [data-my-decklist-form]").getBoundingClientRect();
+          const save = document.querySelector("#{@ticket} [data-my-decklist-form] > button[type=submit]").getBoundingClientRect();
+          return [form.left + form.width / 2, save.left + save.width / 2];
+        })()
+      JS
+      assert_in_delta centres.first, centres.last, 2, "Save is centred"
     end
   end
 
