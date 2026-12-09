@@ -35,4 +35,16 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
     entry = @event.event_participants.find_by!(player: @user.player)
     assert_equal "4CP", entry.deck_snapshot["name"]
   end
+
+  # Owner, 2026-12-09, in Chrome: "Paste a Moxfield link" was light grey on the white field and could not be read.
+  test "the paste field's hint is a dark grey on its white field" do
+    sign_in_as @user
+    visit play_event_path(@event.slug)
+    field = "[data-registration] [data-deck-picker-target=link]".to_json
+    colours = page.evaluate_script(<<~JS)
+      (() => { const f = document.querySelector(#{field});
+               return [getComputedStyle(f).backgroundColor, getComputedStyle(f, "::placeholder").color]; })()
+    JS
+    assert_equal ["rgb(255, 255, 255)", "rgb(107, 115, 125)"], colours
+  end
 end

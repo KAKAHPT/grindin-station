@@ -9470,6 +9470,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 [data-league-deck] .field-input:focus { background: #fff; color: #111315; border-color: #c3c9d0; }
 [data-registration] .field-input::placeholder, [data-league-deck] .field-input::placeholder,
 .card-soft[data-you] .field-input::placeholder { color: #6b737d; }
+/* On a computer an older rule made these hints almost white on the white field (owner, 2026-12-09: "Paste a Moxfield
+   link" could not be read): the You box's grey everywhere, as strong as that rule. */
+.card-soft:is([data-you], [data-registration]) .field-input::placeholder,
+[data-league-deck] .field-input::placeholder { color: #6b737d; opacity: 1; }
 
 /* Organizer dashboard, Up next as dark cards by month (owner's option B2, 2026-12-08): no bars, no coloured edge; the
    banner fades in from the right; the next step a light solid button (white while the event is being played). */
