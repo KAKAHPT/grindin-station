@@ -497,6 +497,7 @@ es:
         team: "Equipo"
         visibility: "Visibilidad del perfil"
         show_results: "Resultados en mi perfil"
+        share_decklists: "Mis listas después de un evento"
         avatar: "Avatar"
         banner: "Banner"
         feed_scope: "El feed social muestra"
@@ -1637,6 +1638,10 @@ es:
         shown: "Visibles"
         hidden: "Ocultos"
       show_results_hint: "Ocultos: quien visita ve tu perfil sin tus resultados y sin los eventos que jugaste. Tú los sigues viendo. Las páginas de los eventos y las clasificaciones no cambian."
+      share_decklists:
+        shown: "Públicas"
+        hidden: "Privadas"
+      share_decklists_hint: "Públicas: cuando un evento termina, la lista con la que te inscribiste aparece en la clasificación final y en tu perfil. Durante el evento solo el equipo de jueces la ve."
       visibility:
         public: "Público"
         participants: "Solo jugadores de mis eventos"
@@ -3047,3 +3052,6 @@ es:
     staff:
       title: "Lista · %{name}"
       close: "Cerrar"
+    path:
+      games: "Partidas"
+      deck: "Mazo"

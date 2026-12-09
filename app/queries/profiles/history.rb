@@ -113,8 +113,8 @@ module Profiles
     end
 
     def decklist(participation)
-      event = participation.event
-      visible = event.show_decklists && event.finished? && participation.decklist.present?
+      participation.event
+      visible = participation.decklist_public?
       { decklist_visible: visible, decklist: (participation.decklist if visible),
         commander: participation.commander_text }
     end

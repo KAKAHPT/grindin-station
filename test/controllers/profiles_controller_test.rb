@@ -225,7 +225,8 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-profile-follow] a[data-follow=sign_in]", text: "Seguir"
   end
 
-  test "the decklist shows only when the event shows decklists" do
+  test "an event under the old rule shows the decklist only when the event shows decklists" do
+    @event.update_column(:decklist_rule, "organizer") # rubocop:disable Rails/SkipsModelValidations
     participation = @event.event_participants.find_by(player: @owner.player)
     participation.update!(decklist: "https://moxfield.com/decks/abc")
 

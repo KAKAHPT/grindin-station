@@ -497,6 +497,7 @@ pt:
         team: "Equipa"
         visibility: "Visibilidade do perfil"
         show_results: "Resultados no meu perfil"
+        share_decklists: "As minhas decklists depois de um evento"
         avatar: "Avatar"
         banner: "Banner"
         feed_scope: "O feed social mostra"
@@ -1637,6 +1638,10 @@ pt:
         shown: "Visíveis"
         hidden: "Ocultos"
       show_results_hint: "Ocultos: quem visita vê o teu perfil sem os teus resultados e sem os eventos onde jogaste. Tu continuas a vê-los. As páginas dos eventos e as classificações não mudam."
+      share_decklists:
+        shown: "Públicas"
+        hidden: "Privadas"
+      share_decklists_hint: "Públicas: quando um evento acaba, a lista com que te inscreveste aparece na classificação final e no teu perfil. Durante o evento só a equipa de juízes a vê."
       visibility:
         public: "Público"
         participants: "Só jogadores dos meus eventos"
@@ -3047,3 +3052,6 @@ pt:
     staff:
       title: "Decklist · %{name}"
       close: "Fechar"
+    path:
+      games: "Jogos"
+      deck: "Deck"

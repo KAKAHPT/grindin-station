@@ -37,9 +37,9 @@ module Profiles
       assert_equal [newer, older], History.call(user: @user).map(&:event)
     end
 
-    test "decklists are visible only when the event shows them" do
-      hidden = played_event(@user, position: 1, start_time: 2.days.ago)
-      shown = played_event(@user, position: 2, start_time: 1.day.ago, show_decklists: true)
+    test "events finished before Moxfield decks show decklists only when the organizer showed them" do
+      hidden = played_event(@user, position: 1, start_time: 2.days.ago, decklist_rule: "organizer")
+      shown = played_event(@user, position: 2, start_time: 1.day.ago, show_decklists: true, decklist_rule: "organizer")
       [hidden, shown].each do |event|
         event.event_participants.find_by(player: @user.player).update!(decklist: "https://moxfield.com/decks/x")
       end
@@ -47,6 +47,14 @@ module Profiles
       visible = History.call(user: @user).to_h { |row| [row.event, row.decklist_visible] }
 
       assert_equal({ shown => true, hidden => false }, visible)
+    end
+
+    test "later events follow the player's share setting" do
+      event = played_event(@user, position: 1)
+      event.event_participants.find_by(player: @user.player).update!(decklist: "https://moxfield.com/decks/x")
+      assert History.call(user: @user).first.decklist_visible
+      @user.update!(share_decklists: false)
+      assert_not History.call(user: @user.reload).first.decklist_visible
     end
 
     test "a user without a player has no history" do

@@ -8,5 +8,6 @@
 <% tiles << ["#{(wins * 100.0 / played).round}%", t("play.path.stats.win_rate")] if played.positive? %>
 <%= turbo_frame_tag "player_path" do %>
   <%= render "play/standings/path", player: @player, steps: @steps, tiles: tiles,
+             deck: (@player if @player.decklist_public?),
              path_url: ->(participant) { play_standing_player_path(@player.event.slug, participant, locale: params[:locale]) } %>
 <% end %>

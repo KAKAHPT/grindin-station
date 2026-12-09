@@ -497,6 +497,7 @@ en:
         team: "Team"
         visibility: "Profile visibility"
         show_results: "Results on my profile"
+        share_decklists: "My decklists after an event"
         avatar: "Avatar"
         banner: "Banner"
         feed_scope: "Social feed shows"
@@ -1637,6 +1638,10 @@ en:
         shown: "Shown"
         hidden: "Hidden"
       show_results_hint: "Hidden: visitors see your profile without your results and the events you played. You still see them. Event pages and standings do not change."
+      share_decklists:
+        shown: "Public"
+        hidden: "Private"
+      share_decklists_hint: "Public: when an event ends, the list you registered appears in its final standings and on your profile. During the event only the judge team sees it."
       visibility:
         public: "Public"
         participants: "Only players of my events"
@@ -3047,3 +3052,6 @@ en:
     staff:
       title: "Decklist · %{name}"
       close: "Close"
+    path:
+      games: "Games"
+      deck: "Deck"
