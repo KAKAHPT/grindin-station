@@ -5161,6 +5161,21 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   color: var(--color-ink);
   outline: none;
   overflow: hidden;
+  /* Completely still on a phone (owner, 2026-12-09): taps never scroll, zoom (double tap, pinch), bounce, select a
+     number or open the press-and-hold menu. */
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The page under the open counter is locked. */
+html.lcx-open,
+html.lcx-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 .lcx::backdrop { background: #000; }
@@ -5361,7 +5376,16 @@ button.lcx-mark:hover { transform: scale(1.05); }
 
 .lcx-sheet-card form { margin: 0; }
 
-@media (max-width: 640px) {
+/* A phone lying on the table that turns sideways keeps the counter as it was (owner, 2026-12-09): the dialog is
+   turned back by the screen's own angle (live_counter_controller sets data-turn), so every seat stays where its
+   player sits, and the phone layout below applies in that position too. */
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 540px) {
+  .lcx[data-turn] { inset: auto; top: 50%; left: 50%; width: 100vh; height: 100vw; }
+  .lcx[data-turn="left"] { transform: translate(-50%, -50%) rotate(-90deg); }
+  .lcx[data-turn="right"] { transform: translate(-50%, -50%) rotate(90deg); }
+}
+
+@media (max-width: 640px), (orientation: landscape) and (pointer: coarse) and (max-height: 540px) {
   .lcx-l .lcx-inner { transform: rotate(90deg); }
   .lcx-r .lcx-inner { transform: rotate(-90deg); }
   .lcx-life { font-size: 92px; }

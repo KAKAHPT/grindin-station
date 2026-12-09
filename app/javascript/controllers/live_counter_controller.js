@@ -27,6 +27,14 @@ export default class extends Controller {
     document.addEventListener("turbo:visit", this.forget);
     document.addEventListener("turbo:before-cache", this.closeForCache);
     window.addEventListener("pagehide", this.forget);
+    // Completely still (owner, 2026-12-09): no drag or pinch inside the counter (taps still count), and turned
+    // back when the phone turns sideways.
+    this.turn = this.turn.bind(this);
+    window.addEventListener("resize", this.turn);
+    window.addEventListener("orientationchange", this.turn);
+    this.hold = (event) => event.preventDefault();
+    this.dialogTarget.addEventListener("touchmove", this.hold, { passive: false });
+    this.dialogTarget.addEventListener("gesturestart", this.hold);
     if (this.state.open) this.show();
   }
 
@@ -35,6 +43,18 @@ export default class extends Controller {
     document.removeEventListener("turbo:visit", this.forget);
     document.removeEventListener("turbo:before-cache", this.closeForCache);
     window.removeEventListener("pagehide", this.forget);
+    window.removeEventListener("resize", this.turn);
+    window.removeEventListener("orientationchange", this.turn);
+    document.documentElement.classList.remove("lcx-open");
+  }
+
+  // The screen's angle against the phone's own top (90 = turned to the left, 270 = to the right): the CSS turns the
+  // counter back by it on a phone in landscape.
+  turn() {
+    const angle = ((screen.orientation?.angle ?? window.orientation ?? 0) + 360) % 360;
+    const side = { 90: "left", 270: "right" }[angle];
+    if (side) this.dialogTarget.dataset.turn = side;
+    else delete this.dialogTarget.dataset.turn;
   }
 
   // A form of the counter is being sent (judge, start the clock): the visit it leads to keeps the counter open.
@@ -62,12 +82,14 @@ export default class extends Controller {
   close() {
     this.state.open = false;
     this.save();
+    document.documentElement.classList.remove("lcx-open");
     this.closeSheet();
     if (this.dialogTarget.open) this.dialogTarget.close();
   }
 
   // Escape closes the dialog natively: remember it.
   closed() {
+    document.documentElement.classList.remove("lcx-open");
     if (this.state.open) { this.state.open = false; this.save(); }
   }
 
@@ -87,6 +109,8 @@ export default class extends Controller {
   // showModal focuses the first button (seat 1's minus), which would draw a frame over seat 1: drop that focus.
   show() {
     if (this.dialogTarget.open) return;
+    this.turn();
+    document.documentElement.classList.add("lcx-open");
     this.dialogTarget.showModal();
     if (this.dialogTarget.contains(document.activeElement)) document.activeElement.blur();
   }

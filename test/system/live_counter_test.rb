@@ -218,4 +218,73 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     end
     assert_no_selector "dialog.lcx[open]"
   end
+
+  # Owner, 2026-12-09: the counter stays completely still on a phone: taps never scroll, zoom, bounce or select it,
+  # and the page under it is locked while it is open.
+  test "on a phone the open counter cannot scroll, zoom or select" do
+    user, tournament = counter_player
+    use_phone_viewport(width: 390, height: 844)
+    sign_in_as(user)
+    visit play_me_path(tournament.slug)
+    find("[data-open-clock]").click
+    assert_selector "dialog.lcx[open]"
+
+    still = page.evaluate_script(<<~JS)
+      (() => { const d = getComputedStyle(document.querySelector("dialog.lcx"));
+               return [d.touchAction, d.userSelect || d.webkitUserSelect, d.overscrollBehaviorY,
+                       document.documentElement.classList.contains("lcx-open"),
+                       getComputedStyle(document.documentElement).overflowY]; })()
+    JS
+    assert_equal ["none", "none", "none", true, "hidden"], still
+
+    within("dialog.lcx[open]") do
+      find("[data-counter-centre]").click
+      within(".lcx-sheet") { find("[data-counter-close]").click }
+    end
+    assert_not page.evaluate_script("document.documentElement.classList.contains('lcx-open')")
+  end
+
+  # A phone lying on the table turned sideways keeps the counter as it was: the seats stay where the players are.
+  test "a phone turned sideways keeps the counter as it was" do
+    user, tournament = counter_player
+    sign_in_as(user)
+    { 90 => %w[bottom-left top-left top-right bottom-right], 270 => %w[top-right bottom-right bottom-left top-left] }
+      .each do |angle, corners|
+      page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 5)
+      type = angle == 90 ? "landscapePrimary" : "landscapeSecondary"
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
+                                      width: 844, height: 390, deviceScaleFactor: 2, mobile: true,
+                                      screenOrientation: { type: type, angle: angle })
+      visit play_me_path(tournament.slug)
+      find("[data-open-clock]").click
+      assert_selector "dialog.lcx[open]"
+      seen = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll(".lcx-q[data-quadrant]")].map((q) => {
+          const b = q.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+          return (y < innerHeight / 2 ? "top" : "bottom") + "-" + (x < innerWidth / 2 ? "left" : "right");
+        })
+      JS
+      assert_equal corners, seen, "turned #{angle}°: seats 1 to 4 stay where they were"
+      assert_equal "92px", page.evaluate_script("getComputedStyle(document.querySelector('.lcx-life')).fontSize")
+    end
+  ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
+  end
+
+  private
+
+  # A player at table 1 of a running round, signed in by password.
+  def counter_player
+    tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    round = tournament.rounds.create!(type: SwissRound, number: 1)
+    round.update!(published: true, started_at: 10.minutes.ago)
+    user = first_seat_user(round)
+    user.update!(password: "password123")
+    [user, tournament]
+  end
+
+  def first_seat_user(round)
+    round.pods.order(:number).first.seatings.order(:order).first.event_participant.player.user
+  end
 end
