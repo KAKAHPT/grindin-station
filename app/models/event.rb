@@ -189,6 +189,17 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     end
   end
 
+  # The first `count` of the waiting list join the event at once, in line order; the rest close up (owner,
+  # 2026-12-09). Returns how many were added.
+  def promote_next_from_waitlist!(count)
+    with_lock do
+      promoted = event_participants.waitlist.first([count.to_i, 0].max)
+      promoted.each(&:promote!)
+      renumber_waitlist!
+      promoted.size
+    end
+  end
+
   # After a place is freed (freed_place) the first on the waitlist takes it; positions are then closed up.
   def fill_from_waitlist!(freed_place:)
     event_participants.waitlist.first&.promote! if freed_place

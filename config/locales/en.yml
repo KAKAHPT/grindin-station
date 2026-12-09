@@ -1127,6 +1127,8 @@ en:
         player: "Player"
         signed_up: "Signed up"
         add: "Add to bracket"
+        add_many_label: "Add the first"
+        add_many_confirm: "Add these players from the waiting list to the bracket?"
         remove: "Remove"
         remove_confirm: "Remove %{name} from the waiting list?"
         invite: "Send invite"
@@ -1526,6 +1528,9 @@ en:
       table_fixed: "%{name} stays at table %{table} in the Swiss rounds."
       table_unfixed: "%{name} has no fixed table now."
       participant_promoted: "%{name} promoted from the waitlist!"
+      waitlist_promoted_many:
+        one: "%{count} player added to the bracket."
+        other: "%{count} players added to the bracket."
       waitlist_invite_sent: "Invite sent to %{name}."
       waitlist_invite_accepted: "You are in: the place is yours."
       waitlist_invite_declined: "Invite declined. You keep your spot on the waiting list."
