@@ -3,7 +3,7 @@
 require "test_helper"
 
 # Registering with a deck from My decks (Moxfield decks, 2026-12-09): the registration keeps a frozen copy.
-class DeckChoiceRegistrationTest < ActionDispatch::IntegrationTest
+class DeckChoiceRegistrationTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   include ActiveJob::TestHelper
 
   setup do
@@ -93,11 +93,11 @@ class DeckChoiceRegistrationTest < ActionDispatch::IntegrationTest
     sign_in
     get play_event_path(@event.slug)
     assert_select "[data-registration] select[name='event_participant[deck_id]'] option[value=?]", @deck.id
-    assert_select "[data-registration] [data-deck-note]", text: /#{Regexp.escape(I18n.t("decks.note.judges"))}/
+    assert_select "[data-registration] [data-deck-note]", text: /#{Regexp.escape(I18n.t('decks.note.judges'))}/
     assert_select "[data-registration] [data-deck-confirm]", text: I18n.t("decks.confirm")
     @user.update!(share_decklists: false)
     get play_event_path(@event.slug)
-    assert_select "[data-registration] [data-deck-note]", text: /#{Regexp.escape(I18n.t("decks.note.private"))}/
+    assert_select "[data-registration] [data-deck-note]", text: /#{Regexp.escape(I18n.t('decks.note.private'))}/
   end
 
   test "a registered player changes the deck and the copy follows" do
@@ -121,7 +121,8 @@ class DeckChoiceRegistrationTest < ActionDispatch::IntegrationTest
   end
 
   test "a league sign-up uses the same choice" do
-    league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :registration_open)
+    league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
+                                 state: :registration_open)
     sign_in
     post league_registration_path(league), params: { accepted_terms: "1", event_participant: { deck_id: @deck.id } }
     participant = league.event_participants.find_by!(player: @user.player)

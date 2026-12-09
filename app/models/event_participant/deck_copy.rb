@@ -29,6 +29,9 @@ class EventParticipant < ApplicationRecord
                      commander: commander.presence || commanders_from(snapshot))
     end
 
+    # A Moxfield link without the frozen copy (older registrations, Moxfield down): asked to confirm the deck.
+    def deck_unconfirmed? = decklist.present? && deck_snapshot.nil?
+
     # A staff entry keeps its plain link when Moxfield cannot be read; nothing to store.
     def import_failed(_kind) = nil
 

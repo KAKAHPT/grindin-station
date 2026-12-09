@@ -45,10 +45,10 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     event = load_event
     return redirect_to(event, alert: t("flash.alert.no_player")) if current_user.player.nil?
 
-    @event_participant = EventParticipant.new(event_participant_params.merge(event: event, player: current_user.player))
-    refusal = apply_deck_choice(@event_participant, link: @event_participant.decklist)
+    @event_participant = new_entry(event)
+    refusal = apply_deck_choice(@event_participant, link: @event_participant.decklist) ||
+              (registration_errors unless entry_complete?)
     return redirect_to(event, alert: refusal) if refusal
-    return redirect_to(event, alert: registration_errors) unless entry_complete?
 
     enroll(event)
   end
@@ -149,7 +149,8 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
   end
 
   def decklist_missing?
-    @event.decklist_required && event_participant_params[:decklist].blank? && params.dig(:event_participant, :deck_id).blank?
+    @event.decklist_required && event_participant_params[:decklist].blank? && params.dig(:event_participant,
+                                                                                         :deck_id).blank?
   end
 
   # A second click on "cancel", or a page left open after canceling: there is no registration to act on.
@@ -191,6 +192,8 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
   def registration_errors
     @event_participant.errors.map(&:message).uniq.to_sentence
   end
+
+  def new_entry(event) = EventParticipant.new(event_participant_params.merge(event: event, player: current_user.player))
 
   # deck_id is accepted here so a form sending only the picked deck is valid, and stripped: DeckChoice reads it
   # from the player's own decks, it is never assigned from the request.

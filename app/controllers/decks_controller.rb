@@ -6,7 +6,9 @@ class DecksController < ApplicationController
   IMPORTS_PER_MINUTE = 10
 
   rate_limit to: IMPORTS_PER_MINUTE, within: 1.minute, only: %i[create refresh], by: -> { current_user.id },
-             with: -> { request.format.json? ? head(:too_many_requests) : redirect_to(decks_path, alert: t("decks.too_many")) }
+             with: lambda {
+               request.format.json? ? head(:too_many_requests) : redirect_to(decks_path, alert: t("decks.too_many"))
+             }
 
   before_action :set_deck, only: %i[refresh destroy preview]
 
@@ -19,12 +21,7 @@ class DecksController < ApplicationController
     return refuse(t("decks.off")) unless Moxfield.enabled?
 
     deck = Deck.add(current_user, params.expect(deck: [:link])[:link])
-    return refuse(t("decks.only_moxfield")) unless deck
-
-    respond_to do |format|
-      format.html { redirect_to decks_path, bell_notice: t("decks.added") }
-      format.json { render json: { id: deck.id, label: helpers.deck_label(deck), state: deck.state } }
-    end
+    deck ? added(deck) : refuse(t("decks.only_moxfield"))
   end
 
   def refresh
@@ -51,6 +48,13 @@ class DecksController < ApplicationController
 
   private
 
+  def added(deck)
+    respond_to do |format|
+      format.html { redirect_to decks_path, bell_notice: t("decks.added") }
+      format.json { render json: { id: deck.id, label: helpers.deck_label(deck), state: deck.state } }
+    end
+  end
+
   def refuse(message)
     respond_to do |format|
       format.html { redirect_to decks_path, alert: message }
@@ -58,5 +62,5 @@ class DecksController < ApplicationController
     end
   end
 
-  def set_deck = (@deck = current_user.decks.find(params[:id]))
+  def set_deck = (@deck = current_user.decks.find(params.expect(:id)))
 end

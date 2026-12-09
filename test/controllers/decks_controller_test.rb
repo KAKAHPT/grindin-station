@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-class DecksControllerTest < ActionDispatch::IntegrationTest
+class DecksControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   include ActiveJob::TestHelper
   include RateLimitStore
 

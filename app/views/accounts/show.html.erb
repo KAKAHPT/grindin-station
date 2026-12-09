@@ -94,7 +94,7 @@
           <p class="<%= hint %>"><%= t(".show_results_hint") %></p>
         </div>
         <%# Moxfield decks (2026-12-09): the registered list goes public when the event ends, unless turned off. %>
-        <div class="<%= field %>" data-share-decklists>
+        <div class="<%= field %>" id="decklists" data-share-decklists>
           <%= f.label :share_decklists %>
           <%= f.select :share_decklists, [[t(".share_decklists.shown"), true], [t(".share_decklists.hidden"), false]], {}, class: input %>
           <p class="<%= hint %>"><%= t(".share_decklists_hint") %></p>

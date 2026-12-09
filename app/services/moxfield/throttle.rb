@@ -14,15 +14,18 @@ module Moxfield
     def self.call(interval: Moxfield.interval)
       SiteSetting.transaction do
         SiteSetting.connection.execute("SELECT pg_advisory_xact_lock(#{LOCK})")
-        last = SiteSetting.get(KEY).to_f
-        wait = last + interval - now
-        pause(wait) if wait.positive?
+        wait_for_turn(interval)
         begin
           yield
         ensure
           SiteSetting.set(KEY, now)
         end
       end
+    end
+
+    def self.wait_for_turn(interval)
+      wait = SiteSetting.get(KEY).to_f + interval - now
+      pause(wait) if wait.positive?
     end
 
     def self.now = Process.clock_gettime(Process::CLOCK_REALTIME)

@@ -96,6 +96,8 @@ jobs:
       MAIL_FROM: ${{ secrets.MAIL_FROM }}
       # Optional (GET /api/v1/admin/summary is 404 without it); an unset secret is an empty string here.
       JARVIS_API_TOKEN: ${{ secrets.JARVIS_API_TOKEN }}
+      # Optional: Moxfield's User-Agent key; without it the deck import is off.
+      MOXFIELD_USER_AGENT: ${{ secrets.MOXFIELD_USER_AGENT }}
 
     steps:
       - name: Checkout the production branch

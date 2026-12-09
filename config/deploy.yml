@@ -55,6 +55,8 @@ env:
     - SMTP_PASSWORD
     - MAIL_FROM
     - JARVIS_API_TOKEN
+    # Moxfield's User-Agent key for the deck import (2026-12-09); without it the import is off.
+    - MOXFIELD_USER_AGENT
   clear:
     # Run the Solid Queue supervisor inside Puma (single server).
     SOLID_QUEUE_IN_PUMA: true

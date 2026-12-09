@@ -22,11 +22,15 @@ module DeckChoice
   def pasted_link_choice(entry, link)
     public_id = Moxfield.public_id(link) or return # not Moxfield's: the entry's own validation answers
     deck = current_user.decks.find_by(moxfield_id: public_id)
-    return choose_deck(entry, deck) if deck&.ready?
-    return t("decks.failure.unreadable") if deck&.failed? && deck.failure == "unreadable"
-    return if deck&.failed? # Moxfield is down: the plain link, as before
+    return new_deck_choice(link) if deck.nil?
+    return choose_deck(entry, deck) if deck.ready?
+    return t("decks.failure.unreadable") if deck.failed? && deck.failure == "unreadable"
 
-    Deck.add(current_user, link) if deck.nil?
+    t("decks.choice.importing") unless deck.failed? # failed = Moxfield is down: the plain link, as before
+  end
+
+  def new_deck_choice(link)
+    Deck.add(current_user, link)
     t("decks.choice.importing")
   end
 
@@ -40,7 +44,8 @@ module DeckChoice
 
   # Saving the same link again keeps the copy already frozen, even if the deck left My decks since.
   def unchanged_copy?(entry, link)
-    entry.persisted? && entry.deck_snapshot.present? && Moxfield.public_id(link) == Moxfield.public_id(entry.decklist_was)
+    entry.persisted? && entry.deck_snapshot.present? &&
+      Moxfield.public_id(link) == Moxfield.public_id(entry.decklist_was)
   end
 
   # Registrations::Enroll makes the entry; the frozen copy chosen on the form goes onto it.

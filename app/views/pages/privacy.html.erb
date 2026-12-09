@@ -16,7 +16,7 @@
   <p><%= t("privacy.controller") %></p>
 
   <h2 class="<%= heading %>"><%= t("privacy.data_title") %></h2>
-  <% %w[account oauth events social waitlist security logs venues].each do |key| %>
+  <% %w[account oauth events decks social waitlist security logs venues].each do |key| %>
     <h3 class="mt-4 mb-1 font-semibold text-ink"><%= key == "oauth" ? oauth_t("privacy.data.oauth_title") : t("privacy.data.#{key}_title") %></h3>
     <p><%= t("privacy.data.#{key}") %></p>
   <% end %>
@@ -31,7 +31,7 @@
 
   <h2 class="<%= heading %>"><%= t("privacy.recipients_title") %></h2>
   <ul class="<%= list %>">
-    <% %w[hosting email oauth fonts scryfall nominatim backups organisers].each do |key| %>
+    <% %w[hosting email oauth fonts scryfall moxfield nominatim backups organisers].each do |key| %>
       <li><%= key == "oauth" ? oauth_t("privacy.recipients.oauth") : t("privacy.recipients.#{key}") %></li>
     <% end %>
   </ul>

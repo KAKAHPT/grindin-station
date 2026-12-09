@@ -17,7 +17,7 @@
       <div class="deck-acts">
         <button type="button" class="<%= button_classes(:secondary, nil, size: :sm) %>" data-action="deck-picker#refresh"
                 data-url="<%= refresh_deck_path(deck) %>"><%= t("decks.refresh") %></button>
-        <%= link_to t("decks.open"), deck.url, target: "_blank", rel: "noopener", class: button_classes(:secondary, nil, size: :sm) %>
+        <%= link_to t("decks.open"), "https://moxfield.com/decks/#{deck.moxfield_id}", target: "_blank", rel: "noopener", class: button_classes(:secondary, nil, size: :sm) %>
       </div>
     </div>
   <% elsif deck.importing? %>

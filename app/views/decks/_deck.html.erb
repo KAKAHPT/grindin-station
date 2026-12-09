@@ -29,7 +29,7 @@
         <%= button_to (deck.failed? ? t("decks.try_again") : t("decks.refresh")), refresh_deck_path(deck), method: :patch,
                       class: button_classes(:secondary, nil, size: :sm), form: { data: { turbo: true } } %>
         <% if deck.ready? %>
-          <%= link_to t("decks.open"), deck.url, target: "_blank", rel: "noopener", class: button_classes(:secondary, nil, size: :sm) %>
+          <%= link_to t("decks.open"), "https://moxfield.com/decks/#{deck.moxfield_id}", target: "_blank", rel: "noopener", class: button_classes(:secondary, nil, size: :sm) %>
         <% end %>
         <%= button_to t("decks.remove"), deck_path(deck), method: :delete, class: button_classes(:danger, nil, size: :sm),
                       form: { data: { turbo_confirm: t("decks.remove_confirm") } } %>
