@@ -10024,6 +10024,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   /* The three buttons stay on one row there, as before: Refresh, Open on Moxfield, Remove. */
   .deck-acts { flex-direction: row; }
   .deck-acts-row { display: contents; }
+  /* Open on Moxfield takes the room its words need, with air on both sides; Refresh and Remove share the rest, all a
+     little smaller (owner, on an iPhone, 2026-12-09: the words touched the button's edges). */
+  .deck-acts .btn { font-size: 11px; }
+  .deck-acts-row > a.btn[target=_blank] { flex: 0 0 auto; width: auto; padding-left: 12px; padding-right: 12px; }
 }
 
 /* /my-events tickets: the decklist's Save at the bottom of every ticket, right above the registered count, so the
