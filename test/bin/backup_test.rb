@@ -7,9 +7,10 @@ require "tmpdir"
 class BackupScriptTest < ActiveSupport::TestCase
   SCRIPT = Rails.root.join("bin/backup").to_s
 
-  def run_backup(dir, keep: nil)
-    env = { "BACKUP_DIR" => dir }
+  def run_backup(dir, keep: nil, storage: nil, keep_storage: nil)
+    env = { "BACKUP_DIR" => dir, "STORAGE_DIR" => storage || File.join(dir, "no-storage-here") }
     env["KEEP"] = keep.to_s if keep
+    env["KEEP_STORAGE"] = keep_storage.to_s if keep_storage
     Open3.capture2e(env, SCRIPT, "--dry-run")
   end
 
@@ -55,6 +56,52 @@ class BackupScriptTest < ActiveSupport::TestCase
       output, status = run_backup(dir)
       assert status.success?, output
       assert_empty Dir.glob(File.join(dir, "*.dump"))
+    end
+  end
+
+  # Owner, 2026-12-09: the server's backups hold the uploaded images too, not only the database.
+  test "the uploaded images are archived beside the dumps, owner-only" do
+    Dir.mktmpdir do |dir|
+      storage = File.join(dir, "volume")
+      FileUtils.mkdir_p(File.join(storage, "ab/cd"))
+      File.write(File.join(storage, "ab/cd/abcd123"), "picture bytes")
+
+      output, status = run_backup(File.join(dir, "backups"), storage: storage)
+
+      assert status.success?, output
+      archives = Dir.glob(File.join(dir, "backups", "*.storage.tar.gz"))
+      assert_equal 1, archives.size, output
+      assert_equal "600", format("%o", File.stat(archives.first).mode & 0o777)
+      listing, = Open3.capture2("tar", "-tzf", archives.first)
+      assert_includes listing.lines.map(&:strip), "./ab/cd/abcd123"
+      assert_empty Dir.glob(File.join(dir, "backups", "*.partial"))
+    end
+  end
+
+  test "image archives keep the KEEP_STORAGE newest, dumps keep their own KEEP" do
+    Dir.mktmpdir do |dir|
+      dumps = seed_dumps(dir, 4)
+      archives = Array.new(5) do |i|
+        path = File.join(dir, "#{(Time.utc(2026, 10, 1) + i.days).strftime('%Y%m%dT%H%M%SZ')}.storage.tar.gz")
+        File.write(path, "fake")
+        path
+      end
+
+      output, status = run_backup(dir, keep: 3, keep_storage: 2)
+
+      assert status.success?, output
+      assert_equal dumps.last(3), Dir.glob(File.join(dir, "*.dump"))
+      assert_equal archives.last(2), Dir.glob(File.join(dir, "*.storage.tar.gz"))
+    end
+  end
+
+  test "without an images folder the backup says so and goes on" do
+    Dir.mktmpdir do |dir|
+      output, status = run_backup(dir)
+
+      assert status.success?, output
+      assert_match(/no images folder/i, output)
+      assert_empty Dir.glob(File.join(dir, "*.storage.tar.gz"))
     end
   end
 
