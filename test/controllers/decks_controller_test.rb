@@ -9,9 +9,14 @@ class DecksControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   setup do
     @previous_agent = ENV.fetch("MOXFIELD_USER_AGENT", nil)
     ENV["MOXFIELD_USER_AGENT"] = "MoxKey; test"
+    @cache = Rails.cache
+    Rails.cache = ActiveSupport::Cache::MemoryStore.new
   end
 
-  teardown { ENV["MOXFIELD_USER_AGENT"] = @previous_agent }
+  teardown do
+    ENV["MOXFIELD_USER_AGENT"] = @previous_agent
+    Rails.cache = @cache
+  end
 
   def sign_in(user = users(:player_one))
     post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
@@ -52,7 +57,10 @@ class DecksControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   test "an eleventh import in a minute is refused" do
     sign_in
     with_memory_rate_limit_store do
-      10.times { |n| post decks_path, params: { deck: { link: "https://moxfield.com/decks/Many#{n}" } } }
+      10.times do |n| # each one ready at once, so the cap of decks waiting never answers first
+        post decks_path, params: { deck: { link: "https://moxfield.com/decks/Many#{n}" } }
+        Deck.find_by!(moxfield_id: "Many#{n}").update!(state: "ready")
+      end
       post decks_path, params: { deck: { link: "https://moxfield.com/decks/Many10" } }
     end
     assert_redirected_to decks_path
@@ -67,6 +75,53 @@ class DecksControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_equal "importing", deck.reload.state
     patch refresh_deck_path(deck)
     assert_match(/\d+/, flash[:alert])
+  end
+
+  # Owner, 2026-12-09: the Moxfield queue serves an event's deck first, then a new deck, then a Refresh.
+  test "a new deck of My decks waits behind decks for events, a Refresh behind both" do
+    sign_in
+    assert_enqueued_with(job: Moxfield::ImportJob, priority: Moxfield::ImportJob::PRIORITIES[:new_deck]) do
+      post decks_path, params: { deck: { link: "https://moxfield.com/decks/Prio_page1" } }
+    end
+    assert_enqueued_with(job: Moxfield::ImportJob, priority: Moxfield::ImportJob::PRIORITIES[:event]) do
+      post decks_path(format: :json), params: { deck: { link: "https://moxfield.com/decks/Prio_box1" } }
+    end
+    assert_enqueued_with(job: Moxfield::ImportJob, priority: Moxfield::ImportJob::PRIORITIES[:refresh]) do
+      patch refresh_deck_path(decks(:four_c_p))
+    end
+    assert_operator Moxfield::ImportJob::PRIORITIES[:event], :<, Moxfield::ImportJob::PRIORITIES[:new_deck]
+    assert_operator Moxfield::ImportJob::PRIORITIES[:new_deck], :<, Moxfield::ImportJob::PRIORITIES[:refresh]
+  end
+
+  test "a player with three decks waiting for Moxfield cannot add a fourth" do
+    3.times { |n| users(:player_one).decks.create!(moxfield_id: "Waiting#{n}", state: "importing") }
+    sign_in
+    assert_no_enqueued_jobs(only: Moxfield::ImportJob) do
+      post decks_path, params: { deck: { link: "https://moxfield.com/decks/Fourth1" } }
+    end
+    assert_equal I18n.t("decks.waiting_full", count: 3), flash[:alert]
+    assert_nil Deck.find_by(moxfield_id: "Fourth1")
+  end
+
+  test "three refused refreshes in ten minutes block adds and refreshes for fifteen minutes" do
+    sign_in
+    deck = decks(:four_c_p)
+    patch refresh_deck_path(deck)
+    3.times { patch refresh_deck_path(deck) }
+    assert_equal 1, AuditEvent.where(action: "moxfield_blocked").count
+    blocked = Moxfield::Guard.blocked_message(Moxfield::Guard.blocked_until(users(:player_one)))
+    assert_equal blocked, flash[:alert]
+
+    assert_no_enqueued_jobs(only: Moxfield::ImportJob) do
+      post decks_path, params: { deck: { link: "https://moxfield.com/decks/Blocked1" } }
+    end
+    assert_equal blocked, flash[:alert]
+    assert_nil Deck.find_by(moxfield_id: "Blocked1")
+
+    travel 16.minutes
+    assert_enqueued_with(job: Moxfield::ImportJob) do
+      post decks_path, params: { deck: { link: "https://moxfield.com/decks/Blocked1" } }
+    end
   end
 
   test "destroy removes only the viewer's deck" do

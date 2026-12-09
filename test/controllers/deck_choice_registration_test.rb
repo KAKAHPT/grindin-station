@@ -149,12 +149,19 @@ class DeckChoiceRegistrationTest < ActionDispatch::IntegrationTest # rubocop:dis
     assert_equal "Other", entry.deck_snapshot["name"]
   end
 
-  test "an eleventh new link in a minute is refused" do
-    Deck::IMPORTS_PER_MINUTE.times { |n| @user.decks.create!(moxfield_id: "Busy#{n}", state: "importing") }
+  test "a new link while three decks wait for Moxfield is refused" do
+    Deck::MAX_WAITING.times { |n| @user.decks.create!(moxfield_id: "Busy#{n}", state: "importing") }
     sign_in
     assert_no_enqueued_jobs(only: Moxfield::ImportJob) { register(decklist: "https://moxfield.com/decks/OneMore1") }
-    assert_equal I18n.t("decks.too_many"), flash[:alert]
+    assert_equal I18n.t("decks.waiting_full", count: 3), flash[:alert]
     assert_nil entry
+  end
+
+  test "a deck pasted at registration goes first in the Moxfield queue" do
+    sign_in
+    assert_enqueued_with(job: Moxfield::ImportJob, priority: Moxfield::ImportJob::PRIORITIES[:event]) do
+      register(decklist: "https://moxfield.com/decks/Fresh999")
+    end
   end
 
   test "while Moxfield is down a new link registers without a copy" do

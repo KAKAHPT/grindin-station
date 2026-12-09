@@ -77,7 +77,8 @@ module Organizer
 
     test "staff changing a player's link imports the new one" do
       sign_in users(:organizer_user)
-      assert_enqueued_with(job: Moxfield::ImportJob, args: [@entry]) do
+      assert_enqueued_with(job: Moxfield::ImportJob, args: [@entry],
+                           priority: Moxfield::ImportJob::PRIORITIES[:event]) do
         patch organizer_tournament_event_participant_path(@tournament, @entry),
               params: { event_participant: { decklist: "https://moxfield.com/decks/Changed9" } }
       end
