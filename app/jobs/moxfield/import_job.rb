@@ -6,6 +6,12 @@ module Moxfield
   # day with many players queues up instead of breaking Moxfield's one-request-a-second rule.
   class ImportJob < ApplicationJob
     queue_as :moxfield
+
+    # Queue order (owner, 2026-12-09): a deck for an event first (a registration box, staff), then a new deck of My
+    # decks, then a Refresh. Solid Queue takes the lowest number first, also among jobs waiting for the one slot.
+    PRIORITIES = { event: 0, new_deck: 10, refresh: 20 }.freeze
+
+    def self.enqueue(target, kind) = set(priority: PRIORITIES.fetch(kind)).perform_later(target)
     limits_concurrency to: 1, key: ->(*) { "moxfield" }, duration: 5.minutes
 
     retry_on Unavailable, attempts: 4, wait: :polynomially_longer do |job, _error|

@@ -3039,6 +3039,8 @@ es:
     only_moxfield: "Solo se pueden añadir enlaces de mazos de Moxfield."
     too_many: "Demasiadas importaciones en un minuto. Vuelve a intentarlo en un momento."
     refresh_wait: "Podrás actualizar este mazo de nuevo en %{seconds} s."
+    waiting_full: "Ya tienes %{count} mazos esperando a Moxfield. Vuelve a intentarlo cuando estén listos."
+    blocked: "Demasiados intentos. Podrás volver a añadir o actualizar mazos a las %{time}."
     added: "Mazo añadido. Estará listo en unos segundos."
     refreshing: "Actualizando desde Moxfield…"
     removed: "Mazo quitado."

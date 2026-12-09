@@ -274,7 +274,7 @@ module Organizer
     def import_staff_deck(participant)
       return unless Moxfield.enabled? && participant.saved_change_to_decklist? && participant.moxfield_id
 
-      Moxfield::ImportJob.perform_later(participant)
+      Moxfield::ImportJob.enqueue(participant, :event)
     end
 
     def update_params

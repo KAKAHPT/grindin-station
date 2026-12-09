@@ -12,6 +12,8 @@ class Deck < ApplicationRecord
   STUCK_AFTER = 10.minutes
   # New imports a player may start in a minute (My decks and registration boxes alike).
   IMPORTS_PER_MINUTE = 10
+  # Decks a player may have waiting for Moxfield at once, so nobody fills the site's one queue (owner, 2026-12-09).
+  MAX_WAITING = 3
 
   belongs_to :user
 
@@ -22,19 +24,26 @@ class Deck < ApplicationRecord
   scope :ready, -> { where(state: "ready") }
 
   # The player's deck for this link, created (and imported) when new or failed before; nil for any other site's link.
-  def self.add(user, link)
+  def self.add(user, link, priority: :new_deck)
     public_id = Moxfield.public_id(link) or return nil
     deck = user.decks.find_or_initialize_by(moxfield_id: public_id)
     return deck if deck.persisted? && !deck.failed?
 
     deck.update!(state: "importing", failure: nil, updated_at: Time.current)
-    Moxfield::ImportJob.perform_later(deck)
+    Moxfield::ImportJob.enqueue(deck, priority)
     deck
   end
 
-  # Whether the player started too many imports in the last minute (the queue is one for the whole site).
+  # Whether adding this link starts an import (a new deck, or one that failed or got stuck), as add decides.
+  def self.new_import?(user, link)
+    public_id = Moxfield.public_id(link) or return false
+    deck = user.decks.find_by(moxfield_id: public_id)
+    deck.nil? || deck.failed?
+  end
+
+  # Whether the player already has MAX_WAITING decks waiting for Moxfield (a stuck import no longer counts).
   def self.busy?(user)
-    user.decks.where(state: "importing", updated_at: 1.minute.ago..).count >= IMPORTS_PER_MINUTE
+    user.decks.where(state: "importing", updated_at: STUCK_AFTER.ago..).count >= MAX_WAITING
   end
 
   def stuck? = state == "importing" && updated_at.present? && updated_at < STUCK_AFTER.ago
@@ -54,7 +63,7 @@ class Deck < ApplicationRecord
     return false unless refreshable?
 
     update!(state: "importing", failure: nil, refreshed_at: Time.current)
-    Moxfield::ImportJob.perform_later(self)
+    Moxfield::ImportJob.enqueue(self, :refresh)
     true
   end
 
