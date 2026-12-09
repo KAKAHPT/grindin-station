@@ -25,14 +25,32 @@
       <p class="deck-upd"><%= deck_updated(deck.imported_at) %><span data-deck-count><%= t("decks.cards", count: data["card_count"].to_i) %></span></p>
     <% end %>
     <% unless deck.importing? %>
+      <%# Owner, 2026-12-09: View cards beside Refresh, Open on Moxfield and Remove on the row under them. View cards
+          is for computers only (hidden on phones by the CSS). %>
       <div class="deck-acts">
-        <%= button_to (deck.failed? ? t("decks.try_again") : t("decks.refresh")), refresh_deck_path(deck), method: :patch,
-                      class: button_classes(:secondary, nil, size: :sm), form: { data: { turbo: true } } %>
+        <div class="deck-acts-row">
+          <% if deck.ready? %>
+            <%= link_to cards_deck_path(deck), class: button_classes(:secondary, "deck-view-btn", size: :sm),
+                        data: { turbo_frame: "deck_cards", deck_cards_open: deck.id, action: "deck-cards#toggle",
+                                label_view: t("decks.cards_view.view"), label_hide: t("decks.cards_view.hide") } do %>
+              <svg aria-hidden="true" class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+              <span data-deck-cards-label><%= t("decks.cards_view.view") %></span>
+            <% end %>
+          <% end %>
+          <%= button_to (deck.failed? ? t("decks.try_again") : t("decks.refresh")), refresh_deck_path(deck), method: :patch,
+                        class: button_classes(:secondary, nil, size: :sm), form: { data: { turbo: true } } %>
+          <% unless deck.ready? %>
+            <%= button_to t("decks.remove"), deck_path(deck), method: :delete, class: button_classes(:danger, nil, size: :sm),
+                          form: { data: { turbo_confirm: t("decks.remove_confirm") } } %>
+          <% end %>
+        </div>
         <% if deck.ready? %>
-          <%= link_to t("decks.open"), "https://moxfield.com/decks/#{deck.moxfield_id}", target: "_blank", rel: "noopener", class: button_classes(:secondary, nil, size: :sm) %>
+          <div class="deck-acts-row">
+            <%= link_to t("decks.open"), "https://moxfield.com/decks/#{deck.moxfield_id}", target: "_blank", rel: "noopener", class: button_classes(:secondary, nil, size: :sm) %>
+            <%= button_to t("decks.remove"), deck_path(deck), method: :delete, class: button_classes(:danger, nil, size: :sm),
+                          form: { data: { turbo_confirm: t("decks.remove_confirm") } } %>
+          </div>
         <% end %>
-        <%= button_to t("decks.remove"), deck_path(deck), method: :delete, class: button_classes(:danger, nil, size: :sm),
-                      form: { data: { turbo_confirm: t("decks.remove_confirm") } } %>
       </div>
     <% end %>
   </div>

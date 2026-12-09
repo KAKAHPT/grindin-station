@@ -14,6 +14,8 @@ module Moxfield
     # An answer that is not the deck shape we know (Moxfield changed it, a proxy page): unavailable, never a crash.
     SHAPE_ERRORS = [TypeError, NoMethodError, KeyError].freeze
     SCRYFALL_ID = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
+    # One mana symbol of a cost ({2}, {U}, {W/U}, {U/P}, {X}…): anything else in the text is dropped.
+    MANA_SYMBOL = %r{\{[0-9A-Z/]{1,5}\}}
 
     def self.fetch(public_id, before_send: nil) = new.fetch(public_id, before_send: before_send)
 
@@ -72,10 +74,24 @@ module Moxfield
     def rows(entries)
       rows =
         entries.map do |entry|
-          { "name" => entry.dig("card", "name").to_s, "quantity" => entry["quantity"].to_i,
-            "group" => group(entry.dig("card", "type_line")) }
+          card = entry["card"]
+          { "name" => card["name"].to_s, "quantity" => entry["quantity"].to_i, "group" => group(card["type_line"]),
+            "scryfall_id" => scryfall_id(entry), "cmc" => mana_value(card["cmc"]), "mana_cost" => mana_cost(card) }
         end
       rows.sort_by { |row| row["name"] }
+    end
+
+    # My decks' card views (2026-12-09): a whole number when it is one, nil when Moxfield sends no number.
+    def mana_value(cmc)
+      return nil unless cmc.is_a?(Numeric)
+
+      (cmc % 1).zero? ? cmc.to_i : cmc.to_f
+    end
+
+    # The cost as mana symbols only; a two-faced card has it on its faces, and the front face's is the one played.
+    def mana_cost(card)
+      cost = card["mana_cost"].presence || Array(card["card_faces"]).first.to_h["mana_cost"]
+      cost.to_s.scan(MANA_SYMBOL).join
     end
 
     def group(type_line)

@@ -2996,6 +2996,23 @@ en:
     no_cut: "None"
   decks:
     title: "My decks"
+    cards_view:
+      view: "View cards"
+      hide: "Hide cards"
+      close: "Close"
+      views: "Card views"
+      stacks: "Stacks"
+      mana_value: "Mana value"
+      grid: "Grid"
+      list: "List"
+      cards_html:
+        one: "<b>%{count}</b> card"
+        other: "<b>%{count}</b> cards"
+      lands_html:
+        one: "<b>%{count}</b> land"
+        other: "<b>%{count}</b> lands"
+      average_html: "Average mana value <b>%{value}</b>"
+      refresh_note: "This deck came over before pictures and mana costs were kept. Press Refresh to see them."
     lead: "Your Moxfield decks, ready to pick when you register for an event."
     add_placeholder: "Paste a Moxfield deck link"
     add: "Add deck"
