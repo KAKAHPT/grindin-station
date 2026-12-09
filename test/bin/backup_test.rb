@@ -81,11 +81,12 @@ class BackupScriptTest < ActiveSupport::TestCase
   test "image archives keep the KEEP_STORAGE newest, dumps keep their own KEEP" do
     Dir.mktmpdir do |dir|
       dumps = seed_dumps(dir, 4)
-      archives = Array.new(5) do |i|
-        path = File.join(dir, "#{(Time.utc(2026, 10, 1) + i.days).strftime('%Y%m%dT%H%M%SZ')}.storage.tar.gz")
-        File.write(path, "fake")
-        path
-      end
+      archives =
+        Array.new(5) do |i|
+          path = File.join(dir, "#{(Time.utc(2026, 10, 1) + i.days).strftime('%Y%m%dT%H%M%SZ')}.storage.tar.gz")
+          File.write(path, "fake")
+          path
+        end
 
       output, status = run_backup(dir, keep: 3, keep_storage: 2)
 
