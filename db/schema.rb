@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -133,6 +133,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
     t.index ["created_at"], name: "index_csp_reports_on_created_at"
   end
 
+  create_table "decks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "moxfield_id", null: false
+    t.string "name"
+    t.string "state", default: "importing", null: false
+    t.string "failure"
+    t.jsonb "data", default: {}, null: false
+    t.datetime "imported_at"
+    t.datetime "refreshed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "moxfield_id"], name: "index_decks_on_user_id_and_moxfield_id", unique: true
+    t.index ["user_id"], name: "index_decks_on_user_id"
+  end
+
   create_table "elo_ratings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "player_id", null: false
     t.integer "season"
@@ -216,6 +231,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
     t.string "waitlist_invite"
     t.integer "fixed_table"
     t.string "commander", limit: 120
+    t.jsonb "deck_snapshot"
+    t.datetime "deck_snapshot_at"
+    t.uuid "deck_id"
+    t.index ["deck_id"], name: "index_event_participants_on_deck_id"
     t.index ["event_id", "fixed_table"], name: "index_event_participants_on_event_id_and_fixed_table", unique: true, where: "(fixed_table IS NOT NULL)"
     t.index ["event_id", "player_id"], name: "index_event_participants_on_event_id_and_player_id", unique: true, where: "(player_id IS NOT NULL)"
     t.index ["event_id"], name: "index_event_participants_on_event_id"
@@ -300,6 +319,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
     t.boolean "judge_center_enabled", default: true, null: false
     t.boolean "live_counter_enabled", default: true, null: false
     t.boolean "pods_of_three", default: false, null: false
+    t.string "decklist_rule", default: "player", null: false
     t.index ["circuit_id"], name: "index_events_on_circuit_id"
     t.index ["event_organizer_id"], name: "index_events_on_event_organizer_id"
     t.index ["featured"], name: "index_events_on_featured"
@@ -674,6 +694,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
     t.datetime "judge_verified_at"
     t.boolean "judge_public", default: false, null: false
     t.boolean "judge_available", default: true, null: false
+    t.boolean "share_decklists", default: true, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["handle"], name: "index_users_on_handle", unique: true
     t.index ["organizes_as_id"], name: "index_users_on_organizes_as_id"
@@ -705,6 +726,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   add_foreign_key "circuit_standings", "circuits"
   add_foreign_key "circuit_standings", "players"
   add_foreign_key "circuits", "event_organizers"
+  add_foreign_key "decks", "users", on_delete: :cascade
   add_foreign_key "elo_ratings", "players", on_delete: :cascade
   add_foreign_key "event_invitations", "events"
   add_foreign_key "event_invitations", "users"
@@ -712,6 +734,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   add_foreign_key "event_messages", "events"
   add_foreign_key "event_messages", "users"
   add_foreign_key "event_organizers", "users"
+  add_foreign_key "event_participants", "decks", on_delete: :nullify
   add_foreign_key "event_participants", "events"
   add_foreign_key "event_participants", "players"
   add_foreign_key "event_staff", "events"

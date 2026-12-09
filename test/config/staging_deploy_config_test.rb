@@ -9,6 +9,7 @@ require "yaml"
 class StagingDeployConfigTest < ActiveSupport::TestCase
   STAGING_SECRETS = %w[
     SECRET_KEY_BASE STAGING_PASSWORD PRIMARY_DATABASE_URL CACHE_DATABASE_URL QUEUE_DATABASE_URL CABLE_DATABASE_URL
+    MOXFIELD_USER_AGENT
   ].freeze
 
   def config

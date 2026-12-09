@@ -13,5 +13,6 @@
 <%# The latest game first; a long path scrolls inside its own box, the numbers staying above (owner, 2026-12-05). %>
 <%= render "play/standings/path", player: player, steps: steps.reverse, tiles: tiles, scroll: true,
            head: local_assigns.fetch(:head, true),
+           deck: (player if local_assigns.fetch(:head, true) && player.decklist_public?),
            link_data: local_assigns[:link_data],
            path_url: ->(participant) { league_standing_player_path(league, participant, locale: params[:locale]) } %>

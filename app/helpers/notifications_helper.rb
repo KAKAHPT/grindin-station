@@ -7,7 +7,7 @@ module NotificationsHelper
   # Each kind's group, shown as a coloured symbol before the notice (owner, 2026-12-05).
   NOTIFICATION_GROUPS = {
     "round" => %w[round_published league_table_full],
-    "ticket" => %w[registered waitlist_promoted],
+    "ticket" => %w[registered waitlist_promoted decklist_public],
     "wait" => %w[waitlisted waitlist_invited],
     "judge" => %w[judge_call result_contested],
     "result" => %w[league_result_reported league_confirm_result league_correction_requested league_correction_done
@@ -62,11 +62,13 @@ module NotificationsHelper
 
   private
 
-  # What the texts may name: the event, the user or team behind the subject, and the round that was published.
+  # What the texts may name: the event, the user or team behind the subject, and the round that was published; the
+  # deploy-day decklist notice (Decklists::Rollout) also asks a registration with a link but no copy to confirm.
   def notification_words(subject, event)
     { event: event&.name, name: subject.try(:user).try(:display_name), team: subject.try(:team).try(:name),
       round: (subject.display_name if subject.is_a?(Round)), circuit: subject.try(:circuit).try(:name),
-      position: subject.try(:waitlist_position), message: (subject.body if subject.is_a?(EventMessage)) }
+      position: subject.try(:waitlist_position), message: (subject.body if subject.is_a?(EventMessage)),
+      confirm: (subject.try(:deck_unconfirmed?) ? " #{t('notifications.decklist_confirm')}" : "") }
   end
 
   # Judge call → the staff's Judge Center; contested result or published round → the player's table; mention → the
@@ -76,6 +78,7 @@ module NotificationsHelper
     locale = params[:locale]
     case notification.kind
     when "mentioned" then mention_path(locale)
+    when "decklist_public" then account_path(locale: locale, anchor: "decklists")
     when /\Ateam_/ then account_path(locale: locale, anchor: "team")
     when /\Aleague_/ then league_notification_path(notification.kind, event, locale)
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)

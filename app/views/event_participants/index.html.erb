@@ -21,8 +21,9 @@
 <%# From the first round on (owner, 2026-12-05, as in the leagues): a name opens that player's path (rounds, seats,
     opponents, the round being played) in a dialog. %>
 <% path_dialog = (@tournament.swiss? || @tournament.single_elimination? || @tournament.finished?) && !@standings_in_modal %>
-<%# Final standings with "show decklists" on: an icon beside the name opens the link the player gave. %>
-<% decklists = path_dialog && @tournament.finished? && @tournament.show_decklists %>
+<%# Final standings: an icon beside the name opens the link the player gave, when their list is public
+    (EventParticipant#decklist_public?: the player's choice, or the organizer's for events before 2026-12-09). %>
+<% decklists = path_dialog && @tournament.finished? %>
 <%# A picture slot before every name as soon as one listed player has a picture, so the names stay aligned; a player
     without a picture shows their initial there (owner, 2026-12-06: an empty slot left a hole before the name). %>
 <% avatars = @standings.any? { |participant| participant.player.user&.avatar&.attached? } %>

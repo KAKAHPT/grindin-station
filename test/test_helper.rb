@@ -22,6 +22,7 @@ require_relative "support/feed_tournament"
 require_relative "support/rate_limit_store"
 require_relative "support/circuit_event_helper"
 require_relative "support/seen_colour"
+require_relative "support/env_helper"
 
 # Allow WebMock to work with Selenium for system tests
 WebMock.disable_net_connect!(allow_localhost: true)
@@ -42,6 +43,8 @@ module ActiveSupport
     parallelize_teardown do |_worker|
       SimpleCov.result
     end
+
+    include EnvHelper
 
     # Setup all fixtures in test/fixtures/*.yml
     fixtures :all

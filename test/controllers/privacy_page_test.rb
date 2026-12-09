@@ -24,6 +24,13 @@ class PrivacyPageTest < ActionDispatch::IntegrationTest
     assert_includes response.body, I18n.t("privacy.judges")
   end
 
+  test "says what is read from Moxfield and when a registered list goes public" do
+    get privacy_path
+    assert_match I18n.t("privacy.data.decks_title"), response.body
+    assert_match "unless you set your decklists to private", response.body
+    assert_match "Moxfield, from which our server reads the public decks", response.body
+  end
+
   test "is translated" do
     get privacy_path(locale: "pt")
     assert_select "h1", text: "Privacidade"

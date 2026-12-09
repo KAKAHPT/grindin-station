@@ -240,6 +240,7 @@ module Organizer
     test "Settings has a Standings group whose three display options save" do
       tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                            state: :registration_open)
+      tournament.update_columns(decklist_rule: "organizer") # rubocop:disable Rails/SkipsModelValidations
 
       get edit_organizer_tournament_path(tournament)
       assert_select "h2.form-section", text: "Standings"

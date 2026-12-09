@@ -1,10 +1,15 @@
 <%# The league entry's decklist (a Moxfield link) and Commander / Partner, optional; the same fields as a
-    tournament entry. Locals: form (builder for event_participant), participant (EventParticipant). %>
+    tournament entry (decks/picker when the Moxfield import is on). Locals: form (builder for event_participant),
+    participant (EventParticipant), league. %>
 <div class="grid gap-2" data-league-deck>
-  <label class="field">
-    <%= t("leagues.registration.deck_title") %>
-    <%= form.text_field :decklist, id: nil, class: "field-input", placeholder: t("play.events.decklist_placeholder") %>
-  </label>
-  <%= render "shared/commander_fields", participant: participant %>
+  <% if Moxfield.enabled? && authenticated? %>
+    <%= render "decks/picker", form: form, participant: participant, event: league %>
+  <% else %>
+    <label class="field">
+      <%= t("leagues.registration.deck_title") %>
+      <%= form.text_field :decklist, id: nil, class: "field-input", placeholder: t("play.events.decklist_placeholder") %>
+    </label>
+    <%= render "shared/commander_fields", participant: participant %>
+  <% end %>
   <p class="text-[11.5px] text-muted"><%= t("leagues.registration.deck_help") %></p>
 </div>

@@ -5,6 +5,8 @@
 # The decklist (a Moxfield link) and the commanders are optional at sign-up and can be changed until the league
 # ends (2026-12-08); they do not go to the profile.
 class LeagueRegistrationsController < ApplicationController
+  include DeckChoice
+
   include PublicEvent
 
   before_action :load_league
@@ -24,10 +26,13 @@ class LeagueRegistrationsController < ApplicationController
     return redirect_to(back, alert: t("leagues.registration.accept_terms")) unless params[:accepted_terms] == "1"
 
     deck = deck_entry
+    refusal = apply_deck_choice(deck, link: deck.decklist)
+    return redirect_to(back, alert: refusal) if refusal
     return redirect_to(back, alert: deck_errors(deck)) unless deck_valid?(deck)
 
     participant = Registrations::Enroll.call(event: @league, player: current_user.player, decklist: deck.decklist,
                                              commander: deck.commander)
+    copy_deck_to(participant, from: deck)
     redirect_to back, bell_notice: registered_notice(participant)
   end
 
@@ -36,8 +41,12 @@ class LeagueRegistrationsController < ApplicationController
     return redirect_to(back, alert: t("flash.alert.not_registered")) if participant.nil? || participant.dropped?
     return redirect_to(back, alert: t("leagues.registration.deck_closed")) if @league.finished?
 
+    participant.assign_attributes(deck_params)
+    refusal = apply_deck_choice(participant, link: participant.decklist)
+    return redirect_to(back, alert: refusal) if refusal
+
     saved = t("flash.bell.decklist_saved", event: @league.name)
-    return redirect_to(back, flash: { bell_notice: saved }) if participant.update(deck_params)
+    return redirect_to(back, flash: { bell_notice: saved }) if participant.save
 
     redirect_to back, alert: participant.errors.map(&:message).uniq.to_sentence
   end

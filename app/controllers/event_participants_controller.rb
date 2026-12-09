@@ -2,6 +2,7 @@
 
 class EventParticipantsController < ApplicationController # rubocop:disable Metrics/ClassLength -- the player's own entry
   include PublicEvent
+  include DeckChoice
 
   rate_limit to: 30, within: 10.minutes, only: :create, by: -> { current_user.id },
              with: -> { redirect_to tournament_path(params[:tournament_id]), alert: t("flash.alert.try_again_later") }
@@ -44,8 +45,10 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     event = load_event
     return redirect_to(event, alert: t("flash.alert.no_player")) if current_user.player.nil?
 
-    @event_participant = EventParticipant.new(event_participant_params.merge(event: event, player: current_user.player))
-    return redirect_to(event, alert: registration_errors) unless entry_complete?
+    @event_participant = new_entry(event)
+    refusal = apply_deck_choice(@event_participant, link: @event_participant.decklist) ||
+              (registration_errors unless entry_complete?)
+    return redirect_to(event, alert: refusal) if refusal
 
     enroll(event)
   end
@@ -57,6 +60,10 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     @event_participant = load_participant(@event)
     return not_registered if @event_participant.nil?
     return redirect_to(@event, alert: t("flash.alert.decklist_required")) if decklist_missing?
+
+    @event_participant.assign_attributes(event_participant_params)
+    refusal = apply_deck_choice(@event_participant, link: @event_participant.decklist)
+    return redirect_to(back_to(@event), alert: refusal) if refusal
 
     save_entry
   end
@@ -141,7 +148,10 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     redirect_to @event, alert: t("flash.alert.decklist_locked")
   end
 
-  def decklist_missing? = @event.decklist_required && event_participant_params[:decklist].blank?
+  def decklist_missing?
+    @event.decklist_required && event_participant_params[:decklist].blank? && params.dig(:event_participant,
+                                                                                         :deck_id).blank?
+  end
 
   # A second click on "cancel", or a page left open after canceling: there is no registration to act on.
   def not_registered
@@ -158,8 +168,9 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
 
   def enroll(event)
     # Told in the notifications (bell) by Registrations::Enroll, not in a banner over the event page.
-    Registrations::Enroll.call(event: event, player: current_user.player, decklist: @event_participant.decklist,
-                               commander: @event_participant.commander)
+    entry = Registrations::Enroll.call(event: event, player: current_user.player, decklist: @event_participant.decklist,
+                                       commander: @event_participant.commander)
+    copy_deck_to(entry, from: @event_participant)
     redirect_to event
   rescue ActiveRecord::RecordInvalid => e
     @event_participant.errors.merge!(e.record.errors)
@@ -169,7 +180,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
   def entry_complete? = terms_accepted? && decklist_given? && commander_known?
 
   def save_entry
-    saved = @event_participant.update(event_participant_params)
+    saved = @event_participant.save
     # Told for a few seconds under the bell, not in a banner over the page (owner, 2026-12-08).
     notice = t("flash.bell.decklist_saved", event: @event.name)
     return redirect_to(back_to(@event), flash: { bell_notice: notice }) if saved
@@ -182,12 +193,17 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     @event_participant.errors.map(&:message).uniq.to_sentence
   end
 
+  def new_entry(event) = EventParticipant.new(event_participant_params.merge(event: event, player: current_user.player))
+
+  # deck_id is accepted here so a form sending only the picked deck is valid, and stripped: DeckChoice reads it
+  # from the player's own decks, it is never assigned from the request.
   def event_participant_params
     params.expect(event_participant: [
                     :accepted_terms,
                     :decklist,
+                    :deck_id,
                     { commanders: [] }
-                  ])
+                  ]).except(:deck_id)
   end
 
   def load_event

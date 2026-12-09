@@ -49,14 +49,17 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     end
   end
 
-  test "the × is a small light round button and opening the dialog does not ring it" do
+  # Owner, 2026-12-09: the small grey × could hardly be seen; now a white Close button with dark text and a ×, like the
+  # staff's decklist window.
+  test "Close is a white button with dark text and opening the dialog does not ring it" do
     visit play_standings_path(@tournament.slug)
     click_link @winner.name
 
     within "dialog[data-player-path-dialog][open]" do
-      close = find("button[data-path-close]")
-      assert_operator close.evaluate_script("this.getBoundingClientRect().width"), :<=, 28
-      assert_includes close[:class], "bg-white/15"
+      close = find("button[data-path-close]", text: I18n.t("common.close"))
+      assert_selector "button[data-path-close] svg"
+      colours = close.evaluate_script("[getComputedStyle(this).backgroundColor, getComputedStyle(this).color]")
+      assert_equal ["rgb(240, 242, 245)", "rgb(17, 19, 22)"], colours
     end
     # The dialog takes the focus itself, so the × shows no focus ring.
     assert_equal "DIALOG", page.evaluate_script("document.activeElement.tagName")
@@ -129,7 +132,7 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     # The body is pinned where the reader was (iPhones scroll the page behind otherwise).
     pinned = page.evaluate_script("[getComputedStyle(document.body).position, document.body.style.top]")
     assert_equal ["fixed", "-300px"], pinned
-    # A finger a little outside the small round × still hits it.
+    # A finger a little outside Close still hits it.
     hit = page.evaluate_script(<<~JS)
       (() => {
         const r = document.querySelector("[data-path-close]").getBoundingClientRect();
@@ -137,7 +140,7 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
         return !!el?.closest("[data-path-close]");
       })()
     JS
-    assert hit, "the × takes a tap just outside its circle"
+    assert hit, "Close takes a tap just outside it"
 
     find("button[data-path-close]").click
     assert_no_selector "dialog[data-player-path-dialog][open]"

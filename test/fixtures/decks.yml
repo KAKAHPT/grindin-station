@@ -1,0 +1,7 @@
+four_c_p:
+  user: player_one
+  moxfield_id: jrEYWVwmNkmcu1ykoAIHBg
+  name: 4CP
+  state: ready
+  data: {"moxfield_id": "jrEYWVwmNkmcu1ykoAIHBg", "name": "4CP", "url": "https://moxfield.com/decks/jrEYWVwmNkmcu1ykoAIHBg", "commanders": ["Kraum, Ludevic's Opus", "Tymna the Weaver"], "commander_scryfall_ids": ["20e13fc2-c4dd-4875-be32-e04d954e658d", "cec4983f-c2ec-4bf5-9f14-e75f0a2788a6"], "color_identity": "WUBR", "card_count": 100, "cards": [{"name": "Dark Ritual", "quantity": 1, "group": "Instant"}, {"name": "Thassa's Oracle", "quantity": 1, "group": "Creature"}, {"name": "Underground Sea", "quantity": 1, "group": "Land"}], "sideboard": [], "moxfield_updated_at": "2026-08-14T16:00:40.227Z"}
+  imported_at: <%= 2.days.ago %>

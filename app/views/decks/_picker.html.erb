@@ -1,0 +1,53 @@
+<%# The deck box of a registration form (tournament, league, the You card, a /my-events ticket). With the Moxfield
+    import on: one of My decks OR a pasted link (Import puts it in My decks), the preview, what the list is used for
+    and the confirm sentence. Off: the plain Moxfield link and Commander / Partner, as before.
+    Locals: form (builder for event_participant), participant (EventParticipant, may be new), event;
+    optional compact (true on the /my-events ticket: no notes). %>
+<% compact = local_assigns.fetch(:compact, false) %>
+<% if Moxfield.enabled? && authenticated? %>
+  <% decks = current_user.decks.ready.order(:name).to_a %>
+  <% frame = "deck_preview_#{participant.id || SecureRandom.hex(4)}" %>
+  <div class="deck-box" data-deck-pick data-controller="deck-picker"
+       data-deck-picker-preview-url-value="<%= preview_deck_path('ID') %>"
+       data-deck-picker-import-url-value="<%= decks_path %>"
+       data-deck-picker-failed-value="<%= t('decks.failure.unavailable') %>"
+       data-deck-picker-too-many-value="<%= t('decks.too_many') %>">
+    <span class="deck-box-label"><%= t("decks.picker.label") %></span>
+    <div class="deck-pick">
+      <%= select_tag "event_participant[deck_id]",
+                     options_for_select([[t("decks.picker.choose"), ""]] + decks.map { |deck| [deck_label(deck), deck.id] },
+                                        participant.deck_id),
+                     id: nil, class: "field-input", aria: { label: t("decks.picker.choose") },
+                     data: { deck_picker_target: "select", action: "deck-picker#pick" } %>
+      <span class="deck-or"><%= t("decks.picker.or") %></span>
+      <span class="deck-paste">
+        <%= form.text_field :decklist, id: nil, class: "field-input min-w-0", placeholder: t("decks.picker.paste"),
+                                       aria: { label: t("decks.picker.paste") }, data: { deck_picker_target: "link" } %>
+        <button type="button" class="<%= button_classes(:secondary, nil, size: :sm) %>" data-action="deck-picker#import"><%= t("decks.picker.import") %></button>
+      </span>
+    </div>
+    <p class="deck-err" hidden data-deck-picker-target="error"></p>
+    <turbo-frame id="<%= frame %>" data-deck-picker-target="frame"
+                 <% if participant.deck_id && decks.any? { |deck| deck.id == participant.deck_id } %>src="<%= preview_deck_path(participant.deck_id) %>"<% end %>>
+      <% if participant.deck_snapshot.present? %><%= render "decks/copy", participant: participant %><% end %>
+    </turbo-frame>
+    <% unless compact %>
+      <div class="deck-notes" data-deck-note>
+        <p><%= t("decks.note.judges") %></p>
+        <% if current_user.share_decklists? %>
+          <p><%= t("decks.note.public") %></p>
+        <% else %>
+          <p><%= t("decks.note.private_html", account: link_to(t("decks.note.account"), account_path)) %></p>
+        <% end %>
+      </div>
+      <p class="deck-confirm" data-deck-confirm><%= t("decks.confirm") %></p>
+    <% end %>
+  </div>
+<% else %>
+  <label class="field">
+    <%= t("play.events.your_decklist") %>
+    <%= form.text_field :decklist, id: nil, class: "field-input",
+                                   placeholder: t(event.decklist_required ? "play.events.decklist_placeholder_required" : "play.events.decklist_placeholder") %>
+  </label>
+  <%= render "shared/commander_fields", participant: participant %>
+<% end %>

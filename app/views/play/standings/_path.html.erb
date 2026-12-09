@@ -5,7 +5,8 @@
     Locals: player (EventParticipant), steps (PlayPlayerPath), tiles [[value, label]], path_url (->(participant) the
     path of another player of the same event), link_data (optional data for those links, e.g. a frame to open in),
     scroll (a league: the games scroll inside a box of fixed height), head (false: no picture and name block, when
-    the page already shows who it is, as My round does). %>
+    the page already shows who it is, as My round does), deck (the participant whose registered list is public
+    after the event, Moxfield decks 2026-12-09: adds the Games · Deck switch). %>
 <div data-player-path="<%= player.id %>">
   <%# Head in the profile's style: picture (or initials), name and the profile link on a dark block. %>
   <% user = player.player.user %>
@@ -39,7 +40,24 @@
       </div>
     <% end %>
   </dl>
-  <div class="px-[18px] pb-4">
+  <% deck = local_assigns[:deck] %>
+  <% if deck %>
+    <% switch = "path_sw_#{player.id}" %>
+    <input type="radio" name="<%= switch %>" id="<%= switch %>_games" class="path-sw-in sr-only" checked>
+    <input type="radio" name="<%= switch %>" id="<%= switch %>_deck" class="path-sw-in sr-only">
+    <%# Two equal halves with an icon each; a white pill slides under the chosen one (owner, 2026-12-09). %>
+    <div class="path-sw mx-[18px] mt-3" data-path-switch>
+      <label for="<%= switch %>_games" data-path-tab="games">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>
+        <span><%= t("decks.path.games") %></span>
+      </label>
+      <label for="<%= switch %>_deck" data-path-tab="deck">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 6.5v12A2.5 2.5 0 0 0 7.5 21H15"/></svg>
+        <span><%= t("decks.path.deck") %></span>
+      </label>
+    </div>
+  <% end %>
+  <div class="path-games px-[18px] pb-4" data-path-games>
 
   <% if steps.empty? %>
     <p class="mt-4 text-[13px] text-muted"><%= t("play.path.empty") %></p>
@@ -85,4 +103,19 @@
     <% if local_assigns[:scroll] %></div><% end %>
   <% end %>
   </div>
+<% if deck %>
+    <div class="path-deck px-[18px] pb-4 pt-3" data-path-deck>
+      <% if deck.deck_snapshot.present? %>
+        <% arts = commander_art_urls(deck.deck_snapshot) %>
+        <% if arts.any? %>
+          <div class="deck-art <%= 'one' if arts.size < 2 %> mb-3 rounded-lg" aria-hidden="true">
+            <% arts.first(2).each do |url| %><div style="background-image:url(<%= url %>)"></div><% end %>
+          </div>
+        <% end %>
+        <%= render "decks/list", data: deck.deck_snapshot, frozen_at: deck.deck_snapshot_at %>
+      <% elsif (url = deck.decklist_url) %>
+        <%= link_to url, target: "_blank", rel: "noopener nofollow", class: button_classes(:secondary, nil, size: :sm) do %><%= t("decks.current_version") %><% end %>
+      <% end %>
+    </div>
+  <% end %>
 </div>

@@ -1,0 +1,31 @@
+<%# My decks (/decks): add a Moxfield link, the player's decks as cards (live while importing). %>
+<% content_for :title, t("decks.title") %>
+<%= turbo_stream_from current_user, :decks %>
+<div class="col-span-full" data-my-decks>
+  <%= render "shared/list_header", title: t("decks.title"), lead: t("decks.lead") %>
+</div>
+
+<div class="col-span-full deck-page">
+  <% if Moxfield.enabled? %>
+    <%# The events' search field (a short raised grey box), not a full-width card (owner, 2026-12-09). %>
+    <%= form_with url: decks_path, scope: :deck, class: "deck-add", data: { deck_add: true } do |f| %>
+      <label class="deck-add-box">
+        <svg aria-hidden="true" class="size-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+        <%= f.text_field :link, placeholder: t("decks.add_placeholder"), required: true, autocomplete: "off",
+                                aria: { label: t("decks.add_placeholder") } %>
+      </label>
+      <%= f.submit t("decks.add"), class: button_classes(:light, nil, size: :sm) %>
+    <% end %>
+  <% else %>
+    <p class="deck-off" data-decks-off><%= t("decks.off") %></p>
+  <% end %>
+
+  <% if @decks.any? %>
+    <div class="deck-grid" data-deck-grid>
+      <%= render partial: "decks/deck", collection: @decks, as: :deck %>
+    </div>
+    <p class="deck-legend"><%= t("decks.legend_html") %></p>
+  <% else %>
+    <p class="deck-empty" data-decks-empty><%= t("decks.empty") %></p>
+  <% end %>
+</div>

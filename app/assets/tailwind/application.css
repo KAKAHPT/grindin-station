@@ -4960,7 +4960,8 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 }
 
 /* Event "You" card: registered in the soft green of the results, a missing decklist in a soft orange, Drop in red. */
-[data-you] [data-you-state="enrolled"] > span {
+[data-you] [data-you-state="enrolled"] > span,
+[data-you] [data-decklist-submitted] > span {
   background: rgb(74 222 128 / 0.16);
   color: #86efac;
 }
@@ -5620,6 +5621,11 @@ input[data-judge-search]::placeholder { color: #5b636c; opacity: 1; }
 
 .org-soft [data-modal-body] {
   background-color: #3e444c;
+}
+
+/* The staff's decklist window (Judge Center, roster): a darker background (owner, 2026-12-09). */
+.org-soft [data-modal-body]:has([data-deck-list]) {
+  background-color: #24282d;
 }
 
 /* Message players dialog (owner, 2026-12-06: not the old near-black): the lighter organizer greys, a dark title band,
@@ -9470,6 +9476,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 [data-league-deck] .field-input:focus { background: #fff; color: #111315; border-color: #c3c9d0; }
 [data-registration] .field-input::placeholder, [data-league-deck] .field-input::placeholder,
 .card-soft[data-you] .field-input::placeholder { color: #6b737d; }
+/* On a computer an older rule made these hints almost white on the white field (owner, 2026-12-09: "Paste a Moxfield
+   link" could not be read): the You box's grey everywhere, as strong as that rule. */
+.card-soft:is([data-you], [data-registration]) .field-input::placeholder,
+[data-league-deck] .field-input::placeholder { color: #6b737d; opacity: 1; }
 
 /* Organizer dashboard, Up next as dark cards by month (owner's option B2, 2026-12-08): no bars, no coloured edge; the
    banner fades in from the right; the next step a light solid button (white while the event is being played). */
@@ -9790,3 +9800,108 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
     padding: 10px 8px;
   }
 }
+
+/* My decks (2026-12-09): Moxfield deck cards, mana symbols, the update date in green (fresh) or orange (old),
+   plain letters at weight 500, no box (owner). */
+.deck-page { display: grid; gap: 18px; }
+/* The add box is the events' search field: short, raised grey, white text (owner, 2026-12-09). */
+.deck-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.deck-add-box { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; flex: 0 1 420px; min-width: 0;
+                border: 1px solid #5f6771; border-radius: 6px; background: #3f454d; color: #fff;
+                box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3); }
+.deck-add-box input { flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; color: #fff; font-size: 13px; }
+.deck-add-box input:focus { box-shadow: none; outline: none; }
+.deck-add-box input::placeholder { color: #fff; opacity: 0.85; }
+@media (max-width: 639.98px) { .deck-add-box { flex: 1 1 0; } .deck-add-box input { font-size: 16px; } }
+.deck-off, .deck-empty { color: #fff; font-size: 14px; }
+.deck-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.deck-card { background: #393e45; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 40px -26px #000;
+             display: flex; flex-direction: column; }
+.deck-art { height: 118px; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+.deck-art.one { grid-template-columns: 1fr; }
+.deck-art > div { background-size: cover; background-position: center 30%; }
+.deck-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #393e45); }
+.deck-art .deck-art-ph { background: linear-gradient(135deg, #59626d, #3f454d); display: grid; place-items: center;
+                         font: 800 26px Sora, sans-serif; color: #c3c9d0; }
+.deck-body { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; color: #fff; }
+.deck-body h3 { margin: 0; font: 700 16px Sora, sans-serif; }
+.deck-cm { color: #dde1e6; font-size: 13px; }
+.deck-pips { display: flex; gap: 4px; }
+.deck-pip { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 1px 2px rgb(0 0 0 / 0.5); }
+.deck-upd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: auto; padding-top: 6px;
+            font-size: 12px; color: #dde1e6; }
+.deck-fresh, .deck-stale { font: 500 13px Manrope, sans-serif; }
+.deck-fresh { color: #86e8a8; }
+.deck-stale { color: #ffbd7a; }
+.deck-wait-dot { width: 7px; height: 7px; border-radius: 50%; background: #e9c46a; animation: deck-wait 1s infinite alternate; }
+@keyframes deck-wait { to { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .deck-wait-dot { animation: none; } }
+.deck-err { background: rgb(240 120 120 / 0.12); box-shadow: inset 0 0 0 1px rgb(240 120 120 / 0.35); border-radius: 8px;
+            padding: 8px 10px; font-size: 12.5px; color: #ffd6d6; }
+.deck-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+/* A darker card that sits back, "100 cards" white, every button white with black text (owner, 2026-12-09). */
+.deck-upd [data-deck-count] { color: #fff; }
+/* The three buttons on one row, sharing the card's width (owner, 2026-12-09). */
+.deck-acts { flex-wrap: nowrap; gap: 6px; }
+.deck-acts > form, .deck-acts > a { flex: 1 1 auto; min-width: 0; }
+.deck-acts > form .btn { width: 100%; }
+.deck-acts .btn { padding-left: 8px; padding-right: 8px; white-space: nowrap; font-size: 12px; justify-content: center; }
+.deck-acts .btn, .deck-acts .btn:hover, .deck-add .btn-light, .deck-add .btn-light:hover {
+  background: #f0f2f5; color: #111316; border-color: transparent; }
+/* Remove a soft red, Open on Moxfield black with white letters (owner, 2026-12-09). */
+.deck-acts .btn.btn-danger, .deck-acts .btn.btn-danger:hover { background: #f4cfcf; color: #7a1620; }
+.deck-acts a.btn, .deck-acts a.btn:hover { background: #111316; color: #fff; border-color: #3a4047; }
+.deck-legend { color: #dde1e6; font-size: 12.5px; }
+
+/* The deck box on registration forms (Moxfield decks, 2026-12-09). */
+.deck-box { display: grid; gap: 10px; }
+.deck-box-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #fff; }
+.deck-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.deck-paste { display: flex; gap: 8px; min-width: 0; }
+.deck-or { font: 700 11px Sora, sans-serif; color: #c3c9d0; letter-spacing: 0.1em; }
+@media (max-width: 639.98px) {
+  .deck-pick { grid-template-columns: minmax(0, 1fr); }
+  .deck-or { justify-self: center; }
+}
+.deck-prev { background: #3a4047; border-radius: 10px; overflow: hidden; color: #fff; }
+.deck-prev .deck-art { height: 96px; }
+.deck-prev .deck-art::after { background: linear-gradient(180deg, transparent 30%, #3a4047); }
+.deck-counts { font-size: 12.5px; color: #dde1e6; }
+.deck-notes { display: grid; gap: 2px; font-size: 12.5px; color: #fff; }
+.deck-notes a { text-decoration: underline; }
+.deck-confirm { font-size: 12.5px; color: #fff; font-weight: 600; }
+
+/* A frozen deck copy grouped by type (staff dialog, Player path Deck view). */
+.deck-cols { columns: 2 14rem; column-gap: 20px; }
+.deck-cols section { break-inside: avoid; margin-bottom: 12px; }
+.deck-cols h4 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #fff; margin-bottom: 4px; }
+.deck-cols li { font-size: 13px; color: #fff; line-height: 1.5; }
+.deck-cols li span { display: inline-block; min-width: 1.4em; color: #c3c9d0; }
+
+/* Player path: Games · Deck switch (radio + :has, no script; Moxfield decks 2026-12-09). */
+/* Games · Deck: a sunken track in two equal halves, icon and word in each, a white pill sliding under the chosen side,
+   the chosen word dark, the other white (owner, 2026-12-09: the plain switch read as "GamesDeck"); small and on the
+   left, not across the dialog (owner, same day: subtler). */
+.path-sw { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 10px;
+           background: #1c1f23; box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.08); }
+.path-sw::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+                   border-radius: 8px; background: linear-gradient(180deg, #ffffff, #e6e9ed);
+                   box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.8); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-player-path]:has(.path-sw-in:nth-of-type(2):checked) .path-sw::before { transform: translateX(100%); }
+.path-sw label { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+                 height: 28px; padding: 0 14px; cursor: pointer; color: #fff; font: 600 12px Sora, sans-serif;
+                 letter-spacing: 0.02em;
+                 transition: color 0.2s; }
+.path-sw label svg { width: 13px; height: 13px; }
+/* The player path's Close: white with dark text, like the staff's decklist window. */
+.path-close { height: 30px; padding: 0 12px; border-radius: 8px; background: #f0f2f5; color: #111316;
+              font: 600 12px Sora, sans-serif; }
+.path-close:hover { background: #fff; }
+@media (prefers-reduced-motion: reduce) { .path-sw::before, .path-sw label { transition: none; } }
+[data-player-path] .path-deck { display: none; }
+[data-player-path]:has(.path-sw-in:nth-of-type(2):checked) .path-deck { display: block; }
+[data-player-path]:has(.path-sw-in:nth-of-type(2):checked) .path-games { display: none; }
+[data-player-path]:has(.path-sw-in:nth-of-type(1):checked) .path-sw label[data-path-tab="games"],
+[data-player-path]:has(.path-sw-in:nth-of-type(2):checked) .path-sw label[data-path-tab="deck"] { color: #111316; }
+.path-sw-in:focus-visible + .path-sw-in + .path-sw label[data-path-tab="games"],
+.path-sw-in:focus-visible + .path-sw label[data-path-tab="deck"] { outline: 2px solid #fff; outline-offset: 2px; border-radius: 9px; }

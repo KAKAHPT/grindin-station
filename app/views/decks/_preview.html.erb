@@ -1,0 +1,32 @@
+<%# A deck from My decks inside the registration box: art, name, commanders, colours, the counts by type, when it
+    was last brought over (green fresh / orange old) and Refresh. Importing and failed decks say so. It sits inside
+    the registration form, so its buttons are plain buttons (deck_picker#refresh), never nested forms. Local: deck. %>
+<% data = deck.data || {} %>
+<div class="deck-prev" data-deck-preview="<%= deck.status %>" data-deck-label="<%= deck_label(deck) if deck.ready? %>">
+  <% if deck.ready? %>
+    <% arts = commander_art_urls(data) %>
+    <div class="deck-art <%= 'one' if arts.size < 2 %>" aria-hidden="true">
+      <% arts.first(2).each do |url| %><div style="background-image:url(<%= url %>)"></div><% end %>
+    </div>
+    <div class="deck-body">
+      <h3><%= deck.name %></h3>
+      <p class="deck-cm"><%= Array(data["commanders"]).join(" / ") %></p>
+      <%= mana_symbols(data["color_identity"]) %>
+      <p class="deck-counts" data-deck-counts><%= deck_group_counts(data["cards"]) %></p>
+      <p class="deck-upd"><%= deck_last_updated(deck.imported_at) %></p>
+      <div class="deck-acts">
+        <button type="button" class="<%= button_classes(:secondary, nil, size: :sm) %>" data-action="deck-picker#refresh"
+                data-url="<%= refresh_deck_path(deck) %>"><%= t("decks.refresh") %></button>
+        <%= link_to t("decks.open"), "https://moxfield.com/decks/#{deck.moxfield_id}", target: "_blank", rel: "noopener", class: button_classes(:secondary, nil, size: :sm) %>
+      </div>
+    </div>
+  <% elsif deck.importing? %>
+    <div class="deck-body"><p class="deck-upd" data-deck-importing><span class="deck-wait-dot"></span><%= t("decks.waiting") %></p></div>
+  <% else %>
+    <div class="deck-body">
+      <p class="deck-err" data-deck-failure><%= t("decks.failure.#{deck.failure || 'unavailable'}") %></p>
+      <button type="button" class="<%= button_classes(:secondary, nil, size: :sm) %>" data-action="deck-picker#refresh"
+              data-url="<%= refresh_deck_path(deck) %>"><%= t("decks.try_again") %></button>
+    </div>
+  <% end %>
+</div>

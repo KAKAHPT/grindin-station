@@ -122,6 +122,10 @@ Rails.application.routes.draw do
 
   resources :events, only: %i[index]
   get "/my-events", to: "my_events#index", as: :my_events
+  resources :decks, only: %i[index create destroy] do
+    patch :refresh, on: :member
+    get :preview, on: :member
+  end
   resources :circuits, only: %i[index show], constraints: Features.constraint(:circuits) do
     # The standings' side panel: one player's events and points in the circuit.
     get "players/:player_id", on: :member, action: :player, as: :player
@@ -198,6 +202,7 @@ Rails.application.routes.draw do
       end
       resources :invitations, only: %i[index create destroy]
       resources :messages, only: :create, controller: "event_messages"
+      resources :decklists, only: :show
       resources :judge_calls, only: %i[index create] do
         patch :bell, on: :collection
         member do
@@ -256,6 +261,7 @@ Rails.application.routes.draw do
           end
         end
         resources :messages, only: :create, controller: "event_messages"
+        resources :decklists, only: :show
         # The league's Judge Center is a tab of its page (organizer_league_path tab: "judge"); these work its calls.
         resources :judge_calls, only: :create do
           patch :bell, on: :collection

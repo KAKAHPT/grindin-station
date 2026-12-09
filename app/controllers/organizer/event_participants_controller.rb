@@ -76,6 +76,7 @@ module Organizer
       @event_participant.attributes = event_participant_params
 
       if picked_by_name? && email_given? && @event_participant.save
+        import_staff_deck(@event_participant)
         redirect_to [:organizer, @event_participant.event, :event_participants, { layout: "application" }],
                     notice: "#{@event_participant.name} added!"
       else
@@ -91,6 +92,8 @@ module Organizer
       unless @event_participant.update(update_params)
         return redirect_to(back, alert: @event_participant.errors.map(&:message).uniq.to_sentence)
       end
+
+      import_staff_deck(@event_participant)
 
       # TODO: stay in place or fix the updated item
       redirect_to back, notice: "#{@event_participant.name} #{@event_participant.dropped? ? 'dropped' : 'updated'}!"
@@ -266,6 +269,14 @@ module Organizer
     end
 
     # Scorekeepers only check players in and mark them paid.
+    # A Moxfield link typed by the staff is imported in the background straight onto the registration (no My decks
+    # entry: the player may be a guest); Moxfield::ImportJob keeps to the shared rate.
+    def import_staff_deck(participant)
+      return unless Moxfield.enabled? && participant.saved_change_to_decklist? && participant.moxfield_id
+
+      Moxfield::ImportJob.perform_later(participant)
+    end
+
     def update_params
       staff_role == "scorekeeper" ? event_participant_params.slice(*SCOREKEEPER_ATTRIBUTES) : event_participant_params
     end

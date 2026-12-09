@@ -65,6 +65,8 @@ jobs:
       POSTGRES_STAGING_PASSWORD: ${{ secrets.POSTGRES_STAGING_PASSWORD }}
       STAGING_PASSWORD: ${{ secrets.STAGING_PASSWORD }}
       SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+      # Optional: Moxfield's User-Agent key; without it the deck import is off.
+      MOXFIELD_USER_AGENT: ${{ secrets.MOXFIELD_USER_AGENT }}
 
     steps:
       - name: Checkout the commit CI tested

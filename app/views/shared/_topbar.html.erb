@@ -75,6 +75,7 @@
             <div class="topbar-me-card">
               <% if profile %><%= link_to profile_path(current_user.handle, locale: params[:locale]) do %><%= icon("user-circle", class: "w-[18px] h-[18px]") %><%= t("topbar.my_profile") %><% end %><% end %>
               <%= link_to my_events_path(locale: params[:locale]) do %><%= icon("calendar-check", class: "w-[18px] h-[18px]") %><%= t("topbar.my_events") %><% end %>
+              <%= link_to decks_path(locale: params[:locale]) do %><%= icon("cards", class: "w-[18px] h-[18px]") %><%= t("topbar.my_decks") %><% end %>
               <%= link_to account_path(locale: params[:locale]) do %><%= icon("gear", class: "w-[18px] h-[18px]") %><%= t("accounts.nav") %><% end %>
               <% if current_user.staff? || current_user.admin? %>
                 <hr>
