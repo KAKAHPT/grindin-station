@@ -9933,3 +9933,85 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .lg-tabs:has(.tabs-drawer[data-open="true"]) { position: relative; z-index: 60; }
   :is(.overflow-hidden, .overflow-y-auto):has(.tabs-drawer[data-open="true"]) { overflow: visible; }
 }
+
+/* My decks' card views (owner, 2026-12-09, computers only). The buttons in two rows: View cards beside Refresh, Open on
+   Moxfield and Remove under them. The open deck keeps its size and look, with a white ring and a soft glow; its cards
+   open under the deck cards: a switch like the Moxfield link box, four views and a large preview on the right. */
+.deck-acts { flex-direction: column; gap: 6px; }
+.deck-acts-row { display: flex; gap: 6px; }
+.deck-acts-row > form, .deck-acts-row > a { flex: 1 1 0; min-width: 0; }
+.deck-acts-row > form .btn, .deck-acts-row > a.btn { width: 100%; }
+.deck-acts a.btn.deck-view-btn, .deck-acts a.btn.deck-view-btn:hover { background: #fff; color: #111316; border-color: transparent; }
+.deck-card { transition: box-shadow 0.15s; }
+.deck-card.dk-on { box-shadow: 0 0 0 2px #fff, 0 0 26px 4px rgb(255 255 255 / 0.32), 0 18px 40px -26px #000; }
+.dk-panel { background: #30353b; border-radius: 16px; overflow: hidden; min-width: 0;
+            box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 20px 40px -28px #000; }
+.dk-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+           padding: 14px 18px; background: #262b31; }
+.dk-head h2 { margin: 0; font: 800 20px Sora, sans-serif; color: #fff; }
+.dk-head p { margin: 2px 0 0; color: #dde1e6; font-size: 13px; }
+.dk-head-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dk-seg { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 3px; border: 1px solid #5f6771;
+          border-radius: 6px; background: #3f454d; box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3); }
+.dk-seg button { border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px;
+                 border-radius: 4px; background: none; color: #fff; font: 700 12.5px Sora, sans-serif; white-space: nowrap; }
+.dk-seg button:hover { background: rgb(255 255 255 / 0.08); }
+.dk-seg button svg { width: 14px; height: 14px; opacity: 0.85; }
+.dk-seg button.on { background: #f0f2f5; color: #111316; box-shadow: 0 1px 2px rgb(0 0 0 / 0.35); }
+.dk-close { border: 0; cursor: pointer; height: 30px; padding: 0 12px; border-radius: 6px; background: #f0f2f5; color: #111316;
+            font: 700 12.5px Sora, sans-serif; box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85); }
+.dk-sum { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; padding: 10px 18px;
+          border-bottom: 1px solid rgb(255 255 255 / 0.07); font-size: 12.5px; color: #dde1e6; }
+.dk-sum b { color: #fff; font-family: Sora, sans-serif; }
+.dk-note { margin: 12px 18px 0; padding: 8px 12px; border-radius: 8px; background: rgb(233 196 106 / 0.12);
+           box-shadow: inset 0 0 0 1px rgb(233 196 106 / 0.35); color: #fbe7b5; font-size: 13px; }
+.dk-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; align-items: start; padding: 16px 18px 20px; }
+.dk-views { min-width: 0; }
+.dk-view { display: none; }
+.dk-view.on { display: block; }
+.dk-cost { display: inline-flex; gap: 2px; align-items: center; flex-shrink: 0; }
+.dk-ms { width: 15px; height: 15px; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.5)); }
+.dk-ms-big { width: 22px; height: 22px; }
+.dk-panel h4 { margin: 0 0 8px; display: flex; justify-content: space-between; gap: 8px; font: 700 13px Sora, sans-serif; color: #fff; }
+.dk-panel h4 span { font-size: 11.5px; color: #c3c9d0; }
+.dk-noimg { display: grid; place-items: center; aspect-ratio: 488 / 680; padding: 8px; border-radius: 7px; background: #3f454d;
+            box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); color: #fff; font-size: 11px; text-align: center; }
+/* Stacks: columns by type, the cards overlapping so each name shows. */
+.dk-stacks { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; align-items: flex-start; }
+.dk-stack { flex: 0 0 156px; }
+.dk-pile > * { display: block; width: 100%; margin-top: -124%; border-radius: 8px; position: relative;
+               box-shadow: 0 -4px 10px -4px rgb(0 0 0 / 0.7); transition: transform 0.15s; }
+.dk-pile > :first-child { margin-top: 0; }
+.dk-pile > img:hover { transform: translateY(-6px) scale(1.05); z-index: 5; }
+/* Mana value: columns 0 to 7+, each headed by its symbol and count (no bar chart, owner). */
+.dk-cmcs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.dk-colh { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 10px; padding: 8px 4px;
+           border-radius: 10px; background: #262b31; font-size: 11.5px; font-weight: 700; color: #dde1e6; }
+.dk-mv { display: flex; align-items: center; gap: 2px; color: #fff; font: 800 14px Sora, sans-serif; }
+.dk-empty { height: 40px; border-radius: 8px; border: 1px dashed rgb(255 255 255 / 0.15); }
+/* Grid: pictures by type. */
+.dk-grp { margin: 0 0 20px; }
+.dk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 10px; }
+.dk-grid > * { width: 100%; display: block; border-radius: 7px; transition: transform 0.15s; }
+.dk-grid > img:hover { transform: scale(1.07); position: relative; z-index: 3; box-shadow: 0 14px 30px -10px #000; }
+/* List: rows by type with the mana cost. */
+.dk-list { columns: 3 220px; column-gap: 16px; }
+.dk-lgrp { break-inside: avoid; margin: 0 0 14px; padding: 9px 10px; border-radius: 11px; background: #3a4047;
+           box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07); }
+.dk-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; font-size: 13px; color: #fff; cursor: default; }
+.dk-row:nth-child(even) { background: rgb(255 255 255 / 0.05); }
+.dk-row:hover { background: rgb(255 255 255 / 0.14); }
+.dk-q { width: 12px; text-align: right; font-weight: 700; color: #c3c9d0; }
+.dk-n { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The large preview of the card under the mouse, following the reader down the page. */
+.dk-preview { position: sticky; top: 76px; }
+.dk-preview img { display: block; width: 100%; border-radius: 15px; box-shadow: 0 24px 44px -18px #000; }
+.dk-preview p { margin: 10px 0 0; text-align: center; color: #fff; font: 700 14px Sora, sans-serif; }
+@media (prefers-reduced-motion: reduce) { .dk-pile > *, .dk-grid > * { transition: none; } }
+/* Phones keep My decks as it was: no View cards, no panel. */
+@media (max-width: 639.98px) {
+  .deck-acts a.deck-view-btn, #deck_cards { display: none; }
+  /* The three buttons stay on one row there, as before: Refresh, Open on Moxfield, Remove. */
+  .deck-acts { flex-direction: row; }
+  .deck-acts-row { display: contents; }
+}

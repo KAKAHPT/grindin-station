@@ -83,5 +83,38 @@ module Moxfield
       assert_equal 1, fetch["commander_scryfall_ids"].size
       assert(fetch["commander_scryfall_ids"].all? { |id| id.match?(/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/) })
     end
+
+    # My decks' card views (2026-12-09): each card keeps its picture id, mana value and cost from the same answer.
+    test "each card keeps its scryfall id, mana value and mana cost" do
+      stub_request(:get, URL).to_return(status: 200, body: cards_deck(
+        { "name" => "Thassa's Oracle", "type_line" => "Creature — Merfolk Wizard", "cmc" => 2.0,
+          "mana_cost" => "{U}{U}", "scryfall_id" => "726e8b29-13e9-4138-b6a9-d2a0d8188d1c" },
+        { "name" => "Birgi, God of Storytelling // Harnfel, Horn of Bounty", "type_line" => "Legendary Creature",
+          "cmc" => 3, "mana_cost" => nil, "card_faces" => [{ "mana_cost" => "{2}{R}" }, { "mana_cost" => "{4}{R}" }],
+          "scryfall_id" => "1e3d2ea7-2a0c-4ae9-b0e4-9d6d2a1c1d0b" },
+        { "name" => "Command Tower", "type_line" => "Land", "cmc" => 0, "mana_cost" => "",
+          "scryfall_id" => "84b79453-bb88-4c23-8cdb-82ba57ea3bc5" },
+        { "name" => "Odd", "type_line" => "Artifact", "cmc" => "lots", "mana_cost" => "{2}<script>{U/P}",
+          "scryfall_id" => "nope" }
+      ).to_json)
+      cards = fetch["cards"].index_by { |card| card["name"] }
+      oracle = cards["Thassa's Oracle"]
+      assert_equal ["726e8b29-13e9-4138-b6a9-d2a0d8188d1c", 2, "{U}{U}"],
+                   oracle.values_at("scryfall_id", "cmc", "mana_cost")
+      assert_equal "{2}{R}", cards["Birgi, God of Storytelling // Harnfel, Horn of Bounty"]["mana_cost"]
+      assert_equal [0, ""], cards["Command Tower"].values_at("cmc", "mana_cost")
+      odd = cards["Odd"]
+      assert_nil odd["scryfall_id"]
+      assert_nil odd["cmc"]
+      assert_equal "{2}{U/P}", odd["mana_cost"]
+    end
+
+    private
+
+    def cards_deck(*cards)
+      entries = cards.each_with_index.to_h { |card, i| ["c#{i}", { "quantity" => 1, "card" => card }] }
+      { "name" => "T", "colorIdentity" => %w[U R],
+        "boards" => { "mainboard" => { "cards" => entries }, "commanders" => { "cards" => {} } } }
+    end
   end
 end

@@ -125,6 +125,8 @@ Rails.application.routes.draw do
   resources :decks, only: %i[index create destroy] do
     patch :refresh, on: :member
     get :preview, on: :member
+    # My decks' card views (2026-12-09): the stored cards in the deck_cards frame, never Moxfield.
+    get :cards, on: :member
   end
   resources :circuits, only: %i[index show], constraints: Features.constraint(:circuits) do
     # The standings' side panel: one player's events and points in the circuit.
