@@ -5,7 +5,7 @@
   <%= render "shared/list_header", title: t("decks.title"), lead: t("decks.lead") %>
 </div>
 
-<div class="col-span-full deck-page">
+<div class="col-span-full deck-page" data-controller="deck-cards">
   <% if Moxfield.enabled? %>
     <%# The events' search field (a short raised grey box), not a full-width card (owner, 2026-12-09). %>
     <%= form_with url: decks_path, scope: :deck, class: "deck-add", data: { deck_add: true } do |f| %>
@@ -24,6 +24,8 @@
     <div class="deck-grid" data-deck-grid>
       <%= render partial: "decks/deck", collection: @decks, as: :deck %>
     </div>
+    <%# View cards opens a deck's cards here, under the deck cards (computers only, 2026-12-09). %>
+    <%= turbo_frame_tag "deck_cards", data: { deck_cards_target: "frame" } %>
     <p class="deck-legend"><%= t("decks.legend_html") %></p>
   <% else %>
     <p class="deck-empty" data-decks-empty><%= t("decks.empty") %></p>

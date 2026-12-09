@@ -23,23 +23,26 @@ class MyDecksTest < ApplicationSystemTestCase
   end
 
   # Owner, 2026-12-09, in Chrome: the card a darker grey that sits back, "100 cards" white, Refresh white with black
-  # text, Open on Moxfield black with white text, Remove a soft red, the three on one row.
-  test "the card sits back, its count is white, its three buttons share one row" do
+  # text, Open on Moxfield black with white text, Remove a soft red. Later that day (card views): View cards (white)
+  # beside Refresh, Open on Moxfield and Remove on the row under them.
+  test "the card sits back, its count is white, View cards beside Refresh and Open on Moxfield under them" do
     sign_in_as users(:player_one)
     visit decks_path
     card = "[data-deck=ready]"
     assert_equal "rgb(57, 62, 69)", style_of(card, "backgroundColor")
     assert_equal "rgb(255, 255, 255)", style_of("#{card} [data-deck-count]", "color")
-    { "button.btn-secondary" => ["rgb(240, 242, 245)", "rgb(17, 19, 22)"],
-      "a.btn" => ["rgb(17, 19, 22)", "rgb(255, 255, 255)"],
+    { "a.deck-view-btn" => ["rgb(255, 255, 255)", "rgb(17, 19, 22)"],
+      "button.btn-secondary" => ["rgb(240, 242, 245)", "rgb(17, 19, 22)"],
+      "a[target=_blank]" => ["rgb(17, 19, 22)", "rgb(255, 255, 255)"],
       ".btn-danger" => ["rgb(244, 207, 207)", "rgb(122, 22, 32)"] }.each do |button, (background, text)|
       assert_equal background, style_of("#{card} .deck-acts #{button}", "backgroundColor"), button
       assert_equal text, style_of("#{card} .deck-acts #{button}", "color"), button
     end
-    tops = page.evaluate_script("[...document.querySelectorAll('#{card} .deck-acts .btn')]" \
-                                ".map((b) => Math.round(b.getBoundingClientRect().top))")
-    assert_equal 3, tops.size
-    assert_equal 1, tops.uniq.size, "Refresh, Open on Moxfield and Remove share one row"
+    rows = page.evaluate_script("[...document.querySelectorAll('#{card} .deck-acts-row')]" \
+                                ".map((row) => [...row.querySelectorAll('.btn')].map((b) => b.textContent.trim()))")
+    expected = [[I18n.t("decks.cards_view.view"), I18n.t("decks.refresh")],
+                [I18n.t("decks.open"), I18n.t("decks.remove")]]
+    assert_equal expected, rows
   end
 
   # Owner, 2026-12-09: the link box is the events' search field (short, raised grey), not a full-width box.

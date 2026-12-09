@@ -8,7 +8,7 @@ class DecksController < ApplicationController
   rate_limit to: Deck::IMPORTS_PER_MINUTE, within: 1.minute, only: %i[create refresh], by: -> { current_user.id },
              with: -> { too_many }
 
-  before_action :set_deck, only: %i[refresh destroy preview]
+  before_action :set_deck, only: %i[refresh destroy preview cards]
 
   def index
     @decks = current_user.decks.order(created_at: :desc)
@@ -43,6 +43,17 @@ class DecksController < ApplicationController
   def preview
     render html: helpers.turbo_frame_tag(turbo_frame_request_id || "deck_preview") {
       render_to_string(partial: "decks/preview", locals: { deck: @deck })
+    }
+  end
+
+  # View cards (computers): the stored snapshot drawn into the deck_cards frame under the deck cards. A plain visit
+  # (no frame) goes back to My decks; a deck still importing or failed has nothing to show.
+  def cards
+    return redirect_to(decks_path) unless turbo_frame_request?
+    return head(:not_found) unless @deck.ready?
+
+    render html: helpers.turbo_frame_tag("deck_cards") {
+      render_to_string(partial: "decks/cards", locals: { deck: @deck })
     }
   end
 
