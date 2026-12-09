@@ -8,6 +8,7 @@ module Accounts
       User.transaction do
         user.identities.destroy_all
         user.sessions.destroy_all
+        user.judge_requests.destroy_all
         purge_images(user)
         leave_teams(user)
         user.update!(removed_attributes)
@@ -34,8 +35,15 @@ module Accounts
       { name: "Removed player", email_address: "deleted-#{SecureRandom.uuid}@removed.invalid",
         password: SecureRandom.base58(32), password_set: false, admin: false, handle: nil, bio: nil, country: nil,
         unconfirmed_email: nil,
-        team: nil, anonymized_at: Time.current }
+        team: nil, anonymized_at: Time.current, **removed_judge_attributes }
     end
     private_class_method :removed_attributes
+
+    # The judge badge and its answers (judge profile, 2026-12-09).
+    def self.removed_judge_attributes
+      { judge_since: nil, judge_kind: nil, judge_programme: nil, judge_level: nil, judge_country: nil,
+        judge_languages: nil, judge_verified_at: nil, judge_public: false }
+    end
+    private_class_method :removed_judge_attributes
   end
 end

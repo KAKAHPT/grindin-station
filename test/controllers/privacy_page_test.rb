@@ -16,6 +16,14 @@ class PrivacyPageTest < ActionDispatch::IntegrationTest
     assert_select "[data-privacy] a[href=?]", account_path, text: "Account"
   end
 
+  # Judge profile (2026-12-09): what a judge request keeps and what the judge view shows.
+  test "says what a judge request keeps and what the judge view shows" do
+    get privacy_path
+
+    assert_select "[data-privacy] h3[data-privacy-judges]", text: I18n.t("privacy.judges_title")
+    assert_includes response.body, I18n.t("privacy.judges")
+  end
+
   test "is translated" do
     get privacy_path(locale: "pt")
     assert_select "h1", text: "Privacidade"
