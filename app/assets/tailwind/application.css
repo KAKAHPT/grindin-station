@@ -1307,6 +1307,10 @@
     --role: #d9aadb;
   }
 
+  .role-chip[data-role="head-judge"] {
+    --role: #e9d58c;
+  }
+
   .tab-badge {
     min-width: 18px;
     height: 18px;

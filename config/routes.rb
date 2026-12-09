@@ -193,7 +193,9 @@ Rails.application.routes.draw do
         end
         get "export/sheet", to: "exports#sheet", as: :export_sheet
       end
-      resources :staff, only: %i[index create destroy]
+      resources :staff, only: %i[index create destroy] do
+        patch :head_judge, on: :member
+      end
       resources :invitations, only: %i[index create destroy]
       resources :messages, only: :create, controller: "event_messages"
       resources :judge_calls, only: %i[index create] do
@@ -247,6 +249,7 @@ Rails.application.routes.draw do
           patch "participants/:participant_id/readmit", action: :readmit_participant, as: :readmit_participant
           post "staff", action: :add_staff, as: :staff
           delete "staff/:staff_id", action: :remove_staff, as: :remove_staff
+          patch "staff/:staff_id/head_judge", action: :head_judge_staff, as: :head_judge_staff
           %w[players melee standings rounds].each do |kind|
             get "export/#{kind}", to: "exports##{kind}", as: "export_#{kind}"
           end

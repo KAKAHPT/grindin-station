@@ -371,6 +371,8 @@ en:
       models:
         event_staff:
           attributes:
+            head_judge:
+              judges_only: "can only be a judge"
             base:
               plays_in_event: "This person plays in this event, so they cannot judge it."
         judge_request:
@@ -996,6 +998,11 @@ en:
       highest_seed_advances: "Highest seed advances"
       replay: "Replay with half the time"
     staff:
+      head_judge: "Head judge"
+      head_judge_make: "Make head judge"
+      head_judge_remove: "Remove head judge"
+      head_judge_marked: "%{name} is the head judge."
+      head_judge_cleared: "%{name} is no longer the head judge."
       name: "Name"
       link: "Staff"
       title: "Staff for %{event}"

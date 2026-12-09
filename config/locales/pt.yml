@@ -371,6 +371,8 @@ pt:
       models:
         event_staff:
           attributes:
+            head_judge:
+              judges_only: "só pode ser um juiz"
             base:
               plays_in_event: "Esta pessoa joga neste evento, por isso não pode ser juiz dele."
         judge_request:
@@ -996,6 +998,11 @@ pt:
       highest_seed_advances: "O melhor seed avança"
       replay: "Repetição com metade do tempo"
     staff:
+      head_judge: "Juiz principal"
+      head_judge_make: "Tornar juiz principal"
+      head_judge_remove: "Tirar juiz principal"
+      head_judge_marked: "%{name} é o juiz principal."
+      head_judge_cleared: "%{name} já não é o juiz principal."
       name: "Nome"
       link: "Staff"
       title: "Staff de %{event}"
