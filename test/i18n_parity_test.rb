@@ -15,7 +15,7 @@ class I18nParityTest < ActiveSupport::TestCase
   # YAML reads a bare on/off/yes/no/true/false key as a boolean, and I18n never finds it: t("decks.off") said
   # "Translation missing" (found 2026-12-09). Quote such keys or pick another name.
   test "every key in the locale files is a string" do
-    Dir[Rails.root.join("config/locales/*.yml")].each do |file|
+    Rails.root.glob("config/locales/*.yml").each do |file|
       odd = non_string_keys(YAML.load_file(file))
       assert_empty odd, "#{File.basename(file)}: keys read as non-strings"
     end
