@@ -19,9 +19,38 @@ class PlayerPathDeckTest < ApplicationSystemTestCase
     within "dialog[data-player-path-dialog]" do
       assert_selector "[data-path-games]", visible: :visible
       assert_no_selector "[data-path-deck]", visible: :visible
+      # Owner, 2026-12-09: a worked switch, two equal halves with an icon each, the chosen one dark on a white pill.
+      assert_selector "[data-path-switch] label svg", count: 2
+      assert_switch_on "games"
       find("label[data-path-tab=deck]").click
       assert_selector "[data-path-deck] [data-deck-group=Creature]", text: "Thassa's Oracle"
       assert_no_selector "[data-path-games]", visible: :visible
+      assert_switch_on "deck"
     end
+  end
+
+  private
+
+  def tab_colour(name)
+    evaluate_script("getComputedStyle(document.querySelector('label[data-path-tab=#{name}]')).color")
+  end
+
+  def assert_switch_on(tab)
+    # The colours ease for 0.2 s: wait until they settle.
+    page.document.synchronize(2) { raise Capybara::ExpectationNotMet unless tab_colour(tab) == "rgb(17, 19, 22)" }
+    assert_equal "rgb(255, 255, 255)", tab_colour(tab == "deck" ? "games" : "deck")
+    assert_switch_shape
+  end
+
+  # Two equal halves, small and on the left of the dialog.
+  def assert_switch_shape
+    widths = evaluate_script("[...document.querySelectorAll('[data-path-switch] label')].map((l) => l.offsetWidth)")
+    assert_in_delta widths.first, widths.last, 1, "two equal halves"
+    left, width = evaluate_script("(() => { const s = document.querySelector('[data-path-switch]')" \
+                                  ".getBoundingClientRect(); const d = document.querySelector(" \
+                                  "'[data-player-path-dialog]').getBoundingClientRect(); " \
+                                  "return [Math.round(s.left - d.left), Math.round(s.width)]; })()")
+    assert_operator left, :<=, 20, "on the left"
+    assert_operator width, :<=, 240, "small, not across the dialog"
   end
 end

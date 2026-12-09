@@ -45,9 +45,16 @@
     <% switch = "path_sw_#{player.id}" %>
     <input type="radio" name="<%= switch %>" id="<%= switch %>_games" class="path-sw-in sr-only" checked>
     <input type="radio" name="<%= switch %>" id="<%= switch %>_deck" class="path-sw-in sr-only">
-    <div class="path-sw seg mx-[18px] mt-3" data-path-switch>
-      <label for="<%= switch %>_games" data-path-tab="games"><%= t("decks.path.games") %></label>
-      <label for="<%= switch %>_deck" data-path-tab="deck"><%= t("decks.path.deck") %></label>
+    <%# Two equal halves with an icon each; a white pill slides under the chosen one (owner, 2026-12-09). %>
+    <div class="path-sw mx-[18px] mt-3" data-path-switch>
+      <label for="<%= switch %>_games" data-path-tab="games">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>
+        <span><%= t("decks.path.games") %></span>
+      </label>
+      <label for="<%= switch %>_deck" data-path-tab="deck">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 6.5v12A2.5 2.5 0 0 0 7.5 21H15"/></svg>
+        <span><%= t("decks.path.deck") %></span>
+      </label>
     </div>
   <% end %>
   <div class="path-games px-[18px] pb-4" data-path-games>

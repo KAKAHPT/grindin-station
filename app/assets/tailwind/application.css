@@ -9879,12 +9879,29 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .deck-cols li span { display: inline-block; min-width: 1.4em; color: #c3c9d0; }
 
 /* Player path: Games · Deck switch (radio + :has, no script; Moxfield decks 2026-12-09). */
-.path-sw { display: inline-flex; }
-.path-sw label { cursor: pointer; }
+/* Games · Deck: a sunken track in two equal halves, icon and word in each, a white pill sliding under the chosen side,
+   the chosen word dark, the other white (owner, 2026-12-09: the plain switch read as "GamesDeck"); small and on the
+   left, not across the dialog (owner, same day: subtler). */
+.path-sw { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 10px;
+           background: #1c1f23; box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.08); }
+.path-sw::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+                   border-radius: 8px; background: linear-gradient(180deg, #ffffff, #e6e9ed);
+                   box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.8); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-player-path]:has(.path-sw-in:nth-of-type(2):checked) .path-sw::before { transform: translateX(100%); }
+.path-sw label { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+                 height: 28px; padding: 0 14px; cursor: pointer; color: #fff; font: 600 12px Sora, sans-serif;
+                 letter-spacing: 0.02em;
+                 transition: color 0.2s; }
+.path-sw label svg { width: 13px; height: 13px; }
+/* The player path's Close: white with dark text, like the staff's decklist window. */
+.path-close { height: 30px; padding: 0 12px; border-radius: 8px; background: #f0f2f5; color: #111316;
+              font: 600 12px Sora, sans-serif; }
+.path-close:hover { background: #fff; }
+@media (prefers-reduced-motion: reduce) { .path-sw::before, .path-sw label { transition: none; } }
 [data-player-path] .path-deck { display: none; }
 [data-player-path]:has(.path-sw-in:nth-of-type(2):checked) .path-deck { display: block; }
 [data-player-path]:has(.path-sw-in:nth-of-type(2):checked) .path-games { display: none; }
 [data-player-path]:has(.path-sw-in:nth-of-type(1):checked) .path-sw label[data-path-tab="games"],
-[data-player-path]:has(.path-sw-in:nth-of-type(2):checked) .path-sw label[data-path-tab="deck"] { background: #59626d; color: #fff; }
+[data-player-path]:has(.path-sw-in:nth-of-type(2):checked) .path-sw label[data-path-tab="deck"] { color: #111316; }
 .path-sw-in:focus-visible + .path-sw-in + .path-sw label[data-path-tab="games"],
-.path-sw-in:focus-visible + .path-sw label[data-path-tab="deck"] { outline: 2px solid #fff; }
+.path-sw-in:focus-visible + .path-sw label[data-path-tab="deck"] { outline: 2px solid #fff; outline-offset: 2px; border-radius: 9px; }
