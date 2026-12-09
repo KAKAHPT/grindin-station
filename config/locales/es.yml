@@ -2980,7 +2980,6 @@ es:
   live_counter:
     open: "Open clock"
     title: "Contador de vidas"
-    close: "Cerrar"
     seat: "Asiento %{number}"
     minus: "Quitar una vida a %{name}"
     plus: "Dar una vida a %{name}"

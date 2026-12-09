@@ -172,4 +172,50 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     assert_text I18n.t("leagues.tables.notices.reported")
     assert_predicate table.reload.pod, :finished?
   end
+
+  # Owner, 2026-12-09, on a phone: every life total sits in the middle of its quadrant (taps on the left seats
+  # scrolled their hidden overflow and cut the number off), the change (−3, +1) sits centred under the number, and
+  # there is no × to close by mistake: the counter closes only from its centre mark.
+  test "on a phone the numbers stay centred and only the centre closes the counter" do
+    tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    round = tournament.rounds.create!(type: SwissRound, number: 1)
+    round.update!(published: true, started_at: 10.minutes.ago)
+    user = round.pods.order(:number).first.seatings.order(:order).first.event_participant.player.user
+    user.update!(password: "password123")
+
+    use_phone_viewport(width: 390, height: 844)
+    sign_in_as(user)
+    visit play_me_path(tournament.slug)
+    find("[data-open-clock]").click
+
+    within "dialog.lcx[open]" do
+      assert_no_selector ".lcx-close"
+      (1..4).each do |seat|
+        2.times { find("[data-quadrant='#{seat}'] .lcx-tap-minus").click }
+        find("[data-quadrant='#{seat}'] .lcx-tap-plus").click
+      end
+    end
+
+    spots = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll(".lcx-q[data-quadrant]")].map((q) => {
+        const c = (el) => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, b]; };
+        const [qx, qy, qb] = c(q), [lx, ly] = c(q.querySelector(".lcx-life")), [dx, dy, db] = c(q.querySelector(".lcx-delta"));
+        const inside = db.left >= qb.left && db.right <= qb.right && db.top >= qb.top && db.bottom <= qb.bottom;
+        return { seat: q.dataset.quadrant, lifeOff: Math.round(Math.hypot(lx - qx, ly - qy)),
+                 deltaInLine: Math.min(Math.abs(dx - lx), Math.abs(dy - ly)) < 2, inside, scroll: q.scrollLeft + q.scrollTop };
+      })
+    JS
+    spots.each do |spot|
+      assert_equal 0, spot["scroll"], "seat #{spot['seat']}: the quadrant never scrolls"
+      assert_operator spot["lifeOff"], :<=, 60, "seat #{spot['seat']}: the life sits near the quadrant's middle"
+      assert spot["deltaInLine"], "seat #{spot['seat']}: the change is centred under the life"
+      assert spot["inside"], "seat #{spot['seat']}: the change is inside its quadrant"
+    end
+
+    within "dialog.lcx[open]" do
+      find("[data-counter-centre]").click
+      within(".lcx-sheet") { find("[data-counter-close]").click }
+    end
+    assert_no_selector "dialog.lcx[open]"
+  end
 end

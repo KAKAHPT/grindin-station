@@ -1,8 +1,8 @@
 <%# The live counter of a table (owner, 2026-12-05): an Open clock button and the full-screen dialog it opens. Four
     grey quadrants with the life totals in seat order, clockwise from the top left (on a phone each quadrant turns to
     its player, the phone lying in the middle of the table), the Grindin Station mark in the centre (tap = a sheet with
-    the result buttons, when there is something to report, and always Close the clock), Call a judge above it and the
-    round clock under it. Lives stay on this device (live_counter_controller); the counter opens only from its button.
+    the result buttons, when there is something to report, and always Close the clock: the only way to close it on a
+    screen, no × to hit by mistake, owner 2026-12-09), Call a judge above it and the round clock under it. Lives stay on this device (live_counter_controller); the counter opens only from its button.
     Locals:
       key       the pod id (the lives are kept per pod)
       players   [{ seat:, name:, commander:, me: }] in seat order (a pod of three leaves the fourth quadrant empty)
@@ -39,8 +39,11 @@
                 <span class="lcx-name"><%= player[:name] %><% if player[:me] %><span class="lcx-you"><%= t("play.tables.you") %></span><% end %></span>
                 <% if player[:commander].present? %><span class="lcx-cmd"><%= player[:commander] %></span><% end %>
               </div>
-              <span class="lcx-life" data-live-counter-target="life">40</span>
-              <span class="lcx-delta" data-live-counter-target="delta" hidden></span>
+              <%# The change (−3, +1) hangs centred under the number, so it never moves it (owner, 2026-12-09). %>
+              <span class="lcx-num">
+                <span class="lcx-life" data-live-counter-target="life">40</span>
+                <span class="lcx-delta" data-live-counter-target="delta" hidden></span>
+              </span>
               <span class="lcx-pm lcx-pm-minus" aria-hidden="true">−</span><span class="lcx-pm lcx-pm-plus" aria-hidden="true">+</span>
               <button type="button" class="lcx-tap lcx-tap-minus" data-seat-index="<%= index %>" data-action="live-counter#minus"
                       aria-label="<%= t("live_counter.minus", name: player[:name]) %>"></button>
@@ -53,8 +56,6 @@
         <% end %>
       <% end %>
     </div>
-
-    <button type="button" class="lcx-close" data-action="live-counter#close" aria-label="<%= t("live_counter.close") %>">×</button>
 
     <div class="lcx-center">
       <% if judge %>

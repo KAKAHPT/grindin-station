@@ -2980,7 +2980,6 @@ en:
   live_counter:
     open: "Open clock"
     title: "Live counter"
-    close: "Close"
     seat: "Seat %{number}"
     minus: "Take a life from %{name}"
     plus: "Give a life to %{name}"

@@ -5182,7 +5182,10 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 
 .lcx-q {
   position: relative;
+  /* clip, not hidden: a hidden overflow can still be scrolled, and on a phone a tap focusing a seat's button
+     scrolled the turned left quadrants, cutting their life total off (owner, 2026-12-09). */
   overflow: hidden;
+  overflow: clip;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5226,7 +5229,17 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   text-shadow: 0 2px 6px rgb(0 0 0 / 0.55), 0 0 22px rgb(255 255 255 / 0.14);
 }
 
-.lcx-delta { position: absolute; bottom: 22%; font: 700 18px var(--font-display); color: var(--color-muted); }
+.lcx-num { position: relative; display: block; }
+.lcx-delta {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  font: 700 20px / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: rgb(238 240 242 / 0.7);
+}
 .lcx-delta[hidden] { display: none; }
 
 .lcx-pm {
@@ -5248,23 +5261,6 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 .lcx-tap:focus { outline: none; }
 .lcx-tap:focus-visible { box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.18); }
 .lcx-tap:active { background: rgb(255 255 255 / 0.04); }
-
-.lcx-close {
-  position: absolute;
-  z-index: 4;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--color-line-strong);
-  background: rgb(17 19 21 / 0.9);
-  color: var(--color-ink);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-}
 
 /* The mark sits on the cross of the quadrants; the judge button and the clock hang off it, so they never push it
    off centre. */
