@@ -81,8 +81,6 @@ class Post < ApplicationRecord
     event.present? && viewer.event_organizer.present? && viewer.event_organizer.id == event.event_organizer_id
   end
 
-  def liked_by?(viewer) = viewer.present? && post_likes.exists?(user_id: viewer.id)
-
   def reportable_by?(viewer) = viewer.present? && viewer.id != user_id && !post_reports.exists?(user_id: viewer.id)
 
   # The third report hides the post until an admin keeps or removes it.

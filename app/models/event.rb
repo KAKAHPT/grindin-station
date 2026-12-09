@@ -267,10 +267,6 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     participants_range.exclude_end? ? range_end - 1 : range_end
   end
 
-  def name_with_dates
-    "#{name} (#{start_time.strftime('%d/%m/%Y')} - #{end_time.strftime('%d/%m/%Y')})"
-  end
-
   def rounds_info
     # Default fallback: single standard round
     { rounds: [{ swiss_round: :standard }], top: nil }

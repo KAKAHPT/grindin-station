@@ -371,16 +371,8 @@
   }
 
   .topbar-links a:hover,
-  .topbar-link:hover,
   .topbar-links a.on {
     color: var(--color-ink);
-  }
-
-  .topbar-link {
-    color: var(--color-muted);
-    font-weight: 500;
-    font-size: 14px;
-    white-space: nowrap;
   }
 
   .topbar-sp {
@@ -688,32 +680,6 @@
     .notif-toast {
       right: 12px;
     }
-  }
-
-  .topbar-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 20px;
-    padding: 0 6px;
-    border-radius: 4px;
-    font: 600 10.5px var(--font-body);
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-    color: var(--color-muted);
-    background: rgb(163 173 184 / 0.1);
-  }
-
-  .topbar-chip i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-
-  .topbar-chip.on {
-    color: var(--color-accent);
-    background: rgb(213 218 224 / 0.07);
   }
 
   .topbar-burger {
@@ -2787,33 +2753,6 @@
 
   /* Seat board + why it is fair */
 
-  /* The steps on one line (steps_controller): only the picked one's text shows. */
-
-  .steps-on ol {
-    min-height: 40px;
-  }
-
-  .steps-on li:not(.step-on) {
-    display: none;
-  }
-
-  .steps-on li.step-on strong {
-    display: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .steps-on li.step-on {
-      animation: step-in 0.35s ease;
-    }
-  }
-
-  @keyframes step-in {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
-
   /* Seat-fairness report (/fairness) */
   .fr-wrap {
     max-width: 960px;
@@ -3095,25 +3034,6 @@
     padding-right: 46px;
   }
 
-  /* A label on the cover's top-left corner (/my-events: the viewer's role, a league table's state). */
-  .lp-evr-tag {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    height: 20px;
-    padding: 0 7px;
-    border-radius: 4px;
-    background: rgb(17 19 21 / 0.78);
-    backdrop-filter: blur(4px);
-    font: 600 10.5px var(--font-body);
-    letter-spacing: 0.02em;
-    color: var(--color-ink);
-    white-space: nowrap;
-  }
-
   .lp-evr-ban {
     position: absolute;
     inset: 0;
@@ -3324,30 +3244,6 @@
 
   .lp-evr-orgrow .lp-evr-state {
     margin-right: 0;
-  }
-
-  /* List rows: the enrolled count and More info on the right; open, the actions sit on a bar under the row. */
-  .ev-more > summary {
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .ev-more > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .ev-more:not([open]) [data-less],
-  .ev-more[open] [data-more] {
-    display: none;
-  }
-
-  .ev-more[open] > .ev-more-bar {
-    display: flex;
-    justify-content: flex-end;
-    gap: 6px;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--color-line);
   }
 
   /* /events?view=list (shared/_event_row): banner in front, then name, organizer, count and actions, the last
@@ -3768,19 +3664,6 @@
   @media (max-width: 539px) {
     .lp-evl.lp-evl-dense {
       grid-template-columns: 1fr;
-    }
-  }
-
-  /* /my-events, the tiles of what the viewer runs and of their league tables: two to a row on a phone, with a
-     shorter cover, so they stay small above the events. */
-  @media (max-width: 539px) {
-    .lp-evl.lp-evl-mine {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .lp-evl-mine .lp-evr-cov {
-      height: 92px;
     }
   }
 
@@ -6420,37 +6303,6 @@ body:has(.landing) {
 
 /* From 900 px the film is the computer's (laptop and phone side by side), so it may grow. */
 
-/* Why it is fair on the landing, bigger and livelier (owner, 2026-12-06): a large title, the four steps as raised
-   tabs with a numbered disc, the picked one filling a bar in 5 s before the next follows (steps_controller, paused
-   under the pointer or the focus), and its text in a raised box with a large number that slides in. */
-
-.steps-on ol {
-  min-height: 140px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-
-  .steps-on li.step-on {
-    animation: step-in-big 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .steps-on li.step-on::before {
-    animation: step-number 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-}
-
-@keyframes step-progress {
-  to { transform: scaleX(1); }
-}
-
-@keyframes step-in-big {
-  from { opacity: 0; transform: translateX(28px); filter: blur(6px); }
-}
-
-@keyframes step-number {
-  from { opacity: 0; scale: 0.5; }
-}
-
 /* The seat tests page (/fairness) in the lighter look of the other pages (owner, 2026-12-06).
    Page #25292e; the video in a raised frame near the top; the summary as raised grey tiles (#3f454d, edge #5f6771,
    soft shadow); the three definitions in the card-soft grey; each round count as an event-page box (#464b51 under a
@@ -7813,9 +7665,6 @@ body:has(.fr-wrap) {
    the foot's side padding, so "Manage event" spilled off to the right. The lone button never outgrows its foot and
    these small tiles drop the inner side padding, so it sits in the middle. */
 .lp-evr-stub > .lp-evr-act > :only-child { min-width: min(132px, 100%); }
-@media (max-width: 539px) {
-  .lp-evl-mine .lp-evr-stub > .lp-evr-act { padding-inline: 0; }
-}
 
 /* Event tickets (owner, 2026-12-07, option B): a very thin grey line round the banner part, top and sides, none
    under it, to lift it a little; phones and computers alike. */
@@ -8028,28 +7877,6 @@ form[data-filter-bar] [data-filter-count] {
 /* Organizer mode dashboard, option C2 (owner, 2026-12-07): the organizer card in relief with the counts in sunken
    boxes, then Up next as a timeline (the line fades downwards, the soonest event's dot glows), each event a shaded
    card with its banner faint behind it and the next step in a sunken row (white for the soonest). */
-.od-head {
-  position: relative;
-  overflow: hidden;
-  border-radius: 20px;
-  padding: 16px;
-  background: linear-gradient(160deg, #474e57 0%, #353a41 45%, #272b30 100%);
-  border: 1px solid rgb(255 255 255 / 0.12);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -30px 60px -30px rgb(0 0 0 / 0.5),
-    0 18px 36px -12px rgb(0 0 0 / 0.6);
-}
-.od-head::before {
-  content: "";
-  position: absolute;
-  top: -40%;
-  right: -20%;
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(255 255 255 / 0.16), transparent 65%);
-  pointer-events: none;
-}
-.od-head-row { position: relative; display: flex; align-items: center; gap: 12px; }
 .od-logo {
   width: 50px;
   height: 50px;
@@ -8060,153 +7887,20 @@ form[data-filter-bar] [data-filter-count] {
   box-shadow: 0 0 0 4px rgb(255 255 255 / 0.08), 0 8px 18px rgb(0 0 0 / 0.5);
 }
 .od-logo-initials { display: grid; place-items: center; background: #2a2e34; font: 700 15px var(--font-display); color: #fff; }
-.od-name { font: 700 19px var(--font-display); color: #fff; text-shadow: 0 2px 8px rgb(0 0 0 / 0.4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.od-place { font-size: 12.5px; color: #e3e6ea; }
-.od-edit {
-  margin-left: auto;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 11px;
-  border-radius: 10px;
-  font: 600 12px var(--font-display);
-  color: #fff;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.06));
-  border: 1px solid rgb(255 255 255 / 0.2);
-}
-.od-nums { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-.od-num {
-  display: block;
-  border-radius: 12px;
-  padding: 10px 10px 9px;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.42));
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.08), inset 0 2px 6px rgb(0 0 0 / 0.35);
-}
-.od-num b {
-  display: block;
-  font: 800 22px var(--font-display);
-  background: linear-gradient(180deg, #fff, #c9ced4);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.od-num span { font-size: 11px; color: #e3e6ea; }
 .od-sec { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .od-label { font: 600 11px var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: #e3e6ea; }
-.od-tl { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-left: 58px; }
-.od-tl::before {
-  content: "";
-  position: absolute;
-  left: 42px;
-  top: 14px;
-  bottom: 20px;
-  width: 2px;
-  background: linear-gradient(180deg, #fff 0%, rgb(255 255 255 / 0.55) 18%, rgb(255 255 255 / 0.12) 100%);
-}
-.od-it { position: relative; min-width: 0; }
-.od-dot {
-  position: absolute;
-  left: -21px;
-  top: 19px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #25292e;
-  border: 2px solid #aeb5bd;
-  box-shadow: 0 0 0 3px #25292e;
-}
-.od-now .od-dot { background: #fff; border-color: #fff; box-shadow: 0 0 0 4px rgb(255 255 255 / 0.18), 0 0 18px 4px rgb(255 255 255 / 0.35); }
-.od-day { position: absolute; left: -62px; top: 11px; width: 34px; text-align: center; }
-.od-day b { display: block; font: 800 17px var(--font-display); line-height: 1.1; color: #fff; }
-.od-day span { font: 600 9px var(--font-display); letter-spacing: 0.1em; color: #e3e6ea; }
-.od-card {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: 16px;
-  padding: 13px 12px 12px 14px;
-  color: #fff;
-  background: linear-gradient(165deg, #3b4149 0%, #30353c 55%, #2a2e34 100%);
-  border: 1px solid rgb(255 255 255 / 0.09);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 12px 24px -10px rgb(0 0 0 / 0.6);
-}
-.od-draft .od-card { background: linear-gradient(165deg, #343940 0%, #2b2f35 100%); }
-.od-now .od-card {
-  background: linear-gradient(165deg, #4d545e 0%, #3a4048 55%, #31363d 100%);
-  border-color: rgb(255 255 255 / 0.28);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 16px 34px -10px rgb(0 0 0 / 0.7), 0 0 40px -12px rgb(255 255 255 / 0.25);
-}
-.od-art { position: absolute; inset: 0; z-index: -1; background-size: cover; background-position: center 30%; opacity: 0.5; filter: grayscale(0.2); }
-.od-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgb(42 46 52 / 0.95) 25%, rgb(42 46 52 / 0.55) 70%, rgb(42 46 52 / 0.3));
-}
-.od-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .od-ev { display: block; font: 700 15px var(--font-display); text-shadow: 0 1px 6px rgb(0 0 0 / 0.45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .od-kind { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; color: #e3e6ea; }
-.od-chip {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  font: 700 10px var(--font-display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #16191d;
-  background: linear-gradient(180deg, #fff, #dfe3e7);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
-}
-.od-chip i { width: 7px; height: 7px; border-radius: 50%; background: #111; }
-.od-chip-live { box-shadow: 0 0 14px rgb(255 255 255 / 0.35); }
-.od-chip-draft { color: #fff; background: transparent; border: 1px dashed #9aa2ac; box-shadow: none; }
-.od-chip-registration_closed, .od-chip-closed { color: #fff; background: #4a515a; }
-.od-next {
-  margin-top: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 11px;
-  font: 600 12px var(--font-display);
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.44));
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.07), inset 0 2px 5px rgb(0 0 0 / 0.35);
-}
-.od-next > span { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.od-now .od-next { color: #16191d; background: linear-gradient(180deg, #fff, #dde1e5); box-shadow: 0 6px 14px rgb(0 0 0 / 0.4), inset 0 1px 0 #fff; }
 .od-none { padding: 24px 0; text-align: center; font-size: 13px; color: #fff; }
 /* Phones: the Create menu; the separate New buttons, the players column and the date are for computers. */
-.od-who { min-width: 0; }
-.od-titles { min-width: 0; }
-.od-create, .od-players, .od-date, .od-edit-long { display: none; }
+.od-create { display: none; }
 
 /* Computers (1024 px up), option E2 (owner, 2026-12-07): the organizer card is a band across the top with the counts
    on its right, Up next has New tournament / league / circuit beside its title, and each event is one row: name with
    its state, kind and date under it, players with a bar in the middle, the next step on the right. */
 @media (min-width: 1024px) {
-  .od-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 22px 24px; }
-  .od-head::before { top: -120px; right: -80px; width: 320px; height: 320px; }
-  .od-head-row { display: contents; }
   .od-logo { width: 72px; height: 72px; }
   .od-logo-initials { font-size: 20px; }
-  .od-who { grid-column: 2; }
-  .od-name { font-size: 24px; }
-  .od-place { font-size: 13px; margin-top: 2px; }
-  .od-edit { grid-column: 2; grid-row: 2; justify-self: start; margin: -10px 0 0; padding: 8px 12px; font-size: 12.5px; }
-  .od-head:has(.od-edit) .od-logo, .od-head:has(.od-edit) .od-nums { grid-row: 1 / span 2; }
-  .od-edit-short { display: none; }
-  .od-edit-long { display: inline; }
-  .od-nums { grid-column: 3; display: flex; gap: 10px; margin-top: 0; }
-  .od-num { min-width: 120px; padding: 12px; }
-  .od-num b { font-size: 26px; }
-  .od-num span { font-size: 12px; }
   .od-sec { margin: 8px 0 16px; }
   .od-create-menu { display: none; }
   .od-create { display: flex; gap: 8px; }
@@ -8222,27 +7916,9 @@ form[data-filter-bar] [data-filter-count] {
     border: 1px solid rgb(255 255 255 / 0.16);
   }
   .od-new-main { font-weight: 700; color: #16191d; border: 0; background: linear-gradient(180deg, #fff, #dfe3e7); box-shadow: 0 6px 16px rgb(0 0 0 / 0.45), inset 0 1px 0 #fff; }
-  .od-tl { padding-left: 78px; }
-  .od-tl::before { left: 58px; top: 22px; bottom: 26px; }
-  .od-dot { left: -25px; top: 27px; }
-  .od-day { left: -80px; top: 14px; width: 44px; }
-  .od-day b { font-size: 22px; }
-  .od-day span { font-size: 10px; letter-spacing: 0.12em; }
-  .od-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 220px) minmax(240px, 300px); align-items: center; gap: 22px; padding: 16px 18px; }
-  .od-art { background-position: center 30%; }
-  .od-art::after { background: linear-gradient(90deg, rgb(42 46 52 / 0.97) 30%, rgb(42 46 52 / 0.6) 70%, rgb(42 46 52 / 0.35)); }
   /* Name and state on one line (a long name is cut, leaving the state its room), kind and date on the next. */
-  .od-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; column-gap: 10px; }
-  .od-titles { display: contents; }
   .od-ev { order: 1; min-width: 0; max-width: calc(100% - 130px); font-size: 17px; }
-  .od-chip { order: 2; }
   .od-kind { order: 3; flex-basis: 100%; margin-top: 4px; font-size: 12.5px; }
-  .od-count { display: none; }
-  .od-date { display: inline; }
-  .od-players { display: block; font: 600 12px var(--font-display); }
-  .od-bar { display: block; height: 6px; margin-top: 7px; border-radius: 99px; overflow: hidden; background: rgb(0 0 0 / 0.4); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5); }
-  .od-bar i { display: block; height: 100%; min-width: 4px; border-radius: 99px; background: linear-gradient(90deg, #c9ced4, #fff); }
-  .od-next { margin-top: 0; padding: 10px 12px; font-size: 12.5px; }
 }
 
 /* Profile on a phone: the year buttons, the season menu and the count on one line (owner, 2026-12-07). The menu is as
@@ -9525,14 +9201,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .od-stat:hover { color: #c3c9d0; }
 .od-hero .btn-secondary { background: #dde1e6; color: #1c1f23; border-color: #dde1e6; box-shadow: none; }
 .od-hero .btn-secondary:hover { background: #fff; color: #16181b; }
-[data-organizer-dashboard] .od-card { background: linear-gradient(180deg, rgb(63 69 77 / 0.72), rgb(43 48 54 / 0.6));
-  border-color: transparent; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 20px 40px -28px #000;
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 [data-organizer-dashboard] .od-new { background: rgb(255 255 255 / 0.06); color: #fff; border-color: rgb(255 255 255 / 0.18); }
 [data-organizer-dashboard] .od-new-main, [data-organizer-dashboard] .od-new:hover { background: #fff; color: #16181b; border-color: #fff; }
 .od-hero .co-eyebrow { margin-bottom: 10px; }
 [data-organizer-dashboard] .od-label { color: #fff; font: 700 16px var(--font-display, inherit); letter-spacing: 0; text-transform: none; }
-[data-organizer-dashboard] .od-now .od-card { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), 0 24px 48px -26px #000; }
 /* Sign-up fields (decklist link, Commander, Partner) white with black text in the event's Registration box and the
    league's sign-up, so also in the organizer's live previews (owner, 2026-12-08). */
 [data-registration] .field-input, [data-league-deck] .field-input,
