@@ -3021,6 +3021,8 @@ pt:
     only_moxfield: "Só podes adicionar links de decks do Moxfield."
     too_many: "Demasiadas importações num minuto. Tenta de novo daqui a pouco."
     refresh_wait: "Podes atualizar este deck de novo daqui a %{seconds} s."
+    waiting_full: "Já tens %{count} decks à espera do Moxfield. Tenta de novo quando estiverem prontos."
+    blocked: "Demasiadas tentativas. Podes voltar a adicionar ou atualizar decks às %{time}."
     added: "Deck adicionado. Fica pronto em alguns segundos."
     refreshing: "A atualizar a partir do Moxfield…"
     removed: "Deck removido."

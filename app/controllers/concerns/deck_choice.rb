@@ -37,10 +37,16 @@ module DeckChoice
     t("decks.choice.importing") unless deck.failed? || Moxfield.down?
   end
 
+  # A deck for an event goes first in the Moxfield queue; a blocked player or one with MAX_WAITING decks waiting is
+  # refused (Moxfield::Guard).
   def new_deck_choice(link)
-    return t("decks.too_many") if Deck.busy?(current_user)
+    blocked = Moxfield::Guard.blocked_until(current_user)
+    return Moxfield::Guard.blocked_message(blocked) if blocked
+    if Deck.busy?(current_user)
+      return Moxfield::Guard.refuse(current_user, t("decks.waiting_full", count: Deck::MAX_WAITING))
+    end
 
-    Deck.add(current_user, link)
+    Deck.add(current_user, link, priority: :event)
     t("decks.choice.importing") unless Moxfield.down? # down: the plain link now, the copy can be confirmed later
   end
 

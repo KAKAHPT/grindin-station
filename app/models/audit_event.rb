@@ -12,7 +12,7 @@ class AuditEvent < ApplicationRecord
     league_table_cancel_decided league_end_changed
     infraction_added infraction_removed featured_changed tier_changed
     judge_requested judge_approved judge_declined judge_revoked head_judge_marked
-    rate_limited
+    rate_limited moxfield_blocked
     admin_granted admin_revoked organizes_as_set
     error_resolved data_exported
     organizer_approved organizer_declined organizer_revoked organizer_suspended organizer_restored
