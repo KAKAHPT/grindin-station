@@ -2,6 +2,8 @@
 # Restore a bin/backup dump into the grindin-station-db Kamal accessory. Runs on the VPS host.
 #   bin/restore /var/backups/grindin-station/20261104T040000Z.dump
 # Stop the app first (bin/kamal app stop) so nothing writes during the restore.
+# Images are separate: tar -xzf /var/backups/grindin-station/<stamp>.storage.tar.gz \
+#   -C /var/lib/docker/volumes/grindin_storage/_data
 set -euo pipefail
 
 DB_CONTAINER=${DB_CONTAINER:-grindin-station-db}
