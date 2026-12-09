@@ -22,6 +22,10 @@ class PhoneDrawerTest < ApplicationSystemTestCase
       raise Capybara::ExpectationNotMet, "drawer at #{left}" unless left.zero?
     end
     assert_equal "true", burger["aria-expanded"]
+    hidden = page.evaluate_script(<<~JS)
+      [".topbar-burger", ".topbar-brand"].map((s) => getComputedStyle(document.querySelector(s)).visibility)
+    JS
+    assert_equal %w[hidden hidden], hidden, "the bar's mark and menu button do not show through the drawer"
 
     find(".topbar-close").click
     assert_no_selector ".topbar-links a", visible: :visible
@@ -49,6 +53,18 @@ class PhoneDrawerTest < ApplicationSystemTestCase
     alphas.each { |a| assert_includes 0.7..0.9, a, "a little transparent, not much" }
     blur = page.evaluate_script("getComputedStyle(document.getElementById('topbar-panel')).backdropFilter")
     assert_equal "blur(14px)", blur, "the page behind the drawer is blurred, not sharp"
+  end
+
+  test "the viewer's picture is hidden while the drawer is open" do
+    sign_in_as(users(:player_one))
+    use_phone_viewport(width: 390, height: 844)
+    visit events_path
+    assert_selector ".topbar-me", visible: :visible
+    find(".topbar-burger").click
+    assert_selector ".topbar-links a", visible: :visible
+    assert_selector ".topbar-me", visible: :hidden
+    find(".topbar-close").click
+    assert_selector ".topbar-me", visible: :visible
   end
 
   test "on a computer the links stay in the bar without icons" do

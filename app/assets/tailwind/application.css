@@ -896,6 +896,12 @@
     .topbar-panel:not([data-open="true"]) + .topbar-shade {
       display: none;
     }
+
+    /* While the drawer is open the bar's own mark, menu button and picture are hidden: on an iPhone they showed
+       through the drawer, the picture even over its edge (owner, 2026-12-09). The drawer has its own logo. */
+    .topbar-in:has(.topbar-panel[data-open="true"]) :is(.topbar-burger, .topbar-brand, .topbar-me) {
+      visibility: hidden;
+    }
   }
 
   /* League standings: a size up from the other tables. */
