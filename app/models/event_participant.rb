@@ -109,6 +109,8 @@ class EventParticipant < ApplicationRecord
   before_save :stamp_check_in, if: -> { checked_in_changed? }
   before_save :stamp_drop, if: -> { dropped_changed? }
   after_update :rebuild_round, if: -> { dropped_previously_changed? }
+  # Saved events: a registration that counts may leave few places (SavedEvents::FewSeatsJob).
+  after_commit :check_few_seats, on: %i[create update]
 
   def initialize(attributes = nil)
     clear_standings_cache
@@ -506,6 +508,14 @@ class EventParticipant < ApplicationRecord
   end
 
   private
+
+  def check_few_seats
+    return if dropped? || waitlisted?
+    return unless previously_new_record? || saved_change_to_waitlisted? || saved_change_to_dropped?
+    return unless event.saved_events.exists?
+
+    SavedEvents::FewSeatsJob.perform_later(event)
+  end
 
   def not_judging_this_event
     user_id = player&.user_id

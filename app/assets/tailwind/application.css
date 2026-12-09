@@ -635,6 +635,7 @@
   .notif-ic-team { --c: #4fd1c5; }
   .notif-ic-circuit { --c: #f2c14e; }
   .notif-ic-badge { --c: #e9d58c; }
+  .notif-ic-saved { --c: #7fd4a0; }
 
   /* The notifications page: a read notice's symbol dimmed. */
   [data-notification]:not([data-unread]) .notif-ic {
