@@ -5623,6 +5623,11 @@ input[data-judge-search]::placeholder { color: #5b636c; opacity: 1; }
   background-color: #3e444c;
 }
 
+/* The staff's decklist window (Judge Center, roster): a darker background (owner, 2026-12-09). */
+.org-soft [data-modal-body]:has([data-deck-list]) {
+  background-color: #24282d;
+}
+
 /* Message players dialog (owner, 2026-12-06: not the old near-black): the lighter organizer greys, a dark title band,
    ready-made messages as mid-grey pills. `.card` in the selector to beat `.org-soft .card`. */
 .card[data-message-dialog] {
