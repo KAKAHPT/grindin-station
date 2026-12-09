@@ -14,7 +14,7 @@ class ProfileSummaryTest < ActionView::TestCase
       assert_select "[data-ach=wins]", text: "0"
       assert_select "[data-ach=top4]", text: "0"
       assert_select "[data-ach=cuts]", text: "0"
-      assert_select "[data-commanders]", 0
+      assert_select "[data-commanders] p", text: "–"
     end
   end
 
@@ -25,12 +25,21 @@ class ProfileSummaryTest < ActionView::TestCase
     assert_select "[data-stat=conversion]", text: "–"
   end
 
-  # Owner, 2026-12-06: collecting commanders is unreliable for now, so the profile does not show "most played".
-  test "most played commanders are not shown" do
-    render "profiles/summary", summary: Profiles::Summary.call([row(commander: "Kinnan")]), commander_arts: {}, rows: []
+  test "commanders: the most played in the band with its art, the others with initials when no art is known" do
+    rows = [row(commander: "Kinnan"), row(commander: "Kinnan"), row(commander: "Tymna // Thrasios"), row]
+    art = CommanderArt.new(name_key: "kinnan", card_names: ["Kinnan, Bonder Prodigy"], artists: ["Jason Rainville"],
+                           art_urls: ["https://cards.scryfall.io/art_crop/kinnan.jpg"], looked_up_at: Time.current)
 
-    assert_select "[data-commanders]", 0
-    assert_select "[data-commander-main]", 0
+    render "profiles/summary", summary: Profiles::Summary.call(rows),
+                               commander_arts: { "Kinnan" => art, "Tymna // Thrasios" => nil }, rows: []
+
+    assert_select "[data-commander-main]", text: /Kinnan\s*2 · 50%/
+    assert_select "[data-commander-main] [data-commander-art][title=?]", "Kinnan, Bonder Prodigy · Art: Jason Rainville"
+    assert_select "[data-commander-main] img[src=?]", "https://cards.scryfall.io/art_crop/kinnan.jpg"
+    assert_select "[data-commanders] li", 1
+    assert_select "[data-commanders] li", text: %r{Tymna // Thrasios\s*1 · 25%}
+    assert_select "[data-commanders] li .pf-cmd-ini", text: "TT"
+    assert_select "[data-profile-summary] .text-accent", 0
   end
 
   test "events per month: 12 months up to the newest event, one dot per event, best result on top" do
