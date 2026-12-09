@@ -1,0 +1,82 @@
+<% back = { filter: (@filter unless @filter == "pending"), q: @q.presence }.compact %>
+
+<section class="col-span-full card overflow-clip" data-admin-judges>
+  <h2 class="card-title"><%= t("admin.judges.title") %></h2>
+  <%= form_with url: admin_judges_path, method: :get, class: "flex flex-wrap items-end gap-2 border-b border-line px-3.5 py-3" do |f| %>
+    <label class="field">
+      <%= t("admin.judges.status") %>
+      <%= f.select :filter, Admin::JudgesController::FILTERS.map { |filter| [t("admin.judges.filters.#{filter}"), filter] }, { selected: @filter }, class: "field-input" %>
+    </label>
+    <label class="field w-full sm:w-56">
+      <%= t("admin.judges.search") %>
+      <%= f.search_field :q, value: @q, class: "field-input" %>
+    </label>
+    <%= f.submit t("admin.judges.filter"), name: nil, class: button_classes(:primary, size: :sm) %>
+    <%= link_to t("admin.judges.clear"), admin_judges_path, class: button_classes(:ghost, size: :sm) %>
+  <% end %>
+  <div class="overflow-x-auto">
+    <table class="ctable" data-controller="row-expander">
+      <thead>
+        <tr>
+          <th><%= t("admin.judges.name") %></th>
+          <th class="hidden sm:table-cell"><%= t("admin.judges.email") %></th>
+          <th class="hidden sm:table-cell r"><%= t("admin.judges.date") %></th>
+          <th class="r"><%= t("admin.judges.events") %></th>
+          <th class="r hidden sm:table-cell"><%= t("admin.judges.actions") %></th>
+          <th class="sm:hidden"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @requests.each do |request| %>
+          <% user = request.user %>
+          <% detail_id = "judge-more-#{request.id}" %>
+          <% actions = capture do %>
+            <% if request.pending? %>
+              <div class="flex flex-wrap items-center justify-end gap-1.5">
+                <%= button_to t("admin.judges.approve"), approve_admin_judge_path(request, **back), method: :patch, class: button_classes(:light, size: :sm) %>
+                <%= form_with url: decline_admin_judge_path(request, **back), method: :patch, class: "inline-flex items-center gap-1.5" do |f| %>
+                  <%= f.text_field :reason, required: true, maxlength: 300, placeholder: t("admin.judges.reason_placeholder"), "aria-label": t("admin.judges.decline_reason"), class: "field-input h-8 w-44 text-[12px]" %>
+                  <%= f.submit t("admin.judges.decline"), name: nil, class: button_classes(:secondary, size: :sm) %>
+                <% end %>
+              </div>
+            <% elsif request.approved? %>
+              <div class="inline-flex items-center gap-1.5">
+                <%= desk_chip(:ok) { t("admin.judges.approved_on", date: l(request.approved_at.to_date)) } %>
+                <%= button_to t("admin.judges.revoke"), revoke_admin_judge_path(request, **back), method: :patch, class: button_classes(:danger, size: :sm), form: { data: { turbo_confirm: t("admin.judges.revoke_confirm", name: user.name) } } %>
+              </div>
+            <% elsif request.revoked_at %>
+              <%= desk_chip(:bad) { t("admin.judges.revoked_on", date: l(request.revoked_at.to_date)) } %>
+            <% else %>
+              <%= desk_chip(:bad) { t("admin.judges.declined_on", date: l(request.declined_at.to_date)) } %>
+            <% end %>
+          <% end %>
+          <tr data-judge-request="<%= request.id %>">
+            <td class="admin-name font-semibold"><span class="block min-w-0 truncate sm:max-w-56" title="<%= user.name %>"><%= user.name %></span></td>
+            <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= user.email_address %></td>
+            <td class="r hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(request.created_at.to_date) %></td>
+            <td class="r tabular" data-judge-events><%= @events_counts.fetch(user.id, 0) %></td>
+            <td class="r hidden sm:table-cell"><%= actions %></td>
+            <%= admin_more(detail_id) %>
+          </tr>
+          <% answers = render("admin/judges/answers", request: request) %>
+          <%# Two copies so the cell spans exactly the columns each screen shows (a wider span adds empty columns). %>
+          <tr class="hidden sm:table-row" data-admin-detail>
+            <td colspan="5" class="px-3.5 pb-3 pt-2"><%= answers %></td>
+          </tr>
+          <tr class="sm:hidden" data-admin-detail>
+            <td colspan="3" class="px-3.5 pb-3 pt-2"><%= answers %></td>
+          </tr>
+          <%= admin_detail_row(detail_id, columns: 3) do %>
+            <%= admin_detail(t("admin.judges.email")) { user.email_address } %>
+            <%= admin_detail(t("admin.judges.date")) { l(request.created_at.to_date) } %>
+            <div class="w-full"><%= actions %></div>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+    <div class="px-4 py-2"><%= paginate @requests %></div>
+  </div>
+  <% if @requests.empty? %>
+    <p class="border-t border-line px-4 py-3 text-[12px] text-muted"><%= t("admin.judges.empty") %></p>
+  <% end %>
+</section>

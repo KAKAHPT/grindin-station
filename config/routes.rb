@@ -166,6 +166,14 @@ Rails.application.routes.draw do
     patch "organizers/:id/revoke", to: "organizers#revoke", as: :revoke_organizer
     patch "organizers/:id/suspend", to: "organizers#suspend", as: :suspend_organizer
     patch "organizers/:id/restore", to: "organizers#restore", as: :restore_organizer
+    # Judge badge requests (judge profile, 2026-12-09); the id is the JudgeRequest's.
+    resources :judges, only: :index do
+      member do
+        patch :approve
+        patch :decline
+        patch :revoke
+      end
+    end
   end
 
   namespace :organizer do
