@@ -225,6 +225,7 @@ Rails.application.routes.draw do
         end
         get :search, on: :collection
         patch :check_in_all, on: :collection
+        patch :promote_next, on: :collection
         resources :infractions, only: %i[index destroy]
       end
       resources :rounds do

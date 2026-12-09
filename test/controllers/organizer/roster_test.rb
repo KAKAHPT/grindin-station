@@ -153,6 +153,64 @@ module Organizer
       assert_equal I18n.t("flash.alert.registration_closed"), flash[:alert]
     end
 
+    # Owner, 2026-12-09: several waiting players move into the bracket at once, first in line first.
+    test "an organizer adds the first N of the waiting list at once" do
+      waiting = @tournament.event_participants.order(:id).last(3)
+      waiting.each.with_index(1) { |entry, position| entry.update!(waitlisted: true, waitlist_position: position) }
+      sign_in_as("organizer")
+
+      get organizer_tournament_event_participants_path(@tournament, layout: "application")
+      assert_select "[data-waitlist] form[action$='/event_participants/promote_next'] input[name=count][max='3']", 1
+
+      patch promote_next_organizer_tournament_event_participants_path(@tournament), params: { count: 2 }
+
+      assert_redirected_to organizer_tournament_event_participants_path(@tournament, layout: "application")
+      assert_equal "2 players added to the bracket.", flash[:notice]
+      assert_equal([false, false, true], waiting.map { |entry| entry.reload.waitlisted? })
+      assert_equal 1, waiting.last.waitlist_position, "the one left moves to the front of the line"
+      notified = waiting.map { |entry| entry.player.user.notifications.where(kind: "waitlist_promoted").count }
+      assert_equal [1, 1, 0], notified, "each player added hears it once; the one still waiting does not"
+    end
+
+    test "adding the first N asks for more than are waiting: everyone waiting is added" do
+      waiting = @tournament.event_participants.order(:id).last(2)
+      waiting.each.with_index(1) { |entry, position| entry.update!(waitlisted: true, waitlist_position: position) }
+      sign_in_as("judge")
+
+      patch promote_next_organizer_tournament_event_participants_path(@tournament), params: { count: 9 }
+
+      assert_equal "2 players added to the bracket.", flash[:notice]
+      assert(waiting.none? { |entry| entry.reload.waitlisted? })
+    end
+
+    test "adding the first N skips a waiting player who dropped: the next in line goes in" do
+      waiting = @tournament.event_participants.order(:id).last(3)
+      waiting.each.with_index(1) { |entry, position| entry.update!(waitlisted: true, waitlist_position: position) }
+      waiting.second.update!(dropped: true, drop_reason: "drop")
+      sign_in_as("organizer")
+
+      patch promote_next_organizer_tournament_event_participants_path(@tournament), params: { count: 2 }
+
+      assert_equal "2 players added to the bracket.", flash[:notice]
+      assert_not waiting.first.reload.waitlisted?
+      assert_not waiting.last.reload.waitlisted?
+      assert waiting.second.reload.dropped?, "a dropped player never comes back through the waiting list"
+    end
+
+    test "adding the first N is refused to scorekeepers and once the swiss started" do
+      waiting = @tournament.event_participants.order(:id).last(2)
+      waiting.each.with_index(1) { |entry, position| entry.update!(waitlisted: true, waitlist_position: position) }
+      sign_in_as("scorekeeper")
+      patch promote_next_organizer_tournament_event_participants_path(@tournament), params: { count: 2 }
+      assert_refused
+
+      @tournament.update_column(:state, "swiss") # rubocop:disable Rails/SkipsModelValidations
+      sign_in_as("organizer")
+      patch promote_next_organizer_tournament_event_participants_path(@tournament), params: { count: 2 }
+      assert_equal I18n.t("flash.alert.registration_closed"), flash[:alert]
+      assert(waiting.all? { |entry| entry.reload.waitlisted? })
+    end
+
     test "counters and the status filter" do
       participants = @tournament.event_participants.order(:id).to_a
       participants[0].update!(checked_in: true)
