@@ -1707,6 +1707,12 @@ pt:
       subject: "Uma vaga para ti em %{event}"
       body: "%{organizer} oferece-te uma vaga em %{event}. Aceita ou recusa na página do evento."
       link: "Ver o convite"
+  judges_mailer:
+    approved:
+      subject: "O teu selo de Juiz no Grindin Station"
+      greeting: "Olá %{name},"
+      body: "O teu pedido de juiz foi aprovado: o selo Judge já está no teu perfil. Podes mostrar o teu perfil de juiz a partir da tua conta."
+      link: "Abrir a tua conta"
   organizers_mailer:
     approved:
       subject: "Já podes organizar no Grindin Station"
@@ -1748,6 +1754,10 @@ pt:
       other: "Mais %{count} por ler"
     empty: "Ainda não há notificações."
     kinds:
+      judge_approved: "O teu pedido de juiz foi aprovado: já tens o selo Judge."
+      judge_declined: "O teu pedido de juiz não foi aprovado. Vê o motivo na tua conta."
+      judge_revoked: "O teu selo Judge foi retirado."
+      judge_staff_revoked: "%{name} já não é juiz verificado; continua na equipa de %{event}."
       event_message: "%{event}: %{message}"
       circuit_request_received: "%{event} pede para entrar no teu circuito %{circuit}."
       circuit_request_approved: "%{event} entrou no circuito %{circuit}."

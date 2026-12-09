@@ -1707,6 +1707,12 @@ en:
       subject: "A place for you at %{event}"
       body: "%{organizer} offers you a place at %{event}. Accept or decline on the event page."
       link: "See the invite"
+  judges_mailer:
+    approved:
+      subject: "Your Judge badge on Grindin Station"
+      greeting: "Hi %{name},"
+      body: "Your judge request was approved: the Judge badge is on your profile. You can show your judge profile from your account."
+      link: "Open your account"
   organizers_mailer:
     approved:
       subject: "You can now organise on Grindin Station"
@@ -1748,6 +1754,10 @@ en:
       other: "%{count} more unread"
     empty: "No notifications yet."
     kinds:
+      judge_approved: "Your judge request was approved: you now have the Judge badge."
+      judge_declined: "Your judge request was not approved. See the reason on your account."
+      judge_revoked: "Your Judge badge was removed."
+      judge_staff_revoked: "%{name} is no longer a verified judge; they are still on the staff of %{event}."
       event_message: "%{event}: %{message}"
       circuit_request_received: "%{event} asks to join your circuit %{circuit}."
       circuit_request_approved: "%{event} joined the circuit %{circuit}."

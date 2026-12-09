@@ -1707,6 +1707,12 @@ es:
       subject: "Una plaza para ti en %{event}"
       body: "%{organizer} te ofrece una plaza en %{event}. Acepta o rechaza en la página del evento."
       link: "Ver la invitación"
+  judges_mailer:
+    approved:
+      subject: "Tu insignia de Juez en Grindin Station"
+      greeting: "Hola %{name},"
+      body: "Tu solicitud de juez fue aprobada: la insignia Judge ya está en tu perfil. Puedes mostrar tu perfil de juez desde tu cuenta."
+      link: "Abrir tu cuenta"
   organizers_mailer:
     approved:
       subject: "Ya puedes organizar en Grindin Station"
@@ -1748,6 +1754,10 @@ es:
       other: "%{count} más sin leer"
     empty: "Aún no hay notificaciones."
     kinds:
+      judge_approved: "Tu solicitud de juez fue aprobada: ya tienes la insignia Judge."
+      judge_declined: "Tu solicitud de juez no fue aprobada. Mira el motivo en tu cuenta."
+      judge_revoked: "Tu insignia Judge fue retirada."
+      judge_staff_revoked: "%{name} ya no es juez verificado; sigue en el equipo de %{event}."
       event_message: "%{event}: %{message}"
       circuit_request_received: "%{event} pide unirse a tu circuito %{circuit}."
       circuit_request_approved: "%{event} entró en el circuito %{circuit}."
