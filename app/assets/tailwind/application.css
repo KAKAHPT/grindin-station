@@ -9582,6 +9582,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.7);
 }
 /* League Feed (owner, 2026-12-08): the list a little see-through, like About and Wager. */
-.league-page [data-league-feed] .card.card:not(.game-card) { background-color: rgb(70 75 81 / 0.5); }
+.league-page [data-league-feed] .card.card:not(.game-card, [data-none-played]) { background-color: rgb(70 75 81 / 0.5); }
+/* The Feed's "No game has finished yet" on a computer: centred on the background, no box behind it (owner, 2026-12-09). */
+@media (min-width: 640px) {
+  .league-page.tab-page [data-league-feed] [data-none-played] { text-align: center; }
+}
 /* A waiting league table's "Closes by itself at …" in white (owner, 2026-12-08: grey on the grey foot). */
 .league-page [data-waiting-foot] > span.text-muted { color: #fff; }
