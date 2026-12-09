@@ -9790,3 +9790,36 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
     padding: 10px 8px;
   }
 }
+
+/* My decks (2026-12-09): Moxfield deck cards, mana symbols, the update date in green (fresh) or orange (old),
+   plain letters at weight 500, no box (owner). */
+.deck-page { display: grid; gap: 18px; }
+.deck-add { display: flex; gap: 10px; align-items: center; padding: 14px 16px; background: #464b51; }
+.deck-add .deck-add-field { flex: 1; min-width: 0; background: #eef0f2; color: #2b3036; }
+.deck-off, .deck-empty { color: #fff; font-size: 14px; }
+.deck-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.deck-card { background: #464b51; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 40px -26px #000;
+             display: flex; flex-direction: column; }
+.deck-art { height: 118px; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+.deck-art.one { grid-template-columns: 1fr; }
+.deck-art > div { background-size: cover; background-position: center 30%; }
+.deck-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #464b51); }
+.deck-art .deck-art-ph { background: linear-gradient(135deg, #59626d, #3f454d); display: grid; place-items: center;
+                         font: 800 26px Sora, sans-serif; color: #c3c9d0; }
+.deck-body { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; color: #fff; }
+.deck-body h3 { margin: 0; font: 700 16px Sora, sans-serif; }
+.deck-cm { color: #dde1e6; font-size: 13px; }
+.deck-pips { display: flex; gap: 4px; }
+.deck-pip { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 1px 2px rgb(0 0 0 / 0.5); }
+.deck-upd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: auto; padding-top: 6px;
+            font-size: 12px; color: #dde1e6; }
+.deck-fresh, .deck-stale { font: 500 13px Manrope, sans-serif; }
+.deck-fresh { color: #86e8a8; }
+.deck-stale { color: #ffbd7a; }
+.deck-wait-dot { width: 7px; height: 7px; border-radius: 50%; background: #e9c46a; animation: deck-wait 1s infinite alternate; }
+@keyframes deck-wait { to { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .deck-wait-dot { animation: none; } }
+.deck-err { background: rgb(240 120 120 / 0.12); box-shadow: inset 0 0 0 1px rgb(240 120 120 / 0.35); border-radius: 8px;
+            padding: 8px 10px; font-size: 12.5px; color: #ffd6d6; }
+.deck-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.deck-legend { color: #dde1e6; font-size: 12.5px; }

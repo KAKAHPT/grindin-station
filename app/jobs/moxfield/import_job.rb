@@ -13,6 +13,8 @@ module Moxfield
     end
 
     def perform(target)
+      return target.import_failed(:unavailable) unless Moxfield.enabled? # never ask Moxfield without our key
+
       snapshot = Throttle.call { Client.fetch(target.moxfield_id) }
       target.apply_import(snapshot)
     rescue Unreadable

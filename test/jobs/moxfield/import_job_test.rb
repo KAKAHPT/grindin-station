@@ -37,6 +37,12 @@ module Moxfield
       assert_equal %w[failed unreadable], @deck.reload.slice(:state, :failure).values
     end
 
+    test "without a user agent nothing is sent" do
+      ImportJob.perform_now(@deck)
+      assert_not_requested :get, URL
+      assert_equal %w[failed unavailable], @deck.reload.slice(:state, :failure).values
+    end
+
     test "an unavailable Moxfield is tried again later" do
       stub_request(:get, URL).to_return(status: 503, body: "")
       assert_enqueued_with(job: ImportJob) { run_job }
