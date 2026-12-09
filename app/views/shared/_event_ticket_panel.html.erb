@@ -33,10 +33,15 @@
         <%= hidden_field_tag :from, "my_events", id: nil %>
         <%= f.label :decklist, t(participant.decklist.blank? ? "my_events.add_decklist" : "my_events.decklist"),
                     for: "decklist_#{participant.id}", class: "text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted", data: { my_decklist: true } %>
-        <span class="flex gap-2">
-          <%= f.text_field :decklist, id: "decklist_#{participant.id}", placeholder: t("play.events.decklist_placeholder"), class: "field-input min-w-0 flex-1" %>
-          <%= f.button t("play.events.save"), class: button_classes(:primary, size: :sm) %>
-        </span>
+        <% if Moxfield.enabled? %>
+          <%= render "decks/picker", form: f, participant: participant, event: event, compact: true %>
+          <%= f.button t("play.events.save"), class: button_classes(:primary, "self-start", size: :sm) %>
+        <% else %>
+          <span class="flex gap-2">
+            <%= f.text_field :decklist, id: "decklist_#{participant.id}", placeholder: t("play.events.decklist_placeholder"), class: "field-input min-w-0 flex-1" %>
+            <%= f.button t("play.events.save"), class: button_classes(:primary, size: :sm) %>
+          </span>
+        <% end %>
       <% end %>
     <% end %>
   </div>

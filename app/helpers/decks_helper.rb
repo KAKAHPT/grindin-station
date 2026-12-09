@@ -26,6 +26,30 @@ module DecksHelper
     tag.span(text, class: fresh ? "deck-fresh" : "deck-stale", data: { deck_updated: fresh ? "fresh" : "stale" })
   end
 
+  # "4CP · Kraum, Ludevic's Opus / Tymna the Weaver" in the registration select; a deck being imported shows its link.
+  def deck_label(deck)
+    return t("decks.importing_label", link: deck.url.delete_prefix("https://")) unless deck.ready?
+
+    [deck.name, Array(deck.data["commanders"]).join(" / ").presence].compact.join(" · ")
+  end
+
+  # "Creatures 15 · Instants 31 · …" in Moxfield::GROUPS order.
+  def deck_group_counts(cards)
+    totals = Array(cards).each_with_object(Hash.new(0)) { |card, sums| sums[card["group"]] += card["quantity"].to_i }
+    safe_join(Moxfield::GROUPS.filter_map do |group|
+      "#{t("decks.groups.#{group}")} #{totals[group]}" if totals[group].positive?
+    end, " · ")
+  end
+
+  # "Last updated from Moxfield: 9 Dec 2026, 15:42" in green (fresh) or orange.
+  def deck_last_updated(time)
+    return "" if time.blank?
+
+    fresh = time >= Deck::FRESH_FOR.ago
+    tag.span(t("decks.last_updated", date: l(time, format: "%-d %b %Y, %H:%M")),
+             class: fresh ? "deck-fresh" : "deck-stale", data: { deck_updated: fresh ? "fresh" : "stale" })
+  end
+
   def commander_art_urls(snapshot)
     Array(snapshot["commander_scryfall_ids"]).map do |id|
       "https://cards.scryfall.io/art_crop/front/#{id[0]}/#{id[1]}/#{id}.jpg"

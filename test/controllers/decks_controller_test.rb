@@ -96,6 +96,34 @@ class DecksControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference("Deck.count") { post decks_path, params: { deck: { link: "https://moxfield.com/decks/Off1" } } }
   end
 
+  test "preview draws the deck inside the asking frame, counts by type and the green date" do
+    sign_in
+    get preview_deck_path(decks(:four_c_p)), headers: { "Turbo-Frame" => "deck_preview_x" }
+    assert_response :success
+    assert_select "turbo-frame#deck_preview_x [data-deck-preview=ready]"
+    assert_select "[data-deck-counts]", text: /Creatures 1 · Instants 1 · Lands 1/
+    assert_select "[data-deck-updated=fresh]"
+  end
+
+  test "another player's deck has no preview" do
+    other = users(:player_two).decks.create!(moxfield_id: "OtherDeck3", state: "ready")
+    sign_in
+    get preview_deck_path(other)
+    assert_response :not_found
+  end
+
+  test "Import from a registration box answers with the deck to pick" do
+    sign_in
+    post decks_path, params: { deck: { link: "https://moxfield.com/decks/FromBox1" } }, as: :json
+    assert_response :success
+    body = response.parsed_body
+    assert_equal "importing", body["state"]
+    assert_equal users(:player_one).decks.find_by(moxfield_id: "FromBox1").id, body["id"]
+    post decks_path, params: { deck: { link: "https://example.com/x" } }, as: :json
+    assert_response :unprocessable_content
+    assert_equal I18n.t("decks.only_moxfield"), response.parsed_body["error"]
+  end
+
   test "the user menu links to My decks" do
     sign_in
     get decks_path

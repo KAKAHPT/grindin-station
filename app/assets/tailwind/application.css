@@ -9823,3 +9823,21 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
             padding: 8px 10px; font-size: 12.5px; color: #ffd6d6; }
 .deck-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .deck-legend { color: #dde1e6; font-size: 12.5px; }
+
+/* The deck box on registration forms (Moxfield decks, 2026-12-09). */
+.deck-box { display: grid; gap: 10px; }
+.deck-box-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #fff; }
+.deck-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.deck-paste { display: flex; gap: 8px; min-width: 0; }
+.deck-or { font: 700 11px Sora, sans-serif; color: #c3c9d0; letter-spacing: 0.1em; }
+@media (max-width: 639.98px) {
+  .deck-pick { grid-template-columns: minmax(0, 1fr); }
+  .deck-or { justify-self: center; }
+}
+.deck-prev { background: #3a4047; border-radius: 10px; overflow: hidden; color: #fff; }
+.deck-prev .deck-art { height: 96px; }
+.deck-prev .deck-art::after { background: linear-gradient(180deg, transparent 30%, #3a4047); }
+.deck-counts { font-size: 12.5px; color: #dde1e6; }
+.deck-notes { display: grid; gap: 2px; font-size: 12.5px; color: #fff; }
+.deck-notes a { text-decoration: underline; }
+.deck-confirm { font-size: 12.5px; color: #fff; font-weight: 600; }

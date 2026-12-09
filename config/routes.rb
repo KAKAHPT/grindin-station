@@ -124,6 +124,7 @@ Rails.application.routes.draw do
   get "/my-events", to: "my_events#index", as: :my_events
   resources :decks, only: %i[index create destroy] do
     patch :refresh, on: :member
+    get :preview, on: :member
   end
   resources :circuits, only: %i[index show], constraints: Features.constraint(:circuits) do
     # The standings' side panel: one player's events and points in the circuit.

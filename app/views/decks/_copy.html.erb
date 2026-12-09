@@ -1,0 +1,11 @@
+<%# The copy a registration was confirmed with: name, commanders, colours and when it was frozen.
+    Local: participant (with deck_snapshot). %>
+<% data = participant.deck_snapshot %>
+<div class="deck-prev deck-copy" data-deck-copy>
+  <div class="deck-body">
+    <h3><%= data["name"] %></h3>
+    <p class="deck-cm"><%= Array(data["commanders"]).join(" / ") %></p>
+    <%= mana_symbols(data["color_identity"]) %>
+    <p class="deck-upd"><%= t("decks.registered_on", date: l(participant.deck_snapshot_at, format: "%-d %b %Y, %H:%M")) %></p>
+  </div>
+</div>
