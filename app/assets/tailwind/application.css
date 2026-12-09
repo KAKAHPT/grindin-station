@@ -5376,6 +5376,37 @@ button.lcx-mark:hover { transform: scale(1.05); }
 
 .lcx-sheet-card form { margin: 0; }
 
+/* Where seat 1 sits: the screen's four corners as a little table; seat 1's corner white. */
+.lcx-seats { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--color-line); }
+.lcx-seats-help { margin: 4px 0 10px; font-size: 12px; color: #c3c9d0; }
+.lcx-seats-table {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+  width: min(220px, 100%);
+  margin: 0 auto;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #5f6771;
+}
+.lcx-corner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 6px;
+  border: 0;
+  background: #3f454d;
+  color: #e3e6ea;
+  cursor: pointer;
+}
+.lcx-corner[aria-pressed="true"] { background: #eef0f2; color: #1b1e22; }
+.lcx-corner-seat { font: 700 12px var(--font-display); }
+.lcx-corner-name { max-width: 100%; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+
 /* A phone lying on the table that turns sideways keeps the counter as it was (owner, 2026-12-09): the dialog is
    turned back by the screen's own angle (live_counter_controller sets data-turn), so every seat stays where its
    player sits, and the phone layout below applies in that position too. */

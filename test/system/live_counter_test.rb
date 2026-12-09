@@ -272,7 +272,48 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
   end
 
+  # Owner, 2026-12-09: from the centre the table chooses where seat 1 sits; the others follow to its left (clockwise
+  # on the screen), the lives stay with their players and the choice stays on the phone.
+  test "the centre chooses where seat 1 sits and the others follow to its left" do
+    user, tournament = counter_player
+    use_phone_viewport(width: 390, height: 844)
+    sign_in_as(user)
+    visit play_me_path(tournament.slug)
+    find("[data-open-clock]").click
+
+    within "dialog.lcx[open]" do
+      find("[data-quadrant='2'] .lcx-tap-minus").click
+      find("[data-counter-centre]").click
+      within(".lcx-sheet") do
+        assert_selector "[data-corner='0'][aria-pressed='true']", text: I18n.t("live_counter.seat", number: 1)
+        find("[data-corner='3']").click
+        assert_selector "[data-corner='3'][aria-pressed='true']", text: I18n.t("live_counter.seat", number: 1)
+        assert_selector "[data-corner='0']", text: I18n.t("live_counter.seat", number: 2)
+        click_button I18n.t("live_counter.back")
+      end
+    end
+    assert_equal %w[bottom-left top-left top-right bottom-right], seat_corners
+    assert_selector "[data-quadrant='2'] .lcx-life", text: "39"
+
+    visit play_me_path(tournament.slug)
+    find("[data-open-clock]").click
+    assert_selector "dialog.lcx[open]"
+    assert_equal %w[bottom-left top-left top-right bottom-right], seat_corners, "the choice stays on the phone"
+  end
+
   private
+
+  # Where each seat's quadrant shows on the screen, seats 1 to 4.
+  def seat_corners
+    page.evaluate_script(<<~JS)
+      [...document.querySelectorAll(".lcx-q[data-quadrant]")]
+        .sort((a, b) => a.dataset.quadrant - b.dataset.quadrant)
+        .map((q) => {
+          const b = q.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+          return (y < innerHeight / 2 ? "top" : "bottom") + "-" + (x < innerWidth / 2 ? "left" : "right");
+        })
+    JS
+  end
 
   # A player at table 1 of a running round, signed in by password.
   def counter_player

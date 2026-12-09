@@ -2994,6 +2994,8 @@ es:
     setting: "Contador de vidas (Open clock)"
     setting_help: "Ofrece a los jugadores un contador de vidas con el reloj de la ronda, Llamar a un juez y el resultado en su mesa."
     close_clock: "Cerrar reloj"
+    seat_one_title: "¿Dónde está el asiento 1?"
+    seat_one_help: "Toca una esquina. Los demás siguen hacia la izquierda."
   saves:
     save: "Guardar"
     saved: "Guardado"

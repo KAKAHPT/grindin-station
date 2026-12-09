@@ -11,15 +11,17 @@ import { Controller } from "@hotwired/stimulus";
 // The clock: the round time from its start; once it is over, the table's extra time counts down on its own; then
 // "Time's up". Without a start (a league table whose clock is not running) it shows the full time, stopped.
 export default class extends Controller {
-  static targets = ["dialog", "life", "delta", "clockLabel", "clockTime", "extra", "sheet"];
+  static targets = ["dialog", "life", "delta", "clockLabel", "clockTime", "extra", "sheet", "quadrant", "corner"];
   static values = {
     key: String, startedAt: String, seconds: Number, extraMinutes: Number,
-    roundLabel: String, extraLabel: String, upLabel: String, startLife: { type: Number, default: 40 }
+    roundLabel: String, extraLabel: String, upLabel: String, startLife: { type: Number, default: 40 },
+    seats: { type: Array, default: [] }
   };
 
   connect() {
     this.state = this.load();
     this.lifeTargets.forEach((el, i) => { el.textContent = this.state.lives[i]; this.mark(el, i); });
+    this.arrange();
     this.tick();
     this.interval = setInterval(() => this.tick(), 1000);
     this.forget = this.forget.bind(this);
@@ -98,6 +100,30 @@ export default class extends Controller {
   plus(event) { this.change(event, 1); }
 
   openSheet() { this.sheetTarget.hidden = false; }
+
+  // A corner of the sheet's little table puts seat 1 there; the others follow to its left (owner, 2026-12-09).
+  placeSeatOne(event) {
+    this.state.start = Number(event.currentTarget.dataset.corner);
+    this.save();
+    this.arrange();
+  }
+
+  // Corners are counted clockwise on the screen from the top left (0 top left, 1 top right, 2 bottom right,
+  // 3 bottom left). The seat at index k sits at corner (k + start) % 4, facing its own side of the table.
+  arrange() {
+    const start = this.state.start || 0;
+    this.quadrantTargets.forEach((quadrant, k) => {
+      const corner = (k + start) % 4;
+      quadrant.classList.remove("lcx-pos-1", "lcx-pos-2", "lcx-pos-3", "lcx-pos-4", "lcx-l", "lcx-r");
+      quadrant.classList.add(`lcx-pos-${corner + 1}`, corner === 0 || corner === 3 ? "lcx-l" : "lcx-r");
+    });
+    this.cornerTargets.forEach((button) => {
+      const k = (Number(button.dataset.corner) - start + 4) % 4, seat = this.seatsValue[k];
+      button.querySelector("[data-corner-seat]").textContent = seat ? seat.label : "";
+      button.querySelector("[data-corner-name]").textContent = seat ? seat.name : "";
+      button.setAttribute("aria-pressed", String(k === 0));
+    });
+  }
   closeSheet() { this.sheetTarget.hidden = true; }
 
   // A result was sent from the sheet: the counter closes (the page then shows the reported table).
@@ -156,7 +182,7 @@ export default class extends Controller {
   }
 
   load() {
-    const fresh = { open: false, lives: this.lifeTargets.map(() => this.startLifeValue) };
+    const fresh = { open: false, start: 0, lives: this.lifeTargets.map(() => this.startLifeValue) };
     try {
       const saved = JSON.parse(sessionStorage.getItem(this.storageKey) || "null");
       if (saved && Array.isArray(saved.lives) && saved.lives.length === fresh.lives.length) return saved;

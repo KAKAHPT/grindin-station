@@ -15,13 +15,16 @@
 <% judge = local_assigns[:judge] %>
 <% report = local_assigns[:report] %>
 <% quadrants = players.first(4) + Array.new([4 - players.size, 0].max) %>
+<%# For the "where does seat 1 sit" corners: each quadrant's seat and short name, in seat order (nil = empty). %>
+<% seats = quadrants.map { |p| p && { label: t("live_counter.seat", number: p[:seat]), name: p[:name] } } %>
 <div data-controller="live-counter" data-live-counter-key-value="<%= key %>"
      data-live-counter-started-at-value="<%= clock&.dig(:started_at)&.iso8601(3) %>"
      data-live-counter-seconds-value="<%= clock&.dig(:seconds).to_i %>"
      data-live-counter-extra-minutes-value="<%= clock&.dig(:extra_minutes).to_i %>"
      data-live-counter-round-label-value="<%= clock&.dig(:label) %>"
      data-live-counter-extra-label-value="<%= t("live_counter.extra_time") %>"
-     data-live-counter-up-label-value="<%= t("live_counter.time_up") %>">
+     data-live-counter-up-label-value="<%= t("live_counter.time_up") %>"
+     data-live-counter-seats-value="<%= seats.to_json %>">
   <button type="button" data-action="live-counter#open" data-open-clock class="<%= button_classes(:secondary, "w-full") %>">
     <%= icon("clock", class: "text-[16px]") %><%= t("live_counter.open") %>
   </button>
@@ -32,7 +35,8 @@
       <% quadrants.each_with_index do |player, index| %>
         <% side = [0, 3].include?(index) ? "l" : "r" %>
         <% if player %>
-          <%= tag.div class: "lcx-q lcx-#{side} lcx-pos-#{index + 1}", data: { quadrant: player[:seat], me: (true if player[:me]) } do %>
+          <%= tag.div class: "lcx-q lcx-#{side} lcx-pos-#{index + 1}",
+                      data: { quadrant: player[:seat], me: (true if player[:me]), live_counter_target: "quadrant" } do %>
             <div class="lcx-inner">
               <div class="lcx-who">
                 <span class="lcx-seat"><%= t("live_counter.seat", number: player[:seat]) %></span>
@@ -52,7 +56,7 @@
             </div>
           <% end %>
         <% else %>
-          <div class="lcx-q lcx-q-empty lcx-pos-<%= index + 1 %>" aria-hidden="true"></div>
+          <div class="lcx-q lcx-q-empty lcx-pos-<%= index + 1 %>" data-live-counter-target="quadrant" aria-hidden="true"></div>
         <% end %>
       <% end %>
     </div>
@@ -90,6 +94,21 @@
 
     <div class="lcx-sheet" data-live-counter-target="sheet" hidden>
       <div class="lcx-sheet-card" <% if report %>data-action="turbo:submit-start->live-counter#reported"<% end %>>
+        <%# Where seat 1 sits (owner, 2026-12-09): a tap on a corner puts seat 1 there and the others follow to its
+            left, clockwise on the screen; the corners are the screen's own, filled in by live_counter. %>
+        <div class="lcx-seats" data-counter-seats>
+          <h2 class="font-display text-base font-semibold"><%= t("live_counter.seat_one_title") %></h2>
+          <p class="lcx-seats-help"><%= t("live_counter.seat_one_help") %></p>
+          <div class="lcx-seats-table">
+            <% 4.times do |corner| %>
+              <button type="button" class="lcx-corner lcx-pos-<%= corner + 1 %>" data-corner="<%= corner %>"
+                      data-live-counter-target="corner" data-action="live-counter#placeSeatOne" aria-pressed="<%= corner.zero? %>">
+                <span class="lcx-corner-seat" data-corner-seat><%= seats[corner]&.dig(:label) %></span>
+                <span class="lcx-corner-name" data-corner-name><%= seats[corner]&.dig(:name) %></span>
+              </button>
+            <% end %>
+          </div>
+        </div>
         <% if report %>
           <h2 class="font-display text-base font-semibold"><%= t("live_counter.report_title") %></h2>
           <%= report %>
