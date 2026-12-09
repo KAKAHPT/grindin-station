@@ -45,6 +45,19 @@ class LeagueNotesWhiteTest < ApplicationSystemTestCase
     assert_equal "rgba(0, 0, 0, 0)", background_of("[data-open-table]")
   end
 
+  # Owner, 2026-12-09: the Feed's "No game has finished yet" centred, with no box behind it.
+  test "on a computer the Feed's note is centred, without a box" do
+    visit league_path(@league, tab: "feed")
+    assert_selector "[data-league-feed] [data-none-played]"
+    assert_equal "rgba(0, 0, 0, 0)", background_of("[data-league-feed] [data-none-played]")
+    assert_equal "none", page.evaluate_script(
+      "getComputedStyle(document.querySelector('[data-league-feed] [data-none-played]')).boxShadow"
+    )
+    assert_equal "center", page.evaluate_script(
+      "getComputedStyle(document.querySelector('[data-league-feed] [data-none-played]')).textAlign"
+    )
+  end
+
   private
 
   def assert_white(selector)
