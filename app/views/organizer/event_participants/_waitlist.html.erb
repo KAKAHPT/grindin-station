@@ -5,6 +5,21 @@
   <div class="flex flex-wrap items-center gap-2 px-3.5 py-2 border-b border-line">
     <h2 class="font-display text-[13px] font-semibold text-ink"><%= t("organizer.roster.waitlist.title") %></h2>
     <span class="text-[12px] text-muted"><%= t("organizer.roster.waitlist.count", count: waiting.size) %></span>
+    <%# Several at once (owner, 2026-12-09): the first N in line; N starts at the free places, or everyone waiting. %>
+    <% if can_act && !event.points_locked? && waiting.size > 1 %>
+      <% limit = event.maximum_participants %>
+      <% free = limit.to_f.finite? ? limit.to_i - event.event_participants.enrolled.count : waiting.size %>
+      <%= form_with url: [:promote_next, :organizer, event, :event_participants], method: :patch,
+                    class: "ms-auto flex items-center gap-1.5", data: { waitlist_add_many: true,
+                                                                        turbo_confirm: t("organizer.roster.waitlist.add_many_confirm") } do %>
+        <label for="waitlist_count" class="text-[12px] text-muted"><%= t("organizer.roster.waitlist.add_many_label") %></label>
+        <%= number_field_tag :count, free.clamp(1, waiting.size), id: "waitlist_count", min: 1, max: waiting.size, required: true,
+                             class: "field-input w-16 h-7 px-2 py-0 text-[12px] tabular" %>
+        <%= button_tag type: "submit", class: button_classes(:primary, size: :xs) do %>
+          <%= icon("arrow-up", class: "me-1") %><%= t("organizer.roster.waitlist.add") %>
+        <% end %>
+      <% end %>
+    <% end %>
   </div>
   <div class="overflow-x-auto">
     <table class="w-full text-left rtl:text-right text-ink">
