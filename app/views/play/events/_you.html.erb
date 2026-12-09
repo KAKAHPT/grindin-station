@@ -12,6 +12,10 @@
       <% if participant.checked_in? %>
         <span data-checked-in><%= desk_chip(:ok) { t("play.events.checked_in") } %></span>
       <% end %>
+      <%# The decklist is saved: say so in green (owner, 2026-12-09). %>
+      <% if participant.decklist.present? %>
+        <span data-decklist-submitted><%= desk_chip(:ok) { t("play.events.decklist_submitted") } %></span>
+      <% end %>
     </div>
 
     <%# The organizer offered a place off the waiting list: the answer is the player's. %>

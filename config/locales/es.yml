@@ -1243,6 +1243,7 @@ es:
       check_in_opens_at: "El check-in abre a las %{time}."
       your_decklist: "Tu decklist"
       decklist_missing: "Falta"
+      decklist_submitted: "Decklist enviada"
       decklist_help: "Solo enlace de Moxfield. Editable hasta que empiece el torneo."
       commander_label: "Comandante (opcional)"
       commander_placeholder: "Empieza a escribir y elige de la lista"

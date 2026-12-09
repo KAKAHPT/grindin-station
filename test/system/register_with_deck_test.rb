@@ -32,6 +32,12 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
       click_button I18n.t("play.events.enrol")
     end
     assert_selector "[data-you-state]"
+    # "Decklist submitted" in the same soft green as "You are registered" (owner, 2026-12-09).
+    green =
+      lambda { |chip|
+        page.evaluate_script("getComputedStyle(document.querySelector('[data-you] #{chip} > span')).color")
+      }
+    assert_equal green.call("[data-you-state]"), green.call("[data-decklist-submitted]")
     entry = @event.event_participants.find_by!(player: @user.player)
     assert_equal "4CP", entry.deck_snapshot["name"]
   end

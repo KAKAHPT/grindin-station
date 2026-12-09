@@ -4960,7 +4960,8 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 }
 
 /* Event "You" card: registered in the soft green of the results, a missing decklist in a soft orange, Drop in red. */
-[data-you] [data-you-state="enrolled"] > span {
+[data-you] [data-you-state="enrolled"] > span,
+[data-you] [data-decklist-submitted] > span {
   background: rgb(74 222 128 / 0.16);
   color: #86efac;
 }
