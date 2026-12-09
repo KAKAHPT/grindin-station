@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module NotificationsHelper
+module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   STAFF_LEAGUE_KINDS = %w[league_cancel_requested league_table_stale league_correction_requested].freeze
   EVENT_PAGE_KINDS = %w[registered waitlisted waitlist_promoted waitlist_invited event_message
                         saved_few_seats saved_date_announced].freeze
