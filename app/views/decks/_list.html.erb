@@ -1,0 +1,26 @@
+<%# A frozen deck copy as a list grouped by type (staff during the event, the Player path's Deck view after it).
+    Locals: data (a Moxfield::Client snapshot), frozen_at (when it was registered, or nil). %>
+<div class="deck-list grid gap-3" data-deck-list>
+  <div>
+    <h3 class="text-[15px] font-semibold text-ink"><%= data["name"] %></h3>
+    <p class="deck-cm"><%= Array(data["commanders"]).join(" / ") %></p>
+    <%= mana_symbols(data["color_identity"]) %>
+    <% if frozen_at %>
+      <p class="mt-1 text-[12px] text-ink"><%= t("decks.registered_on", date: l(frozen_at, format: "%-d %b %Y, %H:%M")) %></p>
+    <% end %>
+  </div>
+  <div class="deck-cols">
+    <% deck_groups(data["cards"]).each do |group, rows| %>
+      <section data-deck-group="<%= group %>">
+        <h4><%= t("decks.groups.#{group}") %> (<%= rows.sum { |row| row["quantity"].to_i } %>)</h4>
+        <ul>
+          <% rows.each do |row| %><li><span><%= row["quantity"] %></span> <%= row["name"] %></li><% end %>
+        </ul>
+      </section>
+    <% end %>
+  </div>
+  <% if data["url"].present? %>
+    <%= link_to t("decks.open"), data["url"], target: "_blank", rel: "noopener noreferrer",
+                                              class: button_classes(:secondary, "justify-self-start", size: :sm) %>
+  <% end %>
+</div>

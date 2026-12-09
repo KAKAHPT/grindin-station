@@ -3044,3 +3044,6 @@ pt:
       Enchantment: "Encantamentos"
       Land: "Terrenos"
       Other: "Outros"
+    staff:
+      title: "Decklist · %{name}"
+      close: "Fechar"

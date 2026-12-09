@@ -18,11 +18,12 @@ module DecksHelper
     return "" if time.blank?
 
     fresh = time >= Deck::FRESH_FOR.ago
-    text = if time.to_date == Time.zone.today
-             t("decks.updated_today", time: l(time, format: "%H:%M"))
-           else
-             t("decks.updated_on", date: l(time.to_date, format: "%-d %b %Y"), ago: time_ago_in_words(time))
-           end
+    text =
+      if time.to_date == Time.zone.today
+        t("decks.updated_today", time: l(time, format: "%H:%M"))
+      else
+        t("decks.updated_on", date: l(time.to_date, format: "%-d %b %Y"), ago: time_ago_in_words(time))
+      end
     tag.span(text, class: fresh ? "deck-fresh" : "deck-stale", data: { deck_updated: fresh ? "fresh" : "stale" })
   end
 
@@ -39,6 +40,12 @@ module DecksHelper
     safe_join(Moxfield::GROUPS.filter_map do |group|
       "#{t("decks.groups.#{group}")} #{totals[group]}" if totals[group].positive?
     end, " · ")
+  end
+
+  # [[group, rows], …] in Moxfield::GROUPS order, empty groups left out.
+  def deck_groups(cards)
+    rows = Array(cards).group_by { |card| card["group"] }
+    Moxfield::GROUPS.filter_map { |group| [group, rows[group]] if rows[group].present? }
   end
 
   # "Last updated from Moxfield: 9 Dec 2026, 15:42" in green (fresh) or orange.

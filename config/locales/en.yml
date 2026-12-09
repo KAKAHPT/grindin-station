@@ -3044,3 +3044,6 @@ en:
       Enchantment: "Enchantments"
       Land: "Lands"
       Other: "Other"
+    staff:
+      title: "Decklist · %{name}"
+      close: "Close"

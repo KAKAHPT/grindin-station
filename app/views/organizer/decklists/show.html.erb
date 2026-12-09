@@ -1,0 +1,13 @@
+<% content_for :title do %><%= t("decks.staff.title", name: @participant.name) %><% end %>
+<% content_for :close do %>
+  <%= link_to t("decks.staff.close"), [:organizer, @event, :event_participants, { layout: "application" }],
+              class: "ms-auto #{button_classes(:secondary, nil, size: :sm)}" %>
+<% end %>
+<% if @participant.deck_snapshot.present? %>
+  <%= render "decks/list", data: @participant.deck_snapshot, frozen_at: @participant.deck_snapshot_at %>
+<% elsif (url = @participant.decklist_url) %>
+  <p class="text-[13px] text-ink"><%= t("decks.current_version") %>:
+    <%= link_to url, url, target: "_blank", rel: "noopener noreferrer", class: "underline" %></p>
+<% else %>
+  <p class="text-[13px] text-ink"><%= t("organizer.roster.no_decklist") %></p>
+<% end %>
