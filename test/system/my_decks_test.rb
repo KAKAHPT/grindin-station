@@ -45,6 +45,32 @@ class MyDecksTest < ApplicationSystemTestCase
     assert_equal expected, rows
   end
 
+  # Owner, 2026-12-09, on an iPhone: Open on Moxfield took the whole card's width on a phone and pushed Remove out.
+  test "on a phone the three buttons share one row inside the card" do
+    sign_in_as users(:player_one)
+    use_phone_viewport(width: 390, height: 844)
+    visit decks_path
+    boxes = page.evaluate_script(<<~JS)
+      (() => { const card = document.querySelector("[data-deck=ready]").getBoundingClientRect();
+               return [...document.querySelectorAll("[data-deck=ready] .deck-acts .btn")]
+                 .filter((b) => b.offsetParent)
+                 .map((b) => { const r = b.getBoundingClientRect();
+                               return [b.textContent.trim(), Math.round(r.left - card.left), Math.round(card.right - r.right),
+                                       Math.round(r.top)]; }); })()
+    JS
+    assert_equal [I18n.t("decks.refresh"), I18n.t("decks.open"), I18n.t("decks.remove")], boxes.map(&:first)
+    assert(boxes.all? { |(_, left, right)| left >= 0 && right >= 0 }, "every button inside the card: #{boxes.inspect}")
+    assert_equal 1, boxes.map(&:last).uniq.size, "one row: #{boxes.inspect}"
+    # Owner, on an iPhone: the words of Open on Moxfield touched the button's edges.
+    room = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("[data-deck=ready] .deck-acts .btn")].filter((b) => b.offsetParent).map((b) => {
+        const r = document.createRange(); r.selectNodeContents(b);
+        const t = r.getBoundingClientRect(), q = b.getBoundingClientRect();
+        return Math.round(Math.min(t.left - q.left, q.right - t.right)); })
+    JS
+    assert(room.all? { |gap| gap >= 10 }, "at least 10 px between the words and each edge: #{room.inspect}")
+  end
+
   # Owner, 2026-12-09: the link box is the events' search field (short, raised grey), not a full-width box.
   test "the link box is the events' search field with a white Add deck" do
     previous = ENV.fetch("MOXFIELD_USER_AGENT", nil)
