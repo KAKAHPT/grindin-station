@@ -72,4 +72,46 @@ class MyEventsDeckFoldTest < ApplicationSystemTestCase
       assert_selector "[data-my-decklist-form]", visible: :visible
     end
   end
+
+  # Owner, 2026-12-09: the league tickets fold the same way, with the + that turns into a - when open.
+  test "on a phone a league's submitted deck folds into one line with a + too" do
+    league = LeagueBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
+                                 state: :registration_open, start_time: 2.days.from_now, end_time: 1.month.from_now)
+    league.event_participants.first.update_columns( # rubocop:disable Rails/SkipsModelValidations
+      player_id: @user.player.id, decklist: "https://moxfield.com/decks/jrEYWVwmNkmcu1ykoAIHBg",
+      deck_snapshot: decks(:four_c_p).data, deck_snapshot_at: 1.day.ago
+    )
+    use_phone_viewport
+    sign_in_as(@user)
+    visit my_events_path(view: "grid")
+
+    within "[data-upcoming-event='#{league.slug}']" do
+      assert_selector "[data-my-deck-summary]", text: "Decklist submitted"
+      assert_no_selector "[data-my-decklist-form]", visible: :visible
+      find("[data-my-deck-summary]").click
+      assert_selector "[data-my-decklist-form]", visible: :visible
+      find("[data-my-deck-summary]").click
+      assert_no_selector "[data-my-decklist-form]", visible: :visible
+    end
+  end
+
+  test "on a computer a running league's live card opens and closes its decklist with the + and -" do
+    league = LeagueBuilder.build(players: 2, organizer: event_organizers(:standard_organizer))
+    league.event_participants.first.update_columns( # rubocop:disable Rails/SkipsModelValidations
+      player_id: @user.player.id, decklist: "https://moxfield.com/decks/jrEYWVwmNkmcu1ykoAIHBg",
+      deck_snapshot: decks(:four_c_p).data, deck_snapshot_at: 1.day.ago
+    )
+    sign_in_as(@user)
+    visit my_events_path
+
+    within "[data-my-live='#{league.slug}']" do
+      assert_selector "[data-my-deck-summary]", text: "Decklist submitted"
+      assert_selector "[data-my-deck-summary]", text: "4CP"
+      assert_no_selector "[data-my-decklist-form]", visible: :visible
+      find("[data-my-deck-summary]").click
+      assert_selector "[data-my-decklist-form]", visible: :visible
+      find("[data-my-deck-summary]").click
+      assert_no_selector "[data-my-decklist-form]", visible: :visible
+    end
+  end
 end

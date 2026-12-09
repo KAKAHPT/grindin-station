@@ -1744,6 +1744,7 @@ pt:
     browse: "Ver os eventos"
     decklist: "Decklist"
     add_decklist: "Inserir decklist"
+    decklist_optional: "Decklist (opcional)"
     drop: "Drop"
     drop_confirm: "Sair deste evento? Não serás emparelhado nas próximas rondas."
     dropped: "Saíste"

@@ -9907,23 +9907,30 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .path-sw-in:focus-visible + .path-sw label[data-path-tab="deck"] { outline: 2px solid #fff; outline-offset: 2px; border-radius: 9px; }
 
 /* /my-events ticket on a phone: a submitted deck folds into one line "✓ Decklist submitted · deck name  +" that opens
-   the box (owner, 2026-12-09); computers keep the box open and never show the line. */
-.me-deck-sum { display: none; }
+   the box, the + turning into a - (owner, 2026-12-09); computers keep the box open and never show the line. A running
+   league's live card (`.me-deck-all`) has the line on every screen, "Decklist (optional)" without a deck. */
+.me-deck-sum { display: none; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px;
+               background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12); cursor: pointer; }
+.me-deck-ok { display: inline-flex; align-items: center; gap: 5px; flex: none; font-weight: 700; color: #6fd39a; }
+.me-deck-none { font-weight: 700; color: #fff; }
+.me-deck-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+.me-deck-plus { position: relative; flex: none; width: 22px; height: 22px; margin-left: auto; border-radius: 999px;
+                background: #f0f2f5; }
+.me-deck-plus::before, .me-deck-plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px;
+                height: 2px; margin: -1px 0 0 -5px; border-radius: 1px; background: #111316; transition: transform 0.2s; }
+.me-deck-plus::after { transform: rotate(90deg); }
+.me-deck-check:checked + .me-deck-sum .me-deck-plus::after { transform: rotate(0deg); }
+.me-deck-check:focus-visible + .me-deck-sum { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-width: 639.98px) {
-  .me-deck-sum { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px;
-                 background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12); cursor: pointer; }
-  .me-deck-ok { display: inline-flex; align-items: center; gap: 5px; flex: none; font-weight: 700; color: #6fd39a; }
-  .me-deck-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
-  .me-deck-plus { position: relative; flex: none; width: 22px; height: 22px; margin-left: auto; border-radius: 999px;
-                  background: #f0f2f5; }
-  .me-deck-plus::before, .me-deck-plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px;
-                  height: 2px; margin: -1px 0 0 -5px; border-radius: 1px; background: #111316; transition: transform 0.2s; }
-  .me-deck-plus::after { transform: rotate(90deg); }
-  .me-deck-check:checked + .me-deck-sum .me-deck-plus::after { transform: rotate(0deg); }
-  .me-deck-check:focus-visible + .me-deck-sum { outline: 2px solid #fff; outline-offset: 2px; }
+  .me-deck-sum { display: flex; }
   .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
   .me-deck-body [data-my-decklist] { display: none; } /* the line above is the title */
 }
+.me-deck-all .me-deck-sum { display: flex; }
+.me-deck-all .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
+.me-deck-all .me-deck-body [data-my-decklist] { display: none; }
+.me-live-deck { grid-column: 1 / -1; font-size: 12.5px; }
+.me-lives { align-items: start; } /* an open league decklist does not stretch the cards beside it */
 
 /* Organizer mode and league tabs on a phone (owner, 2026-12-09, staging on an iPhone): with the tabs menu open and the
    page scrolled to the footer, Safari cut the fixed menu at the end of the page part above the footer, because the menu
@@ -10018,3 +10025,11 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .deck-acts { flex-direction: row; }
   .deck-acts-row { display: contents; }
 }
+
+/* /my-events tickets: the decklist's Save at the bottom of every ticket, right above the registered count, so the
+   Save buttons of a row line up whatever each ticket holds (owner, 2026-12-09). The panel, the deck part and the form
+   take the room left and the button is pushed down. */
+.lp-evr:has(> [data-my-panel]) { display: flex; flex-direction: column; }
+.lp-evr > [data-my-panel] { flex: 1 1 auto; }
+[data-my-panel] > [data-my-deck], [data-my-deck] > [data-my-decklist-form] { flex: 1 1 auto; }
+[data-my-deck] > [data-my-decklist-form] > button[type=submit] { margin-top: auto; }
