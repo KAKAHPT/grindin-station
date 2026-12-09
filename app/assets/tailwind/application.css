@@ -9616,8 +9616,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   display: none;
 }
 
-/* Judge profile (2026-12-09, the owner's mockup, penalty cards option A): the Judge badge, the glass Player | Judge
-   switch in the banner's top-left corner, and the judge view (.jv-*). */
+/* Judge profile (2026-12-09): the Judge badge, the glass Player | Judge switch in the banner's top-left corner, and
+   the judge view (.jv-*) in the player band's look (owner, 2026-12-09: the same lighter grey, raised metal tiles
+   (.pf-ach), the profile's gold #f2c94c, the dots and the events table of the player view). */
 .judge-badge {
   display: inline-flex;
   align-items: center;
@@ -9629,7 +9630,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   background: rgb(255 255 255 / 0.1);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
   color: #fff;
-  font: 800 10px var(--font-display, Sora), system-ui, sans-serif;
+  font: 800 10px var(--font-display), system-ui, sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -9669,74 +9670,19 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   color: #16181b;
 }
 
-.jv-band {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 18px 8px 14px;
-  text-align: center;
-  background: var(--color-surface-raised);
-}
-
-.jv-band b {
-  display: block;
-  font-family: var(--font-display, Sora), system-ui, sans-serif;
-  font-size: 28px;
-  line-height: 1.1;
-}
-
-.jv-band span,
-.jv-sub {
-  color: #dde1e6;
-  font: 700 10.5px var(--font-display, Sora), system-ui, sans-serif;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.jv-body {
-  padding: 4px 16px 18px;
-  background: var(--color-surface-raised);
+/* The band and record on the player band's lighter grey ([data-profile-summary]). */
+.jv-summary {
   border-radius: 0 0 12px 12px;
+  background-color: color-mix(in srgb, var(--color-surface-raised) 90%, white);
+}
+
+.pf-stats.jv-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .jv-type {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 6px 0 14px;
+  margin-top: 12px;
   padding: 12px 14px;
-  border-radius: 12px;
-  background: #2c3137;
-}
-
-.jv-type-ic {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  background: linear-gradient(160deg, #9aa1aa, #5f6670);
-  color: #1c1f23;
-}
-
-.jv-type[data-kind="certified"] .jv-type-ic {
-  background: linear-gradient(160deg, #e9d58c, #a98d3d);
-  color: #2b240f;
-}
-
-.jv-type-ic svg {
-  width: 22px;
-  height: 22px;
-}
-
-.jv-type b {
-  display: block;
-  font-size: 14.5px;
-}
-
-.jv-type span {
-  font-size: 12.5px;
-  color: #dde1e6;
 }
 
 .jv-type .jv-ok {
@@ -9749,41 +9695,16 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 
 .jv-sub {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
-  margin: 14px 2px 7px;
-  font-weight: 800;
+  gap: 12px;
+  margin: 16px 0 8px;
 }
 
-.jv-sub em {
-  color: #b9c0c8;
-  font: 500 11px var(--font-body, Manrope), system-ui, sans-serif;
-  font-style: normal;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.jv-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
+/* Rulings tiles: the achievements' raised tile in a neutral light. */
 .jv-tile {
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #2c3137;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
-}
-
-.jv-tile b {
-  display: block;
-  font-size: 18px;
-}
-
-.jv-tile span {
-  color: #dde1e6;
-  font-size: 11.5px;
+  --pf-metal: #8c96a3;
+  padding: 12px 14px;
 }
 
 .jv-pens {
@@ -9792,42 +9713,35 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   gap: 8px;
 }
 
+/* Number beside the small card, the name under them across the tile (a long name like Disqualifications fits). */
 .jv-pen {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 10px 10px;
-  border-radius: 12px;
-  background: linear-gradient(160deg, rgb(var(--pen) / 0.17), #2c3137 70%);
-  box-shadow: inset 0 0 0 1px rgb(var(--pen) / 0.34);
+  display: block;
+  padding: 12px;
 }
 
+.jv-pen-name {
+  display: block;
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* A small tilted card in the penalty's colour (two for a match loss). */
 .jv-card {
   flex: none;
   width: 20px;
   height: 28px;
   border-radius: 4px;
-  background: rgb(var(--pen));
+  background: var(--pf-metal);
   transform: rotate(-8deg);
   box-shadow: 0 4px 10px -4px #000, inset 0 0 0 1px rgb(255 255 255 / 0.25);
 }
 
 .jv-card.two {
-  box-shadow: 6px -3px 0 -1px rgb(var(--pen)), 0 4px 10px -4px #000;
-}
-
-.jv-pen b {
-  display: block;
-  font-size: 22px;
-  line-height: 1;
-}
-
-.jv-pen span {
-  display: block;
-  margin-top: 3px;
-  color: #dde1e6;
-  font-size: 11px;
-  line-height: 1.2;
+  box-shadow: 6px -3px 0 -1px var(--pf-metal), 0 4px 10px -4px #000;
 }
 
 .jv-chips {
@@ -9838,36 +9752,13 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 
 .jv-chips span {
   padding: 4px 10px;
+  border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: 99px;
-  background: #2c3137;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 2px 5px rgb(0 0 0 / 0.25);
+  color: var(--color-ink);
   font-size: 12px;
   font-weight: 700;
-}
-
-.jv-dots {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 2px;
-  color: #c3c9d0;
-  font-size: 10.5px;
-  text-align: center;
-}
-
-.jv-dots i {
-  display: block;
-  width: 11px;
-  height: 11px;
-  margin: 0 auto 4px;
-  border-radius: 50%;
-  background: #4a5058;
-}
-
-.jv-dots i.on {
-  background: #fff;
-}
-
-.jv-dots i.hj {
-  background: #e9d58c;
 }
 
 .jv-tools {
@@ -9875,37 +9766,48 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: 22px 0 8px;
-  color: #dde1e6;
-  font-size: 12.5px;
+}
+
+/* The year switch as the player view's filters ([data-profile-tools] .seg). */
+.jv-tools .seg {
+  border-color: #5f6771;
+  background-color: #3f454d;
+  box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3);
+}
+
+.jv-tools .seg a {
+  color: #fff;
+}
+
+.jv-tools .seg .seg-on {
+  background: #59626d;
+  color: var(--color-ink);
+}
+
+/* Events rows as the player's; a head judge row gets the gold light of a win row. */
+.pf-events tbody tr[data-judge-event] td {
+  background-color: rgb(255 255 255 / 0.05);
+}
+
+.pf-events tbody tr[data-judge-event][data-head="true"] {
+  background-image: linear-gradient(90deg, rgb(242 201 76 / 0.2), transparent 55%);
 }
 
 .jv-events [data-judge-role="head"] {
-  color: #e9d58c;
+  color: #f2c94c;
   font-weight: 800;
 }
 
 @media (max-width: 639.98px) {
-  .jv-band,
-  .jv-tiles,
   .jv-pens {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .jv-band {
-    row-gap: 12px;
   }
 
   .jv-type .jv-ok {
     display: none;
   }
 
-  .jv-dots {
-    font-size: 9px;
-  }
-
-  .jv-dots i {
-    width: 9px;
-    height: 9px;
+  .jv-tile {
+    padding: 10px 8px;
   }
 }

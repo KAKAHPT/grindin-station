@@ -1,69 +1,90 @@
 <%# The judge view's band and record, inside the profile card under the head (judge profile, 2026-12-09; the owner's
-    mockup with penalty cards option A). Locals: user, record (Judges::Record::Result). No Players figure (owner). %>
-<% penalty_tones = { "warning" => "233 213 140", "game_loss" => "240 163 94", "match_loss" => "229 115 92",
-                     "disqualification" => "208 74 90" } %>
-<div data-judge-band class="jv-band">
-  <% [[record.events_count, :events], [record.head_judge_count, :head_judge], [record.calls_resolved, :calls],
-      [ruling_time(record.ruling_seconds), :on_rulings]].each do |value, key| %>
-    <div><b><%= value %></b><span><%= t("profiles.judge.band.#{key}") %></span></div>
-  <% end %>
-</div>
-<div class="jv-body">
-  <div class="jv-type" data-judge-type data-kind="<%= user.judge_kind || "community" %>">
-    <span class="jv-type-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6M10 8l6 6M12 6l-8 8 4 4 8-8M3 21h9"/></svg></span>
-    <div class="min-w-0">
-      <b><%= judge_type_line(user) %></b>
-      <% details = [] %>
-      <% details << "#{country_flag(user.judge_country)} #{country_name(user.judge_country)}" if user.judge_country.present? %>
-      <% details << user.judge_languages if user.judge_languages.present? %>
-      <% details << t("profiles.judge.available") if user.judge_available? %>
-      <% if details.any? %><span><%= details.join(" · ") %></span><% end %>
+    mockup with penalty cards option A), in the player band's look (owner, 2026-12-09: same greys, raised metal tiles,
+    the profile's gold). Locals: user, record (Judges::Record::Result). No Players figure (owner). %>
+<% label = "text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted" %>
+<% number = "block font-display text-3xl max-sm:text-2xl font-bold text-ink tabular leading-tight mb-1" %>
+<% penalty_metals = { "warning" => "#e9d58c", "game_loss" => "#f0a35e", "match_loss" => "#e5735c",
+                      "disqualification" => "#d04a5a" } %>
+<div class="jv-summary">
+  <div data-judge-band class="pf-stats jv-stats">
+    <% [[record.events_count, :events], [record.head_judge_count, :head_judge], [record.calls_resolved, :calls],
+        [ruling_time(record.ruling_seconds), :on_rulings]].each do |value, key| %>
+      <div><b class="<%= number %>"><%= value %></b><span class="<%= label %>"><%= t("profiles.judge.band.#{key}") %></span></div>
+    <% end %>
+  </div>
+
+  <div class="px-4 pb-4">
+    <% certified = user.judge_kind == "certified" %>
+    <div class="pf-ach <%= certified ? "pf-ach-win" : "pf-ach-top4" %> jv-type" data-judge-type data-kind="<%= user.judge_kind || "community" %>">
+      <svg class="pf-mark <%= certified ? "pf-mark-win" : "pf-mark-top4" %> size-9 max-sm:size-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6M10 8l6 6M12 6l-8 8 4 4 8-8M3 21h9"/></svg>
+      <div class="min-w-0">
+        <b class="block font-display text-[15px] font-semibold text-ink"><%= judge_type_line(user) %></b>
+        <% details = [] %>
+        <% details << "#{country_flag(user.judge_country)} #{country_name(user.judge_country)}" if user.judge_country.present? %>
+        <% details << user.judge_languages if user.judge_languages.present? %>
+        <% details << t("profiles.judge.available") if user.judge_available? %>
+        <% if details.any? %><span class="block text-[12.5px] text-muted"><%= details.join(" · ") %></span><% end %>
+      </div>
+      <% if user.judge_verified_at %>
+        <span class="jv-ok" data-judge-verified><%= t("profiles.judge.verified", date: l(user.judge_verified_at.to_date, format: "%-d %b %Y")) %></span>
+      <% end %>
     </div>
-    <% if user.judge_verified_at %>
-      <span class="jv-ok" data-judge-verified><%= t("profiles.judge.verified", date: l(user.judge_verified_at.to_date, format: "%-d %b %Y")) %></span>
-    <% end %>
-  </div>
 
-  <h2 class="jv-sub"><%= t("profiles.judge.rulings") %></h2>
-  <div class="jv-tiles">
-    <% [[:average, ruling_time(record.average_ruling_seconds)], [:longest, ruling_time(record.longest_ruling_seconds)],
-        [:extra_time, ruling_time(record.extra_time_minutes.to_i * 60)]].each do |key, value| %>
-      <div class="jv-tile" data-judge-tile="<%= key %>"><b><%= value %></b><span><%= t("profiles.judge.tiles.#{key}") %></span></div>
-    <% end %>
-  </div>
+    <h2 class="jv-sub <%= label %>"><span><%= t("profiles.judge.rulings") %></span></h2>
+    <div class="grid grid-cols-3 gap-2">
+      <% [[:average, ruling_time(record.average_ruling_seconds)], [:longest, ruling_time(record.longest_ruling_seconds)],
+          [:extra_time, ruling_time(record.extra_time_minutes.to_i * 60)]].each do |key, value| %>
+        <div class="pf-ach jv-tile" data-judge-tile="<%= key %>">
+          <div class="min-w-0">
+            <b class="block font-display text-xl max-sm:text-lg font-bold text-ink tabular leading-none"><%= value %></b>
+            <span class="mt-1 block <%= label %>"><%= t("profiles.judge.tiles.#{key}") %></span>
+          </div>
+        </div>
+      <% end %>
+    </div>
 
-  <h2 class="jv-sub">
-    <%= t("profiles.judge.penalties") %>
-    <em data-penalties-total><%= t("profiles.judge.penalties_total", count: record.penalties_total) %><%= " · #{t("profiles.judge.last_12_months")}" if record.penalties_from_audit %></em>
-  </h2>
-  <div class="jv-pens">
-    <% record.penalties.each do |penalty, count| %>
-      <div class="jv-pen" data-penalty-card="<%= penalty %>" style="--pen: <%= penalty_tones.fetch(penalty) %>">
-        <i class="jv-card<%= " two" if penalty == "match_loss" %>" aria-hidden="true"></i>
-        <div><b><%= count %></b><span><%= t("profiles.judge.penalty_names.#{penalty}", count: count) %></span></div>
+    <h2 class="jv-sub <%= label %>">
+      <span><%= t("profiles.judge.penalties") %></span>
+      <span class="normal-case tracking-normal font-medium" data-penalties-total><%= t("profiles.judge.penalties_total", count: record.penalties_total) %><%= " · #{t("profiles.judge.last_12_months")}" if record.penalties_from_audit %></span>
+    </h2>
+    <div class="jv-pens">
+      <% record.penalties.each do |penalty, count| %>
+        <div class="pf-ach jv-pen" data-penalty-card="<%= penalty %>" style="--pf-metal: <%= penalty_metals.fetch(penalty) %>">
+          <div class="flex items-center gap-3">
+            <i class="jv-card<%= " two" if penalty == "match_loss" %>" aria-hidden="true"></i>
+            <b class="font-display text-3xl max-sm:text-2xl font-bold text-ink tabular leading-none"><%= count %></b>
+          </div>
+          <span class="jv-pen-name"><%= t("profiles.judge.penalty_names.#{penalty}", count: count) %></span>
+        </div>
+      <% end %>
+    </div>
+
+    <% if record.since %>
+      <h2 class="jv-sub <%= label %>" data-judge-since><span><%= t("profiles.judge.since", date: l(record.since, format: "%B %Y"), count: record.organizers_count) %></span></h2>
+      <div class="jv-chips" data-judge-chips>
+        <% record.plays.each do |play, count| %><span><%= play_label(play) %> · <%= count %></span><% end %>
+        <span><%= t("profiles.judge.chips.tournaments", count: record.tournaments_count) %></span>
+        <span><%= t("profiles.judge.chips.leagues", count: record.leagues_count) %></span>
+        <% record.countries.each do |code, count| %><span><%= country_flag(code) %> <%= country_name(code) %> · <%= count %></span><% end %>
+        <span><%= t("profiles.judge.chips.largest", count: record.largest_event) %></span>
+        <span><%= t("profiles.judge.chips.corrected", count: record.results_corrected) %></span>
+        <span><%= t("profiles.judge.chips.rounds_closed", count: record.rounds_closed) %></span>
+      </div>
+    <% end %>
+
+    <%# Events per month as the player's dots: one per event, gold when the judge was head judge that month. %>
+    <% if record.months.any? %>
+      <h2 class="jv-sub <%= label %>"><span><%= t("profiles.judge.per_month") %></span><span class="normal-case tracking-normal font-medium"><%= t("profiles.judge.gold_head") %></span></h2>
+      <div class="pf-months" data-judge-months>
+        <% record.months.each do |month| %>
+          <div class="pf-month">
+            <div class="pf-month-dots">
+              <% month[:events].times do |i| %><i class="pf-dot <%= month[:head_judge] && i.zero? ? "pf-dot-win" : "pf-dot-played" %>"></i><% end %>
+            </div>
+            <span class="pf-month-name"><%= l(month[:month], format: "%b") %></span>
+          </div>
+        <% end %>
       </div>
     <% end %>
   </div>
-
-  <% if record.since %>
-    <h2 class="jv-sub" data-judge-since><%= t("profiles.judge.since", date: l(record.since, format: "%B %Y"), count: record.organizers_count) %></h2>
-    <div class="jv-chips" data-judge-chips>
-      <% record.plays.each do |play, count| %><span><%= play_label(play) %> · <%= count %></span><% end %>
-      <span><%= t("profiles.judge.chips.tournaments", count: record.tournaments_count) %></span>
-      <span><%= t("profiles.judge.chips.leagues", count: record.leagues_count) %></span>
-      <% record.countries.each do |code, count| %><span><%= country_flag(code) %> <%= country_name(code) %> · <%= count %></span><% end %>
-      <span><%= t("profiles.judge.chips.largest", count: record.largest_event) %></span>
-      <span><%= t("profiles.judge.chips.corrected", count: record.results_corrected) %></span>
-      <span><%= t("profiles.judge.chips.rounds_closed", count: record.rounds_closed) %></span>
-    </div>
-  <% end %>
-
-  <% if record.months.any? %>
-    <h2 class="jv-sub"><%= t("profiles.judge.per_month") %> <em><%= t("profiles.judge.gold_head") %></em></h2>
-    <div class="jv-dots" data-judge-months>
-      <% record.months.each do |month| %>
-        <div><i class="<%= "on" if month[:events].positive? %> <%= "hj" if month[:head_judge] %>" title="<%= month[:events] %>"></i><%= l(month[:month], format: "%b") %></div>
-      <% end %>
-    </div>
-  <% end %>
 </div>
