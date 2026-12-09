@@ -13,7 +13,9 @@ module DeckChoice
   # nil when the entry may be saved, else the message refusing it.
   def apply_deck_choice(entry, link:)
     deck_id = params.dig(:event_participant, :deck_id).presence
-    return choose_deck(entry, current_user.decks.find_by(id: deck_id)) if deck_id
+    if deck_id && !new_link_typed?(entry, deck_id, link)
+      return choose_deck(entry, current_user.decks.find_by(id: deck_id))
+    end
     return if link.blank? || !Moxfield.enabled? || unchanged_copy?(entry, link)
 
     pasted_link_choice(entry, link)
@@ -22,16 +24,31 @@ module DeckChoice
   def pasted_link_choice(entry, link)
     public_id = Moxfield.public_id(link) or return # not Moxfield's: the entry's own validation answers
     deck = current_user.decks.find_by(moxfield_id: public_id)
-    return new_deck_choice(link) if deck.nil?
+    return new_deck_choice(link) if deck.nil? || deck.stuck?
     return choose_deck(entry, deck) if deck.ready?
-    return t("decks.failure.unreadable") if deck.failed? && deck.failure == "unreadable"
 
-    t("decks.choice.importing") unless deck.failed? # failed = Moxfield is down: the plain link, as before
+    waiting_deck_choice(deck)
+  end
+
+  # A deck of My decks not ready yet: unreadable is refused, failed or Moxfield down keeps the plain link as before.
+  def waiting_deck_choice(deck)
+    return t("decks.failure.unreadable") if deck.failure == "unreadable"
+
+    t("decks.choice.importing") unless deck.failed? || Moxfield.down?
   end
 
   def new_deck_choice(link)
+    return t("decks.too_many") if Deck.busy?(current_user)
+
     Deck.add(current_user, link)
-    t("decks.choice.importing")
+    t("decks.choice.importing") unless Moxfield.down? # down: the plain link now, the copy can be confirmed later
+  end
+
+  # The select still shows the registered deck but the player typed another deck's link: the link wins.
+  def new_link_typed?(entry, deck_id, link)
+    typed = Moxfield.public_id(link)
+    entry.persisted? && deck_id.to_s == entry.deck_id.to_s && typed.present? &&
+      typed != Moxfield.public_id(entry.decklist_was)
   end
 
   def choose_deck(entry, deck)

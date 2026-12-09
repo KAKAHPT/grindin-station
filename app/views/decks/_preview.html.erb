@@ -2,7 +2,7 @@
     was last brought over (green fresh / orange old) and Refresh. Importing and failed decks say so. It sits inside
     the registration form, so its buttons are plain buttons (deck_picker#refresh), never nested forms. Local: deck. %>
 <% data = deck.data || {} %>
-<div class="deck-prev" data-deck-preview="<%= deck.state %>" data-deck-label="<%= deck_label(deck) if deck.ready? %>">
+<div class="deck-prev" data-deck-preview="<%= deck.status %>" data-deck-label="<%= deck_label(deck) if deck.ready? %>">
   <% if deck.ready? %>
     <% arts = commander_art_urls(data) %>
     <div class="deck-art <%= 'one' if arts.size < 2 %>" aria-hidden="true">

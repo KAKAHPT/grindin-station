@@ -8,6 +8,10 @@ class Deck < ApplicationRecord
   FAILURES = %w[unreadable unavailable].freeze
   FRESH_FOR = 7.days
   REFRESH_EVERY = 1.minute
+  # An import that has not answered in this time (a lost job) counts as failed: Try again and Remove show again.
+  STUCK_AFTER = 10.minutes
+  # New imports a player may start in a minute (My decks and registration boxes alike).
+  IMPORTS_PER_MINUTE = 10
 
   belongs_to :user
 
@@ -23,14 +27,22 @@ class Deck < ApplicationRecord
     deck = user.decks.find_or_initialize_by(moxfield_id: public_id)
     return deck if deck.persisted? && !deck.failed?
 
-    deck.update!(state: "importing", failure: nil)
+    deck.update!(state: "importing", failure: nil, updated_at: Time.current)
     Moxfield::ImportJob.perform_later(deck)
     deck
   end
 
+  # Whether the player started too many imports in the last minute (the queue is one for the whole site).
+  def self.busy?(user)
+    user.decks.where(state: "importing", updated_at: 1.minute.ago..).count >= IMPORTS_PER_MINUTE
+  end
+
+  def stuck? = state == "importing" && updated_at.present? && updated_at < STUCK_AFTER.ago
+  # The state the pages show: a stuck import reads as failed.
+  def status = stuck? ? "failed" : state
   def ready? = state == "ready"
-  def importing? = state == "importing"
-  def failed? = state == "failed"
+  def importing? = status == "importing"
+  def failed? = status == "failed"
   def fresh? = imported_at.present? && imported_at >= FRESH_FOR.ago
   def refreshable? = refreshed_at.nil? || refreshed_at < REFRESH_EVERY.ago
   def url = Moxfield.deck_url(moxfield_id)

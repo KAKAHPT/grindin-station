@@ -49,5 +49,24 @@ module Moxfield
       error = assert_raises(Unreadable) { fetch }
       assert_not_includes error.message, "MoxKey"
     end
+
+    test "an odd answer or a lost connection is unavailable" do
+      stub_request(:get, URL).to_return(status: 200, body: "[1, 2]")
+      assert_raises(Unavailable) { fetch }
+      stub_request(:get, URL).to_return(status: 200, body: { boards: { mainboard: { cards: nil } } }.to_json)
+      assert_raises(Unavailable) { fetch }
+      [EOFError, Errno::EHOSTUNREACH, Errno::ETIMEDOUT].each do |error|
+        stub_request(:get, URL).to_raise(error)
+        assert_raises(Unavailable) { fetch }
+      end
+    end
+
+    test "only scryfall ids shaped like a uuid are kept" do
+      data = JSON.parse(file_fixture("moxfield/deck.json").read)
+      data["boards"]["commanders"]["cards"].values.first["card"]["scryfall_id"] = "x);background:url(//evil.test/a"
+      stub_request(:get, URL).to_return(status: 200, body: data.to_json)
+      assert_equal 1, fetch["commander_scryfall_ids"].size
+      assert(fetch["commander_scryfall_ids"].all? { |id| id.match?(/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/) })
+    end
   end
 end

@@ -128,4 +128,41 @@ class DeckChoiceRegistrationTest < ActionDispatch::IntegrationTest # rubocop:dis
     participant = league.event_participants.find_by!(player: @user.player)
     assert_equal "4CP", participant.deck_snapshot["name"]
   end
+  test "a new link typed while the select keeps the registered deck uses the new link" do
+    sign_in
+    register(deck_id: @deck.id)
+    other = @user.decks.create!(moxfield_id: "Other999", name: "Other", state: "ready",
+                                data: @deck.data.merge("name" => "Other", "url" => "https://moxfield.com/decks/Other999"))
+    patch tournament_event_participant_path(@event, entry),
+          params: { event_participant: { deck_id: @deck.id, decklist: "https://moxfield.com/decks/Other999" } }
+    assert_equal "Other", entry.deck_snapshot["name"]
+    assert_equal other.id, entry.deck_id
+  end
+
+  test "picking another deck while the old link is still in the box uses the picked deck" do
+    sign_in
+    register(deck_id: @deck.id)
+    other = @user.decks.create!(moxfield_id: "Other999", name: "Other", state: "ready",
+                                data: @deck.data.merge("name" => "Other", "url" => "https://moxfield.com/decks/Other999"))
+    patch tournament_event_participant_path(@event, entry),
+          params: { event_participant: { deck_id: other.id, decklist: @deck.data["url"] } }
+    assert_equal "Other", entry.deck_snapshot["name"]
+  end
+
+  test "an eleventh new link in a minute is refused" do
+    Deck::IMPORTS_PER_MINUTE.times { |n| @user.decks.create!(moxfield_id: "Busy#{n}", state: "importing") }
+    sign_in
+    assert_no_enqueued_jobs(only: Moxfield::ImportJob) { register(decklist: "https://moxfield.com/decks/OneMore1") }
+    assert_equal I18n.t("decks.too_many"), flash[:alert]
+    assert_nil entry
+  end
+
+  test "while Moxfield is down a new link registers without a copy" do
+    Moxfield.mark_down!
+    sign_in
+    register(decklist: "https://moxfield.com/decks/Fresh123")
+    assert_equal "https://moxfield.com/decks/Fresh123", entry.decklist
+    assert_nil entry.deck_snapshot
+    assert @user.decks.exists?(moxfield_id: "Fresh123")
+  end
 end

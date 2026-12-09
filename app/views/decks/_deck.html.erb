@@ -2,7 +2,7 @@
     the buttons; an importing or failed deck says so. Replaced live by Deck#apply_import / #import_failed. Local: deck. %>
 <% data = deck.data || {} %>
 <% arts = deck.ready? ? commander_art_urls(data) : [] %>
-<article id="<%= dom_id(deck) %>" class="deck-card" data-deck="<%= deck.state %>">
+<article id="<%= dom_id(deck) %>" class="deck-card" data-deck="<%= deck.status %>">
   <div class="deck-art <%= 'one' if arts.size < 2 %>" aria-hidden="true">
     <% if arts.any? %>
       <% arts.first(2).each do |url| %><div style="background-image:url(<%= url %>)"></div><% end %>

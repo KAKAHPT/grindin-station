@@ -61,4 +61,19 @@ class DeckTest < ActiveSupport::TestCase
     deck.imported_at = 8.days.ago
     assert_not deck.fresh?
   end
+  test "a deck stuck importing for ten minutes can be added again" do
+    user = users(:player_one)
+    deck = user.decks.create!(moxfield_id: "NewDeck123", state: "importing")
+    deck.update_column(:updated_at, 11.minutes.ago) # rubocop:disable Rails/SkipsModelValidations
+    assert_enqueued_with(job: Moxfield::ImportJob) { Deck.add(user, LINK) }
+    assert deck.reload.importing?
+    assert_operator deck.updated_at, :>, 1.minute.ago
+  end
+
+  test "a deck stuck importing reads as failed" do
+    deck = users(:player_one).decks.create!(moxfield_id: "NewDeck123", state: "importing")
+    assert_not deck.stuck?
+    deck.update_column(:updated_at, 11.minutes.ago) # rubocop:disable Rails/SkipsModelValidations
+    assert deck.stuck?
+  end
 end

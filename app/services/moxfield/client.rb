@@ -9,7 +9,11 @@ module Moxfield
     HOST = "api2.moxfield.com"
     TIMEOUT = 10
     NETWORK_ERRORS = [Net::OpenTimeout, Net::ReadTimeout, SocketError, Errno::ECONNREFUSED, Errno::ECONNRESET,
-                      OpenSSL::SSL::SSLError, JSON::ParserError].freeze
+                      Errno::EHOSTUNREACH, Errno::ETIMEDOUT, EOFError, Net::HTTPBadResponse, OpenSSL::SSL::SSLError,
+                      JSON::ParserError].freeze
+    # An answer that is not the deck shape we know (Moxfield changed it, a proxy page): unavailable, never a crash.
+    SHAPE_ERRORS = [TypeError, NoMethodError, KeyError].freeze
+    SCRYFALL_ID = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
 
     def self.fetch(public_id) = new.fetch(public_id)
 
@@ -20,7 +24,7 @@ module Moxfield
       when 404 then raise Unreadable, "Moxfield could not read the deck (status 404)"
       else raise Unavailable, "Moxfield is unavailable (status #{response.code.to_i})"
       end
-    rescue *NETWORK_ERRORS => e
+    rescue *NETWORK_ERRORS, *SHAPE_ERRORS => e
       raise Unavailable, "Moxfield is unavailable (#{e.class.name})"
     end
 
@@ -43,12 +47,15 @@ module Moxfield
       cards = rows(entries(boards["mainboard"]))
       { "moxfield_id" => public_id, "name" => data["name"].to_s, "url" => Moxfield.deck_url(public_id),
         "commanders" => commanders.map { |entry| entry.dig("card", "name") },
-        "commander_scryfall_ids" => commanders.filter_map { |entry| entry.dig("card", "scryfall_id") },
+        "commander_scryfall_ids" => commanders.filter_map { |entry| scryfall_id(entry) },
         "color_identity" => colors(data["colorIdentity"]),
         "card_count" => cards.sum { |card| card["quantity"] } + commanders.sum { |entry| entry["quantity"].to_i },
         "cards" => cards, "sideboard" => rows(entries(boards["sideboard"])),
         "moxfield_updated_at" => data["lastUpdatedAtUtc"] }
     end
+
+    # Goes into a CSS url() on the profile and the Player path: only Scryfall's uuid shape.
+    def scryfall_id(entry) = entry.dig("card", "scryfall_id").to_s[SCRYFALL_ID]
 
     def entries(board) = (board || {}).fetch("cards", {}).values
 

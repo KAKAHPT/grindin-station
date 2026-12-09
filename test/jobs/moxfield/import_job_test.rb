@@ -48,5 +48,31 @@ module Moxfield
       assert_enqueued_with(job: ImportJob) { run_job }
       assert_equal "importing", @deck.reload.state
     end
+
+    test "a failed call still records its time, so the next one waits" do
+      SiteSetting.where(key: Throttle::KEY).delete_all
+      assert_raises(Unreadable) { Throttle.call(interval: 2) { raise Unreadable, "404" } }
+      waits = []
+      Throttle.sleeper = ->(seconds) { waits << seconds }
+      Throttle.call(interval: 2) { :ok }
+      assert_equal 1, waits.size
+    ensure
+      Throttle.sleeper = ->(seconds) { sleep(seconds) }
+    end
+
+    test "an unexpected error marks the deck unavailable instead of importing forever" do
+      stub_request(:get, URL).to_raise(RuntimeError.new("something odd"))
+      run_job rescue nil # rubocop:disable Style/RescueModifier
+      assert_not_equal "importing", @deck.reload.state
+    end
+
+    test "an unavailable Moxfield is marked down for a while" do
+      stub_request(:get, URL).to_return(status: 503, body: "")
+      run_job
+      assert Moxfield.down?
+      stub_request(:get, URL).to_return(status: 200, body: file_fixture("moxfield/deck.json").read)
+      run_job
+      assert_not Moxfield.down?
+    end
   end
 end

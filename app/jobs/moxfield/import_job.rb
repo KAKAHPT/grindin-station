@@ -15,10 +15,23 @@ module Moxfield
     def perform(target)
       return target.import_failed(:unavailable) unless Moxfield.enabled? # never ask Moxfield without our key
 
-      snapshot = Throttle.call { Client.fetch(target.moxfield_id) }
-      target.apply_import(snapshot)
+      import(target)
     rescue Unreadable
       target.import_failed(:unreadable)
+    rescue Unavailable
+      Moxfield.mark_down!
+      raise
+    rescue StandardError => e # anything else: never leave the deck importing forever
+      Rails.error.report(e, handled: true, context: { job: self.class.name })
+      target.import_failed(:unavailable)
+    end
+
+    private
+
+    def import(target)
+      snapshot = Throttle.call { Client.fetch(target.moxfield_id) }
+      Moxfield.mark_up!
+      target.apply_import(snapshot)
     end
   end
 end

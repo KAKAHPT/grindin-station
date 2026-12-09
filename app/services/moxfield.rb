@@ -19,6 +19,18 @@ module Moxfield
   def self.interval = Rails.env.test? ? 0 : live_interval
   def self.live_interval = defined?(Staging) && Staging.on? ? 4 : 2
 
+  # After Moxfield fails to answer, registrations keep the plain link for a while instead of waiting for a copy.
+  DOWN_KEY = "moxfield.down_until"
+  DOWN_FOR = 10.minutes
+
+  def self.mark_down! = SiteSetting.set(DOWN_KEY, DOWN_FOR.from_now.iso8601)
+  def self.mark_up! = SiteSetting.where(key: DOWN_KEY).delete_all
+
+  def self.down?
+    until_time = SiteSetting.get(DOWN_KEY)
+    until_time.present? && Time.zone.parse(until_time).future?
+  end
+
   def self.public_id(link)
     path = link.to_s.strip[EventParticipant::MOXFIELD_DECK, 1] or return nil
     path[%r{/decks/([A-Za-z0-9_-]+)}, 1]

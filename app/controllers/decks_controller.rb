@@ -3,9 +3,7 @@
 # My decks (/decks, 2026-12-09): the player's Moxfield decks, brought over in the background by Moxfield::ImportJob.
 # Free for every signed-in player. Adds and refreshes are limited per player so nobody can fill the site-wide queue.
 class DecksController < ApplicationController
-  IMPORTS_PER_MINUTE = 10
-
-  rate_limit to: IMPORTS_PER_MINUTE, within: 1.minute, only: %i[create refresh], by: -> { current_user.id },
+  rate_limit to: Deck::IMPORTS_PER_MINUTE, within: 1.minute, only: %i[create refresh], by: -> { current_user.id },
              with: lambda {
                request.format.json? ? head(:too_many_requests) : redirect_to(decks_path, alert: t("decks.too_many"))
              }
@@ -30,7 +28,7 @@ class DecksController < ApplicationController
 
     respond_to do |format|
       format.html { redirect_to decks_path, bell_notice: t("decks.refreshing") }
-      format.json { render json: { id: @deck.id, state: @deck.state } }
+      format.json { render json: { id: @deck.id, state: @deck.status } }
     end
   end
 
@@ -51,7 +49,7 @@ class DecksController < ApplicationController
   def added(deck)
     respond_to do |format|
       format.html { redirect_to decks_path, bell_notice: t("decks.added") }
-      format.json { render json: { id: deck.id, label: helpers.deck_label(deck), state: deck.state } }
+      format.json { render json: { id: deck.id, label: helpers.deck_label(deck), state: deck.status } }
     end
   end
 

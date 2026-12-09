@@ -96,4 +96,19 @@ class EventParticipantDeckTest < ActiveSupport::TestCase
     @user.update_column(:anonymized_at, Time.current) # rubocop:disable Rails/SkipsModelValidations
     assert_not @entry.reload.decklist_public?
   end
+  test "a changed link without a new copy drops the old copy" do
+    @entry.freeze_deck(@deck)
+    @entry.save!
+    @entry.update!(decklist: "https://moxfield.com/decks/Other999")
+    assert_nil @entry.reload.deck_snapshot
+    assert_nil @entry.deck_id
+    assert_nil @entry.deck_snapshot_at
+  end
+
+  test "the same deck's link keeps the copy" do
+    @entry.freeze_deck(@deck)
+    @entry.save!
+    @entry.update!(decklist: "moxfield.com/decks/#{@deck.moxfield_id}")
+    assert_equal @deck.data["name"], @entry.reload.deck_snapshot["name"]
+  end
 end

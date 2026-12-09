@@ -9,6 +9,7 @@ class EventParticipant < ApplicationRecord
 
     included do
       belongs_to :deck, optional: true
+      before_save :drop_stale_copy, if: :stale_copy_possible?
     end
 
     def freeze_deck(deck)
@@ -48,6 +49,20 @@ class EventParticipant < ApplicationRecord
     end
 
     private
+
+    # A changed link never sits beside the old deck's copy: judges and the public would see the wrong list. A new
+    # copy (freeze_deck, the staff import) comes with the new link, or the entry keeps the plain link.
+    def stale_copy_possible?
+      will_save_change_to_decklist? && !will_save_change_to_deck_snapshot? && deck_snapshot.present?
+    end
+
+    def drop_stale_copy
+      return if Moxfield.public_id(decklist) == Moxfield.public_id(deck_snapshot["url"])
+
+      self.deck_snapshot = nil
+      self.deck_snapshot_at = nil
+      self.deck = nil
+    end
 
     def commanders_from(snapshot) = Array(snapshot["commanders"]).first(2).join(" / ").presence
   end

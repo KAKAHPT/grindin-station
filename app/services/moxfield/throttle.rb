@@ -11,16 +11,28 @@ module Moxfield
 
     mattr_accessor :sleeper, default: ->(seconds) { sleep(seconds) }
 
-    def self.call(interval: Moxfield.interval)
-      SiteSetting.transaction do
-        SiteSetting.connection.execute("SELECT pg_advisory_xact_lock(#{LOCK})")
-        wait_for_turn(interval)
-        begin
-          yield
-        ensure
-          SiteSetting.set(KEY, now)
+    # A call that fails (404, 429, a timeout) still records its time: the error is held until the transaction has
+    # committed, or its rollback would drop the time and let the next call go out at once.
+    def self.call(interval: Moxfield.interval, &block)
+      failure = nil
+      result =
+        SiteSetting.transaction do
+          SiteSetting.connection.execute("SELECT pg_advisory_xact_lock(#{LOCK})")
+          wait_for_turn(interval)
+          attempt(failure_to: ->(error) { failure = error }, &block)
         end
-      end
+      raise failure if failure
+
+      result
+    end
+
+    def self.attempt(failure_to:)
+      yield
+    rescue StandardError => e
+      failure_to.call(e)
+      nil
+    ensure
+      SiteSetting.set(KEY, now)
     end
 
     def self.wait_for_turn(interval)
