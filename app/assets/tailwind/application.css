@@ -9924,3 +9924,12 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
   .me-deck-body [data-my-decklist] { display: none; } /* the line above is the title */
 }
+
+/* Organizer mode and league tabs on a phone (owner, 2026-12-09, staging on an iPhone): with the tabs menu open and the
+   page scrolled to the footer, Safari cut the fixed menu at the end of the page part above the footer, because the menu
+   sits in the sticky tab bar inside a clipping box. While the menu is open the bar is not sticky and nothing around it
+   clips, so the menu runs from the top of the screen to the bottom wherever the page is. */
+@media (max-width: 639.98px) {
+  .lg-tabs:has(.tabs-drawer[data-open="true"]) { position: relative; z-index: 60; }
+  :is(.overflow-hidden, .overflow-y-auto):has(.tabs-drawer[data-open="true"]) { overflow: visible; }
+}
