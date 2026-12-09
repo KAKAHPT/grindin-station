@@ -11,4 +11,17 @@ module JudgeProfileHelper
     detail = [programme, user.judge_level].compact.join(" ")
     detail.empty? ? kind : "#{kind} · #{detail}"
   end
+
+  # A ruling or a sum of rulings: "9h 20m", "2m 37s", "24m", "37s"; "–" with none.
+  def ruling_time(seconds)
+    seconds = seconds.to_i
+    return "–" unless seconds.positive?
+
+    hours, rest = seconds.divmod(3600)
+    minutes, secs = rest.divmod(60)
+    return format("%<h>dh %<m>02dm", h: hours, m: minutes) if hours.positive?
+    return "#{minutes}m" if minutes.positive? && secs.zero?
+
+    minutes.positive? ? "#{minutes}m #{secs}s" : "#{secs}s"
+  end
 end

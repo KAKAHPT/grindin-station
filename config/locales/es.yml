@@ -1974,6 +1974,74 @@ es:
       one: "%{count} evento"
       other: "%{count} eventos"
   profiles:
+    judge:
+      badge: "Judge"
+      available: "disponible para eventos"
+      verified: "✓ Verificado el %{date}"
+      hidden_note: "Solo tú ves tu vista de juez. Activa \"Mostrar mi perfil de juez\" en tu cuenta para mostrarla a los demás."
+      switch:
+        label: "Vista del perfil"
+        player: "Jugador"
+        judge: "Juez"
+      band:
+        events: "Eventos"
+        head_judge: "Juez principal"
+        calls: "Llamadas resueltas"
+        on_rulings: "En decisiones"
+      rulings: "Decisiones"
+      tiles:
+        average: "Decisión media"
+        longest: "Decisión más larga"
+        extra_time: "Tiempo extra dado"
+      penalties: "Penalizaciones dadas"
+      penalties_total:
+        one: "%{count} en total"
+        other: "%{count} en total"
+      last_12_months: "últimos 12 meses"
+      penalty_names:
+        warning:
+          one: "Aviso"
+          other: "Avisos"
+        game_loss:
+          one: "Pérdida de juego"
+          other: "Pérdidas de juego"
+        match_loss:
+          one: "Pérdida de partida"
+          other: "Pérdidas de partida"
+        disqualification:
+          one: "Descalificación"
+          other: "Descalificaciones"
+      since:
+        one: "Juez desde %{date} · %{count} organizador"
+        other: "Juez desde %{date} · %{count} organizadores"
+      chips:
+        tournaments:
+          one: "%{count} torneo"
+          other: "%{count} torneos"
+        leagues:
+          one: "%{count} liga"
+          other: "%{count} ligas"
+        largest: "Evento más grande · %{count}"
+        corrected:
+          one: "%{count} resultado corregido"
+          other: "%{count} resultados corregidos"
+        rounds_closed:
+          one: "%{count} ronda cerrada"
+          other: "%{count} rondas cerradas"
+      per_month: "Eventos por mes"
+      gold_head: "dorado = juez principal"
+      all_years: "Todos"
+      events_count:
+        one: "%{count} evento como juez"
+        other: "%{count} eventos como juez"
+      role: "Función"
+      roles:
+        head: "Juez principal"
+        judge: "Juez"
+      show_all:
+        one: "Mostrar los %{count} eventos"
+        other: "Mostrar los %{count} eventos"
+      no_events: "Aún no hay eventos como juez. Un evento cuenta cuando empieza."
     organizer_page: "Perfil de organizador"
     organizes_as: "Organiza como %{name}"
     results_hidden: "Este jugador mantiene privados sus resultados y eventos."

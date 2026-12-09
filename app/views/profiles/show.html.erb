@@ -8,6 +8,7 @@
   <% if @user.banner.attached? %>
     <div class="pf-banner relative">
       <%= image_tag url_for(@user.banner.variant(:wide)), alt: "", class: "block w-full h-28 sm:h-44 object-cover", data: { profile_banner: true } %>
+      <%= render "profiles/view_switch", user: @user, view: @view if @judge_view_visible %>
     </div>
   <% end %>
   <% organizer_link = Features.on?(:organizers) && @user.event_organizer && !@user.event_organizer.suspended? %>
@@ -15,6 +16,10 @@
   <% organizes_as = @user.organizes_as unless organizer_link %>
   <% organizes_as = nil if organizes_as&.suspended? || organizes_as&.user&.handle.blank? %>
   <div class="pf-head p-5">
+    <%# Without a banner the Player | Judge switch sits at the top of the head (judge profile, 2026-12-09). %>
+    <% if @judge_view_visible && !@user.banner.attached? %>
+      <div class="mb-3"><%= render "profiles/view_switch", user: @user, view: @view %></div>
+    <% end %>
     <%# Phones: Follow wraps to its own row under the name (on one row it squeezed the name out), at the right edge;
         the follower counts sit in the header's bottom-right corner (owner, 2026-12-05). %>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -28,6 +33,7 @@
         <%# The @handle beside the name, the country under them (owner, 2026-12-07). %>
         <div class="flex items-baseline gap-2.5 min-w-0">
           <h1 class="font-display text-xl font-semibold truncate"><%= @user.display_name %></h1>
+          <%= render "shared/judge_badge", user: @user %>
           <span data-profile-handle class="min-w-0 text-sm text-muted truncate">@<%= @user.handle %></span>
           <%= profile_team_tag(@user) if Features.on?(:teams) %>
         </div>
@@ -66,10 +72,20 @@
     <% end %>
   </div>
   <%# The band shows from day one, with zeros and dashes, so a new player sees what will fill in. %>
-  <%= render "profiles/summary", summary: @summary, commander_arts: @commander_arts, rows: @history unless @results_hidden %>
+  <% if @view == :judge %>
+    <%= render "profiles/judge", user: @user, record: @record %>
+  <% else %>
+    <%= render "profiles/summary", summary: @summary, commander_arts: @commander_arts, rows: @history unless @results_hidden %>
+  <% end %>
 </section>
 
-<% if @results_hidden %>
+<% if @view == :judge %>
+  <% unless @user.judge_public? %>
+    <%# The judge's own view while "Show my judge view" is off: only they see it. %>
+    <p class="mt-4 text-[12.5px] text-muted" data-judge-hidden-note><%= t("profiles.judge.hidden_note") %></p>
+  <% end %>
+  <%= render "profiles/judge_events", user: @user, record: @record, year: @year %>
+<% elsif @results_hidden %>
   <%# The player switched "Results on my profile" off: the profile stays, results and events do not show. %>
   <div class="mt-6 p-4 card text-sm text-muted" data-profile-results-hidden><%= t("profiles.results_hidden") %></div>
 <% elsif @history.any? %>

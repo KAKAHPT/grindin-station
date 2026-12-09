@@ -1974,6 +1974,74 @@ en:
       one: "%{count} event"
       other: "%{count} events"
   profiles:
+    judge:
+      badge: "Judge"
+      available: "available for events"
+      verified: "✓ Verified %{date}"
+      hidden_note: "Only you see your judge view. Turn on \"Show my judge profile\" on your account to show it to others."
+      switch:
+        label: "Profile view"
+        player: "Player"
+        judge: "Judge"
+      band:
+        events: "Events"
+        head_judge: "Head judge"
+        calls: "Calls resolved"
+        on_rulings: "On rulings"
+      rulings: "Rulings"
+      tiles:
+        average: "Average ruling"
+        longest: "Longest ruling"
+        extra_time: "Extra time given"
+      penalties: "Penalties given"
+      penalties_total:
+        one: "%{count} in all"
+        other: "%{count} in all"
+      last_12_months: "last 12 months"
+      penalty_names:
+        warning:
+          one: "Warning"
+          other: "Warnings"
+        game_loss:
+          one: "Game loss"
+          other: "Game losses"
+        match_loss:
+          one: "Match loss"
+          other: "Match losses"
+        disqualification:
+          one: "Disqualification"
+          other: "Disqualifications"
+      since:
+        one: "Judging since %{date} · %{count} organizer"
+        other: "Judging since %{date} · %{count} organizers"
+      chips:
+        tournaments:
+          one: "%{count} tournament"
+          other: "%{count} tournaments"
+        leagues:
+          one: "%{count} league"
+          other: "%{count} leagues"
+        largest: "Largest event · %{count}"
+        corrected:
+          one: "%{count} result corrected"
+          other: "%{count} results corrected"
+        rounds_closed:
+          one: "%{count} round closed"
+          other: "%{count} rounds closed"
+      per_month: "Events per month"
+      gold_head: "gold = head judge"
+      all_years: "All"
+      events_count:
+        one: "%{count} event as judge"
+        other: "%{count} events as judge"
+      role: "Role"
+      roles:
+        head: "Head judge"
+        judge: "Judge"
+      show_all:
+        one: "Show all %{count} events"
+        other: "Show all %{count} events"
+      no_events: "No judged events yet. Events count once they start."
     organizer_page: "Organizer page"
     organizes_as: "Organizes as %{name}"
     results_hidden: "This player keeps their results and events private."

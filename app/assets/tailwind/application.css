@@ -9615,3 +9615,297 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .judge-form:has(input[name="judge_request[kind]"][value="certified"]:checked) [data-community-only] {
   display: none;
 }
+
+/* Judge profile (2026-12-09, the owner's mockup, penalty cards option A): the Judge badge, the glass Player | Judge
+   switch in the banner's top-left corner, and the judge view (.jv-*). */
+.judge-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: center;
+  flex: none;
+  padding: 3px 9px 3px 7px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  color: #fff;
+  font: 800 10px var(--font-display, Sora), system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.judge-badge svg {
+  width: 11px;
+  height: 11px;
+}
+
+.jv-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 99px;
+  background: rgb(20 22 25 / 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+.pf-banner .jv-switch {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 2;
+}
+
+.jv-switch a {
+  padding: 5px 12px;
+  border-radius: 99px;
+  color: #dde1e6;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.jv-switch a[aria-current] {
+  background: #fff;
+  color: #16181b;
+}
+
+.jv-band {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 18px 8px 14px;
+  text-align: center;
+  background: var(--color-surface-raised);
+}
+
+.jv-band b {
+  display: block;
+  font-family: var(--font-display, Sora), system-ui, sans-serif;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.jv-band span,
+.jv-sub {
+  color: #dde1e6;
+  font: 700 10.5px var(--font-display, Sora), system-ui, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.jv-body {
+  padding: 4px 16px 18px;
+  background: var(--color-surface-raised);
+  border-radius: 0 0 12px 12px;
+}
+
+.jv-type {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #2c3137;
+}
+
+.jv-type-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #9aa1aa, #5f6670);
+  color: #1c1f23;
+}
+
+.jv-type[data-kind="certified"] .jv-type-ic {
+  background: linear-gradient(160deg, #e9d58c, #a98d3d);
+  color: #2b240f;
+}
+
+.jv-type-ic svg {
+  width: 22px;
+  height: 22px;
+}
+
+.jv-type b {
+  display: block;
+  font-size: 14.5px;
+}
+
+.jv-type span {
+  font-size: 12.5px;
+  color: #dde1e6;
+}
+
+.jv-type .jv-ok {
+  margin-left: auto;
+  color: #6fd39a;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.jv-sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 2px 7px;
+  font-weight: 800;
+}
+
+.jv-sub em {
+  color: #b9c0c8;
+  font: 500 11px var(--font-body, Manrope), system-ui, sans-serif;
+  font-style: normal;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.jv-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.jv-tile {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #2c3137;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+
+.jv-tile b {
+  display: block;
+  font-size: 18px;
+}
+
+.jv-tile span {
+  color: #dde1e6;
+  font-size: 11.5px;
+}
+
+.jv-pens {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.jv-pen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px 10px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgb(var(--pen) / 0.17), #2c3137 70%);
+  box-shadow: inset 0 0 0 1px rgb(var(--pen) / 0.34);
+}
+
+.jv-card {
+  flex: none;
+  width: 20px;
+  height: 28px;
+  border-radius: 4px;
+  background: rgb(var(--pen));
+  transform: rotate(-8deg);
+  box-shadow: 0 4px 10px -4px #000, inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+
+.jv-card.two {
+  box-shadow: 6px -3px 0 -1px rgb(var(--pen)), 0 4px 10px -4px #000;
+}
+
+.jv-pen b {
+  display: block;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.jv-pen span {
+  display: block;
+  margin-top: 3px;
+  color: #dde1e6;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.jv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jv-chips span {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #2c3137;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.jv-dots {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+  color: #c3c9d0;
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.jv-dots i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  margin: 0 auto 4px;
+  border-radius: 50%;
+  background: #4a5058;
+}
+
+.jv-dots i.on {
+  background: #fff;
+}
+
+.jv-dots i.hj {
+  background: #e9d58c;
+}
+
+.jv-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 22px 0 8px;
+  color: #dde1e6;
+  font-size: 12.5px;
+}
+
+.jv-events [data-judge-role="head"] {
+  color: #e9d58c;
+  font-weight: 800;
+}
+
+@media (max-width: 639.98px) {
+  .jv-band,
+  .jv-tiles,
+  .jv-pens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .jv-band {
+    row-gap: 12px;
+  }
+
+  .jv-type .jv-ok {
+    display: none;
+  }
+
+  .jv-dots {
+    font-size: 9px;
+  }
+
+  .jv-dots i {
+    width: 9px;
+    height: 9px;
+  }
+}

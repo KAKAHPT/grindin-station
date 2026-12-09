@@ -1,0 +1,51 @@
+<%# The judge view's events (judge profile, 2026-12-09): years over the table (?year=), newest first, 6 then Show all
+    (?all=1). Locals: user, record, year. %>
+<% rows = record.events %>
+<% shown = params[:all].present? ? rows : rows.first(6) %>
+<div class="jv-tools">
+  <% if record.years.size > 1 %>
+    <nav class="seg" data-judge-years>
+      <%= link_to t("profiles.judge.all_years"), profile_path(user.handle, view: "judge", locale: params[:locale]), class: ("on" if year.nil?), aria: { current: (year.nil? ? "page" : nil) } %>
+      <% record.years.each do |y| %>
+        <%= link_to y, profile_path(user.handle, view: "judge", year: y, locale: params[:locale]), class: ("on" if year == y), aria: { current: (year == y ? "page" : nil) } %>
+      <% end %>
+    </nav>
+  <% else %>
+    <span></span>
+  <% end %>
+  <span><%= t("profiles.judge.events_count", count: rows.size) %></span>
+</div>
+<% if rows.any? %>
+  <section class="card overflow-hidden">
+    <table class="ctable jv-events" data-judge-events>
+      <thead>
+        <tr>
+          <th class="hidden sm:table-cell"><%= t("profiles.columns.date") %></th>
+          <th><%= t("profiles.columns.event") %></th>
+          <th class="r"><%= t("profiles.judge.role") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% shown.each do |row| %>
+          <% event = row.event %>
+          <% date = event.start_time && l(event.start_time.to_date) %>
+          <tr data-judge-event>
+            <td class="hidden sm:table-cell tabular"><%= date %></td>
+            <td class="min-w-0">
+              <%= link_to event.name, polymorphic_path(event, locale: params[:locale]), class: "hover:underline" %>
+              <small class="block text-[11.5px] text-muted"><%= event.event_organizer&.name %><span class="sm:hidden"><%= " · #{date}" if date %></span></small>
+            </td>
+            <td class="r" data-judge-role="<%= row.head_judge ? "head" : "judge" %>"><%= t(row.head_judge ? "profiles.judge.roles.head" : "profiles.judge.roles.judge") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if shown.size < rows.size %>
+      <div class="flex justify-center p-2.5 border-t border-line">
+        <%= link_to t("profiles.judge.show_all", count: rows.size), profile_path(user.handle, view: "judge", year: year, all: 1, locale: params[:locale]), class: button_classes(:secondary, size: :sm), data: { judge_show_all: true } %>
+      </div>
+    <% end %>
+  </section>
+<% else %>
+  <div class="mt-2 p-4 card text-sm text-muted" data-judge-no-events><%= t("profiles.judge.no_events") %></div>
+<% end %>

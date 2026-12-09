@@ -39,7 +39,8 @@ module Judges
 
     # Newest first, each with the head judge mark and its players (waiting list out, dropped players in).
     def judged_rows # rubocop:disable Metrics/AbcSize -- two queries and the rows built from them
-      staff = EventStaff.judges.where(user_id: @user.id, event_id: started_events.select(:id)).includes(:event)
+      staff = EventStaff.judges.where(user_id: @user.id, event_id: started_events.select(:id))
+        .includes(event: :event_organizer)
       players = EventParticipant.where(event_id: staff.map(&:event_id), waitlisted: false).group(:event_id).count
       rows =
         staff.map do |row|
