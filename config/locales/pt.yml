@@ -1867,7 +1867,6 @@ pt:
       judge_revoked: "O teu selo Judge foi retirado."
       judge_staff_revoked: "%{name} já não é juiz verificado; continua na equipa de %{event}."
       event_message: "%{event}: %{message}"
-      saved_registration_open: "As inscrições abriram em %{event}."
       saved_few_seats: "Restam poucos lugares em %{event}."
       saved_date_announced: "%{event} já tem data."
       decklist_public: "Quando %{event} acabar, a tua decklist ficará pública. Podes desligar isto na tua conta.%{confirm}"

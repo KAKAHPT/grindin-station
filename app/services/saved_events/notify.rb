@@ -4,7 +4,7 @@ module SavedEvents
   # Sends one notice kind to the players who saved the event and are not in it (a waiting-list entry counts as in
   # it, a dropped one does not), once per save: the kind is then kept in the save's notified list.
   module Notify
-    KINDS = %w[saved_registration_open saved_few_seats saved_date_announced].freeze
+    KINDS = %w[saved_few_seats saved_date_announced].freeze
     # "Few places" (owner, 2026-12-09): this many places left or fewer, in an event with a player limit.
     FEW_SEATS = 5
 

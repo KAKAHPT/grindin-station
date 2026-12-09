@@ -1867,7 +1867,6 @@ es:
       judge_revoked: "Tu insignia Judge fue retirada."
       judge_staff_revoked: "%{name} ya no es juez verificado; sigue en el equipo de %{event}."
       event_message: "%{event}: %{message}"
-      saved_registration_open: "Las inscripciones están abiertas en %{event}."
       saved_few_seats: "Quedan pocas plazas en %{event}."
       saved_date_announced: "%{event} ya tiene fecha."
       decklist_public: "Cuando %{event} termine, tu lista será pública. Puedes desactivarlo en tu cuenta.%{confirm}"

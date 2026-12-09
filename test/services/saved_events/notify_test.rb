@@ -3,8 +3,8 @@
 require "test_helper"
 
 module SavedEvents
-  # Owner, 2026-12-09: saving an event tells the player when registration opens, when few places are left and when a
-  # date to be announced is set; once each, never to someone already in the event.
+  # Owner, 2026-12-09: saving an event tells the player when few places are left and when a date to be announced is
+  # set; once each, never to someone already in the event. No notice when registration opens (owner's choice).
   class NotifyTest < ActiveSupport::TestCase
     include ActiveJob::TestHelper
 
@@ -29,25 +29,21 @@ module SavedEvents
       @pool.shift(count).each { |player| @event.event_participants.create!(player: player, accepted_terms: true) }
     end
 
-    test "registration open notifies each saver once" do
-      @event.update_column(:state, Tournament.states.fetch("draft")) # rubocop:disable Rails/SkipsModelValidations
-      save!(@alice)
-      save!(@bob)
-      @event.update!(state: "registration_open")
-      assert_equal [@alice, @bob].map(&:id).sort, kinds("saved_registration_open").pluck(:user_id).sort
-
-      SavedEvents::Notify.call(@event, "saved_registration_open")
-      assert_equal 2, kinds("saved_registration_open").count
-    end
-
     test "registered savers are skipped, dropped ones are not" do
-      @event.update_column(:state, Tournament.states.fetch("draft")) # rubocop:disable Rails/SkipsModelValidations
+      @event.update!(date_tba: true)
       save!(@alice)
       save!(@bob)
       enroll(@alice)
       enroll(@bob, dropped: true)
+      @event.update!(date_tba: false)
+      assert_equal [@bob.id], kinds("saved_date_announced").pluck(:user_id)
+    end
+
+    test "registration opening sends nothing (owner: no such notice)" do
+      @event.update_column(:state, Tournament.states.fetch("draft")) # rubocop:disable Rails/SkipsModelValidations
+      save!(@alice)
       @event.update!(state: "registration_open")
-      assert_equal [@bob.id], kinds("saved_registration_open").pluck(:user_id)
+      assert_empty Notification.where(user: @alice)
     end
 
     test "date announced only when TBA is lifted" do

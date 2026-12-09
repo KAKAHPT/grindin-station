@@ -3,7 +3,7 @@
 module NotificationsHelper
   STAFF_LEAGUE_KINDS = %w[league_cancel_requested league_table_stale league_correction_requested].freeze
   EVENT_PAGE_KINDS = %w[registered waitlisted waitlist_promoted waitlist_invited event_message
-                        saved_registration_open saved_few_seats saved_date_announced].freeze
+                        saved_few_seats saved_date_announced].freeze
 
   # Each kind's group, shown as a coloured symbol before the notice (owner, 2026-12-05).
   NOTIFICATION_GROUPS = {
@@ -19,7 +19,7 @@ module NotificationsHelper
     "team" => %w[team_requested team_invited team_accepted],
     "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined],
     "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked],
-    "saved" => %w[saved_registration_open saved_few_seats saved_date_announced]
+    "saved" => %w[saved_few_seats saved_date_announced]
   }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
 
   # One stroked path per group (24×24); "other" for a kind without a group.

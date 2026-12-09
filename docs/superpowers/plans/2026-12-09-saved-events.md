@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Players save events, see them in a Saved tab on /my-events, and get a bell notice when registration opens, when 5 or fewer places are left, and when a TBA date is announced.
+**Goal:** Players save events, see them in a Saved tab on /my-events, and get a bell notice when 5 or fewer places are left and when a TBA date is announced (the registration-open notice was dropped by the owner).
 
 **Architecture:** A `saved_events` table (user, event, `notified` kinds). `SavedEvents::Notify` sends each kind once per save row to savers not registered in the event. The triggers live where the event changes: an `after_update_commit` on Event (state, `date_tba`), and an `after_commit` on EventParticipant that runs `SavedEvents::FewSeatsJob`. The save button posts to `SavedEventsController` and comes back as a Turbo Stream that redraws every button of that event.
 
@@ -11,6 +11,8 @@
 **Spec:** `docs/superpowers/specs/2026-12-09-saved-events-design.md`
 
 ## Global Constraints
+
+- **Ruling (owner, during Task 1):** the `saved_registration_open` notice is dropped everywhere below. A published event can never move into registration_open (only drafts can, and drafts cannot be saved); the owner chose to drop the notice rather than allow reopening. Read every mention of it in this plan as removed.
 
 - "Few places" = places left between 1 and 5, only when `maximum_participants.finite?`.
 - One notice of each kind per save row (`saved_events.notified` holds the kinds sent).

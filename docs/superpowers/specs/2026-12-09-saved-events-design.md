@@ -14,10 +14,12 @@ eventos salvos … seguir determinados eventos mais ao detalhe."
 - A save button in the bottom-right corner of an event.
 - A Saved tab on /my-events beside Upcoming · Past.
 - Saving also notifies under the bell when:
-  1. registration opens;
-  2. few places are left;
-  3. the date is announced, if it was "to be announced".
+  1. few places are left;
+  2. the date is announced, if it was "to be announced".
 - No notice for the top cut.
+- **No notice when registration opens** (owner's choice, later the same day): an event opens registration only from
+  draft, which players cannot see or save, and a public event with registration closed cannot reopen it. The owner
+  chose to drop that notice rather than allow reopening.
 - Everything in one go ("montar tudo de uma vez e montar bem").
 
 ## Calls made by Claude (stated to the owner)
@@ -38,7 +40,7 @@ eventos salvos … seguir determinados eventos mais ao detalhe."
   - the event header of a tournament's and a league's public page, left of the share button.
 
   The /events featured boxes keep a clean cover, as they do for share.
-- **Leagues**: registration opens and few places apply; the date notice is tournaments only (leagues have no TBA).
+- **Leagues**: the few places notice applies; the date notice is tournaments only (leagues have no TBA).
 - **Saved tab**: the saved events that are not finished and the player is not registered in, soonest first, as rows
   or tickets like the other tabs. Finished ones drop out of the tab (the row stays).
 - **The bell's group**: a new group "saved" with a bookmark icon.
@@ -61,10 +63,9 @@ eventos salvos … seguir determinados eventos mais ao detalhe."
 - `POST /events/:id/save` and `DELETE /events/:id/save` (signed in, visible events only; drafts and canceled 404).
   The answer is a Turbo Stream that redraws every save button of that event on the page; without Turbo it redirects
   back.
-- Notices (`SavedEvents::Notify`, kinds `saved_registration_open`, `saved_few_seats`, `saved_date_announced`, subject
-  the event, link to the event page):
-  - registration opens: an event's state becomes `registration_open` (`after_update_commit` on Event);
-  - date announced: a tournament's `date_tba` goes from true to false (same callback);
+- Notices (`SavedEvents::Notify`, kinds `saved_few_seats`, `saved_date_announced`, subject the event, link to the event
+  page):
+  - date announced: a tournament's `date_tba` goes from true to false (`after_update_commit` on Event);
   - few places: after a registration is created or stops waiting, when the places left are between 1 and 5 (an
     `after_commit` on EventParticipant, through a job so registration stays fast).
 - Each notice goes once per save row (`notified` holds the kinds already sent).

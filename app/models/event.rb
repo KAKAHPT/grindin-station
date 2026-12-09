@@ -112,7 +112,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   after_update :perform_state_based_actions, if: -> { state_previously_changed? }
   after_save :geocode_address, if: -> { address_previously_changed? }
   after_commit :rebuild_circuit_standings, if: -> { saved_change_to_circuit_id? && try(:finished?) }
-  # Saved events (owner, 2026-12-09): registration open, and a tournament's date to be announced now set.
+  # Saved events (owner, 2026-12-09): a tournament's date to be announced now set.
   after_update_commit :notify_savers
 
   # read_attribute: a record loaded against a schema without the column (or a stale schema cache) would otherwise
@@ -312,7 +312,6 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   private
 
   def notify_savers
-    SavedEvents::Notify.call(self, "saved_registration_open") if saved_change_to_state? && registration_open?
     return unless is_a?(Tournament) && saved_change_to_date_tba == [true, false]
 
     SavedEvents::Notify.call(self, "saved_date_announced")
