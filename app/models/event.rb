@@ -25,6 +25,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   GAME_FORMATS = %w[commander standard pioneer modern legacy vintage pauper].freeze
   # The play pool used wherever events are filtered or rated: the pods, or one 1v1 game format.
   PLAYS = (["multiplayer"] + (GAME_FORMATS - ["commander"])).freeze
+  # Who decides whether finished events show decklists (2026-12-09): each player (share_decklists) or, for events
+  # finished before Moxfield decks, the organizer's show_decklists switch.
+  DECKLIST_RULES = %w[player organizer].freeze
   PAIRING_MODES = %w[swiss power random].freeze
   UNEVEN_FIELDS = %w[pods_of_three byes].freeze
   MATCH_GAMES = [1, 3].freeze
@@ -79,6 +82,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validate :points_locked_after_start, on: :update
   validate :valid_transition, on: :update, if: :will_save_change_to_state?
   validates :format, inclusion: { in: FORMATS }
+  validates :decklist_rule, inclusion: { in: DECKLIST_RULES }
   validates :game_format, inclusion: { in: GAME_FORMATS }
   validate :one_v_one_game_format, if: :one_v_one?
   validates :match_games, inclusion: { in: MATCH_GAMES }

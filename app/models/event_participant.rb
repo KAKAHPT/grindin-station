@@ -2,6 +2,8 @@
 
 # The tournament representation of a player
 class EventParticipant < ApplicationRecord
+  include DeckCopy
+
   belongs_to :event, counter_cache: true
   belongs_to :player
 
