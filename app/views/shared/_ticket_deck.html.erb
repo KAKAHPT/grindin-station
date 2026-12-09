@@ -25,12 +25,13 @@
   <%= form_with model: participant, url: deck_url,
                 method: :patch, data: { my_decklist_form: true }, class: "flex flex-col gap-1.5 #{'me-deck-body' if folded}" do |f| %>
     <%= hidden_field_tag :from, "my_events", id: nil %>
-    <%= f.label :decklist, t(submitted ? "my_events.decklist" : "my_events.add_decklist"),
-                for: "decklist_#{participant.id}", class: "text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted", data: { my_decklist: true } %>
     <% if Moxfield.enabled? %>
+      <%# The deck box has its own title (Your deck): no second "Add decklist" over it (owner, 2026-12-09). %>
       <%= render "decks/picker", form: f, participant: participant, event: event, compact: true %>
       <%= f.button t("play.events.save"), class: button_classes(:primary, "self-center", size: :sm) %>
     <% else %>
+      <%= f.label :decklist, t(submitted ? "my_events.decklist" : "my_events.add_decklist"),
+                  for: "decklist_#{participant.id}", class: "text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted", data: { my_decklist: true } %>
       <span class="flex gap-2">
         <%= f.text_field :decklist, id: "decklist_#{participant.id}", placeholder: t("play.events.decklist_placeholder"), class: "field-input min-w-0 flex-1" %>
         <%= f.button t("play.events.save"), class: button_classes(:primary, size: :sm) %>

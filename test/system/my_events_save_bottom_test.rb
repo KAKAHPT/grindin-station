@@ -26,14 +26,15 @@ class MyEventsSaveBottomTest < ApplicationSystemTestCase
     sign_in_as(@user)
     visit my_events_path(view: "grid")
 
-    gaps = [@with_deck, @without].map do |event|
-      page.evaluate_script(<<~JS)
-        (() => { const t = document.querySelector("[data-upcoming-event='#{event.slug}']");
-                 const save = t.querySelector("[data-my-decklist-form] button[type=submit]").getBoundingClientRect();
-                 const stub = t.querySelector(".lp-evr-stub").getBoundingClientRect();
-                 return [Math.round(save.bottom), Math.round(stub.top - save.bottom)]; })()
-      JS
-    end
+    gaps =
+      [@with_deck, @without].map do |event|
+        page.evaluate_script(<<~JS)
+          (() => { const t = document.querySelector("[data-upcoming-event='#{event.slug}']");
+                   const save = t.querySelector("[data-my-decklist-form] button[type=submit]").getBoundingClientRect();
+                   const stub = t.querySelector(".lp-evr-stub").getBoundingClientRect();
+                   return [Math.round(save.bottom), Math.round(stub.top - save.bottom)]; })()
+        JS
+      end
     assert_equal 1, gaps.map(&:first).uniq.size, "both Save buttons on one line: #{gaps.inspect}"
     assert(gaps.all? { |(_, gap)| gap.between?(0, 24) }, "each Save right above the foot: #{gaps.inspect}")
   end

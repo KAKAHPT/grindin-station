@@ -173,6 +173,18 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-my-live='#{league.slug}'] [data-my-deck-summary]", text: /Decklist submitted/
   end
 
+  # Owner, 2026-12-09: "Add decklist" over the deck box's own "Your deck" said the same thing twice.
+  test "with the Moxfield import on the ticket's deck box has one title" do
+    previous = ENV.fetch("MOXFIELD_USER_AGENT", nil)
+    ENV["MOXFIELD_USER_AGENT"] = "MoxKey; test"
+    sign_in
+    get my_events_path(view: "grid")
+    assert_select "[data-upcoming-event='#{@mine.slug}'] [data-my-decklist-form] .deck-box-label", count: 1
+    assert_select "[data-upcoming-event='#{@mine.slug}'] [data-my-decklist]", count: 0
+  ensure
+    ENV["MOXFIELD_USER_AGENT"] = previous
+  end
+
   def sign_in
     post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
   end
