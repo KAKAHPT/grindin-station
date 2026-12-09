@@ -70,10 +70,9 @@ module RosterHelper
     return desk_word(:missing, t("organizer.roster.no_decklist")) if participant.decklist.blank?
 
     label = t("organizer.roster.decklist")
-    if participant.deck_snapshot.present?
-      link_to label, decklist_copy_path(participant), class: "desk-word underline underline-offset-2",
-                                                      data: { tone: "done", decklist_copy: true, turbo_frame: "modal" }
-    elsif (url = participant.decklist_url)
+    return decklist_copy_word(participant, label) if participant.deck_snapshot.present?
+
+    if (url = participant.decklist_url)
       link_to label, url, class: "desk-word underline underline-offset-2", target: "_blank", rel: "noopener noreferrer",
                           data: { tone: "done", decklist_link: true }
     else
@@ -85,8 +84,8 @@ module RosterHelper
   # commander names typed instead; nothing when empty.
   def judge_decklist(participant)
     if participant.deck_snapshot.present?
-      link_to t("organizer.roster.decklist"), decklist_copy_path(participant), class: button_classes(:secondary, size: :xs),
-                                                                               data: { decklist_copy: true, turbo_frame: "modal" }
+      link_to t("organizer.roster.decklist"), decklist_copy_path(participant),
+              class: button_classes(:secondary, size: :xs), data: { decklist_copy: true, turbo_frame: "modal" }
     elsif (url = participant.decklist_url)
       link_to t("organizer.roster.decklist"), url, class: button_classes(:secondary, size: :xs), target: "_blank",
                                                    rel: "noopener noreferrer", data: { decklist_link: true }
@@ -94,6 +93,11 @@ module RosterHelper
       tag.span participant.decklist, class: "max-w-[9rem] shrink truncate text-[11.5px] text-muted",
                                      title: participant.decklist, data: { decklist_text: true }
     end
+  end
+
+  def decklist_copy_word(participant, label)
+    link_to label, decklist_copy_path(participant), class: "desk-word underline underline-offset-2",
+                                                    data: { tone: "done", decklist_copy: true, turbo_frame: "modal" }
   end
 
   # The staff page of a registration's frozen deck copy (Moxfield decks, 2026-12-09).
