@@ -1,0 +1,105 @@
+<%# My decks' card views (computers, 2026-12-09): the deck's stored cards in four views, a summary and a large
+    preview of the card under the mouse (deck_cards_controller.js). Never calls Moxfield. Local: deck. %>
+<% data = deck.data || {} %>
+<% cards = deck_cards_sorted(data["cards"]) %>
+<% groups = deck_groups(cards) %>
+<% lead_id = Array(data["commander_scryfall_ids"]).first %>
+<% lead = lead_id ? { "scryfall_id" => lead_id, "name" => Array(data["commanders"]).first } : cards.find { |card| deck_card_image_url(card) } %>
+<section class="dk-panel" data-deck-cards="<%= deck.id %>">
+  <header class="dk-head">
+    <div class="min-w-0">
+      <h2><%= deck.name %></h2>
+      <p><%= Array(data["commanders"]).join(" / ") %></p>
+    </div>
+    <div class="dk-head-r">
+      <div class="dk-seg" role="tablist" aria-label="<%= t("decks.cards_view.views") %>">
+        <% { "stacks" => "stacks", "mana" => "mana_value", "grid" => "grid", "list" => "list" }.each do |view, key| %>
+          <button type="button" role="tab" data-deck-view-button="<%= view %>" data-action="deck-cards#show">
+            <%= render "decks/view_icon", view: view %><%= t("decks.cards_view.#{key}") %>
+          </button>
+        <% end %>
+      </div>
+      <button type="button" class="dk-close" data-action="deck-cards#close">✕ <%= t("decks.cards_view.close") %></button>
+    </div>
+  </header>
+  <div class="dk-sum">
+    <span><%= t("decks.cards_view.cards_html", count: data["card_count"].to_i) %></span>
+    <span><%= t("decks.cards_view.lands_html", count: deck_copies(cards.select { |card| card["group"] == "Land" })) %></span>
+    <% if (average = deck_average_mana_value(cards)) %>
+      <span><%= t("decks.cards_view.average_html", value: average) %></span>
+    <% end %>
+    <span class="dk-cost"><%= safe_join(data["color_identity"].to_s.chars.map { |letter| deck_mana_symbol(letter) }) %></span>
+  </div>
+  <% if deck_cards_need_refresh?(cards) %>
+    <p class="dk-note" data-deck-refresh-note><%= t("decks.cards_view.refresh_note") %></p>
+  <% end %>
+  <div class="dk-body">
+    <div class="dk-views" data-action="mouseover->deck-cards#hover">
+      <div class="dk-view" data-deck-view="stacks">
+        <div class="dk-stacks">
+          <% groups.each do |group, rows| %>
+            <div class="dk-stack">
+              <h4><%= t("decks.groups.#{group}") %> <span><%= deck_copies(rows) %></span></h4>
+              <div class="dk-pile"><% rows.each do |card| %><%= deck_card_picture(card) %><% end %></div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+      <div class="dk-view" data-deck-view="mana">
+        <div class="dk-cmcs">
+          <% deck_mana_value_columns(cards).each_with_index do |column, value| %>
+            <div data-mana-column="<%= value %>">
+              <div class="dk-colh">
+                <span class="dk-mv"><%= deck_mana_symbol(value.to_s, big: true) %><%= "+" if value == 7 %></span>
+                <span><%= t("decks.cards", count: deck_copies(column)) %></span>
+              </div>
+              <% if column.any? %>
+                <div class="dk-pile"><% column.each do |card| %><%= deck_card_picture(card) %><% end %></div>
+              <% else %>
+                <div class="dk-empty"></div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+      <div class="dk-view" data-deck-view="grid">
+        <% groups.each do |group, rows| %>
+          <div class="dk-grp">
+            <h4><%= t("decks.groups.#{group}") %> <span><%= deck_copies(rows) %></span></h4>
+            <div class="dk-grid"><% rows.each do |card| %><%= deck_card_picture(card) %><% end %></div>
+          </div>
+        <% end %>
+      </div>
+      <div class="dk-view" data-deck-view="list">
+        <div class="dk-list">
+          <% groups.each do |group, rows| %>
+            <div class="dk-lgrp">
+              <h4><%= t("decks.groups.#{group}") %> <span><%= deck_copies(rows) %></span></h4>
+              <% rows.each do |card| %>
+                <div class="dk-row" data-deck-row data-img="<%= deck_card_image_url(card) %>" data-name="<%= card["name"] %>">
+                  <span class="dk-q"><%= card["quantity"] %></span><span class="dk-n"><%= card["name"] %></span><%= deck_mana_cost(card["mana_cost"]) %>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <aside class="dk-preview">
+      <% if lead && (url = deck_card_image_url(lead)) %>
+        <img src="<%= url %>" alt="<%= lead["name"] %>" data-deck-preview-image>
+        <p data-deck-preview-name><%= lead["name"] %></p>
+      <% else %>
+        <img alt="" hidden data-deck-preview-image>
+        <p data-deck-preview-name></p>
+      <% end %>
+      <% commanders = Array(data["commander_scryfall_ids"]).zip(Array(data["commanders"])).map { |id, name| { "scryfall_id" => id, "name" => name } } %>
+      <% if commanders.any? %>
+        <%# Owner, 2026-12-09: the commanders' pictures under the large preview (the mouse on one shows it above). %>
+        <div class="dk-cmdrs" data-deck-commanders data-action="mouseover->deck-cards#hover">
+          <% commanders.each do |commander| %><%= deck_card_picture(commander) %><% end %>
+        </div>
+      <% end %>
+    </aside>
+  </div>
+</section>

@@ -57,6 +57,61 @@ module DecksHelper
              class: fresh ? "deck-fresh" : "deck-stale", data: { deck_updated: fresh ? "fresh" : "stale" })
   end
 
+  # My decks' card views (2026-12-09). Pictures and symbols are Scryfall's, hotlinked like the commander arts.
+  def deck_card_image_url(row)
+    id = row["scryfall_id"].to_s[Moxfield::Client::SCRYFALL_ID] or return nil
+    "https://cards.scryfall.io/normal/front/#{id[0]}/#{id[1]}/#{id}.jpg"
+  end
+
+  def deck_mana_cost(cost, big: false)
+    symbols = cost.to_s.scan(Moxfield::Client::MANA_SYMBOL)
+    return "" if symbols.empty?
+
+    tag.span(class: "dk-cost") { safe_join(symbols.map { |symbol| deck_mana_symbol(symbol[1..-2], big: big) }) }
+  end
+
+  def deck_mana_symbol(symbol, big: false)
+    url = "https://svgs.scryfall.io/card-symbols/#{symbol.delete('/')}.svg"
+    image_tag(url, alt: "{#{symbol}}", class: big ? "dk-ms dk-ms-big" : "dk-ms", loading: "lazy")
+  end
+
+  # A card's picture in the views (its name in a card-shaped box when an older deck has no picture yet).
+  def deck_card_picture(card)
+    url = deck_card_image_url(card)
+    name = card["name"].to_s
+    return tag.div(name, class: "dk-noimg", title: name) unless url
+
+    image_tag(url, alt: name, title: name, loading: "lazy", data: { deck_card: true })
+  end
+
+  # The cards in Moxfield's order inside each group: mana value, then name (unknown values last).
+  def deck_cards_sorted(cards)
+    Array(cards).sort_by { |card| [card["cmc"].is_a?(Numeric) ? card["cmc"] : 99, card["name"].to_s] }
+  end
+
+  def deck_copies(cards) = Array(cards).sum { |card| card["quantity"].to_i }
+
+  # Eight columns, mana value 0 to 6 and 7 or more; lands and cards without a known value are left out.
+  def deck_mana_value_columns(cards)
+    spells = deck_spells(cards)
+    (0..7).map { |value| spells.select { |card| value < 7 ? card["cmc"].floor == value : card["cmc"] >= 7 } }
+  end
+
+  # Every copy counts; lands and unknown values are left out. nil when nothing is left.
+  def deck_average_mana_value(cards)
+    spells = deck_spells(cards)
+    copies = deck_copies(spells)
+    return nil if copies.zero?
+
+    number_with_precision(spells.sum { |card| card["cmc"] * card["quantity"].to_i }.fdiv(copies), precision: 2)
+  end
+
+  # The cards that are not lands and have a known mana value.
+  def deck_spells(cards) = Array(cards).reject { |card| card["group"] == "Land" || !card["cmc"].is_a?(Numeric) }
+
+  # Decks brought over before 2026-12-09 have names only: a Refresh brings the pictures and costs.
+  def deck_cards_need_refresh?(cards) = Array(cards).any? { |card| card["scryfall_id"].blank? }
+
   def commander_art_urls(snapshot)
     Array(snapshot["commander_scryfall_ids"]).map do |id|
       "https://cards.scryfall.io/art_crop/front/#{id[0]}/#{id[1]}/#{id}.jpg"

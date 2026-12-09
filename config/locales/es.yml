@@ -2997,6 +2997,23 @@ es:
     no_cut: "Sin corte"
   decks:
     title: "Mis mazos"
+    cards_view:
+      view: "Ver cartas"
+      hide: "Ocultar cartas"
+      close: "Cerrar"
+      views: "Vistas de las cartas"
+      stacks: "Pilas"
+      mana_value: "Valor de maná"
+      grid: "Cuadrícula"
+      list: "Lista"
+      cards_html:
+        one: "<b>%{count}</b> carta"
+        other: "<b>%{count}</b> cartas"
+      lands_html:
+        one: "<b>%{count}</b> tierra"
+        other: "<b>%{count}</b> tierras"
+      average_html: "Valor medio de maná <b>%{value}</b>"
+      refresh_note: "Este mazo se trajo antes de guardar las imágenes y los costes de maná. Pulsa Actualizar para verlos."
     lead: "Tus mazos de Moxfield, listos para elegir cuando te inscribes en un evento."
     add_placeholder: "Pega el enlace de un mazo de Moxfield"
     add: "Añadir mazo"

@@ -2997,6 +2997,23 @@ pt:
     no_cut: "Sem corte"
   decks:
     title: "Os meus decks"
+    cards_view:
+      view: "Ver cartas"
+      hide: "Esconder cartas"
+      close: "Fechar"
+      views: "Vistas das cartas"
+      stacks: "Pilhas"
+      mana_value: "Custo de mana"
+      grid: "Grelha"
+      list: "Lista"
+      cards_html:
+        one: "<b>%{count}</b> carta"
+        other: "<b>%{count}</b> cartas"
+      lands_html:
+        one: "<b>%{count}</b> terreno"
+        other: "<b>%{count}</b> terrenos"
+      average_html: "Custo médio de mana <b>%{value}</b>"
+      refresh_note: "Este deck foi trazido antes de guardarmos as imagens e os custos de mana. Carrega em Atualizar para os veres."
     lead: "Os teus decks do Moxfield, prontos a escolher quando te inscreves num evento."
     add_placeholder: "Cola o link de um deck do Moxfield"
     add: "Adicionar deck"
