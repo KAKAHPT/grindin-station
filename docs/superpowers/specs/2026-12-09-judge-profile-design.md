@@ -160,13 +160,17 @@ owner's rule is about judges.
   the same pill sits at the top of the head. Absent when the judge view is not visible. Phones: same place.
 - Player view: the profile exactly as today.
 - Judge view, under the same head and badge:
-  - figure band: Events, Head judge, Players, On rulings;
+  - figure band: Events, Head judge, Calls resolved, On rulings (owner, 2026-12-09: no Players figure);
   - type box: "Certified judge · Judge Foundry Level 2" (gold mark) or "Community judge" (grey mark), country,
-    languages, calls resolved, available for events, "Verified <date>";
-  - **Judge record** (as the mockup): on rulings, calls resolved, average ruling, longest ruling, extra time given,
-    results corrected, rounds closed, largest event; penalties by kind (bars); judging since, organizers count,
+    languages, available for events, "Verified <date>";
+  - **Judge record** (as the mockup): average ruling, longest ruling, extra time given (tiles);
+    **Penalties given** as four cards (owner's option A, 2026-12-09): a small tilted card in the penalty's colour
+    (warning #e9d58c, game loss #f0a35e, match loss #e5735c with two cards, disqualification #d04a5a), the number
+    large and the name under it, card tinted with its colour; title line "57 in all · last 12 months" (the 12-month
+    note only while older penalties come from the audit); four in a row on a computer, two by two on a phone;
+    results corrected, rounds closed, largest event; judging since, organizers count,
     countries and cities; formats and tournaments/leagues counts; events per month dots;
-  - table of events: date, event (with organizer), role (Head judge / Judge), players; newest first, 6 then Show all,
+  - table of events: date, event (with organizer), role (Head judge / Judge, gold when head judge); newest first, 6 then Show all,
     like the player events table.
 - Only events that are not draft or canceled count. An event counts once it started (swiss or play), not when it is
   only planned.
@@ -176,7 +180,7 @@ owner's rule is about judges.
 | figure | source |
 |---|---|
 | Events, Head judge | `event_staff` role `judge` (+ `head_judge`) on started events |
-| Players | enrolled participants of those events (waitlist out) |
+| Largest event | enrolled participants of the biggest of those events (waitlist out) |
 | On rulings, calls resolved, average, longest | `judge_calls` with `acknowledged_by_user_id` = the judge and `closed_at` set: `closed_at − acknowledged_at` |
 | Extra time given | sum of `judge_calls.time_given` on those calls |
 | Penalties by kind | phase 1–2: `audit_events` `infraction_added` by the judge (12 months only); phase 3: `infractions.given_by_user_id` |
@@ -242,7 +246,7 @@ corrected and rounds closed stay 12-month figures (owner may decide to drop them
 6. **Ruling time.** Per call: `closed_at − acknowledged_at` for calls closed by being resolved after being taken.
    Calls closed straight from open (both times equal) are left out; one call counts at most 60 minutes. A call moved
    to another judge (`assign!`) counts for the judge who resolved it.
-7. **Players** = enrolled entries summed over the judged events (players served), not different people.
+7. **No Players figure** (owner, 2026-12-09): a sum of players across judged events says nothing about the judge.
 8. **Results setting.** "Results on my profile" (`users.show_results`) does not touch the judge view; only
    "Show my judge profile" does.
 9. **Country** in the type box: `users.judge_country`, copied from the request.
