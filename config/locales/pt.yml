@@ -53,6 +53,7 @@ pt:
         one_v_one: "Torneios 1v1"
         fairness: "Relatório de lugares"
         organizers: "Páginas de organizadores"
+        judges: "Juízes"
       descriptions:
         feed: "Publicações, gostos, seguidores e a página /feed"
         leagues: "Ligas com mesas abertas"
@@ -62,6 +63,7 @@ pt:
         one_v_one: "Standard, Modern e outros formatos 1v1"
         fairness: "O relatório público /fairness"
         organizers: "/organizers e as páginas de organizador /o/:handle"
+        judges: "Selo de juiz, pedidos de juiz e a vista de juiz nos perfis"
     accounts:
       title: "Contas"
       actions: 'Ações'
@@ -325,6 +327,11 @@ pt:
       tournament: "torneio"
     errors:
       models:
+        judge_request:
+          attributes:
+            base:
+              already_pending: "Já tens um pedido à espera de resposta."
+              wait: "Podes enviar um novo pedido a partir de %{date}."
         team_membership:
           attributes:
             base:

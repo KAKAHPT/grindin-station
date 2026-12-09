@@ -4,6 +4,8 @@ class Infraction < ApplicationRecord
   belongs_to :player
   belongs_to :event, optional: true
   belongs_to :pod, optional: true
+  # The judge who gave it (judge profile, 2026-12-09); nil on older rows.
+  belongs_to :given_by, class_name: "User", foreign_key: :given_by_user_id, optional: true, inverse_of: false
 
   enum :kind, {
     game_play_errors: 200,

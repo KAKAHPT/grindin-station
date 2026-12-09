@@ -13,6 +13,7 @@ shared:
   one_v_one: false     # 1v1 tournaments (Standard, Modern, …): new tournaments are Commander / cEDH
   fairness: true       # /fairness, the public seat report (on since 2026-11-25)
   organizers: false    # /organizers, the organizer pages /o/:handle and their editor
+  judges: false        # Judge badge, the account's Judge card and the judge view on profiles (2026-12-09)
 
 # The tests run with everything on, so a paused module cannot rot; test/integration/launch_phase_test.rb
 # switches to the set above.
@@ -25,6 +26,7 @@ test:
   one_v_one: true
   fairness: true
   organizers: true
+  judges: true
 
 # The test site (staging.grindin.cedhpt.com, GS_STAGING=1; see lib/staging.rb) runs with everything on, so new
 # work can be tried there before a module is switched on here.
@@ -37,3 +39,4 @@ staging:
   one_v_one: true
   fairness: true
   organizers: true
+  judges: true

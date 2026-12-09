@@ -46,6 +46,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # organizer ("Organizes as …"). Set with `rails grindin:organizes_as[player_email,organizer_email]` only.
   belongs_to :organizes_as, class_name: "EventOrganizer", optional: true
   has_many :event_staff, class_name: "EventStaff", dependent: :destroy
+  has_many :judge_requests, dependent: :destroy
   has_many :event_invitations, dependent: :destroy
   has_many :notifications, dependent: :destroy
   has_many :posts, dependent: :destroy
@@ -102,6 +103,18 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def anonymized?
     anonymized_at.present?
+  end
+
+  # Judge profile (2026-12-09): approved by a site admin (Judges::Approve), never self-granted.
+  def judge? = judge_since.present?
+
+  def latest_judge_request = judge_requests.order(created_at: :desc).first
+
+  # When a declined user may ask again (nil: now).
+  def judge_request_allowed_at
+    declined_at = latest_judge_request&.declined_at
+    allowed_at = declined_at && (declined_at + JudgeRequest::WAIT)
+    allowed_at if allowed_at&.future?
   end
 
   # Unlinking a sign-in must leave a way in: a password the user chose, or another linked identity.

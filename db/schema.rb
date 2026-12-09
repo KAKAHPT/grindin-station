@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -228,8 +228,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
     t.string "role", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "head_judge", default: false, null: false
     t.index ["event_id", "user_id"], name: "index_event_staff_on_event_id_and_user_id", unique: true
     t.index ["event_id"], name: "index_event_staff_on_event_id"
+    t.index ["event_id"], name: "index_event_staff_one_head_judge", unique: true, where: "head_judge"
     t.index ["user_id"], name: "index_event_staff_on_user_id"
   end
 
@@ -337,7 +339,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
     t.text "description"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "given_by_user_id"
     t.index ["event_id"], name: "index_infractions_on_event_id"
+    t.index ["given_by_user_id"], name: "index_infractions_on_given_by_user_id"
     t.index ["player_id"], name: "index_infractions_on_player_id"
     t.index ["pod_id"], name: "index_infractions_on_pod_id"
   end
@@ -369,6 +373,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
     t.index ["event_id", "status"], name: "index_judge_calls_on_event_id_and_status"
     t.index ["pod_id"], name: "index_judge_calls_on_pod_id"
     t.index ["pod_id"], name: "index_judge_calls_one_open_per_pod", unique: true, where: "(((status)::text = 'open'::text) AND (pod_id IS NOT NULL))"
+  end
+
+  create_table "judge_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "kind", null: false
+    t.string "programme"
+    t.string "level"
+    t.string "credential"
+    t.text "experience", null: false
+    t.string "reference"
+    t.string "country", limit: 2
+    t.string "languages"
+    t.boolean "accepted_conduct", default: false, null: false
+    t.datetime "approved_at"
+    t.datetime "declined_at"
+    t.datetime "revoked_at"
+    t.uuid "decided_by_id"
+    t.string "decline_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_id"], name: "index_judge_requests_on_decided_by_id"
+    t.index ["user_id"], name: "index_judge_requests_on_user_id"
+    t.index ["user_id"], name: "index_judge_requests_one_pending", unique: true, where: "((approved_at IS NULL) AND (declined_at IS NULL))"
+  end
+
+  create_table "last_round_skip_offers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "event_participant_id", null: false
+    t.integer "round_number", null: false
+    t.string "kind", null: false
+    t.string "answer"
+    t.datetime "expires_at", null: false
+    t.datetime "answered_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "round_number", "event_participant_id"], name: "index_skip_offers_on_round_and_participant", unique: true
+    t.index ["event_participant_id"], name: "index_last_round_skip_offers_on_event_participant_id"
   end
 
   create_table "league_table_seats", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -555,6 +596,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
     t.boolean "published", default: false, null: false
     t.boolean "is_play_round", default: false, null: false
     t.boolean "is_finals_round", default: false, null: false
+    t.string "pairing_variant"
     t.index ["event_id"], name: "index_rounds_on_event_id"
   end
 
@@ -638,6 +680,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
     t.datetime "blocked_at"
     t.uuid "organizes_as_id"
     t.boolean "show_results", default: true, null: false
+    t.datetime "judge_since"
+    t.string "judge_kind"
+    t.string "judge_programme"
+    t.string "judge_level"
+    t.string "judge_country", limit: 2
+    t.string "judge_languages"
+    t.datetime "judge_verified_at"
+    t.boolean "judge_public", default: false, null: false
+    t.boolean "judge_available", default: true, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["handle"], name: "index_users_on_handle", unique: true
     t.index ["organizes_as_id"], name: "index_users_on_organizes_as_id"
@@ -687,12 +738,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
   add_foreign_key "infractions", "events"
   add_foreign_key "infractions", "players"
   add_foreign_key "infractions", "pods"
+  add_foreign_key "infractions", "users", column: "given_by_user_id", on_delete: :nullify
   add_foreign_key "judge_call_mutes", "events", on_delete: :cascade
   add_foreign_key "judge_call_mutes", "users", on_delete: :cascade
   add_foreign_key "judge_calls", "event_participants", on_delete: :nullify
   add_foreign_key "judge_calls", "events"
   add_foreign_key "judge_calls", "pods", on_delete: :nullify
   add_foreign_key "judge_calls", "users", column: "acknowledged_by_user_id", on_delete: :nullify
+  add_foreign_key "judge_requests", "users"
+  add_foreign_key "judge_requests", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "last_round_skip_offers", "event_participants"
+  add_foreign_key "last_round_skip_offers", "events"
   add_foreign_key "league_table_seats", "event_participants", on_delete: :cascade
   add_foreign_key "league_table_seats", "league_tables", on_delete: :cascade
   add_foreign_key "league_tables", "event_participants", column: "cancel_requested_by_id", on_delete: :nullify

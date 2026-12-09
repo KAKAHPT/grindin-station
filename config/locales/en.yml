@@ -53,6 +53,7 @@ en:
         one_v_one: "1v1 tournaments"
         fairness: "Seat report"
         organizers: "Organizer pages"
+        judges: "Judges"
       descriptions:
         feed: "Posts, likes, follows and the /feed page"
         leagues: "Leagues with open tables"
@@ -62,6 +63,7 @@ en:
         one_v_one: "Standard, Modern and other 1v1 formats"
         fairness: "The public /fairness report"
         organizers: "/organizers and the organizer pages /o/:handle"
+        judges: "Judge badge, judge requests and the judge view on profiles"
     accounts:
       title: "Accounts"
       actions: 'Actions'
@@ -325,6 +327,11 @@ en:
       tournament: "Tournament"
     errors:
       models:
+        judge_request:
+          attributes:
+            base:
+              already_pending: "You already have a request waiting for an answer."
+              wait: "You can send a new request %{date}."
         team_membership:
           attributes:
             base:
