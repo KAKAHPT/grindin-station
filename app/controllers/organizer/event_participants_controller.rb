@@ -142,6 +142,16 @@ module Organizer
       redirect_to roster_path(@event), notice: t("flash.notice.participant_promoted", name: participant.name)
     end
 
+    # Adds the first N of the waiting list at once (the number field above the list).
+    def promote_next
+      @event = load_tournament
+      return redirect_to roster_path(@event), alert: t("flash.alert.registration_closed") if @event.points_locked?
+
+      # Each promotion clears and writes that player's own notices (EventParticipant#promote!): the work, not an N+1.
+      added = Prosopite.pause { @event.promote_next_from_waitlist!(params[:count].to_i) }
+      redirect_to roster_path(@event), notice: t("flash.notice.waitlist_promoted_many", count: added)
+    end
+
     # Offers a waiting player the place instead of adding them outright: they accept or decline on the event page.
     def invite
       @event = load_tournament
