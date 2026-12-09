@@ -15,7 +15,7 @@
         <label for="waitlist_count" class="text-[12px] text-muted"><%= t("organizer.roster.waitlist.add_many_label") %></label>
         <%= number_field_tag :count, free.clamp(1, waiting.size), id: "waitlist_count", min: 1, max: waiting.size, required: true,
                              class: "field-input w-16 h-7 px-2 py-0 text-[12px] tabular" %>
-        <%= button_tag type: "submit", class: button_classes(:primary, size: :xs) do %>
+        <%= button_tag type: "submit", class: button_classes(:primary, "w-36 justify-center", size: :xs) do %>
           <%= icon("arrow-up", class: "me-1") %><%= t("organizer.roster.waitlist.add") %>
         <% end %>
       <% end %>
@@ -57,17 +57,17 @@
                       <span data-waitlist-invite-state="<%= participant.waitlist_invite %>"><%= desk_chip(participant.waitlist_invite == "sent" ? :info : :missing) { t("organizer.roster.waitlist.invite_#{participant.waitlist_invite}") } %></span>
                     <% end %>
                     <% if participant.player.user_id %>
-                      <%= button_to [:invite, :organizer, event, participant], method: :patch, class: button_classes(:secondary, size: :xs), data: { waitlist_invite: true } do %>
+                      <%= button_to [:invite, :organizer, event, participant], method: :patch, class: button_classes(:secondary, "w-36 justify-center", size: :xs), data: { waitlist_invite: true } do %>
                         <%= icon("handshake", class: "me-1") %><%= t(participant.waitlist_invite ? "organizer.roster.waitlist.invite_again" : "organizer.roster.waitlist.invite") %>
                       <% end %>
                     <% end %>
-                    <%= button_to [:promote, :organizer, event, participant], method: :patch, class: button_classes(:primary, size: :xs), data: { waitlist_add: true } do %>
+                    <%= button_to [:promote, :organizer, event, participant], method: :patch, class: button_classes(:primary, "w-36 justify-center", size: :xs), data: { waitlist_add: true } do %>
                       <%= icon("arrow-up", class: "me-1") %><%= t("organizer.roster.waitlist.add") %>
                     <% end %>
                   <% end %>
                   <%= button_to [:drop, :organizer, event, participant], method: :patch, params: { reason: "drop" },
                                 data: { turbo_confirm: t("organizer.roster.waitlist.remove_confirm", name: participant.name), waitlist_remove: true },
-                                class: button_classes(:ghost, size: :xs) do %>
+                                class: button_classes(:ghost, "w-36 justify-center", size: :xs) do %>
                     <%= icon("user-minus", class: "me-1") %><%= t("organizer.roster.waitlist.remove") %>
                   <% end %>
                 </div>
