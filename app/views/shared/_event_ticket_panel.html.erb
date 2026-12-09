@@ -28,8 +28,20 @@
           <p class="font-semibold text-ink" data-my-check-in="soon"><%= t("play.events.check_in_opens_at", time: l(event.check_in_opens_at, format: :short)) %></p>
         <% end %>
       <% end %>
+      <%# On a phone a submitted deck folds into one line with a + (owner, 2026-12-09: the open box made the tickets hard
+          to tell apart); the checkbox opens it, CSS only; computers always show the box and never the line. %>
+      <% folded = Moxfield.enabled? && participant.decklist.present? %>
+      <% if folded %>
+        <% fold = "my_deck_fold_#{participant.id}" %>
+        <input type="checkbox" id="<%= fold %>" class="me-deck-check sr-only">
+        <label for="<%= fold %>" class="me-deck-sum" data-my-deck-summary>
+          <span class="me-deck-ok"><%= icon("check") %><%= t("play.events.decklist_submitted") %></span>
+          <% if (deck_name = participant.deck_snapshot&.dig("name")).present? %><span class="me-deck-name"><%= deck_name %></span><% end %>
+          <span class="me-deck-plus" aria-hidden="true"></span>
+        </label>
+      <% end %>
       <%= form_with model: participant, url: tournament_event_participant_path(event, participant, locale: params[:locale]),
-                    method: :patch, data: { my_decklist_form: true }, class: "flex flex-col gap-1.5" do |f| %>
+                    method: :patch, data: { my_decklist_form: true }, class: "flex flex-col gap-1.5 #{'me-deck-body' if folded}" do |f| %>
         <%= hidden_field_tag :from, "my_events", id: nil %>
         <%= f.label :decklist, t(participant.decklist.blank? ? "my_events.add_decklist" : "my_events.decklist"),
                     for: "decklist_#{participant.id}", class: "text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted", data: { my_decklist: true } %>
