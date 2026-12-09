@@ -1,6 +1,7 @@
 <%# The events the viewer plays in (option J1): what is running now as live cards on top, then Upcoming · Past,
     as rows (default) or as the event tickets, and a search by name. %>
-<% here = ->(extra = {}) { my_events_path({ show: (@past_tab ? "past" : nil), view: @view, q: @q.presence, locale: params[:locale] }.merge(extra).compact) } %>
+<% shown = @past_tab ? "past" : ("saved" if @saved_tab) %>
+<% here = ->(extra = {}) { my_events_path({ show: shown, view: @view, q: @q.presence, locale: params[:locale] }.merge(extra).compact) } %>
 <% total = @running.size + @upcoming.size + @past.size %>
 <section class="col-span-full me-zone" data-my-playing>
   <div class="me-head">
@@ -8,7 +9,7 @@
     <span class="me-count"><%= total %></span>
     <div class="me-tools">
       <%= form_with url: my_events_path, method: :get, data: { filter_bar: true }, class: "me-search" do %>
-        <%= hidden_field_tag :show, "past", id: nil if @past_tab %>
+        <%= hidden_field_tag :show, shown, id: nil if shown %>
         <%= hidden_field_tag :locale, params[:locale], id: nil if params[:locale].present? %>
         <%= search_field_tag :q, @q, id: nil, placeholder: t("filters.search"), "aria-label": t("filters.search"), class: "field-input" %>
       <% end %>
@@ -65,20 +66,22 @@
 
   <div class="me-bar-row">
     <span class="seg" data-view-switch data-my-tabs>
-      <%= link_to t("my_events.tab_upcoming", count: @upcoming.size), here.(show: nil), class: ("seg-on" unless @past_tab), "aria-current": (!@past_tab).to_s %>
+      <%= link_to t("my_events.tab_upcoming", count: @upcoming.size), here.(show: nil), class: ("seg-on" unless shown), "aria-current": shown.nil?.to_s %>
       <%= link_to t("my_events.tab_past", count: @past.size), here.(show: "past"), class: ("seg-on" if @past_tab), "aria-current": @past_tab.to_s %>
+      <%# Saved events (owner, 2026-12-09): the events the player follows before registering. %>
+      <%= link_to t("my_events.tab_saved", count: @saved.size), here.(show: "saved"), class: ("seg-on" if @saved_tab), "aria-current": @saved_tab.to_s, data: { my_saved_tab: true } %>
     </span>
   </div>
 
-  <% list = @past_tab ? @past : @upcoming %>
+  <% list = @past_tab ? @past : (@saved_tab ? @saved : @upcoming) %>
   <% if list.empty? %>
-    <p class="me-none" data-my-none><%= t(@q.present? ? "my_events.none_found" : (@past_tab ? "my_events.none_past" : "my_events.none_upcoming")) %>
+    <p class="me-none" data-my-none><%= t(@q.present? ? "my_events.none_found" : "my_events.none_#{shown || "upcoming"}") %>
       <% unless @past_tab || @q.present? %><%= link_to t("my_events.browse"), events_path(locale: params[:locale]) %><% end %></p>
   <% elsif @view == "grid" %>
     <%= render "shared/ticket_grid", events: list, enrolled: @enrolled, dense: true, participants: @participants %>
   <% elsif @past_tab %>
     <%= render "my_events/past_rows", events: list %>
   <% else %>
-    <%= render "my_events/upcoming_rows", events: list %>
+    <%= render "my_events/upcoming_rows", events: list, rows: (@saved_tab ? "saved" : "upcoming") %>
   <% end %>
 </section>

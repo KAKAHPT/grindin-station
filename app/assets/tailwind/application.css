@@ -10055,3 +10055,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .save-at-head { position: absolute; right: 58px; bottom: 14px; z-index: 2; }
 .evhead:has(> .save-at-head) .evhead-in { padding-right: 92px; }
 .save-at-row { display: flex; align-items: center; }
+/* On a /my-events Saved row the bookmark stays a round button; the row's buttons fill the line on a phone. */
+.me-acts > .save-at-row { flex: 0 0 auto; width: auto; align-self: center; }
+.me-acts > .save-at-row .save-btn { width: 36px; height: 36px; padding: 0; }

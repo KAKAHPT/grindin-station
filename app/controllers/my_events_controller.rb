@@ -8,15 +8,16 @@ class MyEventsController < ApplicationController
 
   LIMIT = 100
 
-  # ?show=past swaps Upcoming for Past; ?view=grid|list (remembered in a cookie, list by default) draws the
+  # ?show=past swaps Upcoming for Past, ?show=saved for the events the player saved (saved events, 2026-12-09); ?view=grid|list (remembered in a cookie, list by default) draws the
   # player's events as the event tickets or one row each; ?q= narrows them by name.
   def index
     events = my_events
     @running, rest = events.partition { |event| running?(event) }
     @past, @upcoming = rest.partition { |event| event.finished? || event.end_time.past? }
     @upcoming.reverse!
-    @enrolled = enrolled_counts(events)
     @participants = my_registrations(events)
+    @saved = saved_events
+    @enrolled = enrolled_counts(events + @saved)
     load_choices
     load_extras
     load_staffed
@@ -39,11 +40,12 @@ class MyEventsController < ApplicationController
 
   def load_choices
     @past_tab = params[:show] == "past"
+    @saved_tab = params[:show] == "saved"
     @view = my_events_view
     @q = params[:q].to_s.squish
     return if @q.blank?
 
-    @upcoming, @past = [@upcoming, @past].map { |list| list.select { |event| name_matches?(event) } }
+    @upcoming, @past, @saved = [@upcoming, @past, @saved].map { |list| list.select { |event| name_matches?(event) } }
   end
 
   def name_matches?(event)
@@ -112,6 +114,15 @@ class MyEventsController < ApplicationController
       participant.association(:event).target = by_id[participant.event_id]
       entries[participant.event_id] = participant
     end
+  end
+
+  # The visible events the player saved and is not playing in (a dropped entry counts as not playing), not over,
+  # soonest first.
+  def saved_events
+    inside = @participants.select { |_, participant| participant.playing? }.keys
+    ticket_preload(visible_events.where(id: current_user.saved_events.select(:event_id)).where.not(id: inside)
+      .where.not(state: Tournament.states.fetch("finished")).where(end_time: Time.current..))
+      .order(:start_time).limit(LIMIT).to_a
   end
 
   def my_events

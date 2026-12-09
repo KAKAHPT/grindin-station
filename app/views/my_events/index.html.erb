@@ -4,7 +4,7 @@
 
 <%# Owner's pick (2026-12-08): the events the viewer plays in first (most of them), then the ones they run or work
     at as a month agenda. %>
-<% any_playing = @running.any? || @upcoming.any? || @past.any? || @league_tables.present? || @q.present? %>
+<% any_playing = @running.any? || @upcoming.any? || @past.any? || @saved.any? || @league_tables.present? || @q.present? || @saved_tab %>
 <% if any_playing %>
   <%= render "my_events/playing" %>
 <% end %>

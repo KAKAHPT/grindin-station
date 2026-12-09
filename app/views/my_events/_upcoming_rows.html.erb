@@ -1,6 +1,7 @@
 <%# The viewer's upcoming events, one row each: date, where they stand (only the waiting-list place
-    or checked in), the players with a bar, and the right button. Locals: events. %>
-<div class="me-rows" data-my-rows="upcoming">
+    or checked in), the players with a bar, and the right button. Locals: events, rows ("upcoming", or "saved" for
+    the Saved tab, where the viewer is not registered). %>
+<div class="me-rows" data-my-rows="<%= local_assigns.fetch(:rows, "upcoming") %>">
   <div class="me-rw me-rw-u me-rw-h" aria-hidden="true">
     <span></span><span><%= t("my_events.col.event") %></span><span><%= t("my_events.col.date") %></span>
     <span><%= t("my_events.col.you") %></span><span><%= t("my_events.col.players") %></span><span></span>
@@ -33,6 +34,7 @@
                         method: :patch, params: { from: "my_events" }, form_class: "contents", class: button_classes(:primary, size: :xs), data: { my_row_check_in: true } %>
         <% end %>
         <%= link_to t("landing.upcoming.view"), href, class: button_classes(:secondary, size: :xs) %>
+        <% if local_assigns[:rows] == "saved" %><span class="save-at-row"><%= save_button(event) %></span><% end %>
         <%= render "shared/event_ticket_mine", event: event, participant: participant if participant %>
       </div>
     <% end %>
