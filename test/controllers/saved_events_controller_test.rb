@@ -66,7 +66,7 @@ class SavedEventsControllerTest < ActionDispatch::IntegrationTest
     sign_in
     SavedEvent.create!(user: @user, event: @event)
     get events_path(view: "grid")
-    assert_select ".lp-evr-cov [data-save-event='#{@event.id}'] [aria-pressed=true]"
+    assert_select ".lp-evr-stub [data-save-event='#{@event.id}'] [aria-pressed=true]"
     get play_event_path(@event.slug)
     assert_select ".evhead [data-save-event='#{@event.id}'] [aria-pressed=true]"
   end

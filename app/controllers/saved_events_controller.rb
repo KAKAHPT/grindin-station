@@ -22,14 +22,14 @@ class SavedEventsController < ApplicationController
   private
 
   def load_event
-    @event = Event.find(params[:event_id])
+    @event = Event.find(params.expect(:event_id))
     raise ActiveRecord::RecordNotFound unless @event.class.visible.exists?(@event.id)
   end
 
   def answer(saved:)
     respond_to do |format|
       format.turbo_stream { render "saved_events/update", locals: { saved: saved } }
-      format.html { redirect_back fallback_location: events_path }
+      format.html { redirect_back_or_to events_path }
     end
   end
 end
