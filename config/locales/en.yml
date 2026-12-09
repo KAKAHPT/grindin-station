@@ -327,6 +327,10 @@ en:
       tournament: "Tournament"
     errors:
       models:
+        event_staff:
+          attributes:
+            base:
+              plays_in_event: "This person plays in this event, so they cannot judge it."
         judge_request:
           attributes:
             base:
@@ -342,6 +346,7 @@ en:
         event_participant:
           attributes:
             base:
+              judge_of_event: "You are a judge of this event, so you cannot play in it."
               guest_name_taken: "name already used in this event; add a surname or a number"
             player_id:
               taken_in_event: "is already in this event"
@@ -1501,6 +1506,7 @@ en:
       signed_in: "You have been signed in."
       signed_out: "You have been signed out."
     alert:
+      judge_of_event: "You are a judge of this event, so you cannot play in it."
       circuit_refused: "That circuit does not take requests from other organizers."
       seating_not_found: "That seat is not in this round: reload the page and try again."
       result_failed: "The result could not be saved. Try again, or ask the organiser to check the table."

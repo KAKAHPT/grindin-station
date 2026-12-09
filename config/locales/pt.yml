@@ -327,6 +327,10 @@ pt:
       tournament: "torneio"
     errors:
       models:
+        event_staff:
+          attributes:
+            base:
+              plays_in_event: "Esta pessoa joga neste evento, por isso não pode ser juiz dele."
         judge_request:
           attributes:
             base:
@@ -342,6 +346,7 @@ pt:
         event_participant:
           attributes:
             base:
+              judge_of_event: "És juiz deste evento, por isso não podes jogar nele."
               guest_name_taken: "nome já usado neste evento; acrescenta um apelido ou um número"
             player_id:
               taken_in_event: "já está neste evento"
@@ -1501,6 +1506,7 @@ pt:
       signed_in: "Iniciaste sessão."
       signed_out: "Terminaste a sessão."
     alert:
+      judge_of_event: "És juiz deste evento, por isso não podes jogar nele."
       circuit_refused: "Esse circuito não aceita pedidos de outros organizadores."
       seating_not_found: "Esse lugar não é desta ronda: recarrega a página e tenta de novo."
       result_failed: "Não foi possível gravar o resultado. Tenta de novo, ou pede ao organizador para ver a mesa."

@@ -3,7 +3,7 @@
 # Judge profile phase 1 (2026-12-09): judges ask for the badge (judge_requests), the approved state lives on the
 # user, one head judge per event, and every penalty from now on records the judge who gave it.
 class CreateJudgeProfiles < ActiveRecord::Migration[8.1]
-  def change
+  def change # rubocop:disable Metrics/AbcSize, Metrics/MethodLength -- one migration for the whole phase
     create_table :judge_requests, id: :uuid do |t|
       t.references :user, type: :uuid, null: false, foreign_key: true
       t.string :kind, null: false

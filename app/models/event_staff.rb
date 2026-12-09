@@ -14,4 +14,21 @@ class EventStaff < ApplicationRecord
 
   validates :role, inclusion: { in: ROLES }
   validates :user_id, uniqueness: { scope: :event_id }
+  # A judge never plays the event they judge (owner, 2026-12-09): checked when the row is made, becomes a judge or
+  # gets the head judge mark, never on every save, so an old overlap never blocks a running event. Dropped and
+  # waiting-list entries count as playing.
+  validate :not_playing_this_event, if: :judge_check_needed?
+
+  scope :judges, -> { where(role: "judge") }
+
+  private
+
+  def judge_check_needed?
+    role == "judge" && (new_record? || will_save_change_to_role? || (will_save_change_to_head_judge? && head_judge))
+  end
+
+  def not_playing_this_event
+    plays = EventParticipant.joins(:player).exists?(event_id: event_id, players: { user_id: user_id })
+    errors.add(:base, :plays_in_event) if plays
+  end
 end

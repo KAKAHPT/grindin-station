@@ -14,6 +14,7 @@ class LeagueRegistrationsController < ApplicationController
 
   { Registrations::Closed => "flash.alert.registration_closed", Registrations::Full => "flash.alert.registration_full",
     Registrations::AlreadyEnrolled => "flash.alert.already_enrolled",
+    Registrations::JudgeOfEvent => "flash.alert.judge_of_event",
     Registrations::NotInvited => "invitations.not_invited" }.each do |error, key|
     rescue_from(error) { redirect_to back, alert: t(key) }
   end
