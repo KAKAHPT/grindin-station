@@ -176,7 +176,7 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
   # Owner, 2026-12-09, on a phone: every life total sits in the middle of its quadrant (taps on the left seats
   # scrolled their hidden overflow and cut the number off), the change (−3, +1) sits centred under the number, and
   # there is no × to close by mistake: the counter closes only from its centre mark.
-  test "on a phone the numbers stay centred and only the centre closes the counter" do
+  test "on a phone the numbers stay centred and only the centre closes the counter" do # rubocop:disable Metrics/BlockLength
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     round = tournament.rounds.create!(type: SwissRound, number: 1)
     round.update!(published: true, started_at: 10.minutes.ago)
