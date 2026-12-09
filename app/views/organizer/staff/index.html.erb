@@ -24,10 +24,10 @@
           <td class="hidden text-muted break-all sm:table-cell"><%= staff.user.email_address %></td>
           <td>
             <%= staff_role_chip(staff.role) %>
-            <% if staff.head_judge? %><span class="role-chip ml-1" data-role="head-judge" data-head-judge><%= t("organizer.staff.head_judge") %></span><% end %>
+            <% if staff.head_judge? && Features.on?(:judges) %><span class="role-chip ml-1" data-role="head-judge" data-head-judge><%= t("organizer.staff.head_judge") %></span><% end %>
           </td>
           <td class="r">
-            <% if staff.role == "judge" %>
+            <% if staff.role == "judge" && Features.on?(:judges) %>
               <%= button_to t(staff.head_judge? ? "organizer.staff.head_judge_remove" : "organizer.staff.head_judge_make"), head_judge_organizer_tournament_staff_path(@tournament, staff, on: (staff.head_judge? ? "0" : "1")), method: :patch, form_class: "inline-block", class: button_classes(:secondary, size: :sm), data: { head_judge_toggle: true } %>
             <% end %>
             <%= button_to t("organizer.staff.remove"), organizer_tournament_staff_path(@tournament, staff), method: :delete, data: { turbo_confirm: t("organizer.staff.confirm_remove", name: staff.user.name) }, class: button_classes(:ghost, size: :sm) %>

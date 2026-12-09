@@ -1566,6 +1566,7 @@ es:
       signed_in: "Has iniciado sesión."
       signed_out: "Has cerrado sesión."
     alert:
+      judge_request_pending: "Ya tienes una solicitud esperando respuesta."
       judge_of_event: "Eres juez de este evento, así que no puedes jugar en él."
       circuit_refused: "Ese circuito no acepta solicitudes de otros organizadores."
       seating_not_found: "Ese asiento no es de esta ronda: recarga la página e inténtalo de nuevo."
@@ -1615,6 +1616,7 @@ es:
         declined: "Tu solicitud de juez no fue aprobada. Motivo:"
         wait: "Puedes enviar una nueva solicitud a partir del %{date}."
         verified: "Verificado el %{date}"
+        revoked: "Tu insignia de Judge fue retirada el %{date}."
         public: "Mostrar mi perfil de juez"
         public_hint: "Añade a tu perfil un botón Jugador | Juez con tus eventos y cifras como juez."
         available: "Disponible para arbitrar"
@@ -1845,6 +1847,7 @@ es:
       link: "Elegir una contraseña nueva"
       ignore: "Si no lo pediste, ignora este e-mail y tu contraseña seguirá igual."
   notifications:
+    judge_staff_revoked_gone: "Un juez de tu equipo ya no es juez verificado."
     title: "Notificaciones"
     mark_all_read: "Marcar todas como leídas"
     dismiss: "Descartar"

@@ -17,6 +17,8 @@ class JudgeRequest < ApplicationRecord
   normalizes :experience, with: ->(text) { text.strip }
   normalizes :level, :credential, :reference, :languages, with: ->(text) { text.squish.presence }
 
+  before_validation :drop_other_kinds_answers
+
   validates :kind, inclusion: { in: KINDS }
   with_options if: :certified? do
     validates :programme, inclusion: { in: PROGRAMMES }
@@ -42,6 +44,15 @@ class JudgeRequest < ApplicationRecord
   def community? = kind == "community"
 
   private
+
+  # The form hides the other kind's fields but still sends them: keep only the chosen kind's answers.
+  def drop_other_kinds_answers
+    if community?
+      self.programme = self.level = self.credential = nil
+    elsif certified?
+      self.reference = nil
+    end
+  end
 
   # One pending request at a time; after a decline, not before WAIT has passed.
   def may_ask

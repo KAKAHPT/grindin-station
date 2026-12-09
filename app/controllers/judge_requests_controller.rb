@@ -20,5 +20,7 @@ class JudgeRequestsController < ApplicationController
 
     Audit.record("judge_requested", subject: @judge_request)
     redirect_to account_path(anchor: "judge"), bell_notice: t("flash.bell.judge_requested")
+  rescue ActiveRecord::RecordNotUnique # a second submit at the same moment: the first request is already pending
+    redirect_to account_path(anchor: "judge"), alert: t("flash.alert.judge_request_pending")
   end
 end

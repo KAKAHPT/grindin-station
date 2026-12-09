@@ -30,6 +30,8 @@
         <p><%= t("accounts.show.judge.declined") %></p>
         <p class="mt-1 whitespace-pre-line break-words" data-judge-reason><%= latest.decline_reason %></p>
       </div>
+    <% elsif latest&.revoked_at && !user.judge? %>
+      <p class="text-[13px]" data-judge-state="revoked"><%= t("accounts.show.judge.revoked", date: l(latest.revoked_at.to_date, format: :long)) %></p>
     <% elsif !user.judge? %>
       <p class="form-help" data-judge-state="none"><%= t("accounts.show.judge.intro") %></p>
     <% end %>

@@ -75,7 +75,7 @@
 
     <%# Events per month as the player's dots: one per event, gold when the judge was head judge that month. %>
     <% if record.months.any? %>
-      <h2 class="jv-sub <%= label %>"><span><%= t("profiles.judge.per_month") %></span><span class="normal-case tracking-normal font-medium"><%= t("profiles.judge.gold_head") %></span></h2>
+      <h2 class="jv-sub <%= label %>"><span><%= t("profiles.judge.per_month") %> · <span class="normal-case tracking-normal font-medium" data-judge-months-span><%= l(record.months.first[:month], format: "%b %Y") %> – <%= l(record.months.last[:month], format: "%b %Y") %></span></span><span class="normal-case tracking-normal font-medium"><%= t("profiles.judge.gold_head") %></span></h2>
       <div class="pf-months" data-judge-months>
         <% record.months.each do |month| %>
           <div class="pf-month">

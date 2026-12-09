@@ -379,7 +379,7 @@ en:
           attributes:
             base:
               already_pending: "You already have a request waiting for an answer."
-              wait: "You can send a new request %{date}."
+              wait: "You can send a new request from %{date}."
         team_membership:
           attributes:
             base:
@@ -1566,6 +1566,7 @@ en:
       signed_in: "You have been signed in."
       signed_out: "You have been signed out."
     alert:
+      judge_request_pending: "You already have a request waiting for an answer."
       judge_of_event: "You are a judge of this event, so you cannot play in it."
       circuit_refused: "That circuit does not take requests from other organizers."
       seating_not_found: "That seat is not in this round: reload the page and try again."
@@ -1615,6 +1616,7 @@ en:
         declined: "Your judge request was not approved. Reason:"
         wait: "You can send a new request from %{date}."
         verified: "Verified on %{date}"
+        revoked: "Your Judge badge was removed on %{date}."
         public: "Show my judge profile"
         public_hint: "Adds a Player | Judge switch to your profile with your events and figures as a judge."
         available: "Available to judge"
@@ -1845,6 +1847,7 @@ en:
       link: "Choose a new password"
       ignore: "If you did not ask for this, ignore this mail and your password stays the same."
   notifications:
+    judge_staff_revoked_gone: "A judge on your staff is no longer a verified judge."
     title: "Notifications"
     mark_all_read: "Mark all as read"
     dismiss: "Dismiss"

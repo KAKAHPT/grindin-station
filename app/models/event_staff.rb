@@ -24,7 +24,7 @@ class EventStaff < ApplicationRecord
 
   # The owner marks one judge of the event as head judge (judge profile, 2026-12-09); marking one clears the mark on
   # the event's other rows. false (with errors) when this row is not a judge or the judge plays the event.
-  def mark_head_judge!(on) # rubocop:disable Naming/PredicateMethod -- a command that reports whether it worked
+  def mark_head_judge!(on)
     self.head_judge = on
     return false unless valid?
 
@@ -33,6 +33,9 @@ class EventStaff < ApplicationRecord
       save!
     end
     true
+  rescue ActiveRecord::RecordNotUnique # another owner marked a head judge at the same moment
+    errors.add(:head_judge, :taken)
+    false
   end
 
   private

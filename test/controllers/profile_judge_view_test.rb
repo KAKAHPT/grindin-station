@@ -29,6 +29,10 @@ class ProfileJudgeViewTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "[data-penalty-card]", 4
     assert_select "tr[data-judge-event] [data-judge-role=head]", text: I18n.t("profiles.judge.roles.head")
     assert_select "[data-profile-summary]", 0
+    newest = Time.current.to_date
+    month_year = "%b %Y"
+    span = "#{I18n.l(newest << 11, format: month_year)} – #{I18n.l(newest, format: month_year)}"
+    assert_select "[data-judge-months-span]", text: span
     assert_select "[data-judge-audit-chip]", 2 do |chips|
       chips.each { |chip| assert_includes chip.text, I18n.t("profiles.judge.last_12_months") }
     end

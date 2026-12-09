@@ -56,6 +56,15 @@ class EventStaffTest < ActiveSupport::TestCase
     assert_not second.reload.head_judge?
   end
 
+  test "a head judge mark lost to a simultaneous one is refused, not an error" do
+    event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+    row = EventStaff.create!(event: event, user: users(:player_two), role: "judge")
+    row.define_singleton_method(:save!) { |*| raise ActiveRecord::RecordNotUnique, "one head judge" }
+
+    assert_not row.mark_head_judge!(true)
+    assert row.errors.of_kind?(:head_judge, :taken)
+  end
+
   test "only a judge row can be head judge" do
     keeper = EventStaff.create!(event: @tournament, user: @judge, role: "scorekeeper")
 

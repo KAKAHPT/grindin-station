@@ -3,7 +3,7 @@
 require "test_helper"
 
 # The account's Judge card and the request form (judge profile phase 1, 2026-12-09).
-class JudgeRequestsControllerTest < ActionDispatch::IntegrationTest
+class JudgeRequestsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   setup { @user = users(:player_one) }
 
   test "signed out is sent to sign in" do
@@ -68,6 +68,41 @@ class JudgeRequestsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#judge [data-judge-state=judge]", text: /Certified judge · Judge Foundry Level 2/
     assert_select "#judge input[type=checkbox][name='user[judge_public]']"
     assert_select "#judge input[type=checkbox][name='user[judge_available]']"
+  end
+
+  test "a request lost to a simultaneous one goes back to the account with a note, not an error" do
+    sign_in @user
+    racing = JudgeRequest.new(community.merge(user: @user))
+    racing.define_singleton_method(:save) { |*| raise ActiveRecord::RecordNotUnique, "one pending" }
+
+    JudgeRequest.singleton_class.define_method(:new) { |*| racing }
+    begin
+      post judge_request_path, params: { judge_request: community }
+    ensure
+      JudgeRequest.singleton_class.remove_method(:new)
+    end
+
+    assert_redirected_to account_path(anchor: "judge")
+    assert_equal I18n.t("flash.alert.judge_request_pending"), flash[:alert]
+  end
+
+  test "a judge whose badge was removed is told so on the account card" do
+    request = JudgeRequest.create!(community.merge(user: @user, accepted_conduct: true, approved_at: 2.days.ago,
+                                                   revoked_at: 1.day.ago))
+    sign_in @user
+
+    get account_path
+    assert_select "#judge [data-judge-state=revoked]",
+                  text: I18n.t("accounts.show.judge.revoked", date: I18n.l(request.revoked_at.to_date, format: :long))
+  end
+
+  test "the refusal after a decline says from when a new request may be sent" do
+    JudgeRequest.create!(community.merge(user: @user, accepted_conduct: true, declined_at: 2.days.ago,
+                                         decline_reason: "No reference we could reach"))
+    request = JudgeRequest.new(community.merge(user: @user))
+
+    assert_not request.valid?
+    assert_match(/from/, request.errors[:base].join)
   end
 
   test "the account form turns the judge view on and never sets the badge" do

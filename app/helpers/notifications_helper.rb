@@ -51,6 +51,8 @@ module NotificationsHelper
   # The line for one notification, linked to where it is dealt with when there is such a page.
   def notification_line(notification)
     subject = notification.subject
+    return t("notifications.judge_staff_revoked_gone") if subject.nil? && notification.kind == "judge_staff_revoked"
+
     event = subject.is_a?(Event) ? subject : subject.try(:event)
     text = t("notifications.kinds.#{notification.kind}", default: notification.kind.humanize,
                                                          **notification_words(notification.subject, event))

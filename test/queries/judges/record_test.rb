@@ -81,6 +81,18 @@ class JudgesRecordTest < ActiveSupport::TestCase
     assert_empty record.months
   end
 
+  test "a running event of a suspended organizer is left out; a finished one stays" do
+    suspended = EventOrganizer.create!(user: users(:player_two), name: "Gone Store", suspended_at: Time.current)
+    running = TournamentBuilder.build(players: 4, organizer: suspended, state: :swiss)
+    done = TournamentBuilder.build(players: 4, organizer: suspended, state: :finished)
+    [running, done].each { |event| EventStaff.create!(event: event, user: @judge, role: "judge") }
+
+    ids = Judges::Record.call(@judge).events.map { |row| row.event.id }
+
+    assert_includes ids, done.id
+    assert_not_includes ids, running.id
+  end
+
   private
 
   def call_for(event, acknowledged_at:, closed_at:)

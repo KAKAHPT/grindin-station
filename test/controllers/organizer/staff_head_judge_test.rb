@@ -49,6 +49,25 @@ module Organizer
       assert_not @league_row.reload.head_judge?
     end
 
+    test "with the judges module off there is no head judge mark nor button, and marking is refused" do
+      @row.update!(head_judge: true)
+      Features.switch!(:judges, false)
+      log_in users(:organizer_user)
+
+      get organizer_tournament_staff_index_path(@tournament)
+      assert_select "[data-head-judge]", 0
+      assert_select "[data-head-judge-toggle]", 0
+      get organizer_league_path(@league, tab: "staff")
+      assert_select "[data-head-judge-toggle]", 0
+
+      patch head_judge_organizer_tournament_staff_path(@tournament, @row), params: { on: "0" }
+      assert_response :not_found
+      assert_predicate @row.reload, :head_judge?
+      patch head_judge_staff_organizer_league_path(@league, staff_id: @league_row.id), params: { on: "1" }
+      assert_response :not_found
+      assert_not @league_row.reload.head_judge?
+    end
+
     private
 
     def log_in(user)
