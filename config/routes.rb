@@ -26,6 +26,9 @@ Rails.application.routes.draw do
   resources :registrations, only: %i[new create]
   resources :confirmations, only: %i[new create show], param: :token
   resource :account, only: %i[show update destroy]
+  constraints(Features.constraint(:judges)) do
+    resource :judge_request, only: %i[new create], path: "account/judge"
+  end
   constraints(Features.constraint(:teams)) do
     resources :teams, only: :create
     resources :team_memberships, only: %i[create update destroy]

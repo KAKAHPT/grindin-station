@@ -9590,3 +9590,24 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 }
 /* A waiting league table's "Closes by itself at …" in white (owner, 2026-12-08: grey on the grey foot). */
 .league-page [data-waiting-foot] > span.text-muted { color: #fff; }
+
+/* Judge request form (judge profile, 2026-12-09): the Certified · Community switch is two radios in a seg; each
+   kind shows only its own fields, with CSS alone. */
+.judge-kind label {
+  padding: 5px 12px;
+  border-radius: 4px;
+  font: 600 12px var(--font-display);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.judge-kind label:has(input:checked) {
+  background: #eef0f2;
+  color: #2b3036;
+}
+.judge-kind label:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+}
+.judge-form:has(input[name="judge_request[kind]"][value="community"]:checked) [data-certified-only],
+.judge-form:has(input[name="judge_request[kind]"][value="certified"]:checked) [data-community-only] {
+  display: none;
+}

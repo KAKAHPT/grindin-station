@@ -37,8 +37,9 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   test "the account page is cards with title bands and Settings-look fields" do
     get account_path
 
-    assert_select "[data-account] section.card", count: 5
-    assert_select "[data-account] section.card > .card-title", count: 5
+    # Profile, Judge (judges module, on in tests), Password, Sign-in methods, Delete.
+    assert_select "[data-account] section.card", count: 6
+    assert_select "[data-account] section.card > .card-title", count: 6
     assert_select "[data-account] .field input.field-input[name='user[name]']"
     assert_no_match(/purple|orange-700|dark:|gray-\d/, css_select("[data-account]").to_html)
   end

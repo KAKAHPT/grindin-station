@@ -469,6 +469,16 @@ en:
               locked: "cannot change once the tournament has started"
               too_big: "is bigger than the number of players"
     attributes:
+      judge_request:
+        kind: "Type"
+        programme: "Programme"
+        level: "Level"
+        credential: "Credential"
+        experience: "Experience"
+        reference: "Reference"
+        country: "Country"
+        languages: "Languages"
+        accepted_conduct: "Code of conduct"
       circuit:
         accepts_requests: "Accepts requests from other organizers"
       event_organizer:
@@ -1495,6 +1505,7 @@ en:
   flash:
     # Shown for a few seconds under the bell, never stored (owner, 2026-12-08).
     bell:
+      judge_requested: "Judge request sent: you will get the answer here."
       decklist_saved: "%{event}: decklist saved"
       left_league: "%{event}: you left the league"
       registration_canceled: "%{event}: registration canceled"
@@ -1588,6 +1599,19 @@ en:
     nav: "Account"
     removed_player: "Removed player"
     show:
+      judge:
+        title: "Judge"
+        intro: "Judge at events on Grindin Station? Ask for the Judge badge: a site admin checks your answers."
+        ask: "I'm a judge"
+        new_request: "Send a new request"
+        pending: "Request sent on %{date}. A site admin will answer it."
+        declined: "Your judge request was not approved. Reason:"
+        wait: "You can send a new request from %{date}."
+        verified: "Verified on %{date}"
+        public: "Show my judge profile"
+        public_hint: "Adds a Player | Judge switch to your profile with your events and figures as a judge."
+        available: "Available to judge"
+        available_hint: "Organizers will be able to see that you accept invitations to judge."
       title: "Your account"
       profile: "Profile"
       avatar_hint: "JPEG, PNG or WebP, up to 2 MB."
@@ -1757,6 +1781,27 @@ en:
       judge_foundry: "Judge Foundry"
       ijp: "IJP"
       other: "Other"
+  judge_requests:
+    new:
+      title: "Judge badge"
+      intro: "Tell us about your judging. A site admin reads it and approves or declines the badge; you get the answer under the bell."
+      card_title: "Your judging"
+      kind: "I am a"
+      programme: "Programme"
+      level: "Level"
+      level_placeholder: "e.g. Level 2"
+      credential: "Credential"
+      credential_hint: "Your judge number or a link to your judge profile."
+      reference: "Reference"
+      reference_hint: "An organizer or judge who has seen you judge: name and a way to reach them."
+      experience: "Experience"
+      experience_hint: "Events you have judged, where and how often (30 to 1000 characters)."
+      country: "Country"
+      languages: "Languages"
+      languages_placeholder: "e.g. Português, English"
+      conduct: "I follow the Magic Tournament Rules and judge fairly, and I never play an event I judge."
+      send: "Send request"
+      back: "Back to my account"
   judges_mailer:
     approved:
       subject: "Your Judge badge on Grindin Station"

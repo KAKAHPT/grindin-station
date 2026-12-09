@@ -469,6 +469,16 @@ es:
               locked: "no se puede cambiar una vez empezado el torneo"
               too_big: "es mayor que el número de jugadores"
     attributes:
+      judge_request:
+        kind: "Tipo"
+        programme: "Programa"
+        level: "Nivel"
+        credential: "Credencial"
+        experience: "Experiencia"
+        reference: "Referencia"
+        country: "País"
+        languages: "Idiomas"
+        accepted_conduct: "Código de conducta"
       circuit:
         accepts_requests: "Acepta solicitudes de otros organizadores"
       event_organizer:
@@ -1495,6 +1505,7 @@ es:
   flash:
     # Shown for a few seconds under the bell, never stored (owner, 2026-12-08).
     bell:
+      judge_requested: "Solicitud de juez enviada: recibirás la respuesta aquí."
       decklist_saved: "%{event}: decklist guardada"
       left_league: "%{event}: has dejado la liga"
       registration_canceled: "%{event}: inscripción cancelada"
@@ -1588,6 +1599,19 @@ es:
     nav: "Cuenta"
     removed_player: "Jugador eliminado"
     show:
+      judge:
+        title: "Juez"
+        intro: "¿Eres juez en eventos de Grindin Station? Pide la insignia Judge: un admin del sitio revisa tus respuestas."
+        ask: "Soy juez"
+        new_request: "Enviar una nueva solicitud"
+        pending: "Solicitud enviada el %{date}. Un admin del sitio la responderá."
+        declined: "Tu solicitud de juez no fue aprobada. Motivo:"
+        wait: "Puedes enviar una nueva solicitud a partir del %{date}."
+        verified: "Verificado el %{date}"
+        public: "Mostrar mi perfil de juez"
+        public_hint: "Añade a tu perfil un botón Jugador | Juez con tus eventos y cifras como juez."
+        available: "Disponible para arbitrar"
+        available_hint: "Los organizadores podrán ver que aceptas invitaciones para arbitrar."
       title: "Tu cuenta"
       profile: "Perfil"
       avatar_hint: "JPEG, PNG o WebP, hasta 2 MB."
@@ -1757,6 +1781,27 @@ es:
       judge_foundry: "Judge Foundry"
       ijp: "IJP"
       other: "Otro"
+  judge_requests:
+    new:
+      title: "Insignia de juez"
+      intro: "Cuéntanos cómo arbitras. Un admin del sitio lo lee y aprueba o rechaza la insignia; recibes la respuesta en la campana."
+      card_title: "Tu arbitraje"
+      kind: "Soy"
+      programme: "Programa"
+      level: "Nivel"
+      level_placeholder: "p. ej. Nivel 2"
+      credential: "Credencial"
+      credential_hint: "Tu número de juez o un enlace a tu perfil de juez."
+      reference: "Referencia"
+      reference_hint: "Un organizador o juez que te haya visto arbitrar: nombre y forma de contacto."
+      experience: "Experiencia"
+      experience_hint: "Eventos que has arbitrado, dónde y con qué frecuencia (de 30 a 1000 caracteres)."
+      country: "País"
+      languages: "Idiomas"
+      languages_placeholder: "p. ej. Español, English"
+      conduct: "Sigo las Magic Tournament Rules, arbitro con imparcialidad y nunca juego un evento que arbitro."
+      send: "Enviar solicitud"
+      back: "Volver a mi cuenta"
   judges_mailer:
     approved:
       subject: "Tu insignia de Juez en Grindin Station"

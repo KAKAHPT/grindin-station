@@ -1,0 +1,46 @@
+<%# The account's Judge card (judge profile phase 1, 2026-12-09), inside the account form so a judge's two switches
+    save with it. Four states: not a judge, request pending, declined (reason; a new request after the wait), judge.
+    Locals: user, form (the account form builder). %>
+<% url_locale = params[:locale] %>
+<% latest = user.latest_judge_request %>
+<% pending = latest&.pending? %>
+<% allowed_at = user.judge_request_allowed_at %>
+<section class="card card-soft" id="judge" data-judge-card>
+  <h2 class="card-title"><%= t("accounts.show.judge.title") %></h2>
+  <div class="p-4 space-y-4">
+    <% if user.judge? %>
+      <div data-judge-state="judge">
+        <p class="font-display text-[15px] font-semibold"><%= judge_type_line(user) %></p>
+        <p class="form-help"><%= t("accounts.show.judge.verified", date: l(user.judge_verified_at.to_date, format: :long)) if user.judge_verified_at %></p>
+      </div>
+      <label class="flex items-start gap-2 text-[13px]">
+        <%= form.check_box :judge_public, class: "field-check mt-0.5" %>
+        <span><%= t("accounts.show.judge.public") %><span class="form-help block"><%= t("accounts.show.judge.public_hint") %></span></span>
+      </label>
+      <label class="flex items-start gap-2 text-[13px]">
+        <%= form.check_box :judge_available, class: "field-check mt-0.5" %>
+        <span><%= t("accounts.show.judge.available") %><span class="form-help block"><%= t("accounts.show.judge.available_hint") %></span></span>
+      </label>
+    <% end %>
+
+    <% if pending %>
+      <p class="text-[13px]" data-judge-state="pending"><%= t("accounts.show.judge.pending", date: l(latest.created_at.to_date, format: :long)) %></p>
+    <% elsif latest&.declined_at %>
+      <div class="text-[13px]" data-judge-state="declined">
+        <p><%= t("accounts.show.judge.declined") %></p>
+        <p class="mt-1 whitespace-pre-line break-words" data-judge-reason><%= latest.decline_reason %></p>
+      </div>
+    <% elsif !user.judge? %>
+      <p class="form-help" data-judge-state="none"><%= t("accounts.show.judge.intro") %></p>
+    <% end %>
+
+    <% unless pending %>
+      <% if allowed_at %>
+        <p class="form-help" data-judge-wait><%= t("accounts.show.judge.wait", date: l(allowed_at.to_date, format: :long)) %></p>
+      <% else %>
+        <%= link_to t(user.judge? ? "accounts.show.judge.new_request" : "accounts.show.judge.ask"), new_judge_request_path(locale: url_locale),
+                    class: button_classes(:secondary, size: :sm), data: { judge_ask: true } %>
+      <% end %>
+    <% end %>
+  </div>
+</section>

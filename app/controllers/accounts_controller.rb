@@ -96,7 +96,7 @@ class AccountsController < ApplicationController
 
   def account_params
     params.expect(user: [:name, :email_address, :handle, :country, :bio, :visibility, :show_results, :feed_scope,
-                         :avatar,
+                         :avatar, :judge_public, :judge_available,
                          :banner, :password, :password_confirmation, { player_attributes: [:wizards_email] }])
   end
 
