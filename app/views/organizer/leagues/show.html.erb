@@ -66,7 +66,13 @@
   <% roster = @league.event_participants.sort_by(&:created_at) %>
   <section class="col-span-full card overflow-clip" data-league-roster data-controller="pod-filter" data-pod-filter-cards-value="[data-roster-player]">
     <div class="card-title flex flex-wrap items-center justify-between gap-2">
-      <h2><%= t("league_desk.players", count: roster.count(&:enrolled?)) %></h2>
+      <h2>
+        <%= t("league_desk.players", count: roster.count(&:enrolled?)) %>
+        <%# A league with a price: who still has to pay its entry (owner, 2026-12-09). %>
+        <% unless @league.free? %>
+          <span class="ml-2 text-[12px] font-semibold text-[#e9a0a0]" data-unpaid-count><%= t("league_desk.unpaid_count", count: roster.count { |p| p.playing? && !p.waitlisted? && !p.paid? }) %></span>
+        <% end %>
+      </h2>
       <%= render "organizer/event_messages/composer", event: @league if league_desk_can?(:roster) %>
     </div>
     <% if roster.any? %><div class="px-4 pb-3 pt-1"><%= render "organizer/leagues/player_search" %></div><% end %>
@@ -80,6 +86,15 @@
                 <span class="text-[12px] text-muted"><%= t("league_desk.dropped") %></span>
               <% elsif participant.waitlisted? %>
                 <span class="text-[12px] text-muted"><%= t("league_desk.waitlisted", position: participant.waitlist_position) %></span>
+              <% end %>
+              <% if !@league.free? && !participant.waitlisted? %>
+                <span data-paid="<%= participant.paid? %>"><%= payment_chip(participant) %></span>
+                <% if league_desk_can?(:score) %>
+                  <%= button_to t(participant.paid? ? "league_desk.undo_paid" : "league_desk.mark_paid"),
+                                paid_participant_organizer_league_path(@league, participant_id: participant.id), method: :patch,
+                                params: { paid: participant.paid? ? "0" : "1" }, class: button_classes(:ghost, size: :xs),
+                                data: { mark_paid: participant.id } %>
+                <% end %>
               <% end %>
               <% if league_desk_can?(:roster) && participant.dropped? && !@league.finals? && !@league.finished? %>
                 <%= button_to t("league_desk.readmit"), readmit_participant_organizer_league_path(@league, participant_id: participant.id), method: :patch,
