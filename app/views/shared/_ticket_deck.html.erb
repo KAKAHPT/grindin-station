@@ -1,0 +1,41 @@
+<%# The decklist part of a /my-events ticket: the box to give or change the deck, saved on the tournament entry or on
+    the league registration. On a phone a submitted deck folds into one line with a + that turns into a - when open
+    (owner, 2026-12-09: the open box made the tickets hard to tell apart); computers keep the box open. With always
+    (a running league's live card, every screen) the line is always there, "Decklist (optional)" without a deck: a
+    league never asks for one (owner, 2026-12-09). CSS only
+    (the checkbox). Locals: event, participant; optional always. %>
+<% always = local_assigns.fetch(:always, false) %>
+<% submitted = participant.decklist.present? %>
+<% folded = always || (Moxfield.enabled? && submitted) %>
+<%= tag.div class: ["flex flex-col gap-2.5", ("me-deck-all" if always)], data: { my_deck: event.slug } do %>
+  <% if folded %>
+    <% fold = "my_deck_fold_#{participant.id}" %>
+    <input type="checkbox" id="<%= fold %>" class="me-deck-check sr-only">
+    <label for="<%= fold %>" class="me-deck-sum" data-my-deck-summary>
+      <% if submitted %>
+        <span class="me-deck-ok"><%= icon("check") %><%= t("play.events.decklist_submitted") %></span>
+        <% if (deck_name = participant.deck_snapshot&.dig("name")).present? %><span class="me-deck-name"><%= deck_name %></span><% end %>
+      <% else %>
+        <span class="me-deck-none"><%= t("my_events.decklist_optional") %></span>
+      <% end %>
+      <span class="me-deck-plus" aria-hidden="true"></span>
+    </label>
+  <% end %>
+  <% deck_url = event.is_a?(League) ? league_registration_path(event, locale: params[:locale]) : tournament_event_participant_path(event, participant, locale: params[:locale]) %>
+  <%= form_with model: participant, url: deck_url,
+                method: :patch, data: { my_decklist_form: true }, class: "flex flex-col gap-1.5 #{'me-deck-body' if folded}" do |f| %>
+    <%= hidden_field_tag :from, "my_events", id: nil %>
+    <% if Moxfield.enabled? %>
+      <%# The deck box has its own title (Your deck): no second "Add decklist" over it (owner, 2026-12-09). %>
+      <%= render "decks/picker", form: f, participant: participant, event: event, compact: true %>
+      <%= f.button t("play.events.save"), class: button_classes(:primary, "self-center", size: :sm) %>
+    <% else %>
+      <%= f.label :decklist, t(submitted ? "my_events.decklist" : "my_events.add_decklist"),
+                  for: "decklist_#{participant.id}", class: "text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted", data: { my_decklist: true } %>
+      <span class="flex gap-2">
+        <%= f.text_field :decklist, id: "decklist_#{participant.id}", placeholder: t("play.events.decklist_placeholder"), class: "field-input min-w-0 flex-1" %>
+        <%= f.button t("play.events.save"), class: button_classes(:primary, size: :sm) %>
+      </span>
+    <% end %>
+  <% end %>
+<% end %>
