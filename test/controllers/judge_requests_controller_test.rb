@@ -24,6 +24,25 @@ class JudgeRequestsControllerTest < ActionDispatch::IntegrationTest # rubocop:di
     assert AuditEvent.exists?(action: "judge_requested", subject_id: request.id)
   end
 
+  # The certification programmes are on hold (Fábio, 2026-12-10): only community requests until a new one starts.
+  test "the form asks only for a community request: no certified choice or fields" do
+    sign_in @user
+    get new_judge_request_path
+
+    assert_select "input[name='judge_request[kind]'][value=certified]", 0
+    %w[programme level credential].each { |field| assert_select "[name='judge_request[#{field}]']", 0 }
+    assert_select "[name='judge_request[reference]']", 1
+  end
+
+  test "a request sent as certified is saved as a community request" do
+    sign_in @user
+    sent_as_certified = community.merge(kind: "certified", programme: "ijp", level: "L1", credential: "X-1")
+    post judge_request_path, params: { judge_request: sent_as_certified }
+
+    request = JudgeRequest.last
+    assert_equal ["community", nil, nil, nil], [request.kind, request.programme, request.level, request.credential]
+  end
+
   test "a second request while one is pending is refused" do
     JudgeRequest.create!(community.merge(user: @user, accepted_conduct: true))
     sign_in @user
