@@ -11,7 +11,8 @@ module Organizer
     public_actions :index
     allow_roles :organizer, :judge, :scorekeeper, :caster, only: :show
     allow_roles :organizer, only: %i[edit update transition create_pickup_pod]
-    allow_roles(*SCORERS, only: %i[decide_cancel cancel_table enter_result decide_correction close_cut_round])
+    allow_roles(*SCORERS, only: %i[decide_cancel cancel_table enter_result decide_correction close_cut_round
+                                   paid_participant])
     allow_roles :organizer, :judge, only: %i[drop_participant readmit_participant]
     require_owner only: %i[add_staff remove_staff head_judge_staff]
 
@@ -136,6 +137,14 @@ module Organizer
       Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
       redirect_to organizer_league_path(@league, tab: "players"),
                   notice: t("league_desk.n_readmitted", name: participant.name)
+    end
+
+    # Whether a player paid the league's entry, marked on the Players tab on the day (owner, 2026-12-09), as the
+    # tournament roster does; organizer, judge and scorekeeper.
+    def paid_participant
+      @league = League.staffed_by(current_user).find(params[:id])
+      @league.event_participants.find(params[:participant_id]).update!(paid: params[:paid] == "1")
+      redirect_to organizer_league_path(@league, tab: "players"), notice: t("flash.notice.update_successful")
     end
 
     GAME_STATES = %w[play closing closed].freeze
