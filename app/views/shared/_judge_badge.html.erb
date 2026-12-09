@@ -1,0 +1,5 @@
+<%# The Judge badge after a name (judge profile, 2026-12-09): the gavel mark and the word only, for anyone holding the
+    badge (judge_since), whether or not the judge view is public. Local: user (may be nil). %>
+<% if user&.judge? && Features.on?(:judges) %>
+  <span class="judge-badge" data-judge-badge><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6M10 8l6 6M12 6l-8 8 4 4 8-8M3 21h9"/></svg><%= t("profiles.judge.badge") %></span>
+<% end %>

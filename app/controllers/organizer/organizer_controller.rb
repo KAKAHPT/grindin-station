@@ -113,6 +113,16 @@ module Organizer
       scope.staffed_by(current_user).find(path[:league_id] || path[:tournament_id])
     end
 
+    # Marks or unmarks a staff row as the event's head judge (judge profile, 2026-12-09), audited; the flash to
+    # redirect with (Staff tabs of tournaments and leagues).
+    def mark_head_judge(staff, event, on)
+      return { alert: staff.errors.full_messages.to_sentence } unless staff.mark_head_judge!(on)
+
+      Audit.record("head_judge_marked", subject: staff, event: event, user_id: staff.user_id, on: on)
+      key = on ? "organizer.staff.head_judge_marked" : "organizer.staff.head_judge_cleared"
+      { notice: t(key, name: staff.user.name) }
+    end
+
     private
 
     # A form that failed comes back inside the dialog when the dialog's frame asked for it, as a whole page otherwise

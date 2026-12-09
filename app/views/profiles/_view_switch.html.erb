@@ -1,0 +1,8 @@
+<%# The glass Player | Judge pill (option A, 2026-12-09): in the banner's top-left corner, or at the top of the head
+    without a banner. Two links; Player is the bare profile address. Locals: user, view (:player | :judge). %>
+<nav class="jv-switch" data-judge-switch aria-label="<%= t("profiles.judge.switch.label") %>">
+  <%= link_to t("profiles.judge.switch.player"), profile_path(user.handle, locale: params[:locale]),
+              aria: { current: (view == :player ? "page" : nil) } %>
+  <%= link_to t("profiles.judge.switch.judge"), profile_path(user.handle, view: "judge", locale: params[:locale]),
+              aria: { current: (view == :judge ? "page" : nil) } %>
+</nav>

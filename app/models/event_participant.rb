@@ -88,6 +88,9 @@ class EventParticipant < ApplicationRecord
   end
 
   validate :guest_name_free, on: :create
+  # A judge never plays the event they judge (owner, 2026-12-09); checked when the entry is made, so an old overlap
+  # never blocks a running event.
+  validate :not_judging_this_event, on: :create
 
   # A league's player starts with the league's starting points (the column default is 1000).
   before_create { self.league_score = event.starting_points if event.is_a?(League) && event.play_mode_open_tables? }
@@ -501,6 +504,13 @@ class EventParticipant < ApplicationRecord
   end
 
   private
+
+  def not_judging_this_event
+    user_id = player&.user_id
+    return if user_id.nil? || event_id.nil?
+
+    errors.add(:base, :judge_of_event) if EventStaff.judges.exists?(event_id: event_id, user_id: user_id)
+  end
 
   def guest?
     player.blank? && player_email.blank? && event.present?

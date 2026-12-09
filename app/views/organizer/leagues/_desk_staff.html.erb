@@ -22,8 +22,14 @@
         <tr data-staff-row="<%= staff.id %>">
           <td class="font-semibold"><%= staff.user.name %><span class="block break-all text-[11.5px] font-normal text-muted sm:hidden"><%= staff.user.email_address %></span></td>
           <td class="hidden text-muted break-all sm:table-cell"><%= staff.user.email_address %></td>
-          <td><%= staff_role_chip(staff.role) %></td>
+          <td>
+            <%= staff_role_chip(staff.role) %>
+            <% if staff.head_judge? && Features.on?(:judges) %><span class="role-chip ml-1" data-role="head-judge" data-head-judge><%= t("organizer.staff.head_judge") %></span><% end %>
+          </td>
           <td class="r">
+            <% if staff.role == "judge" && Features.on?(:judges) %>
+              <%= button_to t(staff.head_judge? ? "organizer.staff.head_judge_remove" : "organizer.staff.head_judge_make"), head_judge_staff_organizer_league_path(league, staff_id: staff.id, on: (staff.head_judge? ? "0" : "1")), method: :patch, form_class: "inline-block", class: button_classes(:secondary, size: :sm), data: { head_judge_toggle: true } %>
+            <% end %>
             <%= button_to t("organizer.staff.remove"), remove_staff_organizer_league_path(league, staff_id: staff.id), method: :delete,
                           data: { turbo_confirm: t("organizer.staff.confirm_remove", name: staff.user.name) }, class: button_classes(:ghost, size: :sm) %>
           </td>

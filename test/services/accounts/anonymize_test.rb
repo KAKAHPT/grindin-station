@@ -45,6 +45,23 @@ module Accounts
       assert_nil @user.reload.unconfirmed_email
     end
 
+    # Judge profile (2026-12-09): a removed account keeps no judge request (experience, credential, reference)
+    # and no badge.
+    test "removes judge requests and the judge badge" do
+      @user.judge_requests.create!(kind: "community", experience: "Judged locally for three years at my store.",
+                                   reference: "Store owner", country: "PT", accepted_conduct: true)
+      @user.update!(judge_since: 1.day.ago, judge_kind: "community", judge_country: "PT", judge_languages: "PT",
+                    judge_verified_at: 1.day.ago, judge_public: true)
+
+      Anonymize.call(user: @user)
+
+      assert_empty @user.reload.judge_requests
+      assert_not @user.judge?
+      assert_nil @user.judge_kind
+      assert_nil @user.judge_languages
+      assert_not @user.judge_public?
+    end
+
     test "clears the team" do
       @user.update!(team: "Porto Grinders")
 

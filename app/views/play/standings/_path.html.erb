@@ -18,6 +18,7 @@
     <% end %>
   <div class="min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
     <h3 class="font-display text-lg font-semibold tracking-tight text-ink"><%= player.name %></h3>
+    <%= render "shared/judge_badge", user: user %>
     <%# The link leaves the dialog's frame (data-turbo-frame on the link itself); without a profile to open, a note. %>
     <% if user&.handle.blank? %>
       <span class="text-xs text-muted" data-path-profile="none"><%= t("play.path.no_profile") %></span>

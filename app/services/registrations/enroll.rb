@@ -33,8 +33,13 @@ module Registrations
       # Self-registration only while the organizer keeps it open (closing registrations must stick).
       raise Closed unless event.accepts_registrations?
       raise AlreadyEnrolled if event.event_participants.exists?(player: player)
+      raise JudgeOfEvent if judge_of?(event, player)
       raise NotInvited if event.invitation_only && !event.invited?(player.user)
     end
     private_class_method :guard!
+
+    # A judge never plays the event they judge (owner, 2026-12-09).
+    def self.judge_of?(event, player) = EventStaff.judges.exists?(event: event, user_id: player.user_id)
+    private_class_method :judge_of?
   end
 end

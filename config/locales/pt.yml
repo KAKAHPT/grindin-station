@@ -19,7 +19,49 @@ pt:
     my_profile: "O meu perfil"
   admin:
     title: "Admin"
+    judges:
+      title: "Pedidos de juiz"
+      status: "Estado"
+      search: "Nome ou e-mail"
+      filter: "Filtrar"
+      clear: "Limpar"
+      filters:
+        pending: "Pendentes"
+        approved: "Aprovados"
+        declined: "Recusados"
+        revoked: "Retirados"
+      name: "Nome"
+      email: "E-mail"
+      date: "Enviado"
+      events: "Eventos como juiz"
+      actions: "Ações"
+      approve: "Aprovar"
+      decline: "Recusar"
+      revoke: "Retirar"
+      reason_placeholder: "Motivo (a pessoa vê-o)"
+      decline_reason: "Motivo da recusa"
+      revoke_confirm: "Retirar o selo Judge a %{name}?"
+      approved_on: "Aprovado a %{date}"
+      declined_on: "Recusado a %{date}"
+      revoked_on: "Retirado a %{date}"
+      empty: "Não há pedidos aqui."
+      kind: "Tipo"
+      programme: "Programa"
+      level: "Nível"
+      credential: "Credencial"
+      reference: "Referência"
+      country: "País"
+      languages: "Línguas"
+      profile: "Perfil"
+      experience: "Experiência"
+      not_pending: "Este pedido já foi decidido."
+      reason_needed: "Escreve um motivo (até 300 caracteres) para recusar."
+      not_approved: "Só um selo aprovado pode ser retirado."
+      approved_notice: "%{name} é agora juiz verificado."
+      declined_notice: "Pedido de %{name} recusado."
+      revoked_notice: "Selo Judge retirado a %{name}."
     nav:
+      judges: "Juízes"
       accounts: "Contas"
       overview: "Visão geral"
       audit: "Auditoria"
@@ -53,6 +95,7 @@ pt:
         one_v_one: "Torneios 1v1"
         fairness: "Relatório de lugares"
         organizers: "Páginas de organizadores"
+        judges: "Juízes"
       descriptions:
         feed: "Publicações, gostos, seguidores e a página /feed"
         leagues: "Ligas com mesas abertas"
@@ -62,6 +105,7 @@ pt:
         one_v_one: "Standard, Modern e outros formatos 1v1"
         fairness: "O relatório público /fairness"
         organizers: "/organizers e as páginas de organizador /o/:handle"
+        judges: "Selo de juiz, pedidos de juiz e a vista de juiz nos perfis"
     accounts:
       title: "Contas"
       actions: 'Ações'
@@ -325,6 +369,17 @@ pt:
       tournament: "torneio"
     errors:
       models:
+        event_staff:
+          attributes:
+            head_judge:
+              judges_only: "só pode ser um juiz"
+            base:
+              plays_in_event: "Esta pessoa joga neste evento, por isso não pode ser juiz dele."
+        judge_request:
+          attributes:
+            base:
+              already_pending: "Já tens um pedido à espera de resposta."
+              wait: "Podes enviar um novo pedido a partir de %{date}."
         team_membership:
           attributes:
             base:
@@ -335,6 +390,7 @@ pt:
         event_participant:
           attributes:
             base:
+              judge_of_event: "És juiz deste evento, por isso não podes jogar nele."
               guest_name_taken: "nome já usado neste evento; acrescenta um apelido ou um número"
             player_id:
               taken_in_event: "já está neste evento"
@@ -415,6 +471,16 @@ pt:
               locked: "não pode mudar depois de o torneio começar"
               too_big: "é maior do que o número de jogadores"
     attributes:
+      judge_request:
+        kind: "Tipo"
+        programme: "Programa"
+        level: "Nível"
+        credential: "Credencial"
+        experience: "Experiência"
+        reference: "Referência"
+        country: "País"
+        languages: "Línguas"
+        accepted_conduct: "Código de conduta"
       circuit:
         accepts_requests: "Aceita pedidos de outros organizadores"
       event_organizer:
@@ -932,6 +998,11 @@ pt:
       highest_seed_advances: "O melhor seed avança"
       replay: "Repetição com metade do tempo"
     staff:
+      head_judge: "Juiz principal"
+      head_judge_make: "Tornar juiz principal"
+      head_judge_remove: "Tirar juiz principal"
+      head_judge_marked: "%{name} é o juiz principal."
+      head_judge_cleared: "%{name} já não é o juiz principal."
       name: "Nome"
       link: "Staff"
       title: "Staff de %{event}"
@@ -1441,6 +1512,7 @@ pt:
   flash:
     # Shown for a few seconds under the bell, never stored (owner, 2026-12-08).
     bell:
+      judge_requested: "Pedido de juiz enviado: recebes a resposta aqui."
       decklist_saved: "%{event}: decklist guardada"
       left_league: "%{event}: saíste da liga"
       registration_canceled: "%{event}: inscrição cancelada"
@@ -1494,6 +1566,8 @@ pt:
       signed_in: "Iniciaste sessão."
       signed_out: "Terminaste a sessão."
     alert:
+      judge_request_pending: "Já tens um pedido à espera de resposta."
+      judge_of_event: "És juiz deste evento, por isso não podes jogar nele."
       circuit_refused: "Esse circuito não aceita pedidos de outros organizadores."
       seating_not_found: "Esse lugar não é desta ronda: recarrega a página e tenta de novo."
       result_failed: "Não foi possível gravar o resultado. Tenta de novo, ou pede ao organizador para ver a mesa."
@@ -1533,6 +1607,20 @@ pt:
     nav: "Conta"
     removed_player: "Jogador removido"
     show:
+      judge:
+        title: "Juiz"
+        intro: "És juiz em eventos no Grindin Station? Pede o selo Judge: um admin do site verifica as tuas respostas."
+        ask: "Sou juiz"
+        new_request: "Enviar um novo pedido"
+        pending: "Pedido enviado a %{date}. Um admin do site vai responder."
+        declined: "O teu pedido de juiz não foi aprovado. Motivo:"
+        wait: "Podes enviar um novo pedido a partir de %{date}."
+        verified: "Verificado a %{date}"
+        revoked: "O teu selo de Judge foi retirado a %{date}."
+        public: "Mostrar o meu perfil de juiz"
+        public_hint: "Junta ao teu perfil um botão Jogador | Juiz com os teus eventos e números como juiz."
+        available: "Disponível para arbitrar"
+        available_hint: "Os organizadores vão poder ver que aceitas convites para arbitrar."
       title: "A tua conta"
       profile: "Perfil"
       avatar_hint: "JPEG, PNG ou WebP, até 2 MB."
@@ -1694,6 +1782,41 @@ pt:
       subject: "Uma vaga para ti em %{event}"
       body: "%{organizer} oferece-te uma vaga em %{event}. Aceita ou recusa na página do evento."
       link: "Ver o convite"
+  judges:
+    kinds:
+      certified: "Juiz certificado"
+      community: "Juiz da comunidade"
+    programmes:
+      judge_foundry: "Judge Foundry"
+      ijp: "IJP"
+      other: "Outro"
+  judge_requests:
+    new:
+      title: "Selo de juiz"
+      intro: "Conta-nos como arbitras. Um admin do site lê e aprova ou recusa o selo; recebes a resposta no sino."
+      card_title: "A tua arbitragem"
+      kind: "Sou"
+      programme: "Programa"
+      level: "Nível"
+      level_placeholder: "ex.: Nível 2"
+      credential: "Credencial"
+      credential_hint: "O teu número de juiz ou um link para o teu perfil de juiz."
+      reference: "Referência"
+      reference_hint: "Um organizador ou juiz que te viu arbitrar: nome e forma de contacto."
+      experience: "Experiência"
+      experience_hint: "Eventos que arbitraste, onde e com que frequência (30 a 1000 caracteres)."
+      country: "País"
+      languages: "Línguas"
+      languages_placeholder: "ex.: Português, English"
+      conduct: "Sigo as Magic Tournament Rules, arbitro com isenção e nunca jogo num evento que arbitro."
+      send: "Enviar pedido"
+      back: "Voltar à minha conta"
+  judges_mailer:
+    approved:
+      subject: "O teu selo de Juiz no Grindin Station"
+      greeting: "Olá %{name},"
+      body: "O teu pedido de juiz foi aprovado: o selo Judge já está no teu perfil. Podes mostrar o teu perfil de juiz a partir da tua conta."
+      link: "Abrir a tua conta"
   organizers_mailer:
     approved:
       subject: "Já podes organizar no Grindin Station"
@@ -1724,6 +1847,7 @@ pt:
       link: "Escolher uma palavra-passe nova"
       ignore: "Se não pediste isto, ignora este e-mail e a tua palavra-passe fica igual."
   notifications:
+    judge_staff_revoked_gone: "Um juiz da tua equipa deixou de ser juiz verificado."
     title: "Notificações"
     mark_all_read: "Marcar todas como lidas"
     dismiss: "Dispensar"
@@ -1735,6 +1859,10 @@ pt:
       other: "Mais %{count} por ler"
     empty: "Ainda não há notificações."
     kinds:
+      judge_approved: "O teu pedido de juiz foi aprovado: já tens o selo Judge."
+      judge_declined: "O teu pedido de juiz não foi aprovado. Vê o motivo na tua conta."
+      judge_revoked: "O teu selo Judge foi retirado."
+      judge_staff_revoked: "%{name} já não é juiz verificado; continua na equipa de %{event}."
       event_message: "%{event}: %{message}"
       circuit_request_received: "%{event} pede para entrar no teu circuito %{circuit}."
       circuit_request_approved: "%{event} entrou no circuito %{circuit}."
@@ -1849,6 +1977,74 @@ pt:
       one: "%{count} evento"
       other: "%{count} eventos"
   profiles:
+    judge:
+      badge: "Judge"
+      available: "disponível para eventos"
+      verified: "✓ Verificado a %{date}"
+      hidden_note: "Só tu vês a tua vista de juiz. Liga \"Mostrar o meu perfil de juiz\" na tua conta para a mostrar aos outros."
+      switch:
+        label: "Vista do perfil"
+        player: "Jogador"
+        judge: "Juiz"
+      band:
+        events: "Eventos"
+        head_judge: "Juiz principal"
+        calls: "Chamadas resolvidas"
+        on_rulings: "Em decisões"
+      rulings: "Decisões"
+      tiles:
+        average: "Decisão média"
+        longest: "Decisão mais longa"
+        extra_time: "Tempo extra dado"
+      penalties: "Penalidades dadas"
+      penalties_total:
+        one: "%{count} no total"
+        other: "%{count} no total"
+      last_12_months: "últimos 12 meses"
+      penalty_names:
+        warning:
+          one: "Aviso"
+          other: "Avisos"
+        game_loss:
+          one: "Derrota de jogo"
+          other: "Derrotas de jogo"
+        match_loss:
+          one: "Derrota de partida"
+          other: "Derrotas de partida"
+        disqualification:
+          one: "Desqualificação"
+          other: "Desqualificações"
+      since:
+        one: "Juiz desde %{date} · %{count} organizador"
+        other: "Juiz desde %{date} · %{count} organizadores"
+      chips:
+        tournaments:
+          one: "%{count} torneio"
+          other: "%{count} torneios"
+        leagues:
+          one: "%{count} liga"
+          other: "%{count} ligas"
+        largest: "Maior evento · %{count}"
+        corrected:
+          one: "%{count} resultado corrigido"
+          other: "%{count} resultados corrigidos"
+        rounds_closed:
+          one: "%{count} ronda fechada"
+          other: "%{count} rondas fechadas"
+      per_month: "Eventos por mês"
+      gold_head: "dourado = juiz principal"
+      all_years: "Todos"
+      events_count:
+        one: "%{count} evento como juiz"
+        other: "%{count} eventos como juiz"
+      role: "Função"
+      roles:
+        head: "Juiz principal"
+        judge: "Juiz"
+      show_all:
+        one: "Mostrar os %{count} eventos"
+        other: "Mostrar os %{count} eventos"
+      no_events: "Ainda sem eventos como juiz. Um evento conta quando começa."
     organizer_page: "Perfil de organizador"
     organizes_as: "Organiza como %{name}"
     results_hidden: "Este jogador mantém os resultados e os eventos privados."
@@ -2382,11 +2578,13 @@ pt:
       name: "Nome"
       organizer: "Organizador"
   privacy:
+    judges_title: "Juízes"
+    judges: "Se pedires o selo de juiz guardamos o que envias: juiz certificado ou da comunidade, programa e nível, a tua credencial (número ou link), a tua experiência, uma referência, país e línguas, e que aceitaste o código de conduta. Só os administradores do site veem o pedido, para o verificar antes de dar o selo. O selo aparece no teu perfil; a vista de juiz (eventos em que foste juiz, marcas de juiz principal, tempos de chamadas e decisões, quantas penalidades de cada tipo deste, nunca os nomes dos jogadores penalizados nem o motivo de uma chamada) fica desligada até a ligares. As penalidades registam o juiz que as deu. Apagar a conta apaga os teus pedidos e o selo."
     link: "Privacidade"
     title: "Privacidade"
     description: "Que dados pessoais o Grindin Station guarda, porquê, durante quanto tempo, quem os recebe e como exerces os teus direitos."
     eyebrow: "Grindin Station · privacidade"
-    updated: "Última atualização: 6 de dezembro de 2026"
+    updated: "Última atualização: 9 de dezembro de 2026"
     lead: "O Grindin Station gere torneios, ligas e rankings de eventos de jogos de cartas. Esta página explica que dados pessoais o site guarda, porquê, durante quanto tempo e o que podes fazer, ao abrigo do Regulamento Geral sobre a Proteção de Dados (RGPD)."
     controller_title: "Quem é responsável"
     controller: "O Grindin Station é operado a partir de Portugal. O seu operador decide como são usados os dados abaixo e é o responsável pelo tratamento nos termos do RGPD."

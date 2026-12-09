@@ -26,6 +26,9 @@ Rails.application.routes.draw do
   resources :registrations, only: %i[new create]
   resources :confirmations, only: %i[new create show], param: :token
   resource :account, only: %i[show update destroy]
+  constraints(Features.constraint(:judges)) do
+    resource :judge_request, only: %i[new create], path: "account/judge"
+  end
   constraints(Features.constraint(:teams)) do
     resources :teams, only: :create
     resources :team_memberships, only: %i[create update destroy]
@@ -166,6 +169,14 @@ Rails.application.routes.draw do
     patch "organizers/:id/revoke", to: "organizers#revoke", as: :revoke_organizer
     patch "organizers/:id/suspend", to: "organizers#suspend", as: :suspend_organizer
     patch "organizers/:id/restore", to: "organizers#restore", as: :restore_organizer
+    # Judge badge requests (judge profile, 2026-12-09); the id is the JudgeRequest's.
+    resources :judges, only: :index do
+      member do
+        patch :approve
+        patch :decline
+        patch :revoke
+      end
+    end
   end
 
   namespace :organizer do
@@ -182,7 +193,9 @@ Rails.application.routes.draw do
         end
         get "export/sheet", to: "exports#sheet", as: :export_sheet
       end
-      resources :staff, only: %i[index create destroy]
+      resources :staff, only: %i[index create destroy] do
+        patch :head_judge, on: :member, constraints: Features.constraint(:judges)
+      end
       resources :invitations, only: %i[index create destroy]
       resources :messages, only: :create, controller: "event_messages"
       resources :judge_calls, only: %i[index create] do
@@ -236,6 +249,8 @@ Rails.application.routes.draw do
           patch "participants/:participant_id/readmit", action: :readmit_participant, as: :readmit_participant
           post "staff", action: :add_staff, as: :staff
           delete "staff/:staff_id", action: :remove_staff, as: :remove_staff
+          patch "staff/:staff_id/head_judge", action: :head_judge_staff, as: :head_judge_staff,
+                                              constraints: Features.constraint(:judges)
           %w[players melee standings rounds].each do |kind|
             get "export/#{kind}", to: "exports##{kind}", as: "export_#{kind}"
           end

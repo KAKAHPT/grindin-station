@@ -1,0 +1,30 @@
+<%# Every answer of a Judge badge request, under its row on every screen, read before Approve or Decline.
+    Local: request (JudgeRequest). %>
+<% user = request.user %>
+<div data-judge-answers>
+  <div class="flex flex-wrap gap-x-6 gap-y-1.5">
+    <%= admin_detail(t("admin.judges.kind")) { t("judges.kinds.#{request.kind}") } %>
+    <% if request.certified? %>
+      <%= admin_detail(t("admin.judges.programme")) { t("judges.programmes.#{request.programme}") } %>
+      <%= admin_detail(t("admin.judges.level")) { request.level } %>
+      <%= admin_detail(t("admin.judges.credential")) { request.credential } %>
+    <% else %>
+      <%= admin_detail(t("admin.judges.reference")) { request.reference } %>
+    <% end %>
+    <%= admin_detail(t("admin.judges.country")) { request.country } %>
+    <%= admin_detail(t("admin.judges.languages")) { request.languages.presence || "–" } %>
+    <% if user.handle.present? %>
+      <%= admin_detail(t("admin.judges.profile")) { link_to "@#{user.handle}", profile_path(user.handle), class: "underline hover:text-accent" } %>
+    <% end %>
+  </div>
+  <div class="mt-2.5">
+    <div class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted"><%= t("admin.judges.experience") %></div>
+    <p class="mt-0.5 max-w-3xl whitespace-pre-line break-words text-[13px] leading-relaxed text-ink"><%= request.experience %></p>
+  </div>
+  <% if request.decline_reason.present? %>
+    <div class="mt-2.5">
+      <div class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted"><%= t("admin.judges.decline_reason") %></div>
+      <p class="mt-0.5 max-w-3xl break-words text-[13px] text-ink" data-judge-decline-reason><%= request.decline_reason %></p>
+    </div>
+  <% end %>
+</div>

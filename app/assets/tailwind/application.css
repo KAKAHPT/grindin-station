@@ -634,6 +634,7 @@
   .notif-ic-message { --c: #e9d58c; }
   .notif-ic-team { --c: #4fd1c5; }
   .notif-ic-circuit { --c: #f2c14e; }
+  .notif-ic-badge { --c: #e9d58c; }
 
   /* The notifications page: a read notice's symbol dimmed. */
   [data-notification]:not([data-unread]) .notif-ic {
@@ -1304,6 +1305,10 @@
 
   .role-chip[data-role="caster"] {
     --role: #d9aadb;
+  }
+
+  .role-chip[data-role="head-judge"] {
+    --role: #e9d58c;
   }
 
   .tab-badge {
@@ -9589,3 +9594,220 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 }
 /* A waiting league table's "Closes by itself at …" in white (owner, 2026-12-08: grey on the grey foot). */
 .league-page [data-waiting-foot] > span.text-muted { color: #fff; }
+
+/* Judge request form (judge profile, 2026-12-09): the Certified · Community switch is two radios in a seg; each
+   kind shows only its own fields, with CSS alone. */
+.judge-kind label {
+  padding: 5px 12px;
+  border-radius: 4px;
+  font: 600 12px var(--font-display);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.judge-kind label:has(input:checked) {
+  background: #eef0f2;
+  color: #2b3036;
+}
+.judge-kind label:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+}
+.judge-form:has(input[name="judge_request[kind]"][value="community"]:checked) [data-certified-only],
+.judge-form:has(input[name="judge_request[kind]"][value="certified"]:checked) [data-community-only] {
+  display: none;
+}
+
+/* Judge profile (2026-12-09): the Judge badge, the glass Player | Judge switch in the banner's top-left corner, and
+   the judge view (.jv-*) in the player band's look (owner, 2026-12-09: the same lighter grey, raised metal tiles
+   (.pf-ach), the profile's gold #f2c94c, the dots and the events table of the player view). */
+.judge-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: center;
+  flex: none;
+  padding: 3px 9px 3px 7px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  color: #fff;
+  font: 800 10px var(--font-display), system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.judge-badge svg {
+  width: 11px;
+  height: 11px;
+}
+
+.jv-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 99px;
+  background: rgb(20 22 25 / 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+.pf-banner .jv-switch {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 2;
+}
+
+.jv-switch a {
+  padding: 5px 12px;
+  border-radius: 99px;
+  color: #dde1e6;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.jv-switch a[aria-current] {
+  background: #fff;
+  color: #16181b;
+}
+
+/* The band and record on the player band's lighter grey ([data-profile-summary]). */
+.jv-summary {
+  border-radius: 0 0 12px 12px;
+  background-color: color-mix(in srgb, var(--color-surface-raised) 90%, white);
+}
+
+.pf-stats.jv-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.jv-type {
+  margin-top: 12px;
+  padding: 12px 14px;
+}
+
+.jv-type .jv-ok {
+  margin-left: auto;
+  color: #6fd39a;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.jv-sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+
+/* Rulings tiles: the achievements' raised tile in a neutral light. */
+.jv-tile {
+  --pf-metal: #8c96a3;
+  padding: 12px 14px;
+}
+
+.jv-pens {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Number beside the small card, the name under them across the tile (a long name like Disqualifications fits). */
+.jv-pen {
+  display: block;
+  padding: 12px;
+}
+
+.jv-pen-name {
+  display: block;
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* A small tilted card in the penalty's colour (two for a match loss). */
+.jv-card {
+  flex: none;
+  width: 20px;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--pf-metal);
+  transform: rotate(-8deg);
+  box-shadow: 0 4px 10px -4px #000, inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+
+.jv-card.two {
+  box-shadow: 6px -3px 0 -1px var(--pf-metal), 0 4px 10px -4px #000;
+}
+
+.jv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jv-chips span {
+  padding: 4px 10px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 2px 5px rgb(0 0 0 / 0.25);
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.jv-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* The year switch as the player view's filters ([data-profile-tools] .seg). */
+.jv-tools .seg {
+  border-color: #5f6771;
+  background-color: #3f454d;
+  box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3);
+}
+
+.jv-tools .seg a {
+  color: #fff;
+}
+
+.jv-tools .seg .seg-on {
+  background: #59626d;
+  color: var(--color-ink);
+}
+
+/* Events rows as the player's; a head judge row gets the gold light of a win row. */
+.pf-events tbody tr[data-judge-event] td {
+  background-color: rgb(255 255 255 / 0.05);
+}
+
+.pf-events tbody tr[data-judge-event][data-head="true"] {
+  background-image: linear-gradient(90deg, rgb(242 201 76 / 0.2), transparent 55%);
+}
+
+.jv-events [data-judge-role="head"] {
+  color: #f2c94c;
+  font-weight: 800;
+}
+
+@media (max-width: 639.98px) {
+  .jv-pens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .jv-type .jv-ok {
+    display: none;
+  }
+
+  .jv-tile {
+    padding: 10px 8px;
+  }
+}

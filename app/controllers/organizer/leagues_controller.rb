@@ -13,7 +13,7 @@ module Organizer
     allow_roles :organizer, only: %i[edit update transition create_pickup_pod]
     allow_roles(*SCORERS, only: %i[decide_cancel cancel_table enter_result decide_correction close_cut_round])
     allow_roles :organizer, :judge, only: %i[drop_participant readmit_participant]
-    require_owner only: %i[add_staff remove_staff]
+    require_owner only: %i[add_staff remove_staff head_judge_staff]
 
     layout "application"
 
@@ -198,6 +198,12 @@ module Organizer
 
       Audit.record(:staff_added, subject: staff, event: @league, user_id: staff.user_id, role: staff.role)
       redirect_to back, notice: t("flash.notice.staff_added", name: user.name)
+    end
+
+    def head_judge_staff
+      @league = League.for_organizer(current_organizer).find(params[:id])
+      staff = @league.event_staff.find(params.expect(:staff_id))
+      redirect_to organizer_league_path(@league, tab: "staff"), **mark_head_judge(staff, @league, params[:on] == "1")
     end
 
     def remove_staff

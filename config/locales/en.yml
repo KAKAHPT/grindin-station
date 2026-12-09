@@ -19,7 +19,49 @@ en:
     my_profile: "My profile"
   admin:
     title: "Admin"
+    judges:
+      title: "Judge requests"
+      status: "Status"
+      search: "Name or e-mail"
+      filter: "Filter"
+      clear: "Clear"
+      filters:
+        pending: "Pending"
+        approved: "Approved"
+        declined: "Declined"
+        revoked: "Revoked"
+      name: "Name"
+      email: "E-mail"
+      date: "Sent"
+      events: "Events as judge"
+      actions: "Actions"
+      approve: "Approve"
+      decline: "Decline"
+      revoke: "Revoke"
+      reason_placeholder: "Reason (the person sees it)"
+      decline_reason: "Reason for declining"
+      revoke_confirm: "Take the Judge badge from %{name}?"
+      approved_on: "Approved %{date}"
+      declined_on: "Declined %{date}"
+      revoked_on: "Revoked %{date}"
+      empty: "No requests here."
+      kind: "Type"
+      programme: "Programme"
+      level: "Level"
+      credential: "Credential"
+      reference: "Reference"
+      country: "Country"
+      languages: "Languages"
+      profile: "Profile"
+      experience: "Experience"
+      not_pending: "This request was already decided."
+      reason_needed: "Write a reason (up to 300 characters) to decline."
+      not_approved: "Only an approved badge can be revoked."
+      approved_notice: "%{name} is now a verified judge."
+      declined_notice: "Request from %{name} declined."
+      revoked_notice: "Judge badge taken from %{name}."
     nav:
+      judges: "Judges"
       accounts: "Accounts"
       overview: "Overview"
       audit: "Audit"
@@ -53,6 +95,7 @@ en:
         one_v_one: "1v1 tournaments"
         fairness: "Seat report"
         organizers: "Organizer pages"
+        judges: "Judges"
       descriptions:
         feed: "Posts, likes, follows and the /feed page"
         leagues: "Leagues with open tables"
@@ -62,6 +105,7 @@ en:
         one_v_one: "Standard, Modern and other 1v1 formats"
         fairness: "The public /fairness report"
         organizers: "/organizers and the organizer pages /o/:handle"
+        judges: "Judge badge, judge requests and the judge view on profiles"
     accounts:
       title: "Accounts"
       actions: 'Actions'
@@ -325,6 +369,17 @@ en:
       tournament: "Tournament"
     errors:
       models:
+        event_staff:
+          attributes:
+            head_judge:
+              judges_only: "can only be a judge"
+            base:
+              plays_in_event: "This person plays in this event, so they cannot judge it."
+        judge_request:
+          attributes:
+            base:
+              already_pending: "You already have a request waiting for an answer."
+              wait: "You can send a new request from %{date}."
         team_membership:
           attributes:
             base:
@@ -335,6 +390,7 @@ en:
         event_participant:
           attributes:
             base:
+              judge_of_event: "You are a judge of this event, so you cannot play in it."
               guest_name_taken: "name already used in this event; add a surname or a number"
             player_id:
               taken_in_event: "is already in this event"
@@ -415,6 +471,16 @@ en:
               locked: "cannot change once the tournament has started"
               too_big: "is bigger than the number of players"
     attributes:
+      judge_request:
+        kind: "Type"
+        programme: "Programme"
+        level: "Level"
+        credential: "Credential"
+        experience: "Experience"
+        reference: "Reference"
+        country: "Country"
+        languages: "Languages"
+        accepted_conduct: "Code of conduct"
       circuit:
         accepts_requests: "Accepts requests from other organizers"
       event_organizer:
@@ -932,6 +998,11 @@ en:
       highest_seed_advances: "Highest seed advances"
       replay: "Replay with half the time"
     staff:
+      head_judge: "Head judge"
+      head_judge_make: "Make head judge"
+      head_judge_remove: "Remove head judge"
+      head_judge_marked: "%{name} is the head judge."
+      head_judge_cleared: "%{name} is no longer the head judge."
       name: "Name"
       link: "Staff"
       title: "Staff for %{event}"
@@ -1441,6 +1512,7 @@ en:
   flash:
     # Shown for a few seconds under the bell, never stored (owner, 2026-12-08).
     bell:
+      judge_requested: "Judge request sent: you will get the answer here."
       decklist_saved: "%{event}: decklist saved"
       left_league: "%{event}: you left the league"
       registration_canceled: "%{event}: registration canceled"
@@ -1494,6 +1566,8 @@ en:
       signed_in: "You have been signed in."
       signed_out: "You have been signed out."
     alert:
+      judge_request_pending: "You already have a request waiting for an answer."
+      judge_of_event: "You are a judge of this event, so you cannot play in it."
       circuit_refused: "That circuit does not take requests from other organizers."
       seating_not_found: "That seat is not in this round: reload the page and try again."
       result_failed: "The result could not be saved. Try again, or ask the organiser to check the table."
@@ -1533,6 +1607,20 @@ en:
     nav: "Account"
     removed_player: "Removed player"
     show:
+      judge:
+        title: "Judge"
+        intro: "Judge at events on Grindin Station? Ask for the Judge badge: a site admin checks your answers."
+        ask: "I'm a judge"
+        new_request: "Send a new request"
+        pending: "Request sent on %{date}. A site admin will answer it."
+        declined: "Your judge request was not approved. Reason:"
+        wait: "You can send a new request from %{date}."
+        verified: "Verified on %{date}"
+        revoked: "Your Judge badge was removed on %{date}."
+        public: "Show my judge profile"
+        public_hint: "Adds a Player | Judge switch to your profile with your events and figures as a judge."
+        available: "Available to judge"
+        available_hint: "Organizers will be able to see that you accept invitations to judge."
       title: "Your account"
       profile: "Profile"
       avatar_hint: "JPEG, PNG or WebP, up to 2 MB."
@@ -1694,6 +1782,41 @@ en:
       subject: "A place for you at %{event}"
       body: "%{organizer} offers you a place at %{event}. Accept or decline on the event page."
       link: "See the invite"
+  judges:
+    kinds:
+      certified: "Certified judge"
+      community: "Community judge"
+    programmes:
+      judge_foundry: "Judge Foundry"
+      ijp: "IJP"
+      other: "Other"
+  judge_requests:
+    new:
+      title: "Judge badge"
+      intro: "Tell us about your judging. A site admin reads it and approves or declines the badge; you get the answer under the bell."
+      card_title: "Your judging"
+      kind: "I am a"
+      programme: "Programme"
+      level: "Level"
+      level_placeholder: "e.g. Level 2"
+      credential: "Credential"
+      credential_hint: "Your judge number or a link to your judge profile."
+      reference: "Reference"
+      reference_hint: "An organizer or judge who has seen you judge: name and a way to reach them."
+      experience: "Experience"
+      experience_hint: "Events you have judged, where and how often (30 to 1000 characters)."
+      country: "Country"
+      languages: "Languages"
+      languages_placeholder: "e.g. Português, English"
+      conduct: "I follow the Magic Tournament Rules and judge fairly, and I never play an event I judge."
+      send: "Send request"
+      back: "Back to my account"
+  judges_mailer:
+    approved:
+      subject: "Your Judge badge on Grindin Station"
+      greeting: "Hi %{name},"
+      body: "Your judge request was approved: the Judge badge is on your profile. You can show your judge profile from your account."
+      link: "Open your account"
   organizers_mailer:
     approved:
       subject: "You can now organise on Grindin Station"
@@ -1724,6 +1847,7 @@ en:
       link: "Choose a new password"
       ignore: "If you did not ask for this, ignore this mail and your password stays the same."
   notifications:
+    judge_staff_revoked_gone: "A judge on your staff is no longer a verified judge."
     title: "Notifications"
     mark_all_read: "Mark all as read"
     dismiss: "Dismiss"
@@ -1735,6 +1859,10 @@ en:
       other: "%{count} more unread"
     empty: "No notifications yet."
     kinds:
+      judge_approved: "Your judge request was approved: you now have the Judge badge."
+      judge_declined: "Your judge request was not approved. See the reason on your account."
+      judge_revoked: "Your Judge badge was removed."
+      judge_staff_revoked: "%{name} is no longer a verified judge; they are still on the staff of %{event}."
       event_message: "%{event}: %{message}"
       circuit_request_received: "%{event} asks to join your circuit %{circuit}."
       circuit_request_approved: "%{event} joined the circuit %{circuit}."
@@ -1849,6 +1977,74 @@ en:
       one: "%{count} event"
       other: "%{count} events"
   profiles:
+    judge:
+      badge: "Judge"
+      available: "available for events"
+      verified: "✓ Verified %{date}"
+      hidden_note: "Only you see your judge view. Turn on \"Show my judge profile\" on your account to show it to others."
+      switch:
+        label: "Profile view"
+        player: "Player"
+        judge: "Judge"
+      band:
+        events: "Events"
+        head_judge: "Head judge"
+        calls: "Calls resolved"
+        on_rulings: "On rulings"
+      rulings: "Rulings"
+      tiles:
+        average: "Average ruling"
+        longest: "Longest ruling"
+        extra_time: "Extra time given"
+      penalties: "Penalties given"
+      penalties_total:
+        one: "%{count} in all"
+        other: "%{count} in all"
+      last_12_months: "last 12 months"
+      penalty_names:
+        warning:
+          one: "Warning"
+          other: "Warnings"
+        game_loss:
+          one: "Game loss"
+          other: "Game losses"
+        match_loss:
+          one: "Match loss"
+          other: "Match losses"
+        disqualification:
+          one: "Disqualification"
+          other: "Disqualifications"
+      since:
+        one: "Judging since %{date} · %{count} organizer"
+        other: "Judging since %{date} · %{count} organizers"
+      chips:
+        tournaments:
+          one: "%{count} tournament"
+          other: "%{count} tournaments"
+        leagues:
+          one: "%{count} league"
+          other: "%{count} leagues"
+        largest: "Largest event · %{count}"
+        corrected:
+          one: "%{count} result corrected"
+          other: "%{count} results corrected"
+        rounds_closed:
+          one: "%{count} round closed"
+          other: "%{count} rounds closed"
+      per_month: "Events per month"
+      gold_head: "gold = head judge"
+      all_years: "All"
+      events_count:
+        one: "%{count} event as judge"
+        other: "%{count} events as judge"
+      role: "Role"
+      roles:
+        head: "Head judge"
+        judge: "Judge"
+      show_all:
+        one: "Show all %{count} events"
+        other: "Show all %{count} events"
+      no_events: "No judged events yet. Events count once they start."
     organizer_page: "Organizer page"
     organizes_as: "Organizes as %{name}"
     results_hidden: "This player keeps their results and events private."
@@ -2382,11 +2578,13 @@ en:
       name: "Name"
       organizer: "Organizer"
   privacy:
+    judges_title: "Judges"
+    judges: "If you ask for the Judge badge we keep what you send: certified or community judge, programme and level, your credential (number or link), your experience, a reference, country and languages, and that you accepted the code of conduct. Only site admins see the request, to check it before giving the badge. The badge shows on your profile; the judge view (events you judged, head judge marks, call and ruling times, how many penalties of each kind you gave, never the names of penalised players or what a call was about) is off until you turn it on. Penalties record the judge who gave them. Deleting your account deletes your requests and the badge."
     link: "Privacy"
     title: "Privacy"
     description: "What personal data Grindin Station keeps, why, for how long, who receives it and how to use your rights."
     eyebrow: "Grindin Station · privacy"
-    updated: "Last updated: 6 December 2026"
+    updated: "Last updated: 9 December 2026"
     lead: "Grindin Station runs tournaments, leagues and rankings for card game events. This page explains what personal data the site keeps, why, for how long and what you can do about it, under the EU General Data Protection Regulation (GDPR)."
     controller_title: "Who is responsible"
     controller: "Grindin Station is operated from Portugal. Its operator decides how the data below is used and is the controller under the GDPR."

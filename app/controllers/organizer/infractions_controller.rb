@@ -24,6 +24,7 @@ module Organizer
     def create
       @infraction = Infraction.new(event: load_tournament)
       @infraction.attributes = infraction_params
+      @infraction.given_by = Current.user
       participant = check_event_scope!(@infraction.player_id, @infraction.pod_id)
 
       if @infraction.save

@@ -1,4 +1,4 @@
-<%# Admin area tabs (on phones one button that opens them as a menu from the left, shared/tabs drawer: true). Local: active (:overview, :audit, :errors, :events, :accounts, :circuits, :invitational, :organizers or :modules). %>
+<%# Admin area tabs (on phones one button that opens them as a menu from the left, shared/tabs drawer: true). Local: active (:overview, :audit, :errors, :events, :accounts, :circuits, :invitational, :organizers, :judges or :modules). %>
 <div class="col-span-full -mb-4 pt-2" data-admin-tabs>
   <%= render "shared/tabs", pages: true, drawer: true, drawer_title: t("admin.title"), tabs: [
     { label: t("admin.nav.overview"), path: admin_root_path, active: active == :overview, icon: "house" },
@@ -10,6 +10,7 @@
     ({ label: t("admin.nav.feed"), path: admin_feed_path, active: active == :feed, icon: "newspaper" } if Features.on?(:feed)),
     ({ label: t("admin.nav.invitational"), path: admin_invitational_path, active: active == :invitational, icon: "trophy" } if Features.on?(:rankings)),
     { label: t("admin.nav.organizers"), path: admin_organizers_path, active: active == :organizers, icon: "briefcase" },
+    { label: t("admin.nav.judges"), path: admin_judges_path, active: active == :judges, icon: "gavel" },
     { label: t("admin.nav.modules"), path: admin_modules_path, active: active == :modules, icon: "gear" }
   ].compact %>
 </div>

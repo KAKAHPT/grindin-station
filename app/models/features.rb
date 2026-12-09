@@ -5,7 +5,7 @@
 # config/features.yml is the default; a switch set on Admin → Modules (site_settings `module.<name>`) wins over it,
 # per site (the real site and staging each have their own database). The switches are read once per request.
 module Features
-  NAMES = %i[feed leagues circuits rankings teams one_v_one fairness organizers].freeze
+  NAMES = %i[feed leagues circuits rankings teams one_v_one fairness organizers judges].freeze
 
   class << self
     # Tests assign a set (Features.launch) and nil to go back to the file.

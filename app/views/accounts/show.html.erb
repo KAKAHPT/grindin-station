@@ -107,6 +107,8 @@
       </div>
     </section>
 
+    <%= render "accounts/judge", user: @user, form: f if Features.on?(:judges) %>
+
     <section class="card card-soft">
       <h2 class="card-title"><%= t(".password") %></h2>
       <div class="p-4 space-y-4">

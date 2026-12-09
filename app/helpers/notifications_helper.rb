@@ -16,7 +16,8 @@ module NotificationsHelper
     "mention" => %w[mentioned],
     "message" => %w[event_message],
     "team" => %w[team_requested team_invited team_accepted],
-    "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined]
+    "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined],
+    "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked]
   }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
 
   # One stroked path per group (24×24); "other" for a kind without a group.
@@ -33,6 +34,7 @@ module NotificationsHelper
     "team" => "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.3a3.5 3.5 " \
               "0 0 1 0 6.4M18 14.4c2 .6 3.5 2.6 3.5 5.6",
     "circuit" => "M3 10h4v4H3zM17 4h4v4h-4zM17 16h4v4h-4zM7 12h5M12 6v12M12 6h5M12 18h5",
+    "badge" => "M14 4l6 6M10 8l6 6M12 6l-8 8 4 4 8-8M3 21h9",
     "other" => "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"
   }.freeze
 
@@ -49,6 +51,8 @@ module NotificationsHelper
   # The line for one notification, linked to where it is dealt with when there is such a page.
   def notification_line(notification)
     subject = notification.subject
+    return t("notifications.judge_staff_revoked_gone") if subject.nil? && notification.kind == "judge_staff_revoked"
+
     event = subject.is_a?(Event) ? subject : subject.try(:event)
     text = t("notifications.kinds.#{notification.kind}", default: notification.kind.humanize,
                                                          **notification_words(notification.subject, event))
@@ -68,7 +72,7 @@ module NotificationsHelper
   # Judge call → the staff's Judge Center; contested result or published round → the player's table; mention → the
   # feed; team request, invitation or acceptance → the account's Team card; registration or waiting list → the event
   # page.
-  def notification_path_for(notification, event) # rubocop:disable Metrics/CyclomaticComplexity -- one line per kind
+  def notification_path_for(notification, event) # rubocop:disable Metrics/CyclomaticComplexity, Metrics/AbcSize, Metrics/MethodLength -- one line per kind
     locale = params[:locale]
     case notification.kind
     when "mentioned" then mention_path(locale)
@@ -76,9 +80,20 @@ module NotificationsHelper
     when /\Aleague_/ then league_notification_path(notification.kind, event, locale)
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
     when "judge_call" then event && judge_call_path_for(event, locale)
+    when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
+      judge_badge_notification_path(notification.kind, event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)
     when *EVENT_PAGE_KINDS then event && event_page_path(event, locale)
     end
+  end
+
+  # Judge badge notices → the account's Judge card; a revoked judge on an organizer's staff → that event's Staff tab.
+  def judge_badge_notification_path(kind, event, locale)
+    return account_path(locale: locale, anchor: "judge") unless kind == "judge_staff_revoked"
+    return nil if event.nil?
+    return organizer_league_path(event, tab: "staff", locale: locale) if event.is_a?(League)
+
+    organizer_tournament_staff_index_path(event, locale: locale)
   end
 
   # A tournament's public page, or the league's page.

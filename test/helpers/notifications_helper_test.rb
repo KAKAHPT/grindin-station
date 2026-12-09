@@ -12,6 +12,12 @@ class NotificationsHelperTest < ActionView::TestCase
     end
   end
 
+  test "a removed judge's staff notice still reads whole after the staff row is gone" do
+    notice = Notification.create!(user: users(:organizer_user), kind: "judge_staff_revoked", subject: nil)
+
+    assert_equal I18n.t("notifications.judge_staff_revoked_gone"), notification_line(notice)
+  end
+
   test "the symbol names its group" do
     html = notification_icon(Notification.new(kind: "round_published"))
     assert_includes html, 'data-notification-icon="round"'

@@ -17,6 +17,12 @@ module Organizer
       redirect_to staff_path, **add_staff(user)
     end
 
+    # The head judge mark (judge profile, 2026-12-09): on=1 marks this judge, on=0 removes the mark.
+    def head_judge
+      staff = load_tournament.event_staff.find(params.expect(:id))
+      redirect_to staff_path, **mark_head_judge(staff, load_tournament, params[:on] == "1")
+    end
+
     def destroy
       staff = load_tournament.event_staff.find(params.expect(:id))
       audit_staff(:staff_removed, staff) if staff.destroy
