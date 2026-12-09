@@ -168,6 +168,8 @@ module Organizer
       assert_equal "2 players added to the bracket.", flash[:notice]
       assert_equal([false, false, true], waiting.map { |entry| entry.reload.waitlisted? })
       assert_equal 1, waiting.last.waitlist_position, "the one left moves to the front of the line"
+      notified = waiting.map { |entry| entry.player.user.notifications.where(kind: "waitlist_promoted").count }
+      assert_equal [1, 1, 0], notified, "each player added hears it once; the one still waiting does not"
     end
 
     test "adding the first N asks for more than are waiting: everyone waiting is added" do
@@ -179,6 +181,20 @@ module Organizer
 
       assert_equal "2 players added to the bracket.", flash[:notice]
       assert(waiting.none? { |entry| entry.reload.waitlisted? })
+    end
+
+    test "adding the first N skips a waiting player who dropped: the next in line goes in" do
+      waiting = @tournament.event_participants.order(:id).last(3)
+      waiting.each.with_index(1) { |entry, position| entry.update!(waitlisted: true, waitlist_position: position) }
+      waiting.second.update!(dropped: true, drop_reason: "drop")
+      sign_in_as("organizer")
+
+      patch promote_next_organizer_tournament_event_participants_path(@tournament), params: { count: 2 }
+
+      assert_equal "2 players added to the bracket.", flash[:notice]
+      assert_not waiting.first.reload.waitlisted?
+      assert_not waiting.last.reload.waitlisted?
+      assert waiting.second.reload.dropped?, "a dropped player never comes back through the waiting list"
     end
 
     test "adding the first N is refused to scorekeepers and once the swiss started" do
