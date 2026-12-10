@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 # Owner, 2026-12-09, on a phone: a submitted deck filled the /my-events ticket (preview, Open on Moxfield, Save) and it
 # was hard to tell one event from the next. With a decklist, the phone shows one line "Decklist submitted" with a +
-# that opens the box; without one the box stays open to submit it; computers keep the box open.
+# that opens the box; without one the box stays open to submit it. Computers fold the same way since 2026-12-10.
 class MyEventsDeckFoldTest < ApplicationSystemTestCase
   setup do
     @previous_agent = ENV.fetch("MOXFIELD_USER_AGENT", nil)
@@ -62,14 +62,20 @@ class MyEventsDeckFoldTest < ApplicationSystemTestCase
     end
   end
 
-  test "on a computer a submitted deck keeps the box open" do
+  # Owner, 2026-12-10: on a computer too the open box (deck, commanders) took too much room.
+  test "on a computer a submitted deck folds into one line with a + too" do
     submit_deck
     sign_in_as(@user)
     visit my_events_path(view: "grid")
 
     within @ticket do
-      assert_no_selector "[data-my-deck-summary]", visible: :visible
+      assert_selector "[data-my-deck-summary]", text: "Decklist submitted"
+      assert_no_selector "[data-my-decklist-form]", visible: :visible
+      find("[data-my-deck-summary]").click
       assert_selector "[data-my-decklist-form]", visible: :visible
+      assert_no_selector "[data-my-decklist]", visible: :visible
+      find("[data-my-deck-summary]").click
+      assert_no_selector "[data-my-decklist-form]", visible: :visible
     end
   end
 

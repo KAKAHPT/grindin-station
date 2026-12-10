@@ -19,6 +19,8 @@ module Play
         get play_event_path(@tournament.slug)
         assert_response :success
         assert_select "[data-you] form[data-check-in] button", text: "Check in"
+        # In the chips' row, at its right end (owner, 2026-12-10).
+        assert_select "[data-you] [data-you-chips] form[data-check-in].ml-auto"
 
         patch check_in_tournament_event_participants_path(@tournament)
 

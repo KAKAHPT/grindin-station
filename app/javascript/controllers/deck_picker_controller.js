@@ -68,7 +68,14 @@ export default class extends Controller {
       this.showError(response?.status === 429 ? this.tooManyValue : (data?.error || this.failedValue))
       return
     }
-    this.frameTarget.reload()
+    this.reloadPreview()
+  }
+
+  // The registered deck comes drawn with the page, so its frame may have no src yet: give it the picked deck's.
+  reloadPreview() {
+    const id = this.selectTarget.value
+    if (this.frameTarget.src || !id) this.frameTarget.reload()
+    else this.frameTarget.src = this.previewUrlValue.replace("ID", id)
   }
 
   // After each preview: name the option, keep reloading while importing, let the form go only when it may.
@@ -78,7 +85,7 @@ export default class extends Controller {
     const state = preview?.dataset.deckPreview
     const option = this.selectTarget.selectedOptions[0]
     if (preview?.dataset.deckLabel && option?.value) option.text = preview.dataset.deckLabel
-    if (state === "importing") this.timer = setTimeout(() => this.frameTarget.reload(), 3000)
+    if (state === "importing") this.timer = setTimeout(() => this.reloadPreview(), 3000)
     const waiting = Boolean(this.selectTarget.value) && state !== "ready"
     this.element.closest("form")?.querySelectorAll("button[type=submit], input[type=submit]").forEach((button) => {
       button.disabled = waiting
