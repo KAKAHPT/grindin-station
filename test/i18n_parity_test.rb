@@ -12,6 +12,15 @@ class I18nParityTest < ActiveSupport::TestCase
     assert_equal LOCALES, I18n.available_locales
   end
 
+  # YAML reads a bare on/off/yes/no/true/false key as a boolean, and I18n never finds it: t("decks.off") said
+  # "Translation missing" (found 2026-12-09). Quote such keys or pick another name.
+  test "every key in the locale files is a string" do
+    Rails.root.glob("config/locales/*.yml").each do |file|
+      odd = non_string_keys(YAML.load_file(file))
+      assert_empty odd, "#{File.basename(file)}: keys read as non-strings"
+    end
+  end
+
   test "the app locale files have identical keys and no empty strings" do
     keys =
       LOCALES.index_with do |locale|
@@ -51,6 +60,16 @@ class I18nParityTest < ActiveSupport::TestCase
     hash.each_with_object({}) do |(key, value), out|
       path = [prefix, key].compact.join(".")
       value.is_a?(Hash) ? out.merge!(leaves(value, path)) : out[path] = value
+    end
+  end
+
+  # Paths of the keys YAML did not read as strings (booleans from bare on/off, numbers).
+  def non_string_keys(node, path = [])
+    return [] unless node.is_a?(Hash)
+
+    node.flat_map do |key, value|
+      here = path + [key]
+      key.is_a?(String) ? non_string_keys(value, here) : [here.join(".")]
     end
   end
 
