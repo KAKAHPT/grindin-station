@@ -27,10 +27,16 @@
       </span>
     </div>
     <p class="deck-err" hidden data-deck-picker-target="error"></p>
+    <% live = participant.deck_id && decks.any? { |deck| deck.id == participant.deck_id } %>
     <turbo-frame id="<%= frame %>" data-deck-picker-target="frame"
-                 <% if participant.deck_id && decks.any? { |deck| deck.id == participant.deck_id } %>src="<%= preview_deck_path(participant.deck_id) %>"<% end %>>
+                 <% if live %>src="<%= preview_deck_path(participant.deck_id) %>"<% end %>>
       <% if participant.deck_snapshot.present? %><%= render "decks/copy", participant: participant %><% end %>
     </turbo-frame>
+    <%# The preview shows My decks' copy, which a Refresh changes; the event keeps its own until Save (owner,
+        2026-12-10), so the version it holds is named under it. %>
+    <% if live && participant.deck_snapshot_at %>
+      <p class="deck-reg" data-deck-registered><%= t("decks.registered_version", date: l(participant.deck_snapshot_at, format: "%-d %b %Y, %H:%M")) %></p>
+    <% end %>
     <% unless compact %>
       <div class="deck-notes" data-deck-note>
         <p><%= t("decks.note.judges") %></p>
