@@ -25,6 +25,8 @@ class MyEventsSaveBottomTest < ApplicationSystemTestCase
     page.driver.browser.manage.window.resize_to(1440, 1000)
     sign_in_as(@user)
     visit my_events_path(view: "grid")
+    # A submitted deck is folded behind its + (2026-12-10): open it to see its Save.
+    find("[data-upcoming-event='#{@with_deck.slug}'] [data-my-deck-summary]").click
 
     gaps =
       [@with_deck, @without].map do |event|
