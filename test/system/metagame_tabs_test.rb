@@ -20,9 +20,9 @@ class MetagameTabsTest < ApplicationSystemTestCase
     page.driver.browser.manage.window.resize_to(1024, 560)
     visit play_metagame_path(@event.slug)
 
-    assert_selector "[data-meta-panel=top]", visible: true
-    assert_no_selector "[data-meta-panel=commanders]", visible: true
-    assert_no_selector "[data-meta-panel=cards]", visible: true
+    assert_selector "[data-meta-panel=top]", visible: :visible
+    assert_no_selector "[data-meta-panel=commanders]", visible: :visible
+    assert_no_selector "[data-meta-panel=cards]", visible: :visible
 
     page.execute_script("window.scrollTo(0, 120)")
     before = page.evaluate_script("window.scrollY")
@@ -31,8 +31,8 @@ class MetagameTabsTest < ApplicationSystemTestCase
     %w[commanders cards top].each do |name|
       find("[data-meta-tabs] a[data-panel=#{name}]").click
       assert_selector "[data-meta-tabs] a.on[data-panel=#{name}][aria-current=true]"
-      assert_selector "[data-meta-panel=#{name}]", visible: true
-      assert_equal 1, all("[data-meta-panel]", visible: true).size
+      assert_selector "[data-meta-panel=#{name}]", visible: :visible
+      assert_equal 1, all("[data-meta-panel]", visible: :visible).size
       assert_equal before, page.evaluate_script("window.scrollY"), "the page stays where it was (#{name})"
       assert_equal "", page.evaluate_script("location.hash"), "no jump to an anchor"
     end
