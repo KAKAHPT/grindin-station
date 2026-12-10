@@ -2474,6 +2474,17 @@ pt:
       events: "Eventos"
       organizers: "Organizadores"
       updated: "Última atualização"
+      games: "Jogos"
+      avg_elo: "Elo médio"
+    me:
+      label: "A tua posição"
+      of: "de %{count}"
+      top: "Top %{percent}%"
+      points: "pontos"
+      since_last: "desde o último evento"
+      new: "Novo"
+      rating: "Elo"
+      last_change: "última mudança"
     columns:
       rank: "#"
       player: "Jogador"
