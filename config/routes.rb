@@ -95,6 +95,8 @@ Rails.application.routes.draw do
     get "pairings", to: "pairings#show"
     get "standings", to: "standings#show"
     get "standings/:participant_id", to: "standings#player", as: :standing_player
+    get "metagame", to: "metagame#show"
+    get "metagame/:participant_id", to: "metagame#deck", as: :metagame_deck
     resources :pods, only: [] do
       get "report/new", to: "reports#new"
       post "report", to: "reports#create"
