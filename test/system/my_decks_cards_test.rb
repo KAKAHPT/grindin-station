@@ -33,6 +33,7 @@ class MyDecksCardsTest < ApplicationSystemTestCase
     assert_operator page.evaluate_script("document.querySelector('#deck_cards').getBoundingClientRect().top"), :>,
                     page.evaluate_script("document.querySelector('[data-deck-grid]').getBoundingClientRect().top")
 
+    wait_for_scroll_to_stop # opening the cards scrolls smoothly to them; a click during the scroll misses the button
     click_button I18n.t("decks.cards_view.list")
     assert_selector "[data-deck-view=list].on [data-deck-row]", count: 2
     find("[data-deck-row][data-name='Underground Sea']").hover
@@ -74,5 +75,16 @@ class MyDecksCardsTest < ApplicationSystemTestCase
   def card_heights
     page.evaluate_script("[...document.querySelectorAll('.deck-card')]" \
                          ".map((c) => Math.round(c.getBoundingClientRect().height))")
+  end
+
+  def wait_for_scroll_to_stop
+    previous = nil
+    20.times do
+      now = page.evaluate_script("window.scrollY")
+      break if now == previous
+
+      previous = now
+      sleep 0.15
+    end
   end
 end
