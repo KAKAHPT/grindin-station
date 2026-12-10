@@ -1,0 +1,106 @@
+<%# The Metagame tab of a finished tournament (owner's option A, Pódio, 2026-12-10): the champion over their
+    commanders' art, the final's other players, the rest of the cut, then the commanders and the most played cards.
+    A player with a public list opens it below the cut in the My decks card views (deck_cards_controller.js). %>
+<% content_for :title, "#{current_event.name} · #{t('play.nav.metagame')}" %>
+<% content_for :description, t("play.metagame.description", event: current_event.name) %>
+<% content_for :wide_main, "1" %>
+<%= render "play/shared/header", section: :metagame %>
+<% meta = @meta %>
+<% champion = meta.champion %>
+<div class="mg" data-controller="deck-cards">
+  <nav class="mg-jump" aria-label="<%= t('play.nav.metagame') %>">
+    <a href="#mg-top"><%= t("play.metagame.top_cut") %></a>
+    <a href="#mg-commanders"><%= t("play.metagame.commanders") %></a>
+    <a href="#mg-cards"><%= t("play.metagame.cards") %></a>
+  </nav>
+
+  <section id="mg-top" class="mg-top" data-meta-top>
+    <% if champion %>
+      <%= metagame_player(champion, "mg-hero", { meta_champion: true }) do %>
+        <%= metagame_art(champion.commander_text, @arts) %>
+        <div class="mg-in">
+          <div class="mg-crown"><%= icon("crown", class: "w-4 h-4") %><%= t("play.metagame.champion") %></div>
+          <h2><%= champion.name %></h2>
+          <p class="mg-cm"><%= champion.commander_text.presence || t("play.metagame.no_commander") %></p>
+          <div class="mg-rec">
+            <div><b><%= metagame_record(champion) %></b><%= t("play.metagame.record") %></div>
+            <div><b><%= metagame_win_rate(champion.number_of_wins, champion.number_of_losses, champion.number_of_draws) %></b><%= t("play.metagame.win") %></div>
+          </div>
+          <% if metagame_deck?(champion) %><span class="mg-deck-btn"><%= icon("cards", class: "w-4 h-4") %><%= t("play.metagame.decklist") %></span><% end %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if meta.finalists.any? %>
+      <div class="mg-fin">
+        <% meta.finalists.each do |entry| %>
+          <%= metagame_player(entry, "mg-card", { meta_player: true }) do %>
+            <%= metagame_art(entry.commander_text, @arts) %>
+            <span class="mg-pos"><%= t("play.metagame.final") %></span>
+            <div class="mg-in">
+              <div class="mg-pl"><%= entry.name %></div>
+              <div class="mg-c"><%= entry.commander_text.presence || t("play.metagame.no_commander") %></div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if meta.rest.any? %>
+      <div class="mg-lbl"><%= t("play.metagame.top", count: meta.top.size) %></div>
+      <div class="mg-grid">
+        <% meta.rest.each do |entry| %>
+          <%= metagame_player(entry, "mg-mini", { meta_player: true }) do %>
+            <span class="mg-th"><%= metagame_art(entry.commander_text, @arts) %></span>
+            <span class="min-w-0">
+              <b><%= entry.name %></b>
+              <span><%= entry.commander_text.presence || t("play.metagame.no_commander") %></span>
+            </span>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+    <p class="mg-note"><%= t("play.metagame.lists_note") %></p>
+  </section>
+
+  <%= turbo_frame_tag "deck_cards", data: { deck_cards_target: "frame" } %>
+
+  <section id="mg-commanders">
+    <div class="mg-sec">
+      <h3><%= t("play.metagame.commanders") %></h3>
+      <% if meta.commanders.any? %><span><%= t("play.metagame.commanders_note", count: meta.commanders.size) %></span><% end %>
+    </div>
+    <% if meta.commanders.empty? %>
+      <p class="mg-none"><%= t("play.metagame.no_commanders") %></p>
+    <% else %>
+      <% lead = meta.commanders.first.share %>
+      <% shown, others = meta.commanders.first(9), meta.commanders.drop(9) %>
+      <div class="mg-cm"><%= render partial: "play/metagame/commander", collection: shown, locals: { lead: lead, arts: @arts } %></div>
+      <% if others.any? %>
+        <details class="mg-more">
+          <summary><%= t("play.metagame.all_commanders", count: meta.commanders.size) %></summary>
+          <div class="mg-cm"><%= render partial: "play/metagame/commander", collection: others, locals: { lead: lead, arts: @arts } %></div>
+        </details>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section id="mg-cards">
+    <div class="mg-sec">
+      <h3><%= t("play.metagame.cards") %></h3>
+      <% if meta.decklists.positive? %><span><%= t("play.metagame.cards_note", count: meta.decklists) %></span><% end %>
+    </div>
+    <% if meta.cards.empty? %>
+      <p class="mg-none"><%= t("play.metagame.no_lists") %></p>
+    <% else %>
+      <div class="mg-cards">
+        <% meta.cards.first(24).each do |card| %>
+          <figure class="mg-k" data-meta-card>
+            <%= image_tag metagame_card_image(card), alt: card.name, title: card.name, loading: "lazy", referrerpolicy: "no-referrer" %>
+            <figcaption><%= metagame_percent(card.share) %></figcaption>
+          </figure>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+</div>

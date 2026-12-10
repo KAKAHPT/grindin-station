@@ -6,10 +6,12 @@
 <% url_locale = params[:locale] %>
 <% players = local_assigns[:players] || event.event_participants.enrolled.count %>
 <% label = section == :standings && event.finished? ? t("play.standings.final_title") : t("play.nav.#{section}") %>
-<% title = section.in?(%i[pairings standings]) ? "#{event.name} · #{label}" : event.name %>
+<% title = section.in?(%i[pairings standings metagame]) ? "#{event.name} · #{label}" : event.name %>
 <% links = { event: play_event_path(event.slug, locale: url_locale),
              pairings: play_pairings_path(event.slug, locale: url_locale),
              standings: play_standings_path(event.slug, locale: url_locale) } %>
+<%# Metagame: a finished tournament only (owner, 2026-12-10). %>
+<% links[:metagame] = play_metagame_path(event.slug, locale: url_locale) if metagame_tab?(event) %>
 <% actions = capture do %>
   <div data-play-header-nav class="hidden sm:flex flex-wrap items-center gap-2">
     <% if current_participant&.enrolled? %>
@@ -24,7 +26,7 @@
                                     line: play_info_line(event, players), actions: actions %>
   <%# The event's pages on a computer: a row of tabs right under the header, the open page underlined (owner,
       2026-12-07: the small switch inside the header was hard to find). Phones keep their menu button (layouts/play). %>
-  <% icons = { event: "house", pairings: "swap", standings: "ranking" } %>
+  <% icons = { event: "house", pairings: "swap", standings: "ranking", metagame: "cards" } %>
   <nav class="event-tabs" data-play-tab-row aria-label="<%= event.name %>">
     <% links.each do |key, path| %>
       <%= link_to path, class: ("on" if key == section), "aria-current": ("page" if key == section) do %>
