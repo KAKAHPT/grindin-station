@@ -6,7 +6,7 @@ module MyTableHelper
   def my_table_link?(participant)
     return false unless participant
 
-    @my_table_link ||= {}
-    @my_table_link.fetch(participant.id) { @my_table_link[participant.id] = participant.my_table_open? }
+    links = (Current.my_table_links ||= {})
+    links.fetch(participant.id) { links[participant.id] = participant.my_table_open? }
   end
 end

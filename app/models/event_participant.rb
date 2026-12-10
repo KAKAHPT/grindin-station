@@ -129,6 +129,12 @@ class EventParticipant < ApplicationRecord
     playing? && !waitlisted?
   end
 
+  # Ids of those entries knocked out (a standing Eliminated), in one query.
+  def self.knocked_out_ids(ids)
+    Result.where(event_participant_id: ids, type: "Eliminated", superseded_by_id: nil)
+      .distinct.pluck(:event_participant_id).to_set
+  end
+
   # Knocked out: an Eliminated result that still stands (missed the cut or lost a cut table).
   def eliminated?
     all_results.exists?(type: "Eliminated", superseded_by_id: nil)
