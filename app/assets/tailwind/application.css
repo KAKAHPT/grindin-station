@@ -7929,6 +7929,19 @@ form[data-filter-bar] [data-filter-count] {
   [data-profile-tools] > .seg,
   [data-profile-tools] > [data-count] { flex-shrink: 0; }
   [data-profile-tools] > select { flex: 0 1 auto; min-width: 0; field-sizing: content; }
+  /* With the Tournaments · Leagues switch (2026-12-10) the filters keep their one line and the switch takes its own,
+     full width, right above the table. A grid, so the season menu still shrinks before the count moves. */
+  [data-profile-tools]:has(> [data-profile-kinds]) {
+    display: grid;
+    grid-template-columns: max-content minmax(0, max-content) 1fr;
+    grid-template-areas: "years season count" "kinds kinds kinds";
+    align-items: center;
+  }
+  [data-profile-tools] > .seg:first-child { grid-area: years; }
+  [data-profile-tools] > select { grid-area: season; }
+  [data-profile-tools] > [data-count] { grid-area: count; justify-self: end; white-space: nowrap; }
+  [data-profile-tools] > [data-profile-kinds] { grid-area: kinds; display: flex; }
+  [data-profile-tools] > [data-profile-kinds] button { flex: 1; }
 }
 
 /* Organizer page from 640 px up (owner, 2026-12-07, option C of three): no glass box round the figures. The banner
