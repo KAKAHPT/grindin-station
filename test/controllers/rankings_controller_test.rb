@@ -239,14 +239,17 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     post session_path, params: { session: { email_address: @ana.email_address, password: "password123" } }
     get rankings_path(tab: "points")
 
+    # Option B (owner, 2026-12-10): the place large, then the name with the move, then "of N · Top X% · points".
     assert_select "[data-rankings-me]" do
-      assert_select "[data-me-name]", text: "Ana Carvalho"
-      assert_select "[data-me-place]", text: /#1/
-      assert_select "[data-me-top]", text: /25\s*%/
-      assert_select "[data-me-points]", text: "26"
+      assert_select ".rk-me-place[data-me-place]", text: "#1"
+      assert_select ".rk-me-line [data-me-name]", text: "Ana Carvalho"
+      assert_select ".rk-me-line [data-me-moved]"
+      assert_select ".rk-me-sub [data-me-top]", text: /Top 25\s*%/
+      assert_select ".rk-me-sub [data-me-points]", text: "26"
     end
     get rankings_path(tab: "elo")
-    assert_select "[data-rankings-me] [data-me-rating]"
+    assert_select "[data-rankings-me] .rk-me-line [data-change]"
+    assert_select "[data-rankings-me] .rk-me-sub [data-me-rating]"
     get rankings_path(tab: "points", country: "ES")
     assert_select "[data-rankings-me]", 0
   end

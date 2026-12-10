@@ -1,28 +1,34 @@
-<%# The signed-in player's own line beside the rankings filters (owner, 2026-12-10): picture, name with the place out of
-    the listed players, the top share, the places moved since the latest event (points tab) and their points, or their
-    rating and its last change (leaderboard). Locals: me (Rankings::Board::Standing). %>
+<%# The signed-in player's own line beside the rankings filters, the owner's option B (2026-12-10): the place large;
+    beside it the small picture, the name and the move (leaderboard: the rating's last change; points: places moved
+    since the latest event), and under them "of N · Top X% · rating or points". Floating, no box.
+    Locals: me (Rankings::Board::Standing). %>
 <% row = me.row %>
+<% name = row.user&.name || row.player.name %>
+<% elo = row.is_a?(Rankings::Board::EloRow) %>
 <div class="rk-me" data-rankings-me aria-label="<%= t("rankings.me.label") %>">
-  <% if row.user&.avatar&.attached? %>
-    <%= image_tag url_for(row.user.avatar.variant(:thumb)), alt: "", width: 40, height: 40, class: "rk-me-pic" %>
-  <% else %>
-    <span class="rk-me-pic" aria-hidden="true"><%= ranking_initials(row.user&.name || row.player.name) %></span>
-  <% end %>
+  <span class="rk-me-place" data-me-place>#<%= me.position %></span>
   <span class="rk-me-who">
-    <span class="rk-me-name" data-me-name><%= row.user&.name || row.player.name %></span>
-    <span class="rk-me-place" data-me-place>#<%= me.position %> <small><%= t("rankings.me.of", count: me.total) %></small></span>
-  </span>
-  <span class="rk-me-stats">
-    <span><b data-me-top><%= t("rankings.me.top", percent: me.top) %></b><small><%= t("rankings.me.top_label") %></small></span>
-    <% if row.is_a?(Rankings::Board::EloRow) %>
-      <span><b data-me-rating><%= row.rating %></b><small><%= t("rankings.me.rating") %></small></span>
-      <span><b><%= ranking_change(row.change) %></b><small><%= t("rankings.me.last_change") %></small></span>
-    <% else %>
-      <span><b data-me-points><%= ranking_points(row.points) %></b><small><%= t("rankings.me.points") %></small></span>
-      <% moved = me.moved %>
-      <span data-me-moved="<%= moved %>">
-        <b class="<%= ranking_move_tone(moved) %>"><%= ranking_move(moved) %></b><small><%= t("rankings.me.since_last") %></small>
-      </span>
-    <% end %>
+    <span class="rk-me-line">
+      <% if row.user&.avatar&.attached? %>
+        <%= image_tag url_for(row.user.avatar.variant(:thumb)), alt: "", width: 22, height: 22, class: "rk-me-pic" %>
+      <% else %>
+        <span class="rk-me-pic" aria-hidden="true"><%= ranking_initials(name) %></span>
+      <% end %>
+      <span class="rk-me-name" data-me-name><%= name %></span>
+      <% if elo %>
+        <span class="rk-me-move" title="<%= t("rankings.me.last_change") %>"><%= ranking_change(row.change) %></span>
+      <% else %>
+        <span class="rk-me-move <%= ranking_move_tone(me.moved) %>" data-me-moved="<%= me.moved %>" title="<%= t("rankings.me.since_last") %>"><%= ranking_move(me.moved) %></span>
+      <% end %>
+    </span>
+    <span class="rk-me-sub">
+      <%= t("rankings.me.of", count: me.total) %> ·
+      <b data-me-top><%= t("rankings.me.top", percent: me.top) %></b> ·
+      <% if elo %>
+        <span><b data-me-rating><%= row.rating %></b> <%= t("rankings.me.rating") %></span>
+      <% else %>
+        <span><b data-me-points><%= ranking_points(row.points) %></b> <%= t("rankings.me.points") %></span>
+      <% end %>
+    </span>
   </span>
 </div>

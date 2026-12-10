@@ -9868,9 +9868,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   letter-spacing: 0.04em;
 }
 
-/* Rankings: the signed-in player's own place at the right end of the filter row (owner, 2026-12-10): picture, name and
-   place, then the top share, points (or rating) and the move since the latest event, floating with no box around
-   them (owner: no box). On a phone it goes under the search as its own line. */
+/* Rankings: the signed-in player's own place at the right end of the filter row, the owner's option B (2026-12-10):
+   the place large, beside it the small picture, the name and the move, under them "of N · Top X% · rating or
+   points"; floating, no box (owner: no box). On a phone it goes under the search as its own line. */
 .rk-search {
   display: flex;
   flex-wrap: wrap;
@@ -9887,10 +9887,28 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   display: flex;
   flex: none;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   margin-right: 4px;
   color: #fff;
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+}
+
+.rk-me-place {
+  font: 800 44px/0.9 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.rk-me-who {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.25;
+}
+
+.rk-me-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .rk-me-pic {
@@ -9898,64 +9916,37 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 22px;
+  height: 22px;
   border: 1px solid #7a838e;
   border-radius: 999px;
   background: rgb(255 255 255 / 0.1);
   object-fit: cover;
   color: #dfe3e8;
-  font: 600 12px var(--font-display);
-}
-
-.rk-me-who {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  line-height: 1.1;
+  font: 600 9px var(--font-display);
 }
 
 .rk-me-name {
-  max-width: 170px;
+  max-width: 190px;
   overflow: hidden;
   font: 600 14px var(--font-display);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.rk-me-place {
-  font: 800 15px var(--font-display);
-}
-
-.rk-me-place small {
-  color: #dfe3e8;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.rk-me-stats {
-  display: flex;
-  gap: 16px;
-  padding-left: 14px;
-  border-left: 1px solid rgb(255 255 255 / 0.18);
-}
-
-.rk-me-stats > span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.15;
-}
-
-.rk-me-stats b {
+.rk-me-move {
   font: 700 14px var(--font-display);
   white-space: nowrap;
 }
 
-.rk-me-stats small {
+.rk-me-sub {
   color: #dfe3e8;
-  font-size: 10px;
+  font-size: 12px;
   white-space: nowrap;
+}
+
+.rk-me-sub b {
+  color: #fff;
 }
 
 .rk-me-up {
@@ -9972,8 +9963,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
     margin: 0 0 12px;
   }
 
-  .rk-me-stats {
-    margin-left: auto;
-    gap: 12px;
+  .rk-me-place {
+    font-size: 36px;
   }
 }
