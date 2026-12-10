@@ -9939,3 +9939,24 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .deck-box .deck-acts > button, .deck-box .deck-acts > a { flex: 1 1 0; min-width: 0; font-size: 11.5px; }
 /* "Registered with the version of …" in the stale-deck orange, so it is noticed (owner, 2026-12-10). */
 .deck-box .deck-reg { color: #ffbd7a; font-weight: 600; }
+
+/* The list of My decks in the deck box opens dark with white letters, right under its field, with no ring around the
+   chosen deck (owner, 2026-12-10). Only where a page may style a select's list (Chrome, Edge, Android); Safari and
+   iPhones keep the system's list. The field stays one line, cut with an ellipsis. */
+@supports (appearance: base-select) {
+  .deck-pick select, .deck-pick select::picker(select) { appearance: base-select; }
+  .deck-pick select { display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+  .deck-pick select selectedcontent { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .deck-pick select::picker-icon { color: #2b3036; margin-left: 6px; }
+  .deck-pick select::picker(select) { background: #2b3036; color: #fff; border: 1px solid #5f6771; border-radius: 10px;
+                                      padding: 4px; margin-top: 4px; box-shadow: 0 18px 40px -16px #000;
+                                      position-area: bottom span-right; position-try-fallbacks: none; }
+  .deck-pick select option { padding: 8px 10px; border-radius: 6px; color: #fff; font-size: 13px; }
+  .deck-pick select option, .deck-pick select option:focus, .deck-pick select option:focus-visible {
+    outline: none; box-shadow: none; border: 0;
+  }
+  .deck-pick select option:hover, .deck-pick select option:focus-visible { background: #464d56; }
+  .deck-pick select option:checked { background: #3a4047; font-weight: 600; }
+  .deck-pick select option::checkmark { color: #86e8a8; }
+  .deck-pick select option[value=""] { color: #c3c9d0; }
+}

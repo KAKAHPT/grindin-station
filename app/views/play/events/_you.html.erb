@@ -3,7 +3,8 @@
 <section data-you class="card card-soft">
   <h2 class="card-title"><%= t("play.events.you") %></h2>
   <div class="p-4 flex flex-col gap-3">
-    <div class="flex flex-wrap items-center gap-2">
+    <%# The chips, and Check in at the row's right end (owner, 2026-12-10: it had a line of its own). %>
+    <div data-you-chips class="flex flex-wrap items-center gap-2">
       <% if participant.waitlisted? %>
         <span data-you-state><%= desk_chip(:info) { t("play.events.you_are_waitlisted", position: participant.waitlist_position) } %></span>
       <% else %>
@@ -15,6 +16,10 @@
       <%# The decklist is saved: say so in green (owner, 2026-12-09). %>
       <% if participant.decklist.present? %>
         <span data-decklist-submitted><%= desk_chip(:ok) { t("play.events.decklist_submitted") } %></span>
+      <% end %>
+      <% if participant.enrolled? && !participant.checked_in? && event.self_check_in_enabled && !event.points_locked? && event.check_in_open? %>
+        <%= button_to t("play.events.check_in"), check_in_tournament_event_participants_path(event, locale: params[:locale]),
+                      method: :patch, form: { class: "ml-auto", data: { check_in: true } }, class: button_classes(:primary, size: :sm) %>
       <% end %>
     </div>
 
@@ -31,14 +36,9 @@
       </div>
     <% end %>
 
-    <%# M16: self check-in once the window before the start opens; until then, when it opens. %>
-    <% if participant.enrolled? && !participant.checked_in? && event.self_check_in_enabled && !event.points_locked? %>
-      <% if event.check_in_open? %>
-        <%= button_to t("play.events.check_in"), check_in_tournament_event_participants_path(event, locale: params[:locale]),
-                      method: :patch, form: { class: "self-start", data: { check_in: true } }, class: button_classes(:primary, size: :sm) %>
-      <% elsif event.check_in_opens_at %>
-        <p data-check-in-opens class="text-[12px] text-muted"><%= t("play.events.check_in_opens_at", time: l(event.check_in_opens_at, format: :short)) %></p>
-      <% end %>
+    <%# M16: self check-in once the window before the start opens (the button sits in the chips' row); until then, when it opens. %>
+    <% if participant.enrolled? && !participant.checked_in? && event.self_check_in_enabled && !event.points_locked? && !event.check_in_open? && event.check_in_opens_at %>
+      <p data-check-in-opens class="text-[12px] text-muted"><%= t("play.events.check_in_opens_at", time: l(event.check_in_opens_at, format: :short)) %></p>
     <% end %>
 
     <%# On a phone the Moxfield deck box folds into one line with a + (owner, 2026-12-10: it took most of the screen),
