@@ -24,6 +24,7 @@ class MyDecksCardsTest < ApplicationSystemTestCase
   test "View cards opens the cards under the decks, which keep their size; Hide cards closes them" do
     sign_in_as users(:player_one)
     visit decks_path
+    open_deck_buttons("#deck_#{decks(:four_c_p).id}")
     heights = card_heights
     within("#deck_#{decks(:four_c_p).id}") { click_link I18n.t("decks.cards_view.view") }
     assert_selector "#deck_cards [data-deck-cards='#{decks(:four_c_p).id}']"
@@ -48,9 +49,11 @@ class MyDecksCardsTest < ApplicationSystemTestCase
   test "another deck switches the panel and keeps the view; Escape closes" do
     sign_in_as users(:player_one)
     visit decks_path
+    other = users(:player_one).decks.find_by!(moxfield_id: "SecondDeck1")
+    open_deck_buttons("#deck_#{decks(:four_c_p).id}")
+    open_deck_buttons("#deck_#{other.id}")
     within("#deck_#{decks(:four_c_p).id}") { click_link I18n.t("decks.cards_view.view") }
     click_button I18n.t("decks.cards_view.grid")
-    other = users(:player_one).decks.find_by!(moxfield_id: "SecondDeck1")
     within("#deck_#{other.id}") { click_link I18n.t("decks.cards_view.view") }
     assert_selector "[data-deck-cards='#{other.id}'] [data-deck-view=grid].on"
     assert_selector ".deck-card.dk-on", count: 1
@@ -64,6 +67,7 @@ class MyDecksCardsTest < ApplicationSystemTestCase
     visit decks_path
     assert_selector "[data-deck=ready]"
     assert_no_selector "[data-deck-cards-open]"
+    open_deck_buttons
     tops = page.evaluate_script("[...document.querySelector('[data-deck=ready]').querySelectorAll('.deck-acts .btn')]" \
                                 ".filter((b) => b.offsetParent).map((b) => Math.round(b.getBoundingClientRect().top))")
     assert_equal 3, tops.size
@@ -71,6 +75,11 @@ class MyDecksCardsTest < ApplicationSystemTestCase
   end
 
   private
+
+  # The deck's buttons fold behind the + on its date line (owner, 2026-12-10).
+  def open_deck_buttons(card = "[data-deck=ready]")
+    first("#{card} [data-deck-fold]").click
+  end
 
   def card_heights
     page.evaluate_script("[...document.querySelectorAll('.deck-card')]" \

@@ -3016,6 +3016,7 @@ en:
     refresh: "Refresh"
     try_again: "Try again"
     open: "Open on Moxfield"
+    actions: "Deck buttons"
     remove: "Remove"
     remove_confirm: "Remove this deck from My decks? Events you registered with it keep their copy."
     updated_today: "Updated today, %{time}"

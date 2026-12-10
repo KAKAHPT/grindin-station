@@ -19,7 +19,13 @@
       <h3><%= deck.name.presence || t("decks.failed_title") %></h3>
       <p class="deck-err" data-deck-failure><%= t("decks.failure.#{deck.failure || 'unavailable'}") %></p>
     <% else %>
-      <h3><%= deck.name %></h3>
+      <%# Owner, 2026-12-10: the buttons fold behind a + beside the name (the + elsewhere); CSS only. %>
+      <% fold = "deck_fold_#{deck.id}" %>
+      <input type="checkbox" id="<%= fold %>" class="deck-fold-check sr-only" aria-label="<%= t("decks.actions") %>">
+      <div class="deck-head">
+        <h3><%= deck.name %></h3>
+        <label for="<%= fold %>" class="deck-fold me-deck-plus" data-deck-fold title="<%= t("decks.actions") %>"></label>
+      </div>
       <p class="deck-cm"><%= safe_join(Array(data["commanders"]), tag.br) %></p>
       <%= mana_symbols(data["color_identity"]) %>
       <p class="deck-upd"><%= deck_updated(deck.imported_at) %><span data-deck-count><%= t("decks.cards", count: data["card_count"].to_i) %></span></p>
