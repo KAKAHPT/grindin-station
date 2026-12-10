@@ -2567,7 +2567,7 @@ en:
         d2_html: "Equal ratings give an expected 0.5 (a coin flip). A 200-point edge gives about 0.76, a 400-point edge about 0.91. After the game, the actual score <code>S</code> is 1 for a win, 0.5 for a draw and 0 for a loss, and the rating moves by"
         d3_html: "with <code>K = 32</code>. The further the result is from what was expected, the bigger the move; a result exactly as expected moves nothing."
         pods: "Pods of four"
-        pods_text: "A Commander pod is scored as six duels, one for every pair of players at the table. The winner scores 1 against each of the other three; those three score 0 against the winner and 0.5 against each other. A drawn table is six draws. Each duel updates both players with the formula above, so a win at a table full of 1700-rated players is worth far more than a win among 1400s. A player who drops or does not show up is skipped for that round. 1v1 events are a single duel per match."
+        pods_text: "A Commander pod is scored as six duels, one for every pair of players at the table. The winner scores 1 against each of the other three; those three score 0 against the winner and 0.5 against each other. A drawn table is six draws. Each duel updates both players with the formula above, so a win at a table full of 1700-rated players is worth far more than a win among 1400s. A player who drops or does not show up is skipped for that round."
         example_lead: "Ana (1500) wins a pod against Bruno (1600), Carla (1500) and Diogo (1400)."
         duel: "Duel"
         expected: "Expected"
@@ -2576,7 +2576,7 @@ en:
         versus: "Ana vs %{name} (%{rating})"
         after: "Ana after the pod"
         example_note: "Bruno, Carla and Diogo each lose their side of the duel with Ana and trade small amounts among themselves for the draws."
-        rules: "Ratings are kept per game format (cEDH pods, Legacy, Modern, …): a Legacy result never moves a pod rating, and the Leaderboard always shows one format, cEDH pods unless you pick another. New players start at 1500 and are marked provisional until 10 rated games; only finished events count, and top cut rounds are not rated. A season rating counts that season's events and \"All time\" every event; the other filters only choose who is listed, they never change a rating. Ratings are recomputed from scratch whenever a result is corrected, so a fix in a past event is always reflected."
+        rules: "New players start at 1500 and are marked provisional until 10 rated games; only finished events count, and top cut rounds are not rated. A season rating counts that season's events and \"All time\" every event; the other filters only choose who is listed, they never change a rating. Ratings are recomputed from scratch whenever a result is corrected, so a fix in a past event is always reflected."
       teams:
         note_html: "<b class=\"font-semibold text-ink\">Teams.</b> A team is the group of friends a player names on their account, not a tournament entry. Team points come from what its players do: ranking points, top cuts and wins, counting the team's five best players."
         open: "How are team points calculated?"
