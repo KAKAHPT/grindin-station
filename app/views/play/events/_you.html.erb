@@ -18,8 +18,13 @@
         <span data-decklist-submitted><%= desk_chip(:ok) { t("play.events.decklist_submitted") } %></span>
       <% end %>
       <% if participant.enrolled? && !participant.checked_in? && event.self_check_in_enabled && !event.points_locked? && event.check_in_open? %>
-        <%= button_to t("play.events.check_in"), check_in_tournament_event_participants_path(event, locale: params[:locale]),
-                      method: :patch, form: { class: "ml-auto", data: { check_in: true } }, class: button_classes(:primary, size: :sm) %>
+        <%# A required decklist is asked for before check-in, no longer at registration (owner, 2026-12-10). %>
+        <% if participant.check_in_needs_deck? %>
+          <span data-check-in-needs-deck class="ml-auto text-[12px] font-semibold text-warn"><%= t("play.events.check_in_needs_deck") %></span>
+        <% else %>
+          <%= button_to t("play.events.check_in"), check_in_tournament_event_participants_path(event, locale: params[:locale]),
+                        method: :patch, form: { class: "ml-auto", data: { check_in: true } }, class: button_classes(:primary, size: :sm) %>
+        <% end %>
       <% end %>
     </div>
 
@@ -44,6 +49,8 @@
     <%# On a phone the Moxfield deck box folds into one line with a + (owner, 2026-12-10: it took most of the screen),
         as the /my-events tickets (shared/_ticket_deck, .me-deck-*); computers keep it open. CSS only (the checkbox).
         Without the import the deck part is one small field and stays as it is. %>
+    <%# Only once in the event: nothing about decks while on the waiting list (owner, 2026-12-10). %>
+    <% if participant.enrolled? %>
     <% fold = "you_deck_fold_#{participant.id}" if Moxfield.enabled? %>
     <div class="flex flex-col gap-2.5">
       <% if fold %>
@@ -98,6 +105,7 @@
         <% end %>
       </div>
     </div>
+    <% end %>
 
     <%# Drop (before the swiss): a red button that asks first, in a dialog; the Drop inside it leaves the event. %>
     <% unless event.points_locked? %>

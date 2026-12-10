@@ -32,11 +32,13 @@ class PhoneFieldFocusTest < ApplicationSystemTestCase
                                     state: :registration_open)
     user = users(:player_one)
     user.update!(password: "password123")
+    Registrations::Enroll.call(event: event, player: user.player)
     use_phone_viewport(width: 390, height: 844)
     sign_in_as(user)
     visit play_event_path(event.slug)
 
-    field = "[data-registration] [data-commander-field='0']"
+    # The commander field is on the You card, once registered (owner, 2026-12-10).
+    field = "[data-you] [data-commander-field='0']"
     find(field).click
     find(field).send_keys("Tym")
     look = page.evaluate_script(<<~JS)

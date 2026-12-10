@@ -84,20 +84,26 @@ class DeckChoiceRegistrationTest < ActionDispatch::IntegrationTest # rubocop:dis
     sign_in
     get play_event_path(@event.slug)
     assert_select "[data-registration] select[name='event_participant[deck_id]']", count: 0
-    assert_select "[data-registration] input[name='event_participant[decklist]']"
     register(decklist: "https://moxfield.com/decks/Whatever9")
     assert_equal "https://moxfield.com/decks/Whatever9", entry.decklist
+    # The link field is on the You card, once registered (owner, 2026-12-10).
+    get play_event_path(@event.slug)
+    assert_select "[data-you] input[name='event_participant[decklist]']"
   end
 
-  test "the registration box offers My decks, the notes and the confirm sentence" do
+  # The deck box is on the You card once registered, never in the registration box (owner, 2026-12-10).
+  test "the You card offers My decks, the notes and the confirm sentence" do
     sign_in
     get play_event_path(@event.slug)
-    assert_select "[data-registration] select[name='event_participant[deck_id]'] option[value=?]", @deck.id
-    assert_select "[data-registration] [data-deck-note]", text: /#{Regexp.escape(I18n.t('decks.note.judges'))}/
-    assert_select "[data-registration] [data-deck-confirm]", text: I18n.t("decks.confirm")
+    assert_select "[data-registration] select[name='event_participant[deck_id]']", count: 0
+    register({})
+    get play_event_path(@event.slug)
+    assert_select "[data-you] select[name='event_participant[deck_id]'] option[value=?]", @deck.id
+    assert_select "[data-you] [data-deck-note]", text: /#{Regexp.escape(I18n.t('decks.note.judges'))}/
+    assert_select "[data-you] [data-deck-confirm]", text: I18n.t("decks.confirm")
     @user.update!(share_decklists: false)
     get play_event_path(@event.slug)
-    assert_select "[data-registration] [data-deck-note]", text: /#{Regexp.escape(I18n.t('decks.note.private'))}/
+    assert_select "[data-you] [data-deck-note]", text: /#{Regexp.escape(I18n.t('decks.note.private'))}/
   end
 
   test "a registered player changes the deck and the copy follows" do

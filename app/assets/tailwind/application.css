@@ -9720,7 +9720,11 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .deck-fold-check:not(:checked) ~ .deck-acts { display: none; }
 .deck-fold-check:checked ~ .deck-head .deck-fold::after { transform: rotate(0deg); }
 .deck-fold-check:focus-visible ~ .deck-head .deck-fold { outline: 2px solid #fff; outline-offset: 2px; }
-.dk-panel { background: #30353b; border-radius: 16px; overflow: hidden; min-width: 0;
+/* The large preview and the commanders follow the page down a long deck (Grid; owner, 2026-12-10). A sticky box
+   sticks to its nearest box that may scroll: the panel clips instead of hiding, and the layout's two boxes clip
+   while the cards are open, as for .co-jump and .lg-tabs. */
+.overflow-hidden:has(.dk-panel), .overflow-y-auto:has(.dk-panel) { overflow: clip; }
+.dk-panel { background: #30353b; border-radius: 16px; overflow: clip; min-width: 0;
             box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 20px 40px -28px #000; }
 .dk-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
            padding: 14px 18px; background: #262b31; }
