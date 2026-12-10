@@ -10,7 +10,7 @@ class RankingsTest < ApplicationSystemTestCase
 
   test "the tabs switch the table" do
     build_rankings_world
-    visit rankings_path
+    visit rankings_path(tab: "points")
     assert_selector "tr[data-player]", count: 4
 
     click_link "Leaderboard"
@@ -26,13 +26,15 @@ class RankingsTest < ApplicationSystemTestCase
 
   test "a select narrows the table, a chip removes one filter and Clear all the rest" do
     build_rankings_world
-    visit rankings_path
+    visit rankings_path(tab: "points")
     assert_selector "tr[data-player]", count: 4
 
+    find("[data-filter-fold-toggle]").click # the filters sit in a drawer, as on /events (2026-12-10)
     find("select[name=country]").select("Portugal")
     assert_current_path(/country=PT/)
     assert_selector "tr[data-player]", count: 2
     assert_selector "[data-chip]", text: /Country\s+Portugal/
+    find("[data-filter-fold-close]").click # the drawer stays open after a filter; close it to reach the chips
 
     find_field(name: "q").send_keys("carv", :enter)
     assert_current_path(/q=carv/)

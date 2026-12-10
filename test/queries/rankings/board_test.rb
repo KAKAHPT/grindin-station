@@ -164,7 +164,7 @@ module Rankings
       board = Board.new({ play: "legacy" }, tab: "elo")
 
       assert_equal board.elo.size, board.summary[:players]
-      assert_equal({ players: 2, events: 1, organizers: 1 }, board.summary.except(:updated_at))
+      assert_equal({ players: 2, events: 1, organizers: 1 }, board.summary.slice(:players, :events, :organizers))
     end
 
     test "teams: the five best contributions count" do
@@ -195,10 +195,54 @@ module Rankings
     test "summary counts the matching players, events and organizers" do
       summary = Board.new({}).summary
 
-      assert_equal({ players: 4, events: 3, organizers: 2 }, summary.except(:updated_at))
+      assert_equal({ players: 4, events: 3, organizers: 2 }, summary.slice(:players, :events, :organizers))
       assert_in_delta Rankings.last_rebuilt_at, summary[:updated_at], 0.001
       assert_equal({ players: 2, events: 1, organizers: 1 },
-                   Board.new({ organizer: "lisboa-cedh" }).summary.except(:updated_at))
+                   Board.new({ organizer: "lisboa-cedh" }).summary.slice(:players, :events, :organizers))
+    end
+
+    # Owner, 2026-12-10: the strip also shows the games played and the listed players' average rating.
+    test "summary counts the games (tables of the counted rounds) and averages the listed players' ratings" do
+      assert_equal 3, Board.new({}).summary[:games]
+      assert_equal 2, Board.new({ play: "multiplayer" }).summary[:games]
+      assert_equal 1, Board.new({ organizer: "lisboa-cedh" }).summary[:games]
+
+      # Every pod is zero-sum and everyone starts at 1500, so the four average 1500; Portugal is Ana and Bruno only.
+      assert_equal 1500, Board.new({}).summary[:avg_elo]
+      portugal = EloRating.where(season: @this_year, play: "multiplayer", player: [@ana.player, @bruno.player])
+      assert_equal portugal.average(:rating).round, Board.new({ country: "PT" }).summary[:avg_elo]
+    end
+
+    test "standing: the viewer's place, out of how many, and the top share" do
+      board = Board.new({})
+      mine = board.standing(@ana.player, board.points)
+
+      assert_equal [1, 4, 25], [mine.position, mine.total, mine.top]
+      assert_equal @ana.player, mine.row.player
+      assert_nil board.standing(new_user("Nobody").player, board.points)
+    end
+
+    test "standing: places moved since the latest event of the selection" do
+      rankings_event([@ana, @bruno, @carla, @diogo], winner: @diogo, organizer: @standard, year: @this_year)
+      Rankings::Rebuild.call
+      board = Board.new({ play: "multiplayer" })
+      rows = board.points
+
+      # Before Diogo's win the three on 0 points stood by name (Bruno 2nd, Carla 3rd, Diogo 4th); now Diogo is 2nd.
+      assert_equal 2, board.standing(@diogo.player, rows).moved
+      assert_equal(-1, board.standing(@bruno.player, rows).moved)
+      assert_equal 0, board.standing(@ana.player, rows).moved
+    end
+
+    test "standing: no move for a player whose first event is the latest, nor on the leaderboard" do
+      newcomer = new_user("Eva Nova")
+      rankings_event([@ana, @bruno, @carla, newcomer], winner: newcomer, organizer: @standard, year: @this_year)
+      Rankings::Rebuild.call
+      board = Board.new({ play: "multiplayer" })
+
+      assert_nil board.standing(newcomer.player, board.points).moved
+      elo = Board.new({}, tab: "elo")
+      assert_nil elo.standing(@ana.player, elo.elo).moved
     end
   end
 end

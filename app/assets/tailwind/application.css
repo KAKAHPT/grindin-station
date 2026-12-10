@@ -9826,6 +9826,148 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 /* On a /my-events Saved row the bookmark keeps its own size; the row's buttons fill the line on a phone. */
 .me-acts > .save-at-row { flex: 0 0 auto; width: auto; align-self: center; }
 
+/* Rankings summary strip (owner, 2026-12-10): a slim line (then taller with smaller letters, owner), each small figure beside its label, the date on one line. */
+@media (min-width: 640px) {
+  .rk-strip {
+    display: flex;
+  }
+
+  .rk-strip > div {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .rk-strip > div:nth-child(odd) {
+    border-right: 1px solid var(--color-line-strong);
+  }
+
+  .rk-strip > div:nth-child(even) {
+    border-right: 0;
+  }
+}
+
+.rk-strip > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  padding: 13px 15px;
+  white-space: nowrap;
+}
+
+.rk-strip b {
+  display: inline;
+  font-size: 14px;
+}
+
+.rk-strip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+
+/* Rankings: the signed-in player's own place at the right end of the filter row, the owner's option B (2026-12-10):
+   the place large, beside it the small picture, the name and the move, under them "of N · Top X% · rating or
+   points"; floating, no box (owner: no box). On a phone it goes under the search as its own line. */
+.rk-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+}
+
+.rk-search > form {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.rk-me {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  margin-right: 4px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+}
+
+.rk-me-place {
+  font: 800 44px/0.9 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.rk-me-who {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.25;
+}
+
+.rk-me-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rk-me-pic {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #7a838e;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  object-fit: cover;
+  color: #dfe3e8;
+  font: 600 9px var(--font-display);
+}
+
+.rk-me-name {
+  max-width: 190px;
+  overflow: hidden;
+  font: 600 14px var(--font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rk-me-move {
+  font: 700 14px var(--font-display);
+  white-space: nowrap;
+}
+
+.rk-me-sub {
+  color: #dfe3e8;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.rk-me-sub b {
+  color: #fff;
+}
+
+.rk-me-up {
+  color: #6ee7a0;
+}
+
+.rk-me-down {
+  color: #f59a9a;
+}
+
+@media (max-width: 639.98px) {
+  .rk-me {
+    width: 100%;
+    margin: 0 0 12px;
+  }
+
+  .rk-me-place {
+    font-size: 36px;
+  }
+}
+
 /* Ticket foot, owner's option E3 (2026-12-10): the registered count, save and the buttons sit on a grey that eases
    downwards under a light paper grain, with no line on top; the buttons keep their own look. The plain colour under
    the image keeps the foot's lighter grey for anything that reads it. A ticket with less text than its neighbours in
