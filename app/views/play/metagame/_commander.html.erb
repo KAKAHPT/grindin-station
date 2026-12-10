@@ -1,0 +1,14 @@
+<%# One commander of the Metagame tab: art, players and share (bar against the most played), win rate, cut rate.
+    Locals: commander (Metagame::Commander), lead (the most played share), arts. %>
+<article class="mg-cmc" data-meta-commander>
+  <div class="mg-cmc-top"><%= metagame_art(commander.name, arts) %></div>
+  <div class="mg-cmc-bd">
+    <h4><%= commander.name %></h4>
+    <div class="mg-bar"><%= tag.i(style: "width: #{(commander.share / lead * 100).round}%") %></div>
+    <div class="mg-stats">
+      <span><b><%= commander.players %></b> <%= t("play.metagame.players") %> · <%= metagame_percent(commander.share) %></span>
+      <span><%= t("play.metagame.win") %> <b><%= metagame_win_rate(commander.wins, commander.losses, commander.draws) %></b></span>
+      <span><%= t("play.metagame.top_cut") %> <b><%= metagame_percent(commander.cut.fdiv(commander.players)) %></b></span>
+    </div>
+  </div>
+</article>
