@@ -111,10 +111,12 @@ class TournamentLifecycleTest < ApplicationSystemTestCase
     visit tournament_path(tournament)
     assert_current_path play_event_path(tournament.slug)
 
-    fill_in "Your decklist", with: "https://moxfield.com/decks/test"
+    # No deck on the sign-up: it is given on the You card once registered (owner, 2026-12-10).
+    assert_no_field "Your decklist"
     find_field(name: "event_participant[accepted_terms]").set(true)
     click_button "Register"
     assert_button "Drop"
+    assert_selector "[data-you] input[name='event_participant[decklist]']"
     assert_no_selector "[data-flash]" # told in the notifications (bell) instead
     assert_equal ["registered"], player_user.notifications.pluck(:kind)
 
