@@ -16,6 +16,11 @@ class MetagameTabsTest < ApplicationSystemTestCase
     @event.update_columns(state: Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
   end
 
+  # The short window is this test's own: the browser is shared, and a later test's dialog would not fit in it.
+  teardown do
+    page.driver.browser.manage.window.resize_to(1280, 960)
+  end
+
   test "each tab shows its own panel and the page does not move" do
     page.driver.browser.manage.window.resize_to(1024, 560)
     visit play_metagame_path(@event.slug)
