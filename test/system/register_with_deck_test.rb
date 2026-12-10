@@ -42,6 +42,23 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
     assert_equal "4CP", entry.deck_snapshot["name"]
   end
 
+  # Owner, 2026-12-10: "re-import" misled; a Refresh only changes My decks, the event keeps its copy until Save. The
+  # box says so and names the version the event holds under the deck.
+  test "a registered player reads Refresh then Save, and which version the event holds" do
+    entry = Registrations::Enroll.call(event: @event, player: @user.player)
+    entry = @event.event_participants.find_by!(player: @user.player) unless entry.is_a?(EventParticipant)
+    entry.freeze_deck(@deck)
+    entry.update!(deck_snapshot_at: Time.zone.local(2026, 12, 10, 8, 21))
+    sign_in_as @user
+    visit play_event_path(@event.slug)
+    within "[data-you]" do
+      assert_selector "[data-deck-confirm]", text: I18n.t("decks.confirm")
+      assert_includes I18n.t("decks.confirm"), "Refresh"
+      assert_selector "[data-deck-preview=ready]"
+      assert_selector "[data-deck-registered]", text: I18n.t("decks.registered_version", date: "10 Dec 2026, 08:21")
+    end
+  end
+
   # Owner, 2026-12-09, in Chrome: "Paste a Moxfield link" was light grey on the white field and could not be read.
   test "the paste field's hint is a dark grey on its white field" do
     sign_in_as @user

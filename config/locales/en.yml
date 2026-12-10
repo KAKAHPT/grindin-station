@@ -3059,8 +3059,9 @@ en:
     importing_label: "Importing… %{link}"
     last_updated: "Last updated from Moxfield: %{date}"
     registered_on: "As registered on %{date}"
+    registered_version: "Registered with the version of %{date}"
     current_version: "Current version on Moxfield"
-    confirm: "Confirm that this is the deck you want to play. After submitting you will have to re-import the deck in order to make changes."
+    confirm: "Confirm that this is the deck you want to play. Changed it on Moxfield? Press Refresh, then Save."
     picker:
       label: "Your deck"
       choose: "Choose one of My decks"

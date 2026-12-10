@@ -3059,8 +3059,9 @@ es:
     importing_label: "Importando… %{link}"
     last_updated: "Última actualización de Moxfield: %{date}"
     registered_on: "Tal como se inscribió el %{date}"
+    registered_version: "Inscrito con la versión del %{date}"
     current_version: "Versión actual en Moxfield"
-    confirm: "Confirma que este es el mazo que quieres jugar. Después de enviarlo tendrás que volver a importar el mazo para hacer cambios."
+    confirm: "Confirma que este es el mazo que vas a jugar. ¿Lo cambiaste en Moxfield? Pulsa Refresh y después Save."
     picker:
       label: "Tu mazo"
       choose: "Elige uno de Mis mazos"
