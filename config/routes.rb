@@ -18,11 +18,11 @@ Rails.application.routes.draw do
   # Content security policy violation reports (see config/initializers/content_security_policy.rb).
   post "csp-reports", to: "csp_reports#create", as: :csp_reports
 
-  resource :session
+  resource :session, only: %i[new create destroy]
   post "locale", to: "locales#update", as: :locale
   get "/auth/:provider/callback", to: "omniauth_callbacks#create", as: :omniauth_callback
   get "/auth/failure", to: "omniauth_callbacks#failure", as: :omniauth_failure
-  resources :passwords, param: :token
+  resources :passwords, param: :token, only: %i[new create edit update]
   resources :registrations, only: %i[new create]
   resources :confirmations, only: %i[new create show], param: :token
   resource :account, only: %i[show update destroy]
@@ -60,9 +60,8 @@ Rails.application.routes.draw do
   resources :tournaments, only: %i[index show] do
     resources :rounds, only: :show
 
-    resources :event_participants do
+    resources :event_participants, except: :show do
       collection do
-        get "me"
         patch "check_in"
         patch "accept_invite"
         patch "decline_invite"
@@ -84,11 +83,7 @@ Rails.application.routes.draw do
       end
       resource :registration, only: %i[create update destroy], controller: "league_registrations"
 
-      resources :event_participants do
-        collection do
-          get "me"
-        end
-      end
+      resources :event_participants, except: :show
     end
   end
 
@@ -192,7 +187,7 @@ Rails.application.routes.draw do
     root "dashboard#show"
     resource :about, only: %i[edit update], controller: "about", constraints: Features.constraint(:organizers)
 
-    resources :tournaments do
+    resources :tournaments, except: :destroy do
       get :preview, on: :collection, to: "previews#new"
       member do
         get :preview, to: "previews#show"
@@ -219,7 +214,7 @@ Rails.application.routes.draw do
         end
       end
       resources :infractions, only: %i[new create]
-      resources :event_participants do
+      resources :event_participants, except: %i[show edit] do
         member do
           %i[check_in undo_check_in mark_paid mark_unpaid drop promote invite fix_table].each { |action| patch action }
         end
@@ -228,7 +223,7 @@ Rails.application.routes.draw do
         patch :promote_next, on: :collection
         resources :infractions, only: %i[index destroy]
       end
-      resources :rounds do
+      resources :rounds, except: %i[new create edit] do
         member do
           get :print
           get :slips
@@ -236,9 +231,9 @@ Rails.application.routes.draw do
         resources :seatings, only: [] do
           patch :swap, on: :collection
         end
-        resources :pods do
+        resources :pods, only: [] do
           patch :extra_time, on: :member
-          resources :results do
+          resources :results, only: %i[new create] do
             post :timeout, on: :collection
           end
           resources :infractions, only: %i[new create]
@@ -247,7 +242,7 @@ Rails.application.routes.draw do
     end
 
     constraints(Features.constraint(:leagues)) do
-      resources :leagues do
+      resources :leagues, except: :destroy do
         get :preview, on: :collection, to: "previews#league"
         member do
           patch :transition
@@ -277,10 +272,10 @@ Rails.application.routes.draw do
           end
         end
         resources :infractions, only: %i[new create]
-        resources :event_participants do
+        resources :event_participants, except: %i[show edit] do
           resources :infractions, only: %i[index destroy]
         end
-        resources :rounds do
+        resources :rounds, except: %i[new create edit] do
           member do
             get :print
             get :slips
@@ -288,9 +283,9 @@ Rails.application.routes.draw do
           resources :seatings, only: [] do
             patch :swap, on: :collection
           end
-          resources :pods do
+          resources :pods, only: [] do
             patch :extra_time, on: :member
-            resources :results
+            resources :results, only: %i[new create]
             resources :infractions, only: %i[new create]
           end
         end
@@ -299,7 +294,7 @@ Rails.application.routes.draw do
     end
 
     constraints(Features.constraint(:circuits)) do
-      resources :circuits do
+      resources :circuits, except: :destroy do
         patch :points, on: :member
         patch :split, on: :member
         patch :remove_event, on: :member

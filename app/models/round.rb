@@ -13,7 +13,6 @@ class Round < ApplicationRecord
   scope :finished, -> { where.not(finished_at: nil) }
   scope :swiss_rounds, -> { where(type: "SwissRound") }
   scope :play_rounds, -> { where(is_play_round: true) }
-  scope :finals_rounds, -> { where(is_finals_round: true) }
 
   after_create :create_pods
   after_update :round_finished

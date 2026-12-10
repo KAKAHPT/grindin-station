@@ -2,16 +2,6 @@
 
 # The public event pages (/t/:slug, /pairings, /standings, /me): state chip and the event header card.
 module EventsHelper
-  EVENT_STATE_TONES = {
-    draft: :warn, registration_open: :plain, registration_closed: :warn, swiss: :info,
-    single_elimination: :info, finished: :info, canceled: :bad, play: :info, finals: :info
-  }.with_indifferent_access.freeze
-
-  # "Registration open", "Swiss round 3", "Top 16", ...; round_number is the latest published round.
-  def event_state_chip(event, round_number)
-    desk_chip(EVENT_STATE_TONES.fetch(event.state)) { event_state_label(event, round_number) }
-  end
-
   # The cut round being played ("Top 16", "Finals"); "Top <cut size>" before its first round exists.
   def cut_state_label(event, round_number)
     name = event.single_elimination_round_name(round_number) if round_number.to_i > event.number_of_swiss_rounds
