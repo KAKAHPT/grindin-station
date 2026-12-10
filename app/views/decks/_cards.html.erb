@@ -1,5 +1,5 @@
 <%# My decks' card views (computers, 2026-12-09): the deck's stored cards in four views, a summary and a large
-    preview of the card under the mouse (deck_cards_controller.js). Never calls Moxfield. Local: deck. %>
+    preview of the card under the mouse (deck_cards_controller.js). Never calls Moxfield. Local: deck; owner: false hides the Refresh note (another player's list, Metagame). %>
 <% data = deck.data || {} %>
 <% cards = deck_cards_sorted(data["cards"]) %>
 <% groups = deck_groups(cards) %>
@@ -30,7 +30,7 @@
     <% end %>
     <span class="dk-cost"><%= safe_join(data["color_identity"].to_s.chars.map { |letter| deck_mana_symbol(letter) }) %></span>
   </div>
-  <% if deck_cards_need_refresh?(cards) %>
+  <% if local_assigns.fetch(:owner, true) && deck_cards_need_refresh?(cards) %>
     <p class="dk-note" data-deck-refresh-note><%= t("decks.cards_view.refresh_note") %></p>
   <% end %>
   <div class="dk-body">

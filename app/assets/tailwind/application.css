@@ -9824,3 +9824,84 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .save-at-row { display: flex; align-items: center; }
 /* On a /my-events Saved row the bookmark keeps its own size; the row's buttons fill the line on a phone. */
 .me-acts > .save-at-row { flex: 0 0 auto; width: auto; align-self: center; }
+
+/* Metagame tab of a finished tournament (play/metagame/show, owner's option A "Pódio", 2026-12-10): the champion over
+   their commanders' art, the final's other players, the rest of the cut, commander boxes with bars, the most played
+   cards. Monochrome, the event pages' greys (#464b51 boxes, #262b31 band). */
+.mg { display: grid; gap: 18px; padding: 18px 0 40px; color: #fff; }
+.mg-jump { display: inline-flex; justify-self: start; gap: 4px; padding: 3px; border-radius: 10px; background: #262b31; border: 1px solid rgb(255 255 255 / 0.12); }
+.mg-jump a { font: 600 13px Sora, sans-serif; padding: 7px 14px; border-radius: 7px; color: #c4cad2; }
+.mg-jump a:hover { background: #fff; color: #111; }
+.mg section { scroll-margin-top: 80px; }
+.mg-art { position: absolute; inset: 0; display: flex; background: #1c1f23; }
+.mg-art img { flex: 1; min-width: 0; height: 100%; object-fit: cover; object-position: center 30%; }
+.mg-art-none { background: linear-gradient(135deg, #3a4047, #23272c); }
+.mg-hero, .mg-card, .mg-mini, .mg-cmc { color: #fff; text-decoration: none; }
+.mg-open { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.mg-open:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgb(0 0 0 / 0.45); }
+.mg-hero { position: relative; display: block; height: 300px; border-radius: 20px; overflow: hidden; background: #000; }
+.mg-hero .mg-art { filter: grayscale(.15); }
+.mg-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(10 12 14 / 0.95) 0%, rgb(10 12 14 / 0.7) 45%, rgb(10 12 14 / 0.1) 100%); }
+.mg-hero .mg-in { position: absolute; z-index: 2; left: 34px; right: 24px; bottom: 28px; }
+.mg-crown { display: flex; align-items: center; gap: 8px; font: 700 12px Sora, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #e9d58c; }
+.mg-hero h2 { font: 800 40px/1.1 Sora, sans-serif; letter-spacing: -.02em; margin: 8px 0 4px; }
+.mg-cm { font-size: 17px; color: #d9dde2; }
+.mg-rec { margin-top: 14px; display: flex; gap: 22px; color: #c4cad2; font-size: 13px; }
+.mg-rec b { display: block; color: #fff; font: 700 18px Sora, sans-serif; }
+.mg-deck-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 7px 14px; border-radius: 999px; background: #fff; color: #111; font: 700 12.5px Sora, sans-serif; }
+.mg-fin { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mg-card { position: relative; display: block; height: 150px; border-radius: 14px; overflow: hidden; background: #000; }
+.mg-card .mg-art { opacity: .75; }
+.mg-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(10 12 14 / 0.95), rgb(10 12 14 / 0.1) 70%); }
+.mg-card .mg-in { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 14px; }
+.mg-pl { font: 700 15px Sora, sans-serif; }
+.mg-c { font-size: 12.5px; color: #d9dde2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-pos { position: absolute; z-index: 2; top: 12px; left: 14px; font: 700 11px Sora, sans-serif; background: rgb(255 255 255 / 0.92); color: #111; border-radius: 999px; padding: 3px 9px; }
+.mg-lbl { margin-top: 4px; font: 600 10.5px Sora, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #c4cad2; }
+.mg-top { display: grid; gap: 12px; }
+.mg-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.mg-mini { display: flex; gap: 10px; align-items: center; min-width: 0; background: #464b51; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 12px; padding: 8px; }
+.mg-th { position: relative; width: 48px; height: 48px; border-radius: 9px; overflow: hidden; flex: none; }
+.mg-mini b { display: block; font: 600 13px Sora, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-mini span span { display: block; font-size: 12px; color: #d9dde2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-note, .mg-none { font-size: 13px; color: #c4cad2; }
+.mg-sec { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 22px 0 14px; }
+.mg-sec h3 { font: 700 18px Sora, sans-serif; }
+.mg-sec span { font-size: 13px; color: #c4cad2; }
+.mg-cm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mg-cmc { background: #464b51; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 14px; overflow: hidden; }
+.mg-cmc-top { position: relative; height: 92px; }
+.mg-cmc-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #464b51, transparent 80%); }
+.mg-cmc-bd { padding: 4px 14px 14px; }
+.mg-cmc h4 { margin: 0; font: 700 14px Sora, sans-serif; }
+.mg-bar { height: 6px; background: #2c3136; border-radius: 9px; overflow: hidden; margin: 10px 0 8px; }
+.mg-bar i { display: block; height: 100%; background: #fff; border-radius: 9px; }
+.mg-stats { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: #d9dde2; }
+.mg-stats b { color: #fff; font: 700 13px Sora, sans-serif; }
+.mg-more { margin-top: 12px; }
+.mg-more summary { cursor: pointer; display: inline-block; margin-bottom: 12px; padding: 7px 14px; border-radius: 999px; background: #fff; color: #111; font: 700 12.5px Sora, sans-serif; }
+.mg-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 12px; }
+.mg-k { position: relative; margin: 0; }
+.mg-k img { display: block; width: 100%; aspect-ratio: 488 / 680; border-radius: 4.5%; background: #2c3136; box-shadow: 0 6px 18px rgb(0 0 0 / 0.5); }
+.mg-k figcaption { position: absolute; left: 50%; transform: translateX(-50%); bottom: -10px; background: #fff; color: #111; font: 700 12px Sora, sans-serif; border-radius: 999px; padding: 3px 10px; }
+@media (max-width: 899.98px) {
+  .mg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mg-cm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mg-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 639.98px) {
+  .mg-hero { height: 250px; }
+  .mg-hero .mg-in { left: 18px; bottom: 20px; }
+  .mg-hero h2 { font-size: 26px; }
+  .mg-fin, .mg-grid, .mg-cm { grid-template-columns: minmax(0, 1fr); }
+  .mg-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .mg-open, .mg-open:hover { transition: none; transform: none; } }
+/* A player's list on a phone: My decks hides its card panel there, the Metagame shows it in one column, without the
+   large preview (no mouse to hover with). */
+@media (max-width: 639.98px) {
+  .mg #deck_cards { display: block; }
+  .mg .dk-body { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .mg .dk-preview { display: none; }
+  .mg .dk-head { flex-wrap: wrap; }
+}
