@@ -27,10 +27,16 @@
       </span>
     </div>
     <p class="deck-err" hidden data-deck-picker-target="error"></p>
-    <% live = participant.deck_id && decks.any? { |deck| deck.id == participant.deck_id } %>
-    <turbo-frame id="<%= frame %>" data-deck-picker-target="frame"
-                 <% if live %>src="<%= preview_deck_path(participant.deck_id) %>"<% end %>>
-      <% if participant.deck_snapshot.present? %><%= render "decks/copy", participant: participant %><% end %>
+    <%# The registered deck, when still in My decks, comes drawn with the page (its preview, not the plain copy): the
+        frame used to load it afterwards, so the box changed size and look as the page opened (owner, 2026-12-10).
+        The frame gets a src only when a deck is picked, imported or refreshed (deck_picker_controller). %>
+    <% live = participant.deck_id && decks.find { |deck| deck.id == participant.deck_id } %>
+    <turbo-frame id="<%= frame %>" data-deck-picker-target="frame">
+      <% if live %>
+        <%= render "decks/preview", deck: live %>
+      <% elsif participant.deck_snapshot.present? %>
+        <%= render "decks/copy", participant: participant %>
+      <% end %>
     </turbo-frame>
     <%# The preview shows My decks' copy, which a Refresh changes; the event keeps its own until Save (owner,
         2026-12-10), so the version it holds is named under it. %>

@@ -9665,9 +9665,11 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .path-sw-in:focus-visible + .path-sw-in + .path-sw label[data-path-tab="games"],
 .path-sw-in:focus-visible + .path-sw label[data-path-tab="deck"] { outline: 2px solid #fff; outline-offset: 2px; border-radius: 9px; }
 
-/* /my-events ticket on a phone: a submitted deck folds into one line "✓ Decklist submitted · deck name  +" that opens
-   the box, the + turning into a - (owner, 2026-12-09); computers keep the box open and never show the line. A running
-   league's live card (`.me-deck-all`) has the line on every screen, "Decklist (optional)" without a deck. */
+/* A submitted deck folds into one line "✓ Decklist submitted · deck name  +" that opens the box, the + turning into a
+   - : on phones the /my-events tickets and the event's You card (owner, 2026-12-09); on computers the /my-events
+   tickets only (`[data-my-deck]`, owner 2026-12-10: the open box, deck and commanders, took too much room), the You
+   card stays open there. A running league's live card (`.me-deck-all`) also has the line without a deck, "Decklist
+   (optional)". */
 .me-deck-sum { display: none; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px;
                background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12); cursor: pointer; }
 .me-deck-ok { display: inline-flex; align-items: center; gap: 5px; flex: none; font-weight: 700; color: #6fd39a; }
@@ -9685,9 +9687,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
   .me-deck-body [data-my-decklist] { display: none; } /* the line above is the title */
 }
-.me-deck-all .me-deck-sum { display: flex; }
-.me-deck-all .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
-.me-deck-all .me-deck-body [data-my-decklist] { display: none; }
+[data-my-deck] .me-deck-sum { display: flex; }
+[data-my-deck] .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
+[data-my-deck] .me-deck-body [data-my-decklist] { display: none; }
 .me-live-deck { grid-column: 1 / -1; font-size: 12.5px; }
 .me-lives { align-items: start; } /* an open league decklist does not stretch the cards beside it */
 
@@ -10064,4 +10066,41 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .mg .dk-body { grid-template-columns: minmax(0, 1fr); padding: 12px; }
   .mg .dk-preview { display: none; }
   .mg .dk-head { flex-wrap: wrap; }
+}
+
+/* The deck box of a registration (decks/_picker: the event's You and registration boxes, /my-events, leagues), owner
+   2026-12-10: its letters were large beside the rest of the box, so they come down a step; and Refresh and Open on
+   Moxfield sit side by side (My decks' rule above stacks them in a column for its own two rows). */
+.deck-box .deck-body { gap: 4px; padding: 2px 12px 12px; }
+.deck-box .deck-body h3 { font-size: 14px; }
+.deck-box .deck-cm { font-size: 12px; }
+.deck-box .deck-counts { font-size: 11.5px; }
+.deck-box .deck-upd { font-size: 11px; }
+.deck-box .deck-fresh, .deck-box .deck-stale { font-size: 11.5px; }
+.deck-box .deck-pip { width: 15px; height: 15px; }
+.deck-box .deck-prev .deck-art { height: 80px; }
+.deck-box .deck-acts { flex-direction: row; }
+.deck-box .deck-acts > button, .deck-box .deck-acts > a { flex: 1 1 0; min-width: 0; font-size: 11.5px; }
+/* "Registered with the version of …" in the stale-deck orange, so it is noticed (owner, 2026-12-10). */
+.deck-box .deck-reg { color: #ffbd7a; font-weight: 600; }
+
+/* The list of My decks in the deck box opens dark with white letters, right under its field, with no ring around the
+   chosen deck (owner, 2026-12-10). Only where a page may style a select's list (Chrome, Edge, Android); Safari and
+   iPhones keep the system's list. The field stays one line, cut with an ellipsis. */
+@supports (appearance: base-select) {
+  .deck-pick select, .deck-pick select::picker(select) { appearance: base-select; }
+  .deck-pick select { display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+  .deck-pick select selectedcontent { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .deck-pick select::picker-icon { color: #2b3036; margin-left: 6px; }
+  .deck-pick select::picker(select) { background: #2b3036; color: #fff; border: 1px solid #5f6771; border-radius: 10px;
+                                      padding: 4px; margin-top: 4px; box-shadow: 0 18px 40px -16px #000;
+                                      position-area: bottom span-right; position-try-fallbacks: none; }
+  .deck-pick select option { padding: 8px 10px; border-radius: 6px; color: #fff; font-size: 13px; }
+  .deck-pick select option, .deck-pick select option:focus, .deck-pick select option:focus-visible {
+    outline: none; box-shadow: none; border: 0;
+  }
+  .deck-pick select option:hover, .deck-pick select option:focus-visible { background: #464d56; }
+  .deck-pick select option:checked { background: #3a4047; font-weight: 600; }
+  .deck-pick select option::checkmark { color: #86e8a8; }
+  .deck-pick select option[value=""] { color: #c3c9d0; }
 }
