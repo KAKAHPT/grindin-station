@@ -2,7 +2,8 @@
     event id), heading (optional), paginate (optional Kaminari collection), large (optional: the organizer page's
     tickets), icon (optional: a SectionIconsHelper symbol before the heading), dense (optional: /events, up to four per row), list (optional: /events?view=list, one shared/_event_row
     per event in a card), phone_rows (optional, the organizer page: on phones a short list replaces the tickets; past: true greys it), tiers (optional, circuit pages: the circuit tier per event id, see shared/_event_ticket), still (optional,
-    /my-events: tickets that do not lean towards the mouse). %>
+    /my-events: tickets that do not lean towards the mouse, and opening one ticket's decklist leaves the others as
+    they were: still_row_controller). %>
 <%# slide (optional, /events grid view): on a phone one ticket at a time in a row that swipes sideways and moves on
     every 10 seconds (autoslide), with a See all button that opens the whole group below. %>
 <% slide = local_assigns[:slide] && !local_assigns[:list] && events.size > 1 %>
@@ -36,7 +37,7 @@
           <% end %>
         </div>
       <% end %>
-      <div class="<%= class_names("lp-evl", "lp-evl-lg" => local_assigns[:large], "lp-evl-dense" => local_assigns[:dense], "org-ev-grid" => local_assigns[:phone_rows]) %>"<% if slide %> data-autoslide-target="track"<% end %>>
+      <div class="<%= class_names("lp-evl", "lp-evl-lg" => local_assigns[:large], "lp-evl-dense" => local_assigns[:dense], "org-ev-grid" => local_assigns[:phone_rows]) %>"<% if slide %> data-autoslide-target="track"<% end %><% if local_assigns[:still] %> data-controller="still-row"<% end %>>
         <% events.each do |event| %>
           <% count = enrolled.fetch(event.id, 0) %>
           <%= render "shared/event_ticket", event: event, enrolled: count, sold_out: event.sold_out?(count), large: local_assigns[:large], participant: local_assigns[:participants]&.[](event.id), tier: local_assigns[:tiers]&.[](event.id), still: local_assigns[:still] %>
