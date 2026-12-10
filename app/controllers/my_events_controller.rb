@@ -30,7 +30,9 @@ class MyEventsController < ApplicationController
   # results in past events.
   def load_extras
     @league_tables = my_league_tables if Features.on?(:leagues)
-    @tables = my_tables(@running.grep(Tournament).filter_map { |event| @participants[event.id] })
+    entries = @running.grep(Tournament).filter_map { |event| @participants[event.id] }
+    @tables = my_tables(entries)
+    @knocked_out = EventParticipant.knocked_out_ids(entries.map(&:id)) # no My table for them
     @results = @past_tab ? Profiles::History.call(user: current_user).index_by { |row| row.event.id } : {}
   end
 
