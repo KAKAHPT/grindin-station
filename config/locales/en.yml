@@ -1740,6 +1740,8 @@ en:
     playing: "Events I play in"
     playing_now: "Playing now"
     league_in_play: "League in play"
+    not_started: "The dates have passed; the organizer has not started it yet."
+    ongoing: "Ongoing"
     tab_upcoming: "Upcoming (%{count})"
     tab_past: "Past (%{count})"
     tab_saved: "Saved (%{count})"

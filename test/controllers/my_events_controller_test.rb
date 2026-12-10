@@ -81,7 +81,8 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   test "events are sorted into running now, upcoming and past" do
     running = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :swiss)
     running.event_participants.first.update!(player: @user.player)
-    @mine.update_columns(start_time: 3.days.ago, end_time: 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
+    @mine.update_columns(start_time: 3.days.ago, end_time: 2.days.ago, # rubocop:disable Rails/SkipsModelValidations
+                         state: Tournament.states.fetch("finished"))
     sign_in
     get my_events_path
     assert_select "[data-my-running] [data-my-live='#{running.slug}']"
@@ -91,6 +92,23 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get my_events_path(show: "past")
     assert_select "[data-my-rows=past] [data-my-row='#{@mine.slug}']"
+  end
+
+  # Owner, 2026-12-10: a league whose dates have passed but that was never played went to Past. Only a finished
+  # event is past; one whose end date has gone by without finishing sits on top with the events running now.
+  test "an event past its end date but not finished stays on top, not in Past" do
+    league = LeagueBuilder.build(players: 3, organizer: event_organizers(:standard_organizer),
+                                 state: :registration_open, start_time: 10.days.ago, end_time: 2.days.ago)
+    Registrations::Enroll.call(event: league, player: @user.player)
+    sign_in
+    get my_events_path
+    assert_select "[data-my-running] [data-my-live='#{league.slug}']"
+    assert_select "[data-my-live='#{league.slug}'] [data-my-not-started]", text: I18n.t("my_events.not_started")
+    assert_select "[data-my-live='#{league.slug}'] .me-chip", text: I18n.t("my_events.ongoing")
+    assert_select "[data-my-tabs] a", text: I18n.t("my_events.tab_past", count: 0)
+
+    get my_events_path(show: "past")
+    assert_select "[data-my-row='#{league.slug}']", count: 0
   end
 
   test "a running tournament's live card has no My table once the player is knocked out" do
