@@ -6,6 +6,8 @@ require "application_system_test_case"
 # the page up and down from the second round on. Turbo drew its stored copy of the tab at the top, then the real page
 # came back to where the reader was. Pages with tabs are never previewed now: the page never leaves its place.
 class OrganizerTabsNoShakeTest < ApplicationSystemTestCase
+  teardown { page.driver.browser.manage.window.resize_to(1280, 960) } # back to the size the other tests expect
+
   setup do
     page.driver.browser.manage.window.resize_to(1440, 900)
     sign_in_as users(:organizer_user)
