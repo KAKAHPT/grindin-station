@@ -10,7 +10,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "round" => %w[round_published league_table_full],
     "ticket" => %w[registered waitlist_promoted decklist_public],
     "wait" => %w[waitlisted waitlist_invited],
-    "judge" => %w[judge_call result_contested],
+    "judge" => %w[judge_call table_contested result_contested],
     "result" => %w[league_result_reported league_confirm_result league_correction_requested league_correction_done
                    league_correction_kept],
     "clock" => %w[league_table_stale league_cancel_requested league_cancel_approved league_cancel_refused],
@@ -56,11 +56,26 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     subject = notification.subject
     return t("notifications.judge_staff_revoked_gone") if subject.nil? && notification.kind == "judge_staff_revoked"
 
-    event = subject.is_a?(Event) ? subject : subject.try(:event)
-    text = t("notifications.kinds.#{notification.kind}", default: notification.kind.humanize,
-                                                         **notification_words(notification.subject, event))
-    path = notification_path_for(notification, event)
+    text = notification_text(notification)
+    path = notification_target(notification)
     path ? link_to(text, path, class: "hover:text-accent hover:underline") : text
+  end
+
+  # A notice's sentence, as the bell writes it.
+  def notification_text(notification)
+    t("notifications.kinds.#{notification.kind}", default: notification.kind.humanize,
+                                                  **notification_words(notification.subject,
+                                                                       notification_event(notification)))
+  end
+
+  # Where a notice is dealt with, or nil.
+  def notification_target(notification)
+    notification_path_for(notification, notification_event(notification))
+  end
+
+  def notification_event(notification)
+    subject = notification.subject
+    subject.is_a?(Event) ? subject : subject.try(:event)
   end
 
   private
@@ -70,7 +85,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   def notification_words(subject, event)
     { event: event&.name, name: subject.try(:user).try(:display_name), team: subject.try(:team).try(:name),
       round: (subject.display_name if subject.is_a?(Round)), circuit: subject.try(:circuit).try(:name),
-      position: subject.try(:waitlist_position), message: (subject.body if subject.is_a?(EventMessage)),
+      position: subject.try(:waitlist_position), table: subject.try(:pod).try(:number),
+      message: (subject.body if subject.is_a?(EventMessage)),
       confirm: (subject.try(:deck_unconfirmed?) ? " #{t('notifications.decklist_confirm')}" : "") }
   end
 
@@ -85,7 +101,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Ateam_/ then account_path(locale: locale, anchor: "team")
     when /\Aleague_/ then league_notification_path(notification.kind, event, locale)
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
-    when "judge_call" then event && judge_call_path_for(event, locale)
+    when "judge_call", "table_contested" then event && judge_call_path_for(event, locale)
     when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
       judge_badge_notification_path(notification.kind, event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)

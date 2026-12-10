@@ -632,6 +632,40 @@ en:
       players:
         one: "1 player"
         other: "%{count} players"
+    subscription:
+      title: "My Subscription"
+      lead: "Your Grindin Station plan as an organizer."
+      soon: "Plans are coming soon."
+      soon_help: "Everything stays free for now. When the plans arrive you will choose yours here. Players never pay."
+    mode_settings:
+      title: "Settings"
+      lead: "Your choices for Organizer mode."
+      alerts:
+        title: "Alerts"
+        label: "Show alerts on the dashboard"
+        help: "Judge calls, requests and tables waiting, on top of the dashboard. The bell keeps them either way."
+        which: "Which alerts to show"
+        kinds:
+          judge_call: "Judge calls"
+          table_contested: "Contested tables"
+          circuit_request_received: "Requests to join a circuit"
+          league_cancel_requested: "League: cancellation requests"
+          league_correction_requested: "League: result correction requests"
+          league_table_stale: "League: tables without a result for a week"
+      save: "Save"
+      saved: "Settings saved."
+    alerts:
+      title: "Alerts"
+      see_all: "See all"
+      dismiss_all: "Dismiss all"
+      ago: "%{time} ago"
+      to:
+        judge_call: "Judge Center"
+        table_contested: "Judge Center"
+        circuit_request_received: "Circuit · Requests"
+        league_cancel_requested: "League · Requests"
+        league_correction_requested: "League · Requests"
+        league_table_stale: "League · Tables"
     dashboard:
       title: "Dashboard"
       my_events: "My events"
@@ -1904,6 +1938,7 @@ en:
       circuit_request_approved: "%{event} joined the circuit %{circuit}."
       circuit_request_declined: "%{event} was not accepted into the circuit %{circuit}."
       judge_call: "A judge was called at %{event}."
+      table_contested: "A result at table %{table} was contested at %{event}."
       result_contested: "A result at your table was contested at %{event}. A judge is on the way."
       round_published: "%{round} of %{event} is out. See your table."
       registered: "You are registered for %{event}."

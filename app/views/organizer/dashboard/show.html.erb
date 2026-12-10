@@ -39,19 +39,25 @@
       </section>
     <% end %>
 
+    <%# New tournament / league / circuit right under the banner, at its right end, then the alerts, then Up next (owner, 2026-12-10);
+        computers only, phones keep the Create menu beside Up next. %>
+    <% if current_user.organizer? %>
+      <div class="od-create" data-dashboard-create>
+        <% organizer_counts.each_key.with_index do |kind, index| %>
+          <%= link_to public_send(organizer_kind(kind)[:new]), class: (index.zero? ? "od-new od-new-main" : "od-new") do %>
+            <%= icon("plus") %><%= t("organizer.dashboard.new.#{kind}") %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# The alerts under the organizer's banner, above Up next (owner, 2026-12-10). %>
+    <%= render "organizer/dashboard/alerts", alerts: @alerts if @alerts %>
+
     <section data-dashboard-up-next>
       <div class="od-sec">
         <h2 class="od-label"><%= t("organizer.dashboard.up_next") %></h2>
         <div class="od-create-menu"><%= render "organizer/create_menu" %></div>
-        <% if current_user.organizer? %>
-          <div class="od-create" data-dashboard-create>
-            <% organizer_counts.each_key.with_index do |kind, index| %>
-              <%= link_to public_send(organizer_kind(kind)[:new]), class: (index.zero? ? "od-new od-new-main" : "od-new") do %>
-                <%= icon("plus") %><%= t("organizer.dashboard.new.#{kind}") %>
-              <% end %>
-            <% end %>
-          </div>
-        <% end %>
       </div>
       <% if @up_next.any? %>
         <%# Up next as dark cards by month (owner's option B2, 2026-12-08): the day, the name, the state in its colour and

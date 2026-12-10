@@ -2,7 +2,7 @@
 
 module Results
   # A seated player contests the pod's pending or applied result: the pod is disputed until
-  # staff reports it, a judge is called and the table is told.
+  # staff reports it, a judge is called (the staff's notice says the table was contested) and the table is told.
   class Contest
     def self.call(pod:, participant:, reason:)
       new(pod: pod, participant: participant, reason: reason).call
@@ -20,7 +20,7 @@ module Results
         check!
         @pod.update!(disputed: true)
         judge_call = JudgeCalls::Open.call(event: @pod.event, pod: @pod, participant: @participant,
-                                           reason: "Result contested: #{@reason}")
+                                           reason: "Result contested: #{@reason}", kind: "table_contested")
         Notify.participants(@pod, kind: "result_contested", subject: judge_call)
         @pod
       end

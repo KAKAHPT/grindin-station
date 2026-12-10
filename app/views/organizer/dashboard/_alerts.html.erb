@@ -1,0 +1,37 @@
+<%# Alerts on top of Organizer mode (owner, 2026-12-10): up to five unread notices about the organizer's events, each
+    a card of its own floating over the page (no table), the ones waiting for a decision first. A road sign before
+    each: a red warning triangle with ! when it waits for a decision, a blue information sign with i otherwise. A
+    click opens where it is dealt with and marks it read (NotificationsController#open); the X marks it read and
+    redraws the alerts in place (#dismiss with alert=1), the next one moving up; Dismiss all
+    (#dismiss_alerts) closes every alert. Nothing shows without alerts. %>
+<div id="organizer_alerts">
+  <% if alerts.list.any? %>
+    <section class="oa" data-organizer-alerts>
+      <div class="oa-h">
+        <h2 class="od-label"><%= t("organizer.alerts.title") %></h2>
+        <span class="oa-count" data-alerts-count><%= alerts.count %></span>
+        <%= button_to t("organizer.alerts.dismiss_all"), dismiss_alerts_notifications_path, method: :patch, class: "oa-clear", form_class: "oa-clear-form", data: { alerts_dismiss_all: true, turbo_stream: true } %>
+        <%= link_to t("organizer.alerts.see_all") + " ›", notifications_path(locale: params[:locale]), class: "oa-all" %>
+      </div>
+      <% alerts.list.each do |alert| %>
+        <% urgent = alerts.urgent?(alert) %>
+        <% event = notification_event(alert) %>
+        <%= tag.div class: "oa-card", data: { alert: alert.id, urgent: (true if urgent) } do %>
+          <%= button_to open_notification_path(alert, locale: params[:locale]), class: "oa-row", form_class: "oa-open" do %>
+            <%= alert_sign(urgent) %>
+            <span class="oa-tx">
+              <span class="oa-what"><%= notification_text(alert) %></span>
+              <% if event %><span class="oa-ev"><%= event.name %></span><% end %>
+            </span>
+            <span class="oa-time"><%= t("organizer.alerts.ago", time: time_ago_in_words(alert.created_at)) %></span>
+            <span class="oa-to" data-alert-to><%= t("organizer.alerts.to.#{alert.kind}") %></span>
+            <span class="oa-arrow" aria-hidden="true">›</span>
+          <% end %>
+          <%= button_to dismiss_notification_path(alert, alert: 1), method: :patch, class: "oa-x", form_class: "oa-dismiss", title: t("common.close"), data: { alert_dismiss: true, turbo_stream: true } do %>
+            <span aria-hidden="true">✕</span><span class="sr-only"><%= t("common.close") %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+</div>

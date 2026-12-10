@@ -27,6 +27,17 @@ module Results
       assert_equal 4, @pod.results.size
     end
 
+    test "the organizer is told the table was contested, once, not as a plain judge call" do
+      Report.call(pod: @pod, participant: @seats[0], type: "Win", winner: @seats[0])
+      organizer = @t.event_organizer.user_id
+
+      Contest.call(pod: @pod, participant: @seats[1], reason: "Wrong winner")
+
+      call = JudgeCall.find_by!(pod: @pod)
+      assert_equal [call], Notification.where(user_id: organizer, kind: "table_contested").map(&:subject)
+      assert_empty Notification.where(user_id: organizer, kind: "judge_call")
+    end
+
     test "contesting a pending result disputes it" do
       @t.update!(result_confirmation: "all")
       Report.call(pod: @pod, participant: @seats[0], type: "Draw")

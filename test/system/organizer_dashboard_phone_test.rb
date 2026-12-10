@@ -26,12 +26,18 @@ class OrganizerDashboardPhoneTest < ApplicationSystemTestCase
     JS
   end
 
-  test "on a computer the New buttons sit beside Up next and each row shows its players" do
+  test "on a computer the New buttons sit under the banner and each row shows its players" do
     tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
     sign_in_as users(:organizer_user)
     visit organizer_root_path
 
     assert_selector "[data-dashboard-create] a.od-new", count: 3
+    gap = page.evaluate_script(<<~JS)
+      (() => { const box = document.querySelector("[data-dashboard-create]").getBoundingClientRect();
+               const last = [...document.querySelectorAll("[data-dashboard-create] a")].pop().getBoundingClientRect();
+               return Math.round(box.right - last.right) })()
+    JS
+    assert_equal 0, gap, "the New buttons sit at the right end"
     assert_no_selector ".od-create-menu", visible: :visible
     assert_selector "[data-event='#{tournament.id}'] [data-players]", text: /4 players/
     assert_selector "[data-event='#{tournament.id}'] [data-next-step]"

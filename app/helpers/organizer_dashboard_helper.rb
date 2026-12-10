@@ -26,4 +26,23 @@ module OrganizerDashboardHelper
       t("organizer.dashboard.players", count: enrolled)
     end
   end
+
+  # The road sign before an alert (owner, 2026-12-10): a red warning triangle with "!" when it waits for a decision,
+  # a blue information sign with "i" otherwise.
+  def alert_sign(urgent)
+    kind = urgent ? "warning" : "info"
+    tag.svg(alert_sign_shape(urgent), viewBox: "0 0 24 24", class: "oa-sign oa-sign-#{kind}",
+                                      data: { alert_sign: kind }, "aria-hidden": "true")
+  end
+
+  def alert_sign_shape(urgent)
+    unless urgent
+      return tag.rect(x: 2.5, y: 2.5, width: 19, height: 19, rx: 3.5, class: "oa-sign-edge") +
+             tag.text("i", x: 12, y: 17.4, class: "oa-sign-mark")
+    end
+
+    tag.path(d: "M12 2.6 22.4 20.6H1.6Z", class: "oa-sign-edge") +
+      tag.path(d: "M12 7.4 18.2 18.2H5.8Z", class: "oa-sign-face") +
+      tag.text("!", x: 12, y: 17.3, class: "oa-sign-mark")
+  end
 end

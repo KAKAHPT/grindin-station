@@ -1,0 +1,12 @@
+<%= render layout: "organizer/frame" do %>
+<%# Organizer mode → My Subscription (owner, 2026-12-10): a short text until the plans exist. %>
+<div class="col-span-full">
+  <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.subscription.title") %></h1>
+  <p class="mt-1 text-[13px] text-ink"><%= t("organizer.subscription.lead") %></p>
+</div>
+
+<section class="col-span-full card max-w-3xl p-[18px]" data-subscription-plans>
+  <p class="text-[14px] font-semibold text-white"><%= t("organizer.subscription.soon") %></p>
+  <p class="mt-1 text-[12.5px] text-[#dde1e6]"><%= t("organizer.subscription.soon_help") %></p>
+</section>
+<% end %>
