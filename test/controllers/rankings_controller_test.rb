@@ -201,14 +201,15 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     end
   end
 
-  test "a signed-in viewer on the leaderboard, with an avatar listed, runs in at most 14 queries" do
-    @ana.avatar.attach(io: file_fixture("cover1.jpg").open, filename: "ana.jpg", content_type: "image/jpeg")
+  # The tables show no pictures since 2026-12-10 (the viewer's own line keeps theirs: "the tables have no player
+  # pictures"); a listed viewer still costs no extra query.
+  test "a signed-in viewer on the leaderboard runs in at most 14 queries" do
     sign_in(@bruno)
 
     count = count_queries { get rankings_path(tab: "elo") }
 
     assert_response :success
-    assert_select "tr[data-player] img[src*='ana.jpg']"
+    assert_select "[data-rankings-me] [data-me-name]", text: "Bruno Silva"
     # Two of them look for the viewer's own picture, shown beside their name in the top bar.
     assert_operator count, :<=, 14, "signed-in elo ran #{count} queries"
   end
@@ -267,5 +268,20 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     assert_select "[data-rankings-tabs] .rk-tab:first-child a.on[href=?]", rankings_path(tab: "elo")
     assert_select "th", text: I18n.t("rankings.columns.rating")
+  end
+
+  # Owner, 2026-12-10: the rankings tables show no pictures, only the name, handle and country; the viewer's own line
+  # beside the filters keeps theirs.
+  test "the tables have no player pictures" do
+    @ana.avatar.attach(io: file_fixture("cover1.jpg").open, filename: "ana.jpg", content_type: "image/jpeg")
+    post session_path, params: { session: { email_address: @ana.email_address, password: "password123" } }
+
+    %w[elo points].each do |tab|
+      get rankings_path(tab: tab)
+
+      assert_select "tr[data-player] img", 0
+      assert_select "tr[data-player] .rounded-full", 0
+      assert_select "[data-rankings-me] img.rk-me-pic"
+    end
   end
 end
