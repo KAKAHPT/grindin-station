@@ -30,7 +30,9 @@ class MyEventsController < ApplicationController
   # results in past events.
   def load_extras
     @league_tables = my_league_tables if Features.on?(:leagues)
-    @tables = my_tables(@running.grep(Tournament).filter_map { |event| @participants[event.id] })
+    entries = @running.grep(Tournament).filter_map { |event| @participants[event.id] }
+    @tables = my_tables(entries)
+    @knocked_out = knocked_out_ids(entries)
     @results = @past_tab ? Profiles::History.call(user: current_user).index_by { |row| row.event.id } : {}
   end
 
@@ -94,6 +96,14 @@ class MyEventsController < ApplicationController
     participants.to_h do |entry|
       [entry.event_id, Play::TableState.new(participant: entry, round: rounds[entry.event_id], pod: pods[entry.id])]
     end
+  end
+
+  # Those of the entries knocked out of their running tournament (no My table for them), in one query.
+  def knocked_out_ids(entries)
+    return Set.new if entries.empty?
+
+    Result.where(event_participant_id: entries.map(&:id), type: "Eliminated", superseded_by_id: nil)
+      .distinct.pluck(:event_participant_id).to_set
   end
 
   # Each participant's pod in those rounds, by participant id, with its seats.

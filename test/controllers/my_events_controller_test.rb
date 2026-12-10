@@ -93,6 +93,20 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-my-rows=past] [data-my-row='#{@mine.slug}']"
   end
 
+  test "a running tournament's live card has no My table once the player is knocked out" do
+    running = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :swiss)
+    seat = running.event_participants.first
+    seat.update!(player: @user.player)
+    sign_in
+    get my_events_path
+    assert_select "[data-my-live='#{running.slug}'] a[href='#{play_me_path(running.slug)}']", count: 1
+
+    round = running.rounds.create!(type: SwissRound, number: 1)
+    Eliminated.create!(round: round, event_participant: seat)
+    get my_events_path
+    assert_select "[data-my-live='#{running.slug}'] a[href='#{play_me_path(running.slug)}']", count: 0
+  end
+
   test "drop cancels the registration before the swiss and drops the player once it runs" do
     sign_in
     participant = @mine.event_participants.find_by!(player: @user.player)

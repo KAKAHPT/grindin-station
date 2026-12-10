@@ -174,7 +174,7 @@ module Play
       get play_me_path(@tournament.slug)
 
       assert_redirected_to play_event_path(@tournament.slug)
-      assert_equal I18n.t("play.not_a_participant"), flash[:alert]
+      assert_equal I18n.t("play.not_a_participant"), flash[:bell_notice]
     end
 
     test "a dropped participant is redirected" do
@@ -184,6 +184,48 @@ module Play
       get play_me_path(@tournament.slug)
 
       assert_redirected_to play_event_path(@tournament.slug)
+    end
+
+    # Owner, 2026-12-10: a player who really played but is out (knocked out, or the event over) got "Only players in
+    # this event can open that page" from the My table button. The button shows only while the page opens, and a
+    # stale link (a notification, an old tab) sends them to the standings with a notice under the bell.
+    test "a knocked-out player has no My table button and is sent to the standings" do
+      Eliminated.create!(round: @round, event_participant: @me)
+      sign_in(@me)
+
+      get play_event_path(@tournament.slug)
+      assert_response :success
+      assert_select "a[href='#{play_me_path(@tournament.slug)}']", count: 0
+
+      get play_me_path(@tournament.slug)
+      assert_redirected_to play_standings_path(@tournament.slug)
+      assert_equal I18n.t("play.no_longer_playing"), flash[:bell_notice]
+    end
+
+    test "once the event is finished nobody gets My table, players are sent to the standings" do
+      @tournament.update_column(:state, "finished") # rubocop:disable Rails/SkipsModelValidations
+      sign_in(@me)
+
+      get play_standings_path(@tournament.slug)
+      assert_response :success
+      assert_select "a[href='#{play_me_path(@tournament.slug)}']", count: 0
+
+      get play_me_path(@tournament.slug)
+      assert_redirected_to play_standings_path(@tournament.slug)
+    end
+
+    test "a player still in the event has the My table button" do
+      sign_in(@me)
+      get play_event_path(@tournament.slug)
+      assert_select "[data-play-header-nav] a[href='#{play_me_path(@tournament.slug)}']", count: 1
+    end
+
+    test "someone not in the event has no My table button" do
+      outsider = User.create!(name: "Outsider", email_address: "out-#{SecureRandom.hex(3)}@example.com",
+                              password: "password123")
+      post session_path, params: { session: { email_address: outsider.email_address, password: "password123" } }
+      get play_event_path(@tournament.slug)
+      assert_select "a[href='#{play_me_path(@tournament.slug)}']", count: 0
     end
 
     test "logged out goes to the sign-in page" do

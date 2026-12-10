@@ -34,7 +34,7 @@
             <p><%= event.is_a?(Tournament) ? my_table_line(event, state) : t("my_events.league_in_play") %></p>
           </div>
           <div class="me-acts">
-            <% if event.is_a?(Tournament) && participant&.playing? %>
+            <% if event.is_a?(Tournament) && participant&.playing? && !@knocked_out.include?(participant.id) %>
               <%= link_to t("play.nav.my_table"), play_me_path(event.slug, locale: params[:locale]), class: button_classes(:primary, size: :xs) %>
               <%= link_to t("play.nav.pairings"), play_pairings_path(event.slug, locale: params[:locale]), class: button_classes(:secondary, size: :xs) %>
             <% else %>
