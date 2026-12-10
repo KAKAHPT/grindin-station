@@ -9992,6 +9992,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .mg-jump { display: inline-flex; justify-self: start; gap: 4px; padding: 3px; border-radius: 10px; background: #262b31; border: 1px solid rgb(255 255 255 / 0.12); }
 .mg-jump a { font: 600 13px Sora, sans-serif; padding: 7px 14px; border-radius: 7px; color: #c4cad2; }
 .mg-jump a:hover { background: #fff; color: #111; }
+.mg-jump a.on { background: #fff; color: #111; }
+.mg-panels, .mg-panel[data-panel="top"] { display: grid; gap: 18px; align-content: start; }
+.mg-panel[hidden] { display: none; }
 .mg section { scroll-margin-top: 80px; }
 .mg-art { position: absolute; inset: 0; display: flex; background: #1c1f23; }
 .mg-art img { flex: 1; min-width: 0; height: 100%; object-fit: cover; object-position: center 30%; }
