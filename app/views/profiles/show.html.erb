@@ -2,7 +2,7 @@
 <% content_for :description, t("profiles.description", name: @user.display_name) %>
 <% content_for :wide_main, "1" %>
 <%# pt-8 on top of the layout's pt-4: the profile starts three times further below the top bar (owner, 2026-12-04). %>
-<div class="pt-8" data-profile-page data-controller="profile-events" data-action="input->profile-events#search change->profile-events#season click->profile-events#year click->profile-events#toggle">
+<div class="pt-8" data-profile-page data-controller="profile-events" data-action="input->profile-events#search change->profile-events#season click->profile-events#year click->profile-events#kind click->profile-events#toggle">
 <section class="card pf-card overflow-clip">
   <%# An organizer's banner (set on the account page) tops their profile. %>
   <% if @user.banner.attached? %>
@@ -75,7 +75,7 @@
   <% if @view == :judge %>
     <%= render "profiles/judge", user: @user, record: @record %>
   <% else %>
-    <%= render "profiles/summary", summary: @summary, commander_arts: @commander_arts, rows: @history unless @results_hidden %>
+    <%= render "profiles/summary", summary: @summary, commander_arts: @commander_arts, rows: @shown unless @results_hidden %>
   <% end %>
 </section>
 
@@ -92,7 +92,7 @@
   <% unless @user.show_results? %>
     <p class="mt-4 text-[12.5px] text-muted" data-profile-results-own><%= t("profiles.results_only_you") %></p>
   <% end %>
-  <%= render "profiles/toolbar", rows: @history %>
+  <%= render "profiles/toolbar", rows: @history, kinds: @kinds, kind: @kind, shown: @shown.size %>
   <section class="card overflow-hidden">
     <table data-profile-events class="ctable pf-events" data-profile-events-target="table">
       <thead>
@@ -104,16 +104,16 @@
         </tr>
       </thead>
       <tbody>
-        <%= render partial: "profiles/event_row", collection: @history, as: :row %>
+        <%= render partial: "profiles/event_row", collection: @history, as: :row, locals: { kind: @kind } %>
         <tr data-no-match hidden data-profile-events-target="noMatch"><td colspan="4" class="py-7 text-center text-[13px] text-muted"><%= t("profiles.no_match") %></td></tr>
       </tbody>
     </table>
     <% if @history.size > 6 %>
-      <div class="flex justify-center p-2.5 border-t border-line">
+      <%= tag.div class: "flex justify-center p-2.5 border-t border-line", hidden: @shown.size <= 6 do %>
         <button type="button" data-more data-profile-events-target="more" data-action="profile-events#more" data-show-all="<%= t("profiles.show_all", count: "%{count}") %>"
                 data-show-less="<%= t("profiles.show_less") %>"
-                class="<%= button_classes(:secondary, size: :sm) %>"><%= t("profiles.show_all", count: @history.size) %></button>
-      </div>
+                class="<%= button_classes(:secondary, size: :sm) %>"><%= t("profiles.show_all", count: @shown.size) %></button>
+      <% end %>
     <% end %>
   </section>
 <% else %>

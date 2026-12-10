@@ -2,11 +2,13 @@
 <% event = row.event %>
 <% date = event.start_time.to_date %>
 <% detail_id = dom_id(event, :profile_detail) %>
-<tr data-event data-date="<%= date.iso8601 %>" data-name="<%= event.name %>" data-organizer="<%= row.organizer_name %>"
-    data-commander="<%= row.commander %>" data-format="<%= row.format_line %>" data-year="<%= date.year %>"
-    data-season="<%= row.season %>" data-position="<%= row.position %>" data-participants="<%= row.participants %>"
-    data-wins="<%= row.wins %>" data-losses="<%= row.losses %>" data-draws="<%= row.draws %>"
-    data-cut="<%= row.made_cut ? 1 : 0 %>" data-achievement="<%= profile_achievement_kind(row) %>">
+<%# Rows of the other kind (tournaments or leagues) start hidden; the switch shows them (owner, 2026-12-10). %>
+<%= tag.tr hidden: row.kind != kind,
+           data: { event: "", date: date.iso8601, name: event.name, organizer: row.organizer_name,
+                   commander: row.commander.to_s, format: row.format_line, year: date.year, season: row.season.to_s,
+                   position: row.position.to_s, participants: row.participants, wins: row.wins,
+                   losses: row.losses, draws: row.draws, cut: row.made_cut ? 1 : 0,
+                   achievement: profile_achievement_kind(row).to_s, kind: row.kind } do %>
   <%# Phones: no date or commander column; the date goes under the name, so the result and + stay in view. %>
   <td class="hidden sm:table-cell tabular text-muted whitespace-nowrap"><%= l(date) %></td>
   <td class="w-full max-w-0 sm:w-auto sm:max-w-none">
@@ -29,7 +31,7 @@
       <span data-sign aria-hidden="true">+</span><span class="sr-only"><%= t("profiles.details") %></span>
     </button>
   </td>
-</tr>
+<% end %>
 <tr data-event-detail id="<%= detail_id %>" hidden>
   <td colspan="4" class="p-0 bg-ground/50">
     <% k = "text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted" %>

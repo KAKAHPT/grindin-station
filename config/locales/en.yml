@@ -2088,6 +2088,10 @@ en:
         one: "%{count} event in 12 months"
         other: "%{count} events in 12 months"
     all_years: "All"
+    kinds:
+      label: "Events shown"
+      tournament: "Tournaments"
+      league: "Leagues"
     all_seasons: "All seasons"
     count: "%{shown} of %{total} events"
     show_all: "Show all %{count} events"

@@ -126,6 +126,45 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     end
   end
 
+  # Owner, 2026-12-10: Tournaments · Leagues on the filter row; the page opens on tournaments, so without
+  # JavaScript the band counts the tournaments only and the league rows stay hidden.
+  test "tournaments and leagues: the switch, the band on tournaments and the league rows hidden" do
+    league = LeagueBuilder.build(players: 3, organizer: event_organizers(:standard_organizer), state: :finished)
+    league.event_participants.create!(player: @owner.player, accepted_terms: true)
+      .update_columns(final_position: 1) # rubocop:disable Rails/SkipsModelValidations
+
+    get profile_path("rita")
+
+    assert_select "[data-profile-tools] [data-profile-kinds]" do
+      assert_select "button[data-kind=tournament][aria-pressed=true]", text: "Tournaments"
+      assert_select "button[data-kind=league][aria-pressed=false]", text: "Leagues"
+    end
+    assert_select "[data-stat=events]", text: "1"
+    assert_select "[data-ach=wins]", text: "0"
+    assert_select "[data-count]", text: "1 of 1 events"
+    assert_select "tr[data-event][data-kind=league][hidden]", 1
+    assert_select "tr[data-event][data-kind=tournament]:not([hidden])", 1
+  end
+
+  test "only tournaments: no switch" do
+    get profile_path("rita")
+
+    assert_select "[data-profile-tools]"
+    assert_select "[data-profile-kinds]", 0
+  end
+
+  test "only leagues: no switch, the band counts the leagues" do
+    @event.event_participants.find_by(player: @owner.player).destroy!
+    league = LeagueBuilder.build(players: 3, organizer: event_organizers(:standard_organizer), state: :finished)
+    league.event_participants.create!(player: @owner.player, accepted_terms: true)
+
+    get profile_path("rita")
+
+    assert_select "[data-profile-kinds]", 0
+    assert_select "[data-stat=events]", text: "1"
+    assert_select "tr[data-event][data-kind=league]:not([hidden])", 1
+  end
+
   test "three events: the toolbar without a search box, years newest first, the season and the count" do
     three_events
 

@@ -1,8 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Public profile: filters (search, year, season), sorts and pages the events table, opens an event's detail row
-// with the "+" and recomputes the band (stats, achievements, most played commanders) from the matching rows, with
-// the same figures as Profiles::Summary. Without JavaScript the server-rendered table and totals stay as they are.
+// Public profile: filters (search, year, season, tournaments or leagues), sorts and pages the events table, opens an
+// event's detail row with the "+" and recomputes the band (stats, achievements, most played commanders) from the
+// matching rows, with the same figures as Profiles::Summary. Without JavaScript the server-rendered table and totals
+// stay as they are.
 // The toolbar and the "+" buttons sit in partials, so their clicks and changes reach this element and are picked
 // out by what was clicked. Rows past PAGE stay hidden until "Show all"; filtering closes details and resets it.
 const PAGE = 6;
@@ -21,6 +22,8 @@ export default class extends Controller {
     this.count = this.element.querySelector("[data-count]");
     // Turbo can restore a cached page whose controls keep their state, so read it back instead of assuming defaults (the search box is read live by matches()).
     this.yearFilter = this.element.querySelector("button[data-year][aria-pressed=\"true\"]")?.dataset.year || "all";
+    // Tournaments · Leagues (owner, 2026-12-10): only shown to a player with both; without it every row counts.
+    this.kindFilter = this.element.querySelector("[data-profile-kinds] button[aria-pressed=\"true\"]")?.dataset.kind || null;
     const season = this.element.querySelector("select[data-season]");
     this.seasonFilter = season?.value || "all";
     this.expanded = false;
@@ -41,6 +44,18 @@ export default class extends Controller {
     if (!button) return;
     this.yearFilter = button.dataset.year;
     this.element.querySelectorAll("button[data-year]").forEach((b) => {
+      const on = b === button;
+      b.classList.toggle("seg-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    this.filtered();
+  }
+
+  kind(event) {
+    const button = event.target.closest("[data-profile-kinds] button[data-kind]");
+    if (!button) return;
+    this.kindFilter = button.dataset.kind;
+    this.element.querySelectorAll("[data-profile-kinds] button[data-kind]").forEach((b) => {
       const on = b === button;
       b.classList.toggle("seg-on", on);
       b.setAttribute("aria-pressed", String(on));
@@ -111,8 +126,13 @@ export default class extends Controller {
     const q = this.hasSearchTarget ? this.searchTarget.value.trim().toLowerCase() : "";
     const d = row.dataset;
     const text = [d.name, d.organizer, d.commander, d.format].join(" ").toLowerCase();
-    return (q === "" || text.includes(q)) && (this.yearFilter === "all" || d.year === this.yearFilter) &&
+    return this.ofKind(row) && (q === "" || text.includes(q)) &&
+      (this.yearFilter === "all" || d.year === this.yearFilter) &&
       (this.seasonFilter === "all" || d.season === this.seasonFilter);
+  }
+
+  ofKind(row) {
+    return !this.kindFilter || row.dataset.kind === this.kindFilter;
   }
 
   setOpen(row, open) {
@@ -136,7 +156,7 @@ export default class extends Controller {
     });
     this.noMatchTarget.hidden = matched.length > 0;
     this.count.textContent = this.count.dataset.template
-      .replace("%{shown}", matched.length).replace("%{total}", this.rows.length);
+      .replace("%{shown}", matched.length).replace("%{total}", this.rows.filter((row) => this.ofKind(row)).length);
     if (this.hasMoreTarget) {
       const more = this.moreTarget;
       more.parentElement.hidden = matched.length <= PAGE;

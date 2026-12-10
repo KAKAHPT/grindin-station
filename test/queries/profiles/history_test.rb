@@ -57,6 +57,26 @@ module Profiles
       assert_not History.call(user: @user.reload).first.decklist_visible
     end
 
+    # Owner, 2026-12-10: the profile switches between tournaments and leagues, so each row says which it is, and a
+    # league's top cut (LeagueCutRound) counts as a cut like a tournament's.
+    test "each row says tournament or league; a league's cut round counts as making the cut" do
+      tournament = played_event(@user, position: 3)
+      league = LeagueBuilder.build(players: 3, organizer: event_organizers(:standard_organizer), state: :finished,
+                                   top_cut_size: 4)
+      entry = league.event_participants.create!(player: @user.player, accepted_terms: true)
+      entry.update_columns(final_position: 2) # rubocop:disable Rails/SkipsModelValidations
+      LeagueCutRound.insert({ event_id: league.id, number: 2 }) # rubocop:disable Rails/SkipsModelValidations -- no pod job
+      cut = league.rounds.find_by!(type: "LeagueCutRound")
+      cut.pods.create!(number: 1).seatings.create!(event_participant: entry, order: 1)
+
+      rows = History.call(user: @user).index_by(&:event)
+
+      assert_equal %w[tournament league], [rows[tournament].kind, rows[league].kind]
+      assert rows[league].made_cut
+      assert_equal 4, rows[league].cut_size
+      assert_not rows[tournament].made_cut
+    end
+
     test "a user without a player has no history" do
       @user.player.destroy!
 

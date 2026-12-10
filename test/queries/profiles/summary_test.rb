@@ -60,7 +60,8 @@ module Profiles
       record = { wins: 1, losses: 1, draws: 0 }.merge(attrs.slice(:wins, :losses, :draws))
       History::Row.new(event: nil, position: 5, participants: 16, seats: nil, decklist_visible: false, decklist: nil,
                        made_cut: false, cut_size: nil, commander: nil, organizer_name: "Org", format_line: "cEDH",
-                       season: nil, round_seats: nil, **record, games: record.values.sum, **attrs.except(*record.keys))
+                       season: nil, round_seats: nil, kind: "tournament", **record, games: record.values.sum,
+                       **attrs.except(*record.keys))
     end
   end
 end
