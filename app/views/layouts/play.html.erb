@@ -32,7 +32,7 @@
                 [:pairings, play_pairings_path(current_event.slug, locale: params[:locale])],
                 [:standings, play_standings_path(current_event.slug, locale: params[:locale])]]
          nav << [:metagame, play_metagame_path(current_event.slug, locale: params[:locale])] if metagame_tab?(current_event)
-         nav << [:my_table, play_me_path(current_event.slug, locale: params[:locale])] if current_participant&.enrolled?
+         nav << [:my_table, play_me_path(current_event.slug, locale: params[:locale])] if my_table_link?(current_participant)
          icons = { event: "house", pairings: "swap", standings: "ranking", metagame: "cards", my_table: "map-pin" }
          tabs = nav.map { |key, path| { key:, label: t("play.nav.#{key}"), path:, icon: icons[key], active: request.path == URI(path).path } } %>
       <% if own_header %>

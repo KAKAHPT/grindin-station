@@ -129,6 +129,23 @@ class EventParticipant < ApplicationRecord
     playing? && !waitlisted?
   end
 
+  # Ids of those entries knocked out (a standing Eliminated), in one query.
+  def self.knocked_out_ids(ids)
+    Result.where(event_participant_id: ids, type: "Eliminated", superseded_by_id: nil)
+      .distinct.pluck(:event_participant_id).to_set
+  end
+
+  # Knocked out: an Eliminated result that still stands (missed the cut or lost a cut table).
+  def eliminated?
+    all_results.exists?(type: "Eliminated", superseded_by_id: nil)
+  end
+
+  # "My table" is for a player still in a running event (owner, 2026-12-10): not on the waiting list, not dropped,
+  # not knocked out, and the event not finished. The button shows only then, and only then does the page open.
+  def my_table_open?
+    enrolled? && !event.finished? && !eliminated?
+  end
+
   # Left before finishing a single round (a no-show, a late withdrawal): not part of the standings.
   def withdrew_unplayed?
     dropped? && results.empty?

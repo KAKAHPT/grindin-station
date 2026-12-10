@@ -14,7 +14,7 @@
 <% links[:metagame] = play_metagame_path(event.slug, locale: url_locale) if metagame_tab?(event) %>
 <% actions = capture do %>
   <div data-play-header-nav class="hidden sm:flex flex-wrap items-center gap-2">
-    <% if current_participant&.enrolled? %>
+    <% if my_table_link?(current_participant) %>
       <%= link_to t("play.nav.my_table"), play_me_path(event.slug, locale: url_locale),
                   class: button_classes(section == :my_table ? :secondary : :primary, size: :sm),
                   "aria-current": ("page" if section == :my_table) %>

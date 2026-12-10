@@ -1193,6 +1193,7 @@ en:
   play:
     description: "%{event}: pairings, standings and tables, live."
     not_a_participant: "Only players in this event can open that page."
+    no_longer_playing: "You are no longer playing in this event: your results are in the standings."
     nav:
       my_table: "My table"
       my_games: "My games"

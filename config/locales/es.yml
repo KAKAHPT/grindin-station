@@ -1193,6 +1193,7 @@ es:
   play:
     description: "%{event}: emparejamientos, clasificación y mesas, en directo."
     not_a_participant: "Solo los jugadores de este evento pueden abrir esa página."
+    no_longer_playing: "Ya no estás jugando en este evento: tus resultados están en la clasificación."
     nav:
       my_table: "Mi mesa"
       my_games: "Mis partidas"
