@@ -9,10 +9,13 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   setup { build_rankings_world }
 
   test "the points tab: tabs, summary strip, rows and the topbar link" do
-    get rankings_path
+    get rankings_path(tab: "points")
 
     assert_response :success
     assert_select "h1", text: "Rankings"
+    # The short list banner and the folded filters of /events (owner, 2026-12-10).
+    assert_select "header[data-list-header] h1", text: "Rankings"
+    assert_select "form[data-filter-bar][data-filter-fold] [data-filter-fold-toggle]"
     assert_select "[data-rankings-tabs] a", 3
     assert_select "[data-rankings-tabs] a.on[href=?]", rankings_path(tab: "points")
     assert_select "header a.on[href=?]", rankings_path
@@ -33,7 +36,7 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   end
 
   test "the filter bar: search, season links, selects that submit on change, the tab and the count" do
-    get rankings_path
+    get rankings_path(tab: "points")
     assert_select "form[data-filter-bar][method=get][action=?]", rankings_path do
       assert_select "input[name=q]"
       assert_select "a.seg-on[href=?]", rankings_path(season: @this_year, tab: "points"), text: @this_year.to_s
@@ -51,11 +54,11 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   end
 
   test "active filters show as chips with a remove link and Clear all" do
-    get rankings_path(country: "ES", organizer: "lisboa-cedh", q: "carl")
+    get rankings_path(tab: "points", country: "ES", organizer: "lisboa-cedh", q: "carl")
 
     assert_select "[data-filter-chips]" do
       assert_select "[data-chip]", 3
-      assert_select "[data-chip] a[href=?]", rankings_path(organizer: "lisboa-cedh", q: "carl")
+      assert_select "[data-chip] a[href=?]", rankings_path(tab: "points", organizer: "lisboa-cedh", q: "carl")
       assert_select "a[data-clear-all][href=?]", rankings_path(tab: "points")
     end
     assert_select "tr[data-player]", 1
@@ -79,7 +82,7 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   end
 
   test "segment links keep only the bar's params" do
-    get rankings_path(country: "ES", page: 3, utm_source: "x", all: 1)
+    get rankings_path(tab: "points", country: "ES", page: 3, utm_source: "x", all: 1)
 
     assert_select "a[href=?]", rankings_path(country: "ES", tab: "points", season: "all"), text: "All time"
   end
@@ -225,5 +228,41 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       end
     ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
     count
+  end
+
+  # Owner, 2026-12-10: beside the filters a signed-in player sees their own place, the top share and the move since
+  # the latest event; nobody else's, and nothing when they are not ranked or not signed in.
+  test "the viewer's own place beside the filters" do
+    get rankings_path(tab: "points")
+    assert_select "[data-rankings-me]", 0
+
+    post session_path, params: { session: { email_address: @ana.email_address, password: "password123" } }
+    get rankings_path(tab: "points")
+
+    assert_select "[data-rankings-me]" do
+      assert_select "[data-me-name]", text: "Ana Carvalho"
+      assert_select "[data-me-place]", text: /#1/
+      assert_select "[data-me-top]", text: /25\s*%/
+      assert_select "[data-me-points]", text: "26"
+    end
+    get rankings_path(tab: "elo")
+    assert_select "[data-rankings-me] [data-me-rating]"
+    get rankings_path(tab: "points", country: "ES")
+    assert_select "[data-rankings-me]", 0
+  end
+
+  test "the strip shows the games and the average rating" do
+    get rankings_path(tab: "points")
+
+    assert_select "[data-summary] [data-summary-games]", text: "3"
+    assert_select "[data-summary] [data-summary-elo]", text: "1500"
+  end
+
+  # Owner, 2026-12-10: the Elo leaderboard is the first tab and opens by default.
+  test "the Elo leaderboard is the first tab and the default" do
+    get rankings_path
+
+    assert_select "[data-rankings-tabs] .rk-tab:first-child a.on[href=?]", rankings_path(tab: "elo")
+    assert_select "th", text: I18n.t("rankings.columns.rating")
   end
 end

@@ -22,6 +22,12 @@ module Rankings
     PointsRow = Data.define(:player, :user, :points, :events, :wins, :top_cuts, :conversion, :best)
     EloRow = Data.define(:player, :user, :rating, :change, :peak, :games, :win_pct, :provisional)
     TeamRow = Data.define(:team, :points, :avg_rating, :players, :events, :wins, :top_cuts)
+    # The viewer's own line beside the filters (owner, 2026-12-10): place out of total, the top share in whole percent
+    # (rounded up) and, on the points tab, places moved since the latest event of the selection (nil when that event
+    # was the player's first, and on the leaderboard).
+    Standing = Data.define(:row, :position, :total, :top, :moved)
+    # Rounds whose tables are not counted games: cut rounds (league cuts are a kind of them).
+    CUT_ROUNDS = %w[SingleEliminationRound LeagueCutRound].freeze
 
     # The player's best finish: the lowest final position among the matching events. A derived table with one row
     # per (event, player): defensive, since a unique index forbids duplicate entries since M13.
@@ -75,8 +81,8 @@ module Rankings
 
     def default_season = Date.current.year
 
-    def points
-      totals = filtered.joins(POSITIONS).group(:player_id).pluck(*POINTS_COLUMNS)
+    def points(scope = filtered)
+      totals = scope.joins(POSITIONS).group(:player_id).pluck(*POINTS_COLUMNS)
       players = players_by_id(totals.map(&:first))
       sort_points(totals.map { |id, *figures| points_row(players.fetch(id), *figures) })
     end
@@ -97,14 +103,24 @@ module Rankings
     end
 
     def summary
-      players, events, organizers, updated_at = filtered.pick(
+      players, events, organizers, updated_at, games_count, avg_elo = filtered.pick(
         *%w[player_id event_id event_organizer_id].map do |column|
           Arel.sql("COUNT(DISTINCT ranking_contributions.#{column})")
         end,
-        Arel.sql("(SELECT MAX(elo_ratings.updated_at) FROM elo_ratings)")
+        Arel.sql("(SELECT MAX(elo_ratings.updated_at) FROM elo_ratings)"),
+        Arel.sql("(#{games.to_sql})"), Arel.sql("(#{ratings.to_sql})")
       )
       # The same instant as Rankings.last_rebuilt_at, read in the counts query.
-      { players: players, events: events, organizers: organizers, updated_at: updated_at&.in_time_zone }
+      { players: players, events: events, organizers: organizers, updated_at: updated_at&.in_time_zone,
+        games: games_count, avg_elo: avg_elo&.round }
+    end
+
+    # The player's line in rows (this board's points or elo rows), or nil when they are not listed.
+    def standing(player, rows)
+      index = rows.index { |row| row.player.id == player.id } or return
+      position = index + 1
+      Standing.new(row: rows[index], position: position, total: rows.size, top: (position * 100.0 / rows.size).ceil,
+                   moved: (moved(player, position) unless leaderboard?))
     end
 
     # The points column to sort by (points unless a known one is asked for).
@@ -119,6 +135,29 @@ module Rankings
     end
 
     def rating_season = filters[:season] == :all ? nil : filters[:season]
+
+    # The count of tables played in the counted rounds (Swiss, league games) of the matching events, each table once;
+    # a subquery of the summary.
+    def games
+      Pod.joins(:round).where(rounds: { event_id: filtered.select(:event_id) }).where.not(rounds: { type: CUT_ROUNDS })
+        .select(Arel.sql("COUNT(*)"))
+    end
+
+    # The mean season rating (the shown pool) of the players with a matching contribution and a rated pod; a subquery
+    # of the summary.
+    def ratings
+      EloRating.where(player_id: filtered.select(:player_id), season: rating_season, play: rating_play)
+        .select(Arel.sql("AVG(elo_ratings.rating)"))
+    end
+
+    # Places gained (positive) or lost since the latest matching event: the points table without that event.
+    def moved(player, position)
+      latest = filtered.joins(:event).order("events.start_time DESC", "events.created_at DESC")
+        .pick(:event_id)
+      before = latest && points(filtered.where.not(event_id: latest))
+      index = before&.index { |row| row.player.id == player.id }
+      index && (index + 1 - position)
+    end
 
     def play = pick(:play, Event::PLAYS) || (LEADERBOARD_PLAY if leaderboard?)
 

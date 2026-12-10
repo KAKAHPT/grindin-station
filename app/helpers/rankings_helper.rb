@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module RankingsHelper
+module RankingsHelper # rubocop:disable Metrics/ModuleLength -- filters, chips and the cells of three tables
   QUERY_KEYS = %w[season country organizer play team q tab sort all].freeze
 
   # The /rankings URL of the current query with changes merged in (nil values drop a key); filter changes reset all=1.
@@ -103,6 +103,19 @@ module RankingsHelper
       end
     tag.span(change.positive? ? "+#{change}" : change.to_s, class: "font-semibold #{tone}", data: { change: true })
   end
+
+  # Places moved since the latest event: ▲n up, ▼n down, = unchanged, New for a first event (owner, 2026-12-10).
+  def ranking_move(moved)
+    return t("rankings.me.new") if moved.nil?
+
+    if moved.zero?
+      "="
+    else
+      "#{moved.positive? ? '▲' : '▼'}#{moved.abs}"
+    end
+  end
+
+  def ranking_move_tone(moved) = { 1 => "rk-me-up", -1 => "rk-me-down" }.fetch(moved.to_i <=> 0, "")
 
   def ranking_best(position)
     return "–" if position.nil?
