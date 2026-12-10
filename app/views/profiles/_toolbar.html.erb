@@ -1,4 +1,5 @@
-<%# Year and season filters over the events table (wired in the browser by the profile events controller). %>
+<%# Year and season filters over the events table (wired in the browser by the profile events controller), and
+    for a player with both a Tournaments · Leagues switch at the row's right end (owner, 2026-12-10, option A). %>
 <% seasons = profile_seasons(rows) %>
 <div data-profile-tools class="mt-6 mb-2.5 flex flex-wrap items-center gap-2">
   <span class="seg">
@@ -16,5 +17,13 @@
     </select>
   <% end %>
   <span data-count data-template="<%= t("profiles.count", shown: "%{shown}", total: "%{total}") %>"
-        class="ml-auto text-xs text-muted tabular"><%= t("profiles.count", shown: rows.size, total: rows.size) %></span>
+        class="ml-auto text-xs text-muted tabular"><%= t("profiles.count", shown: shown, total: shown) %></span>
+  <% if kinds.size > 1 %>
+    <span class="seg" data-profile-kinds role="group" aria-label="<%= t("profiles.kinds.label") %>">
+      <% %w[tournament league].each do |name| %>
+        <button type="button" data-kind="<%= name %>" aria-pressed="<%= name == kind %>"
+                class="<%= "seg-on" if name == kind %>"><%= t("profiles.kinds.#{name}") %></button>
+      <% end %>
+    </span>
+  <% end %>
 </div>

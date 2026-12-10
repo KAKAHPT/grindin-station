@@ -2088,6 +2088,10 @@ pt:
         one: "%{count} torneio em 12 meses"
         other: "%{count} torneios em 12 meses"
     all_years: "Todos"
+    kinds:
+      label: "Eventos mostrados"
+      tournament: "Torneios"
+      league: "Ligas"
     all_seasons: "Todas as épocas"
     count: "%{shown} de %{total} eventos"
     show_all: "Ver todos os %{count} eventos"

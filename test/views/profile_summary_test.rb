@@ -76,6 +76,6 @@ class ProfileSummaryTest < ActionView::TestCase
     Profiles::History::Row.new(event: nil, position: nil, participants: 4, wins: 0, losses: 0, draws: 0, seats: nil,
                                decklist_visible: false, decklist: nil, games: 0, made_cut: false, cut_size: nil,
                                commander: commander, organizer_name: "", format_line: "", season: nil,
-                               round_seats: nil)
+                               round_seats: nil, kind: "tournament")
   end
 end

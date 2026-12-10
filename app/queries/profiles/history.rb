@@ -6,7 +6,8 @@ module Profiles
   # field sizes, swiss seats, cut participations and (for tournaments without a set cut) enrolled counts.
   class History
     Row = Data.define(:event, :position, :participants, :wins, :losses, :draws, :seats, :decklist_visible, :decklist,
-                      :games, :made_cut, :cut_size, :commander, :organizer_name, :format_line, :season, :round_seats)
+                      :games, :made_cut, :cut_size, :commander, :organizer_name, :format_line, :season, :round_seats,
+                      :kind)
 
     def self.call(user:) = new(user).call
 
@@ -48,9 +49,10 @@ module Profiles
         .group_by(&:first).transform_values { |seats| seats.sort_by { |_, number, _| number }.map(&:last) }
     end
 
-    # Participants seated in a single-elimination pod, or advanced through a cut round without one (a bye).
+    # Participants seated in a cut pod (a tournament's single elimination or a league's top cut), or advanced
+    # through a cut round without one (a bye).
     def cut_ids(participations)
-      cut = { rounds: { type: "SingleEliminationRound" } }
+      cut = { rounds: { type: %w[SingleEliminationRound LeagueCutRound] } }
       seated = Seating.joins(pod: :round).where(cut).select(:event_participant_id)
       advanced = Advance.current.joins(:round).where(cut).select(:event_participant_id)
       EventParticipant.where(id: participations.map(&:id))
@@ -58,11 +60,14 @@ module Profiles
     end
 
     # { event id => cut size } for tournaments, as Tournament#top_cut_size_or_suggested: a cut left unset is
-    # the suggestion for the enrolled players, counted for all those events in one query.
+    # the suggestion for the enrolled players, counted for all those events in one query. A league stores the cut
+    # it made (League#top_cut_size).
     def cut_sizes(participations)
-      tournaments = participations.map(&:event).grep(Tournament)
+      events = participations.map(&:event)
+      tournaments = events.grep(Tournament)
       enrolled = enrolled_counts(tournaments.select { |event| event.top_cut_size.nil? })
       tournaments.to_h { |event| [event.id, event.top_cut_size || suggested_cut(event, enrolled)] }
+        .merge(events.grep(League).to_h { |event| [event.id, event.top_cut_size] })
     end
 
     def suggested_cut(event, enrolled)
@@ -102,7 +107,7 @@ module Profiles
 
     def event_fields(event)
       { organizer_name: event.event_organizer.user&.name.to_s, format_line: format_line(event),
-        season: event.circuit&.name }
+        season: event.circuit&.name, kind: event.is_a?(League) ? "league" : "tournament" }
     end
 
     def record(participation)

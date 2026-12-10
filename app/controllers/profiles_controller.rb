@@ -16,11 +16,20 @@ class ProfilesController < ApplicationController
   private
 
   # "Results on my profile" switched off (User#show_results): visitors get the profile without results or events.
+  # Tournaments and leagues are counted apart (owner, 2026-12-10): the page opens on the tournaments (on the
+  # leagues when there are none) and a Tournaments · Leagues switch shows when the player has both.
   def load_history
     @results_hidden = !@user.show_results? && current_user != @user
     @history = @results_hidden ? [] : Profiles::History.call(user: @user)
-    @summary = Profiles::Summary.call(@history)
+    choose_kind
+    @summary = Profiles::Summary.call(@shown)
     @commander_arts = CommanderArt.for(@history.filter_map(&:commander))
+  end
+
+  def choose_kind
+    @kinds = @history.map(&:kind).uniq
+    @kind = @kinds == ["league"] ? "league" : "tournament"
+    @shown = @history.select { |row| row.kind == @kind }
   end
 
   # The Player | Judge switch (judge profile, 2026-12-09): a judge who made the view public shows it to whoever may
