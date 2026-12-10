@@ -38,5 +38,6 @@ class InvitationOnlyEnrolmentTest < ActionDispatch::IntegrationTest
     delete session_path
     get play_event_path(@tournament.slug)
     assert_select "[data-not-invited]", text: I18n.t("invitations.sign_in_if_invited")
+    assert_select "[data-registration] a[href^='/session/new']", text: "Sign in"
   end
 end

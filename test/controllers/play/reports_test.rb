@@ -17,6 +17,7 @@ module Play
       get play_pod_report_new_path(@tournament.slug, @pod)
 
       assert_response :success
+      assert_select "legend", text: "Who won?"
       @seats.each { |seat| assert_select "label", text: /#{seat.name}/ }
       assert_select "input[type=radio][value='#{@seats[0].id}'][checked]"
       assert_select "button", text: "Draw"

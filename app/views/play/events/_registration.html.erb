@@ -18,7 +18,7 @@
     <% if event.registration_open? && current_participant.nil? && uninvited %>
       <p data-not-invited class="text-[13px] text-muted"><%= t(authenticated? ? "invitations.not_invited" : "invitations.sign_in_if_invited") %></p>
       <% unless authenticated? %>
-        <%= link_to t("navigation.sign_in"), new_session_path(locale: params[:locale]), class: button_classes(:secondary, "w-full") %>
+        <%= link_to t("topbar.sign_in"), new_session_path(locale: params[:locale]), class: button_classes(:secondary, "w-full") %>
       <% end %>
     <% elsif event.registration_open? && current_participant.nil? && shut %>
       <p data-full class="text-[13px] text-warn/80"><%= t("play.events.full") %></p>
