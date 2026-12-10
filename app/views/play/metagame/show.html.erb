@@ -7,13 +7,18 @@
 <%= render "play/shared/header", section: :metagame %>
 <% meta = @meta %>
 <% champion = meta.champion %>
-<div class="mg" data-controller="deck-cards">
-  <nav class="mg-jump" aria-label="<%= t('play.nav.metagame') %>">
-    <a href="#mg-top"><%= t("play.metagame.top_cut") %></a>
-    <a href="#mg-commanders"><%= t("play.metagame.commanders") %></a>
-    <a href="#mg-cards"><%= t("play.metagame.cards") %></a>
+<%# Top cut · Commanders · Cards are tabs (owner, 2026-12-10): as links to the sections they scrolled the page, to its
+    bottom when the sections were short. metagame_tabs_controller.js shows one panel at a time without moving the page;
+    without JavaScript they stay links to the sections, all shown. %>
+<div class="mg" data-controller="deck-cards metagame-tabs">
+  <nav class="mg-jump" aria-label="<%= t('play.nav.metagame') %>" data-meta-tabs>
+    <a href="#mg-top" class="on" aria-current="true" data-metagame-tabs-target="tab" data-panel="top" data-action="metagame-tabs#select"><%= t("play.metagame.top_cut") %></a>
+    <a href="#mg-commanders" data-metagame-tabs-target="tab" data-panel="commanders" data-action="metagame-tabs#select"><%= t("play.metagame.commanders") %></a>
+    <a href="#mg-cards" data-metagame-tabs-target="tab" data-panel="cards" data-action="metagame-tabs#select"><%= t("play.metagame.cards") %></a>
   </nav>
 
+  <div class="mg-panels" data-metagame-tabs-target="panels">
+  <div class="mg-panel" data-metagame-tabs-target="panel" data-panel="top" data-meta-panel="top">
   <section id="mg-top" class="mg-top" data-meta-top>
     <% if champion %>
       <%= metagame_player(champion, "mg-hero", { meta_champion: true }) do %>
@@ -64,8 +69,9 @@
   </section>
 
   <%= turbo_frame_tag "deck_cards", data: { deck_cards_target: "frame" } %>
+  </div>
 
-  <section id="mg-commanders">
+  <section id="mg-commanders" class="mg-panel" data-metagame-tabs-target="panel" data-panel="commanders" data-meta-panel="commanders">
     <div class="mg-sec">
       <h3><%= t("play.metagame.commanders") %></h3>
       <% if meta.commanders.any? %><span><%= t("play.metagame.commanders_note", count: meta.commanders.size) %></span><% end %>
@@ -85,7 +91,7 @@
     <% end %>
   </section>
 
-  <section id="mg-cards">
+  <section id="mg-cards" class="mg-panel" data-metagame-tabs-target="panel" data-panel="cards" data-meta-panel="cards">
     <div class="mg-sec">
       <h3><%= t("play.metagame.cards") %></h3>
       <% if meta.decklists.positive? %><span><%= t("play.metagame.cards_note", count: meta.decklists) %></span><% end %>
@@ -103,4 +109,5 @@
       </div>
     <% end %>
   </section>
+  </div>
 </div>

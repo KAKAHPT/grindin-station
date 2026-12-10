@@ -5,6 +5,8 @@ require "application_system_test_case"
 # Owner, 2026-12-10: in My decks' Grid view the large preview and the commanders stayed at the top of a long deck
 # while the page went down. They follow the scroll in every view.
 class MyDecksPreviewFollowsTest < ApplicationSystemTestCase
+  teardown { page.driver.browser.manage.window.resize_to(1280, 960) } # back to the size the other tests expect
+
   ORACLE = "726e8b29-13e9-4138-b6a9-d2a0d8188d1c"
 
   setup do
