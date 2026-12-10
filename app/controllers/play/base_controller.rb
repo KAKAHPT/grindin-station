@@ -32,21 +32,24 @@ module Play
       @current_event = find_public_event!
     end
 
+    # A player of the event who is out of it (knocked out, dropped, or the event over) is told so and sent to the
+    # standings, where their results are; anyone else is told only players get in. Both under the bell (owner).
     def load_participant
       find_participant
-      return if @current_participant&.enrolled? && !eliminated?
+      return if @current_participant&.my_table_open?
 
-      redirect_to play_event_path(current_event.slug, locale: params[:locale]), alert: t("play.not_a_participant")
+      locale = params[:locale]
+      if @current_participant&.ranked?
+        redirect_to play_standings_path(current_event.slug, locale: locale), bell_notice: t("play.no_longer_playing")
+      else
+        redirect_to play_event_path(current_event.slug, locale: locale), bell_notice: t("play.not_a_participant")
+      end
     end
 
     # The signed-in user's participant in the event, in any state, or nil.
     def find_participant
       player = current_user&.player
       @current_participant = player && current_event.event_participants.find_by(player: player)
-    end
-
-    def eliminated?
-      current_participant.all_results.exists?(type: "Eliminated", superseded_by_id: nil)
     end
 
     # The latest published round, or nil before pairings are out.
