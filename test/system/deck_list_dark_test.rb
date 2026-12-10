@@ -19,9 +19,10 @@ class DeckListDarkTest < ApplicationSystemTestCase
   # The list of My decks opens dark with white letters, under the field, in browsers that let a page style it
   # (owner, 2026-12-10; Safari and iPhones keep the system's list).
   test "the deck list opens dark under its field" do
+    Registrations::Enroll.call(event: @event, player: @user.player)
     sign_in_as @user
     visit play_event_path(@event.slug)
-    find("[data-registration] .deck-pick select").click
+    find("[data-you] .deck-pick select").click
     looks = page.evaluate_script(<<~JS)
       [getComputedStyle(document.querySelector(".deck-pick select")).appearance,
        getComputedStyle(document.querySelector(".deck-pick select"), "::picker(select)").backgroundColor,

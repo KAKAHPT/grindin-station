@@ -89,12 +89,12 @@ class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest # rubo
     assert_not participant.reload.dropped?
   end
 
-  test "the sign-up form asks for the decklist and the commanders, and stores them" do
+  # The sign-up form has no deck fields (they come once signed up, owner 2026-12-10); a deck sent with it is kept.
+  test "a decklist and commanders sent with the sign-up are stored" do
     CommanderCard.create!(name: "Kinnan, Bonder Prodigy")
     sign_in
     get league_path(@league, tab: "tables")
-    assert_select "form[data-registration=open] input[name='event_participant[decklist]']"
-    assert_select "form[data-registration=open] input[name='event_participant[commanders][]']", 2
+    assert_select "form[data-registration=open] input[name='event_participant[decklist]']", count: 0
 
     post league_registration_path(@league),
          params: { accepted_terms: "1",

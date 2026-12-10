@@ -129,6 +129,10 @@ class EventParticipant < ApplicationRecord
     playing? && !waitlisted?
   end
 
+  # The event requires a decklist and this entry has none yet: check-in waits for it (owner, 2026-12-10; it was
+  # asked for at registration, before the deck box moved after it).
+  def check_in_needs_deck? = event.decklist_required && decklist.blank?
+
   # Ids of those entries knocked out (a standing Eliminated), in one query.
   def self.knocked_out_ids(ids)
     Result.where(event_participant_id: ids, type: "Eliminated", superseded_by_id: nil)

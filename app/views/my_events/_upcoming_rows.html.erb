@@ -29,7 +29,7 @@
         <% if participant && my_decklist_missing?(event, participant) %>
           <%= link_to t("my_events.add_decklist"), href, class: "me-btn-warn", data: { my_add_decklist: true } %>
         <% end %>
-        <% if participant&.enrolled? && event.is_a?(Tournament) && !participant.checked_in? && event.self_check_in_enabled && event.check_in_open? && !event.points_locked? %>
+        <% if participant&.enrolled? && event.is_a?(Tournament) && !participant.checked_in? && event.self_check_in_enabled && event.check_in_open? && !event.points_locked? && !participant.check_in_needs_deck? %>
           <%= button_to t("play.events.check_in"), check_in_tournament_event_participants_path(event, locale: params[:locale]),
                         method: :patch, params: { from: "my_events" }, form_class: "contents", class: button_classes(:primary, size: :xs), data: { my_row_check_in: true } %>
         <% end %>

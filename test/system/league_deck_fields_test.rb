@@ -12,16 +12,22 @@ class LeagueDeckFieldsTest < ApplicationSystemTestCase
     sign_in_as @user
   end
 
-  test "sign up with a decklist, then the registered box offers it again, light on a phone and a computer" do
+  # Sign up first, the deck after (owner, 2026-12-10: no deck fields on the sign-up).
+  test "sign up, then give a decklist in the registered box, light on a phone and a computer" do
     use_phone_viewport
     visit league_path(@league)
     within(first("form[data-registration=open]")) do
-      assert_light first("[data-league-deck] .field-input")
-      first("input[name='event_participant[decklist]']").fill_in(with: "https://moxfield.com/decks/abc123")
+      assert_no_selector "[data-league-deck]"
       check "accepted_terms"
       click_on I18n.t("leagues.registration.register")
     end
     assert_text I18n.t("leagues.registration.notices.registered")
+    within(first("form[data-league-deck-form]")) do
+      assert_light first("[data-league-deck] .field-input")
+      first("input[name='event_participant[decklist]']").fill_in(with: "https://moxfield.com/decks/abc123")
+      click_on I18n.t("play.events.save")
+    end
+    assert_selector "[data-bell-notice]"
     assert_equal "https://moxfield.com/decks/abc123", @league.event_participants.find_by!(player: @user.player).decklist
 
     page.driver.browser.manage.window.resize_to(1400, 1000)

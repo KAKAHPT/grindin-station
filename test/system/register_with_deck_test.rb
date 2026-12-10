@@ -16,10 +16,12 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
 
   teardown { ENV["MOXFIELD_USER_AGENT"] = @previous_agent }
 
-  test "pick a deck, see its preview and the notes, register with the frozen copy" do
+  # Register first, then the deck on the You card (owner, 2026-12-10: no deck box before registering).
+  test "register, then pick a deck, see its preview and the notes, save the frozen copy" do
     sign_in_as @user
     visit play_event_path(@event.slug)
-    within "[data-registration]" do
+    register_without_deck
+    within "[data-you]" do
       assert_selector "[data-deck-note]", text: I18n.t("decks.note.judges")
       assert_selector "[data-deck-confirm]", text: I18n.t("decks.confirm")
       find("select[name='event_participant[deck_id]']").select("4CP · Kraum, Ludevic's Opus / Tymna the Weaver")
@@ -28,10 +30,9 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
         assert_selector "img.deck-pip", count: 4
         assert_selector "[data-deck-updated=fresh]"
       end
-      check EventParticipant.human_attribute_name(:accepted_terms)
-      click_button I18n.t("play.events.enrol")
+      click_button I18n.t("play.events.save")
     end
-    assert_selector "[data-you-state]"
+    assert_selector "[data-you] [data-decklist-submitted]"
     # "Decklist submitted" in the same soft green as "You are registered" (owner, 2026-12-09).
     green =
       lambda { |chip|
@@ -64,9 +65,10 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
 
   # Owner, 2026-12-09, in Chrome: "Paste a Moxfield link" was light grey on the white field and could not be read.
   test "the paste field's hint is a dark grey on its white field" do
+    Registrations::Enroll.call(event: @event, player: @user.player)
     sign_in_as @user
     visit play_event_path(@event.slug)
-    field = "[data-registration] [data-deck-picker-target=link]".to_json
+    field = "[data-you] [data-deck-picker-target=link]".to_json
     colours = page.evaluate_script(<<~JS)
       (() => { const f = document.querySelector(#{field});
                return [getComputedStyle(f).backgroundColor, getComputedStyle(f, "::placeholder").color]; })()
@@ -113,4 +115,12 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
   end
 
   def deck_redraws = page.evaluate_script("window.__deckSwaps")
+
+  def register_without_deck
+    within "[data-registration]" do
+      assert_no_selector "[data-deck-pick]"
+      check EventParticipant.human_attribute_name(:accepted_terms)
+      click_button I18n.t("play.events.enrol")
+    end
+  end
 end
