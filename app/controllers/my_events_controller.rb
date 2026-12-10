@@ -14,8 +14,8 @@ class MyEventsController < ApplicationController
   # player's events as the event tickets or one row each; ?q= narrows them by name.
   def index
     events = my_events
-    @running, rest = events.partition { |event| running?(event) }
-    @past, @upcoming = rest.partition { |event| event.finished? || event.end_time.past? }
+    @running, rest = events.partition { |event| running?(event) || overdue?(event) }
+    @past, @upcoming = rest.partition(&:finished?)
     @upcoming.reverse!
     @participants = my_registrations(events)
     load_saved(events)
@@ -140,4 +140,8 @@ class MyEventsController < ApplicationController
   end
 
   def running?(event) = event.is_a?(League) ? event.playing? : event.ongoing?
+
+  # Past its end date but never finished (owner, 2026-12-10: a league not yet played went to Past): it sits on top
+  # with the events running now, since only a finished event is past.
+  def overdue?(event) = !event.finished? && event.end_time.past?
 end

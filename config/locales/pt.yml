@@ -1740,6 +1740,8 @@ pt:
     playing: "Eventos onde jogo"
     playing_now: "A jogar agora"
     league_in_play: "Liga a decorrer"
+    not_started: "As datas já passaram; o organizador ainda não o começou."
+    ongoing: "Em curso"
     tab_upcoming: "Próximos (%{count})"
     tab_past: "Passados (%{count})"
     tab_saved: "Guardados (%{count})"
