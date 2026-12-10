@@ -14,15 +14,16 @@ class MyEventsOpenDeckAloneTest < ApplicationSystemTestCase
     @previous_agent = ENV.fetch("MOXFIELD_USER_AGENT", nil)
     ENV["MOXFIELD_USER_AGENT"] = "MoxKey; test"
     @user = users(:player_one)
-    @slugs = Array.new(3) do
-      event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
-                                      state: :registration_open)
-      entry = event.event_participants.first
-      entry.update!(player: @user.player)
-      entry.update_columns(decklist: "https://moxfield.com/decks/jrEYWVwmNkmcu1ykoAIHBg", # rubocop:disable Rails/SkipsModelValidations
-                           deck_snapshot: decks(:four_c_p).data, deck_snapshot_at: 1.day.ago)
-      event.slug
-    end
+    @slugs =
+      Array.new(3) do
+        event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
+                                        state: :registration_open)
+        entry = event.event_participants.first
+        entry.update!(player: @user.player)
+        entry.update_columns(decklist: "https://moxfield.com/decks/jrEYWVwmNkmcu1ykoAIHBg", # rubocop:disable Rails/SkipsModelValidations
+                             deck_snapshot: decks(:four_c_p).data, deck_snapshot_at: 1.day.ago)
+        event.slug
+      end
   end
 
   def heights
