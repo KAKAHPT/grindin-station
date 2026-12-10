@@ -41,44 +41,62 @@
       <% end %>
     <% end %>
 
-    <div>
-      <%# With the Moxfield import the deck box has its own "Your deck" title, so this one goes (owner, 2026-12-09). %>
-      <% decklist_title = locked || !Moxfield.enabled? %>
-      <% if decklist_title || participant.decklist.blank? %>
-        <div class="flex items-center justify-between gap-2 mb-1.5">
-          <% if decklist_title %>
-            <label for="event_participant_decklist" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.events.your_decklist") %></label>
-          <% end %>
-          <% if participant.decklist.blank? %>
-            <span data-decklist-missing><%= desk_chip(:missing) { t("play.events.decklist_missing") } %></span>
-          <% end %>
-        </div>
-      <% end %>
-      <% if locked %>
-        <% if participant.deck_snapshot.present? %>
-          <%= render "decks/copy", participant: participant %>
-        <% else %>
-          <input id="event_participant_decklist" data-decklist-locked type="text" readonly autocomplete="off" value="<%= participant.decklist %>"
-                 class="field-input opacity-80">
-        <% end %>
-        <% if participant.commander.present? %>
-          <p class="mt-2 text-[12.5px] text-ink" data-you-commander><%= participant.commander %></p>
-        <% end %>
-        <p class="mt-2 text-[11.5px] text-muted"><%= t("play.events.decklist_locked") %></p>
-      <% else %>
-        <%= form_with model: participant, url: tournament_event_participant_path(event, participant, locale: params[:locale]),
-                      method: :patch, data: { decklist_form: true }, class: "grid gap-2" do |f| %>
-          <% if Moxfield.enabled? %>
-            <%= render "decks/picker", form: f, participant: participant, event: event %>
+    <%# On a phone the Moxfield deck box folds into one line with a + (owner, 2026-12-10: it took most of the screen),
+        as the /my-events tickets (shared/_ticket_deck, .me-deck-*); computers keep it open. CSS only (the checkbox).
+        Without the import the deck part is one small field and stays as it is. %>
+    <% fold = "you_deck_fold_#{participant.id}" if Moxfield.enabled? %>
+    <div class="flex flex-col gap-2.5">
+      <% if fold %>
+        <input type="checkbox" id="<%= fold %>" class="me-deck-check sr-only">
+        <label for="<%= fold %>" class="me-deck-sum" data-you-deck-summary>
+          <% if participant.decklist.present? %>
+            <span class="me-deck-ok"><%= icon("check") %><%= t("play.events.decklist_submitted") %></span>
+            <% if (deck_name = participant.deck_snapshot&.dig("name")).present? %><span class="me-deck-name"><%= deck_name %></span><% end %>
           <% else %>
-            <%= f.text_field :decklist, placeholder: t("play.events.decklist_placeholder"), class: "field-input min-w-0" %>
-            <%= render "shared/commander_fields", participant: participant, input_class: "field-input min-w-0 font-normal normal-case tracking-normal",
-                       label_class: "grid gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted" %>
+            <span class="me-deck-none"><%= t("decks.picker.label") %></span>
           <% end %>
-          <%= f.button t("play.events.save"), class: button_classes(:primary, "justify-self-start", size: :sm) %>
-        <% end %>
-        <p class="mt-2 text-[11.5px] text-muted"><%= t("play.events.decklist_help") %></p>
+          <span class="me-deck-plus" aria-hidden="true"></span>
+        </label>
       <% end %>
+      <div class="<%= "me-deck-body" if fold %>">
+        <%# With the Moxfield import the deck box has its own "Your deck" title, so this one goes (owner, 2026-12-09). %>
+        <% decklist_title = locked || !Moxfield.enabled? %>
+        <% if decklist_title || participant.decklist.blank? %>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <% if decklist_title %>
+              <label for="event_participant_decklist" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.events.your_decklist") %></label>
+            <% end %>
+            <% if participant.decklist.blank? %>
+              <span data-decklist-missing><%= desk_chip(:missing) { t("play.events.decklist_missing") } %></span>
+            <% end %>
+          </div>
+        <% end %>
+        <% if locked %>
+          <% if participant.deck_snapshot.present? %>
+            <%= render "decks/copy", participant: participant %>
+          <% else %>
+            <input id="event_participant_decklist" data-decklist-locked type="text" readonly autocomplete="off" value="<%= participant.decklist %>"
+                   class="field-input opacity-80">
+          <% end %>
+          <% if participant.commander.present? %>
+            <p class="mt-2 text-[12.5px] text-ink" data-you-commander><%= participant.commander %></p>
+          <% end %>
+          <p class="mt-2 text-[11.5px] text-muted"><%= t("play.events.decklist_locked") %></p>
+        <% else %>
+          <%= form_with model: participant, url: tournament_event_participant_path(event, participant, locale: params[:locale]),
+                        method: :patch, data: { decklist_form: true }, class: "grid gap-2" do |f| %>
+            <% if Moxfield.enabled? %>
+              <%= render "decks/picker", form: f, participant: participant, event: event %>
+            <% else %>
+              <%= f.text_field :decklist, placeholder: t("play.events.decklist_placeholder"), class: "field-input min-w-0" %>
+              <%= render "shared/commander_fields", participant: participant, input_class: "field-input min-w-0 font-normal normal-case tracking-normal",
+                         label_class: "grid gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted" %>
+            <% end %>
+            <%= f.button t("play.events.save"), class: button_classes(:primary, "justify-self-start", size: :sm) %>
+          <% end %>
+          <p class="mt-2 text-[11.5px] text-muted"><%= t("play.events.decklist_help") %></p>
+        <% end %>
+      </div>
     </div>
 
     <%# Drop (before the swiss): a red button that asks first, in a dialog; the Drop inside it leaves the event. %>
