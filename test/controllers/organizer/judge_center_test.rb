@@ -66,7 +66,8 @@ module Organizer
       end
       sign_in_as("organizer")
 
-      assert_no_queries_match(/judge_calls/) { get organizer_root_path }
+      # One query in all: the dashboard's alerts load their judge calls together (2026-12-10), never one per tournament.
+      assert_queries_match(/FROM "judge_calls"/, count: 1) { get organizer_root_path }
       assert_response :success
     end
 

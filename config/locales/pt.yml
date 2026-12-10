@@ -632,6 +632,40 @@ pt:
       players:
         one: "1 jogador"
         other: "%{count} jogadores"
+    subscription:
+      title: "A minha subscrição"
+      lead: "O teu plano de organizador no Grindin Station."
+      soon: "Os planos estão a chegar."
+      soon_help: "Por agora fica tudo grátis. Quando os planos chegarem, escolhes o teu aqui. Os jogadores nunca pagam."
+    mode_settings:
+      title: "Definições"
+      lead: "As tuas escolhas para o Organizer Mode."
+      alerts:
+        title: "Alertas"
+        label: "Mostrar alertas no painel"
+        help: "Chamadas de juiz, pedidos e mesas à espera, no topo do painel. O sininho mostra-os na mesma."
+        which: "Que alertas mostrar"
+        kinds:
+          judge_call: "Chamadas de juiz"
+          table_contested: "Mesas contestadas"
+          circuit_request_received: "Pedidos para entrar num circuito"
+          league_cancel_requested: "Liga: pedidos de cancelamento"
+          league_correction_requested: "Liga: pedidos de correção de resultado"
+          league_table_stale: "Liga: mesas sem resultado há uma semana"
+      save: "Guardar"
+      saved: "Definições guardadas."
+    alerts:
+      title: "Alertas"
+      see_all: "Ver todos"
+      dismiss_all: "Fechar todos"
+      ago: "há %{time}"
+      to:
+        judge_call: "Judge Center"
+        table_contested: "Judge Center"
+        circuit_request_received: "Circuito · Pedidos"
+        league_cancel_requested: "Liga · Pedidos"
+        league_correction_requested: "Liga · Pedidos"
+        league_table_stale: "Liga · Mesas"
     dashboard:
       title: "Painel"
       my_events: "Os meus eventos"
@@ -1904,6 +1938,7 @@ pt:
       circuit_request_approved: "%{event} entrou no circuito %{circuit}."
       circuit_request_declined: "%{event} não foi aceite no circuito %{circuit}."
       judge_call: "Foi chamado um juiz em %{event}."
+      table_contested: "Um resultado da mesa %{table} foi contestado em %{event}."
       result_contested: "Um resultado da tua mesa foi contestado em %{event}. Vem aí um juiz."
       round_published: "%{round} de %{event} já saiu. Vê a tua mesa."
       registered: "Estás inscrito em %{event}."

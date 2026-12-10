@@ -53,8 +53,10 @@ Rails.application.routes.draw do
   end
   resources :notifications, only: :index do
     post :mark_all_read, on: :collection
+    patch :dismiss_alerts, on: :collection
     get :popover, on: :collection
     patch :dismiss, on: :member
+    post :open, on: :member
   end
 
   resources :tournaments, only: %i[index show] do
@@ -188,6 +190,8 @@ Rails.application.routes.draw do
   namespace :organizer do
     root "dashboard#show"
     resource :about, only: %i[edit update], controller: "about", constraints: Features.constraint(:organizers)
+    resource :settings, only: %i[show update]
+    resource :subscription, only: :show
 
     resources :tournaments, except: :destroy do
       get :preview, on: :collection, to: "previews#new"

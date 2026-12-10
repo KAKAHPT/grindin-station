@@ -14,6 +14,7 @@ module Organizer
       @up_next = up_next
       # Players entered per event (waiting list and drops left out), one query for the whole list.
       @enrolled = EventParticipant.enrolled.where(event_id: @up_next.map(&:id)).group(:event_id).count
+      @alerts = OrganizerAlerts.new(current_user) if current_user.organizer_alerts
     end
 
     private

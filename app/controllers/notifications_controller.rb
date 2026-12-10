@@ -16,6 +16,8 @@ class NotificationsController < ApplicationController
   end
 
   def dismiss
+    return dismiss_alert if params[:alert].present? && request.format.turbo_stream?
+
     mark_read(current_user.notifications.unread.where(id: params[:id]))
   end
 
@@ -23,7 +25,32 @@ class NotificationsController < ApplicationController
     mark_read(current_user.notifications.unread)
   end
 
+  # Dismiss all on Organizer mode's alerts: every alert shown read, the other notices left as they are.
+  def dismiss_alerts
+    redraw_alerts(current_user.notifications.unread.where(kind: OrganizerAlerts.kinds_for(current_user)))
+  end
+
+  # An alert on Organizer mode's dashboard: marked read, then off to where it is dealt with.
+  def open
+    notification = current_user.notifications.find(params.expect(:id))
+    notification.update!(read_at: Time.current) unless notification.read_at
+    redirect_to helpers.notification_target(notification) || notifications_path(locale: params[:locale])
+  end
+
   private
+
+  # The X on an Organizer mode alert: read, then the alerts and the bell's count redrawn in place.
+  def dismiss_alert = redraw_alerts(current_user.notifications.unread.where(id: params[:id]))
+
+  def redraw_alerts(scope)
+    scope.update_all(read_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    render turbo_stream: [
+      turbo_stream.replace("organizer_alerts", partial: "organizer/dashboard/alerts",
+                                               locals: { alerts: OrganizerAlerts.new(current_user) }),
+      turbo_stream.replace("notifications_unread_count", partial: "unread_count",
+                                                         locals: { unread: current_user.unread_notifications_count })
+    ]
+  end
 
   # The pop-up's forms (popover=1) get turbo streams; anything else, such as the page's "Mark all as read", goes
   # back to the page so it shows the change.

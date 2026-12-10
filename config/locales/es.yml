@@ -632,6 +632,40 @@ es:
       players:
         one: "1 jugador"
         other: "%{count} jugadores"
+    subscription:
+      title: "Mi suscripción"
+      lead: "Tu plan de organizador en Grindin Station."
+      soon: "Los planes llegan pronto."
+      soon_help: "Por ahora todo sigue gratis. Cuando lleguen los planes, elegirás el tuyo aquí. Los jugadores nunca pagan."
+    mode_settings:
+      title: "Ajustes"
+      lead: "Tus opciones para el modo organizador."
+      alerts:
+        title: "Alertas"
+        label: "Mostrar alertas en el panel"
+        help: "Llamadas de juez, solicitudes y mesas en espera, arriba del panel. La campana las muestra igualmente."
+        which: "Qué alertas mostrar"
+        kinds:
+          judge_call: "Llamadas de juez"
+          table_contested: "Mesas impugnadas"
+          circuit_request_received: "Solicitudes para entrar en un circuito"
+          league_cancel_requested: "Liga: solicitudes de cancelación"
+          league_correction_requested: "Liga: solicitudes de corrección de resultado"
+          league_table_stale: "Liga: mesas sin resultado desde hace una semana"
+      save: "Guardar"
+      saved: "Ajustes guardados."
+    alerts:
+      title: "Alertas"
+      see_all: "Ver todas"
+      dismiss_all: "Cerrar todas"
+      ago: "hace %{time}"
+      to:
+        judge_call: "Judge Center"
+        table_contested: "Judge Center"
+        circuit_request_received: "Circuito · Solicitudes"
+        league_cancel_requested: "Liga · Solicitudes"
+        league_correction_requested: "Liga · Solicitudes"
+        league_table_stale: "Liga · Mesas"
     dashboard:
       title: "Panel"
       my_events: "Mis eventos"
@@ -1904,6 +1938,7 @@ es:
       circuit_request_approved: "%{event} entró en el circuito %{circuit}."
       circuit_request_declined: "%{event} no fue aceptado en el circuito %{circuit}."
       judge_call: "Se ha llamado a un juez en %{event}."
+      table_contested: "Se ha impugnado un resultado de la mesa %{table} en %{event}."
       result_contested: "Se ha impugnado un resultado de tu mesa en %{event}. Viene un juez."
       round_published: "%{round} de %{event} ya salió. Mira tu mesa."
       registered: "Estás inscrito en %{event}."

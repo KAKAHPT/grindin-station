@@ -1,0 +1,35 @@
+<%= render layout: "organizer/frame" do %>
+<%# Organizer mode → Settings (owner, 2026-12-10): one card per group of choices; for now the dashboard's alerts. %>
+<div class="col-span-full">
+  <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.mode_settings.title") %></h1>
+  <p class="mt-1 text-[13px] text-ink"><%= t("organizer.mode_settings.lead") %></p>
+</div>
+
+<section class="col-span-full card max-w-3xl" data-organizer-settings>
+  <%= form_with model: current_user, url: organizer_settings_path, method: :patch, class: "p-[18px]" do |f| %>
+    <h2 class="form-section mt-0"><%= t("organizer.mode_settings.alerts.title") %></h2>
+    <label class="flex items-start gap-3 text-[13.5px] text-white">
+      <%= f.check_box :organizer_alerts, class: "mt-0.5 size-4" %>
+      <span>
+        <span class="font-semibold"><%= t("organizer.mode_settings.alerts.label") %></span>
+        <span class="mt-0.5 block text-[12.5px] text-[#dde1e6]"><%= t("organizer.mode_settings.alerts.help") %></span>
+      </span>
+    </label>
+    <%# One tick per kind (owner, 2026-12-10); the hidden blank sends the list even with nothing ticked. %>
+    <fieldset class="mt-4 ml-7 grid gap-2.5" data-alert-kinds>
+      <legend class="mb-2 text-[12.5px] font-semibold text-white"><%= t("organizer.mode_settings.alerts.which") %></legend>
+      <%= hidden_field_tag "user[organizer_alert_kinds][]", "", id: nil %>
+      <% OrganizerAlerts::KINDS.each do |kind| %>
+        <label class="flex items-center gap-3 text-[13px] text-white">
+          <%= check_box_tag "user[organizer_alert_kinds][]", kind, current_user.organizer_alerts_off.exclude?(kind), id: "alert_kind_#{kind}", class: "size-4" %>
+          <%= alert_sign(OrganizerAlerts::URGENT_KINDS.include?(kind)) %>
+          <span><%= t("organizer.mode_settings.alerts.kinds.#{kind}") %></span>
+        </label>
+      <% end %>
+    </fieldset>
+    <div class="mt-5 flex justify-end">
+      <%= f.submit t("organizer.mode_settings.save"), class: button_classes(:primary, size: :sm) %>
+    </div>
+  <% end %>
+</section>
+<% end %>

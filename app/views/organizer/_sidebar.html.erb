@@ -1,7 +1,7 @@
-<%# Option B: Dashboard; each kind with its count and a "+" (organizers only); the organizer profile. A paused module
+<%# Option B: Dashboard; each kind with its count and a "+" (organizers only); the organizer profile; Settings; My Subscription. A paused module
     has no line (OrganizerSidebarHelper#organizer_counts). On phones the menu is a drawer: a tab with an arrow on the
     left edge opens it from the left; ✕ or a tap outside closes it (a checkbox and labels, no JavaScript). From md up it
-    sits beside the page. %>
+    sits beside the page and follows it down (sticky, application.css; owner 2026-12-10). %>
 <% line = "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-semibold whitespace-nowrap" %>
 <% idle = "#{line} text-muted hover:text-ink hover:bg-white/[0.04]" %>
 <% on = "#{line} bg-surface text-ink" %>
@@ -39,6 +39,16 @@
     <hr class="my-1 border-line">
     <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: (controller_name == "about" ? on : idle), "aria-current": ("page" if controller_name == "about"), data: { sidebar_line: "profile" } do %>
       <%= icon("user-circle", class: "text-[17px]") %><span><%= t("organizer.dashboard.profile") %></span>
+    <% end %>
+  <% end %>
+  <%# Settings (owner, 2026-12-10): everyone in Organizer mode, judges too (their own alerts). %>
+  <%= link_to organizer_settings_path, class: (controller_name == "settings" ? on : idle), "aria-current": ("page" if controller_name == "settings"), data: { sidebar_line: "settings" } do %>
+    <%= icon("gear", class: "text-[17px]") %><span><%= t("organizer.mode_settings.title") %></span>
+  <% end %>
+  <%# My Subscription (owner, 2026-12-10): organizers only; the plans come later. %>
+  <% if current_user.organizer? %>
+    <%= link_to organizer_subscription_path, class: (controller_name == "subscriptions" ? on : idle), "aria-current": ("page" if controller_name == "subscriptions"), data: { sidebar_line: "subscription" } do %>
+      <%= icon("crown", class: "text-[17px]") %><span><%= t("organizer.subscription.title") %></span>
     <% end %>
   <% end %>
 </nav>

@@ -7911,7 +7911,7 @@ form[data-filter-bar] [data-filter-count] {
   .od-logo-initials { font-size: 20px; }
   .od-sec { margin: 8px 0 16px; }
   .od-create-menu { display: none; }
-  .od-create { display: flex; gap: 8px; }
+  .od-create { display: flex; gap: 8px; justify-content: flex-end; }
   .od-new {
     display: inline-flex;
     align-items: center;
@@ -10110,4 +10110,50 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .deck-pick select option:checked { background: #3a4047; font-weight: 600; }
   .deck-pick select option::checkmark { color: #86e8a8; }
   .deck-pick select option[value=""] { color: #c3c9d0; }
+}
+
+/* Organizer mode alerts (owner, 2026-12-10): a title line, then each alert a card of its own floating over the page
+   (the event boxes' lighter grey, a shadow, a gap between them), a road sign before it and an X to dismiss it. */
+.oa { display: grid; gap: 8px; }
+.oa-h { display: flex; align-items: center; gap: 8px; }
+.oa-h .od-label { margin: 0; }
+.oa-count { background: #eef0f2; color: #1b1e22; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; }
+.oa-clear-form { margin-left: auto; }
+.oa-clear { font-size: 12.5px; color: #e3e6ea; padding: 3px 10px; border: 1px solid rgb(255 255 255 / 0.22); border-radius: 999px; cursor: pointer; }
+.oa-clear:hover { background: rgb(255 255 255 / 0.12); color: #fff; }
+.oa-all { margin-left: 10px; font-size: 12.5px; color: #e3e6ea; }
+.oa-all:hover { color: #fff; }
+.oa-card { position: relative; display: flex; align-items: center; border: 1px solid #5f6771; border-radius: 12px; background: #464b51;
+           box-shadow: 0 8px 22px rgb(0 0 0 / 0.32), 0 1px 0 rgb(255 255 255 / 0.06) inset; transition: transform .15s, background-color .15s; }
+.oa-card:hover { background: #4f555c; transform: translateY(-1px); }
+.oa-card[data-urgent] { border-left: 3px solid #d83a34; }
+.oa-open { flex: 1; min-width: 0; }
+.oa-row { display: flex; width: 100%; align-items: center; gap: 12px; padding: 10px 6px 10px 14px; text-align: left; color: #fff; cursor: pointer; background: transparent; }
+.oa-x { display: grid; place-items: center; width: 30px; height: 30px; margin-right: 8px; border-radius: 999px; color: #e3e6ea; font-size: 13px; cursor: pointer; }
+.oa-x:hover { background: rgb(255 255 255 / 0.14); color: #fff; }
+.oa-sign { width: 26px; height: 26px; flex: none; }
+.oa-sign-warning .oa-sign-edge { fill: #d83a34; stroke: #d83a34; stroke-width: 1.6; stroke-linejoin: round; }
+.oa-sign-warning .oa-sign-face { fill: #fff; }
+.oa-sign-warning .oa-sign-mark { fill: #1b1e22; font: 800 9.5px/1 system-ui, sans-serif; text-anchor: middle; }
+.oa-sign-info .oa-sign-edge { fill: #1f6fd1; stroke: #fff; stroke-width: 1.4; }
+.oa-sign-info .oa-sign-mark { fill: #fff; font: italic 800 13px/1 Georgia, serif; text-anchor: middle; }
+.oa-tx { display: grid; flex: 1; min-width: 0; }
+.oa-what { font-size: 13.3px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oa-ev { font-size: 12px; color: #dde1e6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oa-time { font-size: 12px; color: #dde1e6; white-space: nowrap; }
+.oa-to { font-size: 12px; color: #fff; font-weight: 600; white-space: nowrap; }
+.oa-arrow { color: #e3e6ea; font-size: 16px; }
+@media (max-width: 639.98px) {
+  .oa-to, .oa-arrow { display: none; }
+  .oa-what { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+  .oa-time { align-self: flex-start; padding-top: 2px; font-size: 11px; }
+  .oa-row { gap: 10px; padding: 9px 4px 9px 12px; }
+}
+
+/* Organizer mode's left menu follows the page down from 768 px (owner, 2026-12-10): sticky under the top bar, scrolling
+   inside itself if it is taller than the screen; the layout's boxes clip instead of scrolling so the sticky works (as
+   for .dk-panel). Phones keep the drawer. */
+.overflow-hidden:has([data-organizer-sidebar]), .overflow-y-auto:has([data-organizer-sidebar]) { overflow: clip; }
+@media (min-width: 768px) {
+  [data-organizer-sidebar] { position: sticky; top: 76px; max-height: calc(100dvh - 92px); overflow-y: auto; }
 }
