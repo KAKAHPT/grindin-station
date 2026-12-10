@@ -109,6 +109,15 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-how=elo]"
   end
 
+  # Owner, 2026-12-10: the rating help explains cEDH pods only; 1v1 and the other formats are not on yet.
+  test "the rating help does not describe 1v1 or other formats" do
+    get rankings_path(tab: "elo")
+
+    help = css_select("[data-how=elo]").text
+    assert_includes help, I18n.t("rankings.how.elo.pods")
+    assert_no_match(/1v1|Legacy|Modern/, help)
+  end
+
   test "the leaderboard defaults to the multiplayer pool, shown as a chip, with no All formats option" do
     get rankings_path(tab: "elo")
 
