@@ -74,7 +74,9 @@ module Play
       end
     end
 
-    test "the decklist is optional at registration unless the organizer requires it" do
+    # A required decklist is asked for before check-in, not at registration (owner, 2026-12-10;
+    # test/controllers/deck_after_registration_test.rb).
+    test "registration never asks for the decklist, even when the organizer requires one" do
       other = User.create!(name: "Newcomer", email_address: "newcomer-#{SecureRandom.hex(3)}@example.com",
                            password: "password123")
       @tournament.update!(maximum_participants: 8)
@@ -91,12 +93,7 @@ module Play
       post tournament_event_participants_path(@tournament),
            params: { event_participant: { accepted_terms: "1", decklist: "" } }
       assert_redirected_to @tournament
-      assert_equal I18n.t("flash.alert.decklist_required"), flash[:alert]
-      assert_not @tournament.event_participants.exists?(player: player)
-
-      post tournament_event_participants_path(@tournament),
-           params: { event_participant: { accepted_terms: "1", decklist: "https://moxfield.com/decks/abc" } }
-      assert_redirected_to @tournament
+      assert_nil flash[:alert]
       assert @tournament.event_participants.exists?(player: player)
     end
 

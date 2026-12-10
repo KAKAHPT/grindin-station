@@ -1,6 +1,7 @@
 <%# The viewer's place in an open-tables league: sign up (also while it is being played), or leave it. The
-    decklist (Moxfield link) and commanders are optional at sign-up and editable until the league ends
-    (leagues/_deck_fields). Locals: league, registration (their EventParticipant or nil). %>
+    decklist (Moxfield link) and commanders are optional, given once signed up (not at sign-up nor on the waiting
+    list, owner 2026-12-10) and editable until the league ends (leagues/_deck_fields).
+    Locals: league, registration (their EventParticipant or nil). %>
 <% locale = params[:locale] %>
 <section class="card px-4 py-4 text-[13px]" data-league-registration>
   <% if registration&.dropped? %>
@@ -15,7 +16,8 @@
                       class: button_classes(:ghost, size: :sm), data: { league_leave: true }, form: { data: { turbo_confirm: t("leagues.registration.confirm_leave") } } %>
       <% end %>
     </div>
-    <% unless league.finished? %>
+    <%# The deck only once in the league: not on the waiting list (owner, 2026-12-10). %>
+    <% if registration.enrolled? && !league.finished? %>
       <%= form_with model: registration, url: league_registration_path(league, locale: locale), method: :patch,
                     class: "mt-4 grid max-w-2xl gap-3 border-t border-line pt-4", data: { league_deck_form: true } do |form| %>
         <%= render "leagues/deck_fields", form: form, participant: registration, league: league %>
@@ -32,9 +34,6 @@
   <% else %>
     <%= form_with url: league_registration_path(league, locale: locale), method: :post, class: "grid gap-3", data: { registration: "open" } do |form| %>
       <p class="text-muted"><%= t("leagues.registration.lead") %></p>
-      <%= fields_for :event_participant, EventParticipant.new do |deck| %>
-        <%= render "leagues/deck_fields", form: deck, participant: deck.object, league: league %>
-      <% end %>
       <label class="flex items-start gap-2 text-ink">
         <%= form.check_box :accepted_terms, { required: true, class: "field-check mt-0.5" }, "1", "" %>
         <span><%= EventParticipant.human_attribute_name(:accepted_terms) %></span>

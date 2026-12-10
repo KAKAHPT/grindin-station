@@ -75,6 +75,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     unless participant&.enrolled? && @event.check_in_open?
       return redirect_to @event, alert: t("flash.alert.check_in_closed")
     end
+    return redirect_to back_to(@event), alert: t("flash.alert.check_in_needs_deck") if participant.check_in_needs_deck?
 
     participant.update!(checked_in: true) unless participant.checked_in?
     redirect_to back_to(@event), bell_notice: t("flash.notice.checked_in")
@@ -136,14 +137,6 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     @event.points_locked?
   end
 
-  # M16: a decklist is optional unless the organizer requires one at registration.
-  def decklist_given?
-    return true unless @event_participant.event.decklist_required && @event_participant.decklist.blank?
-
-    @event_participant.errors.add(:decklist, t("flash.alert.decklist_required"))
-    false
-  end
-
   def decklist_locked
     redirect_to @event, alert: t("flash.alert.decklist_locked")
   end
@@ -177,7 +170,8 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     redirect_to event, alert: registration_errors
   end
 
-  def entry_complete? = terms_accepted? && decklist_given? && commander_known?
+  # The deck is given after registering, also when the event requires one (asked before check-in; owner, 2026-12-10).
+  def entry_complete? = terms_accepted? && commander_known?
 
   def save_entry
     saved = @event_participant.save

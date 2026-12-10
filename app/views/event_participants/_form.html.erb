@@ -8,8 +8,11 @@
     <%= safe_join(@event_participant.errors.full_messages, tag.br) %>
   <% end %>
 
-  <%= f.text_field_with_label :decklist, placeholder: "https://moxfield.com/decks/…" %>
-  <%= render "shared/commander_fields", participant: f.object %>
+  <%# The deck only once registered (owner, 2026-12-10): not on the sign-up itself. %>
+  <% if @event_participant.persisted? %>
+    <%= f.text_field_with_label :decklist, placeholder: "https://moxfield.com/decks/…" %>
+    <%= render "shared/commander_fields", participant: f.object %>
+  <% end %>
   <%= f.check_box_with_label :accepted_terms, checked: !@event_participant.new_record? %>
 
   <% content_for :footer do %>
