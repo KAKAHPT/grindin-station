@@ -1,6 +1,6 @@
-<%# The profile band: stats strip and achievements box (server totals; the profile events controller recomputes
-    them from the visible rows). Most played commanders are hidden until commanders are collected reliably
-    (owner, 2026-12-06). %>
+<%# The profile band: stats strip, achievements box and most played commanders (server totals; the profile
+    events controller recomputes them from the visible rows). Commanders came back on 2026-12-09 (owner): an entry's
+    commander now comes from the commander picker or its frozen Moxfield deck. %>
 <% label = "text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted" %>
 <% number = "block font-display text-3xl max-sm:text-2xl font-bold text-ink tabular leading-tight mb-1" %>
 <div data-profile-summary class="bg-surface-raised rounded-b-[12px]">
@@ -53,5 +53,32 @@
     </div>
   </div>
 
-  <div class="pb-3.5"></div>
+  <div class="px-4 pt-3 pb-3.5">
+    <h2 class="mb-1.5 <%= label %>"><%= t("profiles.commanders") %></h2>
+    <%# The most played commander as a wide band with its card art, the others as small round arts beside their
+        names (Scryfall art, looked up automatically; initials when the name is not found). %>
+    <div data-commanders data-arts="<%= profile_commander_arts_json(commander_arts) %>">
+      <% name, count = summary.commanders.first %>
+      <% if name %>
+        <div data-commander-main class="pf-cmd-main">
+          <%= profile_commander_art(name, commander_arts[name], "pf-cmd-arts") %>
+          <div class="pf-cmd-cap">
+            <b class="font-display text-base font-bold leading-snug text-ink min-w-0"><%= profile_commander_lines(name) %></b>
+            <span class="text-xs text-muted tabular"><%= count %> · <%= profile_percent(profile_share(count, summary.events)) %></span>
+          </div>
+        </div>
+        <ul class="pf-cmd-rest">
+          <% summary.commanders.drop(1).each do |name, count| %>
+            <li class="flex items-center gap-2 min-w-0">
+              <%= profile_commander_art(name, commander_arts[name], "pf-cmd-ava") %>
+              <b class="font-display text-xs font-semibold text-ink truncate"><%= name %></b>
+              <span class="text-[11.5px] text-muted tabular whitespace-nowrap"><%= count %> · <%= profile_percent(profile_share(count, summary.events)) %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-[11.5px] text-muted">–</p>
+      <% end %>
+    </div>
+  </div>
 </div>
