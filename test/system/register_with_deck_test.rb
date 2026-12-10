@@ -57,6 +57,9 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
       assert_selector "[data-deck-preview=ready]"
       assert_selector "[data-deck-registered]", text: I18n.t("decks.registered_version", date: "10 Dec 2026, 08:21")
     end
+    # In orange, so it is noticed (owner, 2026-12-10).
+    assert_equal "rgb(255, 189, 122)",
+                 page.evaluate_script("getComputedStyle(document.querySelector('[data-deck-registered]')).color")
   end
 
   # Owner, 2026-12-09, in Chrome: "Paste a Moxfield link" was light grey on the white field and could not be read.
@@ -70,4 +73,44 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
     JS
     assert_equal ["rgb(255, 255, 255)", "rgb(107, 115, 125)"], colours
   end
+
+  # Owner, 2026-12-10: going from My table to the event page, the registered deck flashed. The page came with the
+  # plain frozen copy and then fetched the preview from My decks into its place (art, counts, buttons: another size);
+  # coming back, Turbo's stored page showed the preview first, so it went preview, copy, preview. The page now comes
+  # with the preview already in the box and fetches nothing, and Refresh still redraws it.
+  test "a registered deck from My decks is drawn once, with nothing fetched afterwards" do
+    entry = Registrations::Enroll.call(event: @event, player: @user.player)
+    entry = @event.event_participants.find_by!(player: @user.player) unless entry.is_a?(EventParticipant)
+    entry.freeze_deck(@deck)
+    entry.save!
+    sign_in_as @user
+    visit play_me_path(@event.slug)
+    count_deck_redraws
+    find("[data-play-tab-row] a", text: I18n.t("play.nav.event")).click
+    within "[data-you]" do
+      assert_selector "[data-deck-preview=ready]"
+      assert_no_selector "[data-deck-copy]"
+      assert_no_selector "turbo-frame[src]"
+    end
+    assert_equal 0, deck_redraws, "the deck box was redrawn after the page"
+
+    within("[data-you]") { click_button I18n.t("decks.refresh") }
+    assert_selector "[data-you] turbo-frame[src*='#{@deck.id}']" # Refresh gives the frame the deck's preview
+    # Refresh redraws the preview (the frame renders a moment after its src is set).
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "not redrawn" if deck_redraws.zero? }
+  end
+
+  private
+
+  # Counts from now on every time a deck box's frame draws something new into the page.
+  def count_deck_redraws
+    page.execute_script(<<~JS)
+      window.__deckSwaps = 0;
+      document.addEventListener("turbo:before-frame-render", (e) => {
+        if (e.target.id.startsWith("deck_preview_")) window.__deckSwaps++;
+      });
+    JS
+  end
+
+  def deck_redraws = page.evaluate_script("window.__deckSwaps")
 end

@@ -9923,3 +9923,19 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .mg .dk-preview { display: none; }
   .mg .dk-head { flex-wrap: wrap; }
 }
+
+/* The deck box of a registration (decks/_picker: the event's You and registration boxes, /my-events, leagues), owner
+   2026-12-10: its letters were large beside the rest of the box, so they come down a step; and Refresh and Open on
+   Moxfield sit side by side (My decks' rule above stacks them in a column for its own two rows). */
+.deck-box .deck-body { gap: 4px; padding: 2px 12px 12px; }
+.deck-box .deck-body h3 { font-size: 14px; }
+.deck-box .deck-cm { font-size: 12px; }
+.deck-box .deck-counts { font-size: 11.5px; }
+.deck-box .deck-upd { font-size: 11px; }
+.deck-box .deck-fresh, .deck-box .deck-stale { font-size: 11.5px; }
+.deck-box .deck-pip { width: 15px; height: 15px; }
+.deck-box .deck-prev .deck-art { height: 80px; }
+.deck-box .deck-acts { flex-direction: row; }
+.deck-box .deck-acts > button, .deck-box .deck-acts > a { flex: 1 1 0; min-width: 0; font-size: 11.5px; }
+/* "Registered with the version of …" in the stale-deck orange, so it is noticed (owner, 2026-12-10). */
+.deck-box .deck-reg { color: #ffbd7a; font-weight: 600; }
