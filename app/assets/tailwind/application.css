@@ -6787,6 +6787,14 @@ body:has(.fr-wrap) {
 .cx-ev-n { font: 600 13.5px var(--font-display); color: #fff; }
 .cx-ev-m { font-size: 12px; color: #c9cfd6; }
 .cx-ev-c { font: 700 12px var(--font-display); color: #fff; white-space: nowrap; }
+/* Computers (owner, 2026-12-10): the date box was packed, "DEC · SUN" broke onto two lines against the day. A wider
+   box with the day larger and the month · weekday on one line under it, with room between them. */
+@media (min-width: 768px) {
+  .cx-ev { grid-template-columns: 78px minmax(0, 1fr) auto; gap: 14px; }
+  .cx-ev-d { padding: 7px 6px; }
+  .cx-ev-d b { font-size: 17px; line-height: 1.1; }
+  .cx-ev-d i { margin-top: 4px; white-space: nowrap; letter-spacing: .08em; }
+}
 @media (max-width: 767px) {
   .cx-hero { min-height: 0; }
   .cx-hero-in { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px; }
