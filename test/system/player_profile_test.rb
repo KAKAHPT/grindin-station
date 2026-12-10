@@ -35,7 +35,7 @@ class PlayerProfileTest < ApplicationSystemTestCase
     assert_equal "false", button["aria-expanded"]
   end
 
-  test "six rows, show all, year, season and details; no search box, no commanders block" do
+  test "six rows, show all, year, season, details and the most played commanders of the shown rows" do
     visit profile_path("rita")
 
     assert_selector "tr[data-event]", count: 6
@@ -47,13 +47,15 @@ class PlayerProfileTest < ApplicationSystemTestCase
     assert_selector "button[data-year='2025'][aria-pressed=true].seg-on"
     assert_selector "[data-count]", text: "3 of 8 events"
     assert_selector "[data-stat=events]", text: "3"
+    assert_selector "[data-commander-main]", text: /\d · \d+%/
     find("select[data-season]").select("Second Circuit")
     assert_selector "[data-count]", text: "1 of 8 events"
 
     assert_opens_details("Evora Grind")
 
     assert_no_selector "[data-profile-tools] input[type=search]"
-    assert_no_selector "[data-commanders]"
+    # The band follows the shown rows: the one Evora event's commander, 1 of 1.
+    assert_selector "[data-commander-main]", text: /1 · 100%/
     assert_no_selector "th", text: /commander/i
     assert_no_text "Kinnan, Bonder Prodigy"
   end

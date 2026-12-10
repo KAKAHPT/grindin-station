@@ -209,7 +209,7 @@ export default class extends Controller {
     });
     const top = [...tally].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0)).slice(0, 6);
     const box = this.summary.querySelector("[data-commanders]");
-    if (!box) return; // the block is hidden for now (owner, 2026-12-06)
+    if (!box) return; // no band when the player hides their results
     const arts = JSON.parse(box.dataset.arts || "{}");
     const line = (count) => `${count} · ${Math.round((count * 100) / rows.length)}%`;
     if (top.length === 0) {
