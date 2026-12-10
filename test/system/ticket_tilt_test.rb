@@ -6,6 +6,22 @@ require "application_system_test_case"
 # away from the pointer). With the mouse at a corner the side under it comes towards the reader, never away, and the
 # lean stays within two degrees each way.
 class TicketTiltTest < ApplicationSystemTestCase
+  # CI's headless Chrome on Linux has no mouse, so "(hover: hover) and (pointer: fine)" never matches there and the
+  # tickets never tilt; the page is told it has one, before its scripts run, and the browser is put back afterwards.
+  setup do
+    @mouse = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: <<~JS)["identifier"]
+      const realMatchMedia = window.matchMedia.bind(window);
+      window.matchMedia = (query) => /hover: hover|pointer: fine/.test(query)
+        ? { matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {},
+            addListener() {}, removeListener() {} }
+        : realMatchMedia(query);
+    JS
+  end
+
+  teardown do
+    page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: @mouse) if @mouse
+  end
+
   test "a ticket leans a little towards the mouse" do
     visit events_path
     assert_selector ".lp-evr.tilt"
