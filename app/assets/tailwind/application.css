@@ -9665,11 +9665,12 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .path-sw-in:focus-visible + .path-sw-in + .path-sw label[data-path-tab="games"],
 .path-sw-in:focus-visible + .path-sw label[data-path-tab="deck"] { outline: 2px solid #fff; outline-offset: 2px; border-radius: 9px; }
 
-/* /my-events ticket: a submitted deck folds into one line "✓ Decklist submitted · deck name  +" that opens the box,
-   the + turning into a - (owner, 2026-12-09 on phones, 2026-12-10 on computers too: the open box, deck and commanders,
-   took too much room). A running league's live card (`.me-deck-all`) also has the line without a deck, "Decklist
+/* A submitted deck folds into one line "✓ Decklist submitted · deck name  +" that opens the box, the + turning into a
+   - : on phones the /my-events tickets and the event's You card (owner, 2026-12-09); on computers the /my-events
+   tickets only (`[data-my-deck]`, owner 2026-12-10: the open box, deck and commanders, took too much room), the You
+   card stays open there. A running league's live card (`.me-deck-all`) also has the line without a deck, "Decklist
    (optional)". */
-.me-deck-sum { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px;
+.me-deck-sum { display: none; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px;
                background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12); cursor: pointer; }
 .me-deck-ok { display: inline-flex; align-items: center; gap: 5px; flex: none; font-weight: 700; color: #6fd39a; }
 .me-deck-none { font-weight: 700; color: #fff; }
@@ -9681,8 +9682,14 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .me-deck-plus::after { transform: rotate(90deg); }
 .me-deck-check:checked + .me-deck-sum .me-deck-plus::after { transform: rotate(0deg); }
 .me-deck-check:focus-visible + .me-deck-sum { outline: 2px solid #fff; outline-offset: 2px; }
-.me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
-.me-deck-body [data-my-decklist] { display: none; } /* the line above is the title */
+@media (max-width: 639.98px) {
+  .me-deck-sum { display: flex; }
+  .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
+  .me-deck-body [data-my-decklist] { display: none; } /* the line above is the title */
+}
+[data-my-deck] .me-deck-sum { display: flex; }
+[data-my-deck] .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
+[data-my-deck] .me-deck-body [data-my-decklist] { display: none; }
 .me-live-deck { grid-column: 1 / -1; font-size: 12.5px; }
 .me-lives { align-items: start; } /* an open league decklist does not stretch the cards beside it */
 
