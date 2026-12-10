@@ -9826,6 +9826,23 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 /* On a /my-events Saved row the bookmark keeps its own size; the row's buttons fill the line on a phone. */
 .me-acts > .save-at-row { flex: 0 0 auto; width: auto; align-self: center; }
 
+/* Ticket foot, owner's option E3 (2026-12-10): the registered count, save and the buttons sit on a grey that eases
+   downwards under a light paper grain, with no line on top; the buttons keep their own look. The plain colour under
+   the image keeps the foot's lighter grey for anything that reads it. A ticket with less text than its neighbours in
+   the row stretches its body down to the foot, so no empty dark band shows between them. */
+.lp-evr .lp-evr-bd {
+  flex: 1 0 auto;
+}
+
+.lp-evr-stub {
+  border-top: 0;
+  padding-top: 14px;
+  background-color: #4a5058;
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #4a5058, #3c4148);
+}
+
 /* Metagame tab of a finished tournament (play/metagame/show, owner's option A "Pódio", 2026-12-10): the champion over
    their commanders' art, the final's other players, the rest of the cut, commander boxes with bars, the most played
    cards. Monochrome, the event pages' greys (#464b51 boxes, #262b31 band). */
