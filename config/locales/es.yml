@@ -3016,6 +3016,7 @@ es:
     refresh: "Actualizar"
     try_again: "Reintentar"
     open: "Abrir en Moxfield"
+    actions: "Botones del mazo"
     remove: "Quitar"
     remove_confirm: "¿Quitar este mazo de Mis mazos? Los eventos en los que te inscribiste con él conservan su copia."
     updated_today: "Actualizado hoy, %{time}"

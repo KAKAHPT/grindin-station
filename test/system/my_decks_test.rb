@@ -6,6 +6,7 @@ class MyDecksTest < ApplicationSystemTestCase
   test "the card shows commanders, four mana symbols and the update date in plain green" do
     sign_in_as users(:player_one)
     visit decks_path
+    open_deck_buttons
     within "[data-deck=ready]" do
       assert_text "4CP"
       assert_text "Tymna the Weaver"
@@ -50,6 +51,7 @@ class MyDecksTest < ApplicationSystemTestCase
     sign_in_as users(:player_one)
     use_phone_viewport(width: 390, height: 844)
     visit decks_path
+    open_deck_buttons
     boxes = page.evaluate_script(<<~JS)
       (() => { const card = document.querySelector("[data-deck=ready]").getBoundingClientRect();
                return [...document.querySelectorAll("[data-deck=ready] .deck-acts .btn")]
@@ -85,6 +87,11 @@ class MyDecksTest < ApplicationSystemTestCase
   end
 
   private
+
+  # The deck's buttons fold behind the + on its date line (owner, 2026-12-10).
+  def open_deck_buttons(card = "[data-deck=ready]")
+    first("#{card} [data-deck-fold]").click
+  end
 
   def style_of(selector, property)
     page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).#{property}")

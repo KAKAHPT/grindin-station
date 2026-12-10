@@ -3016,6 +3016,7 @@ pt:
     refresh: "Atualizar"
     try_again: "Tentar de novo"
     open: "Abrir no Moxfield"
+    actions: "Botões do deck"
     remove: "Remover"
     remove_confirm: "Remover este deck dos teus decks? Os eventos em que te inscreveste com ele mantêm a sua cópia."
     updated_today: "Atualizado hoje, %{time}"

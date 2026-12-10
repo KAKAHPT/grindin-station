@@ -22,6 +22,19 @@ class MyEventsTicketsTest < ActionDispatch::IntegrationTest
                   tournament_event_participant_path(@mine, @mine.event_participants.find_by!(player: @user.player))
   end
 
+  # Owner, 2026-12-10: on /my-events the tickets stay still under the mouse (their buttons were hard to click while
+  # the ticket leaned); /events keeps the lean.
+  test "the player's own tickets do not lean towards the mouse; the events page's do" do
+    post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
+    get my_events_path(view: "grid")
+
+    assert_select "[data-ticket-grid] article.lp-evr"
+    assert_select "[data-ticket-grid] article.lp-evr[data-controller~=tilt]", count: 0
+
+    get events_path
+    assert_select "article.lp-evr[data-controller~=tilt]"
+  end
+
   test "the player's own tickets leave out the rounds and the top cut (the event page has them)" do
     @mine.update_columns(swiss_rounds_count: 3, top_cut_size: 4) # rubocop:disable Rails/SkipsModelValidations
     post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }

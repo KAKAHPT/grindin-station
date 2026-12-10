@@ -7,11 +7,13 @@
     tier (optional, circuit pages: { name:, tone: } of the circuit tier the event is in now, after the event name).
     A share button sits on the cover's top-right corner, the save button (saved events) at the stub's top right,
     beside the enrolled count (the cover's bottom-right holds the date).
+    still (optional, /my-events): the ticket does not lean towards the mouse (owner, 2026-12-10: its buttons were hard
+    to click while it moved).
     Pieces from EventTicketHelper. %>
 <% sold_out = local_assigns.fetch(:sold_out) { event.sold_out?(enrolled) } %>
 <% large = local_assigns[:large] %>
 <% href = ticket_href(event) %>
-<%= tag.article class: ["card lp-evr", ("lp-evr-lg" if large)], data: { controller: "tilt", upcoming_event: event.slug, sold_out: ticket_sold_out?(event, sold_out) || nil } do %>
+<%= tag.article class: ["card lp-evr", ("lp-evr-lg" if large)], data: { controller: ("tilt" unless local_assigns[:still]), upcoming_event: event.slug, sold_out: ticket_sold_out?(event, sold_out) || nil } do %>
   <div class="lp-evr-cov">
     <%= ticket_cover(event) %>
     <%= share_button(event, "share-btn-cov") %>
