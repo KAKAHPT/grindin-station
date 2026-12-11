@@ -42,6 +42,7 @@ Rails.application.routes.draw do
   get "/privacy", to: "pages#privacy", as: :privacy
   # Modules that can be paused (config/features.yml): while one is off its routes do not match, so they answer 404.
   get "/fairness", to: "pages#fairness", as: :fairness, constraints: Features.constraint(:fairness)
+  get "/metagame", to: "site_metagame#show", as: :metagame, constraints: Features.constraint(:metagame)
   constraints(Features.constraint(:organizers)) do
     get "/organizers", to: "organizers#index", as: :organizers
     get "/o/:handle", to: "organizers#show", as: :organizer_profile, constraints: { handle: /[a-z0-9-]+/ }

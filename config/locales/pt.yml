@@ -5,6 +5,7 @@ pt:
     my_events: "Os meus eventos"
     my_decks: "Os meus decks"
     rankings: "Rankings"
+    metagame: "Metagame"
     organizers: "Organizadores"
     circuits: "Circuitos"
     feed: "Feed social"
@@ -101,6 +102,7 @@ pt:
         organizers: "Páginas de organizadores"
         judges: "Juízes"
         euro: "Campeonato Europeu"
+        metagame: "Metagame"
       descriptions:
         feed: "Publicações, gostos, seguidores e a página /feed"
         leagues: "Ligas com mesas abertas"
@@ -112,6 +114,7 @@ pt:
         organizers: "/organizers e as páginas de organizador /o/:handle"
         judges: "Selo de juiz, pedidos de juiz e a vista de juiz nos perfis"
         euro: "Campeonato Europeu de cEDH: /euro, Eurostaff e Admin Euro"
+        metagame: "/metagame, o metagame de todos os torneios de cEDH terminados"
     accounts:
       title: "Contas"
       actions: 'Ações'
@@ -4053,3 +4056,57 @@ pt:
     profile:
       title: "Que perfil queres usar?"
       lead: "És admin do site e também tens um papel aqui. Os dois podem fazer alterações; podes trocar a qualquer momento no topo da página."
+  site_metagame:
+    title: "Metagame"
+    lead: "O que ganha no Grindin Station, a partir de todos os torneios terminados."
+    description: "O metagame de cEDH no Grindin Station: comandantes mais jogados, últimos campeões, cores e cartas mais jogadas."
+    empty: "Ainda não há torneios terminados com estes filtros."
+    periods:
+      recent: "Últimos 3 meses"
+      all: "Desde sempre"
+    filters:
+      period: "Período"
+      country: "País"
+      all_countries: "Todos os países"
+      size: "Jogadores"
+      any_size: "Qualquer tamanho"
+      size_from: "%{count}+ jogadores"
+    totals:
+      events:
+        one: "evento"
+        other: "eventos"
+      decks:
+        one: "deck"
+        other: "decks"
+      commanders:
+        one: "comandante"
+        other: "comandantes"
+      games:
+        one: "jogo"
+        other: "jogos"
+    commanders:
+      title: "Comandantes mais jogados"
+      note: "parte dos decks com comandante · %{period}"
+      decks:
+        one: "1 deck"
+        other: "%{count} decks"
+      win: "Vitórias"
+      top_cut: "Top cut"
+      all: "Todos os comandantes (%{count})"
+      move_title: "Variação da parte desde o período anterior, em pontos"
+    table:
+      commander: "Comandante"
+      decks: "Decks"
+      share: "Parte"
+      move: "Variação"
+    champions:
+      title: "Últimos campeões"
+      line: "%{player} · %{event} · %{count} jogadores"
+    colours:
+      title: "Cores"
+      note: "parte dos decks"
+    cards:
+      title: "Cartas mais jogadas"
+      note: "de %{count} decklists registadas"
+      all: "Ver mais cartas"
+      none: "Não foram registadas decklists nestes torneios."

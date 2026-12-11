@@ -9,7 +9,8 @@ class SitemapsController < ApplicationController
 
   # Module pages listed only while their module is on (config/features.yml, Admin → Modules).
   MODULE_PAGES = { leagues: :leagues_url, circuits: :circuits_url, rankings: :rankings_url,
-                   organizers: :organizers_url, fairness: :fairness_url, euro: :euro_url }.freeze
+                   organizers: :organizers_url, fairness: :fairness_url, euro: :euro_url,
+                   metagame: :metagame_url }.freeze
 
   def show
     @pages = [root_url, events_url, tournaments_url, privacy_url] + module_pages

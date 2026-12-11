@@ -1,0 +1,169 @@
+<%# /metagame (owner's option B "Pódio", 2026-12-11): the short list banner, the filters with the selection's totals,
+    the most played commanders (a podium of three, six boxes, the whole table behind a fold), the latest champions
+    and the colours beside them, then the most played cards. Numbers count up on entry; the podium leans to the mouse. %>
+<% content_for :title, t("site_metagame.title") %>
+<% content_for :description, t("site_metagame.description") %>
+<% podium = @commanders.first(SiteMetagameHelper::PODIUM) %>
+<% boxes = @commanders.drop(SiteMetagameHelper::PODIUM).first(SiteMetagameHelper::BOXES) %>
+<% totals = safe_join(%i[events decks commanders games].map do |key|
+     tag.span(data: { total: key }) { tag.b(@figures[key], data: { count_up_target: "number" }) + " " + t("site_metagame.totals.#{key}", count: @figures[key]) }
+   end) %>
+<div class="col-span-full w-full max-w-6xl mx-auto pt-2 pb-10 sm" data-site-metagame>
+  <%= render "shared/list_header", title: t("site_metagame.title"), lead: t("site_metagame.lead") %>
+
+  <div class="sm-tools" data-controller="count-up">
+    <%= render "shared/filter_bar", url: metagame_path, fields: site_metagame_fields(@site),
+                                    count: tag.span(totals, class: "sm-totals", data: { meta_totals: true }) %>
+  </div>
+
+  <% if @commanders.empty? %>
+    <p class="sm-empty" data-meta-empty><%= t("site_metagame.empty") %></p>
+  <% else %>
+    <div class="sm-main">
+      <section class="sm-col" aria-labelledby="sm-commanders">
+        <h2 class="sm-sec" id="sm-commanders">
+          <span class="sm-sec-ic" aria-hidden="true"><%= icon("crown", class: "w-4 h-4") %></span>
+          <%= t("site_metagame.commanders.title") %>
+          <small><%= t("site_metagame.commanders.note", period: site_metagame_period(@site)) %></small>
+        </h2>
+
+        <div class="sm-pod sm-pod-<%= podium.size %>" data-meta-podium data-controller="count-up">
+          <% podium.each_with_index do |row, i| %>
+            <article class="sm-pc sm-pc-<%= i + 1 %>" data-podium-place="<%= i + 1 %>" data-controller="tilt">
+              <%= metagame_art(row.name, @arts) %>
+              <em><%= i + 1 %></em>
+              <%= site_metagame_move(row.move, "sm-pc-mv") %>
+              <div class="sm-glass">
+                <b data-meta-name><%= row.name %></b>
+                <p class="sm-big">
+                  <strong><span data-count-up-target="number"><%= metagame_percent(row.share).delete_suffix("%") %></span>%</strong>
+                  <span><%= t("site_metagame.commanders.decks", count: row.decks) %></span>
+                </p>
+                <p class="sm-ln">
+                  <span><%= t("site_metagame.commanders.win") %> <b><%= metagame_win_rate(row.wins, row.losses, row.draws) %></b></span>
+                  <span><%= t("site_metagame.commanders.top_cut") %> <b><%= site_metagame_cut(row) %></b></span>
+                  <%= site_metagame_pips(row.colors) %>
+                </p>
+              </div>
+            </article>
+          <% end %>
+        </div>
+
+        <% if boxes.any? %>
+          <div class="sm-grid">
+            <% boxes.each_with_index do |row, i| %>
+              <article class="sm-box" data-meta-box>
+                <div class="sm-box-art"><%= metagame_art(row.name, @arts) %></div>
+                <div class="sm-box-tx">
+                  <b title="<%= row.name %>"><%= i + 1 + SiteMetagameHelper::PODIUM %> · <%= row.name %></b>
+                  <div class="sm-bar"><%= tag.i(style: "width: #{(row.share / @commanders.first.share * 100).round}%") %></div>
+                  <span><%= t("site_metagame.commanders.win") %> <%= metagame_win_rate(row.wins, row.losses, row.draws) %> · <%= t("site_metagame.commanders.top_cut") %> <%= site_metagame_cut(row) %></span>
+                  <%= site_metagame_pips(row.colors) %>
+                </div>
+                <div class="sm-box-nm">
+                  <strong><%= metagame_percent(row.share) %></strong>
+                  <%= site_metagame_move(row.move) %>
+                </div>
+              </article>
+            <% end %>
+          </div>
+        <% end %>
+
+        <details class="sm-fold" data-meta-all>
+          <summary><%= t("site_metagame.commanders.all", count: @commanders.size) %></summary>
+          <div class="sm-table">
+            <table class="ctable w-full">
+              <thead>
+                <tr>
+                  <th class="w-10">#</th>
+                  <th class="text-left"><%= t("site_metagame.table.commander") %></th>
+                  <th><%= t("site_metagame.table.decks") %></th>
+                  <th><%= t("site_metagame.table.share") %></th>
+                  <th class="max-sm:hidden"><%= t("site_metagame.commanders.win") %></th>
+                  <th class="max-sm:hidden"><%= t("site_metagame.commanders.top_cut") %></th>
+                  <th class="max-sm:hidden"><%= t("site_metagame.table.move") %></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @commanders.each_with_index do |row, i| %>
+                  <tr>
+                    <td class="text-center"><%= i + 1 %></td>
+                    <td class="sm-td-name"><span><%= row.name %></span> <%= site_metagame_pips(row.colors) %></td>
+                    <td class="text-center"><%= row.decks %></td>
+                    <td class="text-center font-bold"><%= metagame_percent(row.share) %></td>
+                    <td class="text-center max-sm:hidden"><%= metagame_win_rate(row.wins, row.losses, row.draws) %></td>
+                    <td class="text-center max-sm:hidden"><%= site_metagame_cut(row) %></td>
+                    <td class="text-center max-sm:hidden"><%= site_metagame_move(row.move) %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <aside class="sm-side">
+        <% if @champions.any? %>
+          <section class="sm-card">
+            <h3><%= t("site_metagame.champions.title") %></h3>
+            <% @champions.each do |row| %>
+              <div class="sm-win" data-meta-champion>
+                <div class="sm-win-art"><%= metagame_art(row.commander, @arts) %></div>
+                <%= link_to play_metagame_path(row.event.slug, locale: params[:locale]) do %>
+                  <b><%= icon("trophy", class: "w-3.5 h-3.5") %><%= row.commander %></b>
+                  <span><%= t("site_metagame.champions.line", player: row.entry.name, event: row.event.name, count: row.players) %></span>
+                <% end %>
+              </div>
+            <% end %>
+          </section>
+        <% end %>
+
+        <% if @site.colours.any? %>
+          <section class="sm-card">
+            <h3><%= t("site_metagame.colours.title") %> <small><%= t("site_metagame.colours.note") %></small></h3>
+            <div class="sm-cis">
+              <% @site.colours.first(SiteMetagameHelper::COLOURS).each do |row| %>
+                <div class="sm-ci" data-meta-colour>
+                  <%= site_metagame_pips(row.colors) %>
+                  <div class="sm-bar"><%= tag.i(style: "width: #{(row.share / @site.colours.first.share * 100).round}%") %></div>
+                  <b><%= metagame_percent(row.share) %></b>
+                </div>
+              <% end %>
+            </div>
+          </section>
+        <% end %>
+      </aside>
+    </div>
+
+    <section aria-labelledby="sm-cards">
+      <h2 class="sm-sec" id="sm-cards">
+        <span class="sm-sec-ic" aria-hidden="true"><%= icon("cards", class: "w-4 h-4") %></span>
+        <%= t("site_metagame.cards.title") %>
+        <% if @cards.any? %><small><%= t("site_metagame.cards.note", count: @site.decklists) %></small><% end %>
+      </h2>
+      <% if @cards.empty? %>
+        <p class="sm-empty" data-meta-no-cards><%= t("site_metagame.cards.none") %></p>
+      <% else %>
+        <div class="sm-cards">
+          <% @cards.first(SiteMetagameHelper::CARDS).each do |card| %>
+            <div class="sm-cd" data-meta-card>
+              <%= image_tag site_metagame_card_art(card), alt: "", loading: "lazy", referrerpolicy: "no-referrer" %>
+              <p><span title="<%= card.name %>"><%= card.name %></span><strong><%= metagame_percent(card.share) %></strong></p>
+            </div>
+          <% end %>
+        </div>
+        <% more = @cards.drop(SiteMetagameHelper::CARDS).first(SiteMetagameHelper::MORE_CARDS) %>
+        <% if more.any? %>
+          <details class="sm-fold" data-meta-more-cards>
+            <summary><%= t("site_metagame.cards.all") %></summary>
+            <ol class="sm-more-cards" start="<%= SiteMetagameHelper::CARDS + 1 %>">
+              <% more.each do |card| %>
+                <li><span><%= card.name %></span><b><%= metagame_percent(card.share) %></b></li>
+              <% end %>
+            </ol>
+          </details>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+</div>

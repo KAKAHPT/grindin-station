@@ -28,11 +28,34 @@ module Commanders
     end
 
     test "does nothing for a name already known" do
-      CommanderArt.create!(name_key: "sisay", art_urls: ["https://img/sisay.jpg"], looked_up_at: Time.current)
+      CommanderArt.create!(name_key: "sisay", art_urls: ["https://img/sisay.jpg"], looked_up_at: Time.current,
+                           colors: %w[W U B R G])
 
       LookupArtJob.perform_now("Sisay")
 
       assert_not_requested :get, /api.scryfall.com/
+    end
+
+    test "an art kept before colours existed gets its colours" do
+      CommanderArt.create!(name_key: "sisay", art_urls: ["https://img/old.jpg"], looked_up_at: Time.current)
+      stub_search(status: 200, body: { data: [{ name: "Sisay, Weatherlight Captain", artist: "Anna Steinbauer",
+                                                color_identity: %w[B G R U W],
+                                                image_uris: { art_crop: "https://img/sisay.jpg" } }] })
+
+      LookupArtJob.perform_now("Sisay")
+
+      assert_equal %w[W U B R G], CommanderArt.find_by!(name_key: "sisay").colors
+    end
+
+    test "an art whose second lookup finds nothing keeps its picture and is not asked again" do
+      CommanderArt.create!(name_key: "sisay", art_urls: ["https://img/old.jpg"], looked_up_at: Time.current)
+      stub_search(status: 404, body: { object: "error" })
+
+      LookupArtJob.perform_now("Sisay")
+
+      art = CommanderArt.find_by!(name_key: "sisay")
+      assert_equal ["https://img/old.jpg"], art.art_urls
+      assert_equal [], art.colors
     end
   end
 end

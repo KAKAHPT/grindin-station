@@ -29,7 +29,8 @@ class CommanderArt < ApplicationRecord
 
   def found? = art_urls.any?
 
-  def retry? = !found? && looked_up_at < RETRY_AFTER.ago
+  # Not found long ago, or found before the colours were kept (colors nil; the site's Metagame page shows them).
+  def retry? = found? ? colors.nil? : looked_up_at < RETRY_AFTER.ago
 
   # "Kinnan, Bonder Prodigy · Art: Jason Rainville" (Scryfall asks to credit the artist of an art crop).
   def credit
