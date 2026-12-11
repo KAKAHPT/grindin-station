@@ -10776,3 +10776,14 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .league-page :is([data-about], [data-league-wager], [data-league-registration]) :is(.text-muted, .markdown, dt, dd) {
   color: #fff;
 }
+
+/* Organizer mode search boxes (the roster, the round page's tables): white with dark letters, as the other organizer
+   fields (owner on a phone, 2026-12-11: grey letters on a grey box). */
+.org-soft input[type="search"]:is(#query, #table-search) {
+  background-color: #eef0f2;
+  border-color: #c3c9d0;
+  color: #1f2328;
+}
+.org-soft input[type="search"]:is(#query, #table-search)::placeholder { color: #5b636c; opacity: 1; }
+.org-soft :is(label[for="query"] + form, .relative):has(> input:is(#query, #table-search)) svg,
+.org-soft div:has(+ input:is(#query, #table-search)) svg { color: #4a525b; }
