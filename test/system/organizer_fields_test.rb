@@ -28,6 +28,23 @@ class OrganizerFieldsTest < ApplicationSystemTestCase
     assert_light_field "league_name"
   end
 
+  # Owner, 2026-12-11 (phone, the roster): the search box was grey with grey letters.
+  test "the roster's and the round page's search boxes are light with dark text, on a phone too" do
+    tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    round = tournament.rounds.create!(type: SwissRound, number: 1)
+    round.update!(published: true, started_at: Time.current)
+
+    [false, true].each do |phone|
+      use_phone_viewport if phone
+      visit organizer_tournament_event_participants_path(tournament, layout: "application")
+      assert_selector "input#query"
+      assert_light_field "query"
+      visit organizer_tournament_round_path(tournament, round)
+      assert_selector "input#table-search"
+      assert_light_field "table-search"
+    end
+  end
+
   private
 
   def assert_light_field(id)
