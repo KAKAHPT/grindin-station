@@ -36,6 +36,23 @@ class LeagueNotesWhiteTest < ApplicationSystemTestCase
     assert_white "[data-tables-closed]"
   end
 
+  # Owner on staging, 2026-12-11 (phone): "No table is waiting for players" and the visitor's "Register to open or
+  # join tables" were grey on grey; every note of the Tables tab is white, on phones as on computers.
+  test "the Tables tab's notes are white for a visitor and an enrolled player" do
+    use_phone_viewport
+    visit league_path(@league, tab: "tables")
+    assert_white "[data-none-waiting]"
+    assert_white "[data-open-table] p"
+
+    Capybara.reset_sessions!
+    use_phone_viewport
+    visitor = User.create!(name: "Visitante", email_address: "liga-visit-#{SecureRandom.hex(4)}@example.com",
+                           password: "password123", confirmed_at: Time.current)
+    sign_in_as(visitor)
+    visit league_path(@league, tab: "tables")
+    assert_white "[data-tables-visitor] [data-registration-lead]"
+  end
+
   # Owner, 2026-12-07: on a computer the one-line notes with their button float on the background, without a box.
   test "on a computer My round's and Tables' notes have no box" do
     visit league_path(@league, tab: "mine")

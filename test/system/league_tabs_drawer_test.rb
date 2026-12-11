@@ -2,7 +2,8 @@
 
 require "application_system_test_case"
 
-# On a phone the league's tabs fold into one button with the open tab's name; it opens them as a menu from the left.
+# On a phone the league's tabs fold into one button reading Menu, the open tab's name beside it; it opens them as
+# a menu from the left.
 class LeagueTabsDrawerTest < ApplicationSystemTestCase
   setup do
     @league = LeagueBuilder.build(players: 5, organizer: users(:organizer_user).event_organizer)
@@ -12,7 +13,9 @@ class LeagueTabsDrawerTest < ApplicationSystemTestCase
     use_phone_viewport
     visit league_path(@league, tab: "tables")
     assert_no_selector "nav.tabs a", text: I18n.t("leagues.tabs.standings")
-    assert_selector "[data-tabs-drawer-open]", text: I18n.t("leagues.tabs.tables")
+    assert_selector "[data-tabs-drawer-here]", text: I18n.t("leagues.tabs.tables")
+    # Owner on staging, 2026-12-11: the button always reads Menu; the open tab's name stands beside it.
+    assert_selector "[data-tabs-drawer-open]", exact_text: I18n.t("topbar.tabs_menu")
 
     find("[data-tabs-drawer-open]").click
     within(".tabs-drawer") do
@@ -20,7 +23,7 @@ class LeagueTabsDrawerTest < ApplicationSystemTestCase
       click_link I18n.t("leagues.tabs.standings")
     end
     assert_selector "[data-tab-page=standings]"
-    assert_selector "[data-tabs-drawer-open]", text: I18n.t("leagues.tabs.standings")
+    assert_selector "[data-tabs-drawer-here]", text: I18n.t("leagues.tabs.standings")
     assert_no_selector ".tabs-drawer[data-open=true]"
   end
 

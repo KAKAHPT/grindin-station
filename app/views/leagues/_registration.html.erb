@@ -5,7 +5,7 @@
 <% locale = params[:locale] %>
 <section class="card px-4 py-4 text-[13px]" data-league-registration>
   <% if registration&.dropped? %>
-    <p class="text-muted" data-registration="dropped"><%= t("leagues.registration.dropped") %></p>
+    <p class="text-ink" data-registration="dropped"><%= t("leagues.registration.dropped") %></p>
   <% elsif registration %>
     <div class="flex flex-wrap items-center justify-between gap-3" data-registration="<%= registration.waitlisted? ? "waitlisted" : "enrolled" %>">
       <p class="text-ink">
@@ -25,15 +25,15 @@
       <% end %>
     <% end %>
   <% elsif !league.accepts_registrations? %>
-    <p class="text-muted" data-registration="closed"><%= t("leagues.registration.closed") %></p>
+    <p class="text-ink" data-registration="closed"><%= t("leagues.registration.closed") %></p>
   <% elsif !authenticated? %>
     <div class="flex flex-wrap items-center justify-between gap-3" data-registration="sign_in">
-      <p class="text-muted"><%= t("leagues.registration.sign_in_lead") %></p>
+      <p class="text-ink"><%= t("leagues.registration.sign_in_lead") %></p>
       <%= link_to t("leagues.registration.sign_in"), new_session_path(locale: locale), class: button_classes(:primary, size: :sm) %>
     </div>
   <% else %>
     <%= form_with url: league_registration_path(league, locale: locale), method: :post, class: "grid gap-3", data: { registration: "open" } do |form| %>
-      <p class="text-muted"><%= t("leagues.registration.lead") %></p>
+      <p class="text-ink" data-registration-lead><%= t("leagues.registration.lead") %></p>
       <label class="flex items-start gap-2 text-ink">
         <%= form.check_box :accepted_terms, { required: true, class: "field-check mt-0.5" }, "1", "" %>
         <span><%= EventParticipant.human_attribute_name(:accepted_terms) %></span>
