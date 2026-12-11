@@ -263,6 +263,13 @@ en:
       set_tier: "Set"
       tier_saved: "Tier updated. The rankings are recomputed within five minutes."
       tier_invalid: "Unknown tier; nothing changed."
+      featured_requested: "Requested"
+      featured_approve: "Approve"
+      featured_decline: "Decline"
+      featured_remove: "Take out of Featured"
+      featured_waiting:
+        one: "1 event asks to be featured. See it"
+        other: "%{count} events ask to be featured. See them"
     tiers:
       none: "None"
       bronze: "Bronze"
@@ -558,6 +565,7 @@ en:
         schedule: "Schedule"
         rules: "Rules"
         description: "Description"
+        featured_requested: "Ask to be featured"
       event_participant:
         accepted_terms: "I have read and accepted the rules for this event."
         commander: "Commander"
@@ -874,7 +882,7 @@ en:
       prizes_placeholder: "- 1st: Black Lotus\n- 2nd~4th: Timetwister"
       schedule_placeholder: "- 9:00 Check-in\n- 10:00 First round"
       description_placeholder: "How to get to the venue, where to eat, etc."
-      featured_help: "Shown in the Featured strip at the top of grindin.cedhpt.com while the event is upcoming or running."
+      featured_help: "Asks for a place in the Featured strip at the top of grindin.cedhpt.com. A site admin approves it first; then it shows while the event is upcoming or running."
       date_tba_help: 'Players see "Date to be announced" instead of the date. Keep your best guess above: it only orders the event lists.'
       date_tba_hidden: "hidden from players"
       back: "Back"
@@ -882,6 +890,8 @@ en:
       cancel_help: "Canceling hides the event from players and cannot be undone."
       cancel_event: "Cancel event"
       cancel_confirm: "Cancel this event? This cannot be undone."
+      featured_waiting: "Waiting for a site admin's approval."
+      featured_live: "Approved: the event is featured."
     leagues:
       title: "My leagues"
       new: "New league"
@@ -1959,6 +1969,9 @@ en:
       league_correction_kept: "The correction asked at %{event} was not accepted."
       league_result_reported: "The result of your table at %{event} was reported. If it is wrong, ask for a correction."
       league_confirm_result: "The result of your table at %{event} was reported. Confirm it or say it is not right."
+      featured_requested: "%{event} asks to be featured."
+      featured_approved: "%{event} is now featured."
+      featured_declined: "%{event} is not featured: a site admin did not approve it or took it off."
   follows:
     followers_count:
       one: "%{count} follower"

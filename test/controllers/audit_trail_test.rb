@@ -227,12 +227,12 @@ class AuditTrailTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics
     end
   end
 
-  test "featured_changed from the organizer switch" do
+  test "featured_requested from the organizer switch" do
     sign_in(@organizer)
     tournament = build_tournament(state: :registration_open)
 
-    audited("featured_changed", actor: @organizer, event: tournament, data: { "featured" => true }) do
-      patch organizer_tournament_path(tournament), params: { tournament: { featured: "1" } }
+    audited("featured_requested", actor: @organizer, event: tournament, data: { "requested" => true }) do
+      patch organizer_tournament_path(tournament), params: { tournament: { featured_requested: "1" } }
     end
     assert_no_audit("event_state_changed")
   end

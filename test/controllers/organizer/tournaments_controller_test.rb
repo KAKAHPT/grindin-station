@@ -220,21 +220,22 @@ module Organizer
       assert_select "[data-format-fields-target=matchGames]:not([hidden]) select[name='tournament[match_games]']"
     end
 
-    test "Settings features the tournament on the landing and takes it off again" do
+    test "Settings asks for Featured (an admin approves) and withdraws the request" do
       tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                            state: :registration_open)
 
       get edit_organizer_tournament_path(tournament)
-      assert_select "input[type=checkbox][name='tournament[featured]']:not([checked])"
-      assert_select "label[for=tournament_featured]", text: "Feature on the landing"
-      assert_select ".form-help", text: /Featured strip at the top of grindin.cedhpt.com/
+      assert_select "input[type=checkbox][name='tournament[featured_requested]']:not([checked])"
+      assert_select "label[for=tournament_featured_requested]", text: "Ask to be featured"
+      assert_select ".form-help", text: /A site admin approves it first/
 
-      patch organizer_tournament_path(tournament), params: { tournament: { featured: "1" } }
+      patch organizer_tournament_path(tournament), params: { tournament: { featured_requested: "1" } }
       assert_redirected_to organizer_tournament_path(tournament)
-      assert tournament.reload.featured?
+      assert tournament.reload.featured_requested?
+      assert_not tournament.featured?
 
-      patch organizer_tournament_path(tournament), params: { tournament: { featured: "0" } }
-      assert_not tournament.reload.featured?
+      patch organizer_tournament_path(tournament), params: { tournament: { featured_requested: "0" } }
+      assert_not tournament.reload.featured_requested?
     end
 
     test "Settings has a Standings group whose three display options save" do
@@ -271,10 +272,10 @@ module Organizer
       EventStaff.create!(event: tournament, user: judge, role: "judge")
 
       sign_in(judge)
-      patch organizer_tournament_path(tournament), params: { tournament: { featured: "1", name: "Renamed" } }
+      patch organizer_tournament_path(tournament), params: { tournament: { featured_requested: "1", name: "Renamed" } }
 
       assert_redirected_to organizer_tournament_path(tournament)
-      assert_not tournament.reload.featured?
+      assert_not tournament.reload.featured_requested?
       assert_not_equal "Renamed", tournament.name
     end
 

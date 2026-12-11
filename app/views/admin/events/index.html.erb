@@ -21,8 +21,15 @@
       <%= t("admin.events.organizer_handle") %>
       <%= f.search_field :organizer, value: @filters[:organizer], class: "field-input" %>
     </label>
+    <label class="field">
+      <%= t("admin.events.featured") %>
+      <%= f.select :featured, [[t("admin.events.featured_requested"), "requested"], [t("admin.events.featured_on"), "on"]], { include_blank: t("admin.events.all"), selected: @filters[:featured] }, class: "field-input" %>
+    </label>
     <%= f.submit t("admin.events.filter"), name: nil, class: button_classes(:primary, size: :sm) %>
     <%= link_to t("admin.events.clear"), admin_events_path, class: button_classes(:ghost, size: :sm) %>
+  <% end %>
+  <% if @featured_waiting.positive? && @filters[:featured] != "requested" %>
+    <%= link_to t("admin.events.featured_waiting", count: @featured_waiting), admin_events_path(featured: "requested"), class: "block border-b border-line px-3.5 py-2.5 text-[13px] font-semibold text-amber-300 hover:underline", data: { featured_waiting: true } %>
   <% end %>
   <div class="overflow-x-auto">
     <table class="ctable" data-controller="row-expander">
@@ -50,9 +57,18 @@
               <noscript><%= button_tag t("admin.events.set_tier"), class: button_classes(:ghost, size: :sm) %></noscript>
             <% end %>
           <% end %>
+          <%# Featured is approved here: an organizer's request shows Requested with Approve and Decline. %>
           <% featured = capture do %>
-            <%= button_to featured_admin_event_path(event, **back), method: :patch, class: button_classes(event.featured ? :primary : :ghost, size: :sm), "aria-pressed": event.featured do %>
-              <%= event.featured ? t("admin.events.featured_on") : t("admin.events.featured_off") %>
+            <% if event.featured %>
+              <%= button_to t("admin.events.featured_on"), featured_admin_event_path(event, to: "off", **back), method: :patch, class: button_classes(:primary, size: :sm), "aria-pressed": true, title: t("admin.events.featured_remove") %>
+            <% elsif event.featured_requested %>
+              <span class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                <b class="text-[12px] text-amber-300" data-featured-requested><%= t("admin.events.featured_requested") %></b>
+                <%= button_to t("admin.events.featured_approve"), featured_admin_event_path(event, to: "on", **back), method: :patch, class: button_classes(:primary, size: :sm) %>
+                <%= button_to t("admin.events.featured_decline"), featured_admin_event_path(event, to: "off", **back), method: :patch, class: button_classes(:ghost, size: :sm) %>
+              </span>
+            <% else %>
+              <%= button_to t("admin.events.featured_off"), featured_admin_event_path(event, to: "on", **back), method: :patch, class: button_classes(:ghost, size: :sm), "aria-pressed": false %>
             <% end %>
           <% end %>
           <tr data-event="<%= event.id %>">
