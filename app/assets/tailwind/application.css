@@ -10170,3 +10170,27 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 }
 @media (min-width: 640px) and (max-width: 1099px) { .me-lives { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 640px) and (max-width: 759px) { .me-lives { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Event header without a cover: the automatic banner (mosaic of card arts) behind the title, under the shade
+   (owner, 2026-12-11: it showed one lone stock art). */
+.evhead-bg > .lp-evr-auto { background: transparent; }
+.evhead-bg > .lp-evr-auto .lp-evr-auto-art { opacity: 0.9; }
+/* Featured boxes of an event without a cover: the same automatic banner as art and as the small picture. */
+.feat-thumb { position: relative; display: block; overflow: hidden; }
+.lp-feat-art > .lp-evr-auto, .feat-card-art > .lp-evr-auto, .feat-thumb > .lp-evr-auto { background: transparent; }
+.feat-thumb > .lp-evr-auto .lp-evr-auto-art { inset: -40%; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.feat-thumb > .lp-evr-auto .lp-evr-auto-art img { filter: saturate(0.95) brightness(0.85); border-radius: 2px; }
+
+/* Event header on phones (owner, 2026-12-11): a long name was squeezed into a narrow column, because the whole
+   text kept clear of the share and save buttons. Now the name takes the full width (only the first line keeps
+   clear of the corner mark) and just the last line of details leaves room for the two buttons. */
+@media (max-width: 639.98px) {
+  .evhead:has(> .share-btn) .evhead-in,
+  .evhead:has(> .save-at-head) .evhead-in { padding-right: 0; }
+  .evhead .evhead-eyebrow { padding-right: 34px; }
+  .evhead .evhead-title { padding-right: 0; font-size: 21px; line-height: 1.18; text-wrap: balance; }
+  .evhead:has(> .share-btn) .evhead-line,
+  .evhead:has(> .share-btn) .evhead-actions { padding-right: 50px; }
+  .evhead:has(> .save-at-head) .evhead-line,
+  .evhead:has(> .save-at-head) .evhead-actions { padding-right: 94px; }
+}

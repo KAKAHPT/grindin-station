@@ -58,8 +58,15 @@
   <%= f.text_area_with_label :schedule, rows: 3, placeholder: t("organizer.settings.schedule_placeholder") %>
   <%= f.text_area_with_label :rules, rows: 4 %>
   <%= f.text_area_with_label :description, rows: 3, placeholder: t("organizer.settings.description_placeholder") %>
-  <%= f.check_box_with_label :featured %>
-  <p class="form-help -mt-3 mb-4 ms-6"><%= t("organizer.settings.featured_help") %></p>
+  <%= f.check_box_with_label :featured_requested %>
+  <p class="form-help -mt-3 mb-4 ms-6">
+    <%= t("organizer.settings.featured_help") %>
+    <% if f.object.featured? %>
+      <b class="block text-emerald-300" data-featured-status="on"><%= t("organizer.settings.featured_live") %></b>
+    <% elsif f.object.featured_requested? && f.object.persisted? && !f.object.featured_requested_changed? %>
+      <b class="block text-amber-300" data-featured-status="waiting"><%= t("organizer.settings.featured_waiting") %></b>
+    <% end %>
+  </p>
 
   <h2 class="form-section"><%= t("organizer.settings.structure") %></h2>
   <% if (suggestion = structure_suggestion(tournament)) %>

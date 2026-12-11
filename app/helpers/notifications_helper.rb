@@ -3,12 +3,13 @@
 module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   STAFF_LEAGUE_KINDS = %w[league_cancel_requested league_table_stale league_correction_requested].freeze
   EVENT_PAGE_KINDS = %w[registered waitlisted waitlist_promoted waitlist_invited event_message
-                        saved_few_seats saved_date_announced].freeze
+                        saved_few_seats saved_date_announced featured_approved featured_declined].freeze
 
   # Each kind's group, shown as a coloured symbol before the notice (owner, 2026-12-05).
   NOTIFICATION_GROUPS = {
     "round" => %w[round_published league_table_full],
-    "ticket" => %w[registered waitlist_promoted decklist_public],
+    "ticket" => %w[registered waitlist_promoted decklist_public featured_requested featured_approved
+                   featured_declined],
     "wait" => %w[waitlisted waitlist_invited],
     "judge" => %w[judge_call table_contested result_contested],
     "result" => %w[league_result_reported league_confirm_result league_correction_requested league_correction_done
@@ -105,6 +106,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
       judge_badge_notification_path(notification.kind, event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)
+    when "featured_requested" then admin_events_path(featured: "requested", locale: locale)
     when *EVENT_PAGE_KINDS then event && event_page_path(event, locale)
     end
   end

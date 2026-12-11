@@ -14,9 +14,13 @@
       <% events.each do |event| %>
         <article class="card lp-feat-mini" data-featured-event="<%= event.slug %>">
           <%# The event's banner, faint behind the box, for a touch of colour (owner, 2026-12-05). %>
-          <span class="lp-feat-art" data-feat-art aria-hidden="true" style="background-image: url('<%= ticket_banner(event) %>')"></span>
+          <%= featured_art(event, "lp-feat-art") %>
           <div class="contents" data-feat-front>
-            <img src="<%= ticket_banner(event, size: 240) %>" alt="" class="size-14 shrink-0 rounded-md object-cover" loading="lazy">
+            <% if event.cover.attached? %>
+              <img src="<%= ticket_banner(event, size: 240) %>" alt="" class="size-14 shrink-0 rounded-md object-cover" loading="lazy">
+            <% else %>
+              <span class="feat-thumb size-14 shrink-0 rounded-md" data-feat-thumb><%= auto_banner(event, flaps: false) %></span>
+            <% end %>
             <div class="min-w-0">
               <h3 class="truncate text-[13px] font-semibold text-ink"><%= link_to event.name, ticket_href(event), class: "hover:underline" %></h3>
               <p class="truncate text-xs text-muted">
@@ -32,7 +36,7 @@
       <div class="feat-row-track" data-feat-track data-feat-row-target="track">
         <% events.each do |event| %>
           <%= link_to ticket_href(event), class: "feat-card", data: { feat_card: event.slug, feat_row_target: "card" } do %>
-            <span class="feat-card-art" data-feat-art aria-hidden="true" style="background-image: url('<%= ticket_banner(event) %>')"></span>
+            <%= featured_art(event, "feat-card-art") %>
             <span class="feat-card-chip"><%= t("events.featured") %></span>
             <span class="feat-card-date">
               <% if event.date_tba %>
