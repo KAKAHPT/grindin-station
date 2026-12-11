@@ -10463,3 +10463,59 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .es-narrow { display: block; }
   .es-more select.field-input { width: 100%; }
 }
+
+/* Euro, phase 3 (public): qualified players, metagame, qualified by country. */
+.eu-hero-cty { grid-template-columns: minmax(0, 1fr) 250px; }
+.eu-hero-logo.eu-hero-cty { grid-template-columns: 240px minmax(0, 1fr) 250px; }
+.eu-ctybox { position: relative; z-index: 1; align-self: center; padding: 12px 14px 10px; border-radius: 14px; background: rgb(10 16 36 / 0.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); text-align: left; }
+.eu-ctybox h2 { margin: 0 0 7px; font: 700 11px Sora, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; }
+.eu-ctybox p { margin: 6px 0 0; font-size: 11.5px; color: #dfe3e8; }
+.eu-cty { display: grid; grid-template-columns: 22px minmax(0, 1fr) 28px; gap: 8px; align-items: center; padding: 2.5px 0; font-size: 12px; color: #fff; }
+.eu-cty .eu-flag { font-size: 14px; }
+.eu-cty .eu-bar { display: block; height: 6px; border-radius: 9px; overflow: hidden; background: rgb(255 255 255 / 0.16); }
+.eu-cty .eu-bar i { display: block; height: 100%; border-radius: 9px; background: #f0f2f5; }
+.eu-cty b { font: 700 12px Sora, sans-serif; text-align: right; }
+.eu-cty:hover b { text-decoration: underline; }
+.eu-tabs a span { margin-left: 5px; padding: 1px 7px; border-radius: 999px; background: rgb(255 255 255 / 0.16); font: 700 10.5px Sora, sans-serif; color: #fff; }
+.eu-tabs a.on span { background: #f0f2f5; color: #1b1e22; }
+.eu-ov { grid-template-columns: minmax(0, 1fr) 380px; }
+.q-bare .eu-h { padding-left: 4px; }
+.q-bare > .eu-btn { margin-top: 2px; }
+.q-list { display: grid; gap: 6px; padding: 0 0 10px; }
+.q-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px 8px 10px; border-radius: 10px; background: linear-gradient(180deg, rgb(98 106 116 / 0.42), rgb(66 72 80 / 0.42)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 10px 16px -8px rgb(0 0 0 / 0.65); }
+.q-row b { display: block; font: 700 13px Sora, sans-serif; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-row small { display: block; margin-top: 2px; font-size: 11.5px; color: #dfe3e8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-row time { font-size: 11px; color: #dfe3e8; white-space: nowrap; }
+.q-cmd-in { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.q-cmd .mg-th { width: 38px; height: 38px; }
+.eu-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 0 16px 12px; }
+.eu-filters label { display: grid; gap: 4px; min-width: 0; }
+.eu-filters label:first-of-type { flex: 1 1 220px; }
+.eu-filters span { font: 700 10px Sora, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #dfe3e8; }
+.eu-filters label input, .eu-filters label select { width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: 7px; background: #eef0f2; font-size: 14px; color: #2b3036; }
+.eu-filters .eu-btn { height: 34px; }
+.eu-scroll { overflow-x: auto; overscroll-behavior-x: none; }
+.eu-qtable a { color: #fff; }
+.eu-qtable a:hover { text-decoration: underline; }
+.eu-qname small { font-size: 12px; color: #dfe3e8; }
+.eu-qtable + nav, .eu-scroll + nav { padding: 4px 16px 14px; }
+.eu-meta-note { margin: 0; padding: 0 16px 12px; font-size: 13px; color: #e3e6ea; }
+.eu-meta { padding: 0 16px 16px; }
+.eu-meta h3 { margin: 0; font: 700 14px Sora, sans-serif; color: #fff; }
+.eu-card > .eu-soon { padding: 0 16px 16px; }
+@media (max-width: 899.98px) {
+  .eu-hero-cty, .eu-hero-logo.eu-hero-cty { grid-template-columns: minmax(0, 1fr); }
+  .eu-ctybox { width: 100%; max-width: 340px; margin: 0 auto; }
+  .eu-ov { grid-template-columns: minmax(0, 1fr); }
+  .eu-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639.98px) {
+  .eu-meta { grid-template-columns: minmax(0, 1fr); }
+  .eu-qtable th:nth-child(4), .eu-qtable td:nth-child(4), .eu-qcountry { display: none; }
+  .eu-qtable { padding: 0 6px 8px; }
+  .eu-qtable td { padding: 8px 8px; font-size: 12.5px; }
+  .eu-qname small { display: block; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .eu-qtable td:first-child b { display: block; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .eu-tabs { flex-wrap: wrap; gap: 4px 2px; }
+  .eu-tabs a { white-space: nowrap; border-radius: 10px; }
+}

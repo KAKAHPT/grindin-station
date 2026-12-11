@@ -3368,6 +3368,8 @@ pt:
       overview: "Resumo"
       about: "Sobre o evento"
       organizers: "Organizadores"
+      qualified: "Jogadores qualificados"
+      metagame: "Metagame"
     hero:
       season: "Época %{season}"
       lead: "Uma época de eventos de qualificação pela Europa. Ganha um ticket num evento do circuito e joga a Final."
@@ -3375,12 +3377,18 @@ pt:
       where: "Onde"
       seats: "Lugares"
       discord: "Entra no Discord do Euro"
+      by_country: "Qualificados por país"
+      more_countries: "e mais %{count}"
     figures:
       seats: "Lugares na Final"
       qualified: "Jogadores qualificados"
       of_seats: "de %{count} tickets"
       to_win: "Tickets ainda por ganhar"
       events: "Eventos de qualificação"
+      played: "Eventos jogados"
+      of_events: "de %{count}"
+      countries: "Países"
+      countries_note: "com um jogador qualificado"
     final:
       when: "Quando"
       seats_value: "%{count} jogadores qualificados"
@@ -3394,6 +3402,8 @@ pt:
       overview: "Os eventos de qualificação e os jogadores qualificados aparecem aqui ao longo da época."
       about: "Mais sobre a Final em breve."
       organizers: "Os organizadores aparecem aqui quando o primeiro evento deles entrar no circuito."
+      qualified: "Os jogadores qualificados aparecem aqui assim que os primeiros tickets forem ganhos."
+      metagame: "O metagame aparece aqui quando houver jogadores qualificados."
     removed_person: "Conta removida"
     states:
       with_country: "Com o TO do país"
@@ -3469,6 +3479,32 @@ pt:
       next: "A seguir:"
       profile: "Ver perfil"
     removed_event: "Torneio removido"
+    qualified:
+      latest: "Últimos jogadores qualificados"
+      see_all: "Ver os %{count}"
+      none: "Nenhum jogador qualificado corresponde."
+      player: "Jogador"
+      country: "País"
+      event: "Evento"
+      place: "Lugar"
+      qualified_on: "Qualificado em"
+      search: "Nome do jogador"
+      all_countries: "Todos os países"
+      filter: "Pesquisar"
+    metagame:
+      title: "Comandantes dos jogadores qualificados"
+      top: "Comandantes mais jogados"
+      none: "Ainda não se conhece nenhum comandante."
+      of_qualified: "dos jogadores qualificados"
+      players:
+        one: "1 jogador"
+        other: "%{count} jogadores"
+      players_word:
+        one: "jogador"
+        other: "jogadores"
+      note:
+        one: "O comandante com que o jogador qualificado ganhou o ticket."
+        other: "Os comandantes com que os %{count} jogadores qualificados ganharam os tickets."
   eurostaff:
     title: "Eurostaff"
     nav:

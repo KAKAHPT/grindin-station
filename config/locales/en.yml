@@ -3368,6 +3368,8 @@ en:
       overview: "Overview"
       about: "About the event"
       organizers: "Organizers"
+      qualified: "Qualified players"
+      metagame: "Metagame"
     hero:
       season: "Season %{season}"
       lead: "One season of qualifier events across Europe. Win a ticket at a circuit event and play the Final."
@@ -3375,12 +3377,18 @@ en:
       where: "Where"
       seats: "Seats"
       discord: "Join the Euro's Discord"
+      by_country: "Qualified by country"
+      more_countries: "and %{count} more"
     figures:
       seats: "Seats at the Final"
       qualified: "Players qualified"
       of_seats: "of %{count} tickets"
       to_win: "Tickets still to win"
       events: "Qualifier events"
+      played: "Events played"
+      of_events: "of %{count}"
+      countries: "Countries"
+      countries_note: "with a qualified player"
     final:
       when: "When"
       seats_value: "%{count} qualified players"
@@ -3394,6 +3402,8 @@ en:
       overview: "The qualifier events and the qualified players will show here as the season goes on."
       about: "More about the Final is coming soon."
       organizers: "The organizers show here once their first event is in the circuit."
+      qualified: "The qualified players show here as soon as the first tickets are won."
+      metagame: "The metagame shows here once there are qualified players."
     removed_person: "Removed account"
     states:
       with_country: "With the country TO"
@@ -3469,6 +3479,32 @@ en:
       next: "Next:"
       profile: "View profile"
     removed_event: "Removed tournament"
+    qualified:
+      latest: "Latest qualified players"
+      see_all: "See all %{count}"
+      none: "No qualified player matches."
+      player: "Player"
+      country: "Country"
+      event: "Event"
+      place: "Place"
+      qualified_on: "Qualified on"
+      search: "Player's name"
+      all_countries: "All countries"
+      filter: "Search"
+    metagame:
+      title: "Commanders of the qualified players"
+      top: "Most played commanders"
+      none: "No commander is known yet."
+      of_qualified: "of the qualified players"
+      players:
+        one: "1 player"
+        other: "%{count} players"
+      players_word:
+        one: "player"
+        other: "players"
+      note:
+        one: "The commander the qualified player won the ticket with."
+        other: "The commanders the %{count} qualified players won their tickets with."
   eurostaff:
     title: "Eurostaff"
     nav:

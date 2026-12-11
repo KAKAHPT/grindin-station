@@ -31,7 +31,7 @@ module Euro
       assert_select "[data-euro-next] [data-euro-event]:first-of-type", text: /#{sooner.event.name}/
       assert_select "[data-euro-next] [data-euro-event='#{later.id}']", text: /4 tickets/
       [played, pending, canceled].each { |entry| assert_select "[data-euro-event='#{entry.id}']", count: 0 }
-      assert_select "[data-euro-figure='events'] b", text: /3/
+      assert_select "[data-euro-figure='events'] b", text: /1\s*of 3/
       assert_select "[data-euro-soon]", count: 0
     end
 
@@ -49,7 +49,7 @@ module Euro
         assert_select "[data-to-come]", text: "1"
         assert_select "[data-tickets]", text: "7"
       end
-      assert_select "[data-euro-tabs] a", text: "Organizers"
+      assert_select "[data-euro-tabs] a", text: /Organizers\s*3/
     end
 
     test "with no event yet the page says so in every language and shows no empty list" do

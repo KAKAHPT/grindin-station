@@ -1,0 +1,33 @@
+<%# Qualified players: every approved ticket, searched by name and narrowed to a country. The name always shows; the
+    @handle and the link only for a public profile. Payment is never shown here. %>
+<% if qualified.total.zero? %>
+  <p class="eu-soon" data-euro-soon><%= t("euro.soon.qualified") %></p>
+<% else %>
+  <% tickets = qualified.tickets.page(params[:page]).per(50) %>
+  <section class="eu-card" data-euro-qualified-list>
+    <div class="eu-h"><h2><%= t("euro.tabs.qualified") %></h2><span class="eu-count"><%= tickets.total_count %></span></div>
+    <%= render "euro/pages/filters", qualified: qualified, tab: "qualified", search: true %>
+    <% if tickets.empty? %>
+      <p class="eu-soon" data-euro-none><%= t("euro.qualified.none") %></p>
+    <% else %>
+      <div class="eu-scroll">
+        <table class="eu-table eu-qtable">
+          <thead><tr><th><%= t("euro.qualified.player") %></th><th><%= t("euro.qualified.country") %></th><th><%= t("euro.qualified.event") %></th><th><%= t("euro.qualified.place") %></th><th class="r"><%= t("euro.qualified.qualified_on") %></th></tr></thead>
+          <tbody>
+            <% tickets.each do |ticket| %>
+              <% entry = ticket.euro_event %>
+              <tr data-euro-qualified="<%= ticket.id %>">
+                <td><%= euro_qualified_player(ticket) %></td>
+                <td><span class="eu-flag" title="<%= country_name(entry.country) %>"><%= country_flag(entry.country) %></span> <span class="eu-qcountry"><%= country_name(entry.country) %></span></td>
+                <td><%= euro_event_link(entry) %></td>
+                <td><%= ticket.event_participant&.final_position&.ordinalize || "–" %></td>
+                <td class="r"><%= euro_day(ticket.approved_at.to_date) if ticket.approved_at %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <%= paginate tickets, params: { tab: "qualified" } %>
+    <% end %>
+  </section>
+<% end %>

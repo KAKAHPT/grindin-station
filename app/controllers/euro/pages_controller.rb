@@ -6,14 +6,21 @@ module Euro
     allow_unauthenticated_access
     layout "public"
 
-    TABS = %w[overview about organizers].freeze
+    TABS = %w[overview about qualified metagame organizers].freeze
 
     def show
       @tab = TABS.include?(params[:tab]) ? params[:tab] : TABS.first
       @championship = Championship.current
       @photos = @championship.photos_attachments.includes(:blob).to_a
+      numbers
+    end
+
+    private
+
+    def numbers
       @circuit = Circuit.new
-      @figures = Figures.new(@championship, @circuit)
+      @qualified = Qualified.new(country: params[:country], query: params[:q])
+      @figures = Figures.new(@championship, @circuit, @qualified)
     end
   end
 end

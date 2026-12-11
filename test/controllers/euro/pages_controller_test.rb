@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Euro
-  class PagesControllerTest < ActionDispatch::IntegrationTest
+  class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
     LANGUAGES = %w[en pt es].freeze
 
     teardown { Features.settings = nil }
@@ -49,16 +49,17 @@ module Euro
         assert_select "[data-euro-hero] h1", text: "cEDH European Championship"
         assert_select "[data-euro-hero]", text: /Roma/
         assert_select "[data-euro-hero]", text: /3–4 \p{L}+\.? 2028/
-        assert_select "[data-euro-figure='seats'] b", text: /400/
+        assert_select "[data-euro-hero]", text: /400/
+        assert_select "[data-euro-figure='qualified'] b", text: /400/
       end
     end
 
-    test "only the tabs of this phase are drawn, and an unknown tab opens the overview" do
+    test "the five tabs are drawn, and an unknown tab opens the overview" do
       fill
-      get euro_path(tab: "metagame")
+      get euro_path(tab: "news")
 
       assert_response :success
-      assert_select "[data-euro-tabs] a", count: 3
+      assert_select "[data-euro-tabs] a", count: 5
       assert_select "[data-euro-tabs] a[aria-current='page']", text: "Overview"
     end
 

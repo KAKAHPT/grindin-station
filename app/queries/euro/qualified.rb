@@ -1,0 +1,62 @@
+# frozen_string_literal: true
+
+module Euro
+  # The qualified players as the public sees them: approved tickets only, the newest first. A replaced or released
+  # ticket is no longer approved, so its player leaves by itself. Nothing about payment is read here.
+  class Qualified
+    WITH = [{ player: :user }, :event_participant, { euro_event: :event }].freeze
+    Commander = Struct.new(:name, :players, :share, keyword_init: true)
+
+    attr_reader :country, :query
+
+    def initialize(country: nil, query: nil)
+      @country = country.to_s.upcase.presence
+      @query = query.to_s.strip.presence
+    end
+
+    def total = @total ||= Ticket.approved.count
+    def filtered? = country.present? || query.present?
+
+    # The filtered list (country, name), for the Qualified players tab.
+    def tickets = filtered.includes(WITH).order(approved_at: :desc, id: :asc)
+    def latest(limit) = Ticket.approved.includes(WITH).order(approved_at: :desc, id: :asc).limit(limit).to_a
+
+    # [["ES", 12], ["PT", 4]]: every country with a qualified player, the most first.
+    def by_country
+      @by_country ||=
+        Ticket.approved.joins(:euro_event).group("euro_events.country").count
+          .sort_by { |code, players| [-players, code] }
+    end
+
+    # The commanders of the qualified players of a country (or of all), the most played first. Partners in either
+    # order are one row; the share is of every qualified player counted, with or without a commander.
+    def commanders
+      @commanders ||=
+        commander_names.tally
+          .map { |name, players| Commander.new(name: name, players: players, share: players.fdiv(counted)) }
+          .sort_by { |row| [-row.players, row.name] }
+    end
+
+    def counted = @counted ||= in_country.count
+
+    private
+
+    def commander_names
+      in_country.includes(:event_participant).filter_map do |ticket|
+        text = ticket.event_participant&.commander_text
+        text.split(%r{\s+/\s+}).map(&:squish).sort.join(" / ") if text.present?
+      end
+    end
+
+    def in_country
+      country ? Ticket.approved.joins(:euro_event).where(euro_events: { country: country }) : Ticket.approved
+    end
+
+    def filtered
+      return in_country unless query
+
+      like = "%#{Ticket.sanitize_sql_like(query)}%"
+      in_country.left_joins(player: :user).where("users.name ILIKE :q OR players.guest_name ILIKE :q", q: like)
+    end
+  end
+end

@@ -4,7 +4,8 @@
 <% logo = euro_picture_url(championship.logo, :hero) %>
 <% dates = euro_dates(championship) %>
 <% where = [championship.city, (country_name(championship.country) if championship.country.present?)].compact_blank.join(", ").presence %>
-<section class="eu-hero <%= "eu-hero-logo" if logo %>" data-euro-hero <% if banner %>style="--eu-banner: url('<%= banner %>')"<% end %>>
+<% countries = qualified.by_country %>
+<section class="eu-hero <%= "eu-hero-logo" if logo %> <%= "eu-hero-cty" if countries.any? %>" data-euro-hero <% if banner %>style="--eu-banner: url('<%= banner %>')"<% end %>>
   <% if logo %>
     <div class="eu-logo" style="--eu-logo: url('<%= logo %>')">
       <div class="lg-in"><%= image_tag logo, alt: "" %><i class="lg-shine"></i></div>
@@ -29,4 +30,17 @@
       </div>
     <% end %>
   </div>
+  <% if countries.any? %>
+    <div class="eu-ctybox" data-euro-countries>
+      <h2><%= t("euro.hero.by_country") %></h2>
+      <% countries.first(8).each do |code, players| %>
+        <%= link_to euro_path(tab: "qualified", country: code), class: "eu-cty", title: country_name(code), data: { euro_country: code } do %>
+          <span class="eu-flag"><%= country_flag(code) %></span>
+          <span class="eu-bar"><%= tag.i(style: "width: #{(players * 100.0 / countries.first.last).round}%") %></span>
+          <b><%= players %></b>
+        <% end %>
+      <% end %>
+      <% if countries.size > 8 %><p><%= t("euro.hero.more_countries", count: countries.size - 8) %></p><% end %>
+    </div>
+  <% end %>
 </section>

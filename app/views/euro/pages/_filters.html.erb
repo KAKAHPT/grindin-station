@@ -1,0 +1,11 @@
+<%# The country (and, with search, the name) filter of a public tab. Locals: qualified, tab, search. %>
+<%= form_with url: euro_path, method: :get, class: "eu-filters", data: { euro_filters: true } do |form| %>
+  <%= hidden_field_tag :tab, tab, id: nil %>
+  <% if search %>
+    <label><span><%= t("euro.qualified.search") %></span>
+      <%= search_field_tag :q, qualified.query, id: nil, maxlength: 60, autocomplete: "off" %></label>
+  <% end %>
+  <label><span><%= t("euro.qualified.country") %></span>
+    <%= select_tag :country, options_for_select([[t("euro.qualified.all_countries"), ""]] + qualified.by_country.map { |code, players| ["#{country_name(code)} (#{players})", code] }, qualified.country), id: nil, data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %></label>
+  <%= submit_tag t("euro.qualified.filter"), name: nil, class: "eu-btn eu-btn-d" %>
+<% end %>

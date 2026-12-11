@@ -1,7 +1,7 @@
-<%# The page's tabs as links (?tab=), opened in place. Players, Metagame and Organizers arrive with their phases. %>
+<%# The page's tabs as links (?tab=), opened in place. Local counts: the small number beside a tab. %>
 <nav class="eu-tabs" data-euro-tabs aria-label="<%= t("euro.name") %>">
   <% Euro::PagesController::TABS.each do |name| %>
-    <%= link_to t("euro.tabs.#{name}"), euro_path(tab: (name unless name == "overview")), class: ("on" if name == tab),
-                "aria-current": ("page" if name == tab), data: { keep_scroll: true } %>
+    <%= link_to euro_path(tab: (name unless name == "overview")), class: ("on" if name == tab),
+                "aria-current": ("page" if name == tab), data: { keep_scroll: true } do %><%= t("euro.tabs.#{name}") %><% if counts[name].to_i.positive? %> <span><%= counts[name] %></span><% end %><% end %>
   <% end %>
 </nav>

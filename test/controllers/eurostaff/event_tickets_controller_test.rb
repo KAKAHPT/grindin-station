@@ -67,7 +67,8 @@ module Eurostaff
       euro_sign_in users(:player_one)
       get eurostaff_events_path
       assert_select "[data-euro-waiting] [data-euro-entry]", count: 0
-      assert_select "[data-euro-circuit] tr[data-euro-entry='#{@entry.id}'] [data-euro-tickets]", text: /2\s+·\s+2 given/
+      assert_select "[data-euro-circuit] tr[data-euro-entry='#{@entry.id}'] [data-euro-tickets]",
+                    text: /2\s+·\s+2 given/
       assert_select "aside a[href='#{eurostaff_qualified_path}'] .eu-count", text: "1"
 
       euro_sign_in users(:player_three)
