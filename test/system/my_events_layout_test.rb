@@ -42,6 +42,27 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "[data-my-rows=past]"
   end
 
+  # Owner, 2026-12-11: on a computer a lone running event filled the whole width; it is one box the size of a ticket.
+  test "on a computer a running event's card is the size of a ticket, its buttons inside it" do
+    page.driver.browser.manage.window.resize_to(1440, 900)
+    sign_in_as(@user)
+    visit my_events_path(view: "grid")
+    live = "[data-my-live='#{@running.slug}']"
+    assert_selector live
+
+    card, ticket =
+      [live, "[data-my-playing] [data-ticket-grid] .lp-evr"].map do |css|
+      page.evaluate_script("document.querySelector(#{css.to_json}).getBoundingClientRect().width")
+    end
+    assert_in_delta ticket, card, 2, "the running card is as wide as a ticket"
+    inside = page.evaluate_script(<<~JS)
+      (() => { const c = document.querySelector(#{live.to_json}).getBoundingClientRect();
+               return [...document.querySelectorAll(#{"#{live} .me-acts a, #{live} .me-acts button".to_json})]
+                 .every((b) => { const r = b.getBoundingClientRect(); return r.left >= c.left && r.right <= c.right; }); })()
+    JS
+    assert inside, "every button sits inside the card"
+  end
+
   test "on a phone nothing scrolls sideways and the rows keep the name and the buttons" do
     use_phone_viewport
     sign_in_as(@user)

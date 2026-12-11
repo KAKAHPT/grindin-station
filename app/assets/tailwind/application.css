@@ -10157,3 +10157,16 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 @media (min-width: 768px) {
   [data-organizer-sidebar] { position: sticky; top: 76px; max-height: calc(100dvh - 92px); overflow-y: auto; }
 }
+
+/* /my-events running now (owner, 2026-12-11): on a computer each live card is the size of a ticket, in the ticket
+   grid's columns (.lp-evl-dense: 4, 3 under 1100 px, 2 under 760 px), not one card across the whole width; the
+   buttons go under the picture and the name, as on a phone. */
+@media (min-width: 640px) {
+  .me-lives { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .me-live { grid-template-columns: 52px minmax(0, 1fr); align-content: start; }
+  .me-live .me-th { width: 52px; height: 52px; }
+  .me-live .me-acts { grid-column: 1 / -1; justify-content: stretch; }
+  .me-live .me-acts > * { flex: 1; }
+}
+@media (min-width: 640px) and (max-width: 1099px) { .me-lives { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 640px) and (max-width: 759px) { .me-lives { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
