@@ -13,13 +13,14 @@
     <% if @countries.any? %>
       <div class="overflow-x-auto">
         <table class="eu-table">
-          <thead><tr><th><%= t("admin.euro.roles.country") %></th><th class="es-wide"><%= t("euro.roles.country_to") %></th><th><%= t("eurostaff.tickets.committed") %></th><th><%= t("eurostaff.tickets.tickets") %></th></tr></thead>
+          <thead><tr><th><%= t("admin.euro.roles.country") %></th><th class="es-wide"><%= t("euro.roles.country_to") %></th><th><%= t("eurostaff.tickets.committed") %></th><th><%= t("eurostaff.tickets.left") %></th><th><%= t("eurostaff.tickets.tickets") %></th></tr></thead>
           <tbody>
             <% @countries.each do |code, to| %>
               <tr data-euro-pool="<%= code %>">
                 <td><%= euro_flag(code) %> <b><%= country_name(code) %></b></td>
                 <td class="es-wide"><%= to ? to.user.name : t("eurostaff.tickets.no_to") %></td>
                 <td><%= @ledger.committed(code) %></td>
+                <td data-euro-pool-left><%= @ledger.pool_free(code) %></td>
                 <td>
                   <%= form_with url: eurostaff_ticket_pool_path, method: :patch, scope: :pool, class: "es-inline" do |f| %>
                     <%= f.hidden_field :country, value: code %>

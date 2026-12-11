@@ -3730,6 +3730,7 @@ es:
       room: "Aún libres"
       room_note: "para nuevos eventos"
       help_regional: "Los tickets de un evento salen de los tuyos cuando el TO de la Final lo acepta."
+      left: "Aún libres"
     since_today: "desde hoy"
     more:
       asks:

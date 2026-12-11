@@ -22,6 +22,7 @@ module Eurostaff
 
       assert_select "[data-euro-figure='free'] b", text: /70/
       assert_select "tr[data-euro-pool='ES'] input[name='pool[tickets]'][value='30']"
+      assert_select "tr[data-euro-pool='ES'] [data-euro-pool-left]", text: (30 - Euro::Ledger.new.committed("ES")).to_s
       assert_select "tr[data-euro-pool='PT'] input[name='pool[tickets]'][value='0']"
       patch eurostaff_ticket_pool_path, params: { pool: { country: "PT", tickets: 20 } }
       assert_redirected_to eurostaff_tickets_path
