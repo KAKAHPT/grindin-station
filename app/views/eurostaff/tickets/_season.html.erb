@@ -1,0 +1,47 @@
+<%# The season's total of tickets and how the countries share it: the total on the left (a field for whoever may
+     change the seats), the chart on the right (each country's tickets and part of the total, then what is left). %>
+<section class="eu-card es-season" data-euro-season>
+  <div class="eu-h"><h2><%= t("eurostaff.tickets.season.title") %></h2></div>
+  <div class="es-season-in">
+    <div class="es-season-total">
+      <% if access.can?(:change_seats) %>
+        <%= form_with url: eurostaff_ticket_total_path(by: params[:by].presence), method: :patch, scope: :season, class: "es-form", data: { euro_season_total: true } do |f| %>
+          <label><%= t("eurostaff.tickets.season.total") %>
+            <%= f.number_field :tickets, value: ledger.seats, min: ledger.pooled, max: 9999, required: true, class: "field-input es-num" %></label>
+          <%= f.submit t("eurostaff.tickets.save"), class: "eu-btn eu-btn-w" %>
+        <% end %>
+        <p class="es-help"><%= t("eurostaff.tickets.season.help") %></p>
+      <% else %>
+        <p class="es-season-big"><b><%= ledger.seats %></b> <%= t("eurostaff.tickets.season.total") %></p>
+        <p class="es-help" data-euro-season-locked><%= t("eurostaff.tickets.season.locked") %></p>
+      <% end %>
+    </div>
+    <div class="es-chart" data-euro-chart>
+      <% if ledger.seats.zero? %>
+        <p class="es-help" data-euro-chart-empty><%= t("eurostaff.tickets.season.empty") %></p>
+      <% else %>
+        <div class="es-chart-bar" data-euro-chart-bar role="img" aria-label="<%= t("eurostaff.tickets.season.chart_label", given: ledger.pooled, total: ledger.seats) %>">
+          <% ledger.chart.each_with_index do |(country, tickets), index| %>
+            <i data-country="<%= country %>" data-tone="<%= index % 6 %>" style="width: <%= ledger.part(tickets).round(2) %>%" title="<%= country_name(country) %>: <%= tickets %>"></i>
+          <% end %>
+        </div>
+        <ul class="es-chart-rows">
+          <% ledger.chart.each_with_index do |(country, tickets), index| %>
+            <li data-euro-chart-row data-country="<%= country %>">
+              <span class="es-chart-dot" data-tone="<%= index % 6 %>"></span>
+              <span class="es-chart-name"><%= euro_flag(country) %> <%= country_name(country) %></span>
+              <b data-tickets><%= tickets %></b>
+              <span data-part><%= euro_part(ledger.part(tickets)) %></span>
+            </li>
+          <% end %>
+        </ul>
+        <p class="es-chart-left" data-euro-chart-left>
+          <span class="es-chart-dot"></span>
+          <span class="es-chart-name"><%= t("eurostaff.tickets.season.left") %></span>
+          <b data-tickets><%= ledger.free %></b>
+          <span data-part><%= euro_part(ledger.part(ledger.free)) %></span>
+        </p>
+      <% end %>
+    </div>
+  </div>
+</section>

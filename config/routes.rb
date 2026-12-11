@@ -175,6 +175,7 @@ Rails.application.routes.draw do
       patch "articles/:id/:step", to: "articles#step", as: :article_step, constraints: { step: /publish|unpublish/ }
       get "tickets", to: "tickets#index"
       patch "tickets/pool", to: "tickets#pool", as: :ticket_pool
+      patch "tickets/total", to: "tickets#total", as: :ticket_total
       patch "tickets/shares/:id", to: "tickets#share", as: :ticket_share
     end
   end

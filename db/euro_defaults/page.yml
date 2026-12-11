@@ -1,0 +1,34 @@
+---
+season: 2027/28
+city: Roma
+country: IT
+venue: Palazzo dei Congressi
+address: Piazza John Kennedy 1
+latitude: 41.8359
+longitude: 12.4781
+starts_on: '2028-06-03'
+ends_on: '2028-06-04'
+seats: 400
+how_to_qualify: |-
+  Play a circuit event. Each one says how many tickets it gives.
+
+  Finish in the ticket places. If a player already has a ticket, it goes down to the next in the standings.
+
+  Confirm your ticket with the organizer of your event. Your name then shows in Qualified players.
+about: |-
+  The cEDH European Championship is the closing event of the season of competitive Commander in Europe. Through the season, organizers across the continent run qualifier events; the best placed players of each one win a ticket to the Final.
+
+  The Final is two days of play: Swiss rounds on Saturday, top cut on Sunday.
+schedule:
+- day: '2028-06-02'
+  lines:
+  - 16:00 – 22:00
+  title: Check-in and side events
+- day: '2028-06-03'
+  lines:
+  - '09:00 – 21:00'
+  title: Player meeting, Swiss rounds 1–6
+- day: '2028-06-04'
+  lines:
+  - '09:30 – 19:00'
+  title: Swiss round 7, top 16, semifinals, final

@@ -102,5 +102,22 @@ module Eurostaff
         assert_select "[data-euro-viewing] button"
       end
     end
+
+    # Owner on staging, 2026-12-11: an admin who is also the Country Host TO picked their own name and could
+    # change nothing.
+    test "an admin's own role is not in the list, and picking it never makes them read only" do
+      admin = users(:admin_user)
+      own = euro_country_to(admin, country: "IT")
+      euro_sign_in admin
+      get eurostaff_root_path
+      assert_select "form[data-euro-view-as] option[value='#{own.id}']", count: 0
+
+      view_as(own)
+      follow_redirect!
+      assert_select "[data-euro-viewing]", count: 0
+      patch eurostaff_acting_path, params: { role_id: own.id }
+      assert_redirected_to eurostaff_root_path
+      assert_nil flash[:alert]
+    end
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -246,7 +246,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
     t.datetime "updated_at", null: false
     t.index ["decided_by_id"], name: "index_euro_events_on_decided_by_id"
     t.index ["event_id"], name: "index_euro_events_on_event_id"
-    t.index ["event_id"], name: "index_euro_events_one_live_per_event", unique: true, where: "((state)::text = ANY ((ARRAY['with_country'::character varying, 'with_final'::character varying, 'accepted'::character varying, 'sent_back'::character varying])::text[]))"
+    t.index ["event_id"], name: "index_euro_events_one_live_per_event", unique: true, where: "((state)::text = ANY (ARRAY[('with_country'::character varying)::text, ('with_final'::character varying)::text, ('accepted'::character varying)::text, ('sent_back'::character varying)::text]))"
     t.index ["role_id"], name: "index_euro_events_on_role_id"
     t.index ["state", "state_since"], name: "index_euro_events_on_state_and_state_since"
   end
@@ -302,7 +302,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
     t.index ["role_id"], name: "index_euro_ticket_changes_on_role_id"
     t.index ["state", "state_since"], name: "index_euro_ticket_changes_on_state_and_state_since"
     t.index ["ticket_id"], name: "index_euro_ticket_changes_on_ticket_id"
-    t.index ["ticket_id"], name: "index_euro_ticket_changes_one_open_per_ticket", unique: true, where: "((state)::text = ANY ((ARRAY['with_country'::character varying, 'with_final'::character varying])::text[]))"
+    t.index ["ticket_id"], name: "index_euro_ticket_changes_one_open_per_ticket", unique: true, where: "((state)::text = ANY (ARRAY[('with_country'::character varying)::text, ('with_final'::character varying)::text]))"
   end
 
   create_table "euro_ticket_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -317,7 +317,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
     t.datetime "updated_at", null: false
     t.index ["decided_by_id"], name: "index_euro_ticket_requests_on_decided_by_id"
     t.index ["euro_event_id"], name: "index_euro_ticket_requests_on_euro_event_id"
-    t.index ["euro_event_id"], name: "index_euro_ticket_requests_one_open_per_event", unique: true, where: "((state)::text = ANY ((ARRAY['with_country'::character varying, 'with_final'::character varying])::text[]))"
+    t.index ["euro_event_id"], name: "index_euro_ticket_requests_one_open_per_event", unique: true, where: "((state)::text = ANY (ARRAY[('with_country'::character varying)::text, ('with_final'::character varying)::text]))"
     t.index ["role_id"], name: "index_euro_ticket_requests_on_role_id"
     t.index ["state", "state_since"], name: "index_euro_ticket_requests_on_state_and_state_since"
   end
@@ -340,7 +340,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
     t.index ["given_by_id"], name: "index_euro_tickets_on_given_by_id"
     t.index ["paid_by_id"], name: "index_euro_tickets_on_paid_by_id"
     t.index ["player_id"], name: "index_euro_tickets_on_player_id"
-    t.index ["player_id"], name: "index_euro_tickets_one_live_per_player", unique: true, where: "((state)::text = ANY ((ARRAY['given'::character varying, 'approved'::character varying])::text[]))"
+    t.index ["player_id"], name: "index_euro_tickets_one_live_per_player", unique: true, where: "((state)::text = ANY (ARRAY[('given'::character varying)::text, ('approved'::character varying)::text]))"
     t.index ["state", "approved_at"], name: "index_euro_tickets_on_state_and_approved_at"
   end
 

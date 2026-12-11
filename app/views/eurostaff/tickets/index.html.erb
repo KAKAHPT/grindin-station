@@ -8,6 +8,7 @@
     <%= euro_figure t("eurostaff.tickets.pooled"), @ledger.pooled, t("eurostaff.tickets.pooled_note"), name: "pooled" %>
     <%= euro_figure t("eurostaff.tickets.free"), @ledger.free, t("eurostaff.tickets.free_note"), name: "free" %>
   </div>
+  <%= render "season", ledger: @ledger %>
   <nav class="es-views" data-euro-ticket-views aria-label="<%= t("eurostaff.nav.tickets") %>">
     <%= link_to t("eurostaff.tickets.view_country"), eurostaff_tickets_path, class: ("on" unless @by_to), "aria-current": ("page" unless @by_to) %>
     <%= link_to t("eurostaff.tickets.view_to"), eurostaff_tickets_path(by: "to"), class: ("on" if @by_to), "aria-current": ("page" if @by_to) %>

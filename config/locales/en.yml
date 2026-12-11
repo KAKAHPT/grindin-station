@@ -3531,6 +3531,7 @@ en:
         one: "1 ticket of this event is already given: it cannot have fewer."
         other: "%{count} tickets of this event are already given: it cannot have fewer."
       bad_kind: "Choose between replacing the player and releasing the ticket."
+      below_pools: "The countries already have %{count} tickets: the total cannot be lower."
     events:
       next: "Next events"
       tickets:
@@ -3823,6 +3824,14 @@ en:
       more: "Tickets to add"
       no_tos: "No country has a TO yet. Add them in Team, or give tickets by country."
       help_to: "Tickets given to a country TO are their country's tickets: both views show the same numbers. To give fewer, change the number in the row."
+      season:
+        title: "Season's tickets"
+        total: "Total tickets of the season"
+        help: "This is also the number of seats of the Final. Give the countries their tickets below."
+        locked: "Only a site admin changes the total, unless Admin Euro → Permissions gives it to the Country Host TO."
+        empty: "Set the season's total to see how the countries share it."
+        left: "Still to give"
+        chart_label: "%{given} of %{total} tickets given to the countries"
     since_today: "since today"
     more:
       asks:
@@ -3978,3 +3987,6 @@ en:
       stop: "Stop viewing"
       read_only: "Read only: you are viewing as another TO. Stop viewing to make changes."
     export: "Export CSV"
+    profile:
+      title: "Which profile do you want to use?"
+      lead: "You are a site admin and you also hold a role here. Both can make changes; switch at any time at the top of the page."

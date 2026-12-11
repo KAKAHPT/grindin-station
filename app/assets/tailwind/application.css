@@ -10670,3 +10670,31 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .me-rw-u:has(.save-at-row) .me-acts > * { flex: 0 0 auto; width: auto; }
   .me-rw-u:has(.save-at-row) .me-acts > a { padding-inline: 14px; }
 }
+
+/* Eurostaff, choose the profile to use (owner, 2026-12-11): a site admin who also holds a role. */
+.es-choose-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 14px 16px; }
+.es-choose-row form { display: contents; }
+.es-choose-row .eu-btn { height: 38px; padding: 0 18px; font-size: 13px; }
+
+/* Eurostaff Tickets, the season's total and its chart (owner, 2026-12-11): total on the left, chart on the right. */
+.es-season-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 24px; padding: 6px 0 14px; align-items: start; }
+.es-season-total .es-form { padding-bottom: 8px; }
+.es-season-big { padding: 4px 16px 6px; color: #fff; font: 600 13px Manrope, sans-serif; }
+.es-season-big b { font: 800 30px Sora, sans-serif; margin-right: 6px; }
+.es-chart { padding: 6px 16px 0; }
+.es-chart-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: rgb(255 255 255 / 0.1); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.4); }
+.es-chart-bar i { display: block; height: 100%; min-width: 2px; }
+.es-chart [data-tone="0"] { background: #f2f4f7; }
+.es-chart [data-tone="1"] { background: #9db8e8; }
+.es-chart [data-tone="2"] { background: #5b86d6; }
+.es-chart [data-tone="3"] { background: #c9d3e2; }
+.es-chart [data-tone="4"] { background: #7c9ad0; }
+.es-chart [data-tone="5"] { background: #3f67b4; }
+.es-chart-rows { margin-top: 10px; display: grid; gap: 0; max-height: 264px; overflow-y: auto; }
+.es-chart-rows li, .es-chart-left { display: grid; grid-template-columns: 10px minmax(0, 1fr) 48px 52px; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid rgb(255 255 255 / 0.08); color: #fff; font: 500 13px Manrope, sans-serif; }
+.es-chart-rows li b, .es-chart-rows li [data-part], .es-chart-left b, .es-chart-left [data-part] { text-align: right; font-variant-numeric: tabular-nums; }
+.es-chart-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.es-chart-dot { width: 10px; height: 10px; border-radius: 3px; background: rgb(255 255 255 / 0.14); }
+.es-chart-left { border-bottom: 0; font-weight: 700; padding-top: 8px; }
+.es-chart-rows li:last-child { border-bottom-color: rgb(255 255 255 / 0.2); }
+@media (max-width: 639.98px) { .es-season-in { grid-template-columns: minmax(0, 1fr); } }
