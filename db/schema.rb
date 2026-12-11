@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -194,6 +194,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
     t.jsonb "schedule", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "euro_country_pools", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "country", limit: 2, null: false
+    t.integer "tickets", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["country"], name: "index_euro_country_pools_on_country", unique: true
+  end
+
+  create_table "euro_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "role_id", null: false
+    t.string "country", limit: 2, null: false
+    t.integer "tickets_asked", null: false
+    t.integer "tickets", null: false
+    t.string "state", null: false
+    t.datetime "state_since", null: false
+    t.uuid "decided_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_id"], name: "index_euro_events_on_decided_by_id"
+    t.index ["event_id"], name: "index_euro_events_on_event_id"
+    t.index ["event_id"], name: "index_euro_events_one_live_per_event", unique: true, where: "((state)::text = ANY ((ARRAY['with_country'::character varying, 'with_final'::character varying, 'accepted'::character varying, 'sent_back'::character varying])::text[]))"
+    t.index ["role_id"], name: "index_euro_events_on_role_id"
+    t.index ["state", "state_since"], name: "index_euro_events_on_state_and_state_since"
+  end
+
+  create_table "euro_messages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "subject_type", null: false
+    t.uuid "subject_id", null: false
+    t.uuid "author_id"
+    t.string "role_kind", null: false
+    t.string "role_place"
+    t.string "kind", null: false
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.index ["author_id"], name: "index_euro_messages_on_author_id"
+    t.index ["subject_type", "subject_id"], name: "index_euro_messages_on_subject"
   end
 
   create_table "euro_roles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -781,6 +820,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
   add_foreign_key "circuits", "event_organizers"
   add_foreign_key "decks", "users", on_delete: :cascade
   add_foreign_key "elo_ratings", "players", on_delete: :cascade
+  add_foreign_key "euro_events", "euro_roles", column: "role_id"
+  add_foreign_key "euro_events", "events", on_delete: :cascade
+  add_foreign_key "euro_events", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "euro_messages", "users", column: "author_id", on_delete: :nullify
   add_foreign_key "euro_roles", "euro_roles", column: "parent_id"
   add_foreign_key "euro_roles", "event_organizers"
   add_foreign_key "euro_roles", "users"

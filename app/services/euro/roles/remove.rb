@@ -7,6 +7,7 @@ module Euro
     class Remove
       def self.call(by:, role:)
         return :has_regionals if role.regionals.active.exists?
+        return :has_events if open_events?(role)
 
         finish(by: by, role: role)
         true
@@ -14,12 +15,30 @@ module Euro
 
       # Ends one role, whatever is under it: audited, and its holder told unless `tell` is false.
       def self.finish(by:, role:, tell: true)
+        settle(role)
         # No validations: an account being deleted must never be held back by an old row that would not pass.
         role.update_columns(removed_at: Time.current, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
         Audit.record("euro_role_removed", actor: by, subject: role, role: role.role, country: role.country,
                                           user_id: role.user_id)
         Notify.create_for([role.user_id], kind: "euro_role_removed", subject: role) if tell
       end
+
+      # Accepted events whose tournament is still to finish: they are played out (or canceled) first.
+      def self.open_events?(role)
+        role.circuit_events.accepted.joins(:event)
+          .where.not(events: { state: ::Tournament.states.values_at("finished", "canceled") }).exists?
+      end
+
+      # What a leaving TO leaves behind: requests still on their way are withdrawn, and a regional TO's share
+      # shrinks to what their events hold, so the rest returns to the country's pool.
+      def self.settle(role)
+        now = Time.current
+        role.circuit_events.pending.update_all(state: "withdrawn", state_since: now, updated_at: now) # rubocop:disable Rails/SkipsModelValidations
+        return unless role.regional_to?
+
+        role.update_columns(tickets: Ledger.new.used(role)) # rubocop:disable Rails/SkipsModelValidations
+      end
+      private_class_method :open_events?, :settle
     end
   end
 end

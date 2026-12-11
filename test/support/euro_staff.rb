@@ -24,3 +24,29 @@ module EuroStaff
                        event_organizer: euro_organizer(user))
   end
 end
+
+# The championship's circuit for tests: seats, pools, shares and tournaments to submit.
+module EuroCircuit
+  include EuroStaff
+
+  def euro_access(user) = Euro::Access.new(user)
+
+  def euro_seats(seats)
+    Euro::Championship.current.tap { |championship| championship.update!(seats: seats) }
+  end
+
+  def euro_pool(country, tickets)
+    Euro::CountryPool.find_or_initialize_by(country: country).tap { |pool| pool.update!(tickets: tickets) }
+  end
+
+  # A visible multiplayer tournament of the TO's own organizer account.
+  def euro_tournament(role, state: :registration_open, players: 4)
+    TournamentBuilder.build(players: players, organizer: role.event_organizer, state: state)
+  end
+
+  # An event already accepted into the circuit with that many tickets (no chain walked).
+  def euro_accepted(role, tickets:, state: :registration_open)
+    Euro::Event.create!(event: euro_tournament(role, state: state), role: role, country: role.country,
+                        tickets_asked: tickets, tickets: tickets, state: "accepted", state_since: Time.current)
+  end
+end

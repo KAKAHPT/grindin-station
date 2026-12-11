@@ -10,6 +10,7 @@ module Euro
     belongs_to :event_organizer, optional: true
     belongs_to :parent, class_name: "Euro::Role", optional: true
     belongs_to :added_by, class_name: "User", optional: true
+    has_many :circuit_events, class_name: "Euro::Event", dependent: :restrict_with_error
     has_many :regionals, class_name: "Euro::Role", foreign_key: :parent_id, inverse_of: :parent,
                          dependent: :restrict_with_error
 

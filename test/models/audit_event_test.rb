@@ -25,7 +25,10 @@ class AuditEventTest < ActiveSupport::TestCase
                   circuit_request_sent circuit_request_approved circuit_request_declined circuit_event_removed
                   event_message_sent judge_requested judge_approved judge_declined judge_revoked
                   head_judge_marked
-                  euro_permission_changed euro_role_given euro_role_removed euro_page_changed]
+                  euro_permission_changed euro_role_given euro_role_removed euro_page_changed
+                  euro_pool_set euro_share_set euro_event_submitted euro_event_added euro_event_sent_on
+                  euro_event_accepted euro_event_sent_back euro_event_declined euro_event_withdrawn
+                  euro_event_resubmitted]
     assert_equal expected.sort, AuditEvent::ACTIONS.sort
   end
 

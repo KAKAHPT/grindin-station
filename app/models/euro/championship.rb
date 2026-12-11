@@ -29,6 +29,7 @@ module Euro
     validates :longitude, numericality: { in: -180..180 }, allow_nil: true
     LIMITS.each { |field, limit| validates field, length: { maximum: limit } }
     validate :ends_after_start
+    validate :seats_cover_the_pools, if: :seats_changed?
     validate :coordinates_together
     validate :schedule_days_dated
     validate :pictures_type_and_size
@@ -48,6 +49,12 @@ module Euro
     private_class_method :create_the_one
 
     private
+
+    # The seats can never be fewer than the tickets already given to the countries.
+    def seats_cover_the_pools
+      pooled = CountryPool.sum(:tickets)
+      errors.add(:seats, :below_pools, count: pooled) if seats.to_i < pooled
+    end
 
     def ends_after_start
       errors.add(:ends_on, :before_start) if starts_on && ends_on && ends_on < starts_on

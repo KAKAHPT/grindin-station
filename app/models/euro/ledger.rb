@@ -1,0 +1,45 @@
+# frozen_string_literal: true
+
+module Euro
+  # The championship's ticket sums. One number rules everything, the Final's seats: the country pools fit in the
+  # seats, a country's regional shares and its country TO's own events fit in its pool, and a regional TO's events
+  # fit in their share. Writers call it inside `Championship#with_lock`.
+  class Ledger
+    def initialize(championship = Championship.current)
+      @championship = championship
+    end
+
+    delegate :seats, to: :@championship
+
+    def pools = @pools ||= CountryPool.pluck(:country, :tickets).to_h
+    def pooled = pools.values.sum
+    def free = seats - pooled
+    def pool(country) = pools.fetch(country, 0)
+
+    # What a country's pool already owes: its regional TOs' shares and the country TO's own accepted events.
+    def committed(country)
+      shares.fetch(country, 0) + held.sum { |entry| entry.role.country_to? && entry.country == country ? entry.tickets_held : 0 }
+    end
+
+    def pool_free(country) = pool(country) - committed(country)
+
+    # Tickets of a TO's accepted events.
+    def used(role) = held.sum { |entry| entry.role_id == role.id ? entry.tickets_held : 0 }
+
+    def event_tickets(entry) = entry.tickets_held
+
+    # What a TO can still put on events: a regional TO the rest of their share, a country TO the rest of the pool.
+    def room(role)
+      return role.tickets - used(role) if role.regional_to?
+
+      role.country_to? ? pool_free(role.country) : 0
+    end
+
+    def room_for?(role, tickets) = tickets <= room(role)
+
+    private
+
+    def shares = @shares ||= Role.regional_tos.group(:country).sum(:tickets)
+    def held = @held ||= Event.accepted.includes(:event, :role).to_a
+  end
+end
