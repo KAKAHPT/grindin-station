@@ -10777,6 +10777,17 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   color: #fff;
 }
 
+/* Organizer mode search boxes (the roster, the round page's tables): white with dark letters, as the other organizer
+   fields (owner on a phone, 2026-12-11: grey letters on a grey box). */
+.org-soft input[type="search"]:is(#query, #table-search) {
+  background-color: #eef0f2;
+  border-color: #c3c9d0;
+  color: #1f2328;
+}
+.org-soft input[type="search"]:is(#query, #table-search)::placeholder { color: #5b636c; opacity: 1; }
+.org-soft :is(label[for="query"] + form, .relative):has(> input:is(#query, #table-search)) svg,
+.org-soft div:has(+ input:is(#query, #table-search)) svg { color: #4a525b; }
+
 /* My events, a running event's card as a ticket (owner's option A, 2026-12-11; the box with a small picture looked
    "robotic"): the banner across the top fading into the card, the state as a plain green word at its right (no dot,
    no pill), the name over the banner's edge, then the league's decklist line and the buttons in the tickets' grey
