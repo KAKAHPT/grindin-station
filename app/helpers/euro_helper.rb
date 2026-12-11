@@ -37,12 +37,20 @@ module EuroHelper
     current_user.admin? || Euro::Role.active.exists?(user_id: current_user.id)
   end
 
+  # The address of a stored picture of the championship in one of its sizes; nil without one, and for a picture
+  # just refused by a failed save (not stored, so it has no address).
+  def euro_picture_url(attachment, variant)
+    return unless attachment&.attached? && attachment.blob.persisted? && !attachment.blob.changed?
+
+    url_for(attachment.variant(variant))
+  end
+
   # The championship's logo as a menu mark; the trophy until one is uploaded.
   def euro_menu_mark
-    logo = Euro::Championship.first&.logo
-    return icon("trophy", class: "w-[18px] h-[18px]") unless logo&.attached?
+    logo = euro_picture_url(Euro::Championship.first&.logo, :thumb)
+    return icon("trophy", class: "w-[18px] h-[18px]") unless logo
 
-    image_tag url_for(logo.variant(:thumb)), alt: "", width: 18, height: 18, class: "size-[18px] object-contain"
+    image_tag logo, alt: "", width: 18, height: 18, class: "size-[18px] object-contain"
   end
 
   # One figure tile of Eurostaff and Admin Euro: a small label over a large number, an optional note under it.
@@ -56,6 +64,7 @@ module EuroHelper
   # rule: true = a line above it.
   def eurostaff_sections(access)
     sections = [eurostaff_section("overview", eurostaff_root_path, "house")]
+    sections << eurostaff_section("page", eurostaff_page_path, "pencil-simple") if access.can?(:edit_page)
     sections << eurostaff_section("team", eurostaff_team_path, "users-three") if access.final? || access.country_to?
     if access.site_admin?
       sections << { label: t("topbar.admin_euro"), path: admin_euro_root_path, active: false, icon: "shield-check",

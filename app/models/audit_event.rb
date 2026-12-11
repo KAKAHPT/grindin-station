@@ -18,7 +18,7 @@ class AuditEvent < ApplicationRecord
     organizer_approved organizer_declined organizer_revoked organizer_suspended organizer_restored
     account_blocked account_unblocked account_deleted_by_admin
     post_removed post_kept feed_paused module_switched circuit_rules_changed
-    euro_permission_changed euro_role_given euro_role_removed
+    euro_permission_changed euro_role_given euro_role_removed euro_page_changed
     circuit_request_sent circuit_request_approved circuit_request_declined circuit_event_removed
     event_message_sent
   ].freeze

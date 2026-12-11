@@ -48,7 +48,7 @@ module Euro
       return if day["day"].blank?
 
       { "day" => day["day"].to_s, "title" => day["title"].to_s.strip,
-        "lines" => Array(day["lines"]).map { |line| line.to_s.strip }.compact_blank }
+        "lines" => Array(day["lines"]).flat_map { |line| line.to_s.split(/\r?\n/) }.map(&:strip).compact_blank }
     end
 
     def pictures_type_and_size

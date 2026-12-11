@@ -1,0 +1,68 @@
+<% content_for :title, t("eurostaff.nav.page") %>
+<div class="es-title"><h1><%= t("eurostaff.nav.page") %></h1><p><%= link_to t("eurostaff.page.view"), euro_path, class: "underline" %></p></div>
+
+<%= form_with model: championship, scope: :championship, url: eurostaff_page_path, method: :patch, multipart: true, class: "es-edit", data: { euro_page_form: true } do |f| %>
+  <% if championship.errors.any? %>
+    <ul class="es-errors" data-page-errors role="alert"><% championship.errors.full_messages.each do |error| %><li><%= error %></li><% end %></ul>
+  <% end %>
+
+  <section class="eu-card">
+    <div class="eu-h"><h2><%= t("eurostaff.page.championship") %></h2></div>
+    <div class="es-fields">
+      <label class="es-2"><%= t("eurostaff.page.name") %><%= f.text_field :name, required: true, maxlength: 80, class: "field-input" %></label>
+      <label><%= t("eurostaff.page.season") %><%= f.text_field :season, maxlength: 20, placeholder: "2027/28", class: "field-input" %></label>
+      <% if access.can?(:change_seats) %>
+        <label><%= t("eurostaff.page.seats") %><%= f.number_field :seats, min: 0, step: 1, class: "field-input" %></label>
+      <% end %>
+      <label class="es-full"><%= t("eurostaff.page.how_to_qualify") %><%= f.text_area :how_to_qualify, rows: 5, class: "field-input" %></label>
+      <label class="es-full"><%= t("eurostaff.page.about") %><%= f.text_area :about, rows: 5, class: "field-input" %></label>
+    </div>
+  </section>
+
+  <section class="eu-card">
+    <div class="eu-h"><h2><%= t("admin.euro.overview.final") %></h2></div>
+    <div class="es-fields">
+      <label><%= t("eurostaff.page.starts_on") %><%= f.date_field :starts_on, class: "field-input" %></label>
+      <label><%= t("eurostaff.page.ends_on") %><%= f.date_field :ends_on, class: "field-input" %></label>
+      <label><%= t("eurostaff.page.city") %><%= f.text_field :city, maxlength: 60, class: "field-input" %></label>
+      <label><%= t("admin.euro.roles.country") %><%= f.select :country, country_options, { include_blank: t("admin.euro.roles.no_country") }, class: "field-input" %></label>
+      <label class="es-2"><%= t("eurostaff.page.venue") %><%= f.text_field :venue, maxlength: 80, class: "field-input" %></label>
+      <label class="es-2"><%= t("eurostaff.page.address") %><%= f.text_field :address, maxlength: 200, class: "field-input" %></label>
+      <label><%= t("eurostaff.page.latitude") %><%= f.number_field :latitude, step: "any", min: -90, max: 90, class: "field-input" %></label>
+      <label><%= t("eurostaff.page.longitude") %><%= f.number_field :longitude, step: "any", min: -180, max: 180, class: "field-input" %></label>
+      <p class="es-full es-hint"><%= t("eurostaff.page.map_hint") %></p>
+    </div>
+  </section>
+
+  <section class="eu-card" data-controller="schedule-rows">
+    <div class="eu-h"><h2><%= t("eurostaff.page.schedule") %></h2></div>
+    <div class="es-days" data-schedule-rows-target="list">
+      <% (championship.schedule + [{}, {}]).each do |day| %><%= render "eurostaff/page/day", day: day %><% end %>
+    </div>
+    <template data-schedule-rows-target="template"><%= render "eurostaff/page/day", day: {} %></template>
+    <p class="es-help"><button type="button" class="eu-btn eu-btn-d" data-action="schedule-rows#add"><%= t("eurostaff.page.add_day") %></button> <%= t("eurostaff.page.schedule_hint") %></p>
+  </section>
+
+  <section class="eu-card">
+    <div class="eu-h"><h2><%= t("eurostaff.page.pictures") %></h2></div>
+    <div class="es-fields">
+      <label class="es-2"><%= t("eurostaff.page.logo") %>
+        <%= render "shared/file_field", max_bytes: User::AVATAR_MAX_SIZE, input: f.file_field(:logo, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %></label>
+      <label class="es-2"><%= t("eurostaff.page.banner") %>
+        <%= render "shared/file_field", input: f.file_field(:banner, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %></label>
+      <label class="es-full"><%= t("eurostaff.page.photos", count: Euro::Championship::MAX_PHOTOS) %>
+        <%= render "shared/file_field", input: f.file_field(:photos, multiple: true, include_hidden: false, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %></label>
+      <% if saved_photos.any? %>
+        <div class="es-full es-photos" data-euro-photos>
+          <% saved_photos.each do |photo| %>
+            <label><%= image_tag url_for(photo.variant(:frame)), alt: "", loading: "lazy" %>
+              <span><%= check_box_tag "championship[remove_photo_ids][]", photo.id, false, id: nil %> <%= t("eurostaff.page.remove_photo") %></span></label>
+          <% end %>
+        </div>
+      <% end %>
+      <p class="es-full es-hint"><%= t("eurostaff.page.pictures_hint") %></p>
+    </div>
+  </section>
+
+  <div class="es-save"><%= f.submit t("eurostaff.page.save"), class: "eu-btn eu-btn-w" %></div>
+<% end %>

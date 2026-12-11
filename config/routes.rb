@@ -144,6 +144,8 @@ Rails.application.routes.draw do
       post "team/members", to: "team#create", as: :team_members
       delete "team/members/:id", to: "team#destroy", as: :team_member
       patch "acting", to: "acting#update"
+      get "page", to: "page#edit"
+      patch "page", to: "page#update"
     end
   end
 

@@ -1,9 +1,8 @@
 <%# The blue band on top of every Eurostaff page: logo, championship, and who the viewer is here. %>
-<% banner = championship.banner.attached? ? url_for(championship.banner.variant(:wide)) : nil %>
+<% banner = euro_picture_url(championship.banner, :wide) %>
+<% logo = euro_picture_url(championship.logo, :hero) %>
 <header class="es-hero" <% if banner %>style="--es-banner: url('<%= banner %>')"<% end %>>
-  <% if championship.logo.attached? %>
-    <%= image_tag url_for(championship.logo.variant(:hero)), alt: "", class: "es-hero-logo" %>
-  <% end %>
+  <% if logo %><%= image_tag logo, alt: "", class: "es-hero-logo" %><% end %>
   <div>
     <small><%= t("eurostaff.title") %></small>
     <h1><%= championship.name %></h1>
