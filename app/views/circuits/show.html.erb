@@ -123,7 +123,13 @@
       <% end %>
       <% if @circuit.event_organizer %>
         <span class="cx-org" data-circuit-organizer>
-          <i aria-hidden="true"><%= ranking_initials(@circuit.event_organizer.name) %></i>
+          <%# The organizer's logo (else the person's picture); initials only without one (owner, 2026-12-11). %>
+          <% organizer_picture = @circuit.event_organizer.picture %>
+          <% if organizer_picture&.attached? %>
+            <%= image_tag url_for(organizer_picture.variant(:thumb)), alt: "", width: 24, height: 24, data: { organizer_logo: true } %>
+          <% else %>
+            <i aria-hidden="true"><%= ranking_initials(@circuit.event_organizer.name) %></i>
+          <% end %>
           <% if organizer_user&.handle %>
             <%= t("lists.organized_by_html", name: link_to(@circuit.event_organizer.name, organizer_profile_path(organizer_user.handle, locale: url_locale), class: "hover:underline")) %>
           <% else %>

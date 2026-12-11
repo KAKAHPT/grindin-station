@@ -10954,3 +10954,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .sm-td-name > span:first-child { max-width: 100%; }
   .sm-td-name .sm-pips { display: none; }
 }
+
+/* Circuit page (owner, 2026-12-11): the organizer's logo in the "Organized by" pill, and the next event's line
+   without the green dot, its halo or the green edge. */
+.cx-org img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+.cx-info .cx-next { padding-left: 14px; box-shadow: none; }
+.cx-info .cx-next::before { content: none; animation: none; }

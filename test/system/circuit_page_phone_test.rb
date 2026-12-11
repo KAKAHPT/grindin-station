@@ -83,4 +83,22 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
     JS
     assert_equal ["rgb(255, 255, 255)"], colours.uniq
   end
+
+  # Owner, 2026-12-11: no green dot with a halo before the next event's line (and no green edge on it).
+  test "the next event line has no green dot" do
+    use_phone_viewport(width: 375, height: 812)
+    visit circuit_path(@circuit)
+    assert_selector "[data-circuit-next]"
+
+    look = page.evaluate_script(<<~JS)
+      (() => {
+        const line = document.querySelector("[data-circuit-next]");
+        return { dot: getComputedStyle(line, "::before").content, edge: getComputedStyle(line).boxShadow,
+                 left: parseFloat(getComputedStyle(line).paddingLeft) };
+      })()
+    JS
+    assert_equal "none", look["dot"]
+    assert_equal "none", look["edge"]
+    assert_operator look["left"], :<=, 16
+  end
 end

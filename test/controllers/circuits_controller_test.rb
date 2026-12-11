@@ -262,4 +262,17 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   def assert_order(*circuits)
     assert_equal circuits.map(&:id), circuit_ids_in_page & circuits.map(&:id)
   end
+  # Owner on the real site, 2026-12-11: the organizer's logo was missing inside the circuit (initials only).
+  test "the organizer line shows the organizer's logo, or their initials without one" do
+    get circuit_path(@circuit)
+    assert_select "[data-circuit-organizer] img", 0
+    assert_select "[data-circuit-organizer] i"
+
+    @circuit.event_organizer.logo.attach(io: file_fixture("cover1.jpg").open, filename: "logo.jpg",
+                                         content_type: "image/jpeg")
+    get circuit_path(@circuit)
+
+    assert_select "[data-circuit-organizer] img[data-organizer-logo][alt='']"
+    assert_select "[data-circuit-organizer] i", 0
+  end
 end

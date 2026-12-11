@@ -24,7 +24,8 @@ class CircuitsController < ApplicationController
 
   # Standings show the top 20 unless ?all=1; events show the upcoming ones (end_time from now) unless ?filter=past.
   def show
-    @circuit = Circuit.preload(event_organizer: :user).find(params[:id])
+    @circuit = Circuit.preload(event_organizer: [{ logo_attachment: :blob }, { user: { avatar_attachment: :blob } }])
+      .find(params[:id])
     @standings = @circuit.standings.preload(player: { user: { avatar_attachment: :blob } }).to_a
     @show_all = params[:all].present?
     @past = params[:filter] == "past"
