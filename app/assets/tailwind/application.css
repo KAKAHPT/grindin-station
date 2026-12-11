@@ -10964,3 +10964,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 /* Circuit page (owner, 2026-12-11): the dates the organizer set for the circuit, over the season bar. */
 .cx-info .cx-period { margin: 14px 18px 0; font-size: 13px; color: #e3e7eb; }
 .cx-info .cx-period b { color: #fff; font-weight: 700; }
+
+/* Eurostaff: "Give country TO" beside a country that has none (Tickets, Overview). */
+.eo-btn-s { height: 24px; margin-left: 8px; padding: 0 9px; font-size: 11px; vertical-align: middle; }
