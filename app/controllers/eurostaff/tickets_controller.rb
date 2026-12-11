@@ -20,6 +20,14 @@ module Eurostaff
       redirect_to refused_path, notice: t("eurostaff.tickets.saved")
     end
 
+    # The season's total of tickets (the Final's seats), for whoever may change the seats.
+    def total
+      return not_found unless access.can?(:change_seats)
+
+      Euro::Tickets::SetTotal.call(by: access, tickets: params.expect(season: [:tickets])[:tickets])
+      redirect_to refused_path, notice: t("eurostaff.tickets.saved")
+    end
+
     def share
       Euro::Tickets::SetShare.call(by: access, role: regional, tickets: params.expect(share: [:tickets])[:tickets])
       redirect_to eurostaff_tickets_path, notice: t("eurostaff.tickets.saved")

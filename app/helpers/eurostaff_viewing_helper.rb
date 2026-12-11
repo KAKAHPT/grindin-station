@@ -5,7 +5,8 @@ module EurostaffViewingHelper
   # Never the admin's own roles: those are theirs to act in, not to look at.
   def eurostaff_view_as_options
     others = Euro::Role.active.where.not(user_id: current_user.id).includes(:user)
-    others.sort_by { |role| eurostaff_view_as_order(role) }.map { |role| ["#{role.user.name} · #{role.label}", role.id] }
+    sorted = others.sort_by { |role| eurostaff_view_as_order(role) }
+    sorted.map { |role| ["#{role.user.name} · #{role.label}", role.id] }
   end
 
   def eurostaff_view_as_order(role) = [Euro::Role::ROLES.index(role.role), role.country.to_s, role.user.name]

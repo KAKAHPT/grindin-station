@@ -15,6 +15,10 @@ module Euro
     def pooled = pools.values.sum
     def free = seats - pooled
     def pool(country) = pools.fetch(country, 0)
+    # A number of tickets as a part of the season's total, in percent; 0 while there is no total.
+    def part(tickets) = seats.positive? ? tickets * 100.0 / seats : 0.0
+    # The countries that hold tickets, the largest first: [["ES", 50], …].
+    def chart = pools.select { |_, tickets| tickets.positive? }.sort_by { |country, tickets| [-tickets, country] }
 
     # What a country's pool already owes: its regional TOs' shares and the country TO's own accepted events.
     def committed(country)

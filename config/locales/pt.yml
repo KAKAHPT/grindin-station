@@ -3531,6 +3531,7 @@ pt:
         one: "Já foi entregue 1 ticket deste evento: não pode ter menos."
         other: "Já foram entregues %{count} tickets deste evento: não pode ter menos."
       bad_kind: "Escolhe entre substituir o jogador e libertar o ticket."
+      below_pools: "Os países já têm %{count} tickets: o total não pode ser menor."
     events:
       next: "Próximos eventos"
       tickets:
@@ -3823,6 +3824,14 @@ pt:
       more: "Tickets a acrescentar"
       no_tos: "Ainda nenhum país tem TO. Adiciona-os em Equipa, ou dá tickets por país."
       help_to: "Os tickets dados a um TO de país são os tickets do país dele: as duas vistas mostram os mesmos números. Para dar menos, muda o número na linha."
+      season:
+        title: "Tickets da época"
+        total: "Total de tickets da época"
+        help: "É também o número de lugares da Final. Dá os tickets aos países em baixo."
+        locked: "Só um admin do site muda o total, a não ser que Admin Euro → Permissões o dê ao TO do país anfitrião."
+        empty: "Define o total da época para ver como os países o dividem."
+        left: "Por distribuir"
+        chart_label: "%{given} de %{total} tickets dados aos países"
     since_today: "desde hoje"
     more:
       asks:
