@@ -138,6 +138,13 @@ Rails.application.routes.draw do
   # cEDH European Championship (docs/superpowers/specs/2026-12-11-euro-championship-design.md).
   constraints(Features.constraint(:euro)) do
     get "/euro", to: "euro/pages#show", as: :euro
+    namespace :eurostaff do
+      root "overview#show"
+      get "team", to: "team#index"
+      post "team/members", to: "team#create", as: :team_members
+      delete "team/members/:id", to: "team#destroy", as: :team_member
+      patch "acting", to: "acting#update"
+    end
   end
 
   namespace :admin do

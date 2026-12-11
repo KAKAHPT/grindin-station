@@ -1,0 +1,13 @@
+<%# Eurostaff: the championship's hero, then the side menu (on phones one button that opens it from the left) beside
+    the open page, inside the application layout. %>
+<% content_for :page_content do %>
+  <div class="col-span-full es-page" data-eurostaff>
+    <%= render "eurostaff/shared/hero" %>
+    <%= render "shared/tabs_drawer", tabs: eurostaff_sections(access), title: t("eurostaff.title"), trailing: nil %>
+    <div class="es-wrap">
+      <%= render "eurostaff/shared/sidebar" %>
+      <div class="es-main"><%= yield %></div>
+    </div>
+  </div>
+<% end %>
+<%= render template: "layouts/application" %>

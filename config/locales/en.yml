@@ -18,6 +18,8 @@ en:
     close_menu: "Close menu"
     my_profile: "My profile"
     euro: "European Championship"
+    eurostaff: "Eurostaff"
+    admin_euro: "Admin Euro"
   admin:
     title: "Admin"
     judges:
@@ -3270,3 +3272,35 @@ en:
       country_to: "Country TO"
       regional_to: "Regional TO"
       site_admin: "Site admin"
+  eurostaff:
+    title: "Eurostaff"
+    nav:
+      overview: "Overview"
+      team: "Team"
+    hero:
+      details_missing: "The Final's date and place are not set yet"
+      switch: "Switch role"
+    role_line:
+      site_admin: "You see everything, do everything the Final TO does, and set who may do what."
+      final_to: "You run the championship: its page, its organizers and, soon, its events and tickets."
+      country_to: "You look after your country: its regional TOs and, soon, its events and tickets."
+      regional_to: "You run your region's events; your requests go to your country TO."
+    overview:
+      seats: "Seats at the Final"
+      seats_note: "none given yet"
+      country_tos: "Country TOs"
+      regional_tos: "Regional TOs"
+      your_tickets: "Your tickets"
+      your_tickets_note: "to give out"
+      your_regionals: "Your regional TOs"
+      events: "Events"
+      qualified: "Qualified players"
+      soon: "Events, tickets and what is waiting for you arrive here next."
+    team:
+      lead_final: "Everyone with a role in the championship"
+      lead_country: "The regional TOs of %{country}"
+      add: "Add an organizer"
+      add_regional: "Add a regional TO"
+      add_button: "Add"
+      help_country: "A regional TO needs an organizer account and joins your country, under you."
+      none: "Nobody here yet."

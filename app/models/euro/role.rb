@@ -35,6 +35,12 @@ module Euro
       active.where(user: user).sort_by { |role| [ROLES.index(role.role), role.country.to_s] }
     end
 
+    # A list of roles for a page: Final TOs, then country TOs, then regional TOs, by country and name.
+    def self.listed(scope)
+      scope.includes(:user, parent: :user)
+        .sort_by { |role| [ROLES.index(role.role), role.country.to_s, role.user.name] }
+    end
+
     ROLES.each { |name| define_method(:"#{name}?") { role == name } }
 
     def active? = removed_at.nil?

@@ -5,7 +5,10 @@ module Euro
   class Championship < ApplicationRecord
     MAX_PHOTOS = 9
 
-    has_one_attached :logo
+    has_one_attached :logo do |attachable|
+      attachable.variant :thumb, resize_to_limit: [96, 96]
+      attachable.variant :hero, resize_to_limit: [360, 360]
+    end
     has_one_attached :banner do |attachable|
       attachable.variant :wide, resize_to_fill: [1600, 500]
     end

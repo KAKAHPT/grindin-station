@@ -2,6 +2,10 @@
 
 # People of the European Championship for tests: an organizer account per TO, then the roles.
 module EuroStaff
+  def euro_sign_in(user)
+    post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
+  end
+
   def euro_organizer(user)
     user.event_organizer || EventOrganizer.create!(user: user)
   end

@@ -18,6 +18,8 @@ es:
     close_menu: "Cerrar el menú"
     my_profile: "Mi perfil"
     euro: "Campeonato Europeo"
+    eurostaff: "Eurostaff"
+    admin_euro: "Admin Euro"
   admin:
     title: "Admin"
     judges:
@@ -3270,3 +3272,35 @@ es:
       country_to: "TO del país"
       regional_to: "TO regional"
       site_admin: "Admin del sitio"
+  eurostaff:
+    title: "Eurostaff"
+    nav:
+      overview: "Resumen"
+      team: "Equipo"
+    hero:
+      details_missing: "La fecha y el lugar de la Final aún no están definidos"
+      switch: "Cambiar de rol"
+    role_line:
+      site_admin: "Lo ves todo, haces todo lo que hace el TO de la Final y defines quién puede hacer qué."
+      final_to: "Gestionas el campeonato: su página, sus organizadores y, pronto, sus eventos y tickets."
+      country_to: "Te ocupas de tu país: sus TOs regionales y, pronto, sus eventos y tickets."
+      regional_to: "Organizas los eventos de tu región; tus solicitudes van al TO de tu país."
+    overview:
+      seats: "Plazas en la Final"
+      seats_note: "ninguna dada todavía"
+      country_tos: "TOs de país"
+      regional_tos: "TOs regionales"
+      your_tickets: "Tus tickets"
+      your_tickets_note: "para repartir"
+      your_regionals: "Tus TOs regionales"
+      events: "Eventos"
+      qualified: "Jugadores clasificados"
+      soon: "Los eventos, los tickets y lo que te espera llegan aquí a continuación."
+    team:
+      lead_final: "Todas las personas con un rol en el campeonato"
+      lead_country: "Los TOs regionales de %{country}"
+      add: "Añadir un organizador"
+      add_regional: "Añadir un TO regional"
+      add_button: "Añadir"
+      help_country: "Un TO regional necesita cuenta de organizador y queda en tu país, bajo ti."
+      none: "Nadie aquí todavía."

@@ -1,0 +1,26 @@
+<% content_for :title, t("eurostaff.title") %>
+<div class="es-title"><h1><%= t("eurostaff.nav.overview") %></h1><p><%= championship.name %></p></div>
+
+<div class="es-figs" data-euro-figures>
+  <% if access.final? %>
+    <%= euro_figure t("eurostaff.overview.seats"), championship.seats, t("eurostaff.overview.seats_note") %>
+    <%= euro_figure t("eurostaff.overview.country_tos"), @role_counts.fetch("country_to", 0) %>
+    <%= euro_figure t("eurostaff.overview.regional_tos"), @role_counts.fetch("regional_to", 0) %>
+  <% else %>
+    <%= euro_figure t("eurostaff.overview.your_tickets"), access.role.tickets, t("eurostaff.overview.your_tickets_note") %>
+    <% if access.country_to? %><%= euro_figure t("eurostaff.overview.your_regionals"), @regionals %><% end %>
+    <%= euro_figure t("eurostaff.overview.events"), 0 %>
+  <% end %>
+  <%= euro_figure t("eurostaff.overview.qualified"), 0 %>
+</div>
+
+<section class="eu-card" data-euro-final>
+  <div class="eu-h"><h2><%= t("admin.euro.overview.final") %></h2></div>
+  <dl class="eu-facts">
+    <dt><%= t("admin.euro.overview.when") %></dt><dd><%= euro_dates(championship) || t("admin.euro.overview.not_set") %></dd>
+    <dt><%= t("admin.euro.overview.where") %></dt><dd><%= euro_place(championship) || t("admin.euro.overview.not_set") %></dd>
+    <dt><%= t("admin.euro.overview.seats") %></dt><dd><%= championship.seats %></dd>
+  </dl>
+</section>
+
+<p class="es-soon"><%= t("eurostaff.overview.soon") %></p>

@@ -10,7 +10,7 @@ module Admin
 
       def create
         answers = params.expect(role: %i[account role country region parent_id])
-        user = account(answers[:account])
+        user = ::Euro::Roles::FindAccount.call(answers[:account])
         return refused([t("admin.euro.roles.no_account")]) unless user
 
         give(user, answers)
@@ -27,9 +27,7 @@ module Admin
       private
 
       def load_roles
-        @roles =
-          ::Euro::Role.active.includes(:user, :event_organizer, parent: :user)
-            .sort_by { |role| [::Euro::Role::ROLES.index(role.role), role.country.to_s, role.user.name] }
+        @roles = ::Euro::Role.listed(::Euro::Role.active)
         @country_tos = @roles.select(&:country_to?)
       end
 
@@ -43,15 +41,6 @@ module Admin
       def place(answers)
         { country: answers[:country], region: answers[:region],
           parent: @country_tos.find { |role| role.id == answers[:parent_id] } }
-      end
-
-      # A full e-mail address or a handle (with or without the @).
-      def account(text)
-        text = text.to_s.strip.downcase
-        return if text.empty?
-        return User.find_by(handle: text.delete_prefix("@")) if text.start_with?("@") || text.exclude?("@")
-
-        User.find_by(email_address: text)
       end
 
       def refused(errors)

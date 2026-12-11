@@ -78,13 +78,20 @@
               <%= link_to my_events_path(locale: params[:locale]) do %><%= icon("calendar-check", class: "w-[18px] h-[18px]") %><%= t("topbar.my_events") %><% end %>
               <%= link_to decks_path(locale: params[:locale]) do %><%= icon("cards", class: "w-[18px] h-[18px]") %><%= t("topbar.my_decks") %><% end %>
               <%= link_to account_path(locale: params[:locale]) do %><%= icon("gear", class: "w-[18px] h-[18px]") %><%= t("accounts.nav") %><% end %>
-              <% if current_user.staff? || current_user.admin? %>
+              <% euro_entry = euro_staff_viewer? %>
+              <% if current_user.staff? || current_user.admin? || euro_entry %>
                 <hr>
                 <% if current_user.staff? %>
                   <%= link_to organizer_path_builder, class: ("on" if organizer_mode?), data: { organizer_mode: true } do %><%= icon("briefcase", class: "w-[18px] h-[18px]") %><%= t("topbar.organizer_mode") %><% end %>
                 <% end %>
                 <% if current_user.admin? %>
-                  <%= link_to admin_root_path, class: ("on" if admin_mode?), data: { admin_mode: true } do %><%= icon("shield-check", class: "w-[18px] h-[18px]") %><%= t("topbar.admin") %><% end %>
+                  <%= link_to admin_root_path, class: ("on" if admin_mode? && !admin_euro_mode?), data: { admin_mode: true } do %><%= icon("shield-check", class: "w-[18px] h-[18px]") %><%= t("topbar.admin") %><% end %>
+                <% end %>
+                <% if euro_entry %>
+                  <%= link_to eurostaff_root_path(locale: params[:locale]), class: ("on" if eurostaff_mode?), data: { eurostaff: true } do %><%= euro_menu_mark %><%= t("topbar.eurostaff") %><% end %>
+                  <% if current_user.admin? %>
+                    <%= link_to admin_euro_root_path(locale: params[:locale]), class: ("on" if admin_euro_mode?), data: { admin_euro: true } do %><%= euro_menu_mark %><%= t("topbar.admin_euro") %><% end %>
+                  <% end %>
                 <% end %>
               <% end %>
               <hr>
