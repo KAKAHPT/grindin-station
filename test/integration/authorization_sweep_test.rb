@@ -79,8 +79,9 @@ class AuthorizationSweepTest < ActionDispatch::IntegrationTest # rubocop:disable
     routes = all_routes.reject { |route| route.verb == "GET" || guarded?(route) || public_write?(route) }
 
     assert_operator routes.size, :>=, 20
+    # A bearer-token API (the cedhpt.com link) answers 401 without its token: that is a refusal too.
     assert_turned_away(routes) do |_route|
-      response.not_found? || (response.redirect? && response.location == new_session_url)
+      response.not_found? || response.unauthorized? || (response.redirect? && response.location == new_session_url)
     end
   end
 

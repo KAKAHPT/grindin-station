@@ -6,7 +6,7 @@ module Accounts
   class Anonymize
     def self.call(user:)
       User.transaction do
-        user.identities.destroy_all
+        forget_links(user)
         user.sessions.destroy_all
         user.judge_requests.destroy_all
         purge_images(user)
@@ -17,6 +17,13 @@ module Accounts
       end
       user
     end
+
+    # Sign-in identities go, and cedhpt.com loses its key to the removed player's results.
+    def self.forget_links(user)
+      user.identities.destroy_all
+      CedhptLink.where(user: user).delete_all
+    end
+    private_class_method :forget_links
 
     # Owned teams pass to their oldest member (or go with their last one); memberships go with the user, and so do
     # the European Championship roles.
