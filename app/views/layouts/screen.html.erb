@@ -6,6 +6,7 @@
     <%= csp_meta_tag %>
     <%= yield :head %>
     <link rel="icon" type="image/svg+xml" href="<%= asset_path("mark.svg") %>">
+    <%= home_screen_icon_link %>
     <%= render "layouts/phone_head", description: t("play.description", event: @event.name) %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
