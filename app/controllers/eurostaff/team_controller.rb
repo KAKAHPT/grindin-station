@@ -60,24 +60,28 @@ module Eurostaff
 
     def remove(role)
       result = Euro::Roles::Remove.call(by: Current.user, role: role)
-      return redirect_to removed_path, alert: t("admin.euro.roles.#{result}") unless result == true
+      return redirect_to back_path, alert: t("admin.euro.roles.#{result}") unless result == true
 
-      redirect_to removed_path, notice: t("admin.euro.roles.removed", name: role.user.name)
+      redirect_to back_path, notice: t("admin.euro.roles.removed", name: role.user.name)
     end
 
-    # Remove is also on the tree of the Organization page, which it then comes back to.
-    def removed_path = params[:from] == "organization" ? eurostaff_organization_path : eurostaff_team_path
+    # Give and Remove are also on the Organization page, which they then come back to.
+    def from_tree? = params[:from] == "organization"
+    def back_path = from_tree? ? eurostaff_organization_path : eurostaff_team_path
 
     def give(user, place)
       Euro::Roles::Give.call(by: Current.user, user: user, **place)
-      redirect_to eurostaff_team_path, notice: t("admin.euro.roles.given", name: user.name)
+      redirect_to back_path, notice: t("admin.euro.roles.given", name: user.name)
     rescue ActiveRecord::RecordInvalid => e
       refused(e.record.errors.full_messages)
     end
 
     def refused(errors)
       @errors = errors
-      render :index, status: :unprocessable_content
+      return render :index, status: :unprocessable_content unless from_tree?
+
+      @organization = OrganizationController.tree(access)
+      render "eurostaff/organization/show", status: :unprocessable_content
     end
   end
 end
