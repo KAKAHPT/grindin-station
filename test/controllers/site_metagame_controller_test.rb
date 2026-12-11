@@ -38,8 +38,7 @@ class SiteMetagameControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-podium-place='1'] img[alt='{U}']"
     assert_select "[data-podium-place='1'] img[src='https://img/kinnan.jpg']"
     assert_select "[data-meta-box]", 4
-    # Madrid's winner registered no commander: not a metagame champion.
-    assert_select "[data-meta-champion]", 1
+    assert_select "[data-meta-champion]", 2
     assert_select "[data-meta-champion] a[href=?]", play_metagame_path(@lisbon.slug)
     assert_select "[data-meta-colour]", 1
     assert_select "[data-meta-card]", text: /Sol Ring/

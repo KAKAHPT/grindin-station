@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# 8-player tournaments with commanders (finished unless told otherwise), for the site's Metagame page tests.
+# 8-player tournaments with commanders, given in the order of the final standings (finished unless told otherwise), for the site's Metagame page tests.
 module MetagameWorld
   # The fixtures' own finished tournaments are set aside so only the ones built here count.
   def clear_finished_tournaments
@@ -12,7 +12,8 @@ module MetagameWorld
     event.update_columns(swiss_rounds_count: 1, top_cut_size: 0, start_time: at, end_time: at + 8.hours, # rubocop:disable Rails/SkipsModelValidations
                          country: country, name: name)
     play_one_round(event)
-    event.event_participants.order(:created_at).zip(commanders) do |entry, commander|
+    # In the order of the final standings: the first commander is always the winner's.
+    event.event_participants.order(:final_position).zip(commanders) do |entry, commander|
       entry.update_columns(commander: commander) # rubocop:disable Rails/SkipsModelValidations
     end
     event.update_column(:state, state) # rubocop:disable Rails/SkipsModelValidations
