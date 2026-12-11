@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_111000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -255,6 +255,65 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_111000) do
     t.index ["user_id", "role", "country"], name: "index_euro_roles_one_per_user_and_country", unique: true, where: "((removed_at IS NULL) AND (country IS NOT NULL))"
     t.index ["user_id", "role"], name: "index_euro_roles_one_final_per_user", unique: true, where: "((removed_at IS NULL) AND ((role)::text = 'final_to'::text))"
     t.index ["user_id"], name: "index_euro_roles_on_user_id"
+  end
+
+  create_table "euro_ticket_changes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "ticket_id", null: false
+    t.uuid "role_id", null: false
+    t.string "kind", null: false
+    t.uuid "new_participant_id"
+    t.uuid "new_ticket_id"
+    t.string "state", null: false
+    t.datetime "state_since", null: false
+    t.uuid "decided_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_id"], name: "index_euro_ticket_changes_on_decided_by_id"
+    t.index ["new_participant_id"], name: "index_euro_ticket_changes_on_new_participant_id"
+    t.index ["new_ticket_id"], name: "index_euro_ticket_changes_on_new_ticket_id"
+    t.index ["role_id"], name: "index_euro_ticket_changes_on_role_id"
+    t.index ["state", "state_since"], name: "index_euro_ticket_changes_on_state_and_state_since"
+    t.index ["ticket_id"], name: "index_euro_ticket_changes_on_ticket_id"
+    t.index ["ticket_id"], name: "index_euro_ticket_changes_one_open_per_ticket", unique: true, where: "((state)::text = ANY ((ARRAY['with_country'::character varying, 'with_final'::character varying])::text[]))"
+  end
+
+  create_table "euro_ticket_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "euro_event_id", null: false
+    t.uuid "role_id", null: false
+    t.integer "amount_asked", null: false
+    t.integer "amount", null: false
+    t.string "state", null: false
+    t.datetime "state_since", null: false
+    t.uuid "decided_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_id"], name: "index_euro_ticket_requests_on_decided_by_id"
+    t.index ["euro_event_id"], name: "index_euro_ticket_requests_on_euro_event_id"
+    t.index ["euro_event_id"], name: "index_euro_ticket_requests_one_open_per_event", unique: true, where: "((state)::text = ANY ((ARRAY['with_country'::character varying, 'with_final'::character varying])::text[]))"
+    t.index ["role_id"], name: "index_euro_ticket_requests_on_role_id"
+    t.index ["state", "state_since"], name: "index_euro_ticket_requests_on_state_and_state_since"
+  end
+
+  create_table "euro_tickets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "euro_event_id", null: false
+    t.uuid "player_id", null: false
+    t.uuid "event_participant_id"
+    t.string "state", null: false
+    t.uuid "given_by_id"
+    t.uuid "approved_by_id"
+    t.datetime "approved_at"
+    t.uuid "paid_by_id"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["approved_by_id"], name: "index_euro_tickets_on_approved_by_id"
+    t.index ["euro_event_id"], name: "index_euro_tickets_on_euro_event_id"
+    t.index ["event_participant_id"], name: "index_euro_tickets_on_event_participant_id"
+    t.index ["given_by_id"], name: "index_euro_tickets_on_given_by_id"
+    t.index ["paid_by_id"], name: "index_euro_tickets_on_paid_by_id"
+    t.index ["player_id"], name: "index_euro_tickets_on_player_id"
+    t.index ["player_id"], name: "index_euro_tickets_one_live_per_player", unique: true, where: "((state)::text = ANY ((ARRAY['given'::character varying, 'approved'::character varying])::text[]))"
+    t.index ["state", "approved_at"], name: "index_euro_tickets_on_state_and_approved_at"
   end
 
   create_table "event_invitations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -829,6 +888,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_111000) do
   add_foreign_key "euro_roles", "event_organizers"
   add_foreign_key "euro_roles", "users"
   add_foreign_key "euro_roles", "users", column: "added_by_id"
+  add_foreign_key "euro_ticket_changes", "euro_roles", column: "role_id"
+  add_foreign_key "euro_ticket_changes", "euro_tickets", column: "new_ticket_id", on_delete: :nullify
+  add_foreign_key "euro_ticket_changes", "euro_tickets", column: "ticket_id", on_delete: :cascade
+  add_foreign_key "euro_ticket_changes", "event_participants", column: "new_participant_id", on_delete: :nullify
+  add_foreign_key "euro_ticket_changes", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "euro_ticket_requests", "euro_events", on_delete: :cascade
+  add_foreign_key "euro_ticket_requests", "euro_roles", column: "role_id"
+  add_foreign_key "euro_ticket_requests", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "euro_tickets", "euro_events", on_delete: :cascade
+  add_foreign_key "euro_tickets", "event_participants", on_delete: :nullify
+  add_foreign_key "euro_tickets", "players", on_delete: :cascade
+  add_foreign_key "euro_tickets", "users", column: "approved_by_id", on_delete: :nullify
+  add_foreign_key "euro_tickets", "users", column: "given_by_id", on_delete: :nullify
+  add_foreign_key "euro_tickets", "users", column: "paid_by_id", on_delete: :nullify
   add_foreign_key "event_invitations", "events"
   add_foreign_key "event_invitations", "users"
   add_foreign_key "event_invitations", "users", column: "invited_by_id", on_delete: :nullify

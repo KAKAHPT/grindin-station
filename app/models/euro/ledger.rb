@@ -19,16 +19,20 @@ module Euro
     # What a country's pool already owes: its regional TOs' shares and the country TO's own accepted events.
     def committed(country)
       shares.fetch(country, 0) + held.sum do |entry|
-        entry.role.country_to? && entry.country == country ? entry.tickets_held : 0
+        entry.role.country_to? && entry.country == country ? event_tickets(entry) : 0
       end
     end
 
     def pool_free(country) = pool(country) - committed(country)
 
     # Tickets of a TO's accepted events.
-    def used(role) = held.sum { |entry| entry.role_id == role.id ? entry.tickets_held : 0 }
+    def used(role) = held.sum { |entry| entry.role_id == role.id ? event_tickets(entry) : 0 }
 
-    def event_tickets(entry) = entry.tickets_held
+    # What an event takes from its organizer: all its tickets, or only those already given once it is canceled.
+    def event_tickets(entry) = entry.tournament_gone? ? [given(entry), entry.tickets].min : entry.tickets
+
+    # Tickets of an event already given to players (waiting for approval or approved).
+    def given(entry) = (@given ||= Ticket.live.group(:euro_event_id).count).fetch(entry.id, 0)
 
     # What a TO can still put on events: a regional TO the rest of their share, a country TO the rest of the pool.
     def room(role)

@@ -9,7 +9,7 @@ module Euro
     end
 
     delegate :seats, to: :@championship
-    def qualified = 0
+    def qualified = @qualified ||= Ticket.approved.count
     def to_win = seats - qualified
     def events_count = @circuit.events.size
     def events_to_come = @circuit.to_come.size

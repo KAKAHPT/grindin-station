@@ -5,11 +5,15 @@
 
 <% if access.final? || access.country_to? %>
   <section class="eu-card" data-euro-waiting>
-    <div class="eu-h"><h2><%= t(access.final? ? "eurostaff.events.waiting_final" : "eurostaff.events.waiting_country") %></h2><span class="eu-count"><%= @to_answer.reject(&:sent_back?).size %></span></div>
+    <div class="eu-h"><h2><%= t(access.final? ? "eurostaff.events.waiting_final" : "eurostaff.events.waiting_country") %></h2><span class="eu-count"><%= @to_answer.reject(&:sent_back?).size + @more.count { |asked| euro_mine?(asked) } %></span></div>
     <% @to_answer.reject(&:sent_back?).each do |entry| %>
       <%= render "entry", entry: entry, steps: entry.with_final? ? %w[accept send_back decline] : %w[send_on send_back] %>
     <% end %>
-    <% if @to_answer.none? { |entry| !entry.sent_back? } %><p class="es-help"><%= t("eurostaff.events.nothing_waiting") %></p><% end %>
+    <% more_waiting = @more.select { |asked| euro_mine?(asked) } %>
+    <% more_waiting.each do |asked| %>
+      <%= render "more", asked: asked, steps: asked.with_final? ? %w[grant decline] : %w[grant forward decline] %>
+    <% end %>
+    <% if more_waiting.empty? && @to_answer.none? { |entry| !entry.sent_back? } %><p class="es-help"><%= t("eurostaff.events.nothing_waiting") %></p><% end %>
   </section>
 <% end %>
 
@@ -61,11 +65,15 @@
 
 <% if access.role && !access.role.final_to? %>
   <section class="eu-card" data-euro-mine>
-    <div class="eu-h"><h2><%= t("eurostaff.events.my_requests") %></h2><span class="eu-count"><%= @mine.size %></span></div>
+    <div class="eu-h"><h2><%= t("eurostaff.events.my_requests") %></h2><span class="eu-count"><%= @mine.size + @more.count { |asked| asked.role_id == access.role.id } %></span></div>
     <% @mine.each do |entry| %>
       <%= render "entry", entry: entry, steps: entry.sent_back? ? %w[resubmit withdraw] : (entry.pending? ? %w[withdraw] : []) %>
     <% end %>
-    <% if @mine.empty? %><p class="es-help"><%= t("eurostaff.events.no_requests") %></p><% end %>
+    <% my_more = @more.select { |asked| asked.role_id == access.role.id } %>
+    <% my_more.each do |asked| %>
+      <%= render "more", asked: asked, steps: asked.open? ? %w[withdraw] : [] %>
+    <% end %>
+    <% if @mine.empty? && my_more.empty? %><p class="es-help"><%= t("eurostaff.events.no_requests") %></p><% end %>
   </section>
 <% end %>
 
@@ -79,12 +87,7 @@
         <thead><tr><th><%= t("eurostaff.events.event") %></th><th class="es-wide"><%= t("eurostaff.events.organizer") %></th><th><%= t("eurostaff.events.tickets") %></th><th class="es-wide"><%= t("eurostaff.events.state") %></th></tr></thead>
         <tbody>
           <% @circuit.each do |entry| %>
-            <tr data-euro-entry="<%= entry.id %>">
-              <td><%= euro_flag(entry.country) %> <%= euro_tournament_line(entry.event) %></td>
-              <td class="es-wide"><%= entry.role.user.name %> <span class="es-dim"><%= entry.role.label %></span></td>
-              <td><%= entry.tickets %></td>
-              <td class="es-wide"><span class="eu-state" data-tone="<%= entry.event.finished? ? "ok" : "wait" %>"><%= t(entry.event.finished? ? "eurostaff.events.played" : "eurostaff.events.to_play") %></span></td>
-            </tr>
+            <%= render "circuit_row", entry: entry, given: @given.fetch(entry.id, 0), asked: @more.find { |asked| asked.open? && asked.euro_event_id == entry.id } %>
           <% end %>
         </tbody>
       </table>

@@ -1,0 +1,73 @@
+<% content_for :title, t("eurostaff.give.title") %>
+<% event = @entry.event %>
+<div class="es-title">
+  <h1><%= t("eurostaff.give.title") %></h1>
+  <p><%= euro_flag(@entry.country) %> <%= euro_tournament_line(event) %> · <%= link_to t("eurostaff.give.back"), eurostaff_events_path, class: "es-back" %></p>
+</div>
+
+<div class="es-figs" data-euro-give-figures>
+  <%= euro_figure t("eurostaff.give.tickets"), @entry.tickets, name: "tickets" %>
+  <%= euro_figure t("eurostaff.give.given"), @entry.tickets - @left, name: "given" %>
+  <%= euro_figure t("eurostaff.give.left"), @left, name: "left" %>
+</div>
+
+<% unless event.finished? %>
+  <p class="es-soon" data-euro-not-finished><%= t(@tickets.any? ? "eurostaff.give.reopened" : "eurostaff.give.not_finished") %></p>
+<% end %>
+
+<% if event.finished? && @left.positive? %>
+  <% free = @standings.reject { |participant| @held.key?(participant.player_id) } %>
+  <% ticked = free.first(@left).to_set(&:id) %>
+  <section class="eu-card" data-euro-give>
+    <div class="eu-h"><h2><%= t("eurostaff.give.standings") %></h2><span class="eu-count"><%= @standings.size %></span></div>
+    <p class="es-help"><%= t("eurostaff.give.help", count: @left) %></p>
+    <%= form_with url: eurostaff_event_give_path(@entry), data: { controller: "tick-limit", tick_limit_max_value: @left } do |f| %>
+      <ol class="es-picks">
+        <% @standings.each do |participant| %>
+          <% held = @held[participant.player_id] %>
+          <li data-euro-pick="<%= participant.id %>" data-held="<%= held.present? %>">
+            <label>
+              <%= check_box_tag "participant_ids[]", participant.id, ticked.include?(participant.id), id: "pick_#{participant.id}", disabled: held.present?, data: { tick_limit_target: "box", action: "tick-limit#count", held: (true if held) } %>
+              <span class="es-place"><%= participant.final_position.ordinalize %></span>
+              <b><%= euro_player_name(participant.player) %></b>
+              <% if held %>
+                <i><%= t(held.euro_event_id == @entry.id ? "eurostaff.give.held_here.#{held.state}" : "eurostaff.give.held_elsewhere") %></i>
+              <% elsif participant.commander_text.present? %>
+                <i><%= participant.commander_text %></i>
+              <% end %>
+            </label>
+          </li>
+        <% end %>
+      </ol>
+      <div class="es-give-foot">
+        <span class="es-dim" data-tick-limit-target="note" data-text="<%= t("eurostaff.give.picked", picked: "__N__", count: @left) %>"></span>
+        <%= f.submit t("eurostaff.give.button"), class: "eu-btn eu-btn-w", data: { turbo_confirm: t("eurostaff.give.confirm") } %>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="eu-card" data-euro-close>
+    <div class="eu-h"><h2><%= t("eurostaff.give.close_title") %></h2></div>
+    <p class="es-help"><%= t("eurostaff.give.close_help", count: @left) %></p>
+    <div class="es-form">
+      <%= button_to t("eurostaff.give.close_button"), eurostaff_event_close_path(@entry), method: :patch, class: "eu-btn eu-btn-d", form: { data: { turbo_confirm: t("eurostaff.give.close_confirm", count: @left) } } %>
+    </div>
+  </section>
+<% end %>
+
+<section class="eu-card" data-euro-event-tickets>
+  <div class="eu-h"><h2><%= t("eurostaff.give.event_tickets") %></h2><span class="eu-count"><%= @tickets.size %></span></div>
+  <% if @tickets.empty? %>
+    <p class="es-help"><%= t("eurostaff.give.none_given") %></p>
+  <% else %>
+    <% @tickets.each do |ticket| %>
+      <article class="es-req" data-euro-ticket="<%= ticket.id %>">
+        <div class="es-req-main">
+          <h3><%= euro_player_name(ticket.player) %></h3>
+          <p><%= euro_state_word(ticket.state == "given" ? "to_approve" : ticket.state) %><% if ticket.approved? %> · <%= euro_paid_word(ticket) %><% end %> <span class="es-dim"><%= l(ticket.created_at.to_date, format: "%-d %b") %></span></p>
+          <%= render "eurostaff/shared/thread", messages: ticket.messages if ticket.messages.any? %>
+        </div>
+      </article>
+    <% end %>
+  <% end %>
+</section>

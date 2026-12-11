@@ -12,6 +12,10 @@ module Euro
     belongs_to :role
     belongs_to :decided_by, class_name: "User", optional: true
     has_many :messages, as: :subject, class_name: "Euro::Message", dependent: :destroy
+    has_many :player_tickets, class_name: "Euro::Ticket", foreign_key: :euro_event_id, inverse_of: :euro_event,
+                              dependent: :destroy
+    has_many :ticket_requests, class_name: "Euro::TicketRequest", foreign_key: :euro_event_id,
+                               inverse_of: :euro_event, dependent: :destroy
 
     scope :live, -> { where(state: LIVE) }
     scope :pending, -> { where(state: PENDING) }
@@ -23,7 +27,9 @@ module Euro
 
     validates :state, inclusion: { in: STATES }
     validates :country, format: { with: /\A[A-Z]{2}\z/ }
-    validates :tickets, :tickets_asked, numericality: { only_integer: true, greater_than: 0 }
+    validates :tickets_asked, numericality: { only_integer: true, greater_than: 0 }
+    # A released ticket leaves its event, so an event may end with none.
+    validates :tickets, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
     STATES.each { |name| define_method(:"#{name}?") { state == name } }
 
@@ -43,7 +49,8 @@ module Euro
     # is canceled.
     def tickets_held = tournament_gone? ? [tickets_given, tickets].min : tickets
 
-    # Tickets already given to players (winning tickets arrive with their phase).
-    def tickets_given = 0
+    # Tickets already given to players: the ones waiting for approval and the approved ones.
+    def tickets_given = player_tickets.live.count
+    def tickets_to_give = [tickets - tickets_given, 0].max
   end
 end

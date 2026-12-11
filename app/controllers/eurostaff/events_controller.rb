@@ -10,11 +10,13 @@ module Eurostaff
               "withdraw" => Euro::Events::Withdraw, "resubmit" => Euro::Events::Resubmit }.freeze
 
     def index
-      entries = visible.includes(:event, role: [:user, { parent: :user }], messages: :author)
+      entries = visible_events.includes(:event, role: [:user, { parent: :user }], messages: :author)
       @to_answer = to_answer(entries)
       @mine = own(entries)
       @circuit = entries.in_circuit.accepted.sort_by { |entry| entry.event.start_time }
       @ledger = Euro::Ledger.new
+      @given = Euro::Ticket.live.group(:euro_event_id).count
+      @more = more_requests
     end
 
     def create
@@ -27,7 +29,7 @@ module Eurostaff
 
     def update
       step = STEPS[params[:step]] or return not_found
-      entry = visible.find(params.expect(:id))
+      entry = visible_events.find(params.expect(:id))
       step.call(by: access, euro_event: entry, **answers)
       redirect_to eurostaff_events_path, notice: t("eurostaff.events.done.#{step::KIND}", event: entry.event.name)
     end
@@ -42,10 +44,11 @@ module Eurostaff
       entries.where(id: waiting.items.select(&:mine).map { |item| item.subject.id }).order(:state_since)
     end
 
-    def visible
-      return Euro::Event.all if access.final?
-
-      Euro::Event.where(role: [access.role, *(access.role.regionals if access.country_to?)])
+    # Requests for more tickets of this person's chain: the open ones and the latest closed.
+    def more_requests
+      Euro::TicketRequest.where(euro_event: visible_events)
+        .includes(messages: :author, euro_event: :event, role: [:user, { parent: :user }])
+        .order(Arel.sql("state IN ('with_country', 'with_final') DESC"), state_since: :desc).limit(40).to_a
     end
 
     # The viewer's own requests that are not in the circuit: on their way, to fix, and the last closed ones.

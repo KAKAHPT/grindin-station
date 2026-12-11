@@ -10433,3 +10433,33 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .eu-org dd { margin: 2px 0 0; font: 800 22px Sora, sans-serif; color: #fff; }
 .eu-org-next a { font-weight: 700; color: #fff; text-decoration: underline; }
 .eu-org .eu-btn { margin-top: 10px; }
+
+/* Euro, phase 3: tickets players win (Eurostaff: more tickets, Give the tickets, Qualified players). */
+.es-row-acts td { padding-top: 0; border-top: 0; }
+.es-row-in { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.es-row-in:empty { display: none; }
+.es-row-in form.button_to { display: inline-flex; }
+.es-more { min-width: 0; }
+.es-more[open] { flex: 1 1 100%; }
+.es-more summary { list-style: none; cursor: pointer; display: inline-flex; }
+.es-more summary::-webkit-details-marker { display: none; }
+.es-more .es-step { margin-top: 10px; }
+.es-more p { margin: 6px 0 0; }
+.es-more select.field-input { min-width: 180px; max-width: 100%; }
+.es-back { text-decoration: underline; }
+.es-picks { margin: 0; padding: 0 10px 6px; list-style: none; display: grid; gap: 4px; }
+.es-picks label { display: grid; grid-template-columns: auto 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 10px; background: rgb(255 255 255 / 0.06); color: #fff; cursor: pointer; }
+.es-picks li:nth-child(even) label { background: rgb(255 255 255 / 0.02); }
+.es-picks li[data-held="true"] label { opacity: 0.6; cursor: default; }
+.es-picks input { width: 18px; height: 18px; accent-color: #fff; }
+.es-picks b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px Sora, sans-serif; }
+.es-picks i { font-style: normal; font-size: 12px; color: #dfe3e8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px; }
+.es-place { font: 700 12px Sora, sans-serif; color: #dfe3e8; }
+.es-give-foot { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: flex-end; padding: 8px 16px 14px; }
+.es-narrow { display: none; }
+@media (max-width: 639.98px) {
+  .es-picks label { grid-template-columns: auto 38px minmax(0, 1fr); }
+  .es-picks i { grid-column: 3; max-width: none; }
+  .es-narrow { display: block; }
+  .es-more select.field-input { width: 100%; }
+}

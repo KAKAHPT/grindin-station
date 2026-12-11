@@ -9,9 +9,9 @@
     <ul class="es-wait" data-euro-waiting-list>
       <% waiting.items.each do |item| %>
         <li data-mine="<%= item.mine %>">
-          <%= link_to eurostaff_events_path(anchor: "entry-#{item.subject.id}") do %>
-            <b><%= t("eurostaff.waiting.#{item.kind}#{'_mine' if item.mine}") %></b>
-            <span><%= item.subject.event.name %></span>
+          <%= link_to euro_waiting_path(item) do %>
+            <b><%= t("eurostaff.waiting.#{item.kind}#{'_mine' if item.mine}", count: item.number.to_i) %></b>
+            <span><%= item.name || t("euro.removed_event") %></span>
             <i><%= item.mine ? t("eurostaff.waiting.for_you") : t("eurostaff.waiting.with", holder: euro_holder(item.holder)) %> · <%= euro_since(item.since) %></i>
           <% end %>
         </li>
@@ -30,7 +30,7 @@
     <% if access.country_to? %><%= euro_figure t("eurostaff.overview.your_regionals"), @regionals %><% end %>
     <%= euro_figure t("eurostaff.overview.events"), @events %>
   <% end %>
-  <%= euro_figure t("eurostaff.overview.qualified"), 0 %>
+  <%= euro_figure t("eurostaff.overview.qualified"), @qualified, (t("eurostaff.overview.to_approve", count: @to_approve) if @to_approve.positive?) %>
 </div>
 
 <section class="eu-card" data-euro-final>

@@ -148,7 +148,17 @@ Rails.application.routes.draw do
       patch "page", to: "page#update"
       get "events", to: "events#index"
       post "events", to: "events#create"
+      post "events/:id/more", to: "ticket_requests#create", as: :event_more
+      patch "more/:id/:step", to: "ticket_requests#update", as: :more_step
+      get "events/:id/give", to: "event_tickets#show", as: :event_give
+      post "events/:id/give", to: "event_tickets#create"
+      patch "events/:id/close", to: "event_tickets#close", as: :event_close
+      patch "events/:id/lower", to: "event_tickets#lower", as: :event_lower
       patch "events/:id/:step", to: "events#update", as: :event_step
+      get "qualified", to: "qualified#index"
+      post "qualified/:id/change", to: "ticket_changes#create", as: :qualified_change
+      patch "qualified/:id/:step", to: "qualified#update", as: :qualified_step
+      patch "changes/:id/:step", to: "ticket_changes#update", as: :change_step
       get "tickets", to: "tickets#index"
       patch "tickets/pool", to: "tickets#pool", as: :ticket_pool
       patch "tickets/shares/:id", to: "tickets#share", as: :ticket_share

@@ -1,0 +1,15 @@
+<%# The event's own TO: this qualified player cannot go. Locals: ticket, candidates (players of the same final
+    standings without a ticket, in order). %>
+<details class="es-more">
+  <summary class="eu-btn eu-btn-d"><%= t("eurostaff.changes.cannot_go") %></summary>
+  <%= form_with url: eurostaff_qualified_change_path(ticket), scope: :change, class: "es-step", data: { euro_change_form: true } do |f| %>
+    <label><%= t("eurostaff.changes.what") %>
+      <%= f.select :kind, [[t("eurostaff.changes.kinds.replace"), "replace"], [t("eurostaff.changes.kinds.release"), "release"]], {}, class: "field-input" %></label>
+    <label><%= t("eurostaff.changes.who") %>
+      <%= f.select :participant_id, candidates.map { |participant| ["#{participant.final_position.ordinalize} · #{euro_player_name(participant.player)}", participant.id] }, { include_blank: t("eurostaff.changes.nobody") }, class: "field-input" %></label>
+    <label class="es-grow"><%= t("eurostaff.events.reason") %>
+      <%= f.text_area :note, rows: 1, maxlength: 1000, minlength: 10, required: true, class: "field-input", placeholder: t("eurostaff.events.reason_hint") %></label>
+    <%= f.submit t("eurostaff.changes.ask_button"), class: "eu-btn eu-btn-w" %>
+  <% end %>
+  <p class="es-dim"><%= t("eurostaff.changes.help") %></p>
+</details>

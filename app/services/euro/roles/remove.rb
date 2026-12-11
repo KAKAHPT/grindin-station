@@ -8,6 +8,7 @@ module Euro
       def self.call(by:, role:)
         return :has_regionals if role.regionals.active.exists?
         return :has_events if open_events?(role)
+        return :has_tickets_to_give if tickets_to_give?(role)
 
         finish(by: by, role: role)
         true
@@ -29,16 +30,23 @@ module Euro
           .where.not(events: { state: ::Tournament.states.values_at("finished", "canceled") }).exists?
       end
 
+      # Finished events with tickets still to give: they are given or closed first.
+      def self.tickets_to_give?(role)
+        role.circuit_events.accepted.joins(:event).where(events: { state: ::Tournament.states.fetch("finished") })
+          .any? { |entry| entry.tickets_to_give.positive? }
+      end
+
       # What a leaving TO leaves behind: requests still on their way are withdrawn, and a regional TO's share
       # shrinks to what their events hold, so the rest returns to the country's pool.
       def self.settle(role)
         now = Time.current
-        role.circuit_events.pending.update_all(state: "withdrawn", state_since: now, updated_at: now) # rubocop:disable Rails/SkipsModelValidations
+        [role.circuit_events.pending, TicketRequest.open.where(role: role), TicketChange.open.where(role: role)]
+          .each { |waiting| waiting.update_all(state: "withdrawn", state_since: now, updated_at: now) } # rubocop:disable Rails/SkipsModelValidations
         return unless role.regional_to?
 
         role.update_columns(tickets: Ledger.new.used(role)) # rubocop:disable Rails/SkipsModelValidations
       end
-      private_class_method :open_events?, :settle
+      private_class_method :open_events?, :tickets_to_give?, :settle
     end
   end
 end

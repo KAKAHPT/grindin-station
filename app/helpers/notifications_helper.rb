@@ -22,7 +22,10 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked],
     "saved" => %w[saved_few_seats saved_date_announced],
     "euro" => %w[euro_role_given euro_role_removed euro_event_waiting euro_event_accepted euro_event_sent_back
-                 euro_event_declined euro_pool_set euro_share_set]
+                 euro_event_declined euro_event_lowered euro_pool_set euro_share_set euro_tickets_asked
+                 euro_tickets_granted euro_tickets_declined euro_ticket_to_approve euro_ticket_approved
+                 euro_ticket_sent_back euro_ticket_paid euro_ticket_unpaid euro_change_waiting euro_change_sent_back
+                 euro_change_accepted euro_change_declined]
   }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
 
   # One stroked path per group (24×24); "other" for a kind without a group.
@@ -117,16 +120,17 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     end
   end
 
-  # The championship's notices open the Eurostaff page where each is dealt with (nothing for a role taken away).
+  # The championship's notices open the Eurostaff page where each is dealt with (nothing for a role taken away);
+  # the player's own notice opens the public list of qualified players.
   def euro_notification_path(kind, locale)
     return if kind == "euro_role_removed" || !Features.on?(:euro)
-    return eurostaff_events_path(locale: locale) if kind.start_with?("euro_event_")
+    return euro_path(tab: "qualified", locale: locale) if kind == "euro_ticket_approved"
 
-    if %w[euro_pool_set
-          euro_share_set].include?(kind)
-      eurostaff_tickets_path(locale: locale)
-    else
-      eurostaff_root_path(locale: locale)
+    case kind
+    when /\Aeuro_(event|tickets)_/ then eurostaff_events_path(locale: locale)
+    when "euro_pool_set", "euro_share_set" then eurostaff_tickets_path(locale: locale)
+    when /\Aeuro_(ticket|change)_/ then eurostaff_qualified_path(locale: locale)
+    else eurostaff_root_path(locale: locale)
     end
   end
 

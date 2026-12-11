@@ -409,6 +409,24 @@ en:
         euro_event_withdrawn: "withdrew an event request"
         euro_event_resubmitted: "sent an event request again"
         euro_page_changed: "changed the public page"
+        euro_event_lowered: "lowered an event's tickets"
+        euro_tickets_asked: "asked for more tickets"
+        euro_tickets_granted: "gave more tickets"
+        euro_tickets_forwarded: "sent a request for more tickets to the Final TO"
+        euro_tickets_declined: "declined a request for more tickets"
+        euro_tickets_withdrawn: "withdrew a request for more tickets"
+        euro_tickets_closed: "closed an event's tickets"
+        euro_ticket_given: "gave a ticket to a player"
+        euro_ticket_approved: "approved a ticket"
+        euro_ticket_sent_back: "sent a ticket back"
+        euro_ticket_paid: "marked a ticket paid"
+        euro_ticket_unpaid: "undid a ticket's paid mark"
+        euro_change_asked: "asked to replace or release a qualified player"
+        euro_change_sent_on: "sent a request about a qualified player to the Final TO"
+        euro_change_sent_back: "sent back a request about a qualified player"
+        euro_change_accepted: "accepted a request about a qualified player"
+        euro_change_declined: "declined a request about a qualified player"
+        euro_change_withdrawn: "withdrew a request about a qualified player"
       permissions:
         module: "Module"
         module_on: "The European Championship module is on: its tab and pages are shown."
@@ -458,6 +476,7 @@ en:
         remove_confirm: "Take this role from %{name}?"
         too_many: "Too many tries in a short time. Wait a few minutes and try again."
         has_events: "This organizer still has events of the circuit to be played. They are played or canceled first."
+        has_tickets_to_give: "This organizer still has tickets to give in a finished event. They are given or closed first."
   app:
     name: "Grindin Station"
     description: "Pairings, standings and results of cEDH events, live on your phone."
@@ -2134,6 +2153,19 @@ en:
       euro_event_declined: "European Championship: your request for %{event} was declined."
       euro_pool_set: "European Championship: the tickets of your country changed."
       euro_share_set: "European Championship: your tickets changed."
+      euro_tickets_asked: "European Championship: more tickets were asked for %{event}. It waits for your answer."
+      euro_tickets_granted: "European Championship: %{event} got more tickets."
+      euro_tickets_declined: "European Championship: your request for more tickets for %{event} was declined."
+      euro_ticket_to_approve: "European Championship: tickets of %{event} wait for your approval."
+      euro_ticket_approved: "You are qualified for the cEDH European Championship: your ticket from %{event} was approved."
+      euro_ticket_sent_back: "European Championship: a ticket you gave in %{event} was sent back. Read the reason and give it again."
+      euro_ticket_paid: "European Championship: a ticket of %{event} was marked paid."
+      euro_ticket_unpaid: "European Championship: a ticket of %{event} is not paid again (the mark was undone)."
+      euro_event_lowered: "European Championship: the Final TO lowered the tickets of %{event}."
+      euro_change_waiting: "European Championship: a qualified player of %{event} cannot go. The request waits for your answer."
+      euro_change_sent_back: "European Championship: your request about a qualified player of %{event} was sent back."
+      euro_change_accepted: "European Championship: your request about a qualified player of %{event} was accepted."
+      euro_change_declined: "European Championship: your request about a qualified player of %{event} was declined."
   follows:
     followers_count:
       one: "%{count} follower"
@@ -3370,6 +3402,11 @@ en:
       sent_back: "Sent back"
       declined: "Declined"
       withdrawn: "Withdrawn"
+      to_approve: "To approve"
+      approved: "Approved"
+      granted: "Given"
+      replaced: "Replaced"
+      released: "Released"
     steps:
       submitted: "submitted"
       added: "added"
@@ -3379,6 +3416,9 @@ en:
       declined: "declined"
       withdrawn: "withdrew"
       resubmitted: "sent again"
+      asked: "asked"
+      granted: "gave the tickets"
+      forwarded: "sent on to the Final TO"
     refused:
       not_allowed: "That step is not yours to take, or the request has already moved on."
       switched_off: "Submitting events is switched off for now."
@@ -3394,6 +3434,29 @@ en:
       below_committed: "This country already uses %{count} tickets (regional TOs and accepted events): it cannot have fewer."
       over_pool: "That passes the country's tickets: this organizer can have %{count} at most."
       below_used: "This organizer's accepted events already hold %{count} tickets: they cannot have fewer."
+      asking_off: "Asking for more tickets is switched off for now."
+      already_asked: "There is already a request on its way for this. Wait for the answer, or withdraw it first."
+      over_asked:
+        one: "Only 1 ticket was asked: you cannot give more."
+        other: "Only %{count} tickets were asked: you cannot give more."
+      no_seats:
+        one: "The Final has only 1 free seat left: give that one, or decline."
+        other: "The Final has only %{count} free seats left: give that many at most, or decline."
+        zero: "The Final has no free seat left: free seats first, or decline."
+      not_finished: "The tournament is not finished yet: its tickets are given once it ends."
+      nobody_picked: "Tick at least one player."
+      not_a_player: "Pick a player of this tournament's final standings."
+      too_many:
+        one: "That is 1 player more than the tickets this event has left."
+        other: "That is %{count} players more than the tickets this event has left."
+      already_qualified: "One of these players already holds a ticket of the championship. A player holds one ticket only."
+      change_open: "A request to replace or release this player is on its way: the payment cannot change until it is answered."
+      nothing_to_close: "Every ticket of this event is already given: there is nothing to close."
+      only_lower: "Here an event's tickets only go down. More tickets come through a request from its organizer."
+      below_given:
+        one: "1 ticket of this event is already given: it cannot have fewer."
+        other: "%{count} tickets of this event are already given: it cannot have fewer."
+      bad_kind: "Choose between replacing the player and releasing the ticket."
     events:
       next: "Next events"
       tickets:
@@ -3405,6 +3468,7 @@ en:
       tickets: "Tickets"
       next: "Next:"
       profile: "View profile"
+    removed_event: "Removed tournament"
   eurostaff:
     title: "Eurostaff"
     nav:
@@ -3413,6 +3477,7 @@ en:
       page: "Public page"
       events: "Events"
       tickets: "Tickets"
+      qualified: "Qualified players"
     hero:
       details_missing: "The Final's date and place are not set yet"
       switch: "Switch role"
@@ -3440,6 +3505,9 @@ en:
       your_tickets_room:
         one: "1 still free"
         other: "%{count} still free"
+      to_approve:
+        one: "1 to approve"
+        other: "%{count} to approve"
     team:
       lead_final: "Everyone with a role in the championship"
       lead_country: "The regional TOs of %{country}"
@@ -3492,6 +3560,32 @@ en:
       event_sent_back: "Event request sent back"
       for_you: "waiting for you"
       with: "with %{holder}"
+      more_with_country_mine: "More tickets asked"
+      more_with_final_mine: "More tickets asked"
+      more_with_country: "Your request for more tickets"
+      more_with_final: "Your request for more tickets"
+      change_with_country_mine: "A qualified player cannot go"
+      change_with_final_mine: "A qualified player cannot go"
+      change_with_country: "Your request about a player"
+      change_with_final: "Your request about a player"
+      to_give_mine:
+        one: "1 ticket to give"
+        other: "%{count} tickets to give"
+      to_approve_mine:
+        one: "1 ticket to approve"
+        other: "%{count} tickets to approve"
+      not_paid_mine:
+        one: "1 ticket not paid"
+        other: "%{count} tickets not paid"
+      to_give:
+        one: "1 ticket to give"
+        other: "%{count} tickets to give"
+      to_approve:
+        one: "1 ticket to approve"
+        other: "%{count} tickets to approve"
+      not_paid:
+        one: "1 ticket not paid"
+        other: "%{count} tickets not paid"
     events:
       lead:
         site_admin: "Every request of the circuit. You can do what the Final TO does."
@@ -3550,6 +3644,22 @@ en:
         declined: "%{event} was declined."
         withdrawn: "The request for %{event} was withdrawn."
         resubmitted: "%{event} was sent again."
+        lowered: "The tickets of %{event} were lowered."
+      given:
+        one: "1 given"
+        other: "%{count} given"
+        zero: "none given"
+      give:
+        one: "Give the tickets · 1 left"
+        other: "Give the tickets · %{count} left"
+      see_tickets: "Tickets of this event"
+      lower: "Lower the tickets"
+      lower_button: "Save"
+      lower_confirm: "Lower this event's tickets? Its organizer is told."
+      lower_help:
+        one: "Never below the 1 already given. The rest returns to the organizer."
+        other: "Never below the %{count} already given. The rest returns to the organizer."
+        zero: "The tickets taken off return to the organizer."
     tickets:
       lead:
         site_admin: "How many tickets each country has. You can do what the Final TO does."
@@ -3585,3 +3695,123 @@ en:
       room_note: "for new events"
       help_regional: "An event's tickets come out of yours when the Final TO accepts it."
     since_today: "since today"
+    more:
+      asks:
+        one: "asks for 1 more ticket"
+        other: "asks for %{count} more tickets"
+      given:
+        one: "1 given"
+        other: "%{count} given"
+      has:
+        one: "the event has 1 now"
+        other: "the event has %{count} now"
+        zero: "the event has none now"
+      steps:
+        grant: "Give"
+        forward: "Send to the Final TO"
+        decline: "Decline"
+        withdraw: "Withdraw"
+      open:
+        one: "1 more ticket asked · with %{holder}"
+        other: "%{count} more tickets asked · with %{holder}"
+      ask: "Ask for more tickets"
+      how_many: "How many more"
+      ask_button: "Send the request"
+      done:
+        asked: "More tickets were asked for %{event}."
+        granted: "%{event} has more tickets now."
+        forwarded: "The request for %{event} was sent to the Final TO."
+        declined: "The request for %{event} was declined."
+        withdrawn: "The request for %{event} was withdrawn."
+    give:
+      title: "Give the tickets"
+      back: "Back to Events"
+      tickets: "Tickets of the event"
+      given: "Given"
+      left: "Still to give"
+      reopened: "This tournament was reopened after tickets were given. The tickets below stay with their players; the others can be given once it is finished again."
+      not_finished: "The tickets are given once the tournament is finished."
+      standings: "Final standings"
+      help:
+        one: "The best placed player without a ticket is ticked. You may tick another instead (a winner who declines), never more than 1."
+        other: "The first %{count} players without a ticket are ticked. You may tick others instead (a winner who declines), never more than %{count}."
+      held_here:
+        given: "ticket to approve"
+        approved: "qualified here"
+      held_elsewhere: "already holds a ticket"
+      picked: "%{picked} of %{count} picked"
+      button: "Give the tickets"
+      confirm: "Give the tickets to the ticked players? The Final TO then approves each one."
+      close_title: "Close the tickets"
+      close_help:
+        one: "Nobody else takes the ticket left? Close it and it returns to your own tickets."
+        other: "Nobody else takes the %{count} tickets left? Close them and they return to your own tickets."
+      close_button: "Close the tickets"
+      close_confirm:
+        one: "Close the ticket not given? This event keeps only the ones already given."
+        other: "Close the %{count} tickets not given? This event keeps only the ones already given."
+      event_tickets: "Tickets given in this event"
+      none_given: "No ticket has been given yet."
+      done:
+        given:
+          one: "1 ticket was given. It waits for the Final TO's approval."
+          other: "%{count} tickets were given. They wait for the Final TO's approval."
+        closed: "The tickets not given were closed."
+    qualified:
+      lead:
+        site_admin: "Every ticket of the circuit. You can do what the Final TO does."
+        final_to: "Approve the tickets the organizers give, and mark each one paid."
+        country_to: "The players qualified in your country's events."
+        regional_to: "The players qualified in your events."
+      to_approve: "Tickets to approve"
+      none_to_approve: "No ticket is waiting for approval."
+      guest: "guest, no account"
+      given_by: "given by %{name}"
+      approve: "Approve"
+      title: "Qualified players"
+      search: "Player's name"
+      payment: "Payment"
+      all: "All"
+      only_unpaid: "Not paid (%{count})"
+      search_button: "Search"
+      none: "No qualified player here yet."
+      player: "Player"
+      approved: "Approved"
+      paid: "Paid"
+      not_paid: "Not paid"
+      frozen: "A request about this player is on its way: nothing changes until it is answered."
+      undo_paid: "Undo paid"
+      mark_paid: "Mark paid"
+      done:
+        approved: "%{name} is qualified."
+        sent_back: "The ticket of %{name} was sent back."
+        paid: "The ticket of %{name} is marked paid."
+        unpaid: "The ticket of %{name} is not paid again."
+    changes:
+      waiting: "A qualified player cannot go: waiting for your answer"
+      title: "Requests about qualified players"
+      replace_with: "replace with %{name}"
+      gone: "a player no longer in the standings"
+      release: "release the ticket (nobody replaces)"
+      steps:
+        send_on: "Send to the Final TO"
+        send_back: "Send back"
+        accept: "Accept"
+        decline: "Decline"
+        withdraw: "Withdraw"
+      cannot_go: "This player cannot go"
+      what: "What to do"
+      kinds:
+        replace: "Replace with another player"
+        release: "Release the ticket"
+      who: "Who takes the ticket"
+      nobody: "Nobody (release)"
+      ask_button: "Send the request"
+      help: "The request goes up to the Final TO, who decides. A replacement's ticket starts approved and not paid; a released ticket goes back to the Final's free seats."
+      done:
+        asked: "The request about %{name} was sent."
+        sent_on: "The request about %{name} was sent to the Final TO."
+        sent_back: "The request about %{name} was sent back."
+        accepted: "The request about %{name} was accepted."
+        declined: "The request about %{name} was declined."
+        withdrawn: "The request about %{name} was withdrawn."

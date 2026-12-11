@@ -1,0 +1,33 @@
+<%# A request for more tickets: the event, who asks, how many, the thread, and the steps this viewer may take.
+    Locals: asked (Euro::TicketRequest), steps. %>
+<article class="es-req" id="more-<%= asked.id %>" data-euro-more="<%= asked.id %>">
+  <div class="es-req-main">
+    <h3><%= euro_flag(asked.euro_event.country) %> <%= asked.event ? euro_tournament_line(asked.event) : t("euro.removed_event") %></h3>
+    <p>
+      <%= t("eurostaff.events.by", name: asked.role.user.name, role: asked.role.label) %> ·
+      <%= t("eurostaff.more.asks", count: asked.amount_asked) %><% if asked.state == "granted" && asked.amount != asked.amount_asked %> · <b><%= t("eurostaff.more.given", count: asked.amount) %></b><% end %> ·
+      <%= t("eurostaff.more.has", count: asked.euro_event.tickets) %> ·
+      <%= euro_state_word(asked.state) %> <span class="es-dim"><%= euro_since(asked.state_since) %></span>
+    </p>
+    <%= render "eurostaff/shared/thread", messages: asked.messages %>
+  </div>
+  <% if steps.any? %>
+    <div class="es-acts">
+      <% steps.each do |name| %>
+        <%= form_with url: eurostaff_more_step_path(asked, step: name), method: :patch, scope: :more, class: "es-step", data: { step: name } do |f| %>
+          <% if name == "grant" %>
+            <label><%= t("eurostaff.events.tickets") %>
+              <%= f.number_field :amount, value: asked.amount, min: 1, max: asked.amount_asked, required: true, class: "field-input es-num" %></label>
+          <% end %>
+          <% unless %w[withdraw forward].include?(name) %>
+            <label class="es-grow"><%= t(name == "decline" ? "eurostaff.events.reason" : "eurostaff.events.note") %>
+              <%= f.text_area :note, rows: 1, maxlength: 1000, minlength: (10 if name == "decline"), required: name == "decline", class: "field-input",
+                              placeholder: t(name == "decline" ? "eurostaff.events.reason_hint" : "eurostaff.events.note_hint") %></label>
+          <% end %>
+          <%= f.submit t("eurostaff.more.steps.#{name}"), class: "eu-btn #{name == 'grant' ? 'eu-btn-w' : (name == 'decline' ? 'eu-btn-r' : 'eu-btn-d')}",
+                       data: (name == "withdraw" ? { turbo_confirm: t("eurostaff.events.withdraw_confirm") } : {}) %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</article>

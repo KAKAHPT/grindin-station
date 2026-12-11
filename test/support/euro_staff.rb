@@ -45,8 +45,35 @@ module EuroCircuit
   end
 
   # An event already accepted into the circuit with that many tickets (no chain walked).
-  def euro_accepted(role, tickets:, state: :registration_open)
-    Euro::Event.create!(event: euro_tournament(role, state: state), role: role, country: role.country,
+  def euro_accepted(role, tickets:, state: :registration_open, players: 4)
+    Euro::Event.create!(event: euro_tournament(role, state: state, players: players), role: role, country: role.country,
                         tickets_asked: tickets, tickets: tickets, state: "accepted", state_since: Time.current)
+  end
+end
+
+# Winning tickets in tests: finished circuit events with final standings, and tickets along their way.
+module EuroTickets
+  include EuroCircuit
+
+  # An accepted event whose tournament is finished, its players placed 1st, 2nd, 3rd… in the order they entered.
+  def euro_finished(role, tickets:, players: 6)
+    entry = euro_accepted(role, tickets: tickets, state: :finished, players: players)
+    entry.event.event_participants.order(:created_at).each_with_index do |participant, index|
+      participant.update_columns(final_position: index + 1) # rubocop:disable Rails/SkipsModelValidations
+    end
+    entry
+  end
+
+  # The event's participants in final order.
+  def euro_placed(entry) = entry.event.event_participants.order(:final_position).to_a
+
+  def euro_give(entry, user, *participants)
+    Euro::Tickets::Give.call(by: euro_access(users(user)), euro_event: entry, participant_ids: participants.map(&:id))
+  end
+
+  # A ticket given and approved, for the participant in that place.
+  def euro_qualified(entry, user, place: 1)
+    ticket = euro_give(entry, user, euro_placed(entry)[place - 1]).first
+    Euro::Tickets::Approve.call(by: euro_access(users(:player_one)), ticket: ticket)
   end
 end

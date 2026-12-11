@@ -6,7 +6,7 @@ module Euro
   module Events
     # What happens around the chain: people leaving, tournaments canceled, and who is told at each step.
     class EdgesTest < ActiveSupport::TestCase
-      include EuroCircuit
+      include EuroTickets
 
       REASON = "The date clashes with another event."
 
@@ -57,11 +57,15 @@ module Euro
         assert_nil @catalunya.reload.removed_at
 
         entry.event.update_column(:state, ::Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
+        assert_equal :has_tickets_to_give, Roles::Remove.call(by: users(:admin_user), role: @catalunya)
+
+        Tickets::Close.call(by: euro_access(users(:player_three)), euro_event: entry)
         assert_equal true, Roles::Remove.call(by: users(:admin_user), role: @catalunya)
       end
 
       test "removing a TO withdraws their requests and returns the unused tickets to the country" do
-        played = euro_accepted(@catalunya, tickets: 4, state: :finished)
+        played = euro_finished(@catalunya, tickets: 4, players: 4)
+        euro_give(played, :player_three, *euro_placed(played))
         pending = submit(@catalunya, :player_three, tickets: 3)
         assert_equal 20, Ledger.new.pool_free("ES")
 

@@ -1,0 +1,32 @@
+<%# A request about a qualified player who cannot go. Locals: change (Euro::TicketChange), steps. %>
+<article class="es-req" id="change-<%= change.id %>" data-euro-change="<%= change.id %>">
+  <div class="es-req-main">
+    <h3><%= euro_player_name(change.ticket.player) %> <span class="es-dim"><%= change.event&.name || t("euro.removed_event") %></span></h3>
+    <p>
+      <%= t("eurostaff.events.by", name: change.role.user.name, role: change.role.label) %> ·
+      <% if change.replace? %>
+        <b><%= t("eurostaff.changes.replace_with", name: change.new_participant ? euro_player_name(change.new_participant.player) : t("eurostaff.changes.gone")) %></b>
+      <% else %>
+        <b><%= t("eurostaff.changes.release") %></b>
+      <% end %> ·
+      <%= euro_state_word(change.state) %> <span class="es-dim"><%= euro_since(change.state_since) %></span>
+    </p>
+    <%= render "eurostaff/shared/thread", messages: change.messages %>
+  </div>
+  <% if steps.any? %>
+    <div class="es-acts">
+      <% steps.each do |name| %>
+        <% reason = %w[send_back decline].include?(name) %>
+        <%= form_with url: eurostaff_change_step_path(change, step: name), method: :patch, scope: :change, class: "es-step", data: { step: name } do |f| %>
+          <% unless name == "withdraw" %>
+            <label class="es-grow"><%= t(reason ? "eurostaff.events.reason" : "eurostaff.events.note") %>
+              <%= f.text_area :note, rows: 1, maxlength: 1000, minlength: (10 if reason), required: reason, class: "field-input",
+                              placeholder: t(reason ? "eurostaff.events.reason_hint" : "eurostaff.events.note_hint") %></label>
+          <% end %>
+          <%= f.submit t("eurostaff.changes.steps.#{name}"), class: "eu-btn #{%w[send_on accept].include?(name) ? 'eu-btn-w' : (name == 'decline' ? 'eu-btn-r' : 'eu-btn-d')}",
+                       data: (name == "withdraw" ? { turbo_confirm: t("eurostaff.events.withdraw_confirm") } : {}) %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</article>

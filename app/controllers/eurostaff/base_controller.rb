@@ -26,6 +26,14 @@ module Eurostaff
 
     def refused_path = eurostaff_root_path
 
+    # The circuit events this person sees: the Final TO all of them, a country TO their own and their regional
+    # TOs', a regional TO their own.
+    def visible_events
+      return Euro::Event.all if access.final?
+
+      Euro::Event.where(role: [access.role, *(access.role.regionals if access.country_to?)])
+    end
+
     def require_staff = (not_found unless access.staff?)
 
     def not_found = raise(ActionController::RoutingError, "Not Found")

@@ -117,7 +117,8 @@ module EuroHelper
   def eurostaff_work_sections
     [eurostaff_section("overview", eurostaff_root_path, "house"),
      eurostaff_section("events", eurostaff_events_path, "calendar-blank", count: waiting.count(:events)),
-     eurostaff_section("tickets", eurostaff_tickets_path, "cards")]
+     eurostaff_section("tickets", eurostaff_tickets_path, "cards"),
+     eurostaff_section("qualified", eurostaff_qualified_path, "trophy", count: waiting.count(:qualified))]
   end
 
   def eurostaff_admin_section
