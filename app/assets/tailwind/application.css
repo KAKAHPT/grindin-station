@@ -10519,7 +10519,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .eu-tabs { flex-wrap: wrap; gap: 4px 2px; }
   .eu-tabs a { white-space: nowrap; border-radius: 10px; }
 }
-.es-views { display: inline-flex; margin: 0 0 12px; }
+.es-views { display: inline-flex; gap: 4px; margin: 0 0 12px; padding: 4px; border-radius: 12px; background: rgb(20 22 25 / 0.55); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5); }
+.es-views a { padding: 8px 16px; border-radius: 9px; font: 700 13px Sora, sans-serif; color: #fff; white-space: nowrap; }
+.es-views a:hover { background: rgb(255 255 255 / 0.1); }
+.es-views a.on { background: #f0f2f5; color: #1f2327; box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.6); }
 .es-h-end { margin-left: auto; }
 .es-spread { display: grid; gap: 5px; margin: 0; padding: 0 10px 12px; list-style: none; }
 .es-spread li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) 52px 48px 96px; gap: 12px; align-items: center; padding: 9px 12px; border-radius: 10px; background: linear-gradient(180deg, rgb(98 106 116 / 0.36), rgb(62 68 76 / 0.36)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 8px 14px -8px rgb(0 0 0 / 0.6); font-size: 13px; color: #fff; }
