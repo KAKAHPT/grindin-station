@@ -2474,6 +2474,7 @@ en:
     circuits_title: "Circuits"
     circuits_description: "cEDH circuits: points standings across several events."
     circuit_description: "%{circuit}: circuit standings, events and points rules."
+    circuit_metagame_description: "What wins in %{circuit}: the most played commanders and cards of its finished tournaments."
     league_description: "%{league}: tables, standings and results."
     euro:
       title: "cEDH European Championship"
@@ -2645,6 +2646,10 @@ en:
       one: "1 league"
       other: "%{count} leagues"
     circuits:
+      views:
+        label: "Circuit views"
+        circuit: "Circuit"
+        metagame: "Metagame"
       all_link: "All circuits"
       card:
         events:

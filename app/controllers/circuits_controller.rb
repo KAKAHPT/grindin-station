@@ -46,6 +46,21 @@ class CircuitsController < ApplicationController
     ActiveRecord::Associations::Preloader.new(records: @results.map(&:event), associations: covers).call
   end
 
+  # The Metagame tab (owner, 2026-12-11): the site's Metagame page, from this circuit's finished tournaments.
+  def metagame
+    # One tournament after the other is read the same way (each kept afterwards): alike enough to read as an N+1.
+    Prosopite.pause
+    @circuit = Circuit.find(params[:id])
+    @site = Metagame::Site.new(params.permit(:period, :country, :size), @circuit)
+    @commanders = @site.commanders
+    @champions = @site.champions
+    @cards = @site.cards
+    @figures = @site.figures
+    @arts = @site.arts
+  ensure
+    Prosopite.resume
+  end
+
   private
 
   # A player's place in the circuit and their standings row; not found when they are not ranked.

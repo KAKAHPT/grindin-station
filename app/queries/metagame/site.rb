@@ -4,7 +4,8 @@ class Metagame
   # The site's Metagame page (/metagame, owner 2026-12-11): what every finished, visible cEDH tournament played, as one
   # page. Each tournament is read once through Metagame and kept (cache, until the tournament or an entry changes);
   # the page adds the kept summaries up. Filters: period (a year, "3m" = the last three months, "all"), country and
-  # size (at least that many players). Spec docs/superpowers/specs/2026-12-11-site-metagame-design.md
+  # size (at least that many players). A circuit's Metagame tab is the same page over that circuit's tournaments.
+  # Spec docs/superpowers/specs/2026-12-11-site-metagame-design.md
   class Site # rubocop:disable Metrics/ClassLength -- filters, options and the page's five lists
     SIZES = EventTickets::SIZES
     RECENT = "3m"
@@ -19,9 +20,11 @@ class Metagame
 
     attr_reader :period, :country, :size
 
-    def initialize(params = {})
+    # circuit: only that circuit's tournaments (its Metagame tab), opening on all time.
+    def initialize(params = {}, circuit = nil)
       given = params.to_h.symbolize_keys
-      @period = given[:period].to_s.presence_in(periods) || years.first || ALL
+      @circuit = circuit
+      @period = given[:period].to_s.presence_in(periods) || opening_period
       @country = given[:country].to_s.upcase.presence_in(countries)
       @size = given[:size].to_i.presence_in(SIZES)
     end
@@ -80,6 +83,9 @@ class Metagame
 
     private
 
+    # The site opens on its latest year; a circuit (one season) on all time.
+    def opening_period = (years.first unless @circuit) || ALL
+
     def periods = years + [RECENT, ALL]
 
     # { colours => decks } of the commanders whose colours are known.
@@ -102,7 +108,11 @@ class Metagame
 
     def all_events
       @all_events ||=
-        Tournament.visible.where(state: :finished, format: "multiplayer").order(start_time: :desc, id: :asc).to_a
+        begin
+          scope = Tournament.visible.where(state: :finished, format: "multiplayer")
+          scope = scope.where(circuit_id: @circuit.id) if @circuit
+          scope.order(start_time: :desc, id: :asc).to_a
+        end
     end
 
     def selected(range)

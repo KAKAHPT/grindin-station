@@ -142,6 +142,8 @@ Rails.application.routes.draw do
   resources :circuits, only: %i[index show], constraints: Features.constraint(:circuits) do
     # The standings' side panel: one player's events and points in the circuit.
     get "players/:player_id", on: :member, action: :player, as: :player
+    # The circuit's Metagame tab: the site Metagame page over the circuit's tournaments (module `metagame`).
+    get :metagame, on: :member, constraints: Features.constraint(:metagame)
   end
   get "/rankings", to: "rankings#show", as: :rankings, constraints: Features.constraint(:rankings)
   # cEDH European Championship (docs/superpowers/specs/2026-12-11-euro-championship-design.md).
