@@ -1,0 +1,32 @@
+<%# cedhpt.com link (owner, 2026-12-11): the player confirms that cedhpt.com may show their Grindin Station results
+    on their cedhpt.com player profile. %>
+<% content_for :title, t(".title") %>
+
+<div class="grid gap-4 text-[14px] text-ink" data-cedhpt-link>
+  <% if @valid %>
+    <p>
+      <% if @name.present? %>
+        <%= t(".lead_named_html", name: @name) %>
+      <% else %>
+        <%= t(".lead") %>
+      <% end %>
+    </p>
+    <p><%= t(".account_html", name: current_user.name, email: current_user.email_address) %></p>
+    <ul class="list-disc space-y-1 pl-5" data-cedhpt-shares>
+      <li><%= t(".shares.results") %></li>
+      <li><%= t(".shares.profile") %></li>
+      <li><%= t(".shares.never") %></li>
+    </ul>
+    <p class="text-[13px]"><%= t(".unlink_any_time") %></p>
+    <%= form_with url: cedhpt_link_path, method: :post, data: { turbo: false } do %>
+      <%= hidden_field_tag :nonce, @nonce %>
+      <%= hidden_field_tag :name, @name %>
+      <%= submit_tag t(".link"), class: button_classes(:primary, "w-full"), data: { cedhpt_confirm: true } %>
+    <% end %>
+    <%= link_to t(".cancel"), back_to_cedhpt(cancelled: 1), class: button_classes(:secondary, "w-full text-center"),
+                data: { turbo: false, cedhpt_cancel: true } %>
+  <% else %>
+    <p data-cedhpt-invalid><%= t(".invalid") %></p>
+    <%= link_to t(".back"), "https://cedhpt.com/profile/", class: button_classes(:secondary, "w-full text-center") %>
+  <% end %>
+</div>

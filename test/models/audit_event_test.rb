@@ -24,7 +24,7 @@ class AuditEventTest < ActiveSupport::TestCase
                   league_table_cancel_decided league_end_changed module_switched circuit_rules_changed
                   circuit_request_sent circuit_request_approved circuit_request_declined circuit_event_removed
                   event_message_sent judge_requested judge_approved judge_declined judge_revoked
-                  head_judge_marked]
+                  head_judge_marked cedhpt_linked cedhpt_unlinked]
     assert_equal expected.sort, AuditEvent::ACTIONS.sort
   end
 
