@@ -14,8 +14,8 @@
       <% if access.can?(:change_seats) %>
         <label><%= t("eurostaff.page.seats") %><%= f.number_field :seats, min: 0, step: 1, class: "field-input" %></label>
       <% end %>
-      <label class="es-full"><%= t("eurostaff.page.how_to_qualify") %><%= f.text_area :how_to_qualify, rows: 5, class: "field-input" %></label>
-      <label class="es-full"><%= t("eurostaff.page.about") %><%= f.text_area :about, rows: 5, class: "field-input" %></label>
+      <label class="es-full"><%= t("eurostaff.page.how_to_qualify") %><%= f.text_area :how_to_qualify, rows: 5, maxlength: 5000, class: "field-input" %></label>
+      <label class="es-full"><%= t("eurostaff.page.about") %><%= f.text_area :about, rows: 5, maxlength: 5000, class: "field-input" %></label>
     </div>
   </section>
 
@@ -36,6 +36,8 @@
 
   <section class="eu-card" data-controller="schedule-rows">
     <div class="eu-h"><h2><%= t("eurostaff.page.schedule") %></h2></div>
+    <%# Always sent, so a schedule with every day removed is saved as empty (an empty day is dropped). %>
+    <input type="hidden" name="championship[schedule][][day]" value="">
     <div class="es-days" data-schedule-rows-target="list">
       <% (championship.schedule + [{}, {}]).each do |day| %><%= render "eurostaff/page/day", day: day %><% end %>
     </div>

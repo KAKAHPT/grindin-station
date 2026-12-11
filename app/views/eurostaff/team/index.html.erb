@@ -20,7 +20,7 @@
           <%= f.select :parent_id, @country_tos.map { |role| ["#{role.user.name} · #{role.country_name}", role.id] }, { include_blank: t("admin.euro.roles.no_parent"), selected: params.dig(:member, :parent_id) }, class: "field-input" %></label>
       <% end %>
       <label><%= t("admin.euro.roles.region") %>
-        <%= f.text_field :region, value: params.dig(:member, :region), class: "field-input" %></label>
+        <%= f.text_field :region, value: params.dig(:member, :region), maxlength: 60, class: "field-input" %></label>
       <%= f.submit t("eurostaff.team.add_button"), class: "eu-btn eu-btn-w" %>
     <% end %>
     <p class="es-help"><%= t(manages ? "admin.euro.roles.help" : "eurostaff.team.help_country") %></p>

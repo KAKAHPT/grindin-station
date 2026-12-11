@@ -26,7 +26,9 @@ module Euro
     validates :tickets, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
     validate :one_country_to_per_country, if: :country_to?
     validate :parent_is_the_country_to, if: :regional_to?
+    validates :region, length: { maximum: 60 }
     validate :not_given_twice
+    validate :organizer_not_suspended, on: :create
 
     # A person's roles, the highest first. A role held through a suspended organizer opens nothing until the
     # organizer is restored.
@@ -71,6 +73,11 @@ module Euro
     end
 
     def others = self.class.active.where.not(id: id)
+
+    # A role given through a suspended organizer would open nothing, without a word to whoever gave it.
+    def organizer_not_suspended
+      errors.add(:event_organizer, :suspended) if event_organizer&.suspended?
+    end
 
     def one_country_to_per_country
       errors.add(:country, :taken) if active? && others.country_tos.exists?(country: country)

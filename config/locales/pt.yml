@@ -563,6 +563,14 @@ pt:
             logo:
               content_type: "tem de ser JPEG, PNG ou WebP"
               too_big: "tem de ter 2 MB no máximo"
+            schedule:
+              day_missing: "tem um dia sem data válida: dá-lhe uma data ou apaga os textos"
+              too_big: "é demasiado longo"
+            longitude:
+              both_needed: "é precisa com a latitude (os dois números ou nenhum)"
+            latitude:
+              both_needed: "é precisa com a longitude (os dois números ou nenhum)"
+          too_long: "é demasiado longo (no máximo %{count} caracteres)"
         euro/role:
           attributes:
             country:
@@ -570,6 +578,7 @@ pt:
               invalid: "tem de ser escolhido da lista"
             event_organizer:
               blank: "é necessária: esta conta ainda não é de organizador"
+              suspended: "está suspensa: restaura-a primeiro"
             parent:
               blank: "é necessário: escolhe o TO do país acima"
               invalid: "tem de ser um TO do país ativo"
@@ -577,6 +586,7 @@ pt:
             role:
               taken: "já foi dado a esta conta"
               inclusion: "não é um dos papéis do campeonato"
+          too_long: "é demasiado longa (no máximo %{count} caracteres)"
     attributes:
       judge_request:
         kind: "Tipo"
@@ -676,6 +686,7 @@ pt:
         parent: "TO do país"
         country: "País"
         role: "Papel"
+        region: "Região"
       euro/championship:
         ends_on: "Último dia"
         photos: "Fotos de fundo"
@@ -685,6 +696,13 @@ pt:
         name: "Nome"
         latitude: "Latitude"
         longitude: "Longitude"
+        schedule: "Programa"
+        season: "Época"
+        city: "Cidade"
+        venue: "Local"
+        address: "Morada"
+        about: "Sobre o campeonato"
+        how_to_qualify: "Como se qualificar"
   organizer:
     messages:
       button: "Mensagem aos jogadores"

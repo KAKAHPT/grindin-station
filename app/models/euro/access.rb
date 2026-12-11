@@ -20,7 +20,8 @@ module Euro
 
     def site_admin? = user&.admin? || false
     def staff? = site_admin? || role.present?
-    def final? = role ? role.final_to? : site_admin?
+    # A site admin manages everything, whatever role they also hold.
+    def final? = site_admin? || role&.final_to? || false
     def country_to? = role&.country_to? || false
     def regional_to? = role&.regional_to? || false
 
@@ -43,7 +44,7 @@ module Euro
 
     # A Final TO is only ever removed by a site admin; a country TO removes the regional TOs under them.
     def remove?(target)
-      return false if target.final_to?
+      return false if target.nil? || target.final_to?
 
       return true if final_with?(:final_to_manages_roles)
 

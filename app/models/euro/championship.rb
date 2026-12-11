@@ -4,6 +4,9 @@ module Euro
   # The one championship: the Final (where, when, how many seats) and what its public page shows.
   class Championship < ApplicationRecord
     MAX_PHOTOS = 9
+    # The longest each typed text may be (the form's fields say the same).
+    LIMITS = { name: 80, season: 20, city: 60, venue: 80, address: 200, about: 5000, how_to_qualify: 5000 }.freeze
+    SCHEDULE_LIMIT = 20_000
 
     has_one_attached :logo do |attachable|
       attachable.variant :thumb, resize_to_limit: [96, 96]
@@ -24,7 +27,10 @@ module Euro
     validates :country, format: { with: /\A[A-Z]{2}\z/ }, allow_blank: true
     validates :latitude, numericality: { in: -90..90 }, allow_nil: true
     validates :longitude, numericality: { in: -180..180 }, allow_nil: true
+    LIMITS.each { |field, limit| validates field, length: { maximum: limit } }
     validate :ends_after_start
+    validate :coordinates_together
+    validate :schedule_days_dated
     validate :pictures_type_and_size
 
     # There is one; the first call creates it empty.
@@ -47,17 +53,33 @@ module Euro
       errors.add(:ends_on, :before_start) if starts_on && ends_on && ends_on < starts_on
     end
 
-    # Days without a date and empty lines are dropped; everything is plain text.
+    # The map needs both numbers: one alone would never show it, without a word to the organizer.
+    def coordinates_together
+      errors.add(latitude ? :longitude : :latitude, :both_needed) if latitude.nil? != longitude.nil?
+    end
+
+    # A day with words but no (real) date is refused, never dropped: the organizer's text stays on the form.
+    def schedule_days_dated
+      errors.add(:schedule, :day_missing) unless schedule.all? { |day| iso_date?(day["day"]) }
+      errors.add(:schedule, :too_big) if schedule.to_json.size > SCHEDULE_LIMIT
+    end
+
+    def iso_date?(text)
+      Date.iso8601(text.to_s).present?
+    rescue Date::Error
+      false
+    end
+
+    # Wholly empty days and empty lines are dropped; everything is plain text.
     def tidy_schedule
       days = Array(schedule).filter_map { |day| tidy_day(day.to_h.stringify_keys) }
       self.schedule = days.sort_by { |day| day["day"] }
     end
 
     def tidy_day(day)
-      return if day["day"].blank?
-
-      { "day" => day["day"].to_s, "title" => day["title"].to_s.strip,
-        "lines" => Array(day["lines"]).flat_map { |line| line.to_s.split(/\r?\n/) }.map(&:strip).compact_blank }
+      tidy = { "day" => day["day"].to_s.strip, "title" => day["title"].to_s.strip,
+               "lines" => Array(day["lines"]).flat_map { |line| line.to_s.split(/\r?\n/) }.map(&:strip).compact_blank }
+      tidy unless tidy.values.all?(&:blank?)
     end
 
     def pictures_type_and_size

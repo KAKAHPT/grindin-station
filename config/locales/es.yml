@@ -563,6 +563,14 @@ es:
             logo:
               content_type: "debe ser JPEG, PNG o WebP"
               too_big: "debe pesar 2 MB como máximo"
+            schedule:
+              day_missing: "tiene un día sin fecha válida: ponle una fecha o borra sus textos"
+              too_big: "es demasiado largo"
+            longitude:
+              both_needed: "hace falta con la latitud (los dos números o ninguno)"
+            latitude:
+              both_needed: "hace falta con la longitud (los dos números o ninguno)"
+          too_long: "es demasiado largo (como máximo %{count} caracteres)"
         euro/role:
           attributes:
             country:
@@ -570,6 +578,7 @@ es:
               invalid: "debe elegirse de la lista"
             event_organizer:
               blank: "es necesaria: esta cuenta aún no es de organizador"
+              suspended: "está suspendida: restáurala primero"
             parent:
               blank: "es necesario: elige el TO del país superior"
               invalid: "debe ser un TO del país activo"
@@ -577,6 +586,7 @@ es:
             role:
               taken: "ya se dio a esta cuenta"
               inclusion: "no es uno de los roles del campeonato"
+          too_long: "es demasiado larga (como máximo %{count} caracteres)"
     attributes:
       judge_request:
         kind: "Tipo"
@@ -676,6 +686,7 @@ es:
         parent: "TO del país"
         country: "País"
         role: "Rol"
+        region: "Región"
       euro/championship:
         ends_on: "Último día"
         photos: "Fotos de fondo"
@@ -685,6 +696,13 @@ es:
         name: "Nombre"
         latitude: "Latitud"
         longitude: "Longitud"
+        schedule: "Programa"
+        season: "Temporada"
+        city: "Ciudad"
+        venue: "Lugar"
+        address: "Dirección"
+        about: "Sobre el campeonato"
+        how_to_qualify: "Cómo clasificarse"
   organizer:
     messages:
       button: "Mensaje a los jugadores"

@@ -37,10 +37,10 @@ module Euro
       assert other.errors.added?(:banner, :content_type)
     end
 
-    test "the schedule keeps only days with a date and drops empty lines" do
+    test "the schedule drops empty days and empty lines" do
       championship = Championship.current
       championship.update!(schedule: [{ "day" => "2028-06-03", "title" => "Day 1", "lines" => ["09:00 Doors", ""] },
-                                      { "day" => "", "title" => "Nothing", "lines" => [] }])
+                                      { "day" => "", "title" => " ", "lines" => [""] }])
 
       assert_equal [{ "day" => "2028-06-03", "title" => "Day 1", "lines" => ["09:00 Doors"] }], championship.schedule
     end

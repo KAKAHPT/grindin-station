@@ -42,8 +42,11 @@ module EuroHelper
   def euro_picture_url(attachment, variant)
     return unless attachment&.attached? && attachment.blob.persisted? && !attachment.blob.changed?
 
-    url_for(attachment.variant(variant))
+    euro_css_url(url_for(attachment.variant(variant)))
   end
+
+  # A picture's address, safe inside a style's url('…'): a file's name may carry a quote or a bracket.
+  def euro_css_url(url) = url.to_s.gsub(/['()]/) { |char| format("%%%02X", char.ord) }
 
   # The championship's logo as a menu mark; the trophy until one is uploaded.
   def euro_menu_mark
@@ -97,7 +100,7 @@ module EuroHelper
 
   def euro_frame_style(index, url)
     left, top, width, tilt = EURO_FRAMES[index % EURO_FRAMES.size]
-    "left:#{left}%;top:#{top}%;width:#{width}%;--r:#{tilt}deg;background-image:url('#{url}')"
+    "left:#{left}%;top:#{top}%;width:#{width}%;--r:#{tilt}deg;background-image:url('#{euro_css_url(url)}')"
   end
 
   # Eurostaff's sections for this viewer (side menu and the phones' drawer): each { label:, path:, active:, icon: },

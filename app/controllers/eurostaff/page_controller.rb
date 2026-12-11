@@ -37,7 +37,7 @@ module Eurostaff
     def assign(answers)
       championship.assign_attributes(texts(answers).merge(pictures(answers)))
       assign_details(answers)
-      assign_photos(Array(answers[:photos]).compact_blank, Array(answers[:remove_photo_ids]))
+      assign_photos(Array(answers[:photos]).select { |file| upload?(file) }, Array(answers[:remove_photo_ids]))
     end
 
     def assign_details(answers)
@@ -45,8 +45,10 @@ module Eurostaff
       championship.seats = answers[:seats] if answers.key?(:seats) && access.can?(:change_seats)
     end
 
-    # A file field sent empty keeps the picture.
-    def pictures(answers) = answers.slice(:logo, :banner).to_h.compact_blank
+    # A file field sent empty keeps the picture; only a real upload is ever attached (never a text naming a file).
+    def pictures(answers) = answers.slice(:logo, :banner).to_h.select { |_, file| upload?(file) }
+
+    def upload?(value) = value.is_a?(ActionDispatch::Http::UploadedFile)
 
     # A text sent empty is cleared.
     def texts(answers) = answers.slice(*TEXTS).to_h.transform_values(&:presence)

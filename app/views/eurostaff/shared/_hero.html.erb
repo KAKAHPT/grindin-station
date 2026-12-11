@@ -12,9 +12,9 @@
     <b><%= current_user.name %></b>
     <span data-euro-role><%= access.role ? access.role.label : t("euro.roles.site_admin") %></span>
     <% if access.roles.size > 1 %>
-      <%= form_with url: eurostaff_acting_path, method: :patch, data: { euro_acting: true, controller: "submit-on-change" } do |f| %>
+      <%= form_with url: eurostaff_acting_path, method: :patch, data: { euro_acting: true } do |f| %>
         <%= f.select :role_id, access.roles.map { |role| [role.label, role.id] }, { selected: access.role.id },
-                     class: "es-switch", "aria-label": t("eurostaff.hero.switch"), data: { action: "change->submit-on-change#submit" } %>
+                     class: "es-switch", "aria-label": t("eurostaff.hero.switch"), data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
         <noscript><%= f.submit t("eurostaff.hero.switch") %></noscript>
       <% end %>
     <% end %>

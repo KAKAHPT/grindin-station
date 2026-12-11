@@ -109,6 +109,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
       judge_badge_notification_path(notification.kind, event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)
+    when "euro_role_given" then (eurostaff_root_path(locale: locale) if Features.on?(:euro))
     when *EVENT_PAGE_KINDS then event && event_page_path(event, locale)
     end
   end

@@ -563,6 +563,14 @@ en:
             logo:
               content_type: "must be JPEG, PNG or WebP"
               too_big: "must be 2 MB at most"
+            schedule:
+              day_missing: "has a day without a valid date: give it a date or clear its texts"
+              too_big: "is too long"
+            longitude:
+              both_needed: "is needed with the latitude (both numbers or neither)"
+            latitude:
+              both_needed: "is needed with the longitude (both numbers or neither)"
+          too_long: "is too long (%{count} characters at most)"
         euro/role:
           attributes:
             country:
@@ -570,6 +578,7 @@ en:
               invalid: "must be chosen from the list"
             event_organizer:
               blank: "is needed: this account is not an organizer yet"
+              suspended: "is suspended: restore it first"
             parent:
               blank: "is needed: pick the country TO above"
               invalid: "must be an active country TO"
@@ -577,6 +586,7 @@ en:
             role:
               taken: "was already given to this account"
               inclusion: "is not one of the championship's roles"
+          too_long: "is too long (%{count} characters at most)"
     attributes:
       judge_request:
         kind: "Type"
@@ -676,6 +686,7 @@ en:
         parent: "Country TO"
         country: "Country"
         role: "Role"
+        region: "Region"
       euro/championship:
         ends_on: "Last day"
         photos: "Background photos"
@@ -685,6 +696,13 @@ en:
         name: "Name"
         latitude: "Latitude"
         longitude: "Longitude"
+        schedule: "Schedule"
+        season: "Season"
+        city: "City"
+        venue: "Venue"
+        address: "Address"
+        about: "About the championship"
+        how_to_qualify: "How to qualify"
   organizer:
     messages:
       button: "Message players"
