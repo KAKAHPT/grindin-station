@@ -18,10 +18,11 @@ module Euro
         @spain = euro_country_to(users(:player_two), country: "ES")
         euro_seats(100)
         euro_pool("ES", 10)
-        @entries = Array.new(2) do
-          Event.create!(event: euro_tournament(@spain, players: 0), role: @spain, country: "ES", tickets_asked: 6,
-                        tickets: 6, state: "with_final", state_since: Time.current)
-        end
+        @entries =
+          Array.new(2) do
+            Event.create!(event: euro_tournament(@spain, players: 0), role: @spain, country: "ES", tickets_asked: 6,
+                          tickets: 6, state: "with_final", state_since: Time.current)
+          end
       end
 
       teardown do
@@ -36,17 +37,18 @@ module Euro
 
       test "two acceptances at once never spend more than the country has" do
         gate = Concurrent::CountDownLatch.new(1)
-        threads = @entries.map do |entry|
-          Thread.new do
-            ActiveRecord::Base.connection_pool.with_connection do
-              gate.wait
-              Accept.call(by: Access.new(User.find(users(:player_one).id)), euro_event: Event.find(entry.id))
-              :accepted
-            rescue Refused => e
-              e.reason
+        threads =
+          @entries.map do |entry|
+            Thread.new do
+              ActiveRecord::Base.connection_pool.with_connection do
+                gate.wait
+                Accept.call(by: Access.new(User.find(users(:player_one).id)), euro_event: Event.find(entry.id))
+                :accepted
+              rescue Refused => e
+                e.reason
+              end
             end
           end
-        end
         gate.count_down
         outcomes = threads.map(&:value)
 

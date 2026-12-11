@@ -112,9 +112,10 @@ module Euro
         assert_equal [4, 2], [entry.reload.tickets_asked, entry.tickets]
 
         ["0", "-3", "abc", "2.5", "10000"].each do |wrong|
-          error = assert_raises(Refused, wrong) do
-            Accept.call(by: euro_access(users(:player_one)), euro_event: entry, tickets: wrong)
-          end
+          error =
+            assert_raises(Refused, wrong) do
+              Accept.call(by: euro_access(users(:player_one)), euro_event: entry, tickets: wrong)
+            end
           assert_equal :bad_number, error.reason
         end
         assert_equal ["with_final", 2], [entry.reload.state, entry.tickets]
