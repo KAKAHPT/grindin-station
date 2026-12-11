@@ -5,7 +5,7 @@
 <tr data-euro-entry="<%= entry.id %>">
   <td><%= euro_flag(entry.country) %> <%= euro_tournament_line(entry.event) %></td>
   <td class="es-wide"><%= entry.role.user.name %> <span class="es-dim"><%= entry.role.label %></span></td>
-  <td data-euro-tickets><%= entry.tickets %><% if finished || given.positive? %> <span class="es-dim"><%= t("eurostaff.events.given", count: given) %></span><% end %></td>
+  <td data-euro-tickets><%= entry.tickets %><% if finished || given.positive? %> · <span class="es-dim"><%= t("eurostaff.events.given", count: given) %></span><% end %></td>
   <td class="es-wide"><span class="eu-state" data-tone="<%= finished ? "ok" : "wait" %>"><%= t(finished ? "eurostaff.events.played" : "eurostaff.events.to_play") %></span></td>
 </tr>
 <% if own || access.final? %>

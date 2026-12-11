@@ -38,17 +38,20 @@ module Euro
         end
       end
 
+      # Both lists read their events in one query.
       def final_lines(mine:)
-        lines(:to_approve, Ticket.given, "created_at", mine) + lines(:not_paid, Ticket.unpaid, "approved_at", mine)
+        sums = { to_approve: sums(Ticket.given, "created_at"), not_paid: sums(Ticket.unpaid, "approved_at") }
+        entries = Event.where(id: sums.values.flatten(1).map(&:first)).includes(:event).index_by(&:id)
+        sums.flat_map do |kind, rows|
+          rows.map do |id, count, since|
+            Item.new(kind: kind, subject: entries.fetch(id), entry: entries.fetch(id), since: since, holder: :final,
+                     mine: mine, section: :qualified, number: count)
+          end
+        end
       end
 
-      def lines(kind, tickets, stamp, mine)
-        sums = tickets.group(:euro_event_id).pluck(:euro_event_id, Arel.sql("COUNT(*)"), Arel.sql("MIN(#{stamp})"))
-        entries = Event.where(id: sums.map(&:first)).includes(:event).index_by(&:id)
-        sums.map do |id, count, since|
-          Item.new(kind: kind, subject: entries.fetch(id), entry: entries.fetch(id), since: since, holder: :final,
-                   mine: mine, section: :qualified, number: count)
-        end
+      def sums(tickets, stamp)
+        tickets.group(:euro_event_id).pluck(:euro_event_id, Arel.sql("COUNT(*)"), Arel.sql("MIN(#{stamp})"))
       end
     end
   end

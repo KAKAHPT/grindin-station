@@ -21,7 +21,7 @@ module Euro
         .uniq { |item| [item.kind, item.subject] }.sort_by(&:since)
     end
 
-    # How many things in a section wait for this person.
-    def count(section) = items.count { |item| item.mine && item.section == section }
+    # How many things in a section wait for this person's answer (tickets not paid yet are no request).
+    def count(section) = items.count { |item| item.mine && item.section == section && item.kind != :not_paid }
   end
 end

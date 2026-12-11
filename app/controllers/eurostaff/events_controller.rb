@@ -41,7 +41,8 @@ module Eurostaff
     def answers = params.fetch(:entry, {}).permit(:tickets, :note).to_h.symbolize_keys.slice(:tickets, :note)
 
     def to_answer(entries)
-      entries.where(id: waiting.items.select(&:mine).map { |item| item.subject.id }).order(:state_since)
+      asked = waiting.items.select { |item| item.mine && item.kind.start_with?("event_") }
+      entries.where(id: asked.map { |item| item.subject.id }).order(:state_since)
     end
 
     # Requests for more tickets of this person's chain: the open ones and the latest closed.

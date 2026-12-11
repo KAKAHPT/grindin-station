@@ -61,6 +61,20 @@ module Eurostaff
       assert_select "li[data-euro-pick='#{@placed[2].id}'] input[checked]"
     end
 
+    test "an accepted event with tickets on their way is never listed as a request to answer" do
+      euro_give(@entry, :player_three, @placed[0])
+      euro_qualified(@entry, :player_three, place: 2)
+      euro_sign_in users(:player_one)
+      get eurostaff_events_path
+      assert_select "[data-euro-waiting] [data-euro-entry]", count: 0
+      assert_select "[data-euro-circuit] tr[data-euro-entry='#{@entry.id}'] [data-euro-tickets]", text: /2\s+·\s+2 given/
+      assert_select "aside a[href='#{eurostaff_qualified_path}'] .eu-count", text: "1"
+
+      euro_sign_in users(:player_three)
+      get eurostaff_events_path
+      assert_select "[data-euro-mine] [data-euro-entry]", count: 0
+    end
+
     test "closing returns the tickets not given" do
       euro_give(@entry, :player_three, @placed[0])
       euro_sign_in users(:player_three)
