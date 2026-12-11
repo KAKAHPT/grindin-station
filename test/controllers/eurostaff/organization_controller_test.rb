@@ -35,6 +35,35 @@ module Eurostaff
       assert_select "[data-org-regional='#{@catalunya.id}'] form[action='#{eurostaff_team_member_path(@catalunya)}']"
     end
 
+    # Owner, 2026-12-11: the roles are given inside the tree's page too, with the same form as Team.
+    test "the Country Host TO gives a country TO from the Organization page and comes back to it" do
+      euro_organizer(users(:player_five))
+      euro_sign_in users(:player_one)
+      get eurostaff_organization_path
+      assert_select "form[data-euro-add-member] input[name='from'][value='organization']"
+      assert_select "form[data-euro-add-member] select[name='member[role]'] option[value='country_to']"
+
+      post eurostaff_team_members_path,
+           params: { from: "organization",
+                     member: { account: users(:player_five).email_address, role: "country_to", country: "DE" } }
+      assert_redirected_to eurostaff_organization_path
+      assert ::Euro::Role.active.country_tos.exists?(country: "DE", user: users(:player_five))
+
+      post eurostaff_team_members_path,
+           params: { from: "organization",
+                     member: { account: "nobody@example.com", role: "country_to", country: "FR" } }
+      assert_response :unprocessable_content
+      assert_select "[data-euro-organization]"
+      assert_select "[data-role-errors]"
+    end
+
+    test "a country TO adds regional TOs from the Organization page, nothing else" do
+      euro_sign_in users(:player_two)
+      get eurostaff_organization_path
+      assert_select "form[data-euro-add-member]"
+      assert_select "form[data-euro-add-member] select[name='member[role]']", count: 0
+    end
+
     test "a link of the tree opens the Team form already filled" do
       euro_sign_in users(:player_one)
       get eurostaff_team_path(member: { role: "regional_to", country: "ES", parent_id: @spain.id })
@@ -63,6 +92,7 @@ module Eurostaff
       assert_response :success
       assert_select "a[data-org-add]", count: 0
       assert_select "[data-org-regional] form", count: 0
+      assert_select "form[data-euro-add-member]", count: 0
     end
 
     test "removing a regional TO from the tree comes back to the tree" do

@@ -35,3 +35,10 @@
 ## Not built
 
 Leagues in the numbers, a commander's own page, trends over time, card filters by commander.
+
+## Addendum: a circuit's Metagame tab (owner, 2026-12-11)
+
+"Os circuitos têm uma tabzinha também… a meta de todos os torneios daquele circuito. Aproveitamos o mesmo layout."
+The circuit banner gets a glass Circuit | Metagame switch (top right; under the name on a phone). The tab
+(`/circuits/:id/metagame`) is the same page body over the circuit's own finished cEDH tournaments, under a short
+banner, opening on all time (a circuit is one season). Same module: off with `metagame` (no switch, 404).

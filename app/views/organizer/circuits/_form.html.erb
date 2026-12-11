@@ -13,6 +13,12 @@
 
   <%= f.text_field_with_label :name, placeholder: "A name for this circuit", required: true %>
   <%= f.text_area_with_label :description, rows: 3, placeholder: t("organizer.circuits.description_placeholder") %>
+  <%# When the circuit runs (owner, 2026-12-11): the cards read the season from these dates. %>
+  <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+    <%= f.date_field_with_label :starts_on %>
+    <%= f.date_field_with_label :ends_on %>
+  </div>
+  <p class="form-help -mt-3 mb-4"><%= t("organizer.circuits.dates_hint") %></p>
   <% if circuit.banner.attached? && circuit.banner.blob.persisted? %>
     <%= image_tag circuit.banner.variant(:card), alt: "", class: "mb-2 h-24 w-full rounded-lg object-cover border border-line" %>
   <% end %>

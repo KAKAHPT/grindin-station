@@ -17,8 +17,8 @@ module Eurostaff
       post eurostaff_articles_path, params: { article: { title: title, body: body, **more } }
     end
 
-    test "the Final TO writes a draft, which the public never sees, then publishes it" do
-      euro_sign_in users(:player_one)
+    test "a site admin writes a draft, which the public never sees, then publishes it" do
+      euro_sign_in users(:admin_user)
       get eurostaff_articles_path
       assert_select "[data-euro-no-articles]"
 
@@ -28,7 +28,7 @@ module Eurostaff
       article = Euro::Article.sole
       assert_redirected_to edit_eurostaff_article_path(article)
       assert_equal %w[draft lisbon-opens-the-season], [article.state, article.slug]
-      assert_equal users(:player_one), article.author
+      assert_equal users(:admin_user), article.author
       assert_nil article.published_at
       get euro_article_path(article.slug)
       assert_response :not_found
@@ -91,8 +91,104 @@ module Eurostaff
       assert_not Euro::Article.find_by!(title: "Third").cover.attached?
     end
 
-    test "country and regional TOs have no Articles; with the switch off only a site admin writes" do
+    # Owner, 2026-12-11: the Country Host TO and the country TOs write news too; a site admin approves it.
+    # Spain's country TO writes a draft; publishing it themselves is refused.
+    def spain_draft
       euro_sign_in users(:player_two)
+      write
+      article = Euro::Article.sole
+      assert_equal [users(:player_two), "draft"], [article.author, article.state]
+      patch eurostaff_article_step_path(article, step: "publish")
+      assert article.reload.draft?
+      article
+    end
+
+    test "a country TO writes, sends it for approval; a site admin approves it and it is public" do
+      article = spain_draft
+      get eurostaff_root_path
+      assert_select "[data-eurostaff] a[href='#{eurostaff_articles_path}']"
+      assert_difference -> { Notification.where(kind: "euro_article_waiting", user: users(:admin_user)).count }, 1 do
+        patch eurostaff_article_step_path(article, step: "send")
+      end
+      assert article.reload.pending?
+      assert_not_nil article.submitted_at
+      get euro_article_path(article.slug)
+      assert_response :not_found
+      patch eurostaff_article_path(article), params: { article: { title: "Changed while waiting" } }
+      assert_equal "Lisbon opens the season", article.reload.title
+
+      euro_sign_in users(:admin_user)
+      get eurostaff_articles_path
+      assert_select "tr[data-euro-article='#{article.id}'] [data-euro-article-waiting]"
+      assert_difference -> { Notification.where(kind: "euro_article_approved", user: users(:player_two)).count }, 1 do
+        patch eurostaff_article_step_path(article, step: "publish")
+      end
+      assert article.reload.published?
+      get euro_article_path(article.slug)
+      assert_response :success
+    end
+
+    # Owner, 2026-12-11: the Country Host TO keeps publishing without approval; only the country TOs ask for it.
+    test "the Country Host TO publishes their own article at once, no site admin asked" do
+      euro_sign_in users(:player_one)
+      write
+      article = Euro::Article.sole
+      get eurostaff_articles_path
+      assert_select "tr[data-euro-article='#{article.id}'] [data-euro-article-step='publish']"
+      assert_select "[data-euro-article-step='send']", count: 0
+
+      assert_no_difference -> { Notification.count } do
+        patch eurostaff_article_step_path(article, step: "send")
+        assert article.reload.draft?
+        patch eurostaff_article_step_path(article, step: "publish")
+      end
+      assert article.reload.published?
+      patch eurostaff_article_path(article), params: { article: { title: "Fixed a typo" } }
+      assert_equal "Fixed a typo", article.reload.title
+
+      Euro::Permissions.set!(:final_to_publishes_news, false)
+      get eurostaff_articles_path
+      assert_response :not_found
+    end
+
+    test "a site admin sends an article back; its author changes it and sends it again" do
+      euro_sign_in users(:player_two)
+      write
+      article = Euro::Article.sole
+      patch eurostaff_article_step_path(article, step: "send")
+
+      euro_sign_in users(:admin_user)
+      assert_difference -> { Notification.where(kind: "euro_article_sent_back", user: users(:player_two)).count }, 1 do
+        patch eurostaff_article_step_path(article, step: "send_back")
+      end
+      assert article.reload.draft?
+      assert_equal 1, AuditEvent.where(action: "euro_article_sent_back").count
+
+      euro_sign_in users(:player_two)
+      patch eurostaff_article_path(article), params: { article: { title: "Better title" } }
+      assert_equal "Better title", article.reload.title
+    end
+
+    test "a TO sees and changes only their own articles" do
+      euro_sign_in users(:player_one)
+      write(title: "Host news")
+      euro_sign_in users(:player_two)
+      write(title: "Spain news")
+      host_news = Euro::Article.find_by!(title: "Host news")
+
+      get eurostaff_articles_path
+      assert_select "tr[data-euro-article]", count: 1
+      assert_select "tr[data-euro-article='#{host_news.id}']", count: 0
+      get edit_eurostaff_article_path(host_news)
+      assert_response :not_found
+      delete eurostaff_article_path(host_news)
+      assert_response :not_found
+      assert Euro::Article.exists?(host_news.id)
+    end
+
+    test "a regional TO has no Articles; with the switches off only a site admin writes" do
+      euro_regional_to(users(:player_three), parent: @spain)
+      euro_sign_in users(:player_three)
       get eurostaff_root_path
       assert_select "[data-eurostaff] a[href='#{eurostaff_articles_path}']", count: 0
       get eurostaff_articles_path
@@ -100,6 +196,11 @@ module Eurostaff
       assert_no_difference -> { Euro::Article.count } do
         write
       end
+      assert_response :not_found
+
+      Euro::Permissions.set!(:country_tos_write_news, false)
+      euro_sign_in users(:player_two)
+      get eurostaff_articles_path
       assert_response :not_found
 
       Euro::Permissions.set!(:final_to_publishes_news, false)

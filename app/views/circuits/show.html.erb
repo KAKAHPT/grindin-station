@@ -7,7 +7,6 @@
 <% over = ->(event) { event.finished? || event.end_time < Time.current } %>
 <% listed = events.select { |event| event.end_time && over.call(event) == @past }.sort_by { |event| @past ? -event.start_time.to_i : event.start_time.to_i } %>
 <% shown = @show_all ? @standings : @standings.first(CircuitsController::STANDINGS_SHOWN) %>
-<% banner = @circuit.banner.attached? %>
 <% organizer_user = @circuit.event_organizer&.user %>
 <% upcoming = events.select { |event| event.end_time && !over.call(event) }.min_by(&:start_time) %>
 <% coming = events.select { |event| event.end_time && !over.call(event) }.sort_by { |event| event.start_time.to_i } %>
@@ -15,22 +14,7 @@
 <% played = events.count { |event| event.end_time && over.call(event) } %>
 <% leader = @standings.first %>
 <% rules = @circuit.rules %>
-<%# Hero: the banner (the automatic one when the organizer set none) fading down into the page, the circuit's name at the top left (no box and no trophy:
-    owner, 2026-12-07). %>
-<section class="col-span-full circuit-hero cx-hero"<% if banner %> style="background-image: url('<%= url_for(@circuit.banner.variant(:wide)) %>')" data-circuit-banner<% end %> data-circuit-hero>
-  <%= auto_banner(@circuit, flaps: false) unless banner %>
-  <div class="cx-hero-in">
-    <div class="cx-name">
-      <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
-        <%= link_to t("lists.circuits.title"), circuits_path(locale: url_locale), class: "hover:text-ink" %>
-        <% if @circuit.featured %> · <span class="text-accent"><%= t("lists.circuits.featured") %></span><% end %>
-      </p>
-      <h1 class="mt-1 flex items-center gap-2 font-display text-3xl font-semibold text-ink" data-controller="fit-line">
-        <%= @circuit.name %>
-      </h1>
-    </div>
-  </div>
-</section>
+<%= render "circuits/hero", circuit: @circuit, view: :circuit %>
 
 <%# Under the banner's bottom edge (owner, 2026-12-08): on a computer the circuit's coming events pass from right to left
     as the /events featured row (feat_row), smaller, with the points tiers as a deck beside them (tier_deck: the front
@@ -123,7 +107,13 @@
       <% end %>
       <% if @circuit.event_organizer %>
         <span class="cx-org" data-circuit-organizer>
-          <i aria-hidden="true"><%= ranking_initials(@circuit.event_organizer.name) %></i>
+          <%# The organizer's logo (else the person's picture); initials only without one (owner, 2026-12-11). %>
+          <% organizer_picture = @circuit.event_organizer.picture %>
+          <% if organizer_picture&.attached? %>
+            <%= image_tag url_for(organizer_picture.variant(:thumb)), alt: "", width: 24, height: 24, data: { organizer_logo: true } %>
+          <% else %>
+            <i aria-hidden="true"><%= ranking_initials(@circuit.event_organizer.name) %></i>
+          <% end %>
           <% if organizer_user&.handle %>
             <%= t("lists.organized_by_html", name: link_to(@circuit.event_organizer.name, organizer_profile_path(organizer_user.handle, locale: url_locale), class: "hover:underline")) %>
           <% else %>
@@ -153,6 +143,10 @@
         </div>
       <% end %>
     </div>
+    <%# When the circuit runs, as the organizer set it (owner, 2026-12-11). %>
+    <% if @circuit.starts_on && @circuit.ends_on %>
+      <p class="cx-period" data-circuit-period><span><%= t("lists.circuits.info.period") %></span> <b><%= l(@circuit.starts_on, format: "%-d %b %Y") %> – <%= l(@circuit.ends_on, format: "%-d %b %Y") %></b></p>
+    <% end %>
     <% if events.any? %>
       <div class="cx-season" data-circuit-season>
         <p><span><%= t("lists.circuits.info.season") %></span><span><%= t("lists.circuits.info.season_played_html", played: played, total: events.size) %></span></p>

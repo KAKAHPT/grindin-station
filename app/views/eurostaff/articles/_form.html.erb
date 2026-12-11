@@ -5,7 +5,7 @@
   <% end %>
   <section class="eu-card">
     <div class="eu-h"><h2><%= t("eurostaff.articles.#{article.new_record? ? 'new' : 'edit'}") %></h2>
-      <% unless article.new_record? %><span class="eu-state" data-tone="<%= article.published? ? "ok" : "wait" %>"><%= t("eurostaff.articles.states.#{article.state}") %></span><% end %></div>
+      <% unless article.new_record? %><span class="eu-state" data-tone="<%= euro_article_tone(article) %>"><%= t("eurostaff.articles.states.#{article.state}") %></span><% end %></div>
     <div class="es-fields">
       <label class="es-full"><%= t("eurostaff.articles.title") %><%= f.text_field :title, required: true, maxlength: 120, class: "field-input" %></label>
       <label class="es-full"><%= t("eurostaff.articles.body") %><%= f.text_area :body, required: true, rows: 14, maxlength: 20_000, class: "field-input" %></label>

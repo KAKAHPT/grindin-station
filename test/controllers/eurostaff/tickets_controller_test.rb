@@ -33,6 +33,21 @@ module Eurostaff
       assert_equal 20, Euro::Ledger.new.pool("PT")
     end
 
+    # Owner, 2026-12-11: a country without a TO said so and gave no way to name one.
+    test "the Country Host TO gives a country TO from the line of a country that has none" do
+      euro_pool("FR", 5)
+      euro_sign_in users(:player_one)
+      get eurostaff_tickets_path
+
+      assert_select "tr[data-euro-pool='FR'] a[data-org-add='country_to'][href=?]",
+                    eurostaff_team_path(member: { role: "country_to", country: "FR" })
+      assert_select "tr[data-euro-pool='ES'] a[data-org-add]", count: 0
+
+      Euro::Permissions.set!(:final_to_manages_roles, false)
+      get eurostaff_tickets_path
+      assert_select "a[data-org-add]", count: 0
+    end
+
     test "the Final TO has the tickets by country TO too, and gives more to one picked from the list" do
       euro_sign_in users(:player_one)
       get eurostaff_tickets_path

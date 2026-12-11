@@ -1,8 +1,11 @@
 <% content_for :title, @article.title_was.presence || t("eurostaff.articles.edit") %>
 <div class="es-title"><h1><%= t("eurostaff.articles.edit") %></h1>
   <% if @article.published? %><p><%= link_to t("eurostaff.articles.view"), euro_article_path(@article.slug), class: "underline" %></p><% end %></div>
+<% changeable = access.can?(:publish_own_news) || @article.draft? %>
+<% unless changeable %><p class="es-help" data-euro-article-locked><%= t("eurostaff.articles.locked") %></p><% end %>
 <%= render "form", article: @article %>
 <div class="es-save es-art-more">
-  <%= button_to t("eurostaff.articles.#{@article.published? ? 'unpublish' : 'publish'}"), eurostaff_article_step_path(@article, step: @article.published? ? "unpublish" : "publish"), method: :patch, class: "eu-btn #{@article.published? ? 'eu-btn-d' : 'eu-btn-w'}" %>
-  <%= button_to t("eurostaff.articles.delete"), eurostaff_article_path(@article), method: :delete, class: "eu-btn eu-btn-no", data: { turbo_confirm: t("eurostaff.articles.delete_confirm") } %>
+  <%= render "steps", article: @article, publisher: access.can?(:publish_news) %>
+  <% if changeable %>
+  <%= button_to t("eurostaff.articles.delete"), eurostaff_article_path(@article), method: :delete, class: "eu-btn eu-btn-no", data: { turbo_confirm: t("eurostaff.articles.delete_confirm") } %><% end %>
 </div>

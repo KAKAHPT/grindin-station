@@ -7,7 +7,7 @@
   <ul class="es-spread">
     <% spread.each do |code, to| %>
       <li data-euro-spread="<%= code %>">
-        <span class="es-spread-who"><%= euro_flag(code) %> <b><%= country_name(code) %></b> <small><%= to ? to.user.name : t("eurostaff.tickets.no_to") %></small></span>
+        <span class="es-spread-who"><%= euro_flag(code) %> <b><%= country_name(code) %></b> <small><%= to ? to.user.name : t("eurostaff.tickets.no_to") %></small><%= euro_give_country_to(code) unless to %></span>
         <span class="es-spread-bar"><%= tag.i(style: "width: #{seats.positive? ? (ledger.pool(code) * 100.0 / seats).clamp(0, 100).round(1) : 0}%") %></span>
         <b data-tickets><%= ledger.pool(code) %></b>
         <span data-share><%= euro_seat_share(ledger.pool(code), seats) %></span>

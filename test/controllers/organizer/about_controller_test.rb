@@ -60,5 +60,21 @@ module Organizer
       assert_response :redirect
       assert_not_equal 200, response.status
     end
+
+    # Owner, 2026-12-11: listed by default; the organizer chooses to hide from the organizers list.
+    test "the form has the list choice, ticked by default; unticking hides the organizer, ticking lists again" do
+      get edit_organizer_about_path
+      assert_select "input[type=checkbox][name='event_organizer[listed]'][checked]"
+
+      patch organizer_about_path, params: { event_organizer: { listed: "0" } }
+      assert_redirected_to edit_organizer_about_path
+      assert_not @user.reload.event_organizer.listed?
+      get edit_organizer_about_path
+      assert_select "input[type=checkbox][name='event_organizer[listed]']:not([checked])"
+      assert_select "[data-organizer-unlisted]"
+
+      patch organizer_about_path, params: { event_organizer: { listed: "1" } }
+      assert_predicate @user.reload.event_organizer, :listed?
+    end
   end
 end

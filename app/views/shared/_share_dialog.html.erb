@@ -1,0 +1,20 @@
+<%# The share dialog (owner, 2026-12-11), once per page: every share button (event tickets, event header, a table)
+    fills it with its link. A large QR code for a phone's camera, the link, then Share… (the phone's own share sheet,
+    only where the browser has one) and Copy link. Opened by share_controller, run by share_dialog_controller. %>
+<dialog data-share-dialog data-controller="share-dialog" data-action="click->share-dialog#backdrop"
+        data-share-dialog-copied-value="<%= t("share.copied") %>" data-share-dialog-qr-url-value="<%= share_qr_path %>"
+        class="share-dialog card m-auto backdrop:bg-black/60" aria-labelledby="share-dialog-title">
+  <div class="share-dialog-in">
+    <div class="share-dialog-head">
+      <h2 id="share-dialog-title" class="font-display text-[16px] font-semibold text-ink" data-share-dialog-target="title"></h2>
+      <button type="button" class="share-dialog-x" data-share-close data-action="share-dialog#close" aria-label="<%= t("share.close") %>">&times;</button>
+    </div>
+    <p class="share-dialog-lead"><%= t("share.scan") %></p>
+    <div class="share-dialog-qr"><img data-share-qr data-share-dialog-target="qr" alt="<%= t("share.qr_alt") %>" width="240" height="240"></div>
+    <p class="share-dialog-link" data-share-dialog-target="link"></p>
+    <div class="share-dialog-actions">
+      <button type="button" class="<%= button_classes(:primary) %>" data-share-native hidden data-share-dialog-target="native" data-action="share-dialog#native"><%= t("share.native") %></button>
+      <button type="button" class="<%= button_classes(:secondary) %>" data-share-copy data-share-dialog-target="copy" data-action="share-dialog#copy"><%= t("share.copy") %></button>
+    </div>
+  </div>
+</dialog>

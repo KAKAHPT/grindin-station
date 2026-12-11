@@ -65,4 +65,28 @@ class SiteMetagameTest < ApplicationSystemTestCase
     assert_selector "[data-meta-all] tbody tr", count: 5
     assert_no_sideways
   end
+  test "a circuit's Metagame tab: the switch in the banner's corner, the same podium, no sideways scroll on a phone" do
+    circuit = circuits(:standard_circuit)
+    Tournament.find_by!(name: "Lisbon Cup").update_columns(circuit_id: circuit.id) # rubocop:disable Rails/SkipsModelValidations
+    page.driver.browser.manage.window.resize_to(1440, 1000)
+    visit circuit_path(circuit)
+
+    hero = box("[data-circuit-hero]")
+    switch = box("[data-circuit-views]")
+    assert_operator switch["right"], :>, hero["right"] - 60
+    assert_operator switch["top"], :<, hero["top"] + 60
+    within("[data-circuit-views]") { click_on "Metagame" }
+
+    assert_selector "[data-circuit-views] a[aria-current=page]", text: "Metagame"
+    assert_selector "[data-podium-place='1'] [data-meta-name]", text: "Kinnan, Bonder Prodigy"
+    assert_operator box("[data-circuit-hero]")["height"], :<, 200
+
+    use_phone_viewport
+    visit metagame_circuit_path(circuit)
+    assert_selector "[data-podium-place='1']"
+    assert_no_sideways
+    visit circuit_path(circuit)
+    assert_selector "[data-circuit-views]"
+    assert_no_sideways
+  end
 end

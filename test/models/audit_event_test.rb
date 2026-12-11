@@ -31,7 +31,8 @@ class AuditEventTest < ActiveSupport::TestCase
                   euro_tickets_withdrawn euro_tickets_closed euro_ticket_given euro_ticket_approved
                   euro_ticket_sent_back euro_ticket_paid euro_ticket_unpaid euro_change_asked euro_change_sent_on
                   euro_change_sent_back euro_change_accepted euro_change_declined euro_change_withdrawn
-                  euro_article_published euro_article_unpublished euro_article_deleted]
+                  euro_article_published euro_article_unpublished euro_article_deleted euro_article_submitted
+                  euro_article_sent_back]
     assert_equal expected.sort, AuditEvent::ACTIONS.sort
   end
 

@@ -135,4 +135,16 @@ class MetagameSiteTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     CommanderArt.create!(name_key: CommanderArt.key_for(name), card_names: name.split(" / "), artists: ["A"],
                          art_urls: ["https://img/a.jpg"], looked_up_at: Time.current, colors: colors)
   end
+  test "for a circuit: only its tournaments, opening on all time" do
+    circuit = circuits(:standard_circuit)
+    @older.update_columns(circuit_id: circuit.id) # rubocop:disable Rails/SkipsModelValidations
+
+    site = Metagame::Site.new({}, circuit)
+
+    assert_equal "all", site.period
+    assert_equal [@older], site.events
+    assert_equal ["2025"], site.years
+    assert_equal ["PT"], site.countries
+    assert_equal [KINNAN, TIVIT], site.commanders.map(&:name)
+  end
 end

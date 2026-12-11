@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-class OrganizersControllerTest < ActionDispatch::IntegrationTest
+class OrganizersControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   setup do
     @user = User.create!(name: "Porto Grinders", email_address: "org-#{SecureRandom.hex(3)}@example.com",
                          password: "password123", handle: "porto-grinders-org")
@@ -47,6 +47,29 @@ class OrganizersControllerTest < ActionDispatch::IntegrationTest
 
     get organizers_path(q: "zzz")
     assert_select "[data-list-empty]"
+  end
+
+  # Owner, 2026-12-11: an organizer may hide from the organizers list; listed unless they say so.
+  test "an organizer who hid from the list is not on /organizers, and their page still opens" do
+    @user.update!(country: "PT")
+    other = User.create!(name: "Madrid Mana", email_address: "org2-#{SecureRandom.hex(3)}@example.com",
+                         password: "password123", handle: "madrid-mana-org", country: "ES")
+    EventOrganizer.create!(user: other)
+    assert_predicate @organizer, :listed?
+
+    @organizer.update!(listed: false)
+    get organizers_path
+
+    assert_select "[data-organizer='porto-grinders-org']", count: 0
+    assert_select "[data-organizer='madrid-mana-org']"
+    assert_select "select[name=country] option[value=ES]"
+    assert_select "select[name=country] option[value=PT]", count: 0
+
+    get organizers_path(q: "porto")
+    assert_select "[data-organizer]", count: 0
+
+    get organizer_profile_path("porto-grinders-org")
+    assert_response :success
   end
 
   test "an organizer page lists their public events, current first then past" do

@@ -94,6 +94,8 @@ Rails.application.routes.draw do
     end
   end
 
+  # The share dialog's QR code of a page of this site (owner, 2026-12-11).
+  get "/share/qr", to: "share_qr#show", as: :share_qr
   get "/t/:slug", to: "play/events#show", as: :play_event
   scope "/t/:slug", module: :play, as: :play do
     get "me", to: "tables#show"
@@ -142,6 +144,8 @@ Rails.application.routes.draw do
   resources :circuits, only: %i[index show], constraints: Features.constraint(:circuits) do
     # The standings' side panel: one player's events and points in the circuit.
     get "players/:player_id", on: :member, action: :player, as: :player
+    # The circuit's Metagame tab: the site Metagame page over the circuit's tournaments (module `metagame`).
+    get :metagame, on: :member, constraints: Features.constraint(:metagame)
   end
   get "/rankings", to: "rankings#show", as: :rankings, constraints: Features.constraint(:rankings)
   # cEDH European Championship (docs/superpowers/specs/2026-12-11-euro-championship-design.md).
@@ -174,7 +178,8 @@ Rails.application.routes.draw do
       patch "qualified/:id/:step", to: "qualified#update", as: :qualified_step
       patch "changes/:id/:step", to: "ticket_changes#update", as: :change_step
       resources :articles, only: %i[index new create edit update destroy]
-      patch "articles/:id/:step", to: "articles#step", as: :article_step, constraints: { step: /publish|unpublish/ }
+      patch "articles/:id/:step", to: "articles#step", as: :article_step,
+                                  constraints: { step: /publish|unpublish|send|send_back/ }
       get "tickets", to: "tickets#index"
       patch "tickets/pool", to: "tickets#pool", as: :ticket_pool
       patch "tickets/total", to: "tickets#total", as: :ticket_total

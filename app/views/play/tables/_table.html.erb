@@ -130,6 +130,8 @@
         <% end %>
       </details>
     <% end %>
+    <%# Share table (owner, 2026-12-11): the QR opens the pairings at this table, players and result. %>
+    <%= table_share_button(play_pairings_path(event.slug, round: round.number, anchor: dom_id(pod)), event.name) if pod %>
     <%# Call a judge only once the round has started (owner, 2026-12-05). %>
     <%= render "play/tables/judge_button", called: judge_called, event: event, url_locale: url_locale if judge_called || (pod && round&.started?) %>
   </div>

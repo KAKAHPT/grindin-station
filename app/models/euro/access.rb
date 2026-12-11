@@ -9,9 +9,14 @@ module Euro
   # then this object is that TO's, with no admin reach, and the controllers refuse every change.
   class Access
     # What a Final TO may do while its switch is on.
+    # News: a TO with its switch writes (write_news); the Country Host TO publishes their own (publish_own_news);
+    # a site admin publishes anyone's and approves the country TOs' (publish_news, nobody else).
+    # What the Country Host TO and the country TOs both may do, each under their own switch.
+    SHARED_SWITCHES = { add_regional: %i[final_to_manages_roles country_tos_add_regionals],
+                        write_news: %i[final_to_publishes_news country_tos_write_news] }.freeze
     FINAL_SWITCHES = { manage_roles: :final_to_manages_roles, edit_page: :final_to_edits_page,
-                       change_seats: :final_to_changes_seats, publish_news: :final_to_publishes_news }.freeze
-    ACTIONS = (%i[admin give_final_role add_regional remove_role] + FINAL_SWITCHES.keys).freeze
+                       change_seats: :final_to_changes_seats, publish_own_news: :final_to_publishes_news }.freeze
+    ACTIONS = (%i[admin give_final_role add_regional remove_role write_news publish_news] + FINAL_SWITCHES.keys).freeze
 
     ADMIN = "admin"
 
@@ -46,11 +51,11 @@ module Euro
       return true if site_admin?
       return final_with?(FINAL_SWITCHES[action]) if FINAL_SWITCHES.key?(action)
 
-      case action
-      when :add_regional then final_with?(:final_to_manages_roles) || country_with?(:country_tos_add_regionals)
-      when :remove_role then remove?(subject)
-      else false
+      if SHARED_SWITCHES.key?(action)
+        final_switch, country_switch = SHARED_SWITCHES[action]
+        return final_with?(final_switch) || country_with?(country_switch)
       end
+      action == :remove_role && remove?(subject)
     end
 
     private

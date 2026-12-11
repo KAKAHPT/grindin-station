@@ -65,6 +65,19 @@
       <% end %>
     </div>
 
+    <%# Listed in /organizers unless the organizer unticks it (owner, 2026-12-11); their page and events stay public. %>
+    <h2 class="form-section"><%= t("organizer.about.list") %></h2>
+    <div class="field">
+      <label class="flex items-start gap-2 text-[13px] text-white">
+        <%= f.check_box :listed, class: "mt-0.5" %>
+        <span><%= t("organizer.about.listed") %></span>
+      </label>
+      <p class="form-help"><%= t("organizer.about.listed_help") %></p>
+      <% unless @organizer.listed? %>
+        <p class="mt-1 text-[12.5px] font-semibold text-amber-300" data-organizer-unlisted><%= t("organizer.about.unlisted_now") %></p>
+      <% end %>
+    </div>
+
     <div class="mt-2 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
       <%= link_to t("organizer.settings.back"), organizer_root_path, class: button_classes(:ghost, size: :sm) %>
       <%= f.button t("organizer.about.save"), type: "submit", class: button_classes(:primary, size: :xs) %>

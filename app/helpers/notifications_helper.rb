@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 module NotificationsHelper # rubocop:disable Metrics/ModuleLength
+  EURO_NOTICE_PAGES = [[/\Aeuro_(event|tickets)_/, :eurostaff_events_path],
+                       [/\Aeuro_article_/, :eurostaff_articles_path],
+                       [/\Aeuro_(pool|share)_set\z/, :eurostaff_tickets_path],
+                       [/\Aeuro_(ticket|change)_/, :eurostaff_qualified_path]].freeze
+
   STAFF_LEAGUE_KINDS = %w[league_cancel_requested league_table_stale league_correction_requested].freeze
   EVENT_PAGE_KINDS = %w[registered waitlisted waitlist_promoted waitlist_invited event_message
                         saved_few_seats saved_date_announced featured_approved featured_declined].freeze
@@ -25,7 +30,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
                  euro_event_declined euro_event_lowered euro_pool_set euro_share_set euro_tickets_asked
                  euro_tickets_granted euro_tickets_declined euro_ticket_to_approve euro_ticket_approved
                  euro_ticket_sent_back euro_ticket_paid euro_ticket_unpaid euro_change_waiting euro_change_sent_back
-                 euro_change_accepted euro_change_declined]
+                 euro_change_accepted euro_change_declined euro_article_waiting euro_article_approved
+                 euro_article_sent_back]
   }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
 
   # One stroked path per group (24×24); "other" for a kind without a group.
@@ -74,7 +80,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     t("notifications.kinds.#{notification.kind}", default: notification.kind.humanize,
                                                   **notification_words(notification.subject,
                                                                        notification_event(notification)),
-                                                  euro_role: notification.subject.try(:label))
+                                                  euro_role: notification.subject.try(:label),
+                                                  article: (notification.subject.title if notification.subject.is_a?(::Euro::Article)))
   end
 
   # Where a notice is dealt with, or nil.
@@ -126,12 +133,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     return if kind == "euro_role_removed" || !Features.on?(:euro)
     return euro_path(tab: "qualified", locale: locale) if kind == "euro_ticket_approved"
 
-    case kind
-    when /\Aeuro_(event|tickets)_/ then eurostaff_events_path(locale: locale)
-    when "euro_pool_set", "euro_share_set" then eurostaff_tickets_path(locale: locale)
-    when /\Aeuro_(ticket|change)_/ then eurostaff_qualified_path(locale: locale)
-    else eurostaff_root_path(locale: locale)
-    end
+    page = EURO_NOTICE_PAGES.find { |pattern, _page| pattern.match?(kind) }&.last || :eurostaff_root_path
+    public_send(page, locale: locale)
   end
 
   # Judge badge notices → the account's Judge card; a revoked judge on an organizer's staff → that event's Staff tab.

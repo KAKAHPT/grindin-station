@@ -137,4 +137,6 @@
       <% end %>
     </dialog>
   <% end %>
+  <%# Share table (owner, 2026-12-11): the QR opens the Tables tab at this table, so a phone can join it. %>
+  <div class="border-t border-line px-4 py-3"><%= table_share_button(league_path(league, tab: "tables", anchor: dom_id(table)), league.name) %></div>
 </section>

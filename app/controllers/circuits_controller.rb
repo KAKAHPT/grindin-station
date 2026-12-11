@@ -24,7 +24,8 @@ class CircuitsController < ApplicationController
 
   # Standings show the top 20 unless ?all=1; events show the upcoming ones (end_time from now) unless ?filter=past.
   def show
-    @circuit = Circuit.preload(event_organizer: :user).find(params[:id])
+    @circuit = Circuit.preload(event_organizer: [{ logo_attachment: :blob }, { user: { avatar_attachment: :blob } }])
+      .find(params[:id])
     @standings = @circuit.standings.preload(player: { user: { avatar_attachment: :blob } }).to_a
     @show_all = params[:all].present?
     @past = params[:filter] == "past"
@@ -44,6 +45,21 @@ class CircuitsController < ApplicationController
     # Each row shows its event's banner: the covers in one query.
     covers = { cover_attachment: :blob }
     ActiveRecord::Associations::Preloader.new(records: @results.map(&:event), associations: covers).call
+  end
+
+  # The Metagame tab (owner, 2026-12-11): the site's Metagame page, from this circuit's finished tournaments.
+  def metagame
+    # One tournament after the other is read the same way (each kept afterwards): alike enough to read as an N+1.
+    Prosopite.pause
+    @circuit = Circuit.find(params[:id])
+    @site = Metagame::Site.new(params.permit(:period, :country, :size), @circuit)
+    @commanders = @site.commanders
+    @champions = @site.champions
+    @cards = @site.cards
+    @figures = @site.figures
+    @arts = @site.arts
+  ensure
+    Prosopite.resume
   end
 
   private

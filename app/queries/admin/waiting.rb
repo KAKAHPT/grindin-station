@@ -11,7 +11,10 @@ module Admin
 
     include Rails.application.routes.url_helpers
 
-    def rows = @rows ||= [organizers, judges, featured, posts, euro].compact.select { |row| row.number.positive? }
+    def rows
+      @rows ||= [organizers, judges, featured, posts, euro, euro_articles].compact.select { |row| row.number.positive? }
+    end
+
     def total = rows.sum(&:number)
 
     private
@@ -47,6 +50,15 @@ module Admin
       items = ::Euro::Waiting.everything
       Row.new(kind: :euro, number: items.size, names: items.first(NAMES).filter_map(&:name).uniq,
               since: items.first&.since, path: admin_euro_root_path)
+    end
+
+    # News articles a TO sent for a site admin's approval.
+    def euro_articles
+      return unless Features.on?(:euro)
+
+      scope = ::Euro::Article.waiting
+      Row.new(kind: :euro_articles, number: scope.count, names: scope.limit(NAMES).pluck(:title),
+              since: scope.minimum(:submitted_at), path: eurostaff_articles_path)
     end
 
     def row(kind, scope, names, path)

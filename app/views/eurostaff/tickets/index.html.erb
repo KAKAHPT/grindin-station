@@ -37,7 +37,8 @@
                   <td><b><%= to.user.name %></b></td>
                   <td class="es-wide"><%= euro_flag(code) %> <%= country_name(code) %></td>
                 <% else %>
-                  <td class="whitespace-nowrap"><%= euro_flag(code) %> <b><%= country_name(code) %></b></td>
+                  <td class="whitespace-nowrap"><%= euro_flag(code) %> <b><%= country_name(code) %></b>
+                    <%= euro_give_country_to(code) unless to %></td>
                   <td class="es-wide"><%= to ? to.user.name : t("eurostaff.tickets.no_to") %></td>
                 <% end %>
                 <td><%= @ledger.committed(code) %></td>

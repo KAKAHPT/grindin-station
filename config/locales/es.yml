@@ -231,6 +231,9 @@ es:
           euro:
             one: "paso en espera en el Campeonato Europeo"
             other: "pasos en espera en el Campeonato Europeo"
+          euro_articles:
+            one: "artículo por aprobar"
+            other: "artículos por aprobar"
     audit:
       title: "Registro de auditoría"
       when: "Cuándo"
@@ -479,6 +482,8 @@ es:
         euro_change_declined: "rechazó una solicitud sobre un clasificado"
         euro_change_withdrawn: "retiró una solicitud sobre un clasificado"
         euro_article_published: "publicó un artículo"
+        euro_article_submitted: "envió un artículo para aprobación"
+        euro_article_sent_back: "devolvió un artículo"
         euro_article_unpublished: "devolvió un artículo a borrador"
         euro_article_deleted: "eliminó un artículo"
       permissions:
@@ -495,16 +500,18 @@ es:
           tos_ask_tickets: "Los TOs pueden pedir más tickets"
           final_to_changes_seats: "El TO del país anfitrión puede cambiar el número de plazas"
           final_to_manages_roles: "El TO del país anfitrión puede añadir y quitar organizadores"
-          final_to_publishes_news: "El TO del país anfitrión puede publicar noticias"
+          final_to_publishes_news: "El TO del país anfitrión puede publicar noticias (sin aprobación)"
           final_to_edits_page: "El TO del país anfitrión puede editar la página pública"
+          country_tos_write_news: "Los TOs de país pueden escribir noticias (un admin del sitio las aprueba)"
         off_means:
           tos_submit_events: "Desactivado: solo el TO del país anfitrión añade eventos al circuito."
           country_tos_add_regionals: "Desactivado: solo el TO del país anfitrión y los admins del sitio dejan entrar TOs regionales."
           tos_ask_tickets: "Desactivado: los tickets solo vienen de arriba."
           final_to_changes_seats: "Desactivado: solo un admin del sitio cambia las plazas de la Final."
           final_to_manages_roles: "Desactivado: solo un admin del sitio da los roles del campeonato."
-          final_to_publishes_news: "Desactivado: solo un admin del sitio publica artículos."
+          final_to_publishes_news: "Desactivado: el TO del país anfitrión no escribe noticias."
           final_to_edits_page: "Desactivado: solo un admin del sitio edita el banner y los datos de la Final."
+          country_tos_write_news: "Desactivado: los TOs de país no escriben noticias."
       roles:
         title: "Personas"
         give_title: "Dar un rol"
@@ -609,6 +616,8 @@ es:
               invalid_url: "%{label} debe ser una dirección completa que empiece por http:// o https://"
         circuit:
           attributes:
+            ends_on:
+              before_start: "no puede ser anterior al inicio"
             banner:
               content_type: "debe ser una imagen JPEG, PNG o WebP"
               too_big: "debe tener 4 MB o menos"
@@ -705,6 +714,8 @@ es:
         accepted_conduct: "Código de conducta"
       circuit:
         accepts_requests: "Acepta solicitudes de otros organizadores"
+        starts_on: "Empieza"
+        ends_on: "Termina"
       event_organizer:
         name: "Nombre del organizador"
         logo: "Logotipo"
@@ -963,6 +974,10 @@ es:
       logo_file: "Imagen del logotipo"
       logo: "Logotipo"
       name_help: "Aparece en tu página de organizador, en la lista de organizadores y en \"organizado por\". Déjalo en blanco para usar tu nombre de jugador."
+      list: "Lista de organizadores"
+      listed: "Mostrarme en la lista de organizadores"
+      listed_help: "Sin marcar, no apareces en la lista de Organizadores ni en su búsqueda. Tu página de organizador, tus eventos y el \"organizado por\" siguen siendo públicos."
+      unlisted_now: "Estás oculto de la lista de organizadores."
       title: "Acerca de"
       lead: "Lo que los jugadores ven en tu página de organizador: banner, dónde estás, quién eres y tus enlaces."
       view_page: "Ver tu página"
@@ -1146,6 +1161,7 @@ es:
       new: "Nuevo circuito"
       empty: "Aún no hay circuitos."
       banner_hint: "Se muestra detrás de la tarjeta del circuito en /circuits y en su página. JPEG, PNG o WebP, hasta 4 MB; alrededor de 4:1 queda mejor."
+      dates_hint: "Opcional. Las tarjetas del circuito muestran la temporada a partir de estas fechas; sin ellas, el año del último evento."
       description_placeholder: "Qué es el circuito, cómo suman los puntos, dónde están las reglas"
       events:
         one: "1 evento"
@@ -2235,6 +2251,9 @@ es:
       euro_change_sent_back: "Campeonato Europeo: tu solicitud sobre un clasificado de %{event} fue devuelta."
       euro_change_accepted: "Campeonato Europeo: tu solicitud sobre un clasificado de %{event} fue aceptada."
       euro_change_declined: "Campeonato Europeo: tu solicitud sobre un clasificado de %{event} fue rechazada."
+      euro_article_waiting: "Un artículo espera tu aprobación: %{article}."
+      euro_article_approved: "Tu artículo \"%{article}\" está publicado en la página del Campeonato Europeo."
+      euro_article_sent_back: "Tu artículo \"%{article}\" fue devuelto: cámbialo y envíalo de nuevo."
   follows:
     followers_count:
       one: "%{count} seguidor"
@@ -2474,6 +2493,7 @@ es:
     circuits_title: "Circuitos"
     circuits_description: "Circuitos de cEDH: clasificación por puntos a lo largo de varios eventos."
     circuit_description: "%{circuit}: clasificación del circuito, eventos y reglas de puntos."
+    circuit_metagame_description: "Lo que gana en %{circuit}: los comandantes y las cartas más jugados de sus torneos terminados."
     league_description: "%{league}: mesas, clasificación y resultados."
     euro:
       title: "Campeonato Europeo de cEDH"
@@ -2645,6 +2665,10 @@ es:
       one: "1 liga"
       other: "%{count} ligas"
     circuits:
+      views:
+        label: "Vistas del circuito"
+        circuit: "Circuito"
+        metagame: "Metagame"
       all_link: "Todos los circuitos"
       card:
         events:
@@ -2675,6 +2699,7 @@ es:
         leader: "Líder"
       info:
         played: "%{played} jugados · %{left} por jugar"
+        period: "Se juega"
         in_standings: "en la clasificación"
         season: "Temporada"
         season_played_html: "<b>%{played}</b> de %{total} eventos jugados"
@@ -3354,6 +3379,12 @@ es:
   share:
     button: "Compartir"
     copied: "Enlace copiado"
+    close: "Cerrar"
+    scan: "Apunta la cámara de un móvil al código para abrir la página."
+    qr_alt: "Código QR del enlace"
+    native: "Compartir…"
+    copy: "Copiar enlace"
+    table: "Compartir mesa"
   tournament_hero:
     players: "Jugadores"
     checked_in: "Check-in"
@@ -4024,6 +4055,21 @@ es:
         withdrawn: "La solicitud sobre %{name} fue retirada."
     articles:
       lead: "Noticias para la página pública del campeonato. Un borrador solo se ve aquí."
+      lead_to: "Noticias para la página pública del campeonato. Un admin del sitio aprueba cada artículo antes de que el público lo vea."
+      send: "Enviar para aprobación"
+      send_back: "Devolver"
+      approve: "Aprobar y publicar"
+      waiting_tag: "Esperando aprobación"
+      waiting_note:
+        one: "%{count} artículo espera tu aprobación."
+        other: "%{count} artículos esperan tu aprobación."
+      not_now: "Ese paso no es posible para este artículo ahora."
+      locked: "Este artículo fue enviado para aprobación o está publicado: ahora decide un admin del sitio."
+      steps:
+        publish: "Artículo publicado: ya está en la página pública."
+        unpublish: "El artículo vuelve a ser borrador: el público ya no lo ve."
+        send: "Artículo enviado: un admin del sitio lo aprobará o lo devolverá."
+        send_back: "Artículo devuelto a su autor."
       new: "Nuevo artículo"
       edit: "Editar artículo"
       none: "Aún no hay artículos."
@@ -4045,6 +4091,7 @@ es:
       unpublished: "El artículo vuelve a ser borrador: el público ya no lo ve."
       states:
         draft: "Borrador"
+        pending: "Esperando aprobación"
         published: "Publicado"
     viewing:
       label: "Ver como"

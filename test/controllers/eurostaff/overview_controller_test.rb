@@ -56,6 +56,14 @@ module Eurostaff
       euro_sign_in users(:player_one)
       get eurostaff_root_path
 
+      ::Euro::CountryPool.create!(country: "FR", tickets: 5)
+      get eurostaff_root_path
+      assert_select "[data-euro-spread='FR'] a[data-org-add='country_to'][href=?]",
+                    eurostaff_team_path(member: { role: "country_to", country: "FR" })
+      assert_select "[data-euro-spread='ES'] a[data-org-add]", count: 0
+      ::Euro::CountryPool.find_by!(country: "FR").destroy!
+      get eurostaff_root_path
+
       assert_select "[data-euro-distribution] [data-euro-spread]", count: 3
       assert_select "[data-euro-distribution] [data-euro-spread]:first-of-type", text: /Spain/
       assert_select "[data-euro-spread='ES']", text: /#{@spain.user.name}/

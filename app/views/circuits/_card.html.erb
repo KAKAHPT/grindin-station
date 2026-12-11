@@ -14,6 +14,6 @@
   <div class="cc-band">
     <div data-circuit-events><b><%= events_count %></b><span><%= t("lists.circuits.card.events", count: events_count) %></span></div>
     <div data-card-players><b><%= players_count %></b><span><%= t("lists.circuits.card.players", count: players_count) %></span></div>
-    <div data-card-season><b><%= season || "–" %></b><span><%= t("lists.circuits.card.season") %></span></div>
+    <div data-card-season><b><%= circuit.season || season || "–" %></b><span><%= t("lists.circuits.card.season") %></span></div>
   </div>
 <% end %>

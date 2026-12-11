@@ -1,0 +1,8 @@
+<%# The glass Circuit | Metagame pill in the circuit banner (owner, 2026-12-11), the profile's Player | Judge switch.
+    Locals: circuit, view (:circuit | :metagame). %>
+<nav class="jv-switch cx-views" data-circuit-views aria-label="<%= t("lists.circuits.views.label") %>">
+  <%= link_to t("lists.circuits.views.circuit"), circuit_path(circuit, locale: params[:locale]),
+              aria: { current: (view == :circuit ? "page" : nil) } %>
+  <%= link_to t("lists.circuits.views.metagame"), metagame_circuit_path(circuit, locale: params[:locale]),
+              aria: { current: (view == :metagame ? "page" : nil) } %>
+</nav>

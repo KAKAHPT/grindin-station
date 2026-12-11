@@ -7,8 +7,12 @@ module Eurostaff
     before_action :require_tree
 
     def show
-      @organization = Euro::Organization.new(country: (access.role.country unless access.final?))
+      @organization = self.class.tree(access)
+      @country_tos = access.final? ? Euro::Role.active.country_tos.includes(:user).to_a : []
     end
+
+    # What the viewer sees of the tree: the whole of it, or their own country.
+    def self.tree(access) = Euro::Organization.new(country: (access.role.country unless access.final?))
 
     private
 

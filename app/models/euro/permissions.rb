@@ -11,7 +11,8 @@ module Euro
       final_to_changes_seats: false,
       final_to_manages_roles: true,
       final_to_publishes_news: true,
-      final_to_edits_page: true
+      final_to_edits_page: true,
+      country_tos_write_news: true
     }.freeze
 
     class << self
