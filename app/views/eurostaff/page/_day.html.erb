@@ -1,0 +1,10 @@
+<%# One day of the Final's schedule. Local: day ({ "day", "title", "lines" }, or {} for an empty one). %>
+<div class="es-day" data-schedule-day>
+  <label><%= t("eurostaff.page.day") %>
+    <input type="date" name="championship[schedule][][day]" value="<%= day["day"] %>" class="field-input"></label>
+  <label><%= t("eurostaff.page.day_title") %>
+    <input type="text" name="championship[schedule][][title]" value="<%= day["title"] %>" maxlength="80" class="field-input"></label>
+  <label class="es-day-lines"><%= t("eurostaff.page.day_lines") %>
+    <textarea name="championship[schedule][][lines]" rows="3" class="field-input"><%= Array(day["lines"]).join("\n") %></textarea></label>
+  <button type="button" class="eu-btn eu-btn-d" data-action="schedule-rows#remove"><%= t("eurostaff.page.remove_day") %></button>
+</div>

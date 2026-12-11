@@ -1,0 +1,16 @@
+<%# The filters of a public tab: country and TO, and, with search, the player's name. Locals: qualified, circuit, tab,
+    search; countries ([[code, count]], the qualified players' by default); show (the events card's To come / Played). %>
+<% countries = local_assigns[:countries] || qualified.by_country %>
+<%= form_with url: euro_path, method: :get, class: "eu-filters", data: { euro_filters: true } do |form| %>
+  <%= hidden_field_tag :tab, tab, id: nil unless tab == "overview" %>
+  <%= hidden_field_tag :show, local_assigns[:show], id: nil if local_assigns[:show] %>
+  <% if search %>
+    <label><span><%= t("euro.qualified.search") %></span>
+      <%= search_field_tag :q, qualified.query, id: nil, maxlength: 60, autocomplete: "off" %></label>
+  <% end %>
+  <label><span><%= t("euro.qualified.country") %></span>
+    <%= select_tag :country, options_for_select([[t("euro.qualified.all_countries"), ""]] + countries.map { |code, count| ["#{country_name(code)} (#{count})", code] }, qualified.country), id: nil, data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %></label>
+  <label><span><%= t("euro.filters.to") %></span>
+    <%= select_tag :to, options_for_select([[t("euro.filters.all_tos"), ""]] + circuit.tos.map { |role| ["#{role.user.name} · #{role.region.presence || country_name(role.country)}", role.id] }, circuit.role&.id), id: nil, data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %></label>
+  <%= submit_tag t("euro.qualified.filter"), name: nil, class: "eu-btn eu-btn-d" %>
+<% end %>

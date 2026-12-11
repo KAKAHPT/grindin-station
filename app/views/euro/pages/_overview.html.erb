@@ -1,0 +1,73 @@
+<%# Overview: the next circuit events; beside them the Final at a glance, the latest qualified players
+    and the most played commanders. %>
+<% played = params[:show] == "played" %>
+<% list = played ? circuit.played.reverse : circuit.to_come %>
+<% entries = circuit.filtered? || params[:all] == "1" ? list : list.first(6) %>
+<% keep = { country: circuit.country, to: circuit.role&.id }.compact %>
+<% latest = qualified.latest(10) %>
+<% top = Euro::Qualified.new.commanders.first(5) %>
+<div class="eu-cols eu-ov">
+  <div class="eu-stack">
+    <% if circuit.all.any? %>
+      <section class="eu-card" data-euro-next>
+        <div class="eu-h"><h2><%= t(played ? "euro.events.played" : "euro.events.next") %></h2><span class="eu-count"><%= list.size %></span>
+          <span class="seg es-h-end" data-euro-when>
+            <%= link_to t("euro.events.to_come"), euro_path(keep), class: ("seg-on" unless played), "aria-current": ("page" unless played), data: { keep_scroll: true } %>
+            <%= link_to t("euro.events.played_short"), euro_path(keep.merge(show: "played")), class: ("seg-on" if played), "aria-current": ("page" if played), data: { keep_scroll: true } %>
+          </span></div>
+        <%= render "euro/pages/filters", qualified: qualified, circuit: circuit, tab: "overview", search: false, countries: circuit.by_country, show: ("played" if played) %>
+        <% if entries.empty? %>
+          <p class="eu-soon" data-euro-no-events><%= t("euro.events.none") %></p>
+        <% else %>
+          <%= render "euro/pages/events", entries: entries %>
+        <% end %>
+        <% if entries.size < list.size %>
+          <%= link_to t("euro.events.see_all", count: list.size), euro_path(keep.merge(show: ("played" if played), all: 1).compact), class: "eu-btn eu-btn-w", data: { euro_all_events: true, keep_scroll: true } %>
+        <% end %>
+      </section>
+    <% else %>
+      <p class="eu-soon" data-euro-soon><%= t("euro.soon.overview") %></p>
+    <% end %>
+    <% latest_news = news.limit(3).to_a %>
+    <% if latest_news.any? %>
+      <section class="eu-card" data-euro-latest-news>
+        <div class="eu-h"><h2><%= t("euro.news.latest") %></h2>
+          <%= link_to t("euro.news.all"), euro_path(tab: "news"), class: "eu-btn eu-btn-d es-h-end", data: { keep_scroll: true } %></div>
+        <%= render "euro/pages/news_list", articles: latest_news %>
+      </section>
+    <% end %>
+  </div>
+  <aside class="eu-stack">
+    <%= render "euro/pages/final", championship: championship %>
+    <% if latest.any? %>
+      <section class="q-bare" data-euro-latest>
+        <div class="eu-h"><h2><%= t("euro.qualified.latest") %></h2></div>
+        <div class="q-list">
+          <% latest.each do |ticket| %>
+            <div class="q-row" data-euro-latest-row="<%= ticket.id %>">
+              <div><b><span class="eu-flag" title="<%= country_name(ticket.euro_event.country) %>"><%= country_flag(ticket.euro_event.country) %></span> <%= euro_qualified_name(ticket) %></b>
+                <small><%= euro_event_name(ticket.euro_event) %></small></div>
+              <time datetime="<%= ticket.approved_at&.to_date&.iso8601 %>"><%= euro_day(ticket.approved_at.to_date) if ticket.approved_at %></time>
+            </div>
+          <% end %>
+        </div>
+        <%= link_to t("euro.qualified.see_all", count: qualified.total), euro_path(tab: "qualified"), class: "eu-btn eu-btn-w", data: { keep_scroll: true } %>
+      </section>
+      <% if top.any? %>
+        <% arts = CommanderArt.for(top.map(&:name)) %>
+        <section class="q-bare" data-euro-top-commanders>
+          <div class="eu-h"><h2><%= t("euro.metagame.top") %></h2></div>
+          <div class="q-list">
+            <% top.each do |row| %>
+              <div class="q-row q-cmd" data-euro-commander>
+                <div class="q-cmd-in"><span class="mg-th"><%= metagame_art(row.name, arts) %></span><b><%= row.name %></b></div>
+                <time><%= t("euro.metagame.players", count: row.players) %></time>
+              </div>
+            <% end %>
+          </div>
+          <%= link_to t("euro.tabs.metagame"), euro_path(tab: "metagame"), class: "eu-btn eu-btn-d", data: { keep_scroll: true } %>
+        </section>
+      <% end %>
+    <% end %>
+  </aside>
+</div>

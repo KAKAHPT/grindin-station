@@ -1,0 +1,25 @@
+<%# How the Final's seats are spread, for the Final TO: per country its tickets, its share of the seats and what
+    it already uses; the last row is what no country has yet. Locals: spread ([[code, country TO or nil]]), ledger. %>
+<% seats = ledger.seats %>
+<section class="eu-card" data-euro-distribution>
+  <div class="eu-h"><h2><%= t("eurostaff.overview.spread") %></h2><span class="eu-count"><%= spread.size %></span>
+    <%= link_to t("eurostaff.overview.spread_change"), eurostaff_tickets_path, class: "eu-btn eu-btn-d es-h-end" %></div>
+  <ul class="es-spread">
+    <% spread.each do |code, to| %>
+      <li data-euro-spread="<%= code %>">
+        <span class="es-spread-who"><%= euro_flag(code) %> <b><%= country_name(code) %></b> <small><%= to ? to.user.name : t("eurostaff.tickets.no_to") %></small></span>
+        <span class="es-spread-bar"><%= tag.i(style: "width: #{seats.positive? ? (ledger.pool(code) * 100.0 / seats).clamp(0, 100).round(1) : 0}%") %></span>
+        <b data-tickets><%= ledger.pool(code) %></b>
+        <span data-share><%= euro_seat_share(ledger.pool(code), seats) %></span>
+        <small class="es-spread-use"><%= t("eurostaff.overview.spread_in_use", count: ledger.committed(code)) %></small>
+      </li>
+    <% end %>
+    <li class="es-spread-free" data-euro-spread="free">
+      <span class="es-spread-who"><b><%= t("eurostaff.overview.spread_free") %></b></span>
+      <span class="es-spread-bar"><%= tag.i(style: "width: #{seats.positive? ? (ledger.free * 100.0 / seats).clamp(0, 100).round(1) : 0}%") %></span>
+      <b data-tickets><%= ledger.free %></b>
+      <span data-share><%= euro_seat_share(ledger.free, seats) %></span>
+      <small class="es-spread-use"></small>
+    </li>
+  </ul>
+</section>

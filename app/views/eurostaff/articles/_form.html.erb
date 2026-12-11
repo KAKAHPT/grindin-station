@@ -1,0 +1,24 @@
+<%# The article's form. Local: article. %>
+<%= form_with model: article, scope: :article, url: article.new_record? ? eurostaff_articles_path : eurostaff_article_path(article), multipart: true, class: "es-edit", data: { euro_article_form: true } do |f| %>
+  <% if article.errors.any? %>
+    <ul class="es-errors" data-article-errors role="alert"><% article.errors.full_messages.each do |error| %><li><%= error %></li><% end %></ul>
+  <% end %>
+  <section class="eu-card">
+    <div class="eu-h"><h2><%= t("eurostaff.articles.#{article.new_record? ? 'new' : 'edit'}") %></h2>
+      <% unless article.new_record? %><span class="eu-state" data-tone="<%= article.published? ? "ok" : "wait" %>"><%= t("eurostaff.articles.states.#{article.state}") %></span><% end %></div>
+    <div class="es-fields">
+      <label class="es-full"><%= t("eurostaff.articles.title") %><%= f.text_field :title, required: true, maxlength: 120, class: "field-input" %></label>
+      <label class="es-full"><%= t("eurostaff.articles.body") %><%= f.text_area :body, required: true, rows: 14, maxlength: 20_000, class: "field-input" %></label>
+      <div class="es-full">
+        <span class="es-label"><%= t("eurostaff.articles.cover") %></span>
+        <% if article.persisted? && article.cover.attached? && article.cover.blob.persisted? %><%= image_tag url_for(article.cover.variant(:card)), alt: "", class: "es-art-cover" %><% end %>
+        <%= render "shared/file_field", input: f.file_field(:cover, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
+      </div>
+    </div>
+    <p class="es-help"><%= t("eurostaff.articles.help") %></p>
+  </section>
+  <div class="es-save">
+    <%= link_to t("eurostaff.articles.back"), eurostaff_articles_path, class: "eu-btn eu-btn-d" %>
+    <%= f.submit t("eurostaff.articles.save"), class: "eu-btn eu-btn-w" %>
+  </div>
+<% end %>

@@ -5,6 +5,8 @@ class EventOrganizer < ApplicationRecord
 
   has_many :events, dependent: :destroy
   has_many :circuits, dependent: :destroy
+  # European Championship roles held through this organizer account; a removed role's row outlives it.
+  has_many :euro_roles, class_name: "Euro::Role", dependent: :nullify
 
   NAME_MAX = 80
 

@@ -1,0 +1,31 @@
+<%# Metagame: the commanders the qualified players won their ticket with, the most played first. %>
+<% rows = qualified.commanders %>
+<% if qualified.total.zero? %>
+  <p class="eu-soon" data-euro-soon><%= t("euro.soon.metagame") %></p>
+<% else %>
+  <section class="eu-card" data-euro-metagame>
+    <div class="eu-h"><h2><%= t("euro.metagame.title") %></h2><span class="eu-count"><%= rows.size %></span></div>
+    <%= render "euro/pages/filters", qualified: qualified, circuit: circuit, tab: "metagame", search: false %>
+    <p class="eu-meta-note"><%= t("euro.metagame.note", count: qualified.counted) %></p>
+    <% if rows.empty? %>
+      <p class="eu-soon" data-euro-none><%= t("euro.metagame.none") %></p>
+    <% else %>
+      <% arts = CommanderArt.for(rows.map(&:name)) %>
+      <div class="mg-cm eu-meta">
+        <% rows.each do |row| %>
+          <article class="mg-cmc" data-euro-meta-box>
+            <div class="mg-cmc-top"><%= metagame_art(row.name, arts) %></div>
+            <div class="mg-cmc-bd">
+              <h3><%= row.name %></h3>
+              <div class="mg-bar"><%= tag.i(style: "width: #{(row.share / rows.first.share * 100).round}%") %></div>
+              <div class="mg-stats">
+                <span data-players><b><%= row.players %></b> <%= t("euro.metagame.players_word", count: row.players) %></span>
+                <span data-share><b><%= metagame_percent(row.share) %></b> <%= t("euro.metagame.of_qualified") %></span>
+              </div>
+            </div>
+          </article>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+<% end %>

@@ -1,0 +1,46 @@
+<%# The championship's blue band: logo (when uploaded) with the city under it, the name, and the Final's when, where
+    and seats as far as they are set. %>
+<% banner = euro_picture_url(championship.banner, :wide) %>
+<% logo = euro_picture_url(championship.logo, :hero) %>
+<% dates = euro_dates(championship) %>
+<% where = [championship.city, (country_name(championship.country) if championship.country.present?)].compact_blank.join(", ").presence %>
+<% countries = qualified.by_country %>
+<section class="eu-hero <%= "eu-hero-logo" if logo %> <%= "eu-hero-cty" if countries.any? %>" data-euro-hero <% if banner %>style="--eu-banner: url('<%= banner %>')"<% end %>>
+  <% if logo %>
+    <div class="eu-logo" style="--eu-logo: url('<%= logo %>')">
+      <div class="lg-in"><%= image_tag logo, alt: "" %><i class="lg-shine"></i></div>
+      <% if championship.city.present? %>
+        <div class="lg-city" data-controller="euro-logo" aria-hidden="true"><%= championship.city %></div>
+      <% end %>
+      <% if dates %><div class="lg-year"><%= dates %></div><% end %>
+    </div>
+  <% end %>
+  <div class="eu-hero-text">
+    <% if championship.season.present? %><span class="eu-season"><%= t("euro.hero.season", season: championship.season) %></span><% end %>
+    <h1><%= championship.name %></h1>
+    <p><%= t("euro.hero.lead") %></p>
+    <% if championship.discord_url.present? %>
+      <%= link_to championship.discord_url, class: "eu-discord", target: "_blank", rel: "noopener noreferrer", data: { euro_discord: true } do %><%= icon("discord", class: "w-[18px] h-[18px]") %><%= t("euro.hero.discord") %><% end %>
+    <% end %>
+    <% if dates || where || championship.seats.positive? %>
+      <div class="eu-finalrow">
+        <% if dates %><div><small><%= t("euro.hero.final") %></small><b><%= dates %></b></div><% end %>
+        <% if where %><div><small><%= t("euro.hero.where") %></small><b><%= where %><% if championship.country.present? %> <%= country_flag(championship.country) %><% end %></b></div><% end %>
+        <% if championship.seats.positive? %><div><small><%= t("euro.hero.seats") %></small><b><%= championship.seats %></b></div><% end %>
+      </div>
+    <% end %>
+  </div>
+  <% if countries.any? %>
+    <div class="eu-ctybox" data-euro-countries>
+      <h2><%= t("euro.hero.by_country") %></h2>
+      <% countries.first(8).each do |code, players| %>
+        <%= link_to euro_path(tab: "qualified", country: code), class: "eu-cty", title: country_name(code), data: { euro_country: code } do %>
+          <span class="eu-flag"><%= country_flag(code) %></span>
+          <span class="eu-bar"><%= tag.i(style: "width: #{(players * 100.0 / countries.first.last).round}%") %></span>
+          <b><%= players %></b>
+        <% end %>
+      <% end %>
+      <% if countries.size > 8 %><p><%= t("euro.hero.more_countries", count: countries.size - 8) %></p><% end %>
+    </div>
+  <% end %>
+</section>

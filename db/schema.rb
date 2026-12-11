@@ -191,6 +191,159 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
     t.index ["fingerprint"], name: "index_error_events_on_fingerprint"
   end
 
+  create_table "euro_articles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "title", null: false
+    t.string "slug", null: false
+    t.text "body", null: false
+    t.string "state", default: "draft", null: false
+    t.datetime "published_at"
+    t.uuid "author_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_euro_articles_on_author_id"
+    t.index ["slug"], name: "index_euro_articles_on_slug", unique: true
+    t.index ["state", "published_at"], name: "index_euro_articles_on_state_and_published_at"
+  end
+
+  create_table "euro_championships", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "season"
+    t.string "city"
+    t.string "country", limit: 2
+    t.string "venue"
+    t.text "address"
+    t.decimal "latitude", precision: 9, scale: 6
+    t.decimal "longitude", precision: 9, scale: 6
+    t.date "starts_on"
+    t.date "ends_on"
+    t.integer "seats", default: 0, null: false
+    t.text "how_to_qualify"
+    t.text "about"
+    t.jsonb "schedule", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "discord_url"
+  end
+
+  create_table "euro_country_pools", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "country", limit: 2, null: false
+    t.integer "tickets", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["country"], name: "index_euro_country_pools_on_country", unique: true
+  end
+
+  create_table "euro_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "role_id", null: false
+    t.string "country", limit: 2, null: false
+    t.integer "tickets_asked", null: false
+    t.integer "tickets", null: false
+    t.string "state", null: false
+    t.datetime "state_since", null: false
+    t.uuid "decided_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_id"], name: "index_euro_events_on_decided_by_id"
+    t.index ["event_id"], name: "index_euro_events_on_event_id"
+    t.index ["event_id"], name: "index_euro_events_one_live_per_event", unique: true, where: "((state)::text = ANY ((ARRAY['with_country'::character varying, 'with_final'::character varying, 'accepted'::character varying, 'sent_back'::character varying])::text[]))"
+    t.index ["role_id"], name: "index_euro_events_on_role_id"
+    t.index ["state", "state_since"], name: "index_euro_events_on_state_and_state_since"
+  end
+
+  create_table "euro_messages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "subject_type", null: false
+    t.uuid "subject_id", null: false
+    t.uuid "author_id"
+    t.string "role_kind", null: false
+    t.string "role_place"
+    t.string "kind", null: false
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.index ["author_id"], name: "index_euro_messages_on_author_id"
+    t.index ["subject_type", "subject_id"], name: "index_euro_messages_on_subject"
+  end
+
+  create_table "euro_roles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "role", null: false
+    t.string "country", limit: 2
+    t.string "region"
+    t.uuid "event_organizer_id"
+    t.uuid "parent_id"
+    t.integer "tickets", default: 0, null: false
+    t.uuid "added_by_id"
+    t.datetime "removed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["added_by_id"], name: "index_euro_roles_on_added_by_id"
+    t.index ["country"], name: "index_euro_roles_one_country_to", unique: true, where: "((removed_at IS NULL) AND ((role)::text = 'country_to'::text))"
+    t.index ["event_organizer_id"], name: "index_euro_roles_on_event_organizer_id"
+    t.index ["parent_id"], name: "index_euro_roles_on_parent_id"
+    t.index ["user_id", "role", "country"], name: "index_euro_roles_one_per_user_and_country", unique: true, where: "((removed_at IS NULL) AND (country IS NOT NULL))"
+    t.index ["user_id", "role"], name: "index_euro_roles_one_final_per_user", unique: true, where: "((removed_at IS NULL) AND ((role)::text = 'final_to'::text))"
+    t.index ["user_id"], name: "index_euro_roles_on_user_id"
+  end
+
+  create_table "euro_ticket_changes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "ticket_id", null: false
+    t.uuid "role_id", null: false
+    t.string "kind", null: false
+    t.uuid "new_participant_id"
+    t.uuid "new_ticket_id"
+    t.string "state", null: false
+    t.datetime "state_since", null: false
+    t.uuid "decided_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_id"], name: "index_euro_ticket_changes_on_decided_by_id"
+    t.index ["new_participant_id"], name: "index_euro_ticket_changes_on_new_participant_id"
+    t.index ["new_ticket_id"], name: "index_euro_ticket_changes_on_new_ticket_id"
+    t.index ["role_id"], name: "index_euro_ticket_changes_on_role_id"
+    t.index ["state", "state_since"], name: "index_euro_ticket_changes_on_state_and_state_since"
+    t.index ["ticket_id"], name: "index_euro_ticket_changes_on_ticket_id"
+    t.index ["ticket_id"], name: "index_euro_ticket_changes_one_open_per_ticket", unique: true, where: "((state)::text = ANY ((ARRAY['with_country'::character varying, 'with_final'::character varying])::text[]))"
+  end
+
+  create_table "euro_ticket_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "euro_event_id", null: false
+    t.uuid "role_id", null: false
+    t.integer "amount_asked", null: false
+    t.integer "amount", null: false
+    t.string "state", null: false
+    t.datetime "state_since", null: false
+    t.uuid "decided_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_id"], name: "index_euro_ticket_requests_on_decided_by_id"
+    t.index ["euro_event_id"], name: "index_euro_ticket_requests_on_euro_event_id"
+    t.index ["euro_event_id"], name: "index_euro_ticket_requests_one_open_per_event", unique: true, where: "((state)::text = ANY ((ARRAY['with_country'::character varying, 'with_final'::character varying])::text[]))"
+    t.index ["role_id"], name: "index_euro_ticket_requests_on_role_id"
+    t.index ["state", "state_since"], name: "index_euro_ticket_requests_on_state_and_state_since"
+  end
+
+  create_table "euro_tickets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "euro_event_id", null: false
+    t.uuid "player_id", null: false
+    t.uuid "event_participant_id"
+    t.string "state", null: false
+    t.uuid "given_by_id"
+    t.uuid "approved_by_id"
+    t.datetime "approved_at"
+    t.uuid "paid_by_id"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["approved_by_id"], name: "index_euro_tickets_on_approved_by_id"
+    t.index ["euro_event_id"], name: "index_euro_tickets_on_euro_event_id"
+    t.index ["event_participant_id"], name: "index_euro_tickets_on_event_participant_id"
+    t.index ["given_by_id"], name: "index_euro_tickets_on_given_by_id"
+    t.index ["paid_by_id"], name: "index_euro_tickets_on_paid_by_id"
+    t.index ["player_id"], name: "index_euro_tickets_on_player_id"
+    t.index ["player_id"], name: "index_euro_tickets_one_live_per_player", unique: true, where: "((state)::text = ANY ((ARRAY['given'::character varying, 'approved'::character varying])::text[]))"
+    t.index ["state", "approved_at"], name: "index_euro_tickets_on_state_and_approved_at"
+  end
+
   create_table "event_invitations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "event_id", null: false
     t.uuid "user_id", null: false
@@ -756,6 +909,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
   add_foreign_key "circuits", "event_organizers"
   add_foreign_key "decks", "users", on_delete: :cascade
   add_foreign_key "elo_ratings", "players", on_delete: :cascade
+  add_foreign_key "euro_articles", "users", column: "author_id", on_delete: :nullify
+  add_foreign_key "euro_events", "euro_roles", column: "role_id"
+  add_foreign_key "euro_events", "events", on_delete: :cascade
+  add_foreign_key "euro_events", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "euro_messages", "users", column: "author_id", on_delete: :nullify
+  add_foreign_key "euro_roles", "euro_roles", column: "parent_id"
+  add_foreign_key "euro_roles", "event_organizers"
+  add_foreign_key "euro_roles", "users"
+  add_foreign_key "euro_roles", "users", column: "added_by_id"
+  add_foreign_key "euro_ticket_changes", "euro_roles", column: "role_id"
+  add_foreign_key "euro_ticket_changes", "euro_tickets", column: "new_ticket_id", on_delete: :nullify
+  add_foreign_key "euro_ticket_changes", "euro_tickets", column: "ticket_id", on_delete: :cascade
+  add_foreign_key "euro_ticket_changes", "event_participants", column: "new_participant_id", on_delete: :nullify
+  add_foreign_key "euro_ticket_changes", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "euro_ticket_requests", "euro_events", on_delete: :cascade
+  add_foreign_key "euro_ticket_requests", "euro_roles", column: "role_id"
+  add_foreign_key "euro_ticket_requests", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "euro_tickets", "euro_events", on_delete: :cascade
+  add_foreign_key "euro_tickets", "event_participants", on_delete: :nullify
+  add_foreign_key "euro_tickets", "players", on_delete: :cascade
+  add_foreign_key "euro_tickets", "users", column: "approved_by_id", on_delete: :nullify
+  add_foreign_key "euro_tickets", "users", column: "given_by_id", on_delete: :nullify
+  add_foreign_key "euro_tickets", "users", column: "paid_by_id", on_delete: :nullify
   add_foreign_key "event_invitations", "events"
   add_foreign_key "event_invitations", "users"
   add_foreign_key "event_invitations", "users", column: "invited_by_id", on_delete: :nullify

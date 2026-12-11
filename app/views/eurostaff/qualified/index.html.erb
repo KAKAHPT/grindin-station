@@ -1,0 +1,96 @@
+<% content_for :title, t("eurostaff.nav.qualified") %>
+<% kind = access.role ? access.role.role : "site_admin" %>
+<div class="es-title"><h1><%= t("eurostaff.nav.qualified") %></h1><p><%= t("eurostaff.qualified.lead.#{kind}") %></p><%= link_to t("eurostaff.export"), eurostaff_qualified_export_path(format: :csv), class: "eu-btn es-export", data: { euro_export: true, turbo: false } %></div>
+
+<% to_answer = @changes.select { |change| euro_mine?(change) } %>
+<% if to_answer.any? %>
+  <section class="eu-card" data-euro-changes-waiting>
+    <div class="eu-h"><h2><%= t("eurostaff.changes.waiting") %></h2><span class="eu-count"><%= to_answer.size %></span></div>
+    <% to_answer.each do |change| %>
+      <%= render "change", change: change, steps: change.with_final? ? %w[accept decline] : %w[send_on send_back] %>
+    <% end %>
+  </section>
+<% end %>
+
+<% if @to_approve.any? || access.final? %>
+  <section class="eu-card" data-euro-to-approve>
+    <div class="eu-h"><h2><%= t("eurostaff.qualified.to_approve") %></h2><span class="eu-count"><%= @to_approve.size %></span></div>
+    <% if @to_approve.empty? %><p class="es-help"><%= t("eurostaff.qualified.none_to_approve") %></p><% end %>
+    <% @to_approve.each do |ticket| %>
+      <article class="es-req" data-euro-ticket="<%= ticket.id %>">
+        <div class="es-req-main">
+          <h3><%= euro_player_name(ticket.player) %><% if ticket.player.user.nil? %> <span class="es-dim"><%= t("eurostaff.qualified.guest") %></span><% end %></h3>
+          <p>
+            <%= euro_flag(ticket.euro_event.country) %> <%= ticket.event&.name || t("euro.removed_event") %><% if ticket.event_participant&.final_position %> · <%= ticket.event_participant.final_position.ordinalize %><% end %> ·
+            <%= t("eurostaff.qualified.given_by", name: ticket.euro_event.role.user.name) %> <span class="es-dim"><%= euro_since(ticket.created_at) %></span>
+          </p>
+        </div>
+        <% if access.final? %>
+          <div class="es-acts">
+            <%= button_to t("eurostaff.qualified.approve"), eurostaff_qualified_step_path(ticket, step: "approve"), method: :patch, class: "eu-btn eu-btn-w", form: { class: "es-step", data: { step: "approve" } } %>
+            <%= form_with url: eurostaff_qualified_step_path(ticket, step: "send_back"), method: :patch, scope: :ticket, class: "es-step", data: { step: "send_back" } do |f| %>
+              <label class="es-grow"><%= t("eurostaff.events.reason") %>
+                <%= f.text_area :note, rows: 1, maxlength: 1000, minlength: 10, required: true, class: "field-input", placeholder: t("eurostaff.events.reason_hint") %></label>
+              <%= f.submit t("eurostaff.events.steps.send_back"), class: "eu-btn eu-btn-d" %>
+            <% end %>
+          </div>
+        <% end %>
+      </article>
+    <% end %>
+  </section>
+<% end %>
+
+<section class="eu-card" data-euro-qualified>
+  <div class="eu-h"><h2><%= t("eurostaff.qualified.title") %></h2><span class="eu-count"><%= @qualified.total_count %></span></div>
+  <%= form_with url: eurostaff_qualified_path, method: :get, class: "es-form", data: { euro_qualified_search: true } do |f| %>
+    <label class="es-grow"><%= t("eurostaff.qualified.search") %>
+      <%= f.search_field :q, value: params[:q], class: "field-input", maxlength: 80 %></label>
+    <label><%= t("eurostaff.qualified.payment") %>
+      <%= f.select :paid, [[t("eurostaff.qualified.all"), ""], [t("eurostaff.qualified.only_unpaid", count: @unpaid), "no"], [t("eurostaff.qualified.only_paid", count: @paid), "yes"]], { selected: params[:paid] }, class: "field-input" %></label>
+    <%= f.submit t("eurostaff.qualified.search_button"), name: nil, class: "eu-btn eu-btn-d" %>
+  <% end %>
+  <% if @qualified.empty? %>
+    <p class="es-help"><%= t("eurostaff.qualified.none") %></p>
+  <% else %>
+    <% live = Euro::Ticket.live.pluck(:player_id).to_set %>
+    <%# One query per event of the page. %>
+    <% replacements = Hash.new { |found, entry| found[entry] = euro_replacements(entry, live) } %>
+    <div class="es-evs">
+      <% @qualified.each do |ticket| %>
+        <% own = Euro::Chain.acts_for?(access, ticket.euro_event) %>
+        <% frozen = ticket.changes_asked.any?(&:open?) %>
+        <article class="es-tk" data-euro-ticket="<%= ticket.id %>">
+          <div class="es-tk-who"><b><%= euro_flag(ticket.euro_event.country) %> <%= euro_player_name(ticket.player) %></b>
+            <small><%= ticket.event&.name || t("euro.removed_event") %><% if ticket.event_participant&.final_position %> · <%= ticket.event_participant.final_position.ordinalize %><% end %></small></div>
+          <div class="es-tk-cell"><small><%= t("eurostaff.qualified.approved") %></small><%= l(ticket.approved_at.to_date, format: "%-d %b %Y") %></div>
+          <div class="es-tk-cell"><small><%= t("eurostaff.qualified.payment") %></small><%= euro_paid_word(ticket) %></div>
+          <% if access.final? || own %>
+            <div class="es-tk-acts" data-euro-ticket-acts="<%= ticket.id %>">
+              <% if frozen %>
+                <span class="es-dim" data-euro-frozen><%= t("eurostaff.qualified.frozen") %></span>
+              <% else %>
+                <% if access.final? %>
+                  <%= button_to t(ticket.paid? ? "eurostaff.qualified.undo_paid" : "eurostaff.qualified.mark_paid"), eurostaff_qualified_step_path(ticket, step: ticket.paid? ? "unpaid" : "paid"), method: :patch, class: "eu-btn #{ticket.paid? ? 'eu-btn-d' : 'eu-btn-w'}", form: { data: { step: ticket.paid? ? "unpaid" : "paid" } } %>
+                <% end %>
+                <% if own && ticket.event %>
+                  <%= render "cannot_go", ticket: ticket, candidates: replacements[ticket.euro_event] %>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+        </article>
+      <% end %>
+    </div>
+    <%= paginate @qualified %>
+  <% end %>
+</section>
+
+<% others = @changes - to_answer %>
+<% if others.any? %>
+  <section class="eu-card" data-euro-changes>
+    <div class="eu-h"><h2><%= t("eurostaff.changes.title") %></h2><span class="eu-count"><%= others.size %></span></div>
+    <% others.each do |change| %>
+      <%= render "change", change: change, steps: change.open? && access.role && change.role_id == access.role.id ? %w[withdraw] : [] %>
+    <% end %>
+  </section>
+<% end %>

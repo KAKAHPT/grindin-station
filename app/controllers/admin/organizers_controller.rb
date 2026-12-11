@@ -41,8 +41,8 @@ module Admin
     def revoke
       # Logo and banner loaded with it: destroying purges both.
       organizer = EventOrganizer.with_attached_logo.with_attached_banner.find(params.expect(:id))
-      in_use = organizer.events.exists? || organizer.circuits.exists?
-      return back_with(alert: t("admin.organizers.revoke_refused")) if in_use
+      refusal = revoke_refusal(organizer)
+      return back_with(alert: t("admin.organizers.#{refusal}")) if refusal
 
       organizer.destroy!
       decline_signup_of(organizer.user)
@@ -66,6 +66,13 @@ module Admin
     end
 
     private
+
+    # Why an organizer cannot be revoked (the key of the message), or nil.
+    def revoke_refusal(organizer)
+      return "revoke_refused" if organizer.events.exists? || organizer.circuits.exists?
+
+      "revoke_refused_euro" if organizer.euro_roles.active.exists? || ::Euro::Role.active.exists?(user: organizer.user)
+    end
 
     # Audits the revocation; the waiting-list signup, if any, leaves Approved (the list shows who can organize today).
     def decline_signup_of(user)

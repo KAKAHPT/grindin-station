@@ -1,0 +1,56 @@
+<% content_for :title, t("eurostaff.nav.team") %>
+<% manages = access.can?(:manage_roles) %>
+<div class="es-title"><h1><%= t("eurostaff.nav.team") %></h1><p><%= t(access.final? ? "eurostaff.team.lead_final" : "eurostaff.team.lead_country", country: access.role&.country_name) %></p></div>
+
+<% if manages || access.can?(:add_regional) %>
+  <section class="eu-card">
+    <div class="eu-h"><h2><%= t(manages ? "eurostaff.team.add" : "eurostaff.team.add_regional") %></h2></div>
+    <% if @errors.present? %>
+      <ul class="es-errors" data-role-errors role="alert"><% @errors.each do |error| %><li><%= error %></li><% end %></ul>
+    <% end %>
+    <%= form_with url: eurostaff_team_members_path, scope: :member, class: "es-form", data: { euro_add_member: true } do |f| %>
+      <label><%= t("admin.euro.roles.account") %>
+        <%= f.text_field :account, value: params.dig(:member, :account), required: true, autocomplete: "off", class: "field-input", placeholder: t("admin.euro.roles.account_hint") %></label>
+      <% if manages %>
+        <label><%= t("admin.euro.roles.role") %>
+          <%= f.select :role, %w[country_to regional_to].map { |role| [t("euro.roles.#{role}"), role] }, { selected: params.dig(:member, :role) || "country_to" }, class: "field-input" %></label>
+        <label><%= t("admin.euro.roles.country") %>
+          <%= f.select :country, country_options, { include_blank: t("admin.euro.roles.no_country"), selected: params.dig(:member, :country) }, class: "field-input" %></label>
+        <label><%= t("admin.euro.roles.parent") %>
+          <%= f.select :parent_id, @country_tos.map { |role| ["#{role.user.name} · #{role.country_name}", role.id] }, { include_blank: t("admin.euro.roles.no_parent"), selected: params.dig(:member, :parent_id) }, class: "field-input" %></label>
+      <% end %>
+      <label><%= t("admin.euro.roles.region") %>
+        <%= f.text_field :region, value: params.dig(:member, :region), maxlength: 60, class: "field-input" %></label>
+      <%= f.submit t("eurostaff.team.add_button"), class: "eu-btn eu-btn-w" %>
+    <% end %>
+    <p class="es-help"><%= t(manages ? "admin.euro.roles.help" : "eurostaff.team.help_country") %></p>
+  </section>
+<% end %>
+
+<section class="eu-card" data-euro-team>
+  <div class="eu-h"><h2><%= t("admin.euro.roles.title") %></h2><span class="eu-count"><%= @roles.size %></span></div>
+  <% if @roles.empty? %>
+    <p class="es-help"><%= t("eurostaff.team.none") %></p>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="eu-table">
+        <thead><tr><th><%= t("admin.euro.roles.person") %></th><th><%= t("admin.euro.roles.role") %></th><th class="es-wide"><%= t("admin.euro.roles.under") %></th><th class="r"></th></tr></thead>
+        <tbody>
+          <% @roles.each do |role| %>
+            <tr data-role-id="<%= role.id %>">
+              <td><b><%= role.user.name %></b> <span class="es-dim">@<%= role.user.handle %></span></td>
+              <td><%= role.label %></td>
+              <td class="es-wide"><%= role.parent&.user&.name %></td>
+              <td class="r">
+                <% if access.can?(:remove_role, role) %>
+                  <%= button_to t("admin.euro.roles.remove"), eurostaff_team_member_path(role), method: :delete, class: "eu-btn eu-btn-d",
+                                form: { class: "inline", data: { turbo_confirm: t("admin.euro.roles.remove_confirm", name: role.user.name) } } %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

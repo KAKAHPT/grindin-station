@@ -1,0 +1,14 @@
+<%# Eurostaff's side menu (640 px and up; phones use the tabs drawer). The sections of later phases arrive with them. %>
+<aside class="es-side" data-euro-side>
+  <nav aria-label="<%= t("eurostaff.title") %>">
+    <% eurostaff_sections(access).each do |section| %>
+      <% if section[:rule] %><hr><% end %>
+      <%= link_to section[:path], class: ("on" if section[:active]), "aria-current": ("page" if section[:active]) do %><%= icon(section[:icon], class: "w-[18px] h-[18px]") %><%= section[:label] %><% if section[:badge] %><span class="eu-count"><%= section[:badge] %></span><% end %><% end %>
+    <% end %>
+  </nav>
+  <div class="es-role">
+    <% kind = access.role ? access.role.role : "site_admin" %>
+    <b><%= t("euro.roles.#{kind}") %></b>
+    <%= t("eurostaff.role_line.#{kind}") %>
+  </div>
+</aside>

@@ -20,7 +20,12 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "team" => %w[team_requested team_invited team_accepted],
     "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined],
     "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked],
-    "saved" => %w[saved_few_seats saved_date_announced]
+    "saved" => %w[saved_few_seats saved_date_announced],
+    "euro" => %w[euro_role_given euro_role_removed euro_event_waiting euro_event_accepted euro_event_sent_back
+                 euro_event_declined euro_event_lowered euro_pool_set euro_share_set euro_tickets_asked
+                 euro_tickets_granted euro_tickets_declined euro_ticket_to_approve euro_ticket_approved
+                 euro_ticket_sent_back euro_ticket_paid euro_ticket_unpaid euro_change_waiting euro_change_sent_back
+                 euro_change_accepted euro_change_declined]
   }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
 
   # One stroked path per group (24×24); "other" for a kind without a group.
@@ -39,6 +44,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "circuit" => "M3 10h4v4H3zM17 4h4v4h-4zM17 16h4v4h-4zM7 12h5M12 6v12M12 6h5M12 18h5",
     "badge" => "M14 4l6 6M10 8l6 6M12 6l-8 8 4 4 8-8M3 21h9",
     "saved" => "M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z",
+    "euro" => "M12 3.5l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4zM4.5 13.5l.6 1.3 1.4.2-1 1 .2 " \
+              "1.4-1.2-.7M19.5 13.5l-.6 1.3-1.4.2 1 1-.2 1.4 1.2-.7M9 19.5h6",
     "other" => "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"
   }.freeze
 
@@ -66,7 +73,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   def notification_text(notification)
     t("notifications.kinds.#{notification.kind}", default: notification.kind.humanize,
                                                   **notification_words(notification.subject,
-                                                                       notification_event(notification)))
+                                                                       notification_event(notification)),
+                                                  euro_role: notification.subject.try(:label))
   end
 
   # Where a notice is dealt with, or nil.
@@ -106,8 +114,23 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
       judge_badge_notification_path(notification.kind, event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)
+    when /\Aeuro_/ then euro_notification_path(notification.kind, locale)
     when "featured_requested" then admin_events_path(featured: "requested", locale: locale)
     when *EVENT_PAGE_KINDS then event && event_page_path(event, locale)
+    end
+  end
+
+  # The championship's notices open the Eurostaff page where each is dealt with (nothing for a role taken away);
+  # the player's own notice opens the public list of qualified players.
+  def euro_notification_path(kind, locale)
+    return if kind == "euro_role_removed" || !Features.on?(:euro)
+    return euro_path(tab: "qualified", locale: locale) if kind == "euro_ticket_approved"
+
+    case kind
+    when /\Aeuro_(event|tickets)_/ then eurostaff_events_path(locale: locale)
+    when "euro_pool_set", "euro_share_set" then eurostaff_tickets_path(locale: locale)
+    when /\Aeuro_(ticket|change)_/ then eurostaff_qualified_path(locale: locale)
+    else eurostaff_root_path(locale: locale)
     end
   end
 

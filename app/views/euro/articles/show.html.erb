@@ -1,0 +1,15 @@
+<% content_for :title, "#{@article.title} · #{@championship.name}" %>
+<% content_for :description, @article.summary(160) %>
+<% content_for :full_main, true %>
+<div class="eu-page" data-euro-page>
+  <article class="eu-card eu-art" data-euro-article>
+    <% if @article.cover.attached? %><%= image_tag url_for(@article.cover.variant(:wide)), alt: "", class: "eu-art-cover" %><% end %>
+    <div class="eu-art-in">
+      <p class="eu-art-eyebrow"><%= link_to @championship.name, euro_path %> · <%= link_to t("euro.tabs.news"), euro_path(tab: "news") %></p>
+      <h1><%= @article.title %></h1>
+      <time datetime="<%= @article.published_at.to_date.iso8601 %>"><%= euro_day(@article.published_at.to_date) %></time>
+      <div class="eu-art-body" data-euro-article-body><%= simple_format(h(@article.body), {}, sanitize: false) %></div>
+      <%= link_to t("euro.news.all"), euro_path(tab: "news"), class: "eu-btn eu-btn-d" %>
+    </div>
+  </article>
+</div>

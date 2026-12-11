@@ -11,6 +11,7 @@
     ({ label: t("admin.nav.invitational"), path: admin_invitational_path, active: active == :invitational, icon: "trophy" } if Features.on?(:rankings)),
     { label: t("admin.nav.organizers"), path: admin_organizers_path, active: active == :organizers, icon: "briefcase" },
     { label: t("admin.nav.judges"), path: admin_judges_path, active: active == :judges, icon: "gavel" },
+    ({ label: t("admin.nav.euro"), path: admin_euro_root_path, active: active == :euro, icon: "trophy" } if Features.on?(:euro)),
     { label: t("admin.nav.modules"), path: admin_modules_path, active: active == :modules, icon: "gear" }
   ].compact %>
 </div>

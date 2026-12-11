@@ -9,7 +9,7 @@ class SitemapsController < ApplicationController
 
   # Module pages listed only while their module is on (config/features.yml, Admin → Modules).
   MODULE_PAGES = { leagues: :leagues_url, circuits: :circuits_url, rankings: :rankings_url,
-                   organizers: :organizers_url, fairness: :fairness_url }.freeze
+                   organizers: :organizers_url, fairness: :fairness_url, euro: :euro_url }.freeze
 
   def show
     @pages = [root_url, events_url, tournaments_url, privacy_url] + module_pages
@@ -22,6 +22,8 @@ class SitemapsController < ApplicationController
 
   private
 
+  helper_method :euro_articles
+
   def module_pages = MODULE_PAGES.filter_map { |name, url| send(url) if Features.on?(name) }
 
   # One query. Event.visible needs the subclass (the state names cast through Tournament's or League's enum), so each
@@ -31,6 +33,8 @@ class SitemapsController < ApplicationController
     scope = scope.or(Event.where(id: League.visible.select(:id))) if Features.on?(:leagues)
     scope.order(updated_at: :desc).select(:id, :type, :slug, :updated_at).to_a
   end
+
+  def euro_articles = Features.on?(:euro) ? Euro::Article.latest.select(:slug, :updated_at).to_a : []
 
   def organizer_handles
     EventOrganizer.joins(:user).where(suspended_at: nil, users: { anonymized_at: nil })

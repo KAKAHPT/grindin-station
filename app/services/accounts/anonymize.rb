@@ -25,10 +25,12 @@ module Accounts
     end
     private_class_method :forget_links
 
-    # Owned teams pass to their oldest member (or go with their last one); memberships go with the user.
+    # Owned teams pass to their oldest member (or go with their last one); memberships go with the user, and so do
+    # the European Championship roles.
     def self.leave_teams(user)
       user.owned_teams.find_each(&:hand_over!)
       user.team_memberships.destroy_all
+      Euro::Roles::EndAll.call(user: user)
     end
     private_class_method :leave_teams
 

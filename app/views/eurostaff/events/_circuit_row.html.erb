@@ -1,0 +1,55 @@
+<%# One event of the circuit, and under it what this viewer may do with its tickets.
+    Locals: entry, given (tickets already given), asked (its open request for more tickets, or nil). %>
+<% own = Euro::Chain.own?(access, entry) %>
+<% finished = entry.event.finished? %>
+<% acts = Euro::Chain.acts_for?(access, entry) %>
+<% give = acts && finished %>
+<% more = own && (asked || Euro::Permissions.on?(:tos_ask_tickets)) %>
+<% lower = access.final? && entry.tickets > given %>
+<article class="es-ev" data-euro-entry="<%= entry.id %>">
+  <div class="es-ev-top">
+    <div class="es-ev-name"><b><%= link_to entry.event.name, event_page_path(entry.event, params[:locale]) %></b>
+      <small><%= euro_flag(entry.country) %> <%= country_name(entry.country) %> · <%= euro_day(entry.event.start_time.to_date) %></small></div>
+    <div class="es-ev-org"><b><%= entry.role.user.name %></b><small><%= entry.role.label %></small></div>
+    <dl class="es-ev-figs">
+      <div data-euro-tickets><dt><%= t("eurostaff.events.tickets") %></dt><dd><b><%= entry.tickets %></b></dd></div>
+      <div data-euro-given><dt><%= t("eurostaff.events.given_label") %></dt><dd><b><%= given %></b></dd></div>
+      <div data-euro-left data-zero="<%= entry.tickets == given %>"><dt><%= t("eurostaff.events.left_label") %></dt><dd><b><%= entry.tickets - given %></b></dd></div>
+    </dl>
+    <span class="eu-state" data-tone="<%= finished ? "ok" : "wait" %>"><%= t(finished ? "eurostaff.events.played" : "eurostaff.events.to_play") %></span>
+  </div>
+  <% if give || more || lower %>
+    <div class="es-ev-acts" data-euro-entry-acts="<%= entry.id %>">
+      <div class="es-row-in">
+        <% if give %>
+          <%= link_to t(entry.tickets > given ? "eurostaff.events.give" : "eurostaff.events.see_tickets", count: entry.tickets - given), eurostaff_event_give_path(entry), class: "eu-btn #{entry.tickets > given ? 'eu-btn-w' : 'eu-btn-d'}", data: { euro_give_link: true } %>
+        <% end %>
+        <% if own && asked %>
+          <span class="es-dim" data-euro-more-open><%= t("eurostaff.more.open", count: asked.amount_asked, holder: euro_holder(asked.holder)) %></span>
+        <% elsif own && Euro::Permissions.on?(:tos_ask_tickets) %>
+          <details class="es-more">
+            <summary class="eu-btn eu-btn-d"><%= t("eurostaff.more.ask") %></summary>
+            <%= form_with url: eurostaff_event_more_path(entry), scope: :more, class: "es-step", data: { euro_more_form: true } do |f| %>
+              <label><%= t("eurostaff.more.how_many") %>
+                <%= f.number_field :amount, value: 1, min: 1, max: 9999, required: true, class: "field-input es-num" %></label>
+              <label class="es-grow"><%= t("eurostaff.events.reason") %>
+                <%= f.text_area :note, rows: 1, maxlength: 1000, minlength: 10, required: true, class: "field-input", placeholder: t("eurostaff.events.reason_hint") %></label>
+              <%= f.submit t("eurostaff.more.ask_button"), class: "eu-btn eu-btn-w" %>
+            <% end %>
+          </details>
+        <% end %>
+        <% if access.final? && entry.tickets > given %>
+          <details class="es-more">
+            <summary class="eu-btn eu-btn-d"><%= t("eurostaff.events.lower") %></summary>
+            <%= form_with url: eurostaff_event_lower_path(entry), method: :patch, scope: :entry, class: "es-step", data: { euro_lower_form: true } do |f| %>
+              <label><%= t("eurostaff.events.tickets") %>
+                <%= f.number_field :tickets, value: entry.tickets - 1, min: given, max: entry.tickets - 1, required: true, class: "field-input es-num" %></label>
+              <%= f.submit t("eurostaff.events.lower_button"), class: "eu-btn eu-btn-w", data: { turbo_confirm: t("eurostaff.events.lower_confirm") } %>
+            <% end %>
+            <p class="es-dim"><%= t("eurostaff.events.lower_help", count: given) %></p>
+          </details>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</article>

@@ -1,0 +1,6 @@
+<%# Photos of past editions, faint and tilted behind the page. Nothing without photos. %>
+<% if photos.any? %>
+  <div class="eu-bg" data-euro-bg aria-hidden="true">
+    <% photos.each_with_index do |photo, index| %><i style="<%= euro_frame_style(index, url_for(photo.variant(:frame))) %>"></i><% end %>
+  </div>
+<% end %>

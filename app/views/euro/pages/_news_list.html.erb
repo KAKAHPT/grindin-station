@@ -1,0 +1,11 @@
+<%# News as cards: cover (when there is one), title, date, first lines. Local: articles. %>
+<div class="eu-news">
+  <% articles.each do |article| %>
+    <%= link_to euro_article_path(article.slug), class: "eu-news-item", data: { euro_news_item: article.id } do %>
+      <% if article.cover.attached? %><%= image_tag url_for(article.cover.variant(:card)), alt: "", loading: "lazy" %><% end %>
+      <span><b><%= article.title %></b>
+        <time datetime="<%= article.published_at.to_date.iso8601 %>"><%= euro_day(article.published_at.to_date) %></time>
+        <small><%= article.summary %></small></span>
+    <% end %>
+  <% end %>
+</div>

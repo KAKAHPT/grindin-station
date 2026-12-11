@@ -143,6 +143,41 @@ Rails.application.routes.draw do
     get "players/:player_id", on: :member, action: :player, as: :player
   end
   get "/rankings", to: "rankings#show", as: :rankings, constraints: Features.constraint(:rankings)
+  # cEDH European Championship (docs/superpowers/specs/2026-12-11-euro-championship-design.md).
+  constraints(Features.constraint(:euro)) do
+    get "/euro", to: "euro/pages#show", as: :euro
+    get "/euro/news/:slug", to: "euro/articles#show", as: :euro_article
+    namespace :eurostaff do
+      root "overview#show"
+      get "team", to: "team#index"
+      post "team/members", to: "team#create", as: :team_members
+      delete "team/members/:id", to: "team#destroy", as: :team_member
+      patch "acting", to: "acting#update"
+      patch "viewing", to: "viewing#update"
+      get "page", to: "page#edit"
+      patch "page", to: "page#update"
+      get "events", to: "events#index"
+      post "events", to: "events#create"
+      post "events/:id/more", to: "ticket_requests#create", as: :event_more
+      patch "more/:id/:step", to: "ticket_requests#update", as: :more_step
+      get "events/:id/give", to: "event_tickets#show", as: :event_give
+      post "events/:id/give", to: "event_tickets#create"
+      patch "events/:id/close", to: "event_tickets#close", as: :event_close
+      patch "events/:id/lower", to: "event_tickets#lower", as: :event_lower
+      patch "events/:id/:step", to: "events#update", as: :event_step
+      get "qualified", to: "qualified#index"
+      get "qualified/export", to: "exports#qualified", as: :qualified_export, constraints: { format: "csv" }
+      get "tickets/export", to: "exports#tickets", as: :tickets_export, constraints: { format: "csv" }
+      post "qualified/:id/change", to: "ticket_changes#create", as: :qualified_change
+      patch "qualified/:id/:step", to: "qualified#update", as: :qualified_step
+      patch "changes/:id/:step", to: "ticket_changes#update", as: :change_step
+      resources :articles, only: %i[index new create edit update destroy]
+      patch "articles/:id/:step", to: "articles#step", as: :article_step, constraints: { step: /publish|unpublish/ }
+      get "tickets", to: "tickets#index"
+      patch "tickets/pool", to: "tickets#pool", as: :ticket_pool
+      patch "tickets/shares/:id", to: "tickets#share", as: :ticket_share
+    end
+  end
 
   namespace :admin do
     root "dashboard#show"
@@ -170,6 +205,14 @@ Rails.application.routes.draw do
       patch "feed/pause", to: "feed#pause", as: :pause_feed
       patch "feed/:id/keep", to: "feed#keep", as: :keep_feed
       delete "feed/:id/remove", to: "feed#remove", as: :remove_feed
+    end
+    constraints(Features.constraint(:euro)) do
+      namespace :euro do
+        root "overview#show"
+        resources :permissions, only: %i[index update]
+        resources :roles, only: %i[index create destroy]
+        get "activity", to: "activity#index", as: :activity
+      end
     end
     constraints(Features.constraint(:rankings)) do
       get "invitational", to: "invitational#show", as: :invitational

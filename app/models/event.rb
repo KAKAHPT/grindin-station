@@ -17,6 +17,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :standings_snapshots, dependent: :delete_all
   has_many :posts, dependent: :destroy
   has_many :circuit_requests, dependent: :destroy
+  has_many :euro_entries, class_name: "Euro::Event", dependent: :destroy
 
   PREFERRED_POD_SIZE = 4
   SMALLER_POD_SIZE = 3

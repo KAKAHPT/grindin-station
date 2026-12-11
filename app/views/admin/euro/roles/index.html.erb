@@ -1,0 +1,81 @@
+<%= render "admin/euro/nav", active: :roles %>
+
+<section class="col-span-full card overflow-clip" data-euro-give-role>
+  <h2 class="card-title"><%= t("admin.euro.roles.give_title") %></h2>
+  <% if @errors.present? %>
+    <ul class="border-b border-line px-4 py-2.5 text-[13px] text-danger" data-role-errors role="alert">
+      <% @errors.each do |error| %><li><%= error %></li><% end %>
+    </ul>
+  <% end %>
+  <%= form_with url: admin_euro_roles_path, scope: :role, class: "flex flex-wrap items-end gap-2 px-3.5 py-3" do |f| %>
+    <label class="field w-full sm:w-64">
+      <%= t("admin.euro.roles.account") %>
+      <%= f.text_field :account, value: params.dig(:role, :account), required: true, autocomplete: "off", class: "field-input", placeholder: t("admin.euro.roles.account_hint") %>
+    </label>
+    <label class="field">
+      <%= t("admin.euro.roles.role") %>
+      <%= f.select :role, ::Euro::Role::ROLES.map { |role| [t("euro.roles.#{role}"), role] }, { selected: params.dig(:role, :role) || "country_to" }, class: "field-input" %>
+    </label>
+    <label class="field">
+      <%= t("admin.euro.roles.country") %>
+      <%= f.select :country, country_options, { include_blank: t("admin.euro.roles.no_country"), selected: params.dig(:role, :country) }, class: "field-input" %>
+    </label>
+    <label class="field">
+      <%= t("admin.euro.roles.parent") %>
+      <%= f.select :parent_id, @country_tos.map { |role| ["#{role.user.name} · #{role.country_name}", role.id] }, { include_blank: t("admin.euro.roles.no_parent"), selected: params.dig(:role, :parent_id) }, class: "field-input" %>
+    </label>
+    <label class="field w-full sm:w-44">
+      <%= t("admin.euro.roles.region") %>
+      <%= f.text_field :region, value: params.dig(:role, :region), maxlength: 60, class: "field-input" %>
+    </label>
+    <%= f.submit t("admin.euro.roles.give"), class: button_classes(:primary, size: :sm) %>
+  <% end %>
+  <p class="border-t border-line px-4 py-2.5 text-[12px] text-muted"><%= t("admin.euro.roles.help") %></p>
+</section>
+
+<section class="col-span-full card overflow-clip" data-euro-roles>
+  <h2 class="card-title"><%= t("admin.euro.roles.title") %></h2>
+  <% if @roles.empty? %>
+    <p class="px-4 py-3 text-[13px] text-muted"><%= t("admin.euro.roles.none") %></p>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="ctable" data-controller="row-expander">
+        <thead>
+          <tr>
+            <th><%= t("admin.euro.roles.person") %></th>
+            <th><%= t("admin.euro.roles.role") %></th>
+            <th class="hidden sm:table-cell"><%= t("admin.euro.roles.under") %></th>
+            <th class="hidden sm:table-cell r"><%= t("admin.euro.roles.since") %></th>
+            <th class="hidden sm:table-cell r"></th>
+            <th class="sm:hidden"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @roles.each do |role| %>
+            <% detail_id = "euro-role-#{role.id}-more" %>
+            <% remove = capture do %>
+              <%= button_to t("admin.euro.roles.remove"), admin_euro_role_path(role), method: :delete, class: button_classes(:secondary, size: :sm),
+                            form: { class: "inline", data: { turbo_confirm: t("admin.euro.roles.remove_confirm", name: role.user.name) } } %>
+            <% end %>
+            <tr data-role-id="<%= role.id %>">
+              <td class="admin-name">
+                <span class="block font-display font-semibold text-ink"><%= role.user.name %></span>
+                <span class="block text-[12px] text-muted">@<%= role.user.handle %></span>
+              </td>
+              <td><%= role.label %></td>
+              <td class="hidden sm:table-cell text-muted"><%= role.parent&.user&.name %></td>
+              <td class="hidden sm:table-cell r text-muted"><%= euro_day(role.created_at.to_date) %></td>
+              <td class="hidden sm:table-cell r"><%= remove %></td>
+              <%= admin_more(detail_id) %>
+            </tr>
+            <%= admin_detail_row(detail_id, columns: 3) do %>
+              <% if role.parent %><%= admin_detail(t("admin.euro.roles.under")) { role.parent.user.name } %><% end %>
+              <%= admin_detail(t("admin.euro.roles.since")) { euro_day(role.created_at.to_date) } %>
+              <div><%= remove %></div>
+            <% end %>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

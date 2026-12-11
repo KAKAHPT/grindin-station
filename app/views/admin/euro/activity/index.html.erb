@@ -1,0 +1,40 @@
+<%= render "admin/euro/nav", active: :activity %>
+
+<section class="col-span-full card overflow-clip" data-euro-activity-page>
+  <h2 class="card-title"><%= t("admin.euro.nav.activity") %> <span class="text-muted">(<%= @rows.total_count %>)</span></h2>
+  <%= form_with url: admin_euro_activity_path, method: :get, class: "flex flex-wrap items-end gap-2 border-b border-line px-3.5 py-3", data: { euro_activity_filters: true } do |f| %>
+    <label class="field w-full sm:w-64">
+      <%= t("admin.euro.activity_page.kind") %>
+      <%= f.select :kind, Admin::Euro::ActivityController::KINDS.map { |kind| [t("admin.euro.activity.#{kind}", default: kind.humanize).upcase_first, kind] }.sort,
+                   { include_blank: t("admin.euro.activity_page.all"), selected: @kind }, class: "field-input", data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
+    </label>
+    <label class="field w-full sm:w-56">
+      <%= t("admin.euro.activity_page.who") %>
+      <%= f.search_field :q, value: @query, maxlength: 80, class: "field-input" %>
+    </label>
+    <%= f.submit t("admin.euro.activity_page.filter"), name: nil, class: button_classes(:primary, size: :sm) %>
+    <% if @kind || @query.present? %><%= link_to t("admin.euro.activity_page.clear"), admin_euro_activity_path, class: button_classes(:ghost, size: :sm) %><% end %>
+  <% end %>
+  <% if @rows.empty? %>
+    <p class="px-4 py-3 text-[13px]" data-euro-no-activity><%= t(@kind || @query.present? ? "admin.euro.activity_page.none_found" : "admin.euro.overview.no_activity") %></p>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="ctable w-full text-[13px]">
+        <thead><tr><th class="hidden sm:table-cell"><%= t("admin.euro.activity_page.when") %></th><th><%= t("admin.euro.activity_page.who") %></th><th><%= t("admin.euro.activity_page.what") %></th></tr></thead>
+        <tbody>
+          <% @rows.each do |entry| %>
+            <tr data-euro-activity data-action="<%= entry.action %>">
+              <td class="hidden whitespace-nowrap sm:table-cell"><time datetime="<%= entry.created_at.iso8601 %>"><%= l(entry.created_at, format: "%-d %b %Y %H:%M") %></time></td>
+              <td class="w-[42%] font-semibold sm:w-auto">
+                <span class="block"><%= entry.actor_user&.name || t("admin.euro.overview.someone") %></span>
+                <span class="block text-[11px] font-normal text-muted sm:hidden" data-activity-when><%= l(entry.created_at, format: "%-d %b %Y %H:%M") %></span>
+              </td>
+              <td><%= t("admin.euro.activity.#{entry.action}", default: entry.action.humanize) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <div class="px-3.5 py-3"><%= paginate @rows %></div>
+  <% end %>
+</section>
