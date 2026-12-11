@@ -326,7 +326,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_130000) do
     t.index ["given_by_id"], name: "index_euro_tickets_on_given_by_id"
     t.index ["paid_by_id"], name: "index_euro_tickets_on_paid_by_id"
     t.index ["player_id"], name: "index_euro_tickets_on_player_id"
-    t.index ["player_id"], name: "index_euro_tickets_one_live_per_player", unique: true, where: "((state)::text = ANY (ARRAY[('given'::character varying)::text, ('approved'::character varying)::text]))"
+    t.index ["player_id"], name: "index_euro_tickets_one_live_per_player", unique: true, where: "((state)::text = ANY ((ARRAY['given'::character varying, 'approved'::character varying])::text[]))"
     t.index ["state", "approved_at"], name: "index_euro_tickets_on_state_and_approved_at"
   end
 
