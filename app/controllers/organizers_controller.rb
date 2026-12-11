@@ -13,8 +13,8 @@ class OrganizersController < ApplicationController
   # The name the list shows, sorts and searches: the organizer's own (EventOrganizer#name), else the person's.
   SHOWN_NAME = "COALESCE(NULLIF(event_organizers.name, ''), users.name)"
 
-  # /organizers: every organizer with a public handle, A–Z, with their public event count and next event;
-  # filtered by name (q) and country.
+  # /organizers: every organizer with a public handle who did not hide from the list (Organizer mode → About),
+  # A–Z, with their public event count and next event; filtered by name (q) and country.
   def index
     read_filters
     @organizers = listed_organizers
@@ -48,7 +48,7 @@ class OrganizersController < ApplicationController
     scope = EventOrganizer.joins(:user)
       .includes({ logo_attachment: :blob, banner_attachment: :blob },
                 user: { avatar_attachment: :blob, banner_attachment: :blob })
-      .where(users: { anonymized_at: nil }).where.not(users: { handle: nil })
+      .where(listed: true, users: { anonymized_at: nil }).where.not(users: { handle: nil })
       .order(Arel.sql("LOWER(#{SHOWN_NAME})"))
     scope = scope.where("#{SHOWN_NAME} ILIKE ?", "%#{ActiveRecord::Base.sanitize_sql_like(@q)}%") if @q.present?
     scope = scope.where(users: { country: @country }) if @country
@@ -61,7 +61,8 @@ class OrganizersController < ApplicationController
   end
 
   def organizer_countries
-    EventOrganizer.joins(:user).where(users: { anonymized_at: nil }).where.not(users: { country: nil })
+    EventOrganizer.joins(:user).where(listed: true, users: { anonymized_at: nil })
+      .where.not(users: { country: nil })
       .distinct.pluck("users.country").sort
   end
 

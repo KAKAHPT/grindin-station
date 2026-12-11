@@ -2,7 +2,8 @@
 
 module Organizer
   # /organizer/about: the organizer's public card (name, logo, banner, description, location, links) shown on
-  # /o/:handle, the organizers list and "organized by"; each blank one falls back to the person's.
+  # /o/:handle, the organizers list and "organized by"; each blank one falls back to the person's. Also whether
+  # the organizer shows in the organizers list (`listed`, on unless they untick it).
   class AboutController < OrganizerController
     require_organizer
     layout "application"
@@ -36,7 +37,7 @@ module Organizer
 
     # A file left empty keeps the logo or banner already there.
     def about_params
-      attributes = params.expect(event_organizer: [:name, :description, :location, :logo, :banner,
+      attributes = params.expect(event_organizer: [:name, :description, :location, :logo, :banner, :listed,
                                                    { links: EventOrganizer::LINKS }])
       attributes.delete(:logo) if attributes[:logo].blank?
       attributes.delete(:banner) if attributes[:banner].blank?

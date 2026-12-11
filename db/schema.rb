@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -376,6 +376,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_170000) do
     t.jsonb "links", default: {}, null: false
     t.datetime "suspended_at"
     t.string "name"
+    t.boolean "listed", default: true, null: false
     t.index ["user_id"], name: "index_event_organizers_on_user_id"
   end
 
