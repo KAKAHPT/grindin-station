@@ -231,6 +231,9 @@ pt:
           euro:
             one: "passo à espera no Campeonato Europeu"
             other: "passos à espera no Campeonato Europeu"
+          euro_articles:
+            one: "artigo para aprovar"
+            other: "artigos para aprovar"
     audit:
       title: "Registo de auditoria"
       when: "Quando"
@@ -479,6 +482,8 @@ pt:
         euro_change_declined: "recusou um pedido sobre um qualificado"
         euro_change_withdrawn: "retirou um pedido sobre um qualificado"
         euro_article_published: "publicou um artigo"
+        euro_article_submitted: "enviou um artigo para aprovação"
+        euro_article_sent_back: "devolveu um artigo"
         euro_article_unpublished: "voltou um artigo a rascunho"
         euro_article_deleted: "apagou um artigo"
       permissions:
@@ -495,16 +500,18 @@ pt:
           tos_ask_tickets: "Os TOs podem pedir mais tickets"
           final_to_changes_seats: "O TO do país anfitrião pode mudar o número de lugares"
           final_to_manages_roles: "O TO do país anfitrião pode adicionar e retirar organizadores"
-          final_to_publishes_news: "O TO do país anfitrião pode publicar notícias"
+          final_to_publishes_news: "TO do país anfitrião pode publicar notícias (sem aprovação)"
           final_to_edits_page: "O TO do país anfitrião pode editar a página pública"
+          country_tos_write_news: "TOs de país podem escrever notícias (um admin do site aprova)"
         off_means:
           tos_submit_events: "Desligado: só o TO do país anfitrião adiciona eventos ao circuito."
           country_tos_add_regionals: "Desligado: só o TO do país anfitrião e os admins do site deixam entrar TOs regionais."
           tos_ask_tickets: "Desligado: os tickets só vêm de cima."
           final_to_changes_seats: "Desligado: só um admin do site muda os lugares da Final."
           final_to_manages_roles: "Desligado: só um admin do site dá os papéis do campeonato."
-          final_to_publishes_news: "Desligado: só um admin do site publica artigos."
+          final_to_publishes_news: "Desligado: o TO do país anfitrião não escreve notícias."
           final_to_edits_page: "Desligado: só um admin do site edita o banner e os dados da Final."
+          country_tos_write_news: "Desligado: os TOs de país não escrevem notícias."
       roles:
         title: "Pessoas"
         give_title: "Dar um papel"
@@ -2244,6 +2251,9 @@ pt:
       euro_change_sent_back: "Campeonato Europeu: o teu pedido sobre um qualificado de %{event} foi devolvido."
       euro_change_accepted: "Campeonato Europeu: o teu pedido sobre um qualificado de %{event} foi aceite."
       euro_change_declined: "Campeonato Europeu: o teu pedido sobre um qualificado de %{event} foi recusado."
+      euro_article_waiting: "Um artigo espera a tua aprovação: %{article}."
+      euro_article_approved: "O teu artigo \"%{article}\" está publicado na página do Campeonato Europeu."
+      euro_article_sent_back: "O teu artigo \"%{article}\" foi devolvido: altera-o e envia-o de novo."
   follows:
     followers_count:
       one: "%{count} seguidor"
@@ -4034,6 +4044,21 @@ pt:
         withdrawn: "O pedido sobre %{name} foi retirado."
     articles:
       lead: "Notícias para a página pública do campeonato. Um rascunho só se vê aqui."
+      lead_to: "Notícias para a página pública do campeonato. Um admin do site aprova cada artigo antes de o público o ver."
+      send: "Enviar para aprovação"
+      send_back: "Devolver"
+      approve: "Aprovar e publicar"
+      waiting_tag: "À espera de aprovação"
+      waiting_note:
+        one: "%{count} artigo espera a tua aprovação."
+        other: "%{count} artigos esperam a tua aprovação."
+      not_now: "Esse passo não é possível para este artigo agora."
+      locked: "Este artigo foi enviado para aprovação ou está publicado: agora decide um admin do site."
+      steps:
+        publish: "Artigo publicado: já está na página pública."
+        unpublish: "O artigo voltou a rascunho: o público deixou de o ver."
+        send: "Artigo enviado: um admin do site vai aprová-lo ou devolvê-lo."
+        send_back: "Artigo devolvido ao autor."
       new: "Novo artigo"
       edit: "Editar artigo"
       none: "Ainda não há artigos."
@@ -4055,6 +4080,7 @@ pt:
       unpublished: "O artigo voltou a rascunho: o público já não o vê."
       states:
         draft: "Rascunho"
+        pending: "À espera de aprovação"
         published: "Publicado"
     viewing:
       label: "Ver como"

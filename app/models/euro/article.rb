@@ -3,10 +3,12 @@
 module Euro
   # A piece of news on the championship's public page (/euro/news/:slug). Plain text, a paragraph per blank line;
   # only a published one is public. Its address is made from the first title and never changes afterwards.
+  # A TO's article goes draft → pending (sent for approval) → published by a site admin, or back to draft
+  # (owner, 2026-12-11); a site admin publishes their own at once.
   class Article < ApplicationRecord
     self.table_name = "euro_articles"
 
-    STATES = %w[draft published].freeze
+    STATES = %w[draft pending published].freeze
     LIMITS = { title: 120, body: 20_000 }.freeze
 
     belongs_to :author, class_name: "User", optional: true
@@ -24,9 +26,11 @@ module Euro
     validate :cover_type_and_size
 
     scope :latest, -> { published.order(published_at: :desc, id: :asc) }
+    scope :waiting, -> { pending.order(:submitted_at, :id) }
 
     def publish! = update!(state: "published", published_at: published_at || Time.current)
     def unpublish! = update!(state: "draft")
+    def submit! = update!(state: "pending", submitted_at: Time.current)
 
     # The first lines of the text, for lists and search engines.
     def summary(length = 180) = body.to_s.squish.truncate(length)

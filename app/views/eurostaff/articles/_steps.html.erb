@@ -1,0 +1,17 @@
+<%# The steps one may take on an article (owner, 2026-12-11): a site admin publishes, sends back a waiting one and
+    takes a published one down; the Country Host TO publishes their own at once; a country TO sends their draft for
+    approval; an author may take their own published one down. Locals: article, publisher (true for a site admin). %>
+<% publishes = access.can?(:publish_own_news) %>
+<% step = ->(name, kind) { button_to t("eurostaff.articles.#{name}"), eurostaff_article_step_path(article, step: name.sub("approve", "publish")), method: :patch, class: "eu-btn #{kind}", data: { euro_article_step: name } } %>
+<% if article.published? %>
+  <%= step.call("unpublish", "eu-btn-d") %>
+<% elsif article.pending? %>
+  <% if publisher %>
+    <%= step.call("send_back", "eu-btn-d") %>
+    <%= step.call("approve", "eu-btn-w") %>
+  <% end %>
+<% elsif publishes %>
+  <%= step.call("publish", "eu-btn-w") %>
+<% else %>
+  <%= step.call("send", "eu-btn-w") %>
+<% end %>

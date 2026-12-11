@@ -231,6 +231,9 @@ en:
           euro:
             one: "step waiting in the European Championship"
             other: "steps waiting in the European Championship"
+          euro_articles:
+            one: "news article to approve"
+            other: "news articles to approve"
     audit:
       title: "Audit log"
       when: "When"
@@ -479,6 +482,8 @@ en:
         euro_change_declined: "declined a request about a qualified player"
         euro_change_withdrawn: "withdrew a request about a qualified player"
         euro_article_published: "published an article"
+        euro_article_submitted: "submitted an article for approval"
+        euro_article_sent_back: "sent an article back"
         euro_article_unpublished: "took an article back to draft"
         euro_article_deleted: "deleted an article"
       permissions:
@@ -495,16 +500,18 @@ en:
           tos_ask_tickets: "TOs can ask for more tickets"
           final_to_changes_seats: "Country Host TO can change the number of seats"
           final_to_manages_roles: "Country Host TO can add and remove organizers"
-          final_to_publishes_news: "Country Host TO can publish news"
+          final_to_publishes_news: "Country Host TO can publish news (no approval needed)"
           final_to_edits_page: "Country Host TO can edit the public page"
+          country_tos_write_news: "Country TOs can write news (a site admin approves it)"
         off_means:
           tos_submit_events: "Off: only the Country Host TO adds events to the circuit."
           country_tos_add_regionals: "Off: only the Country Host TO and site admins let regional TOs in."
           tos_ask_tickets: "Off: tickets only come from above."
           final_to_changes_seats: "Off: only a site admin changes the seats of the Final."
           final_to_manages_roles: "Off: only a site admin gives the championship's roles."
-          final_to_publishes_news: "Off: only a site admin publishes articles."
+          final_to_publishes_news: "Off: the Country Host TO writes no news."
           final_to_edits_page: "Off: only a site admin edits the banner and the Final's details."
+          country_tos_write_news: "Off: country TOs write no news."
       roles:
         title: "People"
         give_title: "Give a role"
@@ -2244,6 +2251,9 @@ en:
       euro_change_sent_back: "European Championship: your request about a qualified player of %{event} was sent back."
       euro_change_accepted: "European Championship: your request about a qualified player of %{event} was accepted."
       euro_change_declined: "European Championship: your request about a qualified player of %{event} was declined."
+      euro_article_waiting: "A news article waits for your approval: %{article}."
+      euro_article_approved: "Your article \"%{article}\" is published on the European Championship page."
+      euro_article_sent_back: "Your article \"%{article}\" was sent back: change it and send it again."
   follows:
     followers_count:
       one: "%{count} follower"
@@ -4034,6 +4044,21 @@ en:
         withdrawn: "The request about %{name} was withdrawn."
     articles:
       lead: "News for the championship's public page. A draft is seen only here."
+      lead_to: "News for the championship's public page. A site admin approves each article before the public sees it."
+      send: "Send for approval"
+      send_back: "Send back"
+      approve: "Approve and publish"
+      waiting_tag: "Waiting for approval"
+      waiting_note:
+        one: "%{count} article waits for your approval."
+        other: "%{count} articles wait for your approval."
+      not_now: "That step is not possible for this article now."
+      locked: "This article was sent for approval or is published: a site admin decides now."
+      steps:
+        publish: "Article published: it is on the public page now."
+        unpublish: "The article is a draft again: the public no longer sees it."
+        send: "Article sent: a site admin will approve it or send it back."
+        send_back: "Article sent back to its author."
       new: "New article"
       edit: "Edit article"
       none: "No article written yet."
@@ -4055,6 +4080,7 @@ en:
       unpublished: "The article is a draft again: the public no longer sees it."
       states:
         draft: "Draft"
+        pending: "Waiting for approval"
         published: "Published"
     viewing:
       label: "View as"

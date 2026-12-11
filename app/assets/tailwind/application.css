@@ -10967,3 +10967,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 
 /* Eurostaff: "Give country TO" beside a country that has none (Tickets, Overview). */
 .eo-btn-s { height: 24px; margin-left: 8px; padding: 0 9px; font-size: 11px; vertical-align: middle; }
+.aw-dot-euro_articles { background: #a3e635; }
+.eu-state[data-tone="off"] { color: #dfe3e8; }
+.es-art-wait { margin: 0 0 12px; color: #fcd34d; font-weight: 600; }

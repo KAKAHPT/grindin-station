@@ -78,6 +78,19 @@ module Admin
       end
     end
 
+    test "news articles a TO sent for approval are one line to Eurostaff's News" do
+      ::Euro::Article.create!(title: "Spain opens", body: "Text.", author: users(:player_two), state: "pending",
+                              submitted_at: 3.days.ago)
+      ::Euro::Article.create!(title: "A draft", body: "Text.", author: users(:player_two))
+      get admin_root_path
+
+      assert_select "[data-waiting-row='euro_articles']" do
+        assert_select "[data-waiting-count]", text: "1"
+        assert_select "[data-waiting-names]", text: /Spain opens/
+        assert_select "a[data-waiting-review][href='#{eurostaff_articles_path}']"
+      end
+    end
+
     test "a paused module's line is left out" do
       post = Post.create!(user: users(:player_one), kind: "thought", body: "Great weekend")
       post.update_columns(reports_count: 2) # rubocop:disable Rails/SkipsModelValidations

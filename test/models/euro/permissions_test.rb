@@ -6,7 +6,7 @@ module Euro
   class PermissionsTest < ActiveSupport::TestCase
     test "every switch starts on, except the Final TO changing the seats" do
       assert_equal %i[tos_submit_events country_tos_add_regionals tos_ask_tickets final_to_changes_seats
-                      final_to_manages_roles final_to_publishes_news final_to_edits_page], Permissions::DEFAULTS.keys
+                      final_to_manages_roles final_to_publishes_news final_to_edits_page country_tos_write_news], Permissions::DEFAULTS.keys
       assert_equal [:final_to_changes_seats], Permissions.all.reject { |_key, on| on }.keys
     end
 

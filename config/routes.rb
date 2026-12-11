@@ -174,7 +174,8 @@ Rails.application.routes.draw do
       patch "qualified/:id/:step", to: "qualified#update", as: :qualified_step
       patch "changes/:id/:step", to: "ticket_changes#update", as: :change_step
       resources :articles, only: %i[index new create edit update destroy]
-      patch "articles/:id/:step", to: "articles#step", as: :article_step, constraints: { step: /publish|unpublish/ }
+      patch "articles/:id/:step", to: "articles#step", as: :article_step,
+                                  constraints: { step: /publish|unpublish|send|send_back/ }
       get "tickets", to: "tickets#index"
       patch "tickets/pool", to: "tickets#pool", as: :ticket_pool
       patch "tickets/total", to: "tickets#total", as: :ticket_total

@@ -2,6 +2,9 @@
 
 # cEDH European Championship: words shared by the public page, Eurostaff and Admin Euro.
 module EuroHelper
+  # A news article's state word: published green, waiting for approval amber, a draft plain.
+  def euro_article_tone(article) = { "published" => "ok", "pending" => "wait" }.fetch(article.state, "off")
+
   # "3–4 Jun 2028", "3 Jun 2028", or nil while the dates are not set.
   def euro_dates(championship)
     first = championship.starts_on
@@ -122,7 +125,7 @@ module EuroHelper
 
   # The sections only some of the staff have: Articles, Public page, Team, Admin Euro.
   def eurostaff_own_sections(access)
-    [(eurostaff_section("articles", eurostaff_articles_path, "megaphone") if access.can?(:publish_news)),
+    [(eurostaff_section("articles", eurostaff_articles_path, "megaphone") if access.can?(:write_news)),
      (eurostaff_section("page", eurostaff_page_path, "pencil") if access.can?(:edit_page)),
      *(eurostaff_people_sections if access.final? || access.country_to?),
      (eurostaff_admin_section if access.site_admin?)].compact

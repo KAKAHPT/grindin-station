@@ -1,7 +1,8 @@
 <% content_for :title, t("eurostaff.nav.articles") %>
-<div class="es-title"><h1><%= t("eurostaff.nav.articles") %></h1><p><%= t("eurostaff.articles.lead") %></p>
+<div class="es-title"><h1><%= t("eurostaff.nav.articles") %></h1><p><%= t(access.can?(:publish_own_news) ? "eurostaff.articles.lead" : "eurostaff.articles.lead_to") %></p>
   <%= link_to t("eurostaff.articles.new"), new_eurostaff_article_path, class: "eu-btn eu-btn-w es-h-end" %></div>
 
+<% if @articles_waiting.to_i.positive? %><p class="es-help es-art-wait" data-euro-articles-waiting><%= t("eurostaff.articles.waiting_note", count: @articles_waiting) %></p><% end %>
 <section class="eu-card">
   <div class="eu-h"><h2><%= t("eurostaff.nav.articles") %></h2><span class="eu-count"><%= @articles.total_count %></span></div>
   <% if @articles.empty? %>
@@ -15,13 +16,13 @@
             <tr data-euro-article="<%= article.id %>">
               <td><b><%= link_to article.title, edit_eurostaff_article_path(article) %></b></td>
               <td class="es-wide"><%= article.author&.name || t("admin.euro.overview.someone") %></td>
-              <td><span class="eu-state" data-tone="<%= article.published? ? "ok" : "wait" %>"><%= t("eurostaff.articles.states.#{article.state}") %></span>
+              <td><span class="eu-state" data-tone="<%= euro_article_tone(article) %>"<% if article.pending? %> data-euro-article-waiting<% end %>><%= t("eurostaff.articles.states.#{article.state}") %></span>
                 <% if article.published? %><span class="es-dim"><%= euro_day(article.published_at.to_date) %></span><% end %></td>
               <td class="r">
                 <div class="es-row-in es-row-end">
                   <% if article.published? %><%= link_to t("eurostaff.articles.view"), euro_article_path(article.slug), class: "eu-btn eu-btn-d" %><% end %>
-                  <%= link_to t("eurostaff.articles.edit"), edit_eurostaff_article_path(article), class: "eu-btn eu-btn-d" %>
-                  <%= button_to t("eurostaff.articles.#{article.published? ? 'unpublish' : 'publish'}"), eurostaff_article_step_path(article, step: article.published? ? "unpublish" : "publish"), method: :patch, class: "eu-btn #{article.published? ? 'eu-btn-d' : 'eu-btn-w'}" %>
+                  <% if access.can?(:publish_own_news) || article.draft? %><%= link_to t("eurostaff.articles.edit"), edit_eurostaff_article_path(article), class: "eu-btn eu-btn-d" %><% end %>
+                  <%= render "steps", article: article, publisher: @articles_waiting %>
                 </div>
               </td>
             </tr>
