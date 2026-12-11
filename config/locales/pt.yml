@@ -367,6 +367,7 @@ pt:
       description: "Sobre eles"
       no_details: "Enviado antes de existirem as perguntas."
       organizers_empty: "Sem organizadores."
+      revoke_refused_euro: "Este organizador tem um papel no European Championship. Retira primeiro o papel (Admin Euro → Papéis)."
     euro:
       title: "Admin Euro"
       nav:
@@ -438,6 +439,7 @@ pt:
         since: "Desde"
         remove: "Retirar"
         remove_confirm: "Retirar este papel a %{name}?"
+        too_many: "Demasiadas tentativas em pouco tempo. Espera uns minutos e tenta outra vez."
   app:
     name: "Grindin Station"
     description: "Emparelhamentos, classificações e resultados de eventos de cEDH, ao vivo no telemóvel."

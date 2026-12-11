@@ -4,6 +4,9 @@ module Admin
   module Euro
     # /admin/euro/roles: who has which role; give one to an account (its e-mail or @handle), take one away.
     class RolesController < BaseController
+      rate_limit to: 20, within: 10.minutes, only: :create, by: -> { Current.user&.id || request.remote_ip },
+                 with: -> { redirect_to admin_euro_roles_path, alert: t("admin.euro.roles.too_many") }
+
       before_action :load_roles, only: %i[index create]
 
       def index; end

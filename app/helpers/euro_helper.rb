@@ -34,7 +34,7 @@ module EuroHelper
   def euro_staff_viewer?
     return false unless Features.on?(:euro) && current_user
 
-    current_user.admin? || Euro::Role.active.exists?(user_id: current_user.id)
+    current_user.admin? || Euro::Role.for(current_user).any?
   end
 
   # The address of a stored picture of the championship in one of its sizes; nil without one, and for a picture

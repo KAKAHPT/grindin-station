@@ -43,6 +43,7 @@ module Admin
       organizer = EventOrganizer.with_attached_logo.with_attached_banner.find(params.expect(:id))
       in_use = organizer.events.exists? || organizer.circuits.exists?
       return back_with(alert: t("admin.organizers.revoke_refused")) if in_use
+      return back_with(alert: t("admin.organizers.revoke_refused_euro")) if organizer.euro_roles.active.exists?
 
       organizer.destroy!
       decline_signup_of(organizer.user)

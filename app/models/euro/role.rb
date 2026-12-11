@@ -28,11 +28,13 @@ module Euro
     validate :parent_is_the_country_to, if: :regional_to?
     validate :not_given_twice
 
-    # A person's roles, the highest first.
+    # A person's roles, the highest first. A role held through a suspended organizer opens nothing until the
+    # organizer is restored.
     def self.for(user)
       return [] unless user
 
-      active.where(user: user).sort_by { |role| [ROLES.index(role.role), role.country.to_s] }
+      active.where(user: user).includes(:event_organizer).reject { |role| role.event_organizer&.suspended? }
+        .sort_by { |role| [ROLES.index(role.role), role.country.to_s] }
     end
 
     # A list of roles for a page: Final TOs, then country TOs, then regional TOs, by country and name.

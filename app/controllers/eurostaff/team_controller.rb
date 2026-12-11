@@ -5,6 +5,10 @@ module Eurostaff
   # and adds the regional TOs of their own country. A regional TO has no team. The Final role is only given on
   # Admin Euro.
   class TeamController < BaseController
+    # The add form answers whether an e-mail has an account: a few tries are plenty for honest use.
+    rate_limit to: 20, within: 10.minutes, only: :create, by: -> { Current.user&.id || request.remote_ip },
+               with: -> { redirect_to eurostaff_team_path, alert: t("admin.euro.roles.too_many") }
+
     before_action :require_team
     before_action :load_team, only: %i[index create]
 

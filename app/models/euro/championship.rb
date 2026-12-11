@@ -29,8 +29,17 @@ module Euro
 
     # There is one; the first call creates it empty.
     def self.current
-      first || create!(name: "cEDH European Championship")
+      first || create_the_one
     end
+
+    # Two first visits at the same moment must not make two: the second waits and finds the first's.
+    def self.create_the_one
+      transaction do
+        connection.execute("SELECT pg_advisory_xact_lock(hashtext('euro_championship'))")
+        first || create!(name: "cEDH European Championship")
+      end
+    end
+    private_class_method :create_the_one
 
     private
 

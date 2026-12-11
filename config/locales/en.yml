@@ -367,6 +367,7 @@ en:
       description: "About them"
       no_details: "Sent before the questions existed."
       organizers_empty: "No organizers."
+      revoke_refused_euro: "This organizer has a role in the European Championship. Remove the role first (Admin Euro → Roles)."
     euro:
       title: "Admin Euro"
       nav:
@@ -438,6 +439,7 @@ en:
         since: "Since"
         remove: "Remove"
         remove_confirm: "Take this role from %{name}?"
+        too_many: "Too many tries in a short time. Wait a few minutes and try again."
   app:
     name: "Grindin Station"
     description: "Pairings, standings and results of cEDH events, live on your phone."
