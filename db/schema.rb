@@ -337,6 +337,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
     t.string "format", default: "multiplayer", null: false
     t.integer "match_games", default: 3, null: false
     t.boolean "featured", default: false, null: false
+    t.boolean "featured_requested", default: false, null: false
     t.string "pairing_mode", default: "swiss", null: false
     t.string "uneven_field", default: "pods_of_three", null: false
     t.string "country", limit: 2

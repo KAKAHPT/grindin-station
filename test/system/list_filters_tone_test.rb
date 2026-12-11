@@ -45,11 +45,12 @@ class ListFiltersToneTest < ApplicationSystemTestCase
       (() => {
         const art = document.querySelector(".feat-card [data-feat-art]");
         const style = getComputedStyle(art);
-        return { image: style.backgroundImage, opacity: Number(style.opacity), width: art.offsetWidth,
-                 box: art.closest(".feat-card").offsetWidth };
+        return { arts: art.querySelectorAll("[data-auto-banner] img").length, opacity: Number(style.opacity),
+                 width: art.offsetWidth, box: art.closest(".feat-card").offsetWidth };
       })()
     JS
-    assert_match(/url\(/, art["image"])
+    # Without a cover the box shows the automatic banner (owner, 2026-12-11), not one lone stock art.
+    assert_equal AutoBannerHelper::ARTS, art["arts"]
     assert_operator art["opacity"], :>=, 0.3, "the banner cannot be seen"
     assert_operator art["width"], :>=, art["box"] - 2, "the banner does not fill the box"
   end

@@ -6,7 +6,7 @@ module Admin
   class EventsController < BaseController
     PER_PAGE = 50
 
-    FILTERS = %i[q state play tier organizer].freeze
+    FILTERS = %i[q state play tier organizer featured].freeze
     # Tournament and league states; the shared ones have the same integer in both.
     STATES = (Tournament.states.keys | League.states.keys).freeze
 
@@ -15,13 +15,15 @@ module Admin
       @filters = params.slice(*FILTERS).permit(*FILTERS)
       @events =
         filtered(Event.includes(event_organizer: :user)).order(created_at: :desc).page(params[:page]).per(PER_PAGE)
+      @featured_waiting = Event.featured_waiting.count
     end
 
+    # Featured is the admins' call: `to=on` approves an organizer's request (or features an event unasked), `to=off`
+    # declines it or takes the event off; without `to` it flips. The organizer is told either way.
     def featured
       event = Event.find(params.expect(:id))
-      # Skips validations on purpose: an event that is otherwise invalid can still be featured.
-      event.update_columns(featured: !event.featured, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
-      Audit.record("featured_changed", subject: event, event: event, featured: event.featured)
+      on = params[:to].present? ? params[:to] == "on" : !event.featured
+      Events::FeaturedRequest.decide(event, featured: on)
       redirect_to back_to_index, notice: t("admin.events.featured_saved")
     end
 
@@ -57,7 +59,17 @@ module Admin
       scope = play_scope(scope.where(filters.slice(:tier)), filters[:play])
       scope = state_scope(scope, filters[:state]) if filters[:state]
       scope = organizer_scope(scope, filters[:organizer]) if filters[:organizer]
+      scope = featured_scope(scope, filters[:featured])
       filters[:q] ? search(scope, filters[:q].strip) : scope
+    end
+
+    # Featured: waiting for an admin's word, or featured now; anything else is ignored.
+    def featured_scope(scope, value)
+      case value
+      when "requested" then scope.featured_waiting
+      when "on" then scope.where(featured: true)
+      else scope
+      end
     end
 
     # An unknown play is ignored.

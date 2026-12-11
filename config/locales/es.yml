@@ -269,6 +269,13 @@ es:
       set_tier: "Fijar"
       tier_saved: "Nivel actualizado. Los rankings se recalculan en cinco minutos."
       tier_invalid: "Nivel desconocido; no se ha cambiado nada."
+      featured_requested: "Solicitado"
+      featured_approve: "Aprobar"
+      featured_decline: "Rechazar"
+      featured_remove: "Quitar de Destacados"
+      featured_waiting:
+        one: "1 evento pide estar en destacados. Ver"
+        other: "%{count} eventos piden estar en destacados. Ver"
     tiers:
       none: "Ninguno"
       bronze: "Bronce"
@@ -675,6 +682,7 @@ es:
         schedule: "Horario"
         rules: "Reglas"
         description: "Descripción"
+        featured_requested: "Pedir estar en destacados"
       event_participant:
         accepted_terms: "He leído y acepto las reglas de este evento."
         commander: "Comandante"
@@ -1013,7 +1021,7 @@ es:
       prizes_placeholder: "- 1.º: Black Lotus\n- 2.º a 4.º: Timetwister"
       schedule_placeholder: "- 9:00 Check-in\n- 10:00 Primera ronda"
       description_placeholder: "Cómo llegar al lugar, dónde comer, etc."
-      featured_help: "Aparece en la franja Destacados en la parte superior de grindin.cedhpt.com mientras el evento está por llegar o en curso."
+      featured_help: "Pide un lugar en la franja Destacados en lo alto de grindin.cedhpt.com. Un administrador del sitio lo aprueba primero; después aparece mientras el evento esté por venir o en curso."
       date_tba_help: 'Los jugadores ven "Fecha por anunciar" en lugar de la fecha. Deja arriba tu mejor estimación: solo sirve para ordenar las listas de eventos.'
       date_tba_hidden: "oculta a los jugadores"
       back: "Volver"
@@ -1021,6 +1029,8 @@ es:
       cancel_help: "Cancelar oculta el evento a los jugadores y no se puede deshacer."
       cancel_event: "Cancelar evento"
       cancel_confirm: "¿Cancelar este evento? No se puede deshacer."
+      featured_waiting: "A la espera de la aprobación de un administrador del sitio."
+      featured_live: "Aprobado: el evento está en destacados."
     leagues:
       title: "Mis ligas"
       new: "Nueva liga"
@@ -2100,6 +2110,9 @@ es:
       league_confirm_result: "Se ha reportado el resultado de tu mesa en %{event}. Confírmalo o di que no es correcto."
       euro_role_given: "Ahora eres %{euro_role} en el cEDH European Championship."
       euro_role_removed: "Ya no eres %{euro_role} en el cEDH European Championship."
+      featured_requested: "%{event} pide estar en destacados."
+      featured_approved: "%{event} está ahora en destacados."
+      featured_declined: "%{event} no está en destacados: un administrador del sitio no lo aprobó o lo quitó."
   follows:
     followers_count:
       one: "%{count} seguidor"

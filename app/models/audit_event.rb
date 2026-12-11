@@ -10,7 +10,7 @@ class AuditEvent < ApplicationRecord
     staff_added staff_removed
     result_corrected round_undone round_closed participant_dropped participant_readmitted event_state_changed
     league_table_cancel_decided league_end_changed
-    infraction_added infraction_removed featured_changed tier_changed
+    infraction_added infraction_removed featured_changed featured_requested tier_changed
     judge_requested judge_approved judge_declined judge_revoked head_judge_marked
     rate_limited moxfield_blocked
     admin_granted admin_revoked organizes_as_set

@@ -1,4 +1,4 @@
-<%# Event header card (evhead): the event cover blurred behind (the ticket's fallback art without one, so the page
+<%# Event header card (evhead): the event cover blurred behind (the automatic banner without one, so the page
     matches its ticket on the landing and the lists), the eyebrow
     (state · format · live), the title, one info line, the actions on the right (stacked on phones) and the
     rotating mark half out of the top-right corner. A share button sits in the bottom-right corner.
@@ -10,7 +10,13 @@
 <section class="evhead" data-event-header>
   <div class="evhead-corner"><%= render "shared/mark", size: 62 %></div>
   <div class="evhead-bg" aria-hidden="true">
-    <div class="evhead-ban" style="background-image: url('<%= event.cover.attached? && !event.cover.representable? ? rails_blob_path(event.cover, only_path: true) : ticket_banner(event, size: 960) %>')"></div>
+    <% if event.cover.attached? %>
+      <div class="evhead-ban" style="background-image: url('<%= event.cover.representable? ? ticket_banner(event, size: 960) : rails_blob_path(event.cover, only_path: true) %>')"></div>
+    <% else %>
+      <%# Without a cover: the banner the site draws (the mosaic of card arts), as on the event's ticket; the name is
+          the header's own title (owner, 2026-12-11: it showed one lone stock art). %>
+      <%= auto_banner(event, flaps: false) %>
+    <% end %>
     <div class="evhead-shade"></div>
   </div>
   <div class="evhead-in">

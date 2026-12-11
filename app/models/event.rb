@@ -60,6 +60,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
              EventOrganizer.suspended.select(:id))
   }
   scope :past, -> { where(end_time: ...Time.current) }
+  # Asked to be featured by the organizer, still waiting for a site admin's word.
+  scope :featured_waiting, -> { where(featured_requested: true, featured: false) }
   scope :upcoming, -> { where(start_time: Time.current..) }
   # Not over yet by its dates: still to start, or started and before its end (a league runs for weeks).
   scope :not_ended, -> { where(end_time: Time.current..) }
@@ -107,6 +109,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   before_validation { self.uneven_field = "pods_of_three" if one_v_one? } # 1v1 pairs 2-player pods only
   before_validation { self.game_format = "commander" if multiplayer? } # pods are always cEDH (spec M15 D1)
   # The country filter on /events (M13 D12): a new event starts in its organizer's country.
+  # Featured is the admins' call; an organizer who withdraws the request takes the event out of Featured too.
+  before_save { self.featured = false if featured_requested_changed? && !featured_requested }
   before_validation(on: :create) { self.country = event_organizer&.user&.country if country.blank? }
 
   after_update :perform_state_based_actions, if: -> { state_previously_changed? }

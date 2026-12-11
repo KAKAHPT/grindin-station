@@ -55,6 +55,7 @@ module Organizer
       @tournament = Tournament.new(attributes)
 
       if @tournament.save
+        Events::FeaturedRequest.record(@tournament)
         redirect_to [:organizer, @tournament], notice: t("flash.notice.tournament_created")
         apply_circuit_choice(@tournament, circuit_choice)
       else
@@ -115,6 +116,7 @@ module Organizer
         from, to = tournament.state_previous_change
         Audit.record(:event_state_changed, subject: tournament, event: tournament, from: from, to: to)
       end
+      Events::FeaturedRequest.record(tournament)
       return unless tournament.saved_change_to_featured?
 
       Audit.record(:featured_changed, subject: tournament, event: tournament, featured: tournament.featured)

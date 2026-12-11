@@ -14,6 +14,14 @@ module AutoBannerHelper
     tag.div(safe_join(parts.compact), class: "lp-evr-auto", "aria-hidden": true, data: { auto_banner: true })
   end
 
+  # The art behind a Featured box: the event's cover, or, without one, the automatic banner without the name.
+  def featured_art(event, klass)
+    options = { class: klass, data: { feat_art: true }, "aria-hidden": true }
+    return tag.span(auto_banner(event, flaps: false), **options) unless event.cover.attached?
+
+    tag.span(**options, style: "background-image: url('#{ticket_banner(event)}')")
+  end
+
   # The name in capitals wrapped at LINE letters; a longer word and whatever is past the last line end in "…".
   def banner_lines(name)
     lines = banner_wrap(name.upcase.split.map { |word| banner_cut(word) })
