@@ -1,0 +1,24 @@
+<%# What waits for a site admin (owner's option B): one line per kind, who waits, since when, Review. Local: waiting
+    (Admin::Waiting). %>
+<section class="col-span-full card overflow-clip" data-admin-waiting>
+  <h2 class="card-title"><%= t("admin.overview.waiting.title") %>
+    <% if waiting.total.positive? %><span class="aw-total" data-waiting-total><%= waiting.total %></span><% end %></h2>
+  <% if waiting.rows.empty? %>
+    <p class="px-4 py-3 text-[13px]" data-waiting-none><%= t("admin.overview.waiting.none") %></p>
+  <% else %>
+    <ul class="aw-list">
+      <% waiting.rows.each do |row| %>
+        <li class="aw-row" data-waiting-row="<%= row.kind %>">
+          <span class="aw-dot aw-dot-<%= row.kind %>" aria-hidden="true"></span>
+          <b class="aw-count tabular" data-waiting-count><%= row.number %></b>
+          <div class="aw-what">
+            <b><%= t("admin.overview.waiting.kinds.#{row.kind}", count: row.number) %></b>
+            <% if row.names.any? %><span data-waiting-names><%= admin_waiting_names(row) %></span><% end %>
+          </div>
+          <% if row.since %><span class="aw-since" data-waiting-since><%= admin_waiting_since(row.since) %></span><% end %>
+          <%= link_to t("admin.overview.waiting.review"), row.path, class: button_classes(:primary, "aw-go", size: :sm), data: { waiting_review: true } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

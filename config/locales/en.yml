@@ -203,6 +203,31 @@ en:
         players: "Players"
         start: "Start"
         empty: "No events ahead"
+      waiting:
+        title: "Waiting for you"
+        none: "Nothing is waiting for you."
+        review: "Review"
+        and_more: "%{names} and %{count} more"
+        since_today: "waiting since today"
+        since:
+          one: "waiting for %{count} day"
+          other: "waiting for %{count} days"
+        kinds:
+          organizers:
+            one: "organizer request"
+            other: "organizer requests"
+          judges:
+            one: "judge request"
+            other: "judge requests"
+          featured:
+            one: "event asks to be featured"
+            other: "events ask to be featured"
+          posts:
+            one: "reported post"
+            other: "reported posts"
+          euro:
+            one: "step waiting in the European Championship"
+            other: "steps waiting in the European Championship"
     audit:
       title: "Audit log"
       when: "When"
@@ -383,6 +408,7 @@ en:
         roles: "Roles"
         public_page: "Public page"
         activity: "Activity"
+        organization: "Organization"
       overview:
         final: "The Final"
         when: "When"
@@ -3582,6 +3608,42 @@ en:
     filters:
       to: "TO"
       all_tos: "All TOs"
+    organization:
+      title: "Who is under whom"
+      lead: "The whole championship: who is above, who is below and how many each one has under them."
+      lead_country: "%{country}: who is above you and your regional TOs below."
+      people:
+        one: "%{count} person"
+        other: "%{count} people"
+      sum:
+        final_to:
+          one: "%{count} Country Host TO"
+          other: "%{count} Country Host TOs"
+        country_to:
+          one: "%{count} country TO"
+          other: "%{count} country TOs"
+        regional_to:
+          one: "%{count} regional TO"
+          other: "%{count} regional TOs"
+        vacant:
+          one: "%{count} country without a TO"
+          other: "%{count} countries without a TO"
+      no_host: "No Country Host TO yet"
+      under_host: "%{people} under them · %{countries} countries"
+      above_you: "Above you"
+      regionals_under:
+        zero: "No regional TO under them yet"
+        one: "%{count} regional TO under them"
+        other: "%{count} regional TOs under them"
+      no_country_to: "No country TO yet"
+      tickets_waiting:
+        one: "%{count} ticket waiting for someone to run it"
+        other: "%{count} tickets waiting for someone to run them"
+      events: "Events"
+      on_events: "Tickets on events"
+      add_country_to: "+ Add country TO"
+      give_country_to: "Give country TO"
+      add_regional_to: "+ Add regional TO"
   eurostaff:
     title: "Eurostaff"
     nav:
@@ -3592,6 +3654,7 @@ en:
       tickets: "Tickets"
       qualified: "Qualified players"
       articles: "Articles"
+      organization: "Organization"
     hero:
       details_missing: "The Final's date and place are not set yet"
       switch: "Switch role"

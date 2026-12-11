@@ -83,4 +83,17 @@ module AdminHelper
     y_scale = height / [values.max.to_i, 1].max.to_f
     values.map { |value| (height - (value * y_scale)).round(1) }
   end
+
+  # "Ana, Rui and 2 more": who waits in a row of the Overview's board, the rest counted.
+  def admin_waiting_names(row)
+    more = row.number - row.names.size
+    names = row.names.join(", ")
+    more.positive? ? t("admin.overview.waiting.and_more", names: names, count: more) : names
+  end
+
+  # How long the oldest one of a row has waited: "waiting since today", "waiting for 4 days".
+  def admin_waiting_since(time)
+    days = ((Time.current - time) / 1.day).floor
+    days.zero? ? t("admin.overview.waiting.since_today") : t("admin.overview.waiting.since", count: days)
+  end
 end

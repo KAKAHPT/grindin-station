@@ -3,6 +3,8 @@
 <% events = @overview.events %>
 <% errors = @overview.errors %>
 
+<%= render "admin/dashboard/waiting", waiting: @waiting %>
+
 <%# First what is waiting and what moved this week; each counter opens its list. A zero that is good news is green,
     something waiting is orange, errors are red. %>
 <div class="col-span-full kpi" data-now>

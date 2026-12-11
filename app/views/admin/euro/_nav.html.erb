@@ -1,8 +1,8 @@
-<%# Admin Euro's own pages, under the admin tabs. Local: active (:overview, :permissions, :roles or :activity).
-    On phones (under 640 px) the four pages are two rows of two equal buttons, the public page link under them. %>
+<%# Admin Euro's own pages, under the admin tabs. Local: active (:overview, :permissions, :roles, :organization or
+    :activity). On phones (under 640 px) the pages are rows of two equal buttons, the public page link under them. %>
 <nav class="col-span-full grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" data-admin-euro-nav aria-label="<%= t("admin.euro.title") %>">
   <% { overview: admin_euro_root_path, permissions: admin_euro_permissions_path, roles: admin_euro_roles_path,
-       activity: admin_euro_activity_path }.each do |name, path| %>
+       organization: admin_euro_organization_path, activity: admin_euro_activity_path }.each do |name, path| %>
     <%= link_to t("admin.euro.nav.#{name}"), path, class: button_classes(name == active ? :primary : :secondary, "justify-center text-center", size: :sm),
                                                    "aria-current": ("page" if name == active) %>
   <% end %>

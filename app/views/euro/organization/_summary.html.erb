@@ -1,0 +1,7 @@
+<%# One line of counts for the tree's title. Local: organization. %>
+<% people = organization.people %>
+<% parts = [(t("euro.organization.sum.final_to", count: people[:final_to]) if organization.whole?),
+            t("euro.organization.sum.country_to", count: people[:country_to]),
+            t("euro.organization.sum.regional_to", count: people[:regional_to]),
+            (t("euro.organization.sum.vacant", count: organization.vacant) if organization.vacant.positive?)].compact %>
+<span class="eo-sum" data-org-summary><%= parts.join(" · ") %></span>

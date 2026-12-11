@@ -150,6 +150,7 @@ Rails.application.routes.draw do
     namespace :eurostaff do
       root "overview#show"
       get "team", to: "team#index"
+      get "organization", to: "organization#show"
       post "team/members", to: "team#create", as: :team_members
       delete "team/members/:id", to: "team#destroy", as: :team_member
       patch "acting", to: "acting#update"
@@ -213,6 +214,7 @@ Rails.application.routes.draw do
         resources :permissions, only: %i[index update]
         resources :roles, only: %i[index create destroy]
         get "activity", to: "activity#index", as: :activity
+        get "organization", to: "organization#show"
       end
     end
     constraints(Features.constraint(:rankings)) do

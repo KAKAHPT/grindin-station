@@ -39,7 +39,8 @@ class EuroPhoneTest < ApplicationSystemTestCase
 
     [eurostaff_root_path, eurostaff_events_path, eurostaff_tickets_path, eurostaff_qualified_path, eurostaff_team_path,
      eurostaff_page_path, eurostaff_articles_path, admin_euro_root_path, admin_euro_roles_path,
-     admin_euro_permissions_path, admin_euro_activity_path].each do |path|
+     admin_euro_permissions_path, admin_euro_activity_path, eurostaff_organization_path,
+     admin_euro_organization_path, admin_root_path].each do |path|
       visit path
       assert_selector "main"
       assert_no_sideways(path)

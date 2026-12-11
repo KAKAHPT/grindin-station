@@ -1,0 +1,76 @@
+<%# The championship as a list in steps (owner's option A): the Country Host TO, each country with its country TO,
+    the regional TOs under it. Locals: organization (Euro::Organization), admin (true on Admin Euro, where the
+    links go to its Roles page and nothing is removed from the tree). %>
+<% add = ->(kind, label, light, **place) do
+     path = euro_org_add_path(kind, admin: admin, **place)
+     link_to(label, path, class: "eo-btn#{" eo-btn-w" if light}", data: { org_add: kind }) if path
+   end %>
+<ul class="eo-list" data-org-tree>
+  <% if organization.hosts.empty? %>
+    <li class="eo-row eo-l1" data-org-no-host><span class="eo-av eo-av-none" aria-hidden="true">?</span>
+      <div class="eo-who"><b class="eo-vacant"><%= t("euro.organization.no_host") %></b></div></li>
+  <% end %>
+  <% organization.hosts.each do |line| %>
+    <li class="eo-row eo-l1" data-org-host="<%= line.role.id %>">
+      <span class="eo-av eo-av-host" aria-hidden="true"><%= euro_org_initials(line.role.user) %></span>
+      <div class="eo-who">
+        <span class="eo-tag"><%= line.role.label %></span>
+        <b><%= line.role.user.name %></b>
+        <span class="eo-sub"><%= organization.whole? ? t("euro.organization.under_host", people: organization.size - organization.hosts.size, countries: organization.countries.size) : t("euro.organization.above_you") %></span>
+      </div>
+      <% if organization.whole? %>
+        <div class="eo-fig"><small><%= t("euro.organization.events") %></small><b><%= line.events %></b></div>
+        <div class="eo-fig" data-org-tickets><small><%= t("euro.organization.on_events") %></small><b><%= line.used %> / <%= line.total %></b></div>
+        <div class="eo-act"><%= add.call("country_to", t("euro.organization.add_country_to"), true) %></div>
+      <% end %>
+    </li>
+  <% end %>
+  <% organization.countries.each do |country| %>
+    <%= tag.li class: "eo-country", data: { org_country: country.code, org_vacant: country.role.nil? || nil } do %>
+      <div class="eo-row eo-l2">
+        <% if country.role %>
+          <span class="eo-av" aria-hidden="true"><%= euro_org_initials(country.role.user) %></span>
+          <div class="eo-who">
+            <span class="eo-tag"><%= country_flag(country.code) %> <%= country.role.label %></span>
+            <b><%= country.role.user.name %></b>
+            <span class="eo-sub"><%= t("euro.organization.regionals_under", count: country.regionals.size) %></span>
+          </div>
+        <% else %>
+          <span class="eo-av eo-av-none" aria-hidden="true">?</span>
+          <div class="eo-who">
+            <span class="eo-tag"><%= country_flag(country.code) %> <%= country.name %></span>
+            <b class="eo-vacant"><%= t("euro.organization.no_country_to") %></b>
+            <span class="eo-sub"><%= t("euro.organization.tickets_waiting", count: country.total) %></span>
+          </div>
+        <% end %>
+        <div class="eo-fig"><small><%= t("euro.organization.events") %></small><b><%= country.events %></b></div>
+        <div class="eo-fig" data-org-tickets><small><%= t("euro.organization.on_events") %></small><b><%= country.used %> / <%= country.total %></b></div>
+        <div class="eo-act">
+          <% if country.role %>
+            <%= add.call("regional_to", t("euro.organization.add_regional_to"), false, country: country.code, parent: country.role) %>
+          <% else %>
+            <%= add.call("country_to", t("euro.organization.give_country_to"), true, country: country.code) %>
+          <% end %>
+        </div>
+      </div>
+      <% if country.regionals.any? %>
+        <ul>
+          <% country.regionals.each do |line| %>
+            <li class="eo-row eo-l3" data-org-regional="<%= line.role.id %>">
+              <span class="eo-av eo-av-reg" aria-hidden="true"><%= euro_org_initials(line.role.user) %></span>
+              <div class="eo-who"><span class="eo-tag"><%= line.role.label %></span><b><%= line.role.user.name %></b></div>
+              <div class="eo-fig"><small><%= t("euro.organization.events") %></small><b><%= line.events %></b></div>
+              <div class="eo-fig" data-org-tickets><small><%= t("euro.organization.on_events") %></small><b><%= line.used %> / <%= line.total %></b></div>
+              <div class="eo-act">
+                <% if !admin && access.can?(:remove_role, line.role) %>
+                  <%= button_to t("admin.euro.roles.remove"), eurostaff_team_member_path(line.role), method: :delete, params: { from: "organization" }, class: "eo-btn",
+                                form: { class: "inline", data: { turbo_confirm: t("admin.euro.roles.remove_confirm", name: line.role.user.name) } } %>
+                <% end %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+  <% end %>
+</ul>

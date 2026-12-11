@@ -1,0 +1,6 @@
+<%= render "admin/euro/nav", active: :organization %>
+
+<section class="col-span-full card overflow-clip" data-euro-organization>
+  <h2 class="card-title flex flex-wrap items-center gap-x-3 gap-y-1"><%= t("euro.organization.title") %> <span class="text-muted">(<%= t("euro.organization.people", count: @organization.size) %>)</span><%= render "euro/organization/summary", organization: @organization %></h2>
+  <%= render "euro/organization/tree", organization: @organization, admin: true %>
+</section>

@@ -124,7 +124,7 @@ module EuroHelper
   def eurostaff_own_sections(access)
     [(eurostaff_section("articles", eurostaff_articles_path, "megaphone") if access.can?(:publish_news)),
      (eurostaff_section("page", eurostaff_page_path, "pencil") if access.can?(:edit_page)),
-     (eurostaff_section("team", eurostaff_team_path, "users-three") if access.final? || access.country_to?),
+     *(eurostaff_people_sections if access.final? || access.country_to?),
      (eurostaff_admin_section if access.site_admin?)].compact
   end
 
