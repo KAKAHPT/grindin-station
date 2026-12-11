@@ -106,16 +106,22 @@ module EuroHelper
   # Eurostaff's sections for this viewer (side menu and the phones' drawer): each { label:, path:, active:, icon: },
   # rule: true = a line above it.
   def eurostaff_sections(access)
-    sections = [eurostaff_section("overview", eurostaff_root_path, "house")]
-    sections << eurostaff_section("events", eurostaff_events_path, "calendar-blank", count: waiting.count(:events))
-    sections << eurostaff_section("tickets", eurostaff_tickets_path, "cards")
+    sections = eurostaff_work_sections
     sections << eurostaff_section("page", eurostaff_page_path, "pencil") if access.can?(:edit_page)
     sections << eurostaff_section("team", eurostaff_team_path, "users-three") if access.final? || access.country_to?
-    if access.site_admin?
-      sections << { label: t("topbar.admin_euro"), path: admin_euro_root_path, active: false, icon: "shield-check",
-                    rule: true }
-    end
+    sections << eurostaff_admin_section if access.site_admin?
     sections
+  end
+
+  # The sections every member of the staff has; Events carries how many requests wait for this person.
+  def eurostaff_work_sections
+    [eurostaff_section("overview", eurostaff_root_path, "house"),
+     eurostaff_section("events", eurostaff_events_path, "calendar-blank", count: waiting.count(:events)),
+     eurostaff_section("tickets", eurostaff_tickets_path, "cards")]
+  end
+
+  def eurostaff_admin_section
+    { label: t("topbar.admin_euro"), path: admin_euro_root_path, active: false, icon: "shield-check", rule: true }
   end
 
   def eurostaff_section(name, path, icon, count: 0)

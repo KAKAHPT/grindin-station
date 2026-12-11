@@ -26,8 +26,8 @@ module Euro
         Submit.call(by: by(user), event: tournament || euro_tournament(role), tickets: tickets, note: note)
       end
 
-      def refused(reason, number = nil)
-        error = assert_raises(Refused) { yield }
+      def refused(reason, number = nil, &block)
+        error = assert_raises(Refused, &block)
         assert_equal reason, error.reason
         assert_equal number, error.number if number
       end
@@ -70,7 +70,8 @@ module Euro
         Accept.call(by: by(:player_one), euro_event: entry, tickets: 2, note: "Two for now.")
 
         assert_equal %w[euro_event_submitted euro_event_accepted],
-                     AuditEvent.where(action: %w[euro_event_submitted euro_event_accepted]).order(:created_at).pluck(:action)
+                     AuditEvent.where(action: %w[euro_event_submitted
+                                                 euro_event_accepted]).order(:created_at).pluck(:action)
         assert_equal 2, entry.reload.tickets
       end
 

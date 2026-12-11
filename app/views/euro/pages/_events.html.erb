@@ -1,0 +1,14 @@
+<%# Circuit events as rows: flag, name (to the tournament's page), date, city, organizer and its tickets. Local: entries. %>
+<ul class="eu-evs">
+  <% entries.each do |entry| %>
+    <% event = entry.event %>
+    <li data-euro-event="<%= entry.id %>">
+      <span class="eu-flag" title="<%= country_name(entry.country) %>"><%= country_flag(entry.country) %></span>
+      <div>
+        <%= link_to event.name, play_event_path(event.slug, locale: params[:locale]) %>
+        <small><%= [(event.date_tba ? t("play.events.date_tba") : euro_day(event.start_time.to_date)), event.try(:city).presence, entry.role.user.name].compact.join(" · ") %></small>
+      </div>
+      <b><%= t("euro.events.tickets", count: entry.tickets) %></b>
+    </li>
+  <% end %>
+</ul>

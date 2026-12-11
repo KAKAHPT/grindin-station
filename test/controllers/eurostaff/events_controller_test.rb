@@ -114,7 +114,7 @@ module Eurostaff
       get eurostaff_events_path
 
       assert_select "[data-euro-mine] [data-euro-entry='#{entry.id}']" do
-        assert_select "[data-euro-thread] p", text: /#{REASON}/
+        assert_select "[data-euro-thread] p", text: /#{REASON}/o
         assert_select "form[data-step='resubmit']"
         assert_select "form[data-step='withdraw']"
       end
@@ -122,6 +122,31 @@ module Eurostaff
       assert_equal ["with_final", 2], [entry.reload.state, entry.tickets]
       step(entry, "withdraw")
       assert_equal "withdrawn", entry.reload.state
+    end
+  end
+
+  class EventsSwitchAndOverviewTest < ActionDispatch::IntegrationTest
+    include EuroCircuit
+
+    REASON = "The date clashes with another event."
+
+    setup do
+      @final = euro_final_to(users(:player_one))
+      @spain = euro_country_to(users(:player_two), country: "ES")
+      @catalunya = euro_regional_to(users(:player_three), parent: @spain)
+      @portugal = euro_country_to(users(:player_four), country: "PT")
+      euro_seats(100)
+      euro_pool("ES", 30)
+      @catalunya.update!(tickets: 10)
+    end
+
+    def submitted(role, user)
+      Euro::Events::Submit.call(by: euro_access(users(user)), event: euro_tournament(role), tickets: 4,
+                                note: "Our yearly open.")
+    end
+
+    def step(entry, name, **answers)
+      patch eurostaff_event_step_path(entry, step: name), params: { entry: answers }
     end
 
     test "with the TOs' switch off the form is gone and the Final TO adds events for them" do

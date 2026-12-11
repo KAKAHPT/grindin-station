@@ -18,7 +18,9 @@ module Euro
 
     # What a country's pool already owes: its regional TOs' shares and the country TO's own accepted events.
     def committed(country)
-      shares.fetch(country, 0) + held.sum { |entry| entry.role.country_to? && entry.country == country ? entry.tickets_held : 0 }
+      shares.fetch(country, 0) + held.sum do |entry|
+        entry.role.country_to? && entry.country == country ? entry.tickets_held : 0
+      end
     end
 
     def pool_free(country) = pool(country) - committed(country)

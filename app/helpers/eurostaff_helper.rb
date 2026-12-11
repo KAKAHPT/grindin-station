@@ -25,7 +25,10 @@ module EurostaffHelper
 
   # A tournament in a request: its name (linked to its public page) and its date.
   def euro_tournament_line(event)
-    safe_join([link_to(event.name, event_page_path(event, params[:locale])), tag.span(euro_day(event.start_time.to_date), class: "es-dim")], " ")
+    safe_join(
+      [link_to(event.name, event_page_path(event, params[:locale])),
+       tag.span(euro_day(event.start_time.to_date), class: "es-dim")], " "
+    )
   end
 
   def euro_flag(code) = tag.span(country_flag(code), class: "eu-flag", title: country_name(code))

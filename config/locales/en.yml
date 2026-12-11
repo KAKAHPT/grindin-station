@@ -590,6 +590,8 @@ en:
               both_needed: "is needed with the longitude (both numbers or neither)"
             seats:
               below_pools: "cannot be fewer than the %{count} tickets already given to the countries"
+            discord_url:
+              invalid: "must be a Discord invite link (https://discord.gg/…)"
           too_long: "is too long (%{count} characters at most)"
         euro/role:
           attributes:
@@ -3333,12 +3335,14 @@ en:
     tabs:
       overview: "Overview"
       about: "About the event"
+      organizers: "Organizers"
     hero:
       season: "Season %{season}"
       lead: "One season of qualifier events across Europe. Win a ticket at a circuit event and play the Final."
       final: "The Final"
       where: "Where"
       seats: "Seats"
+      discord: "Join the Euro's Discord"
     figures:
       seats: "Seats at the Final"
       qualified: "Players qualified"
@@ -3357,6 +3361,7 @@ en:
     soon:
       overview: "The qualifier events and the qualified players will show here as the season goes on."
       about: "More about the Final is coming soon."
+      organizers: "The organizers show here once their first event is in the circuit."
     removed_person: "Removed account"
     states:
       with_country: "With the country TO"
@@ -3389,6 +3394,17 @@ en:
       below_committed: "This country already uses %{count} tickets (regional TOs and accepted events): it cannot have fewer."
       over_pool: "That passes the country's tickets: this organizer can have %{count} at most."
       below_used: "This organizer's accepted events already hold %{count} tickets: they cannot have fewer."
+    events:
+      next: "Next events"
+      tickets:
+        one: "1 ticket"
+        other: "%{count} tickets"
+    organizers:
+      played: "Events played"
+      to_come: "To come"
+      tickets: "Tickets"
+      next: "Next:"
+      profile: "View profile"
   eurostaff:
     title: "Eurostaff"
     nav:
@@ -3463,6 +3479,7 @@ en:
       remove_photo: "Remove"
       pictures_hint: "The photos show faintly behind the public page. A new logo or banner replaces the one before."
       save: "Save the public page"
+      discord: "The championship's Discord (invite link)"
     since:
       one: "since %{date} · 1 day"
       other: "since %{date} · %{count} days"

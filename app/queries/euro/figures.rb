@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
 module Euro
-  # The public page's figures. In this phase only the seats are real: events and tickets arrive with their phases
-  # and fill the others without changing these names.
+  # The public page's figures: the Final's seats, the players qualified, the tickets still to win and the events.
   class Figures
-    def initialize(championship)
+    def initialize(championship, circuit = Circuit.new)
       @championship = championship
+      @circuit = circuit
     end
 
     delegate :seats, to: :@championship
     def qualified = 0
     def to_win = seats - qualified
-    def events_count = 0
-    def events_to_come = 0
+    def events_count = @circuit.events.size
+    def events_to_come = @circuit.to_come.size
   end
 end

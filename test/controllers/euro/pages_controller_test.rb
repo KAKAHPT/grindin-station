@@ -58,7 +58,7 @@ module Euro
       get euro_path(tab: "metagame")
 
       assert_response :success
-      assert_select "[data-euro-tabs] a", count: 2
+      assert_select "[data-euro-tabs] a", count: 3
       assert_select "[data-euro-tabs] a[aria-current='page']", text: "Overview"
     end
 

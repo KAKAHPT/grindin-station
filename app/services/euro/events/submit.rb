@@ -58,7 +58,7 @@ module Euro
       def record(entry, note)
         Message.write!(subject: entry, by: @by, kind: @for ? "added" : "submitted", body: note)
         Audit.record("euro_event_#{@for ? 'added' : 'submitted'}", actor: @by.user, subject: entry, event: @event,
-                                                                    state: entry.state, tickets: entry.tickets)
+                                                                   state: entry.state, tickets: entry.tickets)
         people = @for ? [@role.user_id] : Chain.holders(entry)
         Notify.create_for(people, kind: @for ? "euro_event_accepted" : "euro_event_waiting", subject: entry)
       end

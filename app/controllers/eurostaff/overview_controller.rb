@@ -7,7 +7,11 @@ module Eurostaff
       @role_counts = Euro::Role.active.group(:role).count
       @regionals = access.country_to? ? access.role.regionals.active.count : 0
       @ledger = Euro::Ledger.new
-      @events = access.role ? Euro::Event.in_circuit.accepted.where(role: access.role).count : 0
+      @events = own_events
     end
+
+    private
+
+    def own_events = access.role ? Euro::Event.in_circuit.accepted.where(role: access.role).count : 0
   end
 end

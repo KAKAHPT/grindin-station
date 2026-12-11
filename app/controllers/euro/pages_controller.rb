@@ -6,13 +6,14 @@ module Euro
     allow_unauthenticated_access
     layout "public"
 
-    TABS = %w[overview about].freeze
+    TABS = %w[overview about organizers].freeze
 
     def show
       @tab = TABS.include?(params[:tab]) ? params[:tab] : TABS.first
       @championship = Championship.current
-      @figures = Figures.new(@championship)
       @photos = @championship.photos_attachments.includes(:blob).to_a
+      @circuit = Circuit.new
+      @figures = Figures.new(@championship, @circuit)
     end
   end
 end

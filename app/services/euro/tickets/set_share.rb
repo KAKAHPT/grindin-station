@@ -17,18 +17,21 @@ module Euro
       end
 
       def self.write(by, role, tickets)
-        ledger = Ledger.new
         was = role.tickets
-        most = ledger.pool_free(role.country) + was
-        raise Refused.new(:over_pool, most) if tickets > most
-        raise Refused.new(:below_used, ledger.used(role)) if tickets < ledger.used(role)
-
+        fit!(role, tickets)
         role.update!(tickets: tickets)
         Audit.record("euro_share_set", actor: by.user, subject: role, country: role.country, from: was, to: tickets)
         Notify.create_for([role.user_id], kind: "euro_share_set", subject: role) unless tickets == was
         role
       end
-      private_class_method :allowed?, :write
+
+      def self.fit!(role, tickets)
+        ledger = Ledger.new
+        most = ledger.pool_free(role.country) + role.tickets
+        raise Refused.new(:over_pool, most) if tickets > most
+        raise Refused.new(:below_used, ledger.used(role)) if tickets < ledger.used(role)
+      end
+      private_class_method :allowed?, :write, :fit!
     end
   end
 end

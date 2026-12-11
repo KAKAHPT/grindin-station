@@ -25,12 +25,20 @@ module Euro
     def self.write!(subject:, by:, kind:, body:)
       role = by.role
       create!(subject: subject, author: by.user, kind: kind, body: body, role_kind: role&.role || "site_admin",
-              role_place: (role.regional_to? ? role.region.presence || role.country : role.country if role))
+              role_place: (if role
+                             role.regional_to? ? role.region.presence || role.country : role.country
+                           end))
     end
 
     # "Country TO · Spain", in the reader's language.
     def role_label
-      place = role_place.to_s.match?(/\A[A-Z]{2}\z/) ? I18n.t("profiles.countries.#{role_place}", default: role_place) : role_place
+      place =
+        if role_place.to_s.match?(/\A[A-Z]{2}\z/)
+          I18n.t("profiles.countries.#{role_place}",
+                 default: role_place)
+        else
+          role_place
+        end
       [I18n.t("euro.roles.#{role_kind}", default: role_kind.humanize), place.presence].compact.join(" · ")
     end
   end

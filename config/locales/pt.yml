@@ -590,6 +590,8 @@ pt:
               both_needed: "é precisa com a longitude (os dois números ou nenhum)"
             seats:
               below_pools: "não pode ser menos do que os %{count} bilhetes já dados aos países"
+            discord_url:
+              invalid: "tem de ser um link de convite do Discord (https://discord.gg/…)"
           too_long: "é demasiado longo (no máximo %{count} caracteres)"
         euro/role:
           attributes:
@@ -3333,12 +3335,14 @@ pt:
     tabs:
       overview: "Resumo"
       about: "Sobre o evento"
+      organizers: "Organizadores"
     hero:
       season: "Época %{season}"
       lead: "Uma época de eventos de qualificação pela Europa. Ganha um ticket num evento do circuito e joga a Final."
       final: "A Final"
       where: "Onde"
       seats: "Lugares"
+      discord: "Entra no Discord do Euro"
     figures:
       seats: "Lugares na Final"
       qualified: "Jogadores qualificados"
@@ -3357,6 +3361,7 @@ pt:
     soon:
       overview: "Os eventos de qualificação e os jogadores qualificados aparecem aqui ao longo da época."
       about: "Mais sobre a Final em breve."
+      organizers: "Os organizadores aparecem aqui quando o primeiro evento deles entrar no circuito."
     removed_person: "Conta removida"
     states:
       with_country: "Com o TO do país"
@@ -3389,6 +3394,17 @@ pt:
       below_committed: "Este país já usa %{count} bilhetes (TOs regionais e eventos aceites): não pode ter menos."
       over_pool: "Isso passa os bilhetes do país: este organizador pode ter no máximo %{count}."
       below_used: "Os eventos aceites deste organizador já têm %{count} bilhetes: não pode ter menos."
+    events:
+      next: "Próximos eventos"
+      tickets:
+        one: "1 bilhete"
+        other: "%{count} bilhetes"
+    organizers:
+      played: "Eventos jogados"
+      to_come: "Por jogar"
+      tickets: "Bilhetes"
+      next: "A seguir:"
+      profile: "Ver perfil"
   eurostaff:
     title: "Eurostaff"
     nav:
@@ -3463,6 +3479,7 @@ pt:
       remove_photo: "Retirar"
       pictures_hint: "As fotos aparecem ténues atrás da página pública. Um logo ou banner novo substitui o anterior."
       save: "Guardar a página pública"
+      discord: "Discord do campeonato (link de convite)"
     since:
       one: "desde %{date} · 1 dia"
       other: "desde %{date} · %{count} dias"

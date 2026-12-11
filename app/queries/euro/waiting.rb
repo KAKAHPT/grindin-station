@@ -8,8 +8,10 @@ module Euro
 
     def self.everything
       Event.in_circuit.pending.includes(:event, role: [:user, { parent: :user }]).order(:state_since)
-        .map { |entry| Item.new(kind: :"event_#{entry.state}", subject: entry, since: entry.state_since,
-                                holder: entry.holder, mine: false, section: :events) }
+        .map do |entry|
+        Item.new(kind: :"event_#{entry.state}", subject: entry, since: entry.state_since,
+                 holder: entry.holder, mine: false, section: :events)
+      end
     end
 
     def initialize(access)

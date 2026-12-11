@@ -22,7 +22,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked],
     "saved" => %w[saved_few_seats saved_date_announced],
     "euro" => %w[euro_role_given euro_role_removed euro_event_waiting euro_event_accepted euro_event_sent_back
-                euro_event_declined euro_pool_set euro_share_set]
+                 euro_event_declined euro_pool_set euro_share_set]
   }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
 
   # One stroked path per group (24×24); "other" for a kind without a group.
@@ -122,7 +122,12 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     return if kind == "euro_role_removed" || !Features.on?(:euro)
     return eurostaff_events_path(locale: locale) if kind.start_with?("euro_event_")
 
-    %w[euro_pool_set euro_share_set].include?(kind) ? eurostaff_tickets_path(locale: locale) : eurostaff_root_path(locale: locale)
+    if %w[euro_pool_set
+          euro_share_set].include?(kind)
+      eurostaff_tickets_path(locale: locale)
+    else
+      eurostaff_root_path(locale: locale)
+    end
   end
 
   # Judge badge notices → the account's Judge card; a revoked judge on an organizer's staff → that event's Staff tab.

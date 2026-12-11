@@ -18,6 +18,9 @@
     <% if championship.season.present? %><span class="eu-season"><%= t("euro.hero.season", season: championship.season) %></span><% end %>
     <h1><%= championship.name %></h1>
     <p><%= t("euro.hero.lead") %></p>
+    <% if championship.discord_url.present? %>
+      <%= link_to championship.discord_url, class: "eu-discord", target: "_blank", rel: "noopener noreferrer", data: { euro_discord: true } do %><%= icon("discord", class: "w-[18px] h-[18px]") %><%= t("euro.hero.discord") %><% end %>
+    <% end %>
     <% if dates || where || championship.seats.positive? %>
       <div class="eu-finalrow">
         <% if dates %><div><small><%= t("euro.hero.final") %></small><b><%= dates %></b></div><% end %>

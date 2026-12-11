@@ -15,8 +15,8 @@ module Euro
         euro_seats(100)
       end
 
-      def refused(reason, number = nil)
-        error = assert_raises(Refused) { yield }
+      def refused(reason, number = nil, &block)
+        error = assert_raises(Refused, &block)
         assert_equal reason, error.reason
         assert_equal number, error.number if number
       end
@@ -25,7 +25,8 @@ module Euro
         SetPool.call(by: euro_access(users(:player_one)), country: "ES", tickets: 60)
 
         assert_equal 60, Ledger.new.pool("ES")
-        assert_equal({ "country" => "ES", "from" => 0, "to" => 60 }, AuditEvent.where(action: "euro_pool_set").last.data)
+        assert_equal({ "country" => "ES", "from" => 0, "to" => 60 },
+                     AuditEvent.where(action: "euro_pool_set").last.data)
         refused(:over_seats, 40) { SetPool.call(by: euro_access(users(:player_one)), country: "PT", tickets: 41) }
         assert_equal 0, Ledger.new.pool("PT")
       end

@@ -1,0 +1,26 @@
+<%# Organizers: every TO with at least one event in the circuit. %>
+<% rows = circuit.organizers %>
+<% if rows.empty? %>
+  <p class="eu-soon" data-euro-soon><%= t("euro.soon.organizers") %></p>
+<% else %>
+  <div class="eu-orgs">
+    <% rows.each do |row| %>
+      <% organizer = row.role.event_organizer %>
+      <article class="eu-card eu-org" data-euro-organizer="<%= row.role.id %>">
+        <h3><span class="eu-flag"><%= country_flag(row.role.country) %></span> <%= row.role.user.name %></h3>
+        <p><%= row.role.label %></p>
+        <dl>
+          <div><dt><%= t("euro.organizers.played") %></dt><dd data-played><%= row.played %></dd></div>
+          <div><dt><%= t("euro.organizers.to_come") %></dt><dd data-to-come><%= row.to_come %></dd></div>
+          <div><dt><%= t("euro.organizers.tickets") %></dt><dd data-tickets><%= row.tickets %></dd></div>
+        </dl>
+        <% if row.next_event %>
+          <p class="eu-org-next"><%= t("euro.organizers.next") %> <%= link_to row.next_event.name, play_event_path(row.next_event.slug, locale: params[:locale]) %></p>
+        <% end %>
+        <% if Features.on?(:organizers) && row.role.user.handle.present? && !organizer&.suspended? %>
+          <%= link_to t("euro.organizers.profile"), organizer_profile_path(row.role.user.handle, locale: params[:locale]), class: "eu-btn eu-btn-d" %>
+        <% end %>
+      </article>
+    <% end %>
+  </div>
+<% end %>

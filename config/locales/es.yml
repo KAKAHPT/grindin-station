@@ -590,6 +590,8 @@ es:
               both_needed: "hace falta con la longitud (los dos números o ninguno)"
             seats:
               below_pools: "no puede ser menos que las %{count} entradas ya dadas a los países"
+            discord_url:
+              invalid: "debe ser un enlace de invitación de Discord (https://discord.gg/…)"
           too_long: "es demasiado largo (como máximo %{count} caracteres)"
         euro/role:
           attributes:
@@ -3333,12 +3335,14 @@ es:
     tabs:
       overview: "Resumen"
       about: "Sobre el evento"
+      organizers: "Organizadores"
     hero:
       season: "Temporada %{season}"
       lead: "Una temporada de eventos clasificatorios por Europa. Gana un ticket en un evento del circuito y juega la Final."
       final: "La Final"
       where: "Dónde"
       seats: "Plazas"
+      discord: "Únete al Discord del Euro"
     figures:
       seats: "Plazas en la Final"
       qualified: "Jugadores clasificados"
@@ -3357,6 +3361,7 @@ es:
     soon:
       overview: "Los eventos clasificatorios y los jugadores clasificados aparecerán aquí a lo largo de la temporada."
       about: "Más sobre la Final próximamente."
+      organizers: "Los organizadores aparecen aquí cuando su primer evento entre en el circuito."
     removed_person: "Cuenta eliminada"
     states:
       with_country: "Con el TO del país"
@@ -3389,6 +3394,17 @@ es:
       below_committed: "Este país ya usa %{count} entradas (TOs regionales y eventos aceptados): no puede tener menos."
       over_pool: "Eso supera las entradas del país: este organizador puede tener %{count} como máximo."
       below_used: "Los eventos aceptados de este organizador ya tienen %{count} entradas: no puede tener menos."
+    events:
+      next: "Próximos eventos"
+      tickets:
+        one: "1 entrada"
+        other: "%{count} entradas"
+    organizers:
+      played: "Eventos jugados"
+      to_come: "Por jugar"
+      tickets: "Entradas"
+      next: "Siguiente:"
+      profile: "Ver perfil"
   eurostaff:
     title: "Eurostaff"
     nav:
@@ -3463,6 +3479,7 @@ es:
       remove_photo: "Quitar"
       pictures_hint: "Las fotos se ven tenues detrás de la página pública. Un logo o banner nuevo sustituye al anterior."
       save: "Guardar la página pública"
+      discord: "Discord del campeonato (enlace de invitación)"
     since:
       one: "desde el %{date} · 1 día"
       other: "desde el %{date} · %{count} días"

@@ -56,13 +56,18 @@ module Euro
 
         by.role.present? && by.role.id == entry.role.parent_id
       end
+
       def submitter? = by.role.present? && by.role.id == entry.role_id
 
       def record
         Message.write!(subject: entry, by: by, kind: kind, body: @note)
+        audit
+        Notify.create_for(recipients, kind: self.class::NOTICE, subject: entry) if self.class::NOTICE
+      end
+
+      def audit
         Audit.record("euro_event_#{kind}", actor: by.user, subject: entry, event: entry.event, state: entry.state,
                                            tickets: entry.tickets)
-        Notify.create_for(recipients, kind: self.class::NOTICE, subject: entry) if self.class::NOTICE
       end
 
       # Who hears about it: whoever holds the request now, or the TO who submitted it.

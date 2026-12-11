@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_111000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -194,6 +194,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_110000) do
     t.jsonb "schedule", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "discord_url"
   end
 
   create_table "euro_country_pools", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

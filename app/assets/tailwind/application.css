@@ -10412,3 +10412,24 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .es-step { display: grid; grid-template-columns: minmax(0, 1fr); }
   .field-input.es-num { width: 100%; }
 }
+
+/* Euro public page, phase 2: the Discord button, circuit events and organizers. */
+.eu-discord { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; height: 36px; padding: 0 16px; border-radius: 9px; background: #f0f2f5; font: 700 13px Sora, sans-serif; color: #1b1e22; box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.6); }
+.eu-discord:hover { background: #fff; }
+.eu-stack { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.eu-evs { display: grid; gap: 6px; margin: 0; padding: 0 10px 12px; list-style: none; }
+.eu-evs li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 12px; border-radius: 10px; background: linear-gradient(180deg, rgb(98 106 116 / 0.36), rgb(62 68 76 / 0.36)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16); }
+.eu-evs a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px Sora, sans-serif; color: #fff; }
+.eu-evs a:hover { text-decoration: underline; }
+.eu-evs small { display: block; font-size: 12.5px; color: #e3e6ea; }
+.eu-evs b { font: 700 12.5px Sora, sans-serif; color: #fff; white-space: nowrap; }
+.eu-orgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.eu-org { padding: 16px; }
+.eu-org h3 { margin: 0; font: 700 16px Sora, sans-serif; color: #fff; }
+.eu-org p { margin: 2px 0 0; font-size: 13px; color: #e3e6ea; }
+.eu-org dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.eu-org dl div { padding: 8px; border-radius: 10px; background: rgb(20 22 25 / 0.4); text-align: center; }
+.eu-org dt { font: 700 9.5px Sora, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #dfe3e8; }
+.eu-org dd { margin: 2px 0 0; font: 800 22px Sora, sans-serif; color: #fff; }
+.eu-org-next a { font-weight: 700; color: #fff; text-decoration: underline; }
+.eu-org .eu-btn { margin-top: 10px; }

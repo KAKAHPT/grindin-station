@@ -4,7 +4,8 @@ module Eurostaff
   # /eurostaff/page: what the championship's public page shows (the Final, its texts, schedule and pictures). For
   # whoever may edit the page; the seats only for whoever may change them.
   class PageController < BaseController
-    TEXTS = %i[name season city country venue address latitude longitude starts_on ends_on how_to_qualify about].freeze
+    TEXTS = %i[name season city country venue address latitude longitude starts_on ends_on how_to_qualify about
+               discord_url].freeze
 
     before_action :require_editor
     helper_method :saved_photos
@@ -51,7 +52,7 @@ module Eurostaff
     def upload?(value) = value.is_a?(ActionDispatch::Http::UploadedFile)
 
     # A text sent empty is cleared.
-    def texts(answers) = answers.slice(*TEXTS).to_h.transform_values(&:presence)
+    def texts(answers) = answers.slice(*TEXTS).to_h.transform_values { |text| text.to_s.strip.presence }
 
     # New photos join the ones kept; the ticked ones leave when the page is saved.
     def assign_photos(added, removed)

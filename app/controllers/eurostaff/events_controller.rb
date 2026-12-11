@@ -11,31 +11,36 @@ module Eurostaff
 
     def index
       entries = visible.includes(:event, role: [:user, { parent: :user }], messages: :author)
-      @to_answer = entries.where(id: waiting.items.select(&:mine).map { |item| item.subject.id }).order(:state_since)
+      @to_answer = to_answer(entries)
       @mine = own(entries)
       @circuit = entries.in_circuit.accepted.sort_by { |entry| entry.event.start_time }
       @ledger = Euro::Ledger.new
     end
 
     def create
-      answers = params.expect(entry: %i[event_id tickets note for_to])
-      tournament = ::Tournament.find_by(id: answers[:event_id]) or raise Euro::Refused, :not_your_tournament
-      Euro::Events::Submit.call(by: access, event: tournament, tickets: answers[:tickets], note: answers[:note],
-                                on_behalf_of: (to_of(tournament) if answers[:for_to].present?))
+      sent = params.expect(entry: %i[event_id tickets note for_to])
+      tournament = ::Tournament.find_by(id: sent[:event_id]) or raise Euro::Refused, :not_your_tournament
+      Euro::Events::Submit.call(by: access, event: tournament, tickets: sent[:tickets], note: sent[:note],
+                                on_behalf_of: (to_of(tournament) if sent[:for_to].present?))
       redirect_to eurostaff_events_path, notice: t("eurostaff.events.done.submitted", event: tournament.name)
     end
 
     def update
       step = STEPS[params[:step]] or return not_found
       entry = visible.find(params.expect(:id))
-      answers = params.fetch(:entry, {}).permit(:tickets, :note)
-      step.call(by: access, euro_event: entry, note: answers[:note], tickets: answers[:tickets])
+      step.call(by: access, euro_event: entry, **answers)
       redirect_to eurostaff_events_path, notice: t("eurostaff.events.done.#{step::KIND}", event: entry.event.name)
     end
 
     private
 
     def refused_path = eurostaff_events_path
+
+    def answers = params.fetch(:entry, {}).permit(:tickets, :note).to_h.symbolize_keys.slice(:tickets, :note)
+
+    def to_answer(entries)
+      entries.where(id: waiting.items.select(&:mine).map { |item| item.subject.id }).order(:state_since)
+    end
 
     def visible
       return Euro::Event.all if access.final?

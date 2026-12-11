@@ -1,5 +1,15 @@
-<%# Overview in this phase: the Final at a glance. Events, winners and news arrive with their phases. %>
+<%# Overview: the next circuit events beside the Final at a glance. Winners and news arrive with their phases. %>
+<% coming = circuit.to_come.first(6) %>
 <div class="eu-cols">
+  <div class="eu-stack">
+    <% if coming.any? %>
+      <section class="eu-card" data-euro-next>
+        <div class="eu-h"><h2><%= t("euro.events.next") %></h2><span class="eu-count"><%= circuit.to_come.size %></span></div>
+        <%= render "euro/pages/events", entries: coming %>
+      </section>
+    <% else %>
+      <p class="eu-soon" data-euro-soon><%= t("euro.soon.overview") %></p>
+    <% end %>
+  </div>
   <%= render "euro/pages/final", championship: championship %>
-  <p class="eu-soon" data-euro-soon><%= t("euro.soon.overview") %></p>
 </div>

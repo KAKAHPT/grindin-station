@@ -11,6 +11,7 @@
     <div class="es-fields">
       <label class="es-2"><%= t("eurostaff.page.name") %><%= f.text_field :name, required: true, maxlength: 80, class: "field-input" %></label>
       <label><%= t("eurostaff.page.season") %><%= f.text_field :season, maxlength: 20, placeholder: "2027/28", class: "field-input" %></label>
+      <label class="es-2"><%= t("eurostaff.page.discord") %><%= f.url_field :discord_url, maxlength: 80, placeholder: "https://discord.gg/…", class: "field-input" %></label>
       <% if access.can?(:change_seats) %>
         <label><%= t("eurostaff.page.seats") %><%= f.number_field :seats, min: 0, step: 1, class: "field-input" %></label>
       <% end %>

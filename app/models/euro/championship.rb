@@ -5,6 +5,8 @@ module Euro
   class Championship < ApplicationRecord
     MAX_PHOTOS = 9
     # The longest each typed text may be (the form's fields say the same).
+    # Only an invite to a Discord server is ever linked from the public page.
+    DISCORD = %r{\Ahttps://(discord\.gg|discord\.com/invite)/[A-Za-z0-9-]{2,40}\z}
     LIMITS = { name: 80, season: 20, city: 60, venue: 80, address: 200, about: 5000, how_to_qualify: 5000 }.freeze
     SCHEDULE_LIMIT = 20_000
 
@@ -28,6 +30,7 @@ module Euro
     validates :latitude, numericality: { in: -90..90 }, allow_nil: true
     validates :longitude, numericality: { in: -180..180 }, allow_nil: true
     LIMITS.each { |field, limit| validates field, length: { maximum: limit } }
+    validates :discord_url, format: { with: DISCORD }, allow_blank: true
     validate :ends_after_start
     validate :seats_cover_the_pools, if: :seats_changed?
     validate :coordinates_together
