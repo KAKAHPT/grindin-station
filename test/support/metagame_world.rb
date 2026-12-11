@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-# 8-player tournaments with commanders, given in the order of the final standings (finished unless told otherwise), for the site's Metagame page tests.
+# 8-player tournaments with commanders, given in the order of the final standings (finished unless told
+# otherwise), for the site's Metagame page tests.
 module MetagameWorld
   # The fixtures' own finished tournaments are set aside so only the ones built here count.
   def clear_finished_tournaments
