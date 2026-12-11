@@ -10195,11 +10195,13 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .evhead:has(> .save-at-head) .evhead-actions { padding-right: 94px; }
 }
 
-/* My events, Saved rows on a phone (owner, 2026-12-11): the buttons' column cut the event's name. The bookmark
-   sits in the row's top corner and View event under the text, across the row. */
+/* My events, Saved rows on a phone (owner, 2026-12-11): the buttons' column cut the event's name. The text has the
+   row's width; under it, at the right, a small View event with the bookmark beside it. */
 @media (max-width: 639.98px) {
-  .me-rw-u:has(.save-at-row) { position: relative; grid-template-columns: 64px minmax(0, 1fr); }
-  .me-rw-u:has(.save-at-row) .me-name { padding-right: 40px; }
-  .me-rw-u:has(.save-at-row) .me-acts { grid-column: 1 / -1; }
-  .me-rw-u:has(.save-at-row) .me-acts > .save-at-row { position: absolute; top: 10px; right: 12px; width: auto; }
+  .me-rw-u:has(.save-at-row) { grid-template-columns: 64px minmax(0, 1fr); }
+  .me-rw-u:has(.save-at-row) .me-acts {
+    grid-column: 1 / -1; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 10px;
+  }
+  .me-rw-u:has(.save-at-row) .me-acts > * { flex: 0 0 auto; width: auto; }
+  .me-rw-u:has(.save-at-row) .me-acts > a { padding-inline: 14px; }
 }
