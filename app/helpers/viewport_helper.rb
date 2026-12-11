@@ -11,4 +11,12 @@ module ViewportHelper
     content += ",maximum-scale=1" if request.user_agent.to_s.match?(IPHONE)
     tag.meta(name: "viewport", content: content)
   end
+
+  # The icon a phone puts on its home screen. The file is served with a one-year cache, so its address carries a
+  # version taken from the picture: a new picture is a new address (owner, 2026-12-11: an iPhone kept the old logo).
+  def home_screen_icon_link
+    tag.link(rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=#{HOME_SCREEN_ICON_VERSION}")
+  end
+
+  HOME_SCREEN_ICON_VERSION = Digest::SHA256.file(Rails.public_path.join("apple-touch-icon.png")).hexdigest.first(8)
 end

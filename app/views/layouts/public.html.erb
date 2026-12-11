@@ -6,6 +6,7 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <link rel="icon" type="image/svg+xml" href="<%= asset_path("mark.svg") %>">
+    <%= home_screen_icon_link %>
     <%= seo_links %>
     <%= yield :head %>
     <%= render "layouts/phone_head", description: t("app.description"), title: safe_join([content_for(:title), t("app.name")].compact_blank, " · ") %>
