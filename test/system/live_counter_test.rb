@@ -132,6 +132,37 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     other.close
   end
 
+  # Owner, 2026-12-11: the phone's screen must not lock while the counter is open (Screen Wake Lock), asked again
+  # when the page comes back into view (the browser drops the lock when it is hidden) and let go when it closes.
+  test "the open counter keeps the phone's screen on and lets it go when closed" do
+    tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    round = tournament.rounds.create!(type: SwissRound, number: 1)
+    round.update!(published: true, started_at: 10.minutes.ago)
+    user = round.pods.order(:number).first.seatings.order(:order).first.event_participant.player.user
+    user.update!(password: "password123")
+
+    use_phone_viewport
+    sign_in_as(user)
+    visit play_me_path(tournament.slug)
+    page.execute_script(FAKE_WAKE_LOCK)
+    find("[data-open-clock]").click
+    assert_selector "dialog.lcx[open]"
+    assert_equal ["request:screen"], wake_log
+
+    # The browser drops the lock when the page is hidden; on its return the counter asks again.
+    page.execute_script(<<~JS)
+      window.wakeLog = [];
+      window.wakeLockNow.released = true;
+      document.dispatchEvent(new Event("visibilitychange"));
+    JS
+    assert_equal ["request:screen"], wake_log
+
+    within("dialog.lcx[open]") { find("[data-counter-centre]").click }
+    within(".lcx-sheet") { find("[data-counter-close]").click }
+    assert_no_selector "dialog.lcx[open]"
+    assert_includes wake_log, "release"
+  end
+
   # Owner, 2026-12-05: leaving My table with the counter open (the phone's back gesture, a link) must not bring the
   # counter back when the player returns: it opens again only from its button.
   test "leaving My table with the counter open does not bring it back" do
@@ -343,7 +374,31 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     assert_equal %w[top-right bottom-right bottom-left top-left], seat_corners
   end
 
+  # A stand-in for the browser's Screen Wake Lock that writes what the counter asks into window.wakeLog.
+  FAKE_WAKE_LOCK = <<~JS
+    window.wakeLog = [];
+    Object.defineProperty(navigator, "wakeLock", { configurable: true, value: {
+      request: (type) => {
+        window.wakeLog.push("request:" + type);
+        const lock = { released: false, addEventListener() {},
+          release: () => { lock.released = true; window.wakeLog.push("release"); return Promise.resolve(); } };
+        window.wakeLockNow = lock;
+        return Promise.resolve(lock);
+      } } });
+  JS
+
   private
+
+  # What the counter asked of the wake lock, waiting a moment for its promises.
+  def wake_log
+    10.times do
+      log = page.evaluate_script("window.wakeLog")
+      return log if log.present?
+
+      sleep 0.1
+    end
+    []
+  end
 
   # Where each seat's quadrant shows on the screen, seats 1 to 4.
   def seat_corners

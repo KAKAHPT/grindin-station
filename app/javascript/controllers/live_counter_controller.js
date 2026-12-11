@@ -40,6 +40,9 @@ export default class extends Controller {
     // Another tab of this phone changed the lives: show them here too, so neither tab writes back old ones.
     this.synced = (event) => { if (event.key === this.storageKey) this.takeLives(); };
     window.addEventListener("storage", this.synced);
+    // The browser drops the screen lock while the page is hidden: ask again when it comes back (owner, 2026-12-11).
+    this.woke = () => { if (this.dialogTarget.open) this.keepAwake(); };
+    document.addEventListener("visibilitychange", this.woke);
     // Completely still (owner, 2026-12-09): no drag or pinch inside the counter (taps still count), and turned
     // back when the phone turns sideways.
     this.turn = this.turn.bind(this);
@@ -56,6 +59,8 @@ export default class extends Controller {
     document.removeEventListener("turbo:visit", this.forget);
     document.removeEventListener("turbo:before-cache", this.closeForCache);
     window.removeEventListener("storage", this.synced);
+    document.removeEventListener("visibilitychange", this.woke);
+    this.letSleep();
     window.removeEventListener("resize", this.turn);
     window.removeEventListener("orientationchange", this.turn);
     document.documentElement.classList.remove("lcx-open");
@@ -85,6 +90,7 @@ export default class extends Controller {
   // The page Turbo keeps for the back button is saved with the counter closed.
   closeForCache() {
     if (this.dialogTarget.open) this.dialogTarget.close();
+    this.letSleep();
   }
 
   open() {
@@ -99,11 +105,13 @@ export default class extends Controller {
     document.documentElement.classList.remove("lcx-open");
     this.closeSheet();
     if (this.dialogTarget.open) this.dialogTarget.close();
+    this.letSleep();
   }
 
   // Escape closes the dialog natively: remember it.
   closed() {
     document.documentElement.classList.remove("lcx-open");
+    this.letSleep();
     if (this.state.open) { this.state.open = false; this.save(); }
   }
 
@@ -165,6 +173,29 @@ export default class extends Controller {
     document.documentElement.classList.add("lcx-open");
     this.dialogTarget.showModal();
     if (this.dialogTarget.contains(document.activeElement)) document.activeElement.blur();
+    this.keepAwake();
+  }
+
+  // The phone's screen stays on while the counter is open (owner, 2026-12-11: it kept locking). A browser without
+  // the Screen Wake Lock, or one that refuses it (battery saver), lets the screen sleep as before.
+  async keepAwake() {
+    if (!navigator.wakeLock || document.visibilityState !== "visible" || this.asking) return;
+    if (this.wakeLock && !this.wakeLock.released) return;
+    this.asking = true;
+    try {
+      this.wakeLock = await navigator.wakeLock.request("screen");
+      if (!this.dialogTarget.open) this.letSleep();
+    } catch {
+      this.wakeLock = null;
+    } finally {
+      this.asking = false;
+    }
+  }
+
+  letSleep() {
+    const lock = this.wakeLock;
+    this.wakeLock = null;
+    if (lock && !lock.released) lock.release().catch(() => {});
   }
 
   change(event, step) {
