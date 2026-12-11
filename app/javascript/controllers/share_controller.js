@@ -1,17 +1,23 @@
 import { Controller } from "@hotwired/stimulus";
 
-// An event's share button: the phone's own share sheet (copy link, WhatsApp, Instagram, …) with the event's link;
-// where the browser has none, the link is copied and the button says so for a moment.
+// A share button (an event, a table): opens the page's share dialog with a large QR code of the link, Share… and
+// Copy link (owner, 2026-12-11). On a page without the dialog it falls back to the phone's share sheet, or copies
+// the link and says so for a moment.
 export default class extends Controller {
   static values = { url: String, title: String, copied: String };
 
   open(event) {
     event.preventDefault();
     event.stopPropagation();
-    if (navigator.share) {
-      navigator.share({ title: this.titleValue, url: this.urlValue }).catch(() => {});
+    const url = new URL(this.urlValue, window.location.href).href;
+    const dialog = document.querySelector("[data-share-dialog]");
+    const sheet = dialog && this.application.getControllerForElementAndIdentifier(dialog, "share-dialog");
+    if (sheet) {
+      sheet.show(url, this.titleValue);
+    } else if (navigator.share) {
+      navigator.share({ title: this.titleValue, url }).catch(() => {});
     } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(this.urlValue).then(() => this.showCopied()).catch(() => {});
+      navigator.clipboard.writeText(url).then(() => this.showCopied()).catch(() => {});
     }
   }
 

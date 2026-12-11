@@ -9,7 +9,7 @@
 <% done = pod&.finished? %>
 <% drawn = done && results.values.all? { |result| result.is_a?(Draw) } %>
 <% correctable = done && mine && league.state.in?(Leagues::Tables::RequestCorrection::OPEN_STATES) %>
-<%= tag.article data: { league_table: table.state, waiting_table: (table.id if table.waiting?), my_table: (true if mine), controller: ("dialog" if correctable) },
+<%= tag.article id: dom_id(table), data: { league_table: table.state, waiting_table: (table.id if table.waiting?), my_table: (true if mine), controller: ("dialog" if correctable) },
                 class: "card game-card flex flex-col overflow-clip" do %>
   <div class="band flex items-center justify-between gap-2 px-4 py-2.5">
     <h3 class="font-display text-[15px] font-semibold leading-none tracking-tight text-ink">

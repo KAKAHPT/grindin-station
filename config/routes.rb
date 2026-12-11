@@ -94,6 +94,8 @@ Rails.application.routes.draw do
     end
   end
 
+  # The share dialog's QR code of a page of this site (owner, 2026-12-11).
+  get "/share/qr", to: "share_qr#show", as: :share_qr
   get "/t/:slug", to: "play/events#show", as: :play_event
   scope "/t/:slug", module: :play, as: :play do
     get "me", to: "tables#show"

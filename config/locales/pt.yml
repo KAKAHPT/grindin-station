@@ -3374,6 +3374,12 @@ pt:
   share:
     button: "Partilhar"
     copied: "Link copiado"
+    close: "Fechar"
+    scan: "Aponta a câmara de um telemóvel ao código para abrir a página."
+    qr_alt: "Código QR do link"
+    native: "Partilhar…"
+    copy: "Copiar link"
+    table: "Partilhar mesa"
   tournament_hero:
     players: "Jogadores"
     checked_in: "Check-in"

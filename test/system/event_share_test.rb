@@ -2,8 +2,9 @@
 
 require "application_system_test_case"
 
-# A share button on every event ticket (events, my events) and in the event page's header (owner, 2026-12-05): it
-# opens the phone's own share sheet with the event's link; where the browser has none it copies the link.
+# A share button on every event ticket (events, my events) and in the event page's header (owner, 2026-12-05). Since
+# 2026-12-11 (owner) it opens a dialog with a large QR code of the event's link, for a phone's camera, and under it
+# Share… (the phone's own share sheet) and Copy link.
 class EventShareTest < ApplicationSystemTestCase
   setup do
     @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
@@ -12,11 +13,19 @@ class EventShareTest < ApplicationSystemTestCase
     use_phone_viewport
   end
 
-  test "the ticket's share button opens the share sheet with the event's link" do
+  test "the ticket's share button opens the QR code; Share… opens the share sheet with the event's link" do
     visit events_path
     stub_share
     ticket = find("article.lp-evr[data-upcoming-event='#{@tournament.slug}']")
     ticket.find(".lp-evr-cov [data-share-button]").click
+
+    within "dialog[data-share-dialog][open]" do
+      assert_text @tournament.name
+      qr = find("img[data-share-qr]")
+      assert_equal play_event_path(@tournament.slug), Rack::Utils.parse_query(URI(qr[:src]).query)["path"]
+      assert page.evaluate_script("document.querySelector('img[data-share-qr]').naturalWidth").positive?, "drawn"
+      find("[data-share-native]").click
+    end
 
     shared = page.evaluate_script("window.__shared")
     assert_equal @tournament.name, shared["title"]
@@ -25,7 +34,7 @@ class EventShareTest < ApplicationSystemTestCase
     assert_current_path events_path, ignore_query: true
   end
 
-  test "the event page's header has the share button; without a share sheet it copies the link" do
+  test "the event page's header has the share button; Copy link copies the link and the dialog closes" do
     visit play_event_path(@tournament.slug)
     page.execute_script(<<~JS)
       Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
@@ -34,8 +43,30 @@ class EventShareTest < ApplicationSystemTestCase
     JS
     find("[data-event-header] [data-share-button]").click
 
-    assert_selector "[data-event-header] [data-share-button][data-copied]"
+    within "dialog[data-share-dialog][open]" do
+      assert_no_selector "[data-share-native]", visible: :visible
+      find("[data-share-copy]").click
+      assert_selector "[data-share-copy][data-copied]"
+    end
     assert_equal play_event_path(@tournament.slug), URI(page.evaluate_script("window.__copied")).path
+    find("dialog[data-share-dialog][open] [data-share-close]").click
+    assert_no_selector "dialog[data-share-dialog][open]"
+  end
+
+  test "Share table on My table opens the QR of the pairings at that table" do
+    round = @tournament.rounds.create!(type: SwissRound, number: 1)
+    round.update!(published: true, started_at: Time.current)
+    pod = round.pods.order(:number).first
+    user = pod.event_participants.first.player.user
+    user.update!(password: "password123")
+    sign_in_as user
+    visit play_me_path(@tournament.slug)
+    find("[data-table-share] [data-share-button]").click
+
+    within "dialog[data-share-dialog][open]" do
+      path = Rack::Utils.parse_query(URI(find("img[data-share-qr]")[:src]).query)["path"]
+      assert_equal play_pairings_path(@tournament.slug, round: 1, anchor: "pod_#{pod.id}"), path
+    end
   end
 
   # It followed the title, so it moved with the title's length from page to page (owner, 2026-12-06).
