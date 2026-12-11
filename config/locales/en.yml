@@ -17,6 +17,7 @@ en:
     menu: "Menu"
     close_menu: "Close menu"
     my_profile: "My profile"
+    euro: "European Championship"
   admin:
     title: "Admin"
     judges:
@@ -96,6 +97,7 @@ en:
         fairness: "Seat report"
         organizers: "Organizer pages"
         judges: "Judges"
+        euro: "European Championship"
       descriptions:
         feed: "Posts, likes, follows and the /feed page"
         leagues: "Leagues with open tables"
@@ -106,6 +108,7 @@ en:
         fairness: "The public /fairness report"
         organizers: "/organizers and the organizer pages /o/:handle"
         judges: "Judge badge, judge requests and the judge view on profiles"
+        euro: "cEDH European Championship: /euro, Eurostaff and Admin Euro"
     accounts:
       title: "Accounts"
       actions: 'Actions'
@@ -2199,6 +2202,8 @@ en:
     circuits_description: "cEDH circuits: points standings across several events."
     circuit_description: "%{circuit}: circuit standings, events and points rules."
     league_description: "%{league}: tables, standings and results."
+    euro:
+      title: "cEDH European Championship"
   landing:
     home:
       eyebrow: "The grind never stops"
@@ -3146,3 +3151,5 @@ en:
     path:
       games: "Games"
       deck: "Deck"
+  euro:
+    name: "cEDH European Championship"

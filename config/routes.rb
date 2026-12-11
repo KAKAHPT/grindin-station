@@ -135,6 +135,10 @@ Rails.application.routes.draw do
     get "players/:player_id", on: :member, action: :player, as: :player
   end
   get "/rankings", to: "rankings#show", as: :rankings, constraints: Features.constraint(:rankings)
+  # cEDH European Championship (docs/superpowers/specs/2026-12-11-euro-championship-design.md).
+  constraints(Features.constraint(:euro)) do
+    get "/euro", to: "euro/pages#show", as: :euro
+  end
 
   namespace :admin do
     root "dashboard#show"

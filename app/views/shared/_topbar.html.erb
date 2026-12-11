@@ -11,6 +11,7 @@
             ([t("topbar.rankings"), rankings_path(locale: params[:locale]), here.(rankings_path), "ranking"] if Features.on?(:rankings)),
             ([t("topbar.circuits"), circuits_path(locale: params[:locale]), here.(circuits_path), "tree-structure"] if Features.on?(:circuits)),
             ([t("topbar.organizers"), organizers_path(locale: params[:locale]), here.(organizers_path) || request.path.start_with?("/o/"), "users-three"] if Features.on?(:organizers)),
+            ([t("topbar.euro"), euro_path(locale: params[:locale]), here.(euro_path), "trophy"] if Features.on?(:euro)),
             ([t("topbar.feed"), feed_path(locale: params[:locale]), here.(feed_path), "newspaper"] if Features.on?(:feed))].compact %>
 <header class="topbar" data-controller="menu" data-action="keydown.esc@window->menu#close turbo:before-cache@document->menu#close" data-topbar>
   <div class="topbar-in">

@@ -17,6 +17,7 @@ es:
     menu: "Menú"
     close_menu: "Cerrar el menú"
     my_profile: "Mi perfil"
+    euro: "Campeonato Europeo"
   admin:
     title: "Admin"
     judges:
@@ -96,6 +97,7 @@ es:
         fairness: "Informe de asientos"
         organizers: "Páginas de organizadores"
         judges: "Jueces"
+        euro: "Campeonato Europeo"
       descriptions:
         feed: "Publicaciones, me gusta, seguidores y la página /feed"
         leagues: "Ligas con mesas abiertas"
@@ -106,6 +108,7 @@ es:
         fairness: "El informe público /fairness"
         organizers: "/organizers y las páginas de organizador /o/:handle"
         judges: "Insignia de juez, solicitudes de juez y la vista de juez en los perfiles"
+        euro: "Campeonato Europeo de cEDH: /euro, Eurostaff y Admin Euro"
     accounts:
       title: "Cuentas"
       actions: 'Acciones'
@@ -2199,6 +2202,8 @@ es:
     circuits_description: "Circuitos de cEDH: clasificación por puntos a lo largo de varios eventos."
     circuit_description: "%{circuit}: clasificación del circuito, eventos y reglas de puntos."
     league_description: "%{league}: mesas, clasificación y resultados."
+    euro:
+      title: "Campeonato Europeo de cEDH"
   landing:
     home:
       eyebrow: "El grind nunca para"
@@ -3146,3 +3151,5 @@ es:
     path:
       games: "Partidas"
       deck: "Mazo"
+  euro:
+    name: "cEDH European Championship"
