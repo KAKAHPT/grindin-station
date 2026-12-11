@@ -14,15 +14,14 @@ document.addEventListener("turbo:load", () => {
   keptScroll = null;
 });
 
-// A page with such links (the tabs of a desk, a pager) is never shown from Turbo's stored copy while it loads: from
-// the second visit on, that copy was drawn at the top of the page and then the page came back down, so switching
-// tabs shook the page up and down (owner, 2026-12-10, Organizer mode). The Back button still shows the stored copy.
+// No page is shown from Turbo's stored copy while the real one loads (the Back button still shows the stored copy).
+// Coming back to a page through a link, that copy was drawn first and the fresh page over it: with tabs the page
+// shook up and down (owner, 2026-12-10, Organizer mode), and on a phone every picture and banner blinked, drawn
+// twice (owner on staging, 2026-12-11: My events, Events, any page from the menu).
 // Marked when the page is shown, because Turbo takes its copy before turbo:before-cache.
-const noPreviewForKeptScroll = () => {
-  if (document.querySelector("[data-keep-scroll], [data-keep-place]")) Turbo.cache.exemptPageFromPreview();
-};
-document.addEventListener("turbo:load", noPreviewForKeptScroll);
-document.addEventListener("turbo:render", noPreviewForKeptScroll);
+const noPreview = () => Turbo.cache.exemptPageFromPreview();
+document.addEventListener("turbo:load", noPreview);
+document.addEventListener("turbo:render", noPreview);
 
 // Search boxes filter as you type (owner, 2026-12-06): no Enter needed. A search box of a GET form whose address is
 // this page (filter bars, standings, admin lists) sends the form 300 ms after the last letter, and deleting the text
