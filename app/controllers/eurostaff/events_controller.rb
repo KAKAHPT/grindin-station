@@ -1,0 +1,60 @@
+# frozen_string_literal: true
+
+module Eurostaff
+  # /eurostaff/events: the tournaments asked into the circuit. Each person sees the requests of their own chain
+  # (the Final TO all of them, a country TO their country's, a regional TO their own) and takes the steps that are
+  # theirs; the rules live in Euro::Events::*.
+  class EventsController < BaseController
+    STEPS = { "send_on" => Euro::Events::SendOn, "accept" => Euro::Events::Accept,
+              "send_back" => Euro::Events::SendBack, "decline" => Euro::Events::Decline,
+              "withdraw" => Euro::Events::Withdraw, "resubmit" => Euro::Events::Resubmit }.freeze
+
+    def index
+      entries = visible.includes(:event, role: [:user, { parent: :user }], messages: :author)
+      @to_answer = entries.where(id: waiting.items.select(&:mine).map { |item| item.subject.id }).order(:state_since)
+      @mine = own(entries)
+      @circuit = entries.in_circuit.accepted.sort_by { |entry| entry.event.start_time }
+      @ledger = Euro::Ledger.new
+    end
+
+    def create
+      answers = params.expect(entry: %i[event_id tickets note for_to])
+      tournament = ::Tournament.find_by(id: answers[:event_id]) or raise Euro::Refused, :not_your_tournament
+      Euro::Events::Submit.call(by: access, event: tournament, tickets: answers[:tickets], note: answers[:note],
+                                on_behalf_of: (to_of(tournament) if answers[:for_to].present?))
+      redirect_to eurostaff_events_path, notice: t("eurostaff.events.done.submitted", event: tournament.name)
+    end
+
+    def update
+      step = STEPS[params[:step]] or return not_found
+      entry = visible.find(params.expect(:id))
+      answers = params.fetch(:entry, {}).permit(:tickets, :note)
+      step.call(by: access, euro_event: entry, note: answers[:note], tickets: answers[:tickets])
+      redirect_to eurostaff_events_path, notice: t("eurostaff.events.done.#{step::KIND}", event: entry.event.name)
+    end
+
+    private
+
+    def refused_path = eurostaff_events_path
+
+    def visible
+      return Euro::Event.all if access.final?
+
+      Euro::Event.where(role: [access.role, *(access.role.regionals if access.country_to?)])
+    end
+
+    # The viewer's own requests that are not in the circuit: on their way, to fix, and the last closed ones.
+    def own(entries)
+      return [] unless access.role && !access.role.final_to?
+
+      entries.where(role: access.role).where.not(state: "accepted").order(state_since: :desc).limit(20)
+        .reject { |entry| entry.pending? && entry.tournament_gone? }
+    end
+
+    # The TO a tournament belongs to (the Final TO adds events for them): the highest role of its organizer.
+    def to_of(tournament)
+      Euro::Role.active.where(event_organizer_id: tournament.event_organizer_id).where.not(role: "final_to")
+        .min_by { |role| Euro::Role::ROLES.index(role.role) } or raise Euro::Refused, :not_your_tournament
+    end
+  end
+end

@@ -49,7 +49,13 @@ module Euro
         entry.update!(state: state, state_since: Time.current, **changes)
       end
 
-      def holder? = by.site_admin? || entry.holder == (entry.with_final? ? (:final if by.final?) : by.role)
+      # The person a waiting request waits for: the Final TO, or the country TO above its regional TO.
+      def holder?
+        return true if by.site_admin?
+        return by.final? if entry.with_final?
+
+        by.role.present? && by.role.id == entry.role.parent_id
+      end
       def submitter? = by.role.present? && by.role.id == entry.role_id
 
       def record

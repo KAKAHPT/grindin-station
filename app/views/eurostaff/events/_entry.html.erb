@@ -1,0 +1,33 @@
+<%# One request: the tournament, who asks, the tickets, the thread, and the steps this viewer may take.
+    Locals: entry, steps (the names of the forms to show). %>
+<article class="es-req" id="entry-<%= entry.id %>" data-euro-entry="<%= entry.id %>">
+  <div class="es-req-main">
+    <h3><%= euro_flag(entry.country) %> <%= euro_tournament_line(entry.event) %></h3>
+    <p>
+      <%= t("eurostaff.events.by", name: entry.role.user.name, role: entry.role.label) %> ·
+      <%= t("eurostaff.events.asks", count: entry.tickets_asked) %><% if entry.tickets != entry.tickets_asked %> · <b><%= t("eurostaff.events.now", count: entry.tickets) %></b><% end %> ·
+      <%= euro_state_word(entry.state) %> <span class="es-dim"><%= euro_since(entry.state_since) %></span>
+    </p>
+    <%= render "eurostaff/shared/thread", messages: entry.messages %>
+  </div>
+  <% if steps.any? %>
+    <div class="es-acts">
+      <% steps.each do |name| %>
+        <% reason = %w[send_back decline].include?(name) %>
+        <%= form_with url: eurostaff_event_step_path(entry, step: name), method: :patch, scope: :entry, class: "es-step", data: { step: name } do |f| %>
+          <% if %w[send_on accept resubmit].include?(name) %>
+            <label><%= t("eurostaff.events.tickets") %>
+              <%= f.number_field :tickets, value: entry.tickets, min: 1, max: 9999, required: true, class: "field-input es-num" %></label>
+          <% end %>
+          <% unless name == "withdraw" %>
+            <label class="es-grow"><%= t(reason ? "eurostaff.events.reason" : "eurostaff.events.note") %>
+              <%= f.text_area :note, rows: 1, maxlength: 1000, minlength: (10 if reason), required: reason, class: "field-input",
+                              placeholder: t(reason ? "eurostaff.events.reason_hint" : "eurostaff.events.note_hint") %></label>
+          <% end %>
+          <%= f.submit t("eurostaff.events.steps.#{name}"), class: "eu-btn #{%w[send_on accept resubmit].include?(name) ? 'eu-btn-w' : (name == 'decline' ? 'eu-btn-r' : 'eu-btn-d')}",
+                       data: (name == "withdraw" ? { turbo_confirm: t("eurostaff.events.withdraw_confirm") } : {}) %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</article>

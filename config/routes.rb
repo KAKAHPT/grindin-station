@@ -146,6 +146,12 @@ Rails.application.routes.draw do
       patch "acting", to: "acting#update"
       get "page", to: "page#edit"
       patch "page", to: "page#update"
+      get "events", to: "events#index"
+      post "events", to: "events#create"
+      patch "events/:id/:step", to: "events#update", as: :event_step
+      get "tickets", to: "tickets#index"
+      patch "tickets/pool", to: "tickets#pool", as: :ticket_pool
+      patch "tickets/shares/:id", to: "tickets#share", as: :ticket_share
     end
   end
 

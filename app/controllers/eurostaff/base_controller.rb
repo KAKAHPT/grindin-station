@@ -6,7 +6,8 @@ module Eurostaff
   class BaseController < ApplicationController
     layout "eurostaff"
     before_action :require_staff
-    helper_method :access, :championship
+    helper_method :access, :championship, :waiting
+    rescue_from Euro::Refused, with: :refused_step
 
     private
 
@@ -15,6 +16,15 @@ module Eurostaff
     end
 
     def championship = @championship ||= Euro::Championship.current
+
+    def waiting = @waiting ||= Euro::Waiting.new(access)
+
+    # A step the rules say no to: back to the page it came from, with the reason.
+    def refused_step(error)
+      redirect_to refused_path, alert: error.message_for_people
+    end
+
+    def refused_path = eurostaff_root_path
 
     def require_staff = (not_found unless access.staff?)
 

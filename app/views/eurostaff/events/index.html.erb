@@ -1,0 +1,93 @@
+<% content_for :title, t("eurostaff.nav.events") %>
+<% kind = access.role ? access.role.role : "site_admin" %>
+<% submits = access.role && !access.role.final_to? && (access.site_admin? || Euro::Permissions.on?(:tos_submit_events)) %>
+<div class="es-title"><h1><%= t("eurostaff.nav.events") %></h1><p><%= t("eurostaff.events.lead.#{kind}") %></p></div>
+
+<% if access.final? || access.country_to? %>
+  <section class="eu-card" data-euro-waiting>
+    <div class="eu-h"><h2><%= t(access.final? ? "eurostaff.events.waiting_final" : "eurostaff.events.waiting_country") %></h2><span class="eu-count"><%= @to_answer.reject(&:sent_back?).size %></span></div>
+    <% @to_answer.reject(&:sent_back?).each do |entry| %>
+      <%= render "entry", entry: entry, steps: entry.with_final? ? %w[accept send_back decline] : %w[send_on send_back] %>
+    <% end %>
+    <% if @to_answer.none? { |entry| !entry.sent_back? } %><p class="es-help"><%= t("eurostaff.events.nothing_waiting") %></p><% end %>
+  </section>
+<% end %>
+
+<% if submits %>
+  <% options = ::Tournament.visible.where(event_organizer_id: access.role.event_organizer_id, format: "multiplayer").where.not(id: Euro::Event.live.select(:event_id)).order(:start_time) %>
+  <section class="eu-card">
+    <div class="eu-h"><h2><%= t("eurostaff.events.submit") %></h2></div>
+    <% if options.empty? %>
+      <p class="es-help"><%= t("eurostaff.events.no_tournaments") %></p>
+    <% else %>
+      <%= form_with url: eurostaff_events_path, scope: :entry, class: "es-form", data: { euro_submit: true } do |f| %>
+        <label><%= t("eurostaff.events.event") %>
+          <%= f.select :event_id, options.map { |event| ["#{event.name} · #{euro_day(event.start_time.to_date)}", event.id] }, {}, class: "field-input" %></label>
+        <label><%= t("eurostaff.events.tickets_asked") %>
+          <%= f.number_field :tickets, value: 1, min: 1, max: 9999, required: true, class: "field-input es-num" %></label>
+        <label class="es-grow"><%= t("eurostaff.events.note") %>
+          <%= f.text_field :note, maxlength: 1000, class: "field-input", placeholder: t("eurostaff.events.note_hint") %></label>
+        <%= f.submit t("eurostaff.events.submit_button"), class: "eu-btn eu-btn-w" %>
+      <% end %>
+      <p class="es-help"><%= t("eurostaff.events.submit_help.#{kind}", room: @ledger.room(access.role)) %></p>
+    <% end %>
+  </section>
+<% elsif access.role && !access.role.final_to? %>
+  <p class="es-soon"><%= t("eurostaff.events.switched_off") %></p>
+<% end %>
+
+<% if access.final? && !Euro::Permissions.on?(:tos_submit_events) %>
+  <% organizers = Euro::Role.active.where.not(role: "final_to").pluck(:event_organizer_id) %>
+  <% options = ::Tournament.visible.where(event_organizer_id: organizers, format: "multiplayer").where.not(id: Euro::Event.live.select(:event_id)).includes(event_organizer: :user).order(:start_time) %>
+  <section class="eu-card">
+    <div class="eu-h"><h2><%= t("eurostaff.events.add_for") %></h2></div>
+    <% if options.empty? %>
+      <p class="es-help"><%= t("eurostaff.events.no_tournaments_final") %></p>
+    <% else %>
+      <%= form_with url: eurostaff_events_path, scope: :entry, class: "es-form", data: { euro_add: true } do |f| %>
+        <%= f.hidden_field :for_to, value: "1" %>
+        <label><%= t("eurostaff.events.event") %>
+          <%= f.select :event_id, options.map { |event| ["#{event.name} · #{event.event_organizer.user.name} · #{euro_day(event.start_time.to_date)}", event.id] }, {}, class: "field-input" %></label>
+        <label><%= t("eurostaff.events.tickets") %>
+          <%= f.number_field :tickets, value: 1, min: 1, max: 9999, required: true, class: "field-input es-num" %></label>
+        <label class="es-grow"><%= t("eurostaff.events.note") %>
+          <%= f.text_field :note, maxlength: 1000, class: "field-input", placeholder: t("eurostaff.events.note_hint") %></label>
+        <%= f.submit t("eurostaff.events.add_button"), class: "eu-btn eu-btn-w" %>
+      <% end %>
+      <p class="es-help"><%= t("eurostaff.events.add_help") %></p>
+    <% end %>
+  </section>
+<% end %>
+
+<% if access.role && !access.role.final_to? %>
+  <section class="eu-card" data-euro-mine>
+    <div class="eu-h"><h2><%= t("eurostaff.events.my_requests") %></h2><span class="eu-count"><%= @mine.size %></span></div>
+    <% @mine.each do |entry| %>
+      <%= render "entry", entry: entry, steps: entry.sent_back? ? %w[resubmit withdraw] : (entry.pending? ? %w[withdraw] : []) %>
+    <% end %>
+    <% if @mine.empty? %><p class="es-help"><%= t("eurostaff.events.no_requests") %></p><% end %>
+  </section>
+<% end %>
+
+<section class="eu-card" data-euro-circuit>
+  <div class="eu-h"><h2><%= t("eurostaff.events.in_circuit") %></h2><span class="eu-count"><%= @circuit.size %></span></div>
+  <% if @circuit.empty? %>
+    <p class="es-help"><%= t("eurostaff.events.none_in_circuit") %></p>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="eu-table">
+        <thead><tr><th><%= t("eurostaff.events.event") %></th><th class="es-wide"><%= t("eurostaff.events.organizer") %></th><th><%= t("eurostaff.events.tickets") %></th><th class="es-wide"><%= t("eurostaff.events.state") %></th></tr></thead>
+        <tbody>
+          <% @circuit.each do |entry| %>
+            <tr data-euro-entry="<%= entry.id %>">
+              <td><%= euro_flag(entry.country) %> <%= euro_tournament_line(entry.event) %></td>
+              <td class="es-wide"><%= entry.role.user.name %> <span class="es-dim"><%= entry.role.label %></span></td>
+              <td><%= entry.tickets %></td>
+              <td class="es-wide"><span class="eu-state" data-tone="<%= entry.event.finished? ? "ok" : "wait" %>"><%= t(entry.event.finished? ? "eurostaff.events.played" : "eurostaff.events.to_play") %></span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

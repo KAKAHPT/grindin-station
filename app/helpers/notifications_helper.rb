@@ -21,7 +21,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined],
     "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked],
     "saved" => %w[saved_few_seats saved_date_announced],
-    "euro" => %w[euro_role_given euro_role_removed]
+    "euro" => %w[euro_role_given euro_role_removed euro_event_waiting euro_event_accepted euro_event_sent_back
+                euro_event_declined euro_pool_set euro_share_set]
   }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
 
   # One stroked path per group (24×24); "other" for a kind without a group.
@@ -110,10 +111,18 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
       judge_badge_notification_path(notification.kind, event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)
-    when "euro_role_given" then (eurostaff_root_path(locale: locale) if Features.on?(:euro))
+    when /\Aeuro_/ then euro_notification_path(notification.kind, locale)
     when "featured_requested" then admin_events_path(featured: "requested", locale: locale)
     when *EVENT_PAGE_KINDS then event && event_page_path(event, locale)
     end
+  end
+
+  # The championship's notices open the Eurostaff page where each is dealt with (nothing for a role taken away).
+  def euro_notification_path(kind, locale)
+    return if kind == "euro_role_removed" || !Features.on?(:euro)
+    return eurostaff_events_path(locale: locale) if kind.start_with?("euro_event_")
+
+    %w[euro_pool_set euro_share_set].include?(kind) ? eurostaff_tickets_path(locale: locale) : eurostaff_root_path(locale: locale)
   end
 
   # Judge badge notices → the account's Judge card; a revoked judge on an organizer's staff → that event's Staff tab.

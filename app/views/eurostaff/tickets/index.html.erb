@@ -1,0 +1,91 @@
+<% content_for :title, t("eurostaff.nav.tickets") %>
+<% kind = access.role ? access.role.role : "site_admin" %>
+<div class="es-title"><h1><%= t("eurostaff.nav.tickets") %></h1><p><%= t("eurostaff.tickets.lead.#{kind}") %></p></div>
+
+<% if access.final? %>
+  <div class="es-figs" data-euro-figures>
+    <%= euro_figure t("eurostaff.overview.seats"), @ledger.seats, name: "seats" %>
+    <%= euro_figure t("eurostaff.tickets.pooled"), @ledger.pooled, t("eurostaff.tickets.pooled_note"), name: "pooled" %>
+    <%= euro_figure t("eurostaff.tickets.free"), @ledger.free, t("eurostaff.tickets.free_note"), name: "free" %>
+  </div>
+  <section class="eu-card">
+    <div class="eu-h"><h2><%= t("eurostaff.tickets.by_country") %></h2><span class="eu-count"><%= @countries.size %></span></div>
+    <% if @countries.any? %>
+      <div class="overflow-x-auto">
+        <table class="eu-table">
+          <thead><tr><th><%= t("admin.euro.roles.country") %></th><th class="es-wide"><%= t("euro.roles.country_to") %></th><th><%= t("eurostaff.tickets.committed") %></th><th><%= t("eurostaff.tickets.tickets") %></th></tr></thead>
+          <tbody>
+            <% @countries.each do |code, to| %>
+              <tr data-euro-pool="<%= code %>">
+                <td><%= euro_flag(code) %> <b><%= country_name(code) %></b></td>
+                <td class="es-wide"><%= to ? to.user.name : t("eurostaff.tickets.no_to") %></td>
+                <td><%= @ledger.committed(code) %></td>
+                <td>
+                  <%= form_with url: eurostaff_ticket_pool_path, method: :patch, scope: :pool, class: "es-inline" do |f| %>
+                    <%= f.hidden_field :country, value: code %>
+                    <%= f.number_field :tickets, value: @ledger.pool(code), min: 0, max: 9999, required: true, class: "field-input es-num", "aria-label": t("eurostaff.tickets.tickets_of", name: country_name(code)) %>
+                    <%= f.submit t("eurostaff.tickets.save"), class: "eu-btn eu-btn-d" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+    <%= form_with url: eurostaff_ticket_pool_path, method: :patch, scope: :pool, class: "es-form", data: { euro_new_pool: true } do |f| %>
+      <label><%= t("eurostaff.tickets.another_country") %>
+        <%= f.select :country, country_options.reject { |_, code| @countries.any? { |known, _| known == code } }, {}, class: "field-input" %></label>
+      <label><%= t("eurostaff.tickets.tickets") %>
+        <%= f.number_field :tickets, value: 0, min: 0, max: 9999, required: true, class: "field-input es-num" %></label>
+      <%= f.submit t("eurostaff.tickets.give"), class: "eu-btn eu-btn-w" %>
+    <% end %>
+    <p class="es-help"><%= t("eurostaff.tickets.help_final") %></p>
+  </section>
+<% end %>
+
+<% if access.country_to? %>
+  <% country = access.role.country %>
+  <div class="es-figs" data-euro-figures>
+    <%= euro_figure t("eurostaff.tickets.for_country", country: access.role.country_name), @ledger.pool(country), t("eurostaff.tickets.for_country_note"), name: "pool" %>
+    <%= euro_figure t("eurostaff.tickets.own_events"), @ledger.used(access.role), name: "own" %>
+    <%= euro_figure t("eurostaff.tickets.shared"), @regionals.sum(&:tickets), name: "shared" %>
+    <%= euro_figure t("eurostaff.tickets.to_share"), @ledger.pool_free(country), t("eurostaff.tickets.to_share_note"), name: "room" %>
+  </div>
+  <section class="eu-card">
+    <div class="eu-h"><h2><%= t("eurostaff.tickets.share") %></h2><span class="eu-count"><%= @regionals.size %></span></div>
+    <% if @regionals.empty? %>
+      <p class="es-help"><%= t("eurostaff.tickets.no_regionals") %></p>
+    <% else %>
+      <div class="overflow-x-auto">
+        <table class="eu-table">
+          <thead><tr><th><%= t("euro.roles.regional_to") %></th><th><%= t("eurostaff.tickets.in_events") %></th><th><%= t("eurostaff.tickets.tickets") %></th></tr></thead>
+          <tbody>
+            <% @regionals.each do |role| %>
+              <tr data-euro-share="<%= role.id %>">
+                <td><b><%= role.user.name %></b> <span class="es-dim"><%= role.region.presence || role.country_name %></span></td>
+                <td><%= @ledger.used(role) %></td>
+                <td>
+                  <%= form_with url: eurostaff_ticket_share_path(role), method: :patch, scope: :share, class: "es-inline" do |f| %>
+                    <%= f.number_field :tickets, value: role.tickets, min: 0, max: 9999, required: true, class: "field-input es-num", "aria-label": t("eurostaff.tickets.tickets_of", name: role.user.name) %>
+                    <%= f.submit t("eurostaff.tickets.save"), class: "eu-btn eu-btn-d" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+    <p class="es-help"><%= t("eurostaff.tickets.help_country", country: access.role.country_name) %></p>
+  </section>
+<% end %>
+
+<% if access.regional_to? %>
+  <div class="es-figs" data-euro-figures>
+    <%= euro_figure t("eurostaff.overview.your_tickets"), access.role.tickets, t("eurostaff.tickets.share_note"), name: "share" %>
+    <%= euro_figure t("eurostaff.tickets.own_events"), @ledger.used(access.role), name: "own" %>
+    <%= euro_figure t("eurostaff.tickets.room"), @ledger.room(access.role), t("eurostaff.tickets.room_note"), name: "room" %>
+  </div>
+  <p class="es-soon"><%= t("eurostaff.tickets.help_regional") %></p>
+<% end %>

@@ -1,15 +1,34 @@
 <% content_for :title, t("eurostaff.title") %>
 <div class="es-title"><h1><%= t("eurostaff.nav.overview") %></h1><p><%= championship.name %></p></div>
 
+<section class="eu-card" data-euro-waiting-card>
+  <div class="eu-h"><h2><%= t("eurostaff.overview.waiting") %></h2><span class="eu-count"><%= waiting.items.size %></span></div>
+  <% if waiting.items.empty? %>
+    <p class="es-help"><%= t("eurostaff.overview.nothing_waiting") %></p>
+  <% else %>
+    <ul class="es-wait" data-euro-waiting-list>
+      <% waiting.items.each do |item| %>
+        <li data-mine="<%= item.mine %>">
+          <%= link_to eurostaff_events_path(anchor: "entry-#{item.subject.id}") do %>
+            <b><%= t("eurostaff.waiting.#{item.kind}#{'_mine' if item.mine}") %></b>
+            <span><%= item.subject.event.name %></span>
+            <i><%= item.mine ? t("eurostaff.waiting.for_you") : t("eurostaff.waiting.with", holder: euro_holder(item.holder)) %> · <%= euro_since(item.since) %></i>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
+
 <div class="es-figs" data-euro-figures>
   <% if access.final? %>
-    <%= euro_figure t("eurostaff.overview.seats"), championship.seats, t("eurostaff.overview.seats_note") %>
+    <%= euro_figure t("eurostaff.overview.seats"), championship.seats, t("eurostaff.overview.seats_given", count: @ledger.pooled) %>
     <%= euro_figure t("eurostaff.overview.country_tos"), @role_counts.fetch("country_to", 0) %>
     <%= euro_figure t("eurostaff.overview.regional_tos"), @role_counts.fetch("regional_to", 0) %>
   <% else %>
-    <%= euro_figure t("eurostaff.overview.your_tickets"), access.role.tickets, t("eurostaff.overview.your_tickets_note") %>
+    <%= euro_figure t("eurostaff.overview.your_tickets"), access.country_to? ? @ledger.pool(access.role.country) : access.role.tickets, t("eurostaff.overview.your_tickets_room", count: @ledger.room(access.role)) %>
     <% if access.country_to? %><%= euro_figure t("eurostaff.overview.your_regionals"), @regionals %><% end %>
-    <%= euro_figure t("eurostaff.overview.events"), 0 %>
+    <%= euro_figure t("eurostaff.overview.events"), @events %>
   <% end %>
   <%= euro_figure t("eurostaff.overview.qualified"), 0 %>
 </div>
@@ -22,5 +41,3 @@
     <dt><%= t("admin.euro.overview.seats") %></dt><dd><%= championship.seats %></dd>
   </dl>
 </section>
-
-<p class="es-soon"><%= t("eurostaff.overview.soon") %></p>

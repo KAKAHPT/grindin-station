@@ -107,6 +107,8 @@ module EuroHelper
   # rule: true = a line above it.
   def eurostaff_sections(access)
     sections = [eurostaff_section("overview", eurostaff_root_path, "house")]
+    sections << eurostaff_section("events", eurostaff_events_path, "calendar-blank", count: waiting.count(:events))
+    sections << eurostaff_section("tickets", eurostaff_tickets_path, "cards")
     sections << eurostaff_section("page", eurostaff_page_path, "pencil") if access.can?(:edit_page)
     sections << eurostaff_section("team", eurostaff_team_path, "users-three") if access.final? || access.country_to?
     if access.site_admin?
@@ -116,7 +118,8 @@ module EuroHelper
     sections
   end
 
-  def eurostaff_section(name, path, icon)
-    { label: t("eurostaff.nav.#{name}"), path: path, active: controller_path == "eurostaff/#{name}", icon: icon }
+  def eurostaff_section(name, path, icon, count: 0)
+    { label: t("eurostaff.nav.#{name}"), path: path, active: controller_path == "eurostaff/#{name}", icon: icon,
+      badge: (count if count.positive?) }
   end
 end
