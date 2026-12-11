@@ -7,12 +7,17 @@ import { Controller } from "@hotwired/stimulus";
 const KEY = "keep-scroll";
 // Upcoming · Past ([data-list-filter]) and Grid · List ([data-view-switch]) refresh in place and keep their scroll on
 // their own (application.js).
-const SOURCES = "form[data-filter-bar], [data-filter-chips]";
+// Inside [data-keep-place] (the Euro pages: Eurostaff, the public page, Admin Euro; owner, 2026-12-11) every form
+// and every link does the same: a switch, a filter or a Save that comes back to the same address leaves the page
+// where it was. A form drawn again with its errors ([role=alert] inside) is shown from the top, as before.
+const SOURCES = "form[data-filter-bar], [data-filter-chips], [data-keep-place] form, [data-keep-place] a[href]";
+const ERRORS = "[data-keep-place] [role='alert']";
 
 export default class extends Controller {
   connect() {
     const saved = this.saved();
     if (!saved) return;
+    if (document.querySelector(ERRORS)) return sessionStorage.removeItem(KEY);
     const restore = () => window.scrollTo(0, saved.y);
     restore();
     requestAnimationFrame(restore);

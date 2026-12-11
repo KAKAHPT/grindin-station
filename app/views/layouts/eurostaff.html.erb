@@ -6,7 +6,7 @@
     <%= render "shared/tabs_drawer", tabs: eurostaff_sections(access), title: t("eurostaff.title"), trailing: nil %>
     <div class="es-wrap">
       <%= render "eurostaff/shared/sidebar" %>
-      <div class="es-main"><%= yield %></div>
+      <div class="es-main" data-keep-place><%= yield %></div>
     </div>
   </div>
 <% end %>
