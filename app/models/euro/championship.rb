@@ -1,0 +1,62 @@
+# frozen_string_literal: true
+
+module Euro
+  # The one championship: the Final (where, when, how many seats) and what its public page shows.
+  class Championship < ApplicationRecord
+    MAX_PHOTOS = 9
+
+    has_one_attached :logo
+    has_one_attached :banner do |attachable|
+      attachable.variant :wide, resize_to_fill: [1600, 500]
+    end
+    # Pictures of past editions, shown faintly behind the public page.
+    has_many_attached :photos do |attachable|
+      attachable.variant :frame, resize_to_fill: [800, 533]
+    end
+
+    before_validation :tidy_schedule
+
+    validates :name, presence: true
+    validates :seats, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+    validates :country, format: { with: /\A[A-Z]{2}\z/ }, allow_blank: true
+    validates :latitude, numericality: { in: -90..90 }, allow_nil: true
+    validates :longitude, numericality: { in: -180..180 }, allow_nil: true
+    validate :ends_after_start
+    validate :pictures_type_and_size
+
+    # There is one; the first call creates it empty.
+    def self.current
+      first || create!(name: "cEDH European Championship")
+    end
+
+    private
+
+    def ends_after_start
+      errors.add(:ends_on, :before_start) if starts_on && ends_on && ends_on < starts_on
+    end
+
+    # Days without a date and empty lines are dropped; everything is plain text.
+    def tidy_schedule
+      days = Array(schedule).filter_map do |day|
+        day = day.to_h.stringify_keys
+        next if day["day"].blank?
+
+        { "day" => day["day"].to_s, "title" => day["title"].to_s.strip,
+          "lines" => Array(day["lines"]).map { |line| line.to_s.strip }.compact_blank }
+      end
+      self.schedule = days.sort_by { |day| day["day"] }
+    end
+
+    def pictures_type_and_size
+      picture(:logo, logo.blob, User::AVATAR_MAX_SIZE) if logo.attached?
+      picture(:banner, banner.blob, User::BANNER_MAX_SIZE) if banner.attached?
+      photos.each { |photo| picture(:photos, photo.blob, User::BANNER_MAX_SIZE) }
+      errors.add(:photos, :too_many, count: MAX_PHOTOS) if photos.size > MAX_PHOTOS
+    end
+
+    def picture(name, blob, limit)
+      errors.add(name, :content_type) unless User::AVATAR_TYPES.include?(blob.content_type)
+      errors.add(name, :too_big) if blob.byte_size > limit
+    end
+  end
+end

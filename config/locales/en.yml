@@ -473,6 +473,34 @@ en:
             top_cut_size:
               locked: "cannot change once the tournament has started"
               too_big: "is bigger than the number of players"
+        euro/championship:
+          attributes:
+            ends_on:
+              before_start: "cannot be before the first day"
+            photos:
+              too_many: "are %{count} at most"
+              content_type: "must be JPEG, PNG or WebP"
+              too_big: "must be 4 MB at most each"
+            banner:
+              content_type: "must be JPEG, PNG or WebP"
+              too_big: "must be 4 MB at most"
+            logo:
+              content_type: "must be JPEG, PNG or WebP"
+              too_big: "must be 2 MB at most"
+        euro/role:
+          attributes:
+            country:
+              taken: "already has a country TO"
+              invalid: "must be chosen from the list"
+            event_organizer:
+              blank: "is needed: this account is not an organizer yet"
+            parent:
+              blank: "is needed: pick the country TO above"
+              invalid: "must be an active country TO"
+              other_country: "is of another country"
+            role:
+              taken: "was already given to this account"
+              inclusion: "is not one of the championship's roles"
     attributes:
       judge_request:
         kind: "Type"
@@ -567,6 +595,17 @@ en:
       result:
         type: "Result"
         event_participant_id: "Player"
+      euro/role:
+        event_organizer: "Organizer account"
+        parent: "Country TO"
+        country: "Country"
+        role: "Role"
+      euro/championship:
+        ends_on: "Last day"
+        photos: "Background photos"
+        banner: "Banner"
+        logo: "Logo"
+        seats: "Seats"
   organizer:
     messages:
       button: "Message players"
@@ -3153,3 +3192,8 @@ en:
       deck: "Deck"
   euro:
     name: "cEDH European Championship"
+    roles:
+      final_to: "Final TO"
+      country_to: "Country TO"
+      regional_to: "Regional TO"
+      site_admin: "Site admin"

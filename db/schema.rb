@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -175,6 +175,46 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_180000) do
     t.datetime "created_at", null: false
     t.index ["created_at"], name: "index_error_events_on_created_at"
     t.index ["fingerprint"], name: "index_error_events_on_fingerprint"
+  end
+
+  create_table "euro_championships", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "season"
+    t.string "city"
+    t.string "country", limit: 2
+    t.string "venue"
+    t.text "address"
+    t.decimal "latitude", precision: 9, scale: 6
+    t.decimal "longitude", precision: 9, scale: 6
+    t.date "starts_on"
+    t.date "ends_on"
+    t.integer "seats", default: 0, null: false
+    t.text "how_to_qualify"
+    t.text "about"
+    t.jsonb "schedule", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "euro_roles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "role", null: false
+    t.string "country", limit: 2
+    t.string "region"
+    t.uuid "event_organizer_id"
+    t.uuid "parent_id"
+    t.integer "tickets", default: 0, null: false
+    t.uuid "added_by_id"
+    t.datetime "removed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["added_by_id"], name: "index_euro_roles_on_added_by_id"
+    t.index ["country"], name: "index_euro_roles_one_country_to", unique: true, where: "((removed_at IS NULL) AND ((role)::text = 'country_to'::text))"
+    t.index ["event_organizer_id"], name: "index_euro_roles_on_event_organizer_id"
+    t.index ["parent_id"], name: "index_euro_roles_on_parent_id"
+    t.index ["user_id", "role", "country"], name: "index_euro_roles_one_per_user_and_country", unique: true, where: "((removed_at IS NULL) AND (country IS NOT NULL))"
+    t.index ["user_id", "role"], name: "index_euro_roles_one_final_per_user", unique: true, where: "((removed_at IS NULL) AND ((role)::text = 'final_to'::text))"
+    t.index ["user_id"], name: "index_euro_roles_on_user_id"
   end
 
   create_table "event_invitations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -740,6 +780,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_180000) do
   add_foreign_key "circuits", "event_organizers"
   add_foreign_key "decks", "users", on_delete: :cascade
   add_foreign_key "elo_ratings", "players", on_delete: :cascade
+  add_foreign_key "euro_roles", "euro_roles", column: "parent_id"
+  add_foreign_key "euro_roles", "event_organizers"
+  add_foreign_key "euro_roles", "users"
+  add_foreign_key "euro_roles", "users", column: "added_by_id"
   add_foreign_key "event_invitations", "events"
   add_foreign_key "event_invitations", "users"
   add_foreign_key "event_invitations", "users", column: "invited_by_id", on_delete: :nullify

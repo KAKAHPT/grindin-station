@@ -473,6 +473,34 @@ es:
             top_cut_size:
               locked: "no se puede cambiar una vez empezado el torneo"
               too_big: "es mayor que el número de jugadores"
+        euro/championship:
+          attributes:
+            ends_on:
+              before_start: "no puede ser antes del primer día"
+            photos:
+              too_many: "son %{count} como máximo"
+              content_type: "deben ser JPEG, PNG o WebP"
+              too_big: "deben pesar 4 MB como máximo cada una"
+            banner:
+              content_type: "debe ser JPEG, PNG o WebP"
+              too_big: "debe pesar 4 MB como máximo"
+            logo:
+              content_type: "debe ser JPEG, PNG o WebP"
+              too_big: "debe pesar 2 MB como máximo"
+        euro/role:
+          attributes:
+            country:
+              taken: "ya tiene un TO del país"
+              invalid: "debe elegirse de la lista"
+            event_organizer:
+              blank: "es necesaria: esta cuenta aún no es de organizador"
+            parent:
+              blank: "es necesario: elige el TO del país superior"
+              invalid: "debe ser un TO del país activo"
+              other_country: "es de otro país"
+            role:
+              taken: "ya se dio a esta cuenta"
+              inclusion: "no es uno de los roles del campeonato"
     attributes:
       judge_request:
         kind: "Tipo"
@@ -567,6 +595,17 @@ es:
       result:
         type: "Resultado"
         event_participant_id: "Jugador"
+      euro/role:
+        event_organizer: "Cuenta de organizador"
+        parent: "TO del país"
+        country: "País"
+        role: "Rol"
+      euro/championship:
+        ends_on: "Último día"
+        photos: "Fotos de fondo"
+        banner: "Banner"
+        logo: "Logo"
+        seats: "Plazas"
   organizer:
     messages:
       button: "Mensaje a los jugadores"
@@ -3153,3 +3192,8 @@ es:
       deck: "Mazo"
   euro:
     name: "cEDH European Championship"
+    roles:
+      final_to: "TO de la Final"
+      country_to: "TO del país"
+      regional_to: "TO regional"
+      site_admin: "Admin del sitio"

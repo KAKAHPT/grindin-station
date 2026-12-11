@@ -473,6 +473,34 @@ pt:
             top_cut_size:
               locked: "não pode mudar depois de o torneio começar"
               too_big: "é maior do que o número de jogadores"
+        euro/championship:
+          attributes:
+            ends_on:
+              before_start: "não pode ser antes do primeiro dia"
+            photos:
+              too_many: "são %{count} no máximo"
+              content_type: "têm de ser JPEG, PNG ou WebP"
+              too_big: "têm de ter 4 MB no máximo cada"
+            banner:
+              content_type: "tem de ser JPEG, PNG ou WebP"
+              too_big: "tem de ter 4 MB no máximo"
+            logo:
+              content_type: "tem de ser JPEG, PNG ou WebP"
+              too_big: "tem de ter 2 MB no máximo"
+        euro/role:
+          attributes:
+            country:
+              taken: "já tem um TO do país"
+              invalid: "tem de ser escolhido da lista"
+            event_organizer:
+              blank: "é necessária: esta conta ainda não é de organizador"
+            parent:
+              blank: "é necessário: escolhe o TO do país acima"
+              invalid: "tem de ser um TO do país ativo"
+              other_country: "é de outro país"
+            role:
+              taken: "já foi dado a esta conta"
+              inclusion: "não é um dos papéis do campeonato"
     attributes:
       judge_request:
         kind: "Tipo"
@@ -567,6 +595,17 @@ pt:
       result:
         type: "Resultado"
         event_participant_id: "Jogador"
+      euro/role:
+        event_organizer: "Conta de organizador"
+        parent: "TO do país"
+        country: "País"
+        role: "Papel"
+      euro/championship:
+        ends_on: "Último dia"
+        photos: "Fotos de fundo"
+        banner: "Banner"
+        logo: "Logo"
+        seats: "Lugares"
   organizer:
     messages:
       button: "Mensagem aos jogadores"
@@ -3153,3 +3192,8 @@ pt:
       deck: "Deck"
   euro:
     name: "cEDH European Championship"
+    roles:
+      final_to: "TO da Final"
+      country_to: "TO do país"
+      regional_to: "TO regional"
+      site_admin: "Admin do site"

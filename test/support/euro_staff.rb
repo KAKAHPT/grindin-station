@@ -1,0 +1,22 @@
+# frozen_string_literal: true
+
+# People of the European Championship for tests: an organizer account per TO, then the roles.
+module EuroStaff
+  def euro_organizer(user)
+    user.event_organizer || EventOrganizer.create!(user: user)
+  end
+
+  def euro_final_to(user = users(:player_one))
+    Euro::Role.create!(user: user, role: "final_to")
+  end
+
+  def euro_country_to(user = users(:player_two), country: "ES")
+    Euro::Role.create!(user: user, role: "country_to", country: country, event_organizer: euro_organizer(user))
+  end
+
+  def euro_regional_to(user = users(:player_three), parent: nil, region: "Catalunya")
+    parent ||= Euro::Role.active.country_tos.first || euro_country_to
+    Euro::Role.create!(user: user, role: "regional_to", country: parent.country, region: region, parent: parent,
+                       event_organizer: euro_organizer(user))
+  end
+end
