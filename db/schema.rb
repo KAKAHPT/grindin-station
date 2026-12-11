@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -114,6 +114,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
     t.boolean "featured", default: false, null: false
     t.jsonb "points_rules", default: {"mode" => "by_size", "tiers" => [{"name" => "Bronze", "first" => 1000, "min_players" => 1, "rest_of_cut" => 20, "second_to_fourth" => 50}, {"name" => "Silver", "first" => 1000, "min_players" => 25, "rest_of_cut" => 40, "second_to_fourth" => 100}, {"name" => "Gold", "first" => 1000, "min_players" => 40, "rest_of_cut" => 80, "second_to_fourth" => 200}], "split_final" => true, "best_results" => 3, "participation" => 1}, null: false
     t.boolean "accepts_requests", default: false, null: false
+    t.date "starts_on"
+    t.date "ends_on"
     t.index ["event_organizer_id"], name: "index_circuits_on_event_organizer_id"
     t.index ["featured"], name: "index_circuits_on_featured", where: "featured"
   end

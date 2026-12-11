@@ -609,6 +609,8 @@ en:
               invalid_url: "%{label} must be a full address starting with http:// or https://"
         circuit:
           attributes:
+            ends_on:
+              before_start: "cannot be before the start"
             banner:
               content_type: "must be a JPEG, PNG or WebP image"
               too_big: "must be 4 MB or smaller"
@@ -705,6 +707,8 @@ en:
         accepted_conduct: "Code of conduct"
       circuit:
         accepts_requests: "Accepts requests from other organizers"
+        starts_on: "Starts"
+        ends_on: "Ends"
       event_organizer:
         name: "Organizer name"
         logo: "Logo"
@@ -1150,6 +1154,7 @@ en:
       new: "New circuit"
       empty: "No circuits yet."
       banner_hint: "Shown behind the circuit's card on /circuits and on its page. JPEG, PNG or WebP, up to 4 MB; about 4:1 works best."
+      dates_hint: "Optional. The circuit's cards show the season from these dates; without them, the year of its latest event."
       description_placeholder: "What the circuit is, how points add up, where to find the rules"
       events:
         one: "1 event"
@@ -2679,6 +2684,7 @@ en:
         leader: "Leader"
       info:
         played: "%{played} played · %{left} to play"
+        period: "Runs"
         in_standings: "in the standings"
         season: "Season"
         season_played_html: "<b>%{played}</b> of %{total} events played"

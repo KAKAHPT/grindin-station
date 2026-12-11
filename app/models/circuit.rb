@@ -20,6 +20,7 @@ class Circuit < ApplicationRecord
   end
   validate :banner_type_and_size
   validate :points_rules_valid
+  validate :ends_after_start
 
   # What a circuit card shows besides its events, per circuit id, over the given events: the different players
   # entered (a person in three events counts once; the waiting list is left out) and the season (the year of the
@@ -35,8 +36,22 @@ class Circuit < ApplicationRecord
     circuit_standings.ranked
   end
 
-  # The period the circuit runs: from its first event's start to its last event's end (nil without dated events).
+  # The season the organizer set through the circuit's dates: "2027", or "2026/27" across two years; nil without
+  # dates (the cards then read the year of the latest event).
+  def season
+    years = [starts_on, ends_on].compact.map(&:year).uniq
+    return if years.empty?
+
+    years.size == 1 ? years.first.to_s : "#{years.first}/#{years.last.to_s.last(2)}"
+  end
+
+  # The period the circuit runs: the organizer's dates when both are set, else from its first event's start to its
+  # last event's end (nil without dated events).
   def period
+    starts_on && ends_on ? [starts_on, ends_on] : events_period
+  end
+
+  def events_period
     dated = events.select(&:start_time)
     return if dated.empty?
 
@@ -53,6 +68,10 @@ class Circuit < ApplicationRecord
   def rules = Circuits::Rules.new(points_rules)
 
   private
+
+  def ends_after_start
+    errors.add(:ends_on, :before_start) if starts_on && ends_on && ends_on < starts_on
+  end
 
   def points_rules_valid
     rules.errors.each { |error| errors.add(:points_rules, :invalid, message: error) }

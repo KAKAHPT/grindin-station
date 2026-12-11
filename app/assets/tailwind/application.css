@@ -10960,3 +10960,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .cx-org img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
 .cx-info .cx-next { padding-left: 14px; box-shadow: none; }
 .cx-info .cx-next::before { content: none; animation: none; }
+
+/* Circuit page (owner, 2026-12-11): the dates the organizer set for the circuit, over the season bar. */
+.cx-info .cx-period { margin: 14px 18px 0; font-size: 13px; color: #e3e7eb; }
+.cx-info .cx-period b { color: #fff; font-weight: 700; }

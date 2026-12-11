@@ -78,7 +78,7 @@ module Organizer
     private
 
     def circuit_params
-      params.expect(circuit: %i[name description banner accepts_requests])
+      params.expect(circuit: %i[name description banner accepts_requests starts_on ends_on])
     end
 
     def find_for_show

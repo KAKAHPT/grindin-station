@@ -159,6 +159,10 @@
         </div>
       <% end %>
     </div>
+    <%# When the circuit runs, as the organizer set it (owner, 2026-12-11). %>
+    <% if @circuit.starts_on && @circuit.ends_on %>
+      <p class="cx-period" data-circuit-period><span><%= t("lists.circuits.info.period") %></span> <b><%= l(@circuit.starts_on, format: "%-d %b %Y") %> – <%= l(@circuit.ends_on, format: "%-d %b %Y") %></b></p>
+    <% end %>
     <% if events.any? %>
       <div class="cx-season" data-circuit-season>
         <p><span><%= t("lists.circuits.info.season") %></span><span><%= t("lists.circuits.info.season_played_html", played: played, total: events.size) %></span></p>

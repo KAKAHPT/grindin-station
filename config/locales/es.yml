@@ -609,6 +609,8 @@ es:
               invalid_url: "%{label} debe ser una dirección completa que empiece por http:// o https://"
         circuit:
           attributes:
+            ends_on:
+              before_start: "no puede ser anterior al inicio"
             banner:
               content_type: "debe ser una imagen JPEG, PNG o WebP"
               too_big: "debe tener 4 MB o menos"
@@ -705,6 +707,8 @@ es:
         accepted_conduct: "Código de conducta"
       circuit:
         accepts_requests: "Acepta solicitudes de otros organizadores"
+        starts_on: "Empieza"
+        ends_on: "Termina"
       event_organizer:
         name: "Nombre del organizador"
         logo: "Logotipo"
@@ -1150,6 +1154,7 @@ es:
       new: "Nuevo circuito"
       empty: "Aún no hay circuitos."
       banner_hint: "Se muestra detrás de la tarjeta del circuito en /circuits y en su página. JPEG, PNG o WebP, hasta 4 MB; alrededor de 4:1 queda mejor."
+      dates_hint: "Opcional. Las tarjetas del circuito muestran la temporada a partir de estas fechas; sin ellas, el año del último evento."
       description_placeholder: "Qué es el circuito, cómo suman los puntos, dónde están las reglas"
       events:
         one: "1 evento"
@@ -2679,6 +2684,7 @@ es:
         leader: "Líder"
       info:
         played: "%{played} jugados · %{left} por jugar"
+        period: "Se juega"
         in_standings: "en la clasificación"
         season: "Temporada"
         season_played_html: "<b>%{played}</b> de %{total} eventos jugados"
