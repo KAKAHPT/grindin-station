@@ -1,4 +1,4 @@
-<%# Phones (under 640 px): one button with the open tab's name that opens the tabs as a menu sliding in from the
+<%# Phones (under 640 px): one button reading Menu, the open tab's name beside it (owner, 2026-12-11), that opens the tabs as a menu sliding in from the
     left (Stimulus menu); wider screens hide it. Used by shared/tabs (drawer: true, leagues) and the public event
     pages (layouts/play). Locals: tabs [{ label:, path:, active:, badge:, icon: }] (icon: a sprite name shown before
     the label, owner 2026-12-05), title (the menu's heading), trailing
@@ -10,9 +10,10 @@
   <button type="button" class="tabs-drawer-btn" data-menu-target="button" data-action="menu#toggle"
           aria-controls="tabs-drawer" aria-expanded="false" data-tabs-drawer-open>
     <%= icon("list", class: "w-[18px] h-[18px]") %>
-    <span><%= current[:label] %></span>
-    <%= icon("caret-right", class: "w-3.5 h-3.5 text-muted") %>
+    <span><%= t("topbar.tabs_menu") %></span>
   </button>
+  <%# The open page's name beside the button, never on it (owner, 2026-12-11: people did not know to tap "About"). %>
+  <span class="tabs-drawer-here" data-tabs-drawer-here><%= current[:label] %></span>
   <% if trailing.present? %><span class="ms-auto self-center shrink-0 ps-3"><%= trailing %></span><% end %>
   <div id="tabs-drawer" class="tabs-drawer" data-menu-target="panel" data-open="false">
     <div class="tabs-drawer-head">

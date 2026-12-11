@@ -16,6 +16,7 @@ pt:
     organizer_mode: "Modo organizador"
     admin: "Admin"
     menu: "Menu"
+    tabs_menu: "Menu"
     close_menu: "Fechar o menu"
     my_profile: "O meu perfil"
     euro: "Campeonato Europeu"
