@@ -11,10 +11,20 @@ module Commanders
       art = CommanderArt.find_or_initialize_by(name_key: CommanderArt.key_for(name))
       return if art.persisted? && !art.retry?
 
-      found = ScryfallArt.call(name) || { card_names: [], art_urls: [], artists: [] }
-      art.update!(**found, looked_up_at: Time.current)
+      art.update!(**result(art, ScryfallArt.call(name)))
     rescue ActiveRecord::RecordNotUnique
       nil # another lookup of the same name won
+    end
+
+    private
+
+    # What to keep: the card found, "not found", or only empty colours for an art kept before colours existed
+    # whose second lookup finds nothing (it keeps its picture and is not asked again).
+    def result(art, found)
+      return found.merge(looked_up_at: Time.current) if found
+      return { colors: [] } if art.found?
+
+      { card_names: [], art_urls: [], artists: [], colors: [], looked_up_at: Time.current }
     end
   end
 end

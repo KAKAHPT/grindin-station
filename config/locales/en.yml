@@ -5,6 +5,7 @@ en:
     my_events: "My events"
     my_decks: "My decks"
     rankings: "Rankings"
+    metagame: "Metagame"
     organizers: "Organizers"
     circuits: "Circuits"
     feed: "Social feed"
@@ -101,6 +102,7 @@ en:
         organizers: "Organizer pages"
         judges: "Judges"
         euro: "European Championship"
+        metagame: "Metagame"
       descriptions:
         feed: "Posts, likes, follows and the /feed page"
         leagues: "Leagues with open tables"
@@ -112,6 +114,7 @@ en:
         organizers: "/organizers and the organizer pages /o/:handle"
         judges: "Judge badge, judge requests and the judge view on profiles"
         euro: "cEDH European Championship: /euro, Eurostaff and Admin Euro"
+        metagame: "/metagame, the metagame of every finished cEDH tournament"
     accounts:
       title: "Accounts"
       actions: 'Actions'
@@ -4053,3 +4056,57 @@ en:
     profile:
       title: "Which profile do you want to use?"
       lead: "You are a site admin and you also hold a role here. Both can make changes; switch at any time at the top of the page."
+  site_metagame:
+    title: "Metagame"
+    lead: "What wins on Grindin Station, from every finished tournament."
+    description: "The cEDH metagame on Grindin Station: most played commanders, latest champions, colours and most played cards."
+    empty: "No finished tournament matches these filters yet."
+    periods:
+      recent: "Last 3 months"
+      all: "All time"
+    filters:
+      period: "Period"
+      country: "Country"
+      all_countries: "All countries"
+      size: "Players"
+      any_size: "Any size"
+      size_from: "%{count}+ players"
+    totals:
+      events:
+        one: "event"
+        other: "events"
+      decks:
+        one: "deck"
+        other: "decks"
+      commanders:
+        one: "commander"
+        other: "commanders"
+      games:
+        one: "game"
+        other: "games"
+    commanders:
+      title: "Most played commanders"
+      note: "share of the decks with a commander · %{period}"
+      decks:
+        one: "1 deck"
+        other: "%{count} decks"
+      win: "Win"
+      top_cut: "Top cut"
+      all: "All commanders (%{count})"
+      move_title: "Change in share since the period before, in points"
+    table:
+      commander: "Commander"
+      decks: "Decks"
+      share: "Share"
+      move: "Change"
+    champions:
+      title: "Latest champions"
+      line: "%{player} · %{event} · %{count} players"
+    colours:
+      title: "Colours"
+      note: "share of decks"
+    cards:
+      title: "Most played cards"
+      note: "from %{count} registered decklists"
+      all: "See more cards"
+      none: "No decklists were registered in these tournaments."

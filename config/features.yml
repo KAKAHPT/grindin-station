@@ -15,6 +15,7 @@ shared:
   organizers: false    # /organizers, the organizer pages /o/:handle and their editor
   judges: false        # Judge badge, the account's Judge card and the judge view on profiles (2026-12-09)
   euro: false          # cEDH European Championship: /euro, Eurostaff, Admin Euro (2026-12-11)
+  metagame: false      # /metagame, the site-wide metagame of every finished cEDH tournament (2026-12-11)
 
 # The tests run with everything on, so a paused module cannot rot; test/integration/launch_phase_test.rb
 # switches to the set above.
@@ -29,6 +30,7 @@ test:
   organizers: true
   judges: true
   euro: true
+  metagame: true
 
 # The test site (staging.grindin.cedhpt.com, GS_STAGING=1; see lib/staging.rb) runs with everything on, so new
 # work can be tried there before a module is switched on here.
@@ -43,3 +45,4 @@ staging:
   organizers: true
   judges: true
   euro: true
+  metagame: true

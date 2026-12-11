@@ -9,6 +9,7 @@
             [t("topbar.events"), events_path(locale: params[:locale]), here.(events_path), "calendar-dots"],
             ([t("topbar.my_events"), my_events_path(locale: params[:locale]), here.(my_events_path), "calendar-check"] if authenticated?),
             ([t("topbar.rankings"), rankings_path(locale: params[:locale]), here.(rankings_path), "ranking"] if Features.on?(:rankings)),
+            ([t("topbar.metagame"), metagame_path(locale: params[:locale]), here.(metagame_path), "crown"] if Features.on?(:metagame)),
             ([t("topbar.circuits"), circuits_path(locale: params[:locale]), here.(circuits_path), "tree-structure"] if Features.on?(:circuits)),
             ([t("topbar.organizers"), organizers_path(locale: params[:locale]), here.(organizers_path) || request.path.start_with?("/o/"), "users-three"] if Features.on?(:organizers)),
             ([t("topbar.euro"), euro_path(locale: params[:locale]), here.(euro_path), "trophy"] if Features.on?(:euro)),
