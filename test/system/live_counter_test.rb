@@ -4,9 +4,9 @@ require "application_system_test_case"
 
 # The live counter (owner, 2026-12-05): opened from My table or My round, four lives in seat order clockwise from
 # the top left, the round clock (extra time counts down after it), Call a judge above the logo and the result
-# reported from the logo. The lives stay on the device across reloads; the counter itself opens only from its button
-# (a reload or leaving the page closes it), stays open for its own buttons (judge, start clock), and its centre always
-# offers Close the clock.
+# reported from the logo. The lives stay on the device (localStorage, every tab) and a refresh keeps the counter open
+# (owner, 2026-12-11); otherwise it opens only from its button (leaving the page and coming back does not reopen it),
+# stays open for its own buttons (judge, start clock), and its centre always offers Close the clock.
 class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   test "a tournament table: lives, clock, extra time, judge and the result from the counter" do # rubocop:disable Metrics/BlockLength
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
@@ -99,6 +99,37 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     end
     assert_no_selector "dialog.lcx[open]"
     assert_selector "#my_table [data-table-number]"
+  end
+
+  # Owner, 2026-12-11: a refresh must never lose the lives, and the counter stays open after it; the lives are the
+  # same in another tab of the phone (My table opened from a notice).
+  test "a refresh keeps the counter open with its lives, and another tab sees the same lives" do
+    tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    round = tournament.rounds.create!(type: SwissRound, number: 1)
+    round.update!(published: true, started_at: 10.minutes.ago)
+    user = round.pods.order(:number).first.seatings.order(:order).first.event_participant.player.user
+    user.update!(password: "password123")
+
+    use_phone_viewport
+    sign_in_as(user)
+    visit play_me_path(tournament.slug)
+    find("[data-open-clock]").click
+    within "dialog.lcx[open]" do
+      3.times { find("[data-quadrant='2'] .lcx-tap-minus").click }
+      assert_selector "[data-quadrant='2'] .lcx-life", text: "37"
+    end
+
+    page.driver.browser.navigate.refresh
+    within("dialog.lcx[open]") { assert_selector "[data-quadrant='2'] .lcx-life", text: "37" }
+
+    other = open_new_window
+    within_window(other) do
+      visit play_me_path(tournament.slug)
+      assert_no_selector "dialog.lcx[open]"
+      find("[data-open-clock]").click
+      within("dialog.lcx[open]") { assert_selector "[data-quadrant='2'] .lcx-life", text: "37" }
+    end
+    other.close
   end
 
   # Owner, 2026-12-05: leaving My table with the counter open (the phone's back gesture, a link) must not bring the

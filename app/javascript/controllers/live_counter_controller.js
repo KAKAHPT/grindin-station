@@ -1,12 +1,20 @@
 import { Controller } from "@hotwired/stimulus";
 
+// How this page was loaded, read once per document: only a refresh brings an open counter back by itself.
+const RELOADED = performance.getEntriesByType?.("navigation")?.[0]?.type === "reload";
+let loadChecked = false;
+// Lives of tables older than this are dropped from the phone's storage.
+const KEEP_MS = 3 * 24 * 60 * 60 * 1000;
+
 // The live counter of a table (shared/_live_counter): four life totals in seat order, the round clock and the
-// report and judge buttons. The lives stay on this device only (sessionStorage, per pod), so a live refresh of the
-// table (a result, extra time) redraws the counter with the same lives and, if it was open, opens it again.
+// report and judge buttons. The lives stay on this device (localStorage, per pod: every tab of the phone sees the
+// same lives, and a refresh never loses them, owner 2026-12-11), so a live refresh of the table (a result, extra
+// time) redraws the counter with the same lives and, if it was open, opens it again.
 //
-// The counter opens only from its button (owner, 2026-12-05): leaving the page (a link, the back gesture) or
-// reloading it closes it, so coming back to My table never brings it up again on its own. Its own buttons (call a
-// judge, start the clock) post and come back to the page: the counter stays open across those.
+// The counter opens only from its button (owner, 2026-12-05): leaving the page (a link, the back gesture) closes
+// it, so coming back to My table never brings it up again on its own. A refresh keeps it open (owner, 2026-12-11);
+// the open state is per tab (sessionStorage). Its own buttons (call a judge, start the clock) post and come back to
+// the page: the counter stays open across those.
 //
 // The clock: the round time from its start; once it is over, the table's extra time counts down on its own; then
 // "Time's up". Without a start (a league table whose clock is not running) it shows the full time, stopped.
@@ -29,7 +37,9 @@ export default class extends Controller {
     this.closeForCache = this.closeForCache.bind(this);
     document.addEventListener("turbo:visit", this.forget);
     document.addEventListener("turbo:before-cache", this.closeForCache);
-    window.addEventListener("pagehide", this.forget);
+    // Another tab of this phone changed the lives: show them here too, so neither tab writes back old ones.
+    this.synced = (event) => { if (event.key === this.storageKey) this.takeLives(); };
+    window.addEventListener("storage", this.synced);
     // Completely still (owner, 2026-12-09): no drag or pinch inside the counter (taps still count), and turned
     // back when the phone turns sideways.
     this.turn = this.turn.bind(this);
@@ -45,7 +55,7 @@ export default class extends Controller {
     clearInterval(this.interval);
     document.removeEventListener("turbo:visit", this.forget);
     document.removeEventListener("turbo:before-cache", this.closeForCache);
-    window.removeEventListener("pagehide", this.forget);
+    window.removeEventListener("storage", this.synced);
     window.removeEventListener("resize", this.turn);
     window.removeEventListener("orientationchange", this.turn);
     document.documentElement.classList.remove("lcx-open");
@@ -65,7 +75,8 @@ export default class extends Controller {
     this.keepOpen = true;
   }
 
-  // The page is being left or reloaded: the counter will not open on its own when the player comes back.
+  // The page is being left by a link or the back gesture: the counter will not open on its own when the player
+  // comes back.
   forget() {
     if (this.keepOpen) { this.keepOpen = false; return; }
     if (this.state.open) { this.state.open = false; this.save(); }
@@ -197,19 +208,59 @@ export default class extends Controller {
   }
 
   load() {
-    const fresh = { open: false, start: 0, lives: this.lifeTargets.map(() => this.startLifeValue) };
+    const state = { start: 0, lives: this.lifeTargets.map(() => this.startLifeValue) };
     try {
-      const saved = JSON.parse(sessionStorage.getItem(this.storageKey) || "null");
-      if (saved && Array.isArray(saved.lives) && saved.lives.length === fresh.lives.length) return saved;
+      this.prune();
+      const saved = JSON.parse(localStorage.getItem(this.storageKey) || "null");
+      if (saved && Array.isArray(saved.lives) && saved.lives.length === state.lives.length) Object.assign(state, saved);
     } catch { /* storage refused or broken: start fresh */ }
-    return fresh;
+    state.open = this.wasOpen();
+    return state;
+  }
+
+  takeLives() {
+    const open = this.state.open;
+    this.state = { ...this.load(), open };
+    this.lifeTargets.forEach((el, i) => { el.textContent = this.state.lives[i]; this.mark(el, i); });
+  }
+
+  // Open in this tab before? Only after a refresh, or a redraw of the same page; a page loaded any other way (the
+  // address typed, back from another site) starts closed.
+  wasOpen() {
+    try {
+      if (!loadChecked) {
+        loadChecked = true;
+        if (!RELOADED) Object.keys(sessionStorage).filter((k) => k.startsWith("live-counter-open:"))
+          .forEach((k) => sessionStorage.removeItem(k));
+      }
+      return sessionStorage.getItem(this.openKey) === "1";
+    } catch { return false; }
   }
 
   save() {
-    try { sessionStorage.setItem(this.storageKey, JSON.stringify(this.state)); } catch { /* storage refused */ }
+    const { open, ...kept } = this.state;
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify({ ...kept, at: Date.now() }));
+      if (open) sessionStorage.setItem(this.openKey, "1");
+      else sessionStorage.removeItem(this.openKey);
+    } catch { /* storage refused */ }
+  }
+
+  // Forget the lives of tables not touched for days, so the phone's storage does not fill up.
+  prune() {
+    const now = Date.now();
+    Object.keys(localStorage).filter((k) => k.startsWith("live-counter:") && k !== this.storageKey).forEach((k) => {
+      try {
+        if (now - (JSON.parse(localStorage.getItem(k))?.at || 0) > KEEP_MS) localStorage.removeItem(k);
+      } catch { localStorage.removeItem(k); }
+    });
   }
 
   get storageKey() {
     return `live-counter:${this.keyValue}`;
+  }
+
+  get openKey() {
+    return `live-counter-open:${this.keyValue}`;
   }
 }
