@@ -62,7 +62,7 @@ module Euro
 
       assert_equal [final, country], Role.for(user)
       assert_equal [], Role.for(nil)
-      assert_equal "Final TO", final.label
+      assert_equal "Country Host TO", final.label
       assert_equal "Country TO · Spain", country.label
       assert_equal "Regional TO · Catalunya", euro_regional_to(users(:player_three), parent: country).label
     end

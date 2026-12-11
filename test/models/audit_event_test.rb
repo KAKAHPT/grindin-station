@@ -28,7 +28,12 @@ class AuditEventTest < ActiveSupport::TestCase
                   euro_permission_changed euro_role_given euro_role_removed euro_page_changed
                   euro_pool_set euro_share_set euro_event_submitted euro_event_added euro_event_sent_on
                   euro_event_accepted euro_event_sent_back euro_event_declined euro_event_withdrawn
-                  euro_event_resubmitted]
+                  euro_event_resubmitted euro_event_lowered
+                  euro_tickets_asked euro_tickets_granted euro_tickets_forwarded euro_tickets_declined
+                  euro_tickets_withdrawn euro_tickets_closed euro_ticket_given euro_ticket_approved
+                  euro_ticket_sent_back euro_ticket_paid euro_ticket_unpaid euro_change_asked euro_change_sent_on
+                  euro_change_sent_back euro_change_accepted euro_change_declined euro_change_withdrawn
+                  euro_article_published euro_article_unpublished euro_article_deleted]
     assert_equal expected.sort, AuditEvent::ACTIONS.sort
   end
 
