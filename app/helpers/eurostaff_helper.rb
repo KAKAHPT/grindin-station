@@ -10,9 +10,11 @@ module EurostaffHelper
     tag.span t("euro.states.#{state}"), class: "eu-state", data: { tone: EURO_STATE_TONES[state], euro_state: state }
   end
 
-  # "since 3 Dec · 8 days".
+  # "since 3 Dec · 8 days"; "since today" on the day itself.
   def euro_since(time)
     days = ((Time.current - time) / 1.day).floor
+    return t("eurostaff.since_today") if days.zero?
+
     t("eurostaff.since", date: l(time.to_date, format: "%-d %b"), count: days)
   end
 

@@ -3418,8 +3418,8 @@ en:
       switch: "Switch role"
     role_line:
       site_admin: "You see everything, do everything the Final TO does, and set who may do what."
-      final_to: "You run the championship: its page, its organizers and, soon, its events and tickets."
-      country_to: "You look after your country: its regional TOs and, soon, its events and tickets."
+      final_to: "You run the championship: its page, its organizers, its events and its tickets."
+      country_to: "You look after your country: its regional TOs, its events and its tickets."
       regional_to: "You run your region's events; your requests go to your country TO."
     overview:
       seats: "Seats at the Final"
@@ -3584,3 +3584,4 @@ en:
       room: "Still free"
       room_note: "for new events"
       help_regional: "An event's tickets come out of yours when the Final TO accepts it."
+    since_today: "since today"

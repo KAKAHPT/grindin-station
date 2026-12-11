@@ -8,7 +8,7 @@ module Euro
 
     def events
       @events ||=
-        Event.in_circuit.accepted.includes(event: { event_organizer: :user }, role: :user)
+        Event.in_circuit.accepted.includes(:event, role: %i[user event_organizer])
           .reject { |entry| ::Event::HIDDEN_STATES.include?(entry.event.state) }
           .sort_by { |entry| entry.event.start_time }
     end

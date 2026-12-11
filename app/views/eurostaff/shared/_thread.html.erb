@@ -1,9 +1,6 @@
 <%# A request's thread: who did what, in which role, when, and the note they left. Local: messages. %>
 <div class="thr" data-euro-thread>
   <% messages.sort_by(&:created_at).each do |message| %>
-    <p class="<%= { "sent_back" => "no", "declined" => "no", "accepted" => "ok", "granted" => "ok", "approved" => "ok" }[message.kind] %>">
-      <b><%= message.author&.name || t("euro.removed_person") %> · <%= message.role_label %> · <%= t("euro.steps.#{message.kind}") %><i><%= l(message.created_at.to_date, format: "%-d %b") %></i></b>
-      <%= message.body %>
-    </p>
+    <p class="<%= { "sent_back" => "no", "declined" => "no", "accepted" => "ok", "granted" => "ok", "approved" => "ok" }[message.kind] %>"><b><%= message.author&.name || t("euro.removed_person") %> · <%= message.role_label %> · <%= t("euro.steps.#{message.kind}") %><i><%= l(message.created_at.to_date, format: "%-d %b") %></i></b><%= message.body %></p>
   <% end %>
 </div>

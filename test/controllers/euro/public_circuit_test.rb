@@ -38,9 +38,12 @@ module Euro
     test "the Organizers tab lists every TO with an accepted event, and nobody else" do
       euro_accepted(@spain, tickets: 4)
       euro_accepted(@spain, tickets: 3, state: :finished)
+      euro_accepted(@catalunya, tickets: 2)
+      euro_accepted(@portugal, tickets: 5)
 
       get euro_path(tab: "organizers")
-      assert_select "[data-euro-organizer]", count: 1
+      assert_select "[data-euro-organizer]", count: 3
+      assert_select "[data-euro-organizer]:first-of-type", text: /#{@spain.user.name}/
       assert_select "[data-euro-organizer='#{@spain.id}']" do
         assert_select "[data-played]", text: "1"
         assert_select "[data-to-come]", text: "1"
