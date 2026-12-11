@@ -1,5 +1,32 @@
 <%= render "admin/euro/nav", active: :overview %>
 
+<section class="col-span-full card overflow-clip" data-euro-admin-waiting>
+  <h2 class="card-title"><%= t("admin.euro.overview.waiting") %> <span class="text-muted">(<%= @waiting.size %>)</span></h2>
+  <% if @waiting.empty? %>
+    <p class="px-4 py-3 text-[13px]"><%= t("admin.euro.overview.nothing_waiting") %></p>
+  <% else %>
+    <ul class="divide-y divide-line text-[13px]">
+      <% @waiting.each do |item| %>
+        <li class="grid gap-x-3 gap-y-0.5 px-4 py-2 sm:grid-cols-[14rem_minmax(0,1fr)_auto]" data-kind="<%= item.kind %>">
+          <b class="font-semibold"><%= t("eurostaff.waiting.#{item.kind}_mine", count: item.number.to_i) %></b>
+          <span class="truncate"><%= item.name || t("euro.removed_event") %></span>
+          <span class="text-muted" data-holder><%= t("eurostaff.waiting.with", holder: euro_holder(item.holder)) %> · <%= euro_since(item.since) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
+
+<section class="col-span-full grid grid-cols-2 gap-3 sm:grid-cols-4" data-euro-admin-figures>
+  <% %i[seats pooled events qualified to_approve paid country_tos regional_tos].each do |name| %>
+    <% number = @figures.fetch(name) %>
+    <div class="card px-4 py-3 text-center" data-figure="<%= name %>">
+      <small class="block text-[10.5px] font-bold uppercase tracking-wider"><%= t("admin.euro.overview.figures.#{name}") %></small>
+      <b class="block font-display text-[26px] font-extrabold leading-tight"><%= number %></b>
+    </div>
+  <% end %>
+</section>
+
 <section class="col-span-full grid gap-4 lg:grid-cols-2">
   <div class="card overflow-clip" data-euro-final>
     <h2 class="card-title"><%= t("admin.euro.overview.final") %></h2>
@@ -12,8 +39,6 @@
       <dd><%= championship.seats %></dd>
       <dt class="text-muted"><%= t("euro.roles.final_to") %></dt>
       <dd><%= @final_tos.map { |role| role.user.name }.to_sentence.presence || t("admin.euro.overview.nobody") %></dd>
-      <dt class="text-muted"><%= t("admin.euro.overview.people") %></dt>
-      <dd><%= t("admin.euro.overview.people_line", country: @role_counts.fetch("country_to", 0), regional: @role_counts.fetch("regional_to", 0)) %></dd>
     </dl>
   </div>
 
@@ -28,8 +53,42 @@
   </div>
 </section>
 
+<section class="col-span-full card overflow-clip" data-euro-countries>
+  <h2 class="card-title"><%= t("admin.euro.overview.countries") %> <span class="text-muted">(<%= @countries.size %>)</span></h2>
+  <% if @countries.empty? %>
+    <p class="px-4 py-3 text-[13px]"><%= t("admin.euro.overview.no_countries") %></p>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="ctable w-full text-[13px]">
+        <thead><tr>
+          <th><%= t("admin.euro.overview.country") %></th>
+          <th class="hidden sm:table-cell"><%= t("euro.roles.country_to") %></th>
+          <th class="text-right"><%= t("admin.euro.overview.col.pool") %></th>
+          <th class="hidden text-right sm:table-cell"><%= t("admin.euro.overview.col.in_events") %></th>
+          <th class="text-right"><%= t("admin.euro.overview.col.free") %></th>
+          <th class="hidden text-right sm:table-cell"><%= t("admin.euro.overview.col.events") %></th>
+          <th class="text-right"><%= t("admin.euro.overview.col.qualified") %></th>
+        </tr></thead>
+        <tbody>
+          <% @countries.each do |row| %>
+            <tr data-euro-country="<%= row.code %>">
+              <td class="admin-name"><%= country_flag(row.code) %> <%= country_name(row.code) %></td>
+              <td class="hidden sm:table-cell" data-to><%= row.role ? row.role.user.name : t("eurostaff.tickets.no_to") %></td>
+              <td class="text-right font-semibold" data-pool><%= row.pool %></td>
+              <td class="hidden text-right sm:table-cell" data-in-events><%= row.in_events %></td>
+              <td class="text-right" data-free><%= row.free %></td>
+              <td class="hidden text-right sm:table-cell" data-events><%= row.events %></td>
+              <td class="text-right" data-qualified><%= row.qualified %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>
+
 <section class="col-span-full card overflow-clip" data-euro-activity>
-  <h2 class="card-title"><%= t("admin.euro.overview.activity") %></h2>
+  <h2 class="card-title"><%= t("admin.euro.overview.activity") %> <%= link_to t("admin.euro.overview.all_activity"), admin_euro_activity_path, class: "ml-2 text-[12px] font-semibold underline" %></h2>
   <% if @activity.empty? %>
     <p class="px-4 py-3 text-[13px] text-muted"><%= t("admin.euro.overview.no_activity") %></p>
   <% else %>

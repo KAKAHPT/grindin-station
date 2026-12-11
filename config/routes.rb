@@ -200,6 +200,7 @@ Rails.application.routes.draw do
         root "overview#show"
         resources :permissions, only: %i[index update]
         resources :roles, only: %i[index create destroy]
+        get "activity", to: "activity#index", as: :activity
       end
     end
     constraints(Features.constraint(:rankings)) do
