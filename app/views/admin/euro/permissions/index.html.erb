@@ -1,0 +1,33 @@
+<%= render "admin/euro/nav", active: :permissions %>
+
+<section class="col-span-full card overflow-clip" data-euro-module>
+  <h2 class="card-title"><%= t("admin.euro.permissions.module") %></h2>
+  <p class="px-4 py-3 text-[13px]">
+    <%= t("admin.euro.permissions.module_on") %>
+    <%= link_to t("admin.euro.permissions.module_link"), admin_modules_path, class: "underline" %>
+  </p>
+</section>
+
+<section class="col-span-full card overflow-clip" data-euro-permissions>
+  <h2 class="card-title"><%= t("admin.euro.permissions.title") %></h2>
+  <p class="border-b border-line px-4 py-2.5 text-[12px] text-muted"><%= t("admin.euro.permissions.lead") %></p>
+  <div class="overflow-x-auto">
+    <table class="ctable">
+      <tbody>
+        <% @permissions.each do |key, on| %>
+          <tr data-permission="<%= key %>" data-on="<%= on %>">
+            <td class="admin-name">
+              <span class="block font-display font-semibold text-ink"><%= t("admin.euro.permissions.names.#{key}") %></span>
+              <span class="block text-[12px] text-muted"><%= t("admin.euro.permissions.off_means.#{key}") %></span>
+            </td>
+            <td><%= euro_on_word(on) %></td>
+            <td class="r whitespace-nowrap">
+              <%= button_to t(on ? "admin.modules.turn_off" : "admin.modules.turn_on"), admin_euro_permission_path(key), method: :patch,
+                            params: { on: (!on).to_s }, class: button_classes(on ? :secondary : :primary, size: :sm), form: { class: "inline" } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

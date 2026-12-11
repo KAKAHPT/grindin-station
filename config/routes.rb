@@ -167,6 +167,13 @@ Rails.application.routes.draw do
       patch "feed/:id/keep", to: "feed#keep", as: :keep_feed
       delete "feed/:id/remove", to: "feed#remove", as: :remove_feed
     end
+    constraints(Features.constraint(:euro)) do
+      namespace :euro do
+        root "overview#show"
+        resources :permissions, only: %i[index update]
+        resources :roles, only: %i[index create destroy]
+      end
+    end
     constraints(Features.constraint(:rankings)) do
       get "invitational", to: "invitational#show", as: :invitational
       get "invitational/export.csv", to: "invitational#export", as: :invitational_export, format: false

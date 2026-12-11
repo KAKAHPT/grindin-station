@@ -1,0 +1,8 @@
+<%# Admin Euro's own pages, under the admin tabs. Local: active (:overview, :permissions or :roles). %>
+<nav class="col-span-full flex flex-wrap gap-2" data-admin-euro-nav aria-label="<%= t("admin.euro.title") %>">
+  <% { overview: admin_euro_root_path, permissions: admin_euro_permissions_path, roles: admin_euro_roles_path }.each do |name, path| %>
+    <%= link_to t("admin.euro.nav.#{name}"), path, class: button_classes(name == active ? :primary : :secondary, size: :sm),
+                                                   "aria-current": ("page" if name == active) %>
+  <% end %>
+  <%= link_to t("admin.euro.nav.public_page"), euro_path, class: [button_classes(:ghost, size: :sm), "ml-auto"] %>
+</nav>

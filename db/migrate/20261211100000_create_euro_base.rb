@@ -3,7 +3,7 @@
 # cEDH European Championship, phase 1 (docs/superpowers/specs/2026-12-11-euro-championship-design.md): the one
 # championship and who has which role in it.
 class CreateEuroBase < ActiveRecord::Migration[8.1]
-  def change
+  def change # rubocop:disable Metrics/AbcSize, Metrics/MethodLength -- one migration for the whole phase
     create_table :euro_championships, id: :uuid do |t|
       t.string :name, null: false
       t.string :season

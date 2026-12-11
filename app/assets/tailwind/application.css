@@ -627,6 +627,7 @@
   .notif-ic-team { --c: #4fd1c5; }
   .notif-ic-circuit { --c: #f2c14e; }
   .notif-ic-badge { --c: #e9d58c; }
+  .notif-ic-euro { --c: #7fa8ff; }
   .notif-ic-saved { --c: #7fd4a0; }
 
   /* The notifications page: a read notice's symbol dimmed. */
@@ -10170,3 +10171,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 }
 @media (min-width: 640px) and (max-width: 1099px) { .me-lives { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 640px) and (max-width: 759px) { .me-lives { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* cEDH European Championship (module euro). A state is a plain coloured word, never a pill, never bold. */
+.eu-state { font: 500 12px/1.4 Manrope, sans-serif; white-space: nowrap; color: #dfe3e8; }
+.eu-state[data-tone="ok"] { color: #86efac; }
+.eu-state[data-tone="wait"] { color: #fcd34d; }
+.eu-state[data-tone="no"] { color: #fca5a5; }

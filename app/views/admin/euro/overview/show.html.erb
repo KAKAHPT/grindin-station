@@ -1,0 +1,45 @@
+<%= render "admin/euro/nav", active: :overview %>
+
+<section class="col-span-full grid gap-4 lg:grid-cols-2">
+  <div class="card overflow-clip" data-euro-final>
+    <h2 class="card-title"><%= t("admin.euro.overview.final") %></h2>
+    <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 px-4 py-3 text-[13px]">
+      <dt class="text-muted"><%= t("admin.euro.overview.when") %></dt>
+      <dd><%= euro_dates(championship) || t("admin.euro.overview.not_set") %></dd>
+      <dt class="text-muted"><%= t("admin.euro.overview.where") %></dt>
+      <dd><%= euro_place(championship) || t("admin.euro.overview.not_set") %></dd>
+      <dt class="text-muted"><%= t("admin.euro.overview.seats") %></dt>
+      <dd><%= championship.seats %></dd>
+      <dt class="text-muted"><%= t("euro.roles.final_to") %></dt>
+      <dd><%= @final_tos.map { |role| role.user.name }.to_sentence.presence || t("admin.euro.overview.nobody") %></dd>
+      <dt class="text-muted"><%= t("admin.euro.overview.people") %></dt>
+      <dd><%= t("admin.euro.overview.people_line", country: @role_counts.fetch("country_to", 0), regional: @role_counts.fetch("regional_to", 0)) %></dd>
+    </dl>
+  </div>
+
+  <div class="card overflow-clip" data-euro-permissions-summary>
+    <h2 class="card-title"><%= t("admin.euro.nav.permissions") %></h2>
+    <dl class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 px-4 py-3 text-[13px]">
+      <% @permissions.each do |key, on| %>
+        <dt><%= t("admin.euro.permissions.names.#{key}") %></dt>
+        <dd><%= euro_on_word(on) %></dd>
+      <% end %>
+    </dl>
+  </div>
+</section>
+
+<section class="col-span-full card overflow-clip" data-euro-activity>
+  <h2 class="card-title"><%= t("admin.euro.overview.activity") %></h2>
+  <% if @activity.empty? %>
+    <p class="px-4 py-3 text-[13px] text-muted"><%= t("admin.euro.overview.no_activity") %></p>
+  <% else %>
+    <ul class="divide-y divide-line text-[13px]">
+      <% @activity.each do |entry| %>
+        <li class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 px-4 py-2">
+          <time class="text-muted" datetime="<%= entry.created_at.iso8601 %>"><%= l(entry.created_at, format: "%-d %b %H:%M") %></time>
+          <span><b class="font-semibold"><%= entry.actor_user&.name || t("admin.euro.overview.someone") %></b> · <%= t("admin.euro.activity.#{entry.action}", default: entry.action.humanize) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

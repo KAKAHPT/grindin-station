@@ -5,6 +5,11 @@ module Euro
   # unless they picked another of their own). A site admin without a role acts as the Final TO and is never limited
   # by the permission switches.
   class Access
+    # What a Final TO may do while its switch is on.
+    FINAL_SWITCHES = { manage_roles: :final_to_manages_roles, edit_page: :final_to_edits_page,
+                       change_seats: :final_to_changes_seats }.freeze
+    ACTIONS = (%i[admin give_final_role add_regional remove_role] + FINAL_SWITCHES.keys).freeze
+
     attr_reader :user, :roles, :role
 
     def initialize(user, acting_as: nil)
@@ -20,27 +25,29 @@ module Euro
     def regional_to? = role&.regional_to? || false
 
     def can?(action, subject = nil)
+      raise ArgumentError, "unknown action #{action.inspect}" unless ACTIONS.include?(action)
+      return true if site_admin?
+      return final_with?(FINAL_SWITCHES[action]) if FINAL_SWITCHES.key?(action)
+
       case action
-      when :admin, :give_final_role then site_admin?
-      when :manage_roles then site_admin? || final_with?(:final_to_manages_roles)
-      when :add_regional then can?(:manage_roles) || (country_to? && Permissions.on?(:country_tos_add_regionals))
+      when :add_regional then final_with?(:final_to_manages_roles) || country_with?(:country_tos_add_regionals)
       when :remove_role then remove?(subject)
-      when :edit_page then site_admin? || final_with?(:final_to_edits_page)
-      when :change_seats then site_admin? || final_with?(:final_to_changes_seats)
-      else raise ArgumentError, "unknown action #{action.inspect}"
+      else false
       end
     end
 
     private
 
     def final_with?(switch) = final? && Permissions.on?(switch)
+    def country_with?(switch) = country_to? && Permissions.on?(switch)
 
+    # A Final TO is only ever removed by a site admin; a country TO removes the regional TOs under them.
     def remove?(target)
-      return true if site_admin?
       return false if target.final_to?
+
       return true if final_with?(:final_to_manages_roles)
 
-      country_to? && target.parent_id == role.id && Permissions.on?(:country_tos_add_regionals)
+      target.parent_id == role&.id && country_with?(:country_tos_add_regionals)
     end
   end
 end

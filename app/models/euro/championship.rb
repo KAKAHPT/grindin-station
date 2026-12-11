@@ -37,19 +37,24 @@ module Euro
 
     # Days without a date and empty lines are dropped; everything is plain text.
     def tidy_schedule
-      days = Array(schedule).filter_map do |day|
-        day = day.to_h.stringify_keys
-        next if day["day"].blank?
-
-        { "day" => day["day"].to_s, "title" => day["title"].to_s.strip,
-          "lines" => Array(day["lines"]).map { |line| line.to_s.strip }.compact_blank }
-      end
+      days = Array(schedule).filter_map { |day| tidy_day(day.to_h.stringify_keys) }
       self.schedule = days.sort_by { |day| day["day"] }
+    end
+
+    def tidy_day(day)
+      return if day["day"].blank?
+
+      { "day" => day["day"].to_s, "title" => day["title"].to_s.strip,
+        "lines" => Array(day["lines"]).map { |line| line.to_s.strip }.compact_blank }
     end
 
     def pictures_type_and_size
       picture(:logo, logo.blob, User::AVATAR_MAX_SIZE) if logo.attached?
       picture(:banner, banner.blob, User::BANNER_MAX_SIZE) if banner.attached?
+      photos_type_and_size
+    end
+
+    def photos_type_and_size
       photos.each { |photo| picture(:photos, photo.blob, User::BANNER_MAX_SIZE) }
       errors.add(:photos, :too_many, count: MAX_PHOTOS) if photos.size > MAX_PHOTOS
     end

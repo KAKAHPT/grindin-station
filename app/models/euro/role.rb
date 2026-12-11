@@ -10,7 +10,8 @@ module Euro
     belongs_to :event_organizer, optional: true
     belongs_to :parent, class_name: "Euro::Role", optional: true
     belongs_to :added_by, class_name: "User", optional: true
-    has_many :regionals, class_name: "Euro::Role", foreign_key: :parent_id, inverse_of: :parent, dependent: :restrict_with_error
+    has_many :regionals, class_name: "Euro::Role", foreign_key: :parent_id, inverse_of: :parent,
+                         dependent: :restrict_with_error
 
     scope :active, -> { where(removed_at: nil) }
     scope :final_tos, -> { where(role: "final_to") }
@@ -53,6 +54,10 @@ module Euro
     def tidy
       self.country = final_to? ? nil : country.to_s.strip.upcase.presence
       self.region = regional_to? ? region.to_s.strip.presence : nil
+      tidy_links
+    end
+
+    def tidy_links
       self.parent = nil unless regional_to?
       self.event_organizer = nil if final_to?
     end
