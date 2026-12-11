@@ -20,7 +20,7 @@ module Eurostaff
     test "the event's TO sees the standings with the first players ticked and gives the tickets" do
       euro_sign_in users(:player_three)
       get eurostaff_events_path
-      assert_select "tr[data-euro-entry-acts='#{@entry.id}'] a[data-euro-give-link]"
+      assert_select "[data-euro-entry-acts='#{@entry.id}'] a[data-euro-give-link]"
 
       get eurostaff_event_give_path(@entry)
       assert_response :success
@@ -67,8 +67,12 @@ module Eurostaff
       euro_sign_in users(:player_one)
       get eurostaff_events_path
       assert_select "[data-euro-waiting] [data-euro-entry]", count: 0
-      assert_select "[data-euro-circuit] tr[data-euro-entry='#{@entry.id}'] [data-euro-tickets]",
-                    text: /2\s+·\s+2 given/
+      assert_select "[data-euro-circuit] [data-euro-entry='#{@entry.id}']" do
+        assert_select "[data-euro-tickets] b", text: "2"
+        assert_select "[data-euro-given] b", text: "2"
+        assert_select "[data-euro-left] b", text: "0"
+      end
+      assert_select "[data-euro-entry-acts='#{@entry.id}']", count: 0
       assert_select "aside a[href='#{eurostaff_qualified_path}'] .eu-count", text: "1"
 
       euro_sign_in users(:player_three)
@@ -101,7 +105,7 @@ module Eurostaff
       euro_give(@entry, :player_three, @placed[0])
       euro_sign_in users(:player_one)
       get eurostaff_events_path
-      assert_select "tr[data-euro-entry-acts='#{@entry.id}'] form[data-euro-lower-form]"
+      assert_select "[data-euro-entry-acts='#{@entry.id}'] form[data-euro-lower-form]"
       patch eurostaff_event_lower_path(@entry), params: { entry: { tickets: 0 } }
       assert_equal I18n.t("euro.refused.below_given", count: 1), flash[:alert]
       patch eurostaff_event_lower_path(@entry), params: { entry: { tickets: 1 } }

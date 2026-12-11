@@ -10561,3 +10561,26 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 [data-euro-waiting-card] .es-wait i { font-size: 12.5px; color: #fff; }
 [data-euro-waiting-card] .es-wait li[data-mine="true"] i { color: #fcd34d; }
 @media (max-width: 639.98px) { [data-euro-waiting-card] .es-wait a { grid-template-columns: minmax(0, 1fr); } }
+/* Euro: one card per circuit event, its tickets as three labelled figures, its actions on their own strip. */
+.es-evs { display: grid; gap: 10px; padding: 0 12px 14px; }
+.es-ev { border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, rgb(98 106 116 / 0.34), rgb(62 68 76 / 0.34)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 10px 18px -10px rgb(0 0 0 / 0.65); color: #fff; }
+.es-ev-top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto 110px; gap: 18px; align-items: center; padding: 12px 16px; }
+.es-ev-name b, .es-ev-org b { display: block; font: 700 15px Sora, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.es-ev-org b { font-size: 13.5px; }
+.es-ev-name a:hover { text-decoration: underline; }
+.es-ev small { display: block; margin-top: 3px; font-size: 12.5px; color: #e3e6ea; }
+.es-ev-figs { display: flex; gap: 8px; margin: 0; }
+.es-ev-figs > div { min-width: 68px; padding: 6px 10px; border-radius: 9px; background: rgb(20 22 25 / 0.45); text-align: center; }
+.es-ev-figs dt { font: 700 9.5px Sora, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #e3e6ea; white-space: nowrap; }
+.es-ev-figs dd { margin: 2px 0 0; font: 800 19px/1.1 Sora, sans-serif; }
+.es-ev-figs [data-euro-left][data-zero="false"] dd { color: #fcd34d; }
+.es-ev-figs [data-euro-left][data-zero="true"] dd { color: #86efac; }
+.es-ev-top > .eu-state { justify-self: end; font-weight: 700; }
+.es-ev-acts { padding: 10px 16px; border-top: 1px solid rgb(255 255 255 / 0.12); background: rgb(20 22 25 / 0.28); }
+@media (max-width: 899.98px) {
+  .es-ev-top { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; }
+  .es-ev-org { grid-column: 1; }
+  .es-ev-figs { grid-column: 1 / -1; }
+  .es-ev-figs > div { flex: 1; min-width: 0; }
+  .es-ev-top > .eu-state { grid-column: 2; grid-row: 1; }
+}

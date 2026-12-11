@@ -3703,6 +3703,8 @@ en:
         one: "Never below the 1 already given. The rest returns to the organizer."
         other: "Never below the %{count} already given. The rest returns to the organizer."
         zero: "The tickets taken off return to the organizer."
+      given_label: "Given"
+      left_label: "To give"
     tickets:
       lead:
         site_admin: "How many tickets each country has. You can do what the Final TO does."

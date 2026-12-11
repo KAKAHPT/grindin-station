@@ -20,15 +20,15 @@ module Eurostaff
     test "a regional TO asks for more tickets, the country TO sends it on, the Final TO gives them" do
       euro_sign_in users(:player_three)
       get eurostaff_events_path
-      assert_select "tr[data-euro-entry-acts='#{@entry.id}'] form[data-euro-more-form]"
+      assert_select "[data-euro-entry-acts='#{@entry.id}'] form[data-euro-more-form]"
 
       post eurostaff_event_more_path(@entry), params: { more: { amount: 3, note: "Sixty players signed up already" } }
       assert_redirected_to eurostaff_events_path
       asked = Euro::TicketRequest.sole
       follow_redirect!
       assert_select "[data-euro-more='#{asked.id}'] form[data-step='withdraw']"
-      assert_select "tr[data-euro-entry-acts='#{@entry.id}'] [data-euro-more-open]"
-      assert_select "tr[data-euro-entry-acts='#{@entry.id}'] form[data-euro-more-form]", count: 0
+      assert_select "[data-euro-entry-acts='#{@entry.id}'] [data-euro-more-open]"
+      assert_select "[data-euro-entry-acts='#{@entry.id}'] form[data-euro-more-form]", count: 0
 
       euro_sign_in users(:player_two)
       get eurostaff_events_path

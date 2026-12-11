@@ -82,15 +82,10 @@
   <% if @circuit.empty? %>
     <p class="es-help"><%= t("eurostaff.events.none_in_circuit") %></p>
   <% else %>
-    <div class="overflow-x-auto">
-      <table class="eu-table">
-        <thead><tr><th><%= t("eurostaff.events.event") %></th><th class="es-wide"><%= t("eurostaff.events.organizer") %></th><th><%= t("eurostaff.events.tickets") %></th><th class="es-wide"><%= t("eurostaff.events.state") %></th></tr></thead>
-        <tbody>
-          <% @circuit.each do |entry| %>
-            <%= render "circuit_row", entry: entry, given: @given.fetch(entry.id, 0), asked: @more.find { |asked| asked.open? && asked.euro_event_id == entry.id } %>
-          <% end %>
-        </tbody>
-      </table>
+    <div class="es-evs">
+      <% @circuit.each do |entry| %>
+        <%= render "circuit_row", entry: entry, given: @given.fetch(entry.id, 0), asked: @more.find { |asked| asked.open? && asked.euro_event_id == entry.id } %>
+      <% end %>
     </div>
   <% end %>
 </section>

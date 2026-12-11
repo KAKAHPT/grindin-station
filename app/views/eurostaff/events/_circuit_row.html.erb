@@ -2,15 +2,23 @@
     Locals: entry, given (tickets already given), asked (its open request for more tickets, or nil). %>
 <% own = Euro::Chain.own?(access, entry) %>
 <% finished = entry.event.finished? %>
-<tr data-euro-entry="<%= entry.id %>">
-  <td><%= euro_flag(entry.country) %> <%= euro_tournament_line(entry.event) %></td>
-  <td class="es-wide"><%= entry.role.user.name %> <span class="es-dim"><%= entry.role.label %></span></td>
-  <td data-euro-tickets><%= entry.tickets %><% if finished || given.positive? %> · <span class="es-dim"><%= t("eurostaff.events.given", count: given) %></span><% end %></td>
-  <td class="es-wide"><span class="eu-state" data-tone="<%= finished ? "ok" : "wait" %>"><%= t(finished ? "eurostaff.events.played" : "eurostaff.events.to_play") %></span></td>
-</tr>
-<% if own || access.final? %>
-  <tr class="es-row-acts" data-euro-entry-acts="<%= entry.id %>">
-    <td colspan="4">
+<% give = own && finished %>
+<% more = own && (asked || Euro::Permissions.on?(:tos_ask_tickets)) %>
+<% lower = access.final? && entry.tickets > given %>
+<article class="es-ev" data-euro-entry="<%= entry.id %>">
+  <div class="es-ev-top">
+    <div class="es-ev-name"><b><%= link_to entry.event.name, event_page_path(entry.event, params[:locale]) %></b>
+      <small><%= euro_flag(entry.country) %> <%= country_name(entry.country) %> · <%= euro_day(entry.event.start_time.to_date) %></small></div>
+    <div class="es-ev-org"><b><%= entry.role.user.name %></b><small><%= entry.role.label %></small></div>
+    <dl class="es-ev-figs">
+      <div data-euro-tickets><dt><%= t("eurostaff.events.tickets") %></dt><dd><b><%= entry.tickets %></b></dd></div>
+      <div data-euro-given><dt><%= t("eurostaff.events.given_label") %></dt><dd><b><%= given %></b></dd></div>
+      <div data-euro-left data-zero="<%= entry.tickets == given %>"><dt><%= t("eurostaff.events.left_label") %></dt><dd><b><%= entry.tickets - given %></b></dd></div>
+    </dl>
+    <span class="eu-state" data-tone="<%= finished ? "ok" : "wait" %>"><%= t(finished ? "eurostaff.events.played" : "eurostaff.events.to_play") %></span>
+  </div>
+  <% if give || more || lower %>
+    <div class="es-ev-acts" data-euro-entry-acts="<%= entry.id %>">
       <div class="es-row-in">
         <% if own && finished %>
           <%= link_to t(entry.tickets > given ? "eurostaff.events.give" : "eurostaff.events.see_tickets", count: entry.tickets - given), eurostaff_event_give_path(entry), class: "eu-btn #{entry.tickets > given ? 'eu-btn-w' : 'eu-btn-d'}", data: { euro_give_link: true } %>
@@ -41,6 +49,6 @@
           </details>
         <% end %>
       </div>
-    </td>
-  </tr>
-<% end %>
+    </div>
+  <% end %>
+</article>

@@ -63,7 +63,7 @@ module Eurostaff
       step(entry, "accept", note: "Welcome.")
       assert_equal ["accepted", 3], [entry.reload.state, entry.tickets]
       follow_redirect!
-      assert_select "[data-euro-circuit] tr[data-euro-entry='#{entry.id}']"
+      assert_select "[data-euro-circuit] [data-euro-entry='#{entry.id}']"
     end
 
     test "a refusal says why, with the number, and changes nothing" do

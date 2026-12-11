@@ -3703,6 +3703,8 @@ pt:
         one: "Nunca abaixo do 1 já entregue. O resto volta para o organizador."
         other: "Nunca abaixo dos %{count} já entregues. O resto volta para o organizador."
         zero: "Os tickets retirados voltam para o organizador."
+      given_label: "Dados"
+      left_label: "Por dar"
     tickets:
       lead:
         site_admin: "Quantos tickets tem cada país. Podes fazer o que o TO da Final faz."
