@@ -34,7 +34,7 @@ module Eurostaff
     end
 
     test "each role opens its own view, in the three languages" do
-      { player_one: "Final TO", player_two: "Country TO · Spain", player_three: "Regional TO · Catalunya",
+      { player_one: "Country Host TO", player_two: "Country TO · Spain", player_three: "Regional TO · Catalunya",
         admin_user: "Site admin" }.each do |name, label|
         reset!
         euro_sign_in users(name)
@@ -92,7 +92,7 @@ module Eurostaff
       euro_sign_in users(:player_two)
 
       get eurostaff_root_path
-      assert_select "[data-euro-role]", text: "Final TO"
+      assert_select "[data-euro-role]", text: "Country Host TO"
       assert_select "form[data-euro-acting] option", count: 2
 
       patch eurostaff_acting_path, params: { role_id: @spain.id }
@@ -102,7 +102,7 @@ module Eurostaff
 
       patch eurostaff_acting_path, params: { role_id: @catalunya.id }
       follow_redirect!
-      assert_select "[data-euro-role]", text: "Final TO"
+      assert_select "[data-euro-role]", text: "Country Host TO"
       assert_predicate also_final, :persisted?
     end
 

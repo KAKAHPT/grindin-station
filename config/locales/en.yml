@@ -427,6 +427,9 @@ en:
         euro_change_accepted: "accepted a request about a qualified player"
         euro_change_declined: "declined a request about a qualified player"
         euro_change_withdrawn: "withdrew a request about a qualified player"
+        euro_article_published: "published an article"
+        euro_article_unpublished: "took an article back to draft"
+        euro_article_deleted: "deleted an article"
       permissions:
         module: "Module"
         module_on: "The European Championship module is on: its tab and pages are shown."
@@ -3360,7 +3363,7 @@ en:
   euro:
     name: "cEDH European Championship"
     roles:
-      final_to: "Final TO"
+      final_to: "Country Host TO"
       country_to: "Country TO"
       regional_to: "Regional TO"
       site_admin: "Site admin"
@@ -3370,6 +3373,7 @@ en:
       organizers: "Organizers"
       qualified: "Qualified players"
       metagame: "Metagame"
+      news: "News"
     hero:
       season: "Season %{season}"
       lead: "One season of qualifier events across Europe. Win a ticket at a circuit event and play the Final."
@@ -3404,6 +3408,7 @@ en:
       organizers: "The organizers show here once their first event is in the circuit."
       qualified: "The qualified players show here as soon as the first tickets are won."
       metagame: "The metagame shows here once there are qualified players."
+      news: "No news yet. The championship's news will be here."
     removed_person: "Removed account"
     states:
       with_country: "With the country TO"
@@ -3505,6 +3510,9 @@ en:
       note:
         one: "The commander the qualified player won the ticket with."
         other: "The commanders the %{count} qualified players won their tickets with."
+    news:
+      latest: "Latest news"
+      all: "All news"
   eurostaff:
     title: "Eurostaff"
     nav:
@@ -3514,6 +3522,7 @@ en:
       events: "Events"
       tickets: "Tickets"
       qualified: "Qualified players"
+      articles: "Articles"
     hero:
       details_missing: "The Final's date and place are not set yet"
       switch: "Switch role"
@@ -3870,3 +3879,27 @@ en:
         accepted: "The request about %{name} was accepted."
         declined: "The request about %{name} was declined."
         withdrawn: "The request about %{name} was withdrawn."
+    articles:
+      lead: "News for the championship's public page. A draft is seen only here."
+      new: "New article"
+      edit: "Edit article"
+      none: "No article written yet."
+      title: "Title"
+      body: "Text"
+      cover: "Cover picture (optional)"
+      author: "Written by"
+      help: "Plain text: leave an empty line between paragraphs. The article's address is made from its first title and does not change afterwards."
+      save: "Save"
+      back: "Back to the articles"
+      view: "View on the page"
+      publish: "Publish"
+      unpublish: "Back to draft"
+      delete: "Delete article"
+      delete_confirm: "Delete this article for good? This cannot be undone."
+      saved: "Article saved."
+      deleted: "Article deleted."
+      published: "Article published: it is on the public page now."
+      unpublished: "The article is a draft again: the public no longer sees it."
+      states:
+        draft: "Draft"
+        published: "Published"

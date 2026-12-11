@@ -7,7 +7,7 @@ module Euro
   class Access
     # What a Final TO may do while its switch is on.
     FINAL_SWITCHES = { manage_roles: :final_to_manages_roles, edit_page: :final_to_edits_page,
-                       change_seats: :final_to_changes_seats }.freeze
+                       change_seats: :final_to_changes_seats, publish_news: :final_to_publishes_news }.freeze
     ACTIONS = (%i[admin give_final_role add_regional remove_role] + FINAL_SWITCHES.keys).freeze
 
     attr_reader :user, :roles, :role

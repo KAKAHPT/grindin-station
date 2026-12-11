@@ -40,7 +40,7 @@ module Euro
 
       # Both lists read their events in one query.
       def final_lines(mine:)
-        sums = { to_approve: sums(Ticket.given, "created_at"), not_paid: sums(Ticket.unpaid, "approved_at") }
+        sums = { to_approve: sums(Ticket.given, :created_at), not_paid: sums(Ticket.unpaid, :approved_at) }
         entries = Event.where(id: sums.values.flatten(1).map(&:first)).includes(:event).index_by(&:id)
         sums.flat_map do |kind, rows|
           rows.map do |id, count, since|
@@ -51,7 +51,7 @@ module Euro
       end
 
       def sums(tickets, stamp)
-        tickets.group(:euro_event_id).pluck(:euro_event_id, Arel.sql("COUNT(*)"), Arel.sql("MIN(#{stamp})"))
+        tickets.group(:euro_event_id).pluck(:euro_event_id, Arel.star.count, Ticket.arel_table[stamp].minimum)
       end
     end
   end

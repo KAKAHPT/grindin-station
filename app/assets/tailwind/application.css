@@ -10584,3 +10584,65 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .es-ev-figs > div { flex: 1; min-width: 0; }
   .es-ev-top > .eu-state { grid-column: 2; grid-row: 1; }
 }
+/* Euro, phase 4: news. */
+.eu-news { display: grid; gap: 8px; padding: 0 12px 14px; }
+.eu-news-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px; border-radius: 12px; background: linear-gradient(180deg, rgb(98 106 116 / 0.34), rgb(62 68 76 / 0.34)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); color: #fff; }
+.eu-news-item:hover { background: rgb(110 118 128 / 0.5); }
+.eu-news-item img { width: 160px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; }
+.eu-news-item > span { grid-column: 2; min-width: 0; }
+.eu-news-item:not(:has(img)) > span { grid-column: 1 / -1; padding: 2px 6px; }
+.eu-news-item b { display: block; font: 700 16px Sora, sans-serif; }
+.eu-news-item time { display: block; margin: 3px 0; font-size: 12px; color: #fcd34d; }
+.eu-news-item small { display: block; font-size: 13px; color: #e3e6ea; }
+.eu-art { max-width: 860px; margin: 0 auto; overflow: hidden; }
+.eu-art-cover { display: block; width: 100%; aspect-ratio: 12 / 5; object-fit: cover; }
+.eu-art-in { padding: 22px 26px 26px; color: #fff; }
+.eu-art-eyebrow { font: 700 11px Sora, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #fcd34d; }
+.eu-art-eyebrow a:hover { text-decoration: underline; }
+.eu-art h1 { margin: 8px 0 4px; font: 800 30px/1.15 Sora, sans-serif; }
+.eu-art time { font-size: 13px; color: #e3e6ea; }
+.eu-art-body { margin: 18px 0 22px; font-size: 16px; line-height: 1.65; overflow-wrap: anywhere; }
+.eu-art-body p + p { margin-top: 1em; }
+.es-art-cover { display: block; width: 240px; margin: 6px 0 8px; border-radius: 9px; }
+.es-art-more { justify-content: space-between; }
+.es-row-end { justify-content: flex-end; }
+.es-label { display: block; font: 700 10.5px Sora, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
+.es-title:has(.es-h-end) { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; }
+@media (max-width: 639.98px) {
+  .eu-news-item { grid-template-columns: minmax(0, 1fr); }
+  .eu-news-item img { width: 100%; }
+  .eu-news-item > span { grid-column: 1; }
+  .eu-art-in { padding: 16px; }
+  .eu-art h1 { font-size: 23px; }
+}
+/* Eurostaff (owner, 2026-12-11): no box behind the boxes, everything of a row on one line, lighter see-through rows. */
+.es-main .eu-card:not(:has(.es-fields)):not(:has(.es-wait)) { overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+.es-main .eu-card:not(:has(.es-fields)):not(:has(.es-wait)) > .eu-h { padding: 6px 2px 10px; }
+.es-main .eu-card:not(:has(.es-fields)):not(:has(.es-wait)) > .eu-h h2 { font-size: 17px; }
+.es-main .eu-card:not(:has(.es-fields)) > .es-help, .es-main .eu-card:not(:has(.es-fields)) > .es-form { padding-left: 2px; padding-right: 2px; }
+.es-main .es-evs, .es-main .es-spread, .es-main .es-money { padding-left: 0; padding-right: 0; }
+.es-main .eu-table { padding-left: 0; padding-right: 0; }
+.es-main .es-req { margin-left: 0; margin-right: 0; }
+.es-main .es-ev, .es-main .es-tk, .es-main .es-req, .es-main .eu-table tbody tr, .es-main .es-spread li, .es-main .es-money a {
+  background: linear-gradient(180deg, rgb(120 128 138 / 0.24), rgb(84 90 99 / 0.2)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13), 0 10px 18px -12px rgb(0 0 0 / 0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.es-main .eu-table tbody tr { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.es-tk { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 11px 16px; border-radius: 12px; color: #fff; font-size: 13.5px; }
+.es-tk-who { flex: 1 1 240px; min-width: 0; }
+.es-tk-who b { display: block; font: 700 15px Sora, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.es-tk small { display: block; font-size: 12.5px; color: #e3e6ea; }
+.es-tk-cell { min-width: 96px; font-weight: 700; }
+.es-tk-cell small { font: 700 9.5px Sora, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; }
+.es-tk-acts { display: contents; }
+.es-tk-acts form.button_to { display: inline-flex; }
+.es-main .es-req { align-items: center; }
+.es-main .es-req .es-acts { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: 8px 12px; align-items: end; justify-content: flex-end; }
+.es-main .es-req .es-acts .es-step:has(textarea) { flex: 1 1 320px; }
+@media (min-width: 900px) {
+  .es-main .es-req .es-acts { flex: 0 1 560px; flex-wrap: nowrap; }
+  .es-main .es-req .es-acts .es-step:has(textarea) { flex: 1 1 auto; flex-wrap: nowrap; }
+  .es-main .es-req .es-acts .es-step label { font-size: 0; gap: 0; }
+}
+/* Eurostaff banner (owner, 2026-12-11): the viewer's name and role float, no box. */
+.es-me { padding: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; text-shadow: 0 1px 8px rgb(0 0 0 / 0.75); }
+.es-me b { font-size: 16px; }
+.es-me span { font-size: 13px; color: #fff; }

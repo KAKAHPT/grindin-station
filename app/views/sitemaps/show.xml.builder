@@ -16,6 +16,7 @@ xml.urlset xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" do
     end
   end
   @organizers.each { |handle| xml.url { xml.loc organizer_profile_url(handle) } }
+  euro_articles.each { |article| xml.url { xml.loc euro_article_url(article.slug) } }
   @profiles.each do |user|
     xml.url do
       xml.loc profile_url(user.handle)

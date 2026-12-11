@@ -138,6 +138,7 @@ Rails.application.routes.draw do
   # cEDH European Championship (docs/superpowers/specs/2026-12-11-euro-championship-design.md).
   constraints(Features.constraint(:euro)) do
     get "/euro", to: "euro/pages#show", as: :euro
+    get "/euro/news/:slug", to: "euro/articles#show", as: :euro_article
     namespace :eurostaff do
       root "overview#show"
       get "team", to: "team#index"
@@ -159,6 +160,8 @@ Rails.application.routes.draw do
       post "qualified/:id/change", to: "ticket_changes#create", as: :qualified_change
       patch "qualified/:id/:step", to: "qualified#update", as: :qualified_step
       patch "changes/:id/:step", to: "ticket_changes#update", as: :change_step
+      resources :articles, only: %i[index new create edit update destroy]
+      patch "articles/:id/:step", to: "articles#step", as: :article_step, constraints: { step: /publish|unpublish/ }
       get "tickets", to: "tickets#index"
       patch "tickets/pool", to: "tickets#pool", as: :ticket_pool
       patch "tickets/shares/:id", to: "tickets#share", as: :ticket_share

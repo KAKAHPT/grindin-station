@@ -1,0 +1,11 @@
+<%# News: every published article, newest first, ten a page. %>
+<% page = news.page(params[:page]).per(10) %>
+<% if page.empty? %>
+  <p class="eu-soon" data-euro-soon><%= t("euro.soon.news") %></p>
+<% else %>
+  <section class="eu-card" data-euro-news>
+    <div class="eu-h"><h2><%= t("euro.tabs.news") %></h2><span class="eu-count"><%= page.total_count %></span></div>
+    <%= render "euro/pages/news_list", articles: page %>
+    <%= paginate page, params: { tab: "news" } %>
+  </section>
+<% end %>

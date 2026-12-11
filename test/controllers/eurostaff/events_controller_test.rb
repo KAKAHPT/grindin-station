@@ -179,7 +179,7 @@ module Eurostaff
       euro_sign_in users(:player_two)
       get eurostaff_root_path
       assert_select "[data-euro-waiting-list] li", count: 1
-      assert_select "[data-euro-waiting-list] li", text: /Final TO/
+      assert_select "[data-euro-waiting-list] li", text: /Country Host TO/
       assert_select "[data-euro-side] a[href='#{eurostaff_events_path}'] .eu-count", count: 0
     end
   end

@@ -106,11 +106,15 @@ module EuroHelper
   # Eurostaff's sections for this viewer (side menu and the phones' drawer): each { label:, path:, active:, icon: },
   # rule: true = a line above it.
   def eurostaff_sections(access)
-    sections = eurostaff_work_sections
-    sections << eurostaff_section("page", eurostaff_page_path, "pencil") if access.can?(:edit_page)
-    sections << eurostaff_section("team", eurostaff_team_path, "users-three") if access.final? || access.country_to?
-    sections << eurostaff_admin_section if access.site_admin?
-    sections
+    eurostaff_work_sections + eurostaff_own_sections(access)
+  end
+
+  # The sections only some of the staff have: Articles, Public page, Team, Admin Euro.
+  def eurostaff_own_sections(access)
+    [(eurostaff_section("articles", eurostaff_articles_path, "megaphone") if access.can?(:publish_news)),
+     (eurostaff_section("page", eurostaff_page_path, "pencil") if access.can?(:edit_page)),
+     (eurostaff_section("team", eurostaff_team_path, "users-three") if access.final? || access.country_to?),
+     (eurostaff_admin_section if access.site_admin?)].compact
   end
 
   # The sections every member of the staff has; Events carries how many requests wait for this person.

@@ -32,8 +32,8 @@ module Eurostaff
       assert_select "[data-euro-money] a[data-to-approve] b", text: "1"
 
       get eurostaff_qualified_path(paid: "yes")
-      assert_select "[data-euro-qualified] tr[data-euro-ticket]", count: 1
-      assert_select "[data-euro-qualified] tr[data-euro-ticket='#{paid.id}']"
+      assert_select "[data-euro-qualified] [data-euro-ticket]", count: 1
+      assert_select "[data-euro-qualified] [data-euro-ticket='#{paid.id}']"
     end
 
     test "the Final TO approves a given ticket and marks it paid, then undoes it" do
@@ -46,8 +46,8 @@ module Eurostaff
       assert_redirected_to eurostaff_qualified_path
       assert ticket.reload.approved?
       follow_redirect!
-      assert_select "[data-euro-qualified] tr[data-euro-ticket='#{ticket.id}'] [data-euro-paid='false']"
-      assert_select "tr[data-euro-ticket-acts='#{ticket.id}'] form[data-step='paid']"
+      assert_select "[data-euro-qualified] [data-euro-ticket='#{ticket.id}'] [data-euro-paid='false']"
+      assert_select "[data-euro-ticket-acts='#{ticket.id}'] form[data-step='paid']"
 
       patch eurostaff_qualified_step_path(ticket, step: "paid")
       assert ticket.reload.paid?
@@ -69,16 +69,16 @@ module Eurostaff
       ticket = euro_qualified(@entry, :player_three)
       euro_sign_in users(:player_three)
       get eurostaff_qualified_path
-      assert_select "tr[data-euro-ticket='#{ticket.id}'] [data-euro-paid]"
+      assert_select "[data-euro-ticket='#{ticket.id}'] [data-euro-paid]"
       assert_select "form[data-step='paid']", count: 0
-      assert_select "tr[data-euro-ticket-acts='#{ticket.id}'] form[data-euro-change-form]"
+      assert_select "[data-euro-ticket-acts='#{ticket.id}'] form[data-euro-change-form]"
       patch eurostaff_qualified_step_path(ticket, step: "paid")
       assert_equal I18n.t("euro.refused.not_allowed"), flash[:alert]
       assert_not ticket.reload.paid?
 
       euro_sign_in users(:player_two)
       get eurostaff_qualified_path
-      assert_select "tr[data-euro-ticket='#{ticket.id}']"
+      assert_select "[data-euro-ticket='#{ticket.id}']"
       assert_select "form[data-euro-change-form]", count: 0
     end
 
@@ -86,7 +86,7 @@ module Eurostaff
       ticket = euro_qualified(@entry, :player_three)
       euro_sign_in users(:player_four)
       get eurostaff_qualified_path
-      assert_select "tr[data-euro-ticket]", count: 0
+      assert_select "[data-euro-ticket]", count: 0
       patch eurostaff_qualified_step_path(ticket, step: "paid")
       assert_response :not_found
       post eurostaff_qualified_change_path(ticket),
@@ -100,12 +100,12 @@ module Eurostaff
       Euro::Tickets::MarkPaid.call(by: euro_access(users(:player_one)), ticket: first)
       euro_sign_in users(:player_one)
       get eurostaff_qualified_path, params: { paid: "no" }
-      assert_select "tr[data-euro-ticket='#{second.id}']"
-      assert_select "tr[data-euro-ticket='#{first.id}']", count: 0
+      assert_select "[data-euro-ticket='#{second.id}']"
+      assert_select "[data-euro-ticket='#{first.id}']", count: 0
       get eurostaff_qualified_path, params: { q: first.name }
-      assert_select "tr[data-euro-ticket='#{first.id}']"
+      assert_select "[data-euro-ticket='#{first.id}']"
       get eurostaff_qualified_path, params: { q: "100%_nobody" }
-      assert_select "tr[data-euro-ticket]", count: 0
+      assert_select "[data-euro-ticket]", count: 0
     end
 
     test "a replacement climbs the chain and the Final TO accepts it" do
@@ -117,7 +117,7 @@ module Eurostaff
       change = Euro::TicketChange.sole
       follow_redirect!
       assert_select "[data-euro-change='#{change.id}'] form[data-step='withdraw']"
-      assert_select "tr[data-euro-ticket-acts='#{ticket.id}'] [data-euro-frozen]"
+      assert_select "[data-euro-ticket-acts='#{ticket.id}'] [data-euro-frozen]"
 
       euro_sign_in users(:player_two)
       get eurostaff_qualified_path

@@ -54,12 +54,12 @@ module Euro
       end
     end
 
-    test "the five tabs are drawn, and an unknown tab opens the overview" do
+    test "the six tabs are drawn, and an unknown tab opens the overview" do
       fill
-      get euro_path(tab: "news")
+      get euro_path(tab: "nothing")
 
       assert_response :success
-      assert_select "[data-euro-tabs] a", count: 5
+      assert_select "[data-euro-tabs] a", count: 6
       assert_select "[data-euro-tabs] a[aria-current='page']", text: "Overview"
     end
 

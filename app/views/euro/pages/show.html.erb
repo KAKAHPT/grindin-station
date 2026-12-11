@@ -6,5 +6,6 @@
   <%= render "euro/pages/hero", championship: @championship, qualified: @qualified %>
   <%= render "euro/pages/figures", figures: @figures %>
   <%= render "euro/pages/tabs", tab: @tab, counts: { "qualified" => @qualified.total, "organizers" => @circuit.organizers.size } %>
-  <%= render "euro/pages/#{@tab}", championship: @championship, figures: @figures, circuit: @circuit, qualified: @qualified %>
+  <%= render "euro/pages/#{@tab}", championship: @championship, figures: @figures, circuit: @circuit, qualified: @qualified, news: @news %>
 </div>
+

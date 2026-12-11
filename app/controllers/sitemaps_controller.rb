@@ -22,6 +22,8 @@ class SitemapsController < ApplicationController
 
   private
 
+  helper_method :euro_articles
+
   def module_pages = MODULE_PAGES.filter_map { |name, url| send(url) if Features.on?(name) }
 
   # One query. Event.visible needs the subclass (the state names cast through Tournament's or League's enum), so each
@@ -31,6 +33,8 @@ class SitemapsController < ApplicationController
     scope = scope.or(Event.where(id: League.visible.select(:id))) if Features.on?(:leagues)
     scope.order(updated_at: :desc).select(:id, :type, :slug, :updated_at).to_a
   end
+
+  def euro_articles = Features.on?(:euro) ? Euro::Article.latest.select(:slug, :updated_at).to_a : []
 
   def organizer_handles
     EventOrganizer.joins(:user).where(suspended_at: nil, users: { anonymized_at: nil })

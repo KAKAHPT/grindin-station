@@ -55,40 +55,31 @@
     <% live = Euro::Ticket.live.pluck(:player_id).to_set %>
     <%# One query per event of the page. %>
     <% replacements = Hash.new { |found, entry| found[entry] = euro_replacements(entry, live) } %>
-    <div class="overflow-x-auto">
-      <table class="eu-table">
-        <thead><tr><th><%= t("eurostaff.qualified.player") %></th><th class="es-wide"><%= t("eurostaff.events.event") %></th><th class="es-wide"><%= t("eurostaff.qualified.approved") %></th><th><%= t("eurostaff.qualified.payment") %></th></tr></thead>
-        <tbody>
-          <% @qualified.each do |ticket| %>
-            <% own = Euro::Chain.own?(access, ticket.euro_event) %>
-            <% frozen = ticket.changes_asked.any?(&:open?) %>
-            <tr data-euro-ticket="<%= ticket.id %>">
-              <td><%= euro_flag(ticket.euro_event.country) %> <b><%= euro_player_name(ticket.player) %></b><span class="es-narrow es-dim"><%= ticket.event&.name %></span></td>
-              <td class="es-wide"><%= ticket.event&.name || t("euro.removed_event") %><% if ticket.event_participant&.final_position %> <span class="es-dim"><%= ticket.event_participant.final_position.ordinalize %></span><% end %></td>
-              <td class="es-wide"><%= l(ticket.approved_at.to_date, format: "%-d %b %Y") %></td>
-              <td><%= euro_paid_word(ticket) %></td>
-            </tr>
-            <% if access.final? || own %>
-              <tr class="es-row-acts" data-euro-ticket-acts="<%= ticket.id %>">
-                <td colspan="4">
-                  <div class="es-row-in">
-                    <% if frozen %>
-                      <span class="es-dim" data-euro-frozen><%= t("eurostaff.qualified.frozen") %></span>
-                    <% else %>
-                      <% if access.final? %>
-                        <%= button_to t(ticket.paid? ? "eurostaff.qualified.undo_paid" : "eurostaff.qualified.mark_paid"), eurostaff_qualified_step_path(ticket, step: ticket.paid? ? "unpaid" : "paid"), method: :patch, class: "eu-btn #{ticket.paid? ? 'eu-btn-d' : 'eu-btn-w'}", form: { data: { step: ticket.paid? ? "unpaid" : "paid" } } %>
-                      <% end %>
-                      <% if own && ticket.event %>
-                        <%= render "cannot_go", ticket: ticket, candidates: replacements[ticket.euro_event] %>
-                      <% end %>
-                    <% end %>
-                  </div>
-                </td>
-              </tr>
-            <% end %>
+    <div class="es-evs">
+      <% @qualified.each do |ticket| %>
+        <% own = Euro::Chain.own?(access, ticket.euro_event) %>
+        <% frozen = ticket.changes_asked.any?(&:open?) %>
+        <article class="es-tk" data-euro-ticket="<%= ticket.id %>">
+          <div class="es-tk-who"><b><%= euro_flag(ticket.euro_event.country) %> <%= euro_player_name(ticket.player) %></b>
+            <small><%= ticket.event&.name || t("euro.removed_event") %><% if ticket.event_participant&.final_position %> · <%= ticket.event_participant.final_position.ordinalize %><% end %></small></div>
+          <div class="es-tk-cell"><small><%= t("eurostaff.qualified.approved") %></small><%= l(ticket.approved_at.to_date, format: "%-d %b %Y") %></div>
+          <div class="es-tk-cell"><small><%= t("eurostaff.qualified.payment") %></small><%= euro_paid_word(ticket) %></div>
+          <% if access.final? || own %>
+            <div class="es-tk-acts" data-euro-ticket-acts="<%= ticket.id %>">
+              <% if frozen %>
+                <span class="es-dim" data-euro-frozen><%= t("eurostaff.qualified.frozen") %></span>
+              <% else %>
+                <% if access.final? %>
+                  <%= button_to t(ticket.paid? ? "eurostaff.qualified.undo_paid" : "eurostaff.qualified.mark_paid"), eurostaff_qualified_step_path(ticket, step: ticket.paid? ? "unpaid" : "paid"), method: :patch, class: "eu-btn #{ticket.paid? ? 'eu-btn-d' : 'eu-btn-w'}", form: { data: { step: ticket.paid? ? "unpaid" : "paid" } } %>
+                <% end %>
+                <% if own && ticket.event %>
+                  <%= render "cannot_go", ticket: ticket, candidates: replacements[ticket.euro_event] %>
+                <% end %>
+              <% end %>
+            </div>
           <% end %>
-        </tbody>
-      </table>
+        </article>
+      <% end %>
     </div>
     <%= paginate @qualified %>
   <% end %>

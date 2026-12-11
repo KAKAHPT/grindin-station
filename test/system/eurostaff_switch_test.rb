@@ -13,7 +13,7 @@ class EurostaffSwitchTest < ApplicationSystemTestCase
     sign_in_as user
 
     visit eurostaff_root_path
-    assert_selector "[data-euro-role]", text: "Final TO"
+    assert_selector "[data-euro-role]", text: "Country Host TO"
 
     find("[data-euro-acting] select").select("Country TO · Spain")
 

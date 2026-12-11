@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -177,6 +177,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.index ["fingerprint"], name: "index_error_events_on_fingerprint"
   end
 
+  create_table "euro_articles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "title", null: false
+    t.string "slug", null: false
+    t.text "body", null: false
+    t.string "state", default: "draft", null: false
+    t.datetime "published_at"
+    t.uuid "author_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_euro_articles_on_author_id"
+    t.index ["slug"], name: "index_euro_articles_on_slug", unique: true
+    t.index ["state", "published_at"], name: "index_euro_articles_on_state_and_published_at"
+  end
+
   create_table "euro_championships", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.string "season"
@@ -312,7 +326,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.index ["given_by_id"], name: "index_euro_tickets_on_given_by_id"
     t.index ["paid_by_id"], name: "index_euro_tickets_on_paid_by_id"
     t.index ["player_id"], name: "index_euro_tickets_on_player_id"
-    t.index ["player_id"], name: "index_euro_tickets_one_live_per_player", unique: true, where: "((state)::text = ANY ((ARRAY['given'::character varying, 'approved'::character varying])::text[]))"
+    t.index ["player_id"], name: "index_euro_tickets_one_live_per_player", unique: true, where: "((state)::text = ANY (ARRAY[('given'::character varying)::text, ('approved'::character varying)::text]))"
     t.index ["state", "approved_at"], name: "index_euro_tickets_on_state_and_approved_at"
   end
 
@@ -880,6 +894,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   add_foreign_key "circuits", "event_organizers"
   add_foreign_key "decks", "users", on_delete: :cascade
   add_foreign_key "elo_ratings", "players", on_delete: :cascade
+  add_foreign_key "euro_articles", "users", column: "author_id", on_delete: :nullify
   add_foreign_key "euro_events", "euro_roles", column: "role_id"
   add_foreign_key "euro_events", "events", on_delete: :cascade
   add_foreign_key "euro_events", "users", column: "decided_by_id", on_delete: :nullify

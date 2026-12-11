@@ -13,6 +13,14 @@
     <% else %>
       <p class="eu-soon" data-euro-soon><%= t("euro.soon.overview") %></p>
     <% end %>
+    <% latest_news = news.limit(3).to_a %>
+    <% if latest_news.any? %>
+      <section class="eu-card" data-euro-latest-news>
+        <div class="eu-h"><h2><%= t("euro.news.latest") %></h2>
+          <%= link_to t("euro.news.all"), euro_path(tab: "news"), class: "eu-btn eu-btn-d es-h-end", data: { keep_scroll: true } %></div>
+        <%= render "euro/pages/news_list", articles: latest_news %>
+      </section>
+    <% end %>
   </div>
   <aside class="eu-stack">
     <%= render "euro/pages/final", championship: championship %>

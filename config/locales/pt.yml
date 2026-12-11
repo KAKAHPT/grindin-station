@@ -427,6 +427,9 @@ pt:
         euro_change_accepted: "aceitou um pedido sobre um qualificado"
         euro_change_declined: "recusou um pedido sobre um qualificado"
         euro_change_withdrawn: "retirou um pedido sobre um qualificado"
+        euro_article_published: "publicou um artigo"
+        euro_article_unpublished: "voltou um artigo a rascunho"
+        euro_article_deleted: "apagou um artigo"
       permissions:
         module: "Módulo"
         module_on: "O módulo do Campeonato Europeu está ligado: o separador e as páginas estão visíveis."
@@ -3360,7 +3363,7 @@ pt:
   euro:
     name: "cEDH European Championship"
     roles:
-      final_to: "TO da Final"
+      final_to: "TO do país anfitrião"
       country_to: "TO do país"
       regional_to: "TO regional"
       site_admin: "Admin do site"
@@ -3370,6 +3373,7 @@ pt:
       organizers: "Organizadores"
       qualified: "Jogadores qualificados"
       metagame: "Metagame"
+      news: "Notícias"
     hero:
       season: "Época %{season}"
       lead: "Uma época de eventos de qualificação pela Europa. Ganha um ticket num evento do circuito e joga a Final."
@@ -3404,6 +3408,7 @@ pt:
       organizers: "Os organizadores aparecem aqui quando o primeiro evento deles entrar no circuito."
       qualified: "Os jogadores qualificados aparecem aqui assim que os primeiros tickets forem ganhos."
       metagame: "O metagame aparece aqui quando houver jogadores qualificados."
+      news: "Ainda não há notícias. As notícias do campeonato vão aparecer aqui."
     removed_person: "Conta removida"
     states:
       with_country: "Com o TO do país"
@@ -3505,6 +3510,9 @@ pt:
       note:
         one: "O comandante com que o jogador qualificado ganhou o ticket."
         other: "Os comandantes com que os %{count} jogadores qualificados ganharam os tickets."
+    news:
+      latest: "Últimas notícias"
+      all: "Todas as notícias"
   eurostaff:
     title: "Eurostaff"
     nav:
@@ -3514,6 +3522,7 @@ pt:
       events: "Eventos"
       tickets: "Tickets"
       qualified: "Jogadores qualificados"
+      articles: "Artigos"
     hero:
       details_missing: "A data e o local da Final ainda não estão definidos"
       switch: "Mudar de papel"
@@ -3870,3 +3879,27 @@ pt:
         accepted: "O pedido sobre %{name} foi aceite."
         declined: "O pedido sobre %{name} foi recusado."
         withdrawn: "O pedido sobre %{name} foi retirado."
+    articles:
+      lead: "Notícias para a página pública do campeonato. Um rascunho só se vê aqui."
+      new: "Novo artigo"
+      edit: "Editar artigo"
+      none: "Ainda não há artigos."
+      title: "Título"
+      body: "Texto"
+      cover: "Imagem de capa (opcional)"
+      author: "Escrito por"
+      help: "Texto simples: deixa uma linha vazia entre parágrafos. O endereço do artigo é feito a partir do primeiro título e não muda depois."
+      save: "Guardar"
+      back: "Voltar aos artigos"
+      view: "Ver na página"
+      publish: "Publicar"
+      unpublish: "Voltar a rascunho"
+      delete: "Apagar artigo"
+      delete_confirm: "Apagar este artigo de vez? Não dá para desfazer."
+      saved: "Artigo guardado."
+      deleted: "Artigo apagado."
+      published: "Artigo publicado: já está na página pública."
+      unpublished: "O artigo voltou a rascunho: o público já não o vê."
+      states:
+        draft: "Rascunho"
+        published: "Publicado"
