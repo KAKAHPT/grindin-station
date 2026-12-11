@@ -59,7 +59,7 @@
     <p class="px-4 py-3 text-[13px]"><%= t("admin.euro.overview.no_countries") %></p>
   <% else %>
     <div class="overflow-x-auto">
-      <table class="ctable w-full text-[13px]">
+      <table class="ctable w-full text-[13px]" data-controller="row-expander">
         <thead><tr>
           <th><%= t("admin.euro.overview.country") %></th>
           <th class="hidden sm:table-cell"><%= t("euro.roles.country_to") %></th>
@@ -68,18 +68,26 @@
           <th class="text-right"><%= t("admin.euro.overview.col.free") %></th>
           <th class="hidden text-right sm:table-cell"><%= t("admin.euro.overview.col.events") %></th>
           <th class="text-right"><%= t("admin.euro.overview.col.qualified") %></th>
+          <th class="sm:hidden"></th>
         </tr></thead>
         <tbody>
           <% @countries.each do |row| %>
+            <% detail_id = "euro-country-#{row.code}-more" %>
             <tr data-euro-country="<%= row.code %>">
-              <td class="admin-name"><%= country_flag(row.code) %> <%= country_name(row.code) %></td>
+              <td class="admin-name whitespace-nowrap"><%= country_flag(row.code) %> <%= country_name(row.code) %></td>
               <td class="hidden sm:table-cell" data-to><%= row.role ? row.role.user.name : t("eurostaff.tickets.no_to") %></td>
               <td class="text-right font-semibold" data-pool><%= row.pool %></td>
               <td class="hidden text-right sm:table-cell" data-in-events><%= row.in_events %></td>
               <td class="text-right" data-free><%= row.free %></td>
               <td class="hidden text-right sm:table-cell" data-events><%= row.events %></td>
               <td class="text-right" data-qualified><%= row.qualified %></td>
+              <%= admin_more(detail_id) %>
             </tr>
+            <%= admin_detail_row(detail_id, columns: 5) do %>
+              <%= admin_detail(t("euro.roles.country_to")) { row.role ? row.role.user.name : t("eurostaff.tickets.no_to") } %>
+              <%= admin_detail(t("admin.euro.overview.col.in_events")) { row.in_events.to_s } %>
+              <%= admin_detail(t("admin.euro.overview.col.events")) { row.events.to_s } %>
+            <% end %>
           <% end %>
         </tbody>
       </table>

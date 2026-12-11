@@ -8,7 +8,8 @@ module Eurostaff
     before_action :find_article, only: %i[edit update destroy step]
 
     def index
-      @articles = Euro::Article.order(created_at: :desc).includes(:author).page(params[:page]).per(30)
+      @articles = Euro::Article.order(created_at: :desc).includes(:author)
+        .page(params[:page].to_i.clamp(1, 10_000)).per(30)
     end
 
     def new

@@ -31,7 +31,15 @@ module Eurostaff
     end
 
     # Storing several pictures at once reads each attachment with the same query, which is not an N+1.
-    def save = Prosopite.pause { championship.save }
+    # Saved under the championship's lock, so the seats are checked against the pools as they stand then.
+    def save
+      Prosopite.pause do
+        Euro::Championship.transaction do
+          Euro::Championship.lock.find(championship.id)
+          championship.save
+        end
+      end
+    end
 
     def require_editor = (not_found unless access.can?(:edit_page))
 

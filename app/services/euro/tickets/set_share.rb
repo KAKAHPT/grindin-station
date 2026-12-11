@@ -17,6 +17,8 @@ module Euro
       end
 
       def self.write(by, role, tickets)
+        raise Refused, :not_allowed unless role.active?
+
         was = role.tickets
         fit!(role, tickets)
         role.update!(tickets: tickets)

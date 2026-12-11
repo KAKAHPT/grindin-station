@@ -17,7 +17,7 @@ module Euro
 
       # How many tickets the event has given, once it is sure some are left to close.
       def self.left_over!(by, entry)
-        raise Refused, :not_allowed unless entry.accepted? && Chain.own?(by, entry)
+        raise Refused, :not_allowed unless entry.accepted? && Chain.acts_for?(by, entry)
         raise Refused, :not_finished unless entry.tournament_gone? || entry.event.finished?
 
         given = entry.tickets_given

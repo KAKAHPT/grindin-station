@@ -3,22 +3,26 @@
 module Euro
   # Who may do what in the championship. One person may hold several roles; they act in one at a time (the highest
   # unless they picked another of their own). A site admin without a role acts as the Final TO and is never limited
-  # by the permission switches.
+  # by the permission switches. A site admin may also look at Eurostaff as one TO sees it (viewing_as, a role's id):
+  # then this object is that TO's, with no admin reach, and the controllers refuse every change.
   class Access
     # What a Final TO may do while its switch is on.
     FINAL_SWITCHES = { manage_roles: :final_to_manages_roles, edit_page: :final_to_edits_page,
                        change_seats: :final_to_changes_seats, publish_news: :final_to_publishes_news }.freeze
     ACTIONS = (%i[admin give_final_role add_regional remove_role] + FINAL_SWITCHES.keys).freeze
 
-    attr_reader :user, :roles, :role
+    attr_reader :user, :roles, :role, :viewed
 
-    def initialize(user, acting_as: nil)
+    def initialize(user, acting_as: nil, viewing_as: nil)
       @user = user
-      @roles = Role.for(user)
+      @viewed = viewed_role(viewing_as)
+      @roles = @viewed ? [@viewed] : Role.for(user)
       @role = @roles.find { |role| role.id == acting_as } || @roles.first
     end
 
-    def site_admin? = user&.admin? || false
+    # Looking through a TO's eyes: read only.
+    def viewing? = viewed.present?
+    def site_admin? = !viewing? && (user&.admin? || false)
     def staff? = site_admin? || role.present?
     # A site admin manages everything, whatever role they also hold.
     def final? = site_admin? || role&.final_to? || false
@@ -38,6 +42,14 @@ module Euro
     end
 
     private
+
+    # The TO a site admin looks as: an active role that opens something for its own holder.
+    def viewed_role(id)
+      return if id.blank? || !user&.admin?
+
+      role = Role.active.find_by(id: id)
+      role if role && Role.for(role.user).include?(role)
+    end
 
     def final_with?(switch) = final? && Permissions.on?(switch)
     def country_with?(switch) = country_to? && Permissions.on?(switch)

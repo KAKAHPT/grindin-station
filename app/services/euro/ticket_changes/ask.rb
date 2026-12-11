@@ -32,15 +32,19 @@ module Euro
 
       def check(kind)
         @ticket.reload
-        raise Refused, :not_allowed unless @ticket.approved? && Chain.own?(@by, @ticket.euro_event)
+        raise Refused, :not_allowed unless @ticket.approved? && Chain.acts_for?(@by, @ticket.euro_event)
         raise Refused, :bad_kind unless TicketChange::KINDS.include?(kind)
       end
 
+      # A regional TO's own request goes to their country TO; every other one straight to the Final TO.
+      def first_state(role)
+        Chain.own?(@by, @ticket.euro_event) && role.regional_to? ? "with_country" : "with_final"
+      end
+
       def create(kind, replacement, note)
-        role = @by.role
+        role = @by.role || @ticket.euro_event.role
         change = TicketChange.create!(ticket: @ticket, role: role, kind: kind, new_participant: replacement,
-                                      state: role.regional_to? ? "with_country" : "with_final",
-                                      state_since: Time.current)
+                                      state: first_state(role), state_since: Time.current)
         Message.write!(subject: change, by: @by, kind: "asked", body: note)
         Audit.record("euro_change_asked", actor: @by.user, subject: change, event: @ticket.event, kind: kind)
         Notify.create_for(Chain.holders(change), kind: "euro_change_waiting", subject: change)

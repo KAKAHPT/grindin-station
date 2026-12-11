@@ -1,14 +1,29 @@
 <%# Overview: the next circuit events; beside them the Final at a glance, the latest qualified players
     and the most played commanders. %>
-<% coming = circuit.to_come.first(6) %>
+<% played = params[:show] == "played" %>
+<% list = played ? circuit.played.reverse : circuit.to_come %>
+<% entries = circuit.filtered? || params[:all] == "1" ? list : list.first(6) %>
+<% keep = { country: circuit.country, to: circuit.role&.id }.compact %>
 <% latest = qualified.latest(10) %>
 <% top = Euro::Qualified.new.commanders.first(5) %>
 <div class="eu-cols eu-ov">
   <div class="eu-stack">
-    <% if coming.any? %>
+    <% if circuit.all.any? %>
       <section class="eu-card" data-euro-next>
-        <div class="eu-h"><h2><%= t("euro.events.next") %></h2><span class="eu-count"><%= circuit.to_come.size %></span></div>
-        <%= render "euro/pages/events", entries: coming %>
+        <div class="eu-h"><h2><%= t(played ? "euro.events.played" : "euro.events.next") %></h2><span class="eu-count"><%= list.size %></span>
+          <span class="seg es-h-end" data-euro-when>
+            <%= link_to t("euro.events.to_come"), euro_path(keep), class: ("seg-on" unless played), "aria-current": ("page" unless played), data: { keep_scroll: true } %>
+            <%= link_to t("euro.events.played_short"), euro_path(keep.merge(show: "played")), class: ("seg-on" if played), "aria-current": ("page" if played), data: { keep_scroll: true } %>
+          </span></div>
+        <%= render "euro/pages/filters", qualified: qualified, circuit: circuit, tab: "overview", search: false, countries: circuit.by_country, show: ("played" if played) %>
+        <% if entries.empty? %>
+          <p class="eu-soon" data-euro-no-events><%= t("euro.events.none") %></p>
+        <% else %>
+          <%= render "euro/pages/events", entries: entries %>
+        <% end %>
+        <% if entries.size < list.size %>
+          <%= link_to t("euro.events.see_all", count: list.size), euro_path(keep.merge(show: ("played" if played), all: 1).compact), class: "eu-btn eu-btn-w", data: { euro_all_events: true, keep_scroll: true } %>
+        <% end %>
       </section>
     <% else %>
       <p class="eu-soon" data-euro-soon><%= t("euro.soon.overview") %></p>

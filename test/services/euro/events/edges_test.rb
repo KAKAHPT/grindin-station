@@ -66,6 +66,7 @@ module Euro
       test "removing a TO withdraws their requests and returns the unused tickets to the country" do
         played = euro_finished(@catalunya, tickets: 4, players: 4)
         euro_give(played, :player_three, *euro_placed(played))
+          .each { |ticket| Tickets::Approve.call(by: euro_access(users(:player_one)), ticket: ticket) }
         pending = submit(@catalunya, :player_three, tickets: 3)
         assert_equal 20, Ledger.new.pool_free("ES")
 

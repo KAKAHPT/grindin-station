@@ -78,7 +78,7 @@
 <% end %>
 
 <section class="eu-card" data-euro-circuit>
-  <div class="eu-h"><h2><%= t("eurostaff.events.in_circuit") %></h2><span class="eu-count"><%= @circuit.size %></span></div>
+  <div class="eu-h"><h2><%= t("eurostaff.events.in_circuit") %></h2><span class="eu-count"><%= @circuit.total_count %></span></div>
   <% if @circuit.empty? %>
     <p class="es-help"><%= t("eurostaff.events.none_in_circuit") %></p>
   <% else %>
@@ -87,5 +87,6 @@
         <%= render "circuit_row", entry: entry, given: @given.fetch(entry.id, 0), asked: @more.find { |asked| asked.open? && asked.euro_event_id == entry.id } %>
       <% end %>
     </div>
+    <%= paginate @circuit %>
   <% end %>
 </section>

@@ -6,6 +6,9 @@ module Euro
     allow_unauthenticated_access
     layout "public"
 
+    # The map of the Final's venue (OpenStreetMap's embed): allowed on this page only.
+    content_security_policy(only: :show) { |policy| policy.frame_src :self, "https://www.openstreetmap.org" }
+
     TABS = %w[overview about qualified metagame organizers news].freeze
 
     def show
@@ -18,9 +21,9 @@ module Euro
     private
 
     def numbers
-      @circuit = Circuit.new
-      @qualified = Qualified.new(country: params[:country], query: params[:q])
-      @figures = Figures.new(@championship, @circuit, @qualified)
+      @circuit = Circuit.new(country: params[:country], role: params[:to])
+      @qualified = Qualified.new(country: params[:country], query: params[:q], role: @circuit.role)
+      @figures = Figures.new(@championship, @circuit.unfiltered, @qualified)
       @news = Article.latest.with_attached_cover
     end
   end

@@ -10646,3 +10646,17 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .es-me { padding: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; text-shadow: 0 1px 8px rgb(0 0 0 / 0.75); }
 .es-me b { font-size: 16px; }
 .es-me span { font-size: 13px; color: #fff; }
+
+/* Euro public page on phones: the tabs are the menu button (shared/tabs_drawer); the row of tabs is for wider
+   screens. `.eu-tabs { display: flex }` comes after the shared rule, so it needs its own. */
+@media (max-width: 639.98px) {
+  .eu-tabs.tabs-has-drawer { display: none; }
+}
+
+/* Eurostaff, a site admin looking as a TO (owner, 2026-12-11): an amber strip over the hero, read only. */
+.es-viewing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 10px; padding: 9px 14px; border-radius: 10px; background: #5a4413; color: #fff; font: 600 13px Manrope, sans-serif; }
+.es-viewing b { font-weight: 800; }
+.es-viewing form { display: contents; }
+
+/* Eurostaff, Export CSV (owner, 2026-12-11): at the right end of the Qualified and Tickets titles. */
+.es-title .es-export { margin-left: auto; align-self: center; }

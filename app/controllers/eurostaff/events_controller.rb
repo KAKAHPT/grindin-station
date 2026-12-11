@@ -8,12 +8,13 @@ module Eurostaff
     STEPS = { "send_on" => Euro::Events::SendOn, "accept" => Euro::Events::Accept,
               "send_back" => Euro::Events::SendBack, "decline" => Euro::Events::Decline,
               "withdraw" => Euro::Events::Withdraw, "resubmit" => Euro::Events::Resubmit }.freeze
+    CIRCUIT_PER_PAGE = 30
 
     def index
       entries = visible_events.includes(:event, role: [:user, { parent: :user }], messages: :author)
       @to_answer = to_answer(entries)
       @mine = own(entries)
-      @circuit = entries.in_circuit.accepted.sort_by { |entry| entry.event.start_time }
+      @circuit = circuit(entries)
       @ledger = Euro::Ledger.new
       @given = Euro::Ticket.live.group(:euro_event_id).count
       @more = more_requests
@@ -34,11 +35,20 @@ module Eurostaff
       redirect_to eurostaff_events_path, notice: t("eurostaff.events.done.#{step::KIND}", event: entry.event.name)
     end
 
+    OPEN_FIRST = Arel.sql("state IN ('with_country', 'with_final', 'sent_back') DESC")
+    private_constant :OPEN_FIRST
+
     private
 
     def refused_path = eurostaff_events_path
 
     def answers = params.fetch(:entry, {}).permit(:tickets, :note).to_h.symbolize_keys.slice(:tickets, :note)
+
+    # The circuit's events by date, 30 a page (every season adds more).
+    def circuit(entries)
+      sorted = entries.in_circuit.accepted.sort_by { |entry| entry.event.start_time }
+      Kaminari.paginate_array(sorted).page(params[:page].to_i.clamp(1, 10_000)).per(CIRCUIT_PER_PAGE)
+    end
 
     def to_answer(entries)
       asked = waiting.items.select { |item| item.mine && item.kind.start_with?("event_") }
@@ -56,7 +66,7 @@ module Eurostaff
     def own(entries)
       return [] unless access.role && !access.role.final_to?
 
-      entries.where(role: access.role).where.not(state: "accepted").order(state_since: :desc).limit(20)
+      entries.where(role: access.role).where.not(state: "accepted").order(OPEN_FIRST, state_since: :desc).limit(20)
         .reject { |entry| entry.pending? && entry.tournament_gone? }
     end
 

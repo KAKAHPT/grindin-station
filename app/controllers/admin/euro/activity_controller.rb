@@ -10,7 +10,7 @@ module Admin
       def index
         @kind = params[:kind].to_s.presence_in(KINDS)
         @query = params[:q].to_s.squish.first(80)
-        @rows = rows.page(params[:page]).per(PER_PAGE)
+        @rows = rows.page(params[:page].to_i.clamp(1, 10_000)).per(PER_PAGE)
       end
 
       private

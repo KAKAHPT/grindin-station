@@ -103,6 +103,17 @@ module EuroHelper
     "left:#{left}%;top:#{top}%;width:#{width}%;--r:#{tilt}deg;background-image:url('#{euro_css_url(url)}')"
   end
 
+  EURO_TAB_ICONS = { "overview" => "house", "about" => "info", "qualified" => "trophy", "organizers" => "users-three",
+                     "metagame" => "cards", "news" => "newspaper" }.freeze
+
+  # The public page's tabs for the phones' drawer: each { label:, path:, active:, icon:, badge: }.
+  def euro_public_tabs(open, counts)
+    Euro::PagesController::TABS.map do |name|
+      { label: t("euro.tabs.#{name}"), path: euro_path(tab: (name unless name == "overview")), active: name == open,
+        icon: EURO_TAB_ICONS[name], badge: counts[name].to_i.positive? ? counts[name] : nil }
+    end
+  end
+
   # Eurostaff's sections for this viewer (side menu and the phones' drawer): each { label:, path:, active:, icon: },
   # rule: true = a line above it.
   def eurostaff_sections(access)

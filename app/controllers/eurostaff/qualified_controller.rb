@@ -29,7 +29,8 @@ module Eurostaff
     def tickets = Euro::Ticket.where(euro_event: visible_events)
 
     def qualified
-      filtered(tickets.approved).includes(WITH, :changes_asked).order(approved_at: :desc).page(params[:page]).per(50)
+      filtered(tickets.approved).includes(WITH, :changes_asked).order(approved_at: :desc)
+        .page(params[:page].to_i.clamp(1, 10_000)).per(50)
     end
 
     def filtered(scope)
@@ -47,7 +48,7 @@ module Eurostaff
       Euro::TicketChange.where(ticket: tickets)
         .includes(messages: :author, role: [:user, { parent: :user }], new_participant: { player: :user },
                   ticket: [{ player: :user }, { euro_event: :event }])
-        .order(state_since: :desc).limit(30).to_a
+        .order(Arel.sql("state IN ('with_country', 'with_final') DESC"), state_since: :desc).limit(30).to_a
     end
   end
 end

@@ -6,13 +6,15 @@ module Eurostaff
   class BaseController < ApplicationController
     layout "eurostaff"
     before_action :require_staff
+    before_action :read_only_view
     helper_method :access, :championship, :waiting
     rescue_from Euro::Refused, with: :refused_step
 
     private
 
     def access
-      @access ||= Euro::Access.new(Current.user, acting_as: session[:euro_acting_as])
+      @access ||= Euro::Access.new(Current.user, acting_as: session[:euro_acting_as],
+                                                 viewing_as: session[:euro_viewing_as])
     end
 
     def championship = @championship ||= Euro::Championship.current
@@ -35,6 +37,13 @@ module Eurostaff
     end
 
     def require_staff = (not_found unless access.staff?)
+
+    # A site admin looking as a TO changes nothing.
+    def read_only_view
+      return if request.get? || request.head? || !access.viewing?
+
+      redirect_to eurostaff_root_path, alert: t("eurostaff.viewing.read_only")
+    end
 
     def not_found = raise(ActionController::RoutingError, "Not Found")
   end

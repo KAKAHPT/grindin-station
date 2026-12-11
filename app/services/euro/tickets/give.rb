@@ -29,7 +29,7 @@ module Euro
       private
 
       def check
-        raise Refused, :not_allowed unless @entry.accepted? && Chain.own?(@by, @entry)
+        raise Refused, :not_allowed unless @entry.accepted? && Chain.acts_for?(@by, @entry)
         raise Refused, :tournament_gone if @entry.tournament_gone?
         raise Refused, :not_finished unless @entry.event.finished?
       end

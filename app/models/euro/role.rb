@@ -32,11 +32,13 @@ module Euro
     validate :organizer_not_suspended, on: :create
 
     # A person's roles, the highest first. A role held through a suspended organizer opens nothing until the
-    # organizer is restored.
+    # organizer is restored; nor does the Final role of a person whose organizer account is suspended.
     def self.for(user)
       return [] unless user
 
-      active.where(user: user).includes(:event_organizer).reject { |role| role.event_organizer&.suspended? }
+      suspended = user.event_organizer&.suspended?
+      active.where(user: user).includes(:event_organizer)
+        .reject { |role| suspended || role.event_organizer&.suspended? }
         .sort_by { |role| [ROLES.index(role.role), role.country.to_s] }
     end
 

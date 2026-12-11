@@ -71,7 +71,7 @@ module Admin
     def revoke_refusal(organizer)
       return "revoke_refused" if organizer.events.exists? || organizer.circuits.exists?
 
-      "revoke_refused_euro" if organizer.euro_roles.active.exists?
+      "revoke_refused_euro" if organizer.euro_roles.active.exists? || ::Euro::Role.active.exists?(user: organizer.user)
     end
 
     # Audits the revocation; the waiting-list signup, if any, leaves Approved (the list shows who can organize today).

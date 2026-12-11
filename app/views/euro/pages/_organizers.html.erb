@@ -1,8 +1,10 @@
 <%# Organizers: every TO with at least one event in the circuit. %>
 <% rows = circuit.organizers %>
-<% if rows.empty? %>
+<% if circuit.all.empty? %>
   <p class="eu-soon" data-euro-soon><%= t("euro.soon.organizers") %></p>
 <% else %>
+  <div class="eu-org-filters"><%= render "euro/pages/filters", qualified: qualified, circuit: circuit, tab: "organizers", search: false, countries: circuit.by_country %></div>
+  <% if rows.empty? %><p class="eu-soon" data-euro-no-organizers><%= t("euro.organizers.none") %></p><% end %>
   <div class="eu-orgs">
     <% rows.each do |row| %>
       <% organizer = row.role.event_organizer %>

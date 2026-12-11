@@ -147,7 +147,7 @@ module Euro
 
       test "removing the TO withdraws their open requests about players and for more tickets" do
         ticket = @ticket
-        euro_give(@entry, :player_three, @placed[1])
+        Tickets::Approve.call(by: as(:player_one), ticket: euro_give(@entry, :player_three, @placed[1]).first)
         change = Ask.call(by: euro_access(users(:player_three)), ticket: ticket, kind: "release",
                           note: "Cannot travel that weekend")
         more = TicketRequests::Ask.call(by: euro_access(users(:player_three)), euro_event: @entry, amount: 1,

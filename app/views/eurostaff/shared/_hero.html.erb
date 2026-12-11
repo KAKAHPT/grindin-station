@@ -1,6 +1,12 @@
 <%# The blue band on top of every Eurostaff page: logo, championship, and who the viewer is here. %>
 <% banner = euro_picture_url(championship.banner, :wide) %>
 <% logo = euro_picture_url(championship.logo, :hero) %>
+<% if access.viewing? %>
+  <div class="es-viewing" data-euro-viewing>
+    <span><%= t("eurostaff.viewing.strip_html", name: access.viewed.user.name, role: access.viewed.label) %></span>
+    <%= button_to t("eurostaff.viewing.stop"), eurostaff_viewing_path, method: :patch, class: "eu-btn eu-btn-w" %>
+  </div>
+<% end %>
 <header class="es-hero" <% if banner %>style="--es-banner: url('<%= banner %>')"<% end %>>
   <% if logo %><%= image_tag logo, alt: "", class: "es-hero-logo" %><% end %>
   <div>
@@ -11,6 +17,13 @@
   <div class="es-me">
     <b><%= current_user.name %></b>
     <span data-euro-role><%= access.role ? access.role.label : t("euro.roles.site_admin") %></span>
+    <% if current_user.admin? %>
+      <%= form_with url: eurostaff_viewing_path, method: :patch, data: { euro_view_as: true } do |f| %>
+        <%= f.select :role_id, [[t("eurostaff.viewing.myself"), ""]] + eurostaff_view_as_options, { selected: access.viewed&.id.to_s },
+                     class: "es-switch", "aria-label": t("eurostaff.viewing.label"), data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
+        <noscript><%= f.submit t("eurostaff.viewing.label") %></noscript>
+      <% end %>
+    <% end %>
     <% if access.roles.size > 1 %>
       <%= form_with url: eurostaff_acting_path, method: :patch, data: { euro_acting: true } do |f| %>
         <%= f.select :role_id, access.roles.map { |role| [role.label, role.id] }, { selected: access.role.id },

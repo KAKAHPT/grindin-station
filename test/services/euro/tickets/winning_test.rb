@@ -180,11 +180,14 @@ module Euro
         assert_nil ticket.player.user
       end
 
-      test "a TO with tickets still to give is not removed" do
+      test "a TO with tickets still to give or to approve is not removed" do
         assert_equal :has_tickets_to_give, Roles::Remove.call(by: users(:admin_user), role: @catalunya)
 
-        Close.call(by: euro_access(users(:player_three)), euro_event: @entry) if euro_give(@entry, :player_three,
-                                                                                           @placed[0])
+        given = euro_give(@entry, :player_three, @placed[0]).first
+        Close.call(by: euro_access(users(:player_three)), euro_event: @entry)
+        assert_equal :has_tickets_to_approve, Roles::Remove.call(by: users(:admin_user), role: @catalunya)
+
+        Approve.call(by: final, ticket: given)
         assert_equal true, Roles::Remove.call(by: users(:admin_user), role: @catalunya)
       end
     end

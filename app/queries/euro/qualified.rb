@@ -7,15 +7,17 @@ module Euro
     WITH = [{ player: :user }, :event_participant, { euro_event: :event }].freeze
     Commander = Struct.new(:name, :players, :share, keyword_init: true)
 
-    attr_reader :country, :query
+    attr_reader :country, :query, :role
 
-    def initialize(country: nil, query: nil)
+    # role: the TO (a Euro::Role) whose events' tickets are listed, or nil.
+    def initialize(country: nil, query: nil, role: nil)
       @country = country.to_s.upcase.presence
       @query = query.to_s.strip.presence
+      @role = role
     end
 
     def total = @total ||= Ticket.approved.count
-    def filtered? = country.present? || query.present?
+    def filtered? = country.present? || query.present? || role.present?
 
     # The filtered list (country, name), for the Qualified players tab.
     def tickets = filtered.includes(WITH).order(approved_at: :desc, id: :asc)
@@ -28,7 +30,7 @@ module Euro
           .sort_by { |code, players| [-players, code] }
     end
 
-    # The commanders of the qualified players of a country (or of all), the most played first. Partners in either
+    # The commanders of the qualified players of a country and TO (or of all), the most played first. Partners in either
     # order are one row; the share is of every qualified player counted, with or without a commander.
     def commanders
       @commanders ||=
@@ -48,8 +50,13 @@ module Euro
       end
     end
 
+    # The approved tickets of the chosen country and TO (the name kept "in_country" from before the TO filter).
     def in_country
-      country ? Ticket.approved.joins(:euro_event).where(euro_events: { country: country }) : Ticket.approved
+      scope = Ticket.approved
+      scope = scope.joins(:euro_event) if country || role
+      scope = scope.where(euro_events: { country: country }) if country
+      scope = scope.where(euro_events: { role_id: role.id }) if role
+      scope
     end
 
     def filtered

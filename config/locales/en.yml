@@ -424,7 +424,7 @@ en:
         euro_share_set: "set a regional TO's tickets"
         euro_event_submitted: "submitted an event to the championship"
         euro_event_added: "added an event to the championship for a TO"
-        euro_event_sent_on: "sent an event on to the Final TO"
+        euro_event_sent_on: "sent an event on to the Country Host TO"
         euro_event_accepted: "accepted an event into the championship"
         euro_event_sent_back: "sent an event request back"
         euro_event_declined: "declined an event request"
@@ -434,7 +434,7 @@ en:
         euro_event_lowered: "lowered an event's tickets"
         euro_tickets_asked: "asked for more tickets"
         euro_tickets_granted: "gave more tickets"
-        euro_tickets_forwarded: "sent a request for more tickets to the Final TO"
+        euro_tickets_forwarded: "sent a request for more tickets to the Country Host TO"
         euro_tickets_declined: "declined a request for more tickets"
         euro_tickets_withdrawn: "withdrew a request for more tickets"
         euro_tickets_closed: "closed an event's tickets"
@@ -444,7 +444,7 @@ en:
         euro_ticket_paid: "marked a ticket paid"
         euro_ticket_unpaid: "undid a ticket's paid mark"
         euro_change_asked: "asked to replace or release a qualified player"
-        euro_change_sent_on: "sent a request about a qualified player to the Final TO"
+        euro_change_sent_on: "sent a request about a qualified player to the Country Host TO"
         euro_change_sent_back: "sent back a request about a qualified player"
         euro_change_accepted: "accepted a request about a qualified player"
         euro_change_declined: "declined a request about a qualified player"
@@ -464,13 +464,13 @@ en:
           tos_submit_events: "TOs can submit events"
           country_tos_add_regionals: "Country TOs can add regional TOs"
           tos_ask_tickets: "TOs can ask for more tickets"
-          final_to_changes_seats: "Final TO can change the number of seats"
-          final_to_manages_roles: "Final TO can add and remove organizers"
-          final_to_publishes_news: "Final TO can publish news"
-          final_to_edits_page: "Final TO can edit the public page"
+          final_to_changes_seats: "Country Host TO can change the number of seats"
+          final_to_manages_roles: "Country Host TO can add and remove organizers"
+          final_to_publishes_news: "Country Host TO can publish news"
+          final_to_edits_page: "Country Host TO can edit the public page"
         off_means:
-          tos_submit_events: "Off: only the Final TO adds events to the circuit."
-          country_tos_add_regionals: "Off: only the Final TO and site admins let regional TOs in."
+          tos_submit_events: "Off: only the Country Host TO adds events to the circuit."
+          country_tos_add_regionals: "Off: only the Country Host TO and site admins let regional TOs in."
           tos_ask_tickets: "Off: tickets only come from above."
           final_to_changes_seats: "Off: only a site admin changes the seats of the Final."
           final_to_manages_roles: "Off: only a site admin gives the championship's roles."
@@ -502,6 +502,7 @@ en:
         too_many: "Too many tries in a short time. Wait a few minutes and try again."
         has_events: "This organizer still has events of the circuit to be played. They are played or canceled first."
         has_tickets_to_give: "This organizer still has tickets to give in a finished event. They are given or closed first."
+        has_tickets_to_approve: "This organizer still has tickets waiting for approval. They are approved or sent back first."
       activity_page:
         kind: "Type"
         all: "Every type"
@@ -2195,7 +2196,7 @@ en:
       euro_ticket_sent_back: "European Championship: a ticket you gave in %{event} was sent back. Read the reason and give it again."
       euro_ticket_paid: "European Championship: a ticket of %{event} was marked paid."
       euro_ticket_unpaid: "European Championship: a ticket of %{event} is not paid again (the mark was undone)."
-      euro_event_lowered: "European Championship: the Final TO lowered the tickets of %{event}."
+      euro_event_lowered: "European Championship: the Country Host TO lowered the tickets of %{event}."
       euro_change_waiting: "European Championship: a qualified player of %{event} cannot go. The request waits for your answer."
       euro_change_sent_back: "European Championship: your request about a qualified player of %{event} was sent back."
       euro_change_accepted: "European Championship: your request about a qualified player of %{event} was accepted."
@@ -3443,7 +3444,7 @@ en:
     removed_person: "Removed account"
     states:
       with_country: "With the country TO"
-      with_final: "With the Final TO"
+      with_final: "With the Country Host TO"
       accepted: "Accepted"
       sent_back: "Sent back"
       declined: "Declined"
@@ -3464,7 +3465,7 @@ en:
       resubmitted: "sent again"
       asked: "asked"
       granted: "gave the tickets"
-      forwarded: "sent on to the Final TO"
+      forwarded: "sent on to the Country Host TO"
     refused:
       not_allowed: "That step is not yours to take, or the request has already moved on."
       switched_off: "Submitting events is switched off for now."
@@ -3508,12 +3509,18 @@ en:
       tickets:
         one: "1 ticket"
         other: "%{count} tickets"
+      played: "Played events"
+      to_come: "To come"
+      played_short: "Played"
+      none: "No event matches."
+      see_all: "See all %{count}"
     organizers:
       played: "Events played"
       to_come: "To come"
       tickets: "Tickets"
       next: "Next:"
       profile: "View profile"
+      none: "No organizer matches."
     removed_event: "Removed tournament"
     qualified:
       latest: "Latest qualified players"
@@ -3544,6 +3551,9 @@ en:
     news:
       latest: "Latest news"
       all: "All news"
+    filters:
+      to: "TO"
+      all_tos: "All TOs"
   eurostaff:
     title: "Eurostaff"
     nav:
@@ -3558,7 +3568,7 @@ en:
       details_missing: "The Final's date and place are not set yet"
       switch: "Switch role"
     role_line:
-      site_admin: "You see everything, do everything the Final TO does, and set who may do what."
+      site_admin: "You see everything, do everything the Country Host TO does, and set who may do what."
       final_to: "You run the championship: its page, its organizers, its events and its tickets."
       country_to: "You look after your country: its regional TOs, its events and its tickets."
       regional_to: "You run your region's events; your requests go to your country TO."
@@ -3671,10 +3681,10 @@ en:
         other: "%{count} tickets not paid"
     events:
       lead:
-        site_admin: "Every request of the circuit. You can do what the Final TO does."
+        site_admin: "Every request of the circuit. You can do what the Country Host TO does."
         final_to: "The country TOs send you events; you accept, send back or decline."
-        country_to: "Your regional TOs send you their events; you send them on. The Final TO accepts or declines."
-        regional_to: "Submit your tournaments; your country TO sends them on to the Final TO."
+        country_to: "Your regional TOs send you their events; you send them on. The Country Host TO accepts or declines."
+        regional_to: "Submit your tournaments; your country TO sends them on to the Country Host TO."
       waiting_final: "Waiting for your answer"
       waiting_country: "From my regional TOs"
       nothing_waiting: "Nothing is waiting for you."
@@ -3692,7 +3702,7 @@ en:
       reason: "Reason"
       reason_hint: "Required: 10 characters at least"
       steps:
-        send_on: "Send to the Final TO"
+        send_on: "Send to the Country Host TO"
         accept: "Accept"
         send_back: "Send back"
         decline: "Decline"
@@ -3702,10 +3712,10 @@ en:
       submit: "Submit an event"
       submit_button: "Submit to the circuit"
       submit_help:
-        country_to: "Your country has %{room} tickets free. Tickets are only spent when the Final TO accepts."
-        regional_to: "You have %{room} tickets free. Tickets are only spent when the Final TO accepts."
+        country_to: "Your country has %{room} tickets free. Tickets are only spent when the Country Host TO accepts."
+        regional_to: "You have %{room} tickets free. Tickets are only spent when the Country Host TO accepts."
       no_tournaments: "You have no published Commander / cEDH tournament left to submit. Create it in Organizer mode first."
-      switched_off: "Submitting events is switched off for now: the Final TO adds the events."
+      switched_off: "Submitting events is switched off for now: the Country Host TO adds the events."
       add_for: "Add an event for an organizer"
       add_button: "Add to the circuit"
       add_help: "The event enters accepted, and its tickets come out of that organizer's own tickets."
@@ -3721,7 +3731,7 @@ en:
       to_play: "To be played"
       done:
         submitted: "%{event} was submitted."
-        sent_on: "%{event} was sent to the Final TO."
+        sent_on: "%{event} was sent to the Country Host TO."
         accepted: "%{event} is in the circuit."
         sent_back: "%{event} was sent back."
         declined: "%{event} was declined."
@@ -3747,7 +3757,7 @@ en:
       left_label: "To give"
     tickets:
       lead:
-        site_admin: "How many tickets each country has. You can do what the Final TO does."
+        site_admin: "How many tickets each country has. You can do what the Country Host TO does."
         final_to: "How many of the Final's seats each country has to give out."
         country_to: "The tickets of your country: your own events and your regional TOs."
         regional_to: "The tickets your country TO gave you for your events."
@@ -3766,7 +3776,7 @@ en:
       give: "Give tickets"
       help_final: "The countries together can never have more than the Final's seats, and a country never fewer than it already uses."
       for_country: "Tickets for %{country}"
-      for_country_note: "given by the Final TO"
+      for_country_note: "given by the Country Host TO"
       own_events: "In my own events"
       shared: "Given to regional TOs"
       to_share: "Still free"
@@ -3774,11 +3784,11 @@ en:
       share: "Share the tickets among my regional TOs"
       no_regionals: "You have no regional TO yet. Add them on Team."
       in_events: "In their events"
-      help_country: "You can never give more than the Final TO gave %{country}, nor leave an organizer with fewer than their accepted events hold."
+      help_country: "You can never give more than the Country Host TO gave %{country}, nor leave an organizer with fewer than their accepted events hold."
       share_note: "given by your country TO"
       room: "Still free"
       room_note: "for new events"
-      help_regional: "An event's tickets come out of yours when the Final TO accepts it."
+      help_regional: "An event's tickets come out of yours when the Country Host TO accepts it."
       left: "Still free"
       view_country: "By country"
       view_to: "By country TO"
@@ -3800,7 +3810,7 @@ en:
         zero: "the event has none now"
       steps:
         grant: "Give"
-        forward: "Send to the Final TO"
+        forward: "Send to the Country Host TO"
         decline: "Decline"
         withdraw: "Withdraw"
       open:
@@ -3812,7 +3822,7 @@ en:
       done:
         asked: "More tickets were asked for %{event}."
         granted: "%{event} has more tickets now."
-        forwarded: "The request for %{event} was sent to the Final TO."
+        forwarded: "The request for %{event} was sent to the Country Host TO."
         declined: "The request for %{event} was declined."
         withdrawn: "The request for %{event} was withdrawn."
     give:
@@ -3833,7 +3843,7 @@ en:
       held_elsewhere: "already holds a ticket"
       picked: "%{picked} of %{count} picked"
       button: "Give the tickets"
-      confirm: "Give the tickets to the ticked players? The Final TO then approves each one."
+      confirm: "Give the tickets to the ticked players? The Country Host TO then approves each one."
       close_title: "Close the tickets"
       close_help:
         one: "Nobody else takes the ticket left? Close it and it returns to your own tickets."
@@ -3846,12 +3856,12 @@ en:
       none_given: "No ticket has been given yet."
       done:
         given:
-          one: "1 ticket was given. It waits for the Final TO's approval."
-          other: "%{count} tickets were given. They wait for the Final TO's approval."
+          one: "1 ticket was given. It waits for the Country Host TO's approval."
+          other: "%{count} tickets were given. They wait for the Country Host TO's approval."
         closed: "The tickets not given were closed."
     qualified:
       lead:
-        site_admin: "Every ticket of the circuit. You can do what the Final TO does."
+        site_admin: "Every ticket of the circuit. You can do what the Country Host TO does."
         final_to: "Approve the tickets the organizers give, and mark each one paid."
         country_to: "The players qualified in your country's events."
         regional_to: "The players qualified in your events."
@@ -3889,7 +3899,7 @@ en:
       gone: "a player no longer in the standings"
       release: "release the ticket (nobody replaces)"
       steps:
-        send_on: "Send to the Final TO"
+        send_on: "Send to the Country Host TO"
         send_back: "Send back"
         accept: "Accept"
         decline: "Decline"
@@ -3902,10 +3912,10 @@ en:
       who: "Who takes the ticket"
       nobody: "Nobody (release)"
       ask_button: "Send the request"
-      help: "The request goes up to the Final TO, who decides. A replacement's ticket starts approved and not paid; a released ticket goes back to the Final's free seats."
+      help: "The request goes up to the Country Host TO, who decides. A replacement's ticket starts approved and not paid; a released ticket goes back to the Final's free seats."
       done:
         asked: "The request about %{name} was sent."
-        sent_on: "The request about %{name} was sent to the Final TO."
+        sent_on: "The request about %{name} was sent to the Country Host TO."
         sent_back: "The request about %{name} was sent back."
         accepted: "The request about %{name} was accepted."
         declined: "The request about %{name} was declined."
@@ -3934,3 +3944,10 @@ en:
       states:
         draft: "Draft"
         published: "Published"
+    viewing:
+      label: "View as"
+      myself: "View as: myself (site admin)"
+      strip_html: "Viewing as <b>%{name}</b> · %{role}. Read only: nothing can be changed."
+      stop: "Stop viewing"
+      read_only: "Read only: you are viewing as another TO. Stop viewing to make changes."
+    export: "Export CSV"

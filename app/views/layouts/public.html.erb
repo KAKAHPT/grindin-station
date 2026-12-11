@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>" class="dark">
   <head>
-    <title><%= [content_for(:title), t("app.name")].compact_blank.join(" · ") %></title>
+    <title><%= safe_join([content_for(:title), t("app.name")].compact_blank, " · ") %></title>
     <%= viewport_meta %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <link rel="icon" type="image/svg+xml" href="<%= asset_path("mark.svg") %>">
     <%= seo_links %>
     <%= yield :head %>
-    <%= render "layouts/phone_head", description: t("app.description"), title: [content_for(:title), t("app.name")].compact_blank.join(" · ") %>
+    <%= render "layouts/phone_head", description: t("app.description"), title: safe_join([content_for(:title), t("app.name")].compact_blank, " · ") %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>

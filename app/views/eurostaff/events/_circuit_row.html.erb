@@ -2,7 +2,8 @@
     Locals: entry, given (tickets already given), asked (its open request for more tickets, or nil). %>
 <% own = Euro::Chain.own?(access, entry) %>
 <% finished = entry.event.finished? %>
-<% give = own && finished %>
+<% acts = Euro::Chain.acts_for?(access, entry) %>
+<% give = acts && finished %>
 <% more = own && (asked || Euro::Permissions.on?(:tos_ask_tickets)) %>
 <% lower = access.final? && entry.tickets > given %>
 <article class="es-ev" data-euro-entry="<%= entry.id %>">
@@ -20,7 +21,7 @@
   <% if give || more || lower %>
     <div class="es-ev-acts" data-euro-entry-acts="<%= entry.id %>">
       <div class="es-row-in">
-        <% if own && finished %>
+        <% if give %>
           <%= link_to t(entry.tickets > given ? "eurostaff.events.give" : "eurostaff.events.see_tickets", count: entry.tickets - given), eurostaff_event_give_path(entry), class: "eu-btn #{entry.tickets > given ? 'eu-btn-w' : 'eu-btn-d'}", data: { euro_give_link: true } %>
         <% end %>
         <% if own && asked %>

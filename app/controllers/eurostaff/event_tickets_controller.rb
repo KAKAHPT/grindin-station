@@ -7,7 +7,7 @@ module Eurostaff
     before_action :set_entry
 
     def show
-      return not_found unless Euro::Chain.own?(access, @entry) && @entry.event
+      return not_found unless Euro::Chain.acts_for?(access, @entry) && @entry.event
 
       load_standings
       @tickets = @entry.player_tickets.includes(player: :user, messages: :author).order(:created_at).to_a

@@ -145,6 +145,7 @@ Rails.application.routes.draw do
       post "team/members", to: "team#create", as: :team_members
       delete "team/members/:id", to: "team#destroy", as: :team_member
       patch "acting", to: "acting#update"
+      patch "viewing", to: "viewing#update"
       get "page", to: "page#edit"
       patch "page", to: "page#update"
       get "events", to: "events#index"
@@ -157,6 +158,8 @@ Rails.application.routes.draw do
       patch "events/:id/lower", to: "event_tickets#lower", as: :event_lower
       patch "events/:id/:step", to: "events#update", as: :event_step
       get "qualified", to: "qualified#index"
+      get "qualified/export", to: "exports#qualified", as: :qualified_export, constraints: { format: "csv" }
+      get "tickets/export", to: "exports#tickets", as: :tickets_export, constraints: { format: "csv" }
       post "qualified/:id/change", to: "ticket_changes#create", as: :qualified_change
       patch "qualified/:id/:step", to: "qualified#update", as: :qualified_step
       patch "changes/:id/:step", to: "ticket_changes#update", as: :change_step

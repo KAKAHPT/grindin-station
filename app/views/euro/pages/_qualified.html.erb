@@ -6,7 +6,7 @@
   <% tickets = qualified.tickets.page(params[:page]).per(50) %>
   <section class="eu-card" data-euro-qualified-list>
     <div class="eu-h"><h2><%= t("euro.tabs.qualified") %></h2><span class="eu-count"><%= tickets.total_count %></span></div>
-    <%= render "euro/pages/filters", qualified: qualified, tab: "qualified", search: true %>
+    <%= render "euro/pages/filters", qualified: qualified, circuit: circuit, tab: "qualified", search: true %>
     <% if tickets.empty? %>
       <p class="eu-soon" data-euro-none><%= t("euro.qualified.none") %></p>
     <% else %>

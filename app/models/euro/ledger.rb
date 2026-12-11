@@ -45,7 +45,14 @@ module Euro
 
     private
 
-    def shares = @shares ||= Role.regional_tos.group(:country).sum(:tickets)
+    # A regional TO's share while they hold the role; once removed, only what their accepted events still hold.
+    def shares
+      @shares ||=
+        Role.regional_tos.to_a.each_with_object(Hash.new(0)) do |role, sums|
+          sums[role.country] += role.active? ? role.tickets : used(role)
+        end
+    end
+
     def held = @held ||= Event.accepted.includes(:event, :role).to_a
   end
 end

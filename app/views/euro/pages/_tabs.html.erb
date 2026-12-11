@@ -1,5 +1,7 @@
-<%# The page's tabs as links (?tab=), opened in place. Local counts: the small number beside a tab. %>
-<nav class="eu-tabs" data-euro-tabs aria-label="<%= t("euro.name") %>">
+<%# The page's tabs as links (?tab=), opened in place. Local counts: the small number beside a tab. On phones
+    (under 640 px) they fold into one button that opens them as a menu from the left, like the event pages. %>
+<%= render "shared/tabs_drawer", tabs: euro_public_tabs(tab, counts), title: t("euro.name"), trailing: nil, nav_data: { euro_tabs_drawer: true } %>
+<nav class="eu-tabs tabs-has-drawer" data-euro-tabs aria-label="<%= t("euro.name") %>">
   <% Euro::PagesController::TABS.each do |name| %>
     <%= link_to euro_path(tab: (name unless name == "overview")), class: ("on" if name == tab),
                 "aria-current": ("page" if name == tab), data: { keep_scroll: true } do %><%= t("euro.tabs.#{name}") %><% if counts[name].to_i.positive? %> <span><%= counts[name] %></span><% end %><% end %>

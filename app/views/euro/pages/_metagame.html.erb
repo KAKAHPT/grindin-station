@@ -5,7 +5,7 @@
 <% else %>
   <section class="eu-card" data-euro-metagame>
     <div class="eu-h"><h2><%= t("euro.metagame.title") %></h2><span class="eu-count"><%= rows.size %></span></div>
-    <%= render "euro/pages/filters", qualified: qualified, tab: "metagame", search: false %>
+    <%= render "euro/pages/filters", qualified: qualified, circuit: circuit, tab: "metagame", search: false %>
     <p class="eu-meta-note"><%= t("euro.metagame.note", count: qualified.counted) %></p>
     <% if rows.empty? %>
       <p class="eu-soon" data-euro-none><%= t("euro.metagame.none") %></p>

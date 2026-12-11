@@ -12,6 +12,13 @@ module Euro
 
       def allowed? = submitter?
 
+      # Sending again is submitting: it follows the TOs' switch.
+      def check
+        raise Refused, :switched_off unless by.site_admin? || Permissions.on?(:tos_submit_events)
+
+        super
+      end
+
       def apply
         tickets = @tickets || entry.tickets_asked
         move(entry.role.regional_to? ? "with_country" : "with_final", tickets: tickets, tickets_asked: tickets)

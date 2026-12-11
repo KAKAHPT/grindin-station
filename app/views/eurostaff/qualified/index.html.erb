@@ -1,6 +1,6 @@
 <% content_for :title, t("eurostaff.nav.qualified") %>
 <% kind = access.role ? access.role.role : "site_admin" %>
-<div class="es-title"><h1><%= t("eurostaff.nav.qualified") %></h1><p><%= t("eurostaff.qualified.lead.#{kind}") %></p></div>
+<div class="es-title"><h1><%= t("eurostaff.nav.qualified") %></h1><p><%= t("eurostaff.qualified.lead.#{kind}") %></p><%= link_to t("eurostaff.export"), eurostaff_qualified_export_path(format: :csv), class: "eu-btn es-export", data: { euro_export: true, turbo: false } %></div>
 
 <% to_answer = @changes.select { |change| euro_mine?(change) } %>
 <% if to_answer.any? %>
@@ -57,7 +57,7 @@
     <% replacements = Hash.new { |found, entry| found[entry] = euro_replacements(entry, live) } %>
     <div class="es-evs">
       <% @qualified.each do |ticket| %>
-        <% own = Euro::Chain.own?(access, ticket.euro_event) %>
+        <% own = Euro::Chain.acts_for?(access, ticket.euro_event) %>
         <% frozen = ticket.changes_asked.any?(&:open?) %>
         <article class="es-tk" data-euro-ticket="<%= ticket.id %>">
           <div class="es-tk-who"><b><%= euro_flag(ticket.euro_event.country) %> <%= euro_player_name(ticket.player) %></b>

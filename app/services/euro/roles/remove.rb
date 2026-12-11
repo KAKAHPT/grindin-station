@@ -3,15 +3,26 @@
 module Euro
   module Roles
     # Takes a role away; the row stays for the history. A country TO with regional TOs is refused
-    # (:has_regionals): they are removed or moved first.
+    # (:has_regionals): they are removed or moved first. Events still to play, tickets still to give and tickets
+    # waiting for approval are settled first too. Under the championship's lock, like every ticket writer.
     class Remove
       def self.call(by:, role:)
+        Championship.current.with_lock do
+          refusal = refusal(role.reload)
+          next refusal if refusal
+
+          finish(by: by, role: role)
+          true
+        end
+      end
+
+      # Why the role cannot end yet (the key of the message), or nil.
+      def self.refusal(role)
         return :has_regionals if role.regionals.active.exists?
         return :has_events if open_events?(role)
         return :has_tickets_to_give if tickets_to_give?(role)
 
-        finish(by: by, role: role)
-        true
+        :has_tickets_to_approve if Ticket.given.exists?(euro_event: role.circuit_events)
       end
 
       # Ends one role, whatever is under it: audited, and its holder told unless `tell` is false.
@@ -46,7 +57,7 @@ module Euro
 
         role.update_columns(tickets: Ledger.new.used(role)) # rubocop:disable Rails/SkipsModelValidations
       end
-      private_class_method :open_events?, :tickets_to_give?, :settle
+      private_class_method :refusal, :open_events?, :tickets_to_give?, :settle
     end
   end
 end

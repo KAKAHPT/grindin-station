@@ -1,6 +1,6 @@
 <% content_for :title, t("eurostaff.nav.tickets") %>
 <% kind = access.role ? access.role.role : "site_admin" %>
-<div class="es-title"><h1><%= t("eurostaff.nav.tickets") %></h1><p><%= t("eurostaff.tickets.lead.#{kind}") %></p></div>
+<div class="es-title"><h1><%= t("eurostaff.nav.tickets") %></h1><p><%= t("eurostaff.tickets.lead.#{kind}") %></p><%= link_to t("eurostaff.export"), eurostaff_tickets_export_path(format: :csv), class: "eu-btn es-export", data: { euro_export: true, turbo: false } %></div>
 
 <% if access.final? %>
   <div class="es-figs" data-euro-figures>
@@ -36,7 +36,7 @@
                   <td><b><%= to.user.name %></b></td>
                   <td class="es-wide"><%= euro_flag(code) %> <%= country_name(code) %></td>
                 <% else %>
-                  <td><%= euro_flag(code) %> <b><%= country_name(code) %></b></td>
+                  <td class="whitespace-nowrap"><%= euro_flag(code) %> <b><%= country_name(code) %></b></td>
                   <td class="es-wide"><%= to ? to.user.name : t("eurostaff.tickets.no_to") %></td>
                 <% end %>
                 <td><%= @ledger.committed(code) %></td>

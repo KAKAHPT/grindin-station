@@ -28,6 +28,14 @@ module Euro
       assert_select ".topbar-links a[href^='/euro']", text: "European Championship"
     end
 
+    test "only the championship's page may frame the map: every other page keeps the site's own policy" do
+      get euro_path
+      assert_includes response.headers["Content-Security-Policy"], "frame-src 'self' https://www.openstreetmap.org"
+
+      get root_path
+      assert_not_includes response.headers["Content-Security-Policy"], "openstreetmap"
+    end
+
     test "with the module off the page is not found and nothing links to it" do
       Features.settings = Features.launch
 
@@ -60,6 +68,9 @@ module Euro
 
       assert_response :success
       assert_select "[data-euro-tabs] a", count: 6
+      assert_select "[data-tabs-drawer] [data-euro-tabs-drawer] a", count: 6
+      assert_select "[data-euro-tabs-drawer] a[aria-current='page'] svg", 1
+      assert_select "nav.eu-tabs.tabs-has-drawer", 1
       assert_select "[data-euro-tabs] a[aria-current='page']", text: "Overview"
     end
 
