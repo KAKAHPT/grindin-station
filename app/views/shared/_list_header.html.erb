@@ -3,9 +3,11 @@
     the 48 commander arts, each one once. Locals: title, lead; optional path (a lambda taking the filter, nil or
     "past") with past (bool). %>
 <header class="evb col-span-full" data-list-header>
-  <div class="evb-art" aria-hidden="true">
+  <%# The same 48 pictures on every list page: Turbo keeps this one element from page to page (owner on staging,
+      2026-12-11: drawn again on each page, the banner blinked on a phone between My events and Events). %>
+  <div class="evb-art" id="list-banner-art" data-turbo-permanent aria-hidden="true">
     <% (1..48).each do |n| %>
-      <img src="<%= image_path("landing/c#{n}.jpg") %>" alt="" width="240" height="175" decoding="async">
+      <img src="<%= image_path("landing/c#{n}.jpg") %>" alt="" width="240" height="175">
     <% end %>
   </div>
   <div class="evb-in">

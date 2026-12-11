@@ -7757,6 +7757,11 @@ form[data-filter-bar] [data-filter-count] {
     font-size: 16px !important;
   }
 }
+/* The deck box's two fields (My decks list, pasted link) keep the box's small letters on a phone (owner on staging,
+   2026-12-11: at 16 px they stood far above the rest of the box and cut the commanders' names). */
+@media (max-width: 639.98px) {
+  .deck-box .deck-pick select, .deck-box .deck-pick input { font-size: 13px !important; }
+}
 
 /* Judge Center: the section titles (Waiting, Judges of the event...) in bold (owner, 2026-12-07). */
 [data-judge-center] h2 {
@@ -10764,4 +10769,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .aw-what { flex-basis: calc(100% - 64px); }
   .aw-since { margin-left: 62px; }
   .aw-go { margin-left: auto; }
+}
+
+/* League page, About tab: no grey letters on the grey boxes (owner on staging, 2026-12-11). The labels, the texts,
+   the wager's line and the registration box's notes are white on every screen. */
+.league-page :is([data-about], [data-league-wager], [data-league-registration]) :is(.text-muted, .markdown, dt, dd) {
+  color: #fff;
 }
