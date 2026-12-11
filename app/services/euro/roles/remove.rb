@@ -14,7 +14,8 @@ module Euro
 
       # Ends one role, whatever is under it: audited, and its holder told unless `tell` is false.
       def self.finish(by:, role:, tell: true)
-        role.update_columns(removed_at: Time.current, updated_at: Time.current)
+        # No validations: an account being deleted must never be held back by an old row that would not pass.
+        role.update_columns(removed_at: Time.current, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
         Audit.record("euro_role_removed", actor: by, subject: role, role: role.role, country: role.country,
                                           user_id: role.user_id)
         Notify.create_for([role.user_id], kind: "euro_role_removed", subject: role) if tell

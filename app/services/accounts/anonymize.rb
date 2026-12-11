@@ -11,7 +11,6 @@ module Accounts
         user.judge_requests.destroy_all
         purge_images(user)
         leave_teams(user)
-        Euro::Roles::EndAll.call(user: user)
         user.update!(removed_attributes)
         # A fresh key, so nothing links the removed player to its old identity.
         user.player&.update!(wizards_email: nil, key: "removed-#{SecureRandom.hex(12)}")
@@ -19,10 +18,12 @@ module Accounts
       user
     end
 
-    # Owned teams pass to their oldest member (or go with their last one); memberships go with the user.
+    # Owned teams pass to their oldest member (or go with their last one); memberships go with the user, and so do
+    # the European Championship roles.
     def self.leave_teams(user)
       user.owned_teams.find_each(&:hand_over!)
       user.team_memberships.destroy_all
+      Euro::Roles::EndAll.call(user: user)
     end
     private_class_method :leave_teams
 
