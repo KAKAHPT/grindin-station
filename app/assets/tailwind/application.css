@@ -10670,3 +10670,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .me-rw-u:has(.save-at-row) .me-acts > * { flex: 0 0 auto; width: auto; }
   .me-rw-u:has(.save-at-row) .me-acts > a { padding-inline: 14px; }
 }
+
+/* Eurostaff, choose the profile to use (owner, 2026-12-11): a site admin who also holds a role. */
+.es-choose-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 14px 16px; }
+.es-choose-row form { display: contents; }
+.es-choose-row .eu-btn { height: 38px; padding: 0 18px; font-size: 13px; }

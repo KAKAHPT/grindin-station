@@ -3978,3 +3978,6 @@ en:
       stop: "Stop viewing"
       read_only: "Read only: you are viewing as another TO. Stop viewing to make changes."
     export: "Export CSV"
+    profile:
+      title: "Which profile do you want to use?"
+      lead: "You are a site admin and you also hold a role here. Both can make changes; switch at any time at the top of the page."

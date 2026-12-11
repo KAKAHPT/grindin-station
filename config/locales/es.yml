@@ -3978,3 +3978,6 @@ es:
       stop: "Dejar de ver"
       read_only: "Solo lectura: estás viendo como otro TO. Deja de ver para hacer cambios."
     export: "Exportar CSV"
+    profile:
+      title: "¿Qué perfil quieres usar?"
+      lead: "Eres admin del sitio y también tienes un rol aquí. Los dos pueden hacer cambios; puedes cambiar en cualquier momento en la parte superior de la página."

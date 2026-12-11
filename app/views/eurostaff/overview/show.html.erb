@@ -1,6 +1,18 @@
 <% content_for :title, t("eurostaff.title") %>
 <div class="es-title"><h1><%= t("eurostaff.nav.overview") %></h1><p><%= championship.name %></p></div>
 
+<% if access.profile_to_choose? %>
+  <section class="eu-card es-choose" data-euro-choose-profile>
+    <div class="eu-h"><h2><%= t("eurostaff.profile.title") %></h2></div>
+    <p class="es-help"><%= t("eurostaff.profile.lead") %></p>
+    <div class="es-choose-row">
+      <% eurostaff_profile_options.each do |label, value| %>
+        <%= button_to label, eurostaff_acting_path, method: :patch, params: { role_id: value }, class: "eu-btn eu-btn-w" %>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
 <section class="eu-card" data-euro-waiting-card>
   <div class="eu-h"><h2><%= t("eurostaff.overview.waiting") %></h2><span class="eu-count"><%= waiting.items.size %></span></div>
   <% if waiting.items.empty? %>
