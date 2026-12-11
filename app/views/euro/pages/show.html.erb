@@ -2,7 +2,7 @@
 <% content_for :description, t("seo.euro.description") %>
 <% content_for :full_main, true %>
 <%= render "euro/pages/background", photos: @photos %>
-<div class="eu-page" data-euro-page>
+<div class="eu-page" data-euro-page data-keep-place>
   <%= render "euro/pages/hero", championship: @championship, qualified: @qualified %>
   <%= render "euro/pages/figures", figures: @figures %>
   <%= render "euro/pages/tabs", tab: @tab, counts: { "qualified" => @qualified.total, "organizers" => @circuit.unfiltered.organizers.size } %>

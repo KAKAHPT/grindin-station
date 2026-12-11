@@ -19,7 +19,7 @@ document.addEventListener("turbo:load", () => {
 // tabs shook the page up and down (owner, 2026-12-10, Organizer mode). The Back button still shows the stored copy.
 // Marked when the page is shown, because Turbo takes its copy before turbo:before-cache.
 const noPreviewForKeptScroll = () => {
-  if (document.querySelector("[data-keep-scroll]")) Turbo.cache.exemptPageFromPreview();
+  if (document.querySelector("[data-keep-scroll], [data-keep-place]")) Turbo.cache.exemptPageFromPreview();
 };
 document.addEventListener("turbo:load", noPreviewForKeptScroll);
 document.addEventListener("turbo:render", noPreviewForKeptScroll);

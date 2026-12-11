@@ -2,6 +2,6 @@
     layout. %>
 <% content_for :page_content do %>
   <%= render "admin/nav", active: admin_tab %>
-  <div class="col-span-full tab-page grid gap-4" data-admin-page><%= yield %></div>
+  <%= tag.div class: "col-span-full tab-page grid gap-4", data: { admin_page: true, keep_place: controller_path.start_with?("admin/euro") || nil } do %><%= yield %><% end %>
 <% end %>
 <%= render template: "layouts/application" %>
