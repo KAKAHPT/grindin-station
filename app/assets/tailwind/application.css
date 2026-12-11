@@ -10698,3 +10698,70 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .es-chart-left { border-bottom: 0; font-weight: 700; padding-top: 8px; }
 .es-chart-rows li:last-child { border-bottom-color: rgb(255 255 255 / 0.2); }
 @media (max-width: 639.98px) { .es-season-in { grid-template-columns: minmax(0, 1fr); } }
+
+/* The championship's tree (Eurostaff → Organization, Admin Euro → Organization; owner's option A, 2026-12-11): a
+   list in steps, the Country Host TO, each country's TO one step in, its regional TOs two steps in. */
+.eo-sum { margin-left: auto; font: 500 12px Manrope, sans-serif; color: #dfe3e8; text-align: right; }
+.eo-list, .eo-list ul { margin: 0; padding: 0; list-style: none; }
+.eo-row { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-top: 1px solid rgb(255 255 255 / 0.08); color: #fff; }
+.eo-l1 { background: rgb(255 255 255 / 0.07); }
+.eo-l2 { padding-left: 44px; }
+.eo-l3 { padding-left: 84px; background: rgb(0 0 0 / 0.14); }
+.eo-l2, .eo-l3 { position: relative; }
+.eo-l2::before, .eo-l3::before { content: ""; position: absolute; top: 0; bottom: 50%; width: 14px; border-left: 2px solid rgb(255 255 255 / 0.28); border-bottom: 2px solid rgb(255 255 255 / 0.28); border-bottom-left-radius: 8px; }
+.eo-l2::before { left: 22px; }
+.eo-l3::before { left: 62px; }
+.eo-av { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #5b6470; font: 800 12px Sora, sans-serif; color: #fff; }
+.eo-av-host { background: #f0f2f5; color: #1b1e22; }
+.eo-av-reg { width: 30px; height: 30px; background: #474e57; font-size: 11px; }
+.eo-av-none { background: transparent; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.35); color: #dfe3e8; }
+.eo-who { flex: 1; min-width: 0; }
+.eo-who > b { display: block; overflow: hidden; font: 700 14px Sora, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.eo-tag { display: block; font: 800 10.5px Sora, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #dfe3e8; }
+.eo-sub { display: block; font-size: 12px; color: #dfe3e8; }
+.eo-who > b.eo-vacant { color: #ffbd7a; }
+.eo-fig { flex: none; width: 92px; text-align: right; }
+.eo-fig small { display: block; font: 700 10px Sora, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #dfe3e8; }
+.eo-fig b { font: 800 15px Sora, sans-serif; font-variant-numeric: tabular-nums; }
+.eo-act { display: flex; flex: none; justify-content: flex-end; width: 168px; }
+.eo-btn { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: #262b31; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); font: 700 12px Sora, sans-serif; color: #fff; white-space: nowrap; cursor: pointer; }
+.eo-btn-w { background: #f0f2f5; box-shadow: none; color: #1b1e22; }
+@media (max-width: 639.98px) {
+  .eo-sum { flex-basis: 100%; margin-left: 0; text-align: left; }
+  .eo-row { flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; }
+  .eo-l2 { padding-left: 30px; }
+  .eo-l3 { padding-left: 48px; }
+  .eo-l2::before { left: 12px; width: 10px; bottom: auto; height: 27px; }
+  .eo-l3::before { left: 30px; width: 10px; bottom: auto; height: 25px; }
+  .eo-who { flex-basis: calc(100% - 46px); }
+  .eo-fig { width: auto; margin-left: 44px; text-align: left; }
+  .eo-fig + .eo-fig { margin-left: 8px; }
+  .eo-fig small { display: inline; margin-right: 6px; }
+  .eo-act { width: auto; margin-left: auto; }
+  .eo-act:empty { display: none; }
+}
+.eu-h:has(.eo-sum) { flex-wrap: wrap; }
+
+/* Admin Overview: what waits for a site admin (owner's option B, 2026-12-11), one line per kind. */
+.aw-total { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; margin-left: 8px; padding: 0 7px; border-radius: 999px; background: #f0f2f5; font: 800 12px Sora, sans-serif; color: #1b1e22; vertical-align: middle; }
+.aw-list { margin: 0; padding: 0; list-style: none; }
+.aw-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid rgb(255 255 255 / 0.08); color: #fff; }
+.aw-row:first-child { border-top: 0; }
+.aw-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #9aa3ad; }
+.aw-dot-organizers { background: #fb923c; }
+.aw-dot-judges { background: #60a5fa; }
+.aw-dot-featured { background: #e9d58c; }
+.aw-dot-posts { background: #f87171; }
+.aw-dot-euro { background: #4ade80; }
+.aw-count { flex: none; min-width: 30px; font: 800 22px Sora, sans-serif; text-align: right; }
+.aw-what { flex: 1; min-width: 0; font-size: 13px; }
+.aw-what b { display: block; font: 700 14px Sora, sans-serif; }
+.aw-what span { display: block; overflow: hidden; color: #e3e6ea; text-overflow: ellipsis; white-space: nowrap; }
+.aw-since { flex: none; font-size: 12px; color: #e3e6ea; white-space: nowrap; }
+.aw-go { flex: none; }
+@media (max-width: 639.98px) {
+  .aw-row { flex-wrap: wrap; gap: 4px 10px; padding: 11px 12px; }
+  .aw-what { flex-basis: calc(100% - 64px); }
+  .aw-since { margin-left: 62px; }
+  .aw-go { margin-left: auto; }
+}

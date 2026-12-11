@@ -203,6 +203,31 @@ es:
         players: "Jugadores"
         start: "Inicio"
         empty: "Sin eventos próximos"
+      waiting:
+        title: "Esperándote"
+        none: "Nada te está esperando."
+        review: "Revisar"
+        and_more: "%{names} y %{count} más"
+        since_today: "esperando desde hoy"
+        since:
+          one: "esperando desde hace %{count} día"
+          other: "esperando desde hace %{count} días"
+        kinds:
+          organizers:
+            one: "solicitud de organizador"
+            other: "solicitudes de organizador"
+          judges:
+            one: "solicitud de judge"
+            other: "solicitudes de judge"
+          featured:
+            one: "evento pide ser destacado"
+            other: "eventos piden ser destacados"
+          posts:
+            one: "publicación reportada"
+            other: "publicaciones reportadas"
+          euro:
+            one: "paso en espera en el Campeonato Europeo"
+            other: "pasos en espera en el Campeonato Europeo"
     audit:
       title: "Registro de auditoría"
       when: "Cuándo"
@@ -383,6 +408,7 @@ es:
         roles: "Roles"
         public_page: "Página pública"
         activity: "Actividad"
+        organization: "Organización"
       overview:
         final: "La Final"
         when: "Cuándo"
@@ -3582,6 +3608,42 @@ es:
     filters:
       to: "TO"
       all_tos: "Todos los TOs"
+    organization:
+      title: "Quién está debajo de quién"
+      lead: "El campeonato entero: quién está arriba, quién está abajo y cuántos tiene cada uno debajo."
+      lead_country: "%{country}: quién está por encima de ti y tus TOs regionales debajo."
+      people:
+        one: "%{count} persona"
+        other: "%{count} personas"
+      sum:
+        final_to:
+          one: "%{count} TO del país anfitrión"
+          other: "%{count} TOs del país anfitrión"
+        country_to:
+          one: "%{count} TO de país"
+          other: "%{count} TOs de país"
+        regional_to:
+          one: "%{count} TO regional"
+          other: "%{count} TOs regionales"
+        vacant:
+          one: "%{count} país sin TO"
+          other: "%{count} países sin TO"
+      no_host: "Aún sin TO del país anfitrión"
+      under_host: "%{people} debajo · %{countries} países"
+      above_you: "Por encima de ti"
+      regionals_under:
+        zero: "Aún sin TOs regionales debajo"
+        one: "%{count} TO regional debajo"
+        other: "%{count} TOs regionales debajo"
+      no_country_to: "Aún sin TO de país"
+      tickets_waiting:
+        one: "%{count} ticket a la espera de quien lo gestione"
+        other: "%{count} tickets a la espera de quien los gestione"
+      events: "Eventos"
+      on_events: "Tickets en eventos"
+      add_country_to: "+ Añadir TO de país"
+      give_country_to: "Dar TO de país"
+      add_regional_to: "+ Añadir TO regional"
   eurostaff:
     title: "Eurostaff"
     nav:
@@ -3592,6 +3654,7 @@ es:
       tickets: "Tickets"
       qualified: "Jugadores clasificados"
       articles: "Artículos"
+      organization: "Organización"
     hero:
       details_missing: "La fecha y el lugar de la Final aún no están definidos"
       switch: "Cambiar de rol"

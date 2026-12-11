@@ -1,0 +1,7 @@
+<% content_for :title, t("eurostaff.nav.organization") %>
+<div class="es-title"><h1><%= t("eurostaff.nav.organization") %></h1><p><%= t(@organization.whole? ? "euro.organization.lead" : "euro.organization.lead_country", country: access.role&.country_name) %></p></div>
+
+<section class="eu-card" data-euro-organization>
+  <div class="eu-h"><h2><%= t("euro.organization.title") %></h2><span class="eu-count"><%= t("euro.organization.people", count: @organization.size) %></span><%= render "euro/organization/summary", organization: @organization %></div>
+  <%= render "euro/organization/tree", organization: @organization, admin: false %>
+</section>

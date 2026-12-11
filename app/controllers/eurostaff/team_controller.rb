@@ -3,7 +3,7 @@
 module Eurostaff
   # /eurostaff/team: the Final TO (and site admins) see everyone and add country and regional TOs; a country TO sees
   # and adds the regional TOs of their own country. A regional TO has no team. The Final role is only given on
-  # Admin Euro.
+  # Admin Euro. The Organization page's links open the add form filled in (`member[...]` in the address).
   class TeamController < BaseController
     # The add form answers whether an e-mail has an account: a few tries are plenty for honest use.
     rate_limit to: 20, within: 10.minutes, only: :create, by: -> { Current.user&.id || request.remote_ip },
@@ -60,10 +60,13 @@ module Eurostaff
 
     def remove(role)
       result = Euro::Roles::Remove.call(by: Current.user, role: role)
-      return redirect_to eurostaff_team_path, alert: t("admin.euro.roles.#{result}") unless result == true
+      return redirect_to removed_path, alert: t("admin.euro.roles.#{result}") unless result == true
 
-      redirect_to eurostaff_team_path, notice: t("admin.euro.roles.removed", name: role.user.name)
+      redirect_to removed_path, notice: t("admin.euro.roles.removed", name: role.user.name)
     end
+
+    # Remove is also on the tree of the Organization page, which it then comes back to.
+    def removed_path = params[:from] == "organization" ? eurostaff_organization_path : eurostaff_team_path
 
     def give(user, place)
       Euro::Roles::Give.call(by: Current.user, user: user, **place)
