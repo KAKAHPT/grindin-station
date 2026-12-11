@@ -10347,3 +10347,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .eu-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .eu-tabs a { padding: 9px 12px; font-size: 13px; }
 }
+@media (max-width: 639.98px) {
+  .es-form { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .es-form .field-input { width: 100%; }
+  .es-form .eu-btn { height: 38px; }
+}

@@ -104,7 +104,7 @@ module EuroHelper
   # rule: true = a line above it.
   def eurostaff_sections(access)
     sections = [eurostaff_section("overview", eurostaff_root_path, "house")]
-    sections << eurostaff_section("page", eurostaff_page_path, "pencil-simple") if access.can?(:edit_page)
+    sections << eurostaff_section("page", eurostaff_page_path, "pencil") if access.can?(:edit_page)
     sections << eurostaff_section("team", eurostaff_team_path, "users-three") if access.final? || access.country_to?
     if access.site_admin?
       sections << { label: t("topbar.admin_euro"), path: admin_euro_root_path, active: false, icon: "shield-check",
