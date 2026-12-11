@@ -46,7 +46,7 @@
     <label class="es-grow"><%= t("eurostaff.qualified.search") %>
       <%= f.search_field :q, value: params[:q], class: "field-input", maxlength: 80 %></label>
     <label><%= t("eurostaff.qualified.payment") %>
-      <%= f.select :paid, [[t("eurostaff.qualified.all"), ""], [t("eurostaff.qualified.only_unpaid", count: @unpaid), "no"]], { selected: params[:paid] }, class: "field-input" %></label>
+      <%= f.select :paid, [[t("eurostaff.qualified.all"), ""], [t("eurostaff.qualified.only_unpaid", count: @unpaid), "no"], [t("eurostaff.qualified.only_paid", count: @paid), "yes"]], { selected: params[:paid] }, class: "field-input" %></label>
     <%= f.submit t("eurostaff.qualified.search_button"), name: nil, class: "eu-btn eu-btn-d" %>
   <% end %>
   <% if @qualified.empty? %>

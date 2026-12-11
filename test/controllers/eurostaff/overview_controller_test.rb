@@ -49,6 +49,27 @@ module Eurostaff
       end
     end
 
+    test "the Final TO sees how the tickets are spread: per country, the number and the share of the seats" do
+      ::Euro::Championship.current.update!(seats: 200)
+      ::Euro::CountryPool.create!(country: "ES", tickets: 50)
+      ::Euro::CountryPool.create!(country: "PT", tickets: 30)
+      euro_sign_in users(:player_one)
+      get eurostaff_root_path
+
+      assert_select "[data-euro-distribution] [data-euro-spread]", count: 3
+      assert_select "[data-euro-distribution] [data-euro-spread]:first-of-type", text: /Spain/
+      assert_select "[data-euro-spread='ES']", text: /#{@spain.user.name}/
+      assert_select "[data-euro-spread='ES'] [data-tickets]", text: "50"
+      assert_select "[data-euro-spread='ES'] [data-share]", text: "25%"
+      assert_select "[data-euro-spread='PT'] [data-share]", text: "15%"
+      assert_select "[data-euro-spread='free'] [data-tickets]", text: "120"
+      assert_select "[data-euro-spread='free'] [data-share]", text: "60%"
+
+      euro_sign_in users(:player_two)
+      get eurostaff_root_path
+      assert_select "[data-euro-distribution]", count: 0
+    end
+
     test "the side menu: Team for those who have a team, Public page for who may edit it, Admin Euro for admins" do
       euro_sign_in users(:player_three)
       get eurostaff_root_path

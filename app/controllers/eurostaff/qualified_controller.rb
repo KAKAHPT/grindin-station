@@ -12,6 +12,7 @@ module Eurostaff
       @to_approve = tickets.given.includes(WITH).order(:created_at).to_a
       @qualified = qualified
       @unpaid = tickets.unpaid.count
+      @paid = tickets.approved.count - @unpaid
       @changes = changes
     end
 
@@ -33,6 +34,7 @@ module Eurostaff
 
     def filtered(scope)
       scope = scope.where(paid_at: nil) if params[:paid] == "no"
+      scope = scope.where.not(paid_at: nil) if params[:paid] == "yes"
       text = params[:q].to_s.strip
       return scope if text.empty?
 

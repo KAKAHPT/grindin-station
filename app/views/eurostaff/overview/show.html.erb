@@ -33,6 +33,17 @@
   <%= euro_figure t("eurostaff.overview.qualified"), @qualified, (t("eurostaff.overview.to_approve", count: @to_approve) if @to_approve.positive?) %>
 </div>
 
+<section class="eu-card" data-euro-money>
+  <div class="eu-h"><h2><%= t("eurostaff.overview.money") %></h2><span class="eu-count"><%= @qualified + @to_approve %></span></div>
+  <div class="es-money">
+    <%= link_to eurostaff_qualified_path(paid: "yes"), data: { paid: true } do %><small><%= t("eurostaff.qualified.paid") %></small><b><%= @qualified - @unpaid %></b><% end %>
+    <%= link_to eurostaff_qualified_path(paid: "no"), data: { unpaid: true } do %><small><%= t("eurostaff.qualified.not_paid") %></small><b><%= @unpaid %></b><% end %>
+    <%= link_to eurostaff_qualified_path, data: { to_approve: true } do %><small><%= t("euro.states.to_approve") %></small><b><%= @to_approve %></b><% end %>
+  </div>
+</section>
+
+<% if @spread %><%= render "eurostaff/overview/distribution", spread: @spread, ledger: @ledger %><% end %>
+
 <section class="eu-card" data-euro-final>
   <div class="eu-h"><h2><%= t("admin.euro.overview.final") %></h2></div>
   <dl class="eu-facts">

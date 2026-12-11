@@ -3544,6 +3544,13 @@ en:
       to_approve:
         one: "1 to approve"
         other: "%{count} to approve"
+      spread: "How the tickets are spread"
+      spread_change: "Change"
+      spread_free: "Not given to any country yet"
+      spread_in_use:
+        one: "1 in use"
+        other: "%{count} in use"
+      money: "Tickets won"
     team:
       lead_final: "Everyone with a role in the championship"
       lead_country: "The regional TOs of %{country}"
@@ -3731,6 +3738,12 @@ en:
       room_note: "for new events"
       help_regional: "An event's tickets come out of yours when the Final TO accepts it."
       left: "Still free"
+      view_country: "By country"
+      view_to: "By country TO"
+      by_to: "Tickets by country TO"
+      more: "Tickets to add"
+      no_tos: "No country has a TO yet. Add them in Team, or give tickets by country."
+      help_to: "Tickets given to a country TO are their country's tickets: both views show the same numbers. To give fewer, change the number in the row."
     since_today: "since today"
     more:
       asks:
@@ -3824,6 +3837,9 @@ en:
         sent_back: "The ticket of %{name} was sent back."
         paid: "The ticket of %{name} is marked paid."
         unpaid: "The ticket of %{name} is not paid again."
+      only_paid:
+        one: "Paid (1)"
+        other: "Paid (%{count})"
     changes:
       waiting: "A qualified player cannot go: waiting for your answer"
       title: "Requests about qualified players"

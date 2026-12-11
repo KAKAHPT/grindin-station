@@ -3544,6 +3544,13 @@ es:
       to_approve:
         one: "1 por aprobar"
         other: "%{count} por aprobar"
+      spread: "Cómo están repartidos los tickets"
+      spread_change: "Cambiar"
+      spread_free: "Aún no dados a ningún país"
+      spread_in_use:
+        one: "1 en uso"
+        other: "%{count} en uso"
+      money: "Tickets ganados"
     team:
       lead_final: "Todas las personas con un rol en el campeonato"
       lead_country: "Los TOs regionales de %{country}"
@@ -3731,6 +3738,12 @@ es:
       room_note: "para nuevos eventos"
       help_regional: "Los tickets de un evento salen de los tuyos cuando el TO de la Final lo acepta."
       left: "Aún libres"
+      view_country: "Por país"
+      view_to: "Por TO de país"
+      by_to: "Tickets por TO de país"
+      more: "Tickets a añadir"
+      no_tos: "Aún ningún país tiene TO. Añádelos en Equipo, o da tickets por país."
+      help_to: "Los tickets dados a un TO de país son los tickets de su país: las dos vistas muestran los mismos números. Para dar menos, cambia el número en la fila."
     since_today: "desde hoy"
     more:
       asks:
@@ -3824,6 +3837,9 @@ es:
         sent_back: "El ticket de %{name} fue devuelto."
         paid: "El ticket de %{name} quedó marcado como pagado."
         unpaid: "El ticket de %{name} vuelve a estar sin pagar."
+      only_paid:
+        one: "Pagados (1)"
+        other: "Pagados (%{count})"
     changes:
       waiting: "Un clasificado no puede ir: esperando tu respuesta"
       title: "Solicitudes sobre jugadores clasificados"

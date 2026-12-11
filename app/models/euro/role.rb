@@ -41,6 +41,12 @@ module Euro
     end
 
     # A list of roles for a page: Final TOs, then country TOs, then regional TOs, by country and name.
+    # [["ES", role or nil], …]: the given countries and every country with a TO, each with its country TO.
+    def self.country_rows(codes)
+      tos = active.country_tos.includes(:user).index_by(&:country)
+      (codes | tos.keys).map { |code| [code, tos[code]] }
+    end
+
     def self.listed(scope)
       scope.includes(:user, parent: :user)
         .sort_by { |role| [ROLES.index(role.role), role.country.to_s, role.user.name] }

@@ -53,6 +53,9 @@ module EurostaffHelper
   # A ticket's player: the name always; "Removed player" comes from the account itself.
   def euro_player_name(player) = player&.name || t("accounts.removed_player")
 
+  # A part of the Final's seats as a whole percentage ("25%"), "–" while the Final has no seats.
+  def euro_seat_share(tickets, seats) = seats.positive? ? "#{(tickets * 100.0 / seats).round}%" : "–"
+
   # Paid / Not paid as a plain coloured word. Never on a public page.
   def euro_paid_word(ticket)
     tag.span t(ticket.paid? ? "eurostaff.qualified.paid" : "eurostaff.qualified.not_paid"),

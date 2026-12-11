@@ -19,6 +19,23 @@ module Eurostaff
       @placed = euro_placed(@entry)
     end
 
+    test "the overview counts the tickets paid, not paid and to approve, each opening its list" do
+      paid = euro_qualified(@entry, :player_three, place: 1)
+      euro_qualified(@entry, :player_three, place: 2)
+      euro_give(@entry, :player_three, @placed[2])
+      Euro::Tickets::MarkPaid.call(by: euro_access(users(:player_one)), ticket: paid)
+      euro_sign_in users(:player_one)
+      get eurostaff_root_path
+
+      assert_select "[data-euro-money] a[data-paid][href='#{eurostaff_qualified_path(paid: 'yes')}'] b", text: "1"
+      assert_select "[data-euro-money] a[data-unpaid][href='#{eurostaff_qualified_path(paid: 'no')}'] b", text: "1"
+      assert_select "[data-euro-money] a[data-to-approve] b", text: "1"
+
+      get eurostaff_qualified_path(paid: "yes")
+      assert_select "[data-euro-qualified] tr[data-euro-ticket]", count: 1
+      assert_select "[data-euro-qualified] tr[data-euro-ticket='#{paid.id}']"
+    end
+
     test "the Final TO approves a given ticket and marks it paid, then undoes it" do
       ticket = euro_give(@entry, :player_three, @placed[0]).first
       euro_sign_in users(:player_one)

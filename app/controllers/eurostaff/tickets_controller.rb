@@ -6,6 +6,7 @@ module Eurostaff
   class TicketsController < BaseController
     def index
       @ledger = Euro::Ledger.new
+      @by_to = params[:by] == "to"
       @countries = countries if access.final?
       @regionals = Euro::Role.listed(access.role.regionals.active) if access.country_to?
     end
@@ -13,9 +14,10 @@ module Eurostaff
     def pool
       return not_found unless access.final?
 
-      answers = params.expect(pool: %i[country tickets])
-      Euro::Tickets::SetPool.call(by: access, country: answers[:country], tickets: answers[:tickets])
-      redirect_to eurostaff_tickets_path, notice: t("eurostaff.tickets.saved")
+      answers = params.expect(pool: %i[country tickets add])
+      Euro::Tickets::SetPool.call(by: access, country: answers[:country], tickets: answers[:tickets],
+                                  add: answers[:add])
+      redirect_to refused_path, notice: t("eurostaff.tickets.saved")
     end
 
     def share
@@ -25,7 +27,8 @@ module Eurostaff
 
     private
 
-    def refused_path = eurostaff_tickets_path
+    # Back to the view the Final TO was on (by country, or by country TO).
+    def refused_path = eurostaff_tickets_path(by: ("to" if params[:by] == "to"))
 
     # The regional TOs this person may share tickets with: every one for the Final TO, their own for a country TO.
     def regional
@@ -34,11 +37,13 @@ module Eurostaff
       scope.find(params.expect(:id))
     end
 
-    # Every country with tickets or with a country TO, by name, each with its TO.
+    # Every country with tickets or with a country TO, by name, each with its TO; by country TO, only the
+    # countries that have one, by the TO's name.
     def countries
-      tos = Euro::Role.active.country_tos.includes(:user).index_by(&:country)
-      (@ledger.pools.keys | tos.keys).map { |code| [code, tos[code]] }
-        .sort_by { |code, _| I18n.transliterate(helpers.country_name(code)) }
+      rows = Euro::Role.country_rows(@ledger.pools.keys)
+      return rows.select(&:last).sort_by { |_, to| I18n.transliterate(to.user.name).downcase } if @by_to
+
+      rows.sort_by { |code, _| I18n.transliterate(helpers.country_name(code)) }
     end
   end
 end

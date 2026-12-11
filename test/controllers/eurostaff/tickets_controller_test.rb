@@ -33,6 +33,32 @@ module Eurostaff
       assert_equal 20, Euro::Ledger.new.pool("PT")
     end
 
+    test "the Final TO has the tickets by country TO too, and gives more to one picked from the list" do
+      euro_sign_in users(:player_one)
+      get eurostaff_tickets_path
+      assert_select "[data-euro-ticket-views] a[aria-current='page']", text: "By country"
+      assert_select "[data-euro-give-to]", count: 0
+
+      get eurostaff_tickets_path(by: "to")
+      assert_select "[data-euro-ticket-views] a[aria-current='page']", text: "By country TO"
+      assert_select "tr[data-euro-pool]", count: 2
+      assert_select "tr[data-euro-pool='ES'] td:first-child", text: /#{@spain.user.name}/
+      assert_select "[data-euro-give-to] select[name='pool[country]'] option", count: 2
+      assert_select "[data-euro-give-to] option[value='PT']", text: /#{@portugal.user.name}.*Portugal/
+      assert_select "[data-euro-new-pool]", count: 0
+
+      patch eurostaff_ticket_pool_path, params: { by: "to", pool: { country: "ES", add: 5 } }
+      assert_redirected_to eurostaff_tickets_path(by: "to")
+      assert_equal 35, Euro::Ledger.new.pool("ES")
+      assert_equal 1, Notification.where(user: @spain.user, kind: "euro_pool_set").count
+
+      patch eurostaff_ticket_pool_path, params: { by: "to", pool: { country: "ES", add: 66 } }
+      assert_match(/100/, flash[:alert])
+      patch eurostaff_ticket_pool_path, params: { by: "to", pool: { country: "ES", add: 0 } }
+      assert flash[:alert].present?
+      assert_equal 35, Euro::Ledger.new.pool("ES")
+    end
+
     test "a country TO shares their pool among their own regional TOs only" do
       euro_sign_in users(:player_two)
       get eurostaff_tickets_path

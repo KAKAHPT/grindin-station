@@ -9,6 +9,7 @@ module Eurostaff
       @ledger = Euro::Ledger.new
       @events = own_events
       count_tickets
+      @spread = spread if access.final?
     end
 
     private
@@ -17,6 +18,13 @@ module Eurostaff
       tickets = Euro::Ticket.where(euro_event: visible_events)
       @qualified = tickets.approved.count
       @to_approve = tickets.given.count
+      @unpaid = tickets.unpaid.count
+    end
+
+    # How the Final's seats are spread: every country with tickets, the most first, each with its country TO.
+    def spread
+      Euro::Role.country_rows(@ledger.pools.keys).select { |code, _| @ledger.pool(code).positive? }
+        .sort_by { |code, _| [-@ledger.pool(code), code] }
     end
 
     def own_events = access.role ? Euro::Event.in_circuit.accepted.where(role: access.role).count : 0

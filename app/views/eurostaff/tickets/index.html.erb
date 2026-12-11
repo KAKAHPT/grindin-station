@@ -8,21 +8,41 @@
     <%= euro_figure t("eurostaff.tickets.pooled"), @ledger.pooled, t("eurostaff.tickets.pooled_note"), name: "pooled" %>
     <%= euro_figure t("eurostaff.tickets.free"), @ledger.free, t("eurostaff.tickets.free_note"), name: "free" %>
   </div>
+  <nav class="seg es-views" data-euro-ticket-views aria-label="<%= t("eurostaff.nav.tickets") %>">
+    <%= link_to t("eurostaff.tickets.view_country"), eurostaff_tickets_path, class: ("on" unless @by_to), "aria-current": ("page" unless @by_to) %>
+    <%= link_to t("eurostaff.tickets.view_to"), eurostaff_tickets_path(by: "to"), class: ("on" if @by_to), "aria-current": ("page" if @by_to) %>
+  </nav>
   <section class="eu-card">
-    <div class="eu-h"><h2><%= t("eurostaff.tickets.by_country") %></h2><span class="eu-count"><%= @countries.size %></span></div>
+    <div class="eu-h"><h2><%= t(@by_to ? "eurostaff.tickets.by_to" : "eurostaff.tickets.by_country") %></h2><span class="eu-count"><%= @countries.size %></span></div>
+    <% if @by_to && @countries.any? %>
+      <%= form_with url: eurostaff_ticket_pool_path(by: "to"), method: :patch, scope: :pool, class: "es-form", data: { euro_give_to: true } do |f| %>
+        <label><%= t("euro.roles.country_to") %>
+          <%= f.select :country, @countries.map { |code, to| ["#{to.user.name} · #{country_name(code)} (#{@ledger.pool(code)})", code] }, {}, class: "field-input" %></label>
+        <label><%= t("eurostaff.tickets.more") %>
+          <%= f.number_field :add, value: 1, min: 1, max: 9999, required: true, class: "field-input es-num" %></label>
+        <%= f.submit t("eurostaff.tickets.give"), class: "eu-btn eu-btn-w" %>
+      <% end %>
+    <% elsif @by_to %>
+      <p class="es-help"><%= t("eurostaff.tickets.no_tos") %></p>
+    <% end %>
     <% if @countries.any? %>
       <div class="overflow-x-auto">
         <table class="eu-table">
-          <thead><tr><th><%= t("admin.euro.roles.country") %></th><th class="es-wide"><%= t("euro.roles.country_to") %></th><th><%= t("eurostaff.tickets.committed") %></th><th><%= t("eurostaff.tickets.left") %></th><th><%= t("eurostaff.tickets.tickets") %></th></tr></thead>
+          <thead><tr><% if @by_to %><th><%= t("euro.roles.country_to") %></th><th class="es-wide"><%= t("admin.euro.roles.country") %></th><% else %><th><%= t("admin.euro.roles.country") %></th><th class="es-wide"><%= t("euro.roles.country_to") %></th><% end %><th><%= t("eurostaff.tickets.committed") %></th><th><%= t("eurostaff.tickets.left") %></th><th><%= t("eurostaff.tickets.tickets") %></th></tr></thead>
           <tbody>
             <% @countries.each do |code, to| %>
               <tr data-euro-pool="<%= code %>">
-                <td><%= euro_flag(code) %> <b><%= country_name(code) %></b></td>
-                <td class="es-wide"><%= to ? to.user.name : t("eurostaff.tickets.no_to") %></td>
+                <% if @by_to %>
+                  <td><b><%= to.user.name %></b></td>
+                  <td class="es-wide"><%= euro_flag(code) %> <%= country_name(code) %></td>
+                <% else %>
+                  <td><%= euro_flag(code) %> <b><%= country_name(code) %></b></td>
+                  <td class="es-wide"><%= to ? to.user.name : t("eurostaff.tickets.no_to") %></td>
+                <% end %>
                 <td><%= @ledger.committed(code) %></td>
                 <td data-euro-pool-left><%= @ledger.pool_free(code) %></td>
                 <td>
-                  <%= form_with url: eurostaff_ticket_pool_path, method: :patch, scope: :pool, class: "es-inline" do |f| %>
+                  <%= form_with url: eurostaff_ticket_pool_path(by: ("to" if @by_to)), method: :patch, scope: :pool, class: "es-inline" do |f| %>
                     <%= f.hidden_field :country, value: code %>
                     <%= f.number_field :tickets, value: @ledger.pool(code), min: 0, max: 9999, required: true, class: "field-input es-num", "aria-label": t("eurostaff.tickets.tickets_of", name: country_name(code)) %>
                     <%= f.submit t("eurostaff.tickets.save"), class: "eu-btn eu-btn-d" %>
@@ -34,6 +54,7 @@
         </table>
       </div>
     <% end %>
+    <% unless @by_to %>
     <%= form_with url: eurostaff_ticket_pool_path, method: :patch, scope: :pool, class: "es-form", data: { euro_new_pool: true } do |f| %>
       <label><%= t("eurostaff.tickets.another_country") %>
         <%= f.select :country, country_options.reject { |_, code| @countries.any? { |known, _| known == code } }, {}, class: "field-input" %></label>
@@ -41,7 +62,8 @@
         <%= f.number_field :tickets, value: 0, min: 0, max: 9999, required: true, class: "field-input es-num" %></label>
       <%= f.submit t("eurostaff.tickets.give"), class: "eu-btn eu-btn-w" %>
     <% end %>
-    <p class="es-help"><%= t("eurostaff.tickets.help_final") %></p>
+    <% end %>
+    <p class="es-help"><%= t(@by_to ? "eurostaff.tickets.help_to" : "eurostaff.tickets.help_final") %></p>
   </section>
 <% end %>
 

@@ -10519,3 +10519,28 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .eu-tabs { flex-wrap: wrap; gap: 4px 2px; }
   .eu-tabs a { white-space: nowrap; border-radius: 10px; }
 }
+.es-views { display: inline-flex; margin: 0 0 12px; }
+.es-h-end { margin-left: auto; }
+.es-spread { display: grid; gap: 5px; margin: 0; padding: 0 10px 12px; list-style: none; }
+.es-spread li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) 52px 48px 96px; gap: 12px; align-items: center; padding: 9px 12px; border-radius: 10px; background: linear-gradient(180deg, rgb(98 106 116 / 0.36), rgb(62 68 76 / 0.36)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 8px 14px -8px rgb(0 0 0 / 0.6); font-size: 13px; color: #fff; }
+.es-spread-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.es-spread-who small { margin-left: 6px; font-size: 12px; color: #dfe3e8; }
+.es-spread-bar { display: block; height: 8px; border-radius: 9px; overflow: hidden; background: rgb(255 255 255 / 0.14); }
+.es-spread-bar i { display: block; height: 100%; border-radius: 9px; background: #f0f2f5; }
+.es-spread-free .es-spread-bar i { background: #8f98a3; }
+.es-spread [data-tickets] { font: 800 16px Sora, sans-serif; text-align: right; }
+.es-spread [data-share] { font: 700 13px Sora, sans-serif; text-align: right; color: #e3e6ea; }
+.es-spread-use { font-size: 11.5px; color: #dfe3e8; text-align: right; white-space: nowrap; }
+@media (max-width: 639.98px) {
+  .es-spread li { grid-template-columns: minmax(0, 1fr) 44px 44px; gap: 6px 10px; }
+  .es-spread-bar { grid-column: 1 / -1; grid-row: 2; }
+  .es-spread-use { grid-column: 1 / -1; text-align: left; }
+  .es-spread-use:empty { display: none; }
+}
+.es-money { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 10px 12px; }
+.es-money a { display: block; padding: 10px 12px; border-radius: 10px; background: linear-gradient(180deg, rgb(98 106 116 / 0.36), rgb(62 68 76 / 0.36)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 8px 14px -8px rgb(0 0 0 / 0.6); text-align: center; color: #fff; }
+.es-money a:hover { background: rgb(110 118 128 / 0.5); }
+.es-money small { display: block; font: 700 10px Sora, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+.es-money b { display: block; margin-top: 4px; font: 800 26px/1.1 Sora, sans-serif; }
+.es-money a[data-paid] small { color: #86efac; }
+.es-money a[data-unpaid] small { color: #fcd34d; }
