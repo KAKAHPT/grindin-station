@@ -27,7 +27,7 @@
         <% participant = @participants[event.id] %>
         <% state = @tables[event.id] %>
         <%= tag.article class: "me-live", data: { my_live: event.slug } do %>
-          <%= tag.span class: "me-th", style: my_cover_style(event), "aria-hidden": true %>
+          <%= tag.span class: "me-th", style: my_cover_style(event, size: 800), "aria-hidden": true %>
           <div class="me-live-tx">
             <%# Past its end date but not started by the organizer yet: on top all the same (owner, 2026-12-10). %>
             <% not_started = event.is_a?(League) ? !event.playing? : !event.ongoing? %>
@@ -58,7 +58,7 @@
       <% Array(@league_tables).each do |table| %>
         <% open = league_path(table.league, tab: "mine", locale: params[:locale]) %>
         <%= tag.article class: "me-live", data: { my_league_table: table.id } do %>
-          <%= tag.span class: "me-th", style: my_cover_style(table.league), "aria-hidden": true %>
+          <%= tag.span class: "me-th", style: my_cover_style(table.league, size: 800), "aria-hidden": true %>
           <div class="me-live-tx">
             <span class="me-chip me-chip-live"><%= t("my_events.league_table_#{table.state}") %></span>
             <h3><%= link_to table.league.name, open %></h3>

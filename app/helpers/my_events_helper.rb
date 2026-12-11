@@ -74,7 +74,7 @@ module MyEventsHelper
 
   def my_month_title(month) = month ? l(month, format: "%B %Y") : t("play.events.date_tba")
 
-  def my_cover_style(event) = "background-image: url('#{ticket_banner(event, size: 320)}')"
+  def my_cover_style(event, size: 320) = "background-image: url('#{ticket_banner(event, size: size)}')"
 
   private
 

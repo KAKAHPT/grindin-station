@@ -42,6 +42,22 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "[data-my-rows=past]"
   end
 
+  # Owner's option A (2026-12-11, the old box looked "robotic"): a running event's card is a ticket: the banner across
+  # the top, the state as a plain green word at its right (no dot, never on the left), the name over the banner's
+  # edge, and the buttons in a grey foot under everything else.
+  test "a running event's card is a ticket: banner on top, state word at the right, buttons in the foot" do
+    [false, true].each do |phone|
+      phone ? use_phone_viewport : page.driver.browser.manage.window.resize_to(1440, 900)
+      sign_in_as(@user) unless phone
+      visit my_events_path
+      live = "[data-my-live='#{@running.slug}']"
+      assert_selector live
+
+      look = live_card_look(live)
+      assert_live_card_is_a_ticket(look)
+    end
+  end
+
   # Owner, 2026-12-11: on a computer a lone running event filled the whole width; it is one box the size of a ticket.
   test "on a computer a running event's card is the size of a ticket, its buttons inside it" do
     page.driver.browser.manage.window.resize_to(1440, 900)
@@ -153,6 +169,37 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     event.event_participants.create!(player: @user.player, accepted_terms: true).tap do |entry|
       entry.update_columns(**attrs) if attrs.any? # rubocop:disable Rails/SkipsModelValidations
     end
+  end
+
+  def live_card_look(live) # rubocop:disable Metrics/MethodLength
+    page.evaluate_script(<<~JS)
+      (() => { const card = document.querySelector(#{live.to_json}), box = card.getBoundingClientRect();
+               const at = (css) => card.querySelector(css).getBoundingClientRect();
+               const cover = at(".me-th"), state = at(".me-chip"), name = at("h3"), foot = at(".me-acts");
+               const chip = card.querySelector(".me-chip");
+               return { coverWide: Math.round(box.width - cover.width), coverTop: Math.round(cover.top - box.top),
+                        stateRight: box.right - state.right, stateLeft: state.left - box.left,
+                        stateOnCover: state.top >= cover.top && state.bottom <= cover.bottom,
+                        dot: getComputedStyle(chip, "::before").content,
+                        chipBack: getComputedStyle(chip).backgroundColor,
+                        nameOverEdge: name.top < cover.bottom && name.bottom > cover.top,
+                        footLast: Math.round(box.bottom - foot.bottom), footWide: Math.round(box.width - foot.width),
+                        footBack: getComputedStyle(card.querySelector(".me-acts")).backgroundColor }; })()
+    JS
+  end
+
+  def assert_live_card_is_a_ticket(look) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+    assert_equal 0, look["coverWide"], "the banner runs across the card"
+    assert_equal 0, look["coverTop"]
+    assert look["stateOnCover"], "the state sits on the banner"
+    assert_operator look["stateRight"], :<=, 20, "the state is at the right"
+    assert_operator look["stateLeft"], :>, look["stateRight"] * 3
+    assert_equal "none", look["dot"], "no dot before the state"
+    assert_equal "rgba(0, 0, 0, 0)", look["chipBack"], "the state is a plain word, never a pill"
+    assert look["nameOverEdge"], "the name sits over the banner's edge"
+    assert_equal 0, look["footLast"], "the buttons are the card's foot"
+    assert_equal 0, look["footWide"]
+    assert_equal "rgb(74, 80, 88)", look["footBack"]
   end
 
   def build_running
