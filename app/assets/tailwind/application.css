@@ -10990,3 +10990,12 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .table-share { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.18); color: #fff; font-size: 13px; font-weight: 600; }
 .table-share svg { width: 16px; height: 16px; }
 .table-share:hover { background: rgb(255 255 255 / 0.14); }
+
+/* A circuit's Metagame tab (owner, 2026-12-11): the glass Circuit | Metagame switch in the banner's top right corner
+   (under the name on a phone) and, on the tab itself, a short banner. */
+.cx-views { position: absolute; top: 20px; right: 20px; }
+.cx-views a { padding: 7px 16px; font-size: 12.5px; }
+.cx-hero.cx-hero-short { min-height: 9.5rem; border-radius: 14px; }
+@media (max-width: 767.98px) {
+  .cx-views { position: static; justify-self: start; }
+}

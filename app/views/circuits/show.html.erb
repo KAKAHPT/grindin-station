@@ -7,7 +7,6 @@
 <% over = ->(event) { event.finished? || event.end_time < Time.current } %>
 <% listed = events.select { |event| event.end_time && over.call(event) == @past }.sort_by { |event| @past ? -event.start_time.to_i : event.start_time.to_i } %>
 <% shown = @show_all ? @standings : @standings.first(CircuitsController::STANDINGS_SHOWN) %>
-<% banner = @circuit.banner.attached? %>
 <% organizer_user = @circuit.event_organizer&.user %>
 <% upcoming = events.select { |event| event.end_time && !over.call(event) }.min_by(&:start_time) %>
 <% coming = events.select { |event| event.end_time && !over.call(event) }.sort_by { |event| event.start_time.to_i } %>
@@ -15,22 +14,7 @@
 <% played = events.count { |event| event.end_time && over.call(event) } %>
 <% leader = @standings.first %>
 <% rules = @circuit.rules %>
-<%# Hero: the banner (the automatic one when the organizer set none) fading down into the page, the circuit's name at the top left (no box and no trophy:
-    owner, 2026-12-07). %>
-<section class="col-span-full circuit-hero cx-hero"<% if banner %> style="background-image: url('<%= url_for(@circuit.banner.variant(:wide)) %>')" data-circuit-banner<% end %> data-circuit-hero>
-  <%= auto_banner(@circuit, flaps: false) unless banner %>
-  <div class="cx-hero-in">
-    <div class="cx-name">
-      <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
-        <%= link_to t("lists.circuits.title"), circuits_path(locale: url_locale), class: "hover:text-ink" %>
-        <% if @circuit.featured %> · <span class="text-accent"><%= t("lists.circuits.featured") %></span><% end %>
-      </p>
-      <h1 class="mt-1 flex items-center gap-2 font-display text-3xl font-semibold text-ink" data-controller="fit-line">
-        <%= @circuit.name %>
-      </h1>
-    </div>
-  </div>
-</section>
+<%= render "circuits/hero", circuit: @circuit, view: :circuit %>
 
 <%# Under the banner's bottom edge (owner, 2026-12-08): on a computer the circuit's coming events pass from right to left
     as the /events featured row (feat_row), smaller, with the points tiers as a deck beside them (tier_deck: the front

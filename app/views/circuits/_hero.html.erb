@@ -1,0 +1,20 @@
+<%# The circuit's banner with its name, and the glass Circuit | Metagame switch in its top right corner while the
+    Metagame module is on. Locals: circuit, view (:circuit | :metagame; the Metagame tab's banner is short). %>
+<% banner = circuit.banner.attached? %>
+<%# Hero: the banner (the automatic one when the organizer set none) fading down into the page, the circuit's name at the top left (no box and no trophy:
+    owner, 2026-12-07). %>
+<section class="col-span-full circuit-hero cx-hero<%= " cx-hero-short" if view == :metagame %>"<% if banner %> style="background-image: url('<%= url_for(circuit.banner.variant(:wide)) %>')" data-circuit-banner<% end %> data-circuit-hero>
+  <%= auto_banner(circuit, flaps: false) unless banner %>
+  <div class="cx-hero-in">
+    <div class="cx-name">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+        <%= link_to t("lists.circuits.title"), circuits_path(locale: params[:locale]), class: "hover:text-ink" %>
+        <% if circuit.featured %> · <span class="text-accent"><%= t("lists.circuits.featured") %></span><% end %>
+      </p>
+      <h1 class="mt-1 flex items-center gap-2 font-display text-3xl font-semibold text-ink" data-controller="fit-line">
+        <%= circuit.name %>
+      </h1>
+    </div>
+    <%= render "circuits/view_switch", circuit: circuit, view: view if Features.on?(:metagame) %>
+  </div>
+</section>

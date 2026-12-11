@@ -1,0 +1,75 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# A circuit's Metagame tab (owner, 2026-12-11): the site Metagame page's layout, from the circuit's own finished
+# tournaments; part of the `metagame` module.
+class CircuitMetagameTest < ActionDispatch::IntegrationTest
+  include MetagameWorld
+
+  KINNAN = "Kinnan, Bonder Prodigy"
+  TIVIT = "Tivit, Seller of Secrets"
+
+  setup do
+    clear_finished_tournaments
+    @circuit = circuits(:standard_circuit)
+    @inside = finished_tournament(at: 1.month.ago, country: "PT", name: "Circuit Stop",
+                                  commanders: [KINNAN, KINNAN, TIVIT] + ([nil] * 5))
+    @inside.update_columns(circuit_id: @circuit.id) # rubocop:disable Rails/SkipsModelValidations
+    @outside = finished_tournament(at: 2.months.ago, country: "ES", name: "Elsewhere", commanders: [TIVIT] * 8)
+  end
+
+  teardown { Features.settings = nil }
+
+  test "the tab adds up only the circuit's tournaments, under the circuit's banner" do
+    get metagame_circuit_path(@circuit)
+
+    assert_response :success
+    assert_select "[data-circuit-hero] h1", text: @circuit.name
+    assert_select "nav[data-circuit-views] a[aria-current=page]", text: "Metagame"
+    assert_select "nav[data-circuit-views] a[href=?]", circuit_path(@circuit), text: "Circuit"
+    assert_select "[data-site-metagame] header[data-list-header]", 0
+    assert_select "[data-meta-totals] [data-total=events] b", text: "1"
+    assert_select "[data-meta-totals] [data-total=decks] b", text: "3"
+    assert_select "[data-podium-place='1'] [data-meta-name]", text: KINNAN
+    assert_select "form[data-filter-bar][action=?]", metagame_circuit_path(@circuit)
+    assert_select "form[data-filter-bar] .seg a[href^=?]", metagame_circuit_path(@circuit)
+    assert_select "form[data-filter-bar] select[name=country] option[value=ES]", 0
+    assert_not_includes response.body, "Elsewhere"
+  end
+
+  test "it opens on all time, whatever the year of the circuit's tournaments" do
+    @inside.update_columns(start_time: 3.years.ago) # rubocop:disable Rails/SkipsModelValidations
+
+    get metagame_circuit_path(@circuit)
+
+    assert_select "form[data-filter-bar] .seg .seg-on", text: "All time"
+    assert_select "[data-meta-totals] [data-total=events] b", text: "1"
+  end
+
+  test "a circuit without a finished tournament says so" do
+    @inside.update_columns(circuit_id: nil) # rubocop:disable Rails/SkipsModelValidations
+
+    get metagame_circuit_path(@circuit)
+
+    assert_response :success
+    assert_select "[data-meta-empty]"
+  end
+
+  test "the circuit page links to the tab" do
+    get circuit_path(@circuit)
+
+    assert_select "nav[data-circuit-views] a[aria-current=page]", text: "Circuit"
+    assert_select "nav[data-circuit-views] a[href=?]", metagame_circuit_path(@circuit), text: "Metagame"
+  end
+
+  test "with the module off: no tab, and its address is not found" do
+    Features.settings = Features.settings.merge(metagame: false)
+
+    get circuit_path(@circuit)
+    assert_select "nav[data-circuit-views]", 0
+
+    get metagame_circuit_path(@circuit)
+    assert_response :not_found
+  end
+end
