@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -58,6 +58,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_090000) do
     t.index ["actor_user_id"], name: "index_audit_events_on_actor_user_id"
     t.index ["created_at"], name: "index_audit_events_on_created_at"
     t.index ["event_id"], name: "index_audit_events_on_event_id"
+  end
+
+  create_table "cedhpt_links", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "cedhpt_name", limit: 100
+    t.datetime "claimed_at"
+    t.datetime "confirmed_at", null: false
+    t.datetime "created_at", null: false
+    t.string "nonce_digest"
+    t.string "token_digest"
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["nonce_digest"], name: "index_cedhpt_links_on_nonce_digest", unique: true
+    t.index ["token_digest"], name: "index_cedhpt_links_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_cedhpt_links_on_user_id", unique: true
   end
 
   create_table "circuit_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -732,6 +746,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_090000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "audit_events", "events", on_delete: :nullify
   add_foreign_key "audit_events", "users", column: "actor_user_id", on_delete: :nullify
+  add_foreign_key "cedhpt_links", "users"
   add_foreign_key "circuit_requests", "circuits"
   add_foreign_key "circuit_requests", "events"
   add_foreign_key "circuit_requests", "users", column: "decided_by_id"

@@ -34,6 +34,10 @@ Rails.application.routes.draw do
     resources :team_memberships, only: %i[create update destroy]
   end
   delete "/account/identities/:id" => "accounts#unlink_identity", as: :unlink_identity
+  # cedhpt.com link (owner, 2026-12-11): confirm page, confirm, unlink from /account (see CedhptLink).
+  get "/link/cedhpt", to: "cedhpt_links#show", as: :cedhpt_link
+  post "/link/cedhpt", to: "cedhpt_links#create"
+  delete "/account/cedhpt_link", to: "cedhpt_links#destroy", as: :account_cedhpt_link
   get "/p/:handle", to: "profiles#show", as: :profile, constraints: { handle: /[a-z0-9-]+/ }
   get "/privacy", to: "pages#privacy", as: :privacy
   # Modules that can be paused (config/features.yml): while one is off its routes do not match, so they answer 404.
@@ -116,6 +120,10 @@ Rails.application.routes.draw do
       get "organizers/:handle/events", to: "organizer_events#index", as: :organizer_events,
                                        constraints: { handle: /[a-z0-9-]+/ }
       get "admin/summary", to: "admin_summary#show", as: :admin_summary
+      # cedhpt.com's server: claim a confirmed link, then read or end it with its token (CedhptLink).
+      post "cedhpt_links/claim", to: "cedhpt_links#claim", as: :cedhpt_link_claim
+      get "cedhpt_links/me", to: "cedhpt_links#show", as: :cedhpt_link_me
+      delete "cedhpt_links/me", to: "cedhpt_links#destroy"
     end
   end
 

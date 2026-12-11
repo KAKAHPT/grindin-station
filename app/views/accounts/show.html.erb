@@ -180,6 +180,31 @@
     </div>
   </section>
 
+  <%# cedhpt.com link (owner, 2026-12-11): started from the cedhpt.com player profile, ended here or there. %>
+  <% cedhpt = @user.cedhpt_link %>
+  <section class="card card-soft" data-account-cedhpt>
+    <h2 class="card-title"><%= t(".cedhpt_title") %></h2>
+    <div class="p-4 space-y-3">
+      <% if cedhpt&.claimed? %>
+        <div class="flex items-center justify-between gap-3">
+          <span>
+            <span class="font-display font-semibold"><%= t(".cedhpt_linked") %></span>
+            <% if cedhpt.cedhpt_name.present? %>
+              <span class="text-sm text-muted"><%= cedhpt.cedhpt_name %></span>
+            <% end %>
+          </span>
+          <%= button_to t(".unlink"), account_cedhpt_link_path(locale: params[:locale]), method: :delete,
+                        class: small_button_classes(:secondary), data: { cedhpt_unlink: true } %>
+        </div>
+        <p class="<%= hint %>"><%= t(".cedhpt_linked_hint") %></p>
+      <% else %>
+        <p class="<%= hint %>"><%= t(".cedhpt_hint") %></p>
+        <%= link_to t(".cedhpt_open"), "https://cedhpt.com/profile/", target: "_blank", rel: "noopener",
+                    class: small_button_classes(:secondary) %>
+      <% end %>
+    </div>
+  </section>
+
   <section class="card card-soft border-danger/40">
     <h2 class="card-title text-danger"><%= t(".delete_title") %></h2>
     <div class="p-4 space-y-3">

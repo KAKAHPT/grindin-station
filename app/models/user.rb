@@ -26,6 +26,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   before_create :leave_unconfirmed, if: :needs_confirmation
   has_many :sessions, dependent: :destroy
   has_many :identities, dependent: :destroy
+  has_one :cedhpt_link, dependent: :delete
   has_one_attached :avatar do |attachable|
     attachable.variant :thumb, resize_to_fill: [96, 96]
     attachable.variant :profile, resize_to_fill: [256, 256]
