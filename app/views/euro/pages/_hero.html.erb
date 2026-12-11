@@ -1,0 +1,29 @@
+<%# The championship's blue band: logo (when uploaded) with the city under it, the name, and the Final's when, where
+    and seats as far as they are set. %>
+<% banner = euro_picture_url(championship.banner, :wide) %>
+<% logo = euro_picture_url(championship.logo, :hero) %>
+<% dates = euro_dates(championship) %>
+<% where = [championship.city, (country_name(championship.country) if championship.country.present?)].compact_blank.join(", ").presence %>
+<section class="eu-hero <%= "eu-hero-logo" if logo %>" data-euro-hero <% if banner %>style="--eu-banner: url('<%= banner %>')"<% end %>>
+  <% if logo %>
+    <div class="eu-logo" style="--eu-logo: url('<%= logo %>')">
+      <div class="lg-in"><%= image_tag logo, alt: "" %><i class="lg-shine"></i></div>
+      <% if championship.city.present? %>
+        <div class="lg-city" data-controller="euro-logo" aria-hidden="true"><%= championship.city %></div>
+      <% end %>
+      <% if dates %><div class="lg-year"><%= dates %></div><% end %>
+    </div>
+  <% end %>
+  <div class="eu-hero-text">
+    <% if championship.season.present? %><span class="eu-season"><%= t("euro.hero.season", season: championship.season) %></span><% end %>
+    <h1><%= championship.name %></h1>
+    <p><%= t("euro.hero.lead") %></p>
+    <% if dates || where || championship.seats.positive? %>
+      <div class="eu-finalrow">
+        <% if dates %><div><small><%= t("euro.hero.final") %></small><b><%= dates %></b></div><% end %>
+        <% if where %><div><small><%= t("euro.hero.where") %></small><b><%= where %><% if championship.country.present? %> <%= country_flag(championship.country) %><% end %></b></div><% end %>
+        <% if championship.seats.positive? %><div><small><%= t("euro.hero.seats") %></small><b><%= championship.seats %></b></div><% end %>
+      </div>
+    <% end %>
+  </div>
+</section>

@@ -2322,6 +2322,7 @@ pt:
     league_description: "%{league}: mesas, classificação e resultados."
     euro:
       title: "Campeonato Europeu de cEDH"
+      description: "O cEDH European Championship: a Final, como se qualificar e o programa da época."
   landing:
     home:
       eyebrow: "O grind nunca pára"
@@ -2809,6 +2810,7 @@ pt:
       nominatim: "O Nominatim do OpenStreetMap, que recebe apenas as moradas dos locais dos eventos."
       backups: "Um serviço de armazenamento externo pode guardar uma cópia das cópias de segurança diárias da base de dados."
       organisers: "Os organizadores e as equipas dos eventos em que te inscreves, e quem lê as páginas públicas."
+      osm_map: "O OpenStreetMap, cujo mapa do local aparece na página do European Championship: o teu navegador carrega-o dos servidores deles, que recebem o teu endereço IP."
     transfers: "A Google e o Discord podem tratar dados fora da União Europeia, com as suas próprias garantias e políticas de privacidade."
     transfers_google: "A Google pode tratar dados fora da União Europeia, com as suas próprias garantias e política de privacidade."
     retention_title: "Durante quanto tempo"
@@ -3276,6 +3278,33 @@ pt:
       country_to: "TO do país"
       regional_to: "TO regional"
       site_admin: "Admin do site"
+    tabs:
+      overview: "Resumo"
+      about: "Sobre o evento"
+    hero:
+      season: "Época %{season}"
+      lead: "Uma época de eventos de qualificação pela Europa. Ganha um ticket num evento do circuito e joga a Final."
+      final: "A Final"
+      where: "Onde"
+      seats: "Lugares"
+    figures:
+      seats: "Lugares na Final"
+      qualified: "Jogadores qualificados"
+      of_seats: "de %{count} tickets"
+      to_win: "Tickets ainda por ganhar"
+      events: "Eventos de qualificação"
+    final:
+      when: "Quando"
+      seats_value: "%{count} jogadores qualificados"
+      map_title: "Mapa do local"
+      open_map: "Abrir no OpenStreetMap"
+    about:
+      title: "Sobre o campeonato"
+      how: "Como se qualificar"
+      schedule: "Programa da Final"
+    soon:
+      overview: "Os eventos de qualificação e os jogadores qualificados aparecem aqui ao longo da época."
+      about: "Mais sobre a Final em breve."
   eurostaff:
     title: "Eurostaff"
     nav:

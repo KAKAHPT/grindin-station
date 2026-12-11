@@ -1,0 +1,9 @@
+<%# The season in figures, once the Final has seats. Events and tickets fill the others in their phases. %>
+<% if figures.seats.positive? %>
+  <div class="eu-figs" data-euro-figures>
+    <%= euro_figure t("euro.figures.seats"), figures.seats, name: "seats" %>
+    <%= euro_figure t("euro.figures.qualified"), figures.qualified, t("euro.figures.of_seats", count: figures.seats), name: "qualified" %>
+    <%= euro_figure t("euro.figures.to_win"), figures.to_win, name: "to_win" %>
+    <%= euro_figure t("euro.figures.events"), figures.events_count, name: "events" %>
+  </div>
+<% end %>

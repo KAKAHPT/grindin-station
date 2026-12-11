@@ -2322,6 +2322,7 @@ en:
     league_description: "%{league}: tables, standings and results."
     euro:
       title: "cEDH European Championship"
+      description: "The cEDH European Championship: the Final, how to qualify and the season's schedule."
   landing:
     home:
       eyebrow: "The grind never stops"
@@ -2809,6 +2810,7 @@ en:
       nominatim: "OpenStreetMap's Nominatim, which receives event venue addresses only."
       backups: "An off-site storage service may keep a copy of the daily database backups."
       organisers: "The organisers and staff of the events you join, and anyone who reads the public pages."
+      osm_map: "OpenStreetMap, whose map of the venue is shown on the European Championship page: your browser loads it from their servers, so they receive your IP address."
     transfers: "Google and Discord may process data outside the European Union, under their own safeguards and privacy policies."
     transfers_google: "Google may process data outside the European Union, under its own safeguards and privacy policy."
     retention_title: "How long we keep it"
@@ -3276,6 +3278,33 @@ en:
       country_to: "Country TO"
       regional_to: "Regional TO"
       site_admin: "Site admin"
+    tabs:
+      overview: "Overview"
+      about: "About the event"
+    hero:
+      season: "Season %{season}"
+      lead: "One season of qualifier events across Europe. Win a ticket at a circuit event and play the Final."
+      final: "The Final"
+      where: "Where"
+      seats: "Seats"
+    figures:
+      seats: "Seats at the Final"
+      qualified: "Players qualified"
+      of_seats: "of %{count} tickets"
+      to_win: "Tickets still to win"
+      events: "Qualifier events"
+    final:
+      when: "When"
+      seats_value: "%{count} qualified players"
+      map_title: "Map of the venue"
+      open_map: "Open in OpenStreetMap"
+    about:
+      title: "About the championship"
+      how: "How to qualify"
+      schedule: "Schedule of the Final"
+    soon:
+      overview: "The qualifier events and the qualified players will show here as the season goes on."
+      about: "More about the Final is coming soon."
   eurostaff:
     title: "Eurostaff"
     nav:

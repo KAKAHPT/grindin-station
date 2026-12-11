@@ -17,6 +17,8 @@ Rails.application.configure do
     policy.font_src :self, :data, "https://fonts.gstatic.com"
     # 'self' covers the Action Cable websocket on the same host.
     policy.connect_src :self
+    # The map of the Final's venue on /euro (OpenStreetMap's embed); the organizer's live preview frames the site.
+    policy.frame_src :self, "https://www.openstreetmap.org"
     policy.object_src :none
     policy.frame_ancestors :none
     # Violations are logged by CspReportsController.

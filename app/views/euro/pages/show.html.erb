@@ -1,2 +1,10 @@
 <% content_for :title, t("seo.euro.title") %>
-<h1><%= t("euro.name") %></h1>
+<% content_for :description, t("seo.euro.description") %>
+<% content_for :full_main, true %>
+<%= render "euro/pages/background", photos: @photos %>
+<div class="eu-page" data-euro-page>
+  <%= render "euro/pages/hero", championship: @championship %>
+  <%= render "euro/pages/figures", figures: @figures %>
+  <%= render "euro/pages/tabs", tab: @tab %>
+  <%= render "euro/pages/#{@tab}", championship: @championship, figures: @figures %>
+</div>

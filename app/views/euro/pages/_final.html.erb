@@ -1,0 +1,23 @@
+<%# The Final's facts. Locals: championship, map (true on About: the venue's map under the facts). %>
+<% dates = euro_dates(championship) %>
+<% where = [championship.city, (country_name(championship.country) if championship.country.present?)].compact_blank.join(", ").presence %>
+<% map = (euro_map_url(championship) if local_assigns[:map]) %>
+<% if dates || where || championship.venue.present? || championship.address.present? || map %>
+  <section class="eu-card eu-final" data-euro-final>
+    <div class="eu-h"><h2><%= t("euro.hero.final") %></h2></div>
+    <dl class="ab-facts">
+      <% if dates %><dt><%= t("euro.final.when") %></dt><dd><%= dates %></dd><% end %>
+      <% if where || championship.venue.present? || championship.address.present? %>
+        <dt><%= t("euro.hero.where") %></dt>
+        <dd><%= championship.venue.presence || where %>
+          <% rest = [championship.address, (where if championship.venue.present?)].compact_blank.join(", ") %>
+          <% if rest.present? %><small><%= rest %></small><% end %></dd>
+      <% end %>
+      <% if championship.seats.positive? %><dt><%= t("euro.hero.seats") %></dt><dd><%= t("euro.final.seats_value", count: championship.seats) %></dd><% end %>
+    </dl>
+    <% if map %>
+      <div class="ab-map"><iframe title="<%= t("euro.final.map_title") %>" loading="lazy" referrerpolicy="no-referrer" src="<%= map %>"></iframe></div>
+      <p class="ab-maplink"><%= link_to t("euro.final.open_map"), euro_map_link(championship), target: "_blank", rel: "noopener noreferrer" %></p>
+    <% end %>
+  </section>
+<% end %>

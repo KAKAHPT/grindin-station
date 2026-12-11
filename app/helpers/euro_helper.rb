@@ -54,10 +54,50 @@ module EuroHelper
   end
 
   # One figure tile of Eurostaff and Admin Euro: a small label over a large number, an optional note under it.
-  def euro_figure(label, value, note = nil)
-    tag.div(class: "eu-fig") do
+  def euro_figure(label, value, note = nil, name: nil)
+    tag.div(class: "eu-fig", data: { euro_figure: name }) do
       safe_join([tag.small(label), tag.b(safe_join([value, (tag.i(note) if note)].compact))])
     end
+  end
+
+  # The OpenStreetMap embed of the Final's venue; nil until both coordinates are set.
+  def euro_map_url(championship)
+    lat = championship.latitude&.to_f
+    lon = championship.longitude&.to_f
+    return unless lat && lon
+
+    box = [lon - 0.012, lat - 0.006, lon + 0.012, lat + 0.006].map { |n| n.round(5) }.join(",")
+    "https://www.openstreetmap.org/export/embed.html?#{{ bbox: box, layer: 'mapnik',
+                                                         marker: "#{lat},#{lon}" }.to_query}"
+  end
+
+  # The same place on OpenStreetMap's own site, for a link under the map.
+  def euro_map_link(championship)
+    lat = championship.latitude.to_f
+    lon = championship.longitude.to_f
+    "https://www.openstreetmap.org/?mlat=#{lat}&mlon=#{lon}#map=16/#{lat}/#{lon}"
+  end
+
+  # The schedule's days as [date, title, lines]; a day whose date cannot be read is left out.
+  def euro_schedule_days(championship)
+    championship.schedule.filter_map do |day|
+      date = Date.iso8601(day["day"].to_s)
+      [date, day["title"], Array(day["lines"])]
+    rescue Date::Error
+      nil
+    end
+  end
+
+  # A typed text as paragraphs (a blank line starts a new one).
+  def euro_paragraphs(text) = text.to_s.split(/(?:\r?\n){2,}/).map(&:strip).compact_blank
+
+  # Where each photo of past editions sits behind the public page: left %, top %, width %, tilt.
+  EURO_FRAMES = [[-3, 6, 30, -7], [30, -4, 26, 4], [66, 4, 34, -3], [8, 40, 28, 5], [40, 34, 30, -5],
+                 [74, 44, 28, 6], [-4, 72, 32, 3], [32, 70, 28, -4], [64, 76, 32, -6]].freeze
+
+  def euro_frame_style(index, url)
+    left, top, width, tilt = EURO_FRAMES[index % EURO_FRAMES.size]
+    "left:#{left}%;top:#{top}%;width:#{width}%;--r:#{tilt}deg;background-image:url('#{url}')"
   end
 
   # Eurostaff's sections for this viewer (side menu and the phones' drawer): each { label:, path:, active:, icon: },

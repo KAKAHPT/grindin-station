@@ -31,7 +31,9 @@
 
   <h2 class="<%= heading %>"><%= t("privacy.recipients_title") %></h2>
   <ul class="<%= list %>">
-    <% %w[hosting email oauth fonts scryfall moxfield nominatim backups organisers].each do |key| %>
+    <% recipients = %w[hosting email oauth fonts scryfall moxfield nominatim backups organisers] %>
+    <% recipients.insert(7, "osm_map") if Features.on?(:euro) %>
+    <% recipients.each do |key| %>
       <li><%= key == "oauth" ? oauth_t("privacy.recipients.oauth") : t("privacy.recipients.#{key}") %></li>
     <% end %>
   </ul>

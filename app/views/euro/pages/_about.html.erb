@@ -1,0 +1,39 @@
+<%# About the event: what the championship is, how to qualify (one step per paragraph), the schedule, the venue. %>
+<% about = euro_paragraphs(championship.about) %>
+<% how = euro_paragraphs(championship.how_to_qualify) %>
+<% days = euro_schedule_days(championship) %>
+<% if about.empty? && how.empty? && days.empty? %>
+  <div class="eu-cols">
+    <%= render "euro/pages/final", championship: championship, map: true %>
+    <p class="eu-soon" data-euro-soon><%= t("euro.soon.about") %></p>
+  </div>
+<% else %>
+  <div class="eu-cols ab-cols">
+    <div class="eu-left">
+      <% if about.any? %>
+        <section class="eu-card">
+          <div class="eu-h"><h2><%= t("euro.about.title") %></h2></div>
+          <div class="ab-text" data-euro-about-text><% about.each do |text| %><p><%= text %></p><% end %></div>
+        </section>
+      <% end %>
+      <% if how.any? %>
+        <section class="ab-how" data-euro-how>
+          <h2><%= t("euro.about.how") %></h2>
+          <ol class="ab-steps"><% how.each do |text| %><li><p><%= text %></p></li><% end %></ol>
+        </section>
+      <% end %>
+      <% if days.any? %>
+        <section class="ab-sch">
+          <h2><%= t("euro.about.schedule") %></h2>
+          <% days.each do |date, title, lines| %>
+            <div class="ab-day" data-euro-day>
+              <time datetime="<%= date.iso8601 %>"><b><%= date.day %></b><small><%= l(date, format: "%a · %b") %></small></time>
+              <div><% if title.present? %><b><%= title %></b><% end %><% lines.each do |line| %><span><%= line %></span><% end %></div>
+            </div>
+          <% end %>
+        </section>
+      <% end %>
+    </div>
+    <aside class="ab-side"><%= render "euro/pages/final", championship: championship, map: true %></aside>
+  </div>
+<% end %>

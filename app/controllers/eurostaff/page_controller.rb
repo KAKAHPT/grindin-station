@@ -36,9 +36,13 @@ module Eurostaff
 
     def assign(answers)
       championship.assign_attributes(texts(answers).merge(pictures(answers)))
+      assign_details(answers)
+      assign_photos(Array(answers[:photos]).compact_blank, Array(answers[:remove_photo_ids]))
+    end
+
+    def assign_details(answers)
       championship.schedule = answers[:schedule].map(&:to_h) if answers.key?(:schedule)
       championship.seats = answers[:seats] if answers.key?(:seats) && access.can?(:change_seats)
-      assign_photos(Array(answers[:photos]).compact_blank, Array(answers[:remove_photo_ids]))
     end
 
     # A file field sent empty keeps the picture.
