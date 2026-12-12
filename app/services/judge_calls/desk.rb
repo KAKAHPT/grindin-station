@@ -7,7 +7,7 @@ module JudgeCalls
   class Desk
     CLOSED_SHOWN = 20
     LATEST_NOTES = 8
-    POD_PRELOAD = { seatings: { event_participant: { player: :user } } }.freeze
+    POD_PRELOAD = { seatings: { event_participant: WhoHelper::WHO } }.freeze
 
     attr_reader :event
 

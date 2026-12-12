@@ -2,6 +2,8 @@
 
 class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   VISIBILITIES = %w[public participants private].freeze
+  # Pronouns from a fixed list (owner, 2026-12-12), shown as a tag after the name in standings and tables.
+  PRONOUNS = %w[he_him she_her they_them he_they she_they any].freeze
   HANDLE_FORMAT = /\A[a-z0-9-]{3,30}\z/
   AVATAR_TYPES = %w[image/jpeg image/png image/webp].freeze
   AVATAR_MAX_SIZE = 2.megabytes
@@ -71,6 +73,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :country, with: ->(c) { c.strip.upcase.presence }
   normalizes :team, with: ->(t) { t.strip.presence }
+  normalizes :pronouns, with: ->(value) { value.presence }
 
   validates :password, length: { minimum: 8 }, allow_nil: true
   validates :email_address, presence: true, uniqueness: true
@@ -82,8 +85,14 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validates :country, format: { with: /\A[A-Z]{2}\z/ }, allow_nil: true
   validates :bio, length: { maximum: 500 }
   validates :team, length: { maximum: 30 }
+  validates :pronouns, inclusion: { in: PRONOUNS }, allow_nil: true
   validate :avatar_type_and_size
   validate :banner_type_and_size
+
+  # The pronoun tag in the page's language ("she/her", "ela/dela"), nil when none was picked.
+  def pronoun_label
+    I18n.t("pronouns.#{pronouns}") if pronouns
+  end
 
   # Teams already in use, for the account form's autocomplete.
   # The accepted membership, whose team's name is on users.team.

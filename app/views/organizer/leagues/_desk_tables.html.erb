@@ -38,19 +38,20 @@
       <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
         <% @pending_tables.each do |table| %>
           <% pod = table.pod %>
-          <article class="card flex flex-col overflow-clip" data-pending-table="<%= table.id %>">
-            <div class="band flex items-center justify-between gap-2 px-4 py-2.5">
+          <article class="card px-card flex flex-col overflow-clip" data-pending-table="<%= table.id %>">
+            <div class="px-head">
               <h3 class="font-display text-[15px] font-semibold leading-none tracking-tight text-ink"><%= pod.round.display_name %></h3>
               <%= pod_status_chip(pod) %>
             </div>
-            <ol class="flex flex-col divide-y divide-line/60">
+            <ol class="flex flex-col">
               <% pod.seatings.sort_by(&:order).each do |seating| %>
                 <% seated = seating.event_participant %>
-                <li class="flex items-center gap-2.5 px-4 py-1.5 min-h-10" data-seat="<%= seating.order %>">
-                  <span class="min-w-0 flex-1 truncate text-[13px] text-ink" data-name="<%= seated.name %>"><%= seated.name %></span>
+                <li class="px-row" data-seat="<%= seating.order %>">
+                  <%# The player block (new look, 2026-12-12); staff always see the commander. %>
+                  <span class="min-w-0 flex-1"><%= render "shared/who", participant: seated, seat: seating.order, data_name: true, commander: commander_text(seated) %></span>
                   <% if league_desk_can?(:score) %>
                     <%= button_to t("league_desk.mark_winner"), pod_result_organizer_league_path(league, pod_id: pod.id), method: :patch, params: { result: seated.id },
-                                  class: button_classes(:ghost, size: :xs),
+                                  class: button_classes(:ghost, "ox-won", size: :xs),
                                   form: { data: { result_form: pod.id, turbo_confirm: t("league_desk.confirm_winner", name: seated.name, game: pod.round.display_name) } } %>
                   <% end %>
                 </li>

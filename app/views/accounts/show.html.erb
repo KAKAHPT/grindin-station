@@ -82,6 +82,11 @@
             <%= f.label :country %>
             <%= f.select :country, country_options(@user.country), { include_blank: "—" }, class: input %>
           </div>
+          <%# Pronouns from a fixed list, shown after the name in standings and tables (owner, 2026-12-12). %>
+          <div class="<%= field %>" data-pronouns-field>
+            <%= f.label :pronouns %>
+            <%= f.select :pronouns, User::PRONOUNS.map { |key| [t("pronouns.#{key}"), key] }, { include_blank: t(".pronouns_none") }, class: input %>
+          </div>
           <div class="<%= field %>">
             <%= f.label :visibility %>
             <%= f.select :visibility, User::VISIBILITIES.map { |v| [ t(".visibility.#{v}"), v ] }, {}, class: input %>

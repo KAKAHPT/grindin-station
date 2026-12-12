@@ -27,19 +27,7 @@
 
       <div data-bracket-cards class="bracket-cards flex flex-wrap items-start justify-center gap-3">
         <% if stage.byes.any? %>
-          <section data-byes data-bracket-card class="card flex flex-col overflow-clip">
-            <h3 class="band px-4 py-2.5 font-display text-[15px] font-semibold text-ink"><%= t("play.pairings.byes") %></h3>
-            <ul class="flex flex-col divide-y divide-line/60">
-              <% stage.byes.each do |bye| %>
-                <li data-participant-id="<%= bye.event_participant_id %>" class="px-4 py-2 text-[13px] min-w-0 truncate">
-                  <%= t("play.pairings.bye", name: bye.event_participant.name) %>
-                  <% if current_participant && bye.event_participant_id == current_participant.id %>
-                    <span data-me class="ms-1.5"><%= desk_chip(:ok) { t("play.tables.you") } %></span>
-                  <% end %>
-                </li>
-              <% end %>
-            </ul>
-          </section>
+          <%= render "play/pairings/byes", byes: stage.byes, bracket: true %>
         <% end %>
         <% stage.pods.each do |pod| %>
           <%= render "play/pairings/table", pod: pod, event: current_event, me: current_participant, my_pod: my_pod, bracket: true %>

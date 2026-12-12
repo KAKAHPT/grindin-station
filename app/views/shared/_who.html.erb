@@ -1,0 +1,28 @@
+<%# One player in a list (owner's new look, 2026-12-12): standings, pods, My table, the organizer's tables. The picture
+    (the initial without one), the seat as a badge on its corner where there is a seat, the name (name: html, default
+    the plain name), the pronoun tag, "You" for the viewer, the commander under the name (commander: text or nil; the
+    caller decides: public pages follow the organizer's setting, staff always). Locals: participant, seat, name,
+    commander, you, data_name (puts data-name on the name itself, for the tables' search), seat_mark (data-seat-number on the viewer's badge). %>
+<% user = participant.player&.user %>
+<% seat = local_assigns[:seat] %>
+<% pronoun = user&.pronoun_label %>
+<% commander = local_assigns[:commander].presence %>
+<span class="sx-who" data-who>
+  <span class="px-picwrap">
+    <% if user&.avatar&.attached? %>
+      <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 32, height: 32, class: "sx-pic", loading: "lazy", data: { who_pic: true } %>
+    <% else %>
+      <%# The letter is drawn by CSS (attr), so it is not part of the row's text: searches and screen readers read the name. %>
+        <%= tag.span class: "sx-pic sx-ini", aria: { hidden: true }, data: { who_initial: participant.name.to_s.first.to_s.upcase } %>
+    <% end %>
+    <% if seat %><%= tag.span seat, class: "px-badge", title: "#{t("play.tables.seat")} #{seat}", data: { seat_badge: true, seat_number: (true if local_assigns[:seat_mark]) } %><% end %>
+  </span>
+  <span class="sx-txt">
+    <span class="sx-line">
+      <%= tag.span local_assigns[:name] || participant.name, class: "sx-name", data: { name: (participant.name if local_assigns[:data_name]) } %>
+      <% if pronoun %><span class="sx-pron" data-pronouns><%= pronoun %></span><% end %>
+      <% if local_assigns[:you] %><span class="px-mine" data-you><%= t("play.tables.you") %></span><% end %>
+    </span>
+    <% if commander %><span class="sx-cmd" data-commander><%= commander %></span><% end %>
+  </span>
+</span>

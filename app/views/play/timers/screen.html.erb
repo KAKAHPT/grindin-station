@@ -8,7 +8,7 @@
 <% round_name = @round && (@round.is_a?(SingleEliminationRound) ? @round.display_name : t("play.tables.round", number: @round.number)) %>
 <% outcome = lambda do |pod|
      won = pod.current_results.find { |result| result.class.in?([Win, Advance]) }
-     won && pod.seatings.find { |seating| seating.event_participant_id == won.event_participant_id }&.event_participant&.name
+     won && pod.seatings.find { |seating| seating.event_participant_id == won.event_participant_id }&.event_participant
    end %>
 <%# Up to nine tables per block, big enough to read from across the room; blocks as even as they can be. %>
 <% pages = total.zero? ? [] : @pods.each_slice((total.to_f / (total / 9.0).ceil).ceil).to_a %>
@@ -44,22 +44,39 @@
       <% if finished.any? %>
         <p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("screen.latest") %></p>
         <% latest = finished.first %>
-        <% name = outcome.call(latest) %>
-        <div id="screen_latest_<%= latest.id %>" class="screen-pop rounded-xl border border-accent/55 bg-accent/[0.08] px-5 py-4" data-screen-latest>
-          <p class="text-sm font-semibold uppercase tracking-[0.08em] text-accent"><%= t("play.tables.table") %> <%= latest.number %></p>
-          <p class="mt-1 flex items-center gap-3 font-display text-4xl font-semibold tracking-tight text-ink">
-            <% if name %><%= icon("trophy", class: "text-accent shrink-0") %><span class="truncate"><%= name %></span><% else %><%= t("play.draw") %><% end %>
-          </p>
+        <% winner = outcome.call(latest) %>
+        <%# The latest result as a pod card (owner, 2026-12-12): the table, then the winner as the player block. %>
+        <div id="screen_latest_<%= latest.id %>" class="screen-pop px-card sc-latest" data-screen-latest>
+          <div class="px-head">
+            <h3><%= t("play.tables.table") %> <%= latest.number %></h3>
+            <span class="px-st"><%= winner ? t("play.pairings.winner") : t("play.draw") %></span>
+          </div>
+          <div class="px-row px-win">
+            <% if winner %>
+              <%= render "shared/who", participant: winner, commander: public_commander(@event, winner) %>
+              <%= icon("trophy", class: "tw") %>
+            <% else %>
+              <span class="sc-draw"><%= t("play.draw") %></span>
+            <% end %>
+          </div>
         </div>
-        <ol class="flex flex-col divide-y divide-line/60">
-          <% finished.drop(1).first(5).each do |pod| %>
-            <% name = outcome.call(pod) %>
-            <li id="screen_result_<%= pod.id %>" class="screen-in flex items-center gap-3 py-2 text-lg">
-              <span class="w-24 shrink-0 font-display font-semibold text-muted"><%= t("play.tables.table") %> <%= pod.number %></span>
-              <span class="min-w-0 truncate <%= name ? "text-ink" : "text-muted" %>"><% if name %><%= icon("trophy", class: "text-[16px] text-muted me-1.5") %><%= name %><% else %><%= t("play.draw") %><% end %></span>
-            </li>
-          <% end %>
-        </ol>
+        <% earlier = finished.drop(1).first(5) %>
+        <% if earlier.any? %>
+          <ol class="px-card sc-earlier">
+            <% earlier.each do |pod| %>
+              <% winner = outcome.call(pod) %>
+              <li id="screen_result_<%= pod.id %>" class="screen-in px-row">
+                <span class="sc-table"><%= t("play.tables.table") %> <%= pod.number %></span>
+                <% if winner %>
+                  <%= render "shared/who", participant: winner %>
+                  <%= icon("trophy", class: "tw") %>
+                <% else %>
+                  <span class="sc-draw"><%= t("play.draw") %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ol>
+        <% end %>
       <% end %>
     </div>
 

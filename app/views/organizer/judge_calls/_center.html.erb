@@ -160,7 +160,7 @@
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <% pods.each do |pod| %>
           <%# Ids keep each card (and an open ⋯ menu in it) with its own table when a live refresh moves the grid. %>
-          <div id="<%= dom_id(pod, :judge_table) %>" class="card p-3" data-judge-table="<%= pod.number %>" data-table-number="<%= pod.number %>">
+          <div id="<%= dom_id(pod, :judge_table) %>" class="card px-card flex flex-col" data-judge-table="<%= pod.number %>" data-table-number="<%= pod.number %>">
             <%= render "organizer/judge_calls/table", pod: pod, event: event, infractions: infractions, desk: desk %>
           </div>
         <% end %>

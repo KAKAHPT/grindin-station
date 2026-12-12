@@ -1,5 +1,6 @@
-<%# Role-free public card of one table: number, status, seats in order, the winner (grey trophy). No staff links
-    or buttons. 1v1: two names, no seat squares, the winner's score. Locals me (the viewer's participant or nil)
+<%# Role-free public card of one table (owner's option 4, 2026-12-12): number, state as a word, each seat as the player
+    block (picture with the seat badge, name, pronoun, commander with the organizer's setting), the winner's trophy. No
+    staff links or buttons. 1v1: two names, no seat badges, the winner's score. Locals me (the viewer's participant or nil)
     and my_pod: the viewer's own table gets "Your table", a light grey border and the "You" row. bracket: true marks the
     card for the top-cut bracket's wires. %>
 <% one_v_one = event.one_v_one? %>
@@ -8,45 +9,37 @@
 <% status = pod_display_status(pod) %>
 <% drawn = status == :completed && results.values.all? { |result| result.is_a?(Draw) } %>
 <%= tag.article id: dom_id(pod), data: { pod_number: pod.number, pairing_table: true, my_table: (true if mine), bracket_card: (true if local_assigns[:bracket]) },
-                class: ["card flex flex-col overflow-clip", ("border-accent/55 ring-1 ring-accent/20" if mine)] do %>
-  <div class="band flex items-center justify-between gap-2 px-4 py-2.5">
+                class: ["card px-card flex flex-col overflow-clip", ("px-me" if mine)] do %>
+  <div class="px-head">
     <h3 class="flex items-center gap-2 font-display text-[15px] font-semibold leading-none tracking-tight text-ink">
       <span><%= t("play.tables.table") %> <%= pod.number %></span>
       <% if mine %>
-        <span data-your-table><%= desk_chip(:ok) { t("play.pairings.your_table") } %></span>
+        <span data-your-table class="px-mine"><%= t("play.pairings.your_table") %></span>
       <% end %>
     </h3>
     <div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-0.5">
       <% if drawn %>
-        <%= status_chip(:muted, data: { draw: true }) { t("play.draw") } %>
+        <%= status_chip(:muted, data: { draw: true }, dot: false) { t("play.draw") } %>
       <% end %>
-      <%= status_chip(pod_status_tone(status), data: { pod_status: true }, dot: status.to_sym != :completed) { t("rounds.status.#{status}") } %>
+      <%= status_chip(pod_status_tone(status), data: { pod_status: true }, dot: false) { t("rounds.status.#{status}") } %>
     </div>
   </div>
-  <ol class="pod-rows flex flex-col divide-y divide-line/60">
+  <ol class="pod-rows flex flex-col">
     <% pod.seatings.each do |seating| %>
       <% seated = seating.event_participant %>
       <% won = results[seated.id].class.in?([Win, Advance]) %>
       <% you = local_assigns[:me] && seated.id == me.id %>
       <%= tag.li data: { seat: (seating.order unless one_v_one), participant_id: seated.id, winner: (true if won), me: (true if you) },
-                 class: ["flex items-center gap-2.5 px-4 py-1.5 min-h-9", ("bg-accent/[0.08]" if you || won)] do %>
-        <% unless one_v_one %>
-          <span class="<%= PaletteHelper::SEAT_NUMBER_SM %> <%= won || you ? "text-accent" : "text-[#b9c0c8]" %>"><%= seating.order %></span>
-        <% end %>
-        <span class="flex-1 min-w-0 text-[13px]">
-          <span class="flex items-center gap-1.5 min-w-0">
-            <span data-name="<%= seated.name %>" class="truncate <%= "font-semibold text-ink" if won || you %>"><%= profile_link(seated.player&.user, seated.name) %></span>
-            <% if you %><%= desk_chip(:ok) { t("play.tables.you") } %><% end %>
-          </span>
-          <% if event.show_commanders_in_standings && commander_text(seated) %>
-            <span class="block truncate text-xs text-muted"><%= commander_text(seated) %></span>
-          <% end %>
+                 class: ["px-row", ("px-win" if won)] do %>
+        <span class="flex-1 min-w-0">
+          <%= render "shared/who", participant: seated, seat: (seating.order unless one_v_one), you: you, data_name: true,
+                                   name: profile_link(seated.player&.user, seated.name), commander: public_commander(event, seated) %>
         </span>
         <% if won && one_v_one && status == :completed && (score = results[seated.id].score) %>
           <span data-score class="font-display text-[12px] font-semibold text-accent"><%= score %></span>
         <% end %>
         <% if won %>
-          <%= icon("trophy", class: "text-[14px] text-muted") %><span class="sr-only"><%= t("play.pairings.winner") %></span>
+          <%= icon("trophy", class: "tw") %><span class="sr-only"><%= t("play.pairings.winner") %></span>
         <% end %>
       <% end %>
     <% end %>

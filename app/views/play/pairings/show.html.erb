@@ -59,19 +59,7 @@
   </div>
 
   <% if @byes.any? && !@stages %>
-    <section data-byes class="card mt-4 overflow-clip">
-      <h3 class="band px-4 py-2.5 font-display text-[15px] font-semibold text-ink"><%= t("play.pairings.byes") %></h3>
-      <ul class="flex flex-col divide-y divide-line/60">
-        <% @byes.each do |bye| %>
-          <li data-participant-id="<%= bye.event_participant_id %>" class="px-4 py-2 text-[13px] min-w-0 truncate">
-            <%= t("play.pairings.bye", name: bye.event_participant.name) %>
-            <% if current_participant && bye.event_participant_id == current_participant.id %>
-              <span data-me class="ms-1.5"><%= desk_chip(:ok) { t("play.tables.you") } %></span>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    </section>
+    <%= render "play/pairings/byes", byes: @byes %>
   <% end %>
 <% else %>
   <%# Before the first round: the same narrow centred column as My table (owner, 2026-12-08); the pods' grid above

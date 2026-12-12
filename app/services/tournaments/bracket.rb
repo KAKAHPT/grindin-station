@@ -35,11 +35,11 @@ module Tournaments
 
     def published_cut_rounds(event)
       event.rounds.published.where(type: "SingleEliminationRound").order(:number)
-        .preload(pods: [{ round: :results }, { seatings: { event_participant: { player: :user } } }]).to_a
+        .preload(pods: [{ round: :results }, { seatings: { event_participant: WhoHelper::WHO } }]).to_a
     end
 
     def byes_of(round)
-      round.byes.preload(event_participant: { player: :user }).sort_by { |bye| bye.event_participant.name }
+      round.byes.preload(event_participant: WhoHelper::WHO).sort_by { |bye| bye.event_participant.name }
     end
   end
 end

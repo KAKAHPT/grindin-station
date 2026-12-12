@@ -1,0 +1,15 @@
+<%# The round's byes as a pod card (new look, 2026-12-12): one row per player with the player block. Locals: byes,
+    bracket (a card of the top cut's row). %>
+<%= tag.section class: ["card px-card flex flex-col", ("mt-4" unless local_assigns[:bracket])],
+                data: { byes: true, bracket_card: (true if local_assigns[:bracket]) } do %>
+  <div class="px-head"><h3><%= t("play.pairings.byes") %></h3></div>
+  <ul class="flex flex-col">
+    <% byes.each do |bye| %>
+      <% seated = bye.event_participant %>
+      <% you = current_participant && bye.event_participant_id == current_participant.id %>
+      <%= tag.li class: "px-row", data: { participant_id: bye.event_participant_id, me: (true if you) } do %>
+        <%= render "shared/who", participant: seated, you: you, name: profile_link(seated.player&.user, seated.name) %>
+      <% end %>
+    <% end %>
+  </ul>
+<% end %>

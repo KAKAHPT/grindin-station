@@ -24,9 +24,6 @@
 <%# Final standings: an icon beside the name opens the link the player gave, when their list is public
     (EventParticipant#decklist_public?: the player's choice, or the organizer's for events before 2026-12-09). %>
 <% decklists = path_dialog && @tournament.finished? %>
-<%# A picture slot before every name as soon as one listed player has a picture, so the names stay aligned; a player
-    without a picture shows their initial there (owner, 2026-12-06: an empty slot left a hole before the name). %>
-<% avatars = @standings.any? { |participant| participant.player.user&.avatar&.attached? } %>
 <% content_for :close do %>
   <% if latest_published %>
     <%= link_to [@tournament, latest_published.becomes(Round)], class: "ms-auto #{icon_button_classes}" do %>
@@ -253,7 +250,7 @@
     </thead>
     <tbody id="<%= dom_id(@tournament, :event_participants) %>" class="divide-y divide-line/60" <% if fixed %>data-controller="row-expander"<% end %>>
       <!-- TODO updated by turbo stream -->
-      <%= render partial: "event_participants/event_participant", collection: rows, locals: { decimals: rates_need_decimals?(rows.flat_map { |row| [row.win_rate, *row.standing_columns.values_at(:owr, :omw, :gw, :ogw)] }), wide_only: wide_only, pad: pad, num_pad: num_pad, final: ranked && @tournament.finished?, path_dialog: ranked && path_dialog, me_id: me_id, show_beaten: show_beaten, show_unique: show_unique, details: fixed, avatars: avatars, rank_offset: rank_offset, places: places, decklists: decklists } %>
+      <%= render partial: "event_participants/event_participant", collection: rows, locals: { decimals: rates_need_decimals?(rows.flat_map { |row| [row.win_rate, *row.standing_columns.values_at(:owr, :omw, :gw, :ogw)] }), wide_only: wide_only, pad: pad, num_pad: num_pad, final: ranked && @tournament.finished?, path_dialog: ranked && path_dialog, me_id: me_id, show_beaten: show_beaten, show_unique: show_unique, details: fixed, rank_offset: rank_offset, places: places, decklists: decklists } %>
     </tbody>
   </table>
   </div>

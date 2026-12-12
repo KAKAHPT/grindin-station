@@ -32,7 +32,7 @@ module Play
 
       @seatings ||=
         if pod.association(:seatings).loaded? then pod.seatings
-        else pod.seatings.includes(event_participant: { player: :user })
+        else pod.seatings.includes(event_participant: WhoHelper::WHO)
         end
     end
 

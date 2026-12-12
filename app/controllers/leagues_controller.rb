@@ -8,8 +8,8 @@ class LeaguesController < ApplicationController
 
   STANDINGS_PER_PAGE = 20
   FEED_SIZE = 15
-  TABLE_PRELOAD = { participants: { player: :user },
-                    pod: [{ round: :results }, { seatings: { event_participant: { player: :user } } }] }.freeze
+  TABLE_PRELOAD = { participants: WhoHelper::WHO,
+                    pod: [{ round: :results }, { seatings: { event_participant: WhoHelper::WHO } }] }.freeze
 
   # Public leagues as tickets (upcoming by default, ?filter=past) and the viewer's own running now.
   def index
@@ -99,7 +99,7 @@ class LeaguesController < ApplicationController
   # The top cut's rounds, latest first, and the viewer's own table still to finish in the round being played.
   def load_cut
     @cut_rounds = LeagueCutRound.where(event: @league).order(number: :desc)
-      .preload(:results, pods: { seatings: { event_participant: { player: :user } } }).to_a
+      .preload(:results, pods: { seatings: { event_participant: WhoHelper::WHO } }).to_a
     round = @cut_rounds.find { |cut| cut.finished_at.nil? }
     @my_cut_round = round
     @my_cut_pod = @participant && round&.pods&.find { |pod| cut_seat_open?(round, pod) }

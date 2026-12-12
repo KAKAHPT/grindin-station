@@ -3745,18 +3745,55 @@
   padding: 0 18px;
 }
 
-.screen-tables [data-pairing-table] .pod-rows > li > span:first-child {
-  width: 1.2em;
+/* The TV screen in the new look too (owner, 2026-12-12): the player block, bigger for a room. */
+.screen-tables .px-card .px-row {
   height: auto;
-  font-size: 24px;
+  min-height: 48px;
 }
 
-.screen-tables [data-pairing-table] .pod-rows > li > span:nth-child(2) {
-  font-size: 26px;
+.screen-tables .px-card .px-head {
+  padding: 10px 18px;
 }
 
-.screen-tables [data-pairing-table] .pod-rows > li .text-xs {
-  font-size: 16px;
+.screen-tables .px-card .sx-pic {
+  width: 36px;
+  height: 36px;
+}
+
+.screen-tables .px-card .sx-ini {
+  font-size: 15px;
+}
+
+.screen-tables .px-card .px-badge {
+  min-width: 18px;
+  height: 18px;
+  font-size: 11px;
+  line-height: 18px;
+  left: -6px;
+  bottom: -5px;
+}
+
+.screen-tables .px-card .sx-name {
+  font-size: 20px;
+}
+
+.screen-tables .px-card .sx-pron {
+  font-size: 12px;
+  line-height: 17px;
+  padding: 0 6px;
+}
+
+.screen-tables .px-card .sx-cmd {
+  font-size: 13px;
+}
+
+.screen-tables .px-card .px-row svg.tw {
+  width: 20px;
+  height: 20px;
+}
+
+.screen-tables .px-card .px-head h3 {
+  font-size: 20px;
 }
 
 /* Profile events: lighter rows; a win, top 4 or cut row gets a soft light of its metal from the left, and its
@@ -11221,3 +11258,185 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 @media (min-width: 640px) {
   .seat-menu[data-up] > .seat-menu-panel { top: auto; bottom: calc(100% + 4px); }
 }
+
+/* ===== New look (owner's picks, 2026-12-12): thin lines, the player block, pods option 4, My table A. =====
+   Unlayered and last, so it wins over the older striped looks of the standings, the pairing tables, the league
+   cards, My table and the Judge Center; !important only where an older rule is more specific (stripes). */
+
+/* The player block (shared/_who): picture or initial, seat badge, name, pronoun tag, commander under the name. */
+.sx-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sx-pic { flex: none; width: 32px; height: 32px; border-radius: 999px; object-fit: cover; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18); }
+.sx-ini { display: inline-flex; align-items: center; justify-content: center; background: rgb(255 255 255 / 0.1); color: #c9ced4; font: 600 13px/1 var(--font-display); }
+.sx-free { display: inline-block; background: transparent; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22); }
+.sx-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.2; }
+.sx-line { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.sx-name { color: #fff; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sx-name a { color: inherit; }
+.sx-pron { flex: none; font-size: 10.5px; font-weight: 600; line-height: 14px; color: #c9ced4; padding: 0 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22); letter-spacing: 0.01em; }
+.sx-cmd { display: block; color: #9aa2ab; font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+.px-picwrap { position: relative; flex: none; display: inline-flex; }
+.px-badge { position: absolute; left: -5px; bottom: -4px; min-width: 16px; height: 16px; border-radius: 999px; background: #15181b; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25); color: #fff; font: 600 9.5px/16px var(--font-display); text-align: center; }
+.px-mine { flex: none; font: 600 10.5px/14px var(--font-body); color: #c9ced4; padding: 0 6px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); letter-spacing: 0; text-transform: none; }
+
+@media (max-width: 639.98px) {
+  .sx-pic { width: 28px; height: 28px; }
+  .sx-cmd { font-size: 11px; }
+  .sx-pron { font-size: 10px; padding: 0 4px; }
+}
+
+/* Lighter event tab labels and the standings search on the right (computers). */
+nav.event-tabs a:not([aria-current]) { color: #d6dbe0 !important; }
+nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
+
+@media (min-width: 640px) {
+  [data-standings-search] form { margin-left: auto; width: 20rem; }
+  [data-standings-search] form > label { min-width: 0; }
+}
+
+/* Standings, option 3 "thin lines": graphite glass card, no stripes, a thin line between rows, 54 px rows. */
+[data-standings-card],
+[data-league-standings] {
+  background: rgb(30 34 39 / 0.82) !important;
+  border-color: transparent !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+[data-standings-card] thead,
+[data-league-standings] thead,
+[data-league-standings] thead th { background: transparent !important; }
+
+[data-standings-card] thead,
+[data-league-standings] thead { border-bottom: 1px solid rgb(255 255 255 / 0.16); }
+
+[data-standings-card] tbody tr,
+[data-league-standings] tbody tr,
+[data-league-standings] tbody tr td { background: transparent !important; }
+
+[data-standings-card] tbody > tr + tr,
+[data-league-standings] tbody > tr + tr { border-top: 1px solid rgb(255 255 255 / 0.08) !important; }
+
+[data-standings-card] tbody td:nth-of-type(n + 2),
+[data-league-standings] tbody tr:not([data-standing-detail]) td { color: #b9c0c7 !important; }
+
+[data-league-standings] tbody tr:not([data-standing-detail]) td:first-child,
+[data-league-standings] [data-league-score] { color: #fff !important; }
+
+[data-league-standings] tr[data-standing-detail] td { color: #dde1e6 !important; }
+
+[data-standings-card] tbody tr:not([data-standing-detail]),
+[data-league-standings] tbody tr:not([data-standing-detail]) { height: 54px !important; }
+
+[data-standings-card] tbody tr[data-me],
+[data-league-standings] tbody tr[data-me] { background: rgb(255 255 255 / 0.06) !important; }
+
+/* No hover colour: the rows keep their colour under the pointer (owner, 2026-12-09). */
+
+/* Pods, option 4: one graphite card for tournament pairings, league tables, My table and the organizer's tables. */
+.card.px-card.px-card,
+.px-card {
+  background: rgb(30 34 39 / 0.82);
+  border-color: transparent;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  overflow: clip;
+}
+
+.card.px-card.px-card.px-me,
+.px-card.px-me { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.42), 0 22px 40px -26px #000; }
+
+.px-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 16px; border-bottom: 1px solid rgb(255 255 255 / 0.16); }
+.px-head h3, .px-head h5 { display: flex; align-items: center; gap: 10px; font: 600 15px/1 var(--font-display); color: #fff; }
+
+/* The state as a coloured word: Playing green, Finished white. */
+.px-card .text-ok { color: #7fd9a4 !important; }
+.px-head .text-muted, .px-head .text-ink { color: #fff !important; }
+
+.px-card ol { display: flex; flex-direction: column; border: 0; }
+.px-row { display: flex; align-items: center; gap: 12px; padding: 0 16px 0 18px; min-height: 54px; }
+.px-row + .px-row { border-top: 1px solid rgb(255 255 255 / 0.08) !important; }
+.px-card .px-row:not(.px-win) { background: transparent !important; box-shadow: none !important; }
+.px-card .px-row.px-win { background: rgb(255 255 255 / 0.045) !important; box-shadow: none !important; }
+.px-card .px-row svg.tw, .tw { flex: none; width: 16px; height: 16px; color: #e9d58c !important; }
+.px-lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #9aa2ab; }
+
+/* My table, option A: the pod card, bigger. */
+#my_table .px-card.mt-a { background: rgb(30 34 39 / 0.82); border: 0; padding: 0; border-radius: 12px; }
+#my_table .px-card .mt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; background: transparent; border-bottom: 1px solid rgb(255 255 255 / 0.16); }
+.mt-round { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #c9ced4; }
+.mt-time { font-variant-numeric: tabular-nums; color: #fff; }
+.mt-num { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 14px 0 12px; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+.mt-big { font: 700 34px/1 var(--font-display); color: #fff; }
+.mt-extra { padding: 8px 16px; text-align: center; font-size: 12px; color: #ffbd7a; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+#my_table .px-card li.mt-row { display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 62px; margin: 0; background: transparent; box-shadow: none; }
+#my_table .px-card li.mt-row + li.mt-row { border-top: 1px solid rgb(255 255 255 / 0.08); }
+#my_table .px-card li.mt-row.mt-me { background: rgb(255 255 255 / 0.06); }
+#my_table .px-card li.mt-row.px-win { background: rgb(255 255 255 / 0.045); box-shadow: none; }
+#my_table li.mt-row [data-winner] { color: #e9d58c; }
+.mt-row .sx-pic { width: 38px; height: 38px; }
+.mt-row .sx-name { font-size: 15px; }
+.mt-row .px-mine { font: 700 10px/16px var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: #15181b; background: #fff; box-shadow: none; }
+
+@media (min-width: 640px) {
+  #my_table [data-report-buttons] { gap: 14px; }
+  #my_table [data-report-buttons] .btn { height: 64px !important; font-size: 18px !important; border-radius: 10px; }
+  #my_table [data-open-clock] { height: 56px !important; font-size: 16px !important; border-radius: 10px; }
+  #my_table [data-open-clock] svg { width: 20px; height: 20px; }
+  #my_table [data-table-help] { margin-top: 28px !important; }
+}
+
+/* Organizer: the round page, the Judge Center and the league desk use the same card; tools stay at the row's end. */
+.ox-rows { display: flex; flex-direction: column; }
+.ox-rows > li { margin: 0; border-radius: 0; }
+.px-card .judge-seat, .ox-rows .judge-seat { padding: 0 10px 0 18px; min-height: 56px; }
+.ox-pick { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 999px; color: #9aa2ab; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); }
+.ox-pick svg { width: 16px; height: 16px; }
+.ox-pick.on { color: #e9d58c; box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.55); background: rgb(233 213 140 / 0.08); }
+.btn.ox-won { color: #15181b; background: #e9ecef; border-color: transparent; }
+.btn.ox-won:hover { background: #fff; color: #15181b; }
+.px-card [data-seat-notes], .px-card [data-seat-check], .px-card [data-judge-penalties] { flex: none; }
+.ox-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid rgb(255 255 255 / 0.10); background: rgb(0 0 0 / 0.14); }
+.ox-foot > * { flex: 1 1 auto; }
+.px-head .flex-col { gap: 6px; }
+
+/* TV screen results in the pods' look (owner, 2026-12-12): the latest result as a pod card with the winner's block,
+   the ones before it as rows of one card. */
+.sc-latest .px-head h3 { font-size: 20px; }
+.sc-latest .px-st { color: #e9d58c; }
+.sc-latest .px-row { min-height: 84px; padding: 0 20px; }
+.sc-latest .sx-pic { width: 52px; height: 52px; }
+.sc-latest .sx-ini { font-size: 20px; }
+.sc-latest .sx-name { font: 600 30px/1.15 var(--font-display); }
+.sc-latest .sx-pron { font-size: 13px; line-height: 18px; padding: 0 6px; }
+.sc-latest .sx-cmd { font-size: 15px; }
+.sc-latest .px-row svg.tw { width: 26px; height: 26px; }
+.sc-earlier .px-row { min-height: 50px; }
+.sc-earlier .sx-name { font-size: 17px; }
+.sc-earlier .sx-pic { width: 30px; height: 30px; }
+.sc-table { flex: none; width: 5.5rem; font: 600 15px/1 var(--font-display); color: #c9ced4; }
+.sc-draw { flex: 1; font: 600 17px/1 var(--font-display); color: #c9ced4; }
+.sc-latest .sc-draw { font-size: 28px; }
+.px-row > .sx-who { flex: 1; min-width: 0; }
+.screen-stage > aside.card {
+  background: rgb(30 34 39 / 0.82);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.screen-stage .sc-latest, .screen-stage .sc-earlier { background: rgb(255 255 255 / 0.04); }
+/* The league's My round card (option A): the same rows as My table. */
+.mt-a li.mt-row { display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 62px; background: transparent !important; box-shadow: none !important; }
+.mt-a li.mt-row + li.mt-row { border-top: 1px solid rgb(255 255 255 / 0.08) !important; }
+.mt-a li.mt-row.mt-me { background: rgb(255 255 255 / 0.06) !important; }
+.mt-a > .mt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid rgb(255 255 255 / 0.16); }
+.sx-ini::before { content: attr(data-who-initial); }
+/* A card with seat menus lets them out of its edge; no blur, so the phone's menu sheet is fixed to the screen. */
+.card.px-card.px-card:has([data-seat-menu]), .px-card:has([data-seat-menu]) { overflow: visible; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.px-card:has([data-seat-menu]) > :first-child { border-top-left-radius: 12px; border-top-right-radius: 12px; }
+/* A league table's free seats show from 640 px only (the row's own display beat the hidden utility). */
+@media (max-width: 639.98px) { .px-row.px-free { display: none; } }
+.sx-name > a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
