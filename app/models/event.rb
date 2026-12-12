@@ -14,6 +14,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :judge_calls, dependent: :destroy
   has_many :judge_call_mutes, dependent: :destroy
   has_many :event_messages, dependent: :destroy
+  has_many :judge_notes, dependent: :delete_all
+  has_many :deck_checks, dependent: :delete_all
   has_many :standings_snapshots, dependent: :delete_all
   has_many :posts, dependent: :destroy
   has_many :circuit_requests, dependent: :destroy

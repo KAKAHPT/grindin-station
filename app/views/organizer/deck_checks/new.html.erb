@@ -1,0 +1,60 @@
+<%# A deck check (Judge Center, 2026-12-12): the list the player registered (the frozen copy, grouped by type, with a
+    search), a clock from the moment this opened, then the result. Problem found asks what was wrong and opens the
+    penalty form filled in. A player with only a link or typed commanders still gets a check. %>
+<% player = @participant.player %>
+<% content_for :title do %><%= t("organizer.judge_tools.check.title", name: player.name) %><% end %>
+<% content_for :close do %><%= render "organizer/judge_tools/close" %><% end %>
+<div class="judge-sheet deck-check grid gap-3" data-controller="deck-check" data-deck-check
+     data-deck-check-optional-value="<%= t("organizer.judge_tools.check.optional") %>" data-deck-check-required-value="<%= t("organizer.judge_tools.check.required") %>">
+  <div class="flex flex-wrap items-center gap-3">
+    <p class="min-w-0 flex-1 text-[12.5px] text-ink/80"><%= judge_table_name(@pod) if @pod %></p>
+    <p class="deck-clock" data-deck-check-clock>
+      <span><%= t("organizer.judge_tools.check.clock") %></span>
+      <b class="tabular" data-deck-check-target="clock">0:00</b>
+    </p>
+  </div>
+
+  <% if @participant.deck_snapshot.present? %>
+    <input type="search" autocomplete="off" class="field-input" data-deck-check-target="search" data-action="input->deck-check#filter"
+           placeholder="<%= t("organizer.judge_tools.check.search") %>" aria-label="<%= t("organizer.judge_tools.check.search") %>" data-deck-check-search>
+    <div class="deck-check-list" data-deck-check-list><%= render "decks/list", data: @participant.deck_snapshot, frozen_at: @participant.deck_snapshot_at %></div>
+    <p hidden class="text-[12.5px] text-ink" data-deck-check-target="none"><%= t("organizer.judge_tools.check.no_card") %></p>
+  <% elsif (url = @participant.decklist_url) %>
+    <p class="text-[12.5px] text-ink" data-deck-check-link><%= t("organizer.judge_tools.check.link_only") %>
+      <%= link_to t("organizer.judge_tools.check.open_link"), url, target: "_blank", rel: "noopener noreferrer", class: "font-semibold underline" %></p>
+  <% else %>
+    <p class="text-[12.5px] text-ink" data-deck-check-nothing><%= t("organizer.judge_tools.check.no_list") %>
+      <% if @participant.decklist.present? %><span class="font-semibold"><%= @participant.decklist %></span><% end %></p>
+  <% end %>
+
+  <%= form_with model: @check, scope: :deck_check, url: [:organizer, @event, :deck_checks], class: "grid gap-3 border-t border-line pt-3", data: { deck_check_form: true } do |f| %>
+    <% if @check.errors.any? %>
+      <p role="alert" class="rounded-md border border-danger/60 bg-danger/10 px-3 py-2 text-[12.5px] text-danger"><%= t("organizer.judge_tools.check.invalid") %></p>
+    <% end %>
+    <%= hidden_field_tag "deck_check[event_participant_id]", @participant.id, id: nil %>
+    <%= hidden_field_tag "deck_check[pod_id]", @pod&.id, id: nil %>
+    <%= hidden_field_tag "deck_check[started_at]", params.dig(:deck_check, :started_at), id: nil, data: { deck_check_target: "startedAt" } %>
+    <fieldset class="grid grid-cols-2 gap-2">
+      <legend class="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink/80"><%= t("organizer.judge_tools.check.result") %></legend>
+      <label class="check-choice check-choice-ok">
+        <%= f.radio_button :outcome, "ok", class: "sr-only", data: { action: "deck-check#outcome" } %>
+        <%= icon("check") %><%= t("organizer.judge_tools.checks.ok") %>
+      </label>
+      <label class="check-choice check-choice-problem">
+        <%= f.radio_button :outcome, "problem", class: "sr-only", data: { action: "deck-check#outcome", deck_check_target: "problem" } %>
+        <%= icon("x") %><%= t("organizer.judge_tools.check.problem") %>
+      </label>
+    </fieldset>
+    <label class="field" data-deck-check-target="bodyField">
+      <%= t("organizer.judge_tools.check.what") %>
+      <%= f.text_area :body, rows: 3, maxlength: DeckCheck::MAX_LENGTH, class: "field-input", data: { deck_check_target: "body" },
+                             placeholder: t("organizer.judge_tools.check.what_placeholder") %>
+      <span class="mt-1 block text-[11.5px] font-normal normal-case tracking-normal text-ink/80" data-deck-check-target="hint"><%= t("organizer.judge_tools.check.optional") %></span>
+    </label>
+    <div class="flex justify-end">
+      <%= f.submit t("organizer.judge_tools.check.save"), class: button_classes(:primary, size: :sm), data: { deck_check_target: "submit", deck_check_save: true,
+                   ok_label: t("organizer.judge_tools.check.save"), problem_label: t("organizer.judge_tools.check.save_penalty"),
+                   turbo_submits_with: t("organizer.judge_tools.saving") } %>
+    </div>
+  <% end %>
+</div>

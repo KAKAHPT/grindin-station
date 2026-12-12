@@ -57,6 +57,55 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
   }
 });
 
+// A page refreshed by someone else's change (a turbo stream refresh: another judge's call or note, a result from
+// another table) never takes away what this person is doing (owner, 2026-12-12: "each judge has their own control"):
+// an open dialog stays open as it is (its text, its chosen names), an open menu (<details>) stays open, and a field
+// they typed in or picked keeps it. Only that visit: the person's own actions redraw the page as the server sends it.
+// Turbo starts that visit a moment later, so the refresh is marked here (only when Turbo will make it: the same
+// tests as Session#refresh) and the mark is taken by the next visit.
+let liveVisit = null;
+let livePending = false;
+const startRefresh = Turbo.session.refresh.bind(Turbo.session);
+Turbo.session.refresh = (url, options = {}) => {
+  const requestId = typeof options === "string" ? options : options.requestId;
+  const ownRequest = requestId && Turbo.session.recentRequests.has(requestId);
+  livePending = !ownRequest && !Turbo.session.navigator.currentVisit && url === document.baseURI;
+  startRefresh(url, options);
+};
+document.addEventListener("turbo:visit", () => {
+  liveVisit = livePending ? Turbo.session.navigator.currentVisit : null;
+  livePending = false;
+});
+const inLiveRefresh = () => liveVisit !== null && Turbo.session.navigator.currentVisit === liveVisit;
+window.grindinLiveRefresh = inLiveRefresh; // read by the dialog controller, which then leaves an open dialog open
+const changedByPerson = (el) => {
+  if (el instanceof HTMLSelectElement) return [...el.options].some((option) => option.selected !== option.defaultSelected);
+  if (el instanceof HTMLTextAreaElement) return el.value !== el.defaultValue;
+  if (!(el instanceof HTMLInputElement) || el.type === "hidden") return false;
+  if (el.type === "checkbox" || el.type === "radio") return el.checked !== el.defaultChecked;
+  return el.value !== el.defaultValue;
+};
+document.addEventListener("turbo:before-morph-element", (event) => {
+  if (!inLiveRefresh()) return;
+  const el = event.target;
+  if ((el instanceof HTMLDialogElement && el.open) || changedByPerson(el)) event.preventDefault();
+});
+document.addEventListener("turbo:before-morph-attribute", (event) => {
+  if (!inLiveRefresh() || event.detail.attributeName !== "open") return;
+  const el = event.target;
+  if ((el instanceof HTMLDetailsElement || el instanceof HTMLDialogElement) && el.open) event.preventDefault();
+});
+
+// The Judge Center's modal frame stays through its own refreshes (data-turbo-permanent), but a visit to another page
+// starts it empty: a sheet of one tournament never follows the judge into another tournament's Judge Center.
+document.addEventListener("turbo:before-visit", (event) => {
+  if (new URL(event.detail.url, location.href).pathname === location.pathname) return;
+  const frame = document.querySelector("turbo-frame#modal[data-turbo-permanent]");
+  if (!frame) return;
+  frame.removeAttribute("src");
+  frame.innerHTML = "";
+});
+
 // Upcoming · Past on the event lists refreshes the page in place (owner, 2026-12-06): as a plain visit, Turbo first
 // painted its stored copy of the other list at the top, then swapped the whole page and scrolled back down, which
 // flashed on a phone. Morphing keeps the page, its banner art and the scroll position; only what changed is redrawn.

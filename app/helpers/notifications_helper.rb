@@ -22,6 +22,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "clock" => %w[league_table_stale league_cancel_requested league_cancel_approved league_cancel_refused],
     "mention" => %w[mentioned],
     "message" => %w[event_message],
+    "staff" => %w[staff_message],
     "team" => %w[team_requested team_invited team_accepted],
     "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined],
     "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked],
@@ -45,6 +46,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "mention" => "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.3 " \
                  "6.7",
     "message" => "M4 10v4h3l8 4.5v-13L7 10zM18 9.5a4 4 0 0 1 0 5M8.5 14.5 10 20h2.5",
+    "staff" => "M4 5.5h16v10H10l-4.5 3.5v-3.5H4zM8 9.5h8M8 12.5h5",
     "team" => "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.3a3.5 3.5 " \
               "0 0 1 0 6.4M18 14.4c2 .6 3.5 2.6 3.5 5.6",
     "circuit" => "M3 10h4v4H3zM17 4h4v4h-4zM17 16h4v4h-4zM7 12h5M12 6v12M12 6h5M12 18h5",
@@ -117,7 +119,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Ateam_/ then account_path(locale: locale, anchor: "team")
     when /\Aleague_/ then league_notification_path(notification.kind, event, locale)
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
-    when "judge_call", "table_contested" then event && judge_call_path_for(event, locale)
+    when "judge_call", "table_contested", "staff_message" then event && judge_call_path_for(event, locale)
     when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
       judge_badge_notification_path(notification.kind, event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)

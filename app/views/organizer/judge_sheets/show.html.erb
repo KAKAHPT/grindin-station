@@ -1,0 +1,72 @@
+<%# A player's sheet (Judge Center, 2026-12-12): Notes · Deck checks · Penalties, each a tab of this dialog; the
+    actions at the foot. Only the event's organizers and judges. %>
+<% player = @participant.player %>
+<% notes = @participant.judge_notes.newest_first.includes(:user, pod: :round).to_a %>
+<% checks = @participant.deck_checks.newest_first.includes(:user, pod: :round).to_a %>
+<% penalties = Infraction.where(event: @event, player_id: player.id).includes(:given_by).order(created_at: :desc).to_a %>
+<% content_for :title do %><%= player.name %><% end %>
+<% content_for :close do %><%= render "organizer/judge_tools/close" %><% end %>
+<div class="judge-sheet grid gap-3" data-judge-sheet>
+  <% if @pod %><p class="text-[12.5px] text-ink/80" data-sheet-where><%= judge_table_name(@pod) %></p><% end %>
+  <nav class="seg judge-sheet-tabs" aria-label="<%= player.name %>" data-sheet-tabs>
+    <% { "notes" => notes.size, "checks" => checks.size, "penalties" => penalties.size }.each do |tab, count| %>
+      <%= link_to judge_sheet_path_for(@event, @participant, pod_id: @pod&.id, tab: tab), class: ("on" if @tab == tab),
+                  aria: { current: ("page" if @tab == tab) }, data: { sheet_tab: tab } do %>
+        <%= t("organizer.judge_tools.tabs.#{tab}") %><span class="tabular"><%= count %></span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <% case @tab %>
+  <% when "notes" %>
+    <%= render "organizer/judge_tools/note_form", event: @event, note: @note, participant: @participant, pod: @pod, autofocus: params[:write].present? %>
+    <% if notes.any? %>
+      <ul class="card divide-y divide-line/60" data-sheet-notes><%= render partial: "organizer/judge_tools/note", collection: notes, as: :note %></ul>
+    <% else %>
+      <p class="text-[12.5px] text-ink" data-sheet-empty><%= t("organizer.judge_tools.notes.none") %></p>
+    <% end %>
+  <% when "checks" %>
+    <% if checks.any? %>
+      <ul class="card divide-y divide-line/60" data-sheet-checks>
+        <% checks.each do |check| %>
+          <li class="px-3 py-2.5 text-[12.5px]" data-deck-check="<%= check.outcome %>">
+            <p><span class="font-semibold <%= check.ok? ? "text-ok" : "text-danger" %>"><%= t("organizer.judge_tools.checks.#{check.outcome}") %></span>
+              <% if check.started_at %><span class="text-ink/75"> · <%= t("organizer.judge_tools.checks.took", minutes: [((check.created_at - check.started_at) / 60).ceil, 1].max) %></span><% end %></p>
+            <% if check.body %><p class="mt-0.5 whitespace-pre-line text-ink"><%= check.body %></p><% end %>
+            <p class="mt-1 text-[11.5px] text-ink/75"><%= judge_note_where(check) %> · <%= l(check.created_at, format: "%-d %b, %H:%M") %></p>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-[12.5px] text-ink" data-sheet-empty><%= t("organizer.judge_tools.checks.none") %></p>
+    <% end %>
+  <% when "penalties" %>
+    <% if penalties.any? %>
+      <ul class="card divide-y divide-line/60" data-sheet-penalties>
+        <% penalties.each do |infraction| %>
+          <li class="px-3 py-2.5 text-[12.5px]" data-sheet-penalty>
+            <p><span class="font-semibold text-warn"><%= infraction.penalty.titleize %></span> · <span class="text-ink"><%= infraction.category.titleize %></span></p>
+            <% if infraction.description.present? %><p class="mt-0.5 whitespace-pre-line text-ink"><%= infraction.description %></p><% end %>
+            <p class="mt-1 text-[11.5px] text-ink/75"><%= [infraction.given_by&.display_name, l(infraction.created_at, format: "%-d %b, %H:%M")].compact.join(" · ") %></p>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-[12.5px] text-ink" data-sheet-empty><%= t("organizer.judge_tools.penalties.none") %></p>
+    <% end %>
+  <% end %>
+</div>
+<% content_for :footer do %>
+  <div class="flex w-full flex-wrap gap-2" data-sheet-actions>
+    <%= link_to t("organizer.judge_tools.menu.deck_check"), new_deck_check_path_for(@event, participant_id: @participant.id, pod_id: @pod&.id),
+                class: button_classes(:secondary, size: :sm), data: { sheet_deck_check: true } %>
+    <%= link_to t("organizer.judge_tools.menu.penalty"),
+                (@pod ? [:new, :organizer, @event, @pod.round.becomes(Round), @pod, :infraction, { player_id: player.id, back: "judge" }] : [:new, :organizer, @event, :infraction, { player_id: player.id, back: "judge" }]),
+                class: button_classes(:secondary, size: :sm), data: { sheet_give_penalty: true } %>
+    <% if @participant.deck_snapshot.present? %>
+      <%= link_to t("organizer.judge_tools.menu.decklist"), decklist_copy_path(@participant), class: button_classes(:secondary, size: :sm) %>
+    <% elsif (url = @participant.decklist_url) %>
+      <%= link_to t("organizer.judge_tools.menu.decklist"), url, target: "_blank", rel: "noopener noreferrer", class: button_classes(:secondary, size: :sm) %>
+    <% end %>
+  </div>
+<% end %>
