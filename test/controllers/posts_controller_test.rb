@@ -6,6 +6,7 @@ require "test_helper"
 class PostsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   setup do
     Posts::Feed.resume!
+    Posts::Feed.allow_posting! # off by default; feed_posting_switch_test covers it closed
     @organizer = users(:organizer_user)
     @t = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :finished)
     @t.update_columns(circuit_id: circuits(:standard_circuit).id) # rubocop:disable Rails/SkipsModelValidations

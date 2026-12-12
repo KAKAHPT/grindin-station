@@ -16,7 +16,7 @@ class AuditEventTest < ActiveSupport::TestCase
                   featured_requested rate_limited moxfield_blocked
                   admin_granted admin_revoked organizes_as_set error_resolved data_exported tier_changed
                   organizer_approved organizer_declined organizer_revoked organizer_suspended organizer_restored
-                  post_removed post_kept feed_paused
+                  post_removed post_kept feed_paused feed_posting_switched
                   email_confirmed confirmation_resent
                   account_blocked account_unblocked account_deleted_by_admin
                   league_table_cancel_decided league_end_changed module_switched circuit_rules_changed
