@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-# /feed: posts about finished events, newest first; signed-in players and organizers post about their events,
-# like once, report once, and remove what is theirs (the event's organizer and admins too).
+# /feed: posts about finished events, newest first; signed-in players and organizers post about their events while
+# an admin allows posting (off by default), like once, report once, and remove what is theirs (the event's organizer
+# and admins too).
 class PostsController < ApplicationController
   PER_PAGE = 20
 
@@ -12,18 +13,21 @@ class PostsController < ApplicationController
   }
 
   before_action :refuse_when_paused, except: :index
+  before_action :refuse_when_posting_closed, only: :create
 
   def index
     @feed = Posts::Feed.new(params, current_user)
     @paused = Posts::Feed.paused?
     return if @paused
 
+    @posting = Posts::Feed.posting?
+
     @posts = @feed.posts.preload(:event,
                                  user: [:event_organizer,
                                         { avatar_attachment: :blob }]).page(params[:page]).per(PER_PAGE)
     @cacheable = @feed.default_for_visitor?(params[:page])
     load_marks
-    prepare_composer
+    prepare_composer if @posting
   end
 
   def create
@@ -63,6 +67,10 @@ class PostsController < ApplicationController
 
   def refuse_when_paused
     redirect_to feed_path, alert: t("feed.paused_alert") if Posts::Feed.paused?
+  end
+
+  def refuse_when_posting_closed
+    redirect_to feed_path, alert: t("feed.posting_closed") unless Posts::Feed.posting?
   end
 
   def prepare_composer

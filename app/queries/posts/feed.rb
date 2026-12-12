@@ -6,6 +6,7 @@ module Posts
   # sort (new | top), mine (events the viewer played or organizes), mentions (posts naming the viewer).
   class Feed
     PAUSE_KEY = "feed_paused"
+    POSTING_KEY = "feed_posting"
 
     attr_reader :viewer, :circuit, :play, :event, :organizer, :sort, :scope
 
@@ -13,6 +14,12 @@ module Posts
     def self.paused? = SiteSetting.on?(PAUSE_KEY)
     def self.pause! = SiteSetting.set(PAUSE_KEY, true)
     def self.resume! = SiteSetting.set(PAUSE_KEY, false)
+
+    # Whether people may write on the feed (owner, 2026-12-12): off until an admin turns it on, and while off nobody
+    # posts, organizers and admins included; the automatic result posts go on.
+    def self.posting? = SiteSetting.on?(POSTING_KEY)
+    def self.allow_posting! = SiteSetting.set(POSTING_KEY, true)
+    def self.stop_posting! = SiteSetting.set(POSTING_KEY, false)
 
     # True for the page a visitor gets with no filters: that one is cached for 30 seconds.
     def default_for_visitor?(page)
