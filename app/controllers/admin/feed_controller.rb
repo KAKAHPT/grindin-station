@@ -7,6 +7,7 @@ module Admin
       @posts = Post.where("reports_count > 0 OR hidden").order(reports_count: :desc, created_at: :desc)
         .preload(:event, :user).page(params[:page]).per(50)
       @paused = Posts::Feed.paused?
+      @posting = Posts::Feed.posting?
       @running = Tournament.where(state: %i[swiss single_elimination]).count
     end
 
@@ -16,6 +17,14 @@ module Admin
       Audit.record("feed_paused", featured: Posts::Feed.paused?)
       redirect_to admin_feed_path,
                   notice: t(Posts::Feed.paused? ? "admin.feed.paused_notice" : "admin.feed.resumed_notice")
+    end
+
+    # Whether anyone may write on the feed; off by default (owner, 2026-12-12).
+    def posting
+      Posts::Feed.posting? ? Posts::Feed.stop_posting! : Posts::Feed.allow_posting!
+      Audit.record("feed_posting_switched", on: Posts::Feed.posting?)
+      redirect_to admin_feed_path,
+                  notice: t(Posts::Feed.posting? ? "admin.feed.posting_on_notice" : "admin.feed.posting_off_notice")
     end
 
     def keep

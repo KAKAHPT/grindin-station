@@ -211,6 +211,7 @@ Rails.application.routes.draw do
     constraints(Features.constraint(:feed)) do
       get "feed", to: "feed#index", as: :feed
       patch "feed/pause", to: "feed#pause", as: :pause_feed
+      patch "feed/posting", to: "feed#posting", as: :feed_posting
       patch "feed/:id/keep", to: "feed#keep", as: :keep_feed
       delete "feed/:id/remove", to: "feed#remove", as: :remove_feed
     end

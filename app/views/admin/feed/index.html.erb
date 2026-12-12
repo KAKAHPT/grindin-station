@@ -8,6 +8,17 @@
   </div>
 </section>
 
+<%# Whether anyone may write on the feed: off by default; the automatic result posts go on (owner, 2026-12-12). %>
+<section class="col-span-full card" data-feed-posting-switch>
+  <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+    <div class="text-[13px]">
+      <%= @posting ? desk_chip(:ok) { t("admin.feed.posting_on") } : desk_chip(:warn) { t("admin.feed.posting_off") } %>
+      <span class="ms-2 text-muted"><%= t("admin.feed.posting_hint") %></span>
+    </div>
+    <%= button_to t(@posting ? "admin.feed.posting_stop" : "admin.feed.posting_allow"), admin_feed_posting_path, method: :patch, class: button_classes(@posting ? :secondary : :primary, size: :sm), data: { feed_posting: true } %>
+  </div>
+</section>
+
 <section class="col-span-full card overflow-clip" data-admin-feed>
   <h2 class="card-title"><%= t("admin.feed.title") %></h2>
   <p class="border-b border-line px-4 py-2.5 text-[12px] text-muted"><%= t("admin.feed.lead", count: Post::REPORTS_TO_HIDE) %></p>

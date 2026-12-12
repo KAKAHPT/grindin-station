@@ -45,7 +45,8 @@
 
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start" data-feed-tools>
       <div class="min-w-0 flex-1">
-        <% if authenticated? %>
+        <%# Writing on the feed only while an admin allows it (off by default, owner 2026-12-12). %>
+        <% if @posting && authenticated? %>
           <div class="flex flex-col gap-2" data-feed-composers>
             <% if @postable.any? %>
               <%= tag.details class: "feed-composer group", data: { feed_composer: "event" } do %>
@@ -81,7 +82,7 @@
               <% end %>
             <% end %>
           </div>
-        <% else %>
+        <% elsif @posting %>
       <p class="rounded-lg border border-line bg-surface/80 px-4 py-3 text-[13px] text-muted" data-feed-signin><%= t("feed.sign_in_html", link: link_to(t("topbar.sign_in"), new_session_path(locale: url_locale), class: "text-ink underline")) %></p>
         <% end %>
       </div>
