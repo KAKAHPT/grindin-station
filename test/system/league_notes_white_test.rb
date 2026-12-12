@@ -36,6 +36,20 @@ class LeagueNotesWhiteTest < ApplicationSystemTestCase
     assert_white "[data-tables-closed]"
   end
 
+  # Owner on a phone, 2026-12-12: My round's Tables button white with black letters (a visitor and a player alike).
+  test "My round's Tables button is white with black letters" do
+    use_phone_viewport
+    visit league_path(@league, tab: "mine")
+    button = "[data-no-table] a"
+    assert_selector button, text: I18n.t("leagues.tabs.tables")
+    assert_operator page.evaluate_script("getComputedStyle(document.querySelector('#{button}')).color")
+      .scan(/\d+/).first(3).sum(&:to_i), :<=, 150, "black letters"
+    assert_operator page.evaluate_script(<<~JS).scan(/\d+/).first(3).sum(&:to_i), :>=, 700, "white button"
+      (() => { const s = getComputedStyle(document.querySelector("#{button}"));
+               return s.backgroundImage.match(/rgba?([^)]*)/)?.[0] || s.backgroundColor; })()
+    JS
+  end
+
   # Owner on staging, 2026-12-11 (phone): "No table is waiting for players" and the visitor's "Register to open or
   # join tables" were grey on grey; every note of the Tables tab is white, on phones as on computers.
   test "the Tables tab's notes are white for a visitor and an enrolled player" do

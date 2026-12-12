@@ -49,14 +49,14 @@
     </div>
   </th>
   <% columns = event_participant.standing_columns %>
-  <td class="<%= pad %> py-0.5 tabular text-right font-display text-[14px] font-semibold text-ink"><%= columns[:points] %></td>
+  <td class="<%= local_assigns.fetch(:num_pad, pad) %> py-0.5 tabular text-right font-display text-[14px] font-semibold text-ink"><%= columns[:points] %></td>
   <% if event_participant.event.one_v_one? %>
     <td class="<%= pad %> py-0.5 tabular text-right"><%= rate_label(columns[:omw], decimals: decimals) %></td>
     <td class="<%= local_assigns[:wide_only] %> <%= pad %> py-0.5 tabular text-right"><%= rate_label(columns[:gw], decimals: decimals) %></td>
     <td class="<%= local_assigns[:wide_only] %> <%= pad %> py-0.5 tabular text-right"><%= rate_label(columns[:ogw], decimals: decimals) %></td>
     <td class="<%= pad %> py-0.5 tabular text-right"><%= win_rate_label(event_participant.win_rate, decimals: decimals) %></td>
   <% else %>
-    <td class="<%= pad %> py-0.5 tabular text-right"><%= win_rate_label(event_participant.win_rate, decimals: decimals) %></td>
+    <td class="<%= local_assigns.fetch(:num_pad, pad) %> py-0.5 tabular text-right"><%= win_rate_label(event_participant.win_rate, decimals: decimals) %></td>
     <td class="<%= local_assigns[:wide_only] if details %> <%= pad %> py-0.5 tabular text-right">
       <%= rate_label(columns[:owr], decimals: decimals) %>
     </td>

@@ -27,8 +27,9 @@ class LeaguePageLookTest < ApplicationSystemTestCase
                     "the name is white"
     assert_operator ink("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td"), :>=, 450,
                     "the rank is a light grey"
-    assert_operator weight("[data-league-standings] tbody td a"), :>=, 700, "the names are bold"
-    assert_operator weight("[data-league-score]"), :>=, 700, "the score is bold"
+    # Semibold as the tournament standings' names and points (owner, 2026-12-11).
+    assert_operator weight("[data-league-standings] tbody td a"), :>=, 600, "the names are semibold"
+    assert_operator weight("[data-league-score]"), :>=, 600, "the score is semibold"
   end
 
   # Owner, 2026-12-09: the rows keep their colour under the pointer.
