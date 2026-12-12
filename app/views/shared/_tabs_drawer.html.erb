@@ -14,7 +14,7 @@
   </button>
   <%# The open page's name beside the button, never on it (owner, 2026-12-11: people did not know to tap "About"). %>
   <span class="tabs-drawer-here" data-tabs-drawer-here><%= current[:label] %></span>
-  <% if trailing.present? %><span class="ms-auto self-center shrink-0 ps-3"><%= trailing %></span><% end %>
+  <% if trailing.present? %><span class="ms-auto flex shrink-0 items-center gap-3 self-center ps-3"><%= trailing %></span><% end %>
   <div id="tabs-drawer" class="tabs-drawer" data-menu-target="panel" data-open="false">
     <div class="tabs-drawer-head">
       <span><%= title %></span>

@@ -1,0 +1,14 @@
+<%# Phones only (owner on staging, 2026-12-12), at the right of the Menu bar (shared/tabs_drawer): the player's
+    picture rising out of the bar's top edge with their place beside it, and under them, centred, wins-losses-draws
+    as bare numbers. Locals: user (may be nil: a guest), name, rank (nil = no place yet), wins, losses, draws. %>
+<span class="viewer-chip" data-viewer-chip>
+  <span class="viewer-chip-top">
+    <% if user&.avatar&.attached? %>
+      <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 36, height: 36, class: "viewer-chip-pic", data: { viewer_pic: true } %>
+    <% else %>
+      <span class="viewer-chip-pic viewer-chip-initials" aria-hidden="true" data-viewer-pic><%= name.to_s.split.first(2).pluck(0).join.upcase %></span>
+    <% end %>
+    <% if rank %><span class="viewer-chip-rank tabular" data-viewer-rank title="<%= t("play.viewer.rank_title") %>"><%= t("play.viewer.rank", rank: rank) %></span><% end %>
+  </span>
+  <span class="viewer-chip-record tabular" data-viewer-record title="<%= t("play.viewer.record_title") %>"><%= [wins, losses, draws].join("-") %></span>
+</span>

@@ -25,7 +25,7 @@
 
 <% if @tab %>
   <div class="col-span-full -mb-4 pt-2 sm:hidden">
-    <%= render "shared/tabs", pages: true, drawer: true, drawer_title: league.name, tabs: league_tabs(league, @tab), trailing: (render("leagues/me", me: @me, rank: @my_rank, players: @ranked_count) if @me) %>
+    <%= render "shared/tabs", pages: true, drawer: true, drawer_title: league.name, tabs: league_tabs(league, @tab), trailing: (render("shared/viewer_chip", user: @me.player.user, name: @me.name, rank: @my_rank, wins: @me.number_of_wins, losses: @me.number_of_losses, draws: @me.number_of_draws) if @me) %>
   </div>
 <% end %>
 <%# The open tab's page, joined to its tab. %>

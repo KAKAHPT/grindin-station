@@ -47,7 +47,8 @@ class LeagueOpenTablesTest < ApplicationSystemTestCase
       find("[data-tabs-drawer-open]").click # on a phone the tabs are a menu from the left
       within(".tabs-drawer") { click_link I18n.t("leagues.tabs.standings") }
       assert_selector "[data-league-row='#{@players[0].id}'] [data-league-win-rate]", text: /\A100%\z/
-      assert_selector "[data-league-me]", text: "1"
+      # On a phone the player's place and record are the Menu bar's chip (owner, 2026-12-12).
+      assert_selector "[data-viewer-chip] [data-viewer-record]", exact_text: "1-0-0"
       assert_fits_the_phone
     end
     assert_predicate table.reload.pod, :finished?

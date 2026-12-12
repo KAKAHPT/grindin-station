@@ -1584,6 +1584,10 @@ en:
       confirm_no_show: "Mark %{name} as a no-show?"
       confirm_undo_drop: "Re-register %{name}?"
   play:
+    viewer:
+      rank: "#%{rank}"
+      rank_title: "Your place in the standings"
+      record_title: "Wins-losses-draws"
     description: "%{event}: pairings, standings and tables, live."
     not_a_participant: "Only players in this event can open that page."
     no_longer_playing: "You are no longer playing in this event: your results are in the standings."
