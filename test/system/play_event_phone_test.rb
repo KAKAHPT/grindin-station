@@ -48,8 +48,8 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "[data-tabs-drawer-here]", visible: :visible, text: "Event"
     assert_no_selector "nav[data-play-nav]", visible: :visible
     find("[data-tabs-drawer-open]").click
-    # Owner, 2026-12-09: the page shows through less (0.48 before), as in the league and Organizer mode menus.
-    assert_equal "rgba(56, 62, 70, 0.7)",
+    # Owner, 2026-12-12: the new look's dark glass, as in the league and Organizer mode menus.
+    assert_equal "rgba(24, 27, 31, 0.92)",
                  evaluate_script("getComputedStyle(document.querySelector('.tabs-drawer')).backgroundColor")
     within("nav[data-play-nav]") do
       assert_link "Event"

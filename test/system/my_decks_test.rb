@@ -25,12 +25,13 @@ class MyDecksTest < ApplicationSystemTestCase
 
   # Owner, 2026-12-09, in Chrome: the card a darker grey that sits back, "100 cards" white, Refresh white with black
   # text, Open on Moxfield black with white text, Remove a soft red. Later that day (card views): View cards (white)
-  # beside Refresh, Open on Moxfield and Remove on the row under them.
+  # beside Refresh, Open on Moxfield and Remove on the row under them. New look (owner's pick C for decklists,
+  # 2026-12-12): the card is a glass box (rgb(30 34 39 / 0.9)); its buttons keep their colours.
   test "the card sits back, its count is white, View cards beside Refresh and Open on Moxfield under them" do
     sign_in_as users(:player_one)
     visit decks_path
     card = "[data-deck=ready]"
-    assert_equal "rgb(57, 62, 69)", style_of(card, "backgroundColor")
+    assert_equal "rgba(30, 34, 39, 0.9)", style_of(card, "backgroundColor")
     assert_equal "rgb(255, 255, 255)", style_of("#{card} [data-deck-count]", "color")
     { "a.deck-view-btn" => ["rgb(255, 255, 255)", "rgb(17, 19, 22)"],
       "button.btn-secondary" => ["rgb(240, 242, 245)", "rgb(17, 19, 22)"],

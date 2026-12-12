@@ -8,8 +8,9 @@ class EventPageComputerTonesTest < ApplicationSystemTestCase
   WHITE = "rgb(255, 255, 255)"
 
   # Owner, 2026-12-07: on a computer too the You box's fields are light, almost white, with dark text and hint, and the
-  # Organizer box is dark with white texts.
-  test "on a computer the You box's fields are light with dark text and the Organizer box is dark" do
+  # Organizer box is dark with white texts. New look (owner's pick C for decklists, 2026-12-12): the You box's fields
+  # are dark (white 0.06) with white letters and a light grey hint.
+  test "on a computer the You box's fields are dark with white text and the Organizer box is dark" do
     event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                     state: :registration_open)
     me = event.event_participants.order(:created_at).first
@@ -17,13 +18,13 @@ class EventPageComputerTonesTest < ApplicationSystemTestCase
     sign_in_as(me.player.user)
     visit play_event_path(event.slug)
 
-    assert_equal ["rgb(107, 115, 125)", "1"], page.evaluate_script(<<~JS)
+    assert_equal ["rgb(154, 163, 173)", "1"], page.evaluate_script(<<~JS)
       (() => { const s = getComputedStyle(document.querySelector("[data-you] input.field-input"), "::placeholder"); return [s.color, s.opacity] })()
     JS
-    assert_equal ["rgb(255, 255, 255)", "rgb(17, 19, 21)"], page.evaluate_script(<<~JS)
+    assert_equal ["rgba(255, 255, 255, 0.06)", WHITE], page.evaluate_script(<<~JS)
       (() => { const s = getComputedStyle(document.querySelector("[data-you] input.field-input")); return [s.backgroundColor, s.color] })()
     JS
-    assert_equal "rgb(28, 31, 35)", page.evaluate_script(
+    assert_equal "rgba(28, 32, 37, 0.8)", page.evaluate_script(
       %(getComputedStyle(document.querySelector("[data-event-organizer-card]")).backgroundColor)
     )
     assert_equal WHITE, colour_of("[data-event-organizer-card] [data-event-circuit]")

@@ -3,10 +3,13 @@
 require "application_system_test_case"
 
 # The filters at the top of the lists and the circuit cards wear the event tickets' lighter greys (owner, 2026-12-05).
+# New look (owner, 2026-12-12): the search and the menus keep that grey, the year and Grid · List switches are glass
+# boxes like the lists.
 class ListFiltersToneTest < ApplicationSystemTestCase
   TICKET = "rgb(63, 69, 77)"
-  FLOATING = ["[data-filter-bar] label", "[data-filter-bar] select", "[data-filter-bar] .seg", "[data-view-switch]",
-              ".feat-card"].freeze
+  GLASS = "rgba(30, 34, 39, 0.82)"
+  # The year and Grid · List switches sit flat with an inner hairline since the new look (2026-12-12).
+  FLOATING = ["[data-filter-bar] label", "[data-filter-bar] select", ".feat-card"].freeze
 
   # The largest blur in the element's box-shadow, in px: the filters and cards float over the page (owner, 2026-12-05).
   def shadow_blur(selector)
@@ -28,8 +31,8 @@ class ListFiltersToneTest < ApplicationSystemTestCase
 
     assert_equal TICKET, background("[data-filter-bar] label"), "search field"
     assert_equal TICKET, background("[data-filter-bar] select"), "menus"
-    assert_equal TICKET, background("[data-filter-bar] .seg"), "year switch"
-    assert_equal TICKET, background("[data-view-switch]"), "Grid · List switch"
+    assert_equal GLASS, background("[data-filter-bar] .seg"), "year switch"
+    assert_equal GLASS, background("[data-view-switch]"), "Grid · List switch"
     FLOATING.each do |part|
       assert_operator shadow_blur(part), :>=, 16, "#{part} does not float"
     end

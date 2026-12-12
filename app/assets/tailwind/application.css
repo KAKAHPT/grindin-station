@@ -11440,3 +11440,389 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 /* A league table's free seats show from 640 px only (the row's own display beat the hidden utility). */
 @media (max-width: 639.98px) { .px-row.px-free { display: none; } }
 .sx-name > a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* New look, every page (owner's picks, 2026-12-12, mockup public/zz-look.html). Colours and boxes only: no
+   behaviour hangs on these rules. Page groups come from <body data-look> (PageLookHelper); :where() keeps the
+   specificity of each rule as it was approved. */
+
+/* Lists: boxes (owner's option A) */
+:where(body[data-look="list"]) .card:not(.px-card):not([data-standings-card]):not([data-league-standings]) { background: rgb(30 34 39 / 0.82) !important; border-color: transparent !important; border-radius: 12px !important;box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important;-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+:where(body[data-look="list"]) .card:not(.px-card):not([data-standings-card]):not([data-league-standings]) > .card-title { background: transparent !important; border-bottom: 1px solid rgb(255 255 255 / 0.16) !important; color: #fff !important; font: 600 15px/1.2 var(--font-display) !important; padding: 12px 16px !important; }
+:where(body[data-look="list"]) [data-about] dl dt,
+:where(body[data-look="list"]) .card-soft dl dt { color: #9aa2ab !important; font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; align-self: center; }
+:where(body[data-look="list"]) [data-about] dl dd,
+:where(body[data-look="list"]) .card-soft dl dd { color: #fff !important; }
+:where(body[data-look="list"]) [data-about] .markdown,
+:where(body[data-look="list"]) .card-soft .markdown { color: #fff !important; }
+:where(body[data-look="list"]) [data-about] h3,
+:where(body[data-look="list"]) .card-soft h3 { color: #9aa2ab !important; letter-spacing: 0.12em !important; }
+:where(body[data-look="list"]) .lp-evr,
+:where(body[data-look="list"]) .circuit-card,
+:where(body[data-look="list"]) .me-live,
+:where(body[data-look="list"]) .me-rw,
+:where(body[data-look="list"]) .feat-card,
+:where(body[data-look="list"]) .ev-row { background: rgb(30 34 39 / 0.82) !important; border-color: transparent !important; border-radius: 12px !important;box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important;-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+:where(body[data-look="list"]) .circuit-card .cc-band { background: transparent !important; border-top: 1px solid rgb(255 255 255 / 0.10) !important; }
+:where(body[data-look="list"]) .lp-evr { --color-surface: #1e2227; --color-surface-raised: #1e2227; background: #1e2227 !important; }
+:where(body[data-look="list"]) .lp-evr .lp-evr-shade { background: linear-gradient(180deg, rgb(30 34 39 / 0) 38%, rgb(30 34 39 / 0.6) 72%, #1e2227 97%) !important; }
+:where(body[data-look="list"]) .lp-evr .lp-evr-bd { background: transparent !important; }
+:where(body[data-look="list"]) .feat-card { background: #1e2227 !important; border-color: rgb(255 255 255 / 0.10) !important; }
+:where(body[data-look="list"]) .feat-card-art::after { background: linear-gradient(to bottom, rgb(30 34 39 / 0) 40%, #1e2227) !important; }
+:where(body[data-look="list"]) .lp-feat-mini { background: #1e2227 !important; }
+:where(body[data-look="list"]) .lp-feat-art::after { background: linear-gradient(90deg, rgb(30 34 39 / 0.92) 0%, rgb(30 34 39 / 0.65) 45%, rgb(30 34 39 / 0.15) 100%) !important; }
+:where(body[data-look="list"]) .me-lives .me-live { background: #1e2227 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; }
+:where(body[data-look="list"]) .me-lives .me-live .me-th::after { background: linear-gradient(180deg, rgb(30 34 39 / 0.2), #1e2227 96%) !important; }
+:where(body[data-look="list"]) .me-rw { background: rgb(30 34 39 / 0.82) !important; }
+:where(body[data-look="list"]) .me-none { background: rgb(30 34 39 / 0.82) !important; border-color: transparent !important; border-radius: 12px !important;box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important;-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+:where(body[data-look="list"]) .me-ag-c { background: #1e2227 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; }
+:where(body[data-look="list"]) .me-ag-c::before { background: linear-gradient(90deg, #1e2227 56%, rgb(30 34 39 / 0.85) 66%, rgb(30 34 39 / 0.3)), var(--art) right / 45% auto no-repeat !important; }
+:where(body[data-look="list"]) .me-ag:not(.me-ag-today) .me-ag-d { background: #1e2227 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10) !important; }
+:where(body[data-look="list"]) [data-waiting-pairings] { background: rgb(30 34 39 / 0.82) !important; border-color: transparent !important; border-radius: 12px !important;box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important;-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+:where(body[data-look="list"]) .seg { background: rgb(30 34 39 / 0.82) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important; border-color: transparent !important; }
+
+/* Event pages, tournament and league: boxes (option B) */
+:where(body[data-look="event"]) .card:not(.px-card):not([data-standings-card]):not([data-league-standings]) { background: rgb(28 32 37 / 0.8) !important; border: 1px solid rgb(255 255 255 / 0.10) !important; border-radius: 10px !important; box-shadow: 0 14px 30px -22px #000 !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+:where(body[data-look="event"]) .card:not(.px-card):not([data-standings-card]):not([data-league-standings]) > .card-title { background: transparent !important; color: #9aa2ab !important; font: 700 10.5px/1 var(--font-body) !important; letter-spacing: 0.14em !important; text-transform: uppercase; padding: 15px 16px 11px !important; border-bottom: 1px solid rgb(255 255 255 / 0.10) !important; }
+:where(body[data-look="event"]) [data-about] dl { gap: 0 !important; grid-template-columns: 6.5rem 1fr !important; }
+:where(body[data-look="event"]) [data-about] dl > dt,
+:where(body[data-look="event"]) [data-about] dl > dd { padding: 10px 0; border-top: 1px solid rgb(255 255 255 / 0.08); }
+:where(body[data-look="event"]) [data-about] dl > dt:first-of-type,
+:where(body[data-look="event"]) [data-about] dl > dt:first-of-type + dd { border-top: 0; padding-top: 2px; }
+:where(body[data-look="event"]) [data-about] dl dt { color: #9aa2ab !important; }
+:where(body[data-look="event"]) [data-about] dl dd { color: #fff !important; font-size: 13.5px; }
+:where(body[data-look="event"]) [data-about] .markdown,
+:where(body[data-look="event"]) .card-soft .markdown { color: #fff !important; }
+:where(body[data-look="event"]) [data-about] > div > section { border-top: 1px solid rgb(255 255 255 / 0.08); padding-top: 12px; }
+:where(body[data-look="event"]) .lp-evr,
+:where(body[data-look="event"]) .circuit-card,
+:where(body[data-look="event"]) .me-live,
+:where(body[data-look="event"]) .me-rw,
+:where(body[data-look="event"]) .feat-card,
+:where(body[data-look="event"]) .ev-row { background: #1c2025 !important; border: 1px solid rgb(255 255 255 / 0.10) !important; box-shadow: 0 14px 30px -22px #000 !important; border-radius: 10px !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:where(body[data-look="event"]) .lp-evr-stub,
+:where(body[data-look="event"]) .circuit-card .cc-band { background: #1c2025 !important; border-top: 1px solid rgb(255 255 255 / 0.10) !important; }
+:where(body[data-look="event"]) .seg { background: #1c2025 !important; border-color: rgb(255 255 255 / 0.10) !important; }
+:where(body[data-look="event"]) [data-waiting-pairings] { background: rgb(28 32 37 / 0.8) !important; border: 1px solid rgb(255 255 255 / 0.10) !important; border-radius: 10px !important; box-shadow: 0 14px 30px -22px #000 !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 24px 16px !important; }
+:where(body[data-look="event"]) [data-waiting-pairings] p { color: #fff; font-size: 17px !important; }
+:where(body[data-look="event"]) .card:not(.px-card):not([data-standings-card]):not([data-league-standings])[data-none-waiting] { background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 8px 0 !important; font-size: 13.5px !important; }
+:where(body[data-look="event"]) [data-no-table] { flex-direction: column; justify-content: center !important; align-items: center !important; text-align: center; gap: 14px !important; padding: 22px 20px !important; }
+
+/* The league's one-line notes stay plain text on the background, as the owner decided (2026-12-07/09) and picked again
+   with the new look: on a computer My round's and Tables' notes, the Games and Feed "nothing yet" and the registration
+   line (unless it holds the deck or sign-up form); on the Tables tab the registration line on every screen. */
+@media (min-width: 640px) {
+  :where(body[data-look="event"]) .league-page.tab-page .card:not(.px-card):not([data-standings-card]):not([data-league-standings]):is([data-no-table], [data-go-to-mine], [data-open-table], [data-tables-closed], [data-none-played]),
+  :where(body[data-look="event"]) .league-page.tab-page .card:not(.px-card):not([data-standings-card]):not([data-league-standings])[data-league-registration]:not(:has([data-league-deck-form], [data-registration="open"])) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+:where(body[data-look="event"]) .league-page[data-tab-page="tables"] .card:not(.px-card):not([data-standings-card]):not([data-league-standings])[data-league-registration]:not(:has([data-league-deck-form], [data-registration="open"])) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Lists and circuits: banner (option A) */
+:where(body[data-look="list"], body[data-look="circuit"]) .evhead { border: 0 !important; background: #1b1e22 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; min-height: 220px; display: flex; flex-direction: column; justify-content: flex-end; padding: 22px 24px !important; }
+:where(body[data-look="list"], body[data-look="circuit"]) .evhead-in { width: 100%; }
+:where(body[data-look="list"], body[data-look="circuit"]) .evhead-ban { filter: saturate(0.95) brightness(0.85) !important; opacity: 1 !important; transform: none !important; background-position: center 40% !important; }
+:where(body[data-look="list"], body[data-look="circuit"]) .evhead-shade { background: linear-gradient(180deg, rgb(20 23 26 / 0.05) 0%, rgb(20 23 26 / 0.35) 45%, rgb(20 23 26 / 0.94) 100%) !important; }
+:where(body[data-look="list"], body[data-look="circuit"]) .evhead-title { font-size: 34px !important; }
+:where(body[data-look="list"], body[data-look="circuit"]) .evhead-eyebrow { color: #d6dbe0 !important; }
+:where(body[data-look="list"], body[data-look="circuit"]) .evb { border: 0 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; background: #1b1e22 !important; }
+:where(body[data-look="list"], body[data-look="circuit"]) .evb-art { opacity: 0.85 !important; }
+:where(body[data-look="list"], body[data-look="circuit"]) .evb-art img { filter: saturate(0.95) brightness(0.75) !important; }
+@media (max-width: 767px) {
+  :where(body[data-look="list"], body[data-look="circuit"]) .evhead { min-height: 170px; }
+  :where(body[data-look="list"], body[data-look="circuit"]) .evhead-title { font-size: 24px !important; }
+}
+
+/* Event pages: banner (option C) */
+:where(body[data-look="event"]) .evhead { border: 0 !important; background: rgb(30 34 39 / 0.92) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; min-height: 140px; display: flex; align-items: center; padding: 18px 20px 18px 0 !important; }
+:where(body[data-look="event"]) .evhead-bg { right: auto !important; width: 330px; -webkit-mask-image: linear-gradient(90deg, #000 50%, transparent); mask-image: linear-gradient(90deg, #000 50%, transparent); }
+:where(body[data-look="event"]) .evhead-ban { filter: saturate(0.95) brightness(0.9) !important; opacity: 1 !important; transform: none !important; }
+:where(body[data-look="event"]) .evhead-shade { display: none; }
+:where(body[data-look="event"]) .evhead .evhead-in { width: 100%; padding-left: 300px !important; }
+:where(body[data-look="event"]) .evhead-bg > .lp-evr-auto .lp-evr-auto-art img { filter: saturate(0.95) brightness(0.85) !important; }
+:where(body[data-look="event"]) .evb { border: 0 !important; background: rgb(30 34 39 / 0.92) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; min-height: 130px !important; }
+:where(body[data-look="event"]) .evb-art { inset: -40% 52% -40% -6% !important; -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 95%) !important; mask-image: linear-gradient(90deg, #000 45%, transparent 95%) !important; opacity: 0.9 !important; }
+:where(body[data-look="event"]) .evb-art img { filter: saturate(0.95) brightness(0.85) !important; }
+:where(body[data-look="event"]) .evb-in { margin-left: 44%; }
+@media (max-width: 767px) {
+  :where(body[data-look="event"]) .evhead { flex-direction: column; align-items: stretch; padding: 0 0 16px !important; }
+  :where(body[data-look="event"]) .evhead-bg { width: 100%; height: 130px; bottom: auto !important; -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent); mask-image: linear-gradient(180deg, #000 45%, transparent); }
+  :where(body[data-look="event"]) .evhead .evhead-in { padding: 110px 16px 0 !important; }
+  :where(body[data-look="event"]) .evb-in { margin-left: 0; }
+}
+
+/* About labels and section titles white and bold */
+:where(body[data-look="list"], body[data-look="event"], body[data-look="circuit"]) [data-about] dl dt,
+:where(body[data-look="list"], body[data-look="event"], body[data-look="circuit"]) .card-soft dl dt,
+:where(body[data-look="list"], body[data-look="event"], body[data-look="circuit"]) [data-about] h3,
+:where(body[data-look="list"], body[data-look="event"], body[data-look="circuit"]) .card-soft h3 { color: #fff !important; font-weight: 700 !important; }
+
+/* Decklists (option C) */
+[data-you] .field-input,
+[data-my-deck] .field-input { background: rgb(255 255 255 / 0.06) !important; border: 1px solid rgb(255 255 255 / 0.16) !important; color: #fff !important; box-shadow: none !important; }
+/* On the dark field the hint is a light grey, so it reads (the dark grey hint of the white field could not be seen). */
+[data-you] .field-input::placeholder,
+[data-my-deck] .field-input::placeholder { color: #9aa3ad !important; opacity: 1; }
+/* A pick from the commander list or the browser's suggestions (autofill) keeps the dark field with white letters. */
+[data-you] .field-input:-webkit-autofill,
+[data-my-deck] .field-input:-webkit-autofill { -webkit-text-fill-color: #fff !important; box-shadow: 0 0 0 1000px #2a2e34 inset !important; caret-color: #fff; }
+.deck-card,
+.deck-prev { position: relative; background: rgb(30 34 39 / 0.9) !important; border-radius: 14px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 24px 44px -26px #000 !important; }
+.deck-card .deck-art { height: 190px !important; }
+.deck-prev .deck-art { height: 170px !important; }
+.deck-art::after,
+.deck-prev .deck-art::after { background: linear-gradient(180deg, rgb(0 0 0 / 0) 30%, rgb(17 19 22 / 0.55) 62%, rgb(30 34 39 / 0.98)) !important; }
+.deck-card .deck-body,
+.deck-prev .deck-body { margin-top: -86px; position: relative; z-index: 1; }
+.deck-body h3 { font-size: 19px !important; text-shadow: 0 2px 10px rgb(0 0 0 / 0.8); }
+.deck-cm { color: #e3e6ea !important; text-shadow: 0 1px 6px rgb(0 0 0 / 0.9); }
+.deck-upd { border-top: 1px solid rgb(255 255 255 / 0.10); padding-top: 9px !important; margin-top: 8px !important; }
+.deck-box-label { color: #9aa2ab !important; letter-spacing: 0.14em !important; }
+.me-deck-sum { background: rgb(30 34 39 / 0.7) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important; }
+.dk-panel { background: rgb(30 34 39 / 0.9) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important; }
+
+/* Phone tabs menu (option D) */
+@media (max-width: 639.98px) {
+  /* No backdrop-filter here: it would make the bar the containing block of the menu that slides in from the left
+     (position: fixed inside the bar), pinning the menu to the bar instead of the screen. A firmer grey instead. */
+  .tabs-drawer-bar { background: rgb(30 34 39 / 0.9); border: 1px solid rgb(255 255 255 / 0.12); border-radius: 12px; padding: 4px; box-shadow: 0 14px 30px -22px #000; }
+  .lg-tabs .tabs-drawer-bar::before { display: none; }
+  .tabs-drawer-bar .tabs-drawer-btn { background: transparent !important; color: #fff !important; border: 0 !important; border-right: 1px solid rgb(255 255 255 / 0.14) !important; border-radius: 0 !important; box-shadow: none !important; min-height: 40px !important; }
+  .tabs-drawer-bar .tabs-drawer-btn * { color: #fff !important; }
+  .tabs-drawer-bar .tabs-drawer-here { padding-left: 14px; }
+}
+
+/* Check in on the You card, phones (option B) */
+@media (max-width: 639.98px) {
+  [data-you-chips] { display: grid !important; grid-template-columns: auto 1fr; gap: 6px 10px !important; }
+  [data-you-chips] > span { grid-column: 1; justify-self: start; }
+  [data-you-chips] form[data-check-in] { grid-column: 2; grid-row: 1 / span 3; align-self: center; justify-self: end; margin: 0 !important; }
+}
+
+/* Ticket feet (option A) */
+.lp-evr-stub { background-color: #41474f !important; background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E"), linear-gradient(180deg, #41474f, #353a41) !important; }
+.me-lives .me-live .me-acts { background: #41474f linear-gradient(180deg, #41474f, #353a41) !important; }
+
+/* Event searches in the filter grey */
+[data-standings-search] label { background: #3f454d !important; border: 1px solid #5f6771 !important; box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3) !important; color: #aab2bb !important; }
+[data-standings-search] label input { color: #fff !important; }
+[data-standings-search] label input::placeholder { color: #9aa3ad !important; }
+input[data-pairings-search] { background: #3f454d !important; border: 1px solid #5f6771 !important; box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3) !important; color: #fff !important; }
+input[data-pairings-search]::placeholder { color: #9aa3ad !important; }
+
+/* Secondary buttons in the filter grey, not in ticket feet; Follow on a profile and the top bar's Sign in stay the white
+   buttons the owner asked for (2026-12-05, 2026-12-08); Open clock and everything in the live counter keep their own
+   look (owner: the clock and the live counter must not change), and so do the deck cards' Refresh and Open on Moxfield
+   (owner, 2026-12-09). Those exceptions sit in :where() so the rule keeps the weight it had in the mockup. */
+.btn-secondary:not(.lp-evr-stub *):not(.me-acts *):where(:not([data-profile-follow] *, [data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *)) { background: #3f454d !important; border: 1px solid #5f6771 !important; box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3) !important; background-image: none !important; color: #fff !important; }
+.btn-secondary:not(.lp-evr-stub *):not(.me-acts *):where(:not([data-profile-follow] *, [data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *)):hover { background: #49505a !important; }
+
+/* Page background (option E, sharp mosaic; the TV screen keeps its own) */
+html.dark,
+body.mosaic-bg:not(.h-screen) { background: #1b1e22 !important; }
+.mosaic-bg:not(.h-screen)::before { filter: none !important; opacity: 0.06 !important; }
+
+/* Circuit page (option D: no boxes, firmer ground) */
+section.card.cx-box { background: rgb(24 27 31 / 0.88) !important; background-image: none !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+section.card.cx-box > .card-title { background: transparent !important; color: #fff !important; font: 600 19px/1.2 var(--font-display) !important; padding: 16px 16px 8px !important; border: 0 !important; }
+.cx-board tbody tr:nth-child(odd of :not([data-standing-detail])) { background: rgb(255 255 255 / 0.04) !important; }
+.cx-name { background: rgb(24 27 31 / 0.88) !important; box-shadow: none !important; }
+.cx-tile { background: rgb(255 255 255 / 0.06) !important; background-image: none !important; box-shadow: none !important; }
+.cx-org { background: rgb(255 255 255 / 0.06) !important; }
+.cx-board tbody tr[data-leader] { background: rgb(233 213 140 / 0.07) !important; }
+
+/* Circuit standings exactly as the tournament's */
+section.card.cx-board { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; overflow: visible !important; }
+section.card.cx-board > .card-title { padding: 0 2px 12px !important; }
+.cx-board > .overflow-x-auto { background: rgb(30 34 39 / 0.82); border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); overflow: clip; }
+.cx-board > .border-t { border: 0 !important; padding: 14px 0 0 !important; }
+.cx-board .ctable { font-size: 14px; }
+.cx-board .ctable thead,
+.cx-board .ctable thead th { background: transparent !important; }
+.cx-board .ctable thead { border-bottom: 1px solid rgb(255 255 255 / 0.16); }
+.cx-board .ctable thead th { color: #dde1e6 !important; font: 700 11.5px/1.5 var(--font-body) !important; letter-spacing: 0.06em !important; text-transform: uppercase; padding: 8px 12px !important; }
+.cx-board .ctable tbody tr,
+.cx-board .ctable tbody tr[data-leader] { height: 54px !important; background: transparent !important; box-shadow: none !important; }
+.cx-board .ctable tbody tr:hover { background: transparent !important; box-shadow: none !important; }
+.cx-board .ctable tbody > tr + tr { border-top: 1px solid rgb(255 255 255 / 0.08) !important; }
+.cx-board .ctable tbody td { color: #b9c0c7 !important; font: 400 14px var(--font-body) !important; padding: 2px 12px !important; border: 0 !important; background: transparent !important; }
+.cx-board .ctable tbody td:first-child { text-align: center !important; color: #fff !important; font-weight: 600 !important; }
+.cx-board .ctable tbody td:nth-child(2),
+.cx-board .ctable tbody td:nth-child(2) a { color: #fff !important; font: 600 14px var(--font-body) !important; }
+.cx-board .ctable tbody td:last-child { color: #fff !important; font-weight: 700 !important; font-size: 14px !important; }
+.cx-board .ctable tbody td:nth-child(2) img,
+.cx-board .ctable tbody td:nth-child(2) [data-standings-initials] { width: 32px !important; height: 32px !important; border: 0 !important; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18); font-size: 11px !important; }
+.cx-board .ctable tbody td:nth-child(2) > span { gap: 10px !important; }
+.cx-board tr[data-leader] .cx-gap { color: #b9c0c7 !important; font: 600 10.5px var(--font-body) !important; letter-spacing: 0.1em; }
+
+/* Circuit player panel (option A: glass with lines) */
+/* Side panels in the new look's dark glass (owner, 2026-12-12: the tabs menu and the filters' drawer were too light
+   beside the new boxes). Same glass for both, a little see-through and blurred behind; position, slide and shade are
+   their own rules' and stay. The phone's filters fold open in the page, not as a drawer, so only from 640 px. */
+.tabs-drawer { background: rgb(24 27 31 / 0.92); border-right-color: rgb(255 255 255 / 0.10); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+@media (min-width: 640px) {
+  .filter-fold-panel { background: rgb(24 27 31 / 0.92); border-left-color: rgb(255 255 255 / 0.10); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+}
+.cp-panel { background: rgb(24 27 31 / 0.94) !important; border-left: 1px solid rgb(255 255 255 / 0.10) !important; box-shadow: -24px 0 50px -20px #000 !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.cp-veil { background: rgb(10 12 14 / 0.55) !important; }
+.cp-top { -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent); mask-image: linear-gradient(180deg, #000 35%, transparent); }
+.cp-id { background: none !important; }
+.cp-av { border: 0 !important; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85), 0 10px 24px -10px #000; }
+.cp-x { background: rgb(30 34 39 / 0.8) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+.cp-cap { color: #9aa2ab !important; font: 700 10.5px var(--font-body) !important; letter-spacing: 0.14em !important; }
+.cp-in { background: rgb(127 217 164 / 0.14) !important; color: #7fd9a4 !important; border: 0 !important; }
+.cp-out { background: rgb(255 140 140 / 0.12) !important; color: #ff9b9b !important; border: 0 !important; }
+.cp-foot { background: transparent !important; border-top: 1px solid rgb(255 255 255 / 0.10) !important; }
+.cp-btn { background: #fff !important; color: #16181b !important; }
+.cp-stats { background: transparent !important; border: 0 !important; gap: 8px; padding: 2px 16px 10px; }
+.cp-stats div { border: 0 !important; border-radius: 10px; background: rgb(255 255 255 / 0.05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); }
+.cp-stats b { text-shadow: none !important; }
+.cp-stats span { color: #9aa2ab !important; }
+.cp-ev { background: transparent !important; border-left: 0 !important; padding: 13px 16px !important; border-top: 1px solid rgb(255 255 255 / 0.08) !important; }
+
+/* Circuit info (option C: season line, plain Organized by) */
+section.card.cx-box.cx-info .cx-stats { gap: 0 !important; padding: 14px 18px 2px !important; }
+section.card.cx-box.cx-info .cx-stats > .cx-tile { background: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 0 0 12px !important; border-left: 2px solid rgb(255 255 255 / 0.18) !important; }
+section.card.cx-box.cx-info .cx-stats > .cx-tile[data-circuit-leader] { border-left-color: #e9d58c !important; }
+section.card.cx-box.cx-info .cx-org { background: none !important; box-shadow: none !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 0 !important; }
+section.card.cx-box.cx-info .cx-tile:hover { transform: none !important; }
+section.card.cx-box.cx-info .cx-tile b { font-size: 28px !important; }
+section.card.cx-box.cx-info .cx-tile span { color: #9aa2ab !important; }
+section.card.cx-box.cx-info .cx-season { margin-top: 10px; padding: 16px 18px 4px !important; }
+section.card.cx-box.cx-info .cx-bar { display: none !important; }
+section.card.cx-box.cx-info .cx-ticks { position: relative; margin: 10px 4px 0 !important; padding: 0 !important; }
+section.card.cx-box.cx-info .cx-ticks::before { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 2px; margin-top: -1px; background: rgb(255 255 255 / 0.14); }
+section.card.cx-box.cx-info .cx-ticks u { position: relative; width: 12px !important; height: 12px !important; background: rgb(24 27 31) !important; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.3); }
+section.card.cx-box.cx-info .cx-ticks u.on { background: #fff !important; box-shadow: 0 0 10px rgb(255 255 255 / 0.35); }
+section.card.cx-box.cx-info .cx-ticks u.on + u:not(.on),
+section.card.cx-box.cx-info .cx-ticks u:first-child:not(.on) { background: #86efac !important; box-shadow: 0 0 0 4px rgb(134 239 172 / 0.18); animation: cx-ping 2s infinite; }
+/* No dot before the next event (owner, 2026-12-11), so no room kept for one either. */
+section.card.cx-box.cx-info .cx-next { background: none !important; box-shadow: none !important; border: 0 !important; margin-top: 8px !important; padding: 4px 0 !important; }
+section.card.cx-box.cx-info .cx-sub { color: #9aa2ab !important; font-size: 10.5px !important; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.10); }
+section.card.cx-box.cx-info .cx-rules ul { gap: 0 !important; counter-reset: rule; }
+section.card.cx-box.cx-info .cx-rules li { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 9px 0 !important; border-bottom: 1px solid rgb(255 255 255 / 0.07) !important; }
+section.card.cx-box.cx-info .cx-rules li svg { display: none; }
+section.card.cx-box.cx-info .cx-rules li::before { counter-increment: rule; content: counter(rule, decimal-leading-zero); position: static !important; width: auto !important; height: auto !important; background: none !important; border-radius: 0 !important; font: 700 11px var(--font-display); color: #9aa2ab; letter-spacing: .06em; }
+section.card.cx-box.cx-info .cx-rules p[data-circuit-ties] { margin-top: 12px !important; color: #aab2bb !important; }
+@media (max-width: 639.98px) {
+  section.card.cx-box.cx-info .cx-stats { grid-auto-flow: row !important; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px !important; }
+  /* "Players ranked" was cut on phones (and "Jugadores clasificados" at 360 px): the labels may take two lines. */
+  section.card.cx-box.cx-info .cx-tile span { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* Social feed aligned with the other pages */
+.feed-mosaic,
+.feed-vig { display: none !important; }
+.feed-page { overflow: visible !important; padding: 16px 16px 48px !important; }
+.feed-col { max-width: 880px !important; margin: 0 auto !important; gap: 16px !important; }
+.feed-hero { min-height: 132px !important; border: 0 !important; border-radius: 16px !important; background: #1b1e22 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; }
+.feed-hero-in { min-height: 132px !important; align-items: center !important; padding: 0 26px !important; }
+.feed-hero-art { left: 30% !important; -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 46%); mask-image: linear-gradient(90deg, transparent 4%, #000 46%); }
+.feed-hero-art img { filter: saturate(0.95) brightness(0.75) !important; }
+.feed-hero-shade { background: linear-gradient(90deg, #1b1e22 30%, rgb(27 30 34 / 0.2) 75%) !important; }
+.feed-hero h1 { font: 700 30px/1.05 var(--font-display) !important; }
+.feed-hero p { color: #fff !important; }
+[data-feed-scope].seg { position: absolute; right: 16px; bottom: 14px; margin: 0; padding: 2px; border: 0 !important; background: rgb(30 34 39 / 0.82) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+[data-feed-scope].seg a { color: #b9c0c8 !important; font: 600 12px var(--font-display) !important; padding: 5px 12px !important; }
+[data-feed-scope].seg .seg-on { background: #59626d !important; color: #fff !important; }
+.feed-composer { background: #3f454d !important; border: 1px solid #5f6771 !important; box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3) !important; border-radius: 6px !important; }
+.feed-composer[open] { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.feed-composer-sum { height: 36px !important; color: #fff !important; font-size: 13px !important; }
+.feed-composer-sum svg,
+.feed-composer-sum .text-muted { color: #aab2bb !important; }
+.feed-composer form { border-color: rgb(255 255 255 / 0.10) !important; }
+.feed-composer label { color: #fff !important; font-weight: 700 !important; }
+.feed-composer .field-input { background-color: #3f454d !important; border-color: #5f6771 !important; color: #fff !important; }
+select[data-feed-organizer],
+[data-feed-format] select { height: 36px !important; color: #fff !important; border-radius: 6px !important; }
+[data-feed-sort].seg { background: #3f454d !important; border: 1px solid #5f6771 !important; box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3) !important;; padding: 2px; border-radius: 8px; }
+[data-feed-sort].seg a { color: #b9c0c8 !important; }
+[data-feed-sort].seg .seg-on { background: #59626d !important; color: #fff !important; }
+[data-feed-toggles] .filter-chip { background: #3f454d !important; border: 1px solid #5f6771 !important; box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3) !important;; height: 32px; padding: 0 12px; border-radius: 6px; display: inline-flex; align-items: center; color: #fff !important; font-size: 12px; }
+[data-feed-toggles] .filter-chip[aria-pressed="true"] { background: #59626d !important; }
+.feed-list { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 0 20px !important; }
+.feed-list article { border-top: 1px solid rgb(255 255 255 / 0.08) !important; padding: 18px 4px !important; }
+.feed-list article:first-child { border-top: 0 !important; }
+.feed-list article:hover { background: transparent !important; }
+.feed-list article p > span.inline-flex.rounded { height: auto !important; padding: 0 0 0 4px !important; background: none !important; border: 0 !important; box-shadow: none !important; font-weight: 700 !important; }
+.feed-list article [data-post-body] { color: #fff !important; }
+.feed-list article .text-muted { color: #aab2bb !important; }
+[data-feed-policy],
+[data-feed-signin],
+[data-feed-circuit] { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #c9cfd6 !important; }
+[data-feed-policy] summary,
+[data-feed-policy] li { color: #fff !important; }
+@media (max-width: 639.98px) {
+  .feed-page { padding: 12px 12px 40px !important; }
+  .feed-hero,
+  .feed-hero-in { min-height: 88px !important; }
+  .feed-hero-in { padding: 12px 14px !important; align-items: flex-end !important; }
+  .feed-hero h1 { font-size: 22px !important; }
+  [data-feed-scope].seg { position: static; }
+}
+
+/* Player path (option D, round close button) */
+dialog[data-player-path-dialog] { background: rgb(24 27 31 / 0.94) !important; border: 0 !important; border-radius: 14px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 30px 60px -20px #000 !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+dialog[data-player-path-dialog]::backdrop { background: rgb(10 12 14 / 0.6) !important; }
+dialog[data-player-path-dialog] > div:first-child { border-color: rgb(255 255 255 / 0.10) !important; }
+dialog[data-player-path-dialog] .path-head { background: none !important; }
+dialog[data-player-path-dialog] .path-head img,
+dialog[data-player-path-dialog] .path-head > span { border: 0 !important; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85); }
+dialog[data-player-path-dialog] .path-head [data-path-profile] { color: #e3e6ea !important; }
+dialog[data-player-path-dialog] .path-sw { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; border-radius: 10px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10) !important; }
+dialog[data-player-path-dialog] .path-sw::before { background: #59626d !important; box-shadow: none !important; border-radius: 7px !important; }
+dialog[data-player-path-dialog] .path-sw label { color: #dde1e6 !important; font: 600 13px Sora, sans-serif !important; }
+dialog[data-player-path-dialog] [data-player-path]:has(.path-sw-in:nth-of-type(1):checked) .path-sw label[data-path-tab="games"],
+dialog[data-player-path-dialog] [data-player-path]:has(.path-sw-in:nth-of-type(2):checked) .path-sw label[data-path-tab="deck"] { color: #fff !important; }
+dialog[data-player-path-dialog] .path-deck a.btn-secondary[href*="moxfield.com"] { background: #fff !important; color: #111 !important; border: 0 !important; box-shadow: none !important; }
+dialog[data-player-path-dialog] .path-deck a.btn-secondary[href*="moxfield.com"]:hover { background: #e9ecef !important; }
+dialog[data-player-path-dialog] [data-path-lost-to] .text-muted,
+dialog[data-player-path-dialog] .path-step p.text-muted { color: #fff !important; }
+dialog[data-player-path-dialog] .path-step p a { color: #fff !important; }
+dialog[data-player-path-dialog] [data-path-result="win"] { color: #7fd9a4 !important; }
+dialog[data-player-path-dialog] [data-path-result="loss"],
+dialog[data-player-path-dialog] [data-path-result="eliminated"] { color: #ff9b9b !important; }
+dialog[data-player-path-dialog] [data-path-result="draw"] { color: #f1cf7a !important; }
+dialog[data-player-path-dialog] .path-close { width: 34px; height: 34px; padding: 0 !important; justify-content: center; border-radius: 999px !important; background: #fff !important; color: #111 !important; }
+dialog[data-player-path-dialog] .path-close span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+dialog[data-player-path-dialog] .path-close svg { font-size: 14px !important; width: 14px; height: 14px; }
+dialog[data-player-path-dialog] .path-head { flex-direction: column; text-align: center; padding-top: 22px !important; }
+dialog[data-player-path-dialog] .path-head img,
+dialog[data-player-path-dialog] .path-head > span { width: 64px !important; height: 64px !important; }
+dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
+dialog[data-player-path-dialog] .path-stats { background: none !important; border-block: 1px solid rgb(255 255 255 / 0.10) !important; }
+dialog[data-player-path-dialog] .path-stats > div + div { border-left: 1px solid rgb(255 255 255 / 0.10) !important; }
+dialog[data-player-path-dialog] .path-stats dt { color: #d5dae0 !important; }
+dialog[data-player-path-dialog] [data-path-games] ol { padding-left: 0 !important; gap: 0 !important; background: rgb(30 34 39 / 0.82); border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); overflow: clip; }
+dialog[data-player-path-dialog] [data-path-games] ol::before,
+dialog[data-player-path-dialog] [data-path-dot] { display: none !important; }
+dialog[data-player-path-dialog] .path-step { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; }
+dialog[data-player-path-dialog] .path-step { padding: 12px 16px !important; min-height: 54px; }
+dialog[data-player-path-dialog] .path-step + .path-step { border-top: 1px solid rgb(255 255 255 / 0.08) !important; }
+
+/* Tournament Metagame tab (option B: thin lines) */
+.mg-jump { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.mg-jump a { color: #dde1e6 !important; }
+.mg-jump a.on,
+.mg-jump a:hover { background: #59626d !important; color: #fff !important; }
+.mg-hero { border-radius: 16px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; }
+.mg-card { border-radius: 14px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10) !important; }
+.mg-lbl,
+.mg-sec,
+.mg-note { color: #dde1e6 !important; }
+.mg-mini span span,
+.mg-stats span { color: #aab2bb !important; }
+.mg-mini b,
+.mg-stats b,
+.mg-cmc h4 { color: #fff !important; }
+.mg-bar { background: rgb(255 255 255 / 0.10) !important; }
+.mg-bar i { background: #fff !important; }
+.mg-grid { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); gap: 0 !important; padding: 4px 14px; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; column-gap: 28px !important; }
+.mg-mini { background: none !important; border: 0 !important; border-radius: 0 !important; border-bottom: 1px solid rgb(255 255 255 / 0.08) !important; padding: 10px 0 !important; }
+.mg-cmc { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); display: grid !important; grid-template-columns: 132px minmax(0, 1fr); overflow: clip; }
+.mg-cmc-top { height: auto !important; min-height: 100%; }
+.mg-cmc-top .mg-art { height: 100% !important; }
+.mg-cm { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+@media (max-width: 640px) {
+  .mg-grid,
+  .mg-cm { grid-template-columns: minmax(0, 1fr) !important; }
+  .mg-cmc { grid-template-columns: 96px minmax(0, 1fr); }
+}

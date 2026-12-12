@@ -7,7 +7,7 @@
 <% content_for :page_width, "max-w-6xl" if @tab %>
 <% content_for :event_header do %>
   <%= render "shared/event_header", event: league,
-                                    eyebrow: (league.play? ? t("lists.league.ongoing") : event_state_label(league, nil)),
+                                    eyebrow: play_eyebrow(league, nil, playing.size),
                                     line: play_info_line(league, playing.size) %>
   <%# On a computer the league's tabs are the tournaments' row of tabs under the header, the player's own line at its
       right end (owner, 2026-12-07); phones keep the menu button below. %>

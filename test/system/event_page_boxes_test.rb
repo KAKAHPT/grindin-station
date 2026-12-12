@@ -5,10 +5,12 @@ require "application_system_test_case"
 # Public event page (owner, 2026-12-05): the About box and its text a step lighter, like the league page's boxes, under
 # a dark title band; "Waiting for pairings", the standings' rows and the pairings' pods lighter too (the pods with a
 # thin light edge); on a short page the footer sits at the bottom of the screen.
+# New look (owner's pick B, 2026-12-12): the About and waiting boxes are lined glass boxes (rgb(28 32 37 / 0.8), a 1 px
+# white 0.10 edge) and the About's text is white.
 class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   include SeenColour
 
-  test "the About box and the text in it are lighter" do
+  test "the About box is a lined glass box and the text in it is white" do
     tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
     tournament.update!(description: "A stop of the European cEDH League.")
     visit play_event_path(tournament.slug)
@@ -17,23 +19,23 @@ class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     box, text = page.evaluate_script(<<~JS)
       (() => {
         const sum = (c) => c.match(/\\d+/g).slice(0, 3).map(Number).reduce((a, b) => a + b);
-        return [sum(getComputedStyle(document.querySelector("[data-about]")).backgroundColor),
+        const about = getComputedStyle(document.querySelector("[data-about]"));
+        return [about.backgroundColor + " " + about.borderTopWidth + " " + about.borderTopColor,
                 sum(getComputedStyle(document.querySelector("[data-about] .markdown")).color)];
       })()
     JS
-    assert_operator box, :>=, 220, "the About box is lighter"
+    assert_equal "rgba(28, 32, 37, 0.8) 1px rgba(255, 255, 255, 0.1)", box, "the About box is a lined glass box"
     assert_operator seen("[data-about] > .card-title"), :<=, 150, "its title band stays dark"
-    assert_operator text, :>=, 600, "the text below is lighter"
+    assert_equal 765, text, "the text below is white"
   end
 
-  test "waiting for pairings is lighter and the footer sits at the bottom of a short page" do
+  test "waiting for pairings is a lined glass box and the footer sits at the bottom of a short page" do
     tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                          state: :registration_open)
     visit play_pairings_path(tournament.slug)
     assert_text I18n.t("play.tables.waiting")
-    box = page.evaluate_script("getComputedStyle(document.querySelector('[data-waiting-pairings]')).backgroundColor" \
-                               ".match(/\\d+/g).slice(0, 3).map(Number).reduce((a, b) => a + b)")
-    assert_operator box, :>=, 220, "the waiting box is lighter"
+    box = page.evaluate_script("getComputedStyle(document.querySelector('[data-waiting-pairings]')).backgroundColor")
+    assert_equal "rgba(28, 32, 37, 0.8)", box, "the waiting box is a lined glass box"
     assert_footer_at_the_bottom
 
     visit play_standings_path(tournament.slug)

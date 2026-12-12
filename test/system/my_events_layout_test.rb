@@ -110,14 +110,15 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     end
   end
 
-  test "Add decklist is white, View event matches the tickets, Drop is dark red, the agenda days are lighter" do
+  test "Add decklist is white, View event matches the tickets, Drop is dark red, the agenda days are glass" do
     page.driver.browser.manage.window.resize_to(1440, 900)
     sign_in_as(@user)
     style = ->(el, prop) { el.evaluate_script("getComputedStyle(this).#{prop}") }
     visit my_events_path
     assert_equal "rgb(255, 255, 255)", style.call(find("[data-my-add-decklist]"), "backgroundColor")
     list_view = find("[data-my-rows=upcoming] .me-acts .btn-secondary", match: :first)
-    assert_equal "rgb(72, 78, 86)",
+    # New look (owner's pick A for lists, 2026-12-12): the agenda's day boxes take the lists' glass grey.
+    assert_equal "rgb(30, 34, 39)",
                  style.call(find("[data-my-staffed] .me-ag:not(.me-ag-today) .me-ag-d", match: :first),
                             "backgroundColor")
     list_bg = style.call(list_view, "backgroundColor")
@@ -130,7 +131,8 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_equal "rgb(74, 35, 40)", style.call(find(".lp-evr-stub [data-my-drop]", match: :first), "backgroundColor")
     assert_equal "rgb(134, 239, 172)", style.call(find("[data-my-panel] [data-my-registered]", match: :first), "color")
     field = find("[data-my-decklist-form] .field-input", match: :first)
-    assert_equal ["rgb(255, 255, 255)", "rgb(22, 24, 27)"],
+    # New look (owner's pick C for decklists, 2026-12-12): the ticket's deck field is dark with white letters.
+    assert_equal ["rgba(255, 255, 255, 0.06)", "rgb(255, 255, 255)"],
                  [style.call(field, "backgroundColor"), style.call(field, "color")]
   end
 
@@ -199,7 +201,7 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert look["nameOverEdge"], "the name sits over the banner's edge"
     assert_equal 0, look["footLast"], "the buttons are the card's foot"
     assert_equal 0, look["footWide"]
-    assert_equal "rgb(74, 80, 88)", look["footBack"]
+    assert_equal "rgb(65, 71, 79)", look["footBack"], "the tickets' foot grey (new look, STUB A, 2026-12-12)"
   end
 
   def build_running
