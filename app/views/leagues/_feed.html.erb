@@ -13,7 +13,7 @@
           <span class="min-w-0 flex-1">
             <% if winner %>
               <span class="text-ink"><%= t("leagues.feed.win_html", name: tag.strong(league_player(winner)), game: pod.round.display_name) %></span>
-              <span class="block text-[12.5px] text-muted"><%= t("leagues.feed.against", names: (players - [winner]).map(&:name).to_sentence) %></span>
+              <span class="block text-[12.5px] text-ink"><%= t("leagues.feed.against", names: (players - [winner]).map(&:name).to_sentence) %></span>
             <% else %>
               <span class="text-ink"><%= t("leagues.feed.draw", game: pod.round.display_name) %></span>
               <span class="block text-[12.5px] text-muted"><%= players.map(&:name).to_sentence %></span>

@@ -45,7 +45,7 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     sign_in_as(@me.player.user)
     visit play_event_path(@tournament.slug)
 
-    assert_selector "[data-tabs-drawer-open]", visible: :visible, text: "Event"
+    assert_selector "[data-tabs-drawer-here]", visible: :visible, text: "Event"
     assert_no_selector "nav[data-play-nav]", visible: :visible
     find("[data-tabs-drawer-open]").click
     # Owner, 2026-12-09: the page shows through less (0.48 before), as in the league and Organizer mode menus.
@@ -58,7 +58,7 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
       click_link "Standings"
     end
     assert_current_path play_standings_path(@tournament.slug)
-    assert_selector "[data-tabs-drawer-open]", text: "Standings"
+    assert_selector "[data-tabs-drawer-here]", text: "Standings"
     left = page.evaluate_script("document.querySelector('[data-standings-card]').getBoundingClientRect().left")
     assert_operator left, :>=, 8
     # The table scrolls sideways inside its card but cannot be dragged past its edges (no rubber band, owner

@@ -18,7 +18,7 @@ class AdminLookTest < ApplicationSystemTestCase
     use_phone_viewport
     visit admin_root_path
     assert_no_selector "nav.tabs a", visible: :visible
-    assert_selector "[data-tabs-drawer-open]", text: I18n.t("admin.nav.overview")
+    assert_selector "[data-tabs-drawer-here]", text: I18n.t("admin.nav.overview")
 
     find("[data-tabs-drawer-open]").click
     within(".tabs-drawer") do
@@ -26,7 +26,7 @@ class AdminLookTest < ApplicationSystemTestCase
       assert_equal all("nav a").count, all("nav a svg.tab-icon").count, "every line has an icon"
       click_link I18n.t("admin.nav.accounts")
     end
-    assert_selector "[data-tabs-drawer-open]", text: I18n.t("admin.nav.accounts")
+    assert_selector "[data-tabs-drawer-here]", text: I18n.t("admin.nav.accounts")
     assert_selector "[data-admin-accounts]"
   end
 

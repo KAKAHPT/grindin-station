@@ -4,12 +4,12 @@
 <div class="col-span-full grid gap-4" data-league-tables>
   <% if @my_table || @my_cut_pod %>
     <div class="card flex flex-wrap items-center justify-between gap-3 px-4 py-4" data-go-to-mine>
-      <p class="text-[13px] text-muted"><%= t("leagues.tables.at_a_table") %></p>
+      <p class="text-[13px] text-ink"><%= t("leagues.tables.at_a_table") %></p>
       <%= link_to t("leagues.tabs.mine"), league_path(league, tab: "mine", locale: params[:locale]), class: button_classes(:primary) %>
     </div>
   <% elsif league.tables_open? && @participant&.enrolled? %>
     <div class="card flex flex-wrap items-center justify-between gap-3 px-4 py-4" data-open-table>
-      <p class="text-[13px] text-muted"><%= t("leagues.tables.open_lead") %></p>
+      <p class="text-[13px] text-ink"><%= t("leagues.tables.open_lead") %></p>
       <%= button_to t("leagues.tables.open"), league_tables_path(league, locale: params[:locale]), class: button_classes(:primary) %>
     </div>
   <% else %>
@@ -42,7 +42,7 @@
         <%= render partial: "leagues/table_card", collection: @waiting, as: :table, locals: { league: league, viewer: @participant, joinable: joinable } %>
       </div>
     <% else %>
-      <p data-none-waiting class="card px-4 py-6 text-center text-[12.5px] text-muted"><%= t("leagues.tables.none_waiting") %></p>
+      <p data-none-waiting class="card px-4 py-6 text-center text-[12.5px] text-ink"><%= t("leagues.tables.none_waiting") %></p>
     <% end %>
   </section>
   <% end %>

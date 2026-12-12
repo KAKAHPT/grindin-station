@@ -8179,14 +8179,14 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 /* League Tables on a computer (owner, 2026-12-07): "Sign in to register.", the Waiting for players title and its
    "No table is waiting" note in white bold. */
 @media (min-width: 640px) {
-  .league-page [data-league-registration] [data-registration="sign_in"] p.text-muted,
+  .league-page [data-league-registration] [data-registration="sign_in"] p,
   .league-page [data-waiting-title].text-muted,
   .league-page[data-tab-page="tables"] h2.text-muted {
     color: #fff;
     font-weight: 700;
   }
 
-  .league-page [data-none-waiting].text-muted {
+  .league-page [data-none-waiting] {
     color: #fff;
   }
 
@@ -8221,7 +8221,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
     padding-inline: 0;
   }
 
-  .league-page :is([data-go-to-mine], [data-open-table]) p.text-muted {
+  .league-page :is([data-go-to-mine], [data-open-table]) p {
     color: #fff;
     font-weight: 700;
   }
@@ -8241,7 +8241,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
     box-shadow: inset 3px 0 0 rgb(110 220 150 / 0.75);
   }
 
-  .league-page .game-card [data-free-seat] .text-muted {
+  .league-page .game-card [data-free-seat] span.italic {
     color: #7ee2a0;
     font-weight: 600;
   }
@@ -10999,6 +10999,22 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 @media (max-width: 767.98px) {
   .cx-views { position: static; justify-self: start; }
 }
+
+/* Tabs menu on phones (owner, 2026-12-11): the button always reads Menu and the open page's name stands beside it,
+   large and white, cut with an ellipsis before it can push what sits on the right. */
+@media (max-width: 639.98px) {
+  .tabs-drawer-btn { flex: none; }
+  .lg-tabs .tabs-drawer-here { position: relative; }
+  .tabs-drawer-here { min-width: 0; margin-inline-start: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: #fff; font-family: var(--font-display, inherit); font-size: 18px; font-weight: 700; line-height: 1.15; }
+}
+
+/* About boxes (owner on a phone, 2026-12-11): the labels (When, Where, Price, Players…) and the section titles (More
+   information, Prizes, Rules…) white and bold, on the league's About and the tournament's About alike. */
+:is(.card.card-soft, .card)[data-about] :is(dt, h3),
+.card.card-soft[data-about] :is(dt, h3).text-muted {
+  color: #fff;
+  font-weight: 700;
 
 /* League standings on a phone (owner, 2026-12-11): the score in the tournament standings' figures (the mono "1 000"
    took a wide column) and a tighter "+" column, so more of each name shows. */

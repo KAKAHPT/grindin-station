@@ -14,14 +14,14 @@ class OrganizerTabsDrawerTest < ApplicationSystemTestCase
     use_phone_viewport
     visit organizer_tournament_path(@tournament)
     assert_no_selector "nav.tabs a", text: I18n.t("organizer.shell.tabs.roster")
-    assert_selector "[data-tabs-drawer-open]", text: I18n.t("organizer.shell.tabs.overview")
+    assert_selector "[data-tabs-drawer-here]", text: I18n.t("organizer.shell.tabs.overview")
 
     find("[data-tabs-drawer-open]").click
     within(".tabs-drawer") do
       assert_selector "a[aria-current=page]", text: I18n.t("organizer.shell.tabs.overview")
       click_link I18n.t("organizer.shell.tabs.roster")
     end
-    assert_selector "[data-tabs-drawer-open]", text: I18n.t("organizer.shell.tabs.roster")
+    assert_selector "[data-tabs-drawer-here]", text: I18n.t("organizer.shell.tabs.roster")
     assert_no_selector ".tabs-drawer[data-open=true]"
   end
 
