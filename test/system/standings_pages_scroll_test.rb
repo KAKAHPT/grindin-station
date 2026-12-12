@@ -2,32 +2,30 @@
 
 require "application_system_test_case"
 
-# Changing page in the standings (owner, 2026-12-06). It was a plain visit, so the page jumped. On a phone the next
-# page now opens at the start of the standings; on a computer the page stays where it was.
+# Changing page in the standings (owner, 2026-12-06). It was a plain visit, so the page jumped. The page now stays
+# where it was, on a phone too (owner on a phone, 2026-12-12: going page by page, he had to scroll back down to the
+# pager every time; it used to move to the start of the standings).
 class StandingsPagesScrollTest < ApplicationSystemTestCase
   setup do
     @tournament = TournamentBuilder.build(players: 44, organizer: event_organizers(:standard_organizer),
                                           state: :registration_open)
   end
 
-  test "on a phone the next page opens at the start of the standings" do
+  test "on a phone the page stays where it was, by the pager" do
     use_phone_viewport(width: 390, height: 600)
     visit play_standings_path(@tournament.slug)
-    turn_page
+    before = turn_page
+    sleep 0.5 # what used to move the page ran just after the new page was drawn
 
-    assert_operator page.evaluate_script("window.scrollY"), :>, 0
-    top, bar = page.evaluate_script(<<~JS)
-      [document.querySelector("[data-standings-search]").getBoundingClientRect().top,
-       document.querySelector(".topbar").getBoundingClientRect().bottom]
-    JS
-    assert_in_delta bar + 10, top, 6, "the standings start right under the top bar"
+    assert_in_delta before, page.evaluate_script("window.scrollY"), 10
   end
 
   test "on a computer the page stays where it was" do
     visit play_standings_path(@tournament.slug)
     before = turn_page
 
-    assert_equal before, page.evaluate_script("window.scrollY")
+    # A few pixels either way: the next page's names are not the same lengths.
+    assert_in_delta before, page.evaluate_script("window.scrollY"), 10
   end
 
   private
