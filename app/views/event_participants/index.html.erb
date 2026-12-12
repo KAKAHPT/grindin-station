@@ -96,6 +96,8 @@
   <% width = ->(narrow) { "#{narrow} @lg:w-auto" if fixed } %>
   <%# Rank hugs its content at every width, so the name sits close to it (owner, 2026-12-05). %>
   <% hug = ->(narrow) { fixed ? "#{narrow} @lg:w-px" : "w-px" } %>
+  <%# Pts and Win % keep only the room their contents need on a phone, so the name gets the rest (owner, 2026-12-11). %>
+  <% num_pad = fixed ? "px-1 @lg:px-3" : pad %>
   <div class="<%= "@container" unless @standings_in_modal %> overflow-x-auto">
   <table class="w-full text-[14px] text-left rtl:text-right text-ink <%= "table-fixed @lg:table-auto" if fixed %>">
     <thead class="sticky top-0 z-10 text-[11.5px] tracking-[0.06em] text-muted uppercase bg-surface-raised/95 backdrop-blur border-b border-line-strong">
@@ -114,7 +116,7 @@
           <% end %>
         </th>
         <th scope="col" class="<%= pad %> ps-1 @lg:ps-1 py-2 whitespace-nowrap" aria-sort="<%= aria.("player") %>"><%= head.("player", t("standings.columns.player")) %></th>
-        <th scope="col" class="<%= width.("w-11") %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-points" aria-sort="<%= aria.("points") %>">
+        <th scope="col" class="<%= width.("w-9") %> <%= num_pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-points" aria-sort="<%= aria.("points") %>">
           <%= head.("points", t("standings.columns.points")) %>
         </th>
         <% if one_v_one %>
@@ -125,7 +127,7 @@
           <% end %>
           <th scope="col" class="<%= pad %> py-2 whitespace-nowrap text-right" aria-sort="<%= aria.("win") %>"><%= head.("win", t("standings.columns.win_rate")) %></th>
         <% else %>
-          <th scope="col" class="<%= width.("w-16") %> <%= pad %> py-2 whitespace-nowrap text-right" aria-sort="<%= aria.("win") %>"><%= head.("win", t("standings.columns.win_rate")) %></th>
+          <th scope="col" class="<%= width.("w-12") %> <%= num_pad %> py-2 whitespace-nowrap text-right" aria-sort="<%= aria.("win") %>"><%= head.("win", t("standings.columns.win_rate")) %></th>
           <th scope="col" class="<%= wide_only if fixed %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-owr" aria-sort="<%= aria.("owr") %>">
             <%= head.("owr", t("standings.columns.owr")) %>
           </th>
@@ -141,7 +143,7 @@
           <% end %>
         <% end %>
         <% if fixed %>
-          <th scope="col" class="w-9 @lg:hidden px-1 py-2"><span class="sr-only"><%= t("profiles.details") %></span></th>
+          <th scope="col" class="w-[30px] @lg:hidden px-1 py-2"><span class="sr-only"><%= t("profiles.details") %></span></th>
         <% end %>
         <%# W-L-D only in 1v1; a multiplayer table leaves it out (owner, 2026-12-05). %>
         <% if one_v_one %>
@@ -251,7 +253,7 @@
     </thead>
     <tbody id="<%= dom_id(@tournament, :event_participants) %>" class="divide-y divide-line/60" <% if fixed %>data-controller="row-expander"<% end %>>
       <!-- TODO updated by turbo stream -->
-      <%= render partial: "event_participants/event_participant", collection: rows, locals: { decimals: rates_need_decimals?(rows.flat_map { |row| [row.win_rate, *row.standing_columns.values_at(:owr, :omw, :gw, :ogw)] }), wide_only: wide_only, pad: pad, final: ranked && @tournament.finished?, path_dialog: ranked && path_dialog, me_id: me_id, show_beaten: show_beaten, show_unique: show_unique, details: fixed, avatars: avatars, rank_offset: rank_offset, places: places, decklists: decklists } %>
+      <%= render partial: "event_participants/event_participant", collection: rows, locals: { decimals: rates_need_decimals?(rows.flat_map { |row| [row.win_rate, *row.standing_columns.values_at(:owr, :omw, :gw, :ogw)] }), wide_only: wide_only, pad: pad, num_pad: num_pad, final: ranked && @tournament.finished?, path_dialog: ranked && path_dialog, me_id: me_id, show_beaten: show_beaten, show_unique: show_unique, details: fixed, avatars: avatars, rank_offset: rank_offset, places: places, decklists: decklists } %>
     </tbody>
   </table>
   </div>

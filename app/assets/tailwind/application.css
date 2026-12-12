@@ -10999,3 +10999,53 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 @media (max-width: 767.98px) {
   .cx-views { position: static; justify-self: start; }
 }
+
+/* League standings on a phone (owner, 2026-12-11): the score in the tournament standings' figures (the mono "1 000"
+   took a wide column) and a tighter "+" column, so more of each name shows. */
+@media (width < 40rem) {
+  .ctable.league-standings td[data-league-score] {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ctable.league-standings tr > :last-child {
+    padding-left: 2px;
+    padding-right: 6px;
+  }
+
+  .ctable.league-standings :is(td[data-league-score], td[data-league-win-rate]),
+  .ctable.league-standings thead th:is(:nth-child(3), :nth-child(4)) {
+    padding-left: 3px;
+    padding-right: 5px;
+  }
+}
+
+/* League standings in the tournament standings' letters (owner on a phone, 2026-12-11: he prefers the tournament's):
+   14 px cells, the place in Manrope semibold white, the name semibold, the score in Sora semibold, the rates regular. */
+.ctable.league-standings td,
+.ctable.league-standings td:first-child {
+  font-size: 14px;
+}
+
+.ctable.league-standings td:first-child {
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.ctable.league-standings td a[data-player-path] {
+  font-weight: 600;
+}
+
+.ctable.league-standings td[data-league-score] {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Its headers as the tournament's on a phone too (only the short ones show there). */
+.ctable.league-standings thead th {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+}
