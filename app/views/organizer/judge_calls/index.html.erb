@@ -1,3 +1,9 @@
+<%# The modal frame stays when the page refreshes itself (a call, a note by another judge): a sheet or a deck check
+    open in it is not closed while someone writes in it (2026-12-12). %>
+<% content_for :permanent_modal, "1" %>
+<%# Each call, note or deck check refreshes the page for every judge: in place, keeping the scroll, the search and an
+    open ⋯ menu (2026-12-12; it was drawn again from the top). %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= render "organizer/tournaments/shell", tournament: @tournament %>
 <%= turbo_stream_from LiveBroadcasts.judge_center_stream(@tournament.id) %>
 <%= render "organizer/judge_calls/center", event: @tournament, desk: @desk, infractions: @infractions, bell_off: @bell_off %>

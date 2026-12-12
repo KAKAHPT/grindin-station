@@ -1,0 +1,7 @@
+<%# One note in a sheet: about whom (a table's sheet), what was written, then where, by whom and when. Locals: note,
+    who (optional: the player's name). %>
+<li class="px-3 py-2.5 text-[12.5px]" data-judge-note>
+  <% if local_assigns[:who] %><p class="text-[11.5px] font-semibold text-ink/80"><%= who %></p><% end %>
+  <p class="whitespace-pre-line text-ink"><%= note.body %></p>
+  <p class="mt-1 text-[11.5px] text-ink/75"><%= judge_note_where(note) %> · <%= l(note.created_at, format: "%-d %b, %H:%M") %></p>
+</li>

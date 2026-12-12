@@ -1,0 +1,13 @@
+<%# A table's ⋯ menu in the Judge Center (2026-12-12): a note about the table, and Remove 5 minutes while it has extra
+    time. Locals: pod, event, round. %>
+<details class="seat-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-table-menu>
+  <summary class="seat-more" aria-label="<%= t("organizer.judge_tools.menu.table_label", table: judge_table_name(pod)) %>"><%= render "organizer/judge_calls/dots" %></summary>
+  <div class="seat-menu-panel" role="menu" data-action="click->seat-menu#picked">
+    <p class="seat-menu-head"><%= judge_table_name(pod) %></p>
+    <%= link_to t("organizer.judge_tools.menu.table_note"), table_sheet_path_for(event, pod), role: "menuitem", data: { turbo_frame: "modal", table_menu_note: true } %>
+    <% if pod.extra_time.positive? %>
+      <%= button_to t("organizer.judge_calls.remove_time"), [:extra_time, :organizer, event, round, pod], method: :patch,
+                    params: { back: "judge", minutes: -5 }, form: { role: "none" }, role: "menuitem", data: { judge_remove_time: true } %>
+    <% end %>
+  </div>
+</details>

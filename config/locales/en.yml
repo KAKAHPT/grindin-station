@@ -822,6 +822,94 @@ en:
         about: "About the championship"
         how_to_qualify: "How to qualify"
   organizer:
+    judge_tools:
+      marks:
+        notes:
+          one: "1 note"
+          other: "%{count} notes"
+        check_ok: "Latest deck check: all good"
+        check_problem: "Latest deck check: problem found"
+      menu:
+        label: "Actions for %{name}"
+        table_label: "Actions for %{table}"
+        sheet: "Player sheet"
+        penalty: "Give penalty"
+        decklist: "View decklist"
+        deck_check: "Deck check"
+        note: "Write a note"
+        table_note: "Table note"
+      latest:
+        title: "Latest notes"
+        none: "No notes yet. Notes and deck checks show here; only the staff see them."
+      round: "Round %{number}"
+      removed_user: "Removed account"
+      saving: "Saving…"
+      tabs:
+        notes: "Notes"
+        checks: "Deck checks"
+        penalties: "Penalties"
+      notes:
+        label: "New note"
+        table_label: "Note about the table"
+        placeholder: "What happened…"
+        private: "Only the organizers and judges of this event see it."
+        save: "Save note"
+        none: "No notes about this player yet."
+        none_table: "No notes at this table yet."
+        invalid: "Write the note (up to %{max} characters)."
+      checks:
+        ok: "All good"
+        problem: "Problem found"
+        took: "took %{minutes} min"
+        none: "No deck check yet."
+      penalties:
+        none: "No penalties in this event."
+      check:
+        title: "Deck check · %{name}"
+        clock: "Checking for"
+        search: "Find a card…"
+        no_card: "No card with that name in the list."
+        link_only: "No copy of the list was registered, only its link:"
+        open_link: "Open the decklist"
+        no_list: "This player registered no decklist."
+        result: "Result"
+        problem: "Problem found"
+        what: "What was wrong"
+        what_placeholder: "E.g. 99 cards, one Island missing."
+        optional: "Optional when all is good."
+        required: "Required: say what was wrong. The penalty form opens next."
+        save: "Save"
+        save_penalty: "Save and give a penalty"
+        invalid: "Say what was wrong before saving a problem."
+    staff_messages:
+      button: "Message the team"
+      title: "Message to the team"
+      lead:
+        one: "1 person of the staff gets it on the bell."
+        other: "%{count} people of the staff get it on the bell."
+      some_lead:
+        one: "Only this person gets it."
+        other: "Only these %{count} people get it."
+      search_placeholder: "Only some? Pick them below or type a name…"
+      none_found: "Nobody of the staff with that name."
+      write_placeholder: "Write here what the team should read…"
+      send: "Send to the team"
+      send_some:
+        one: "Send to 1 person"
+        other: "Send to %{count} people"
+      presets:
+        help:
+          label: "Need help"
+          text: "I need help at table "
+        second:
+          label: "Second opinion"
+          text: "I need a second opinion at table "
+        deck_check:
+          label: "Deck check"
+          text: "I am doing a deck check at table "
+        pause:
+          label: "Break"
+          text: "I am taking a 10-minute break."
     messages:
       button: "Message players"
       title: "Message to the players"
@@ -1867,6 +1955,9 @@ en:
       event_message_sent:
         one: "Message sent to 1 player."
         other: "Message sent to %{count} players."
+      staff_message_sent:
+        one: "Message sent to 1 person of the staff."
+        other: "Message sent to %{count} people of the staff."
       update_successful: "Update successful!"
       checked_in_all: "%{count} players checked in."
       players_added: "%{count} players added."
@@ -2200,6 +2291,7 @@ en:
       judge_revoked: "Your Judge badge was removed."
       judge_staff_revoked: "%{name} is no longer a verified judge; they are still on the staff of %{event}."
       event_message: "%{event}: %{message}"
+      staff_message: "%{event} · %{name} to the team: %{message}"
       saved_few_seats: "Only a few places left in %{event}."
       saved_date_announced: "%{event} has a date now."
       decklist_public: "When %{event} ends, your decklist will be public. You can turn this off in your account.%{confirm}"
@@ -2981,7 +3073,7 @@ en:
       oauth_title_google: "Sign in with Google"
       oauth: "Only if you use these buttons: the provider's account id and the e-mail and name it gives us. We never see your password there. Same purpose and legal basis as your account."
       events_title: "Events you play"
-      events: "Registrations, check-in, the decklist link and the commander if you add them, pairings, seats, results, drops, penalties recorded by the event staff and judge calls; rankings and ratings are calculated from the results. An organiser can also enter a player without an account, by name only. Your name and results appear on the event's public pages (pairings, standings) and in the rankings; your profile page follows the visibility you choose. The organiser and staff of an event you join see your registration and can export the player list with your name and e-mail (or the reporting e-mail you set) to file the event in other tournament systems. The event's staff can send a short message to the players of the event; it is kept with the event and shown in your notifications. Legal basis: the contract (taking part in the event) and our legitimate interest in publishing the results of public competitions (art. 6(1)(f)). The events you save (the bookmark on an event) are kept in your account, only you see them, and the site tells you under the bell when few places are left or the date is announced; deleting the account deletes them."
+      events: "Registrations, check-in, the decklist link and the commander if you add them, pairings, seats, results, drops, penalties recorded by the event staff and judge calls; rankings and ratings are calculated from the results. An organiser can also enter a player without an account, by name only. Your name and results appear on the event's public pages (pairings, standings) and in the rankings; your profile page follows the visibility you choose. The organiser and staff of an event you join see your registration and can export the player list with your name and e-mail (or the reporting e-mail you set) to file the event in other tournament systems. The event's staff can send a short message to the players of the event; it is kept with the event and shown in your notifications. Legal basis: the contract (taking part in the event) and our legitimate interest in publishing the results of public competitions (art. 6(1)(f)). The events you save (the bookmark on an event) are kept in your account, only you see them, and the site tells you under the bell when few places are left or the date is announced; deleting the account deletes them. The organisers and judges of an event can write notes about a player or a table and record deck checks; only that event's organisers and judges see them, and they are deleted with the event."
       decks_title: "Decks from Moxfield"
       decks: "When you add a public Moxfield deck to My decks, our server reads it from Moxfield (name, commanders, colours, card list) and keeps it in your account until you remove it. When you register for an event with a deck, a copy of it, frozen at that moment, is kept with your registration. During the event only its staff see that copy; when the event ends it is shown in the final standings and on your profile, unless you set your decklists to private in your account. Legal basis: the contract (taking part in the event) and your choice in the account."
       cedhpt_title: "cedhpt.com profile"

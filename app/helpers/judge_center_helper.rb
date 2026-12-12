@@ -9,9 +9,41 @@ module JudgeCenterHelper
     organizer_tournament_judge_calls_path(event, **)
   end
 
+  # The Judge Center tools' pages (2026-12-12), for a tournament or a league.
+  def judge_sheet_path_for(event, participant, **) = judge_tool_path(:judge_sheet, event, participant, **)
+  def table_sheet_path_for(event, pod, **) = judge_tool_path(:table_sheet, event, pod, **)
+
+  def new_deck_check_path_for(event, **)
+    public_send(:"new_organizer_#{judge_scope(event)}_deck_check_path", event, **)
+  end
+
   def judge_table_name(pod)
     return pod.round.display_name if pod.round.is_a?(LeagueGameRound)
 
     t("organizer.judge_calls.table", number: pod.number)
   end
+
+  # Who a note or a deck check is about: the player, else the table (the numbers kept, the table may be gone).
+  def judge_note_subject(item)
+    return item.event_participant.player.name if item.event_participant
+
+    item.pod ? judge_table_name(item.pod) : t("organizer.judge_calls.table", number: item.table_number)
+  end
+
+  # Where and by whom: "Round 2 · Table 4 · Ana" (a league game: "Game 12 · Ana"), parts left out when unknown.
+  def judge_note_where(item)
+    [*judge_note_place(item), item.user&.display_name || t("organizer.judge_tools.removed_user")].join(" · ")
+  end
+
+  def judge_note_place(item)
+    return [judge_table_name(item.pod)] if item.pod&.round.is_a?(LeagueGameRound)
+
+    [(t("organizer.judge_tools.round", number: item.round_number) if item.round_number),
+     (t("organizer.judge_calls.table", number: item.table_number) if item.table_number)].compact
+  end
+
+  private
+
+  def judge_tool_path(name, event, *, **) = public_send(:"organizer_#{judge_scope(event)}_#{name}_path", event, *, **)
+  def judge_scope(event) = event.is_a?(League) ? "league" : "tournament"
 end

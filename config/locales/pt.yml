@@ -822,6 +822,94 @@ pt:
         about: "Sobre o campeonato"
         how_to_qualify: "Como se qualificar"
   organizer:
+    judge_tools:
+      marks:
+        notes:
+          one: "1 nota"
+          other: "%{count} notas"
+        check_ok: "Último deck check: tudo certo"
+        check_problem: "Último deck check: problema encontrado"
+      menu:
+        label: "Ações para %{name}"
+        table_label: "Ações para a %{table}"
+        sheet: "Ficha do jogador"
+        penalty: "Dar penalização"
+        decklist: "Ver decklist"
+        deck_check: "Fazer deck check"
+        note: "Escrever nota"
+        table_note: "Nota da mesa"
+      latest:
+        title: "Últimas notas"
+        none: "Ainda não há notas. As notas e os deck checks aparecem aqui; só a equipa os vê."
+      round: "Ronda %{number}"
+      removed_user: "Conta removida"
+      saving: "A guardar…"
+      tabs:
+        notes: "Notas"
+        checks: "Deck checks"
+        penalties: "Penalizações"
+      notes:
+        label: "Nova nota"
+        table_label: "Nota sobre a mesa"
+        placeholder: "O que aconteceu…"
+        private: "Só os organizadores e juízes deste evento a veem."
+        save: "Guardar nota"
+        none: "Ainda não há notas sobre este jogador."
+        none_table: "Ainda não há notas nesta mesa."
+        invalid: "Escreve a nota (até %{max} caracteres)."
+      checks:
+        ok: "Tudo certo"
+        problem: "Problema encontrado"
+        took: "demorou %{minutes} min"
+        none: "Ainda não houve deck check."
+      penalties:
+        none: "Sem penalizações neste evento."
+      check:
+        title: "Deck check · %{name}"
+        clock: "A contar"
+        search: "Procurar uma carta…"
+        no_card: "Nenhuma carta com esse nome na lista."
+        link_only: "Não foi registada uma cópia da lista, só o link:"
+        open_link: "Abrir a decklist"
+        no_list: "Este jogador não registou decklist."
+        result: "Resultado"
+        problem: "Encontrei um problema"
+        what: "O que estava errado"
+        what_placeholder: "Ex.: 99 cartas, falta uma Island."
+        optional: "Opcional quando está tudo certo."
+        required: "Obrigatório: diz o que estava errado. A seguir abre a penalização."
+        save: "Guardar"
+        save_penalty: "Guardar e dar penalização"
+        invalid: "Diz o que estava errado antes de guardar um problema."
+    staff_messages:
+      button: "Mensagem à equipa"
+      title: "Mensagem à equipa"
+      lead:
+        one: "1 pessoa da equipa recebe no sino."
+        other: "%{count} pessoas da equipa recebem no sino."
+      some_lead:
+        one: "Só esta pessoa recebe."
+        other: "Só estas %{count} pessoas recebem."
+      search_placeholder: "Só algumas? Escolhe em baixo ou escreve um nome…"
+      none_found: "Ninguém da equipa com esse nome."
+      write_placeholder: "Escreve aqui o que a equipa deve ler…"
+      send: "Enviar à equipa"
+      send_some:
+        one: "Enviar a 1 pessoa"
+        other: "Enviar a %{count} pessoas"
+      presets:
+        help:
+          label: "Preciso de ajuda"
+          text: "Preciso de ajuda na mesa "
+        second:
+          label: "Segunda opinião"
+          text: "Preciso de uma segunda opinião na mesa "
+        deck_check:
+          label: "Deck check"
+          text: "Vou fazer deck check na mesa "
+        pause:
+          label: "Pausa"
+          text: "Vou fazer uma pausa de 10 minutos."
     messages:
       button: "Mensagem aos jogadores"
       title: "Mensagem aos jogadores"
@@ -1867,6 +1955,9 @@ pt:
       event_message_sent:
         one: "Mensagem enviada a 1 jogador."
         other: "Mensagem enviada a %{count} jogadores."
+      staff_message_sent:
+        one: "Mensagem enviada a 1 pessoa da equipa."
+        other: "Mensagem enviada a %{count} pessoas da equipa."
       update_successful: "Atualização concluída com sucesso!"
       checked_in_all: "Check-in feito a %{count} jogadores."
       players_added: "%{count} jogadores adicionados."
@@ -2200,6 +2291,7 @@ pt:
       judge_revoked: "O teu selo Judge foi retirado."
       judge_staff_revoked: "%{name} já não é juiz verificado; continua na equipa de %{event}."
       event_message: "%{event}: %{message}"
+      staff_message: "%{event} · %{name} à equipa: %{message}"
       saved_few_seats: "Restam poucos lugares em %{event}."
       saved_date_announced: "%{event} já tem data."
       decklist_public: "Quando %{event} acabar, a tua decklist ficará pública. Podes desligar isto na tua conta.%{confirm}"
@@ -2981,7 +3073,7 @@ pt:
       oauth_title_google: "Entrar com Google"
       oauth: "Só se usares estes botões: o id da conta no fornecedor e o e-mail e o nome que ele nos envia. Nunca vemos a tua palavra-passe lá. Mesma finalidade e fundamento da tua conta."
       events_title: "Eventos em que jogas"
-      events: "Inscrições, check-in, o link da decklist e o comandante se os juntares, emparelhamentos, lugares, resultados, desistências, penalizações registadas pela equipa do evento e chamadas de juiz; os rankings e ratings são calculados a partir dos resultados. Um organizador também pode inscrever um jogador sem conta, só com o nome. O teu nome e resultados aparecem nas páginas públicas do evento (emparelhamentos, classificação) e nos rankings; a tua página de perfil segue a visibilidade que escolheres. O organizador e a equipa de um evento em que te inscreves veem a tua inscrição e podem exportar a lista de jogadores com o teu nome e e-mail (ou o e-mail de reporte que definires) para registar o evento noutros sistemas de torneios. A equipa do evento pode enviar uma mensagem curta aos jogadores do evento; fica guardada com o evento e aparece nas tuas notificações. Fundamento: o contrato (participar no evento) e o nosso interesse legítimo em publicar os resultados de competições públicas (art. 6.º, n.º 1, al. f)). Os eventos que guardas (o marcador num evento) ficam na tua conta, só tu os vês, e o site avisa-te no sino quando restam poucos lugares ou a data é anunciada; apagar a conta apaga-os."
+      events: "Inscrições, check-in, o link da decklist e o comandante se os juntares, emparelhamentos, lugares, resultados, desistências, penalizações registadas pela equipa do evento e chamadas de juiz; os rankings e ratings são calculados a partir dos resultados. Um organizador também pode inscrever um jogador sem conta, só com o nome. O teu nome e resultados aparecem nas páginas públicas do evento (emparelhamentos, classificação) e nos rankings; a tua página de perfil segue a visibilidade que escolheres. O organizador e a equipa de um evento em que te inscreves veem a tua inscrição e podem exportar a lista de jogadores com o teu nome e e-mail (ou o e-mail de reporte que definires) para registar o evento noutros sistemas de torneios. A equipa do evento pode enviar uma mensagem curta aos jogadores do evento; fica guardada com o evento e aparece nas tuas notificações. Fundamento: o contrato (participar no evento) e o nosso interesse legítimo em publicar os resultados de competições públicas (art. 6.º, n.º 1, al. f)). Os eventos que guardas (o marcador num evento) ficam na tua conta, só tu os vês, e o site avisa-te no sino quando restam poucos lugares ou a data é anunciada; apagar a conta apaga-os. Os organizadores e juízes de um evento podem escrever notas sobre um jogador ou uma mesa e registar deck checks; só os organizadores e juízes desse evento as veem, e são apagadas com o evento."
       decks_title: "Decks do Moxfield"
       decks: "Quando juntas um deck público do Moxfield aos teus decks, o nosso servidor lê-o do Moxfield (nome, comandantes, cores, lista de cartas) e guarda-o na tua conta até o removeres. Quando te inscreves num evento com um deck, fica guardada com a inscrição uma cópia fixada nesse momento. Durante o evento só a equipa do evento vê essa cópia; quando o evento acaba, ela aparece na classificação final e no teu perfil, a menos que ponhas as tuas decklists como privadas na tua conta. Base legal: o contrato (participar no evento) e a tua escolha na conta."
       cedhpt_title: "Perfil no cedhpt.com"

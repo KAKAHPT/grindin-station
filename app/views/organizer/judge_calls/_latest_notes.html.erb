@@ -1,0 +1,29 @@
+<%# The Judge Center's Latest notes (2026-12-12): the newest notes and deck checks of the event, each opening the
+    player's or the table's sheet. Seen only by the event's organizers and judges. Locals: event, notes. %>
+<section data-judge-latest-notes>
+  <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_tools.latest.title") %></h2>
+  <% if notes.any? %>
+    <ul class="card divide-y divide-line/60">
+      <% notes.each do |item| %>
+        <% participant = item.event_participant %>
+        <% path = participant ? judge_sheet_path_for(event, participant, pod_id: item.pod_id, tab: (item.is_a?(DeckCheck) ? "checks" : nil)) : (item.pod && table_sheet_path_for(event, item.pod)) %>
+        <li class="px-3 py-2 text-[12px]" data-judge-note>
+          <p class="flex items-center gap-2">
+            <span class="min-w-0 flex-1 truncate font-semibold text-ink">
+              <% if path %><%= link_to judge_note_subject(item), path, class: "hover:underline", data: { turbo_frame: "modal" } %><% else %><%= judge_note_subject(item) %><% end %>
+            </span>
+            <span class="shrink-0 tabular text-muted"><%= l(item.created_at, format: "%H:%M") %></span>
+          </p>
+          <% if item.is_a?(DeckCheck) %>
+            <p class="text-ink" data-deck-check="<%= item.outcome %>"><span class="font-semibold <%= item.ok? ? "text-ok" : "text-danger" %>"><%= t("organizer.judge_tools.checks.#{item.outcome}") %></span><%= " · #{item.body}" if item.body %></p>
+          <% else %>
+            <p class="line-clamp-2 whitespace-pre-line text-ink"><%= item.body %></p>
+          <% end %>
+          <p class="text-muted"><%= judge_note_where(item) %></p>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="card px-3 py-3 text-[12px] text-ink" data-judge-latest-none><%= t("organizer.judge_tools.latest.none") %></p>
+  <% end %>
+</section>

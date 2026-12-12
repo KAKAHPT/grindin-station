@@ -11066,3 +11066,152 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   font-size: 11.5px;
   letter-spacing: 0.06em;
 }
+
+/* Judge Center tools (2026-12-12). Each seat keeps its number, the name (opens the player's sheet), small marks
+   only when there is something (notes, the latest deck check, penalties) and a ⋯ menu (owner: the tables had too
+   much in sight). On a computer the menu is a small list under the button; under 640 px a sheet from the bottom
+   with large rows over a shade (html.seat-menu-open keeps the page still behind it). */
+.seat-menu { position: relative; flex-shrink: 0; }
+.seat-menu > summary { list-style: none; }
+.seat-menu > summary::-webkit-details-marker { display: none; }
+.seat-more {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 24px;
+  border-radius: 6px;
+  color: #ffffff;
+  cursor: pointer;
+}
+.seat-more:hover, .seat-menu[open] > .seat-more { background: rgb(255 255 255 / 0.14); }
+.seat-more:focus-visible { outline: 2px solid #ffffff; outline-offset: 1px; }
+.seat-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 40;
+  display: grid;
+  min-width: 13.5rem;
+  padding: 4px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 10px;
+  background: #2f343a;
+  box-shadow: 0 14px 30px -12px rgb(0 0 0 / 0.9);
+}
+.seat-menu-panel > a,
+.seat-menu-panel > form > button,
+.seat-menu-panel > form > input[type="submit"] {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  text-align: start;
+  font: 600 12.5px var(--font-body);
+  color: #ffffff;
+}
+.seat-menu-panel > a:hover,
+.seat-menu-panel > a:focus-visible,
+.seat-menu-panel > form > button:hover,
+.seat-menu-panel > form > button:focus-visible { background: rgb(255 255 255 / 0.1); outline: none; }
+/* Give penalty keeps the menu's look, not the orange chip it was on the seat row. */
+.seat-menu-panel > a[data-judge-penalty] { border: 0; background: transparent; color: #ffffff; }
+.seat-menu-panel > a[data-judge-penalty]:hover,
+.seat-menu-panel > a[data-judge-penalty]:focus-visible { background: rgb(255 255 255 / 0.1); color: #ffffff; }
+.seat-menu-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px 7px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  font: 700 12px var(--font-display);
+  color: #ffffff;
+}
+.seat-menu-head > span { font-weight: 500; color: rgb(255 255 255 / 0.75); }
+.seat-menu-text { display: grid; gap: 1px; padding: 7px 10px; font-size: 12px; color: #ffffff; }
+.seat-menu-text > span:first-child { font-weight: 600; }
+.seat-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font: 600 11px var(--font-body);
+  color: #ffffff;
+}
+.seat-mark svg { width: 14px; height: 14px; stroke-width: 2.6; }
+.seat-mark-ok { color: var(--color-ok); }
+.seat-mark-problem { color: var(--color-danger); }
+.seat-mark-penalty { color: var(--color-warn); }
+.seat-mark-penalty:hover { text-decoration: underline; }
+.judge-seat a[data-seat-sheet] { color: #ffffff; }
+
+@media (max-width: 639.98px) {
+  html.seat-menu-open, html.seat-menu-open body { overflow: hidden; }
+  .seat-menu[open]::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(0 0 0 / 0.55);
+  }
+  .seat-menu-panel {
+    position: fixed;
+    inset: auto 0 0 0;
+    top: auto;
+    z-index: 61;
+    min-width: 0;
+    padding: 8px 10px calc(14px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+    background: #353a41;
+  }
+  .seat-menu-panel > a,
+  .seat-menu-panel > form > button,
+  .seat-menu-panel > form > input[type="submit"] { padding: 14px 12px; font-size: 16px; }
+  .seat-menu-head { padding: 10px 12px 12px; font-size: 15px; }
+  .seat-more { width: 36px; height: 32px; }
+}
+
+/* The sheets (player, table) and the deck check in the modal: white writing on the dialog's grey, the tabs as the
+   site's segment, full screen on a phone. */
+.judge-sheet, .judge-sheet .text-muted { color: #ffffff; }
+.judge-sheet .card { background: #464b51; border-color: rgb(255 255 255 / 0.16); }
+.judge-sheet-tabs { display: flex; width: 100%; }
+@media (min-width: 640px) { [data-modal-card]:has(.judge-sheet) { width: min(36rem, 92vw); } }
+.judge-sheet-tabs a { flex: 1 1 0; display: inline-flex; justify-content: center; gap: 6px; color: #ffffff; }
+.judge-sheet-tabs a.on { background: rgb(255 255 255 / 0.16); }
+.judge-sheet-tabs a span { opacity: 0.75; }
+.deck-clock {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #262b31;
+  font-size: 12px;
+  color: #ffffff;
+}
+.deck-clock b { font: 700 18px var(--font-display); }
+.deck-check-list { max-height: 46vh; overflow-y: auto; padding-right: 2px; }
+.check-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 8px;
+  font: 700 13px var(--font-body);
+  color: #ffffff;
+  cursor: pointer;
+}
+.check-choice svg { width: 16px; height: 16px; }
+.check-choice:has(input:focus-visible) { outline: 2px solid #ffffff; outline-offset: 2px; }
+.check-choice-ok:has(input:checked) { border-color: var(--color-ok); background: rgb(74 222 128 / 0.16); }
+.check-choice-problem:has(input:checked) { border-color: var(--color-danger); background: rgb(248 113 113 / 0.16); }
+.deck-check[data-problem="false"] [data-deck-check-target="bodyField"] { opacity: 0.85; }
+
+@media (max-width: 639.98px) {
+  div:has(> [data-modal-card] .judge-sheet) { width: 100%; min-width: 0; padding: 0; }
+  [data-modal-card]:has(.judge-sheet) { min-height: 100dvh; border-width: 0; border-radius: 0; }
+  .deck-check-list { max-height: none; }
+}

@@ -1,0 +1,5 @@
+<%# The × of a Judge Center tool's dialog: empties the modal frame (also Escape). %>
+<button type="button" class="ms-auto grid size-9 shrink-0 place-items-center rounded-full text-ink hover:bg-white/10" data-judge-tool-close
+        data-controller="modal-close" data-action="modal-close#close keydown.esc@window->modal-close#close" aria-label="<%= t("common.close") %>">
+  <%= icon("x", class: "text-[18px]") %>
+</button>

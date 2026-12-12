@@ -54,6 +54,9 @@
     <div class="flex items-center border-t border-line px-[18px] py-3" data-form-footer><%= content_for(:footer) %></div>
   </section>
 <% elsif @league.play_mode_open_tables? && @tab == "judge" && @desk %>
+  <%# The modal frame survives the tab's own refreshes (a sheet open while another judge writes; 2026-12-12). %>
+  <% content_for :permanent_modal, "1" %>
+  <% turbo_refreshes_with method: :morph, scroll: :preserve %>
   <%= render "organizer/judge_calls/center", event: @league, desk: @desk, infractions: @infractions, bell_off: @bell_off %>
 <% elsif @league.play_mode_open_tables? && @tab == "tables" %>
   <%= render "organizer/leagues/desk_tables", league: @league %>
