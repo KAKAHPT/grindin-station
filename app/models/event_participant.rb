@@ -10,6 +10,9 @@ class EventParticipant < ApplicationRecord
   # Scoring reads current results only; superseded rows (corrections to closed rounds) are audit.
   # In-app notices about this entry (waiting list, a place opened): gone with the entry.
   has_many :notifications, as: :subject, dependent: :destroy
+  # The judges' notes and deck checks about this entry (Judge Center, 2026-12-12): gone with the entry.
+  has_many :judge_notes, dependent: :delete_all
+  has_many :deck_checks, dependent: :delete_all
   has_many :results, -> { publishable.current }, dependent: nil, inverse_of: :event_participant
   has_many :all_results, class_name: "Result", dependent: :destroy, inverse_of: :event_participant
   has_many :seatings, -> { publishable }, dependent: :destroy

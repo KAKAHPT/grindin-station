@@ -27,7 +27,7 @@ class AuditEvent < ApplicationRecord
     euro_change_declined euro_change_withdrawn euro_article_published euro_article_unpublished euro_article_deleted
     euro_article_submitted euro_article_sent_back
     circuit_request_sent circuit_request_approved circuit_request_declined circuit_event_removed
-    event_message_sent
+    event_message_sent staff_message_sent judge_note_added deck_check_recorded
   ].freeze
 
   belongs_to :actor_user, class_name: "User", optional: true

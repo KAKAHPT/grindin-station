@@ -6,6 +6,7 @@ module JudgeCalls
   # tables in play (its games, then the cut round's tables).
   class Desk
     CLOSED_SHOWN = 20
+    LATEST_NOTES = 8
     POD_PRELOAD = { seatings: { event_participant: { player: :user } } }.freeze
 
     attr_reader :event
@@ -49,6 +50,24 @@ module JudgeCalls
     # The tables still playing on extra time.
     def extra_pods
       tables.select { |pod| pod.extra_time.positive? && !pod.finished? }
+    end
+
+    # The marks beside each seated player (2026-12-12): how many notes the staff wrote about them (table notes left
+    # out) and the outcome of their latest deck check, by event participant id.
+    def note_counts
+      @note_counts ||= event.judge_notes.where.not(event_participant_id: nil).group(:event_participant_id).count
+    end
+
+    def check_outcomes
+      @check_outcomes ||= event.deck_checks.order(:created_at, :id).pluck(:event_participant_id, :outcome).to_h
+    end
+
+    # The Latest notes list: the newest notes and deck checks together, newest first.
+    def latest_notes
+      @latest_notes ||= [event.judge_notes, event.deck_checks].flat_map do |scope|
+        scope.includes(:user, { pod: :round }, event_participant: { player: :user })
+          .order(created_at: :desc).limit(LATEST_NOTES).to_a
+      end.sort_by(&:created_at).reverse.first(LATEST_NOTES)
     end
 
     private

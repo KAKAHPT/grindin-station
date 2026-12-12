@@ -1,42 +1,62 @@
-<%# One table as the judge works it: each player with their decklist (a button that opens it), their
-    penalties so far and a Penalty button, then the table's
-    extra time (+5 / −5). Locals: pod, event, infractions (count by player id), heading (default true). %>
+<%# One table as the judge works it (owner, 2026-12-12: only what is needed in sight). Each seat: its number, the
+    player's name (opens their sheet), small marks only when there is something (notes, the latest deck check,
+    penalties) and a ⋯ menu with the actions: player sheet, penalty, decklist, deck check, note. The table's own ⋯
+    (in the title) holds a table note and Remove 5 minutes; under the seats, Open call and +5 min.
+    Locals: pod, event, infractions (count by player id), desk (JudgeCalls::Desk: the marks), heading (default true),
+    id_prefix (a call's dom id: the same table can show in a call card and in the grid; ids keep an open menu with its
+    own seat through a live refresh). %>
 <% round = pod.round.becomes(Round) %>
-<% if local_assigns.fetch(:heading, true) %>
-  <div class="-mx-3 -mt-3 mb-2 flex items-center gap-2 px-3 py-2.5" data-judge-table-head>
-    <h3 class="font-display text-[14px] font-semibold text-ink"><%= judge_table_name(pod) %></h3>
-    <% if pod.extra_time.positive? %><span class="ms-auto" data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></span><% end %>
-  </div>
-<% elsif pod.extra_time.positive? %>
-  <p class="mb-2" data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></p>
+<% menu_id = [local_assigns[:id_prefix], "judge_menu", pod.id].compact.join("_") %>
+<% heading = local_assigns.fetch(:heading, true) %>
+<% table_menu = capture do %>
+  <%= render "organizer/judge_calls/table_menu", pod: pod, event: event, round: round, menu_id: menu_id %>
 <% end %>
-<ul class="grid gap-1" data-judge-seats>
+<% if heading %>
+  <div class="-mx-3 -mt-3 mb-2 flex items-center gap-2 px-3 py-2.5" data-judge-table-head>
+    <h3 class="min-w-0 flex-1 truncate font-display text-[14px] font-semibold text-ink"><%= judge_table_name(pod) %></h3>
+    <% if pod.extra_time.positive? %><span data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></span><% end %>
+    <%= table_menu %>
+  </div>
+<% else %>
+  <div class="mb-2 flex items-center gap-2">
+    <% if pod.extra_time.positive? %><span data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></span><% end %>
+    <span class="ms-auto"><%= table_menu %></span>
+  </div>
+<% end %>
+<ul class="grid gap-0.5" data-judge-seats>
   <% pod.seatings.each do |seating| %>
-    <% player = seating.event_participant.player %>
-    <% count = infractions.fetch(player.id, 0) %>
-    <li class="-mx-1.5 flex items-center gap-2 rounded-md px-1.5 py-0.5 text-[12.5px]">
+    <% participant = seating.event_participant %>
+    <% player = participant.player %>
+    <% penalties = infractions.fetch(player.id, 0) %>
+    <% notes = desk.note_counts.fetch(participant.id, 0) %>
+    <% check = desk.check_outcomes[participant.id] %>
+    <li class="judge-seat -mx-1.5 flex items-center gap-2 rounded-md px-1.5 py-0.5 text-[12.5px]" data-judge-seat>
       <span class="w-3 shrink-0 tabular text-muted"><%= seating.order %></span>
-      <span class="min-w-0 flex-1 truncate text-ink" data-name="<%= player.name %>"><%= player.name %></span>
-      <%= judge_decklist(seating.event_participant) %>
-      <% if count.positive? %>
-        <%= link_to [:organizer, event, seating.event_participant, :infractions], data: { turbo_frame: "modal", judge_penalties: true } do %>
-          <%= desk_chip(:warn) { t("organizer.judge_calls.penalties", count: count) } %>
+      <%= link_to player.name, judge_sheet_path_for(event, participant, pod_id: pod.id),
+                  class: "min-w-0 flex-1 truncate text-ink hover:underline", data: { name: player.name, turbo_frame: "modal", seat_sheet: true } %>
+      <span class="flex shrink-0 items-center gap-1.5" data-seat-marks>
+        <% if notes.positive? %>
+          <span class="seat-mark seat-mark-note" data-seat-notes title="<%= t("organizer.judge_tools.marks.notes", count: notes) %>"><%= icon("pencil") %><%= notes %></span>
         <% end %>
-      <% end %>
-      <%= link_to t("organizer.judge_calls.penalty"), [:new, :organizer, event, round, pod, :infraction, { player_id: player.id, back: "judge" }],
-                  data: { turbo_frame: "modal", judge_penalty: true }, class: button_classes(:ghost, size: :xs) %>
+        <% if check %>
+          <span class="seat-mark seat-mark-<%= check %>" data-seat-check="<%= check %>" title="<%= t("organizer.judge_tools.marks.check_#{check}") %>"><%= icon(check == "ok" ? "check" : "x") %></span>
+        <% end %>
+        <% if penalties.positive? %>
+          <%= link_to judge_sheet_path_for(event, participant, pod_id: pod.id, tab: "penalties"), class: "seat-mark seat-mark-penalty",
+                      title: t("organizer.judge_calls.penalties", count: penalties), data: { turbo_frame: "modal", judge_penalties: true } do %>
+            <%= icon("gavel") %><%= penalties %>
+          <% end %>
+        <% end %>
+      </span>
+      <%= render "organizer/judge_calls/seat_menu", participant: participant, player: player, pod: pod, event: event, round: round, menu_id: "#{menu_id}_#{participant.id}" %>
     </li>
   <% end %>
 </ul>
 <div class="mt-2 flex flex-wrap gap-2">
-  <% if local_assigns.fetch(:heading, true) %>
+  <% if heading %>
     <%= button_to t("organizer.judge_calls.open_call"), [:organizer, event, :judge_calls], params: { pod_id: pod.id },
                   class: button_classes(:primary, size: :xs), data: { judge_open_call: true } %>
   <% end %>
   <%= button_to t("organizer.judge_calls.add_time"), [:extra_time, :organizer, event, round, pod], method: :patch, params: { back: "judge" },
                 class: button_classes(:primary, size: :xs), data: { judge_add_time: true } %>
-  <% if pod.extra_time.positive? %>
-    <%= button_to t("organizer.judge_calls.remove_time"), [:extra_time, :organizer, event, round, pod], method: :patch, params: { back: "judge", minutes: -5 },
-                  class: button_classes(:ghost, size: :xs), data: { judge_remove_time: true } %>
-  <% end %>
 </div>

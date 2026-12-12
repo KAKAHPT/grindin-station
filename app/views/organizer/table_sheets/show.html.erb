@@ -1,0 +1,23 @@
+<%# A table's sheet (Judge Center, 2026-12-12): its players, a box to write a note about the table, and every note
+    written at it. Only the event's organizers and judges. %>
+<% notes = JudgeNote.where(pod: @pod).newest_first.includes(:user, { pod: :round }, event_participant: { player: :user }).to_a %>
+<% content_for :title do %><%= judge_table_name(@pod) %><% end %>
+<% content_for :close do %><%= render "organizer/judge_tools/close" %><% end %>
+<div class="judge-sheet grid gap-3" data-table-sheet>
+  <ul class="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-ink" data-table-sheet-players>
+    <% @pod.seatings.includes(event_participant: { player: :user }).each do |seating| %>
+      <li><span class="tabular text-ink/70"><%= seating.order %></span>
+        <%= link_to seating.event_participant.player.name, judge_sheet_path_for(@event, seating.event_participant, pod_id: @pod.id), class: "hover:underline" %></li>
+    <% end %>
+  </ul>
+  <%= render "organizer/judge_tools/note_form", event: @event, note: @note, participant: nil, pod: @pod, autofocus: true %>
+  <% if notes.any? %>
+    <ul class="card divide-y divide-line/60" data-sheet-notes>
+      <% notes.each do |note| %>
+        <%= render "organizer/judge_tools/note", note: note, who: note.event_participant&.player&.name %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-[12.5px] text-ink" data-sheet-empty><%= t("organizer.judge_tools.notes.none_table") %></p>
+  <% end %>
+</div>

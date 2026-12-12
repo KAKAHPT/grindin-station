@@ -1,0 +1,18 @@
+<%# Write a note about a player (participant) or a table (pod only). Only the event's staff ever read it. Locals:
+    event, note, participant (or nil), pod (or nil), autofocus. %>
+<%= form_with model: note, scope: :note, url: [:organizer, event, :judge_notes], class: "grid gap-2", data: { judge_note_form: true } do |f| %>
+  <% if note.errors.any? %>
+    <p role="alert" class="rounded-md border border-danger/60 bg-danger/10 px-3 py-2 text-[12.5px] text-danger"><%= t("organizer.judge_tools.notes.invalid", max: JudgeNote::MAX_LENGTH) %></p>
+  <% end %>
+  <%= hidden_field_tag "note[event_participant_id]", participant&.id, id: nil %>
+  <%= hidden_field_tag "note[pod_id]", pod&.id, id: nil %>
+  <label class="field">
+    <%= participant ? t("organizer.judge_tools.notes.label") : t("organizer.judge_tools.notes.table_label") %>
+    <%= f.text_area :body, rows: 3, maxlength: JudgeNote::MAX_LENGTH, required: true, autofocus: autofocus, class: "field-input",
+                           placeholder: t("organizer.judge_tools.notes.placeholder"), data: { judge_note_body: true } %>
+    <span class="mt-1 block text-[11.5px] font-normal normal-case tracking-normal text-ink/80"><%= t("organizer.judge_tools.notes.private") %></span>
+  </label>
+  <div class="flex justify-end">
+    <%= f.submit t("organizer.judge_tools.notes.save"), class: button_classes(:primary, size: :sm), data: { turbo_submits_with: t("organizer.judge_tools.saving") } %>
+  </div>
+<% end %>

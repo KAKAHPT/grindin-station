@@ -822,6 +822,94 @@ es:
         about: "Sobre el campeonato"
         how_to_qualify: "Cómo clasificarse"
   organizer:
+    judge_tools:
+      marks:
+        notes:
+          one: "1 nota"
+          other: "%{count} notas"
+        check_ok: "Último deck check: todo bien"
+        check_problem: "Último deck check: problema encontrado"
+      menu:
+        label: "Acciones para %{name}"
+        table_label: "Acciones para la %{table}"
+        sheet: "Ficha del jugador"
+        penalty: "Dar penalización"
+        decklist: "Ver decklist"
+        deck_check: "Hacer deck check"
+        note: "Escribir nota"
+        table_note: "Nota de la mesa"
+      latest:
+        title: "Últimas notas"
+        none: "Aún no hay notas. Las notas y los deck checks aparecen aquí; solo el equipo los ve."
+      round: "Ronda %{number}"
+      removed_user: "Cuenta eliminada"
+      saving: "Guardando…"
+      tabs:
+        notes: "Notas"
+        checks: "Deck checks"
+        penalties: "Penalizaciones"
+      notes:
+        label: "Nueva nota"
+        table_label: "Nota sobre la mesa"
+        placeholder: "Qué pasó…"
+        private: "Solo los organizadores y jueces de este evento la ven."
+        save: "Guardar nota"
+        none: "Aún no hay notas sobre este jugador."
+        none_table: "Aún no hay notas en esta mesa."
+        invalid: "Escribe la nota (hasta %{max} caracteres)."
+      checks:
+        ok: "Todo bien"
+        problem: "Problema encontrado"
+        took: "tardó %{minutes} min"
+        none: "Aún no hubo deck check."
+      penalties:
+        none: "Sin penalizaciones en este evento."
+      check:
+        title: "Deck check · %{name}"
+        clock: "Contando"
+        search: "Buscar una carta…"
+        no_card: "Ninguna carta con ese nombre en la lista."
+        link_only: "No se registró una copia de la lista, solo su enlace:"
+        open_link: "Abrir la decklist"
+        no_list: "Este jugador no registró decklist."
+        result: "Resultado"
+        problem: "Encontré un problema"
+        what: "Qué estaba mal"
+        what_placeholder: "Ej.: 99 cartas, falta una Island."
+        optional: "Opcional cuando todo está bien."
+        required: "Obligatorio: di qué estaba mal. Después se abre la penalización."
+        save: "Guardar"
+        save_penalty: "Guardar y dar penalización"
+        invalid: "Di qué estaba mal antes de guardar un problema."
+    staff_messages:
+      button: "Mensaje al equipo"
+      title: "Mensaje al equipo"
+      lead:
+        one: "1 persona del equipo lo recibe en la campana."
+        other: "%{count} personas del equipo lo reciben en la campana."
+      some_lead:
+        one: "Solo esta persona lo recibe."
+        other: "Solo estas %{count} personas lo reciben."
+      search_placeholder: "¿Solo algunas? Elígelas abajo o escribe un nombre…"
+      none_found: "Nadie del equipo con ese nombre."
+      write_placeholder: "Escribe aquí lo que el equipo debe leer…"
+      send: "Enviar al equipo"
+      send_some:
+        one: "Enviar a 1 persona"
+        other: "Enviar a %{count} personas"
+      presets:
+        help:
+          label: "Necesito ayuda"
+          text: "Necesito ayuda en la mesa "
+        second:
+          label: "Segunda opinión"
+          text: "Necesito una segunda opinión en la mesa "
+        deck_check:
+          label: "Deck check"
+          text: "Voy a hacer deck check en la mesa "
+        pause:
+          label: "Pausa"
+          text: "Voy a tomar una pausa de 10 minutos."
     messages:
       button: "Mensaje a los jugadores"
       title: "Mensaje a los jugadores"
@@ -1358,7 +1446,6 @@ es:
       take: "Voy yo"
       assign: "Asignar"
       resolve: "Resuelto"
-      penalty: "Penalización"
       penalties:
         one: "1 penalización"
         other: "%{count} penalizaciones"
@@ -1867,6 +1954,9 @@ es:
       event_message_sent:
         one: "Mensaje enviado a 1 jugador."
         other: "Mensaje enviado a %{count} jugadores."
+      staff_message_sent:
+        one: "Mensaje enviado a 1 persona del equipo."
+        other: "Mensaje enviado a %{count} personas del equipo."
       update_successful: "¡Actualización completada!"
       checked_in_all: "Check-in hecho a %{count} jugadores."
       players_added: "%{count} jugadores añadidos."
@@ -2200,6 +2290,7 @@ es:
       judge_revoked: "Tu insignia Judge fue retirada."
       judge_staff_revoked: "%{name} ya no es juez verificado; sigue en el equipo de %{event}."
       event_message: "%{event}: %{message}"
+      staff_message: "%{event} · %{name} al equipo: %{message}"
       saved_few_seats: "Quedan pocas plazas en %{event}."
       saved_date_announced: "%{event} ya tiene fecha."
       decklist_public: "Cuando %{event} termine, tu lista será pública. Puedes desactivarlo en tu cuenta.%{confirm}"
@@ -2981,7 +3072,7 @@ es:
       oauth_title_google: "Entrar con Google"
       oauth: "Solo si usas estos botones: el id de la cuenta en el proveedor y el e-mail y el nombre que nos envía. Nunca vemos tu contraseña allí. Misma finalidad y base jurídica que tu cuenta."
       events_title: "Eventos en los que juegas"
-      events: "Inscripciones, check-in, el enlace de la decklist y el comandante si los añades, emparejamientos, asientos, resultados, abandonos, penalizaciones registradas por el staff del evento y llamadas al juez; los rankings y ratings se calculan a partir de los resultados. Un organizador también puede inscribir a un jugador sin cuenta, solo con el nombre. Tu nombre y resultados aparecen en las páginas públicas del evento (emparejamientos, clasificación) y en los rankings; tu página de perfil sigue la visibilidad que elijas. El organizador y el staff de un evento en el que te inscribes ven tu inscripción y pueden exportar la lista de jugadores con tu nombre y e-mail (o el e-mail de reporte que definas) para registrar el evento en otros sistemas de torneos. El equipo del evento puede enviar un mensaje corto a los jugadores del evento; se guarda con el evento y aparece en tus notificaciones. Base jurídica: el contrato (participar en el evento) y nuestro interés legítimo en publicar los resultados de competiciones públicas (art. 6.1.f). Los eventos que guardas (el marcador de un evento) se guardan en tu cuenta, solo tú los ves, y el sitio te avisa en la campana cuando quedan pocas plazas o se anuncia la fecha; borrar la cuenta los borra."
+      events: "Inscripciones, check-in, el enlace de la decklist y el comandante si los añades, emparejamientos, asientos, resultados, abandonos, penalizaciones registradas por el staff del evento y llamadas al juez; los rankings y ratings se calculan a partir de los resultados. Un organizador también puede inscribir a un jugador sin cuenta, solo con el nombre. Tu nombre y resultados aparecen en las páginas públicas del evento (emparejamientos, clasificación) y en los rankings; tu página de perfil sigue la visibilidad que elijas. El organizador y el staff de un evento en el que te inscribes ven tu inscripción y pueden exportar la lista de jugadores con tu nombre y e-mail (o el e-mail de reporte que definas) para registrar el evento en otros sistemas de torneos. El equipo del evento puede enviar un mensaje corto a los jugadores del evento; se guarda con el evento y aparece en tus notificaciones. Base jurídica: el contrato (participar en el evento) y nuestro interés legítimo en publicar los resultados de competiciones públicas (art. 6.1.f). Los eventos que guardas (el marcador de un evento) se guardan en tu cuenta, solo tú los ves, y el sitio te avisa en la campana cuando quedan pocas plazas o se anuncia la fecha; borrar la cuenta los borra. Los organizadores y jueces de un evento pueden escribir notas sobre un jugador o una mesa y registrar deck checks; solo los organizadores y jueces de ese evento las ven, y se borran con el evento."
       decks_title: "Mazos de Moxfield"
       decks: "Cuando añades un mazo público de Moxfield a Mis mazos, nuestro servidor lo lee de Moxfield (nombre, comandantes, colores, lista de cartas) y lo guarda en tu cuenta hasta que lo quites. Cuando te inscribes en un evento con un mazo, se guarda con la inscripción una copia fijada en ese momento. Durante el evento solo el equipo del evento ve esa copia; cuando el evento termina, aparece en la clasificación final y en tu perfil, salvo que pongas tus listas como privadas en tu cuenta. Base legal: el contrato (participar en el evento) y tu elección en la cuenta."
       cedhpt_title: "Perfil en cedhpt.com"

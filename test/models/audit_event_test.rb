@@ -8,7 +8,7 @@ class AuditEventTest < ActiveSupport::TestCase
     assert_not AuditEvent.new(action: "made_up").valid?
   end
 
-  test "every action of the spec, the rake task and later milestones is known" do
+  test "every action of the spec, the rake task and later milestones is known" do # rubocop:disable Metrics/BlockLength
     expected = %w[sign_in sign_in_failed sign_out sign_up oauth_sign_in oauth_failed password_reset_requested
                   password_reset password_changed email_changed account_deleted identity_linked identity_unlinked
                   staff_added staff_removed result_corrected round_undone round_closed participant_dropped
@@ -21,7 +21,8 @@ class AuditEventTest < ActiveSupport::TestCase
                   account_blocked account_unblocked account_deleted_by_admin
                   league_table_cancel_decided league_end_changed module_switched circuit_rules_changed
                   circuit_request_sent circuit_request_approved circuit_request_declined circuit_event_removed
-                  event_message_sent judge_requested judge_approved judge_declined judge_revoked
+                  event_message_sent staff_message_sent judge_note_added deck_check_recorded
+                  judge_requested judge_approved judge_declined judge_revoked
                   head_judge_marked cedhpt_linked cedhpt_unlinked
                   euro_permission_changed euro_role_given euro_role_removed euro_page_changed
                   euro_pool_set euro_share_set euro_event_submitted euro_event_added euro_event_sent_on

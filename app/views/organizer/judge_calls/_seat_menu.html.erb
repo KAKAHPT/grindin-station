@@ -1,0 +1,17 @@
+<%# A seat's ⋯ menu in the Judge Center (2026-12-12): a small list under the button on a computer, a sheet from the
+    bottom with large rows on a phone. Locals: participant, player, pod, event, round, menu_id. %>
+<details id="<%= menu_id %>" class="seat-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-seat-menu>
+  <summary class="seat-more" aria-label="<%= t("organizer.judge_tools.menu.label", name: player.name) %>"><%= render "organizer/judge_calls/dots" %></summary>
+  <div class="seat-menu-panel" role="menu" data-action="click->seat-menu#picked">
+    <p class="seat-menu-head"><%= player.name %><span><%= judge_table_name(pod) %></span></p>
+    <%= link_to t("organizer.judge_tools.menu.sheet"), judge_sheet_path_for(event, participant, pod_id: pod.id),
+                role: "menuitem", data: { turbo_frame: "modal", seat_menu_sheet: true } %>
+    <%= link_to t("organizer.judge_tools.menu.penalty"), [:new, :organizer, event, round, pod, :infraction, { player_id: player.id, back: "judge" }],
+                role: "menuitem", data: { turbo_frame: "modal", judge_penalty: true } %>
+    <%= judge_menu_decklist(participant) %>
+    <%= link_to t("organizer.judge_tools.menu.deck_check"), new_deck_check_path_for(event, participant_id: participant.id, pod_id: pod.id),
+                role: "menuitem", data: { turbo_frame: "modal", seat_menu_check: true } %>
+    <%= link_to t("organizer.judge_tools.menu.note"), judge_sheet_path_for(event, participant, pod_id: pod.id, write: 1),
+                role: "menuitem", data: { turbo_frame: "modal", seat_menu_note: true } %>
+  </div>
+</details>

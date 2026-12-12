@@ -279,6 +279,12 @@ Rails.application.routes.draw do
           patch :close
         end
       end
+      # Judge Center tools (2026-12-12): notes, the player and table sheets, deck checks, messages to the staff.
+      resources :judge_notes, only: :create
+      resources :judge_sheets, only: :show
+      resources :table_sheets, only: :show
+      resources :deck_checks, only: %i[new create]
+      resources :staff_messages, only: :create
       resources :infractions, only: %i[new create]
       resources :event_participants, except: %i[show edit] do
         member do
@@ -337,6 +343,12 @@ Rails.application.routes.draw do
             %i[acknowledge assign timer give_time close].each { |action| patch action }
           end
         end
+        # Judge Center tools (2026-12-12): notes, the player and table sheets, deck checks, messages to the staff.
+        resources :judge_notes, only: :create
+        resources :judge_sheets, only: :show
+        resources :table_sheets, only: :show
+        resources :deck_checks, only: %i[new create]
+        resources :staff_messages, only: :create
         resources :infractions, only: %i[new create]
         resources :event_participants, except: %i[show edit] do
           resources :infractions, only: %i[index destroy]

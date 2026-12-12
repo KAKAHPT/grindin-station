@@ -26,6 +26,7 @@ module EventMessages
       Notification.insert_all(user_ids.map do |user_id| # rubocop:disable Rails/SkipsModelValidations
         { user_id: user_id, kind: "event_message", subject_type: "EventMessage", subject_id: message.id }
       end)
+      Notifications::BroadcastCountJob.perform_later(user_ids)
     end
 
     # The players a message can reach: enrolled, with an account.

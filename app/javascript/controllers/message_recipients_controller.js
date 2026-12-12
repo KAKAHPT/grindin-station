@@ -3,27 +3,31 @@ import { Controller } from "@hotwired/stimulus"
 // Message players (organizer/event_messages/_composer): who gets the message. Typing a name lists the roster's players
 // that match (accents and capitals ignored); a click moves one to the chosen chips, each a hidden recipient_ids field.
 // With nobody chosen the message goes to everyone; the lead line and the send button say which.
+// listAll (Message the team, a handful of people): every one not chosen is listed while the search is empty.
 export default class extends Controller {
   static targets = ["search", "option", "chosen", "none", "lead", "send"]
   static values = {
     allLead: String, oneLead: String, otherLead: String,
-    allSend: String, oneSend: String, otherSend: String, remove: String
+    allSend: String, oneSend: String, otherSend: String, remove: String, listAll: Boolean
   }
 
   filter() {
     const words = this.plain(this.searchTarget.value)
     let shown = 0
     this.optionTargets.forEach((option) => {
-      const match = words !== "" && !this.picked(option.dataset.id) && this.plain(option.dataset.name).includes(words)
+      const named = words === "" ? this.listAllValue : this.plain(option.dataset.name).includes(words)
+      const match = named && !this.picked(option.dataset.id)
       option.hidden = !match
       if (match) shown += 1
     })
     this.noneTarget.hidden = words === "" || shown > 0
   }
 
-  // Enter in the search box picks the first match instead of sending the message.
+  // Enter in the search box picks the first match instead of sending the message; with nothing typed it picks nobody
+  // (Message the team lists everyone then, and a silent pick would send to one person only).
   first(event) {
     event.preventDefault()
+    if (this.plain(this.searchTarget.value) === "") return
     this.optionTargets.find((option) => !option.hidden)?.click()
   }
 

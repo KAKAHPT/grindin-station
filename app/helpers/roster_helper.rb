@@ -80,19 +80,23 @@ module RosterHelper
     end
   end
 
-  # A seated player's decklist in the Judge Center's tables: a small button that opens it in a new tab, or the
-  # commander names typed instead; nothing when empty.
-  def judge_decklist(participant)
+  # View decklist in a seat's ⋯ menu (Judge Center, 2026-12-12): the frozen copy in the dialog, else the link in a
+  # new tab, else the commander names typed instead (not a link); nothing without a decklist.
+  def judge_menu_decklist(participant)
+    label = t("organizer.judge_tools.menu.decklist")
     if participant.deck_snapshot.present?
-      link_to t("organizer.roster.decklist"), decklist_copy_path(participant),
-              class: button_classes(:secondary, size: :xs), data: { decklist_copy: true, turbo_frame: "modal" }
+      link_to label, decklist_copy_path(participant), role: "menuitem",
+                                                      data: { decklist_copy: true, turbo_frame: "modal" }
     elsif (url = participant.decklist_url)
-      link_to t("organizer.roster.decklist"), url, class: button_classes(:secondary, size: :xs), target: "_blank",
-                                                   rel: "noopener noreferrer", data: { decklist_link: true }
+      link_to label, url, role: "menuitem", target: "_blank", rel: "noopener noreferrer", data: { decklist_link: true }
     elsif participant.decklist.present?
-      tag.span participant.decklist, class: "max-w-[9rem] shrink truncate text-[11.5px] text-muted",
-                                     title: participant.decklist, data: { decklist_text: true }
+      judge_menu_typed_decklist(label, participant.decklist)
     end
+  end
+
+  # Commander names typed instead of a link: shown, not a link.
+  def judge_menu_typed_decklist(label, text)
+    tag.p(class: "seat-menu-text") { safe_join([tag.span(label), tag.span(text, data: { decklist_text: true })]) }
   end
 
   def decklist_copy_word(participant, label)

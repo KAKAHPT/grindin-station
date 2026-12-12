@@ -18,7 +18,7 @@ module Organizer
       player = load_player
       pod = load_pod
       event = pod&.event || load_tournament
-      @infraction = Infraction.new(player: player, pod: pod, event: event)
+      @infraction = Infraction.new(player: player, pod: pod, event: event, **prefill(event))
     end
 
     def create
@@ -53,6 +53,27 @@ module Organizer
     end
 
     private
+
+    # A deck check that found a problem opens the form filled in (kind, category, what was wrong). Only a real kind
+    # with one of its own categories is taken; anything else leaves the form's defaults.
+    def prefill(event)
+      kind = params[:kind].presence_in(Infraction.kinds.keys)
+      category = params[:category].presence_in(Infraction.categories.keys)
+      return {} unless kind_of_category?(kind, category)
+
+      { kind: kind, category: category, description: deck_check_text(event) }.compact
+    end
+
+    # A deck check's "what was wrong" (Problem found → penalty), only from a check of this event.
+    def deck_check_text(event)
+      return if params[:deck_check].blank? || event.nil?
+
+      event.deck_checks.find_by(id: params[:deck_check])&.body
+    end
+
+    def kind_of_category?(kind, category)
+      kind && category && Infraction.categories[category] / 100 * 100 == Infraction.kinds[kind]
+    end
 
     # Recorded from the Judge Center (back: "judge"): back there; otherwise to the roster.
     def infraction_back

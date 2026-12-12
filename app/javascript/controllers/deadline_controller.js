@@ -9,10 +9,14 @@ export default class extends Controller {
   connect() {
     this.tick();
     this.interval = setInterval(() => this.tick(), 1000);
+    // A live refresh writes the server's text back (0:00); the real time goes back in before the page is painted.
+    this.retick = () => this.tick();
+    document.addEventListener("turbo:morph", this.retick);
   }
 
   disconnect() {
     clearInterval(this.interval);
+    document.removeEventListener("turbo:morph", this.retick);
   }
 
   tick() {

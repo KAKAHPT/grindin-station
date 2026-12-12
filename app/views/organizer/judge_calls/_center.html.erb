@@ -10,7 +10,10 @@
     judges and latest calls on the right. %>
 <div class="col-span-full grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start" data-judge-center>
   <div class="grid gap-4 min-w-0">
-    <div class="flex justify-end" data-judge-message><%= render "organizer/event_messages/composer", event: event %></div>
+    <div class="flex flex-wrap justify-end gap-2" data-judge-message>
+      <%= render "organizer/event_messages/composer", event: event, staff: true %>
+      <%= render "organizer/event_messages/composer", event: event %>
+    </div>
     <% unless on %>
       <p class="card flex flex-wrap items-center gap-3 px-4 py-3 text-[12.5px] text-muted" data-judge-center-off>
         <span class="min-w-0 flex-1"><%= t("organizer.judge_calls.off_note") %></span>
@@ -64,7 +67,7 @@
       <% if waiting.any? %>
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <% waiting.each.with_index(1) do |call, position| %>
-            <%= render "organizer/judge_calls/call", call: call, position: position, event: event, judges: judges, infractions: infractions %>
+            <%= render "organizer/judge_calls/call", call: call, position: position, event: event, judges: judges, infractions: infractions, desk: desk %>
           <% end %>
         </div>
       <% else %>
@@ -77,7 +80,7 @@
         <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_calls.in_progress") %></h2>
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <% in_progress.each do |call| %>
-            <%= render "organizer/judge_calls/call", call: call, position: nil, event: event, judges: judges, infractions: infractions %>
+            <%= render "organizer/judge_calls/call", call: call, position: nil, event: event, judges: judges, infractions: infractions, desk: desk %>
           <% end %>
         </div>
       </section>
@@ -117,6 +120,8 @@
       </section>
     <% end %>
 
+    <%= render "organizer/judge_calls/latest_notes", event: event, notes: desk.latest_notes %>
+
     <% if over_calls.any? %>
       <section data-judge-history>
         <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_calls.history") %></h2>
@@ -148,13 +153,15 @@
         <svg aria-hidden="true" class="size-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" autocomplete="off" placeholder="<%= t("organizer.judge_calls.search") %>" aria-label="<%= t("organizer.judge_calls.search") %>"
                class="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-ink placeholder:text-muted focus:ring-0"
+               id="judge-search-<%= event.id %>" data-turbo-permanent
                data-judge-search data-pod-filter-target="input" data-action="input->pod-filter#filter">
       </label>
       <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= league ? t("organizer.judge_calls.tables_in_play") : t("organizer.judge_calls.tables", number: pods.first.round.number) %></h2>
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <% pods.each do |pod| %>
-          <div class="card p-3" data-judge-table="<%= pod.number %>" data-table-number="<%= pod.number %>">
-            <%= render "organizer/judge_calls/table", pod: pod, event: event, infractions: infractions %>
+          <%# Ids keep each card (and an open ⋯ menu in it) with its own table when a live refresh moves the grid. %>
+          <div id="<%= dom_id(pod, :judge_table) %>" class="card p-3" data-judge-table="<%= pod.number %>" data-table-number="<%= pod.number %>">
+            <%= render "organizer/judge_calls/table", pod: pod, event: event, infractions: infractions, desk: desk %>
           </div>
         <% end %>
       </div>
