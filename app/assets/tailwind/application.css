@@ -11596,8 +11596,9 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
     border: 2px solid rgb(30 34 39); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 6px 14px -6px #000; }
   .viewer-chip-initials { display: inline-flex; align-items: center; justify-content: center; background: #3a4047;
     font-size: 12px; font-weight: 600; color: #d6dbe0; }
-  .viewer-chip-rank { font-family: var(--font-display); font-size: 16px; font-weight: 600; line-height: 1; color: #fff; }
-  .viewer-chip-record { font-size: 12px; line-height: 1.1; letter-spacing: 0.04em; color: #d6dbe0; }
+  /* Owner, 2026-12-12: the place a little lower, inside the bar; the record a little to the right and lower. */
+  .viewer-chip-rank { position: relative; top: 9px; font-family: var(--font-display); font-size: 16px; font-weight: 600; line-height: 1; color: #fff; }
+  .viewer-chip-record { position: relative; left: 10px; top: 3px; font-size: 12px; line-height: 1.1; letter-spacing: 0.04em; color: #d6dbe0; }
   .viewer-table-btn { display: inline-flex; width: 36px; height: 36px; flex: none; align-items: center; justify-content: center;
     border-radius: 9999px; background: #fff; color: #16181b; box-shadow: 0 6px 14px -8px #000; }
 }

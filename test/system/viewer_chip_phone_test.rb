@@ -3,10 +3,11 @@
 require "application_system_test_case"
 
 # Phones only (owner on staging, 2026-12-12): the player's picture rises out of the top of the Menu bar with their
-# place beside it, and under them, centred, their wins-losses-draws as bare numbers (no W, L, D, no win rate). On a
+# place beside it inside the bar, and under them, a little to the right, their wins-losses-draws as bare numbers (no W,
+# L, D, no win rate; owner moved the place down and the record right and down, 2026-12-12). On a
 # league page and on a tournament's pages once it has started.
 class ViewerChipPhoneTest < ApplicationSystemTestCase
-  test "on a league page the picture rises out of the Menu bar, the place beside it, the record centred under" do
+  test "on a league page the picture rises out of the Menu bar, the place and record inside it" do
     league = LeagueBuilder.build(players: 5, organizer: users(:organizer_user).event_organizer)
     user = league.event_participants.first.player.user
     user.update!(password: "password123")
@@ -66,23 +67,28 @@ class ViewerChipPhoneTest < ApplicationSystemTestCase
     [tournament, winner]
   end
 
-  # The picture's top is above the bar's top edge, the record is centred under the picture's row, and nothing on
-  # the page scrolls sideways.
+  # The picture's top is above the bar's top edge, the place sits inside the bar, the record is under the picture,
+  # right of the row's centre and inside the bar, and nothing on the page scrolls sideways.
   def assert_chip_shape # rubocop:disable Metrics/MethodLength
     shape = page.evaluate_script(<<~JS)
       (() => {
         const bar = document.querySelector("[data-tabs-drawer]").getBoundingClientRect();
         const pic = document.querySelector("[data-viewer-pic]").getBoundingClientRect();
         const top = document.querySelector("[data-viewer-chip] .viewer-chip-top").getBoundingClientRect();
+        const rank = document.querySelector("[data-viewer-rank]")?.getBoundingClientRect();
         const rec = document.querySelector("[data-viewer-record]").getBoundingClientRect();
         return { rises: pic.top < bar.top - 4, inside: pic.bottom > bar.top,
-                 centred: Math.abs((rec.left + rec.right) / 2 - (top.left + top.right) / 2) <= 2,
+                 rank_in: !rank || rank.top >= bar.top + 3,
+                 right: (rec.left + rec.right) / 2 >= (top.left + top.right) / 2 + 5,
+                 rec_in: rec.bottom <= bar.bottom - 2,
                  under: rec.top >= pic.bottom - 2, wide: document.documentElement.scrollWidth };
       })()
     JS
     assert shape["rises"], "the picture does not rise out of the bar"
     assert shape["inside"], "the picture has left the bar altogether"
-    assert shape["centred"], "the record is not centred under the picture and place"
+    assert shape["rank_in"], "the place is not inside the bar"
+    assert shape["right"], "the record is not right of the picture and place's centre"
+    assert shape["rec_in"], "the record leaves the bar"
     assert shape["under"], "the record is not under the picture"
     assert_equal 390, shape["wide"], "the page scrolls sideways"
   end
