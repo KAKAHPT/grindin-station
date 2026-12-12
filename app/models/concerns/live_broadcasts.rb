@@ -38,6 +38,20 @@ module LiveBroadcasts
     end
   end
 
+  # The Judge Center's own stream for notes and deck checks (2026-12-12): only the Judge Center pages listen, so a
+  # note never reloads a league's other tabs, which listen to the calls' stream for the waiting-calls note.
+  def judge_tools_stream(event_id, locale = I18n.locale)
+    "judge_tools:#{event_id}:#{locale}"
+  end
+
+  # Morph-refreshes every open Judge Center of the event after a note or a deck check, the author's page too (no
+  # request id): behind the sheet it shows the new mark at once; the sheet itself is in the permanent modal frame.
+  def refresh_judge_tools(event_id)
+    each_locale do |locale|
+      Turbo::StreamsChannel.broadcast_refresh_later_to(judge_tools_stream(event_id, locale), request_id: nil)
+    end
+  end
+
   def each_locale
     I18n.available_locales.each { |locale| I18n.with_locale(locale) { yield locale } }
   end

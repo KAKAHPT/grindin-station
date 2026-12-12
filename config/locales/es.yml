@@ -1446,7 +1446,6 @@ es:
       take: "Voy yo"
       assign: "Asignar"
       resolve: "Resuelto"
-      penalty: "Penalización"
       penalties:
         one: "1 penalización"
         other: "%{count} penalizaciones"

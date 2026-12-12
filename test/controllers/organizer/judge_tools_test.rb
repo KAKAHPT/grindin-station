@@ -149,11 +149,26 @@ module Organizer
 
       assert_redirected_to new_organizer_tournament_round_pod_infraction_path(
         @tournament, @round, @pod, player_id: @participant.player_id, back: "judge", kind: "tournament_errors",
-                                   category: "deck_problem", description: "99 cards"
+                                   category: "deck_problem", deck_check: DeckCheck.sole.id
       )
+      assert_not_includes response.location, "99+cards", "the text stays out of the address"
       follow_redirect!
       assert_select "select[name='infraction[category]'] option[selected][value=deck_problem]"
       assert_select "textarea[name='infraction[description]']", text: /99 cards/
+    end
+
+    test "the penalty form reads the problem only from a deck check of its own event" do
+      sign_in_as("judge")
+      judge = User.find_by!(name: "Judge")
+      theirs = @other.event_participants.first
+      check = DeckChecks::Record.call(event: @other, judge: judge, participant: theirs, pod: nil, outcome: "problem",
+                                      body: "Secret text of another event", started_at: nil)
+      get new_organizer_tournament_round_pod_infraction_path(
+        @tournament, @round, @pod,
+        player_id: @participant.player_id, kind: "tournament_errors", category: "deck_problem", deck_check: check.id
+      )
+      assert_response :success
+      assert_select "textarea[name='infraction[description]']", text: ""
     end
 
     test "a problem without a text is drawn again" do
@@ -169,7 +184,7 @@ module Organizer
       sign_in_as("judge")
       get new_organizer_tournament_round_pod_infraction_path(@tournament, @round, @pod,
                                                              player_id: @participant.player_id, kind: "nonsense",
-                                                             category: "deck_problem", description: "x")
+                                                             category: "deck_problem")
       assert_response :success
       assert_select "select[name='infraction[kind]'] option[selected][value=game_play_errors]"
       assert_select "select[name='infraction[category]'] option[selected][value=game_rule_violation]"

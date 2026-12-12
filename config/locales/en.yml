@@ -1446,7 +1446,6 @@ en:
       take: "I'll go"
       assign: "Assign"
       resolve: "Resolved"
-      penalty: "Penalty"
       penalties:
         one: "1 penalty"
         other: "%{count} penalties"

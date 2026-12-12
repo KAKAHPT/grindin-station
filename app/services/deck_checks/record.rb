@@ -11,7 +11,7 @@ module DeckChecks
                                         round_number: pod&.round&.number, table_number: pod&.number)
       Audit.record("deck_check_recorded", actor: judge, subject: check, event: event, outcome: check.outcome,
                                           participant_id: participant.id)
-      LiveBroadcasts.refresh_judge_center(event.id)
+      LiveBroadcasts.refresh_judge_tools(event.id)
       check
     end
 

@@ -1,6 +1,8 @@
 <%# The bell in the top bar. A tap opens the notification pop-up under it (notifications/_popover, loaded into its
     frame the first time it opens and fresh on every later opening); without JavaScript the link opens the page. %>
 <% unread = current_user.unread_notifications_count %>
+<%# New notices change the count below live, on every page (Notifications::BroadcastCountJob). %>
+<%= turbo_stream_from current_user, :notifications %>
 <div class="notif" data-controller="notifications" data-notifications-bell-wrap
      data-action="click@window->notifications#outside focusin@window->notifications#userMenu mouseover@window->notifications#userMenu keydown.esc@window->notifications#close turbo:before-cache@document->notifications#close turbo:before-morph-attribute->notifications#keepAttribute turbo:before-morph-element->notifications#keepFrame">
   <%= link_to notifications_path(locale: params[:locale]), data: { notifications_bell: true, notifications_target: "bell", action: "notifications#toggle" },

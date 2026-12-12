@@ -23,9 +23,11 @@ export default class extends Controller {
     this.noneTarget.hidden = words === "" || shown > 0
   }
 
-  // Enter in the search box picks the first match instead of sending the message.
+  // Enter in the search box picks the first match instead of sending the message; with nothing typed it picks nobody
+  // (Message the team lists everyone then, and a silent pick would send to one person only).
   first(event) {
     event.preventDefault()
+    if (this.plain(this.searchTarget.value) === "") return
     this.optionTargets.find((option) => !option.hidden)?.click()
   }
 

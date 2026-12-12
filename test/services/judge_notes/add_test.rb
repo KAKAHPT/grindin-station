@@ -13,11 +13,11 @@ module JudgeNotes
 
     test "a note about a seated player keeps the round, the table and its author, is audited and refreshes" do
       refreshed = []
-      LiveBroadcasts.define_singleton_method(:refresh_judge_center) { |event_id| refreshed << event_id }
+      LiveBroadcasts.define_singleton_method(:refresh_judge_tools) { |event_id| refreshed << event_id }
       begin
         note = Add.call(event: @event, author: @judge, participant: @participant, pod: @pod, body: "Slow play warning")
       ensure
-        LiveBroadcasts.singleton_class.send(:remove_method, :refresh_judge_center)
+        LiveBroadcasts.singleton_class.send(:remove_method, :refresh_judge_tools)
       end
 
       assert_equal [@event.id], refreshed

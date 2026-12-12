@@ -10,7 +10,7 @@ module JudgeNotes
                                        round_number: pod&.round&.number, table_number: pod&.number)
       Audit.record("judge_note_added", actor: author, subject: note, event: event,
                                        participant_id: participant&.id, pod_id: pod&.id)
-      LiveBroadcasts.refresh_judge_center(event.id)
+      LiveBroadcasts.refresh_judge_tools(event.id)
       note
     end
   end

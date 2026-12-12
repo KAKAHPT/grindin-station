@@ -8,4 +8,7 @@ class Notification < ApplicationRecord
   scope :unread, -> { where(read_at: nil) }
 
   validates :kind, presence: true
+
+  # The person's bell follows at once, on any page (notices written with insert_all call the job themselves).
+  after_create_commit { Notifications::BroadcastCountJob.perform_later([user_id]) }
 end

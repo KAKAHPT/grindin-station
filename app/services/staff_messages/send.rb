@@ -30,6 +30,7 @@ module StaffMessages
       Notification.insert_all(user_ids.map do |user_id| # rubocop:disable Rails/SkipsModelValidations
         { user_id: user_id, kind: "staff_message", subject_type: "EventMessage", subject_id: message.id }
       end)
+      Notifications::BroadcastCountJob.perform_later(user_ids)
     end
   end
 end

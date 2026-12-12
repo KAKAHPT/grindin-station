@@ -35,6 +35,10 @@
   <% if league_desk_can?(:roster) && @tab.in?(%w[tables players feed standings details judge]) %>
     <%= turbo_stream_from LiveBroadcasts.judge_center_stream(@league.id) %>
   <% end %>
+  <%# Notes and deck checks refresh only the Judge Center tab, never the league's other tabs. %>
+  <% if @tab == "judge" && league_desk_can?(:roster) %>
+    <%= turbo_stream_from LiveBroadcasts.judge_tools_stream(@league.id) %>
+  <% end %>
   <% if league_desk_can?(:roster) && @judge_waiting.to_i.positive? && @tab != "judge" %>
     <p class="col-span-full flex flex-wrap items-center gap-3 rounded-xl border border-danger bg-danger/10 px-4 py-3 text-[13px] font-semibold text-danger" data-league-judge-waiting>
       <span class="min-w-0 flex-1"><%= t("league_desk.judge_waiting", count: @judge_waiting) %></span>

@@ -6,4 +6,5 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= render "organizer/tournaments/shell", tournament: @tournament %>
 <%= turbo_stream_from LiveBroadcasts.judge_center_stream(@tournament.id) %>
+<%= turbo_stream_from LiveBroadcasts.judge_tools_stream(@tournament.id) %>
 <%= render "organizer/judge_calls/center", event: @tournament, desk: @desk, infractions: @infractions, bell_off: @bell_off %>

@@ -11215,3 +11215,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   [data-modal-card]:has(.judge-sheet) { min-height: 100dvh; border-width: 0; border-radius: 0; }
   .deck-check-list { max-height: none; }
 }
+
+/* Judge Center ⋯ menu with no room under it (seat_menu_controller#place): it opens upwards. Computers only, the
+   phone's sheet is fixed to the bottom. */
+@media (min-width: 640px) {
+  .seat-menu[data-up] > .seat-menu-panel { top: auto; bottom: calc(100% + 4px); }
+}

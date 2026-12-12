@@ -51,8 +51,9 @@ module Organizer
     end
 
     def penalty_path(check)
+      # The check's id, not its text: the text stays out of addresses and logs and is read again on a reload.
       fill = { player_id: @participant.player_id, back: "judge", kind: "tournament_errors", category: "deck_problem",
-               description: check.body }
+               deck_check: check.id }
       return polymorphic_path([:new, :organizer, @event, :infraction], fill) if @pod.nil?
 
       polymorphic_path([:new, :organizer, @event, @pod.round.becomes(Round), @pod, :infraction], fill)

@@ -1446,7 +1446,6 @@ pt:
       take: "Vou eu"
       assign: "Atribuir"
       resolve: "Resolvido"
-      penalty: "Penalidade"
       penalties:
         one: "1 penalidade"
         other: "%{count} penalidades"

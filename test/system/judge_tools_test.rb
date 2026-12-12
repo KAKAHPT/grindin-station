@@ -5,7 +5,7 @@ require "application_system_test_case"
 # The Judge Center tools in a real browser (2026-12-12): the seat's ⋯ menu (one open at a time, closed by a tap
 # outside or Escape, a sheet from the bottom on a phone), a note written from it, a live refresh that keeps an open
 # menu and an open sheet, and the deck check's clock and Problem found.
-class JudgeToolsTest < ApplicationSystemTestCase
+class JudgeToolsTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   setup do
     @tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     @tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)
@@ -47,6 +47,10 @@ class JudgeToolsTest < ApplicationSystemTestCase
     assert_operator gap, :<, 1
     assert_equal "16px", style("#{panel} > a", "fontSize")
     assert page.evaluate_script("document.documentElement.scrollWidth <= innerWidth"), "nothing scrolls sideways"
+
+    page.driver.browser.action.move_to_location(195, 60).click.perform # a tap on the shade above the sheet
+    assert_no_selector "[data-seat-menu][open]"
+    assert_not page.evaluate_script("document.documentElement.classList.contains('seat-menu-open')"), "the page scrolls"
   end
 
   test "a note written from the menu shows in the player's sheet, and a refresh keeps the sheet open" do
@@ -76,6 +80,112 @@ class JudgeToolsTest < ApplicationSystemTestCase
     assert_selector "[data-seat-menu][open]", count: 1
   end
 
+  test "another judge's change never closes an open dialog nor loses what this judge typed or picked" do
+    visit organizer_tournament_judge_calls_path(@tournament)
+    find("[data-judge-add-call] summary").click
+    within("[data-judge-add-call]") { find("select:first-of-type option:nth-child(2)", match: :first).select_option }
+    picked = page.evaluate_script("document.querySelector('[data-judge-add-call] select').value")
+    find("[data-message-open=team]").click
+    within("dialog[data-message-dialog=team]") { find("textarea").fill_in(with: "Need help at table 2") }
+
+    live_refresh
+    assert page.evaluate_script("document.querySelector('dialog[data-message-dialog=team]').open"), "dialog stays open"
+    assert_equal "Need help at table 2",
+                 page.evaluate_script("document.querySelector('dialog[data-message-dialog=team] textarea').value")
+    assert page.evaluate_script("document.querySelector('[data-judge-add-call]').open"), "Add call stays open"
+    assert_equal picked, page.evaluate_script("document.querySelector('[data-judge-add-call] select').value")
+  end
+
+  test "a judge's own action still redraws the page as the server sends it" do
+    visit organizer_tournament_judge_calls_path(@tournament)
+    find("[data-judge-add-call] summary").click
+    page.execute_script("Turbo.visit(location.href, { action: 'replace' })")
+    assert_no_selector "[data-judge-add-call][open]"
+  end
+
+  test "a menu with no room under it opens upwards, whole, on a short screen" do
+    page.driver.browser.manage.window.resize_to(1280, 700)
+    visit organizer_tournament_judge_calls_path(@tournament)
+    last = all("[data-seat-menu]").last
+    last.find("summary").click
+    assert_selector "[data-seat-menu][open][data-up]", count: 1 # opens upwards
+    within(last) { click_link "Write a note" }
+    assert_selector "turbo-frame#modal [data-judge-note-form]"
+  end
+
+  test "an open menu keeps its own player when a table above leaves the grid for a call" do
+    visit organizer_tournament_judge_calls_path(@tournament)
+    second_table = all("[data-judge-table]")[1]
+    second_table.first("[data-seat-menu] summary").click
+    name = find("[data-seat-menu][open] .seat-menu-head").text
+
+    first_pod = @tournament.rounds.first.pods.order(:number).first
+    JudgeCalls::Open.call(event: @tournament, pod: first_pod, reason: "Rules question")
+    live_refresh
+    assert_selector "[data-judge-call-clock]", minimum: 1
+
+    within("[data-seat-menu][open]", match: :first) { assert_selector ".seat-menu-head", text: name }
+    assert_selector "[data-seat-menu][open]", count: 1
+  end
+
+  test "Escape never throws away what a judge typed" do
+    visit organizer_tournament_judge_calls_path(@tournament)
+    first("[data-seat-menu] summary").click
+    click_link "Write a note"
+    box = find("turbo-frame#modal textarea")
+    box.fill_in(with: "Half a sentence")
+    box.send_keys(:escape)
+    assert_selector "turbo-frame#modal [data-judge-sheet]"
+    assert_equal "Half a sentence", find("turbo-frame#modal textarea").value
+
+    find("turbo-frame#modal textarea").fill_in(with: "")
+    find("turbo-frame#modal textarea").send_keys(:escape)
+    assert_no_selector "turbo-frame#modal [data-judge-sheet]"
+  end
+
+  test "Enter in the empty search of Message the team chooses nobody" do
+    judge = User.create!(name: "Other Judge", email_address: "oj-#{SecureRandom.hex(3)}@example.com",
+                         password: "password123")
+    EventStaff.create!(event: @tournament, user: judge, role: "judge")
+    visit organizer_tournament_judge_calls_path(@tournament)
+    find("[data-message-open=team]").click
+    within("dialog[data-message-dialog=team]") do
+      find("input[data-message-search]").send_keys(:enter)
+      assert_no_selector "[data-message-chosen]"
+    end
+  end
+
+  test "another tournament's Judge Center starts clean: no search, no open sheet from the first" do
+    other = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    other.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)
+    visit organizer_tournament_judge_calls_path(@tournament)
+    find_field(type: "search").fill_in(with: "Jogador 1")
+    first("[data-seat-menu] summary").click
+    click_link "Player sheet"
+    assert_selector "turbo-frame#modal [data-judge-sheet]"
+
+    page.execute_script("Turbo.visit('#{organizer_tournament_judge_calls_path(other)}')")
+    assert_current_path organizer_tournament_judge_calls_path(other)
+    assert_no_selector "turbo-frame#modal [data-judge-sheet]"
+    assert_equal "", find_field(type: "search").value
+  end
+
+  test "a live refresh never shows a call's clock back at 0:00" do
+    pod = @tournament.rounds.first.pods.order(:number).first
+    JudgeCalls::Open.call(event: @tournament, pod: pod, reason: "Rules question")
+    JudgeCall.update_all(created_at: 3.minutes.ago) # rubocop:disable Rails/SkipsModelValidations
+    visit organizer_tournament_judge_calls_path(@tournament)
+    assert_selector "[data-judge-call-clock]", text: /\A3:0\d\z/
+
+    page.execute_script(<<~JS)
+      document.addEventListener("turbo:morph", () => {
+        window.seenAfterMorph = document.querySelector("[data-judge-call-clock]").textContent;
+      }, { once: true });
+    JS
+    live_refresh
+    assert_match(/\A3:0\d\z/, page.evaluate_script("window.seenAfterMorph"))
+  end
+
   test "the deck check's clock runs and Problem found asks what was wrong" do
     visit organizer_tournament_judge_calls_path(@tournament)
     first("[data-seat-menu] summary").click
@@ -92,6 +202,12 @@ class JudgeToolsTest < ApplicationSystemTestCase
   end
 
   private
+
+  # A refresh as another judge's change sends it (the page's turbo stream), then the morph has time to land.
+  def live_refresh
+    page.execute_script("Turbo.session.refresh(location.href)")
+    sleep 0.8
+  end
 
   def style(selector, property)
     page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).#{property}")

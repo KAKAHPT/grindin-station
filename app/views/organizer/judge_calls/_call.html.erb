@@ -100,7 +100,7 @@
 
   <% if call.pod %>
     <div class="mt-3 border-t border-line/60 pt-3">
-      <%= render "organizer/judge_calls/table", pod: call.pod, event: event, infractions: infractions, desk: desk, heading: false %>
+      <%= render "organizer/judge_calls/table", pod: call.pod, event: event, infractions: infractions, desk: desk, heading: false, id_prefix: dom_id(call) %>
     </div>
   <% end %>
 <% end %>

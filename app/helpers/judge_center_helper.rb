@@ -35,14 +35,22 @@ module JudgeCenterHelper
     [*judge_note_place(item), item.user&.display_name || t("organizer.judge_tools.removed_user")].join(" · ")
   end
 
+  # A league game is its own place ("Game 12"); a cut table goes by the cut's name ("Top 16"), not a round number.
   def judge_note_place(item)
-    return [judge_table_name(item.pod)] if item.pod&.round.is_a?(LeagueGameRound)
+    round = item.pod&.round
+    return [judge_table_name(item.pod)] if round.is_a?(LeagueGameRound)
 
-    [(t("organizer.judge_tools.round", number: item.round_number) if item.round_number),
-     (t("organizer.judge_calls.table", number: item.table_number) if item.table_number)].compact
+    [judge_note_round(item, round), (t("organizer.judge_calls.table", number: item.table_number) if item.table_number)]
+      .compact
   end
 
   private
+
+  def judge_note_round(item, round)
+    return round.display_name.presence if round.is_a?(SingleEliminationRound)
+
+    t("organizer.judge_tools.round", number: item.round_number) if item.round_number
+  end
 
   def judge_tool_path(name, event, *, **) = public_send(:"organizer_#{judge_scope(event)}_#{name}_path", event, *, **)
   def judge_scope(event) = event.is_a?(League) ? "league" : "tournament"
