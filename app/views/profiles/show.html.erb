@@ -30,13 +30,14 @@
               class="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-xl font-semibold text-muted"><%= profile_initials(@user) %></span>
       <% end %>
       <div class="min-w-0 flex-1">
-        <%# The @handle beside the name, the country under them (owner, 2026-12-07). %>
-        <div class="flex items-baseline gap-2.5 min-w-0">
-          <h1 class="font-display text-xl font-semibold truncate"><%= @user.display_name %></h1>
+        <%# The name on its own line (a long one goes onto a second line, never cut), the @handle under it a little
+            smaller, the country under the handle (owner, 2026-12-12; the handle sat beside the name and both were cut). %>
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+          <h1 class="min-w-0 font-display text-xl font-semibold leading-tight [overflow-wrap:anywhere]"><%= @user.display_name %></h1>
           <%= render "shared/judge_badge", user: @user %>
-          <span data-profile-handle class="min-w-0 text-sm text-muted truncate">@<%= @user.handle %></span>
           <%= profile_team_tag(@user) if Features.on?(:teams) %>
         </div>
+        <p data-profile-handle class="mt-0.5 text-[13px] text-muted [overflow-wrap:anywhere]">@<%= @user.handle %></p>
         <% if @user.country.present? %>
           <p data-profile-country class="text-sm text-muted"><%= country_name(@user.country) %></p>
         <% end %>
