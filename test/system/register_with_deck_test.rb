@@ -64,7 +64,8 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
   end
 
   # Owner, 2026-12-09, in Chrome: "Paste a Moxfield link" was light grey on the white field and could not be read.
-  test "the paste field's hint is a dark grey on its white field" do
+  # New look (owner's pick C for decklists, 2026-12-12): the field is dark, so the hint is a light grey on it.
+  test "the paste field's hint is a light grey on its dark field" do
     Registrations::Enroll.call(event: @event, player: @user.player)
     sign_in_as @user
     visit play_event_path(@event.slug)
@@ -73,7 +74,7 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
       (() => { const f = document.querySelector(#{field});
                return [getComputedStyle(f).backgroundColor, getComputedStyle(f, "::placeholder").color]; })()
     JS
-    assert_equal ["rgb(255, 255, 255)", "rgb(107, 115, 125)"], colours
+    assert_equal ["rgba(255, 255, 255, 0.06)", "rgb(154, 163, 173)"], colours
   end
 
   # Owner, 2026-12-10: going from My table to the event page, the registered deck flashed. The page came with the

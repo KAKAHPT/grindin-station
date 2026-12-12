@@ -8,6 +8,7 @@ require "application_system_test_case"
 # Owner, 2026-12-05: on an iPhone the cards moved a little while scrolling. Sized in % of the screen, the fixed layer
 # grew and shrank as Safari's address bar folded, and its tilt turned around a moving centre; it is now sized in lvh
 # (the screen with the bar folded away), which stays the same while the bar moves.
+# New look (owner's pick E, 2026-12-12): the page ground is #1b1e22 and the mosaic shows at 0.06 on every screen.
 class PageMosaicTest < ApplicationSystemTestCase
   MOSAIC = <<~JS
     (() => {
@@ -16,19 +17,19 @@ class PageMosaicTest < ApplicationSystemTestCase
     })()
   JS
 
-  test "on a phone the card mosaic shows over the page grey, a little stronger" do
+  test "on a phone the card mosaic shows over the page ground at 0.06" do
     use_phone_viewport
     visit events_path
     isolation, opacity = page.evaluate_script(MOSAIC)
     assert_equal "isolate", isolation, "the mosaic paints over the body's own grey"
-    assert_in_delta 0.07, opacity.to_f, 0.001
+    assert_in_delta 0.06, opacity.to_f, 0.001
   end
 
-  test "on a wide screen the card mosaic shows as faint as before" do
+  test "on a wide screen the card mosaic shows at 0.06 too" do
     visit events_path
     isolation, opacity = page.evaluate_script(MOSAIC)
     assert_equal "isolate", isolation
-    assert_in_delta 0.035, opacity.to_f, 0.001
+    assert_in_delta 0.06, opacity.to_f, 0.001
   end
 
   # Every declaration of a selector's rules, layers included, as "property: value" strings.

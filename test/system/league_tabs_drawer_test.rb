@@ -28,7 +28,9 @@ class LeagueTabsDrawerTest < ApplicationSystemTestCase
   end
 
   # Owner, 2026-12-05: the menu a lighter grey that lets the page show through it, and a lighter shade beside it.
-  test "on a phone the tabs menu is a see-through grey" do
+  # New look (owner, 2026-12-12): the menu was too light beside the new dark glass boxes, so it is the same dark glass
+  # as the circuit's player panel, a little see-through, blurred behind.
+  test "on a phone the tabs menu is a dark glass" do
     use_phone_viewport
     visit league_path(@league, tab: "tables")
     find("[data-tabs-drawer-open]").click
@@ -42,10 +44,8 @@ class LeagueTabsDrawerTest < ApplicationSystemTestCase
                  blur: getComputedStyle(drawer).backdropFilter };
       })()
     JS
-    red, green, blue, alpha = look["drawer"]
-    assert_operator red + green + blue, :>=, 160, "the menu is not grey enough"
-    assert_includes 0.3..0.75, alpha, "the menu does not let the page show through"
-    assert_operator look["blur"][/blur\(([\d.]+)px\)/, 1].to_f, :<=, 6, "the page behind is blurred away"
+    assert_equal [24, 27, 31, 0.92], look["drawer"], "the menu is the new dark glass"
+    assert_equal "blur(14px)", look["blur"]
     assert_operator look["shade"][3], :<=, 0.35, "the shade beside the menu is too dark"
   end
 

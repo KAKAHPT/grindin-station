@@ -52,8 +52,8 @@ class OrganizerTabsDrawerTest < ApplicationSystemTestCase
     # Safari on an iPhone cuts a fixed menu held in a sticky bar at the end of a clipping box (the page part above the
     # footer); Chrome does not. While the menu is open neither may be around it.
     assert_empty boxes_holding_drawer, "no sticky or clipping box around the open menu"
-    # Owner, 2026-12-09: the page behind the menu showing through a little less (0.48 before).
-    assert_equal "rgba(56, 62, 70, 0.7)",
+    # Owner, 2026-12-12: the new look's dark glass (it was a lighter see-through grey).
+    assert_equal "rgba(24, 27, 31, 0.92)",
                  evaluate_script("getComputedStyle(document.querySelector('.tabs-drawer')).backgroundColor")
   end
 

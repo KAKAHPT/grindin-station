@@ -2862,7 +2862,6 @@ en:
       position: "Final"
     league:
       eyebrow: "League"
-      ongoing: "Grindin"
       players: "Players"
       players_line: "%{registered} registered · minimum %{min} · maximum %{max}"
       no_limit: "no limit"

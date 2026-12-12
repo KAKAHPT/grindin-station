@@ -20,6 +20,7 @@ class PlayerPathDeckTest < ApplicationSystemTestCase
       assert_selector "[data-path-games]", visible: :visible
       assert_no_selector "[data-path-deck]", visible: :visible
       # Owner, 2026-12-09: a worked switch, two equal halves with an icon each, the chosen one dark on a white pill.
+      # New look (owner's pick D, 2026-12-12): a glass switch, the chosen half white on a grey pill.
       assert_selector "[data-path-switch] label svg", count: 2
       assert_switch_on "games"
       find("label[data-path-tab=deck]").click
@@ -37,8 +38,8 @@ class PlayerPathDeckTest < ApplicationSystemTestCase
 
   def assert_switch_on(tab)
     # The colours ease for 0.2 s: wait until they settle.
-    page.document.synchronize(2) { raise Capybara::ExpectationNotMet unless tab_colour(tab) == "rgb(17, 19, 22)" }
-    assert_equal "rgb(255, 255, 255)", tab_colour(tab == "deck" ? "games" : "deck")
+    page.document.synchronize(2) { raise Capybara::ExpectationNotMet unless tab_colour(tab) == "rgb(255, 255, 255)" }
+    assert_equal "rgb(221, 225, 230)", tab_colour(tab == "deck" ? "games" : "deck")
     assert_switch_shape
   end
 

@@ -5,8 +5,6 @@ require "application_system_test_case"
 # Final standings in a real browser: a name opens the player's path in a dialog, an opponent's name
 # swaps it for theirs, and the dialog closes.
 class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
-  include SeenColour
-
   setup do
     @tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     @tournament.update_columns(swiss_rounds_count: 1, top_cut_size: 0) # rubocop:disable Rails/SkipsModelValidations
@@ -50,8 +48,9 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
   end
 
   # Owner, 2026-12-09: the small grey × could hardly be seen; now a white Close button with dark text and a ×, like the
-  # staff's decklist window.
-  test "Close is a white button with dark text and opening the dialog does not ring it" do
+  # staff's decklist window. New look (owner's pick D, 2026-12-12): a round white button with a dark ×, its word kept
+  # for screen readers only.
+  test "Close is a round white button with a dark x and opening the dialog does not ring it" do
     visit play_standings_path(@tournament.slug)
     click_link @winner.name
 
@@ -59,7 +58,7 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
       close = find("button[data-path-close]", text: I18n.t("common.close"))
       assert_selector "button[data-path-close] svg"
       colours = close.evaluate_script("[getComputedStyle(this).backgroundColor, getComputedStyle(this).color]")
-      assert_equal ["rgb(240, 242, 245)", "rgb(17, 19, 22)"], colours
+      assert_equal ["rgb(255, 255, 255)", "rgb(17, 17, 17)"], colours
     end
     # The dialog takes the focus itself, so the × shows no focus ring.
     assert_equal "DIALOG", page.evaluate_script("document.activeElement.tagName")
@@ -113,13 +112,18 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     assert page.evaluate_script("document.querySelector('[data-player-path-dialog]').matches(':modal')")
   end
 
-  test "the path is a step lighter than the page's dark surface" do
+  # New look (owner's pick D, 2026-12-12): the path reads as a table on a dark glass (rgb(24 27 31 / 0.94)) with a thin
+  # light edge, no longer a step lighter than the page.
+  test "the path is a dark glass box with a thin light edge" do
     visit play_standings_path(@tournament.slug)
     click_link @winner.name
     assert_selector "dialog[data-player-path-dialog][open] h3", text: @winner.name
 
-    assert_operator seen("dialog[data-player-path-dialog]"), :>=, 140, "the dialog is lighter"
-    assert_operator seen("dialog[data-player-path-dialog] .path-step"), :>=, 200, "the round cards too"
+    look = page.evaluate_script(<<~JS)
+      (() => { const s = getComputedStyle(document.querySelector("dialog[data-player-path-dialog]"));
+               return [s.backgroundColor, s.boxShadow.includes("rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset")]; })()
+    JS
+    assert_equal ["rgba(24, 27, 31, 0.94)", true], look
   end
 
   test "on a phone the page behind stays put while the path is open, and the × is easy to hit" do
