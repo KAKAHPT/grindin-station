@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -148,6 +148,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_200000) do
     t.string "ip"
     t.datetime "created_at", null: false
     t.index ["created_at"], name: "index_csp_reports_on_created_at"
+  end
+
+  create_table "deck_checks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "user_id"
+    t.uuid "event_participant_id", null: false
+    t.uuid "pod_id"
+    t.integer "round_number"
+    t.integer "table_number"
+    t.string "outcome", null: false
+    t.text "body"
+    t.datetime "started_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "created_at"], name: "index_deck_checks_on_event_id_and_created_at"
+    t.index ["event_participant_id"], name: "index_deck_checks_on_event_participant_id"
+    t.index ["pod_id"], name: "index_deck_checks_on_pod_id"
+    t.index ["user_id"], name: "index_deck_checks_on_user_id"
   end
 
   create_table "decks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -365,6 +383,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_200000) do
     t.string "body", limit: 300, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "to_staff", default: false, null: false
     t.index ["event_id"], name: "index_event_messages_on_event_id"
     t.index ["user_id"], name: "index_event_messages_on_user_id"
   end
@@ -566,6 +585,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_200000) do
     t.index ["event_id", "status"], name: "index_judge_calls_on_event_id_and_status"
     t.index ["pod_id"], name: "index_judge_calls_on_pod_id"
     t.index ["pod_id"], name: "index_judge_calls_one_open_per_pod", unique: true, where: "(((status)::text = 'open'::text) AND (pod_id IS NOT NULL))"
+  end
+
+  create_table "judge_notes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "user_id"
+    t.uuid "event_participant_id"
+    t.uuid "pod_id"
+    t.integer "round_number"
+    t.integer "table_number"
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "created_at"], name: "index_judge_notes_on_event_id_and_created_at"
+    t.index ["event_participant_id"], name: "index_judge_notes_on_event_participant_id"
+    t.index ["pod_id"], name: "index_judge_notes_on_pod_id"
+    t.index ["user_id"], name: "index_judge_notes_on_user_id"
   end
 
   create_table "judge_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -912,6 +947,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_200000) do
   add_foreign_key "circuit_standings", "circuits"
   add_foreign_key "circuit_standings", "players"
   add_foreign_key "circuits", "event_organizers"
+  add_foreign_key "deck_checks", "event_participants", on_delete: :cascade
+  add_foreign_key "deck_checks", "events", on_delete: :cascade
+  add_foreign_key "deck_checks", "pods", on_delete: :nullify
+  add_foreign_key "deck_checks", "users", on_delete: :nullify
   add_foreign_key "decks", "users", on_delete: :cascade
   add_foreign_key "elo_ratings", "players", on_delete: :cascade
   add_foreign_key "euro_articles", "users", column: "author_id", on_delete: :nullify
@@ -962,6 +1001,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_200000) do
   add_foreign_key "judge_calls", "events"
   add_foreign_key "judge_calls", "pods", on_delete: :nullify
   add_foreign_key "judge_calls", "users", column: "acknowledged_by_user_id", on_delete: :nullify
+  add_foreign_key "judge_notes", "event_participants", on_delete: :cascade
+  add_foreign_key "judge_notes", "events", on_delete: :cascade
+  add_foreign_key "judge_notes", "pods", on_delete: :nullify
+  add_foreign_key "judge_notes", "users", on_delete: :nullify
   add_foreign_key "judge_requests", "users"
   add_foreign_key "judge_requests", "users", column: "decided_by_id", on_delete: :nullify
   add_foreign_key "league_table_seats", "event_participants", on_delete: :cascade
