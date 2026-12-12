@@ -1584,6 +1584,10 @@ pt:
       confirm_no_show: "Marcar %{name} como não comparecido?"
       confirm_undo_drop: "Voltar a inscrever %{name}?"
   play:
+    viewer:
+      rank: "#%{rank}"
+      rank_title: "O teu lugar na classificação"
+      record_title: "Vitórias-derrotas-empates"
     description: "%{event}: emparelhamentos, classificação e mesas, ao vivo."
     not_a_participant: "Só os jogadores deste evento podem abrir essa página."
     no_longer_playing: "Já não estás em jogo neste evento: os teus resultados estão na classificação."
