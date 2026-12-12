@@ -728,6 +728,7 @@ pt:
         country: "País"
         bio: "Bio"
         team: "Equipa"
+        pronouns: "Pronomes"
         visibility: "Visibilidade do perfil"
         show_results: "Resultados no meu perfil"
         share_decklists: "As minhas decklists depois de um evento"
@@ -2051,6 +2052,7 @@ pt:
       email_pending: "Enviámos um link de confirmação para %{email}. A mudança aplica-se quando o abrires; até lá entras com o e-mail atual."
       wizards_email_hint: "Usado pelos organizadores para reportar os teus resultados ao Wizards EventLink. Deixa vazio para usar o e-mail de início de sessão."
       handle_hint: "3 a 30 letras minúsculas, algarismos ou hífenes. Usado no endereço do teu perfil público."
+      pronouns_none: "Não mostrar"
       show_results:
         shown: "Visíveis"
         hidden: "Ocultos"
@@ -4249,3 +4251,10 @@ pt:
       note: "de %{count} decklists registadas"
       all: "Ver mais cartas"
       none: "Não foram registadas decklists nestes torneios."
+  pronouns:
+    he_him: "ele/dele"
+    she_her: "ela/dela"
+    they_them: "elu/delu"
+    he_they: "ele/elu"
+    she_they: "ela/elu"
+    any: "qualquer pronome"

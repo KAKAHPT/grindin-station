@@ -187,14 +187,14 @@ module Play
       get play_pairings_path(tournament.slug)
 
       assert_response :success
-      assert_select "[data-byes] li[data-participant-id=?]", bye.id, text: /Bye:\s*#{bye.name}/
+      assert_select "[data-byes] li[data-participant-id=?] [data-who]", bye.id, text: /#{bye.name}/
       assert_select "[data-byes] [data-me]", count: 0
       assert_each_once(cut.seatings.pluck(:event_participant_id) + [bye.id])
 
       bye.player.user.update!(password: "password123")
       post session_path, params: { session: { email_address: bye.player.user.email_address, password: "password123" } }
       get play_pairings_path(tournament.slug)
-      assert_select "[data-byes] li[data-participant-id=?] [data-me]", bye.id, text: "You"
+      assert_select "[data-byes] li[data-participant-id=?][data-me] [data-you]", bye.id, text: "You"
       assert_select "[data-me]", count: 1
     end
 

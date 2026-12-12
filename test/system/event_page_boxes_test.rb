@@ -57,15 +57,18 @@ class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_in_delta left, right, 2, "the box is centred"
   end
 
-  # 2026-12-09: the owner asked for the league standings' look, the organizer desk's (glass card, faint stripes).
-  test "the standings rows have the league standings' stripes" do
+  # New look, option 3 "thin lines" (owner, 2026-12-12): no stripes, a thin light line between the rows.
+  test "the standings rows are thin lines, as the league standings" do
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)
     TournamentBuilder.play_round!(tournament, winners: { 1 => 0, 2 => 1 })
     visit play_standings_path(tournament.slug)
     assert_selector "[data-standings-card] tbody tr", minimum: 2
-    assert_includes 95..125, seen("[data-standings-card] tbody tr:nth-child(2 of :not([data-standing-detail]))")
-    assert_includes 130..160, seen("[data-standings-card] tbody tr:nth-child(1 of :not([data-standing-detail]))")
+    first = "[data-standings-card] tbody tr:nth-child(1 of :not([data-standing-detail]))"
+    second = "[data-standings-card] tbody tr:nth-child(2 of :not([data-standing-detail]))"
+    assert_equal seen(first), seen(second), "no stripes"
+    line = page.evaluate_script("getComputedStyle(document.querySelector(#{second.to_json})).borderTopColor")
+    assert_equal "rgba(255, 255, 255, 0.08)", line
   end
 
   # Owner, 2026-12-09: the rows keep their colour under the pointer.
@@ -82,18 +85,16 @@ class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     end
   end
 
-  test "the pairings' pod rows are a step lighter, the darker stripe too, with a thin light edge" do
+  test "the pairings' pod rows are plain rows on the graphite card, with a thin light edge" do
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)
     visit play_pairings_path(tournament.slug)
     assert_selector "[data-pairing-table] .pod-rows > li", minimum: 2
-    assert_operator seen("[data-pairing-table] .pod-rows > li:nth-of-type(2)"), :>=, 215
-    assert_operator seen("[data-pairing-table] .pod-rows > li:nth-of-type(1)"), :>=, 245
-    # A very thin light grey line around each table, so it stands off the page.
+    assert_equal seen("[data-pairing-table] .pod-rows > li:nth-of-type(1)"),
+                 seen("[data-pairing-table] .pod-rows > li:nth-of-type(2)"), "no stripes"
+    # A very thin light line around each table (an inset shadow of 1 px), so it stands off the page.
     card = "getComputedStyle(document.querySelector('[data-pairing-table]'))"
-    edge = page.evaluate_script("(() => { const c = #{card}; return [c.borderTopWidth, c.borderTopColor]; })()")
-    assert_equal "1px", edge[0]
-    assert_match(/rgba\(255, 255, 255, 0\.(1[5-9]|2\d)\)/, edge[1])
+    assert_match(/rgba\(255, 255, 255, 0\.1\) 0px 0px 0px 1px inset/, page.evaluate_script("#{card}.boxShadow"))
   end
 
   test "a finished event's standings: the name sits close to the rank, the trophy after it in a light yellow" do
@@ -108,11 +109,11 @@ class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
         const name = row.querySelector("[data-player-path]");
         const cup = row.querySelector("[data-winner]");
         const rgb = getComputedStyle(cup.querySelector("svg, i, span")).color.match(/\\d+/g).map(Number);
-        return [name.getBoundingClientRect().left - rank.right,
+        return [row.querySelector("[data-who]").getBoundingClientRect().left - rank.right,
                 !!(name.compareDocumentPosition(cup) & Node.DOCUMENT_POSITION_FOLLOWING), rgb];
       })()
     JS
-    assert_operator gap, :<=, 32, "the name sits close to the rank (#{gap}px)"
+    assert_operator gap, :<=, 32, "the player block sits close to the rank (#{gap}px)"
     assert after, "the trophy comes after the name"
     assert_operator colour[0] - colour[2], :>=, 40, "the trophy is a light yellow (#{colour.inspect})"
     assert_operator colour.sum, :>=, 550, "a light yellow (#{colour.inspect})"
@@ -126,11 +127,11 @@ class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     gap = page.evaluate_script(<<~JS)
       (() => {
         const row = document.querySelector("[data-standings-card] tbody tr");
-        return row.querySelector("[data-player-path]").getBoundingClientRect().left -
+        return row.querySelector("[data-who]").getBoundingClientRect().left -
                row.querySelector("[data-final-position]").getBoundingClientRect().right;
       })()
     JS
-    assert_operator gap, :<=, 24, "on a phone the name sits close to the rank (#{gap}px)"
+    assert_operator gap, :<=, 24, "on a phone the player block sits close to the rank (#{gap}px)"
     rank_end, player_start = page.evaluate_script(<<~JS)
       (() => {
         const rank = document.querySelector("[data-standings-card] thead th");

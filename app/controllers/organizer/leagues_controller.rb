@@ -250,8 +250,8 @@ module Organizer
     # asked) and, once closed, who qualifies for the cut.
     def load_desk
       @pending_tables = @league.league_tables.filled
-        .preload(:cancel_requested_by, pod: [{ round: :results },
-                                             { seatings: { event_participant: { player: :user } } }])
+        .preload(:cancel_requested_by,
+                 pod: [{ round: :results }, { seatings: { event_participant: WhoHelper::WHO } }])
         .order(:filled_at).select(&:in_play?)
       @corrections = @league.league_tables.correction_pending
         .preload(:correction_requested_by, pod: [{ round: :results },

@@ -5,25 +5,24 @@
 <% mine = viewer && seats.any? { |seating| seating.event_participant_id == viewer.id } %>
 <% done = seats.all? { |seating| results.key?(seating.event_participant_id) } %>
 <%= tag.article data: { cut_pod: pod.number, my_table: (true if mine), cut_done: done },
-                class: "card game-card flex flex-col overflow-clip" do %>
-  <div class="band flex items-center justify-between gap-2 px-4 py-2.5">
+                class: ["card game-card px-card flex flex-col overflow-clip", ("px-me" if mine)] do %>
+  <div class="px-head">
     <h3 class="font-display text-[15px] font-semibold leading-none tracking-tight text-ink">
       <%= round.display_name %> · <%= t("league_desk.table", n: pod.number) %>
     </h3>
     <% status = done ? :completed : :playing %>
     <%= status_chip(pod_status_tone(status), dot: false) { t("rounds.status.#{status}") } %>
   </div>
-  <ol class="flex flex-col divide-y divide-line/60">
+  <ol class="flex flex-col">
     <% seats.each do |seating| %>
       <% you = viewer && seating.event_participant_id == viewer.id %>
       <% won = results[seating.event_participant_id].is_a?(Advance) %>
-      <%= tag.li data: { seat: seating.order, winner: (true if won) }, class: ["flex items-center gap-2.5 px-4 py-1.5 min-h-9", ((done ? "bg-accent/[0.045]" : "bg-accent/[0.08]") if you || won)] do %>
-        <span class="<%= PaletteHelper::SEAT_NUMBER_SM %> <%= you || won ? (done ? "text-ink" : "text-accent") : "text-muted" %>"><%= seating.order %></span>
-        <span class="flex flex-1 items-center gap-1.5 min-w-0 text-[13px]">
-          <span class="truncate <%= "font-semibold text-ink" if you || won %>"><%= league_player(seating.event_participant) %></span>
-          <% if you %><%= desk_chip(:ok) { t("play.tables.you") } %><% end %>
+      <% seated = seating.event_participant %>
+      <%= tag.li data: { seat: seating.order, winner: (true if won), me: (true if you) }, class: ["px-row", ("px-win" if won)] do %>
+        <span class="flex-1 min-w-0">
+          <%= render "shared/who", participant: seated, seat: seating.order, you: you, name: league_player(seated), commander: public_commander(league, seated) %>
         </span>
-        <% if won %><%= icon("trophy", class: "text-[14px] text-muted") %><span class="sr-only"><%= t("play.pairings.winner") %></span><% end %>
+        <% if won %><%= icon("trophy", class: "tw") %><span class="sr-only"><%= t("play.pairings.winner") %></span><% end %>
       <% end %>
     <% end %>
   </ol>

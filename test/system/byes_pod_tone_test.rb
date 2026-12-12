@@ -2,8 +2,9 @@
 
 require "application_system_test_case"
 
-# The Byes box wears the same tone as the tables beside it (owner, 2026-12-05): the same card grey, the same dark
-# "Table N" band, the same thin light edge and the same striped rows, in the swiss pairings and in the top cut.
+# The Byes box wears the same look as the tables beside it (owner, 2026-12-05; new look 2026-12-12): the same
+# graphite card and light edge, the same thin line under the head, the same plain rows, in the swiss pairings and in
+# the top cut.
 class ByesPodToneTest < ApplicationSystemTestCase
   test "in a swiss round the Byes box looks like a table" do
     tournament = TournamentBuilder.build(players: 5, organizer: event_organizers(:standard_organizer))
@@ -31,13 +32,13 @@ class ByesPodToneTest < ApplicationSystemTestCase
   def assert_same_tone
     assert_selector "[data-byes]"
     assert_selector "[data-pairing-table]"
-    %w[backgroundColor borderTopColor].each do |property|
+    %w[backgroundColor boxShadow].each do |property|
       assert_equal style("[data-pairing-table]", property), style("[data-byes]", property), property
     end
-    band = "backgroundColor"
-    assert_equal style("[data-pairing-table] > .band", band), style("[data-byes] > .band", band)
-    assert_equal style("[data-pairing-table] .pod-rows > li:not([data-winner])", "backgroundColor"),
-                 style("[data-byes] li:nth-of-type(odd)", "backgroundColor")
+    line = "borderBottomColor"
+    assert_equal style("[data-pairing-table] .px-head", line), style("[data-byes] .px-head", line)
+    assert_equal style("[data-pairing-table] li.px-row:not(.px-win)", "backgroundColor"),
+                 style("[data-byes] li.px-row", "backgroundColor")
   end
 
   def style(selector, property)

@@ -13,7 +13,7 @@ module Play
       return unless @round
 
       load_pods
-      @byes = @round.byes.preload(event_participant: { player: :user }).sort_by { |bye| bye.event_participant.name }
+      @byes = @round.byes.preload(event_participant: WhoHelper::WHO).sort_by { |bye| bye.event_participant.name }
       @stages = Tournaments::Bracket.stages_for(current_event) if @round.is_a?(SingleEliminationRound)
     end
 
@@ -22,7 +22,7 @@ module Play
     # The round's tables in order, the signed-in participant's own table first.
     def load_pods
       pods = @round.pods.order(:number)
-        .preload({ round: :results }, seatings: { event_participant: { player: :user } }).to_a
+        .preload({ round: :results }, seatings: { event_participant: WhoHelper::WHO }).to_a
       @my_pod = own_pod(pods)
       @pods = @my_pod ? [@my_pod, *(pods - [@my_pod])] : pods
     end

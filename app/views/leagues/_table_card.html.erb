@@ -10,8 +10,8 @@
 <% drawn = done && results.values.all? { |result| result.is_a?(Draw) } %>
 <% correctable = done && mine && league.state.in?(Leagues::Tables::RequestCorrection::OPEN_STATES) %>
 <%= tag.article id: dom_id(table), data: { league_table: table.state, waiting_table: (table.id if table.waiting?), my_table: (true if mine), controller: ("dialog" if correctable) },
-                class: "card game-card flex flex-col overflow-clip" do %>
-  <div class="band flex items-center justify-between gap-2 px-4 py-2.5">
+                class: ["card game-card px-card flex flex-col overflow-clip", ("px-me" if mine)] do %>
+  <div class="px-head">
     <h3 class="font-display text-[15px] font-semibold leading-none tracking-tight text-ink">
       <%= pod ? pod.round.display_name : t("leagues.tables.table_of", name: table.opener.name) %>
     </h3>
@@ -24,26 +24,24 @@
       <%= status_chip(:warn, data: { seats_left: free }, dot: false) { t("leagues.tables.seats_left", count: free) } %>
     <% end %>
   </div>
-  <ol class="flex flex-col divide-y divide-line/60">
+  <ol class="flex flex-col">
     <% seats.each do |order, seated| %>
       <% you = viewer && seated.id == viewer.id %>
       <% won = done && results[seated.id].is_a?(Win) %>
-      <%= tag.li data: { seat: order, me: (true if you), winner: (true if won) }, class: ["flex items-center gap-2.5 px-4 py-1.5 min-h-9", ((done ? "bg-accent/[0.045]" : "bg-accent/[0.08]") if you || won)] do %>
-        <span class="<%= PaletteHelper::SEAT_NUMBER_SM %> <%= you || won ? (done ? "text-ink" : "text-accent") : "text-muted" %>"><%= order || "·" %></span>
-        <span class="flex flex-1 items-center gap-1.5 min-w-0 text-[13px]">
-          <span class="truncate <%= "font-semibold text-ink" if you || won %>"><%= league_player(seated) %></span>
-          <% if you %><%= desk_chip(:ok) { t("play.tables.you") } %><% end %>
+      <%= tag.li data: { seat: order, me: (true if you), winner: (true if won), name: seated.name }, class: ["px-row", ("px-win" if won)] do %>
+        <span class="flex-1 min-w-0">
+          <%= render "shared/who", participant: seated, seat: order, you: you, name: league_player(seated), commander: public_commander(league, seated) %>
         </span>
-        <% if won %><%= icon("trophy", class: "text-[14px] text-muted") %><span class="sr-only"><%= t("play.pairings.winner") %></span><% end %>
+        <% if won %><%= icon("trophy", class: "tw") %><span class="sr-only"><%= t("play.pairings.winner") %></span><% end %>
       <% end %>
     <% end %>
     <%# A waiting table shows its free seats too, so it has the four rows of a table being played (computers only;
         owner, 2026-12-07). %>
     <% unless pod %>
       <% free.times do %>
-        <li class="hidden sm:flex items-center gap-2.5 px-4 py-1.5 min-h-9" data-free-seat>
-          <span class="<%= PaletteHelper::SEAT_NUMBER_SM %> text-muted">·</span>
-          <span class="text-[13px] italic text-ink"><%= t("leagues.tables.free_seat") %></span>
+        <li class="px-row px-free hidden sm:flex" data-free-seat>
+          <span class="sx-who"><span class="px-picwrap"><span class="sx-pic sx-free" aria-hidden="true"></span></span>
+          <span class="text-[13px] italic text-ink"><%= t("leagues.tables.free_seat") %></span></span>
         </li>
       <% end %>
     <% end %>

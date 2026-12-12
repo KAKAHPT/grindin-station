@@ -3,13 +3,13 @@
 <%# 1v1: the pick is confirmed by its score ("2-1" sets the hidden result[games] = "2-1-0"); Draw opens its scores. %>
 <% one_v_one = pod.event.one_v_one? %>
 <%= tag.div id: "pod_#{pod.id}",
-            class: "scroll-mt-20 flex flex-col bg-surface border border-line rounded-xl shadow-card overflow-clip",
+            class: "scroll-mt-20 flex flex-col px-card",
             data: ({ controller: "pod-result", pod_result_template_value: t("rounds.player_wins", name: "%{name}") } if show_results) do %>
   <%= render "organizer/pods/state", pod: pod %>
 
   <% time_called = staff_can_act && pod.round.is_a?(SingleEliminationRound) && !pod.finished? %>
   <% if show_results || staff_can_act %>
-  <div class="bg-ground/40 border-t border-line p-2.5">
+  <div class="ox-foot">
     <% if show_results %>
       <% pod.seatings.each do |seating| %>
         <%= button_to t("rounds.win", seat: seating.order), [:organizer, pod.event, pod.round.becomes(Round), pod, :results], params: { result: { type: "Win", event_participant_id: seating.event_participant_id }.merge(one_v_one ? { games: "" } : {}) }, form: { class: "hidden", data: { turbo_action: "replace", pod_result_target: "winForm", seat: seating.order } }, class: button_classes(:secondary, "w-full", size: :sm) %>

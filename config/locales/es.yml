@@ -728,6 +728,7 @@ es:
         country: "País"
         bio: "Bio"
         team: "Equipo"
+        pronouns: "Pronombres"
         visibility: "Visibilidad del perfil"
         show_results: "Resultados en mi perfil"
         share_decklists: "Mis listas después de un evento"
@@ -2051,6 +2052,7 @@ es:
       email_pending: "Enviamos un enlace de confirmación a %{email}. El cambio se aplica cuando lo abras; hasta entonces entras con tu e-mail actual."
       wizards_email_hint: "Lo usan los organizadores para reportar tus resultados a Wizards EventLink. Déjalo vacío para usar el correo con el que inicias sesión."
       handle_hint: "De 3 a 30 letras minúsculas, cifras o guiones. Se usa en la dirección de tu perfil público."
+      pronouns_none: "No mostrar"
       show_results:
         shown: "Visibles"
         hidden: "Ocultos"
@@ -4249,3 +4251,10 @@ es:
       note: "de %{count} listas registradas"
       all: "Ver más cartas"
       none: "No se registraron listas en estos torneos."
+  pronouns:
+    he_him: "él"
+    she_her: "ella"
+    they_them: "elle"
+    he_they: "él/elle"
+    she_they: "ella/elle"
+    any: "cualquier pronombre"

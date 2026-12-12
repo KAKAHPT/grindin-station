@@ -2,22 +2,21 @@
     three in a league with pods of three). Full: the seats, the result (I won / It was a draw), the clock and asking
     the organizer to cancel. Locals: league, table, participant. %>
 <% locale = params[:locale] %>
-<section class="card game-card overflow-clip sm:max-w-md" data-my-table="<%= table.state %>" data-controller="dialog">
-  <div class="band flex items-center justify-between gap-2 px-4 py-2.5">
-    <h2 class="flex items-center gap-2 font-display text-[15px] font-semibold leading-none tracking-tight text-ink">
+<%# Owner's option A (2026-12-12): the pod card, bigger, with the player block per seat. %>
+<section class="card game-card px-card mt-a overflow-clip sm:max-w-md" data-my-table="<%= table.state %>" data-controller="dialog">
+  <div class="mt-head">
+    <h2 class="mt-round flex items-center gap-2">
       <%= table.pod ? table.pod.round.display_name : t("leagues.tables.my_table") %>
-      <%= desk_chip(:ok) { t("play.pairings.your_table") } %>
+      <span class="px-mine"><%= t("play.pairings.your_table") %></span>
     </h2>
     <% if table.pod %><%= pod_status_chip(table.pod) %><% end %>
   </div>
   <% if table.waiting? %>
-    <ol class="flex flex-col divide-y divide-line/60">
+    <ol class="flex flex-col">
       <% table.participants.each do |seated| %>
         <% you = seated.id == participant.id %>
-        <%= tag.li class: ["flex items-center gap-3 px-4 py-2.5", ("bg-accent/[0.08]" if you)] do %>
-          <span class="<%= PaletteHelper::SEAT_SQUARE %> <%= you ? "text-accent" : "text-muted" %>">·</span>
-          <span class="flex-1 min-w-0 truncate text-[15px] <%= "font-semibold text-ink" if you %>"><%= league_player(seated) %></span>
-          <% if you %><%= desk_chip(:ok) { t("play.tables.you") } %><% end %>
+        <%= tag.li class: ["mt-row", ("mt-me" if you)] do %>
+          <%= render "shared/who", participant: seated, you: you, name: league_player(seated), commander: public_commander(league, seated) %>
         <% end %>
       <% end %>
     </ol>
@@ -46,13 +45,13 @@
     </div>
   <% else %>
     <% pod = table.pod %>
-    <ol class="flex flex-col divide-y divide-line/60">
+    <ol class="flex flex-col">
       <% pod.seatings.each do |seating| %>
         <% you = seating.event_participant_id == participant.id %>
-        <%= tag.li data: { seat: seating.order }, class: ["flex items-center gap-3 px-4 py-2.5", ("bg-accent/[0.08]" if you)] do %>
-          <span class="<%= PaletteHelper::SEAT_SQUARE %> <%= you ? "text-accent" : "text-muted" %>"><%= seating.order %></span>
-          <span class="flex-1 min-w-0 truncate text-[15px] <%= "font-semibold text-ink" if you %>"><%= league_player(seating.event_participant) %></span>
-          <% if you %><%= desk_chip(:ok) { t("play.tables.you") } %><% end %>
+        <% seated = seating.event_participant %>
+        <%= tag.li data: { seat: seating.order, me: (true if you) }, class: ["mt-row", ("mt-me" if you)] do %>
+          <%= render "shared/who", participant: seated, seat: seating.order, you: you, name: league_player(seated),
+                                   commander: public_commander(league, seated) %>
         <% end %>
       <% end %>
     </ol>

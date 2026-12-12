@@ -22,7 +22,7 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
   }.with_indifferent_access.freeze
 
   POD_STATUS_TONES = {
-    playing: :ink, waiting: :muted, pending: :muted, review: :muted, disputed: :danger, completed: :ink
+    playing: :ok, waiting: :muted, pending: :muted, review: :muted, disputed: :danger, completed: :ink
   }.freeze
 
   def pod_status_tone(status)

@@ -12,28 +12,30 @@
   <%= render "organizer/judge_calls/table_menu", pod: pod, event: event, round: round, menu_id: menu_id %>
 <% end %>
 <% if heading %>
-  <div class="-mx-3 -mt-3 mb-2 flex items-center gap-2 px-3 py-2.5" data-judge-table-head>
+  <div class="px-head" data-judge-table-head>
     <h3 class="min-w-0 flex-1 truncate font-display text-[14px] font-semibold text-ink"><%= judge_table_name(pod) %></h3>
     <% if pod.extra_time.positive? %><span data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></span><% end %>
     <%= table_menu %>
   </div>
 <% else %>
-  <div class="mb-2 flex items-center gap-2">
+  <div class="flex items-center gap-2 px-4 pt-2">
     <% if pod.extra_time.positive? %><span data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></span><% end %>
     <span class="ms-auto"><%= table_menu %></span>
   </div>
 <% end %>
-<ul class="grid gap-0.5" data-judge-seats>
+<ul class="ox-rows grid" data-judge-seats>
   <% pod.seatings.each do |seating| %>
     <% participant = seating.event_participant %>
     <% player = participant.player %>
     <% penalties = infractions.fetch(player.id, 0) %>
     <% notes = desk.note_counts.fetch(participant.id, 0) %>
     <% check = desk.check_outcomes[participant.id] %>
-    <li class="judge-seat -mx-1.5 flex items-center gap-2 rounded-md px-1.5 py-0.5 text-[12.5px]" data-judge-seat>
-      <span class="w-3 shrink-0 tabular text-muted"><%= seating.order %></span>
-      <%= link_to player.name, judge_sheet_path_for(event, participant, pod_id: pod.id),
-                  class: "min-w-0 flex-1 truncate text-ink hover:underline", data: { name: player.name, turbo_frame: "modal", seat_sheet: true } %>
+    <li class="judge-seat px-row" data-judge-seat>
+      <%# The player block (new look, 2026-12-12): picture with the seat badge, the name opening the sheet, pronoun and,
+          for the staff, always the commander. %>
+      <% name = link_to player.name, judge_sheet_path_for(event, participant, pod_id: pod.id),
+                        class: "hover:underline", data: { name: player.name, turbo_frame: "modal", seat_sheet: true } %>
+      <span class="min-w-0 flex-1"><%= render "shared/who", participant: participant, seat: seating.order, name: name, commander: commander_text(participant) %></span>
       <span class="flex shrink-0 items-center gap-1.5" data-seat-marks>
         <% if notes.positive? %>
           <span class="seat-mark seat-mark-note" data-seat-notes title="<%= t("organizer.judge_tools.marks.notes", count: notes) %>"><%= icon("pencil") %><%= notes %></span>
@@ -52,7 +54,7 @@
     </li>
   <% end %>
 </ul>
-<div class="mt-2 flex flex-wrap gap-2">
+<div class="ox-foot">
   <% if heading %>
     <%= button_to t("organizer.judge_calls.open_call"), [:organizer, event, :judge_calls], params: { pod_id: pod.id },
                   class: button_classes(:primary, size: :xs), data: { judge_open_call: true } %>

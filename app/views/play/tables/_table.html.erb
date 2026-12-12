@@ -5,57 +5,51 @@
 <% one_v_one = event.one_v_one? %>
 <div id="my_table">
   <% if pod %>
-    <section data-table-card class="p-4 rounded-2xl bg-surface border border-line shadow-raised">
-      <%# The head (round, clock, state, table) a shade lighter, so it reads at a glance. %>
-      <div data-table-head class="-mx-4 -mt-4 rounded-t-2xl bg-line px-4 pt-4 pb-3">
-        <div class="flex items-center justify-between gap-3">
-          <p class="text-[11px] font-semibold uppercase tracking-wide text-muted">
-            <%= t("play.tables.round", number: round.number) %>
-            <%# The round clock, as on the pairings page, while the round runs. %>
-            <% if round.started? && round.finished_at.nil? %>
-              ·
-              <span data-time-left class="normal-case tracking-normal">
-                <%= t("play.pairings.time_left_html", time: tag.span(clock_text(round.started_at, round.duration&.to_i), class: "tabular",
-                        data: { controller: "round-timer", round_timer_round_time_value: round.duration.to_i,
-                                round_timer_started_at_value: round.started_at.iso8601 })) %>
-              </span>
-            <% end %>
-          </p>
-          <%= status_chip(pod_status_tone(status), data: { report_status: true }, dot: status.to_sym != :completed) { t("play.status.#{status}") } %>
-        </div>
-        <%# Extra time a judge gave this table, so the players know they have it. %>
-        <% if pod.extra_time.positive? %>
-          <p class="mt-3 text-center text-[12.5px] font-semibold text-ink" data-table-extra-time><%= t("play.table_extra_time", minutes: pod.extra_time) %></p>
-        <% end %>
-        <p class="mt-3 flex items-baseline justify-center gap-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wide text-muted"><%= t("play.tables.table") %></span>
-          <span data-table-number class="font-display text-3xl font-bold leading-none text-ink"><%= pod.number %></span>
+    <%# Owner's option A (2026-12-12): the pod card, bigger. Round and time left at the top with the state, the table
+        number large, then the players as the player block (picture with the seat badge, name, pronoun, You, the
+        commander with the organizer's setting). %>
+    <section data-table-card class="px-card mt-a">
+      <div data-table-head class="mt-head">
+        <p class="mt-round">
+          <%= t("play.tables.round", number: round.number) %>
+          <%# The round clock, as on the pairings page, while the round runs. %>
+          <% if round.started? && round.finished_at.nil? %>
+            ·
+            <span data-time-left>
+              <%= t("play.pairings.time_left_html", time: tag.span(clock_text(round.started_at, round.duration&.to_i), class: "mt-time tabular",
+                      data: { controller: "round-timer", round_timer_round_time_value: round.duration.to_i,
+                              round_timer_started_at_value: round.started_at.iso8601 })) %>
+            </span>
+          <% end %>
         </p>
+        <%= status_chip(pod_status_tone(status), data: { report_status: true }, dot: false) { t("play.status.#{status}") } %>
       </div>
+      <div class="mt-num">
+        <span class="px-lbl"><%= t("play.tables.table") %></span>
+        <span data-table-number class="mt-big font-display"><%= pod.number %></span>
+      </div>
+      <%# Extra time a judge gave this table, so the players know they have it. %>
+      <% if pod.extra_time.positive? %>
+        <p class="mt-extra" data-table-extra-time><%= t("play.table_extra_time", minutes: pod.extra_time) %></p>
+      <% end %>
 
       <% winner = (pod.current_results.find { |result| result.is_a?(Win) || result.is_a?(Advance) } if status == :completed) %>
-      <ol class="divide-y divide-line/60">
+      <ol>
         <% seatings.each do |seating| %>
           <% seated = seating.event_participant %>
           <% me = seated.id == participant.id %>
           <% won = winner&.event_participant_id == seated.id %>
           <%= tag.li data: { me: (true if me), winner_row: (true if won) },
-                     class: ["py-2 flex items-center gap-3", ("-mx-4 px-4" if me || won), ("font-semibold bg-accent/[0.08]" if me)] do %>
-            <% unless one_v_one %>
-              <span class="min-w-[5.5rem] shrink-0 text-[11px] font-semibold uppercase tracking-wide <%= me ? "text-accent" : "text-muted" %>"><%= t("play.tables.seat") %> <%= tag.span seating.order, class: "font-display text-sm", data: { seat_number: (true if me) } %></span>
-            <% end %>
-            <span class="flex-1 min-w-0 text-[15px]">
-              <%= seated.name %>
-              <% if me %><span class="ms-1 text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-accent/15 text-accent"><%= t("play.tables.you") %></span><% end %>
-              <% if event.show_commanders_in_standings && commander_text(seated) %>
-                <span class="block text-xs font-normal text-muted"><%= commander_text(seated) %></span>
-              <% end %>
+                     class: ["mt-row", ("mt-me" if me), ("px-win" if won)] do %>
+            <span class="min-w-0 flex-1">
+              <%= render "shared/who", participant: seated, seat: (seating.order unless one_v_one), you: me, seat_mark: me,
+                                       commander: (commander_text(seated) if event.show_commanders_in_standings) %>
             </span>
             <% if won %>
               <% if one_v_one && (score = winner.score) %>
                 <span data-score class="font-display text-[15px] font-semibold text-accent"><%= score %></span>
               <% else %>
-                <span data-winner class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-accent"><%= icon("trophy", class: "text-[14px]") %><%= t("play.pairings.winner") %></span>
+                <span data-winner class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-[#e9d58c]"><%= icon("trophy", class: "text-[14px]") %><%= t("play.pairings.winner") %></span>
               <% end %>
             <% end %>
           <% end %>

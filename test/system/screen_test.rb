@@ -49,8 +49,9 @@ class ScreenTest < ApplicationSystemTestCase
     assert_selector "[data-screen-results] li:first-of-type", text: /Table 2\s+Draw/
     assert_selector "[data-screen-progress]", text: %r{3 / 26 TABLES FINISHED}i
     assert_selector "[data-screen] article", count: 9
-    # Nine big tables fill the right side: the names are read from across the room.
-    assert_operator page.evaluate_script(NAME_SIZE), :>=, 24
+    # Nine tables fill the right side: the names are read from across the room (20 px on the 1920 stage; the owner
+    # asked for the first new-look size, 26 px, to be a little smaller, 2026-12-12).
+    assert_operator page.evaluate_script(NAME_SIZE), :>=, 20
 
     assert_selector "article[data-pod-number='26']", wait: 10
     assert_no_selector "article[data-pod-number='1']"

@@ -18,12 +18,12 @@ module Play
       get play_standings_path(@tournament.slug)
 
       assert_response :success
-      assert_select "tr##{dom_id(@pictured)} img[data-standings-avatar]", 1
-      assert_select "img[data-standings-avatar]", 1
-      assert_select "tbody tr th span.size-5[aria-hidden]", 3
+      assert_select "tr##{dom_id(@pictured)} img[data-who-pic]", 1
+      assert_select "img[data-who-pic]", 1
+      assert_select "tbody tr th [data-who-initial]", 3
       others = @tournament.event_participants.reject { |participant| participant == @pictured }
       assert_equal others.map { |participant| participant.name.first.upcase }.sort,
-                   css_select("tbody tr th span.size-5[data-standings-initial]").map { |disc| disc.text.strip }.sort
+                   css_select("tbody tr th [data-who-initial]").pluck("data-who-initial").sort
     end
 
     test "on a phone the rank header is a # in a narrow column; wider screens read the full word" do
@@ -36,12 +36,13 @@ module Play
                     text: I18n.t("standings.columns.rank")
     end
 
-    test "no picture slot at all while nobody has a picture" do
+    # New look (owner, 2026-12-12): every player has the picture slot; without any picture they all show initials.
+    test "while nobody has a picture every player shows their initial" do
       get play_standings_path(@tournament.slug)
 
       assert_response :success
-      assert_select "img[data-standings-avatar]", 0
-      assert_select "tbody tr th span.size-5[aria-hidden]", 0
+      assert_select "img[data-who-pic]", 0
+      assert_select "tbody tr th [data-who-initial]", @tournament.event_participants.count
     end
   end
 end

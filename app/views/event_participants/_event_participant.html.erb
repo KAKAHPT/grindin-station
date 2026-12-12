@@ -25,15 +25,16 @@
   >
     <%# One line: the name shrinks (ellipsis) so the marks beside it stay in view in a narrow fixed table. %>
     <div class="flex min-w-0 items-center">
-    <% if local_assigns[:avatars] %>
-      <% user = event_participant.player.user %>
-      <% if user&.avatar&.attached? %>
-        <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 20, height: 20, data: { standings_avatar: true }, class: "inline-block shrink-0 me-1.5 size-5 rounded-full object-cover border border-line-strong" %>
-      <% else %>
-        <span aria-hidden="true" data-standings-initial class="inline-flex shrink-0 me-1.5 size-5 items-center justify-center rounded-full border border-line-strong bg-white/10 text-[10px] font-semibold leading-none text-muted"><%= event_participant.name.first.upcase %></span>
-      <% end %>
-    <% end %>
-    <span class="min-w-0 truncate"><% if local_assigns[:path_dialog] %><%= link_to truncate(event_participant.name), play_standing_player_path(event_participant.event.slug, event_participant, locale: params[:locale]), data: { turbo_frame: "player_path", player_path: true }, class: "hover:underline underline-offset-[3px]" %><% else %><%= profile_link(event_participant.player.user, truncate(event_participant.name)) %><% end %></span>
+    <%# The player block (owner's new look, 2026-12-12): picture or initial, name, pronoun tag, "You", the commander
+        under the name when the organizer shows commanders. %>
+    <% name = if local_assigns[:path_dialog]
+                link_to(truncate(event_participant.name), play_standing_player_path(event_participant.event.slug, event_participant, locale: params[:locale]),
+                        data: { turbo_frame: "player_path", player_path: true }, class: "hover:underline underline-offset-[3px]")
+              else
+                profile_link(event_participant.player.user, truncate(event_participant.name))
+              end %>
+    <span class="min-w-0"><%= render "shared/who", participant: event_participant, name: name, you: you,
+                                     commander: public_commander(event_participant.event, event_participant) %></span>
     <%# The winner's trophy after the name, a light yellow, so every name starts in the same place. %>
     <% if local_assigns[:final] && event_participant.final_position == 1 %>
       <span data-winner class="ms-1.5 shrink-0"><%= icon("trophy", class: "text-[14px] text-[#e9d58c]") %><span class="sr-only"><%= t("play.pairings.winner") %></span></span>
@@ -45,7 +46,6 @@
         <span class="sr-only"><%= t("play.standings.decklist") %></span>
       <% end %>
     <% end %>
-    <% if you %><span data-you class="ms-1.5 shrink-0"><%= desk_chip(:ok) { t("play.tables.you") } %></span><% end %>
     </div>
   </th>
   <% columns = event_participant.standing_columns %>

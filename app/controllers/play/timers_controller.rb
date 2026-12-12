@@ -31,7 +31,7 @@ module Play
     def screen_pods
       return [] unless @round
 
-      @round.pods.order(:number).preload({ round: :results }, seatings: { event_participant: { player: :user } }).to_a
+      @round.pods.order(:number).preload({ round: :results }, seatings: { event_participant: WhoHelper::WHO }).to_a
     end
 
     def round_minutes

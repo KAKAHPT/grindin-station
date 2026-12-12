@@ -16,13 +16,13 @@ class LeaguePageLookTest < ApplicationSystemTestCase
     @players[1..3].each { |participant| Leagues::Tables::Join.call(table: table, participant: participant) }
   end
 
-  # Owner, 2026-12-09: the league standings as the organizer's desk shows them (see-through glass card, faint stripes:
-  # odd a touch lighter, even darker, white writing).
-  test "the standings rows have the organizer standings' colours" do
+  # New look, option 3 "thin lines" (owner, 2026-12-12): graphite glass card, no stripes, a thin line between rows,
+  # white writing.
+  test "the standings rows are thin lines with white writing" do
     visit league_path(@league, tab: "standings")
     assert_selector "[data-league-standings] tbody tr[data-league-row]", minimum: 2
-    assert_includes 95..125, seen("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td")
-    assert_includes 130..160, seen("[data-league-standings] tbody tr:nth-child(1 of [data-league-row]) td")
+    assert_equal seen("[data-league-standings] tbody tr:nth-child(1 of [data-league-row]) td"),
+                 seen("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td"), "no stripes"
     assert_operator ink("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td a"), :>=, 650,
                     "the name is white"
     assert_operator ink("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td"), :>=, 450,
@@ -52,14 +52,13 @@ class LeaguePageLookTest < ApplicationSystemTestCase
     assert_in_delta band[2], search[2], 24, "at the right edge"
   end
 
-  test "the pod rows have the tournament pods' colours and plain seat numbers" do
+  test "the pod rows have the tournament pods' look, the seat on the picture" do
     visit league_path(@league, tab: "tables")
     assert_selector ".game-card ol > li", minimum: 2
-    assert_includes 245..330, seen(".game-card ol > li:nth-child(1)")
-    assert_includes 215..300, seen(".game-card ol > li:nth-child(2)")
-    assert_operator ink(".game-card ol > li:nth-child(2) span.truncate"), :>=, 600, "the name is light"
-    seat = "getComputedStyle(document.querySelector('.game-card ol > li > span:first-child')).backgroundColor"
-    assert_equal "rgba(0, 0, 0, 0)", page.evaluate_script(seat), "the seat number has no square"
+    assert_equal seen(".game-card ol > li:nth-child(1)"), seen(".game-card ol > li:nth-child(2)"), "no stripes"
+    assert_operator ink(".game-card ol > li:nth-child(2) .sx-name"), :>=, 600, "the name is light"
+    # New look (pods option 4): the seat is a small badge on the player's picture.
+    assert_selector ".game-card ol > li:nth-child(1) [data-who] [data-seat-badge]", text: "1"
   end
 
   test "the standings show each player's picture or initial, no title of their own and a full 100 without a decimal" do
@@ -67,8 +66,8 @@ class LeaguePageLookTest < ApplicationSystemTestCase
                         by: users(:organizer_user))
     visit league_path(@league, tab: "standings")
     assert_selector "[data-league-standings] tbody tr[data-league-row]", minimum: 2
-    assert_selector "[data-league-standings] tbody tr [data-standings-initial], " \
-                    "[data-league-standings] tbody tr [data-standings-avatar]", minimum: 2
+    assert_selector "[data-league-standings] tbody tr [data-who-initial], " \
+                    "[data-league-standings] tbody tr [data-who-pic]", minimum: 2
     assert_no_selector "[data-league-standings] > .card-title"
     assert_selector "[data-league-row='#{@players[0].id}'] [data-league-win-rate]", text: /\A100%\z/
   end
