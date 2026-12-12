@@ -11015,6 +11015,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .card.card-soft[data-about] :is(dt, h3).text-muted {
   color: #fff;
   font-weight: 700;
+}
 
 /* League standings on a phone (owner, 2026-12-11): the score in the tournament standings' figures (the mono "1 000"
    took a wide column) and a tighter "+" column, so more of each name shows. */
