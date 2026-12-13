@@ -28,7 +28,9 @@
             <% end %>
           </nav>
         <% end %>
-        <p data-round-number="<%= @round.number %>" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+        <%# This row names every stage, rounds through to the final (owner, 2026-12-13); with the bracket on a phone
+            the round's name is not said again under it. %>
+        <p data-round-number="<%= @round.number %>" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted<%= " max-sm:hidden" if @stages %>">
           <%= @round.is_a?(SingleEliminationRound) ? @round.display_name : t("play.tables.round", number: @round.number) %>
         </p>
       </div>

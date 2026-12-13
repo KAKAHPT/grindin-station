@@ -204,24 +204,27 @@ document.addEventListener("click", (event) => {
 // The last page has fewer rows (owner on an iPhone, 2026-12-13: Next to the last page of a large event still went to
 // the bottom): the same scroll left the pager above the screen there, and Previous from it put the pager below. A
 // pager click keeps the pager where it was on the screen instead (under the finger); a column header keeps the scroll.
+// The pairings' round buttons work the same way (owner on a phone, 2026-12-13: Round 4, Round 5, the Top 10… sent the
+// page to its top): the round changes in place and the buttons stay under the finger.
 let standingsKeep = null;
-const standingsPager = () => document.querySelector("[data-standings-pages]");
+const KEEP_ANCHORS = ["[data-standings-pages]", "[data-round-selector]"];
 document.addEventListener("click", (event) => {
-  const link = event.target.closest?.("[data-standings-pages] a[href], a[data-standings-sort]");
+  const link = event.target.closest?.("[data-standings-pages] a[href], a[data-standings-sort], [data-round-selector] a[href]");
   if (!link || event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  const pager = link.closest("[data-standings-pages]");
-  standingsKeep = { url: new URL(link.href, location.href).href, y: window.scrollY,
-                    pagerTop: pager ? pager.getBoundingClientRect().top : null };
+  const anchor = KEEP_ANCHORS.find((selector) => link.closest(selector));
+  standingsKeep = { url: new URL(link.href, location.href).href, y: window.scrollY, anchor,
+                    anchorTop: anchor ? link.closest(anchor).getBoundingClientRect().top : null };
   Turbo.visit(link.href, { action: "replace", refresh: { method: "morph", scroll: "preserve" } });
 });
 document.addEventListener("turbo:render", () => {
   const keep = standingsKeep;
   standingsKeep = null;
   if (!keep || keep.url !== location.href) return;
-  const pager = keep.pagerTop === null ? null : standingsPager();
-  const y = pager ? window.scrollY + pager.getBoundingClientRect().top - keep.pagerTop : keep.y;
+  const anchor = keep.anchor && document.querySelector(keep.anchor);
+  const shown = anchor && anchor.getClientRects().length > 0;
+  const y = shown ? window.scrollY + anchor.getBoundingClientRect().top - keep.anchorTop : keep.y;
   if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
 });
 

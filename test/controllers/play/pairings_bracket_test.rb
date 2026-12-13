@@ -46,7 +46,7 @@ module Play
             assert_select "li", count: 4
           end
         end
-        assert_select "[data-bracket-target=tabs] button[data-action='bracket#open']", count: 2
+        assert_select "[data-bracket-target=tabs]", count: 0
         assert_select "svg[data-bracket-target=wires] path"
       end
     end
