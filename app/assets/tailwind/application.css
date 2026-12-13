@@ -12237,3 +12237,53 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
   [data-standings-search]:has(> [data-round-clock]) > form { flex: 1 1 auto; min-width: 0; }
   [data-standings-search]:has(> [data-round-clock]) [data-filter-count]:empty { display: none; }
 }
+
+/* Notifications page, owner's option B (2026-12-13): one glass box, the title and Mark all as read, the All · Unread
+   switch, rows with the group's symbol, the line, how long ago and an X while unread (notifications/_page). */
+.nb {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 16px 18px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 14px;
+  background: rgb(30 34 39 / 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 10px 30px rgb(0 0 0 / 0.28);
+}
+.nb-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.nb-title { margin: 0; color: #fff; font: 700 20px/1.2 Sora, sans-serif; }
+.nb-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(255 255 255 / 0.06);
+  color: #fff;
+  font: 600 13px Manrope, sans-serif;
+  white-space: nowrap;
+}
+.nb-btn:hover { background: rgb(255 255 255 / 0.12); }
+.nb-seg { display: inline-flex; gap: 4px; margin: 8px 0 6px; padding: 3px; border-radius: 10px; background: rgb(255 255 255 / 0.06); }
+.nb-seg a { padding: 6px 12px; border-radius: 8px; color: #c9ced4; font: 600 12.5px Manrope, sans-serif; white-space: nowrap; }
+.nb-seg a.on { background: rgb(255 255 255 / 0.14); color: #fff; }
+.nb-empty { margin: 0; padding: 14px 0 4px; border-top: 1px solid rgb(255 255 255 / 0.08); color: #e3e6ea; font-size: 14px; }
+.nb-list { margin: 0; padding: 0; list-style: none; }
+.nb-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  color: #e3e6ea;
+  font-size: 14px;
+}
+.nb-row.nb-unread { color: #fff; font-weight: 700; }
+.nb-row .notif-ic { flex: none; width: 40px; height: 40px; border-radius: 10px; }
+.nb-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.nb-text a { color: inherit; }
+.nb-ago { flex: none; color: #9aa3ad; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.nb-x-form { flex: none; display: flex; }
+.nb-x, .nb-x-gap { flex: none; width: 28px; height: 28px; }
+.nb-x { display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: #c9ced4; }
+.nb-x:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
