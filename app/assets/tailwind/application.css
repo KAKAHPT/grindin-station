@@ -11800,8 +11800,8 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 :is(dialog[data-player-path-dialog], [data-my-games]) .path-stats { background: none !important; border-block: 1px solid rgb(255 255 255 / 0.10) !important; }
 :is(dialog[data-player-path-dialog], [data-my-games]) .path-stats > div + div { border-left: 1px solid rgb(255 255 255 / 0.10) !important; }
 :is(dialog[data-player-path-dialog], [data-my-games]) .path-stats dt { color: #d5dae0 !important; }
-/* The games' box a step lighter than the box around it (owner, 2026-12-13: more contrast). */
-:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-games] ol { padding-left: 0 !important; gap: 0 !important; background: rgb(50 56 63 / 0.86); border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); overflow: clip; }
+/* The games' box half a step lighter than the box around it (owner, 2026-12-13: more contrast, not too light). */
+:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-games] ol { padding-left: 0 !important; gap: 0 !important; background: rgb(40 45 51 / 0.84); border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); overflow: clip; }
 :is(dialog[data-player-path-dialog], [data-my-games]) [data-path-games] ol::before,
 :is(dialog[data-player-path-dialog], [data-my-games]) [data-path-dot] { display: none !important; }
 :is(dialog[data-player-path-dialog], [data-my-games]) .path-step { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; }
