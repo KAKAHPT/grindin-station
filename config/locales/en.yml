@@ -1,4 +1,8 @@
 en:
+  pod_penalty:
+    game_loss: "Game loss"
+    match_loss: "Match loss"
+    disqualification: "Disqualified"
   topbar:
     home: "Home"
     events: "Events"
@@ -1488,6 +1492,7 @@ en:
       ago: "%{time} ago"
       waiting: "Waiting"
       in_progress: "A judge is there"
+      in_progress_empty: "No judge is at a table."
       empty: "No table is waiting for a judge."
       table: "Table %{number}"
       no_table: "No table"
@@ -1502,6 +1507,10 @@ en:
         one: "1 penalty"
         other: "%{count} penalties"
       add_time: "+5 min"
+      custom_time_placeholder: "min"
+      custom_time_label: "Minutes to add to this table"
+      custom_time_give: "Add"
+      custom_time_refused: "Type between 1 and 60 minutes."
       remove_time: "−5 min"
       judges: "Judges of the event"
       free: "Free"

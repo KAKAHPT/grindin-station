@@ -96,6 +96,57 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
   if ((el instanceof HTMLDetailsElement || el instanceof HTMLDialogElement) && el.open) event.preventDefault();
 });
 
+// The same for a part of the page redrawn by a stream replace from someone else's change (owner, 2026-12-13: My table
+// when a tablemate reports or a judge gives a penalty, a pod on the round page): an open <details> inside it stays
+// open and a field the person typed in keeps its text, and the focus and caret come back to it. Each one is found
+// again in the new part by the same key: its form's address and its name for a field, its data attributes for a menu.
+const keyOf = (el) => {
+  if (el instanceof HTMLDetailsElement) {
+    return `details|${el.id}|${[...el.attributes].map((a) => a.name).filter((n) => n.startsWith("data-")).sort().join(",")}`;
+  }
+  return `field|${el.form?.getAttribute("action") || ""}|${el.name || el.id}`;
+};
+const keyedIn = (root, selector) => {
+  const seen = new Map();
+  return [...root.querySelectorAll(selector)].map((el) => {
+    const key = keyOf(el);
+    const n = seen.get(key) || 0;
+    seen.set(key, n + 1);
+    return [`${key}|${n}`, el];
+  });
+};
+const FIELDS = "input:not([type=hidden]), textarea, select";
+document.addEventListener("turbo:before-stream-render", (event) => {
+  const stream = event.target;
+  if (stream.action !== "replace" || stream.getAttribute("method") === "morph") return;
+  const old = stream.target && document.getElementById(stream.target);
+  if (!old) return;
+  const open = keyedIn(old, "details[open]").map(([key]) => key);
+  const typed = keyedIn(old, FIELDS).filter(([, el]) => changedByPerson(el));
+  const focused = old.contains(document.activeElement) ? document.activeElement : null;
+  if (!open.length && !typed.length) return;
+  const render = event.detail.render;
+  event.detail.render = async (element) => {
+    await render(element);
+    const fresh = document.getElementById(stream.target);
+    if (!fresh) return;
+    const details = new Map(keyedIn(fresh, "details"));
+    open.forEach((key) => details.get(key)?.setAttribute("open", ""));
+    const fields = new Map(keyedIn(fresh, FIELDS));
+    typed.forEach(([key, was]) => {
+      const now = fields.get(key);
+      if (!now) return;
+      if (now instanceof HTMLSelectElement) [...now.options].forEach((o, i) => { o.selected = was.options[i]?.selected ?? o.selected; });
+      else if (now.type === "checkbox" || now.type === "radio") now.checked = was.checked;
+      else now.value = was.value;
+      if (was === focused) {
+        now.focus({ preventScroll: true });
+        try { now.setSelectionRange(was.selectionStart, was.selectionEnd); } catch { /* not a text field */ }
+      }
+    });
+  };
+});
+
 // The Judge Center's modal frame stays through its own refreshes (data-turbo-permanent), but a visit to another page
 // starts it empty: a sheet of one tournament never follows the judge into another tournament's Judge Center.
 document.addEventListener("turbo:before-visit", (event) => {

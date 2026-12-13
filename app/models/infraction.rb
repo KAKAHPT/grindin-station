@@ -60,6 +60,10 @@ class Infraction < ApplicationRecord
     Infraction.penalties.slice(:match_loss, :disqualification).value?(penalty_for_database)
   }
 
+  # A game loss, match loss or disqualification shows as a red bar on the player's row (owner, 2026-12-13): the open
+  # pairings, My table, round pages and Judge Centers redraw when one is given or removed.
+  after_commit :broadcast_penalty_bar, on: %i[create destroy], if: -> { pod_id.present? && penalty.in?(PodPenaltyHelper::SHOWN) }
+
   def must_have_event_or_pod
     errors.add(:base, "Must have event or pod") unless event.present? || pod.present?
   end
@@ -75,6 +79,11 @@ class Infraction < ApplicationRecord
       type: "Penalty",
       event_participant: EventParticipant.find_by(event: event, player: player), round: pod.round, pod: pod
     )
+  end
+
+  def broadcast_penalty_bar
+    Live::BroadcastPodJob.perform_later(pod_id: pod_id)
+    LiveBroadcasts.refresh_judge_center(pod.round.event_id)
   end
 
   def remove_associated_penalty

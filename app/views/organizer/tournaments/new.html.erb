@@ -2,7 +2,7 @@
      data-controller="live-preview" data-live-preview-url-value="<%= preview_organizer_tournaments_path %>">
   <div class="w-full max-w-[720px]">
     <h1 class="mb-3.5 font-display text-2xl font-semibold text-ink"><%= t("organizer.tournaments.new") %></h1>
-    <div class="card"><%= render "form", tournament: @tournament %></div>
+    <div class="card" data-event-form><%= render "form", tournament: @tournament %></div>
   </div>
   <aside class="hidden lg:block sticky top-4 self-start" data-live-preview-pane>
     <div class="mb-2 flex items-baseline justify-between gap-3">

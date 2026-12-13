@@ -39,12 +39,14 @@
           <% seated = seating.event_participant %>
           <% me = seated.id == participant.id %>
           <% won = winner&.event_participant_id == seated.id %>
-          <%= tag.li data: { me: (true if me), winner_row: (true if won) },
-                     class: ["mt-row", ("mt-me" if me), ("px-win" if won)] do %>
+          <% penalty = pod_penalty(pod, seated) %>
+          <%= tag.li data: { me: (true if me), winner_row: (true if won), penalty: penalty },
+                     class: ["mt-row", ("mt-me" if me), ("px-win" if won), ("px-pen" if penalty)] do %>
             <span class="min-w-0 flex-1">
               <%= render "shared/who", participant: seated, seat: (seating.order unless one_v_one), you: me, seat_mark: me,
                                        commander: (commander_text(seated) if event.show_commanders_in_standings) %>
             </span>
+            <%= pod_penalty_word(penalty) %>
             <% if won %>
               <% if one_v_one && (score = winner.score) %>
                 <span data-score class="font-display text-[15px] font-semibold text-accent"><%= score %></span>

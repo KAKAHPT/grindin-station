@@ -2,8 +2,9 @@
 
 require "application_system_test_case"
 
-# Organizer forms (tournament and league settings, staff…): light, almost white fields with dark grey text, so what the
-# organizer types reads at a glance (owner, 2026-12-05).
+# Organizer forms (staff, searches…): light, almost white fields with dark grey text, so what the organizer types
+# reads at a glance (owner, 2026-12-05). The event forms (tournament and league New, Settings, Edit) moved to About's
+# look on 2026-12-13 (owner): dark glass fields with white letters.
 class OrganizerFieldsTest < ApplicationSystemTestCase
   FIELD_COLOURS = <<~JS
     ((id) => {
@@ -15,17 +16,13 @@ class OrganizerFieldsTest < ApplicationSystemTestCase
 
   setup { sign_in_as(users(:organizer_user)) }
 
-  test "tournament settings fields are light with dark text" do
+  test "the tournament and league forms have dark glass fields with white letters" do
     visit new_organizer_tournament_path
     fill_in "Name", with: "Torneio de teste"
+    assert_glass_field "tournament_name"
 
-    assert_light_field "tournament_name"
-  end
-
-  test "league settings fields are light with dark text" do
     visit new_organizer_league_path
-
-    assert_light_field "league_name"
+    assert_glass_field "league_name"
   end
 
   # Owner, 2026-12-11 (phone, the roster): the search box was grey with grey letters.
@@ -46,6 +43,14 @@ class OrganizerFieldsTest < ApplicationSystemTestCase
   end
 
   private
+
+  # Glass: white at a few per cent over the dark card, white letters.
+  def assert_glass_field(id)
+    style = page.evaluate_script("(() => { const s = getComputedStyle(document.getElementById(#{id.to_json})); " \
+                                 "return [s.backgroundColor, s.color]; })()")
+    assert_match(/\Argba\(255, 255, 255, 0\.0\d+\)\z/, style[0], "the field is not dark glass")
+    assert_equal "rgb(255, 255, 255)", style[1], "the typed text is not white"
+  end
 
   def assert_light_field(id)
     lightest_channel, darkest_text = page.evaluate_script("#{FIELD_COLOURS}(#{id.to_json})")

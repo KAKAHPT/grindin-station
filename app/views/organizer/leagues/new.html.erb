@@ -3,7 +3,7 @@
      data-controller="live-preview" data-live-preview-url-value="<%= preview_organizer_leagues_path %>">
   <div class="w-full max-w-[720px]">
     <h1 class="mb-3.5 font-display text-2xl font-semibold text-ink"><%= t("league_desk.new_title") %></h1>
-    <div class="card">
+    <div class="card" data-event-form>
       <%= render "form", league: @league %>
       <div class="flex items-center border-t border-line p-[18px]" data-form-footer><%= content_for(:footer) %></div>
     </div>

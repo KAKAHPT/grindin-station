@@ -1,0 +1,101 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# The Judge Center on a computer, the owner's review of 2026-12-13: the tab's call count in red (yellow on the white
+# open tab could not be read), the bell switch over the judges, each table's foot with Call on the left and +5 min at
+# the right end, and no wide empty middle (the waiting calls and the calls a judge is at side by side, the tables
+# filling the row).
+class JudgeCenterReviewTest < ApplicationSystemTestCase
+  setup do
+    @tournament = TournamentBuilder.build(players: 16, organizer: event_organizers(:standard_organizer))
+    @round = @tournament.rounds.create!(type: SwissRound, number: 1)
+    @round.update!(published: true, started_at: Time.current)
+    pods = @round.pods.order(:number).to_a
+    JudgeCalls::Open.call(event: @tournament, pod: pods[0], reason: "Rules question")
+    JudgeCalls::Open.call(event: @tournament, pod: pods[1], reason: "Missed trigger")
+    taken = { status: "acknowledged", acknowledged_by_user_id: users(:organizer_user).id,
+              acknowledged_at: 1.minute.ago }
+    JudgeCall.where(pod_id: pods[1].id).update_all(taken) # rubocop:disable Rails/SkipsModelValidations
+    page.driver.browser.manage.window.resize_to(1440, 1000)
+    sign_in_as(users(:organizer_user))
+    visit organizer_tournament_judge_calls_path(@tournament)
+  end
+
+  teardown { page.driver.browser.manage.window.resize_to(1280, 960) }
+
+  test "the tab's call count is red with white figures" do
+    badge = find("[data-judge-calls-count]")
+    red, green, blue = rgb(badge.evaluate_script("getComputedStyle(this).backgroundColor"))
+    assert red > 180 && green < 100 && blue < 100, "badge background #{[red, green, blue]}"
+    assert_equal [255, 255, 255], rgb(badge.evaluate_script("getComputedStyle(this).color"))
+  end
+
+  test "a table's foot: Call on the left and a little bigger, +5 min at the right end, the typed time beside it" do
+    card = find("[data-judge-table]", match: :first)
+    box = card.evaluate_script(<<~JS)
+      (() => {
+        const r = (el) => el.getBoundingClientRect();
+        const c = r(this), call = r(this.querySelector("[data-judge-open-call]")),
+              add = r(this.querySelector("[data-judge-add-time]")), custom = r(this.querySelector("[data-judge-custom-time]"));
+        return { left: call.left - c.left, right: c.right - add.right, callH: call.height, addH: add.height,
+                 customBeforeAdd: custom.right <= add.left + 1, sameRow: Math.abs(call.top - add.top) < 12 };
+      })()
+    JS
+    assert box["left"] < 24, box.inspect
+    assert box["right"] < 24, box.inspect
+    assert box["callH"] > box["addH"], box.inspect
+    assert box["customBeforeAdd"], box.inspect
+    assert box["sameRow"], box.inspect
+  end
+
+  # Owner, 2026-12-13: giving time must leave the page whole (it must never come back empty), by the Add button, by
+  # Enter in the field and by +5 min.
+  test "typed minutes, Enter and +5 min each add time and the page stays whole" do
+    table = "[data-judge-table-grid] [data-judge-table]"
+    within(first(table)) do
+      find("[data-judge-custom-time] input[name=custom]").fill_in(with: "7")
+      find("[data-judge-custom-give]").click
+    end
+    assert_selector table, text: "+7 min"
+    assert_page_whole
+
+    within(first(table)) { find("[data-judge-custom-time] input[name=custom]").fill_in(with: "3").send_keys(:enter) }
+    assert_selector table, text: "+10 min"
+    assert_page_whole
+
+    within(first(table)) { find("[data-judge-add-time]").click }
+    assert_selector table, text: "+15 min"
+    assert_page_whole
+  end
+
+  test "the waiting calls and the calls a judge is at sit side by side, and the tables fill the row" do
+    waiting = find("[data-judge-waiting]").evaluate_script("this.getBoundingClientRect().toJSON()")
+    working = find("[data-judge-in-progress]").evaluate_script("this.getBoundingClientRect().toJSON()")
+    assert_in_delta waiting["top"], working["top"], 2
+    assert working["left"] > waiting["right"]
+
+    tables = find("[data-judge-tables]").evaluate_script("this.getBoundingClientRect().width")
+    cards = all("[data-judge-table]").map { |card| card.evaluate_script("this.getBoundingClientRect().width") }
+    assert_equal 2, cards.size
+    cards.each { |width| assert width > tables * 0.4, "table #{width} of #{tables}" }
+  end
+
+  test "the bell switch sits over Judges of the event, level with the message buttons" do
+    bell = find("aside [data-judge-bell-button]").evaluate_script("this.getBoundingClientRect().toJSON()")
+    heading = find("aside h2", text: I18n.t("organizer.judge_calls.judges").upcase)
+    title = heading.evaluate_script("this.getBoundingClientRect().toJSON()")
+    messages = find("[data-judge-message]").evaluate_script("this.getBoundingClientRect().toJSON()")
+    assert bell["bottom"] <= title["top"], "bell #{bell} title #{title}"
+    assert_in_delta messages["top"], bell["top"], 4
+  end
+
+  private
+
+  def assert_page_whole
+    assert_operator page.evaluate_script("document.querySelector('main').getBoundingClientRect().height"), :>, 400
+    assert_selector "[data-judge-table-grid] [data-judge-table]", count: 2
+  end
+
+  def rgb(css) = css.scan(/\d+/).first(3).map(&:to_i)
+end
