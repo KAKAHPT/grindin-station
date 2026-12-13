@@ -1,12 +1,14 @@
 # frozen_string_literal: true
 
-# The signed-in user's in-app notices, newest first: the page (all of them) and the bell's pop-up (the unread ones,
-# each dismissable; dismissing marks a notice read, it stays on the page).
+# The signed-in user's in-app notices, newest first: the page (all of them, or only the unread ones with
+# filter=unread) and the bell's pop-up (the unread ones, each dismissable; dismissing marks a notice read, it stays on
+# the page).
 class NotificationsController < ApplicationController
   POPOVER_LIMIT = 8
+  PAGE_LIMIT = 100
 
   def index
-    @notifications = current_user.notifications.preload(subject: :event).order(created_at: :desc).limit(100)
+    @page = page_locals
   end
 
   def popover
@@ -52,15 +54,38 @@ class NotificationsController < ApplicationController
     ]
   end
 
-  # The pop-up's forms (popover=1) get turbo streams; anything else, such as the page's "Mark all as read", goes
-  # back to the page so it shows the change.
+  # The pop-up's forms (popover=1) get turbo streams; the page's X (page=1) too, so the page stays where it was;
+  # anything else, such as the page's "Mark all as read", goes back to the page so it shows the change.
   def mark_read(scope)
     scope.update_all(read_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
-    if params[:popover].present? && request.format.turbo_stream?
-      render turbo_stream: popover_streams
-    else
-      redirect_to notifications_path(locale: params[:locale])
-    end
+    streams = read_streams
+    return render(turbo_stream: streams) if streams
+
+    redirect_to notifications_path(filter: page_filter, locale: params[:locale])
+  end
+
+  def read_streams
+    return unless request.format.turbo_stream?
+    return popover_streams if params[:popover].present?
+
+    page_streams if params[:page].present?
+  end
+
+  def page_filter = ("unread" if params[:filter] == "unread")
+
+  def page_locals
+    unread = current_user.unread_notifications_count
+    scope = current_user.notifications
+    scope = scope.unread if page_filter
+    { notifications: scope.preload(subject: :event).order(created_at: :desc).limit(PAGE_LIMIT).to_a,
+      unread: unread, filter: page_filter }
+  end
+
+  # The page's box and the bell's count, both after the change.
+  def page_streams
+    page = page_locals
+    [turbo_stream.replace("notifications_page", partial: "page", locals: page),
+     turbo_stream.replace("notifications_unread_count", partial: "unread_count", locals: { unread: page[:unread] })]
   end
 
   def popover_locals
