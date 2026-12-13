@@ -65,12 +65,19 @@ module Organizer
       end
     end
 
-    test "Create has the three new buttons, the first the main one" do
+    # Owner, 2026-12-13: Create is the first thing, one button at the top that opens a short list to pick from (as the
+    # Actions button on an event's banner), not a box of three buttons at the end.
+    test "Create is one button in the top bar that opens the new tournament, league and circuit" do
       get organizer_root_path
 
-      assert_select "[data-dashboard-create] a.od-new", 3
-      assert_select "[data-dashboard-create] a.od-new.od-new-main", 1
-      assert_select "[data-dashboard-create] a.od-new-main[href=?]", new_organizer_tournament_path
+      assert_select "[data-dashboard-profile] details[data-dashboard-create][data-controller=seat-menu]", 1 do
+        assert_select "summary", text: /Create/
+        assert_select "a[data-create-kind]", 3
+        assert_select "a[data-create-kind=tournaments][href=?]", new_organizer_tournament_path
+        assert_select "a[data-create-kind=leagues][href=?]", new_organizer_league_path
+        assert_select "a[data-create-kind=circuits][href=?]", new_organizer_circuit_path
+      end
+      assert_select "a.od-new", 0
     end
 
     test "a quiet day says so" do

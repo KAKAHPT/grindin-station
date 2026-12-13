@@ -46,13 +46,13 @@ module Organizer
       assert_operator alerts, :<, up_next
     end
 
-    test "control panel order: the bar, the counters, the activity, Up next, then Create (owner, 2026-12-13)" do
+    test "control panel order: the bar with Create, the counters, the activity, then Up next (owner, 2026-12-13)" do
       notice("judge_call", @tournament, 1.minute)
 
       get organizer_root_path
 
-      marks = %w[data-dashboard-profile data-dashboard-counters data-organizer-alerts data-dashboard-happened
-                 data-dashboard-up-next data-dashboard-create]
+      marks = %w[data-dashboard-profile data-dashboard-create data-dashboard-counters data-organizer-alerts
+                 data-dashboard-happened data-dashboard-up-next]
       in_page = marks.sort_by { |mark| response.body.index(mark) }
       assert_equal marks, in_page
       assert_select "[data-dashboard-up-next] [data-dashboard-create]", count: 0
