@@ -12216,6 +12216,7 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
   .od3-create-menu { order: 2; width: 100%; }
   .od3-create-btn { width: 100%; justify-content: center; }
   .od3-create-menu .hero-menu-panel { left: 0; width: 100%; }
+}
 
 /* The round's time left, only the time (owner, 2026-12-13): above My table in the banner on a computer, beside the
    player search on a phone (RoundClockHelper), and larger in My table's head on a phone. Red at 00:00 comes from the
