@@ -11,11 +11,20 @@ export default class extends Controller {
   connect() {
     this.closeForCache = this.closeForCache.bind(this)
     document.addEventListener("turbo:before-cache", this.closeForCache)
+    // A live refresh (league standings, 2026-12-13) morphs the body: while the page is pinned behind the open dialog
+    // its style stays, or the page would jump to its top under the dialog.
+    this.keepPin = (event) => {
+      if (this.scrollY !== undefined && event.target === document.body && event.detail.attributeName === "style") {
+        event.preventDefault()
+      }
+    }
+    document.addEventListener("turbo:before-morph-attribute", this.keepPin)
     if (this.dialogTarget.open && !this.dialogTarget.matches(":modal")) this.dialogTarget.close()
   }
 
   disconnect() {
     document.removeEventListener("turbo:before-cache", this.closeForCache)
+    document.removeEventListener("turbo:before-morph-attribute", this.keepPin)
     this.unlock()
   }
 

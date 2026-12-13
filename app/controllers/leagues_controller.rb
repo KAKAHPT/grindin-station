@@ -8,7 +8,7 @@ class LeaguesController < ApplicationController
 
   STANDINGS_PER_PAGE = 20
   FEED_SIZE = 15
-  TABLE_PRELOAD = { participants: WhoHelper::WHO,
+  TABLE_PRELOAD = { participants: WhoHelper::WHO, opener: WhoHelper::WHO,
                     pod: [{ round: :results }, { seatings: { event_participant: WhoHelper::WHO } }] }.freeze
 
   # Public leagues as tickets (upcoming by default, ?filter=past) and the viewer's own running now.
