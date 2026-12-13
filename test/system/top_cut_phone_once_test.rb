@@ -31,6 +31,20 @@ class TopCutPhoneOnceTest < ApplicationSystemTestCase
     assert_selector "[data-bracket-stage='2'] article[data-pairing-table]", count: 4, visible: :visible
   end
 
+  # A live refresh morphs the page; the stage the person opened stays open (a morph used to drop its mark and hide
+  # every stage on a phone).
+  test "on a phone a live refresh keeps the opened stage" do
+    use_phone_viewport(width: 390, height: 844)
+    visit play_pairings_path(@tournament.slug)
+    within("[data-bracket-target=tabs]") { click_button "Top 16" }
+    assert_selector "[data-bracket-stage='2'] article[data-pairing-table]", count: 4, visible: :visible
+
+    page.execute_script("Turbo.session.refresh(location.href)")
+    sleep 0.6
+    assert_selector "[data-bracket-stage='2'] article[data-pairing-table]", count: 4, visible: :visible
+    assert_selector "[data-bracket-target=tabs] button[aria-current=true]", text: "Top 16"
+  end
+
   test "on a computer the round buttons still name the cut rounds" do
     visit play_pairings_path(@tournament.slug)
 

@@ -2,16 +2,18 @@ import { Controller } from "@hotwired/stimulus";
 
 // Public top-cut bracket: draws the wires between the stages' table cards (an SVG overlay sized to the layout)
 // and, under 640 px, shows one stage at a time through the tabs. Redrawn on resize, after a live morph refresh
-// and when the pairings search hides cards.
+// and when the pairings search hides cards. A morph (a live refresh, or a change of round in place) drops the stages'
+// data-open marks, so the open stage is put back after it; a change of round opens that round's stage.
 export default class extends Controller {
   static targets = ["wires", "stage", "tab"];
   static values = { open: Number };
 
   connect() {
     this.redraw = this.redraw.bind(this);
+    this.reshow = () => { this.show(this.current); this.redraw(); };
     this.show(this.openValue);
     addEventListener("resize", this.redraw);
-    document.addEventListener("turbo:morph", this.redraw);
+    document.addEventListener("turbo:morph", this.reshow);
     document.addEventListener("input", this.redraw);
     if (document.fonts?.ready) document.fonts.ready.then(this.redraw);
     this.redraw();
@@ -19,7 +21,7 @@ export default class extends Controller {
 
   disconnect() {
     removeEventListener("resize", this.redraw);
-    document.removeEventListener("turbo:morph", this.redraw);
+    document.removeEventListener("turbo:morph", this.reshow);
     document.removeEventListener("input", this.redraw);
   }
 
@@ -27,7 +29,12 @@ export default class extends Controller {
     this.show(number);
   }
 
+  openValueChanged(number) {
+    this.show(number);
+  }
+
   show(number) {
+    this.current = number;
     this.stageTargets.forEach((stage) => { stage.dataset.open = Number(stage.dataset.bracketStage) === number; });
     this.tabTargets.forEach((tab) => {
       const on = Number(tab.dataset.bracketNumberParam) === number;
