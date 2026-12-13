@@ -13,6 +13,6 @@ class TicketTextToneTest < ApplicationSystemTestCase
     colour = ->(part) { page.evaluate_script("getComputedStyle(document.querySelector('#{ticket} #{part}')).color") }
     assert_equal "rgb(227, 230, 234)", colour.call(".lp-evr-m")
     assert_equal "rgb(255, 255, 255)", colour.call(".lp-evr-org")
-    assert_equal "rgb(255, 255, 255)", colour.call(".lp-evr-n")
+    assert_equal "rgb(255, 255, 255)", colour.call("[data-ticket-count] b")
   end
 end

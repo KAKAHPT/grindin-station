@@ -7311,8 +7311,9 @@ body:has(.fr-wrap) {
   }
 }
 
-/* /events on a phone (owner, 2026-12-07): each group shows one ticket at a time in a row that swipes sideways
-   (autoslide moves it on every 10 s); "See all" (.ev-slide-open) opens the whole group below. */
+/* /events on a phone (owner, 2026-12-07): each group shows one ticket at a time in a row that swipes sideways;
+   "See all" (.ev-slide-open) opens the whole group below. Since 2026-12-13 (owner) the row moves freely under the
+   finger, stopping wherever it is let go (no snap), and never moves by itself (only the featured strip does). */
 .ev-slide-toggle,
 .ev-slide-dots {
   display: none;
@@ -7324,7 +7325,7 @@ body:has(.fr-wrap) {
     display: flex;
     gap: 12px;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
 
@@ -7337,7 +7338,6 @@ body:has(.fr-wrap) {
   .ev-slide:not(.ev-slide-open) .ev-circ-grid > * {
     flex: 0 0 100%;
     min-width: 0;
-    scroll-snap-align: start;
   }
 
   .ev-slide:not(.ev-slide-open) .ev-slide-more {
@@ -12287,3 +12287,52 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .nb-x, .nb-x-gap { flex: none; width: 28px; height: 28px; }
 .nb-x { display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: #c9ced4; }
 .nb-x:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
+
+/* Event ticket, owner's option C1 (2026-12-13): a taller cover with the name and format line over it, the organizer
+   and the state under it, then a clean foot (no line above it, no other ground): at the left the city in large white
+   letters with the date under it, at the right the players and the save button. A long city is cut short with an
+   ellipsis and a large count keeps its room, so nothing breaks the line (owner, same day: no date chip on the cover).
+   No buttons: the whole ticket opens the event through .lp-evr-hit, laid over it; the cover, the body and the foot let
+   clicks through to it (pointer-events: none) except on their own links and buttons (share, save, organizer, title). */
+.lp-evr-c .lp-evr-cov { height: 200px; z-index: 2; pointer-events: none; }
+.lp-evr-c.lp-evr-lg .lp-evr-cov { height: 240px; }
+/* The name sits on the cover, so the cover darkens more than the other looks' fade (theirs carry !important). */
+.lp-evr-c .lp-evr-shade {
+  background: linear-gradient(180deg, rgb(30 34 39 / 0.15) 0%, rgb(30 34 39 / 0.1) 35%, rgb(20 23 27 / 0.85) 78%, var(--color-surface) 100%) !important;
+}
+.lp-evr-ovl { position: absolute; left: 14px; right: 14px; bottom: 10px; z-index: 2; text-shadow: 0 2px 14px #000; }
+/* A long name or line stops at two lines with an ellipsis, so it never climbs over the cover. */
+.lp-evr-c .lp-evr-ovl .lp-evr-t,
+.lp-evr-c .lp-evr-ovl .lp-evr-m { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.lp-evr-c .lp-evr-ovl .lp-evr-t { font: 800 21px/1.15 var(--font-display); letter-spacing: -0.01em; color: #fff; }
+.lp-evr-c .lp-evr-ovl .lp-evr-m { margin-top: 3px; font-size: 12.5px; color: rgb(227 230 234); }
+.lp-evr-c .lp-evr-bd { position: relative; z-index: 2; padding: 10px 14px 4px; background: none; pointer-events: none; }
+.lp-evr-c .lp-evr-orgrow { min-width: 0; }
+.lp-evr-c .lp-evr-orgrow .lp-evr-org { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lp-evr-c .lp-evr-orgrow > :last-child:not(.lp-evr-org) { flex: none; }
+.lp-evr-state[data-tone="open"] { font-weight: 700; color: #6ee7a0; }
+.lp-evr-foot {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 14px; margin-top: auto; padding: 8px 14px 16px 16px;
+  pointer-events: none;
+}
+.lp-evr-where { display: flex; flex-direction: column; justify-content: center; gap: 4px; flex: 1 1 auto; min-width: 0; min-height: 45px; }
+.lp-evr-fi { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; color: #fff; }
+.lp-evr-fi > svg { flex: none; color: #9aa2ab; }
+.lp-evr-fcity { font: 700 16px var(--font-body); }
+.lp-evr-fcity > svg { font-size: 18px; }
+.lp-evr-fdate { font: 600 13.5px var(--font-body); color: #d5dbe1; }
+.lp-evr-fdate > svg { font-size: 16px; }
+.lp-evr-cnt { flex: none; font: 600 14px var(--font-body); }
+.lp-evr-cnt > svg { font-size: 19px; }
+.lp-evr-cnt b { font: 800 19px var(--font-display); color: #fff; }
+.lp-evr-cnt em { font-style: normal; font-size: 14px; font-weight: 600; color: #a8b0b9; }
+.lp-evr-foot .save-btn {
+  border-radius: 50%; color: #fff; background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+.lp-evr-c :is(.lp-evr-cov, .lp-evr-bd, .lp-evr-foot) :is(a, button, form, input, label, select, summary) { pointer-events: auto; }
+.lp-evr-c [data-my-panel], .lp-evr-c .lp-evr-mine { position: relative; z-index: 2; }
+.lp-evr-c .lp-evr-mine { justify-content: flex-end; margin: 0; padding: 0 16px 14px; }
+.lp-evr-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+/* On the event look the ticket is #1c2025: the cover fades into that. */
+:where(body[data-look="event"]) .lp-evr-c { --color-surface: #1c2025; }

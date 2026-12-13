@@ -3,7 +3,9 @@
 require "application_system_test_case"
 
 # Owner, 2026-12-07: on a phone each group of /events (next up, tournaments, leagues) shows one event at a time in a
-# row that swipes sideways and moves on by itself every 10 seconds; "See all" opens the whole group below.
+# row that swipes sideways; "See all" opens the whole group below. Owner, 2026-12-13: the row slides freely under the
+# finger and stays wherever it is let go (half of one ticket and half of the next if so), and it never moves by itself;
+# only the featured strip still does.
 class EventsPhoneSlideTest < ApplicationSystemTestCase
   setup do
     3.times do |i|
@@ -19,7 +21,7 @@ class EventsPhoneSlideTest < ApplicationSystemTestCase
     visit events_path
 
     group = find("[data-ticket-grid][data-controller='autoslide']", match: :first)
-    assert_equal "10000", group["data-autoslide-interval-value"]
+    assert_equal "false", group["data-autoslide-auto-value"], "the row never moves by itself"
     track = "[data-ticket-grid][data-controller='autoslide'] [data-autoslide-target='track']"
     assert page.evaluate_script("(() => { const t = document.querySelector(\"#{track}\"); " \
                                 "return t.scrollWidth > t.clientWidth + 50 && " \
@@ -43,6 +45,20 @@ class EventsPhoneSlideTest < ApplicationSystemTestCase
                                 "return t.scrollWidth <= t.clientWidth + 2 && top(1) > top(0); })()"),
            "the tickets stack below"
     group.assert_no_selector "[data-slide-dots]", visible: :visible
+  end
+
+  test "on a phone the row stops wherever it is let go, and stays there" do
+    use_phone_viewport(width: 375, height: 812)
+    visit events_path
+    track = "[data-ticket-grid][data-controller='autoslide'] [data-autoslide-target='track']"
+    assert_selector track
+    assert_equal "none", page.evaluate_script("getComputedStyle(document.querySelector(\"#{track}\")).scrollSnapType")
+    half = page.evaluate_script("(() => { const t = document.querySelector(\"#{track}\"); " \
+                                "t.scrollTo({ left: Math.round(t.clientWidth / 2) }); return t.scrollLeft; })()")
+    assert_operator half, :>, 0
+    sleep 1.2 # long enough for a snap or a timer to move it
+    assert_equal half, page.evaluate_script("document.querySelector(\"#{track}\").scrollLeft"),
+                 "half of one ticket and half of the next stay on screen"
   end
 
   test "on a computer the groups stay a grid, with no See all button" do

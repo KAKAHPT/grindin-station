@@ -110,27 +110,23 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     end
   end
 
-  test "Add decklist is white, View event matches the tickets, Drop is dark glass, the agenda days are glass" do
+  test "Add decklist is white, Drop is dark glass, the agenda days are glass" do
     page.driver.browser.manage.window.resize_to(1440, 900)
     sign_in_as(@user)
     style = ->(el, prop) { el.evaluate_script("getComputedStyle(this).#{prop}") }
     visit my_events_path
     assert_equal "rgb(255, 255, 255)", style.call(find("[data-my-add-decklist]"), "backgroundColor")
-    list_view = find("[data-my-rows=upcoming] .me-acts .btn-secondary", match: :first)
     # New look (owner's pick A for lists, 2026-12-12): the agenda's day boxes take the lists' glass grey.
     assert_equal "rgb(30, 34, 39)",
                  style.call(find("[data-my-staffed] .me-ag:not(.me-ag-today) .me-ag-d", match: :first),
                             "backgroundColor")
-    list_bg = style.call(list_view, "backgroundColor")
     # Drop is the dark glass of the ways out (owner, 2026-12-12; was a dark red).
     assert_equal "rgba(255, 255, 255, 0.06)",
                  style.call(find("[data-my-rows=upcoming] [data-my-drop]", match: :first), "backgroundColor")
 
     visit my_events_path(view: "grid")
-    assert_equal list_bg,
-                 style.call(find(".lp-evr-stub .btn-secondary:not([data-my-drop])", match: :first), "backgroundColor")
     assert_equal "rgba(255, 255, 255, 0.06)",
-                 style.call(find(".lp-evr-stub [data-my-drop]", match: :first), "backgroundColor")
+                 style.call(find(".lp-evr-mine [data-my-drop]", match: :first), "backgroundColor")
     assert_equal "rgb(134, 239, 172)", style.call(find("[data-my-panel] [data-my-registered]", match: :first), "color")
     field = find("[data-my-decklist-form] .field-input", match: :first)
     # New look (owner's pick C for decklists, 2026-12-12): the ticket's deck field is dark with white letters.

@@ -33,7 +33,7 @@ class MyEventsSaveBottomTest < ApplicationSystemTestCase
       page.evaluate_script(<<~JS)
         (() => { const t = document.querySelector("[data-upcoming-event='#{event.slug}']");
                  const save = t.querySelector("[data-my-decklist-form] button[type=submit]").getBoundingClientRect();
-                 const stub = t.querySelector(".lp-evr-stub").getBoundingClientRect();
+                 const stub = t.querySelector("[data-ticket-foot]").getBoundingClientRect();
                  return [Math.round(save.bottom), Math.round(stub.top - save.bottom)]; })()
       JS
     end

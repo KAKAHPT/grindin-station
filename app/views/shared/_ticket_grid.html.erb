@@ -4,12 +4,13 @@
     per event in a card), phone_rows (optional, the organizer page: on phones a short list replaces the tickets; past: true greys it), tiers (optional, circuit pages: the circuit tier per event id, see shared/_event_ticket), still (optional,
     /my-events: tickets that do not lean towards the mouse, and opening one ticket's decklist leaves the others as
     they were: still_row_controller). %>
-<%# slide (optional, /events grid view): on a phone one ticket at a time in a row that swipes sideways and moves on
-    every 10 seconds (autoslide), with a See all button that opens the whole group below. %>
+<%# slide (optional, /events grid view): on a phone one ticket at a time in a row that slides freely under the finger
+    (never by itself since 2026-12-13: autoslide with auto off keeps the dots), with a See all button that opens the
+    whole group below. %>
 <% slide = local_assigns[:slide] && !local_assigns[:list] && events.size > 1 %>
 <% if events.any? %>
   <section class="<%= class_names("col-span-full", "ev-slide" => slide) %>" data-ticket-grid
-           <% if slide %>data-controller="autoslide" data-autoslide-interval-value="10000"<% end %>>
+           <% if slide %>data-controller="autoslide" data-autoslide-auto-value="false"<% end %>>
     <% if local_assigns[:heading] %>
       <h2 class="mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink">
         <%= section_icon(icon) if local_assigns[:icon] %><%= heading %>

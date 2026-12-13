@@ -131,8 +131,12 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
       end
       assert_select "[data-upcoming-event='#{queued.slug}'] [data-registered][data-waitlisted]",
                     text: "On the waiting list"
-      assert_select "[data-upcoming-event='#{other.slug}'] a[data-register]", text: "Register"
     end
+    # The grid's C1 ticket names an open registration instead of a Register button (owner, 2026-12-13); the list
+    # rows keep theirs.
+    assert_select "[data-upcoming-event='#{other.slug}'] a[data-register]", text: "Register"
+    get events_path(view: "grid")
+    assert_select "[data-upcoming-event='#{other.slug}'] [data-state-line=registration_open]", text: "Registration open"
   end
 
   test "a running tournament stays listed with its state chip and no Register; a finished one is gone" do
