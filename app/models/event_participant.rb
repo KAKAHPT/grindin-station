@@ -136,6 +136,9 @@ class EventParticipant < ApplicationRecord
   # asked for at registration, before the deck box moved after it).
   def check_in_needs_deck? = event.decklist_required && decklist.blank?
 
+  # Check-in is open in this tournament and the player has not checked in (the check-in prompt, owner 2026-12-13).
+  def check_in_waiting?(on = event) = on.is_a?(Tournament) && enrolled? && !checked_in? && on.check_in_open?
+
   # Ids of those entries knocked out (a standing Eliminated), in one query.
   def self.knocked_out_ids(ids)
     Result.where(event_participant_id: ids, type: "Eliminated", superseded_by_id: nil)

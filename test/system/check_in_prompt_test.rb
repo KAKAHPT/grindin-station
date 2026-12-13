@@ -43,4 +43,16 @@ class CheckInPromptSystemTest < ApplicationSystemTestCase
     visit play_event_path(@tournament.slug)
     assert_selector "[data-you] form[data-check-in]"
   end
+
+  test "on a phone My events shows the prompt under its banner and Check in comes back to the list" do
+    use_phone_viewport
+    sign_in_as @me.player.user
+    visit my_events_path
+    within("[data-check-in-prompt]") { assert_link @tournament.name }
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=,
+                    page.evaluate_script("document.documentElement.clientWidth")
+    within("[data-check-in-prompt]") { click_button I18n.t("play.events.check_in") }
+    assert_current_path my_events_path
+    assert_no_selector "[data-check-in-prompt]"
+  end
 end
