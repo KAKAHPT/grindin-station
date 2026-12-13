@@ -18,42 +18,29 @@
       whose main grows, so on a short page (Waiting for pairings) the footer still sits at the bottom (owner, 2026-12-05). %>
   <%= tag.body class: "mosaic-bg flex min-h-dvh flex-col bg-ground text-ink font-body antialiased", style: mosaic_style, data: { controller: "keep-scroll", action: "click->keep-scroll#remember submit->keep-scroll#remember", look: page_look } do %>
     <%= render "shared/staging_strip" if Staging.on? %>
+    <%# The event's pages. Phones: one button that opens them as a menu sliding in from the left (shared/tabs_drawer),
+        with My table beside it for an enrolled player. A page without its own header keeps the row of tabs on
+        every width (wider screens have them in the header otherwise). The top bar's site menu starts with them too
+        (owner, 2026-12-13), so they are worked out before the top bar. %>
+    <% nav = [[:event, play_event_path(current_event.slug, locale: params[:locale])],
+              [:pairings, play_pairings_path(current_event.slug, locale: params[:locale])],
+              [:standings, play_standings_path(current_event.slug, locale: params[:locale])]]
+       nav << [:metagame, play_metagame_path(current_event.slug, locale: params[:locale])] if metagame_tab?(current_event)
+       nav << [:my_table, play_me_path(current_event.slug, locale: params[:locale])] if my_table_link?(current_participant)
+       icons = { event: "house", pairings: "swap", standings: "ranking", metagame: "cards", my_table: "map-pin" }
+       tabs = nav.map { |key, path| { key:, label: t("play.nav.#{key}"), path:, icon: icons[key], active: request.path == URI(path).path } } %>
+    <% topbar_event_menu(current_event.name, tabs) %>
     <%= render "shared/topbar" %>
 
     <%# Pages give their own event header (play/shared/header, with the segmented nav from 640 px up); a page
         without one gets the plain card with the name and keeps the tab row under it on every width. %>
     <% own_header = content_for?(:event_header) %>
     <% main_width = { "1" => "max-w-6xl", "full" => "max-w-[2000px]" }.fetch(content_for(:wide_main).to_s, "max-w-md") %>
+    <%# Check-in is open and the player has not checked in: asked at the top, first thing (owner, 2026-12-13). %>
+    <%= render "play/check_in_prompt", event: current_event, participant: current_participant, width: main_width %>
     <div class="<%= main_width %> mx-auto w-full px-4 pt-5">
       <%= own_header ? yield(:event_header) : render("shared/event_header", event: current_event) %>
-      <%# The event's pages. Phones: one button that opens them as a menu sliding in from the left (shared/tabs_drawer),
-          with My table beside it for an enrolled player. A page without its own header keeps the row of tabs on
-          every width (wider screens have them in the header otherwise). %>
-      <% nav = [[:event, play_event_path(current_event.slug, locale: params[:locale])],
-                [:pairings, play_pairings_path(current_event.slug, locale: params[:locale])],
-                [:standings, play_standings_path(current_event.slug, locale: params[:locale])]]
-         nav << [:metagame, play_metagame_path(current_event.slug, locale: params[:locale])] if metagame_tab?(current_event)
-         nav << [:my_table, play_me_path(current_event.slug, locale: params[:locale])] if my_table_link?(current_participant)
-         icons = { event: "house", pairings: "swap", standings: "ranking", metagame: "cards", my_table: "map-pin" }
-         tabs = nav.map { |key, path| { key:, label: t("play.nav.#{key}"), path:, icon: icons[key], active: request.path == URI(path).path } } %>
-      <% if own_header %>
-        <% my_table = tabs.find { |tab| tab[:key] == :my_table } %>
-        <div class="mt-4 sm:hidden" data-play-nav-drawer>
-          <%# The player's picture, place and record at the bar's right (owner, 2026-12-12), after My table. %>
-          <% chip = tournament_viewer_chip(current_event, current_participant) %>
-          <%# Beside the chip My table is a round button with the table's pin, so the page's name keeps its room. %>
-          <% table_link = if my_table && !my_table[:active]
-                            if chip
-                              link_to(icon("map-pin", class: "w-[18px] h-[18px]"), my_table[:path], class: "viewer-table-btn",
-                                      title: my_table[:label], aria: { label: my_table[:label] }, data: { viewer_table: true })
-                            else
-                              link_to(my_table[:label], my_table[:path], class: button_classes(:primary, size: :sm))
-                            end
-                          end %>
-          <% trailing = safe_join([table_link, (render("shared/viewer_chip", **chip) if chip)].compact) %>
-          <%= render "shared/tabs_drawer", tabs: tabs, title: current_event.name, nav_data: { play_nav: true }, trailing: trailing %>
-        </div>
-      <% else %>
+      <% unless own_header %>
         <nav data-play-nav aria-label="<%= current_event.name %>" class="seg play-tabs">
           <% tabs.each do |tab| %>
             <%= link_to tab[:label], tab[:path], class: ("seg-on" if tab[:active]), "aria-current": ("page" if tab[:active]) %>
@@ -61,6 +48,26 @@
         </nav>
       <% end %>
     </div>
+    <%# Phones: the Menu bar, a child of the page's column so it stays under the top bar while the page goes down
+        (.event-bar, stuck controller; owner, 2026-12-13). %>
+    <% if own_header %>
+      <% my_table = tabs.find { |tab| tab[:key] == :my_table } %>
+      <div class="event-bar <%= main_width %> mx-auto mt-4 w-full px-4 sm:hidden" data-play-nav-drawer data-controller="stuck">
+        <%# The player's picture, place and record at the bar's right (owner, 2026-12-12), after My table. %>
+        <% chip = tournament_viewer_chip(current_event, current_participant) %>
+        <%# Beside the chip My table is a round button with the table's pin, so the page's name keeps its room. %>
+        <% table_link = if my_table && !my_table[:active]
+                          if chip
+                            link_to(icon("map-pin", class: "w-[18px] h-[18px]"), my_table[:path], class: "viewer-table-btn",
+                                    title: my_table[:label], aria: { label: my_table[:label] }, data: { viewer_table: true })
+                          else
+                            link_to(my_table[:label], my_table[:path], class: button_classes(:primary, size: :sm))
+                          end
+                        end %>
+        <% trailing = safe_join([table_link, (render("shared/viewer_chip", **chip) if chip)].compact) %>
+        <%= render "shared/tabs_drawer", tabs: tabs, title: current_event.name, nav_data: { play_nav: true }, trailing: trailing %>
+      </div>
+    <% end %>
 
     <% flash.each do |key, message| %>
       <p role="alert" data-flash="<%= key %>"

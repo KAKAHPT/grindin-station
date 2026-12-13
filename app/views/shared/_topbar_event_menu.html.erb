@@ -1,0 +1,14 @@
+<%# The event's pages at the top of the top bar's drawer (phones and tablets), then the site's heading; drawn through
+    TopbarEventMenuHelper#topbar_event_menu. Locals: title (the event's name), tabs [{ label:, path:, active:, icon: }]. %>
+<div class="topbar-event" data-topbar-event>
+  <p class="topbar-sec"><%= t("topbar.this_event") %></p>
+  <%= tag.nav class: "topbar-links", "aria-label": title, data: { topbar_event_links: true } do %>
+    <% tabs.each do |tab| %>
+      <% next unless tab[:path] %>
+      <%= link_to tab[:path], class: ("on" if tab[:active]), "aria-current": ("page" if tab[:active]) do %>
+        <%= icon(tab[:icon], class: "topbar-link-icon w-5 h-5") if tab[:icon] %><span><%= tab[:label] %></span>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>
+<p class="topbar-sec topbar-sec-site"><%= t("app.name") %></p>

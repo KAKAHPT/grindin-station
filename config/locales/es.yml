@@ -21,6 +21,7 @@ es:
     admin: "Admin"
     menu: "Menú"
     tabs_menu: "Menú"
+    this_event: "Este evento"
     close_menu: "Cerrar el menú"
     my_profile: "Mi perfil"
     euro: "Campeonato Europeo"
@@ -1637,6 +1638,12 @@ es:
       confirm_no_show: "¿Marcar a %{name} como no presentado?"
       confirm_undo_drop: "¿Volver a inscribir a %{name}?"
   play:
+    check_in_prompt:
+      title: "El check-in está abierto"
+      body: "Haz el check-in antes del inicio, %{time}."
+      body_deck: "Añade primero tu decklist y después haz el check-in."
+      add_deck: "Añadir decklist"
+      close: "Ocultar"
     viewer:
       rank: "#%{rank}"
       rank_title: "Tu puesto en la clasificación"
