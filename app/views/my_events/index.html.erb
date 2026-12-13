@@ -2,6 +2,12 @@
   <%= render "shared/list_header", title: t("my_events.title"), lead: t("my_events.lead") %>
 </div>
 
+<%# Check-in is open in one of the player's events: the event page's prompt, one per event, soonest first (owner's
+    option A, 2026-12-13). %>
+<% @check_ins.each do |event| %>
+  <%= render "play/check_in_prompt", event: event, participant: @participants[event.id], wrapper: "col-span-full", from: "my_events" %>
+<% end %>
+
 <%# Owner's pick (2026-12-08): the events the viewer plays in first (most of them), then the ones they run or work
     at as a month agenda. %>
 <% any_playing = @running.any? || @upcoming.any? || @past.any? || @saved.any? || @league_tables.present? || @q.present? || @saved_tab %>

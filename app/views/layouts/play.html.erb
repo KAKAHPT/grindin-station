@@ -37,7 +37,8 @@
     <% own_header = content_for?(:event_header) %>
     <% main_width = { "1" => "max-w-6xl", "full" => "max-w-[2000px]" }.fetch(content_for(:wide_main).to_s, "max-w-md") %>
     <%# Check-in is open and the player has not checked in: asked at the top, first thing (owner, 2026-12-13). %>
-    <%= render "play/check_in_prompt", event: current_event, participant: current_participant, width: main_width %>
+    <%= render "play/check_in_prompt", event: current_event, participant: current_participant,
+                                         wrapper: "#{main_width} mx-auto w-full px-4 pt-4" %>
     <div class="<%= main_width %> mx-auto w-full px-4 pt-5">
       <%= own_header ? yield(:event_header) : render("shared/event_header", event: current_event) %>
       <% unless own_header %>

@@ -12215,6 +12215,8 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .cip-title { margin: 0; color: #86efac; font-size: 14px; font-weight: 700; }
 .cip-body { margin: 2px 0 0; color: var(--color-ink); font-size: 12.5px; }
 .cip-act { flex: none; }
+.cip-event { color: var(--color-ink); font-weight: 700; }
+.cip-event:hover { text-decoration: underline; }
 .cip-close {
   position: absolute;
   top: 8px;
