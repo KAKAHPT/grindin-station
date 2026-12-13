@@ -201,20 +201,28 @@ document.addEventListener("click", (event) => {
 // Safari on an iPhone still moved the page (owner, 2026-12-13): while the rows are swapped the page is short for a
 // moment and Safari shifts it, so it ended at the bottom. The place at the tap is kept and put back as soon as the new
 // page is drawn, before it is painted, and only on the page that tap asked for.
+// The last page has fewer rows (owner on an iPhone, 2026-12-13: Next to the last page of a large event still went to
+// the bottom): the same scroll left the pager above the screen there, and Previous from it put the pager below. A
+// pager click keeps the pager where it was on the screen instead (under the finger); a column header keeps the scroll.
 let standingsKeep = null;
+const standingsPager = () => document.querySelector("[data-standings-pages]");
 document.addEventListener("click", (event) => {
   const link = event.target.closest?.("[data-standings-pages] a[href], a[data-standings-sort]");
   if (!link || event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  standingsKeep = { url: new URL(link.href, location.href).href, y: window.scrollY };
+  const pager = link.closest("[data-standings-pages]");
+  standingsKeep = { url: new URL(link.href, location.href).href, y: window.scrollY,
+                    pagerTop: pager ? pager.getBoundingClientRect().top : null };
   Turbo.visit(link.href, { action: "replace", refresh: { method: "morph", scroll: "preserve" } });
 });
 document.addEventListener("turbo:render", () => {
   const keep = standingsKeep;
   standingsKeep = null;
   if (!keep || keep.url !== location.href) return;
-  if (Math.abs(window.scrollY - keep.y) > 1) window.scrollTo(0, keep.y);
+  const pager = keep.pagerTop === null ? null : standingsPager();
+  const y = pager ? window.scrollY + pager.getBoundingClientRect().top - keep.pagerTop : keep.y;
+  if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
 });
 
 // iOS Safari's swipe from the side of the screen (back / forward) is off (owner, 2026-12-06): under a Turbo page
