@@ -11829,3 +11829,110 @@ dialog[data-player-path-dialog] .path-step + .path-step { border-top: 1px solid 
   border-radius: 9999px;
   background: #f87171;
 }
+
+/* Organizer mode's menu in the new look (owner's option A, 2026-12-13, without the white bar before the open page):
+   the side panels' dark glass on phones and computers, hairlines, the open page a faint white, the + a glass circle,
+   the counts at the right by the +. */
+[data-organizer-sidebar], .org-soft [data-organizer-sidebar] {
+  border-color: rgb(255 255 255 / 0.10);
+  background: rgb(24 27 31 / 0.92);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+[data-organizer-sidebar] { box-shadow: 24px 0 60px rgb(0 0 0 / 0.5); }
+[data-organizer-menu-backdrop] { background: rgb(0 0 0 / 0.45); }
+[data-organizer-sidebar] hr { border-color: rgb(255 255 255 / 0.10); }
+[data-organizer-sidebar] p, [data-organizer-sidebar] [data-sidebar-count] { color: #9aa2ab; }
+[data-organizer-sidebar] a:not([data-sidebar-new]) { padding-top: 11px; padding-bottom: 11px; }
+[data-organizer-sidebar] a[aria-current="page"] { background: rgb(255 255 255 / 0.07); box-shadow: none; border-radius: 8px; }
+[data-organizer-sidebar] a[data-sidebar-new] {
+  width: 30px; height: 30px; border-radius: 9999px;
+  background: rgb(255 255 255 / 0.06); border-color: rgb(255 255 255 / 0.16);
+}
+@media (min-width: 768px) {
+  .org-soft [data-organizer-sidebar], [data-organizer-sidebar] {
+    background: rgb(24 27 31 / 0.92);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px rgb(0 0 0 / 0.35);
+  }
+}
+
+/* Organizer mode → About in the new look (owner's pick "B with lines", 2026-12-13): the card is the event pages' glass,
+   the fields dark glass with white letters, a hairline over each section title, and View your page a dark glass button
+   with the globe. */
+[data-organizer-about].card {
+  border-color: transparent;
+  border-radius: 12px;
+  background: rgb(30 34 39 / 0.82);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px rgb(0 0 0 / 0.35);
+}
+[data-organizer-about] .field-input,
+[data-organizer-about] .file-field {
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06);
+  color: #fff;
+  color-scheme: dark;
+  box-shadow: none;
+}
+[data-organizer-about] .field-input::placeholder,
+[data-organizer-about] .file-field-name { color: #9aa2ab; }
+[data-organizer-about] .field-input:focus,
+[data-organizer-about] .file-field:focus-within { border-color: rgb(255 255 255 / 0.4); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.12); }
+[data-organizer-about] .file-field-button { background: rgb(255 255 255 / 0.14); color: #fff; }
+[data-organizer-about] select.field-input option { background: #24282d; color: #fff; }
+[data-organizer-about] .form-section {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(255 255 255 / 0.10);
+  font-weight: 700;
+}
+[data-organizer-about] form > div:last-child { border-top-color: rgb(255 255 255 / 0.10); }
+.about-lead.text-muted { color: #d6dbe0; }
+.about-view-page {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06);
+  color: #fff; font-size: 13px; font-weight: 600;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.about-view-page:hover { background: rgb(255 255 255 / 0.12); }
+
+/* Organizer mode banner buttons (tournament and league desk, owner's option B, 2026-12-13, no white buttons): a grid of
+   two columns; the forward step ([data-hero-main]) runs across the first row in a brighter glass, the others (Reopen,
+   View public page, Open clock) are dark glass tiles side by side under it, each with its symbol. */
+.co-acts:has(.hero-act) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 520px;
+}
+.co-acts:has(.hero-act) > form { margin: 0; }
+.co-acts > [data-hero-main] { order: -1; grid-column: 1 / -1; }
+.hero-act {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; height: 44px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06);
+  color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+.hero-act span { overflow: hidden; text-overflow: ellipsis; }
+.hero-act svg { flex: none; font-size: 17px; }
+.hero-act:hover { background: rgb(255 255 255 / 0.12); }
+.hero-act-main {
+  border-color: rgb(255 255 255 / 0.32);
+  background: rgb(255 255 255 / 0.16);
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.3);
+}
+.hero-act-main:hover { background: rgb(255 255 255 / 0.22); }
+@media (max-width: 639.98px) {
+  .hero-act { gap: 6px; padding: 0 8px; font-size: 13px; }
+  .hero-act svg { font-size: 16px; }
+  /* The tournament banner's three figures in one row (the player count left it, owner 2026-12-13). */
+  [data-tournament-hero] .co-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-tournament-hero] .co-stats > div:nth-child(3) { padding-left: 14px; border-left: 1px solid #ffffff2e; }
+}

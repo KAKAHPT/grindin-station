@@ -26,7 +26,7 @@
     <% spec = organizer_kind(kind) %>
     <div class="flex items-center gap-1">
       <%= link_to public_send(spec[:list]), class: "#{kind_on == kind ? on : idle} flex-1", "aria-current": ("page" if kind_on == kind), data: { sidebar_line: kind } do %>
-        <%= icon(spec[:icon], class: "text-[17px]") %><span><%= t("organizer.dashboard.kinds.#{kind}") %></span><span class="text-[11px] font-normal text-muted"><%= count %></span>
+        <%= icon(spec[:icon], class: "text-[17px]") %><span><%= t("organizer.dashboard.kinds.#{kind}") %></span><span class="ms-auto pe-1 text-[11px] font-normal text-muted" data-sidebar-count><%= count %></span>
       <% end %>
       <% if current_user.organizer? %>
         <%= link_to public_send(spec[:new]), class: "inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-line text-ink hover:bg-ink hover:text-ground", title: t("organizer.dashboard.new.#{kind}"), data: { sidebar_new: kind } do %>

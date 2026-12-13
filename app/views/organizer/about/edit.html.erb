@@ -5,7 +5,9 @@
     <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.about.title") %></h1>
     <p class="about-lead mt-1 text-[13px] text-muted"><%= t("organizer.about.lead") %></p>
   </div>
-  <%= link_to t("organizer.about.view_page"), organizer_profile_path(current_user.handle), class: button_classes(:secondary, size: :xs), target: "_blank", rel: "noopener" %>
+  <%= link_to organizer_profile_path(current_user.handle), class: "about-view-page", target: "_blank", rel: "noopener", data: { about_view_page: true } do %>
+    <%= icon("globe", class: "text-[16px]") %><span><%= t("organizer.about.view_page") %></span>
+  <% end %>
 </div>
 
 <section class="col-span-full card max-w-3xl" data-organizer-about>
@@ -25,24 +27,24 @@
     </div>
 
     <h2 class="form-section"><%= t("organizer.about.logo") %></h2>
-    <% if @organizer.logo.attached? && @organizer.logo.blob.persisted? %>
-      <%= image_tag @organizer.logo.variant(:thumb), alt: "", width: 64, height: 64, class: "mb-2 size-16 rounded-lg object-cover border border-line", data: { about_logo: true } %>
+    <%= render layout: "shared/picture_preview", locals: { kind: "logo",
+          url: (url_for(@organizer.logo.variant(:thumb)) if @organizer.logo.attached? && @organizer.logo.blob.persisted?) } do %>
+      <div class="field">
+        <%= f.label :logo, t("organizer.about.logo_file") %>
+        <%= render "shared/file_field", max_bytes: User::AVATAR_MAX_SIZE, input: f.file_field(:logo, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
+        <p class="form-help"><%= t("organizer.about.logo_help") %></p>
+      </div>
     <% end %>
-    <div class="field">
-      <%= f.label :logo, t("organizer.about.logo_file") %>
-      <%= render "shared/file_field", max_bytes: User::AVATAR_MAX_SIZE, input: f.file_field(:logo, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
-      <p class="form-help"><%= t("organizer.about.logo_help") %></p>
-    </div>
 
     <h2 class="form-section"><%= t("organizer.about.banner") %></h2>
-    <% if @organizer.banner.attached? && @organizer.banner.blob.persisted? %>
-      <%= image_tag @organizer.banner.variant(:card), alt: "", class: "mb-2 h-28 w-full rounded-lg object-cover border border-line" %>
+    <%= render layout: "shared/picture_preview", locals: { kind: "banner",
+          url: (url_for(@organizer.banner.variant(:card)) if @organizer.banner.attached? && @organizer.banner.blob.persisted?) } do %>
+      <div class="field">
+        <%= f.label :banner, t("organizer.about.banner_file") %>
+        <%= render "shared/file_field", input: f.file_field(:banner, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
+        <p class="form-help"><%= t("accounts.show.banner_hint") %></p>
+      </div>
     <% end %>
-    <div class="field">
-      <%= f.label :banner, t("organizer.about.banner_file") %>
-      <%= render "shared/file_field", input: f.file_field(:banner, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
-      <p class="form-help"><%= t("accounts.show.banner_hint") %></p>
-    </div>
 
     <h2 class="form-section"><%= t("organizer.about.about") %></h2>
     <div class="field">

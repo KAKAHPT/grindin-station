@@ -1,0 +1,10 @@
+<%# A picture field that shows the chosen picture at once, before Save (owner, 2026-12-13): the box above the field holds
+    the saved picture, or stays hidden until one is chosen (image_preview_controller). A file over the field's limit is
+    refused before it reaches the preview (file_field_controller). Used as a layout around the label, field and help.
+    Locals: kind (banner | cover | logo, for data-picture-preview), url (the saved picture's address or nil). %>
+<% shape = kind == "logo" ? "size-16" : "h-28 w-full" %>
+<div data-picture-preview="<%= kind %>" data-controller="image-preview" data-action="change->image-preview#show">
+  <%= tag.img src: url.presence, alt: "", hidden: url.blank?, data: { image_preview_target: "image" },
+              class: "mb-2 #{shape} rounded-lg object-cover border border-line" %>
+  <%= yield %>
+</div>
