@@ -12,7 +12,8 @@
 
 <% if @round %>
   <div data-controller="pod-filter" data-pod-filter-cards-value="[data-pairing-table]">
-    <div class="mb-3 flex items-center justify-between gap-3">
+    <%# Back to the top lands here, the top of the pairings (owner, 2026-12-13). %>
+    <div class="mb-3 flex items-center justify-between gap-3" data-to-top-anchor>
       <div class="flex min-w-0 items-center gap-2 max-sm:shrink-0 sm:flex-wrap">
         <% if @rounds.size > 1 %>
           <nav data-round-selector aria-label="<%= t("play.pairings.rounds") %>" class="seg max-w-full overflow-x-auto max-sm:hidden">

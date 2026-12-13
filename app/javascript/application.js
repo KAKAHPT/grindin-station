@@ -241,3 +241,20 @@ document.addEventListener("touchstart", (event) => {
   const x = event.touches[0].clientX;
   if (x < SWIPE_EDGE || x > window.innerWidth - SWIPE_EDGE) event.preventDefault();
 }, { passive: false });
+
+// A tapped ticket shows the tap was taken (owner, 2026-12-13: on a phone nothing showed it while the event page
+// loaded). A finished tap on one of its links (a click: a press that turns into a slide sends none) marks the ticket
+// (data-tapped; CSS grows it a little and rings it in light, phones only) until the next page shows; the mark leaves
+// Turbo's stored copy, so coming back shows the ticket as it was.
+const TAPPABLE = ".lp-evr, .circuit-card";
+document.addEventListener("click", (event) => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  const link = event.target.closest?.("a[href]");
+  const ticket = link?.closest(TAPPABLE);
+  if (!ticket || link.target === "_blank") return;
+  document.querySelectorAll("[data-tapped]").forEach((other) => other.removeAttribute("data-tapped"));
+  ticket.setAttribute("data-tapped", "");
+});
+const untap = () => document.querySelectorAll("[data-tapped]").forEach((ticket) => ticket.removeAttribute("data-tapped"));
+document.addEventListener("turbo:before-cache", untap);
+window.addEventListener("pageshow", untap);

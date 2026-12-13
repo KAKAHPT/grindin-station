@@ -55,7 +55,12 @@
 <% end %>
 
 <% if @tab.nil? || @tab == "about" %>
-<%# Someone not in the league yet finds the way in first; a player's own registration sits beside About. %>
+<%# Who runs the league first, then the way in (owner, 2026-12-13: the Organizer, then where one registers and gives
+    the decklist), the event page's Organizer card. %>
+<% if league.event_organizer %>
+  <div class="col-span-full"><%= render "play/events/organizer", event: league, enrolled: playing.size %></div>
+<% end %>
+<%# Someone not in the league yet finds the way in next; a player's own registration sits beside About. %>
 <% if @tab && @registration.nil? %>
   <div class="col-span-full"><%= render "leagues/registration", league: league, registration: nil %></div>
 <% elsif @tab %>

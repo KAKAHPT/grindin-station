@@ -67,13 +67,15 @@ class EventTicketLookTest < ActionDispatch::IntegrationTest
     within_ticket { assert_select ".lp-evr-orgrow [data-registered]", text: /Registered/ }
   end
 
-  test "the event page puts the registration card before the description, so a phone reads it first" do
+  # Owner, 2026-12-13 (later): the organizer first, then the registration, both before the description.
+  test "the event page puts the organizer, then the registration card, before the description" do
     get play_event_path(@event.slug)
 
     html = response.body
+    assert_operator html.index("data-event-organizer-card"), :<, html.index("<section data-registration"),
+                    "the organizer comes first"
     assert_operator html.index("<section data-registration"), :<, html.index("<section data-about"),
-                    "the registration card comes first in the page"
-    assert_operator html.index("<section data-registration"), :<, html.index("data-event-organizer-card")
+                    "the registration card comes before the description"
   end
 
   private

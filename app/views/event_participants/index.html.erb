@@ -67,7 +67,8 @@
   <% head = ->(key, label) { sort ? standings_sort_link(key, label, sort) : label } %>
   <% aria = ->(key) { sort && sort.first == key ? "#{sort.last}ending" : "none" } %>
   <% unless @standings_in_modal %>
-    <div data-standings-search>
+    <%# Back to the top lands here, the top of the standings (owner, 2026-12-13). %>
+    <div data-standings-search data-to-top-anchor>
       <%= render "shared/filter_bar", url: request.path, hidden: { locale: params[:locale], sort: params[:sort], dir: params[:dir] }.compact_blank,
                  fields: [[:q, :search, t("standings.search"), query]],
                  count: (t("standings.matches", count: standings_matching(rows, query).size) if query.present?) %>

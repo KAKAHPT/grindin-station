@@ -244,6 +244,10 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
       assert_select ".lp-evr-flaps .line", text: "CAMPEONATO"
       assert_select ".lp-evr-flaps .line", text: /…\z/
       assert_select ".lp-evr-auto-art img", count: 12
+      # Loaded with the page and decoded off the main thread (owner, 2026-12-13: lazy arts loaded in the middle of a
+      # swipe on a phone and the row stuttered); the same 48 small files serve every banner.
+      assert_select ".lp-evr-auto-art img[loading=lazy]", count: 0
+      assert_select ".lp-evr-auto-art img[decoding=async]", count: 12
     end
   end
 
