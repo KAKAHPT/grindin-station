@@ -14,10 +14,15 @@
 <% links[:metagame] = play_metagame_path(event.slug, locale: url_locale) if metagame_tab?(event) %>
 <% actions = capture do %>
   <div data-play-header-nav class="hidden sm:flex flex-wrap items-center gap-2">
-    <% if my_table_link?(current_participant) %>
-      <%= link_to t("play.nav.my_table"), play_me_path(event.slug, locale: url_locale),
-                  class: button_classes(section == :my_table ? :secondary : :primary, size: :sm),
-                  "aria-current": ("page" if section == :my_table) %>
+    <%# The round's time left, only the time, centred above My table (owner, 2026-12-13). %>
+    <% clock = round_clock(current_round, :banner) %>
+    <% table = (link_to t("play.nav.my_table"), play_me_path(event.slug, locale: url_locale),
+                        class: button_classes(section == :my_table ? :secondary : :primary, size: :sm),
+                        "aria-current": ("page" if section == :my_table) if my_table_link?(current_participant)) %>
+    <% if clock %>
+      <div data-banner-clock class="flex flex-col items-center gap-2"><%= clock %><%= table %></div>
+    <% else %>
+      <%= table %>
     <% end %>
   </div>
 <% end %>

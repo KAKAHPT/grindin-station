@@ -12232,3 +12232,23 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .cip-close:hover { color: var(--color-ink); background: rgb(255 255 255 / 0.06); }
 @keyframes cip-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cip { animation: none; } }
+
+/* The round's time left, only the time (owner, 2026-12-13): above My table in the banner on a computer, beside the
+   player search on a phone (RoundClockHelper), and larger in My table's head on a phone. Red at 00:00 comes from the
+   round-timer controller (!text-danger). */
+.round-clock,
+.mt-round .mt-clock {
+  font-family: var(--font-display, Sora), sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #fff;
+  white-space: nowrap;
+}
+.mt-round .mt-clock { vertical-align: -2px; margin-left: 2px; }
+@media (max-width: 639.98px) {
+  [data-standings-search]:has(> [data-round-clock]) { display: flex; align-items: center; gap: 12px; }
+  [data-standings-search]:has(> [data-round-clock]) > form { flex: 1 1 auto; min-width: 0; }
+  [data-standings-search]:has(> [data-round-clock]) [data-filter-count]:empty { display: none; }
+}
