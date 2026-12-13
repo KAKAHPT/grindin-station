@@ -1,8 +1,10 @@
 <%# The viewer's place in an open-tables league: sign up (also while it is being played), or leave it. The
     decklist (Moxfield link) and commanders are optional, given once signed up (not at sign-up nor on the waiting
     list, owner 2026-12-10) and editable until the league ends (leagues/_deck_fields).
+    Every form carries the tab it is on, so its answer comes back to this same page, refreshed in place.
     Locals: league, registration (their EventParticipant or nil). %>
 <% locale = params[:locale] %>
+<% back_tab = params[:tab].presence %>
 <section class="card px-4 py-4 text-[13px]" data-league-registration>
   <% if registration&.dropped? %>
     <p class="text-ink" data-registration="dropped"><%= t("leagues.registration.dropped") %></p>
@@ -12,13 +14,13 @@
         <%= registration.waitlisted? ? t("leagues.registration.waitlisted", position: registration.waitlist_position) : t("leagues.registration.enrolled") %>
       </p>
       <% unless league.finished? || league.finals? %>
-        <%= button_to t("leagues.registration.leave"), league_registration_path(league, locale: locale), method: :delete,
+        <%= button_to t("leagues.registration.leave"), league_registration_path(league, locale: locale, tab: back_tab), method: :delete,
                       class: button_classes(:ghost, size: :sm), data: { league_leave: true }, form: { data: { turbo_confirm: t("leagues.registration.confirm_leave") } } %>
       <% end %>
     </div>
     <%# The deck only once in the league: not on the waiting list (owner, 2026-12-10). %>
     <% if registration.enrolled? && !league.finished? %>
-      <%= form_with model: registration, url: league_registration_path(league, locale: locale), method: :patch,
+      <%= form_with model: registration, url: league_registration_path(league, locale: locale, tab: back_tab), method: :patch,
                     class: "mt-4 grid max-w-2xl gap-3 border-t border-line pt-4", data: { league_deck_form: true } do |form| %>
         <%= render "leagues/deck_fields", form: form, participant: registration, league: league %>
         <div><%= form.button t("play.events.save"), class: button_classes(:primary, size: :sm) %></div>
@@ -32,7 +34,7 @@
       <%= link_to t("leagues.registration.sign_in"), new_session_path(locale: locale), class: button_classes(:primary, size: :sm) %>
     </div>
   <% else %>
-    <%= form_with url: league_registration_path(league, locale: locale), method: :post, class: "grid gap-3", data: { registration: "open" } do |form| %>
+    <%= form_with url: league_registration_path(league, locale: locale, tab: back_tab), method: :post, class: "grid gap-3", data: { registration: "open" } do |form| %>
       <p class="text-ink" data-registration-lead><%= t("leagues.registration.lead") %></p>
       <label class="flex items-start gap-2 text-ink">
         <%= form.check_box :accepted_terms, { required: true, class: "field-check mt-0.5" }, "1", "" %>

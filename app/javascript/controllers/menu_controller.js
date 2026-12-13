@@ -10,8 +10,9 @@ export default class extends Controller {
   connect() {
     this.keepState = (event) => {
       const { attributeName } = event.detail;
-      const owned = (event.target === this.panelTarget && attributeName === "data-open") ||
-        (event.target === this.buttonTarget && attributeName === "aria-expanded");
+      // A page refreshed in place (league page, 2026-12-13) may morph this element while its panel is not in it yet.
+      const owned = (this.hasPanelTarget && event.target === this.panelTarget && attributeName === "data-open") ||
+        (this.hasButtonTarget && event.target === this.buttonTarget && attributeName === "aria-expanded");
       if (owned) event.preventDefault();
     };
     this.element.addEventListener("turbo:before-morph-attribute", this.keepState);

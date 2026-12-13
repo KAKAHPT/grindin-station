@@ -24,6 +24,7 @@ require_relative "support/metagame_world"
 require_relative "support/rate_limit_store"
 require_relative "support/circuit_event_helper"
 require_relative "support/seen_colour"
+require_relative "support/keep_place"
 require_relative "support/env_helper"
 
 # Allow WebMock to work with Selenium for system tests

@@ -5,6 +5,10 @@
 <% league = @league %>
 <% playing = league.event_participants.reject(&:dropped) %>
 <% content_for :page_width, "max-w-6xl" if @tab %>
+<%# The decklist's Save, Leave and the table actions that stay on their tab come back refreshed in place, and so does a
+    live refresh (someone opened or joined a table): the page stays where it was (owner, 2026-12-13: it went back to
+    its top, for everyone watching). %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% content_for :event_header do %>
   <%= render "shared/event_header", event: league,
                                     eyebrow: play_eyebrow(league, nil, playing.size),

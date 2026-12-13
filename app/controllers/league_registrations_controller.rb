@@ -9,6 +9,8 @@ class LeagueRegistrationsController < ApplicationController
 
   include PublicEvent
 
+  BACK_TABS = %w[about tables mine played standings feed].freeze
+
   before_action :load_league
 
   rate_limit to: 30, within: 10.minutes, only: :create, by: -> { current_user.id },
@@ -97,6 +99,7 @@ class LeagueRegistrationsController < ApplicationController
   def back
     return my_events_path(locale: params[:locale]) if params[:from] == "my_events"
 
-    league_path(@league, locale: params[:locale])
+    # The tab the form was on (leagues/_registration), so the page comes back refreshed in place where it was.
+    league_path(@league, tab: (params[:tab] if BACK_TABS.include?(params[:tab])), locale: params[:locale])
   end
 end
