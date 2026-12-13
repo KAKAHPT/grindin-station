@@ -64,15 +64,24 @@ module Organizer
                     organizer_tournament_decklist_path(@tournament, @entry)
     end
 
-    test "a player added by staff with a Moxfield link is imported onto the registration" do
+    # Owner, 2026-12-13: Add player asks for no deck (no decklist, no Commander / Partner); each player gives theirs
+    # on the event's You card. The roster's own edit still takes a link (below).
+    test "Add player has no deck fields and takes no deck" do
       sign_in users(:organizer_user)
-      assert_enqueued_jobs 1, only: Moxfield::ImportJob do
+      get new_organizer_tournament_event_participant_path(@tournament)
+      assert_response :success
+      assert_select "input[name='event_participant[decklist]']", count: 0
+      assert_select "[data-commander-fields]", count: 0
+
+      assert_no_enqueued_jobs only: Moxfield::ImportJob do
         post organizer_tournament_event_participants_path(@tournament),
              params: { mode: "manual", event_participant: { player_name: "Guest Deck", accepted_terms: "1",
-                                                            decklist: "https://moxfield.com/decks/Guest123" } }
+                                                            decklist: "https://moxfield.com/decks/Guest123",
+                                                            commanders: ["Tymna the Weaver"] } }
       end
       guest = @tournament.event_participants.joins(:player).find_by!(players: { guest_name: "Guest Deck" })
-      assert_enqueued_with(job: Moxfield::ImportJob, args: [guest])
+      assert_predicate guest.decklist, :blank?
+      assert_empty guest.commanders.compact_blank
     end
 
     test "staff changing a player's link imports the new one" do

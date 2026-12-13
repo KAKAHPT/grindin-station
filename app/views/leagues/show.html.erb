@@ -28,9 +28,8 @@
 <% end %>
 
 <% if @tab %>
-  <%# Phones: the Menu bar stays under the top bar while the page goes down, and the top bar's site menu starts with
-      the league's tabs (.event-bar, stuck controller, TopbarEventMenuHelper; owner, 2026-12-13). %>
-  <% topbar_event_menu(league.name, league_tabs(league, @tab)) %>
+  <%# Phones: the Menu bar stays under the top bar while the page goes down (.event-bar, stuck controller; owner,
+      2026-12-13). The top bar's menu stays the site's menu. %>
   <%# About opens at its top when picked from the menus (registration, decklist); every other tab starts at this bar
       (application.js, `data-menu-jump`; owner, 2026-12-13). %>
   <%= tag.div class: "event-bar event-bar-bleed col-span-full -mb-4 pt-2 sm:hidden",

@@ -51,15 +51,6 @@ class EventMenuJumpTest < ApplicationSystemTestCase
     assert_starts_at_menu_bar
   end
 
-  test "on a phone a page picked from the top bar's This event opens at the Menu bar" do
-    use_phone_viewport(width: 390, height: 844)
-    visit play_event_path(@tournament.slug)
-    find(".topbar-burger").click
-    within("#topbar-panel [data-topbar-event]") { click_link I18n.t("play.nav.standings") }
-    assert_current_path play_standings_path(@tournament.slug)
-    assert_starts_at_menu_bar
-  end
-
   test "on a phone a short league tab still opens at the Menu bar" do
     league = LeagueBuilder.build(players: 3, organizer: users(:organizer_user).event_organizer)
     use_phone_viewport(width: 390, height: 844)

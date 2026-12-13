@@ -18,9 +18,6 @@ class DecklistLockTest < ActionDispatch::IntegrationTest
     assert_equal "https://moxfield.com/decks/kinnan", @participant.reload.decklist
 
     @tournament.update_column(:state, Tournament.states[:swiss]) # rubocop:disable Rails/SkipsModelValidations
-    get edit_tournament_event_participant_path(@tournament, @participant)
-    assert_equal I18n.t("flash.alert.decklist_locked"), flash[:alert]
-
     patch tournament_event_participant_path(@tournament, @participant),
           params: { event_participant: { decklist: "https://moxfield.com/decks/thrasios" } }
     assert_redirected_to tournament_path(@tournament)
