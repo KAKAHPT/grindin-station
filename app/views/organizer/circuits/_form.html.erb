@@ -1,3 +1,5 @@
+<%# The event forms' glass (owner, 2026-12-13): the form layouts mark their card with it (data-event-form). %>
+<% content_for :event_form, "1" %>
 <%= modal_form_for [:organizer, circuit], html: { data: { turbo: false } } do |f| %>
   <% content_for :title do %>
     <% if circuit.persisted? %>

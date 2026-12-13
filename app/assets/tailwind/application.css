@@ -11931,6 +11931,16 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 /* The event forms (tournament New and Settings, league New and Edit) wear About's look too (owner, 2026-12-13). */
 [data-event-form] .field, [data-event-form] .field label, [data-event-form] .form-help, [data-event-form] .form-section { color: #fff; }
 [data-event-form] [data-form-footer] { border-top-color: rgb(255 255 255 / 0.10); }
+/* A form in the form layouts (the circuit's New and Edit, as a page or in the pop-up): the card is the same glass,
+   its body has no ground of its own (owner, 2026-12-13). */
+[data-event-form][data-modal-card] {
+  border-color: transparent;
+  border-radius: 12px;
+  background: rgb(30 34 39 / 0.82);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px rgb(0 0 0 / 0.35);
+}
+[data-event-form][data-modal-card] > div:first-child { border-bottom-color: rgb(255 255 255 / 0.10); }
+[data-event-form] [data-modal-body] { background: transparent; }
 .about-lead.text-muted { color: #d6dbe0; }
 .about-view-page {
   display: inline-flex; align-items: center; gap: 8px;
@@ -12481,3 +12491,7 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 @media (max-width: 639.98px) {
   .mg-jump { display: none !important; }
 }
+
+/* A page picked from the event's menus on a phone starts at the held Menu bar (application.js, `menu-jump`): a page
+   too short to scroll that far is given the room under it (owner, 2026-12-13). */
+html.menu-jump body { min-height: var(--menu-jump-h); }

@@ -13,7 +13,8 @@
   >
     <div class="relative p-4 min-w-[min(33vw,40rem)] max-h-full">
       <!-- Modal content -->
-      <div class="relative bg-surface border border-line rounded-2xl shadow overflow-hidden" data-modal-card>
+      <%= tag.div class: "relative bg-surface border border-line rounded-2xl shadow overflow-hidden",
+                  data: { modal_card: true, event_form: content_for?(:event_form) || nil } do %>
         <!-- Modal header -->
         <div class="flex items-center justify-between p-4 md:p-5 border-b border-line">
           <h3 class="font-display text-xl font-semibold text-ink">
@@ -29,7 +30,7 @@
         <div class="flex items-center p-4 md:p-5 border-t border-line" data-form-footer>
           <%= yield :footer %>
         </div>
-      </div>
+      <% end %>
     </div>
   </div>
   <div class="bg-ground/80 fixed inset-0 z-40"></div>

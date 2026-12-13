@@ -258,3 +258,34 @@ document.addEventListener("click", (event) => {
 const untap = () => document.querySelectorAll("[data-tapped]").forEach((ticket) => ticket.removeAttribute("data-tapped"));
 document.addEventListener("turbo:before-cache", untap);
 window.addEventListener("pageshow", untap);
+
+// A page picked from the event's menus on a phone (the Menu bar's drawer, My table beside it, or the top bar's "This
+// event") opens with the banner out of sight: the page starts at the Menu bar held under the top bar (owner,
+// 2026-12-13), except the event's own page (the bar's `data-menu-jump="off"`), which holds the registration. The jump is instant, made before the new page is painted. A short page is given room under it
+// (html.menu-jump, until the next visit that is not someone else's live refresh) so the bar can always get there.
+// Computers have no Menu bar (it is display:none there), so nothing moves.
+const MENU_LINKS = ".event-bar a[href], [data-topbar-event] a[href]";
+let menuJumpTo = null;
+const pathOf = (url) => url.pathname + url.search;
+document.addEventListener("click", (event) => {
+  const link = event.target instanceof Element && event.target.closest(MENU_LINKS);
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  menuJumpTo = pathOf(new URL(link.href, location.href));
+}, true);
+document.addEventListener("turbo:visit", () => {
+  if (!inLiveRefresh()) document.documentElement.classList.remove("menu-jump");
+});
+document.addEventListener("turbo:load", () => {
+  const wanted = menuJumpTo;
+  menuJumpTo = null;
+  if (!wanted || wanted !== pathOf(location)) return;
+  const bar = document.querySelector(".event-bar");
+  if (!bar || bar.dataset.menuJump === "off") return; // the event's own page (Event, a league's About) opens at its top
+  if (getComputedStyle(bar).display === "none" || getComputedStyle(bar).position !== "sticky") return;
+  window.scrollTo(0, 0);
+  const target = Math.max(0, Math.round(bar.getBoundingClientRect().top - parseFloat(getComputedStyle(bar).top)));
+  const html = document.documentElement;
+  html.style.setProperty("--menu-jump-h", `${target + window.innerHeight}px`);
+  html.classList.add("menu-jump");
+  window.scrollTo(0, target);
+});
