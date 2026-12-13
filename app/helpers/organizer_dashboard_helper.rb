@@ -27,6 +27,29 @@ module OrganizerDashboardHelper
     end
   end
 
+  # What happened (owner, 2026-12-13): the icon per kind and the line's words.
+  ACTIVITY_ICONS = { registered: "user-plus", waitlisted: "user-list", dropped: "user-minus",
+                     round_started: "play", round_closed: "check", results: "cards" }.freeze
+
+  def activity_icon(item) = icon(ACTIVITY_ICONS.fetch(item.kind))
+
+  def activity_text(item)
+    key = item.kind == :results && item.league? ? :results_league : item.kind
+    t("organizer.activity.kinds.#{key}", count: item.count, round: item.round)
+  end
+
+  # A short time for a line: now, "2 min", "1 h", "2 d".
+  def activity_ago(time)
+    seconds = (Time.current - time).to_i
+    return t("organizer.activity.ago.now") if seconds < 60
+    return t("organizer.activity.ago.minutes", count: seconds / 60) if seconds < 3600
+    return t("organizer.activity.ago.hours", count: seconds / 3600) if seconds < 86_400
+
+    t("organizer.activity.ago.days", count: seconds / 86_400)
+  end
+
+  def activity_path(event) = event.is_a?(League) ? organizer_league_path(event) : organizer_tournament_path(event)
+
   # The road sign before an alert (owner, 2026-12-10): a red warning triangle with "!" when it waits for a decision,
   # a blue information sign with "i" otherwise.
   def alert_sign(urgent)

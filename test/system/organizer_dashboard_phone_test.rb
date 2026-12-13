@@ -26,20 +26,43 @@ class OrganizerDashboardPhoneTest < ApplicationSystemTestCase
     JS
   end
 
-  test "on a computer the New buttons sit under the banner and each row shows its players" do
+  test "on a computer Create sits beside Up next and each row shows its players" do
     tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
     sign_in_as users(:organizer_user)
     visit organizer_root_path
 
     assert_selector "[data-dashboard-create] a.od-new", count: 3
-    gap = page.evaluate_script(<<~JS)
-      (() => { const box = document.querySelector("[data-dashboard-create]").getBoundingClientRect();
-               const last = [...document.querySelectorAll("[data-dashboard-create] a")].pop().getBoundingClientRect();
-               return Math.round(box.right - last.right) })()
+    edges = page.evaluate_script(<<~JS)
+      (() => { const up = document.querySelector("[data-dashboard-up-next]").getBoundingClientRect();
+               const create = document.querySelector("[data-dashboard-create]").getBoundingClientRect();
+               return [Math.round(up.right), Math.round(create.left), Math.round(up.top), Math.round(create.top)] })()
     JS
-    assert_equal 0, gap, "the New buttons sit at the right end"
-    assert_no_selector ".od-create-menu", visible: :visible
+    assert_operator edges[1], :>, edges[0], "Create sits to the right of Up next"
+    assert_equal edges[2], edges[3], "Create starts level with Up next"
     assert_selector "[data-event='#{tournament.id}'] [data-players]", text: /4 players/
     assert_selector "[data-event='#{tournament.id}'] [data-next-step]"
+  end
+
+  test "on a phone the Filter button opens a small menu and the pick narrows the activity" do
+    tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+    Notification.create!(user: users(:organizer_user), kind: "judge_call", subject: tournament)
+    sign_in_as users(:organizer_user)
+    use_phone_viewport(width: 390, height: 844)
+    visit organizer_root_path
+
+    assert_no_selector "[data-act-filter-menu]", visible: :visible
+    find("[data-act-filter-toggle]").click
+    assert_selector "[data-act-filter-menu] [data-act-filter]", visible: :visible, count: 5
+    find("[data-act-filter=players]").click
+
+    assert_no_selector "[data-act-filter-menu]", visible: :visible
+    assert_selector "[data-act-filter-toggle]", text: "Registrations"
+    assert_no_selector "#organizer_alerts", visible: :visible
+    assert_selector "[data-dashboard-happened] [data-act-group=players]", visible: :visible
+    assert_no_selector "[data-dashboard-happened] [data-act-group]:not([data-act-group=players])", visible: :visible
+
+    find("[data-act-filter-toggle]").click
+    find("body").send_keys(:escape)
+    assert_no_selector "[data-act-filter-menu]", visible: :visible
   end
 end

@@ -1007,11 +1007,45 @@ pt:
           league_table_stale: "Liga: mesas sem resultado há uma semana"
       save: "Guardar"
       saved: "Definições guardadas."
+    activity:
+      title: "Atividade"
+      needs_you: "Precisa de ti"
+      happened: "O que aconteceu"
+      nothing: "Nada de novo nas últimas 24 horas."
+      nothing_needed: "Nada à tua espera."
+      ago:
+        now: "agora"
+        minutes: "%{count} min"
+        hours: "%{count} h"
+        days: "%{count} d"
+      filter: "Filtrar"
+      filters:
+        all: "Tudo"
+        needs: "Precisa de ti"
+        players: "Inscrições"
+        rounds: "Rondas"
+        results: "Resultados"
+      kinds:
+        registered:
+          one: "1 inscrição"
+          other: "%{count} inscrições"
+        waitlisted:
+          one: "1 entrou na lista de espera"
+          other: "%{count} entraram na lista de espera"
+        dropped:
+          one: "1 jogador desistiu"
+          other: "%{count} jogadores desistiram"
+        round_started: "Ronda %{round} começou"
+        round_closed: "Ronda %{round} fechada"
+        results:
+          one: "1 mesa reportada · Ronda %{round}"
+          other: "%{count} mesas reportadas · Ronda %{round}"
+        results_league:
+          one: "1 jogo terminado"
+          other: "%{count} jogos terminados"
     alerts:
-      title: "Alertas"
       see_all: "Ver todos"
       dismiss_all: "Fechar todos"
-      ago: "há %{time}"
       to:
         judge_call: "Judge Center"
         table_contested: "Judge Center"
@@ -1020,6 +1054,12 @@ pt:
         league_correction_requested: "Liga · Pedidos"
         league_table_stale: "Liga · Mesas"
     dashboard:
+      counters:
+        need_you: "Precisam de ti"
+        live: "A decorrer"
+        registrations: "Inscrições hoje"
+        this_month: "Este mês"
+      create: "Criar"
       title: "Painel"
       my_events: "Os meus eventos"
       up_next: "A seguir"
