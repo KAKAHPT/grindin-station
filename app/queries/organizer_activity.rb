@@ -108,24 +108,29 @@ class OrganizerActivity
 
   def rounds
     scope = Round.where(event_id: events.select(:id)).where.not(type: "LeagueGameRound")
-    started = scope.where(started_at: @since..@now).pluck(:event_id, :started_at, :number)
-    closed = scope.where(finished_at: @since..@now).pluck(:event_id, :finished_at, :number)
-    rows = started.map { |event_id, at, number| [:round_started, event_id, at, nil, number] } +
-           closed.map { |event_id, at, number| [:round_closed, event_id, at, nil, number] }
-    rows.select { |kind, event_id, at, _, number| after_cleared?(kind, event_id, number, at) }
+    round_rows(scope, :started_at, :round_started) + round_rows(scope, :finished_at, :round_closed)
+  end
+
+  def round_rows(scope, column, kind)
+    scope.where(column => @since..@now).pluck(:event_id, column, :number).filter_map do |event_id, at, number|
+      [kind, event_id, at, nil, number] if after_cleared?(kind, event_id, number, at)
+    end
   end
 
   # Tables with a result in the last day, per round: the distinct pods of the results written since the line was last
   # cleared.
   def results
-    rows = Result.current.where(created_at: @since..@now)
+    result_rows.group_by { |event_id, number, _, _| [event_id, number] }.filter_map do |(event_id, number), found|
+      kept = found.select { |*, at| after_cleared?(:results, event_id, number, at) }
+      [:results, event_id, kept.map(&:last).max, kept.map { |row| row[2] }.uniq.size, number] if kept.any?
+    end
+  end
+
+  def result_rows
+    Result.current.where(created_at: @since..@now)
       .joins(:round).where(rounds: { event_id: events.select(:id) })
       .joins("JOIN seatings ON seatings.event_participant_id = results.event_participant_id")
       .joins("JOIN pods ON pods.id = seatings.pod_id AND pods.round_id = results.round_id")
       .distinct.pluck("rounds.event_id", "rounds.number", "pods.id", "results.created_at")
-    rows.group_by { |event_id, number, _, _| [event_id, number] }.filter_map do |(event_id, number), found|
-      kept = found.select { |*, at| after_cleared?(:results, event_id, number, at) }
-      [:results, event_id, kept.map(&:last).max, kept.map { |row| row[2] }.uniq.size, number] if kept.any?
-    end
   end
 end
