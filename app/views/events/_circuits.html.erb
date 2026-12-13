@@ -4,7 +4,7 @@
 <% tournaments, leagues, figures = counts %>
 <% slide = circuits.size > 1 %>
 <section class="<%= class_names("col-span-full", "ev-slide" => slide) %>" data-events-circuits
-         <% if slide %>data-controller="autoslide" data-autoslide-interval-value="10000"<% end %>>
+         <% if slide %>data-controller="autoslide" data-autoslide-auto-value="false"<% end %>>
   <h2 class="mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink">
     <%= section_icon(:circuits) %><%= t("lists.circuits.title") %>
     <%= link_to t("lists.circuits.all_link"), circuits_path(locale: params[:locale]), class: "ml-auto text-[13px] font-semibold text-white hover:underline", data: { circuits_all: true } %>

@@ -27,8 +27,9 @@ module EventTicketHelper
 
   # "Lisboa · cEDH · pods of four · 5 Swiss rounds · Top 10 · 10,00 €"
   # structure: false on the player's own tickets (/my-events): the rounds and the cut are on the event page.
-  def ticket_line(event, structure: true)
-    safe_join([ticket_city(event), event_format_label(event), *(ticket_structure(event) if structure),
+  # city: false on the event ticket, whose foot shows the city.
+  def ticket_line(event, structure: true, city: true)
+    safe_join([(ticket_city(event) if city), event_format_label(event), *(ticket_structure(event) if structure),
                ticket_price(event)].compact, " · ")
   end
 
@@ -53,7 +54,9 @@ module EventTicketHelper
     user = event.event_organizer&.user
     return unless user&.name
 
-    tag.p(class: "lp-evr-org") { safe_join([ticket_organizer_mark(user), ticket_organizer_name(user)]) }
+    tag.p(class: "lp-evr-org") do
+      safe_join([ticket_organizer_mark(user), tag.span(ticket_organizer_name(user), class: "lp-evr-on")])
+    end
   end
 
   def ticket_organizer_mark(user)
@@ -97,15 +100,15 @@ module EventTicketHelper
 
   # The state as a small outlined tag before the event name ("Sold out", "Registration open", "Swiss round 2");
   # sold out in the warn tone, everything else muted.
-  # No tag while registration is simply open: the Register button already says it. Sold out, closed, running and
-  # finished keep theirs.
-  def ticket_state_line(event, sold_out)
+  # No tag while registration is simply open where a Register button already says it; open: true (the event ticket,
+  # which has no button since 2026-12-13) names it in the open tone. Sold out, closed, running and finished keep theirs.
+  def ticket_state_line(event, sold_out, open: false)
     sold = ticket_sold_out?(event, sold_out)
-    return if event.registration_open? && !sold
+    return if event.registration_open? && !sold && !open
 
     text = sold ? t("play.events.state.sold_out") : event_state_label(event, event.latest_published_round_number)
     tag.span(text, class: "lp-evr-state",
-                   data: { state_line: (sold ? "sold_out" : event.state), tone: ("sold" if sold) })
+                   data: { state_line: (sold ? "sold_out" : event.state), tone: ticket_state_tone(event, sold) })
   end
 
   # Register while a tournament's registration is open; Join waiting list once it is full (when the event keeps

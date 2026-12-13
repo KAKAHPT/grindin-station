@@ -3,9 +3,11 @@ import { Controller } from "@hotwired/stimulus";
 // /events, featured strip on a phone: the boxes sit in one row, one at a time, that the visitor swipes sideways; it
 // moves on to the next one by itself every interval (10 s), back to the first after the last. A touch restarts the
 // wait. Nothing moves where the row does not overflow (computers) or for a visitor who asked for reduced motion.
+// auto: false (the /events groups of tickets and circuits, owner 2026-12-13): the row never moves by itself; the
+// controller only keeps the dots and See all.
 export default class extends Controller {
   static targets = ["track", "dot"];
-  static values = { interval: { type: Number, default: 10000 } };
+  static values = { interval: { type: Number, default: 10000 }, auto: { type: Boolean, default: true } };
 
   connect() {
     this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -26,7 +28,7 @@ export default class extends Controller {
 
   restart() {
     clearInterval(this.timer);
-    if (!this.reduced) this.timer = setInterval(() => this.next(), this.intervalValue);
+    if (this.autoValue && !this.reduced) this.timer = setInterval(() => this.next(), this.intervalValue);
   }
 
   // The dots under a group of /events: the one of the box on screen is on.

@@ -26,14 +26,9 @@ class NewLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLen
     assert_equal "700", style_of("[data-about] dl dt", "fontWeight"), "and bold"
   end
 
-  test "a secondary button is the filter grey, but not in a ticket's foot" do
+  test "a secondary button is the filter grey" do
     tournament = TournamentBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
                                          state: :registration_open)
-    visit events_path
-    ticket_button = "[data-upcoming-event='#{tournament.slug}'] .lp-evr-stub .btn-secondary"
-    assert_selector ticket_button
-    assert_equal "rgb(42, 46, 52)", style_of(ticket_button, "backgroundColor"), "the ticket keeps its own button"
-
     visit play_event_path(tournament.slug)
     grey = page.evaluate_script(<<~JS)
       (() => { const b = [...document.querySelectorAll(".btn-secondary")].find((el) => !el.closest(".lp-evr-stub, .me-acts"));
