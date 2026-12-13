@@ -37,6 +37,8 @@
           <%= icon("caret-double-left", class: "w-[18px] h-[18px]") %>
         </button>
       </div>
+      <%# Inside a tournament or a league: the event's pages first (TopbarEventMenuHelper). %>
+      <%= yield :topbar_event_menu %>
       <nav class="topbar-links" aria-label="<%= t("app.name") %>">
         <% links.each do |label, path, on, glyph| %>
           <%= link_to path, class: ("on" if on), "aria-current": ("page" if on) do %><%= icon(glyph, class: "topbar-link-icon w-5 h-5 md:hidden") %><span><%= label %></span><% end %>
