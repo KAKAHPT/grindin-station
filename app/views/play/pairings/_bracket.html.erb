@@ -1,14 +1,8 @@
 <%# The top cut as a vertical bracket: one row of table cards per stage, the final at the bottom, wired by
-    bracket_controller. A stage still to come shows its tables empty. Under 640 px the tabs show one stage at a
-    time, the round the page is on by default. Cards keep a fixed width so long names truncate inside them. %>
+    bracket_controller. A stage still to come shows its tables empty. Under 640 px only the stage of the round the
+    page is on shows; the round buttons above (one row, rounds through to the final; owner, 2026-12-13) change it. Cards keep a fixed width so long names truncate inside them. %>
 <% one_v_one = current_event.one_v_one? %>
 <div data-bracket data-controller="bracket" data-bracket-open-value="<%= round.number %>" class="relative">
-  <nav data-bracket-target="tabs" aria-label="<%= t("play.bracket.stages") %>" class="seg mb-3 max-w-full overflow-x-auto sm:hidden">
-    <% stages.each do |stage| %>
-      <button type="button" data-bracket-target="tab" data-action="bracket#open" data-bracket-number-param="<%= stage.number %>"
-              class="whitespace-nowrap"><%= stage.name %></button>
-    <% end %>
-  </nav>
   <svg data-bracket-target="wires" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full max-sm:hidden"><path d="" fill="none" stroke="var(--color-line-strong)" stroke-width="2"></path></svg>
 
   <% stages.each do |stage| %>
