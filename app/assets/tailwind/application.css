@@ -11935,6 +11935,8 @@ dialog[data-player-path-dialog] .path-step + .path-step { border-top: 1px solid 
   /* The tournament banner's three figures in one row (the player count left it, owner 2026-12-13). */
   [data-tournament-hero] .co-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   [data-tournament-hero] .co-stats > div:nth-child(3) { padding-left: 14px; border-left: 1px solid #ffffff2e; }
+}
+
 /* Organizer mode's dashboard as a control panel (owner's option C, 2026-12-13): a slim bar, four counters, the
    activity first (computer: Needs you and What happened as two boxes side by side; phone: one list under a Filter
    button with a small menu, option D), then Up next and Create. Glass boxes like the organizer menu and About. */
