@@ -198,12 +198,23 @@ document.addEventListener("click", (event) => {
 // a click on a column header that orders the tournament standings (owner, 2026-12-07). The page stays where it was,
 // on phones too (owner, 2026-12-12: going page by page he had to scroll back down to the pager every time; it used
 // to move to the start of the standings under 640 px).
+// Safari on an iPhone still moved the page (owner, 2026-12-13): while the rows are swapped the page is short for a
+// moment and Safari shifts it, so it ended at the bottom. The place at the tap is kept and put back as soon as the new
+// page is drawn, before it is painted, and only on the page that tap asked for.
+let standingsKeep = null;
 document.addEventListener("click", (event) => {
   const link = event.target.closest?.("[data-standings-pages] a[href], a[data-standings-sort]");
   if (!link || event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
+  standingsKeep = { url: new URL(link.href, location.href).href, y: window.scrollY };
   Turbo.visit(link.href, { action: "replace", refresh: { method: "morph", scroll: "preserve" } });
+});
+document.addEventListener("turbo:render", () => {
+  const keep = standingsKeep;
+  standingsKeep = null;
+  if (!keep || keep.url !== location.href) return;
+  if (Math.abs(window.scrollY - keep.y) > 1) window.scrollTo(0, keep.y);
 });
 
 // iOS Safari's swipe from the side of the screen (back / forward) is off (owner, 2026-12-06): under a Turbo page
