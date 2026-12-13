@@ -1642,6 +1642,7 @@ en:
       confirm_no_show: "Mark %{name} as a no-show?"
       confirm_undo_drop: "Re-register %{name}?"
   play:
+    to_top: "Back to the top"
     check_in_prompt:
       title: "Check-in is open"
       body: "Check in before the start, %{time}."

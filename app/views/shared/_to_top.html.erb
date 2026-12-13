@@ -1,0 +1,7 @@
+<%# Back to the top (owner, 2026-12-13): on the long event lists (pairings, standings) a round-cornered glass button in
+    the screen's bottom-right corner, shown once the page is scrolled down more than a screen (to_top_controller.js).
+    A page asks for it with content_for :to_top; layouts/play draws it. %>
+<button type="button" class="to-top" data-to-top data-controller="to-top" data-action="to-top#go"
+        aria-label="<%= t("play.to_top") %>" title="<%= t("play.to_top") %>" tabindex="-1">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>

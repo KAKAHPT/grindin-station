@@ -1642,6 +1642,7 @@ es:
       confirm_no_show: "¿Marcar a %{name} como no presentado?"
       confirm_undo_drop: "¿Volver a inscribir a %{name}?"
   play:
+    to_top: "Volver arriba"
     check_in_prompt:
       title: "El check-in está abierto"
       body: "Haz el check-in antes del inicio, %{time}."

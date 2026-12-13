@@ -5,7 +5,8 @@ require "application_system_test_case"
 # Owner on a phone, 2026-12-13: a finished tournament's cut showed Top 16 and Finals twice, in the round buttons
 # and in the bracket's tabs under the search, with the round's name once more beside them. The owner wants one row,
 # the rounds through to the final: the round buttons name every stage, the bracket has no tabs of its own and the
-# round's name is not repeated under the row on a phone. Computers are unchanged.
+# round's name is not repeated under the row on a phone. Computers are unchanged. Since the same day a phone shows one
+# button that names the stage on show and lists every stage when opened.
 class TopCutPhoneOnceTest < ApplicationSystemTestCase
   setup do
     @tournament = TournamentBuilder.build(players: 32, organizer: event_organizers(:standard_organizer),
@@ -17,20 +18,22 @@ class TopCutPhoneOnceTest < ApplicationSystemTestCase
     @tournament.update_column(:state, "finished") # rubocop:disable Rails/SkipsModelValidations
   end
 
-  test "on a phone every round is in one row, each cut stage named once" do
+  test "on a phone the round button lists every stage, each cut stage named once" do
     use_phone_viewport(width: 390, height: 844)
     visit play_pairings_path(@tournament.slug)
 
-    within("[data-round-selector]") do
-      assert_selector "a", text: "1", visible: :visible
-      assert_selector "a[data-cut-round]", count: 2, visible: :visible
-    end
+    assert_no_selector "[data-round-selector]", visible: :visible
     assert_no_selector "[data-bracket-target=tabs]"
     assert_no_selector "[data-round-number]", visible: :visible
+    find("[data-round-menu] summary").click
+    within("[data-round-menu] nav") do
+      assert_selector "a", text: "Round 1", visible: :visible
+      assert_selector "a[data-cut-round]", count: 2, visible: :visible
+    end
     ["Top 16", "Finals"].each { |name| assert_equal 1, visible_controls(name), "#{name} shows more than once" }
 
-    find("[data-round-selector] a", text: "Top 16").click
-    assert_selector "[data-round-selector] a[aria-current=page]", text: "Top 16"
+    find("[data-round-menu] a", text: "Top 16").click
+    assert_selector "[data-round-menu] summary", text: "Top 16"
     assert_selector "[data-bracket-stage='2'] article[data-pairing-table]", count: 4, visible: :visible
     assert_no_selector "[data-bracket-stage='3'] article[data-pairing-table]", visible: :visible
   end
@@ -52,6 +55,7 @@ class TopCutPhoneOnceTest < ApplicationSystemTestCase
 
     assert_selector "[data-round-selector] a[data-cut-round]", count: 2, visible: :visible
     assert_selector "[data-round-number]", visible: :visible
+    assert_no_selector "[data-round-menu]", visible: :visible
   end
 
   private

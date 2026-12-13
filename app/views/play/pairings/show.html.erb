@@ -2,6 +2,7 @@
     Top 16); a larger cut takes the full width (a Top 40 row is nine cards). %>
 <% widest = (@stages || []).map { |stage| stage.pod_count + (stage.byes.any? ? 1 : 0) }.max.to_i %>
 <% content_for :wide_main, widest > 5 ? "full" : "1" %>
+<% content_for :to_top, "1" %>
 <%= render "play/shared/header", section: :pairings %>
 <%# Live: any change to the event's pods morph-refreshes this page, on whichever round it shows.
     A top-cut round shows the whole cut as a bracket (play/pairings/bracket) instead of the grid. %>
@@ -11,10 +12,10 @@
 
 <% if @round %>
   <div data-controller="pod-filter" data-pod-filter-cards-value="[data-pairing-table]">
-    <div class="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2 min-w-0">
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <div class="flex min-w-0 items-center gap-2 max-sm:shrink-0 sm:flex-wrap">
         <% if @rounds.size > 1 %>
-          <nav data-round-selector aria-label="<%= t("play.pairings.rounds") %>" class="seg max-w-full overflow-x-auto">
+          <nav data-round-selector aria-label="<%= t("play.pairings.rounds") %>" class="seg max-w-full overflow-x-auto max-sm:hidden">
             <%# "Round 1 2 3 4 5 | Top 16 | Finals": swiss rounds by number after one label, cut rounds by name. %>
             <% if @rounds.any?(SwissRound) %>
               <span data-round-word class="self-center ps-2.5 pe-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.pairings.round_word") %></span>
@@ -27,17 +28,33 @@
                           data: { cut_round: (true if cut) }, class: ["tabular whitespace-nowrap", ("seg-on" if active)] %>
             <% end %>
           </nav>
+          <%# On a phone the row is one button that names the round on show and opens every stage under it, in the
+              deck picker's dark list (owner, 2026-12-13: the row took the room; computers keep the row). A pick
+              changes the round in place (application.js, [data-round-menu] a). %>
+          <% round_label = ->(round) { round.is_a?(SingleEliminationRound) ? round.display_name : t("play.tables.round", number: round.number) } %>
+          <details data-round-menu class="round-menu sm:hidden" data-controller="seat-menu" data-action="toggle->seat-menu#toggled">
+            <summary class="round-menu-btn" aria-label="<%= t("play.pairings.rounds") %>: <%= round_label.(@round) %>">
+              <span class="truncate"><%= round_label.(@round) %></span><%= icon("caret-right", class: "round-menu-caret") %>
+            </summary>
+            <nav class="round-menu-panel" aria-label="<%= t("play.pairings.rounds") %>" data-action="click->seat-menu#picked">
+              <% @rounds.each do |round| %>
+                <%= link_to round_label.(round), play_pairings_path(current_event.slug, round: round.number, locale: url_locale),
+                            "aria-current": ("page" if round == @round), data: { cut_round: (true if round.is_a?(SingleEliminationRound)) },
+                            class: "round-menu-item" %>
+              <% end %>
+            </nav>
+          </details>
         <% end %>
         <%# This row names every stage, rounds through to the final (owner, 2026-12-13); with the bracket on a phone
             the round's name is not said again under it. %>
-        <p data-round-number="<%= @round.number %>" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted<%= " max-sm:hidden" if @stages %>">
+        <p data-round-number="<%= @round.number %>" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted<%= " max-sm:hidden" if @stages || @rounds.size > 1 %>">
           <%= @round.is_a?(SingleEliminationRound) ? @round.display_name : t("play.tables.round", number: @round.number) %>
         </p>
       </div>
       <%# On a phone the round's time left sits beside the search, only the time (owner, 2026-12-13). %>
       <% clock = round_clock(current_round, :search, "sm:hidden") %>
-      <div data-search-clock class="<%= clock ? "flex items-center gap-3 sm:contents" : "contents" %>">
-        <label class="relative block <%= clock ? "min-w-0 flex-1 sm:flex-none" : "w-1/2 min-w-[180px]" %> sm:w-72">
+      <div data-search-clock class="<%= clock ? "flex min-w-0 flex-1 items-center gap-3 sm:flex-none sm:contents" : "contents" %>">
+        <label class="relative block min-w-0 flex-1 sm:flex-none sm:w-72">
           <span class="sr-only"><%= t("play.pairings.search") %></span>
           <svg aria-hidden="true" class="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/></svg>
           <input type="search" id="pairings-search" autocomplete="off" data-pairings-search data-turbo-permanent placeholder="<%= t("play.pairings.search") %>"

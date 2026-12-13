@@ -5,6 +5,7 @@
 
 <% unless @standings_in_modal %>
   <% content_for :wide_main, "1" %>
+  <% content_for :to_top, "1" %>
   <%= render "play/shared/header", section: :standings %>
   <% turbo_refreshes_with method: :morph, scroll: :preserve %>
   <%= turbo_stream_from LiveBroadcasts.standings_stream(@tournament.id) %>

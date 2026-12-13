@@ -207,9 +207,9 @@ document.addEventListener("click", (event) => {
 // The pairings' round buttons work the same way (owner on a phone, 2026-12-13: Round 4, Round 5, the Top 10… sent the
 // page to its top): the round changes in place and the buttons stay under the finger.
 let standingsKeep = null;
-const KEEP_ANCHORS = ["[data-standings-pages]", "[data-round-selector]"];
+const KEEP_ANCHORS = ["[data-standings-pages]", "[data-round-selector]", "[data-round-menu]"];
 document.addEventListener("click", (event) => {
-  const link = event.target.closest?.("[data-standings-pages] a[href], a[data-standings-sort], [data-round-selector] a[href]");
+  const link = event.target.closest?.("[data-standings-pages] a[href], a[data-standings-sort], [data-round-selector] a[href], [data-round-menu] a[href]");
   if (!link || event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
