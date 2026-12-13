@@ -266,9 +266,9 @@ module Organizer
       @tournament.update_column(:state, "swiss") # rubocop:disable Rails/SkipsModelValidations
       sign_in_user(users(:player_one))
 
+      # The old sign-up page no longer opens (2026-12-13): it goes to the event page, and signing up stays refused.
       get new_tournament_event_participant_path(@tournament)
-      assert_redirected_to tournament_path(@tournament)
-      assert_equal I18n.t("flash.alert.registration_closed"), flash[:alert]
+      assert_redirected_to play_event_path(@tournament.slug)
 
       assert_no_difference -> { EventParticipant.count } do
         post tournament_event_participants_path(@tournament),

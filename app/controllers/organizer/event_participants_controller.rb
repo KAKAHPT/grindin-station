@@ -73,10 +73,10 @@ module Organizer
 
       return create_list if @mode == "list"
 
-      @event_participant.attributes = event_participant_params
+      # Add player asks for no deck (owner, 2026-12-13): the player gives it on the event's You card.
+      @event_participant.attributes = event_participant_params.except(:decklist, :commanders)
 
       if picked_by_name? && email_given? && @event_participant.save
-        import_staff_deck(@event_participant)
         redirect_to [:organizer, @event_participant.event, :event_participants, { layout: "application" }],
                     notice: "#{@event_participant.name} added!"
       else

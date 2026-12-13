@@ -12155,27 +12155,7 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 
 /* The event's Menu bar on phones (tournament pages, the public league page) stays under the top bar while the page
    goes down, its glass band showing only while it is held (data-stuck, stuck controller); an open Menu rises over
-   the top bar. The top bar's drawer starts with the event's pages under "This event" (shared/_topbar_event_menu),
-   hidden where the top bar is not a drawer. Owner's option "A + C", 2026-12-13. */
-.topbar-event,
-.topbar-sec { display: none; }
-
-@media (max-width: 767.98px) {
-  .topbar-event { display: block; }
-  .topbar-sec {
-    display: block;
-    margin: 0;
-    padding: 14px 22px 0;
-    color: #9aa3ad;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .topbar-event .topbar-links { padding-bottom: 6px; }
-  .topbar-sec-site { margin: 4px 12px 0; padding: 14px 10px 0; border-top: 1px solid rgb(255 255 255 / 0.08); }
-}
-
+   the top bar. Owner, 2026-12-13 (the event's pages in the top bar's drawer were taken out the same day). */
 @media (max-width: 639.98px) {
   .event-bar { position: sticky; top: 65px; z-index: 25; }
   .event-bar-bleed { top: 57px; }
@@ -12382,7 +12362,15 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .lp-evr-c.lp-evr-lg .lp-evr-cov { height: 240px; }
 /* The name sits on the cover, so the cover darkens more than the other looks' fade (theirs carry !important). */
 .lp-evr-c .lp-evr-shade {
-  background: linear-gradient(180deg, rgb(30 34 39 / 0.15) 0%, rgb(30 34 39 / 0.1) 35%, rgb(20 23 27 / 0.85) 78%, var(--color-surface) 100%) !important;
+  background: linear-gradient(180deg, rgb(30 34 39 / 0.15) 0%, rgb(30 34 39 / 0.1) 35%, rgb(20 23 27 / 0.85) 78%, rgb(20 23 27 / 0) 100%) !important;
+}
+/* The cover's picture and its shade fade out at the bottom instead of ending in a solid colour, so the ticket's own
+   ground (the lists' see-through glass) runs on under the cover with no edge (owner on a phone, 2026-12-13: a line
+   with the page's lights under it showed between the cover and the lower part). */
+.lp-evr-c .lp-evr-cov > :is(.lp-evr-ban, .lp-evr-auto),
+.lp-evr-c .lp-evr-cov::after {
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
 }
 .lp-evr-ovl { position: absolute; left: 14px; right: 14px; bottom: 10px; z-index: 2; text-shadow: 0 2px 14px #000; }
 /* A long name or line stops at two lines with an ellipsis, so it never climbs over the cover. */
@@ -12409,7 +12397,9 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 /* Only the ticket cuts the name; the list row's organizer (same helper) still wraps under its picture. */
 .lp-evr-c .lp-evr-org > .lp-evr-on { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .lp-evr-c .lp-evr-orgrow > :last-child:not(.lp-evr-org) { grid-column: 2 / -1; justify-self: end; padding-right: 8px; white-space: nowrap; }
-.lp-evr-state[data-tone="open"] { font-weight: 700; color: #6ee7a0; }
+/* An open registration in gold and the viewer's Registered in amber, on the ticket only (owner, 2026-12-13). */
+.lp-evr-state[data-tone="open"] { font-weight: 700; color: #fbbf24; }
+.lp-evr-foot [data-registered]:not([data-waitlisted]) { color: #f5b04c; }
 .lp-evr-fi { display: flex; align-items: center; gap: 9px; min-width: 0; white-space: nowrap; color: #fff; }
 .lp-evr-fi > svg { flex: none; width: 20px; height: 20px; color: #9aa2ab; }
 .lp-evr-fcity { grid-column: 1 / -1; padding-right: 8px; font: 700 16px var(--font-body); }
@@ -12495,3 +12485,45 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 /* A page picked from the event's menus on a phone starts at the held Menu bar (application.js, `menu-jump`): a page
    too short to scroll that far is given the room under it (owner, 2026-12-13). */
 html.menu-jump body { min-height: var(--menu-jump-h); }
+
+/* Every organizer form in the new look (owner on a phone, 2026-12-13): the pop-ups and forms opened as a page (Add
+   player, Give penalty, Result for table N, Deck check, the player's sheet) wear the event forms' glass card, and every
+   field of an organizer page (staff, invitations, the round page's and the Judge Center's search, the circuit's
+   points) is dark glass with white letters, replacing the almost white fields of 2026-12-05. Not the admin area. The
+   staff's decklist window keeps its dark body. */
+.org-soft:not(.admin-page) [data-modal-card] {
+  border-color: transparent;
+  border-radius: 12px;
+  background: rgb(30 34 39 / 0.82);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px rgb(0 0 0 / 0.35);
+}
+.org-soft:not(.admin-page) [data-modal-card] > div { border-color: rgb(255 255 255 / 0.10); }
+.org-soft:not(.admin-page) [data-modal-body]:not(:has([data-deck-list])) { background: transparent; }
+.org-soft:not(.admin-page) :is(.field-input, .file-field, .co-num),
+.org-soft:not(.admin-page) input[type="search"]:is(#query, #table-search) {
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background-color: rgb(255 255 255 / 0.06); /* not `background`: it would drop the select's arrow */
+  color: #fff;
+  color-scheme: dark;
+  box-shadow: none;
+}
+.org-soft:not(.admin-page) :is(.field-input, input[type="search"]:is(#query, #table-search))::placeholder,
+.org-soft:not(.admin-page) .file-field-name { color: #9aa2ab; opacity: 1; }
+.org-soft:not(.admin-page) :is(.field-input, .co-num, input[type="search"]:is(#query, #table-search)):focus,
+.org-soft:not(.admin-page) .file-field:focus-within {
+  border-color: rgb(255 255 255 / 0.4);
+  outline: none;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.12);
+}
+.org-soft:not(.admin-page) .file-field-button { background: rgb(255 255 255 / 0.14); color: #fff; }
+.org-soft:not(.admin-page) select.field-input option { background: #24282d; color: #fff; }
+.org-soft:not(.admin-page) :is(label[for="query"] + form, .relative):has(> input:is(#query, #table-search)) svg,
+.org-soft:not(.admin-page) div:has(+ input:is(#query, #table-search)) svg { color: #9aa2ab; }
+.org-soft:not(.admin-page) .co-pts::after { color: #9aa2ab; }
+.org-soft:not(.admin-page) label:has(> input[data-judge-search]) {
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06);
+  color: #9aa2ab;
+}
+.org-soft:not(.admin-page) input[data-judge-search] { color: #fff; }
+.org-soft:not(.admin-page) input[data-judge-search]::placeholder { color: #9aa2ab; }

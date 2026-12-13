@@ -259,12 +259,11 @@ const untap = () => document.querySelectorAll("[data-tapped]").forEach((ticket) 
 document.addEventListener("turbo:before-cache", untap);
 window.addEventListener("pageshow", untap);
 
-// A page picked from the event's menus on a phone (the Menu bar's drawer, My table beside it, or the top bar's "This
-// event") opens with the banner out of sight: the page starts at the Menu bar held under the top bar (owner,
+// A page picked from the event's menus on a phone (the Menu bar's drawer or My table beside it) opens with the banner out of sight: the page starts at the Menu bar held under the top bar (owner,
 // 2026-12-13), except the event's own page (the bar's `data-menu-jump="off"`), which holds the registration. The jump is instant, made before the new page is painted. A short page is given room under it
 // (html.menu-jump, until the next visit that is not someone else's live refresh) so the bar can always get there.
 // Computers have no Menu bar (it is display:none there), so nothing moves.
-const MENU_LINKS = ".event-bar a[href], [data-topbar-event] a[href]";
+const MENU_LINKS = ".event-bar a[href]";
 let menuJumpTo = null;
 const pathOf = (url) => url.pathname + url.search;
 document.addEventListener("click", (event) => {

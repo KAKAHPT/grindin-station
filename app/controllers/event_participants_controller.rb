@@ -26,19 +26,14 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     render layout: "modal"
   end
 
+  # The old player page (a decklist field and Commander / Partner typed by hand) no longer opens (owner, 2026-12-13):
+  # signing up is the event page's registration card, the deck its You card.
   def new
-    event = load_event
-    return redirect_to(event, alert: t("flash.alert.registration_closed")) if event.points_locked?
-
-    @event_participant = EventParticipant.new(event: event, player: current_user.player)
+    redirect_to play_event_path(load_event.slug)
   end
 
   def edit
-    @event = load_event
-    return decklist_locked if decklist_locked?
-
-    @event_participant = load_participant(@event)
-    not_registered if @event_participant.nil?
+    redirect_to play_event_path(load_event.slug, anchor: "you")
   end
 
   def create

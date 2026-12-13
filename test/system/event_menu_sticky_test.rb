@@ -3,8 +3,8 @@
 require "application_system_test_case"
 
 # Owner, 2026-12-13 (option "A + C"): on a phone, inside a tournament or a league, the event's Menu bar follows the
-# page down, held under the top bar, and the top bar's site menu starts with the event's pages. Players tapped the
-# top button by mistake and left the event.
+# page down, held under the top bar. Players tapped the top button by mistake and left the event. The top bar's menu
+# stays the site's menu (the event's pages in it were taken out the same day: more confusing).
 class EventMenuStickyTest < ApplicationSystemTestCase
   TOPBAR = 57
 
@@ -67,22 +67,6 @@ class EventMenuStickyTest < ApplicationSystemTestCase
     assert_selector "[data-tabs-drawer-here]", text: I18n.t("play.nav.pairings")
   end
 
-  test "on a phone the top bar's menu starts with the event's pages" do
-    use_phone_viewport
-    visit play_standings_path(@tournament.slug)
-    find(".topbar-burger").click
-    within("#topbar-panel") do
-      assert_selector "[data-topbar-event] .topbar-sec", text: /#{I18n.t('topbar.this_event')}/i
-      assert_selector "[data-topbar-event] a[aria-current=page]", text: I18n.t("play.nav.standings")
-      # The event's pages come before the site's links.
-      first_event = find("[data-topbar-event] a", text: I18n.t("play.nav.pairings"))
-      first_site = find("nav.topbar-links:not([data-topbar-event-links]) a", match: :first)
-      assert_operator first_event.rect.y, :<, first_site.rect.y
-      first_event.click
-    end
-    assert_current_path play_pairings_path(@tournament.slug)
-  end
-
   test "on a phone the league's Menu bar stays under the top bar too" do
     league = LeagueBuilder.build(players: 5, organizer: users(:organizer_user).event_organizer)
     use_phone_viewport(width: 390, height: 500)
@@ -94,15 +78,14 @@ class EventMenuStickyTest < ApplicationSystemTestCase
     assert_in_delta TOPBAR + 8, bar_top("#{bar} .tabs-drawer-bar"), 1.5
     assert_no_sideways_scroll
 
-    find(".topbar-burger").click
-    within("#topbar-panel [data-topbar-event]") { click_link I18n.t("leagues.tabs.standings") }
+    find("#{bar} [data-tabs-drawer-open]").click
+    within(".tabs-drawer") { click_link I18n.t("leagues.tabs.standings") }
     assert_selector "[data-tab-page=standings]"
   end
 
-  test "on a computer neither the held bar nor the event's part of the site menu shows" do
+  test "on a computer the held bar does not show" do
     visit play_standings_path(@tournament.slug)
     assert_no_selector "[data-play-nav-drawer]", visible: :visible
-    assert_no_selector "[data-topbar-event]", visible: :visible
     assert_selector "nav.topbar-links a", text: I18n.t("topbar.events")
   end
 end

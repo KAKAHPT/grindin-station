@@ -29,4 +29,22 @@ class TicketBlockTest < ApplicationSystemTestCase
   ensure
     page.driver.browser.manage.window.resize_to(1280, 960)
   end
+
+  # Owner, 2026-12-13: the open registration in gold, the viewer's Registered in amber, not green; tickets only.
+  test "an open registration reads in gold and Registered in amber on the ticket" do
+    open_event = events(:medium_tournament) # registration open
+    mine = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
+                                   state: :registration_open)
+    user = User.create!(name: "Ticket Tone", email_address: "ticket-tone@example.com", password: "password123")
+    Registrations::Enroll.call(event: mine, player: user.player)
+    sign_in_as user
+    visit events_path(view: "grid")
+    open_state = "[data-upcoming-event='#{open_event.slug}'] .lp-evr-state[data-tone=open]"
+    registered = "[data-upcoming-event='#{mine.slug}'] [data-ticket-foot] [data-registered]"
+    assert_selector open_state
+    assert_selector registered
+    colour = ->(sel) { page.evaluate_script("getComputedStyle(document.querySelector(#{sel.to_json})).color") }
+    assert_equal "rgb(251, 191, 36)", colour.call(open_state)
+    assert_equal "rgb(245, 176, 76)", colour.call(registered)
+  end
 end
