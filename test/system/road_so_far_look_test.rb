@@ -57,7 +57,7 @@ class RoadSoFarLookTest < ApplicationSystemTestCase
   def assert_table_look
     assert_selector "[data-my-games] .path-step", count: 3
     expected = { "stepGround" => "rgba(0, 0, 0, 0)", "stepShadow" => "none", "divider" => "solid", "dots" => 0,
-                 "list" => "rgba(30, 34, 39, 0.82)", "win" => "rgb(127, 217, 164)", "with" => "rgb(255, 255, 255)" }
+                 "list" => "rgba(50, 56, 63, 0.86)", "win" => "rgb(127, 217, 164)", "with" => "rgb(255, 255, 255)" }
     # A game is a row (no card ground, no shadow), thin lines between the games, no timeline dots, the games in one
     # glass box, the result as a coloured word, the texts white.
     assert_equal expected, page.evaluate_script(LOOK).except("steps")
