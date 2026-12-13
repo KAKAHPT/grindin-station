@@ -1108,6 +1108,10 @@ es:
         tournaments: "Nuevo torneo"
         leagues: "Nueva liga"
         circuits: "Nuevo circuito"
+      new_hint:
+        tournaments: "Rondas suizas y luego un top cut"
+        leagues: "Mesas abiertas durante semanas, apuestas de puntos"
+        circuits: "Puntos a lo largo de varios eventos"
     preview:
       title: "Vista previa"
       help: "La página pública tal como quedará con lo que escribiste. Solo se guarda al enviar el formulario."

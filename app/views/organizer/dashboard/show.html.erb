@@ -1,6 +1,6 @@
 <%# Organizer mode's entrance as a control panel (owner's option C, 2026-12-13): a slim bar (logo, name, place, the
     counts, Edit profile), four counters, then the activity first (Needs you: the alerts; What happened: the last day
-    in the viewer's events, OrganizerActivity), then Up next and Create. On a computer the activity is two boxes side
+    in the viewer's events, OrganizerActivity), then Up next (Create moved to the bar, 2026-12-13). On a computer the activity is two boxes side
     by side (owner's "2 caixas"); on a phone it is one list under a Filter button that opens a small menu
     (activity_filter_controller). Up next keeps its cards (owner's option B2, 2026-12-08). %>
 <% content_for :title, t("organizer.dashboard.title") %>
@@ -25,6 +25,19 @@
               <dt><%= t("organizer.dashboard.kinds.#{kind}") %></dt></div>
           <% end %>
         </dl>
+        <%# Create first (owner, 2026-12-13): one button that opens the kinds to pick from, as the Actions button on an
+            event's banner (organizer/_hero_menu, seat_menu_controller: a tap outside, Escape or a pick closes it). %>
+        <details class="hero-menu od3-create-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-dashboard-create>
+          <summary class="hero-menu-btn od3-create-btn"><%= icon("plus") %><span><%= t("organizer.dashboard.create") %></span><%= icon("caret-right", class: "hero-menu-caret") %></summary>
+          <div class="hero-menu-panel" role="menu" data-action="click->seat-menu#picked">
+            <% organizer_counts.each_key do |kind| %>
+              <%= link_to public_send(organizer_kind(kind)[:new]), class: "hero-menu-item", role: "menuitem", data: { create_kind: kind } do %>
+                <%= icon(organizer_kind(kind)[:icon]) %>
+                <span><b><%= t("organizer.dashboard.new.#{kind}") %></b><small><%= t("organizer.dashboard.new_hint.#{kind}") %></small></span>
+              <% end %>
+            <% end %>
+          </div>
+        </details>
         <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: "od3-edit" do %>
           <%= icon("pencil") %><span><%= t("organizer.dashboard.edit_profile") %></span>
         <% end %>
@@ -107,16 +120,6 @@
           <p class="od-none"><%= t("organizer.dashboard.nothing_next") %></p>
         <% end %>
       </section>
-      <% if organizer %>
-        <aside class="od3-box od3-create" data-dashboard-create>
-          <h2 class="od3-h"><%= t("organizer.dashboard.create") %></h2>
-          <% organizer_counts.each_key.with_index do |kind, index| %>
-            <%= link_to public_send(organizer_kind(kind)[:new]), class: (index.zero? ? "od-new od-new-main" : "od-new") do %>
-              <%= icon("plus") %><span><%= t("organizer.dashboard.new.#{kind}") %></span>
-            <% end %>
-          <% end %>
-        </aside>
-      <% end %>
     </div>
   </div>
 <% end %>

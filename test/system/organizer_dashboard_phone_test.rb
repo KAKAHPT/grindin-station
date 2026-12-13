@@ -26,21 +26,39 @@ class OrganizerDashboardPhoneTest < ApplicationSystemTestCase
     JS
   end
 
-  test "on a computer Create sits beside Up next and each row shows its players" do
+  test "on a computer each Up next row shows its players and Create opens its list from the top bar" do
     tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
     sign_in_as users(:organizer_user)
     visit organizer_root_path
 
-    assert_selector "[data-dashboard-create] a.od-new", count: 3
-    edges = page.evaluate_script(<<~JS)
-      (() => { const up = document.querySelector("[data-dashboard-up-next]").getBoundingClientRect();
-               const create = document.querySelector("[data-dashboard-create]").getBoundingClientRect();
-               return [Math.round(up.right), Math.round(create.left), Math.round(up.top), Math.round(create.top)] })()
-    JS
-    assert_operator edges[1], :>, edges[0], "Create sits to the right of Up next"
-    assert_equal edges[2], edges[3], "Create starts level with Up next"
     assert_selector "[data-event='#{tournament.id}'] [data-players]", text: /4 players/
     assert_selector "[data-event='#{tournament.id}'] [data-next-step]"
+    open_create_menu
+    find("[data-dashboard-create] a[data-create-kind=tournaments]").click
+    assert_current_path new_organizer_tournament_path
+  end
+
+  test "on a phone Create sits in the top bar and its list stays on the screen and closes on a tap outside" do
+    sign_in_as users(:organizer_user)
+    use_phone_viewport(width: 390, height: 844)
+    visit organizer_root_path
+
+    open_create_menu
+    box = page.evaluate_script(<<~JS)
+      (() => { const r = document.querySelector("[data-dashboard-create] .hero-menu-panel").getBoundingClientRect();
+               return [r.left, r.right, document.documentElement.clientWidth] })()
+    JS
+    assert_operator box[0], :>=, 0, "the list starts on the screen"
+    assert_operator box[1], :<=, box[2], "the list ends on the screen"
+    assert_equal page.evaluate_script("document.documentElement.clientWidth"),
+                 page.evaluate_script("document.documentElement.scrollWidth"), "the page scrolls sideways"
+    assert page.evaluate_script(<<~JS), "Create takes room from the organizer's name"
+      (() => { const n = document.querySelector(".od3-name").getBoundingClientRect();
+               const c = document.querySelector("[data-dashboard-create] summary").getBoundingClientRect();
+               return c.top >= n.bottom })()
+    JS
+    find(".od3-act-head .od3-h").click
+    assert_no_selector "[data-dashboard-create] a[data-create-kind]", visible: :visible
   end
 
   test "on a phone the Filter button opens a small menu and the pick narrows the activity" do
@@ -64,5 +82,16 @@ class OrganizerDashboardPhoneTest < ApplicationSystemTestCase
     find("[data-act-filter-toggle]").click
     find("body").send_keys(:escape)
     assert_no_selector "[data-act-filter-menu]", visible: :visible
+  end
+
+  private
+
+  def open_create_menu
+    create = find("[data-dashboard-profile] [data-dashboard-create] summary")
+    assert_operator create.evaluate_script("this.getBoundingClientRect().top"), :<,
+                    find("[data-dashboard-counters]").evaluate_script("this.getBoundingClientRect().top"),
+                    "Create is above the counters"
+    create.click
+    assert_selector "[data-dashboard-create] a[data-create-kind]", count: 3, visible: :visible
   end
 end
