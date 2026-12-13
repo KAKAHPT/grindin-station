@@ -3459,6 +3459,9 @@ en:
     make_cut: "Make the cut"
     finish: "Finish league"
     extend_hint: "To extend the league, edit its end date."
+    ended_start: "The end date has passed: the league cannot start. Move the end date forward first."
+    ended_play: "The end date has passed: players cannot open tables. Move the end date forward to go on, or close the league."
+    ended_edit: "Edit the dates"
     hero:
       players: "Players"
       playing: "Tables in play"
@@ -3488,6 +3491,7 @@ en:
     n_approved: "Table cancelled."
     n_refused: "Cancellation refused."
     e_transition: "That step is not possible right now."
+    e_ended: "The league's end date has passed: move the end date forward before starting it."
     n_result: "Result entered."
     n_round_closed: "Round closed."
     winner: "Winner"

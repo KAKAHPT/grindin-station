@@ -3459,6 +3459,9 @@ es:
     make_cut: "Hacer el corte"
     finish: "Terminar liga"
     extend_hint: "Para extender la liga, edita la fecha de fin."
+    ended_start: "La fecha de fin ya pasó: la liga no puede empezar. Cambia primero la fecha de fin."
+    ended_play: "La fecha de fin ya pasó: los jugadores no pueden abrir mesas. Cambia la fecha de fin para seguir, o cierra la liga."
+    ended_edit: "Editar las fechas"
     hero:
       players: "Jugadores"
       playing: "Mesas en juego"
@@ -3488,6 +3491,7 @@ es:
     n_approved: "Mesa cancelada."
     n_refused: "Cancelación rechazada."
     e_transition: "Ese paso no es posible ahora."
+    e_ended: "La fecha de fin de la liga ya pasó: cambia la fecha de fin antes de empezarla."
     n_result: "Resultado introducido."
     n_round_closed: "Ronda cerrada."
     winner: "Ganador"

@@ -79,8 +79,11 @@ class League < Event
 
   # Players can open and join tables: in play, in the open-tables mode, before the end date.
   def tables_open?
-    play? && play_mode_open_tables? && (end_time.nil? || end_time.future?)
+    play? && play_mode_open_tables? && !past_end?
   end
+
+  # The end date has passed: no table opens and the league cannot start (it can still close).
+  def past_end? = end_time.present? && !end_time.future?
 
   # An open-tables league keeps taking players while it is in play: a late one starts with the starting points.
   def accepts_registrations? = registration_open? || (play? && play_mode_open_tables?)

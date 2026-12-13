@@ -84,8 +84,8 @@ module Organizer
       # "Make cut" with nobody qualified finishes the league by the standings.
       done = @league.finished? ? "finished" : params[:to]
       redirect_to [:organizer, @league], notice: t("league_desk.n_#{done}")
-    rescue Leagues::Lifecycle::NotAllowed
-      redirect_to [:organizer, @league], alert: t("league_desk.e_transition")
+    rescue Leagues::Lifecycle::NotAllowed => e
+      redirect_to [:organizer, @league], alert: t("league_desk.e_#{e.message}", default: t("league_desk.e_transition"))
     end
 
     # Approves or refuses a table's cancellation request.
