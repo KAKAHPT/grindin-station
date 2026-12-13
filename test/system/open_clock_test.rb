@@ -60,7 +60,10 @@ class OpenClockTest < ApplicationSystemTestCase
     JS
   end
 
+  # Open clock lives in the banner's Actions menu (owner, 2026-12-13), which a pick closes.
   def tap_open_clock
+    open = page.evaluate_script("document.querySelector('[data-hero-menu]').open")
+    find("[data-hero-menu] summary").click unless open
     find("[data-open-clock]", visible: :visible, match: :first).click
   end
 end

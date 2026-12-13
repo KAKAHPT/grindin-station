@@ -1,13 +1,14 @@
 <%# The organizer's open-tables league as a banner (owner, 2026-12-08, like the circuit page): the league's cover or its
     automatic banner fading into the page, the name, where it stands, the next step and View public page, then four
     figures and the step's hint. Locals: league. Uses @pending_tables, @cut_field, @cut_round. %>
-<%# The banner's buttons as the tournament's (owner's option B, 2026-12-13, no white buttons): a forward step across the
-    row, Reopen and View public page side by side, all glass (.hero-act). %>
+<%# The banner's buttons as the tournament's (owner, 2026-12-13): one Actions button, the forward step first, then
+    Reopen and View public page (organizer/_hero_menu). %>
 <% step = ->(to, label, kind, confirm = nil) {
      main = kind == :primary
-     button_to transition_organizer_league_path(league), method: :patch, params: { to: to }, class: ["hero-act", ("hero-act-main" if main)],
+     button_to transition_organizer_league_path(league), method: :patch, params: { to: to },
+               class: (main ? "hero-act hero-act-main" : "hero-menu-item"), role: ("menuitem" unless main),
                form: { data: { turbo_confirm: confirm, league_step: to, hero_main: (true if main) } } do
-       main ? safe_join([tag.span(label), icon("arrow-right")]) : safe_join([icon("arrow-counter-clockwise"), tag.span(label)])
+       main ? safe_join([tag.span(label), icon("arrow-right")]) : safe_join([icon("arrow-counter-clockwise"), tag.span(tag.b(label))])
      end
    } %>
 <%# A full table stays "filled" after its game (each game is its own round): one whose round has a result is a game played. %>
@@ -29,17 +30,15 @@
         <%= event_state_label(league, nil) %>
       <% end %>
     </p>
-    <div class="co-acts">
-      <%# The steps are the organizer's; closing a cut round is also the scorekeeper's and the judge's. %>
-      <% if league_desk_can?(league.finals? ? :score : :run) %>
+    <%# The steps are the organizer's; closing a cut round is also the scorekeeper's and the judge's. %>
+    <% can_step = league_desk_can?(league.finals? ? :score : :run) %>
+    <% main = capture do %>
+      <% if can_step %>
         <% if league.registration_open? || league.registration_closed? %>
           <%= step.("play", t("league_desk.start"), :primary) %>
         <% elsif league.play? %>
           <%= step.("closing", t("league_desk.close"), :primary, t("league_desk.confirm_close")) %>
-        <% elsif league.closing? %>
-          <%= step.("reopen", t("league_desk.reopen"), :secondary) %>
         <% elsif league.closed? %>
-          <%= step.("reopen", t("league_desk.reopen"), :secondary) %>
           <% if league.cut_size_for_field.positive? %>
             <%= step.("finals", t("league_desk.make_cut"), :primary, t("league_desk.confirm_cut")) %>
           <% else %>
@@ -52,10 +51,16 @@
           <% end %>
         <% end %>
       <% end %>
-      <%= link_to league_path(league), target: "_blank", rel: "noopener", class: "hero-act" do %>
-        <%= icon("globe") %><span><%= t("organizer.shell.view_public") %></span>
+    <% end %>
+    <% items = capture do %>
+      <% if can_step && (league.closing? || league.closed?) %>
+        <%= step.("reopen", t("league_desk.reopen"), :secondary) %>
       <% end %>
-    </div>
+      <%= link_to league_path(league), target: "_blank", rel: "noopener", class: "hero-menu-item", role: "menuitem" do %>
+        <%= icon("globe") %><span><b><%= t("organizer.shell.view_public") %></b><small><%= t("organizer.shell.view_public_hint") %></small></span>
+      <% end %>
+    <% end %>
+    <div class="co-acts"><%= render "organizer/hero_menu", main: main, items: items %></div>
     <dl class="co-stats">
       <div><dt><%= t("league_desk.hero.players") %></dt><dd><%= league.event_participants.count(&:enrolled?) %></dd></div>
       <div><dt><%= t("league_desk.hero.playing") %></dt><dd><%= playing %></dd></div>

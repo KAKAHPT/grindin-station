@@ -1,0 +1,35 @@
+<%# What happened in the viewer's events over the last day (OrganizerActivity). Each line opens the event's organizer
+    page; its X clears it and Dismiss all clears them all (owner, 2026-12-13, like Needs you), the box drawn again in
+    place (Organizer::ActivityDismissalsController). A cleared line comes back when something new happens in it.
+    Local: activity. %>
+<section id="dashboard_happened" class="od3-box od3-happened" data-dashboard-happened>
+  <div class="od3-happened-h">
+    <h2 class="od3-h"><%= t("organizer.activity.happened") %></h2>
+    <% if activity.items.any? %>
+      <%= button_to t("organizer.alerts.dismiss_all"), dismiss_all_organizer_activity_dismissals_path, class: "oa-clear",
+                    form_class: "oa-clear-form", data: { activity_dismiss_all: true, turbo_stream: true } %>
+    <% end %>
+  </div>
+  <% if activity.items.any? %>
+    <ol class="od3-list">
+      <% activity.items.each do |item| %>
+        <li class="od3-li">
+          <%= link_to activity_path(item.event), class: "od3-it", data: { act_group: item.group } do %>
+            <span class="od3-ic" data-group="<%= item.group %>"><%= activity_icon(item) %></span>
+            <span class="od3-tx">
+              <span class="od3-what"><%= activity_text(item) %></span>
+              <span class="od3-ev"><%= item.event.name %></span>
+            </span>
+            <span class="od3-time"><%= activity_ago(item.at) %></span>
+          <% end %>
+          <%= button_to organizer_activity_dismissals_path, params: { key: item.key }, class: "oa-x od3-x", form_class: "od3-dismiss",
+                        title: t("common.close"), data: { activity_dismiss: true, turbo_stream: true } do %>
+            <span aria-hidden="true">✕</span><span class="sr-only"><%= t("common.close") %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="od3-none" data-act-none><%= t("organizer.activity.nothing") %></p>
+  <% end %>
+</section>

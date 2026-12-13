@@ -250,6 +250,9 @@ Rails.application.routes.draw do
 
   namespace :organizer do
     root "dashboard#show"
+    resources :activity_dismissals, only: :create do
+      post :dismiss_all, on: :collection
+    end
     resource :about, only: %i[edit update], controller: "about", constraints: Features.constraint(:organizers)
     resource :settings, only: %i[show update]
     resource :subscription, only: :show
