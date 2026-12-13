@@ -4848,19 +4848,6 @@ body:has(.league-page) .tabs-pages .tab-on:hover {
 .league-page [data-standings-search] label { flex: 1 1 auto; }
 .league-page [data-standings-search] [data-filter-count]:empty { display: none; }
 
-/* Leave the league: a soft orange, the colour of a warning, like the Judge Center's Penalty button (owner, 2026-12-05). */
-.league-page button[data-league-leave] {
-  border-color: rgb(240 150 80 / 0.45);
-  background-color: rgb(240 150 80 / 0.14);
-  color: #f2c3a0;
-}
-
-.league-page button[data-league-leave]:hover {
-  border-color: rgb(240 150 80 / 0.6);
-  background-color: rgb(240 150 80 / 0.22);
-  color: #f7d6bd;
-}
-
 /* The ✕ that clears a search box: Chrome's own is a dim blue that barely shows on the dark fields, so it is drawn
    here as a white cross (the ink colour through an SVG mask). Clicking it clears the filter at once (application.js). */
 input[type="search"]::-webkit-search-cancel-button {
@@ -4892,20 +4879,6 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   border-color: rgb(251 146 60 / 0.5);
   background: rgb(251 146 60 / 0.12);
   color: #fdba74;
-}
-
-.you-drop {
-  color: #f87171;
-}
-
-.you-drop:hover {
-  color: #fca5a5;
-  background: rgb(248 113 113 / 0.1);
-}
-
-.you-drop-confirm {
-  border-color: rgb(248 113 113 / 0.45);
-  background: rgb(248 113 113 / 0.14);
 }
 
 /* League tabs on phones (shared/tabs drawer: true): the folder bar folds into one button with the open tab's name;
@@ -7062,14 +7035,6 @@ body:has(.fr-wrap) {
     color: #eef0f2;
     font-weight: 600;
   }
-
-  .you-drop,
-  .you-drop:hover,
-  .you-drop-confirm {
-    border-color: #dc2626;
-    background: #b91c1c;
-    color: #fff;
-  }
 }
 
 /* Circuit player panel, every screen (owner, 2026-12-07): no grey on grey. The handle, the labels and each event's date
@@ -7810,20 +7775,6 @@ form[data-filter-bar] [data-filter-count] {
 /* Player path: the labels under the four numbers (place, points, W-L-D, win rate) in a much lighter grey, not white. */
 [data-player-path] .path-stats dt {
   color: #d5dae0;
-}
-
-/* Drop, every screen: a bordeaux button with white letters instead of the hard red (owner, 2026-12-07). */
-.you-drop,
-.you-drop-confirm {
-  border: 1px solid #8e2a37;
-  background: #6e1a26;
-  color: #fff;
-}
-
-.you-drop:hover {
-  border-color: #a3344a;
-  background: #82202f;
-  color: #fff;
 }
 
 /* Player path: View profile (and the no-profile / private notes) beside the name, much lighter. */
@@ -8761,14 +8712,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   color: #fff;
 }
 .me-rw .me-acts .btn-secondary:hover { background-color: #343940; }
-[data-my-playing] .btn-secondary[data-my-drop],
-[data-my-playing] .btn-secondary[data-my-drop]:hover {
-  border-color: transparent;
-  background-color: #4a2328;
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(0 0 0 / 0.07));
-  color: #fff;
-}
-[data-my-playing] .btn-secondary[data-my-drop]:hover { background-color: #582a30; }
 
 /* My events tickets (owner, 2026-12-08): Registered and Checked in in the green of the rows' Registered, and the
    Moxfield field white with dark text. */
@@ -11855,4 +11798,28 @@ dialog[data-player-path-dialog] .path-step + .path-step { border-top: 1px solid 
   .mg-grid,
   .mg-cm { grid-template-columns: minmax(0, 1fr) !important; }
   .mg-cmc { grid-template-columns: 96px minmax(0, 1fr); }
+}
+
+/* The ways out of an event, one look (owner on staging, 2026-12-12, option C of four): Drop on the You card and in its
+   dialog, Leave the league, Drop and Leave on /my-events. A dark glass button with white letters and a small red dot
+   before the word. `.btn.btn` outweighs the secondary grey's !important rule. */
+:is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave]).btn.btn {
+  border: 1px solid rgb(255 255 255 / 0.16) !important;
+  background: rgb(255 255 255 / 0.06) !important;
+  box-shadow: none !important;
+  color: #fff !important;
+}
+
+:is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave]).btn.btn:hover {
+  border-color: rgb(255 255 255 / 0.26) !important;
+  background: rgb(255 255 255 / 0.1) !important;
+}
+
+:is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave]).btn.btn::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #f87171;
 }
