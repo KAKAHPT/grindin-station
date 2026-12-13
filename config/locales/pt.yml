@@ -1642,6 +1642,7 @@ pt:
       confirm_no_show: "Marcar %{name} como não comparecido?"
       confirm_undo_drop: "Voltar a inscrever %{name}?"
   play:
+    to_top: "Voltar ao topo"
     check_in_prompt:
       title: "O check-in está aberto"
       body: "Faz check-in antes do início, %{time}."

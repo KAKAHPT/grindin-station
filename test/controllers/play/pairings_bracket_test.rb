@@ -23,6 +23,13 @@ module Play
         assert_select "a[data-cut-round][aria-current=page]", text: "Top 13"
         assert_select "a", text: "2", count: 0
       end
+      # Phones: one button names the stage on show and lists the same stages (owner, 2026-12-13).
+      assert_select "details[data-round-menu]" do
+        assert_select "summary", text: "Top 13"
+        assert_select "a", count: 2
+        assert_select "a", text: "Round 1"
+        assert_select "a[data-cut-round][aria-current=page]", text: "Top 13"
+      end
     end
 
     test "a cut round shows every stage of the cut: the played one with its tables and byes, the rest empty" do

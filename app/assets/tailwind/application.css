@@ -12287,3 +12287,53 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .nb-x, .nb-x-gap { flex: none; width: 28px; height: 28px; }
 .nb-x { display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: #c9ced4; }
 .nb-x:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
+
+/* The pairings' round button (owner, 2026-12-13): one dark button that names the round on show ("Round 6 ⌄") and
+   opens every stage under it, rounds through to the final, in the deck picker's dark list (.deck-pick
+   ::picker(select)): #2b3036, a #5f6771 edge, the chosen stage a step lighter, bold, with a green tick. The ⋯ menus'
+   controller (seat_menu_controller) opens and closes it. On a phone it shares one line with the search and the clock. */
+.round-menu { position: relative; }
+.round-menu > summary { list-style: none; }
+.round-menu > summary::-webkit-details-marker { display: none; }
+.round-menu-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 168px; max-width: 240px; height: 38px;
+  padding: 0 12px 0 16px; border: 1px solid #5f6771; border-radius: 10px; background: #2b3036; color: #fff;
+  font: 600 14px var(--font-display, inherit); cursor: pointer; user-select: none;
+}
+.round-menu-btn:hover, .round-menu[open] > .round-menu-btn { background: #343a41; }
+.round-menu-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.round-menu-caret { flex: none; font-size: 12px !important; color: #c3c9d0; transform: rotate(90deg); transition: transform 0.15s; }
+.round-menu[open] .round-menu-caret { transform: rotate(-90deg); }
+.round-menu-panel {
+  position: absolute; left: 0; top: calc(100% + 4px); z-index: 40; display: grid; gap: 1px; min-width: 100%;
+  max-height: min(60vh, 420px); overflow-y: auto; overscroll-behavior: contain; padding: 4px;
+  border: 1px solid #5f6771; border-radius: 10px; background: #2b3036; box-shadow: 0 18px 40px -16px #000;
+}
+.round-menu-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 10px; border-radius: 6px;
+  color: #fff; font-size: 13px; white-space: nowrap;
+}
+.round-menu-item:hover, .round-menu-item:focus-visible { background: #464d56; outline: none; }
+.round-menu-item[aria-current=page] { background: #3a4047; font-weight: 600; }
+.round-menu-item[aria-current=page]::after { content: "✓"; color: #86e8a8; font-weight: 700; }
+@media (max-width: 639.98px) {
+  .round-menu-btn { min-width: 0; max-width: 44vw; padding: 0 10px 0 12px; gap: 8px; }
+}
+
+/* Back to the top (owner, 2026-12-13, pairings and standings): a 52 px round-cornered glass square in the screen's
+   bottom-right corner with a white arrow, faded in once the page is scrolled down more than a screen. */
+.to-top {
+  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 45;
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / 0.16); background: rgb(95 102 112 / 0.78); color: #fff; cursor: pointer;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 26px -10px rgb(0 0 0 / 0.6);
+  opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s;
+}
+.to-top[data-shown] { opacity: 1; pointer-events: auto; transform: none; }
+.to-top:hover { background: rgb(110 118 128 / 0.88); }
+.to-top:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.to-top svg { width: 24px; height: 24px; }
+@media (min-width: 640px) { .to-top { right: 24px; bottom: 24px; } }
+@media (prefers-reduced-motion: reduce) { .to-top { transition: none; transform: none; } }
