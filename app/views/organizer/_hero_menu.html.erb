@@ -1,0 +1,15 @@
+<%# The Actions button on an Organizer mode banner (tournament and league desk; owner, 2026-12-13): one button that
+    opens the options, the next step first under its label, then the rest (View public page, Open clock, Reopen).
+    The ⋯ menus' controller (seat_menu_controller): one open at a time, a tap outside, Escape or a pick closes it, a
+    live refresh keeps it open. Locals: main (the next step's button, or nil), items (the other options). %>
+<details class="hero-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-hero-menu>
+  <summary class="hero-menu-btn"><%= icon("list") %><span><%= t("organizer.shell.actions") %></span><%= icon("caret-right", class: "hero-menu-caret") %></summary>
+  <div class="hero-menu-panel" role="menu" data-action="click->seat-menu#picked">
+    <% if main.present? %>
+      <p class="hero-menu-label"><%= t("organizer.shell.next_step") %></p>
+      <%= main %>
+      <hr class="hero-menu-line">
+    <% end %>
+    <%= items %>
+  </div>
+</details>

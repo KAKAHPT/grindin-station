@@ -461,7 +461,7 @@ module Organizer
       assert_response :success
       assert_select "[data-tournament-hero]" do
         assert_select ".co-sub", text: /Registration open · Multiplayer pods/
-        assert_select "a[href=?][target=_blank]", play_event_path(tournament.slug), text: "View public page"
+        assert_select "a[href=?][target=_blank]", play_event_path(tournament.slug), text: /\AView public page/
         assert_select "form input[name='tournament[state]'][value=registration_closed]"
         assert_select "input[name='tournament[state]'][value=canceled]", 0
       end

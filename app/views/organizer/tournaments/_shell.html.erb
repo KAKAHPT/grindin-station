@@ -5,40 +5,40 @@
 <% open_calls = tournament.judge_calls.where(status: "open").count %>
 <% manager = %w[organizer judge].include?(role) %>
 <% next_state = tournament_next_state(tournament) if manager %>
-<%# The banner's buttons (owner's option B, 2026-12-13, no white buttons): the next step across the row, View public
-    page and Open clock side by side under it, all glass (.hero-act at the end of application.css). %>
-<% actions = capture {
-               if next_state
-                 concat button_to(organizer_tournament_path(tournament),
-                                  method: :patch, params: { tournament: { state: next_state } },
-                                  data: { turbo_confirm: state_confirm(tournament, next_state) },
-                                  class: "hero-act hero-act-main", form: { data: { hero_main: true } }) {
-                   safe_join([tag.span(transition_for(state: next_state)), icon("arrow-right")])
-                 }
-               elsif manager && tournament.finished? && tournament.rounds.any?
-                 concat button_to(reopen_organizer_tournament_path(tournament), method: :patch,
-                                  data: { turbo_confirm: t("organizer.shell.confirm_reopen") },
-                                  class: "hero-act hero-act-main", form: { data: { hero_main: true } }) {
-                   safe_join([icon("arrow-counter-clockwise"), tag.span(t("organizer.shell.reopen"))])
-                 }
-               end
-               concat link_to(play_event_path(tournament.slug), target: "_blank", rel: "noopener", class: "hero-act") {
-                 safe_join([icon("globe"), tag.span(t("organizer.shell.view_public"))])
-               }
-             } %>
-<%# Open clock: the TV screen (clock, results, tables) in its own window, to drag to a second monitor. %>
-<% open_clock = capture do %>
+<%# The banner's buttons (owner, 2026-12-13): one Actions button opening the options, the next step first (or
+    Reopen on a finished tournament), then View public page and Open clock (organizer/_hero_menu). %>
+<% main = capture {
+            if next_state
+              concat button_to(organizer_tournament_path(tournament),
+                               method: :patch, params: { tournament: { state: next_state } },
+                               data: { turbo_confirm: state_confirm(tournament, next_state) },
+                               class: "hero-act hero-act-main", form: { data: { hero_main: true } }) {
+                safe_join([tag.span(transition_for(state: next_state)), icon("arrow-right")])
+              }
+            elsif manager && tournament.finished? && tournament.rounds.any?
+              concat button_to(reopen_organizer_tournament_path(tournament), method: :patch,
+                               data: { turbo_confirm: t("organizer.shell.confirm_reopen") },
+                               class: "hero-act hero-act-main", form: { data: { hero_main: true } }) {
+                safe_join([icon("arrow-counter-clockwise"), tag.span(t("organizer.shell.reopen"))])
+              }
+            end
+          } %>
+<% items = capture do %>
+  <%= link_to play_event_path(tournament.slug), target: "_blank", rel: "noopener", class: "hero-menu-item", role: "menuitem" do %>
+    <%= icon("globe") %><span><b><%= t("organizer.shell.view_public") %></b><small><%= t("organizer.shell.view_public_hint") %></small></span>
+  <% end %>
+  <%# Open clock: the TV screen (clock, results, tables) in its own window, to drag to a second monitor. %>
   <% unless tournament.state.in?(Event::HIDDEN_STATES) %>
-    <%= link_to play_screen_path(tournament.slug), target: "grindin_clock", rel: "noopener", class: "hero-act",
+    <%= link_to play_screen_path(tournament.slug), target: "grindin_clock", rel: "noopener", class: "hero-menu-item", role: "menuitem",
                 data: { controller: "popup", action: "popup#open", open_clock: true } do %>
-      <%= icon("clock") %><span><%= t("organizer.shell.open_clock") %></span>
+      <%= icon("clock") %><span><b><%= t("organizer.shell.open_clock") %></b><small><%= t("organizer.shell.open_clock_hint") %></small></span>
     <% end %>
   <% end %>
 <% end %>
 <%# The banner and the tab bar at the top of the page, above a tab's own sub navigation (layouts/application), like the
     league desk (owner, 2026-12-08). On phones the tabs fold into the drawer button, in a glass bar under the top bar. %>
 <% content_for :page_top do %>
-  <%= render "organizer/tournaments/hero", tournament: tournament, structure: structure, actions: actions + open_clock %>
+  <%= render "organizer/tournaments/hero", tournament: tournament, structure: structure, actions: render("organizer/hero_menu", main: main, items: items) %>
   <div class="col-span-full lg-tabs">
     <%= render "shared/tabs", pages: true, drawer: true, drawer_title: tournament.name,
                tabs: tournament_tabs(tournament, role: role, active: tournament_active_tab, open_calls: open_calls) %>

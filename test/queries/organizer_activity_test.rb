@@ -75,6 +75,59 @@ class OrganizerActivityTest < ActiveSupport::TestCase
     assert_equal OrganizerActivity::SHOWN, activity.items.size
   end
 
+  test "a dismissed line goes away and comes back counting only what happened after" do
+    line = activity.items.find { |i| i.kind == :registered }
+    ActivityDismissal.dismiss!(@user, line.key)
+
+    assert_nil(activity.items.find { |i| i.kind == :registered })
+
+    travel 1.minute do
+      @tournament.event_participants.create!(player_name: "Late", player_email: "late@example.com",
+                                             accepted_terms: true)
+      back = activity.items.find { |i| i.kind == :registered }
+      assert_equal 1, back.count
+    end
+  end
+
+  test "a dismissed round line stays away and the others stay" do
+    round = @tournament.rounds.create!(type: SwissRound, number: 1)
+    round.update_columns(started_at: 30.minutes.ago) # rubocop:disable Rails/SkipsModelValidations
+    started = activity.items.find { |i| i.kind == :round_started }
+    ActivityDismissal.dismiss!(@user, started.key)
+
+    assert_nil(activity.items.find { |i| i.kind == :round_started })
+    assert(activity.items.find { |i| i.kind == :registered })
+  end
+
+  test "dismiss all clears the list until something new happens" do
+    ActivityDismissal.dismiss!(@user, ActivityDismissal::ALL)
+
+    assert_empty activity.items
+    assert_equal 8, activity.counters[:registrations], "the counters do not change"
+    travel 1.minute do
+      @tournament.event_participants.create!(player_name: "Late", player_email: "late@example.com",
+                                             accepted_terms: true)
+      assert_equal([[:registered, 1]], activity.items.map { |i| [i.kind, i.count] })
+    end
+  end
+
+  test "one person's dismissals do not touch another's list" do
+    other = users(:organizer_user)
+    EventStaff.create!(event: @tournament, user: other, role: "judge")
+    ActivityDismissal.dismiss!(other, ActivityDismissal::ALL)
+
+    assert(activity.items.find { |i| i.kind == :registered })
+  end
+
+  test "dismissals older than the window are cleared when a new one is written" do
+    travel_to 2.days.ago do
+      ActivityDismissal.dismiss!(@user, "registered:#{@tournament.id}:0")
+    end
+    ActivityDismissal.dismiss!(@user, ActivityDismissal::ALL)
+
+    assert_equal [ActivityDismissal::ALL], ActivityDismissal.where(user: @user).pluck(:key)
+  end
+
   private
 
   def activity = OrganizerActivity.new(@user)

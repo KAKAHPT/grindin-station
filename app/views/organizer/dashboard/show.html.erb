@@ -65,27 +65,7 @@
         </div>
       </div>
       <%= render "organizer/dashboard/alerts", alerts: @alerts if @alerts %>
-      <section class="od3-box od3-happened" data-dashboard-happened>
-        <h2 class="od3-h"><%= t("organizer.activity.happened") %></h2>
-        <% if @activity.items.any? %>
-          <ol class="od3-list">
-            <% @activity.items.each do |item| %>
-              <li>
-                <%= link_to activity_path(item.event), class: "od3-it", data: { act_group: item.group } do %>
-                  <span class="od3-ic" data-group="<%= item.group %>"><%= activity_icon(item) %></span>
-                  <span class="od3-tx">
-                    <span class="od3-what"><%= activity_text(item) %></span>
-                    <span class="od3-ev"><%= item.event.name %></span>
-                  </span>
-                  <span class="od3-time"><%= activity_ago(item.at) %></span>
-                <% end %>
-              </li>
-            <% end %>
-          </ol>
-        <% else %>
-          <p class="od3-none" data-act-none><%= t("organizer.activity.nothing") %></p>
-        <% end %>
-      </section>
+      <%= render "organizer/dashboard/happened", activity: @activity %>
     <% end %>
 
     <div class="od3-lower">

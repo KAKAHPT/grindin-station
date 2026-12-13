@@ -11937,6 +11937,47 @@ dialog[data-player-path-dialog] .path-step + .path-step { border-top: 1px solid 
   [data-tournament-hero] .co-stats > div:nth-child(3) { padding-left: 14px; border-left: 1px solid #ffffff2e; }
 }
 
+/* The banner's Actions button (owner, 2026-12-13): one dark glass button that opens the options under it, the next
+   step first under its label (the brighter glass .hero-act-main), then the others as rows with a symbol and a hint.
+   The menu sits over the tabs below (the banner's inner box rises while it is open). */
+.co-acts:has(.hero-menu) { display: block; max-width: none; }
+.co-hero-in:has(.hero-menu[open]) { z-index: 60; }
+.hero-menu { position: relative; display: inline-block; }
+.hero-menu > summary { list-style: none; }
+.hero-menu > summary::-webkit-details-marker { display: none; }
+.hero-menu-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 16px; border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 0.22); background: rgb(255 255 255 / 0.10); color: #fff;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.hero-menu-btn:hover, .hero-menu[open] > .hero-menu-btn { background: rgb(255 255 255 / 0.16); }
+.hero-menu-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.hero-menu-btn svg { font-size: 17px; }
+.hero-menu-caret { font-size: 13px !important; transform: rotate(90deg); transition: transform 0.15s; }
+.hero-menu[open] .hero-menu-caret { transform: rotate(-90deg); }
+.hero-menu-panel {
+  position: absolute; left: 0; top: calc(100% + 8px); z-index: 60; display: grid; gap: 2px;
+  width: min(340px, calc(100vw - 32px)); padding: 8px; border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / 0.14); background: rgb(28 31 35 / 0.94);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.5);
+}
+.hero-menu-panel > form { margin: 0; }
+.hero-menu-label { margin: 2px 6px 6px; color: #b9c0c8; font: 700 11px var(--font-display, inherit); letter-spacing: 0.14em; text-transform: uppercase; }
+.hero-menu-line { margin: 6px 2px; border: 0; border-top: 1px solid rgb(255 255 255 / 0.10); }
+.hero-menu-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border-radius: 10px;
+  background: transparent; color: #fff; text-align: start; cursor: pointer;
+}
+.hero-menu-item:hover, .hero-menu-item:focus-visible { background: rgb(255 255 255 / 0.08); outline: none; }
+.hero-menu-item > svg { flex: none; font-size: 18px; color: #e3e6ea; }
+.hero-menu-item > span { display: grid; min-width: 0; }
+.hero-menu-item b { font-size: 14px; font-weight: 600; }
+.hero-menu-item small { color: #b9c0c8; font-size: 12px; }
+
 /* Organizer mode's dashboard as a control panel (owner's option C, 2026-12-13): a slim bar, four counters, the
    activity first (computer: Needs you and What happened as two boxes side by side; phone: one list under a Filter
    button with a small menu, option D), then Up next and Create. Glass boxes like the organizer menu and About. */
@@ -11991,6 +12032,13 @@ dialog[data-player-path-dialog] .path-step + .path-step { border-top: 1px solid 
 .od3-what { font-size: 14px; font-weight: 600; }
 .od3-ev, .od3-time { color: #b9c0c8; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .od3-time { flex: none; }
+/* What happened's own X and Dismiss all (owner, 2026-12-13), the Needs you buttons' look. */
+.od3-happened-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.od3-happened-h .od3-h { margin: 0; }
+.od3-li { display: flex; align-items: center; gap: 4px; }
+.od3-li > .od3-it { flex: 1; min-width: 0; }
+.od3-dismiss { flex: none; }
+.od3-x { margin-right: 0; }
 .od3-none { margin: 0; padding: 14px 0 6px; color: #d6dbe0; font-size: 13.5px; }
 .od3-lower { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; align-items: start; }
 .od3-lower:not(:has(.od3-create)) { grid-template-columns: minmax(0, 1fr); }
@@ -12041,6 +12089,8 @@ dialog[data-player-path-dialog] .path-step + .path-step { border-top: 1px solid 
   .od3-act-head .od3-h { margin: 0; font-size: 18px; }
   .od3-act > .od3-box .od3-h { margin: 12px 0 4px; color: #b9c0c8; font: 700 11px var(--font-display, inherit); letter-spacing: 0.14em; text-transform: uppercase; }
   .od3-act > .od3-needs .oa-h .od3-h { margin: 0; }
+  .od3-act > .od3-happened .od3-happened-h { margin: 12px 0 4px; }
+  .od3-act > .od3-happened .od3-happened-h .od3-h { margin: 0; }
   .od3-act > .od3-happened { margin-top: 6px; }
   .od3-filter { position: relative; }
   .od3-filter-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: none; min-width: 180px; padding: 6px;
