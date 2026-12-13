@@ -61,6 +61,26 @@ class EventsPhoneSlideTest < ApplicationSystemTestCase
                  "half of one ticket and half of the next stay on screen"
   end
 
+  # Owner, 2026-12-13: the row stuttered on an iPhone. Nothing in it is a live blur (the share button's glass is a plain
+  # dark circle there) and the dots follow the row once per frame, never forcing a layout on every scroll event.
+  test "on a phone nothing in a row blurs what is behind it, and the dots still follow the row" do
+    use_phone_viewport(width: 375, height: 812)
+    visit events_path
+    group = find("[data-ticket-grid][data-controller='autoslide']", match: :first)
+    blurs = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll(".ev-slide [data-autoslide-target='track'] *")]
+        .filter((el) => (getComputedStyle(el).backdropFilter || "none") !== "none").length
+    JS
+    assert_equal 0, blurs
+
+    page.execute_script(<<~JS)
+      const t = document.querySelector("[data-ticket-grid][data-controller='autoslide'] [data-autoslide-target='track']");
+      t.scrollTo({ left: t.children[2].offsetLeft - t.children[0].offsetLeft });
+    JS
+    group.assert_selector "[data-autoslide-target='dot']:nth-child(3).on"
+    group.assert_selector "[data-autoslide-target='dot'].on", count: 1
+  end
+
   test "on a computer the groups stay a grid, with no See all button" do
     visit events_path
 

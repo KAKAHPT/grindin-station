@@ -39,6 +39,23 @@ class PairingsRoundMenuTest < ApplicationSystemTestCase
     assert_equal "rgb(58, 64, 71)", style("[data-round-menu] a[aria-current=page]", "backgroundColor")
   end
 
+  # Owner on an iPhone, 2026-12-13: with the list open the top bar went away and the page would not scroll. The list
+  # is not the Judge Center's sheet: the page behind it scrolls and the top bar stays.
+  test "with the list open the page still scrolls and the top bar stays" do
+    use_phone_viewport(width: 390, height: 844)
+    visit play_pairings_path(@tournament.slug, round: 2)
+
+    find("[data-round-menu] summary").click
+    assert_selector "[data-round-menu] nav a", count: 3, visible: :visible
+    assert_equal "visible", page.evaluate_script("getComputedStyle(document.documentElement).overflowY")
+    assert_equal "visible", page.evaluate_script("getComputedStyle(document.body).overflowY")
+    page.execute_script("window.scrollTo(0, 400)")
+    assert_operator page.evaluate_script("window.scrollY"), :>, 0, "the page scrolls with the list open"
+    top = page.evaluate_script("document.querySelector('.topbar').getBoundingClientRect().top")
+    assert_in_delta 0, top, 1, "the top bar stays at the top of the screen"
+    assert_selector "[data-round-menu] nav a", count: 3, visible: :visible
+  end
+
   test "a tap outside or Escape closes the list; a pick closes it and shows that round" do
     use_phone_viewport(width: 390, height: 844)
     visit play_pairings_path(@tournament.slug, round: 2)

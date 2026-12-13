@@ -1,0 +1,52 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# Owner, 2026-12-13 (later): inside an event and a league the page first says who runs it (the Organizer card), then
+# the part where one registers and gives a decklist (Registration, You, the league's registration box).
+class EventOrganizerFirstTest < ActionDispatch::IntegrationTest
+  setup do
+    @organizer = event_organizers(:standard_organizer)
+    @user = User.create!(name: "Ordem Jogadora", email_address: "ordem-#{SecureRandom.hex(4)}@example.com",
+                         password: "password123", confirmed_at: Time.current)
+  end
+
+  test "a registered player reads the organizer before the You card" do
+    tournament = TournamentBuilder.build(players: 4, organizer: @organizer, state: :registration_open)
+    Registrations::Enroll.call(event: tournament, player: @user.player)
+    sign_in
+
+    get play_event_path(tournament.slug)
+
+    html = response.body
+    assert_operator html.index("data-event-organizer-card"), :<, html.index("<section id=\"you\"")
+  end
+
+  test "the league page shows its organizer before the registration box" do
+    league = LeagueBuilder.build(players: 4, organizer: @organizer, state: :registration_open)
+
+    get league_path(league)
+
+    assert_select "[data-event-organizer-card] [data-event-organizer-name]", text: @organizer.name
+    html = response.body
+    assert_operator html.index("data-event-organizer-card"), :<, html.index("data-league-registration")
+  end
+
+  test "a registered league player reads the organizer before their registration box" do
+    league = LeagueBuilder.build(players: 4, organizer: @organizer, state: :registration_open)
+    Registrations::Enroll.call(event: league, player: @user.player)
+    sign_in
+
+    get league_path(league, tab: "about")
+
+    assert_select "[data-event-organizer-card]", count: 1
+    html = response.body
+    assert_operator html.index("data-event-organizer-card"), :<, html.index("data-league-registration")
+  end
+
+  private
+
+  def sign_in
+    post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
+  end
+end

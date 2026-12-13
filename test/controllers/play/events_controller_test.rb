@@ -14,13 +14,14 @@ module Play
       @waiting = Array.new(2) { |i| waitlist!(i + 1) }
     end
 
-    # Since the C1 ticket (owner, 2026-12-13) the registration comes first, so a phone reads Register under the name.
-    test "the registration sits above the organizer card, with the circuit or that there is none" do
+    # Owner, 2026-12-13 (later): the organizer first, then the registration (it was the other way round that morning).
+    test "the organizer card sits above the registration, with the circuit or that there is none" do
       get play_event_path(@tournament.slug)
 
       assert_select "[data-event-organizer-card] [data-event-organizer-name]", text: @tournament.event_organizer.name
       assert_select "[data-event-organizer-card] [data-event-circuit]", text: I18n.t("play.events.no_circuit")
-      assert_select "[data-registration] ~ [data-event-organizer-card]"
+      assert_select "[data-event-organizer-card] ~ [data-registration]"
+      assert_select "[data-registration] ~ [data-event-organizer-card]", count: 0
 
       circuit = Circuit.create!(name: "National", event_organizer: @tournament.event_organizer)
       @tournament.update!(circuit: circuit)

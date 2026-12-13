@@ -6209,6 +6209,17 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
     font: 700 14px var(--font-display);
   }
 
+  /* "128/256", the tickets' short count (owner, 2026-12-13: "128 of 256 registered" left the small circuit boxes). */
+  .feat-card-count {
+    gap: 0;
+    align-items: baseline;
+  }
+
+  .feat-card-count em {
+    font-style: normal;
+    color: #c3c9d0;
+  }
+
   .feat-card-view {
     display: inline-flex;
     align-items: center;
@@ -7376,6 +7387,16 @@ body:has(.fr-wrap) {
   .ev-slide-dots span.on {
     width: 18px;
     background-color: #fff;
+  }
+
+  /* Smooth sliding (owner, 2026-12-13: the row stuttered on an iPhone): a live blur of what is behind (the list
+     look's glass on every ticket and circuit card, the share button's glass) is worked out again on every frame of
+     a sideways swipe. In a row nothing blurs: the cards keep their 0.82 grey over the faint mosaic, so they look the
+     same (a ticket's ground is opaque there anyway). .ev-slide twice: the list look's glass rule weighs as much and
+     comes later. */
+  .ev-slide.ev-slide:not(.ev-slide-open) :is(.lp-evl, .ev-circ-grid) :is(.lp-evr, .circuit-card, .share-btn-cov) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
@@ -11746,7 +11767,8 @@ select[data-feed-organizer],
   [data-feed-scope].seg { position: static; }
 }
 
-/* Player path (option D, round close button) */
+/* Player path (option D, round close button). The figures, the games table, the result words and the white texts
+   are shared with My round's Road so far (`[data-my-games]`, the same path on the league page; owner, 2026-12-13). */
 dialog[data-player-path-dialog] { background: rgb(24 27 31 / 0.94) !important; border: 0 !important; border-radius: 14px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 30px 60px -20px #000 !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 dialog[data-player-path-dialog]::backdrop { background: rgb(10 12 14 / 0.6) !important; }
 dialog[data-player-path-dialog] > div:first-child { border-color: rgb(255 255 255 / 0.10) !important; }
@@ -11761,13 +11783,13 @@ dialog[data-player-path-dialog] [data-player-path]:has(.path-sw-in:nth-of-type(1
 dialog[data-player-path-dialog] [data-player-path]:has(.path-sw-in:nth-of-type(2):checked) .path-sw label[data-path-tab="deck"] { color: #fff !important; }
 dialog[data-player-path-dialog] .path-deck a.btn-secondary[href*="moxfield.com"] { background: #fff !important; color: #111 !important; border: 0 !important; box-shadow: none !important; }
 dialog[data-player-path-dialog] .path-deck a.btn-secondary[href*="moxfield.com"]:hover { background: #e9ecef !important; }
-dialog[data-player-path-dialog] [data-path-lost-to] .text-muted,
-dialog[data-player-path-dialog] .path-step p.text-muted { color: #fff !important; }
-dialog[data-player-path-dialog] .path-step p a { color: #fff !important; }
-dialog[data-player-path-dialog] [data-path-result="win"] { color: #7fd9a4 !important; }
-dialog[data-player-path-dialog] [data-path-result="loss"],
-dialog[data-player-path-dialog] [data-path-result="eliminated"] { color: #ff9b9b !important; }
-dialog[data-player-path-dialog] [data-path-result="draw"] { color: #f1cf7a !important; }
+:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-lost-to] .text-muted,
+:is(dialog[data-player-path-dialog], [data-my-games]) .path-step p.text-muted { color: #fff !important; }
+:is(dialog[data-player-path-dialog], [data-my-games]) .path-step p a { color: #fff !important; }
+:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="win"] { color: #7fd9a4 !important; }
+:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="loss"],
+:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="eliminated"] { color: #ff9b9b !important; }
+:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="draw"] { color: #f1cf7a !important; }
 dialog[data-player-path-dialog] .path-close { width: 34px; height: 34px; padding: 0 !important; justify-content: center; border-radius: 999px !important; background: #fff !important; color: #111 !important; }
 dialog[data-player-path-dialog] .path-close span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 dialog[data-player-path-dialog] .path-close svg { font-size: 14px !important; width: 14px; height: 14px; }
@@ -11775,15 +11797,16 @@ dialog[data-player-path-dialog] .path-head { flex-direction: column; text-align:
 dialog[data-player-path-dialog] .path-head img,
 dialog[data-player-path-dialog] .path-head > span { width: 64px !important; height: 64px !important; }
 dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
-dialog[data-player-path-dialog] .path-stats { background: none !important; border-block: 1px solid rgb(255 255 255 / 0.10) !important; }
-dialog[data-player-path-dialog] .path-stats > div + div { border-left: 1px solid rgb(255 255 255 / 0.10) !important; }
-dialog[data-player-path-dialog] .path-stats dt { color: #d5dae0 !important; }
-dialog[data-player-path-dialog] [data-path-games] ol { padding-left: 0 !important; gap: 0 !important; background: rgb(30 34 39 / 0.82); border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); overflow: clip; }
-dialog[data-player-path-dialog] [data-path-games] ol::before,
-dialog[data-player-path-dialog] [data-path-dot] { display: none !important; }
-dialog[data-player-path-dialog] .path-step { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; }
-dialog[data-player-path-dialog] .path-step { padding: 12px 16px !important; min-height: 54px; }
-dialog[data-player-path-dialog] .path-step + .path-step { border-top: 1px solid rgb(255 255 255 / 0.08) !important; }
+:is(dialog[data-player-path-dialog], [data-my-games]) .path-stats { background: none !important; border-block: 1px solid rgb(255 255 255 / 0.10) !important; }
+:is(dialog[data-player-path-dialog], [data-my-games]) .path-stats > div + div { border-left: 1px solid rgb(255 255 255 / 0.10) !important; }
+:is(dialog[data-player-path-dialog], [data-my-games]) .path-stats dt { color: #d5dae0 !important; }
+/* The games' box half a step lighter than the box around it (owner, 2026-12-13: more contrast, not too light). */
+:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-games] ol { padding-left: 0 !important; gap: 0 !important; background: rgb(40 45 51 / 0.84); border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); overflow: clip; }
+:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-games] ol::before,
+:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-dot] { display: none !important; }
+:is(dialog[data-player-path-dialog], [data-my-games]) .path-step { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; }
+:is(dialog[data-player-path-dialog], [data-my-games]) .path-step { padding: 12px 16px !important; min-height: 54px; }
+:is(dialog[data-player-path-dialog], [data-my-games]) .path-step + .path-step { border-top: 1px solid rgb(255 255 255 / 0.08) !important; }
 
 /* Tournament Metagame tab (option B: thin lines) */
 .mg-jump { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -12320,21 +12343,22 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
   .round-menu-btn { min-width: 0; max-width: 44vw; padding: 0 10px 0 12px; gap: 8px; }
 }
 
-/* Back to the top (owner, 2026-12-13, pairings and standings): a 52 px round-cornered glass square in the screen's
-   bottom-right corner with a white arrow, faded in once the page is scrolled down more than a screen. */
+/* Back to the top (owner, 2026-12-13, pairings and standings): a 50 px round-cornered square of dark see-through
+   glass with a fine light edge (owner's option A of three, same day) in the screen's bottom-right corner, a white
+   arrow, faded in once the list's top is half a screen above the screen. */
 .to-top {
   position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 45;
-  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px;
-  border: 1px solid rgb(255 255 255 / 0.16); background: rgb(95 102 112 / 0.78); color: #fff; cursor: pointer;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 10px 26px -10px rgb(0 0 0 / 0.6);
+  display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / 0.14); background: rgb(18 21 25 / 0.55); color: #fff; cursor: pointer;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 24px -10px #000;
   opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s;
 }
 .to-top[data-shown] { opacity: 1; pointer-events: auto; transform: none; }
-.to-top:hover { background: rgb(110 118 128 / 0.88); }
+.to-top:hover { background: rgb(18 21 25 / 0.72); }
 .to-top:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.to-top svg { width: 24px; height: 24px; }
+.to-top svg { width: 22px; height: 22px; }
 @media (min-width: 640px) { .to-top { right: 24px; bottom: 24px; } }
 @media (prefers-reduced-motion: reduce) { .to-top { transition: none; transform: none; } }
 
@@ -12393,3 +12417,67 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .lp-evr-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 /* On the event look the ticket is #1c2025: the cover fades into that. */
 :where(body[data-look="event"]) .lp-evr-c { --color-surface: #1c2025; }
+
+/* A tapped ticket (owner, 2026-12-13, "very subtle, only to be felt"): on a phone a finished tap grows the ticket a
+   hair (1.2 %) and rings it in faint light until the event page shows, so the tap is felt while the page loads
+   (data-tapped, set in application.js; a press that turns into a slide leaves it still). The ring breathes gently while it waits, unless the reader asked for reduced motion.
+   The sliding rows get 4 px of room above and below the tickets (padding taken back by a negative margin), so the
+   growth is not cut there; a ticket filling the row's width may lose a pixel at its sides, the ring sits inside. */
+@media (max-width: 767.98px) {
+  .lp-evr,
+  .circuit-card {
+    transition: transform 0.16s ease-out, outline-color 0.16s ease-out;
+  }
+
+  .lp-evr[data-tapped],
+  .circuit-card[data-tapped] {
+    z-index: 2;
+    transform: scale(1.012);
+    outline: 1px solid rgb(255 255 255 / 0.3);
+    outline-offset: -1px;
+    animation: ticket-tap-wait 0.9s ease-in-out 0.2s infinite alternate;
+  }
+
+  .ev-slide:not(.ev-slide-open) .lp-evl,
+  .ev-slide:not(.ev-slide-open) .ev-circ-grid {
+    padding-block: 4px;
+    margin-block: -4px;
+  }
+}
+
+@keyframes ticket-tap-wait {
+  to { outline-color: rgb(255 255 255 / 0.12); }
+}
+
+@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+  .lp-evr[data-tapped],
+  .circuit-card[data-tapped] {
+    transform: none;
+    animation: none;
+  }
+}
+
+/* A shorter event banner inside a tournament's and a league's pages, phones only (owner, 2026-12-13: half the height,
+   enough for the name, the players and the line, share and bookmark at the side; computers stay as they are): the
+   picture no longer stands above the text, it lies behind it, darkened towards the text so it reads, and the
+   corner's Grindin mark goes. */
+@media (max-width: 767px) {
+  :where(body[data-look="event"]) .evhead .evhead-title { margin: 2px 0 4px; }
+  :where(body[data-look="event"]) .evhead { min-height: 0; padding: 12px 0 !important; }
+  :where(body[data-look="event"]) .evhead .evhead-bg { inset: 0 !important; width: auto; height: auto; -webkit-mask-image: none; mask-image: none; }
+  :where(body[data-look="event"]) .evhead .evhead-shade { display: block; background: linear-gradient(90deg, rgb(24 27 31 / 0.9), rgb(24 27 31 / 0.72) 65%, rgb(24 27 31 / 0.55)); }
+  :where(body[data-look="event"]) .evhead .evhead-in { padding: 0 16px !important; }
+  :where(body[data-look="event"]) .evhead > .share-btn,
+  :where(body[data-look="event"]) .evhead > .save-at-head { bottom: 12px; }
+  /* No Grindin mark on the banner's corner on a phone (owner, same day: it only took room). */
+  :where(body[data-look="event"]) .evhead > .evhead-corner { display: none; }
+}
+
+/* Metagame tabs on a phone (owner, 2026-12-13): the row gives way to the pairings' round button (.round-menu), its
+   list marking the open tab as the round list marks the round on show. */
+.round-menu-item[aria-current=true] { background: #3a4047; font-weight: 600; }
+.round-menu-item[aria-current=true]::after { content: "✓"; color: #86e8a8; font-weight: 700; }
+.mg-menu { justify-self: start; }
+@media (max-width: 639.98px) {
+  .mg-jump { display: none !important; }
+}

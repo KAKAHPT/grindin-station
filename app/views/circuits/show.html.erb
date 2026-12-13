@@ -33,7 +33,7 @@
             <div class="min-w-0">
               <h3 class="truncate text-[13px] font-semibold text-ink"><%= link_to event.name, ticket_href(event), class: "hover:underline" %></h3>
               <p class="truncate text-xs text-muted"><%= safe_join([event_date(event, "%d %b %Y"), ticket_city(event), tier&.dig(:name)].compact_blank, " · ") %></p>
-              <span class="lp-evr-state cxn-count"><%= ticket_enrolled(event, @enrolled.fetch(event.id, 0)) %></span>
+              <span class="lp-evr-state cxn-count"><%= ticket_count(event, @enrolled.fetch(event.id, 0)) %></span>
             </div>
           </article>
         <% end %>
@@ -58,7 +58,7 @@
               <span class="feat-card-name"><%= event.name %></span>
               <span class="feat-card-meta"><%= ticket_city(event) %></span>
               <span class="feat-card-foot">
-                <span class="feat-card-count"><%= ticket_enrolled(event, @enrolled.fetch(event.id, 0)) %></span>
+                <span class="feat-card-count"><%= ticket_count(event, @enrolled.fetch(event.id, 0)) %></span>
                 <span class="feat-card-view"><%= t("landing.upcoming.view") %></span>
               </span>
             </span>

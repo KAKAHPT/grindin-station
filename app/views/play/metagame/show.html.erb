@@ -11,11 +11,26 @@
     bottom when the sections were short. metagame_tabs_controller.js shows one panel at a time without moving the page;
     without JavaScript they stay links to the sections, all shown. %>
 <div class="mg" data-controller="deck-cards metagame-tabs">
+  <% meta_tabs = [["top", t("play.metagame.top_cut")], ["commanders", t("play.metagame.commanders")], ["cards", t("play.metagame.cards")]] %>
   <nav class="mg-jump" aria-label="<%= t('play.nav.metagame') %>" data-meta-tabs>
-    <a href="#mg-top" class="on" aria-current="true" data-metagame-tabs-target="tab" data-panel="top" data-action="metagame-tabs#select"><%= t("play.metagame.top_cut") %></a>
-    <a href="#mg-commanders" data-metagame-tabs-target="tab" data-panel="commanders" data-action="metagame-tabs#select"><%= t("play.metagame.commanders") %></a>
-    <a href="#mg-cards" data-metagame-tabs-target="tab" data-panel="cards" data-action="metagame-tabs#select"><%= t("play.metagame.cards") %></a>
+    <% meta_tabs.each_with_index do |(name, label), index| %>
+      <%= tag.a label, href: "#mg-#{name}", class: ("on" if index.zero?), "aria-current": ("true" if index.zero?),
+                       data: { metagame_tabs_target: "tab", panel: name, action: "metagame-tabs#select" } %>
+    <% end %>
   </nav>
+  <%# On a phone the tabs are one button that names the open one and opens the list under it, the pairings' round
+      button (owner, 2026-12-13); computers keep the row. %>
+  <details data-meta-menu class="round-menu mg-menu sm:hidden" data-controller="seat-menu" data-action="toggle->seat-menu#toggled">
+    <summary class="round-menu-btn" aria-label="<%= t('play.nav.metagame') %>">
+      <span class="truncate" data-metagame-tabs-target="label"><%= meta_tabs.first.last %></span><%= icon("caret-right", class: "round-menu-caret") %>
+    </summary>
+    <nav class="round-menu-panel" aria-label="<%= t('play.nav.metagame') %>" data-action="click->seat-menu#picked">
+      <% meta_tabs.each_with_index do |(name, label), index| %>
+        <%= tag.a label, href: "#mg-#{name}", class: "round-menu-item", "aria-current": ("true" if index.zero?),
+                         data: { metagame_tabs_target: "tab", panel: name, action: "metagame-tabs#select" } %>
+      <% end %>
+    </nav>
+  </details>
 
   <div class="mg-panels" data-metagame-tabs-target="panels">
   <div class="mg-panel" data-metagame-tabs-target="panel" data-panel="top" data-meta-panel="top">

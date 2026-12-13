@@ -55,7 +55,7 @@ module AutoBannerHelper
   def banner_arts(event)
     first = Zlib.crc32(event.try(:slug) || event.id.to_s)
     Array.new(ARTS) do |index|
-      image_tag("landing/c#{((first + index) % 48) + 1}.jpg", alt: "", width: 240, height: 175, loading: "lazy")
+      image_tag("landing/c#{((first + index) % 48) + 1}.jpg", alt: "", width: 240, height: 175, decoding: "async")
     end
   end
 end
