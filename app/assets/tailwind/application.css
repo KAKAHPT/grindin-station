@@ -11507,6 +11507,12 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
   :where(body[data-look="event"]) .evhead-bg { width: 100%; height: 130px; bottom: auto !important; -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent); mask-image: linear-gradient(180deg, #000 45%, transparent); }
   :where(body[data-look="event"]) .evhead .evhead-in { padding: 110px 16px 0 !important; }
   :where(body[data-look="event"]) .evb-in { margin-left: 0; }
+  /* Owner on staging (iPhone), 2026-12-12: share and bookmark rose over the name's last line. The header's last line
+     (the details) is as tall as the buttons and they sit on it, level with the header's bottom padding. */
+  :where(body[data-look="event"]) .evhead > .share-btn,
+  :where(body[data-look="event"]) .evhead > .save-at-head { bottom: 16px; }
+  :where(body[data-look="event"]) .evhead:has(> .share-btn) .evhead-in > .min-w-0 > :last-child { min-height: 36px; display: flex; flex-wrap: wrap; align-items: center; padding-right: 50px; }
+  :where(body[data-look="event"]) .evhead:has(> .save-at-head) .evhead-in > .min-w-0 > :last-child { padding-right: 94px; }
 }
 
 /* About labels and section titles white and bold */

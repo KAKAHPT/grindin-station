@@ -144,23 +144,14 @@ document.addEventListener("click", (event) => {
 });
 
 // A standings page change (tournament and league standings, owner 2026-12-06) refreshes in place too, and so does
-// a click on a column header that orders the tournament standings (owner, 2026-12-07). On a computer
-// the page stays where it was; on a phone (under 640 px) it then moves to the start of the standings, under the top
-// bar, since the reader was at the bottom of the list they have just left.
-const STANDINGS_START = "[data-standings-search], [data-standings-card], [data-league-standings]";
+// a click on a column header that orders the tournament standings (owner, 2026-12-07). The page stays where it was,
+// on phones too (owner, 2026-12-12: going page by page he had to scroll back down to the pager every time; it used
+// to move to the start of the standings under 640 px).
 document.addEventListener("click", (event) => {
   const link = event.target.closest?.("[data-standings-pages] a[href], a[data-standings-sort]");
   if (!link || event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  if (window.matchMedia("(max-width: 639px)").matches) {
-    document.addEventListener("turbo:render", () => {
-      const start = document.querySelector(STANDINGS_START);
-      if (!start) return;
-      const bar = document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0;
-      window.scrollTo(0, window.scrollY + start.getBoundingClientRect().top - bar - 10);
-    }, { once: true });
-  }
   Turbo.visit(link.href, { action: "replace", refresh: { method: "morph", scroll: "preserve" } });
 });
 
