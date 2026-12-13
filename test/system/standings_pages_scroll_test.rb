@@ -20,6 +20,26 @@ class StandingsPagesScrollTest < ApplicationSystemTestCase
     assert_in_delta before, page.evaluate_script("window.scrollY"), 10
   end
 
+  # Safari on an iPhone (owner, 2026-12-13, it came back): while the rows are swapped the page is short for a moment
+  # and Safari moves it, so it ended at the bottom of the page. Chrome does not, so the test moves the page to the end
+  # in the middle of the swap, as Safari does, and the page must still end where it was.
+  test "on a phone the page comes back where it was even if the browser moves it during the swap" do
+    use_phone_viewport(width: 390, height: 600)
+    visit play_standings_path(@tournament.slug)
+    page.execute_script(<<~JS)
+      document.addEventListener("turbo:before-morph-element", () => {
+        if (window.__moved) return;
+        window.__moved = true;
+        window.scrollTo(0, document.documentElement.scrollHeight);
+      });
+    JS
+    before = turn_page
+    sleep 0.5
+
+    assert page.evaluate_script("window.__moved"), "the page was moved during the swap"
+    assert_in_delta before, page.evaluate_script("window.scrollY"), 10
+  end
+
   test "on a computer the page stays where it was" do
     visit play_standings_path(@tournament.slug)
     before = turn_page
