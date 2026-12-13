@@ -25,12 +25,14 @@ class EventTicketLookTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the foot holds the city, the date, the players of the limit and the save button" do
+  # One block under the cover (owner, 2026-12-13): organizer, city, date, then the players and save on the date's line.
+  test "the foot holds the organizer, the city, the date, the players of the limit and the save button" do
     get events_path
 
     within_ticket do
-      assert_select "[data-ticket-foot] .lp-evr-where [data-ticket-city][title=Lisboa]", text: "Lisboa"
-      assert_select "[data-ticket-foot] .lp-evr-where [data-ticket-city] + [data-ticket-date]"
+      assert_select "[data-ticket-foot] > .lp-evr-orgrow .lp-evr-org"
+      assert_select "[data-ticket-foot] > [data-ticket-city][title=Lisboa]", text: "Lisboa"
+      assert_select ".lp-evr-orgrow + [data-ticket-city] + [data-ticket-date] + [data-ticket-count]"
       assert_select "[data-ticket-foot] [data-ticket-date]", text: I18n.l(@event.start_time, format: "%a %-d %b")
       assert_select "[data-ticket-foot] [data-ticket-count]", text: "#{@event.event_participants.enrolled.count}/32"
       assert_select "[data-ticket-foot] [data-save-event='#{@event.id}']"

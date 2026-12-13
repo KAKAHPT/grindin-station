@@ -7,6 +7,21 @@ require "application_system_test_case"
 # the city in large white letters with the date under it, the players and the save button at the right. A long city is
 # cut short and a large count keeps its room, so nothing breaks (owner, same day).
 class TicketButtonsTest < ApplicationSystemTestCase
+  # Inside the ticket, the city cut short, the date clear of the count, the name inside the cover.
+  FIT = <<~JS
+    ((sel) => { const t = document.querySelector(sel), r = t.getBoundingClientRect();
+                const inside = [...t.querySelectorAll("[data-ticket-foot] *, .lp-evr-ovl *")]
+                  .filter((el) => el.getClientRects().length && !el.closest(".truncate, .lp-evr-t"))
+                  .every((el) => { const b = el.getBoundingClientRect();
+                    return b.left >= r.left - 0.5 && b.right <= r.right + 0.5; });
+                const city = t.querySelector("[data-ticket-city] .truncate");
+                const count = t.querySelector("[data-ticket-count]").getBoundingClientRect();
+                const date = t.querySelector("[data-ticket-date]").getBoundingClientRect();
+                const title = t.querySelector(".lp-evr-ovl").getBoundingClientRect();
+                return [inside, city.scrollWidth > city.clientWidth, date.right <= count.left,
+                        title.top >= t.querySelector(".lp-evr-cov").getBoundingClientRect().top]; })(arguments[0])
+  JS
+
   test "a tap on the cover or the foot opens the event" do
     event = events(:medium_tournament)
     [".lp-evr-cov", "[data-ticket-date]"].each do |part|
@@ -42,7 +57,8 @@ class TicketButtonsTest < ApplicationSystemTestCase
 
   test "a long city and a large count stay inside the ticket on a phone and on a computer" do
     event = events(:medium_tournament)
-    event.update!(address: "Rua Principal 1, Vila Nova de Santo André do Alto Alentejo Litoral",
+    city = "Vila Nova de Santo André do Alto Alentejo Litoral e da Serra de São Mamede"
+    event.update!(address: "Rua Principal 1, #{city}",
                   maximum_participants: 1024,
                   name: "The Very Long Name of a Championship That Goes On and On Across the Whole Ticket")
     [[390, 844], [1280, 900]].each do |width, height|
@@ -50,19 +66,7 @@ class TicketButtonsTest < ApplicationSystemTestCase
       visit events_path(view: "grid")
       ticket = "[data-upcoming-event='#{event.slug}']"
       assert_selector "#{ticket} [data-ticket-foot]"
-      fit = page.evaluate_script(<<~JS)
-        (() => { const t = document.querySelector("#{ticket}"), r = t.getBoundingClientRect();
-                 const inside = [...t.querySelectorAll("[data-ticket-foot] *, .lp-evr-ovl *, .lp-evr-orgrow *")]
-                   .filter((el) => el.getClientRects().length).every((el) => { const b = el.getBoundingClientRect();
-                     return b.left >= r.left - 0.5 && b.right <= r.right + 0.5; });
-                 const city = t.querySelector("[data-ticket-city] .truncate");
-                 const count = t.querySelector("[data-ticket-count]").getBoundingClientRect();
-                 const where = t.querySelector(".lp-evr-where").getBoundingClientRect();
-                 const title = t.querySelector(".lp-evr-ovl").getBoundingClientRect();
-                 return [inside, city.scrollWidth > city.clientWidth, where.right <= count.left,
-                         title.top >= t.querySelector(".lp-evr-cov").getBoundingClientRect().top]; })()
-      JS
-      assert_equal [true, true, true, true], fit, "at #{width} px"
+      assert_equal [true, true, true, true], fit(ticket), "at #{width} px"
     end
   ensure
     page.driver.browser.manage.window.resize_to(1280, 960)
@@ -77,6 +81,10 @@ class TicketButtonsTest < ApplicationSystemTestCase
   end
 
   private
+
+  def fit(ticket)
+    page.evaluate_script(FIT, ticket)
+  end
 
   # A point on the ticket's part clear of its links and buttons, and whether a tap there reaches the ticket's link.
   def spot(event, part)

@@ -26,18 +26,16 @@
       <p class="lp-evr-m"><%= ticket_line(event, structure: !participant, city: false) %></p>
     </div>
   </div>
-  <div class="lp-evr-bd">
+  <% if participant %><%= render "shared/event_ticket_panel", event: event, participant: participant %><% end %>
+  <%# One block (owner, 2026-12-13): organizer, city and date one under the other on one line of symbols; the state at
+      the organizer's right, the players and the bare save mark on the date's line. %>
+  <div class="lp-evr-foot" data-ticket-foot>
     <div class="lp-evr-orgrow">
       <%= ticket_organizer(event) %>
       <%= ticket_viewer_mark(event) || ticket_state_line(event, sold_out, open: true) %>
     </div>
-  </div>
-  <% if participant %><%= render "shared/event_ticket_panel", event: event, participant: participant %><% end %>
-  <div class="lp-evr-foot" data-ticket-foot>
-    <div class="lp-evr-where">
-      <% if (city = ticket_city(event)) %><span class="lp-evr-fi lp-evr-fcity" data-ticket-city title="<%= city %>"><%= icon("map-pin") %><span class="truncate"><%= city %></span></span><% end %>
-      <span class="lp-evr-fi lp-evr-fdate" data-ticket-date><%= icon("calendar-blank") %><span class="truncate"><%= event_date(event, "%a %-d %b") %></span></span>
-    </div>
+    <% if (city = ticket_city(event)) %><span class="lp-evr-fi lp-evr-fcity" data-ticket-city title="<%= city %>"><%= icon("map-pin") %><span class="truncate"><%= city %></span></span><% end %>
+    <span class="lp-evr-fi lp-evr-fdate" data-ticket-date><%= icon("calendar-blank") %><span class="truncate"><%= event_date(event, "%a %-d %b") %></span></span>
     <span class="lp-evr-fi lp-evr-cnt" data-ticket-count><%= icon("users-three") %><span><%= ticket_count(event, enrolled) %></span></span>
     <%= save_button(event) %>
   </div>

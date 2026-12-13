@@ -12306,31 +12306,38 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .lp-evr-c .lp-evr-ovl .lp-evr-m { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .lp-evr-c .lp-evr-ovl .lp-evr-t { font: 800 21px/1.15 var(--font-display); letter-spacing: -0.01em; color: #fff; }
 .lp-evr-c .lp-evr-ovl .lp-evr-m { margin-top: 3px; font-size: 12.5px; color: rgb(227 230 234); }
-.lp-evr-c .lp-evr-bd { position: relative; z-index: 2; padding: 10px 14px 4px; background: none; pointer-events: none; }
-.lp-evr-c .lp-evr-orgrow { min-width: 0; }
-.lp-evr-c .lp-evr-orgrow .lp-evr-org { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.lp-evr-c .lp-evr-orgrow > :last-child:not(.lp-evr-org) { flex: none; }
-.lp-evr-state[data-tone="open"] { font-weight: 700; color: #6ee7a0; }
+/* The block under the cover (owner, 2026-12-13): the organizer, the city and the date one under the other, their
+   symbols in one column of the same width so the three read as one; the state at the organizer's right; the players
+   and the bare bookmark (no ring) on the date's line, the bookmark in the bottom-right corner. Without a city the date
+   moves up under the organizer, so nothing leaves a hole. */
 .lp-evr-foot {
   position: relative; z-index: 2;
-  display: flex; align-items: center; gap: 14px; margin-top: auto; padding: 8px 14px 16px 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; row-gap: 7px;
+  margin-top: auto; padding: 12px 8px 12px 16px; line-height: 22px;
   pointer-events: none;
 }
-.lp-evr-where { display: flex; flex-direction: column; justify-content: center; gap: 4px; flex: 1 1 auto; min-width: 0; min-height: 45px; }
-.lp-evr-fi { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; color: #fff; }
-.lp-evr-fi > svg { flex: none; color: #9aa2ab; }
-.lp-evr-fcity { font: 700 16px var(--font-body); }
-.lp-evr-fcity > svg { font-size: 18px; }
-.lp-evr-fdate { font: 600 13.5px var(--font-body); color: #d5dbe1; }
-.lp-evr-fdate > svg { font-size: 16px; }
-.lp-evr-cnt { flex: none; font: 600 14px var(--font-body); }
-.lp-evr-cnt > svg { font-size: 19px; }
-.lp-evr-cnt b { font: 800 19px var(--font-display); color: #fff; }
-.lp-evr-cnt em { font-style: normal; font-size: 14px; font-weight: 600; color: #a8b0b9; }
-.lp-evr-foot .save-btn {
-  border-radius: 50%; color: #fff; background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+.lp-evr-c .lp-evr-orgrow { display: contents; }
+.lp-evr-c .lp-evr-orgrow .lp-evr-org {
+  grid-column: 1; display: flex; align-items: center; gap: 9px; min-width: 0; margin: 0;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 14px var(--font-body); color: #fff;
 }
-.lp-evr-c :is(.lp-evr-cov, .lp-evr-bd, .lp-evr-foot) :is(a, button, form, input, label, select, summary) { pointer-events: auto; }
+.lp-evr-c .lp-evr-orgrow .lp-evr-org > :is(img, i) { width: 20px; height: 20px; flex: none; }
+/* Only the ticket cuts the name; the list row's organizer (same helper) still wraps under its picture. */
+.lp-evr-c .lp-evr-org > .lp-evr-on { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lp-evr-c .lp-evr-orgrow > :last-child:not(.lp-evr-org) { grid-column: 2 / -1; justify-self: end; padding-right: 8px; white-space: nowrap; }
+.lp-evr-state[data-tone="open"] { font-weight: 700; color: #6ee7a0; }
+.lp-evr-fi { display: flex; align-items: center; gap: 9px; min-width: 0; white-space: nowrap; color: #fff; }
+.lp-evr-fi > svg { flex: none; width: 20px; height: 20px; color: #9aa2ab; }
+.lp-evr-fcity { grid-column: 1 / -1; padding-right: 8px; font: 700 16px var(--font-body); }
+.lp-evr-fdate { grid-column: 1; font: 600 13.5px var(--font-body); color: #d5dbe1; }
+.lp-evr-cnt { grid-column: 2; justify-self: end; font: 600 14px var(--font-body); }
+.lp-evr-cnt b { font: 800 19px/20px var(--font-display); color: #fff; }
+.lp-evr-cnt em { font-style: normal; font-size: 14px; font-weight: 600; color: #a8b0b9; }
+/* .save-wrap is display: contents, so the button itself is the grid's item. */
+.lp-evr-foot .save-wrap, .lp-evr-foot .save-btn { grid-column: 3; justify-self: end; }
+.lp-evr-foot .save-btn { width: 34px; height: 34px; margin: -6px 0; color: rgb(255 255 255 / 0.85); }
+.lp-evr-foot .save-btn svg { width: 20px; height: 20px; }
+.lp-evr-c :is(.lp-evr-cov, .lp-evr-foot) :is(a, button, form, input, label, select, summary) { pointer-events: auto; }
 .lp-evr-c [data-my-panel], .lp-evr-c .lp-evr-mine { position: relative; z-index: 2; }
 .lp-evr-c .lp-evr-mine { justify-content: flex-end; margin: 0; padding: 0 16px 14px; }
 .lp-evr-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }

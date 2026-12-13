@@ -54,7 +54,9 @@ module EventTicketHelper
     user = event.event_organizer&.user
     return unless user&.name
 
-    tag.p(class: "lp-evr-org") { safe_join([ticket_organizer_mark(user), ticket_organizer_name(user)]) }
+    tag.p(class: "lp-evr-org") do
+      safe_join([ticket_organizer_mark(user), tag.span(ticket_organizer_name(user), class: "lp-evr-on")])
+    end
   end
 
   def ticket_organizer_mark(user)
