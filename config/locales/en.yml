@@ -1638,6 +1638,12 @@ en:
       confirm_no_show: "Mark %{name} as a no-show?"
       confirm_undo_drop: "Re-register %{name}?"
   play:
+    check_in_prompt:
+      title: "Check-in is open"
+      body: "Check in before the start, %{time}."
+      body_deck: "Add your decklist first, then check in."
+      add_deck: "Add decklist"
+      close: "Hide"
     viewer:
       rank: "#%{rank}"
       rank_title: "Your place in the standings"

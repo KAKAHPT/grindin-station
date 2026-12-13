@@ -1638,6 +1638,12 @@ pt:
       confirm_no_show: "Marcar %{name} como não comparecido?"
       confirm_undo_drop: "Voltar a inscrever %{name}?"
   play:
+    check_in_prompt:
+      title: "O check-in está aberto"
+      body: "Faz check-in antes do início, %{time}."
+      body_deck: "Junta primeiro a tua decklist e depois faz check-in."
+      add_deck: "Juntar decklist"
+      close: "Esconder"
     viewer:
       rank: "#%{rank}"
       rank_title: "O teu lugar na classificação"

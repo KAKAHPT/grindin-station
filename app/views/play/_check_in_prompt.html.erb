@@ -1,0 +1,33 @@
+<%# Once check-in opens, a player who has not checked in is asked at the top of every page of the tournament, with
+    Check in right there (owner, 2026-12-13); a required decklist still missing leads to the You card instead.
+    Hide puts it away for the rest of the visit (check_in_prompt_controller, sessionStorage); the You card keeps
+    Check in. Locals: event, participant, width (the page column's max width class). %>
+<% if participant&.enrolled? && !participant.checked_in? && event.check_in_open? %>
+  <div class="<%= width %> mx-auto w-full px-4 pt-4" data-controller="check-in-prompt"
+       data-check-in-prompt-key-value="grindin-check-in-prompt-<%= event.id %>">
+    <section data-check-in-prompt role="status" class="cip">
+      <div class="cip-text">
+        <p class="cip-title"><%= t("play.check_in_prompt.title") %></p>
+        <p class="cip-body">
+          <% if participant.check_in_needs_deck? %>
+            <%= t("play.check_in_prompt.body_deck") %>
+          <% else %>
+            <%= t("play.check_in_prompt.body", time: l(event.start_time, format: :short)) %>
+          <% end %>
+        </p>
+      </div>
+      <% if participant.check_in_needs_deck? %>
+        <%= link_to t("play.check_in_prompt.add_deck"), play_event_path(event.slug, locale: params[:locale], anchor: "you"),
+                    class: button_classes(:primary, "cip-act", size: :sm), data: { check_in_prompt_deck: true } %>
+      <% else %>
+        <%= button_to t("play.events.check_in"), check_in_tournament_event_participants_path(event, locale: params[:locale]),
+                      method: :patch, form: { class: "cip-act", data: { check_in_prompt_form: true } },
+                      class: button_classes(:primary, size: :sm) %>
+      <% end %>
+      <button type="button" class="cip-close" data-check-in-prompt-close data-action="check-in-prompt#close"
+              aria-label="<%= t("play.check_in_prompt.close") %>" title="<%= t("play.check_in_prompt.close") %>">
+        <%= icon("x", class: "w-3.5 h-3.5") %>
+      </button>
+    </section>
+  </div>
+<% end %>
