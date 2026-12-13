@@ -1,11 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
 
 // Public top-cut bracket: draws the wires between the stages' table cards (an SVG overlay sized to the layout)
-// and, under 640 px, shows one stage at a time through the tabs. Redrawn on resize, after a live morph refresh
+// and, under 640 px, shows one stage at a time: the round the page is on (the round buttons change it). Redrawn on resize, after a live morph refresh
 // and when the pairings search hides cards. A morph (a live refresh, or a change of round in place) drops the stages'
 // data-open marks, so the open stage is put back after it; a change of round opens that round's stage.
 export default class extends Controller {
-  static targets = ["wires", "stage", "tab"];
+  static targets = ["wires", "stage"];
   static values = { open: Number };
 
   connect() {
@@ -25,10 +25,6 @@ export default class extends Controller {
     document.removeEventListener("input", this.redraw);
   }
 
-  open({ params: { number } }) {
-    this.show(number);
-  }
-
   openValueChanged(number) {
     this.show(number);
   }
@@ -36,11 +32,6 @@ export default class extends Controller {
   show(number) {
     this.current = number;
     this.stageTargets.forEach((stage) => { stage.dataset.open = Number(stage.dataset.bracketStage) === number; });
-    this.tabTargets.forEach((tab) => {
-      const on = Number(tab.dataset.bracketNumberParam) === number;
-      tab.classList.toggle("seg-on", on);
-      if (on) tab.setAttribute("aria-current", "true"); else tab.removeAttribute("aria-current");
-    });
   }
 
   redraw() {

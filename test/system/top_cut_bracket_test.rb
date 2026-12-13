@@ -37,7 +37,8 @@ class TopCutBracketTest < ApplicationSystemTestCase
                     page.evaluate_script("window.innerWidth")
   end
 
-  test "on a phone one stage shows at a time and the tabs switch it" do
+  # The bracket has no tabs of its own: the round buttons above name every stage (owner, 2026-12-13).
+  test "on a phone one stage shows at a time, the round the page is on" do
     use_phone_viewport(width: 375, height: 812)
 
     visit play_pairings_path(@tournament.slug)
@@ -47,11 +48,7 @@ class TopCutBracketTest < ApplicationSystemTestCase
     assert_no_selector "[data-bracket-target=wires]", visible: :visible
     assert overflowing_names.empty?, "names leave their card: #{overflowing_names.inspect}"
 
-    within("[data-bracket-target=tabs]") { click_button "Finals" }
-
-    assert_selector "[data-bracket-stage='4'] [data-placeholder-table]", count: 1, visible: :visible
-    assert_no_selector "[data-bracket-stage='2']", visible: :visible
-    assert_selector "[data-bracket-target=tab][aria-current=true]", text: "Finals"
+    assert_no_selector "[data-bracket-target=tabs]"
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 375
   end
 

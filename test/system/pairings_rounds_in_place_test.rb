@@ -26,9 +26,8 @@ class PairingsRoundsInPlaceTest < ApplicationSystemTestCase
     assert_in_delta at, selector_top, 3, "Round 2 → Round 1"
     assert page.evaluate_script("window.__body === document.body"), "the page is refreshed in place"
 
-    # On a phone the cut's name is the bracket's tab (the round buttons keep the swiss rounds there).
     at = selector_top_before_click("Top 13")
-    assert_selector "[data-bracket-target=tabs] button[aria-current=true]", text: "Top 13"
+    assert_selector "[data-round-selector] a[aria-current=page]", text: "Top 13"
     sleep 0.5
     assert_in_delta at, selector_top, 3, "Round 1 → Top 13"
     assert_current_path(/round=3/)
