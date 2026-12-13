@@ -69,8 +69,8 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
     visit play_event_path(event.slug)
 
     assert_equal WHITE, colour_of("[data-you] label.text-muted")
-    # Drop is bordeaux, not the hard red.
-    assert_equal "rgb(110, 26, 38)",
+    # Drop is the dark glass of the ways out (owner, 2026-12-12), not the hard red.
+    assert_equal "rgba(255, 255, 255, 0.06)",
                  page.evaluate_script("getComputedStyle(document.querySelector('.you-drop')).backgroundColor")
   end
 
