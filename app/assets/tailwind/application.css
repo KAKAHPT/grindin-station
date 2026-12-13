@@ -1284,8 +1284,9 @@
     height: 18px;
     padding: 0 5px;
     border-radius: 4px;
-    background: rgb(251 191 36 / 0.12);
-    color: var(--color-warn);
+    /* Red with white figures (owner, 2026-12-13): the amber could not be read on the white open tab. */
+    background: #dc2626;
+    color: #fff;
     font: 600 10.5px/18px var(--font-display);
     text-align: center;
   }
@@ -11346,6 +11347,23 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 .px-card [data-seat-notes], .px-card [data-seat-check], .px-card [data-judge-penalties] { flex: none; }
 .ox-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid rgb(255 255 255 / 0.10); background: rgb(0 0 0 / 0.14); }
 .ox-foot > * { flex: 1 1 auto; }
+/* A Judge Center table's foot (owner, 2026-12-13): Call on the left, the typed minutes and +5 min at the right end. */
+.jt-foot { justify-content: space-between; }
+.jt-foot > * { flex: 0 0 auto; }
+.jt-time { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.jt-custom { display: flex; align-items: center; gap: 4px; }
+.jt-custom-input { width: 56px; height: 28px; padding: 0 8px; border-radius: 6px; border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(255 255 255 / 0.06); color: #fff; font-size: 12.5px; text-align: center; -moz-appearance: textfield; }
+.jt-custom-input::-webkit-outer-spin-button, .jt-custom-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.jt-custom-input::placeholder { color: rgb(255 255 255 / 0.5); }
+.jt-custom-input:focus { outline: none; border-color: rgb(255 255 255 / 0.45); box-shadow: none; }
+/* The Judge Center's empty notes (owner, 2026-12-13): a small box centred in its place, like Waiting for pairings. */
+.jc-empty { width: fit-content; max-width: min(100%, 380px); margin: 4px auto 0; padding: 14px 22px; border-radius: 10px;
+  background: rgb(28 32 37 / 0.8); border: 1px solid rgb(255 255 255 / 0.10); box-shadow: 0 14px 30px -22px #000;
+  color: #fff; font-size: 13px; font-weight: 600; text-align: center;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* The round's tables: as many columns as fit, so two tables share the row instead of leaving a third empty. */
+.jt-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .px-head .flex-col { gap: 6px; }
 
 /* TV screen results in the pods' look (owner, 2026-12-12): the latest result as a pod card with the winner's block,
@@ -11862,14 +11880,17 @@ dialog[data-player-path-dialog] .path-step + .path-step { border-top: 1px solid 
 /* Organizer mode → About in the new look (owner's pick "B with lines", 2026-12-13): the card is the event pages' glass,
    the fields dark glass with white letters, a hairline over each section title, and View your page a dark glass button
    with the globe. */
-[data-organizer-about].card {
+[data-organizer-about].card,
+[data-event-form].card {
   border-color: transparent;
   border-radius: 12px;
   background: rgb(30 34 39 / 0.82);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px rgb(0 0 0 / 0.35);
 }
 [data-organizer-about] .field-input,
-[data-organizer-about] .file-field {
+[data-event-form] .field-input,
+[data-organizer-about] .file-field,
+[data-event-form] .file-field {
   border: 1px solid rgb(255 255 255 / 0.16);
   background: rgb(255 255 255 / 0.06);
   color: #fff;
@@ -11877,18 +11898,29 @@ dialog[data-player-path-dialog] .path-step + .path-step { border-top: 1px solid 
   box-shadow: none;
 }
 [data-organizer-about] .field-input::placeholder,
-[data-organizer-about] .file-field-name { color: #9aa2ab; }
+[data-event-form] .field-input::placeholder,
+[data-organizer-about] .file-field-name,
+[data-event-form] .file-field-name { color: #9aa2ab; }
 [data-organizer-about] .field-input:focus,
-[data-organizer-about] .file-field:focus-within { border-color: rgb(255 255 255 / 0.4); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.12); }
-[data-organizer-about] .file-field-button { background: rgb(255 255 255 / 0.14); color: #fff; }
-[data-organizer-about] select.field-input option { background: #24282d; color: #fff; }
-[data-organizer-about] .form-section {
+[data-event-form] .field-input:focus,
+[data-organizer-about] .file-field:focus-within,
+[data-event-form] .file-field:focus-within { border-color: rgb(255 255 255 / 0.4); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.12); }
+[data-organizer-about] .file-field-button,
+[data-event-form] .file-field-button { background: rgb(255 255 255 / 0.14); color: #fff; }
+[data-organizer-about] select.field-input option,
+[data-event-form] select.field-input option { background: #24282d; color: #fff; }
+[data-organizer-about] .form-section,
+[data-event-form] .form-section {
   margin-top: 22px;
   padding-top: 18px;
   border-top: 1px solid rgb(255 255 255 / 0.10);
   font-weight: 700;
 }
-[data-organizer-about] form > div:last-child { border-top-color: rgb(255 255 255 / 0.10); }
+[data-organizer-about] form > div:last-child,
+[data-event-form] form > div:last-child { border-top-color: rgb(255 255 255 / 0.10); }
+/* The event forms (tournament New and Settings, league New and Edit) wear About's look too (owner, 2026-12-13). */
+[data-event-form] .field, [data-event-form] .field label, [data-event-form] .form-help, [data-event-form] .form-section { color: #fff; }
+[data-event-form] [data-form-footer] { border-top-color: rgb(255 255 255 / 0.10); }
 .about-lead.text-muted { color: #d6dbe0; }
 .about-view-page {
   display: inline-flex; align-items: center; gap: 8px;
@@ -12104,3 +12136,13 @@ dialog[data-player-path-dialog] .path-step + .path-step { border-top: 1px solid 
   .od3-filter-item:hover { background: rgb(255 255 255 / 0.08); }
   .od3-filter-item[aria-pressed="true"] { background: rgb(255 255 255 / 0.12); font-weight: 700; }
 }
+
+/* A game loss, match loss or disqualification at this table (owner, 2026-12-13): a red bar down the row's left edge,
+   a soft red ground and the penalty's name in red after the player. Public pairings, My table, the Judge Center and the
+   round page. Beats the stripes and the winner's green. */
+/* The class three times: the pods' own row rules (.px-card .px-row:not(.px-win), the seat stripes, My table's rows)
+   carry !important too, so this has to outweigh them, not only come later. */
+li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16) !important;
+  box-shadow: inset 4px 0 0 #ef4444 !important; }
+.pen-word { flex: none; padding: 0 2px; color: #fca5a5; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; white-space: nowrap; }

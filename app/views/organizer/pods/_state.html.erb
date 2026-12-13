@@ -43,6 +43,7 @@
       <% player_result = pod.current_results.find { |r| r.event_participant_id == player.id } %>
       <% won = player_result.class.in?([Win, Advance]) %>
       <% score = player_result.score if pod.event.one_v_one? && player_result.class.in?([Win, Advance, Draw]) %>
+      <% penalty = pod_penalty(pod, player) %>
       <% if show_results %>
         <li
           data-tooltip-placement="left"
@@ -50,24 +51,27 @@
           data-pod-result-target="row"
           data-seat="<%= seats[player.id] %>"
           data-name="<%= player.name %>"
+          data-penalty="<%= penalty %>"
           data-action="click->pod-result#select keydown.enter->pod-result#select keydown.space->pod-result#select"
           role="button"
           tabindex="0"
           aria-pressed="false"
-          class="group px-row cursor-pointer transition-colors hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink data-selected:bg-accent/[0.08] data-selected:ring-1 data-selected:ring-inset data-selected:ring-accent/40"
+          class="group px-row <%= "px-pen" if penalty %> cursor-pointer transition-colors hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink data-selected:bg-accent/[0.08] data-selected:ring-1 data-selected:ring-inset data-selected:ring-accent/40"
         >
       <% else %>
         <li
           data-tooltip-placement="left"
           data-tooltip-target="tooltip-pods-<%= player.id %>"
           data-name="<%= player.name %>"
-          class="group px-row transition-colors <%= won ? "px-win" : "hover:bg-white/[0.03]" %>"
+          data-penalty="<%= penalty %>"
+          class="group px-row <%= "px-pen" if penalty %> transition-colors <%= won ? "px-win" : "hover:bg-white/[0.03]" %>"
         >
       <% end %>
         <%# The player block (new look, 2026-12-12): picture with the seat badge, the name with its result mark,
             pronoun; staff always see the commander. %>
         <% name = capture do %><%= result_indicator(pod:, player:) %><% if score.present? %><span class="ms-1 font-display font-semibold text-muted">· <%= score %></span><% end %><% end %>
         <span class="min-w-0 flex-1"><%= render "shared/who", participant: player, seat: (seats[player.id] unless pod.event.one_v_one?), name: name, commander: commander_text(player) %></span>
+        <%= pod_penalty_word(penalty) %>
         <%# The name takes the room (the row's middle is its tap target); staff chips and the winner pick sit at the right. %>
         <% unless pod.round.published? %>
           <%= link_to [:swap, :organizer, pod.event, pod.round.becomes(Round), :seatings], data: {action: 'click->swap#selectPlayer', 'swap-player-param' => player.id, 'swap-pod-param' => pod.id, 'turbo-method': 'patch'}, class: "hidden group-hover:inline-flex shrink-0 items-center text-muted border border-line hover:text-ink hover:border-muted rounded-[4px] text-xs px-1 py-0.5" do %>

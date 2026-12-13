@@ -15,6 +15,9 @@ module Organizer
     layout "play"
     helper_method :current_event, :current_participant, :current_round
     content_security_policy { |policy| policy.frame_ancestors :self }
+    # The preview is the public event page, so it wears the event pages' look (owner, 2026-12-13: it showed the old
+    # one).
+    before_action { @page_look = "event" }
 
     def show
       @tournament = Tournament.staffed_by(current_user).with_attached_cover.find(params.expect(:id))

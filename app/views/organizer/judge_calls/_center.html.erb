@@ -41,7 +41,10 @@
       </div>
     <% end %>
 
-    <section data-judge-waiting>
+    <%# Waiting and A judge is there side by side from lg up (owner, 2026-12-13: no wide empty middle), each a
+        column of calls; with nobody at a table that column says so, on computers only. %>
+    <div class="grid gap-4 lg:grid-cols-2 lg:items-start" data-judge-calls>
+    <section class="min-w-0" data-judge-waiting>
       <h2 class="mb-2 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted">
         <%= t("organizer.judge_calls.waiting") %>
         <% if waiting.any? %><span class="tabular text-danger" data-judge-waiting-count><%= waiting.size %></span><% end %>
@@ -65,26 +68,31 @@
         </details>
       <% end %>
       <% if waiting.any? %>
-        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
           <% waiting.each.with_index(1) do |call, position| %>
             <%= render "organizer/judge_calls/call", call: call, position: position, event: event, judges: judges, infractions: infractions, desk: desk %>
           <% end %>
         </div>
       <% else %>
-        <p class="card px-4 py-5 text-center text-[12px] text-muted"><%= t("organizer.judge_calls.empty") %></p>
+        <p class="jc-empty" data-judge-empty="waiting"><%= t("organizer.judge_calls.empty") %></p>
       <% end %>
     </section>
 
-    <% if in_progress.any? %>
-      <section data-judge-in-progress>
+    <% if in_progress.any? || on %>
+      <section class="min-w-0 <%= "hidden lg:block" if in_progress.empty? %>" data-judge-in-progress>
         <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_calls.in_progress") %></h2>
-        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <% in_progress.each do |call| %>
-            <%= render "organizer/judge_calls/call", call: call, position: nil, event: event, judges: judges, infractions: infractions, desk: desk %>
-          <% end %>
-        </div>
+        <% if in_progress.any? %>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            <% in_progress.each do |call| %>
+              <%= render "organizer/judge_calls/call", call: call, position: nil, event: event, judges: judges, infractions: infractions, desk: desk %>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="jc-empty" data-judge-empty="in_progress" data-judge-in-progress-empty><%= t("organizer.judge_calls.in_progress_empty") %></p>
+        <% end %>
       </section>
     <% end %>
+    </div>
 
     <% if on %>
     <section class="lg:hidden" data-judge-who>
@@ -157,7 +165,8 @@
                data-judge-search data-pod-filter-target="input" data-action="input->pod-filter#filter">
       </label>
       <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= league ? t("organizer.judge_calls.tables_in_play") : t("organizer.judge_calls.tables", number: pods.first.round.number) %></h2>
-      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <%# As many columns as fit, never an empty column (owner, 2026-12-13). %>
+      <div class="grid gap-3 jt-grid" data-judge-table-grid>
         <% pods.each do |pod| %>
           <%# Ids keep each card (and an open ⋯ menu in it) with its own table when a live refresh moves the grid. %>
           <div id="<%= dom_id(pod, :judge_table) %>" class="card px-card flex flex-col" data-judge-table="<%= pod.number %>" data-table-number="<%= pod.number %>">
@@ -166,7 +175,7 @@
         <% end %>
       </div>
     <% elsif on && waiting.empty? && in_progress.empty? %>
-      <p class="card px-4 py-5 text-center text-[12px] text-muted"><%= t(league ? "organizer.judge_calls.no_tables_in_play" : "organizer.judge_calls.no_round") %></p>
+      <p class="jc-empty" data-judge-empty="no_round"><%= t(league ? "organizer.judge_calls.no_tables_in_play" : "organizer.judge_calls.no_round") %></p>
     <% end %>
   </section>
 </div>

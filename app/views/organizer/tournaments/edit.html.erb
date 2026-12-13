@@ -2,7 +2,7 @@
 <div class="col-span-full grid gap-4 lg:grid-cols-[minmax(0,640px)_minmax(320px,1fr)]"
      data-controller="live-preview" data-live-preview-url-value="<%= preview_organizer_tournament_path(@tournament) %>">
 <div class="w-full max-w-[720px] space-y-3.5">
-  <div class="card" data-settings><%= render "form", tournament: @tournament %></div>
+  <div class="card" data-settings data-event-form><%= render "form", tournament: @tournament %></div>
 
   <% if @tournament.available_states.key?("canceled") %>
     <section class="card border-danger/40 p-[18px]" data-danger-zone>

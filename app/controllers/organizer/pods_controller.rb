@@ -3,24 +3,42 @@
 module Organizer
   class PodsController < OrganizerController
     EXTRA_TIME_STEP = 5
+    CUSTOM_TIME_MAX = 60
 
     allow_roles :organizer, :judge, :scorekeeper, only: :extra_time
 
-    # +5 minutes for one table (minutes: -5 takes them back, never below zero); shown on its card and to its
-    # players (the round timer stays per round; a league game's clock is its own). back: "judge" returns to the Judge
-    # Center.
+    # +5 minutes for one table (minutes: -5 takes them back, never below zero; custom: the minutes a judge typed, 1 to
+    # CUSTOM_TIME_MAX); shown on its card and to its players (the round timer stays per round; a league game's clock is
+    # its own). back: "judge" returns to the Judge Center.
     def extra_time
       round = load_round
       pod = round.pods.find params.expect(:id)
-      pod.update!(extra_time: [pod.extra_time + extra_time_step, 0].max)
-      redirect_to extra_time_back(round),
-                  notice: t("rounds.extra_time_set", table: helpers.judge_table_name(pod), minutes: pod.extra_time)
+      step = requested_minutes
+      return redirect_to(extra_time_back(round), alert: t("organizer.judge_calls.custom_time_refused")) unless step
+
+      pod.update!(extra_time: [pod.extra_time + step, 0].max)
+      redirect_to extra_time_back(round), notice: extra_time_notice(pod)
     end
 
     private
 
+    def extra_time_notice(pod)
+      t("rounds.extra_time_set", table: helpers.judge_table_name(pod), minutes: pod.extra_time)
+    end
+
+    # The typed minutes when the judge typed some (nil when refused), else ±5.
+    def requested_minutes
+      params.key?(:custom) ? custom_minutes : extra_time_step
+    end
+
     def extra_time_step
       params[:minutes].to_i.negative? ? -EXTRA_TIME_STEP : EXTRA_TIME_STEP
+    end
+
+    # Minutes typed by hand beside +5 min (owner, 2026-12-13): a whole number from 1 to CUSTOM_TIME_MAX, else nil.
+    def custom_minutes
+      minutes = Integer(params[:custom].to_s, 10, exception: false)
+      minutes if minutes&.between?(1, CUSTOM_TIME_MAX)
     end
 
     def extra_time_back(round)

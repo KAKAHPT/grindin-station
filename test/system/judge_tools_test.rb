@@ -183,7 +183,12 @@ class JudgeToolsTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
       }, { once: true });
     JS
     live_refresh
-    assert_match(/\A3:0\d\z/, page.evaluate_script("window.seenAfterMorph"))
+    # Wait for the morph itself, not a fixed time: under a loaded test run it can take longer than the sleep.
+    seen = nil
+    Timeout.timeout(Capybara.default_max_wait_time) do
+      sleep 0.1 until (seen = page.evaluate_script("window.seenAfterMorph"))
+    end
+    assert_match(/\A3:0\d\z/, seen)
   end
 
   test "the deck check's clock runs and Problem found asks what was wrong" do
