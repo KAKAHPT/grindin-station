@@ -7,18 +7,21 @@
 <% content_for :head, event_structured_data(event) %>
 <%= render "play/shared/header", section: :event, players: @enrolled_count %>
 
+<%# Register at the top (owner, 2026-12-13, with the C1 tickets that lost their Register button): the side column
+    comes first in the page, the registration card (or You) first in it, so a phone reads it right under the name;
+    from md up the column sits on the right as before, About on the left. %>
 <div class="grid grid-cols-1 md:grid-cols-[1.3fr_1fr] gap-3 items-start">
-  <%= render "play/events/about", event: event %>
-  <div class="flex flex-col gap-3">
-    <%= render "play/events/organizer", event: event, enrolled: @enrolled_count if event.event_organizer %>
+  <div class="flex flex-col gap-3 md:order-last">
     <% if participant %>
       <%= render "play/events/you", event: event, participant: participant, locked: @decklist_locked %>
     <% else %>
       <%= render "play/events/registration", event: event, enrolled: @enrolled_count, waitlist: @waitlist_count %>
     <% end %>
+    <%= render "play/events/organizer", event: event, enrolled: @enrolled_count if event.event_organizer %>
     <% if @staff_role %>
       <%# White with dark text, like Register (owner, 2026-12-08: the ghost button could hardly be seen). %>
       <%= link_to t("play.events.manage"), organizer_tournament_path(event, locale: params[:locale]), class: button_classes(:primary, "w-full", size: :sm), data: { manage_event: true } %>
     <% end %>
   </div>
+  <%= render "play/events/about", event: event %>
 </div>

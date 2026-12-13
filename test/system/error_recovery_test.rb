@@ -128,6 +128,6 @@ class ErrorRecoveryTest < ApplicationSystemTestCase
     assert_text "Events"
     assert_text "Medium Tournament"
     assert_text "Free entry"
-    assert_link "View event"
+    assert_link "Medium Tournament"
   end
 end
