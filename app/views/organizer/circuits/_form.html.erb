@@ -19,10 +19,10 @@
     <%= f.date_field_with_label :ends_on %>
   </div>
   <p class="form-help -mt-3 mb-4"><%= t("organizer.circuits.dates_hint") %></p>
-  <% if circuit.banner.attached? && circuit.banner.blob.persisted? %>
-    <%= image_tag circuit.banner.variant(:card), alt: "", class: "mb-2 h-24 w-full rounded-lg object-cover border border-line" %>
+  <%= render layout: "shared/picture_preview", locals: { kind: "banner",
+        url: (url_for(circuit.banner.variant(:card)) if circuit.banner.attached? && circuit.banner.blob.persisted?) } do %>
+    <%= f.file_field_with_label :banner, accept: User::AVATAR_TYPES.join(",") %>
   <% end %>
-  <%= f.file_field_with_label :banner, accept: User::AVATAR_TYPES.join(",") %>
   <p class="form-help -mt-3 mb-4"><%= t("organizer.circuits.banner_hint") %></p>
   <%# Other organizers may ask for their events to join (CircuitRequest); off by default. %>
   <%= f.check_box_with_label :accepts_requests %>

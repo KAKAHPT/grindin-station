@@ -41,7 +41,10 @@
       <% end %>
     <% end %>
   </div>
-  <%= f.file_field_with_label :cover %>
+  <%= render layout: "shared/picture_preview", locals: { kind: "cover",
+        url: (ticket_banner(league, size: 800) if league.cover.attached? && league.cover.blob.persisted?) } do %>
+    <%= f.file_field_with_label :cover %>
+  <% end %>
   <%= f.text_area_with_label :prizes, rows: 3, placeholder: t("organizer.settings.prizes_placeholder") %>
   <%= f.text_area_with_label :rules, rows: 4 %>
   <%= f.text_area_with_label :description, rows: 3, placeholder: t("organizer.settings.description_placeholder") %>
