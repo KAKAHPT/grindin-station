@@ -53,7 +53,10 @@
     <%= f.number_field_with_label :minimum_participants, placeholder: "3" %>
     <%= f.number_field_with_label :maximum_participants, placeholder: t("organizer.settings.no_limit") %>
   </div>
-  <%= f.file_field_with_label :cover %>
+  <%= render layout: "shared/picture_preview", locals: { kind: "cover",
+        url: (ticket_banner(tournament, size: 800) if tournament.cover.attached? && tournament.cover.blob.persisted?) } do %>
+    <%= f.file_field_with_label :cover %>
+  <% end %>
   <%= f.text_area_with_label :prizes, rows: 3, placeholder: t("organizer.settings.prizes_placeholder") %>
   <%= f.text_area_with_label :schedule, rows: 3, placeholder: t("organizer.settings.schedule_placeholder") %>
   <%= f.text_area_with_label :rules, rows: 4 %>

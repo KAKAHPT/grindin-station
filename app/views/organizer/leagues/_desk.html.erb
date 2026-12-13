@@ -1,9 +1,14 @@
 <%# The organizer's open-tables league as a banner (owner, 2026-12-08, like the circuit page): the league's cover or its
     automatic banner fading into the page, the name, where it stands, the next step and View public page, then four
     figures and the step's hint. Locals: league. Uses @pending_tables, @cut_field, @cut_round. %>
+<%# The banner's buttons as the tournament's (owner's option B, 2026-12-13, no white buttons): a forward step across the
+    row, Reopen and View public page side by side, all glass (.hero-act). %>
 <% step = ->(to, label, kind, confirm = nil) {
-     button_to label, transition_organizer_league_path(league), method: :patch, params: { to: to }, class: button_classes(kind, size: :sm),
-               form: { data: { turbo_confirm: confirm, league_step: to } }
+     main = kind == :primary
+     button_to transition_organizer_league_path(league), method: :patch, params: { to: to }, class: ["hero-act", ("hero-act-main" if main)],
+               form: { data: { turbo_confirm: confirm, league_step: to, hero_main: (true if main) } } do
+       main ? safe_join([tag.span(label), icon("arrow-right")]) : safe_join([icon("arrow-counter-clockwise"), tag.span(label)])
+     end
    } %>
 <%# A full table stays "filled" after its game (each game is its own round): one whose round has a result is a game played. %>
 <% filled = league.league_tables.filled %>
@@ -41,11 +46,15 @@
             <%= step.("finished", t("league_desk.finish"), :primary, t("league_desk.confirm_finish")) %>
           <% end %>
         <% elsif league.finals? && @cut_round&.finished? && @cut_round.finished_at.nil? %>
-          <%= button_to t("league_desk.close_round"), close_cut_round_organizer_league_path(league, round_id: @cut_round.id), method: :patch,
-                        class: button_classes(:primary, size: :sm), form: { data: { close_cut_round: true } } %>
+          <%= button_to close_cut_round_organizer_league_path(league, round_id: @cut_round.id), method: :patch,
+                        class: "hero-act hero-act-main", form: { data: { close_cut_round: true, hero_main: true } } do %>
+            <span><%= t("league_desk.close_round") %></span><%= icon("arrow-right") %>
+          <% end %>
         <% end %>
       <% end %>
-      <%= link_to t("organizer.shell.view_public"), league_path(league), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm) %>
+      <%= link_to league_path(league), target: "_blank", rel: "noopener", class: "hero-act" do %>
+        <%= icon("globe") %><span><%= t("organizer.shell.view_public") %></span>
+      <% end %>
     </div>
     <dl class="co-stats">
       <div><dt><%= t("league_desk.hero.players") %></dt><dd><%= league.event_participants.count(&:enrolled?) %></dd></div>

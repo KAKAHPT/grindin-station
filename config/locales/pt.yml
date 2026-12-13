@@ -3531,7 +3531,6 @@ pt:
     copy: "Copiar link"
     table: "Partilhar mesa"
   tournament_hero:
-    players: "Jogadores"
     checked_in: "Check-in"
     rounds: "Rondas suíças"
     cut: "Top cut"

@@ -3531,7 +3531,6 @@ en:
     copy: "Copy link"
     table: "Share table"
   tournament_hero:
-    players: "Players"
     checked_in: "Checked in"
     rounds: "Swiss rounds"
     cut: "Top cut"
