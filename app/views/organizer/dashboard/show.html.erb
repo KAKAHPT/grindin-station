@@ -1,97 +1,142 @@
-<%# Organizer mode's entrance (owner, 2026-12-07; the card became a banner on 2026-12-08): option C2 on phones (the organizer card with the counts, then Up next
-    as a timeline, the soonest first, each event a card with its banner faint behind it and its next step), option E2
-    from 1024 px (the organizer card a band across the top, one row per event: name, players with a bar, next step). %>
+<%# Organizer mode's entrance as a control panel (owner's option C, 2026-12-13): a slim bar (logo, name, place, the
+    counts, Edit profile), four counters, then the activity first (Needs you: the alerts; What happened: the last day
+    in the viewer's events, OrganizerActivity), then Up next and Create. On a computer the activity is two boxes side
+    by side (owner's "2 caixas"); on a phone it is one list under a Filter button that opens a small menu
+    (activity_filter_controller). Up next keeps its cards (owner's option B2, 2026-12-08). %>
 <% content_for :title, t("organizer.dashboard.title") %>
 <%= render layout: "organizer/frame" do %>
-  <div class="col-span-full grid gap-4" data-organizer-dashboard>
-    <% if current_user.organizer? %>
-      <% organizer = current_user.event_organizer %>
-      <%# The organizer as a banner (owner, 2026-12-08, like the circuit, league and tournament pages): their banner or
-          an automatic one fading into the page, logo, name, place, Edit profile, then the counts as figures. %>
-      <section class="co-hero od-hero" data-dashboard-profile>
-        <div class="co-hero-art"><%= organizer.banner.attached? ? image_tag(url_for(organizer.banner), alt: "", class: "od-hero-img") : auto_banner(organizer, flaps: false) %></div>
-        <div class="co-hero-in">
-          <p class="co-eyebrow"><%= t("organizer.dashboard.title") %></p>
-          <div class="od-hero-who">
-            <% picture = organizer.picture %>
-            <% if picture&.attached? %>
-              <%= image_tag url_for(picture.variant(:thumb)), alt: "", width: 56, height: 56, class: "od-logo" %>
-            <% else %>
-              <span class="od-logo od-logo-initials" aria-hidden="true"><%= organizer.initials %></span>
-            <% end %>
-            <div class="min-w-0">
-              <h1 class="co-title"><%= organizer.name %></h1>
-              <% if organizer.location.present? %><p class="co-sub"><%= organizer.location %></p><% end %>
-            </div>
-          </div>
-          <div class="co-acts">
-            <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: button_classes(:secondary, size: :sm) do %>
-              <%= icon("pencil", class: "me-1.5") %><%= t("organizer.dashboard.edit_profile") %>
-            <% end %>
-          </div>
-          <dl class="co-stats" data-dashboard-pills>
-            <% organizer_counts.each do |kind, count| %>
-              <div><dt><%= t("organizer.dashboard.kinds.#{kind}") %></dt>
-                <dd><%= link_to count, public_send(organizer_kind(kind)[:list]), class: "od-stat", data: { dashboard_pill: kind } %></dd></div>
-            <% end %>
-          </dl>
+  <div class="col-span-full grid gap-4 od3" data-organizer-dashboard>
+    <% organizer = current_user.event_organizer if current_user.organizer? %>
+    <% if organizer %>
+      <section class="od3-bar" data-dashboard-profile>
+        <% picture = organizer.picture %>
+        <% if picture&.attached? %>
+          <%= image_tag url_for(picture.variant(:thumb)), alt: "", width: 48, height: 48, class: "od3-logo" %>
+        <% else %>
+          <span class="od3-logo od3-logo-initials" aria-hidden="true"><%= organizer.initials %></span>
+        <% end %>
+        <div class="od3-who">
+          <h1 class="od3-name"><%= organizer.name %></h1>
+          <% if organizer.location.present? %><p class="od3-place"><%= organizer.location %></p><% end %>
         </div>
+        <dl class="od3-kinds" data-dashboard-pills>
+          <% organizer_counts.each do |kind, count| %>
+            <div><dd><%= link_to count, public_send(organizer_kind(kind)[:list]), class: "od-stat", data: { dashboard_pill: kind } %></dd>
+              <dt><%= t("organizer.dashboard.kinds.#{kind}") %></dt></div>
+          <% end %>
+        </dl>
+        <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: "od3-edit" do %>
+          <%= icon("pencil") %><span><%= t("organizer.dashboard.edit_profile") %></span>
+        <% end %>
       </section>
     <% end %>
 
-    <%# New tournament / league / circuit right under the banner, at its right end, then the alerts, then Up next (owner, 2026-12-10);
-        computers only, phones keep the Create menu beside Up next. %>
-    <% if current_user.organizer? %>
-      <div class="od-create" data-dashboard-create>
-        <% organizer_counts.each_key.with_index do |kind, index| %>
-          <%= link_to public_send(organizer_kind(kind)[:new]), class: (index.zero? ? "od-new od-new-main" : "od-new") do %>
-            <%= icon("plus") %><%= t("organizer.dashboard.new.#{kind}") %>
-          <% end %>
+    <% counters = @activity.counters %>
+    <div class="od3-counters" data-dashboard-counters>
+      <% if @alerts %>
+        <%= tag.div class: "od3-counter", data: { counter: "need_you", hot: (true if @alerts.count.positive?) } do %>
+          <b><%= @alerts.count %></b><span><%= t("organizer.dashboard.counters.need_you") %></span>
         <% end %>
-      </div>
-    <% end %>
+      <% end %>
+      <% %i[live registrations this_month].each do |name| %>
+        <div class="od3-counter" data-counter="<%= name %>">
+          <b><%= name == :registrations && counters[name].positive? ? "+#{counters[name]}" : counters[name] %></b>
+          <span><%= t("organizer.dashboard.counters.#{name}") %></span>
+        </div>
+      <% end %>
+    </div>
 
-    <%# The alerts under the organizer's banner, above Up next (owner, 2026-12-10). %>
-    <%= render "organizer/dashboard/alerts", alerts: @alerts if @alerts %>
-
-    <section data-dashboard-up-next>
-      <div class="od-sec">
-        <h2 class="od-label"><%= t("organizer.dashboard.up_next") %></h2>
-        <div class="od-create-menu"><%= render "organizer/create_menu" %></div>
+    <%= tag.section class: ["od3-act", ("od3-act-solo" unless @alerts)], data: { controller: "activity-filter", filter: "all" } do %>
+      <div class="od3-act-head">
+        <h2 class="od3-h"><%= t("organizer.activity.title") %></h2>
+        <div class="od3-filter">
+          <button type="button" class="od3-filter-btn" aria-haspopup="true" aria-expanded="false"
+                  data-act-filter-toggle data-activity-filter-target="toggle" data-action="activity-filter#toggle">
+            <span data-activity-filter-target="label"><%= t("organizer.activity.filters.all") %></span>
+            <%= icon("list") %>
+          </button>
+          <div class="od3-filter-menu" data-open="false" data-act-filter-menu data-activity-filter-target="menu">
+            <% %w[all needs players rounds results].each do |kind| %>
+              <% next if kind == "needs" && !@alerts %>
+              <button type="button" class="od3-filter-item" data-act-filter="<%= kind %>" aria-pressed="<%= kind == "all" %>"
+                      data-action="activity-filter#pick"><%= t("organizer.activity.filters.#{kind}") %></button>
+            <% end %>
+          </div>
+        </div>
       </div>
-      <% if @up_next.any? %>
-        <%# Up next as dark cards by month (owner's option B2, 2026-12-08): the day, the name, the state in its colour and
-            the kind, the players, the next step as a button; the event's banner fades in from the right behind it. %>
-        <% @up_next.group_by { |event| event.start_time&.beginning_of_month }.each_with_index do |(month, events), group| %>
-          <h3 class="od2-month"><%= month ? l(month.to_date, format: "%B %Y").capitalize : t("organizer.dashboard.no_date") %></h3>
-          <ol class="od2-list">
-            <% events.each_with_index do |event, index| %>
-              <% league = event.is_a?(League) %>
-              <% live = OrganizerDashboardHelper::LIVE_STATES.include?(event.state) %>
-              <% enrolled = @enrolled.fetch(event.id, 0) %>
-              <li class="od2-it<%= ' od-now' if group.zero? && index.zero? %><%= ' od-draft' if event.draft? %>">
-                <%= link_to (league ? organizer_league_path(event) : organizer_tournament_path(event)), class: "od2-card", data: { event: event.id } do %>
-                  <span class="od2-art" style="background-image: url('<%= ticket_banner(event) %>')" aria-hidden="true"></span>
-                  <span class="od2-day">
-                    <% if event.start_time %><b><%= l(event.start_time, format: "%d") %></b><span><%= l(event.start_time, format: "%b").delete(".").upcase %></span><% else %><b>–</b><% end %>
+      <%= render "organizer/dashboard/alerts", alerts: @alerts if @alerts %>
+      <section class="od3-box od3-happened" data-dashboard-happened>
+        <h2 class="od3-h"><%= t("organizer.activity.happened") %></h2>
+        <% if @activity.items.any? %>
+          <ol class="od3-list">
+            <% @activity.items.each do |item| %>
+              <li>
+                <%= link_to activity_path(item.event), class: "od3-it", data: { act_group: item.group } do %>
+                  <span class="od3-ic" data-group="<%= item.group %>"><%= activity_icon(item) %></span>
+                  <span class="od3-tx">
+                    <span class="od3-what"><%= activity_text(item) %></span>
+                    <span class="od3-ev"><%= item.event.name %></span>
                   </span>
-                  <span class="od2-titles">
-                    <span class="od-ev"><%= event.name %></span>
-                    <span class="od2-meta">
-                      <span class="od2-state" data-tone="<%= live ? "live" : event.state %>"><i aria-hidden="true"></i><%= dashboard_state_label(event) %></span>
-                      <span class="od-kind">· <%= t("organizer.dashboard.kind_one.#{league ? 'league' : 'tournament'}") %><span class="od2-count"> · <%= dashboard_players(enrolled, event.maximum_participants) %></span></span>
-                    </span>
-                  </span>
-                  <span class="od2-players" data-players><%= dashboard_players(enrolled, event.maximum_participants) %></span>
-                  <span class="od2-next<%= ' od2-next-live' if live %>" data-next-step><%= dashboard_next_step(event) %> ›</span>
+                  <span class="od3-time"><%= activity_ago(item.at) %></span>
                 <% end %>
               </li>
             <% end %>
           </ol>
+        <% else %>
+          <p class="od3-none" data-act-none><%= t("organizer.activity.nothing") %></p>
         <% end %>
-      <% else %>
-        <p class="od-none"><%= t("organizer.dashboard.nothing_next") %></p>
+      </section>
+    <% end %>
+
+    <div class="od3-lower">
+      <section class="od3-box od3-up" data-dashboard-up-next>
+        <div class="od-sec">
+          <h2 class="od-label"><%= t("organizer.dashboard.up_next") %></h2>
+        </div>
+        <% if @up_next.any? %>
+          <%# Up next as dark cards by month (owner's option B2, 2026-12-08): the day, the name, the state in its colour and
+              the kind, the players, the next step as a button; the event's banner fades in from the right behind it. %>
+          <% @up_next.group_by { |event| event.start_time&.beginning_of_month }.each_with_index do |(month, events), group| %>
+            <h3 class="od2-month"><%= month ? l(month.to_date, format: "%B %Y").capitalize : t("organizer.dashboard.no_date") %></h3>
+            <ol class="od2-list">
+              <% events.each_with_index do |event, index| %>
+                <% league = event.is_a?(League) %>
+                <% live = OrganizerDashboardHelper::LIVE_STATES.include?(event.state) %>
+                <% enrolled = @enrolled.fetch(event.id, 0) %>
+                <li class="od2-it<%= ' od-now' if group.zero? && index.zero? %><%= ' od-draft' if event.draft? %>">
+                  <%= link_to (league ? organizer_league_path(event) : organizer_tournament_path(event)), class: "od2-card", data: { event: event.id } do %>
+                    <span class="od2-art" style="background-image: url('<%= ticket_banner(event) %>')" aria-hidden="true"></span>
+                    <span class="od2-day">
+                      <% if event.start_time %><b><%= l(event.start_time, format: "%d") %></b><span><%= l(event.start_time, format: "%b").delete(".").upcase %></span><% else %><b>–</b><% end %>
+                    </span>
+                    <span class="od2-titles">
+                      <span class="od-ev"><%= event.name %></span>
+                      <span class="od2-meta">
+                        <span class="od2-state" data-tone="<%= live ? "live" : event.state %>"><i aria-hidden="true"></i><%= dashboard_state_label(event) %></span>
+                        <span class="od-kind">· <%= t("organizer.dashboard.kind_one.#{league ? 'league' : 'tournament'}") %><span class="od2-count"> · <%= dashboard_players(enrolled, event.maximum_participants) %></span></span>
+                      </span>
+                    </span>
+                    <span class="od2-players" data-players><%= dashboard_players(enrolled, event.maximum_participants) %></span>
+                    <span class="od2-next<%= ' od2-next-live' if live %>" data-next-step><%= dashboard_next_step(event) %> ›</span>
+                  <% end %>
+                </li>
+              <% end %>
+            </ol>
+          <% end %>
+        <% else %>
+          <p class="od-none"><%= t("organizer.dashboard.nothing_next") %></p>
+        <% end %>
+      </section>
+      <% if organizer %>
+        <aside class="od3-box od3-create" data-dashboard-create>
+          <h2 class="od3-h"><%= t("organizer.dashboard.create") %></h2>
+          <% organizer_counts.each_key.with_index do |kind, index| %>
+            <%= link_to public_send(organizer_kind(kind)[:new]), class: (index.zero? ? "od-new od-new-main" : "od-new") do %>
+              <%= icon("plus") %><span><%= t("organizer.dashboard.new.#{kind}") %></span>
+            <% end %>
+          <% end %>
+        </aside>
       <% end %>
-    </section>
+    </div>
   </div>
 <% end %>

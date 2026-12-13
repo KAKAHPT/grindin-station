@@ -1007,11 +1007,45 @@ en:
           league_table_stale: "League: tables without a result for a week"
       save: "Save"
       saved: "Settings saved."
+    activity:
+      title: "Activity"
+      needs_you: "Needs you"
+      happened: "What happened"
+      nothing: "Nothing new in the last day."
+      nothing_needed: "Nothing waiting for you."
+      ago:
+        now: "now"
+        minutes: "%{count} min"
+        hours: "%{count} h"
+        days: "%{count} d"
+      filter: "Filter"
+      filters:
+        all: "All"
+        needs: "Needs you"
+        players: "Registrations"
+        rounds: "Rounds"
+        results: "Results"
+      kinds:
+        registered:
+          one: "1 registration"
+          other: "%{count} registrations"
+        waitlisted:
+          one: "1 joined the waiting list"
+          other: "%{count} joined the waiting list"
+        dropped:
+          one: "1 player dropped"
+          other: "%{count} players dropped"
+        round_started: "Round %{round} started"
+        round_closed: "Round %{round} closed"
+        results:
+          one: "1 table reported · Round %{round}"
+          other: "%{count} tables reported · Round %{round}"
+        results_league:
+          one: "1 game finished"
+          other: "%{count} games finished"
     alerts:
-      title: "Alerts"
       see_all: "See all"
       dismiss_all: "Dismiss all"
-      ago: "%{time} ago"
       to:
         judge_call: "Judge Center"
         table_contested: "Judge Center"
@@ -1020,6 +1054,12 @@ en:
         league_correction_requested: "League · Requests"
         league_table_stale: "League · Tables"
     dashboard:
+      counters:
+        need_you: "Need you"
+        live: "Live now"
+        registrations: "Registrations today"
+        this_month: "This month"
+      create: "Create"
       title: "Dashboard"
       my_events: "My events"
       up_next: "Up next"

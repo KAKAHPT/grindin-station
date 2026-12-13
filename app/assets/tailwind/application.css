@@ -11829,3 +11829,118 @@ dialog[data-player-path-dialog] .path-step + .path-step { border-top: 1px solid 
   border-radius: 9999px;
   background: #f87171;
 }
+
+/* Organizer mode's dashboard as a control panel (owner's option C, 2026-12-13): a slim bar, four counters, the
+   activity first (computer: Needs you and What happened as two boxes side by side; phone: one list under a Filter
+   button with a small menu, option D), then Up next and Create. Glass boxes like the organizer menu and About. */
+.od3 { gap: 14px; }
+.od3-box, .od3-bar, .od3-counter {
+  border: 1px solid rgb(255 255 255 / 0.10); border-radius: 14px;
+  background: rgb(30 34 39 / 0.82); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 10px 30px rgb(0 0 0 / 0.28);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.od3-bar { display: flex; align-items: center; gap: 14px; padding: 12px 16px; }
+.od3-logo { width: 48px; height: 48px; flex: none; border-radius: 999px; object-fit: cover; }
+.od3-logo-initials { display: grid; place-items: center; background: #fff; color: #16191d; font: 800 16px var(--font-display, inherit); }
+.od3-who { min-width: 0; flex: 1; }
+.od3-name { margin: 0; color: #fff; font: 700 19px/1.2 var(--font-display, inherit); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od3-place { margin: 2px 0 0; color: #b9c0c8; font-size: 13px; }
+.od3-kinds { display: flex; gap: 22px; margin: 0; }
+.od3-kinds > div { display: grid; }
+.od3-kinds dd { margin: 0; order: -1; }
+.od3-kinds .od-stat { color: #fff; font: 800 20px/1 var(--font-display, inherit); }
+.od3-kinds dt { color: #b9c0c8; font-size: 12px; }
+.od3-edit, .od3-filter-btn {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 0.16); background: rgb(255 255 255 / 0.06); color: #fff; font-size: 13px; font-weight: 600;
+  white-space: nowrap; cursor: pointer;
+}
+.od3-edit:hover, .od3-filter-btn:hover { background: rgb(255 255 255 / 0.12); }
+.od3-counters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.od3-counter { display: grid; gap: 2px; padding: 12px 16px; }
+.od3-counter b { color: #fff; font: 800 26px/1.1 var(--font-display, inherit); }
+.od3-counter span { color: #c9cfd6; font-size: 13px; }
+.od3-counter[data-hot] { border-color: rgb(216 58 52 / 0.7); box-shadow: inset 0 0 0 1px rgb(216 58 52 / 0.35), 0 10px 30px rgb(0 0 0 / 0.28); }
+.od3-counter[data-hot] b { color: #ff8f88; }
+.od3-h { margin: 0 0 10px; color: #fff; font: 700 16px var(--font-display, inherit); }
+.od3-act { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.od3-act-solo { grid-template-columns: minmax(0, 1fr); }
+.od3-act-head { display: none; }
+.od3-box { padding: 14px 16px; min-width: 0; }
+.od3-needs .oa-h .od3-h { margin: 0; }
+.od3-needs .oa { gap: 8px; }
+.od3-needs .oa-card { background: rgb(255 255 255 / 0.05); border-color: rgb(255 255 255 / 0.12); }
+.od3-needs .oa-card:hover { background: rgb(255 255 255 / 0.09); }
+.od3-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.od3-list li + li { border-top: 1px solid rgb(255 255 255 / 0.08); }
+.od3-it { display: flex; align-items: center; gap: 12px; padding: 10px 2px; color: #fff; }
+@media (hover: hover) { .od3-it:hover .od3-what { text-decoration: underline; text-underline-offset: 3px; } }
+.od3-ic { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 9px; font-size: 16px;
+  background: rgb(255 255 255 / 0.07); color: #e3e6ea; }
+.od3-ic[data-group="players"] { background: rgb(96 165 250 / 0.16); color: #9cc6ff; }
+.od3-ic[data-group="rounds"] { background: rgb(74 222 128 / 0.14); color: #8be3a9; }
+.od3-ic[data-group="results"] { background: rgb(250 204 21 / 0.14); color: #f3d36b; }
+.od3-tx { display: grid; min-width: 0; flex: 1; }
+.od3-what { font-size: 14px; font-weight: 600; }
+.od3-ev, .od3-time { color: #b9c0c8; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od3-time { flex: none; }
+.od3-none { margin: 0; padding: 14px 0 6px; color: #d6dbe0; font-size: 13.5px; }
+.od3-lower { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; align-items: start; }
+.od3-lower:not(:has(.od3-create)) { grid-template-columns: minmax(0, 1fr); }
+.od3-up .od-sec { margin: 0 0 4px; }
+.od3-up .od2-month:first-of-type { margin-top: 6px; }
+.od3-create { display: grid; gap: 10px; }
+.od3-create .od3-h { margin-bottom: 2px; }
+[data-organizer-dashboard] .od3-create .od-new {
+  display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.16); background: rgb(255 255 255 / 0.06); color: #fff; font-size: 14px; font-weight: 600;
+  box-shadow: none;
+}
+[data-organizer-dashboard] .od3-create .od-new:hover { background: rgb(255 255 255 / 0.12); color: #fff; border-color: rgb(255 255 255 / 0.24); }
+[data-organizer-dashboard] .od3-create .od-new-main {
+  background: rgb(255 255 255 / 0.16); border-color: rgb(255 255 255 / 0.32); font-weight: 700;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 8px 20px rgb(0 0 0 / 0.3);
+}
+[data-organizer-dashboard] .od3-create .od-new-main:hover { background: rgb(255 255 255 / 0.22); }
+/* The next step on an Up next card: a glass button with white letters (owner: no white buttons there). */
+[data-organizer-dashboard] .od2-next, [data-organizer-dashboard] .od2-next-live,
+[data-organizer-dashboard] .od2-card:hover .od2-next {
+  background: rgb(255 255 255 / 0.08); color: #fff; border: 1px solid rgb(255 255 255 / 0.18); font-weight: 600;
+}
+[data-organizer-dashboard] .od2-next-live { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.30); font-weight: 700; }
+[data-organizer-dashboard] .od2-card:hover .od2-next { background: rgb(255 255 255 / 0.18); }
+/* The filter's pick hides what does not match (phones show the button; computers stay on All). */
+.od3-act[data-filter="needs"] .od3-happened,
+.od3-act[data-filter="players"] #organizer_alerts,
+.od3-act[data-filter="rounds"] #organizer_alerts,
+.od3-act[data-filter="results"] #organizer_alerts { display: none; }
+.od3-act[data-filter="players"] .od3-list li:not(:has([data-act-group="players"])),
+.od3-act[data-filter="rounds"] .od3-list li:not(:has([data-act-group="rounds"])),
+.od3-act[data-filter="results"] .od3-list li:not(:has([data-act-group="results"])) { display: none; }
+@media (max-width: 1023px) {
+  .od3-lower { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .od3-bar { flex-wrap: wrap; gap: 10px 12px; }
+  .od3-kinds { order: 3; width: 100%; justify-content: space-between; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / 0.08); }
+  .od3-edit { padding: 0 11px; }
+  .od3-edit span { display: none; }
+  .od3-counters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Phone: the activity is one box, one list; the Filter button opens the small menu of kinds. */
+  .od3-act { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 14px 16px; border: 1px solid rgb(255 255 255 / 0.10);
+    border-radius: 14px; background: rgb(30 34 39 / 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .od3-act > .od3-box { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .od3-act-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .od3-act-head .od3-h { margin: 0; font-size: 18px; }
+  .od3-act > .od3-box .od3-h { margin: 12px 0 4px; color: #b9c0c8; font: 700 11px var(--font-display, inherit); letter-spacing: 0.14em; text-transform: uppercase; }
+  .od3-act > .od3-needs .oa-h .od3-h { margin: 0; }
+  .od3-act > .od3-happened { margin-top: 6px; }
+  .od3-filter { position: relative; }
+  .od3-filter-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: none; min-width: 180px; padding: 6px;
+    border: 1px solid rgb(255 255 255 / 0.14); border-radius: 12px; background: rgb(28 31 35 / 0.94);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 16px 40px rgb(0 0 0 / 0.45); }
+  .od3-filter-menu[data-open="true"] { display: grid; }
+  .od3-filter-item { padding: 10px 12px; border-radius: 8px; text-align: left; color: #fff; font-size: 14px; cursor: pointer; }
+  .od3-filter-item:hover { background: rgb(255 255 255 / 0.08); }
+  .od3-filter-item[aria-pressed="true"] { background: rgb(255 255 255 / 0.12); font-weight: 700; }
+}
