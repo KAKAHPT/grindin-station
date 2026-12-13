@@ -9133,6 +9133,9 @@ section.co-sec .co-table .ctable tbody tr:hover { background: rgb(255 255 255 / 
 .lg-dot[data-tone="registration_open"] { background: #7cb6f2; }
 .lg-dot[data-tone="closing"], .lg-dot[data-tone="closed"] { background: #e5c062; }
 .lg-hint { margin: 14px 0 0; color: #dde1e6; font-size: 12.5px; }
+/* Past the end date (owner on staging, 2026-12-13): the reason in amber, the way to Edit underlined. */
+.lg-ended { color: #fcd9a0; font-weight: 600; }
+.lg-ended a { margin-left: 6px; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .co-hero .btn-ghost { background: #dde1e6; color: #1c1f23; border-color: #dde1e6; box-shadow: none; }
 @media (max-width: 639.98px) {
   .co-hero .co-hero-in { padding: 18px 16px 22px; }
