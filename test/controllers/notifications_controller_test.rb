@@ -28,13 +28,13 @@ class NotificationsControllerTest < ActionDispatch::IntegrationTest
                   text: /A judge was called/
   end
 
-  test "the notifications are one card with a title band" do
+  test "the notifications are one box with the title (owner's option B, 2026-12-13)" do
     sign_in(users(:player_one))
 
     get notifications_path
 
-    assert_select "section.card > .card-title h1", text: "Notifications"
-    assert_select "section.card p", text: "No notifications yet."
+    assert_select "section[data-notifications-page] h1", text: "Notifications"
+    assert_select "section[data-notifications-page] p", text: "No notifications yet."
   end
 
   test "the table is told when a result is contested" do

@@ -1,0 +1,48 @@
+<%# The notifications page's box (owner's option B, 2026-12-13): the title and Mark all as read, the All · Unread
+    switch (filter=unread), then the notices newest first, each with its group's symbol, the line, how long ago and,
+    while unread, an X that marks it read and redraws this box in place (page=1, turbo stream), so the page stays where
+    it was. Unread notices are bold. Locals: notifications, unread (the count), filter (nil or "unread"). %>
+<%= tag.section id: "notifications_page", class: "nb", data: { notifications_page: true } do %>
+  <div class="nb-top">
+    <h1 class="nb-title"><%= t("notifications.title") %></h1>
+    <% if unread.positive? %>
+      <%= button_to t("notifications.mark_read_short"), mark_all_read_notifications_path(locale: params[:locale]),
+                    params: { filter: filter }.compact, class: "nb-btn", title: t("notifications.mark_all_read"),
+                    data: { notifications_mark_all: true } %>
+    <% end %>
+  </div>
+
+  <nav class="nb-seg" aria-label="<%= t("notifications.filter_label") %>" data-notifications-filter>
+    <%= link_to t("notifications.filter_all"), notifications_path(locale: params[:locale]),
+                class: ("on" unless filter), aria: { current: ("page" unless filter) } %>
+    <%= link_to (unread.positive? ? t("notifications.filter_unread_count", count: unread) : t("notifications.filter_unread")),
+                notifications_path(filter: "unread", locale: params[:locale]),
+                class: ("on" if filter), aria: { current: ("page" if filter) } %>
+  </nav>
+
+  <% if notifications.empty? %>
+    <p class="nb-empty"><%= t(filter ? "notifications.none_new" : "notifications.empty") %></p>
+  <% else %>
+    <ol class="nb-list">
+      <% notifications.each do |notification| %>
+        <% unread_one = notification.read_at.nil? %>
+        <%= tag.li id: dom_id(notification), class: ["nb-row", ("nb-unread" if unread_one)],
+                   data: { notification: true, unread: (true if unread_one) } do %>
+          <%= notification_icon(notification) %>
+          <span class="nb-text"><%= notification_line(notification) %></span>
+          <%= time_tag notification.created_at, activity_ago(notification.created_at),
+                       title: l(notification.created_at, format: :short), class: "nb-ago", data: { ago: true } %>
+          <% if unread_one %>
+            <%= button_to dismiss_notification_path(notification, locale: params[:locale]), method: :patch,
+                          params: { page: 1, filter: filter }.compact, class: "nb-x", title: t("notifications.dismiss"),
+                          form_class: "nb-x-form", data: { notification_page_dismiss: true } do %>
+              <span class="sr-only"><%= t("notifications.dismiss") %></span><%= icon("x", class: "w-4 h-4") %>
+            <% end %>
+          <% else %>
+            <span class="nb-x-gap" aria-hidden="true"></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </ol>
+  <% end %>
+<% end %>
