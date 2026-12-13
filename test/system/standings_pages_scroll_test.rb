@@ -40,6 +40,40 @@ class StandingsPagesScrollTest < ApplicationSystemTestCase
     assert_in_delta before, page.evaluate_script("window.scrollY"), 10
   end
 
+  # The last page has fewer rows (owner on an iPhone, 2026-12-13: Next to the last page of a large event still went to
+  # the bottom). Keeping the scroll there left the page at its end with the pager above the screen, and Previous from
+  # the last page put it below the screen. The pager now stays where it was on the screen, under the finger.
+  test "on a phone the pager stays in place going to the shorter last page and back" do
+    use_phone_viewport(width: 390, height: 600)
+    visit play_standings_path(@tournament.slug, page: 2)
+    at = pager_top_before_click("next")
+    assert_selector "[data-standings-pages]", text: I18n.t("play.standings.page", page: 3, pages: 3)
+    sleep 0.5
+    assert_in_delta at, pager_top, 3, "Next to the last page"
+
+    at = pager_top_before_click("prev")
+    assert_selector "[data-standings-pages]", text: I18n.t("play.standings.page", page: 2, pages: 3)
+    sleep 0.5
+    assert_in_delta at, pager_top, 3, "Previous from the last page"
+  end
+
+  test "on a phone the pager stays in place on the last page even if the browser moves it during the swap" do
+    use_phone_viewport(width: 390, height: 600)
+    visit play_standings_path(@tournament.slug, page: 2)
+    page.execute_script(<<~JS)
+      document.addEventListener("turbo:before-morph-element", () => {
+        if (window.__moved) return;
+        window.__moved = true;
+        window.scrollTo(0, document.documentElement.scrollHeight);
+      });
+    JS
+    at = pager_top_before_click("next")
+    assert_selector "[data-standings-pages]", text: I18n.t("play.standings.page", page: 3, pages: 3)
+    sleep 0.5
+    assert page.evaluate_script("window.__moved"), "the page was moved during the swap"
+    assert_in_delta at, pager_top, 3
+  end
+
   test "on a computer the page stays where it was" do
     visit play_standings_path(@tournament.slug)
     before = turn_page
@@ -49,6 +83,16 @@ class StandingsPagesScrollTest < ApplicationSystemTestCase
   end
 
   private
+
+  def pager_top = page.evaluate_script("document.querySelector('[data-standings-pages]').getBoundingClientRect().top")
+
+  # Puts the pager in the middle of the screen, clicks Previous or Next and returns where the pager was on the screen.
+  def pager_top_before_click(rel)
+    page.execute_script("document.querySelector('[data-standings-pages]').scrollIntoView({ block: 'center' })")
+    at = pager_top
+    find("[data-standings-pages] a[rel='#{rel}']").click
+    at
+  end
 
   # Scrolls to the pager, goes to the next page in place and returns where the page was scrolled to.
   def turn_page
