@@ -1792,10 +1792,10 @@ es:
       running: "En curso"
       finished: "Terminada"
       upcoming: "Por jugar"
+    round_clock: "Tiempo que queda en la ronda %{number}"
     pairings:
       search: "Buscar un jugador"
       your_table: "Tu mesa"
-      time_left_html: "quedan %{time}"
       byes: "Byes"
       bye: "Bye: %{name}"
       rounds: "Rondas"
