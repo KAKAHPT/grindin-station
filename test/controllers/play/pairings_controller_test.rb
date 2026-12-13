@@ -63,7 +63,8 @@ module Play
 
       get play_pairings_path(@tournament.slug)
 
-      assert_select "[data-time-left]", text: /\d\d:\d\d left/
+      # Only the time since 2026-12-13: in the banner and beside the search (test/controllers/play/round_clock_test.rb).
+      assert_select "[data-round-clock=banner]", text: /\A\s*\d\d:\d\d\s*\z/
       assert_select ".evhead-eyebrow", text: /· live\z/
     end
 

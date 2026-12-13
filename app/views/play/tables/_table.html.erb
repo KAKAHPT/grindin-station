@@ -12,13 +12,13 @@
       <div data-table-head class="mt-head">
         <p class="mt-round">
           <%= t("play.tables.round", number: round.number) %>
-          <%# The round clock, as on the pairings page, while the round runs. %>
+          <%# The round clock while the round runs: only the time, larger, on a phone (owner, 2026-12-13); a computer
+              has it in the banner above My table. %>
           <% if round.started? && round.finished_at.nil? %>
-            ·
-            <span data-time-left>
-              <%= t("play.pairings.time_left_html", time: tag.span(clock_text(round.started_at, round.duration&.to_i), class: "mt-time tabular",
-                      data: { controller: "round-timer", round_timer_round_time_value: round.duration.to_i,
-                              round_timer_started_at_value: round.started_at.iso8601 })) %>
+            <span data-time-left class="sm:hidden">
+              · <%= tag.span(clock_text(round.started_at, round.duration&.to_i), class: "mt-time mt-clock tabular",
+                             data: { controller: "round-timer", round_timer_round_time_value: round.duration.to_i,
+                                     round_timer_started_at_value: round.started_at.iso8601 }) %>
             </span>
           <% end %>
         </p>

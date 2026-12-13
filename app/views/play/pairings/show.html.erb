@@ -30,22 +30,19 @@
         <% end %>
         <p data-round-number="<%= @round.number %>" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted">
           <%= @round.is_a?(SingleEliminationRound) ? @round.display_name : t("play.tables.round", number: @round.number) %>
-          <% if @round.started? && @round.finished_at.nil? %>
-            ·
-            <span data-time-left>
-              <%= t("play.pairings.time_left_html", time: tag.span(clock_text(@round.started_at, @round.duration&.to_i), class: "tabular",
-                      data: { controller: "round-timer", round_timer_round_time_value: @round.duration.to_i,
-                              round_timer_started_at_value: @round.started_at.iso8601 })) %>
-            </span>
-          <% end %>
         </p>
       </div>
-      <label class="relative block w-1/2 min-w-[180px] sm:w-72">
-        <span class="sr-only"><%= t("play.pairings.search") %></span>
-        <svg aria-hidden="true" class="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/></svg>
-        <input type="search" id="pairings-search" autocomplete="off" data-pairings-search data-turbo-permanent placeholder="<%= t("play.pairings.search") %>"
-               data-pod-filter-target="input" data-action="input->pod-filter#filter" class="field-input ps-8">
-      </label>
+      <%# On a phone the round's time left sits beside the search, only the time (owner, 2026-12-13). %>
+      <% clock = round_clock(current_round, :search, "sm:hidden") %>
+      <div data-search-clock class="<%= clock ? "flex items-center gap-3 sm:contents" : "contents" %>">
+        <label class="relative block <%= clock ? "min-w-0 flex-1 sm:flex-none" : "w-1/2 min-w-[180px]" %> sm:w-72">
+          <span class="sr-only"><%= t("play.pairings.search") %></span>
+          <svg aria-hidden="true" class="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/></svg>
+          <input type="search" id="pairings-search" autocomplete="off" data-pairings-search data-turbo-permanent placeholder="<%= t("play.pairings.search") %>"
+                 data-pod-filter-target="input" data-action="input->pod-filter#filter" class="field-input ps-8">
+        </label>
+        <%= clock %>
+      </div>
     </div>
 
     <% if @stages %>

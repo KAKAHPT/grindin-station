@@ -70,6 +70,8 @@
       <%= render "shared/filter_bar", url: request.path, hidden: { locale: params[:locale], sort: params[:sort], dir: params[:dir] }.compact_blank,
                  fields: [[:q, :search, t("standings.search"), query]],
                  count: (t("standings.matches", count: standings_matching(rows, query).size) if query.present?) %>
+      <%# On a phone the round's time left sits beside the search, only the time (owner, 2026-12-13). %>
+      <%= round_clock(current_round, :search, "sm:hidden") %>
     </div>
     <% if query.present? %>
       <% rows = standings_matching(rows, query) %>
