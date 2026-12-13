@@ -1,4 +1,7 @@
 <% content_for :wide_main, "1" %>
+<%# I won, Draw, Confirm, Contest and Call a judge come back to this page refreshed in place, the page where it was (owner, 2026-12-13: they showed it
+    from the top). %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= render "play/shared/header", section: :my_table %>
 <%= turbo_stream_from(*LiveBroadcasts.table_stream(current_event, current_participant)) %>
 <div class="max-w-md mx-auto">

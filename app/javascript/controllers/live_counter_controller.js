@@ -37,6 +37,16 @@ export default class extends Controller {
     this.closeForCache = this.closeForCache.bind(this);
     document.addEventListener("turbo:visit", this.forget);
     document.addEventListener("turbo:before-cache", this.closeForCache);
+    // My table, the event page and the league page refresh in place after an action (owner, 2026-12-13): the morph
+    // keeps this controller but redraws the counter as the server sends it, closed and with its starting lives.
+    // The morph never takes the dialog's open mark away itself (a modal dialog losing it that way leaves the page
+    // behind it unclickable); resync opens or closes it properly afterwards.
+    this.resync = this.resync.bind(this);
+    document.addEventListener("turbo:morph", this.resync);
+    this.keepOpenMark = (event) => {
+      if (event.target === this.dialogTarget && event.detail.attributeName === "open") event.preventDefault();
+    };
+    this.element.addEventListener("turbo:before-morph-attribute", this.keepOpenMark);
     // Another tab of this phone changed the lives: show them here too, so neither tab writes back old ones.
     this.synced = (event) => { if (event.key === this.storageKey) this.takeLives(); };
     window.addEventListener("storage", this.synced);
@@ -58,6 +68,8 @@ export default class extends Controller {
     clearInterval(this.interval);
     document.removeEventListener("turbo:visit", this.forget);
     document.removeEventListener("turbo:before-cache", this.closeForCache);
+    document.removeEventListener("turbo:morph", this.resync);
+    this.element.removeEventListener("turbo:before-morph-attribute", this.keepOpenMark);
     window.removeEventListener("storage", this.synced);
     document.removeEventListener("visibilitychange", this.woke);
     this.letSleep();
@@ -83,8 +95,24 @@ export default class extends Controller {
   // The page is being left by a link or the back gesture: the counter will not open on its own when the player
   // comes back.
   forget() {
+    // Someone else's change refreshing the page (another table on the league page) is not leaving it.
+    if (window.grindinLiveRefresh?.()) return;
     if (this.keepOpen) { this.keepOpen = false; return; }
     if (this.state.open) { this.state.open = false; this.save(); }
+  }
+
+  // After a page refreshed in place: the lives, the seats' corners and, if it was open (the counter's own judge or
+  // clock button), the counter itself come back as they were.
+  resync() {
+    this.state = this.load();
+    this.lifeTargets.forEach((el, i) => { el.textContent = this.state.lives[i]; this.mark(el, i); });
+    this.arrange();
+    this.tick();
+    if (this.state.open) { this.show(); return; }
+    // Closed (a result sent from the sheet): nothing of the open counter stays on the page.
+    document.documentElement.classList.remove("lcx-open");
+    if (this.dialogTarget.open) this.dialogTarget.close();
+    this.letSleep();
   }
 
   // The page Turbo keeps for the back button is saved with the counter closed.

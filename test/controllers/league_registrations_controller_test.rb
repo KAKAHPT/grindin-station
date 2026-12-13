@@ -16,7 +16,8 @@ class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest # rubo
 
     sign_in
     get league_path(@league, tab: "tables")
-    assert_select "[data-tables-visitor] form[data-registration=open][action=?]", league_registration_path(@league)
+    assert_select "[data-tables-visitor] form[data-registration=open][action=?]",
+                  league_registration_path(@league, tab: "tables")
 
     post league_registration_path(@league), params: { accepted_terms: "1" }
 
@@ -26,6 +27,16 @@ class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest # rubo
     assert_equal 500, participant.league_score.to_i
     follow_redirect!
     assert_select "[data-registration=enrolled]"
+  end
+
+  # Each form carries the tab it is on, so the answer comes back to that page, refreshed in place (owner, 2026-12-13).
+  test "the answer comes back to the tab the form was on; anything else is dropped" do
+    sign_in
+    post league_registration_path(@league, tab: "about"), params: { accepted_terms: "1" }
+    assert_redirected_to league_path(@league, tab: "about")
+
+    patch league_registration_path(@league, tab: "javascript:alert(1)"), params: { event_participant: { decklist: "" } }
+    assert_redirected_to league_path(@league)
   end
 
   test "the rules must be accepted" do
