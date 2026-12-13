@@ -1796,10 +1796,10 @@ pt:
       running: "A decorrer"
       finished: "Terminada"
       upcoming: "Por jogar"
+    round_clock: "Tempo que falta na ronda %{number}"
     pairings:
       search: "Procurar um jogador"
       your_table: "A tua mesa"
-      time_left_html: "faltam %{time}"
       byes: "Byes"
       bye: "Bye: %{name}"
       rounds: "Rondas"

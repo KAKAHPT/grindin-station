@@ -1796,10 +1796,10 @@ en:
       running: "In progress"
       finished: "Finished"
       upcoming: "Upcoming"
+    round_clock: "Time left in round %{number}"
     pairings:
       search: "Search a player"
       your_table: "Your table"
-      time_left_html: "%{time} left"
       byes: "Byes"
       bye: "Bye: %{name}"
       rounds: "Rounds"
