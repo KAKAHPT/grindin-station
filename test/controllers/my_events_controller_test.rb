@@ -26,10 +26,24 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_response :success
     assert_select "[data-my-rows=upcoming] [data-my-row='#{@mine.slug}'] a[href=?]", play_event_path(@mine.slug)
     assert_select "a[href=?]", play_event_path(@other.slug), count: 0
-    # Owner, 2026-12-08: no Registered / Decklist missing words on the rows; Add decklist says it.
-    assert_select "[data-my-row='#{@mine.slug}'] [data-my-status]", count: 0
+    # Owner's pick A (2026-12-14): the viewer's state over the name, Registered and Decklist missing.
+    assert_select "[data-my-row='#{@mine.slug}'] .me-sts [data-my-status=registered]",
+                  text: I18n.t("play.events.registered")
+    assert_select "[data-my-row='#{@mine.slug}'] .me-sts [data-my-status=missing]",
+                  text: I18n.t("my_events.decklist_missing")
     assert_select "[data-my-row='#{@mine.slug}'] a[data-my-add-decklist][href=?]", play_event_path(@mine.slug)
     assert_select ".topbar-links a.on[href=?]", my_events_path, text: I18n.t("topbar.my_events")
+  end
+
+  # Owner's pick A (2026-12-14): without a player limit the count read "9 9 players".
+  test "an event without a player limit says the players once" do
+    @mine.update_columns(participants_range: 2..) # rubocop:disable Rails/SkipsModelValidations
+    sign_in
+    get my_events_path
+    count = @mine.event_participants.enrolled.count
+    assert_select "[data-my-row='#{@mine.slug}'] .me-pl",
+                  text: "#{count} #{I18n.t('my_events.players_word', count: count)}"
+    assert_select "[data-my-rows] .me-rw-h", count: 0
   end
 
   test "a long address without a comma is cut short under the name" do

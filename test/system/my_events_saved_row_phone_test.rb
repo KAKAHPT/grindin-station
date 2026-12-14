@@ -3,7 +3,8 @@
 require "application_system_test_case"
 
 # Owner, 2026-12-11: on a phone a Saved row's buttons took a column beside the text and cut the event's name.
-# The text has the row's width; under it a small View event with the bookmark beside it.
+# The text runs to the row's right edge (beside the cover since pick A, 2026-12-14); under it a small View event
+# with the bookmark beside it.
 class MyEventsSavedRowPhoneTest < ApplicationSystemTestCase
   setup do
     @user = User.create!(name: "Saved Phone", email_address: "saved-phone@example.com", password: "password123")
@@ -31,7 +32,7 @@ class MyEventsSavedRowPhoneTest < ApplicationSystemTestCase
     assert_operator boxes["view"][2] - boxes["view"][0], :<, 150, "View event is a small button"
     assert_operator boxes["save"][0], :>=, boxes["view"][2], "the bookmark sits beside View event"
     assert_operator boxes["save"][2], :<=, boxes["row"][2], "inside the row"
-    assert_operator boxes["name"][2] - boxes["name"][0], :>, 240, "the name has the row's width"
+    assert_operator boxes["name"][2], :>=, boxes["row"][2] - 16, "the name runs to the row's right edge"
     assert_text "cEDH PT Nationals 2026 Final"
   end
 end
