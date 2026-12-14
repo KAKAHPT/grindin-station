@@ -3554,6 +3554,23 @@ es:
     link:
       saved: "Enlace de la partida guardado."
       invalid: "Pega el enlace https de la partida (300 caracteres como máximo)."
+    pictures:
+      victory: "VICTORIA"
+      draw: "EMPATE"
+      now: "ahora %{place}.º"
+      game: "Partida %{number}"
+      ordinal: "%{place}.º"
+      of_count: "de %{count} · %{name}"
+      kpi:
+        points: "puntos"
+        record: "registro"
+        win_rate: "victorias"
+        games: "partidas"
+      score_line: "Puntuación a lo largo de la liga"
+      in_cut: "Dentro del top %{size}"
+      to_cut: "El top %{size} pide %{score} · estás a %{away}"
+      cut_games: "Corte: %{played} de %{needed} partidas"
+      cut_done: "Corte: hecho (%{needed} partidas)"
     results:
       confirm_won: "¿Confirmas que ganaste?"
       confirm_won_text: "Tu victoria cierra la partida para toda la mesa."

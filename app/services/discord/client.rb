@@ -16,10 +16,13 @@ module Discord
     # Global commands of the application, all at once (Discord replaces the whole list).
     def put_commands(list) = call(Net::HTTP::Put, "/applications/#{app}/commands", list)
 
-    def post_message(channel_id, payload) = call(Net::HTTP::Post, "/channels/#{id(channel_id)}/messages", payload)
+    # files: [{ name:, data: }] are sent with the message (multipart), named in the payload as attachment://name.
+    def post_message(channel_id, payload, files: [])
+      call(Net::HTTP::Post, "/channels/#{id(channel_id)}/messages", payload, files: files)
+    end
 
-    def edit_message(channel_id, message_id, payload)
-      call(Net::HTTP::Patch, "/channels/#{id(channel_id)}/messages/#{id(message_id)}", payload)
+    def edit_message(channel_id, message_id, payload, files: [])
+      call(Net::HTTP::Patch, "/channels/#{id(channel_id)}/messages/#{id(message_id)}", payload, files: files)
     end
 
     def guild_roles(guild_id) = call(Net::HTTP::Get, "/guilds/#{id(guild_id)}/roles")
@@ -41,8 +44,8 @@ module Discord
 
     private
 
-    def call(verb, path, payload = nil, form: nil) # rubocop:disable Metrics/AbcSize
-      response = request(verb, path, payload, form)
+    def call(verb, path, payload = nil, form: nil, files: []) # rubocop:disable Metrics/AbcSize
+      response = request(verb, path, payload, form, files)
       body = parse(response.body)
       status = response.code.to_i
       return body if status.between?(200, 299)
@@ -54,7 +57,7 @@ module Discord
       raise Unavailable, "Discord is unavailable (#{e.class.name})"
     end
 
-    def request(verb, path, payload, form) # rubocop:disable Metrics/MethodLength -- one request and Discord's answers to it
+    def request(verb, path, payload, form, files) # rubocop:disable Metrics/MethodLength -- one request and Discord's answers to it
       request = verb.new(BASE + path)
       request["User-Agent"] = USER_AGENT
       if form
@@ -62,11 +65,30 @@ module Discord
       else
         request["Authorization"] = "Bot #{Discord.bot_token}"
       end
-      if payload
+      if files.any? then attach(request, payload, files)
+      elsif payload
         request["Content-Type"] = "application/json"
         request.body = payload.to_json
       end
       connection.start { |http| http.request(request) }
+    end
+
+    # Discord's multipart form, built whole (a fixed body, no chunked stream): the message as payload_json, then
+    # files[0], files[1]… (PNG pictures named by this app, never by a user).
+    def attach(request, payload, files)
+      boundary = "grindin-#{SecureRandom.hex(16)}"
+      parts = [part(boundary, %(name="payload_json"), "application/json", payload.to_json)]
+      files.each_with_index do |file, index|
+        disposition = %(name="files[#{index}]"; filename="#{file.fetch(:name)}")
+        parts << part(boundary, disposition, "image/png", file.fetch(:data))
+      end
+      request["Content-Type"] = "multipart/form-data; boundary=#{boundary}"
+      request.body = parts.join.b + "--#{boundary}--\r\n".b
+    end
+
+    def part(boundary, disposition, type, data)
+      head = "--#{boundary}\r\nContent-Disposition: form-data; #{disposition}\r\nContent-Type: #{type}\r\n\r\n"
+      head.b + data.to_s.b + "\r\n".b
     end
 
     # One request per call: Net::HTTP would resend a failed request by itself (max_retries 1).

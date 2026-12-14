@@ -50,7 +50,10 @@ class DiscordTableMessageTest < ActiveSupport::TestCase
     assert_includes message[:embeds][0][:description],
                     I18n.t("discord.table.won", name: winner.name, points: "+300")
     assert_empty message[:components]
-    assert_no_match(/@example\.com/, message.to_json)
+    assert_no_match(/@example\.com/, message.except(:files).to_json)
+    assert_equal "attachment://result.png", message[:embeds][0].dig(:image, :url)
+    assert_equal [{ id: 0, filename: "result.png" }], message[:attachments]
+    assert_equal "\x89PNG".b, message[:files].sole[:data].byteslice(0, 4)
   end
 
   test "an expired table says so, with no buttons, in the channel's language" do

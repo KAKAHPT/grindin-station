@@ -3554,6 +3554,23 @@ en:
     link:
       saved: "Game link saved."
       invalid: "Paste the game's https link (300 characters at most)."
+    pictures:
+      victory: "VICTORY"
+      draw: "DRAW"
+      now: "now %{ordinal}"
+      game: "Game %{number}"
+      ordinal: "%{ordinal}"
+      of_count: "of %{count} · %{name}"
+      kpi:
+        points: "points"
+        record: "record"
+        win_rate: "win rate"
+        games: "games"
+      score_line: "Score over the league"
+      in_cut: "Inside the top %{size}"
+      to_cut: "Top %{size} needs %{score} · you are %{away} away"
+      cut_games: "Cut: %{played} of %{needed} games"
+      cut_done: "Cut: done (%{needed} games)"
     results:
       confirm_won: "Confirm you won?"
       confirm_won_text: "Your win closes the game for the whole table."

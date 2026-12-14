@@ -75,6 +75,19 @@ module Scoring
       assert_not LeagueTableSeat.active.exists?(league_table: pod.league_table)
     end
 
+    test "one game gives each seat its change and its score after it; a player's line follows their games" do
+      first = play(@players.first(4), winner: @players[0])
+      play(@players.first(4), winner: @players[1])
+      wager = PointWager.new(@league)
+
+      game = wager.game_for(first)
+      assert_equal 300, game[:changes][@players[0].id]
+      assert_equal(-100, game[:changes][@players[1].id])
+      assert_equal 1300, game[:scores][@players[0].id]
+      assert_equal [1000, 1300, 1170], wager.history_for(@players[0])
+      assert_equal [1000], wager.history_for(@players[4])
+    end
+
     private
 
     def play(players, winner:)

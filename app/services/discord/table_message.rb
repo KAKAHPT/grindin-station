@@ -7,6 +7,7 @@ module Discord
   # player's change; closed, expired or cancelled with no buttons. Names are escaped and nothing pings but the pod's
   # four players; no e-mail is ever read.
   class TableMessage # rubocop:disable Metrics/ClassLength -- the table message in each of its states
+    RESULT_FILE = "result.png"
     WAITING_COLOR = 0x7C8591
     PLAYING_COLOR = 0xE9D58C
     FINISHED_COLOR = 0x4ADE80
@@ -66,7 +67,19 @@ module Discord
           seat_line(seating,
                     "#{person(seating.event_participant)} · #{signed(changes[seating.event_participant_id])}")
         end
-      message(I18n.t("discord.table.finished.title", game: game_number), [head, "", *lines], FINISHED_COLOR)
+      with_picture(message(I18n.t("discord.table.finished.title", game: game_number), [head, "", *lines],
+                           FINISHED_COLOR))
+    end
+
+    # The result picture (Discord::Pictures::Result) under the text, sent as the message's one file; the text keeps
+    # the four mentions, which a picture cannot hold. Without libvips or when drawing fails, the text goes alone.
+    def with_picture(message)
+      png = Pictures::Result.png(@table.pod)
+      message[:embeds][0][:image] = { url: "attachment://#{RESULT_FILE}" }
+      message.merge(attachments: [{ id: 0, filename: RESULT_FILE }], files: [{ name: RESULT_FILE, data: png }])
+    rescue LoadError, Vips::Error => e
+      Rails.logger.warn("Discord result picture not drawn (#{e.class.name})")
+      message
     end
 
     def over

@@ -36,7 +36,7 @@ class DiscordResultCommandsTest < ActionDispatch::IntegrationTest
     assert_predicate @pod.reload, :finished?
     assert_equal 1, @players[1].reload.number_of_wins
     assert_requested(:patch, "#{MESSAGES}/990000000000000001") do |req|
-      JSON.parse(req.body).dig("embeds", 0, "title") == I18n.t("discord.table.finished.title", game: @pod.round.number)
+      discord_payload(req).dig("embeds", 0, "title") == I18n.t("discord.table.finished.title", game: @pod.round.number)
     end
   end
 

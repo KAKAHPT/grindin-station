@@ -73,6 +73,23 @@ class DiscordClientTest < ActiveSupport::TestCase
     assert_not_includes error.message, "Missing Access"
   end
 
+  test "a message with a picture goes as multipart: the message in payload_json, the PNG in files[0]" do
+    stub_request(:patch, "#{API}/channels/42/messages/43").to_return(status: 200, body: "{}")
+
+    with_discord do
+      picture = { name: "result.png", data: "\x89PNG-bytes".b }
+      Discord::Client.new.edit_message("42", "43", { content: "Olá" }, files: [picture])
+    end
+
+    assert_requested(:patch, "#{API}/channels/42/messages/43") do |req|
+      body = req.body.b
+      req.headers["Content-Type"].start_with?("multipart/form-data; boundary=grindin-") &&
+        req.headers["Authorization"].start_with?("Bot ") &&
+        body.include?(%(name="payload_json"\r\nContent-Type: application/json\r\n\r\n{"content":"Olá"}).b) &&
+        body.include?(%(name="files[0]"; filename="result.png"\r\nContent-Type: image/png\r\n\r\n\x89PNG-bytes).b)
+    end
+  end
+
   test "reads and writes answer Discord's JSON" do
     stub_request(:post, "#{API}/channels/42/messages").to_return(status: 200, body: { id: "77" }.to_json)
     stub_request(:get, "#{API}/guilds/9/roles").to_return(status: 200, body: [{ id: "1", name: "Players" }].to_json)

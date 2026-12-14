@@ -3554,6 +3554,23 @@ pt:
     link:
       saved: "Link do jogo guardado."
       invalid: "Cola o link https do jogo (300 caracteres no máximo)."
+    pictures:
+      victory: "VITÓRIA"
+      draw: "EMPATE"
+      now: "agora %{place}.º"
+      game: "Jogo %{number}"
+      ordinal: "%{place}.º"
+      of_count: "de %{count} · %{name}"
+      kpi:
+        points: "pontos"
+        record: "registo"
+        win_rate: "vitórias"
+        games: "jogos"
+      score_line: "Pontuação ao longo da liga"
+      in_cut: "Dentro do top %{size}"
+      to_cut: "O top %{size} pede %{score} · estás a %{away}"
+      cut_games: "Corte: %{played} de %{needed} jogos"
+      cut_done: "Corte: feito (%{needed} jogos)"
     results:
       confirm_won: "Confirmas que ganhaste?"
       confirm_won_text: "A tua vitória fecha o jogo para toda a mesa."

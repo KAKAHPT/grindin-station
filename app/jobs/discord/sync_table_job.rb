@@ -36,7 +36,8 @@ module Discord
     def edit(table, message)
       return false if table.discord_message_id.blank? || table.discord_channel_id.blank?
 
-      client.edit_message(table.discord_channel_id, table.discord_message_id, message)
+      client.edit_message(table.discord_channel_id, table.discord_message_id, message.except(:files),
+                          files: message.fetch(:files, []))
       true
     rescue Discord::Refused => e
       raise unless e.status == 404 || GONE.include?(e.code)
@@ -45,7 +46,7 @@ module Discord
     end
 
     def post(table, link, message)
-      answer = client.post_message(link.channel_id, message)
+      answer = client.post_message(link.channel_id, message.except(:files), files: message.fetch(:files, []))
       table.update_columns(discord_message_id: answer["id"].to_s, discord_channel_id: link.channel_id) # rubocop:disable Rails/SkipsModelValidations -- no new sync for its own bookkeeping
     end
   end

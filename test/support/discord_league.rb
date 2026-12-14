@@ -8,6 +8,14 @@ module DiscordLeague
   ROLE = "601"
   PLAYERS = %i[player_one player_two player_three player_four player_five].freeze
 
+  # The message a request to Discord carried: its JSON body, or the payload_json part of a message sent with a
+  # picture (multipart).
+  def discord_payload(request)
+    body = request.body.to_s.b
+    json = body[/name="payload_json".*?\r\n\r\n(.*?)\r\n--grindin-/m, 1] || body
+    JSON.parse(json.force_encoding("UTF-8"))
+  end
+
   def discord_league(players: 5, **settings)
     league = LeagueBuilder.build(players: 0, organizer: event_organizers(:standard_organizer), **settings)
     LeagueDiscordLink.create!(league: league, guild_id: GUILD, guild_name: "cEDH Portugal", channel_id: CHANNEL,

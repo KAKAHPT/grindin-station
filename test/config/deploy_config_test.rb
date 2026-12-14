@@ -134,4 +134,19 @@ class DeployConfigTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     assert_no_match(/\bpostgis\b/, dockerfile[/FROM base AS build.*?(?=^FROM)/m])
     assert_match(/rm -rf node_modules/, dockerfile)
   end
+
+  test "the image carries Sora and Manrope for the Discord pictures, and CI draws one inside it" do
+    base = Rails.root.join("Dockerfile").read[/FROM .* AS base.*?(?=^FROM)/m]
+    assert_match(/fontconfig fonts-dejavu-core/, base)
+    assert_includes base, "COPY vendor/fonts/ /usr/local/share/fonts/grindin/"
+    assert_includes base, "RUN fc-cache -f"
+    %w[Sora-SemiBold Sora-Bold Manrope-Medium Manrope-Bold].each do |font|
+      assert Rails.root.join("vendor/fonts/#{font}.ttf").file?, font
+    end
+    assert_match(/SIL OPEN FONT LICENSE/i, Rails.root.join("vendor/fonts/OFL.txt").read)
+
+    steps = YAML.safe_load(Rails.root.join(".github/workflows/ci.yml").read).dig("jobs", "docker", "steps")
+    draw = steps.find { |step| step["name"] == "The image draws the Discord pictures in Sora and Manrope" }
+    assert_includes draw["run"], "Discord::Pictures::Render.png"
+  end
 end

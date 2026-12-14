@@ -1,0 +1,51 @@
+<%# A league game's result for Discord (Discord::Pictures::Result), 1040 × 660. Locals: logo, eyebrow, aside,
+    background (art | cover | plain), images (data: addresses), winner (nil for a draw), headline, credit, players. %>
+<% band_x, band_y, band_w, band_h = 32, 104, 976, 340 %>
+<% size = winner ? [[(60 * 16.0 / [winner.length, 1].max).round, 60].min, 38].max : 60 %>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1040" height="660" viewBox="0 0 1040 660" data-background="<%= background %>">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#2c3137"/><stop offset="0.7" stop-color="#1b1e22"/></linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="760" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e9d58c" stop-opacity="0.16"/><stop offset="0.55" stop-color="#e9d58c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4047"/><stop offset="1" stop-color="#1f2328"/></linearGradient>
+    <radialGradient id="plainglow" cx="900" cy="140" r="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e9d58c" stop-opacity="0.22"/><stop offset="1" stop-color="#e9d58c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c0d0f" stop-opacity="0.92"/><stop offset="0.65" stop-color="#0c0d0f" stop-opacity="0.15"/></linearGradient>
+    <clipPath id="band"><rect x="<%= band_x %>" y="<%= band_y %>" width="<%= band_w %>" height="<%= band_h %>" rx="20"/></clipPath>
+    <clipPath id="logo"><rect x="32" y="32" width="56" height="56" rx="14"/></clipPath>
+  </defs>
+  <rect width="1040" height="660" fill="url(#bg)"/>
+  <rect width="1040" height="660" fill="url(#glow)"/>
+
+  <image x="32" y="32" width="56" height="56" clip-path="url(#logo)" xlink:href="<%= logo %>" href="<%= logo %>"/>
+  <text x="108" y="67" font-family="Manrope, sans-serif" font-weight="700" font-size="19" letter-spacing="2.3" fill="#a8b0b9"><%= eyebrow.upcase %></text>
+  <text x="1008" y="67" text-anchor="end" font-family="Manrope, sans-serif" font-weight="500" font-size="20" fill="#a8b0b9"><%= aside %></text>
+
+  <g clip-path="url(#band)">
+    <% if images.empty? %>
+      <rect x="<%= band_x %>" y="<%= band_y %>" width="<%= band_w %>" height="<%= band_h %>" fill="url(#plain)"/>
+      <rect x="<%= band_x %>" y="<%= band_y %>" width="<%= band_w %>" height="<%= band_h %>" fill="url(#plainglow)"/>
+    <% else %>
+      <% width = band_w / images.size %>
+      <% images.each_with_index do |image, index| %>
+        <image x="<%= band_x + (index * width) %>" y="<%= band_y %>" width="<%= width %>" height="<%= band_h %>" preserveAspectRatio="xMidYMid slice" xlink:href="<%= image %>" href="<%= image %>"/>
+      <% end %>
+    <% end %>
+    <rect x="<%= band_x %>" y="<%= band_y %>" width="<%= band_w %>" height="<%= band_h %>" fill="url(#shade)"/>
+  </g>
+  <text x="62" y="<%= winner ? 330 : 392 %>" font-family="Manrope, sans-serif" font-weight="700" font-size="20" letter-spacing="2.8" fill="#e9d58c"><%= winner ? t("discord.pictures.victory") : t("discord.pictures.draw") %></text>
+  <% if winner %>
+    <text x="60" y="392" font-family="Sora, sans-serif" font-weight="700" font-size="<%= size %>" fill="#ffffff"><%= winner %></text>
+    <text x="62" y="428" font-family="Sora, sans-serif" font-weight="600" font-size="28" fill="#f3e3a6"><%= headline %></text>
+  <% end %>
+
+  <% players.each_with_index do |player, index| %>
+    <% x = 32 + (index * 247) %>
+    <rect x="<%= x %>" y="468" width="235" height="96" rx="16" fill="#ffffff" fill-opacity="<%= player[:won] ? 0.1 : 0.05 %>"<% if player[:won] %> stroke="#e9d58c" stroke-opacity="0.55" stroke-width="2"<% end %>/>
+    <text x="<%= x + 20 %>" y="508" font-family="Sora, sans-serif" font-weight="700" font-size="24" fill="#ffffff"><%= player[:name] %></text>
+    <text x="<%= x + 20 %>" y="544" font-family="Manrope, sans-serif" font-weight="700" font-size="22" fill="<%= { up: "#4ade80", down: "#f87171", none: "#a8b0b9" }.fetch(player[:tone]) %>"><%= player[:change] || "–" %></text>
+  <% end %>
+
+  <% if credit %>
+    <text x="32" y="620" font-family="Manrope, sans-serif" font-weight="500" font-size="16" letter-spacing="1" fill="#8a929c"><%= credit %></text>
+  <% end %>
+  <text x="1008" y="620" text-anchor="end" font-family="Sora, sans-serif" font-weight="700" font-size="19" fill="#e9d58c">grindin station</text>
+</svg>

@@ -46,7 +46,12 @@ class DiscordSyncTableJobTest < ActiveJob::TestCase
     run_jobs { Results::Apply.call(pod: pod, type: "Win", winner: winner) }
 
     assert_requested(:patch, MESSAGE) do |req|
-      JSON.parse(req.body).dig("embeds", 0, "description").to_s.include?(winner.name)
+      next false unless req.headers["Content-Type"].to_s.start_with?("multipart/form-data")
+
+      payload = discord_payload(req)
+      payload.dig("embeds", 0, "description").to_s.include?(winner.name) &&
+        payload.dig("embeds", 0, "image", "url") == "attachment://result.png" &&
+        req.body.b.include?(%(name="files[0]"; filename="result.png").b) && req.body.b.include?("\x89PNG".b)
     end
   end
 
