@@ -30,7 +30,7 @@ module Discord
     private
 
     def waiting
-      seated = @table.participants.to_a
+      seated = @table.participants.includes(:player).to_a
       title = I18n.t("discord.table.waiting.title", name: Discord.escape(@table.opener.name),
                                                     count: seated.size, size: League::TABLE_SIZE)
       lines = seated.map { |participant| "• #{person(participant)}" }
@@ -43,7 +43,8 @@ module Discord
       seatings = pod_seatings
       lines = seatings.map { |seating| seat_line(seating, person(seating.event_participant)) }
       lines << I18n.t("discord.table.playing.cancel_pending") if @table.cancel_pending?
-      buttons = [button("won", 3), button("draw", 2)]
+      lines << pending_line if @table.pod.pending_result
+      buttons = @table.pod.pending_result ? [button("confirm", 3)] : [button("won", 3), button("draw", 2)]
       buttons << link_button if @table.game_url.present?
       ids = seatings.filter_map { |seating| discord_ids[seating.event_participant.player&.user_id] }
       message(I18n.t("discord.table.playing.title", game: game_number), lines, PLAYING_COLOR, buttons: buttons,
@@ -75,6 +76,20 @@ module Discord
       message(title, [I18n.t("discord.table.#{key}.text")], OVER_COLOR)
     end
 
+    # A report waiting for another player: who reported what.
+    def pending_line
+      result = @table.pod.pending_result
+      winner = result["type"] == "Win" && @table.pod.event_participants.find_by(id: result["winner_id"])
+      reported =
+        if winner
+          I18n.t("discord.table.pending_win",
+                 name: Discord.escape(winner.name))
+        else
+          I18n.t("discord.table.pending_draw")
+        end
+      "\n#{reported}"
+    end
+
     def message(title, lines, color, buttons: [], content: nil, users: [])
       components = buttons.any? ? [{ type: 1, components: buttons }] : []
       { content: content.to_s, embeds: [{ title: title, description: lines.join("\n"), color: color }],
@@ -102,8 +117,8 @@ module Discord
     def discord_ids
       @discord_ids ||=
         begin
-          user_ids = (@table.participants.map { |p| p.player&.user_id } +
-                      Array(@table.pod&.event_participants).map { |p| p.player&.user_id }).compact.uniq
+          ids = @table.seats.pluck(:event_participant_id) + Array(@table.pod&.seatings&.pluck(:event_participant_id))
+          user_ids = Player.joins(:event_participations).where(event_participants: { id: ids }).distinct.pluck(:user_id)
           Identity.where(provider: "discord", user_id: user_ids).pluck(:user_id, :uid).to_h
         end
     end

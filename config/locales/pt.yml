@@ -3518,6 +3518,8 @@ pt:
       saved: "A tua decklist está guardada."
     not_registered: "Não estás inscrito nesta liga. Escreve /register para entrar."
     table:
+      pending_win: "Reportado: **%{name}** ganhou · à espera de confirmação"
+      pending_draw: "Reportado: empate · à espera de confirmação"
       waiting:
         title: "Mesa de %{name} · %{count}/%{size}"
         closes: "Fecha %{time} se não encher."
@@ -3539,11 +3541,20 @@ pt:
         text: "A staff cancelou este jogo."
       seat: "Lugar %{number} · %{player}"
       buttons:
+        confirm: "Confirmar"
         join: "Entrar"
         leave: "Sair"
         won: "Ganhei"
         draw: "Empate"
         play_online: "Jogar online"
+    results:
+      confirm_won: "Confirmas que ganhaste?"
+      confirm_won_text: "A tua vitória fecha o jogo para toda a mesa."
+      answer_yes: "Sim, ganhei"
+      answer_no: "Não"
+      not_reported: "Nada foi reportado."
+      no_table: "Não tens nenhum jogo a decorrer nesta liga."
+      no_game: "Não tens nenhum jogo terminado nesta liga."
     tables:
       no_waiting: "Não tens nenhuma mesa à espera de jogadores."
       opened: "A tua mesa está aberta neste canal. Enche com quatro jogadores."

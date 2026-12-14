@@ -3518,6 +3518,8 @@ en:
       saved: "Your decklist is saved."
     not_registered: "You are not registered in this league. Type /register to join."
     table:
+      pending_win: "Reported: **%{name}** won · waiting for a confirmation"
+      pending_draw: "Reported: a draw · waiting for a confirmation"
       waiting:
         title: "Table of %{name} · %{count}/%{size}"
         closes: "Closes %{time} if it does not fill."
@@ -3539,11 +3541,20 @@ en:
         text: "The staff cancelled this game."
       seat: "Seat %{number} · %{player}"
       buttons:
+        confirm: "Confirm"
         join: "Join"
         leave: "Leave"
         won: "I won"
         draw: "Draw"
         play_online: "Play online"
+    results:
+      confirm_won: "Confirm you won?"
+      confirm_won_text: "Your win closes the game for the whole table."
+      answer_yes: "Yes, I won"
+      answer_no: "No"
+      not_reported: "Nothing was reported."
+      no_table: "You have no game in play in this league."
+      no_game: "You have no finished game in this league."
     tables:
       no_waiting: "You have no table waiting for players."
       opened: "Your table is open in this channel. It fills with four players."

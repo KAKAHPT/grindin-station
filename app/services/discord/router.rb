@@ -10,9 +10,12 @@ module Discord
       "deck" => [:player, Commands::Deck],
       "open" => [:player, Commands::Open],
       "start3" => [:player, Commands::Start3],
-      "tables" => [:player, Commands::Tables]
+      "tables" => [:player, Commands::Tables],
+      "won" => [:player, Commands::Results.method(:won)],
+      "draw" => [:player, Commands::Results.method(:draw)],
+      "correction" => [:player, Commands::Results.method(:correction)]
     }.freeze
-    BUTTONS = [[:player, Commands::TableButton]].freeze
+    BUTTONS = [[:player, Commands::TableButton], [:player, Commands::Results]].freeze
 
     def self.call(payload, base_url:)
       interaction = Interaction.new(payload, base_url: base_url)

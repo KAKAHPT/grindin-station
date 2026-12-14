@@ -5,6 +5,7 @@ module Discord
   # A short card: a title, a line or two, and at most one link button. Never pings anyone (allowed_mentions empty).
   module Reply
     CHANNEL_MESSAGE = 4
+    UPDATE_MESSAGE = 7
     EPHEMERAL = 64
     GOLD = 0xE9D58C
     LINK_BUTTON = 5
@@ -14,6 +15,12 @@ module Discord
       data = { flags: EPHEMERAL, embeds: [embed], allowed_mentions: { parse: [] } }
       data[:components] = [{ type: 1, components: [{ type: 2, style: LINK_BUTTON, **link }] }] if link
       { type: CHANNEL_MESSAGE, data: data }
+    end
+
+    # Changes the private message a button was pressed on (the Yes / No question), buttons gone.
+    def self.update(text)
+      { type: UPDATE_MESSAGE, data: { embeds: [{ description: text, color: GOLD }], components: [],
+                                      allowed_mentions: { parse: [] } } }
     end
 
     # Why the person cannot use a command here (Discord::Context#refusal).
