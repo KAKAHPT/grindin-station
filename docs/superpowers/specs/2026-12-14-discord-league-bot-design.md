@@ -50,8 +50,9 @@ button; the players register from Discord with `/register`, and the bot checks t
    A player sits at one table at a time, so a command in the channel knows its table.
 6. **Convoke link made automatically** when the pod closes; the players' Discord ids and names go to Convoke
    behind the scenes, never shown with the link. If Convoke fails or is off: "No automatic link", and `/link`.
-7. **Account link on `/account`** (Linked accounts card, Discord). `/register` without a link answers privately with a
-   link to connect, and nothing else.
+7. **Account link only on `/account`** (Linked accounts card, Discord; owner, 2026-12-14: never on the league page).
+   The player links their Discord user there once and it is linked for every league. `/register` without a link
+   answers privately with a link to `/account`, and nothing else.
 8. **Setup on Grindin, not in Discord**: Organizer mode → league → Discord tab → Add to Discord (Discord's own
    screen, only someone who manages that server can add a bot) → back on Grindin, pick the player role, the
    staff role and the channel from lists read from the server. One league per channel; a server may hold several.
@@ -143,7 +144,8 @@ button; the players register from Discord with `/register`, and the bot checks t
   connected (server, channel, player role, staff role, language, standings post, Convoke switch, Save,
   Disconnect, last sync state). League settings: Registration (`site | discord | invite`).
 - Public league page with `discord` mode: no Register; a box "Registration is on Discord" with "Join the server"
-  (the server's invite link, typed by the organizer) and "Link your Discord account".
+  (the server's invite link, typed by the organizer) and the line "type /register in #channel". No linking there
+  (owner): a signed-in player without Discord linked reads one plain line that it is done on their account page.
 
 ## Module and switches
 
