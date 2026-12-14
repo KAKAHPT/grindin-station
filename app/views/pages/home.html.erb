@@ -1,7 +1,8 @@
-<%# The landing (/), owner's option C (2026-12-08): the logo over the card wall, then the featured events taking
-    turns behind the claim (spotlight controller: countdown, thumbnails), the seat proof from config/seat_fairness.json
-    (Grindin against a random draw, seat_proof controller), the four rules as a timeline (reveal controller), three
-    cards (players, organizers, community) and the organizers' waiting list behind Join the list. %>
+<%# The landing (/), owner's option A order with two HyperFrames films (2026-12-14): the logo over the card wall;
+    the next tournaments (featured first) with See all events; the pairings: the wheel film (Dockside Extortionist
+    spins the Wheel of Fortune and lands on seat 4) beside the four rules and the seat figures from
+    config/seat_fairness.json; the organizers' waiting list, open; the tour film of a tournament day with its
+    chapters beside it (home_film controller). The films never have sound on the site: silent files, muted. %>
 <% content_for :title, t("seo.home_title") %>
 <% content_for :head, home_structured_data %>
 <%# While 1v1 is paused (config/features.yml) the texts promise cEDH only. %>
@@ -24,137 +25,91 @@
     </div>
   </section>
 
-  <section class="hc-spot" data-controller="spotlight" data-spotlight-every-value="6000">
-    <% @featured.each_with_index do |event, index| %>
-      <div class="hc-spot-bg<%= " on" if index.zero? %>" style="background-image: url('<%= ticket_banner(event, size: 1600) %>')" data-spotlight-target="backdrop" aria-hidden="true"></div>
-    <% end %>
-    <div class="hc-spot-in<%= " hc-spot-solo" if @featured.empty? %>">
-      <div class="hc-claim">
-        <p class="hc-eyebrow"><%= t("landing.home.eyebrow") %></p>
-        <h1><%= t("landing.home.title_html") %></h1>
-        <p class="hc-lead"><%= t(cedh_only ? "landing.home.lead_cedh" : "landing.home.lead", count: number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0")) %></p>
-        <div class="hc-cta">
-          <%= link_to t("landing.home.find_event"), events_path(locale: url_locale), class: "hc-btn hc-btn-w" %>
-          <a class="hc-btn hc-btn-g" href="#proof"><%= t("landing.home.see_numbers") %></a>
-        </div>
+  <section class="hc-sec hc-events" data-home-section="events">
+    <div class="hc-sec-head">
+      <div>
+        <p class="hc-eyebrow"><%= t("landing.home.events_eyebrow") %></p>
+        <h2><%= t("landing.home.events_title") %></h2>
+        <p class="hc-sec-lead"><%= t("landing.home.events_lead") %></p>
       </div>
+      <%= link_to events_path(locale: url_locale), class: "hc-btn hc-btn-w hc-btn-lg", data: { see_all_events: true } do %>
+        <%= t("landing.home.all_events") %> <span aria-hidden="true">&rarr;</span>
+      <% end %>
+    </div>
+    <% if @events.any? %>
+      <div class="hc-tickets">
+        <% @events.each do |event| %>
+          <%= render "shared/event_ticket", event: event, enrolled: @enrolled.fetch(event.id, 0) %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="hc-none" data-no-events><%= t("landing.home.events_none") %></p>
+    <% end %>
+  </section>
 
-      <% if @featured.any? %>
-        <div class="hc-live" data-featured>
-          <% @featured.each_with_index do |event, index| %>
-            <% enrolled = @enrolled.fetch(event.id, 0) %>
-            <% sold_out = event.sold_out?(enrolled) %>
-            <% max = event.maximum_participants %>
-            <% starts = event.start_time.to_i if !event.date_tba && event.start_time.future? %>
-            <%= tag.div class: "hc-live-item", hidden: !index.zero?,
-                        data: { featured_event: event.slug, spotlight_target: "item", starts: starts.to_s,
-                                sold_out: ticket_sold_out?(event, sold_out) || nil } do %>
-              <p class="hc-live-eb"><%= t("landing.home.featured") %></p>
-              <h3><%= link_to event.name, ticket_href(event) %></h3>
-              <p class="hc-live-m"><%= ticket_line(event) %></p>
-              <div class="hc-cd" data-countdown>
-                <% if event.date_tba %>
-                  <p class="hc-cd-note" data-date-tba><%= t("play.events.date_tba") %></p>
-                <% elsif event.start_time.future? %>
-                  <% left = (event.start_time - Time.current).to_i %>
-                  <% [[left / 86_400, "days"], [left % 86_400 / 3600, "hours"], [left % 3600 / 60, "minutes"], [left % 60, "seconds"]].each do |value, unit| %>
-                    <div><b data-unit="<%= unit %>"><%= value.to_s.rjust(2, "0") %></b><small><%= t("landing.home.countdown.#{unit}") %></small></div>
-                  <% end %>
-                <% else %>
-                  <p class="hc-cd-note"><%= event_state_label(event, event.latest_published_round_number) %></p>
-                <% end %>
-              </div>
-              <div class="hc-live-pl">
-                <span><%= ticket_enrolled(event, enrolled) %></span>
-                <span><%= ticket_state_line(event, sold_out) %></span>
-              </div>
-              <% unless max.infinite? %>
-                <div class="hc-live-bar"><i style="width: <%= [(enrolled * 100.0 / [max, 1].max).round, 100].min %>%"></i></div>
-              <% end %>
-              <div class="hc-live-act">
-                <%= ticket_register_button(event, sold_out) %>
-                <%= link_to t("landing.upcoming.view"), ticket_href(event), class: "hc-btn hc-btn-g hc-btn-sm" %>
-              </div>
-            <% end %>
+  <section class="hc-sec hc-pair" id="proof" data-home-section="pairings">
+    <p class="hc-eyebrow"><%= t("landing.home.pairings_eyebrow") %></p>
+    <h1><%= t("landing.home.title_html") %></h1>
+    <div class="hc-pair-box">
+      <figure class="hc-film hc-film-wheel">
+        <video data-controller="home-film" data-home-film="wheel" muted playsinline loop preload="metadata"
+               poster="/videos/home-wheel.jpg" aria-label="<%= t("landing.home.wheel_label") %>" width="800" height="640">
+          <source src="/videos/home-wheel.mp4" type="video/mp4">
+        </video>
+        <figcaption><%= t("landing.home.wheel_caption") %></figcaption>
+      </figure>
+      <div class="hc-fix">
+        <p class="hc-fix-t"><%= t("landing.home.fix_title") %></p>
+        <ol class="hc-rules">
+          <% t("landing.why.steps").each_with_index do |step, index| %>
+            <li data-rule="<%= index + 1 %>">
+              <span class="hc-rule-n"><%= index + 1 %></span>
+              <span><b><%= step[:title] %></b> <%= step[:text] %></span>
+            </li>
           <% end %>
-          <div class="hc-thumbs">
-            <% @featured.each_with_index do |event, index| %>
-              <button type="button" class="<%= "on" if index.zero? %>" style="background-image: url('<%= ticket_banner(event, size: 240) %>')"
-                      title="<%= event.name %>" aria-label="<%= event.name %>" data-spotlight-target="thumb" data-action="spotlight#pick" data-index="<%= index %>"></button>
-            <% end %>
-          </div>
-          <%= link_to t("landing.home.all_events"), events_path(locale: url_locale), class: "hc-live-all", data: { see_all_events: true } %>
+        </ol>
+        <div class="hc-figs">
+          <div data-figure="fair"><b><%= @proof[:headline][:fair] %>%</b><span><%= t("landing.home.fig_fair", rounds: @proof[:headline][:rounds]) %></span></div>
+          <div data-figure="random"><b><%= @proof[:headline][:random] %>%</b><span><%= t("landing.home.fig_random", count: number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0")) %></span></div>
         </div>
-      <% end %>
-    </div>
-  </section>
-
-  <section class="hc-proof" id="proof" data-controller="seat-proof">
-    <div>
-      <div class="hc-big"><span data-seat-proof-target="big" data-fair="<%= @proof[:headline][:fair] %>" data-random="<%= @proof[:headline][:random] %>"><%= @proof[:headline][:fair] %></span><small>%</small></div>
-      <h2><%= t("landing.home.proof_title", rounds: @proof[:headline][:rounds]) %></h2>
-      <p><%= t("landing.home.proof_text", count: number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0"), min: @proof[:players].first, max: @proof[:players].last) %></p>
-      <div class="hc-seg" role="group">
-        <button type="button" class="on" aria-pressed="true" data-seat-proof-target="mode" data-action="seat-proof#pick" data-mode="fair"><%= t("landing.home.grindin") %></button>
-        <button type="button" aria-pressed="false" data-seat-proof-target="mode" data-action="seat-proof#pick" data-mode="random"><%= t("landing.home.random") %></button>
-      </div>
-      <% if Features.on?(:fairness) %>
-        <%= link_to t("landing.why.tests"), fairness_path(locale: url_locale), class: "hc-tests", data: { tests: true } %>
-      <% end %>
-    </div>
-    <div class="hc-chart" data-seat-chart>
-      <div class="hc-chart-h"><span><%= t("landing.home.swiss_rounds") %></span><span data-seat-proof-target="caption" data-fair="<%= t("landing.home.caption_fair") %>" data-random="<%= t("landing.home.caption_random") %>"><%= t("landing.home.caption_fair") %></span></div>
-      <% @proof[:rows].each do |row| %>
-        <div class="hc-crow" data-seat-row="<%= row[:rounds] %>">
-          <span><%= t("landing.home.rounds", count: row[:rounds]) %></span>
-          <div class="hc-track"><i data-seat-proof-target="bar" data-fair="<%= row[:fair] %>" data-random="<%= row[:random] %>" style="width: <%= row[:fair] %>%"></i></div>
-          <b data-seat-proof-target="value" data-fair="<%= row[:fair] %>%" data-random="<%= row[:random] %>%"><%= row[:fair] %>%</b>
-        </div>
-      <% end %>
-      <div class="hc-chart-f">
-        <div><b data-seat-proof-target="never" data-fair="<%= @proof[:never][:fair] %>%" data-random="<%= @proof[:never][:random] %>%"><%= @proof[:never][:fair] %>%</b><%= t("landing.home.never_first", rounds: @proof[:never][:rounds]) %></div>
-        <div><b><%= number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0") %></b><%= t("landing.home.tournaments") %></div>
-        <div><b>0</b><%= t("landing.home.by_hand") %></div>
+        <% if Features.on?(:fairness) %>
+          <%= link_to t("landing.why.tests"), fairness_path(locale: url_locale), class: "hc-tests", data: { tests: true } %>
+        <% end %>
       </div>
     </div>
   </section>
 
-  <section class="hc-how" id="about">
-    <p class="hc-eyebrow"><%= t("landing.home.how_eyebrow") %></p>
-    <h2><%= t("landing.home.how_title") %></h2>
-    <ol class="hc-tl" data-controller="reveal">
-      <% chips = [%w[14 14 8 8], %w[A B B C], %w[1 2 3 4], %w[7f 3a 91 c2]] %>
-      <% t("landing.why.steps").each_with_index do |step, index| %>
-        <li class="hc-ti" data-reveal-target="item" data-step="<%= index + 1 %>">
-          <div class="hc-ti-txt"><h3><%= step[:title].delete_suffix(".") %></h3><p><%= step[:text] %></p></div>
-          <span class="hc-ti-dot"><%= index + 1 %></span>
-          <div class="hc-ti-vis" aria-hidden="true">
-            <% chips[index].each_with_index do |chip, at| %>
-              <i class="<%= "w" if (index.zero? && at < 2) || (index == 2 && at.zero?) %><%= "x" if index == 1 && at.in?([1, 2]) %>"><%= chip %></i>
-            <% end %>
-          </div>
-        </li>
-      <% end %>
-    </ol>
-  </section>
-
-  <section class="hc-feats">
-    <% %w[players organizers community].each do |kind| %>
-      <div class="hc-ft" data-home-card="<%= kind %>">
-        <p class="hc-ft-k"><%= t("landing.home.cards.#{kind}.kicker") %></p>
-        <h3><%= t("landing.home.cards.#{kind}.title") %></h3>
-        <p><%= t("landing.home.cards.#{kind}.text") %></p>
+  <section class="hc-sec hc-org" data-home-section="organizers" data-organizers-box>
+    <div class="hc-org-in">
+      <div class="hc-org-txt">
+        <p class="hc-eyebrow"><%= t("landing.home.org_eyebrow") %></p>
+        <h2><%= t("landing.home.org_title") %></h2>
+        <p><%= t("landing.home.org_text") %></p>
       </div>
-    <% end %>
-  </section>
-
-  <section class="hc-join" data-organizers-box>
-    <details class="hc-join-in">
-      <summary>
-        <span><strong><%= t("landing.home.join_title") %></strong><span><%= t("landing.home.join_text") %></span></span>
-        <span class="hc-btn hc-btn-d"><%= t("landing.home.join_button") %></span>
-      </summary>
       <%= render "pages/waitlist", signup: @waitlist_signup, state: nil %>
-    </details>
+    </div>
+  </section>
+
+  <section class="hc-sec hc-tour" id="about" data-home-section="tour" data-controller="home-chapters">
+    <p class="hc-eyebrow"><%= t("landing.home.tour_eyebrow") %></p>
+    <h2><%= t("landing.home.tour_title") %></h2>
+    <div class="hc-tour-box">
+      <ol class="hc-chapters">
+        <% [["players", 0], ["organizers", 16.9], ["judges", 27.9], ["results", 36.2]].each do |key, from| %>
+          <li data-chapter="<%= key %>" data-from="<%= from %>" data-home-chapters-target="chapter">
+            <button type="button" data-action="home-chapters#jump">
+              <b><%= t("landing.home.chapters.#{key}.title") %></b>
+              <span><%= t("landing.home.chapters.#{key}.text") %></span>
+            </button>
+          </li>
+        <% end %>
+      </ol>
+      <figure class="hc-film hc-film-tour">
+        <video data-controller="home-film" data-home-film="tour" data-home-chapters-target="video" data-action="timeupdate->home-chapters#follow"
+               muted playsinline loop preload="metadata" poster="/videos/home-tour.jpg" aria-label="<%= t("landing.home.tour_label") %>" width="1280" height="720">
+          <source src="/videos/home-tour.mp4" type="video/mp4">
+        </video>
+      </figure>
+    </div>
   </section>
 </div>

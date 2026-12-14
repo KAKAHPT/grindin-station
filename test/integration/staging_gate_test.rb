@@ -27,8 +27,18 @@ class StagingGateTest < ActiveSupport::TestCase
     end
   end
 
-  test "the old film addresses ask for the password like every other page" do
-    %w[/videos/fair-seats.mp4 /videos/x.mp4].each do |path|
+  # An iPhone plays a film through its own media loader, which sends neither the password nor the pass cookie, so the
+  # landing's films and their stills (public on the real site anyway) are served without them (owner, 2026-12-14).
+  test "the site's films and their stills pass without the password; nothing else under them does" do
+    %w[/videos/home-wheel.mp4 /videos/home-tour.mp4 /videos/home-tour.jpg].each do |path|
+      response = @request.get(path)
+      assert_equal 200, response.status, path
+      assert_equal "ok", response.body
+      assert_equal "noindex, nofollow", response.headers["x-robots-tag"]
+    end
+
+    %w[/videos/ /videos/x.html /videos/../t/x /videos/a/b.mp4 /videos/x.mp4.html /x/videos/a.mp4
+       /videos/X.mp4].each do |path|
       assert_equal 401, @request.get(path).status, path
     end
   end
