@@ -10,6 +10,9 @@ module Discord
 
   def self.application_id = ENV["DISCORD_APPLICATION_ID"].to_s.strip
 
+  # A name as plain text in a Discord message: markdown marks escaped, so a name never formats the channel.
+  def self.escape(text) = text.to_s.gsub(/([\\*_~`|>#\[\]()-])/) { "\\#{Regexp.last_match(1)}" }
+
   # The same Discord application signs players in (OmniAuth); its secret finishes Add to Discord.
   def self.client_secret = ENV["DISCORD_CLIENT_SECRET"].to_s.strip
 

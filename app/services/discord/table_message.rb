@@ -1,0 +1,115 @@
+# frozen_string_literal: true
+
+module Discord
+  # The one message a league table has in its channel (owner's look, 2026-12-14), as Discord's message JSON:
+  # waiting "Table of Rui · 2/4" with Join · Leave; the pod closed with the four in seat order, mentioned once, and
+  # I won · Draw (plus the game's link when there is one); the game finished "Rui won · +300 points" with every
+  # player's change; closed, expired or cancelled with no buttons. Names are escaped and nothing pings but the pod's
+  # four players; no e-mail is ever read.
+  class TableMessage
+    WAITING_COLOR = 0x7C8591
+    PLAYING_COLOR = 0xE9D58C
+    FINISHED_COLOR = 0x4ADE80
+    OVER_COLOR = 0x5B616A
+
+    def self.for(table, locale:) = I18n.with_locale(locale) { new(table).payload }
+
+    def initialize(table)
+      @table = table
+      @league = table.league
+    end
+
+    def payload
+      if @table.waiting? then waiting
+      elsif @table.filled? && @table.pod&.finished? then finished
+      elsif @table.filled? then playing
+      else over
+      end
+    end
+
+    private
+
+    def waiting
+      seated = @table.participants.to_a
+      title = I18n.t("discord.table.waiting.title", name: Discord.escape(@table.opener.name),
+                                                    count: seated.size, size: League::TABLE_SIZE)
+      lines = seated.map { |participant| "• #{person(participant)}" }
+      lines << I18n.t("discord.table.waiting.closes", time: "<t:#{@table.expires_at.to_i}:R>")
+      message(title, lines, WAITING_COLOR,
+              buttons: [button("join", 1), button("leave", 2)])
+    end
+
+    def playing
+      seatings = pod_seatings
+      lines = seatings.map { |seating| seat_line(seating, person(seating.event_participant)) }
+      lines << I18n.t("discord.table.playing.cancel_pending") if @table.cancel_pending?
+      buttons = [button("won", 3), button("draw", 2)]
+      buttons << link_button if @table.game_url.present?
+      ids = seatings.filter_map { |seating| discord_ids[seating.event_participant.player&.user_id] }
+      message(I18n.t("discord.table.playing.title", game: game_number), lines, PLAYING_COLOR, buttons: buttons,
+                                                                                              content: ids.map do |id|
+                                                                                                "<@#{id}>"
+                                                                                              end.join(" "), users: ids)
+    end
+
+    def finished
+      changes = Scoring::PointWager.new(@league).changes_for(@table.pod) || {}
+      winner = @table.pod.current_results.find { |result| result.is_a?(Win) }&.event_participant
+      head =
+        if winner
+          I18n.t("discord.table.won", name: Discord.escape(winner.name), points: signed(changes[winner.id]))
+        else
+          I18n.t("discord.table.draw")
+        end
+      lines =
+        pod_seatings.map do |seating|
+          seat_line(seating,
+                    "#{person(seating.event_participant)} · #{signed(changes[seating.event_participant_id])}")
+        end
+      message(I18n.t("discord.table.finished.title", game: game_number), [head, "", *lines], FINISHED_COLOR)
+    end
+
+    def over
+      key = { "closed" => "closed", "expired" => "expired" }.fetch(@table.state, "cancelled")
+      title = I18n.t("discord.table.#{key}.title", name: Discord.escape(@table.opener.name), game: game_number)
+      message(title, [I18n.t("discord.table.#{key}.text")], OVER_COLOR)
+    end
+
+    def message(title, lines, color, buttons: [], content: nil, users: [])
+      components = buttons.any? ? [{ type: 1, components: buttons }] : []
+      { content: content.to_s, embeds: [{ title: title, description: lines.join("\n"), color: color }],
+        components: components, allowed_mentions: users.any? ? { parse: [], users: users } : { parse: [] } }
+    end
+
+    def button(action, style)
+      { type: 2, style: style, label: I18n.t("discord.table.buttons.#{action}"), custom_id: "t:#{@table.id}:#{action}" }
+    end
+
+    def link_button
+      { type: 2, style: 5, label: I18n.t("discord.table.buttons.play_online"), url: @table.game_url }
+    end
+
+    def seat_line(seating, text) = I18n.t("discord.table.seat", number: seating.order, player: text)
+
+    def pod_seatings = @table.pod.seatings.includes(event_participant: :player).to_a
+
+    # A linked player is mentioned (<@id>); anyone else is their escaped name in bold.
+    def person(participant)
+      id = discord_ids[participant.player&.user_id]
+      id ? "<@#{id}>" : "**#{Discord.escape(participant.name)}**"
+    end
+
+    def discord_ids
+      @discord_ids ||=
+        begin
+          user_ids = (@table.participants.map { |p| p.player&.user_id } +
+                      Array(@table.pod&.event_participants).map { |p| p.player&.user_id }).compact.uniq
+          Identity.where(provider: "discord", user_id: user_ids).pluck(:user_id, :uid).to_h
+        end
+    end
+
+    def game_number = @table.pod&.round&.number
+
+    def signed(points) = points.to_i.positive? ? "+#{points}" : points.to_i.to_s
+  end
+end

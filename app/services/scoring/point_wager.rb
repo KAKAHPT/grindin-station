@@ -26,6 +26,18 @@ module Scoring
       end
     end
 
+    # What one settled game did to each of its players' scores ({ participant_id => +/- points }), replayed in the
+    # same order as recalculate_all!; nil while the game is not settled. Read by the Discord table message.
+    def changes_for(target)
+      scores = @event.event_participants.pluck(:id).index_with { @event.starting_points.to_d }
+      settled_pods.each do |pod, results|
+        before = scores.slice(*results.keys)
+        play(pod, results, scores)
+        return results.keys.index_with { |id| (scores.fetch(id) - before.fetch(id)).round } if pod.id == target.id
+      end
+      nil
+    end
+
     private
 
     # [pod, { participant id => current result }] of every league game with a result for each seat, in the

@@ -21,6 +21,9 @@ class LeagueTable < ApplicationRecord
   has_many :participants, through: :seats, source: :event_participant
 
   validates :state, inclusion: { in: STATES }
+
+  # Its message in the league's Discord channel follows every change (Discord::SyncTableJob checks the rest).
+  after_commit(on: %i[create update]) { Discord::SyncTableJob.later(self) }
   validates :cancel_state, inclusion: { in: CANCEL_STATES }, allow_nil: true
   validates :correction_state, inclusion: { in: CORRECTION_STATES }, allow_nil: true
 

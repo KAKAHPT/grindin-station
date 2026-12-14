@@ -3517,6 +3517,42 @@ en:
     deck:
       saved: "Your decklist is saved."
     not_registered: "You are not registered in this league. Type /register to join."
+    table:
+      waiting:
+        title: "Table of %{name} · %{count}/%{size}"
+        closes: "Closes %{time} if it does not fill."
+      playing:
+        title: "Game %{game} · playing"
+        cancel_pending: "A cancellation waits for the staff."
+      finished:
+        title: "Game %{game} · finished"
+      won: "**%{name}** won · %{points} points"
+      draw: "Draw"
+      closed:
+        title: "Table of %{name} · closed"
+        text: "The opener closed this table."
+      expired:
+        title: "Table of %{name} · expired"
+        text: "It did not fill in time."
+      cancelled:
+        title: "Game %{game} · cancelled"
+        text: "The staff cancelled this game."
+      seat: "Seat %{number} · %{player}"
+      buttons:
+        join: "Join"
+        leave: "Leave"
+        won: "I won"
+        draw: "Draw"
+        play_online: "Play online"
+    tables:
+      no_waiting: "You have no table waiting for players."
+      opened: "Your table is open in this channel. It fills with four players."
+      joined: "You sat at the table."
+      left: "You left the table."
+      started: "The game starts with three players."
+      gone: "This table is not one of this channel's league."
+      none: "No table is waiting for players. Open one with /open."
+      list_title: "Tables waiting for players"
   league_discord:
     title: "Discord"
     intro: "Add the Grindin Station bot to your server. Players register, open tables, get the game link and report results in your league's channel. Everything stays on Grindin."

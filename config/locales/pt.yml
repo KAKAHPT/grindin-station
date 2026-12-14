@@ -3517,6 +3517,42 @@ pt:
     deck:
       saved: "A tua decklist está guardada."
     not_registered: "Não estás inscrito nesta liga. Escreve /register para entrar."
+    table:
+      waiting:
+        title: "Mesa de %{name} · %{count}/%{size}"
+        closes: "Fecha %{time} se não encher."
+      playing:
+        title: "Jogo %{game} · a decorrer"
+        cancel_pending: "Um cancelamento espera pela staff."
+      finished:
+        title: "Jogo %{game} · terminado"
+      won: "**%{name}** ganhou · %{points} pontos"
+      draw: "Empate"
+      closed:
+        title: "Mesa de %{name} · fechada"
+        text: "Quem abriu fechou esta mesa."
+      expired:
+        title: "Mesa de %{name} · expirou"
+        text: "Não encheu a tempo."
+      cancelled:
+        title: "Jogo %{game} · cancelado"
+        text: "A staff cancelou este jogo."
+      seat: "Lugar %{number} · %{player}"
+      buttons:
+        join: "Entrar"
+        leave: "Sair"
+        won: "Ganhei"
+        draw: "Empate"
+        play_online: "Jogar online"
+    tables:
+      no_waiting: "Não tens nenhuma mesa à espera de jogadores."
+      opened: "A tua mesa está aberta neste canal. Enche com quatro jogadores."
+      joined: "Sentaste-te na mesa."
+      left: "Saíste da mesa."
+      started: "O jogo começa com três jogadores."
+      gone: "Esta mesa não é da liga deste canal."
+      none: "Nenhuma mesa espera jogadores. Abre uma com /open."
+      list_title: "Mesas à espera de jogadores"
   league_discord:
     title: "Discord"
     intro: "Adiciona o bot do Grindin Station ao teu servidor. Os jogadores inscrevem-se, abrem mesas, recebem o link do jogo e reportam resultados no canal da liga. Tudo fica no Grindin."

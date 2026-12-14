@@ -11,6 +11,7 @@ module Leagues
       close(pod) if pod.finished?
       Scoring::PointWager.new(league).recalculate_all!
       Lifecycle.settle_closing(league)
+      Discord::SyncTableJob.later(pod.league_table)
     end
 
     def self.close(pod)

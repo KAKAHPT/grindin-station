@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -689,6 +689,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_130000) do
     t.string "correction_state"
     t.uuid "correction_decided_by_id"
     t.datetime "correction_decided_at"
+    t.string "discord_message_id"
+    t.string "discord_channel_id"
+    t.string "game_url"
+    t.string "game_password"
+    t.string "game_link_source"
     t.index ["cancel_decided_by_id"], name: "index_league_tables_on_cancel_decided_by_id"
     t.index ["cancel_requested_by_id"], name: "index_league_tables_on_cancel_requested_by_id"
     t.index ["correction_decided_by_id"], name: "index_league_tables_on_correction_decided_by_id"

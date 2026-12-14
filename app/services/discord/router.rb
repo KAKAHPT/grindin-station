@@ -7,8 +7,12 @@ module Discord
     COMMANDS = {
       "register" => [:player, Commands::Register],
       "leave" => [:player, Commands::Leave],
-      "deck" => [:player, Commands::Deck]
+      "deck" => [:player, Commands::Deck],
+      "open" => [:player, Commands::Open],
+      "start3" => [:player, Commands::Start3],
+      "tables" => [:player, Commands::Tables]
     }.freeze
+    BUTTONS = [[:player, Commands::TableButton]].freeze
 
     def self.call(payload, base_url:)
       interaction = Interaction.new(payload, base_url: base_url)
@@ -16,7 +20,7 @@ module Discord
     end
 
     def self.answer(interaction)
-      kind, command = COMMANDS[interaction.command] if interaction.type == Interaction::COMMAND
+      kind, command = find(interaction)
       return Reply.private(I18n.t("discord.reply.unknown")) unless command
 
       context = Context.for(interaction)
@@ -25,6 +29,13 @@ module Discord
 
       command.call(context)
     end
-    private_class_method :answer
+
+    def self.find(interaction)
+      case interaction.type
+      when Interaction::COMMAND then COMMANDS[interaction.command]
+      when Interaction::COMPONENT then BUTTONS.find { |_, handler| handler.match?(interaction.custom_id) }
+      end
+    end
+    private_class_method :answer, :find
   end
 end
