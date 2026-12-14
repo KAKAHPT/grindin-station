@@ -22,7 +22,8 @@
 
   <%# Running now: the tournaments the viewer is seated in, the leagues in play and the league tables they sit at. %>
   <% if @running.any? || @league_tables.present? %>
-    <div class="me-lives" data-my-running>
+    <%# The cards follow the view (owner, 2026-12-14): C1 tickets in the Grid, pick A rows in the List. %>
+    <div class="me-lives me-lives-<%= @view %>" data-my-running>
       <% @running.each do |event| %>
         <% participant = @participants[event.id] %>
         <% state = @tables[event.id] %>
