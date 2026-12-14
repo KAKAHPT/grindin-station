@@ -64,7 +64,7 @@ class TournamentLifecycleTest < ApplicationSystemTestCase
     first_round = tournament.rounds.swiss_rounds.first
     visit organizer_tournament_round_path(tournament, first_round)
 
-    assert_text "Round #1"
+    assert_selector "[data-organizer-round-menu] summary", text: "Round 1" # the round button (option A, 2026-12-14)
     assert first_round.pods.any?
 
     # Start the round (required before submitting results)

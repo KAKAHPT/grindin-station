@@ -87,20 +87,42 @@ class JudgeCall < ApplicationRecord
   end
 
   # Allowed from open too; whoever closes an unacknowledged call is recorded as handling it. A running stopwatch
-  # stops; give_time hands its time to the table on the way out.
-  def close!(by:, give_time: false)
+  # stops; give_time hands its time to the table on the way out, minutes gives the table those minutes instead (the
+  # caller checks their range).
+  def close!(by:, give_time: false, minutes: nil)
     transaction do
       self.timer_stopped_at ||= Time.current if timer_started_at
-      give_time! if give_time && time_to_give?
+      give_on_close!(give_time, minutes)
       update!(status: "closed", closed_at: Time.current,
               acknowledged_by: acknowledged_by || by, acknowledged_at: acknowledged_at || Time.current)
     end
   end
 
-  # A stopwatch was used at a table and its time was not given yet: resolving asks about it first.
+  # A stopwatch was used at a table and its time was not given yet: resolving offers that time first.
   def time_to_give? = pod.present? && timer_started_at.present? && time_given.nil? && status == "acknowledged"
 
+  # Resolving a call at a table always asks whether the table gets extra time (owner, 2026-12-14; before, only after
+  # the stopwatch).
+  def asks_extra_time? = pod.present? && time_given.nil? && status == "acknowledged"
+
   private
+
+  # The stopwatch's time or picked minutes, whichever the judge chose on resolving.
+  def give_on_close!(give_time, minutes)
+    if minutes
+      give_minutes!(minutes)
+    elsif give_time && time_to_give?
+      give_time!
+    end
+  end
+
+  # Minutes the judge picked on resolving, added to the table's extra time; once per call.
+  def give_minutes!(minutes)
+    raise ActiveRecord::RecordInvalid, self unless pod && time_given.nil? && minutes.positive?
+
+    pod.update!(extra_time: pod.extra_time + minutes)
+    self.time_given = minutes
+  end
 
   # Only an open call can be acknowledged (not a second time).
   def acknowledged_from_open

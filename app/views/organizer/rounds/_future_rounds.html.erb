@@ -1,22 +1,10 @@
-<%# Counted once: each call can cost a participants count, and a repeat on one line trips the N+1 detector. %>
+<%# The rounds still to come, greyed in the round button's list (owner's option A, 2026-12-14). Counted once: each
+    call can cost a participants count, and a repeat on one line trips the N+1 detector. %>
 <% swiss_rounds = @round.event.number_of_swiss_rounds %>
 <% cut_rounds = @round.event.number_of_single_elimination_rounds %>
 <% ((@round.event.rounds.size + 1)..swiss_rounds).each do |future_round| %>
-  <li>
-    <span
-      class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-[#8e97a1] cursor-not-allowed"
-    >
-      Round #<%= future_round %>
-    </span>
-  </li>
+  <span class="round-menu-item" aria-disabled="true"><%= t("play.tables.round", number: future_round) %></span>
 <% end %>
-
 <% (([swiss_rounds + 1, @round.event.rounds.size + 1].max)..(swiss_rounds + cut_rounds)).each do |future_elim_round| %>
-  <li>
-    <span
-      class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-[#8e97a1] cursor-not-allowed"
-    >
-      <%= @round.event.single_elimination_round_name(future_elim_round) %>
-    </span>
-  </li>
+  <span class="round-menu-item" aria-disabled="true"><%= @round.event.single_elimination_round_name(future_elim_round) %></span>
 <% end %>

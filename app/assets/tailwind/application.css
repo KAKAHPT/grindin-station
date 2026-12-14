@@ -12584,3 +12584,57 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     flex: 0 0 calc((100% - 16px) / 3); width: auto; padding-inline: 6px;
   }
 }
+
+/* A commander starts where its player's name starts (owner, 2026-12-14): beside a result mark (16 px + 8 px, the
+   organizer's pods) the commander line moves by the same. */
+.sx-txt:has(.sx-name [data-result-mark]) > .sx-cmd { margin-inline-start: 24px; }
+
+/* Organizer mode's Menu bar on phones, held under the top bar (data-stuck, stuck controller): the cards going by
+   behind its light glass could be read through it (owner, 2026-12-14). Held, a dark band like the event pages'
+   Menu bar covers from the top bar's edge to just under the bar. */
+@media (max-width: 639.98px) {
+  .lg-tabs::before {
+    content: ""; position: absolute; inset: -8px -16px -8px; z-index: -1; pointer-events: none; opacity: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08); background: rgb(27 30 34 / 0.94);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity 0.15s ease;
+  }
+  .lg-tabs[data-stuck]::before { opacity: 1; }
+}
+
+/* The winner picked on an organizer's table (owner's option A, 2026-12-14): the row soft gold with a gold bar at its
+   left, the trophy a full gold circle, the other rows faded, until Confirm or Cancel. A tap showed nothing before:
+   the pods' own row rules (.px-card .px-row, penalty rows) carry !important, hence the repeated class. */
+.px-card .px-row.px-row.px-row[data-selected] {
+  background: rgb(233 213 140 / 0.14) !important; box-shadow: inset 3px 0 0 #e9d58c !important; opacity: 1;
+}
+.px-card:has(.px-row[data-selected]) .px-row:not([data-selected]) { opacity: 0.45; }
+.px-row[data-selected] .ox-pick { color: #16181b; background: #e9d58c; box-shadow: none; }
+
+/* The organizer round page's bar (owner's option A, 2026-12-14): the round button of the public pairings
+   (.round-menu) stretched beside the clock, then Standings, Pairings and Slips at one width, then the round's next
+   step across; from 1024 px all on one line. The tools and clock wear the round button's dark look. */
+.ob-bar { display: grid; gap: 8px; }
+.ob-top { display: flex; gap: 8px; min-width: 0; }
+.ob-top .round-menu { flex: 1 1 auto; min-width: 0; }
+.ob-top .round-menu-btn { width: 100%; max-width: none; justify-content: space-between; }
+.ob-clock, .ob-tool {
+  display: inline-flex; align-items: center; justify-content: center; height: 38px; border: 1px solid #5f6771;
+  border-radius: 10px; background: #2b3036; color: #fff;
+}
+.ob-clock { flex: none; min-width: 96px; padding: 0 14px; font: 700 18px var(--font-display, inherit); font-variant-numeric: tabular-nums; cursor: zoom-in; }
+.ob-tool { min-width: 0; padding: 0 8px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ob-clock:hover, .ob-tool:hover { background: #343a41; }
+.ob-clock:focus-visible, .ob-tool:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ob-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ob-acts { display: flex; flex-direction: column; gap: 8px; }
+.ob-acts:empty { display: none; }
+.round-menu-item[aria-disabled=true] { color: #8e97a1; cursor: default; }
+.round-menu-item[aria-disabled=true]:hover { background: none; }
+@media (min-width: 640px) {
+  .ob-top .round-menu { flex: 0 1 240px; }
+}
+@media (min-width: 1024px) {
+  .ob-bar { display: flex; flex-wrap: wrap; align-items: center; }
+  .ob-tools { grid-template-columns: repeat(3, 120px); }
+  .ob-acts { flex-direction: row; margin-inline-start: auto; }
+}

@@ -62,8 +62,13 @@ module Organizer
     end
 
     # give_time: the stopwatch's time goes to the table as the call closes (the Resolved pop-up's first answer).
+    # Resolved: minutes (picked or typed in the pop-up, 1 to PodsController::CUSTOM_TIME_MAX) go to the table as
+    # extra time; anything else typed there is refused and the call stays open.
     def close
-      load_call.close!(by: current_user, give_time: params[:give_time].present?)
+      minutes = resolve_minutes
+      return redirect_to(judge_center_path, alert: t("organizer.judge_calls.custom_time_refused")) if minutes == false
+
+      load_call.close!(by: current_user, give_time: params[:give_time].present?, minutes: minutes)
       redirect_to judge_center_path, notice: t("flash.notice.judge_call_closed")
     rescue ActiveRecord::RecordInvalid
       redirect_to judge_center_path, alert: t("flash.alert.judge_call_closed")
@@ -78,6 +83,14 @@ module Organizer
     end
 
     private
+
+    # nil without minutes, the whole number when it is in range, false when refused.
+    def resolve_minutes
+      return nil if params[:minutes].blank?
+
+      minutes = Integer(params[:minutes].to_s, 10, exception: false)
+      minutes&.between?(1, PodsController::CUSTOM_TIME_MAX) ? minutes : false
+    end
 
     def require_judge_center
       return if load_event.judge_center_enabled

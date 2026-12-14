@@ -25,7 +25,7 @@ class OrganizerRoundFlowTest < ApplicationSystemTestCase # rubocop:disable Metri
     assert_predicate @tournament.reload, :swiss?
 
     click_link "Rounds"
-    assert_text "Round #1"
+    assert_selector "[data-organizer-round-menu] summary", text: "Round 1" # the round button (option A, 2026-12-14)
     click_button "Publish"
     assert_text I18n.t("flash.notice.round_published")
 

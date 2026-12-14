@@ -46,8 +46,9 @@ module Organizer
     test "resolving with stopwatch time not given asks first, and can give the time on the way out" do
       sign_in_as("judge")
       patch acknowledge_organizer_tournament_judge_call_path(@tournament, @call)
+      # Since 2026-12-14 Resolved asks at any table (judge_resolve_extra_time_test); the stopwatch adds its minutes.
       get organizer_tournament_judge_calls_path(@tournament)
-      assert_select "[data-judge-resolve-dialog]", count: 0
+      assert_select "[data-judge-resolve-dialog] [data-judge-resolve-give]", count: 0
 
       patch timer_organizer_tournament_judge_call_path(@tournament, @call)
       get organizer_tournament_judge_calls_path(@tournament)

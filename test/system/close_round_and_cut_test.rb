@@ -32,7 +32,7 @@ class CloseRoundAndCutTest < ApplicationSystemTestCase
 
     click_button "Close round"
     assert_text I18n.t("rounds.next_round_created")
-    assert_text "Round #2"
+    assert_selector "[data-organizer-round-menu] summary", text: "Round 2" # the round button (option A, 2026-12-14)
     round2 = @tournament.rounds.find_by!(number: 2)
 
     click_button "Publish"

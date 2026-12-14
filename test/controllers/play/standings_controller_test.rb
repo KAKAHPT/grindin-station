@@ -39,7 +39,8 @@ module Play
       assert_select "[data-standings-no-match]"
     end
 
-    test "a signed-in player's row is highlighted with You; there are no seats" do
+    # The row is lighter; no "You" chip since 2026-12-14 (owner: it only took the name's room).
+    test "a signed-in player's row is highlighted, without a You chip; there are no seats" do
       me = @tournament.event_participants.order(:created_at).first
       me.player.user.update!(password: "password123")
       post session_path, params: { session: { email_address: me.player.user.email_address, password: "password123" } }
@@ -47,7 +48,8 @@ module Play
       get play_standings_path(@tournament.slug)
 
       assert_select "tr[data-me]", count: 1
-      assert_select "tr#event_participant_#{me.id}[data-me] [data-you]", text: "You"
+      assert_select "tr#event_participant_#{me.id}[data-me]"
+      assert_select "[data-you]", count: 0
       assert_select "th", text: "Seats", count: 0
     end
 

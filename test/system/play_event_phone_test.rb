@@ -69,7 +69,8 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
   end
 
   # Tournament standings on a phone: Rank, Player, Pts, Win % and OWP fit the card, with no sideways scroll even
-  # for a long name with the You chip (W-L-D shows from wider screens on; owner, 2026-12-05).
+  # for a long name (W-L-D shows from wider screens on; owner, 2026-12-05). No "You" chip since 2026-12-14 (owner: it
+  # only took the name's room).
   test "the standings fit a phone: no OWP or W-L-D columns, names keep their room, no sideways scroll" do
     open_standings_on_a_phone
 
@@ -77,17 +78,15 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
       assert_no_selector "th", text: "OWP", visible: :visible
       assert_no_selector "th", text: I18n.t("standings.columns.wld"), visible: :visible
     end
-    assert_selector "tr[data-me] [data-you]", visible: :visible
+    assert_no_selector "tr[data-me] [data-you]"
     fits = page.evaluate_script(<<~JS)
       (() => {
         const scroller = document.querySelector("[data-standings-card] .overflow-x-auto");
-        const card = document.querySelector("[data-standings-card]").getBoundingClientRect();
-        const you = document.querySelector("tr[data-me] [data-you]").getBoundingClientRect();
-        const name = document.querySelector("tr[data-me] [data-you]").previousElementSibling.getBoundingClientRect();
-        return [scroller.scrollWidth <= scroller.clientWidth, you.right <= card.right, name.width >= 80];
+        const name = document.querySelector("tr[data-me] .sx-name").getBoundingClientRect();
+        return [scroller.scrollWidth <= scroller.clientWidth, name.width >= 80];
       })()
     JS
-    assert_equal [true, true, true], fits
+    assert_equal [true, true], fits
   end
 
   # Owner, 2026-12-06: the rank column was 48 px wide and a row without a picture kept an empty slot, so a wide gap

@@ -4,7 +4,10 @@
 <% one_v_one = pod.event.one_v_one? %>
 <%= tag.div id: "pod_#{pod.id}",
             class: "scroll-mt-20 flex flex-col px-card",
-            data: ({ controller: "pod-result", pod_result_template_value: t("rounds.player_wins", name: "%{name}") } if show_results) do %>
+            data: ({ controller: "pod-result",
+                     pod_result_template_value: t(one_v_one ? "rounds.player_wins" : "rounds.confirm_winner", name: "%{name}"),
+                     pod_result_idle_value: (t("rounds.confirm_pick") unless one_v_one),
+                     pod_result_draw_label_value: (t("rounds.confirm_draw") unless one_v_one) } if show_results) do %>
   <%= render "organizer/pods/state", pod: pod %>
 
   <% time_called = staff_can_act && pod.round.is_a?(SingleEliminationRound) && !pod.finished? %>
@@ -57,8 +60,9 @@
       </div>
     <% elsif show_results %>
       <div data-pod-result-target="confirm" class="grid grid-cols-[1fr_auto] gap-2" hidden>
+        <%# Confirm names the pick: "Confirm: Ana wins" (owner's option A, 2026-12-14). %>
         <button type="button" data-action="pod-result#confirm" class="<%= button_classes(:primary, "w-full min-w-0", size: :sm) %>">
-          <%= t("rounds.confirm_pick") %>
+          <span class="truncate" data-pod-result-target="confirmLabel"><%= t("rounds.confirm_pick") %></span>
         </button>
         <button type="button" data-action="pod-result#cancel" class="<%= button_classes(:ghost, nil, size: :sm) %>"><%= t("rounds.cancel") %></button>
       </div>
