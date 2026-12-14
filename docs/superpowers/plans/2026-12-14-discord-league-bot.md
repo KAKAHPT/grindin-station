@@ -95,9 +95,17 @@
 - [ ] Tests (WebMock on `https://api.convoke.games/api/game/create-game`, header `x-api-key`): payload private, format commander, bracketLevel CEDH, seatLimit = seats, discordPlayers ids and names in seat order, no e-mail; success → message edited with the link button; failure/timeout → "No automatic link · use /link"; `/link` by a seated player only.
 - [ ] Implement. Green, commit.
 
+### Task 9b: Pictures drawn by Grindin (result, /me)
+
+**Files:** `app/services/discord/pictures/result.rb`, `app/services/discord/pictures/player.rb` (SVG from ERB templates in `app/views/discord/pictures/`), `app/services/discord/pictures/render.rb` (`Vips::Image.new_from_buffer(svg, "")` → PNG), `Dockerfile` (copy Sora + Manrope `.ttf` into `/usr/local/share/fonts`, `fc-cache`), `app/services/commanders/art_file.rb` (cached art crop bytes, 5 s timeout).
+**Produces:** `Discord::Pictures::Result.png(pod)` and `Discord::Pictures::Player.png(participant)` → PNG bytes, 1040 px wide.
+- [ ] Tests: PNG signature and width 1040; the SVG holds the winner's name, "+points", new place, the four names and changes, never an e-mail; no registered commander → league cover, else plain background; art fetch failing → plain background, no error; `/me` picture holds place, points, record, win rate, games, distance to 16th.
+- [ ] Implement; the table message's finished state (Task 7) attaches the result picture and keeps the four mentions in its text.
+- [ ] Green, commit.
+
 ### Task 10: Info and judge commands
 
-**Files:** `app/services/discord/commands/me.rb`, `standings.rb` (top 16 + own place, `Leagues` standings query the site uses), `judge.rb` (`JudgeCalls::Open`, channel post mentioning the staff role).
+**Files:** `app/services/discord/commands/me.rb` (deferred answer, then the Task 9b picture), `standings.rb` (top 16 + own place as the owner's option B: an ANSI code block, places 1–3 gold, scores cyan, records grey, moves green/red, own line green; same query as the site), `judge.rb` (`JudgeCalls::Open`, owner's option A: plain text mentioning the staff role and the four, Open Judge Center).
 - [ ] Tests: `/standings` lists exactly 16 rows when 20 players + the asker's place line when 18th; `/me` numbers equal the league page's; `/judge` with the Judge Center off → private "Judges are not on in this league".
 - [ ] Implement. Green, commit.
 

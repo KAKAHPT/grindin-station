@@ -61,6 +61,20 @@ button; the players register from Discord with `/register`, and the bot checks t
 10. **Discord application made like JARVIS's**: an application in Discord's developer portal, the bot token kept as a
     deploy secret, never in the chat. This one is a new public application "Grindin Station" (JARVIS's bot is the
     owner's private one). The owner creates it when the work reaches that step; I give the exact clicks.
+11. **Look of each message (owner's picks, 2026-12-14, from `public/zz-discord-bot-v2.html`)**:
+    - Top 16 (`/standings` and the channel post): **B**, a coloured code table (ANSI): places 1–3 gold, scores
+      cyan, records grey, moves ▲ green / ▼ red, the asker's line green under a rule. Discord on phones shows it
+      without colours (accepted).
+    - Game result: **C**, a picture drawn by Grindin (PNG): the winner's commander art with "VICTORY", the name,
+      points won, score and new place, the four players with their changes, the league's name, the Grindin mark;
+      the message text mentions the four (a picture cannot).
+    - `/me`: **C**, a picture drawn by Grindin: place, points, record, win rate, games, the score line over the
+      league, the distance to the 16th place, the cut.
+    - Judge call: **A**, plain text mentioning the staff role and the four, with Open Judge Center.
+    - Pod closed and the table message: as first shown (approved). `/register` answers: as first shown (A).
+    - The winner's commander is the one the player registered in this league (Commander / Partner or their
+      Moxfield deck), never read from Convoke (Convoke tells us nothing back); its art is `CommanderArt`
+      (Scryfall art crop). No commander registered → the league's cover, else a plain Grindin background.
 
 ## How it works
 
@@ -146,6 +160,15 @@ button; the players register from Discord with `/register`, and the bot checks t
 - Public league page with `discord` mode: no Register; a box "Registration is on Discord" with "Join the server"
   (the server's invite link, typed by the organizer) and the line "type /register in #channel". No linking there
   (owner): a signed-in player without Discord linked reads one plain line that it is done on their account page.
+
+### Pictures (result, `/me`)
+
+- Drawn on the server as SVG (the site's fonts and colours) and turned into PNG by libvips (already in the image;
+  Sora and Manrope font files copied into the image for librsvg), 1040 px wide, attached to the message.
+- Made in the job that edits the message, never in the 3-second interaction answer (`/me` answers "deferred",
+  then the picture follows). The commander art is fetched once and cached (Scryfall's art crop), never hotlinked
+  into the PNG at request time without a timeout; a failed art falls back to the plain background.
+- The picture never holds an e-mail or anything private; names are the players' public names.
 
 ## Module and switches
 
