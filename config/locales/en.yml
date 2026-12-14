@@ -3575,6 +3575,17 @@ en:
       not_linked: "That player has not linked Discord to a Grindin account."
       added: "%{name} is in the league."
       added_waitlist: "The league is full: %{name} is number %{position} on the waiting list."
+    posts:
+      started: "%{league} has started"
+      started_text: "Open a table with /open, or join one with /tables."
+      closed: "%{league} is closed to new tables"
+      closed_text: "Tables already full play on to the end."
+      cut: "Top %{size}: the cut is made"
+      cut_table: "Table %{n}"
+      expiring: "%{name}'s table closes soon"
+      expiring_text: "%{count} of %{size} seated · closes %{time}. Join with /tables."
+      stale: "A game without a result"
+      stale_text: "%{game} has had no result for 7 days."
     pictures:
       victory: "VICTORY"
       draw: "DRAW"

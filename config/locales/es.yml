@@ -3575,6 +3575,17 @@ es:
       not_linked: "Ese jugador no ha vinculado Discord a una cuenta de Grindin."
       added: "%{name} está en la liga."
       added_waitlist: "La liga está llena: %{name} es el n.º %{position} en la lista de espera."
+    posts:
+      started: "%{league} ha empezado"
+      started_text: "Abre una mesa con /open, o únete a una con /tables."
+      closed: "%{league} está cerrada a mesas nuevas"
+      closed_text: "Las mesas ya llenas juegan hasta el final."
+      cut: "Top %{size}: el corte está hecho"
+      cut_table: "Mesa %{n}"
+      expiring: "La mesa de %{name} cierra pronto"
+      expiring_text: "%{count} de %{size} sentados · cierra %{time}. Únete con /tables."
+      stale: "Una partida sin resultado"
+      stale_text: "%{game} lleva 7 días sin resultado."
     pictures:
       victory: "VICTORIA"
       draw: "EMPATE"

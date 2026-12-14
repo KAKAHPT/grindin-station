@@ -23,7 +23,8 @@ module Discord
         Reply.private(block(order, mine), title: I18n.t("discord.standings.title", league: context.league.name))
       end
 
-      def self.block(order, mine)
+      # The coloured code block: the top 16, and the line of `mine` (an index in `order`) under a rule when lower.
+      def self.block(order, mine = nil)
         lines = order.first(TOP).each_with_index.map { |row, index| line(row, index + 1, mine: index == mine) }
         lines += ["#{GREY}#{'─' * 34}#{RESET}", line(order[mine], mine + 1, mine: true)] if mine && mine >= TOP
         "```ansi\n#{lines.join("\n")}\n```"
@@ -37,7 +38,7 @@ module Discord
 
         "#{place <= 3 ? GOLD : PLAIN}#{place.to_s.rjust(2)} #{name}#{CYAN} #{score} #{GREY}#{record}#{RESET}"
       end
-      private_class_method :block, :line
+      private_class_method :line
     end
   end
 end

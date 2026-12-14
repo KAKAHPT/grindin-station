@@ -8,10 +8,12 @@ module Leagues
     def self.call(pod)
       pod = Pod.find(pod.id) # fresh: the caller's copy may hold the results as they were before
       league = pod.round.event
+      first_time = pod.finished? && pod.round.finished_at.nil?
       close(pod) if pod.finished?
       Scoring::PointWager.new(league).recalculate_all!
       Lifecycle.settle_closing(league)
       Discord::SyncTableJob.later(pod.league_table)
+      Discord::PostStandingsJob.after_game(league) if first_time
     end
 
     def self.close(pod)
