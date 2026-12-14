@@ -46,11 +46,10 @@ module Discord
       lines << pending_line if @table.pod.pending_result
       buttons = @table.pod.pending_result ? [button("confirm", 3)] : [button("won", 3), button("draw", 2)]
       buttons << link_button if @table.game_url.present?
+      lines << game_line
       ids = seatings.filter_map { |seating| discord_ids[seating.event_participant.player&.user_id] }
-      message(I18n.t("discord.table.playing.title", game: game_number), lines, PLAYING_COLOR, buttons: buttons,
-                                                                                              content: ids.map do |id|
-                                                                                                "<@#{id}>"
-                                                                                              end.join(" "), users: ids)
+      title = I18n.t("discord.table.playing.title", game: game_number)
+      message(title, lines, PLAYING_COLOR, buttons: buttons, content: ids.map { "<@#{it}>" }.join(" "), users: ids)
     end
 
     def finished
@@ -76,6 +75,18 @@ module Discord
       message(title, [I18n.t("discord.table.#{key}.text")], OVER_COLOR)
     end
 
+    # The online game: its password when Convoke gave one, or the way to paste a link when there is none coming.
+    def game_line
+      if @table.game_url.present?
+        return if @table.game_password.blank?
+
+        return "\n#{I18n.t('discord.table.password', password: Discord.escape(@table.game_password))}"
+      end
+      return if @table.game_link_source != "failed" && Convoke::CreateGameJob.wanted?(@table)
+
+      "\n#{I18n.t('discord.table.no_link')}"
+    end
+
     # A report waiting for another player: who reported what.
     def pending_line
       result = @table.pod.pending_result
@@ -92,7 +103,7 @@ module Discord
 
     def message(title, lines, color, buttons: [], content: nil, users: [])
       components = buttons.any? ? [{ type: 1, components: buttons }] : []
-      { content: content.to_s, embeds: [{ title: title, description: lines.join("\n"), color: color }],
+      { content: content.to_s, embeds: [{ title: title, description: lines.compact.join("\n"), color: color }],
         components: components, allowed_mentions: users.any? ? { parse: [], users: users } : { parse: [] } }
     end
 

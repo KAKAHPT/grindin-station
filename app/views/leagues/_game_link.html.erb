@@ -1,0 +1,11 @@
+<%# The table's online game (made by Convoke, or pasted with /link on Discord), for the players at the table: a
+    link out and, when Convoke gave one, the password. Locals: table. %>
+<% if table.game_url.present? %>
+  <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-[13px] text-ink" data-game-link-box>
+    <%= link_to t("leagues.tables.play_online"), table.game_url, target: "_blank", rel: "noopener noreferrer nofollow",
+                class: button_classes(:secondary, size: :sm), data: { game_link: true } %>
+    <% if table.game_password.present? %>
+      <span data-game-password><%= t("leagues.tables.game_password", password: table.game_password) %></span>
+    <% end %>
+  </div>
+<% end %>

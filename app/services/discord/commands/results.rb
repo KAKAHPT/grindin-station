@@ -71,7 +71,7 @@ module Discord
         Reply.private(I18n.t("leagues.tables.notices.confirmed"))
       end
 
-      # The person's full table whose game has no result yet.
+      # The person's full table whose game has no result yet (also /link's).
       def self.in_play(context)
         participant = context.participant or return Reply.private(I18n.t("discord.not_registered"))
         table = context.league.league_tables.filled.joins(:seats, :pod)
@@ -91,7 +91,7 @@ module Discord
       end
 
       def self.refused(error) = Reply.private(refusal_text(error))
-      private_class_method :act, :ask_won, :reported, :confirm, :in_play, :last_game, :refusal_text, :refused
+      private_class_method :act, :ask_won, :reported, :confirm, :last_game, :refusal_text, :refused
     end
   end
 end

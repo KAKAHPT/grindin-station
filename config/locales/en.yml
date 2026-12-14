@@ -3321,6 +3321,8 @@ en:
       correction_corrected: "Corrected by the organizer."
       correction_kept: "The organizer kept this result."
       correction_void: "The game was cancelled before the correction was answered."
+      play_online: "Play online"
+      game_password: "Password: %{password}"
       table_of: "%{name}'s table"
       i_won: "I won"
       was_draw: "It was a draw"
@@ -3518,6 +3520,8 @@ en:
       saved: "Your decklist is saved."
     not_registered: "You are not registered in this league. Type /register to join."
     table:
+      no_link: "No automatic link · paste one with /link"
+      password: "Password: %{password}"
       pending_win: "Reported: **%{name}** won · waiting for a confirmation"
       pending_draw: "Reported: a draw · waiting for a confirmation"
       waiting:
@@ -3547,6 +3551,9 @@ en:
         won: "I won"
         draw: "Draw"
         play_online: "Play online"
+    link:
+      saved: "Game link saved."
+      invalid: "Paste the game's https link (300 characters at most)."
     results:
       confirm_won: "Confirm you won?"
       confirm_won_text: "Your win closes the game for the whole table."

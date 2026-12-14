@@ -46,6 +46,7 @@
       <% end %>
     <% end %>
   </ol>
+  <%= render "leagues/game_link", table: table if mine && pod && !done %>
   <% if correctable || (done && table.correction_state) %>
     <div class="mt-auto flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-[12px] text-ink" data-correction="<%= table.correction_state || "none" %>">
       <% if table.correction_state %><span><%= t("leagues.tables.correction_#{table.correction_state}") %></span><% else %><span></span><% end %>

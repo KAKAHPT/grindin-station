@@ -13,7 +13,8 @@ module Discord
       "tables" => [:player, Commands::Tables],
       "won" => [:player, Commands::Results.method(:won)],
       "draw" => [:player, Commands::Results.method(:draw)],
-      "correction" => [:player, Commands::Results.method(:correction)]
+      "correction" => [:player, Commands::Results.method(:correction)],
+      "link" => [:player, Commands::Link]
     }.freeze
     BUTTONS = [[:player, Commands::TableButton], [:player, Commands::Results]].freeze
 

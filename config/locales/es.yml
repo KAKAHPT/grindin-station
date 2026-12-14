@@ -3321,6 +3321,8 @@ es:
       correction_corrected: "Corregido por el organizador."
       correction_kept: "El organizador mantuvo este resultado."
       correction_void: "La partida se canceló antes de responder a la corrección."
+      play_online: "Jugar online"
+      game_password: "Contraseña: %{password}"
       table_of: "Mesa de %{name}"
       i_won: "Gané"
       was_draw: "Fue empate"
@@ -3518,6 +3520,8 @@ es:
       saved: "Tu decklist está guardada."
     not_registered: "No estás inscrito en esta liga. Escribe /register para entrar."
     table:
+      no_link: "Sin enlace automático · pega uno con /link"
+      password: "Contraseña: %{password}"
       pending_win: "Reportado: **%{name}** ganó · esperando confirmación"
       pending_draw: "Reportado: empate · esperando confirmación"
       waiting:
@@ -3547,6 +3551,9 @@ es:
         won: "Gané"
         draw: "Empate"
         play_online: "Jugar online"
+    link:
+      saved: "Enlace de la partida guardado."
+      invalid: "Pega el enlace https de la partida (300 caracteres como máximo)."
     results:
       confirm_won: "¿Confirmas que ganaste?"
       confirm_won_text: "Tu victoria cierra la partida para toda la mesa."
