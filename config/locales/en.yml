@@ -2226,15 +2226,13 @@ en:
     players:
       one: "%{count} player"
       other: "%{count} players"
+    players_word:
+      one: "player"
+      other: "players"
+    decklist_missing: "Decklist missing"
     kind:
       tournament: "Tournament"
       league: "League"
-    col:
-      event: "Event"
-      date: "Date"
-      you: "You"
-      players: "Players"
-      result: "Result"
     league_table_waiting: "waiting for players"
     league_table_filled: "being played"
     league_table_open: "Open my table"

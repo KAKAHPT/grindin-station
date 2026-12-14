@@ -15,6 +15,16 @@ module MyEventsHelper
     my_chip(:ok, t("play.events.checked_in")) if participant.checked_in?
   end
 
+  # The viewer's state over a row's name (owner's pick A, 2026-12-14): the waiting-list place, Checked in or
+  # Registered, then Decklist missing. Nothing for a dropped player (the row says Dropped) or a saved event.
+  def my_row_states(event, participant)
+    return unless participant&.playing?
+
+    states = [my_row_status(participant) || my_chip(:registered, t("play.events.registered"))]
+    states << my_chip(:missing, t("my_events.decklist_missing")) if my_decklist_missing?(event, participant)
+    tag.div(safe_join(states), class: "me-sts")
+  end
+
   # The place under an event's name, cut short (owner, 2026-12-08): an address without a comma (a league's street) came
   # out whole and broke the rows' columns.
   def my_city(event) = ticket_city(event)&.truncate(24, separator: " ", omission: "…")
@@ -49,7 +59,7 @@ module MyEventsHelper
   # "12 / 32" with a bar under it, or "41 players" without a limit.
   def my_event_players(event, count)
     max = event.maximum_participants
-    return safe_join([tag.b(count), " ", t("my_events.players", count: count)]) if max.infinite?
+    return safe_join([tag.b(count), " ", my_players_word(count)]) if max.infinite?
 
     safe_join([tag.b(count), tag.span(" / #{max}"), tag.span(class: "me-bar") do
       tag.i(style: "width: #{my_fill(count, max)}%")
@@ -88,6 +98,8 @@ module MyEventsHelper
   def my_fill(count, max) = max.positive? ? [(count * 100.0 / max).round, 100].min : 0
 
   def my_ordinal(number) = I18n.locale == :en ? number.ordinalize : "#{number}.º"
+
+  def my_players_word(count) = tag.span(t("my_events.players_word", count: count))
 
   def my_chip(tone, text) = tag.span(text, class: "me-chip me-chip-#{tone}", data: { my_status: tone })
 end

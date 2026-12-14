@@ -8607,17 +8607,9 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .me-live-tx { min-width: 0; }
 
 /* Rows */
-.me-rows { border-radius: 14px; overflow: hidden; background: #31363c; box-shadow: 0 10px 24px -14px #000c; }
-.me-rw { display: grid; gap: 16px; align-items: center; padding: 10px 16px; }
-.me-rw-u { grid-template-columns: 96px minmax(0, 2.4fr) 110px 170px 140px 260px; }
-.me-rw-p { grid-template-columns: 96px minmax(0, 2.4fr) 110px 170px 90px 230px; }
-.me-rw + .me-rw { border-top: 1px solid rgb(255 255 255 / 0.07); }
-.me-rw:nth-child(odd of .me-rw:not(.me-rw-h)) { background: rgb(255 255 255 / 0.03); }
-.me-rw-h { padding: 10px 16px; background: #262b31; font-family: var(--font-display); font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #aab2bb; }
 .me-name { min-width: 0; }
 .me-name h3 { margin: 0; font-family: var(--font-display); font-size: 15px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .me-name small { color: #e3e6ea; font-size: 12.5px; }
-.me-n { display: none; margin-top: 6px; flex-wrap: wrap; align-items: center; gap: 6px; color: #e3e6ea; font-size: 12px; }
 .me-dt b { display: block; font-family: var(--font-display); font-size: 14px; color: #fff; }
 .me-dt span { color: #c3c9d0; font-size: 12px; }
 .me-pl { color: #c3c9d0; font-size: 12px; }
@@ -8650,14 +8642,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .me-ag-ln b { color: var(--tone); font-weight: 700; }
 .me-ag-ln i { font-style: normal; font-weight: 700; color: #fff; }
 
-/* Narrow (phones): rows keep the picture, the name and the buttons; the date and where the viewer stands go
-   under the name. */
-@container (max-width: 1060px) {
-  .me-rw-u, .me-rw-p { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; padding: 10px 12px; }
-  .me-rw .me-th { width: 64px; height: 48px; }
-  .me-w, .me-rw-h { display: none; }
-  .me-n { display: flex; }
-}
 @media (max-width: 639.98px) {
   .me-tools { margin-left: 0; width: 100%; }
   .me-search { flex: 1; }
@@ -8667,7 +8651,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .me-live .me-th { width: 52px; height: 52px; }
   .me-live .me-acts { grid-column: 1 / -1; justify-content: stretch; }
   .me-live .me-acts > * { flex: 1; }
-  .me-rw .me-acts { flex-direction: column; align-items: stretch; }
   .me-ag { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; }
   .me-ag-d b { font-size: 20px; }
   .me-ag-c { padding: 10px 12px; }
@@ -8731,11 +8714,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 [data-my-decklist-form] .field-input { border-color: transparent; background: #fff; color: #16181b; }
 [data-my-decklist-form] .field-input::placeholder { color: #5b626b; opacity: 1; }
 
-/* Upcoming rows on a wide screen: the buttons on one line at the right, so View event and Drop sit in the same place
-   on every row and Add decklist (or Check in) comes before them (owner, 2026-12-08: keep the columns). */
-@container (min-width: 1060.02px) {
-  .me-rw-u .me-acts { flex-wrap: nowrap; }
-}
 
 /* Circuit page, option B "Transmissão" (owner, 2026-12-08). The hero holds only the name; under its bottom edge the
    coming events pass as a smaller /events featured row (computers) or the featured strip (phones), with the points deck
@@ -8889,13 +8867,8 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 
 .cxn-count b { margin-right: .3em; }
 
-/* My events rows (owner, 2026-12-08): the line under the name stays on one line, and on a phone the buttons' column
-   has one width on every row, so View event, Drop and Leave line up from row to row. */
+/* My events rows (owner, 2026-12-08): the line under the name stays on one line. */
 .me-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@container (max-width: 1060px) {
-  .me-rw-u { grid-template-columns: 64px minmax(0, 1fr) 136px; }
-  .me-rw-u .me-acts > *, .me-rw-u .me-acts form > * { width: 100%; padding-inline: 8px; white-space: nowrap; }
-}
 
 /* Circuit standings in white (owner, 2026-12-08): the headers, the places, the names, the initials and the figures. */
 .cx-board .ctable th,
@@ -10657,16 +10630,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 
 /* Eurostaff, Export CSV (owner, 2026-12-11): at the right end of the Qualified and Tickets titles. */
 .es-title .es-export { margin-left: auto; align-self: center; }
-/* My events, Saved rows on a phone (owner, 2026-12-11): the buttons' column cut the event's name. The text has the
-   row's width; under it, at the right, a small View event with the bookmark beside it. */
-@media (max-width: 639.98px) {
-  .me-rw-u:has(.save-at-row) { grid-template-columns: 64px minmax(0, 1fr); }
-  .me-rw-u:has(.save-at-row) .me-acts {
-    grid-column: 1 / -1; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 10px;
-  }
-  .me-rw-u:has(.save-at-row) .me-acts > * { flex: 0 0 auto; width: auto; }
-  .me-rw-u:has(.save-at-row) .me-acts > a { padding-inline: 14px; }
-}
 
 /* Eurostaff, choose the profile to use (owner, 2026-12-11): a site admin who also holds a role. */
 .es-choose-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 14px 16px; }
@@ -12527,3 +12490,46 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 .org-soft:not(.admin-page) input[data-judge-search] { color: #fff; }
 .org-soft:not(.admin-page) input[data-judge-search]::placeholder { color: #9aa2ab; }
+
+/* My events rows, owner's pick A (2026-12-14): every upcoming, saved and past row is a glass card like the /events
+   list row: a 16:9 cover, the viewer's state over the name (Registered amber, Decklist missing orange; a past row's
+   place), the date, the players large with a bar (a past row's W-L-D), the buttons stacked at the right in the dark
+   glass. On a phone the cover sits beside the name, the date and the players under them, the buttons in one row,
+   each a third of it, so a button has one width on every row (owner, 2026-12-08) and View event, Drop and the
+   bookmark keep the right end. */
+.me-rows { display: flex; flex-direction: column; gap: 12px; overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+.me-rw { display: grid; grid-template-columns: 200px minmax(0, 1fr) 110px 150px 150px; gap: 22px; align-items: center; padding: 14px; border-radius: 16px; background: rgb(30 34 39 / 0.82); border: 1px solid rgb(255 255 255 / 0.09); box-shadow: 0 10px 30px rgb(0 0 0 / 0.25); }
+.me-rw .me-th { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; }
+.me-rw .me-name { display: flex; flex-direction: column; gap: 6px; }
+.me-rw .me-name h3 { font-size: 20px; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
+.me-rw .me-name small { font-size: 13.5px; color: #c9cfd6; }
+.me-sts { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.me-sts .me-chip { font-family: var(--font-body); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.me-chip-registered { color: #f5b04c; }
+.me-chip-missing { color: #fb923c; }
+.me-mid { display: contents; }
+.me-rw .me-dt b { font-size: 18px; }
+.me-rw .me-dt span { font-size: 13px; color: #aab2bc; }
+.me-rw .me-pl { font-size: 14px; color: #aab2bc; }
+.me-rw .me-pl b { font-size: 26px; font-weight: 700; }
+.me-rw .me-pl .me-bar { height: 5px; margin-top: 6px; background: rgb(255 255 255 / 0.12); }
+.me-rw .me-wld span { display: block; font-size: 12px; letter-spacing: 0.06em; }
+.me-rw .me-acts { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+.me-rw .me-acts > :not(.save-at-row, form), .me-rw .me-acts form > :not([type=hidden]) { width: 100%; height: 34px; padding-inline: 10px; border-radius: 10px; font-size: 13px; white-space: nowrap; }
+.me-rw .me-acts > .save-at-row { align-self: flex-end; }
+.me-rw .me-acts .btn-secondary,
+.me-rw .me-acts .btn-secondary:hover { border: 1px solid rgb(255 255 255 / 0.16); background: rgb(255 255 255 / 0.06); box-shadow: none; }
+.me-rw .me-acts .btn-secondary:hover { background: rgb(255 255 255 / 0.1); }
+@container (max-width: 1060px) {
+  .me-rw { grid-template-columns: 150px minmax(0, 1fr) 96px 120px 140px; gap: 16px; }
+  .me-rw .me-name h3 { font-size: 17px; }
+}
+@container (max-width: 640px) {
+  .me-rw { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .me-rw .me-th { align-self: start; }
+  .me-mid { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .me-mid .me-pl { flex: 0 1 55%; }
+  .me-rw .me-acts { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; align-items: center; }
+  .me-rw .me-acts > :not(.save-at-row, form), .me-rw .me-acts form > :not([type=hidden]) { flex: 0 0 calc((100% - 16px) / 3); width: auto; padding-inline: 6px; }
+  .me-rw .me-acts > .save-at-row { align-self: center; }
+}

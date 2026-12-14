@@ -22,7 +22,7 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
 
     assert_selector "[data-my-playing] [data-my-live='#{@running.slug}']", text: /Table \d/
     assert_selector "[data-my-rows=upcoming] [data-my-row]", count: 5
-    assert_selector "[data-my-status=wait]", text: "Waiting list #3"
+    assert_selector "[data-my-status=wait]", text: /Waiting list #3/i
     assert_no_selector "[data-my-rows] [data-my-status=warn]"
     assert_no_selector "[data-my-rows] [data-my-status=ok]", text: I18n.t("play.events.registered")
     assert_selector "[data-my-staffed] [data-my-month]", minimum: 2
@@ -83,7 +83,7 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     use_phone_viewport
     sign_in_as(@user)
     visit my_events_path
-    assert_selector "[data-my-rows=upcoming] [data-my-row] .me-n", visible: :visible, minimum: 1
+    assert_selector "[data-my-rows=upcoming] [data-my-row] .me-dt", visible: :visible, minimum: 1
     assert_equal page.evaluate_script("document.documentElement.clientWidth"),
                  page.evaluate_script("document.documentElement.scrollWidth")
     # Owner, 2026-12-08: the buttons have one width on every row.
