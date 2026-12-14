@@ -3459,7 +3459,9 @@ en:
       tables:
         description: "Tables waiting for players"
       link:
-        description: "How to link your Discord to Grindin"
+        description: "Share your table's game link (SpellTable, Convoke…)"
+        options:
+          url: "The game's https link"
       cancel:
         description: "Staff: cancel a table"
         options:

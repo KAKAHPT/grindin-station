@@ -15,7 +15,7 @@ module Discord
     OPTIONS = {
       register: [["deck", STRING, false]], leave: [], deck: [["link", STRING, true]], open: [], start3: [],
       won: [], draw: [], correction: [["reason", STRING, true]], judge: [], me: [], standings: [], tables: [],
-      link: [],
+      link: [["url", STRING, true]],
       cancel: [["table", INTEGER, true], ["reason", STRING, true]], fix: [["game", INTEGER, true]],
       drop: [["player", USER, true]], add: [["player", USER, true]], close: [], cut: []
     }.freeze

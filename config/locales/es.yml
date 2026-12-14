@@ -3459,7 +3459,9 @@ es:
       tables:
         description: "Mesas esperando jugadores"
       link:
-        description: "Cómo vincular tu Discord a Grindin"
+        description: "Compartir el enlace de la partida de tu mesa (SpellTable, Convoke…)"
+        options:
+          url: "El enlace https de la partida"
       cancel:
         description: "Staff: cancelar una mesa"
         options:
