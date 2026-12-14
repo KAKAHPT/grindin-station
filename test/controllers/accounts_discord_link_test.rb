@@ -37,7 +37,7 @@ class AccountsDiscordLinkTest < ActionDispatch::IntegrationTest
   end
 
   test "Discord as the only way to sign in: no Disconnect, the line to set a password first" do
-    @user.update_columns(password_set: false)
+    @user.update!(password_set: false)
     @user.identities.create!(provider: "discord", uid: "d-1", name: "kakahpt")
 
     discord_on { get account_path }
@@ -80,7 +80,7 @@ class AccountsDiscordLinkTest < ActionDispatch::IntegrationTest
 
   private
 
-  def discord_on(&)
-    with_env("DISCORD_CLIENT_ID" => "id", "DISCORD_CLIENT_SECRET" => "secret", &)
+  def discord_on(&block)
+    with_env("DISCORD_CLIENT_ID" => "id", "DISCORD_CLIENT_SECRET" => "secret", &block)
   end
 end
