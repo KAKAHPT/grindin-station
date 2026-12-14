@@ -3565,6 +3565,16 @@ en:
       already: "A judge is already called to your table."
       called: "%{name}'s table needs a judge: %{players}"
       open_center: "Open Judge Center"
+    staff:
+      no_game: "There is no game %{game} in this league."
+      cancelled: "Game %{game} was cancelled: it counts for nothing."
+      fix_question: "Who won this game?"
+      fix_draw: "Draw"
+      fix_keep: "Keep the result"
+      not_in_league: "That player is not in this league."
+      not_linked: "That player has not linked Discord to a Grindin account."
+      added: "%{name} is in the league."
+      added_waitlist: "The league is full: %{name} is number %{position} on the waiting list."
     pictures:
       victory: "VICTORY"
       draw: "DRAW"

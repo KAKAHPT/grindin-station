@@ -17,9 +17,15 @@ module Discord
       "link" => [:player, Commands::Link],
       "judge" => [:player, Commands::Judge],
       "me" => [:player, Commands::Me],
-      "standings" => [:player, Commands::Standings]
+      "standings" => [:player, Commands::Standings],
+      "cancel" => [:staff, Commands::Staff::Cancel],
+      "fix" => [:staff, Commands::Staff::Fix],
+      "drop" => [:staff, Commands::Staff::Drop],
+      "add" => [:staff, Commands::Staff::Add],
+      "close" => [:staff, Commands::Staff::Close],
+      "cut" => [:staff, Commands::Staff::Cut]
     }.freeze
-    BUTTONS = [[:player, Commands::TableButton], [:player, Commands::Results]].freeze
+    BUTTONS = [[:player, Commands::TableButton], [:player, Commands::Results], [:staff, Commands::Staff::Fix]].freeze
 
     def self.call(payload, base_url:)
       interaction = Interaction.new(payload, base_url: base_url)

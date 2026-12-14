@@ -34,7 +34,7 @@ class AuditEventTest < ActiveSupport::TestCase
                   euro_change_sent_back euro_change_accepted euro_change_declined euro_change_withdrawn
                   euro_article_published euro_article_unpublished euro_article_deleted euro_article_submitted
                   euro_article_sent_back
-                  league_discord_connected league_discord_changed league_discord_disconnected]
+                  league_discord_connected league_discord_changed league_discord_disconnected discord_staff_command]
     assert_equal expected.sort, AuditEvent::ACTIONS.sort
   end
 

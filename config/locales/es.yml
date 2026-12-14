@@ -3565,6 +3565,16 @@ es:
       already: "Ya se ha llamado a un juez a tu mesa."
       called: "La mesa de %{name} necesita un juez: %{players}"
       open_center: "Abrir Judge Center"
+    staff:
+      no_game: "No hay partida %{game} en esta liga."
+      cancelled: "La partida %{game} se ha cancelado: no cuenta para nada."
+      fix_question: "¿Quién ganó esta partida?"
+      fix_draw: "Empate"
+      fix_keep: "Mantener el resultado"
+      not_in_league: "Ese jugador no está en esta liga."
+      not_linked: "Ese jugador no ha vinculado Discord a una cuenta de Grindin."
+      added: "%{name} está en la liga."
+      added_waitlist: "La liga está llena: %{name} es el n.º %{position} en la lista de espera."
     pictures:
       victory: "VICTORIA"
       draw: "EMPATE"
