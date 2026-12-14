@@ -5080,8 +5080,10 @@ html.lcx-open body {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  /* minmax(0, 1fr), not 1fr: a plain 1fr never goes under its content, so a long commander name (no wrap) widened
+     its column past the screen and cut the other side's life off (owner, 2026-12-14). */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 2px;
   background: var(--color-line-strong);
 }
