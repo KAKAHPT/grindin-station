@@ -281,6 +281,42 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     assert_no_selector "dialog.lcx[open]"
   end
 
+  # Owner, 2026-12-14: with long commander names the left column grew and the right-hand lives were cut off.
+  test "on a phone the four quadrants are the same size whatever the commander names" do # rubocop:disable Metrics/BlockLength
+    tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    tournament.update!(show_commanders_in_standings: true)
+    round = tournament.rounds.create!(type: SwissRound, number: 1)
+    round.update!(published: true, started_at: 10.minutes.ago)
+    seatings = round.pods.order(:number).first.seatings.order(:order).to_a
+    seatings.first(2).each do |seating|
+      seating.event_participant.update_column(:commander, "Malcolm, Alluring Scoundrel / Kraum, Ludevic's Opus") # rubocop:disable Rails/SkipsModelValidations
+    end
+    user = seatings.first.event_participant.player.user
+    user.update!(password: "password123")
+
+    use_phone_viewport(width: 390, height: 844)
+    sign_in_as(user)
+    visit play_me_path(tournament.slug)
+    find("[data-open-clock]").click
+    assert_selector "dialog.lcx[open] .lcx-cmd", minimum: 2
+
+    boxes = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll(".lcx-q[data-quadrant]")].map((q) => {
+        const b = q.getBoundingClientRect(), l = q.querySelector(".lcx-life").getBoundingClientRect();
+        return { seat: q.dataset.quadrant, w: b.width, h: b.height,
+                 onScreen: b.left >= 0 && b.right <= window.innerWidth && b.top >= 0 && b.bottom <= window.innerHeight,
+                 inside: l.left >= b.left && l.right <= b.right && l.top >= b.top && l.bottom <= b.bottom };
+      })
+    JS
+    assert_equal 4, boxes.size
+    assert_operator boxes.pluck("w").minmax.reduce(:-).abs, :<=, 1, "same width: #{boxes.inspect}"
+    assert_operator boxes.pluck("h").minmax.reduce(:-).abs, :<=, 1, "same height: #{boxes.inspect}"
+    boxes.each do |b|
+      assert b["onScreen"], "seat #{b['seat']}: the quadrant stays on the screen: #{boxes.inspect}"
+      assert b["inside"], "seat #{b['seat']}: the life is whole inside its quadrant"
+    end
+  end
+
   # Owner, 2026-12-09: the counter stays completely still on a phone: taps never scroll, zoom, bounce or select it,
   # and the page under it is locked while it is open.
   test "on a phone the open counter cannot scroll, zoom or select" do
