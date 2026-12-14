@@ -18,6 +18,11 @@ Rails.application.routes.draw do
   # Content security policy violation reports (see config/initializers/content_security_policy.rb).
   post "csp-reports", to: "csp_reports#create", as: :csp_reports
 
+  # The Grindin bot (module discord): Discord's signed interactions.
+  constraints(Features.constraint(:discord)) do
+    post "discord/interactions", to: "discord/interactions#create", as: :discord_interactions
+  end
+
   resource :session, only: %i[new create destroy]
   post "locale", to: "locales#update", as: :locale
   get "/auth/:provider/callback", to: "omniauth_callbacks#create", as: :omniauth_callback

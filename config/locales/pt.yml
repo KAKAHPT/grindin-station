@@ -3417,6 +3417,9 @@ pt:
       deck_closed: "A liga acabou: a decklist já não pode ser mudada."
       notices:
         registered: "Inscrição feita: bons jogos!"
+  discord:
+    reply:
+      unknown: "Isto ainda não está disponível."
   league_desk:
     mark_paid: "Marcar pago"
     undo_paid: "Desfazer pago"

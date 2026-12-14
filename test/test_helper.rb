@@ -26,6 +26,7 @@ require_relative "support/circuit_event_helper"
 require_relative "support/seen_colour"
 require_relative "support/keep_place"
 require_relative "support/env_helper"
+require_relative "support/discord_signing"
 
 # Allow WebMock to work with Selenium for system tests
 WebMock.disable_net_connect!(allow_localhost: true)

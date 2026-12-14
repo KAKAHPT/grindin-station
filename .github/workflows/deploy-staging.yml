@@ -67,6 +67,13 @@ jobs:
       SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
       # Optional: Moxfield's User-Agent key; without it the deck import is off.
       MOXFIELD_USER_AGENT: ${{ secrets.MOXFIELD_USER_AGENT }}
+      # Optional: the Grindin bot (module discord) and Convoke; unset = off.
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_APPLICATION_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
+      DISCORD_PUBLIC_KEY: ${{ secrets.DISCORD_PUBLIC_KEY }}
+      CONVOKE_API_KEY: ${{ secrets.CONVOKE_API_KEY }}
+      DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
+      DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
 
     steps:
       - name: Checkout the commit CI tested

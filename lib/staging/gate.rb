@@ -16,6 +16,8 @@ module Staging
     # through its own media loader, which sends neither Basic credentials nor the pass cookie, so behind the gate they
     # never played there.
     FILM = %r{\A/videos/[a-z0-9-]+\.(?:mp4|jpg)\z}
+    # Discord posts the bot's interactions without the password; the app verifies Discord's signature itself.
+    DISCORD = "/discord/interactions"
 
     def initialize(app)
       @app = app
@@ -26,7 +28,7 @@ module Staging
 
       status, headers, body =
         case env["PATH_INFO"]
-        when "/up", FILM then @app.call(env)
+        when "/up", FILM, DISCORD then @app.call(env)
         when "/robots.txt" then [200, { "content-type" => "text/plain" }, [ROBOTS]]
         else enter(env)
         end
