@@ -3,7 +3,7 @@
 # A league's Discord server and channel for the Grindin bot (2026-12-14, module discord): one row per league,
 # kept when disconnected (disconnected_at) and reused when the bot is added again.
 class CreateLeagueDiscordLinks < ActiveRecord::Migration[8.1]
-  def change
+  def change # rubocop:disable Metrics/AbcSize, Metrics/MethodLength -- one table's columns
     create_table :league_discord_links, id: :uuid do |t|
       t.references :league, type: :uuid, null: false, index: { unique: true },
                             foreign_key: { to_table: :events, on_delete: :cascade }

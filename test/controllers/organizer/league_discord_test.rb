@@ -4,7 +4,7 @@ require "test_helper"
 
 # The league's Discord tab (organizer only): add the bot to a server, then pick the channel, the roles that may
 # play (one or more), the staff role and the rest. Every id saved must be one Discord lists for that server.
-class OrganizerLeagueDiscordTest < ActionDispatch::IntegrationTest
+class OrganizerLeagueDiscordTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- the whole connect flow and its refusals
   include DiscordSigning
 
   API = "https://discord.com/api/v10"

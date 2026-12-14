@@ -6,7 +6,7 @@ module Discord
   # I won · Draw (plus the game's link when there is one); the game finished "Rui won · +300 points" with every
   # player's change; closed, expired or cancelled with no buttons. Names are escaped and nothing pings but the pod's
   # four players; no e-mail is ever read.
-  class TableMessage
+  class TableMessage # rubocop:disable Metrics/ClassLength -- the table message in each of its states
     WAITING_COLOR = 0x7C8591
     PLAYING_COLOR = 0xE9D58C
     FINISHED_COLOR = 0x4ADE80
@@ -29,7 +29,7 @@ module Discord
 
     private
 
-    def waiting
+    def waiting # rubocop:disable Metrics/AbcSize -- seats, free seats and the closing time
       seated = @table.participants.includes(:player).to_a
       title = I18n.t("discord.table.waiting.title", name: Discord.escape(@table.opener.name),
                                                     count: seated.size, size: League::TABLE_SIZE)
@@ -39,7 +39,7 @@ module Discord
               buttons: [button("join", 1), button("leave", 2)])
     end
 
-    def playing
+    def playing # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity -- seats, report waiting, buttons and the online game
       seatings = pod_seatings
       lines = seatings.map { |seating| seat_line(seating, person(seating.event_participant)) }
       lines << I18n.t("discord.table.playing.cancel_pending") if @table.cancel_pending?
@@ -52,7 +52,7 @@ module Discord
       message(title, lines, PLAYING_COLOR, buttons: buttons, content: ids.map { "<@#{it}>" }.join(" "), users: ids)
     end
 
-    def finished
+    def finished # rubocop:disable Metrics/AbcSize, Metrics/MethodLength -- the result line and each seat's points
       changes = Scoring::PointWager.new(@league).changes_for(@table.pod) || {}
       winner = @table.pod.current_results.find { |result| result.is_a?(Win) }&.event_participant
       head =
@@ -101,7 +101,7 @@ module Discord
       "\n#{reported}"
     end
 
-    def message(title, lines, color, buttons: [], content: nil, users: [])
+    def message(title, lines, color, buttons: [], content: nil, users: []) # rubocop:disable Metrics/ParameterLists -- the parts of one Discord message
       components = buttons.any? ? [{ type: 1, components: buttons }] : []
       { content: content.to_s, embeds: [{ title: title, description: lines.compact.join("\n"), color: color }],
         components: components, allowed_mentions: users.any? ? { parse: [], users: users } : { parse: [] } }

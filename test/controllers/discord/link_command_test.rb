@@ -14,7 +14,8 @@ class DiscordLinkCommandTest < ActionDispatch::IntegrationTest
     @league = discord_league
     @players = @league.event_participants.order(:created_at).to_a
     @table = LeagueBuilder.fill_table!(@league, @players.first(4)).league_table
-    stub_request(:any, %r{\Ahttps://discord\.com/api/}).to_return(status: 200, body: { id: "990000000000000001" }.to_json)
+    stub_request(:any, %r{\Ahttps://discord\.com/api/}).to_return(status: 200,
+                                                                  body: { id: "990000000000000001" }.to_json)
   end
 
   test "a seated player pastes the link and it shows on the league page" do

@@ -6,7 +6,7 @@ module Discord
     module Tables
       SHOWN = 25 # Discord's limit: five rows of five buttons
 
-      def self.call(context)
+      def self.call(context) # rubocop:disable Metrics/AbcSize -- the list and one button per table
         tables = waiting(context.league)
         return Reply.private(I18n.t("discord.tables.none")) if tables.empty?
 

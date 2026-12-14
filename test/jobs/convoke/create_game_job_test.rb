@@ -32,7 +32,7 @@ class ConvokeCreateGameJobTest < ActiveJob::TestCase
       body["isPublic"] == false && body["format"] == "commander" && body["bracketLevel"] == "CEDH" &&
         body["seatLimit"] == 4 && body["discordGuild"] == DiscordLeague::GUILD &&
         body["discordPlayers"].pluck("id") == order.map { |n| discord_uid(n) } &&
-        body["discordPlayers"].pluck("name") == order.map { |n| "dc#{n}" } && !req.body.include?("@example.com")
+        body["discordPlayers"].pluck("name") == order.map { |n| "dc#{n}" } && req.body.exclude?("@example.com")
     end
     table = pod.league_table.reload
     assert_equal [GAME, "pw1", "convoke"], [table.game_url, table.game_password, table.game_link_source]

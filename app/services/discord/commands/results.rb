@@ -36,7 +36,7 @@ module Discord
         refused(e)
       end
 
-      def self.act(context, table, action)
+      def self.act(context, table, action) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity -- one branch per button
         participant = context.participant or return Reply.private(I18n.t("discord.not_registered"))
 
         case action

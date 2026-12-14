@@ -24,7 +24,7 @@ module Discord
     end
 
     # Why the person cannot use a command here (Discord::Context#refusal).
-    def self.refused(reason, context)
+    def self.refused(reason, context) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength -- one text per refusal, some with a link
       scope = "discord.refused.#{reason}"
       case reason
       when :wrong_channel

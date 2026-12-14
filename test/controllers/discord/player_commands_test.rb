@@ -4,7 +4,7 @@ require "test_helper"
 
 # Who is who on Discord (the league from the server and channel, the person from their linked account, the roles
 # from the signed payload) and the registration commands /register, /leave and /deck, through the signed endpoint.
-class DiscordPlayerCommandsTest < ActionDispatch::IntegrationTest
+class DiscordPlayerCommandsTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- one test per command and refusal
   include DiscordSigning
 
   GUILD = "555000000000000001"
@@ -128,7 +128,7 @@ class DiscordPlayerCommandsTest < ActionDispatch::IntegrationTest
 
   def participant = @league.event_participants.joins(:player).find_by(players: { user_id: @user.id })
 
-  def run_command(name, user_id: UID, roles: [ROLE], channel: CHANNEL, guild: GUILD, options: {}, locale: "en-US")
+  def run_command(name, user_id: UID, roles: [ROLE], channel: CHANNEL, guild: GUILD, options: {}, locale: "en-US") # rubocop:disable Metrics/ParameterLists -- every field of a Discord interaction
     payload = { type: 2, id: "900000000000000001", application_id: "100000000000000001", token: "tok",
                 guild_id: guild, channel_id: channel, locale: locale,
                 member: { user: { id: user_id, username: "kk" }, roles: roles },

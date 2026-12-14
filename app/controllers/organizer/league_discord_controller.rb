@@ -19,7 +19,7 @@ module Organizer
       redirect_to authorize_url(league), allow_other_host: true
     end
 
-    def callback
+    def callback # rubocop:disable Metrics/AbcSize -- the OAuth answer: state, code, guild and the redirect
       league = installing_league(Discord::InstallState.verify(params[:state]))
       return redirect_to(organizer_leagues_path, alert: t("league_discord.refused.state")) unless league
       return redirect_to(tab(league), alert: t("league_discord.refused.cancelled")) if params[:code].blank?
@@ -69,7 +69,7 @@ module Organizer
     end
 
     # Reuses the league's row: a new server starts with nothing picked, the same server keeps its picks.
-    def connect_guild(league, guild)
+    def connect_guild(league, guild) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength -- one link row from the guild Discord gave back
       guild_id = guild.is_a?(Hash) ? guild["id"].to_s : ""
       return redirect_to(tab(league), alert: t("league_discord.refused.discord")) unless guild_id.match?(LeagueDiscordLink::SNOWFLAKE)
 
@@ -89,7 +89,7 @@ module Organizer
     end
 
     # nil when saved; otherwise why not (a key of league_discord.refused).
-    def refusal(link, given)
+    def refusal(link, given) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity -- one check per field of the form, in the order shown
       options = Discord::GuildOptions.new(link.guild_id)
       return :discord unless options.ok?
 

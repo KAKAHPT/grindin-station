@@ -9,7 +9,7 @@ module Discord
 
       def self.match?(custom_id) = PATTERN.match?(custom_id)
 
-      def self.call(context)
+      def self.call(context) # rubocop:disable Metrics/AbcSize -- Join and Leave with their refusals
         id, action = PATTERN.match(context.interaction.custom_id).captures
         table = context.league.league_tables.find_by(id: id) or return Reply.private(I18n.t("discord.tables.gone"))
         participant = context.participant or return Reply.private(I18n.t("discord.not_registered"))

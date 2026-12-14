@@ -54,7 +54,7 @@ module Discord
       raise Unavailable, "Discord is unavailable (#{e.class.name})"
     end
 
-    def request(verb, path, payload, form)
+    def request(verb, path, payload, form) # rubocop:disable Metrics/MethodLength -- one request and Discord's answers to it
       request = verb.new(BASE + path)
       request["User-Agent"] = USER_AGENT
       if form

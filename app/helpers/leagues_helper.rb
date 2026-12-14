@@ -43,7 +43,7 @@ module LeaguesHelper
   # The organizer's league page tabs: the tables to deal with, the players, the feed of results, the standings, the
   # league's details and, for who may, the Judge Center (organizer, judge), the form that edits the league and (the
   # owner) the staff.
-  def organizer_league_tabs(league, active, owner: false)
+  def organizer_league_tabs(league, active, owner: false) # rubocop:disable Metrics/CyclomaticComplexity -- one condition per tab
     tabs = %w[tables players feed standings details]
     tabs << "judge" if league_desk_can?(:roster)
     tabs << "edit" if league_desk_can?(:run)

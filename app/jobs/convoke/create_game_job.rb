@@ -20,7 +20,7 @@ module Convoke
       Convoke.configured? && Features.on?(:discord) && link&.ready? && link.convoke
     end
 
-    def perform(table_id)
+    def perform(table_id) # rubocop:disable Metrics/AbcSize -- the guard lists every reason not to ask Convoke
       table = LeagueTable.includes(:league).find_by(id: table_id) or return
       return unless table.filled? && table.game_url.blank? && !table.pod&.finished? && self.class.wanted?(table)
 

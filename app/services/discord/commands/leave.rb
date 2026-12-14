@@ -5,7 +5,7 @@ module Discord
     # /leave: the person leaves the channel's league as from the league page (Leagues::Leave: removed before the
     # start, a drop afterwards; refused at a full table still to finish).
     module Leave
-      def self.call(context)
+      def self.call(context) # rubocop:disable Metrics/AbcSize -- the same checks as the league page's Leave
         participant = context.participant
         return Reply.private(I18n.t("discord.not_registered")) if participant.nil? || participant.dropped?
 

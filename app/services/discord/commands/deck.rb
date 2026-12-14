@@ -5,7 +5,7 @@ module Discord
     # /deck <link>: the person's decklist for the channel's league (a Moxfield link), changed as from the league
     # page's box until the league ends.
     module Deck
-      def self.call(context)
+      def self.call(context) # rubocop:disable Metrics/AbcSize -- the same checks as the league page's decklist save
         participant = context.participant
         return Reply.private(I18n.t("discord.not_registered")) if participant.nil? || participant.dropped?
         return Reply.private(I18n.t("leagues.registration.deck_closed")) if context.league.finished?

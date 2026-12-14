@@ -13,7 +13,7 @@ module Discord
                  Registrations::JudgeOfEvent => "flash.alert.judge_of_event",
                  Registrations::NotInvited => "invitations.not_invited" }.freeze
 
-      def self.call(context)
+      def self.call(context) # rubocop:disable Metrics/AbcSize -- the same checks as the league page's sign-up
         player = context.user.player or return Reply.private(I18n.t("flash.alert.no_player"))
         deck = EventParticipant.new(decklist: context.interaction.option(:deck))
         refusal = deck_refusal(deck)
@@ -31,7 +31,7 @@ module Discord
         deck.errors.where(:decklist).map(&:message).uniq.to_sentence.presence
       end
 
-      def self.answer(context, participant)
+      def self.answer(context, participant) # rubocop:disable Metrics/AbcSize -- one answer per registration outcome
         league = context.league
         rules = I18n.t("discord.register.rules", url: "#{context.interaction.base_url}/leagues/#{league.to_param}")
         if participant.waitlisted?

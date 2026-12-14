@@ -30,17 +30,17 @@ module Convoke
         discordGuild: link.guild_id, discordChannel: link.channel_id, discordPlayers: players, language: link.language }
     end
 
-    def discord_players(table)
+    def discord_players(table) # rubocop:disable Metrics/AbcSize -- seat order, identities and names in one pass
       seatings = table.pod.seatings.includes(event_participant: :player).to_a
-      identities = Identity.where(provider: "discord", user_id: seatings.filter_map { _1.event_participant.player&.user_id })
-        .index_by(&:user_id)
+      user_ids = seatings.filter_map { |seating| seating.event_participant.player&.user_id }
+      identities = Identity.where(provider: "discord", user_id: user_ids).index_by(&:user_id)
       seatings.filter_map do |seating|
         identity = identities[seating.event_participant.player&.user_id] or next
         { id: identity.uid, name: (identity.name.presence || seating.event_participant.name).first(32) }
       end
     end
 
-    def post(body)
+    def post(body) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength -- one request and its three ways to fail
       request = Net::HTTP::Post.new(URI_BASE)
       request["User-Agent"] = USER_AGENT
       request["x-api-key"] = Convoke.api_key

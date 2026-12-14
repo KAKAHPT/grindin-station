@@ -40,7 +40,7 @@ module Discord
       user.present? && user.staff_role_for(league).present?
     end
 
-    def refusal(kind)
+    def refusal(kind) # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity -- one refusal per missing step, in order
       return (other_channels.any? ? :wrong_channel : :no_league) unless link&.ready?
       return :not_linked if user.nil?
       return :no_role if kind == :player && !player?

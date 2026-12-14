@@ -9,7 +9,7 @@ module Leagues
     module Report
       TYPES = { "win" => "Win", "draw" => "Draw" }.freeze
 
-      def self.call(table:, participant:, result:)
+      def self.call(table:, participant:, result:) # rubocop:disable Metrics/AbcSize -- the report, the notices to the table and the refresh, as the controller did
         type = TYPES.fetch(result.to_s) { raise Results::NotAllowed, "invalid_type" }
         pod = table.pod || raise(NotAllowed, "not_in_play")
         raise NotAllowed, "already_reported" if pod.pending_result
