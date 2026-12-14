@@ -91,6 +91,14 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-section=events] h2", text: "Encontra o teu próximo torneio"
   end
 
+  # Owner, 2026-12-14: the organizers' text says the account is free and no longer says players never pay.
+  test "the organizers' text offers a free account and leaves out players never pay" do
+    get root_path
+
+    assert_select "[data-home-section=organizers] .hc-org-txt p", text: /we open your organizer account for free\./
+    assert_select "[data-home-section=organizers]", text: /never pay/, count: 0
+  end
+
   # Owner, 2026-12-14: See our tests belongs in the top band, under the logo, as well as beside the figures.
   test "the landing links to the seat tests from the top band and from the figures" do
     get root_path
