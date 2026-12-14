@@ -112,3 +112,12 @@ jobs:
         env:
           KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         run: bin/kamal deploy -c config/deploy.staging.yml
+
+      # The bot's slash commands, from the running container (it holds the keys). Skipped without the bot token;
+      # a failure here never fails a deploy that went out.
+      - name: Register the Discord bot's commands
+        if: env.DISCORD_BOT_TOKEN != ''
+        continue-on-error: true
+        env:
+          KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: bin/kamal app exec -c config/deploy.staging.yml --reuse "bin/rails discord:commands"

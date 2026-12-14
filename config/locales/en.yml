@@ -3418,6 +3418,60 @@ en:
       notices:
         registered: "You are registered: good games!"
   discord:
+    commands:
+      register:
+        description: "Register in this channel's league"
+        options:
+          deck: "Your decklist (Moxfield link), optional"
+      leave:
+        description: "Leave the league"
+      deck:
+        description: "Change your decklist"
+        options:
+          link: "Moxfield link of your deck"
+      open:
+        description: "Open a table for others to join"
+      start3:
+        description: "Start your waiting table with three players"
+      won:
+        description: "Report that you won your table's game"
+      draw:
+        description: "Report that your table's game was a draw"
+      correction:
+        description: "Ask the staff to correct your last game"
+        options:
+          reason: "What is wrong"
+      judge:
+        description: "Call a judge to your table"
+      me:
+        description: "Your place, score and games"
+      standings:
+        description: "Top 16 and your place"
+      tables:
+        description: "Tables waiting for players"
+      link:
+        description: "How to link your Discord to Grindin"
+      cancel:
+        description: "Staff: cancel a table"
+        options:
+          table: "Table number"
+          reason: "Why"
+      fix:
+        description: "Staff: correct a game's result"
+        options:
+          game: "Game number"
+      drop:
+        description: "Staff: drop a player from the league"
+        options:
+          player: "The player"
+      add:
+        description: "Staff: add a player to the league"
+        options:
+          player: "The player"
+      close:
+        description: "Staff: close the league to new tables"
+      cut:
+        description: "Staff: make the top cut"
     reply:
       unknown: "This is not available yet."
   league_desk:

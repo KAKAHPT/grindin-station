@@ -10,6 +10,34 @@ module Discord
 
   def self.application_id = ENV["DISCORD_APPLICATION_ID"].to_s.strip
 
+  # Something Discord did not do. The message carries the status and Discord's numeric code, never Discord's own
+  # words nor the bot token, so it can be logged and never reaches a player.
+  class Error < StandardError; end
+
+  # Discord asked to wait (429): retry_after seconds.
+  class RateLimited < Error
+    attr_reader :retry_after
+
+    def initialize(retry_after)
+      @retry_after = retry_after.to_f
+      super("Discord rate limited (retry after #{@retry_after}s)")
+    end
+  end
+
+  # Discord is down or did not answer (5xx, time-out, network).
+  class Unavailable < Error; end
+
+  # Discord refused the request (4xx): status and Discord's code (50001 = missing access, 10003 = unknown channel…).
+  class Refused < Error
+    attr_reader :status, :code
+
+    def initialize(status, code)
+      @status = status
+      @code = code
+      super("Discord refused (status #{status}, code #{code})")
+    end
+  end
+
   # The bot answers only on a site that has the application's keys.
   def self.configured? = [public_key, bot_token, application_id].none?(&:empty?)
 end

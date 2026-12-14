@@ -3418,6 +3418,60 @@ pt:
       notices:
         registered: "Inscrição feita: bons jogos!"
   discord:
+    commands:
+      register:
+        description: "Inscreve-te na liga deste canal"
+        options:
+          deck: "A tua decklist (link Moxfield), opcional"
+      leave:
+        description: "Sair da liga"
+      deck:
+        description: "Mudar a tua decklist"
+        options:
+          link: "Link Moxfield do teu baralho"
+      open:
+        description: "Abrir uma mesa para os outros entrarem"
+      start3:
+        description: "Começar a tua mesa à espera com três jogadores"
+      won:
+        description: "Dizer que ganhaste o jogo da tua mesa"
+      draw:
+        description: "Dizer que o jogo da tua mesa foi empate"
+      correction:
+        description: "Pedir ao staff que corrija o teu último jogo"
+        options:
+          reason: "O que está errado"
+      judge:
+        description: "Chamar um juiz à tua mesa"
+      me:
+        description: "O teu lugar, pontuação e jogos"
+      standings:
+        description: "Top 16 e o teu lugar"
+      tables:
+        description: "Mesas à espera de jogadores"
+      link:
+        description: "Como ligar o teu Discord ao Grindin"
+      cancel:
+        description: "Staff: cancelar uma mesa"
+        options:
+          table: "Número da mesa"
+          reason: "Porquê"
+      fix:
+        description: "Staff: corrigir o resultado de um jogo"
+        options:
+          game: "Número do jogo"
+      drop:
+        description: "Staff: tirar um jogador da liga"
+        options:
+          player: "O jogador"
+      add:
+        description: "Staff: adicionar um jogador à liga"
+        options:
+          player: "O jogador"
+      close:
+        description: "Staff: fechar a liga a novas mesas"
+      cut:
+        description: "Staff: fazer o corte"
     reply:
       unknown: "Isto ainda não está disponível."
   league_desk:
