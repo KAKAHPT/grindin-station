@@ -3440,7 +3440,7 @@ en:
         description: "Change your decklist"
         options:
           link: "Moxfield link of your deck"
-      open:
+      lfg:
         description: "Open a table for others to join"
       start3:
         description: "Start your waiting table with three players"
@@ -3507,7 +3507,7 @@ en:
     register:
       done:
         title: "You're in %{league}"
-        text: "%{count} players. Open a table with /open or join one in this channel."
+        text: "%{count} players. Open a table with /lfg or join one in this channel."
       no_deck: "Your decklist: none yet, add it with /deck."
       deck_saved: "Your decklist is saved."
       waitlisted:
@@ -3577,7 +3577,7 @@ en:
       added_waitlist: "The league is full: %{name} is number %{position} on the waiting list."
     posts:
       started: "%{league} has started"
-      started_text: "Open a table with /open, or join one with /tables."
+      started_text: "Open a table with /lfg, or join one with /tables."
       closed: "%{league} is closed to new tables"
       closed_text: "Tables already full play on to the end."
       cut: "Top %{size}: the cut is made"
@@ -3618,7 +3618,7 @@ en:
       left: "You left the table."
       started: "The game starts with three players."
       gone: "This table is not one of this channel's league."
-      none: "No table is waiting for players. Open one with /open."
+      none: "No table is waiting for players. Open one with /lfg."
       list_title: "Tables waiting for players"
   league_discord:
     title: "Discord"

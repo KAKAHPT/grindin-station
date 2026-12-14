@@ -13,7 +13,7 @@ module Discord
 
     # name => its options ([name, type, required])
     OPTIONS = {
-      register: [["deck", STRING, false]], leave: [], deck: [["link", STRING, true]], open: [], start3: [],
+      register: [["deck", STRING, false]], leave: [], deck: [["link", STRING, true]], lfg: [], start3: [],
       won: [], draw: [], correction: [["reason", STRING, true]], judge: [], me: [], standings: [], tables: [],
       link: [["url", STRING, true]],
       cancel: [["table", INTEGER, true], ["reason", STRING, true]], fix: [["game", INTEGER, true]],

@@ -8,7 +8,7 @@ module Discord
       "register" => [:player, Commands::Register],
       "leave" => [:player, Commands::Leave],
       "deck" => [:player, Commands::Deck],
-      "open" => [:player, Commands::Open],
+      "lfg" => [:player, Commands::Open],
       "start3" => [:player, Commands::Start3],
       "tables" => [:player, Commands::Tables],
       "won" => [:player, Commands::Results.method(:won)],

@@ -3440,7 +3440,7 @@ pt:
         description: "Mudar a tua decklist"
         options:
           link: "Link Moxfield do teu baralho"
-      open:
+      lfg:
         description: "Abrir uma mesa para os outros entrarem"
       start3:
         description: "Começar a tua mesa à espera com três jogadores"
@@ -3507,7 +3507,7 @@ pt:
     register:
       done:
         title: "Estás em %{league}"
-        text: "%{count} jogadores. Abre uma mesa com /open ou entra numa neste canal."
+        text: "%{count} jogadores. Abre uma mesa com /lfg ou entra numa neste canal."
       no_deck: "A tua decklist: ainda nenhuma, junta-a com /deck."
       deck_saved: "A tua decklist está guardada."
       waitlisted:
@@ -3577,7 +3577,7 @@ pt:
       added_waitlist: "A liga está cheia: %{name} é o n.º %{position} na lista de espera."
     posts:
       started: "%{league} começou"
-      started_text: "Abre uma mesa com /open, ou junta-te a uma com /tables."
+      started_text: "Abre uma mesa com /lfg, ou junta-te a uma com /tables."
       closed: "%{league} fechou a mesas novas"
       closed_text: "As mesas já cheias jogam até ao fim."
       cut: "Top %{size}: o corte está feito"
@@ -3618,7 +3618,7 @@ pt:
       left: "Saíste da mesa."
       started: "O jogo começa com três jogadores."
       gone: "Esta mesa não é da liga deste canal."
-      none: "Nenhuma mesa espera jogadores. Abre uma com /open."
+      none: "Nenhuma mesa espera jogadores. Abre uma com /lfg."
       list_title: "Mesas à espera de jogadores"
   league_discord:
     title: "Discord"

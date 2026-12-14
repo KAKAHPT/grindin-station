@@ -129,7 +129,7 @@ button; the players register from Discord with `/register`, and the bot checks t
 - **Register**: `/register [deck]` → checks → `Registrations` as on the site (`League#accepts_registrations?`, one
   entry per player, the waiting list rules); private answer. `/leave` → `Leagues::Leave`. `/deck <link>` →
   the same decklist save as the league page.
-- **Tables**: `/open` → `Leagues::Tables::Open`; the bot posts the table message. Join / Leave buttons →
+- **Tables**: `/lfg` (owner, 2026-12-14: players say LFG, not open) → `Leagues::Tables::Open`; the bot posts the table message. Join / Leave buttons →
   `Join` / `Leave`; `/start3` → `StartWithThree`. Any change to a table, from Discord or from the site, edits
   its message (`LeagueTable` after commit → `Discord::SyncTableJob`). Tables opened on the site are posted in
   the channel too, so the channel always mirrors the league.

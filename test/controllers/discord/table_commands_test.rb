@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Tables from Discord: /open, the Join and Leave buttons on the table message, /start3 and /tables, through the
+# Tables from Discord: /lfg, the Join and Leave buttons on the table message, /start3 and /tables, through the
 # signed endpoint. The table message itself is posted by Discord::SyncTableJob (stubbed here).
 class DiscordTableCommandsTest < ActionDispatch::IntegrationTest
   include DiscordLeague
@@ -15,8 +15,10 @@ class DiscordTableCommandsTest < ActionDispatch::IntegrationTest
                                                                   body: { id: "990000000000000001" }.to_json)
   end
 
-  test "/open opens a table for the player and answers privately" do
-    reply = send_discord(discord_command("open"))
+  test "/lfg opens a table for the player and answers privately" do
+    assert_includes Discord::Commands::NAMES, "lfg"
+    assert_not_includes Discord::Commands::NAMES, "open"
+    reply = send_discord(discord_command("lfg"))
 
     assert_equal 64, reply.dig("data", "flags")
     table = @league.league_tables.sole
@@ -24,10 +26,10 @@ class DiscordTableCommandsTest < ActionDispatch::IntegrationTest
     assert_equal I18n.t("discord.tables.opened"), reply.dig("data", "embeds", 0, "description")
   end
 
-  test "/open without a registration says so and opens nothing" do
+  test "/lfg without a registration says so and opens nothing" do
     @players[0].destroy!
 
-    reply = send_discord(discord_command("open"))
+    reply = send_discord(discord_command("lfg"))
 
     assert_equal I18n.t("discord.not_registered"), reply.dig("data", "embeds", 0, "description")
     assert_empty @league.league_tables
