@@ -5,6 +5,7 @@ module Discord
   # A short card: a title, a line or two, and at most one link button. Never pings anyone (allowed_mentions empty).
   module Reply
     CHANNEL_MESSAGE = 4
+    DEFERRED_MESSAGE = 5
     UPDATE_MESSAGE = 7
     EPHEMERAL = 64
     GOLD = 0xE9D58C
@@ -13,6 +14,16 @@ module Discord
     def self.private(text = nil, title: nil, link: nil)
       embed = { title: title, description: text, color: GOLD }.compact
       data = { flags: EPHEMERAL, embeds: [embed], allowed_mentions: { parse: [] } }
+      data[:components] = [{ type: 1, components: [{ type: 2, style: LINK_BUTTON, **link }] }] if link
+      { type: CHANNEL_MESSAGE, data: data }
+    end
+
+    # "Thinking…" for the person only, while a job prepares the answer (Discord::Client#edit_interaction).
+    def self.deferred = { type: DEFERRED_MESSAGE, data: { flags: EPHEMERAL } }
+
+    # A message the whole channel sees. Only the users and roles given are pinged.
+    def self.channel(content, users: [], roles: [], link: nil)
+      data = { content: content, allowed_mentions: { parse: [], roles: roles, users: users } }
       data[:components] = [{ type: 1, components: [{ type: 2, style: LINK_BUTTON, **link }] }] if link
       { type: CHANNEL_MESSAGE, data: data }
     end

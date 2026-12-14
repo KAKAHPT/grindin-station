@@ -30,8 +30,9 @@ module Discord
     def guild_channels(guild_id) = call(Net::HTTP::Get, "/guilds/#{id(guild_id)}/channels")
 
     # The answer to a deferred interaction, through its webhook (the interaction token is its own credential).
-    def edit_interaction(token, payload)
-      call(Net::HTTP::Patch, "/webhooks/#{app}/#{ERB::Util.url_encode(token)}/messages/@original", payload)
+    def edit_interaction(token, payload, files: [])
+      call(Net::HTTP::Patch, "/webhooks/#{app}/#{ERB::Util.url_encode(token)}/messages/@original", payload,
+           files: files)
     end
 
     # Add to Discord's answer: the code is exchanged with the application's secret, and Discord's reply names the

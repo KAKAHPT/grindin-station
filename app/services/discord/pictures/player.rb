@@ -10,7 +10,7 @@ module Discord
 
       def initialize(participant)
         @league = participant.event
-        @ranked = @league.ranked_participants
+        @ranked = @league.standings_order
         @participant = @ranked.find { |ranked| ranked.id == participant.id } || participant
       end
 

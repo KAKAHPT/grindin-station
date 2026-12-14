@@ -3554,6 +3554,17 @@ es:
     link:
       saved: "Enlace de la partida guardado."
       invalid: "Pega el enlace https de la partida (300 caracteres como máximo)."
+    standings:
+      title: "Top 16 · %{league}"
+      none: "Todavía no hay nadie en la clasificación."
+    me:
+      place: "%{rank} de %{players} · %{score} puntos"
+      games: "%{games} partidas · victorias %{rate}"
+    judge:
+      judges_off: "Esta liga no tiene jueces activos."
+      already: "Ya se ha llamado a un juez a tu mesa."
+      called: "La mesa de %{name} necesita un juez: %{players}"
+      open_center: "Abrir Judge Center"
     pictures:
       victory: "VICTORIA"
       draw: "EMPATE"

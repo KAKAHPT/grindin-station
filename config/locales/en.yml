@@ -3554,6 +3554,17 @@ en:
     link:
       saved: "Game link saved."
       invalid: "Paste the game's https link (300 characters at most)."
+    standings:
+      title: "Top 16 · %{league}"
+      none: "Nobody is in the standings yet."
+    me:
+      place: "%{rank} of %{players} · %{score} points"
+      games: "%{games} games · win rate %{rate}"
+    judge:
+      judges_off: "Judges are not on in this league."
+      already: "A judge is already called to your table."
+      called: "%{name}'s table needs a judge: %{players}"
+      open_center: "Open Judge Center"
     pictures:
       victory: "VICTORY"
       draw: "DRAW"

@@ -14,7 +14,10 @@ module Discord
       "won" => [:player, Commands::Results.method(:won)],
       "draw" => [:player, Commands::Results.method(:draw)],
       "correction" => [:player, Commands::Results.method(:correction)],
-      "link" => [:player, Commands::Link]
+      "link" => [:player, Commands::Link],
+      "judge" => [:player, Commands::Judge],
+      "me" => [:player, Commands::Me],
+      "standings" => [:player, Commands::Standings]
     }.freeze
     BUTTONS = [[:player, Commands::TableButton], [:player, Commands::Results]].freeze
 
