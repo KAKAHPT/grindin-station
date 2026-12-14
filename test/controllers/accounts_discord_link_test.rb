@@ -63,7 +63,6 @@ class AccountsDiscordLinkTest < ActionDispatch::IntegrationTest
   end
 
   test "linking Discord from the account confirms under the bell with the Discord name" do
-    OmniAuth.config.test_mode = true
     OmniAuth.config.mock_auth[:discord] = OmniAuth::AuthHash.new(
       provider: "discord", uid: "d-9", info: { name: "kakahpt", email: "x@discord.example" },
       extra: { raw_info: { verified: true } }
@@ -74,8 +73,7 @@ class AccountsDiscordLinkTest < ActionDispatch::IntegrationTest
     assert_redirected_to account_path
     assert_equal "Discord connected as kakahpt.", flash[:bell_notice]
   ensure
-    OmniAuth.config.mock_auth[:discord] = nil
-    OmniAuth.config.test_mode = false
+    OmniAuth.config.mock_auth[:discord] = nil # test_mode stays on: test_helper turns it on for the whole run
   end
 
   private
