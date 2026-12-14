@@ -12,6 +12,10 @@ module Staging
     NOINDEX = "noindex, nofollow"
     PASS_COOKIE = "staging_pass"
     PASS_AGE = 30 * 24 * 60 * 60
+    # The landing's films and their stills (public/videos, public on the real site too): an iPhone fetches a film
+    # through its own media loader, which sends neither Basic credentials nor the pass cookie, so behind the gate they
+    # never played there.
+    FILM = %r{\A/videos/[a-z0-9-]+\.(?:mp4|jpg)\z}
 
     def initialize(app)
       @app = app
@@ -22,7 +26,7 @@ module Staging
 
       status, headers, body =
         case env["PATH_INFO"]
-        when "/up" then @app.call(env)
+        when "/up", FILM then @app.call(env)
         when "/robots.txt" then [200, { "content-type" => "text/plain" }, [ROBOTS]]
         else enter(env)
         end
