@@ -2691,7 +2691,6 @@ en:
       events_none: "No tournament is open right now. Past events and circuits are on the events page."
       pairings_eyebrow: "Pairings"
       wheel_label: "Dockside Extortionist spins the Wheel of Fortune, it lands on seat 4 and he is sad."
-      wheel_caption: "Seats drawn at random put the same player in seat 4 round after round."
       fix_title: "How Grindin fixes it"
       fig_grindin: "Grindin"
       fig_random_draw: "Random draw"

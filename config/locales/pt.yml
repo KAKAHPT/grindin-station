@@ -2691,7 +2691,6 @@ pt:
       events_none: "Não há nenhum torneio aberto agora. Os eventos passados e os circuitos estão na página dos eventos."
       pairings_eyebrow: "Emparelhamentos"
       wheel_label: "O Dockside Extortionist gira a Wheel of Fortune, calha no lugar 4 e fica triste."
-      wheel_caption: "Com os lugares tirados à sorte, o mesmo jogador calha no lugar 4 ronda após ronda."
       fix_title: "Como o Grindin resolve isso"
       fig_grindin: "Grindin"
       fig_random_draw: "Ao acaso"

@@ -91,6 +91,14 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-section=events] h2", text: "Encontra o teu próximo torneio"
   end
 
+  # Owner, 2026-12-14: no note under the wheel film.
+  test "the wheel film has no caption under it" do
+    get root_path
+
+    assert_select ".hc-film-wheel video", 1
+    assert_select ".hc-film-wheel figcaption", 0
+  end
+
   # Owner, 2026-12-14: the organizers' text says the account is free and no longer says players never pay.
   test "the organizers' text offers a free account and leaves out players never pay" do
     get root_path
