@@ -127,7 +127,9 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     visit my_events_path(view: "grid")
     assert_equal "rgba(255, 255, 255, 0.06)",
                  style.call(find(".lp-evr-mine [data-my-drop]", match: :first), "backgroundColor")
-    assert_equal "rgb(134, 239, 172)", style.call(find("[data-my-panel] [data-my-registered]", match: :first), "color")
+    # Owner, 2026-12-14: Registered only once, the amber word in the ticket's foot.
+    assert_no_selector "[data-my-panel] [data-my-registered]"
+    assert_equal "rgb(245, 176, 76)", style.call(find("[data-ticket-foot] [data-registered]", match: :first), "color")
     field = find("[data-my-decklist-form] .field-input", match: :first)
     # New look (owner's pick C for decklists, 2026-12-12): the ticket's deck field is dark with white letters.
     assert_equal ["rgba(255, 255, 255, 0.06)", "rgb(255, 255, 255)"],

@@ -8707,9 +8707,8 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 }
 .me-rw .me-acts .btn-secondary:hover { background-color: #343940; }
 
-/* My events tickets (owner, 2026-12-08): Registered and Checked in in the green of the rows' Registered, and the
-   Moxfield field white with dark text. */
-[data-my-panel] [data-my-registered],
+/* My events tickets (owner, 2026-12-08): Checked in in green (Registered is the foot's amber word since 2026-12-14),
+   and the Moxfield field white with dark text. */
 [data-my-panel] [data-my-checked-in] { color: #86efac; }
 [data-my-decklist-form] .field-input { border-color: transparent; background: #fff; color: #16181b; }
 [data-my-decklist-form] .field-input::placeholder { color: #5b626b; opacity: 1; }

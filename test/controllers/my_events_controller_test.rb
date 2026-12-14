@@ -63,7 +63,9 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-my-panel] [data-my-check-in=soon]"
     assert_select "[data-my-events] header.evb h1", text: I18n.t("my_events.title")
     assert_select "[data-my-events] [data-list-filter]", count: 0
-    assert_select "[data-my-panel] [data-my-state]", text: "Registered"
+    # Owner, 2026-12-14: Registered once, in amber in the ticket's foot; the panel's green word is gone.
+    assert_select "[data-my-panel] [data-my-registered]", count: 0
+    assert_select "[data-ticket-foot] [data-registered]", text: I18n.t("play.events.registered")
     assert_select "[data-my-panel] form[data-my-decklist-form] input[name='event_participant[decklist]']"
     patch tournament_event_participant_path(@mine, participant),
           params: { from: "my_events", event_participant: { decklist: "https://moxfield.com/decks/abc" } }
