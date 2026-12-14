@@ -27,7 +27,7 @@ class OmniauthCallbacksController < ApplicationController
   def create
     signed_in = current_user
     user = Accounts::ConnectIdentity.call(auth: request.env["omniauth.auth"], current_user: signed_in)
-    return redirect_to(account_path, bell_notice: t("auth.linked", provider: provider_name)) if signed_in
+    return redirect_to(account_path, bell_notice: linked_notice(user)) if signed_in
 
     sign_in_with_provider(user)
   end
@@ -53,6 +53,14 @@ class OmniauthCallbacksController < ApplicationController
 
   def audit_failure(error)
     Audit.record(:oauth_failed, provider: params[:provider].to_s, reason: error.class.name.demodulize.underscore)
+  end
+
+  # Discord linked from the account names the Discord account (its own card on the account page, module discord).
+  def linked_notice(user)
+    return t("auth.linked", provider: provider_name) unless params[:provider] == "discord" && Features.on?(:discord)
+
+    identity = user.identities.find_by(provider: "discord", uid: request.env["omniauth.auth"].uid.to_s)
+    t("auth.discord_connected", name: identity&.name.presence || provider_name)
   end
 
   def provider_name

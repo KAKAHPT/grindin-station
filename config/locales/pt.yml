@@ -2179,6 +2179,14 @@ pt:
       delete_prompt: "Escreve \"%{word}\" para confirmar"
       delete_word: "eliminar"
       delete_button: "Eliminar a minha conta"
+    discord:
+      connected: "Ligado:"
+      connected_hint: "Jogas ligas no Discord com esta conta."
+      disconnect: "Desligar"
+      only_sign_in: "Só entras com o Discord, por isso não o podes desligar. Define primeiro uma palavra-passe."
+      not_connected: "Não ligado"
+      not_connected_hint: "Liga-o uma vez para jogar ligas no Discord. Serve para todas as ligas e todos os servidores."
+      connect: "Ligar Discord"
     flash:
       updated: "Conta atualizada."
       email_change_sent: "Vê %{email}: a mudança aplica-se quando abrires o link que enviámos para lá."
@@ -2195,6 +2203,7 @@ pt:
     email_unverified: "O %{provider} não verificou o teu e-mail. Entra com a tua palavra-passe e liga o %{provider} na tua conta."
     identity_taken: "Essa conta %{provider} já está ligada a outro utilizador."
     linked: "%{provider} ligado."
+    discord_connected: "Discord ligado como %{name}."
     oauth_failed: "Não foi possível entrar com essa conta. Tenta novamente ou usa o e-mail e a palavra-passe."
     or: "ou"
     sign_in: "Entrar"

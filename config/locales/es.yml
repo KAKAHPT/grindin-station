@@ -2179,6 +2179,14 @@ es:
       delete_prompt: "Escribe \"%{word}\" para confirmar"
       delete_word: "eliminar"
       delete_button: "Eliminar mi cuenta"
+    discord:
+      connected: "Vinculado:"
+      connected_hint: "Juegas ligas en Discord con esta cuenta."
+      disconnect: "Desvincular"
+      only_sign_in: "Solo entras con Discord, así que no se puede desvincular. Pon primero una contraseña."
+      not_connected: "No vinculado"
+      not_connected_hint: "Vincúlalo una vez para jugar ligas en Discord. Sirve para todas las ligas y todos los servidores."
+      connect: "Vincular Discord"
     flash:
       updated: "Cuenta actualizada."
       email_change_sent: "Mira %{email}: el cambio se aplica cuando abras el enlace que enviamos allí."
@@ -2195,6 +2203,7 @@ es:
     email_unverified: "%{provider} no ha verificado tu correo electrónico. Entra con tu contraseña y vincula %{provider} en tu cuenta."
     identity_taken: "Esa cuenta de %{provider} ya está vinculada a otro usuario."
     linked: "%{provider} vinculado."
+    discord_connected: "Discord vinculado como %{name}."
     oauth_failed: "No se ha podido entrar con esa cuenta. Inténtalo de nuevo o usa el correo electrónico y la contraseña."
     or: "o"
     sign_in: "Iniciar sesión"

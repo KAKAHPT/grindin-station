@@ -2179,6 +2179,14 @@ en:
       delete_prompt: "Type \"%{word}\" to confirm"
       delete_word: "delete"
       delete_button: "Delete my account"
+    discord:
+      connected: "Connected:"
+      connected_hint: "You play leagues on Discord with this account."
+      disconnect: "Disconnect"
+      only_sign_in: "You sign in with Discord only, so it cannot be disconnected. Set a password first."
+      not_connected: "Not connected"
+      not_connected_hint: "Connect it once to play leagues on Discord. It works in every league and every server."
+      connect: "Connect Discord"
     flash:
       updated: "Account updated."
       email_change_sent: "Check %{email}: the change applies when you open the link we sent there."
@@ -2195,6 +2203,7 @@ en:
     email_unverified: "%{provider} did not verify your e-mail. Sign in with your password and link %{provider} in your account."
     identity_taken: "That %{provider} account is already linked to another user."
     linked: "%{provider} linked."
+    discord_connected: "Discord connected as %{name}."
     oauth_failed: "Could not sign you in with that account. Try again or use your e-mail and password."
     or: "or"
     sign_in: "Sign in"
