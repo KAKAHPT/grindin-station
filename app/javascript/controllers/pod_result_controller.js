@@ -5,7 +5,8 @@ import { Controller } from "@hotwired/stimulus";
 // the form's result[games]) and their Draw opens the draw scores.
 export default class extends Controller {
   static targets = ["row", "winForm", "draw", "confirm", "confirmLabel", "drawScores", "drawForm"];
-  static values = { template: String };
+  // idle and drawLabel: the multiplayer Confirm's own text with nothing picked, and with Draw picked.
+  static values = { template: String, idle: String, drawLabel: String };
 
   connect() {
     this.restore = this.restore.bind(this);
@@ -73,6 +74,7 @@ export default class extends Controller {
   pickDraw() {
     this.clear();
     this.drawPicked = true;
+    if (this.hasConfirmLabelTarget && this.hasDrawLabelValue) this.confirmLabelTarget.textContent = this.drawLabelValue;
     this.drawTarget.hidden = true;
     this.confirmTarget.hidden = false;
   }
@@ -99,6 +101,7 @@ export default class extends Controller {
       delete row.dataset.selected;
       row.setAttribute("aria-pressed", "false");
     });
+    if (this.hasConfirmLabelTarget && this.hasIdleValue) this.confirmLabelTarget.textContent = this.idleValue;
     // A pod completed meanwhile has no footer buttons left to reset.
     if (!this.hasDrawTarget || !this.hasConfirmTarget) return;
     this.drawTarget.hidden = false;

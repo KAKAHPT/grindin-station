@@ -23,8 +23,8 @@ module ApplicationHelper
   def result_indicator(pod:, player:)
     result = pod.current_results.find { |r| r.event_participant_id == player.id }
     if result.instance_of?(Advance) && pod.present?
-      tag.span(class: RESULT_CLASSES[Win]) do
-        concat icon(pod.round.last_single_elimination_round? ? "trophy" : "medal", class: "me-2")
+      tag.span(class: RESULT_CLASSES[Win], data: { result_mark: true }) do
+        concat icon(pod.round.last_single_elimination_round? ? "trophy" : "medal", class: "size-4 me-2")
         concat truncate(player.name)
       end
     else
@@ -32,9 +32,13 @@ module ApplicationHelper
     end
   end
 
+  # Without a result the name stands alone: an empty slot for the mark pushed the name right of the commander under it
+  # (owner, 2026-12-14). The mark is 16 px plus 8 px, which the commander line repeats (.sx-cmd after [data-result-mark]).
   def result_badge(result, player)
-    tag.span(class: RESULT_CLASSES[result.class]) do
-      concat icon(RESULT_ICONS[result.class], class: "me-2")
+    return tag.span(truncate(player.name)) if result.nil?
+
+    tag.span(class: RESULT_CLASSES[result.class], data: { result_mark: true }) do
+      concat icon(RESULT_ICONS[result.class], class: "size-4 me-2")
       concat truncate(player.name)
     end
   end

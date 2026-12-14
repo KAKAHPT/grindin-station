@@ -67,8 +67,10 @@
           <% end %>
         </details>
       <% end %>
+      <%# grid-cols-1: one column as wide as the screen. An automatic column grew to a card's longest line (a long
+          commander) and ran past an iPhone's edge (owner, 2026-12-14). %>
       <% if waiting.any? %>
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
           <% waiting.each.with_index(1) do |call, position| %>
             <%= render "organizer/judge_calls/call", call: call, position: position, event: event, judges: judges, infractions: infractions, desk: desk %>
           <% end %>
@@ -82,7 +84,7 @@
       <section class="min-w-0 <%= "hidden lg:block" if in_progress.empty? %>" data-judge-in-progress>
         <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_calls.in_progress") %></h2>
         <% if in_progress.any? %>
-          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
             <% in_progress.each do |call| %>
               <%= render "organizer/judge_calls/call", call: call, position: nil, event: event, judges: judges, infractions: infractions, desk: desk %>
             <% end %>

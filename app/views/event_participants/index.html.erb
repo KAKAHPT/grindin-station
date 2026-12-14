@@ -16,7 +16,7 @@
 <% show_beaten = !one_v_one && @tournament.show_beaten_in_standings %>
 <% show_unique = !one_v_one && @tournament.show_unique_in_standings %>
 <%# No Seats column for anyone (seat history is on the player's own table and in the organizer roster's
-    expanded row). Public standings mark the viewer's row "You". No movement arrows here (owner, 2026-12-05: Rank,
+    expanded row). The viewer's row is lighter (no "You" chip since 2026-12-14). No movement arrows here (owner, 2026-12-05: Rank,
     Player, Pts, Win % and the phone's "+"); the organizer roster keeps them. %>
 <% me_id = (current_participant&.id unless @standings_in_modal) %>
 <%# From the first round on (owner, 2026-12-05, as in the leagues): a name opens that player's path (rounds, seats,
@@ -99,6 +99,9 @@
   <% hug = ->(narrow) { fixed ? "#{narrow} @lg:w-px" : "w-px" } %>
   <%# Pts and Win % keep only the room their contents need on a phone, so the name gets the rest (owner, 2026-12-11). %>
   <% num_pad = fixed ? "px-1 @lg:px-3" : pad %>
+  <%# Finished, Win % goes into the phone's "+" (owner, 2026-12-14); the decklist has its own column beside the "+". %>
+  <% win_in_detail = fixed && @tournament.finished? %>
+  <% deck_head = (tag.th(tag.span(t("play.standings.decklist"), class: "sr-only"), scope: "col", class: "w-[30px] px-1 py-2") if decklists) %>
   <div class="<%= "@container" unless @standings_in_modal %> overflow-x-auto">
   <table class="w-full text-[14px] text-left rtl:text-right text-ink <%= "table-fixed @lg:table-auto" if fixed %>">
     <thead class="sticky top-0 z-10 text-[11.5px] tracking-[0.06em] text-muted uppercase bg-surface-raised/95 backdrop-blur border-b border-line-strong">
@@ -127,8 +130,9 @@
             </th>
           <% end %>
           <th scope="col" class="<%= pad %> py-2 whitespace-nowrap text-right" aria-sort="<%= aria.("win") %>"><%= head.("win", t("standings.columns.win_rate")) %></th>
+          <%= deck_head %>
         <% else %>
-          <th scope="col" class="<%= width.("w-12") %> <%= num_pad %> py-2 whitespace-nowrap text-right" aria-sort="<%= aria.("win") %>"><%= head.("win", t("standings.columns.win_rate")) %></th>
+          <th scope="col" class="<%= "hidden @lg:table-cell" if win_in_detail %> <%= width.("w-12") %> <%= num_pad %> py-2 whitespace-nowrap text-right" aria-sort="<%= aria.("win") %>"><%= head.("win", t("standings.columns.win_rate")) %></th>
           <th scope="col" class="<%= wide_only if fixed %> <%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-owr" aria-sort="<%= aria.("owr") %>">
             <%= head.("owr", t("standings.columns.owr")) %>
           </th>
@@ -142,6 +146,7 @@
               <%= head.("unique", t("standings.columns.unique")) %>
             </th>
           <% end %>
+          <%= deck_head %>
         <% end %>
         <% if fixed %>
           <th scope="col" class="w-[30px] @lg:hidden px-1 py-2"><span class="sr-only"><%= t("profiles.details") %></span></th>
@@ -254,7 +259,7 @@
     </thead>
     <tbody id="<%= dom_id(@tournament, :event_participants) %>" class="divide-y divide-line/60" <% if fixed %>data-controller="row-expander"<% end %>>
       <!-- TODO updated by turbo stream -->
-      <%= render partial: "event_participants/event_participant", collection: rows, locals: { decimals: rates_need_decimals?(rows.flat_map { |row| [row.win_rate, *row.standing_columns.values_at(:owr, :omw, :gw, :ogw)] }), wide_only: wide_only, pad: pad, num_pad: num_pad, final: ranked && @tournament.finished?, path_dialog: ranked && path_dialog, me_id: me_id, show_beaten: show_beaten, show_unique: show_unique, details: fixed, rank_offset: rank_offset, places: places, decklists: decklists } %>
+      <%= render partial: "event_participants/event_participant", collection: rows, locals: { decimals: rates_need_decimals?(rows.flat_map { |row| [row.win_rate, *row.standing_columns.values_at(:owr, :omw, :gw, :ogw)] }), wide_only: wide_only, pad: pad, num_pad: num_pad, final: ranked && @tournament.finished?, win_in_detail: win_in_detail, path_dialog: ranked && path_dialog, me_id: me_id, show_beaten: show_beaten, show_unique: show_unique, details: fixed, rank_offset: rank_offset, places: places, decklists: decklists } %>
     </tbody>
   </table>
   </div>

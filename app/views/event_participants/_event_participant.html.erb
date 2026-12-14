@@ -3,6 +3,22 @@
 <% details = local_assigns[:details] %>
 <% decimals = local_assigns.fetch(:decimals, true) %>
 <% detail_id = dom_id(event_participant, :standing_detail) %>
+<%# Finished, a phone's row is the place, the player, Pts, the decklist and the "+"; Win % moves into the "+" (owner,
+    2026-12-14). The decklist has its own cell beside the "+" (or at the row's end without one). %>
+<% win_in_detail = local_assigns[:win_in_detail] %>
+<% deck_cell = capture do %>
+  <% if local_assigns[:decklists] %>
+    <td class="w-[30px] px-1 py-0.5 text-right" data-standing-deck>
+      <% if event_participant.decklist.to_s.match?(%r{\Ahttps?://}i) && event_participant.decklist_public? %>
+        <%= link_to event_participant.decklist, target: "_blank", rel: "noopener nofollow", title: t("play.standings.decklist"), data: { decklist_link: true },
+                    class: "inline-flex size-[22px] items-center justify-center rounded-[5px] border border-line-strong text-muted hover:text-ink" do %>
+          <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="11" height="15" rx="2"/><path d="M9 21h8a2 2 0 0 0 2-2V8"/></svg>
+          <span class="sr-only"><%= t("play.standings.decklist") %></span>
+        <% end %>
+      <% end %>
+    </td>
+  <% end %>
+<% end %>
 <tr
   id="<%= dom_id(event_participant) %>"
   <% if you %>data-me<% end %>
@@ -25,26 +41,20 @@
   >
     <%# One line: the name shrinks (ellipsis) so the marks beside it stay in view in a narrow fixed table. %>
     <div class="flex min-w-0 items-center">
-    <%# The player block (owner's new look, 2026-12-12): picture or initial, name, pronoun tag, "You", the commander
-        under the name when the organizer shows commanders. %>
+    <%# The player block (owner's new look, 2026-12-12): picture or initial, name, pronoun tag, the commander under the
+        name when the organizer shows commanders. No "You" here (owner, 2026-12-14: it only took the name's room; the
+        row's lighter ground marks the viewer). %>
     <% name = if local_assigns[:path_dialog]
                 link_to(truncate(event_participant.name), play_standing_player_path(event_participant.event.slug, event_participant, locale: params[:locale]),
                         data: { turbo_frame: "player_path", player_path: true }, class: "hover:underline underline-offset-[3px]")
               else
                 profile_link(event_participant.player.user, truncate(event_participant.name))
               end %>
-    <span class="min-w-0"><%= render "shared/who", participant: event_participant, name: name, you: you,
+    <span class="min-w-0"><%= render "shared/who", participant: event_participant, name: name,
                                      commander: public_commander(event_participant.event, event_participant) %></span>
     <%# The winner's trophy after the name, a light yellow, so every name starts in the same place. %>
     <% if local_assigns[:final] && event_participant.final_position == 1 %>
       <span data-winner class="ms-1.5 shrink-0"><%= icon("trophy", class: "text-[14px] text-[#e9d58c]") %><span class="sr-only"><%= t("play.pairings.winner") %></span></span>
-    <% end %>
-    <% if local_assigns[:decklists] && event_participant.decklist.to_s.match?(%r{\Ahttps?://}i) && event_participant.decklist_public? %>
-      <%= link_to event_participant.decklist, target: "_blank", rel: "noopener nofollow", title: t("play.standings.decklist"), data: { decklist_link: true },
-                  class: "ms-1.5 inline-flex size-6 shrink-0 items-center justify-center rounded-[5px] border border-line-strong text-muted hover:text-ink" do %>
-        <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="11" height="15" rx="2"/><path d="M9 21h8a2 2 0 0 0 2-2V8"/></svg>
-        <span class="sr-only"><%= t("play.standings.decklist") %></span>
-      <% end %>
     <% end %>
     </div>
   </th>
@@ -55,8 +65,9 @@
     <td class="<%= local_assigns[:wide_only] %> <%= pad %> py-0.5 tabular text-right"><%= rate_label(columns[:gw], decimals: decimals) %></td>
     <td class="<%= local_assigns[:wide_only] %> <%= pad %> py-0.5 tabular text-right"><%= rate_label(columns[:ogw], decimals: decimals) %></td>
     <td class="<%= pad %> py-0.5 tabular text-right"><%= win_rate_label(event_participant.win_rate, decimals: decimals) %></td>
+    <%= deck_cell %>
   <% else %>
-    <td class="<%= local_assigns.fetch(:num_pad, pad) %> py-0.5 tabular text-right"><%= win_rate_label(event_participant.win_rate, decimals: decimals) %></td>
+    <td class="<%= "hidden @lg:table-cell" if win_in_detail %> <%= local_assigns.fetch(:num_pad, pad) %> py-0.5 tabular text-right" data-standing-win><%= win_rate_label(event_participant.win_rate, decimals: decimals) %></td>
     <td class="<%= local_assigns[:wide_only] if details %> <%= pad %> py-0.5 tabular text-right">
       <%= rate_label(columns[:owr], decimals: decimals) %>
     </td>
@@ -66,6 +77,7 @@
     <% if local_assigns[:show_unique] %>
       <td class="<%= local_assigns[:wide_only] %> <%= pad %> py-0.5 tabular text-right"><%= columns[:unique] %></td>
     <% end %>
+    <%= deck_cell %>
     <% if details %>
       <%# Narrow column only: the "+" opens the row below with OWP and W-L-D, as on the profile. %>
       <td class="@lg:hidden px-1 py-0.5 text-right">
@@ -104,9 +116,16 @@
   <% k = "text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted" %>
   <% val = "mt-0.5 font-display text-base font-bold text-ink tabular" %>
   <tr data-standing-detail id="<%= detail_id %>" class="@lg:hidden" hidden>
-    <%# Exactly the columns a phone shows (Rank, Player, Pts, Win %, +): a wider span adds empty columns. %>
-    <td colspan="5" class="p-0">
+    <%# Exactly the columns a phone shows (Rank, Player, Pts, Win % until the end, the decklist once finished, +): a
+        wider span adds empty columns. %>
+    <td colspan="<%= 4 + (win_in_detail ? 0 : 1) + (local_assigns[:decklists] ? 1 : 0) %>" class="p-0">
       <div class="flex flex-wrap gap-x-8 gap-y-2 px-4 py-2.5">
+        <% if win_in_detail %>
+          <div data-standing-detail-win>
+            <div class="<%= k %>"><%= t("standings.columns.win_rate") %></div>
+            <div class="<%= val %>"><%= win_rate_label(event_participant.win_rate, decimals: decimals) %></div>
+          </div>
+        <% end %>
         <div>
           <div class="<%= k %>"><%= t("standings.columns.owr") %></div>
           <div class="<%= val %>"><%= rate_label(columns[:owr], decimals: decimals) %></div>

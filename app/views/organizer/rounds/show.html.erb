@@ -7,66 +7,78 @@
 <% manager = %w[organizer judge].include?(role) %>
 <% keeper = manager || role == "scorekeeper" %>
 <%= content_for :sub_navigation do %>
-  <ul class="<%= PaletteHelper::SEGMENT_TRACK %> mb-3">
-    <%= render partial: "round", collection: @round.event.rounds.sort_by(&:number) %>
-    <%= render "future_rounds" %>
-  </ul>
-  <div class="flex flex-col gap-3 lg:flex-row lg:justify-between lg:items-center">
-    <div class="flex flex-wrap items-center gap-2 text-sm font-medium">
-      <%= link_to "Standings", play_standings_path(@round.event.slug), target: "_blank", rel: "noopener", class: small_button_classes(:secondary) %>
-      <%= link_to t("rounds.print.pairings_link"), print_organizer_tournament_round_path(@round.event, @round), target: "_blank", rel: "noopener", class: small_button_classes(:secondary) %>
-      <%= link_to t("rounds.print.slips_link"), slips_organizer_tournament_round_path(@round.event, @round), target: "_blank", rel: "noopener", class: small_button_classes(:secondary) %>
+  <%# Owner's option A (2026-12-14): the rounds are one button like the public pairings' ("Round 1 ⌄", every stage
+      in its list, the ones still to come greyed), the clock beside it, then Standings, Pairings and Slips side by side
+      at one width, then the round's next step. From 1024 px all on one line. %>
+  <% round_label = ->(round) { round.is_a?(SingleEliminationRound) ? round.display_name : t("play.tables.round", number: round.number) } %>
+  <div class="ob-bar" data-organizer-round-bar>
+    <div class="ob-top">
+      <details data-organizer-round-menu class="round-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled">
+        <summary class="round-menu-btn" aria-label="<%= t("play.pairings.rounds") %>: <%= round_label.(@round) %>">
+          <span class="truncate"><%= round_label.(@round) %></span><%= icon("caret-right", class: "round-menu-caret") %>
+        </summary>
+        <nav class="round-menu-panel" aria-label="<%= t("play.pairings.rounds") %>" data-action="click->seat-menu#picked">
+          <% @round.event.rounds.sort_by(&:number).each do |round| %>
+            <%= link_to round_label.(round), [:organizer, round.event, round.becomes(Round)], "aria-current": ("page" if round == @round), class: "round-menu-item" %>
+          <% end %>
+          <%= render "future_rounds" %>
+        </nav>
+      </details>
+      <% if @round.published? && @round.started? %>
+        <button
+          type="button"
+          data-action="click->round-timer#toggleFullscreen"
+          class="ob-clock"
+          data-controller="round-timer"
+          data-round-timer-round-time-value="<%= @round.duration %>"
+          data-round-timer-started-at-value="<%= @round.started_at.iso8601 %>"
+          data-round-timer-finished-at-value="<%= @round.finished_at&.iso8601 %>"
+          data-round-timer-finished-label-value="<%= t("rounds.finished_in", time: "%{time}") %>"
+        ><% if @round.finished_at %><%= render "rounds/finished_clock", round: @round %><% else %><%= clock_text(@round.started_at, @round.duration&.to_i) %><% end %></button>
+      <% end %>
     </div>
-    <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+    <div class="ob-tools">
+      <%= link_to t("rounds.bar.standings"), play_standings_path(@round.event.slug), target: "_blank", rel: "noopener", class: "ob-tool", data: { round_tool: "standings" } %>
+      <%= link_to t("rounds.bar.pairings"), print_organizer_tournament_round_path(@round.event, @round), target: "_blank", rel: "noopener",
+                  title: t("rounds.print.pairings_link"), "aria-label": t("rounds.print.pairings_link"), class: "ob-tool", data: { round_tool: "pairings" } %>
+      <%= link_to t("rounds.bar.slips"), slips_organizer_tournament_round_path(@round.event, @round), target: "_blank", rel: "noopener",
+                  title: t("rounds.print.slips_link"), "aria-label": t("rounds.print.slips_link"), class: "ob-tool", data: { round_tool: "slips" } %>
+    </div>
+    <div class="ob-acts">
       <% if @round.published? %>
         <% if @round.started? %>
-          <button
-            type="button"
-            data-action="click->round-timer#toggleFullscreen"
-            class="
-              cursor-zoom-in font-display text-xl font-semibold tabular text-ink
-              inline-flex items-center justify-center px-3 h-9 rounded-md
-              bg-surface-raised border border-line shadow-card
-              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink
-            "
-            data-controller="round-timer"
-            data-round-timer-round-time-value="<%= @round.duration %>"
-            data-round-timer-started-at-value="<%= @round.started_at.iso8601 %>"
-            data-round-timer-finished-at-value="<%= @round.finished_at&.iso8601 %>"
-            data-round-timer-finished-label-value="<%= t("rounds.finished_in", time: "%{time}") %>"
-          ><% if @round.finished_at %><%= render "rounds/finished_clock", round: @round %><% else %><%= clock_text(@round.started_at, @round.duration&.to_i) %><% end %></button>
           <% if keeper && !@round.past? %>
-            <%= button_to [:organizer, @round.event, @round.becomes(Round)], method: :patch, params: {round: {action: :close}}, form_class: "w-full sm:w-auto", class: button_classes(:primary, "w-full sm:w-auto", size: :sm) do %>
+            <%= button_to [:organizer, @round.event, @round.becomes(Round)], method: :patch, params: {round: {action: :close}}, form_class: "w-full lg:w-auto", form: { data: { round_close: true } }, class: button_classes(:primary, "w-full lg:w-auto", size: :sm) do %>
               <%= t("rounds.close") %>
               <%= icon("arrow-right", class: "ms-2") %>
             <% end %>
           <% end %>
         <% elsif keeper %>
-          <%= button_to [:organizer, @round.event, @round.becomes(Round)], params: {round: {action: :start}}, form_class: "w-full sm:w-auto", class: button_classes(:primary, "w-full sm:w-auto", size: :sm) do %>
+          <%= button_to [:organizer, @round.event, @round.becomes(Round)], params: {round: {action: :start}}, form_class: "w-full lg:w-auto", class: button_classes(:primary, "w-full lg:w-auto", size: :sm) do %>
             <%= icon("play", class: "me-2") %>
-            Start
+            <%= t("rounds.start") %>
           <% end %>
         <% end %>
         <% if manager && @round.past? && @round.is_a?(SwissRound) && @round.last_swiss_round? && @round.event.swiss? && @round.event.rounds_info[:top] %>
-          <%= button_to [:organizer, @round.event], method: :patch, params: { tournament: { state: :single_elimination } }, form_class: "w-full sm:w-auto", class: button_classes(:primary, "w-full sm:w-auto", size: :sm) do %>
+          <%= button_to [:organizer, @round.event], method: :patch, params: { tournament: { state: :single_elimination } }, form_class: "w-full lg:w-auto", class: button_classes(:primary, "w-full lg:w-auto", size: :sm) do %>
             <%= t("rounds.make_cut") %>
             <%= icon("scissors", class: "ms-2") %>
           <% end %>
-          <%= button_to [:organizer, @round.event], method: :patch, params: { tournament: { state: :finished } }, form_class: "w-full sm:w-auto",
-                        data: { turbo_confirm: t("rounds.finish_without_cut_confirm") }, class: button_classes(:secondary, "w-full sm:w-auto", size: :sm) do %>
+          <%= button_to [:organizer, @round.event], method: :patch, params: { tournament: { state: :finished } }, form_class: "w-full lg:w-auto",
+                        data: { turbo_confirm: t("rounds.finish_without_cut_confirm") }, class: button_classes(:secondary, "w-full lg:w-auto", size: :sm) do %>
             <%= icon("trophy", class: "me-2") %>
             <%= t("rounds.finish_without_cut") %>
           <% end %>
         <% end %>
       <% elsif keeper %>
-        <%= button_to [:organizer, @round.event, @round.becomes(Round)], params: {round: {action: :publish}}, form_class: "w-full sm:w-auto", class: button_classes(:primary, "w-full sm:w-auto", size: :sm) do %>
+        <%= button_to [:organizer, @round.event, @round.becomes(Round)], params: {round: {action: :publish}}, form_class: "w-full lg:w-auto", class: button_classes(:primary, "w-full lg:w-auto", size: :sm) do %>
           <%= icon("megaphone", class: "me-2") %>
-          Publish
+          <%= t("rounds.publish") %>
         <% end %>
       <% end %>
 
       <% if manager && !@round.past? && @round.number > 1 %>
-        <%= button_to [:organizer, @round.event, @round.becomes(Round)], method: :delete, data: {turbo_confirm: t("rounds.undo_confirm")}, form_class: "w-full sm:w-auto", class: button_classes(:danger, "w-full sm:w-auto", size: :sm) do %>
+        <%= button_to [:organizer, @round.event, @round.becomes(Round)], method: :delete, data: {turbo_confirm: t("rounds.undo_confirm")}, form_class: "w-full lg:w-auto", class: button_classes(:danger, "w-full lg:w-auto", size: :sm) do %>
           <%= icon("arrow-counter-clockwise", class: "me-2") %>
           <%= t("rounds.undo") %>
         <% end %>
