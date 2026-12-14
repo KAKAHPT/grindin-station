@@ -52,6 +52,8 @@
 <% if @league.play_mode_open_tables? %><div class="col-span-full tab-page lg-page grid gap-4" data-tab-page="<%= @tab %>"><% end %>
 <% if @league.play_mode_open_tables? && @tab == "staff" && @owner %>
   <%= render "organizer/leagues/desk_staff", league: @league %>
+<% elsif @league.play_mode_open_tables? && @tab == "discord" %>
+  <%= render "organizer/leagues/discord", league: @league, link: @discord_link, options: @discord_options %>
 <% elsif @league.play_mode_open_tables? && @tab == "edit" && league_desk_can?(:run) %>
   <section class="card overflow-clip" data-league-edit data-event-form>
     <%= render "form", league: @league %>

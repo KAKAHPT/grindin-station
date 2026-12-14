@@ -10,6 +10,12 @@ module Discord
 
   def self.application_id = ENV["DISCORD_APPLICATION_ID"].to_s.strip
 
+  # The same Discord application signs players in (OmniAuth); its secret finishes Add to Discord.
+  def self.client_secret = ENV["DISCORD_CLIENT_SECRET"].to_s.strip
+
+  # View Channel, Send Messages, Embed Links, Attach Files (the pictures), Read Message History, Mention roles.
+  PERMISSIONS = (1 << 10) | (1 << 11) | (1 << 14) | (1 << 15) | (1 << 16) | (1 << 17)
+
   # Something Discord did not do. The message carries the status and Discord's numeric code, never Discord's own
   # words nor the bot token, so it can be logged and never reaches a player.
   class Error < StandardError; end

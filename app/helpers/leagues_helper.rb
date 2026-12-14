@@ -23,7 +23,7 @@ module LeaguesHelper
   LEAGUE_TAB_ICONS = { "about" => "info", "tables" => "users-three", "mine" => "user-circle",
                        "played" => "calendar-check", "standings" => "ranking", "feed" => "newspaper",
                        "players" => "user-list", "details" => "info", "judge" => "gavel", "edit" => "pencil",
-                       "staff" => "shield-check" }.freeze
+                       "staff" => "shield-check", "discord" => "discord" }.freeze
 
   # The tabs of an open-tables league page.
   def league_tabs(league, active)
@@ -48,6 +48,7 @@ module LeaguesHelper
     tabs << "judge" if league_desk_can?(:roster)
     tabs << "edit" if league_desk_can?(:run)
     tabs << "staff" if owner
+    tabs << "discord" if owner && Features.on?(:discord)
     tabs.map do |tab|
       { label: t("league_desk.tabs.#{tab}"), active: tab == active, icon: LEAGUE_TAB_ICONS[tab],
         path: organizer_league_path(league, tab: (tab unless tab == "tables")) }

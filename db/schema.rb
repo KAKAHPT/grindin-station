@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -636,6 +636,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
     t.index ["user_id"], name: "index_judge_requests_one_pending", unique: true, where: "((approved_at IS NULL) AND (declined_at IS NULL))"
   end
 
+  create_table "league_discord_links", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "league_id", null: false
+    t.string "guild_id", null: false
+    t.string "guild_name"
+    t.string "channel_id"
+    t.string "channel_name"
+    t.string "player_role_ids", default: [], null: false, array: true
+    t.string "staff_role_id"
+    t.string "standings_post", default: "after_game", null: false
+    t.boolean "convoke", default: true, null: false
+    t.string "language", default: "en", null: false
+    t.string "invite_url"
+    t.uuid "connected_by_id"
+    t.datetime "connected_at", null: false
+    t.datetime "disconnected_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["connected_by_id"], name: "index_league_discord_links_on_connected_by_id"
+    t.index ["guild_id", "channel_id"], name: "index_league_discord_links_on_channel_in_use", unique: true, where: "((disconnected_at IS NULL) AND (channel_id IS NOT NULL))"
+    t.index ["league_id"], name: "index_league_discord_links_on_league_id", unique: true
+  end
+
   create_table "league_table_seats", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "league_table_id", null: false
     t.uuid "event_participant_id", null: false
@@ -1019,6 +1041,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   add_foreign_key "judge_notes", "users", on_delete: :nullify
   add_foreign_key "judge_requests", "users"
   add_foreign_key "judge_requests", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "league_discord_links", "events", column: "league_id", on_delete: :cascade
+  add_foreign_key "league_discord_links", "users", column: "connected_by_id", on_delete: :nullify
   add_foreign_key "league_table_seats", "event_participants", on_delete: :cascade
   add_foreign_key "league_table_seats", "league_tables", on_delete: :cascade
   add_foreign_key "league_tables", "event_participants", column: "cancel_requested_by_id", on_delete: :nullify

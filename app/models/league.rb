@@ -31,6 +31,8 @@ class League < Event # rubocop:disable Metrics/ClassLength
 
   # Removed by the database with the league (and with a participant who is deleted).
   has_many :league_tables, foreign_key: :event_id, dependent: nil, inverse_of: :league
+  # The Grindin bot's server and channel (module discord); removed by the database with the league.
+  has_one :league_discord_link, dependent: nil, inverse_of: :league
 
   # Leagues pair pods of 3-5; the 1v1 pairer and bracket are tournament-only.
   validates :format, inclusion: { in: %w[multiplayer] }
@@ -90,6 +92,9 @@ class League < Event # rubocop:disable Metrics/ClassLength
 
   # An open-tables league keeps taking players while it is in play: a late one starts with the starting points.
   def accepts_registrations? = registration_open? || (play? && play_mode_open_tables?)
+
+  # The league's Discord link while it is in use (nil once disconnected).
+  def discord_link = league_discord_link&.then { |link| link if link.in_use? }
 
   # A league registered on Discord has no Register on the site (an unknown value reads as the site).
   def registers_on_site? = registration_mode != "discord"

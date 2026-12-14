@@ -323,6 +323,9 @@ Rails.application.routes.draw do
     end
 
     constraints(Features.constraint(:leagues)) do
+      # Discord comes back here after Add to Discord (registered as a redirect URI of the Discord application).
+      get "discord/callback", to: "league_discord#callback", as: :discord_callback,
+                              constraints: Features.constraint(:discord)
       resources :leagues, except: :destroy do
         get :preview, on: :collection, to: "previews#league"
         member do
@@ -345,6 +348,12 @@ Rails.application.routes.draw do
         end
         resources :messages, only: :create, controller: "event_messages"
         resources :decklists, only: :show
+        # The league's Discord tab (organizer only, module discord): Add to Discord, its settings, Disconnect.
+        constraints(Features.constraint(:discord)) do
+          resource :discord, only: %i[update destroy], controller: "league_discord" do
+            get :connect
+          end
+        end
         # The league's Judge Center is a tab of its page (organizer_league_path tab: "judge"); these work its calls.
         resources :judge_calls, only: :create do
           patch :bell, on: :collection

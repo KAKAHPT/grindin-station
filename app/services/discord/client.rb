@@ -31,10 +31,18 @@ module Discord
       call(Net::HTTP::Patch, "/webhooks/#{app}/#{ERB::Util.url_encode(token)}/messages/@original", payload)
     end
 
+    # Add to Discord's answer: the code is exchanged with the application's secret, and Discord's reply names the
+    # server the bot was added to (the guild_id in the callback address is the browser's word, never trusted).
+    def install_guild(code, redirect_uri)
+      form = { client_id: Discord.application_id, client_secret: Discord.client_secret,
+               grant_type: "authorization_code", code: code.to_s, redirect_uri: redirect_uri }
+      call(Net::HTTP::Post, "/oauth2/token", form: form)["guild"]
+    end
+
     private
 
-    def call(verb, path, payload = nil) # rubocop:disable Metrics/AbcSize
-      response = request(verb, path, payload)
+    def call(verb, path, payload = nil, form: nil) # rubocop:disable Metrics/AbcSize
+      response = request(verb, path, payload, form)
       body = parse(response.body)
       status = response.code.to_i
       return body if status.between?(200, 299)
@@ -46,10 +54,14 @@ module Discord
       raise Unavailable, "Discord is unavailable (#{e.class.name})"
     end
 
-    def request(verb, path, payload)
+    def request(verb, path, payload, form)
       request = verb.new(BASE + path)
-      request["Authorization"] = "Bot #{Discord.bot_token}"
       request["User-Agent"] = USER_AGENT
+      if form
+        request.set_form_data(form)
+      else
+        request["Authorization"] = "Bot #{Discord.bot_token}"
+      end
       if payload
         request["Content-Type"] = "application/json"
         request.body = payload.to_json
