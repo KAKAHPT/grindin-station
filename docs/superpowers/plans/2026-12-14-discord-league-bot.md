@@ -65,7 +65,7 @@
 
 **Files:** migration `create_league_discord_links`, `app/models/league_discord_link.rb`, `app/controllers/organizer/league_discord_controller.rb` (show, connect, callback, update, destroy), `app/views/organizer/leagues/_discord.html.erb`, `LeaguesHelper#organizer_league_tabs` (tab `discord`, organizer only, module on), `AuditEvent::ACTIONS`, locales.
 **Produces:** `LeagueDiscordLink` (columns per spec), `League#discord_link`, `Discord::InstallState.sign(league:, user:)` / `.verify(token)` (MessageVerifier, purpose `discord_install`, 10 minutes).
-- [ ] Tests: connect redirects to `https://discord.com/oauth2/authorize?...scope=bot+applications.commands...&state=`; callback with a bad/old state → refused; good → link saved, audited `league_discord_connected`, lands on the tab; update keeps only ids that are in the server's lists (stubbed); channel taken by another league → refused; destroy → `disconnected_at`, audited; judge/scorekeeper → 404 on every action.
+- [ ] Tests: connect redirects to `https://discord.com/oauth2/authorize?...scope=bot+applications.commands...&state=`; callback with a bad/old state → refused; good → link saved, audited `league_discord_connected`, lands on the tab; update keeps only ids that are in the server's lists (stubbed); player roles are a multiple choice (`player_role_ids[]`), none chosen → refused `player_roles_blank`; channel taken by another league → refused; destroy → `disconnected_at`, audited; judge/scorekeeper → 404 on every action.
 - [ ] Implement; the tab reads roles/channels through the client (cached 5 min), the language, standings post, Convoke switch, invite link for the public page.
 - [ ] Green, commit.
 
@@ -80,7 +80,7 @@
 
 **Files:** migration `add_discord_and_game_link_to_league_tables`, `app/services/discord/table_message.rb` (payload for each state), `app/jobs/discord/sync_table_job.rb`, `app/services/discord/commands/open.rb`, `start3.rb`, `tables.rb`, button handler `join` / `leave` (custom_id `t:<table_id>:join`), `LeagueTable` after_commit hook (module on and league linked).
 **Produces:** `Discord::TableMessage.for(table, locale:)` → Discord message JSON; states open/filling/closed/finished/expired/canceled.
-- [ ] Tests: payloads (1/4 with Join · Leave; pod closed with seats 1–4 as `<@id>` mentions and I won · Draw; finished "X won · +N points"; no e-mail anywhere); sync posts once then edits by `discord_message_id`; a table changed on the site also syncs; Join by someone without the role refused privately; concurrent last-seat joins → one pod.
+- [ ] Tests: payloads (1/4 with Join · Leave; pod closed with seats 1–4 as `<@id>` mentions and I won · Draw; finished "X won · +N points"; no e-mail anywhere); sync posts once then edits by `discord_message_id`; a table changed on the site also syncs; Join by someone without any of the player roles refused privately (and accepted with the second of two roles); concurrent last-seat joins → one pod.
 - [ ] Implement. Green, commit.
 
 ### Task 8: Results from Discord

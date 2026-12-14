@@ -54,10 +54,10 @@ button; the players register from Discord with `/register`, and the bot checks t
    The player links their Discord user there once and it is linked for every league. `/register` without a link
    answers privately with a link to `/account`, and nothing else.
 8. **Setup on Grindin, not in Discord**: Organizer mode → league → Discord tab → Add to Discord (Discord's own
-   screen, only someone who manages that server can add a bot) → back on Grindin, pick the player role, the
+   screen, only someone who manages that server can add a bot) → back on Grindin, pick the player roles (one or more), the
    staff role and the channel from lists read from the server. One league per channel; a server may hold several.
 9. **Registration mode** of a league: `site` (Register on the league page, as today), `discord` (no Register on the
-   site; `/register` with the player role) or `invite` (no Register; the organizer's invitations, as tournaments).
+   site; `/register` with one of the player roles) or `invite` (no Register; the organizer's invitations, as tournaments).
 10. **Discord application made like JARVIS's**: an application in Discord's developer portal, the bot token kept as a
     deploy secret, never in the chat. This one is a new public application "Grindin Station" (JARVIS's bot is the
     owner's private one). The owner creates it when the work reaches that step; I give the exact clicks.
@@ -100,7 +100,8 @@ button; the players register from Discord with `/register`, and the bot checks t
   Discord. The league is `LeagueDiscordLink.find_by(guild_id:, channel_id:)`; anything else answers privately
   "This channel has no Grindin league" (or the league's channel name when the server has one).
 - The person is `Identity.find_by(provider: "discord", uid: member.user.id)&.user`; none → the link message.
-- Player commands need the league's player role; staff commands the staff role and a linked account that is
+- Player commands need any one of the league's player roles (owner, 2026-12-14: a league may allow several roles; the
+  setting is a multiple choice, at least one); staff commands the staff role and a linked account that is
   staff of the league (`event_staff`) or its owner. Roles are read from the signed payload only.
 - Replies to one person are ephemeral (only they see them). The bot's language follows the interaction's
   `locale` when it is en, pt or es, else English; the channel's messages use the language picked on the Discord tab (`language`, default en).
@@ -108,7 +109,7 @@ button; the players register from Discord with `/register`, and the bot checks t
 ### Data (new)
 
 - `league_discord_links`: league (unique), `guild_id`, `guild_name`, `channel_id` (unique with guild),
-  `channel_name`, `player_role_id`, `staff_role_id`, `standings_post` (`after_game | daily | off`, default
+  `channel_name`, `player_role_ids` (string array, at least one, each a role of that server), `staff_role_id`, `standings_post` (`after_game | daily | off`, default
   `after_game`), `convoke` (boolean, default true), `language` (en|pt|es), `connected_by` (user),
   `connected_at`, `disconnected_at`. Audited `league_discord_connected | league_discord_changed |
   league_discord_disconnected`.
@@ -155,7 +156,7 @@ button; the players register from Discord with `/register`, and the bot checks t
 - `/account` → Linked accounts: Discord shows "Link Discord" (the existing OAuth) with a line "Needed to play
   leagues on Discord"; once linked, the Discord name and Unlink.
 - Organizer mode → league → new tab **Discord** (organizer only): not connected (what it does, Add to Discord);
-  connected (server, channel, player role, staff role, language, standings post, Convoke switch, Save,
+  connected (server, channel, player roles (multiple choice), staff role, language, standings post, Convoke switch, Save,
   Disconnect, last sync state). League settings: Registration (`site | discord | invite`).
 - Public league page with `discord` mode: no Register; a box "Registration is on Discord" with "Join the server"
   (the server's invite link, typed by the organizer) and the line "type /register in #channel". No linking there
