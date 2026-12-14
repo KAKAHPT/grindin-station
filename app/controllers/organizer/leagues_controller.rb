@@ -335,6 +335,7 @@ module Organizer
           live_counter_enabled
           pods_of_three
           judge_center_enabled
+          registration_mode
         ]
       ).except(*locked_params)
     end

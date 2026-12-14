@@ -108,6 +108,7 @@ en:
         judges: "Judges"
         euro: "European Championship"
         metagame: "Metagame"
+        discord: "Discord"
       descriptions:
         feed: "Posts, likes, follows and the /feed page"
         leagues: "Leagues with open tables"
@@ -120,6 +121,7 @@ en:
         judges: "Judge badge, judge requests and the judge view on profiles"
         euro: "cEDH European Championship: /euro, Eurostaff and Admin Euro"
         metagame: "/metagame, the metagame of every finished cEDH tournament"
+        discord: "The Grindin bot in a league's Discord channel, the league's Discord tab and the account's Discord card"
     accounts:
       title: "Accounts"
       actions: 'Actions'
@@ -3406,6 +3408,10 @@ en:
       sign_in_lead: "Sign in to register."
       sign_in: "Sign in"
       accept_terms: "Accept the event rules to register."
+      registration_closed_here: "Registration for this league is on Discord: type /register in its channel."
+      on_discord: "Registration for this league is on Discord: type /register in the league's channel."
+      discord_not_linked: "Your Discord is not linked yet. Link it once on your account."
+      discord_account: "Go to my account"
       deck_title: "Your decklist"
       deck_help: "Optional: a Moxfield link and your commander. You can change them until the league ends."
       deck_closed: "The league has ended: the decklist can no longer be changed."
@@ -3473,6 +3479,9 @@ en:
     pods_of_three: "Accept tables of three"
     pods_of_three_help: "Whoever opens a table can start it with three players, without waiting for a fourth."
     confirmation: "Result confirmation"
+    registration_mode: "Registration"
+    registration_site: "On the site (Register on the league page)"
+    registration_discord: "Only on Discord (/register in the league's channel)"
     confirmation_none: "No: the game closes at once"
     confirmation_one: "Yes: another player of the table confirms"
     start: "Start league"

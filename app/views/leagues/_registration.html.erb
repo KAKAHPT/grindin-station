@@ -26,6 +26,8 @@
         <div><%= form.button t("play.events.save"), class: button_classes(:primary, size: :sm) %></div>
       <% end %>
     <% end %>
+  <% elsif !league.registers_on_site? %>
+    <%= render "leagues/register_on_discord", league: league %>
   <% elsif !league.accepts_registrations? %>
     <p class="text-ink" data-registration="closed"><%= t("leagues.registration.closed") %></p>
   <% elsif !authenticated? %>

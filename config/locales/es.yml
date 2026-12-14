@@ -108,6 +108,7 @@ es:
         judges: "Jueces"
         euro: "Campeonato Europeo"
         metagame: "Metagame"
+        discord: "Discord"
       descriptions:
         feed: "Publicaciones, me gusta, seguidores y la página /feed"
         leagues: "Ligas con mesas abiertas"
@@ -120,6 +121,7 @@ es:
         judges: "Insignia de juez, solicitudes de juez y la vista de juez en los perfiles"
         euro: "Campeonato Europeo de cEDH: /euro, Eurostaff y Admin Euro"
         metagame: "/metagame, el metagame de todos los torneos de cEDH terminados"
+        discord: "El bot de Grindin en el canal de Discord de una liga, la pestaña Discord de la liga y la caja Discord de la cuenta"
     accounts:
       title: "Cuentas"
       actions: 'Acciones'
@@ -3406,6 +3408,10 @@ es:
       sign_in_lead: "Entra en tu cuenta para inscribirte."
       sign_in: "Entrar"
       accept_terms: "Acepta las reglas del evento para inscribirte."
+      registration_closed_here: "La inscripción en esta liga es en Discord: escribe /register en su canal."
+      on_discord: "La inscripción en esta liga es en Discord: escribe /register en el canal de la liga."
+      discord_not_linked: "Tu Discord aún no está vinculado. Vincúlalo una vez en tu cuenta."
+      discord_account: "Ir a mi cuenta"
       deck_title: "Tu decklist"
       deck_help: "Opcional: un enlace de Moxfield y tu comandante. Puedes cambiarlos hasta que termine la liga."
       deck_closed: "La liga ha terminado: la decklist ya no se puede cambiar."
@@ -3473,6 +3479,9 @@ es:
     pods_of_three: "Aceptar mesas de 3"
     pods_of_three_help: "Quien abre la mesa puede empezarla con 3 jugadores, sin esperar al cuarto."
     confirmation: "Confirmación del resultado"
+    registration_mode: "Inscripción"
+    registration_site: "En la web (Register en la página de la liga)"
+    registration_discord: "Solo en Discord (/register en el canal de la liga)"
     confirmation_none: "No: la partida se cierra enseguida"
     confirmation_one: "Sí: otro jugador de la mesa confirma"
     start: "Iniciar liga"

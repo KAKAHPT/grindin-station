@@ -108,6 +108,7 @@ pt:
         judges: "Juízes"
         euro: "Campeonato Europeu"
         metagame: "Metagame"
+        discord: "Discord"
       descriptions:
         feed: "Publicações, gostos, seguidores e a página /feed"
         leagues: "Ligas com mesas abertas"
@@ -120,6 +121,7 @@ pt:
         judges: "Selo de juiz, pedidos de juiz e a vista de juiz nos perfis"
         euro: "Campeonato Europeu de cEDH: /euro, Eurostaff e Admin Euro"
         metagame: "/metagame, o metagame de todos os torneios de cEDH terminados"
+        discord: "O bot do Grindin no canal Discord de uma liga, o separador Discord da liga e a caixa Discord da conta"
     accounts:
       title: "Contas"
       actions: 'Ações'
@@ -3406,6 +3408,10 @@ pt:
       sign_in_lead: "Entra na tua conta para te inscreveres."
       sign_in: "Entrar"
       accept_terms: "Aceita as regras do evento para te inscreveres."
+      registration_closed_here: "A inscrição nesta liga é no Discord: escreve /register no canal dela."
+      on_discord: "A inscrição nesta liga é no Discord: escreve /register no canal da liga."
+      discord_not_linked: "O teu Discord ainda não está ligado. Liga-o uma vez na tua conta."
+      discord_account: "Ir para a minha conta"
       deck_title: "A tua decklist"
       deck_help: "Opcional: um link do Moxfield e o teu comandante. Podes mudá-los até a liga acabar."
       deck_closed: "A liga acabou: a decklist já não pode ser mudada."
@@ -3473,6 +3479,9 @@ pt:
     pods_of_three: "Aceitar mesas de 3"
     pods_of_three_help: "Quem abre a mesa pode começá-la com 3 jogadores, sem esperar pelo quarto."
     confirmation: "Confirmação do resultado"
+    registration_mode: "Inscrição"
+    registration_site: "No site (Register na página da liga)"
+    registration_discord: "Só no Discord (/register no canal da liga)"
     confirmation_none: "Não: o jogo fecha logo"
     confirmation_one: "Sim: outro jogador da mesa confirma"
     start: "Iniciar liga"
