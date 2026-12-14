@@ -58,7 +58,7 @@
 ### Task 4: Account link card
 
 **Files:** `app/views/accounts/show.html.erb` (Linked accounts), locales, `test/controllers/accounts_discord_link_test.rb`.
-- [ ] Test: with the module on and Discord configured, the card shows `[data-link-discord]` "Link Discord" and the line "Needed to play leagues on Discord"; linked → `[data-discord-linked]` with the Discord name and Unlink.
+- [ ] Test: with the module on and Discord configured, `/account` has its own card `section[data-account-discord]`: not linked → "Not connected" and `[data-link-discord]` Connect Discord (POST `/auth/discord`); linked → `[data-discord-linked]` "Connected: <name>" and `[data-discord-disconnect]` (DELETE the identity); linked as the only sign-in → no Disconnect, the set-a-password line; the Linked accounts card never lists Discord then (Google still there).
 - [ ] Implement on the existing OAuth link (no new flow). Green, commit.
 
 ### Task 5: League ↔ server link and the Discord tab

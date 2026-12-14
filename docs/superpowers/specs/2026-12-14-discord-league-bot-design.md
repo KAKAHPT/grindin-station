@@ -153,8 +153,12 @@ button; the players register from Discord with `/register`, and the bot checks t
 
 ### Site side (what people see)
 
-- `/account` → Linked accounts: Discord shows "Link Discord" (the existing OAuth) with a line "Needed to play
-  leagues on Discord"; once linked, the Discord name and Unlink.
+- `/account` → its own **Discord** card (owner, 2026-12-14, like TopDeck's Social links): not connected = "Not
+  connected", one line (play leagues on Discord, every league and server) and Connect Discord (the existing Discord
+  OmniAuth); connected = "Connected: <Discord username>" large and a Disconnect button in the ways-out dark glass
+  (red dot). When Discord is the account's only way to sign in (`can_unlink_identity?` false) there is no Disconnect,
+  only the line to set a password first. The Linked accounts card then lists only the other providers (Google), so
+  Discord is never shown twice. Connecting confirms under the bell ("Discord connected as …").
 - Organizer mode → league → new tab **Discord** (organizer only): not connected (what it does, Add to Discord);
   connected (server, channel, player roles (multiple choice), staff role, language, standings post, Convoke switch, Save,
   Disconnect, last sync state). League settings: Registration (`site | discord | invite`).
