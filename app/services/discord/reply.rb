@@ -1,0 +1,37 @@
+# frozen_string_literal: true
+
+module Discord
+  # Discord's answers to one person (ephemeral: only they see them) as the Hashes the interactions endpoint renders.
+  # A short card: a title, a line or two, and at most one link button. Never pings anyone (allowed_mentions empty).
+  module Reply
+    CHANNEL_MESSAGE = 4
+    EPHEMERAL = 64
+    GOLD = 0xE9D58C
+    LINK_BUTTON = 5
+
+    def self.private(text = nil, title: nil, link: nil)
+      embed = { title: title, description: text, color: GOLD }.compact
+      data = { flags: EPHEMERAL, embeds: [embed], allowed_mentions: { parse: [] } }
+      data[:components] = [{ type: 1, components: [{ type: 2, style: LINK_BUTTON, **link }] }] if link
+      { type: CHANNEL_MESSAGE, data: data }
+    end
+
+    # Why the person cannot use a command here (Discord::Context#refusal).
+    def self.refused(reason, context)
+      scope = "discord.refused.#{reason}"
+      case reason
+      when :wrong_channel
+        channels = context.other_channels.map { |id| "<##{id}>" }.to_sentence
+        private(I18n.t("#{scope}.text", channels: channels), title: I18n.t("#{scope}.title"))
+      when :not_linked
+        link = { label: I18n.t("#{scope}.button"), url: "#{context.interaction.base_url}/account" }
+        private(I18n.t("#{scope}.text"), title: I18n.t("#{scope}.title"), link: link)
+      when :no_role
+        roles = context.link.player_role_ids.map { |id| "<@&#{id}>" }.join(" ")
+        private("#{roles}\n#{I18n.t("#{scope}.text")}", title: I18n.t("#{scope}.title"))
+      else
+        private(I18n.t("#{scope}.text"), title: I18n.t("#{scope}.title"))
+      end
+    end
+  end
+end

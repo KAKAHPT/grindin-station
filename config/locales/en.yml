@@ -3485,6 +3485,38 @@ en:
         description: "Staff: make the top cut"
     reply:
       unknown: "This is not available yet."
+    refused:
+      no_league:
+        title: "This channel has no Grindin league"
+        text: "Ask the server's staff where the league plays."
+      wrong_channel:
+        title: "The league plays in another channel"
+        text: "Type the command in %{channels}."
+      not_linked:
+        title: "Link your Discord account first"
+        text: "This league uses your Grindin Station account. Link Discord once on your account page, then type the command again."
+        button: "Link account"
+      no_role:
+        title: "This league is for players with one of these roles"
+        text: "Ask the server's staff for the role, then try again."
+      not_staff:
+        title: "Only the league's staff can do this"
+        text: "It needs the staff role here and a place on the league's staff on Grindin."
+    register:
+      done:
+        title: "You're in %{league}"
+        text: "%{count} players. Open a table with /open or join one in this channel."
+      no_deck: "Your decklist: none yet, add it with /deck."
+      deck_saved: "Your decklist is saved."
+      waitlisted:
+        title: "You're on the waiting list, place %{position}"
+        text: "You'll be told when a place frees up."
+      rules: "Registering means you accept the league's rules: %{url}"
+    leave:
+      done: "You left %{league}."
+    deck:
+      saved: "Your decklist is saved."
+    not_registered: "You are not registered in this league. Type /register to join."
   league_discord:
     title: "Discord"
     intro: "Add the Grindin Station bot to your server. Players register, open tables, get the game link and report results in your league's channel. Everything stays on Grindin."

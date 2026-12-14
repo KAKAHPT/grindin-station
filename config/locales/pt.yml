@@ -3485,6 +3485,38 @@ pt:
         description: "Staff: fazer o corte"
     reply:
       unknown: "Isto ainda não está disponível."
+    refused:
+      no_league:
+        title: "Este canal não tem liga do Grindin"
+        text: "Pergunta à staff do servidor onde se joga a liga."
+      wrong_channel:
+        title: "A liga joga-se noutro canal"
+        text: "Escreve o comando em %{channels}."
+      not_linked:
+        title: "Liga primeiro a tua conta do Discord"
+        text: "Esta liga usa a tua conta do Grindin Station. Liga o Discord uma vez na página da tua conta e escreve o comando outra vez."
+        button: "Ligar conta"
+      no_role:
+        title: "Esta liga é para jogadores com um destes cargos"
+        text: "Pede o cargo à staff do servidor e tenta outra vez."
+      not_staff:
+        title: "Só a staff da liga pode fazer isto"
+        text: "Precisa do cargo de staff aqui e de um lugar na staff da liga no Grindin."
+    register:
+      done:
+        title: "Estás em %{league}"
+        text: "%{count} jogadores. Abre uma mesa com /open ou entra numa neste canal."
+      no_deck: "A tua decklist: ainda nenhuma, junta-a com /deck."
+      deck_saved: "A tua decklist está guardada."
+      waitlisted:
+        title: "Estás na lista de espera, lugar %{position}"
+        text: "Vais ser avisado quando abrir um lugar."
+      rules: "Ao inscreveres-te aceitas as regras da liga: %{url}"
+    leave:
+      done: "Saíste de %{league}."
+    deck:
+      saved: "A tua decklist está guardada."
+    not_registered: "Não estás inscrito nesta liga. Escreve /register para entrar."
   league_discord:
     title: "Discord"
     intro: "Adiciona o bot do Grindin Station ao teu servidor. Os jogadores inscrevem-se, abrem mesas, recebem o link do jogo e reportam resultados no canal da liga. Tudo fica no Grindin."

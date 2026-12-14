@@ -20,7 +20,7 @@ module Discord
       payload = JSON.parse(request.raw_post)
       return render(json: { type: PING }) if payload["type"] == PING
 
-      render json: Discord::Router.call(payload)
+      render json: Discord::Router.call(payload, base_url: request.base_url)
     rescue JSON::ParserError
       head :bad_request
     end

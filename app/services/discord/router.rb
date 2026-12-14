@@ -1,14 +1,30 @@
 # frozen_string_literal: true
 
 module Discord
-  # Turns a signed interaction into Discord's answer (a Hash rendered as JSON). The commands and buttons come in
-  # the next steps; until then any other interaction gets a private "not available" line.
+  # Turns a signed interaction into Discord's answer (a Hash rendered as JSON), in the person's Discord language.
+  # A command first passes Discord::Context's checks for its kind (player or staff), then runs.
   module Router
-    CHANNEL_MESSAGE = 4
-    EPHEMERAL = 64
+    COMMANDS = {
+      "register" => [:player, Commands::Register],
+      "leave" => [:player, Commands::Leave],
+      "deck" => [:player, Commands::Deck]
+    }.freeze
 
-    def self.call(_payload)
-      { type: CHANNEL_MESSAGE, data: { content: I18n.t("discord.reply.unknown"), flags: EPHEMERAL } }
+    def self.call(payload, base_url:)
+      interaction = Interaction.new(payload, base_url: base_url)
+      I18n.with_locale(interaction.locale) { answer(interaction) }
     end
+
+    def self.answer(interaction)
+      kind, command = COMMANDS[interaction.command] if interaction.type == Interaction::COMMAND
+      return Reply.private(I18n.t("discord.reply.unknown")) unless command
+
+      context = Context.for(interaction)
+      refusal = context.refusal(kind)
+      return Reply.refused(refusal, context) if refusal
+
+      command.call(context)
+    end
+    private_class_method :answer
   end
 end

@@ -3485,6 +3485,38 @@ es:
         description: "Staff: hacer el corte"
     reply:
       unknown: "Esto aún no está disponible."
+    refused:
+      no_league:
+        title: "Este canal no tiene liga de Grindin"
+        text: "Pregunta al staff del servidor dónde se juega la liga."
+      wrong_channel:
+        title: "La liga se juega en otro canal"
+        text: "Escribe el comando en %{channels}."
+      not_linked:
+        title: "Vincula primero tu cuenta de Discord"
+        text: "Esta liga usa tu cuenta de Grindin Station. Vincula Discord una vez en la página de tu cuenta y escribe el comando otra vez."
+        button: "Vincular cuenta"
+      no_role:
+        title: "Esta liga es para jugadores con uno de estos roles"
+        text: "Pide el rol al staff del servidor y vuelve a intentarlo."
+      not_staff:
+        title: "Solo el staff de la liga puede hacer esto"
+        text: "Necesita el rol de staff aquí y un puesto en el staff de la liga en Grindin."
+    register:
+      done:
+        title: "Estás en %{league}"
+        text: "%{count} jugadores. Abre una mesa con /open o únete a una en este canal."
+      no_deck: "Tu decklist: ninguna aún, añádela con /deck."
+      deck_saved: "Tu decklist está guardada."
+      waitlisted:
+        title: "Estás en la lista de espera, puesto %{position}"
+        text: "Te avisaremos cuando se libere un puesto."
+      rules: "Al inscribirte aceptas las reglas de la liga: %{url}"
+    leave:
+      done: "Has salido de %{league}."
+    deck:
+      saved: "Tu decklist está guardada."
+    not_registered: "No estás inscrito en esta liga. Escribe /register para entrar."
   league_discord:
     title: "Discord"
     intro: "Añade el bot de Grindin Station a tu servidor. Los jugadores se inscriben, abren mesas, reciben el enlace de la partida y reportan resultados en el canal de la liga. Todo queda en Grindin."
