@@ -22,6 +22,11 @@
     <div class="hc-brand-in">
       <%= render "shared/logo", animated: true %>
       <p class="hc-tagline"><%= t("landing.tagline_html") %></p>
+      <% if Features.on?(:fairness) %>
+        <%= link_to fairness_path(locale: url_locale), class: "hc-brand-tests", data: { tests: true } do %>
+          <%= t("landing.why.tests") %> <span aria-hidden="true">&rarr;</span>
+        <% end %>
+      <% end %>
     </div>
   </section>
 
@@ -63,18 +68,30 @@
         <ol class="hc-rules">
           <% t("landing.why.steps").each_with_index do |step, index| %>
             <li data-rule="<%= index + 1 %>">
-              <span class="hc-rule-n"><%= index + 1 %></span>
-              <span><b><%= step[:title] %></b> <%= step[:text] %></span>
+              <span class="hc-rule-n"><%= format("%02d", index + 1) %></span>
+              <b><%= step[:title].delete_suffix(".") %></b>
+              <span><%= step[:text] %></span>
             </li>
           <% end %>
         </ol>
         <div class="hc-figs">
-          <div data-figure="fair"><b><%= @proof[:headline][:fair] %>%</b><span><%= t("landing.home.fig_fair", rounds: @proof[:headline][:rounds]) %></span></div>
-          <div data-figure="random"><b><%= @proof[:headline][:random] %>%</b><span><%= t("landing.home.fig_random", count: number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0")) %></span></div>
+          <div data-figure="fair">
+            <span class="hc-fig-l"><%= t("landing.home.fig_grindin") %></span>
+            <span class="hc-fig-bar"><i style="width: <%= @proof[:headline][:fair] %>%"></i></span>
+            <b><%= @proof[:headline][:fair] %>%</b>
+          </div>
+          <div data-figure="random">
+            <span class="hc-fig-l"><%= t("landing.home.fig_random_draw") %></span>
+            <span class="hc-fig-bar"><i style="width: <%= @proof[:headline][:random] %>%"></i></span>
+            <b><%= @proof[:headline][:random] %>%</b>
+          </div>
+          <p class="hc-figs-note">
+            <%= t("landing.home.figs_note", rounds: @proof[:headline][:rounds], count: number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0")) %>
+            <% if Features.on?(:fairness) %>
+              <%= link_to t("landing.why.tests"), fairness_path(locale: url_locale), class: "hc-tests", data: { tests: true } %>
+            <% end %>
+          </p>
         </div>
-        <% if Features.on?(:fairness) %>
-          <%= link_to t("landing.why.tests"), fairness_path(locale: url_locale), class: "hc-tests", data: { tests: true } %>
-        <% end %>
       </div>
     </div>
   </section>
@@ -94,22 +111,24 @@
     <p class="hc-eyebrow"><%= t("landing.home.tour_eyebrow") %></p>
     <h2><%= t("landing.home.tour_title") %></h2>
     <div class="hc-tour-box">
-      <ol class="hc-chapters">
-        <% [["players", 0], ["organizers", 16.9], ["judges", 27.9], ["results", 36.2]].each do |key, from| %>
-          <li data-chapter="<%= key %>" data-from="<%= from %>" data-home-chapters-target="chapter">
-            <button type="button" data-action="home-chapters#jump">
-              <b><%= t("landing.home.chapters.#{key}.title") %></b>
-              <span><%= t("landing.home.chapters.#{key}.text") %></span>
-            </button>
-          </li>
-        <% end %>
-      </ol>
       <figure class="hc-film hc-film-tour">
-        <video data-controller="home-film" data-home-film="tour" data-home-chapters-target="video" data-action="timeupdate->home-chapters#follow"
+        <video data-controller="home-film" data-home-film="tour" data-home-chapters-target="video"
+               data-action="timeupdate->home-chapters#follow play->home-chapters#run pause->home-chapters#stop"
                muted playsinline loop preload="metadata" poster="/videos/home-tour.jpg" aria-label="<%= t("landing.home.tour_label") %>" width="1280" height="720">
           <source src="/videos/home-tour.mp4" type="video/mp4">
         </video>
       </figure>
+      <ol class="hc-chapters">
+        <% [["players", 0, 16.9], ["organizers", 16.9, 27.9], ["judges", 27.9, 36.2], ["results", 36.2, 43]].each do |key, from, to| %>
+          <li data-chapter="<%= key %>" data-from="<%= from %>" data-to="<%= to %>" data-home-chapters-target="chapter">
+            <button type="button" data-action="home-chapters#jump">
+              <span class="hc-ch-track" aria-hidden="true"><i data-chapter-bar></i></span>
+              <b><%= t("landing.home.chapters.#{key}.title") %></b>
+              <span class="hc-ch-text"><%= t("landing.home.chapters.#{key}.text") %></span>
+            </button>
+          </li>
+        <% end %>
+      </ol>
     </div>
   </section>
 </div>

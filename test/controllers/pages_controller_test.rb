@@ -63,7 +63,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
 
     assert_select "[data-figure=fair] b", text: "#{six['fair']['fair_rate']}%"
     assert_select "[data-figure=random] b", text: "#{six['random']['fair_rate']}%"
-    assert_select "[data-figure=fair]", text: /6 rounds/
+    assert_select ".hc-figs-note", text: /6 rounds/
   end
 
   test "the landing shows the next tournaments open for registration as tickets, featured first" do
@@ -91,10 +91,33 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-section=events] h2", text: "Encontra o teu próximo torneio"
   end
 
-  test "the landing links to the seat tests" do
+  # Owner, 2026-12-14: See our tests belongs in the top band, under the logo, as well as beside the figures.
+  test "the landing links to the seat tests from the top band and from the figures" do
     get root_path
 
+    assert_select "[data-home-brand] a[data-tests][href=?]", fairness_path, text: /See our tests/
     assert_select "[data-home-section=pairings] a[data-tests][href=?]", fairness_path, text: "See our tests"
+  end
+
+  # Owner, 2026-12-14 (second look): the rules as four cards, then the two figures as bars.
+  test "the pairings show the four rules as cards and the two figures as bars sized by the report" do
+    six = JSON.parse(Rails.root.join("config/seat_fairness.json").read).dig("rounds", "6")
+
+    get root_path
+
+    assert_select "[data-home-section=pairings] .hc-rules [data-rule]", 4
+    assert_select "[data-figure=fair] i[style=?]", "width: #{six['fair']['fair_rate']}%"
+    assert_select "[data-figure=random] i[style=?]", "width: #{six['random']['fair_rate']}%"
+  end
+
+  # Owner, 2026-12-14 (second look): the tour film across, its chapters under it, each bar filling as it plays.
+  test "every tour chapter has a progress bar and its end" do
+    get root_path
+
+    assert_select "[data-home-section=tour] [data-chapter]" do |chapters|
+      assert_equal %w[16.9 27.9 36.2 43], chapters.pluck("data-to")
+    end
+    assert_select "[data-home-section=tour] [data-chapter] [data-chapter-bar]", 4
   end
 
   test "the seat tests page renders config/seat_fairness.json: four round counts, both seatings, translated" do
