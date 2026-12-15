@@ -55,6 +55,18 @@ class ViewerMenuGlassTest < ApplicationSystemTestCase
     assert_equal "rgba(255, 255, 255, 0.08)", line.evaluate_script("getComputedStyle(this).backgroundColor")
   end
 
+  test "on a computer a click outside closes it and the mouse over the picture opens it again" do
+    sign_in_as(users(:organizer_user))
+    visit events_path
+    trigger = find("[data-user-menu] .topbar-me-trigger")
+    trigger.hover
+    assert_selector "[data-user-menu-panel]", visible: :visible
+    find("h1, h2", match: :first).click
+    assert_no_selector "[data-user-menu-panel]", visible: :visible
+    trigger.hover
+    assert_selector "[data-user-menu-panel]", visible: :visible
+  end
+
   test "a player without Organizer mode or Admin has one card, and the phone menu stays on the screen" do
     sign_in_as(users(:player_one))
     use_phone_viewport(width: 375, height: 812)
