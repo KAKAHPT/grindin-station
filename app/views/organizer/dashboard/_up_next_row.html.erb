@@ -1,0 +1,25 @@
+<%# One Up next line (owner's option A, 2026-12-15): the day, the name, the state's dot, the kind and the players, the
+    next step in gold; no picture. The List's line carries data-event; the Calendar's and Week's copies carry
+    data-upn-copy instead, so each event is marked once. Locals: event, enrolled, copy, weekday (the day's name under
+    its number instead of the month). %>
+<% league = event.is_a?(League) %>
+<% live = OrganizerDashboardHelper::LIVE_STATES.include?(event.state) %>
+<%= link_to (league ? organizer_league_path(event) : organizer_tournament_path(event)), class: "upn-row",
+            data: (copy ? { upn_copy: true } : { event: event.id }) do %>
+  <span class="upn-day">
+    <% if event.start_time %>
+      <b><%= l(event.start_time, format: "%d") %></b><span><%= l(event.start_time, format: weekday ? "%a" : "%b").delete(".").upcase %></span>
+    <% else %>
+      <b>–</b>
+    <% end %>
+  </span>
+  <span class="upn-text">
+    <span class="od-ev"><%= event.name %></span>
+    <span class="upn-meta">
+      <span class="od2-state" data-tone="<%= live ? "live" : event.state %>"><i aria-hidden="true"></i><%= dashboard_state_label(event) %></span>
+      <span>· <%= t("organizer.dashboard.kind_one.#{league ? 'league' : 'tournament'}") %></span>
+      <%= tag.span "· #{dashboard_players(enrolled, event.maximum_participants)}", data: { players: (true unless copy) } %>
+    </span>
+  </span>
+  <%= tag.span "#{dashboard_next_step(event)} ›", class: ["upn-next", ("upn-next-live" if live)], data: { next_step: (true unless copy) } %>
+<% end %>

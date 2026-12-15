@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module Organizer
-  # Organizer mode's entrance as a control panel (owner's option C, 2026-12-13): a slim bar, four counters, the
-  # activity (alerts that need the viewer, then what happened: OrganizerActivity), Up next and Create.
+  # Organizer mode's entrance as a control panel (owner's option A, 2026-12-15): a slim bar with Create, four figures,
+  # Up next (lines without pictures: List, Calendar, Week), then the activity (alerts that need the viewer, then what
+  # happened: OrganizerActivity).
   class DashboardController < OrganizerController
     public_actions :show
 
@@ -25,7 +26,7 @@ module Organizer
       kinds = ["Tournament"]
       kinds << "League" if Features.on?(:leagues)
       Event.where(type: kinds).staffed_by(current_user).where.not(state: DONE_STATES)
-        .with_attached_cover.order(:start_time).limit(UP_NEXT).to_a
+        .order(:start_time).limit(UP_NEXT).to_a
     end
   end
 end

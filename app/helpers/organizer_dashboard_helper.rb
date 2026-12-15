@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-# Organizer mode's dashboard (option C2): the short state on each Up next card and the step that comes next.
+# Organizer mode's dashboard (option C2): the short state on each Up next card and the step that comes next; Up next's
+# Calendar and Week views (option A, 2026-12-15).
 module OrganizerDashboardHelper
   # States in which the event is being played: the card shows "In play" with a dot and the clock.
   LIVE_STATES = %w[swiss single_elimination play closing finals].freeze
@@ -26,6 +27,51 @@ module OrganizerDashboardHelper
       t("organizer.dashboard.players", count: enrolled)
     end
   end
+
+  # Up next's views (owner's option A, 2026-12-15): List · Calendar · Week, each with its icon.
+  UP_NEXT_VIEWS = { "list" => "list", "calendar" => "calendar-blank", "week" => "calendar-dots" }.freeze
+  UP_NEXT_WEEKS = %i[earlier this_week next_week later no_date].freeze
+
+  # Week: the events under earlier (before this Monday, still not finished), this week, next week, later and no date,
+  # each group keeping the list's order. Weeks start on Monday.
+  def up_next_weeks(events, today = Time.zone.today)
+    monday = today.beginning_of_week(:monday)
+    groups = events.group_by { |event| up_next_week(event.start_time&.to_date, monday) }
+    UP_NEXT_WEEKS.filter_map { |week| [week, groups[week]] if groups[week] }
+  end
+
+  # The Week group of a date, given this week's Monday.
+  def up_next_week(date, monday)
+    return :no_date unless date
+    return :earlier if date < monday
+    return :this_week if date < monday + 7
+    return :next_week if date < monday + 14
+
+    :later
+  end
+
+  # Calendar: the first days of the months it can show, from this month or the first event's, whichever is earlier, to
+  # the last event's or this month.
+  def up_next_months(events, today = Time.zone.today)
+    dates = events.filter_map { |event| event.start_time&.to_date }
+    month = [today, *dates].min.beginning_of_month
+    last = [today, *dates].max.beginning_of_month
+    months = []
+    while month <= last
+      months << month
+      month = month.next_month
+    end
+    months
+  end
+
+  # A month as weeks of seven places from Monday: its dates, nil for the places before the 1st and after the last day.
+  def up_next_month_grid(month)
+    days = Array.new((month.wday + 6) % 7) + (month..month.end_of_month).to_a
+    days.each_slice(7).map { |week| week + Array.new(7 - week.size) }
+  end
+
+  # The weekday letters over the Calendar, Monday first ("MON", "SEG", "LUN").
+  def up_next_weekdays = t("date.abbr_day_names").rotate(1).map { |name| name.delete(".").first(3).upcase }
 
   # What happened (owner, 2026-12-13): the icon per kind and the line's words.
   ACTIVITY_ICONS = { registered: "user-plus", waitlisted: "user-list", dropped: "user-minus",
