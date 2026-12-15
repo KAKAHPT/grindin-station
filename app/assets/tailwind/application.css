@@ -5916,6 +5916,14 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
     left: 0;
     display: flex;
     width: max-content;
+    transition: opacity 0.35s ease;
+  }
+
+  /* Owner, 2026-12-15: on a refresh the boxes were drawn packed at the left until the script placed them, then jumped.
+     The row keeps its room but shows nothing until feat_row_controller has given it `.still` or `.run`. */
+  .feat-row:not(.still, .run) .feat-row-track {
+    visibility: hidden;
+    opacity: 0;
   }
 
   .feat-row.run .feat-row-track {
