@@ -1,9 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
 
 // The bell's pop-up: a tap on the bell opens or closes it instead of following the link to the notifications
-// page; a tap elsewhere, Escape and leaving the page close it. Its frame loads the first time it opens and reloads
-// on every later opening (also after Back, where the page comes from Turbo's cache), so it shows what came in
-// meanwhile. A live morph refresh of the page (round, pairings) keeps the pop-up open and its rows. It never shows
+// page; a tap elsewhere, Escape and leaving the page close it. Its rows come with the page (it opens whole at once),
+// the frame fetches fresh ones the first time it shows and reloads on every later opening (also after Back, where
+// the page comes from Turbo's cache), so it shows what came in meanwhile. A live morph refresh of the page (round, pairings) keeps the pop-up open and its rows. It never shows
 // together with the viewer's menu (which opens on hover or focus): opening it takes the focus off the picture, and the
 // menu opening (focus or pointer on the picture) closes it (owner, 2026-12-05).
 export default class extends Controller {

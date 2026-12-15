@@ -38,7 +38,7 @@ class EventMenuStickyTest < ApplicationSystemTestCase
 
     scroll_to_y(900)
     assert_selector "#{bar}[data-stuck]"
-    assert_in_delta TOPBAR + 8, bar_top("#{bar} .tabs-drawer-bar"), 1.5
+    assert_in_delta TOPBAR + 18, bar_top("#{bar} .tabs-drawer-bar"), 1.5
     # Its glass band covers the page passing under it, edge to edge, without a sideways scroll.
     band = -> { page.evaluate_script("getComputedStyle(document.querySelector('#{bar}'), '::before').opacity") }
     wait_until { band.call == "1" }
@@ -64,7 +64,7 @@ class EventMenuStickyTest < ApplicationSystemTestCase
                return { top: r.top, bottom: r.bottom,
                         seen: !!document.elementFromPoint(r.left + 40, r.top + 20)?.closest('.tabs-drawer') }; })()
     JS
-    assert_operator menu["top"], :>, TOPBAR + 8, "the menu hangs under the held bar"
+    assert_operator menu["top"], :>, TOPBAR + 18, "the menu hangs under the held bar"
     assert_operator menu["bottom"], :<=, page.evaluate_script("window.innerHeight"), "and fits on the screen"
     assert menu["seen"], "nothing is painted over the menu"
     within(".tabs-drawer") { click_link I18n.t("play.nav.pairings") }
@@ -79,7 +79,7 @@ class EventMenuStickyTest < ApplicationSystemTestCase
     assert_no_selector "#{bar}[data-stuck]"
     scroll_past(bar)
     assert_selector "#{bar}[data-stuck]"
-    assert_in_delta TOPBAR + 8, bar_top("#{bar} .tabs-drawer-bar"), 1.5
+    assert_in_delta TOPBAR + 18, bar_top("#{bar} .tabs-drawer-bar"), 1.5
     assert_no_sideways_scroll
 
     find("#{bar} [data-tabs-drawer-open]").click

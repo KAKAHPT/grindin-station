@@ -42,18 +42,26 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "[data-my-rows=past]"
   end
 
-  # Owner's option A (2026-12-11), brought to the C1 ticket on 2026-12-14 (owner: the running cards still had the old
-  # look): in the Grid a running event's card is a ticket: the 200 px cover across the top with the name over its
-  # bottom, the state as a plain green word at its right (no dot), and the buttons in a clean foot under everything.
-  test "in the Grid a running event's card is a C1 ticket" do
+  # Owner's option A (2026-12-11), brought to the C1 ticket on 2026-12-14, then made the ticket itself on 2026-12-15
+  # (owner on a phone: the running card still had the old look beside the tickets): in the Grid a running event's
+  # card is the event ticket, the same cover, name and share button, the same foot (organizer, city, date, players,
+  # save), the table line under the name, the state a green word at the organizer's right, and its buttons in one
+  # row under the foot.
+  test "in the Grid a running event's card is the event ticket" do
     [false, true].each do |phone|
       phone ? use_phone_viewport : page.driver.browser.manage.window.resize_to(1440, 900)
       sign_in_as(@user) unless phone
       visit my_events_path(view: "grid")
       live = "[data-my-live='#{@running.slug}']"
-      assert_selector live
-
-      assert_live_card_is_a_ticket(live_card_look(live))
+      assert_selector "#{live}.lp-evr.lp-evr-c"
+      within(live) do
+        assert_selector ".lp-evr-cov .share-btn"
+        assert_selector ".lp-evr-ovl .lp-evr-m", text: /Table \d/
+        assert_selector "[data-ticket-foot] [data-ticket-city]", text: "Lisboa"
+        assert_selector "[data-ticket-foot] [data-ticket-count]", text: "8/32"
+        assert_selector "[data-ticket-foot] [data-my-live-state]", text: I18n.t("my_events.playing_now")
+      end
+      assert_live_card_is_a_ticket(live_card_look(live), phone)
     end
   end
 
@@ -198,17 +206,20 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     page.evaluate_script(<<~JS)
       (() => { const card = document.querySelector(#{live.to_json}), box = card.getBoundingClientRect();
                const at = (css) => card.querySelector(css).getBoundingClientRect();
-               const cover = at(".me-th"), state = at(".me-chip"), name = at("h3"), foot = at(".me-acts");
-               const chip = card.querySelector(".me-chip");
-               return { coverWide: Math.round(box.width - cover.width), coverTop: Math.round(cover.top - box.top),
-                        coverHigh: Math.round(cover.height),
-                        stateRight: box.right - state.right, stateLeft: state.left - box.left,
-                        stateOnCover: state.top >= cover.top && state.bottom <= cover.bottom,
-                        dot: getComputedStyle(chip, "::before").content,
-                        chipBack: getComputedStyle(chip).backgroundColor,
-                        nameOnCover: name.top > cover.top && name.bottom <= cover.bottom,
-                        footLast: Math.round(box.bottom - foot.bottom), footWide: Math.round(box.width - foot.width),
-                        footBack: getComputedStyle(card.querySelector(".me-acts")).backgroundColor }; })()
+               const ticketCover = document.querySelector("[data-ticket-grid] .lp-evr .lp-evr-cov");
+               const cover = at(".lp-evr-cov"), state = at("[data-my-live-state]"), org = at(".lp-evr-org");
+               const foot = at("[data-ticket-foot]"), acts = card.querySelector(".lp-evr-live-acts");
+               const buttons = [...acts.querySelectorAll("a, button")].map((b) => b.getBoundingClientRect());
+               const word = card.querySelector("[data-my-live-state]");
+               return { coverHigh: Math.round(cover.height),
+                        ticketCoverHigh: Math.round(ticketCover.getBoundingClientRect().height),
+                        stateBesideOrg: state.left >= org.right && Math.abs(state.top - org.top) < 12,
+                        stateColour: getComputedStyle(word).color, stateBack: getComputedStyle(word).backgroundColor,
+                        actsUnderFoot: acts.getBoundingClientRect().top >= foot.bottom - 1,
+                        actsLast: Math.round(box.bottom - acts.getBoundingClientRect().bottom) <= 16,
+                        oneRow: buttons.every((b) => Math.abs(b.top - buttons[0].top) < 2),
+                        inside: buttons.every((b) => b.left >= box.left && b.right <= box.right),
+                        widths: new Set(buttons.map((b) => Math.round(b.width))).size, count: buttons.length }; })()
     JS
   end
 
@@ -232,19 +243,17 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     JS
   end
 
-  def assert_live_card_is_a_ticket(look) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
-    assert_equal 0, look["coverWide"], "the cover runs across the card"
-    assert_equal 0, look["coverTop"]
-    assert_equal 200, look["coverHigh"], "the C1 ticket's 200 px cover"
-    assert look["stateOnCover"], "the state sits on the cover"
-    assert_operator look["stateRight"], :<=, 20, "the state is at the right"
-    assert_operator look["stateLeft"], :>, look["stateRight"] * 3
-    assert_equal "none", look["dot"], "no dot before the state"
-    assert_equal "rgba(0, 0, 0, 0)", look["chipBack"], "the state is a plain word, never a pill"
-    assert look["nameOnCover"], "the name sits over the cover's bottom"
-    assert_equal 0, look["footLast"], "the buttons are the card's foot"
-    assert_equal 0, look["footWide"]
-    assert_equal "rgba(0, 0, 0, 0)", look["footBack"], "a clean foot, as the C1 ticket's"
+  def assert_live_card_is_a_ticket(look, phone) # rubocop:disable Metrics/AbcSize
+    assert_equal look["ticketCoverHigh"], look["coverHigh"], "the tickets' cover"
+    assert look["stateBesideOrg"], "the state sits at the organizer's right"
+    assert_equal "rgb(74, 222, 128)", look["stateColour"], "the state is a green word"
+    assert_equal "rgba(0, 0, 0, 0)", look["stateBack"], "never a pill"
+    assert look["actsUnderFoot"], "the buttons come under the foot"
+    assert look["actsLast"], "the buttons are the card's last row"
+    assert_equal 3, look["count"], "My table, Pairings, Drop"
+    assert look["oneRow"], "the buttons in one row"
+    assert look["inside"], "every button inside the card"
+    assert_equal 1, look["widths"], "the buttons one width" if phone
   end
 
   def build_running

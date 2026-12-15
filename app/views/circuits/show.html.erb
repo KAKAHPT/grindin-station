@@ -270,7 +270,10 @@
 <% if events.any? %>
 <div class="col-span-full" data-circuit-all-events>
   <%= check_box_tag "circuit_all_events", "1", params[:filter].present? || params[:view].present?, class: "sr-only cx-all-check", data: { circuit_all_events_check: true } %>
-  <label for="circuit_all_events" class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer cx-all-btn" data-circuit-all-events-toggle><%= t("lists.circuits.see_all_events", count: events.size) %></label>
+  <%# With the Next events box, its foot opens the list; this button only when the box is not there (owner, 2026-12-15). %>
+  <% unless next_events.any? %>
+    <label for="circuit_all_events" class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer cx-all-btn" data-circuit-all-events-toggle><%= t("lists.circuits.see_all_events", count: events.size) %></label>
+  <% end %>
   <%= turbo_frame_tag "circuit_events", target: "_top", class: "cx-all-events grid gap-4" do %>
   <div class="flex flex-wrap items-center justify-between gap-3" data-circuit-events-switch>
     <span class="seg">

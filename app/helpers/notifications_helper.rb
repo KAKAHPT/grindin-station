@@ -6,6 +6,30 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
                        [/\Aeuro_(pool|share)_set\z/, :eurostaff_tickets_path],
                        [/\Aeuro_(ticket|change)_/, :eurostaff_qualified_path]].freeze
 
+  POPOVER_LIMIT = 8
+  WORD_ASSOCIATIONS = %i[user team pod circuit].freeze
+
+  # The bell pop-up's rows (notifications/_popover_body): the newest unread ones and how many more there are. Drawn
+  # with every page (notifications/_bell) and by NotificationsController. unread: the count when already known.
+  # Nothing unread costs no query; the rows' subjects come with what their lines name (notification_words), each kind
+  # of subject with the associations it has, so the rows never ask one by one.
+  def notifications_popover_locals(user, unread = nil)
+    scope = user.notifications.unread
+    unread ||= scope.count
+    return { notifications: [], more: 0 } if unread.zero?
+
+    rows = scope.preload(subject: :event).order(created_at: :desc).limit(POPOVER_LIMIT).to_a
+    preload_notification_words(rows.filter_map(&:subject))
+    { notifications: rows, more: [unread - POPOVER_LIMIT, 0].max }
+  end
+
+  def preload_notification_words(subjects)
+    subjects.group_by(&:class).each do |klass, list|
+      names = WORD_ASSOCIATIONS.select { |name| klass.reflect_on_association(name) }
+      ActiveRecord::Associations::Preloader.new(records: list, associations: names).call if names.any?
+    end
+  end
+
   STAFF_LEAGUE_KINDS = %w[league_cancel_requested league_table_stale league_correction_requested].freeze
   EVENT_PAGE_KINDS = %w[registered waitlisted waitlist_promoted waitlist_invited event_message
                         saved_few_seats saved_date_announced featured_approved featured_declined].freeze

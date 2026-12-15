@@ -4,7 +4,6 @@
 # filter=unread) and the bell's pop-up (the unread ones, each dismissable; dismissing marks a notice read, it stays on
 # the page).
 class NotificationsController < ApplicationController
-  POPOVER_LIMIT = 8
   PAGE_LIMIT = 100
 
   def index
@@ -88,11 +87,7 @@ class NotificationsController < ApplicationController
      turbo_stream.replace("notifications_unread_count", partial: "unread_count", locals: { unread: page[:unread] })]
   end
 
-  def popover_locals
-    unread = current_user.notifications.unread
-    { notifications: unread.preload(subject: :event).order(created_at: :desc).limit(POPOVER_LIMIT),
-      more: [unread.count - POPOVER_LIMIT, 0].max }
-  end
+  def popover_locals = helpers.notifications_popover_locals(current_user)
 
   # The pop-up's inside and the bell's count, both after the change.
   def popover_streams

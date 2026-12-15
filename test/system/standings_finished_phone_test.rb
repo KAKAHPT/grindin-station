@@ -85,4 +85,17 @@ class StandingsFinishedPhoneTest < ApplicationSystemTestCase
   private
 
   def visible_heads = page.evaluate_script(HEADS)
+
+  # Owner on a phone, 2026-12-15: with no round clock beside it (the tournament over), the search stopped short of the
+  # standings card's right edge; it takes the whole width.
+  test "finished: the search runs the whole width of the standings" do
+    @tournament.update!(state: :finished)
+    visit play_standings_path(@tournament.slug)
+
+    edges = page.evaluate_script(<<~JS)
+      [document.querySelector("[data-standings-search] label").getBoundingClientRect().right,
+       document.querySelector("[data-standings-card]").getBoundingClientRect().right]
+    JS
+    assert_in_delta edges.last, edges.first, 1.5, edges.inspect
+  end
 end

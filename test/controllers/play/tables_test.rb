@@ -195,7 +195,7 @@ module Play
 
       get play_event_path(@tournament.slug)
       assert_response :success
-      assert_select "a[href='#{play_me_path(@tournament.slug)}']", count: 0
+      assert_empty my_table_links_outside_the_bell
 
       get play_me_path(@tournament.slug)
       assert_redirected_to play_standings_path(@tournament.slug)
@@ -208,7 +208,7 @@ module Play
 
       get play_standings_path(@tournament.slug)
       assert_response :success
-      assert_select "a[href='#{play_me_path(@tournament.slug)}']", count: 0
+      assert_empty my_table_links_outside_the_bell
 
       get play_me_path(@tournament.slug)
       assert_redirected_to play_standings_path(@tournament.slug)
@@ -225,7 +225,7 @@ module Play
                               password: "password123")
       post session_path, params: { session: { email_address: outsider.email_address, password: "password123" } }
       get play_event_path(@tournament.slug)
-      assert_select "a[href='#{play_me_path(@tournament.slug)}']", count: 0
+      assert_empty my_table_links_outside_the_bell
     end
 
     test "logged out goes to the sign-in page" do
@@ -279,6 +279,13 @@ module Play
     end
 
     private
+
+    # The header and menu buttons; a notification in the bell's pop-up (drawn with the page since 2026-12-15) may
+    # still link to the table, and opening it sends a player who is out to the standings.
+    def my_table_links_outside_the_bell
+      css_select("a[href='#{play_me_path(@tournament.slug)}']")
+        .reject { |link| link.ancestors.any? { |node| node["id"] == "notifications-popover" } }
+    end
 
     def sign_in(participant)
       user = participant.player.user

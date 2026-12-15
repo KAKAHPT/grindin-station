@@ -1,5 +1,5 @@
-<%# The bell in the top bar. A tap opens the notification pop-up under it (notifications/_popover, loaded into its
-    frame the first time it opens and fresh on every later opening); without JavaScript the link opens the page. %>
+<%# The bell in the top bar. A tap opens the notification pop-up under it (notifications/_popover_body, drawn with
+    the page and fetched fresh when it opens); without JavaScript the link opens the page. %>
 <% unread = current_user.unread_notifications_count %>
 <%# New notices change the count below live, on every page (Notifications::BroadcastCountJob). %>
 <%= turbo_stream_from current_user, :notifications %>
@@ -24,8 +24,13 @@
       <span class="min-w-0 text-[13.5px] font-semibold"><%= bell_notice %></span>
     </div>
   <% end %>
+  <%# The rows come with the page, so the first tap opens the pop-up whole at once (owner on a phone, 2026-12-15: it
+      opened as an empty sliver until the server answered); the frame still asks for fresh rows when it first shows,
+      and on every later opening (notifications_controller). %>
   <div id="notifications-popover" class="notif-pop" data-notifications-target="panel" tabindex="-1" hidden>
     <%= turbo_frame_tag "notifications_popover", src: popover_notifications_path(locale: params[:locale]), loading: :lazy, target: "_top",
-                                                 data: { notifications_target: "frame" } %>
+                                                 data: { notifications_target: "frame" } do %>
+      <%= render "notifications/popover_body", **notifications_popover_locals(current_user, unread) %>
+    <% end %>
   </div>
 </div>

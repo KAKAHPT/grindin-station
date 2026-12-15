@@ -28,51 +28,73 @@
       <% @running.each do |event| %>
         <% participant = @participants[event.id] %>
         <% state = @tables[event.id] %>
-        <%= tag.article class: "me-live", data: { my_live: event.slug } do %>
-          <%= tag.span class: "me-th", style: my_cover_style(event, size: 800), "aria-hidden": true %>
-          <div class="me-live-tx">
-            <%# Past its end date but not started by the organizer yet: on top all the same (owner, 2026-12-10). %>
-            <% not_started = event.is_a?(League) ? !event.playing? : !event.ongoing? %>
-            <span class="me-chip me-chip-live"><%= t(not_started ? "my_events.ongoing" : "my_events.playing_now") %></span>
-            <h3><%= link_to event.name, ticket_href(event) %></h3>
-            <% if not_started %>
-              <p data-my-not-started><%= t("my_events.not_started") %></p>
-            <% else %>
-              <p><%= event.is_a?(Tournament) ? my_table_line(event, state) : t("my_events.league_in_play") %></p>
-            <% end %>
-          </div>
-          <div class="me-acts">
-            <% if event.is_a?(Tournament) && participant&.playing? && !@knocked_out.include?(participant.id) %>
-              <%= link_to t("play.nav.my_table"), play_me_path(event.slug, locale: params[:locale]), class: button_classes(:primary, size: :xs) %>
-              <%= link_to t("play.nav.pairings"), play_pairings_path(event.slug, locale: params[:locale]), class: button_classes(:secondary, size: :xs) %>
-            <% else %>
-              <%= link_to t("landing.upcoming.view"), ticket_href(event), class: button_classes(:primary, size: :xs) %>
-            <% end %>
-            <%# Drop (or Leave) while the event runs: the event page offers it only before the swiss. %>
-            <%= render "shared/event_ticket_mine", event: event, participant: participant if participant %>
-          </div>
-          <%# A league runs for weeks: its decklist stays open to change, folded in one line with a + (owner, 2026-12-09). %>
-          <% if event.is_a?(League) && participant&.playing? %>
-            <div class="me-live-deck"><%= render "shared/ticket_deck", event: event, participant: participant, always: true %></div>
+        <%# Past its end date but not started by the organizer yet: on top all the same (owner, 2026-12-10). %>
+        <% not_started = event.is_a?(League) ? !event.playing? : !event.ongoing? %>
+        <% chip = t(not_started ? "my_events.ongoing" : "my_events.playing_now") %>
+        <% line = if not_started
+                    tag.span(t("my_events.not_started"), data: { my_not_started: true })
+                  else
+                    event.is_a?(Tournament) ? my_table_line(event, state) : t("my_events.league_in_play")
+                  end %>
+        <% acts = capture do %>
+          <% if event.is_a?(Tournament) && participant&.playing? && !@knocked_out.include?(participant.id) %>
+            <%= link_to t("play.nav.my_table"), play_me_path(event.slug, locale: params[:locale]), class: button_classes(:primary, size: :xs) %>
+            <%= link_to t("play.nav.pairings"), play_pairings_path(event.slug, locale: params[:locale]), class: button_classes(:secondary, size: :xs) %>
+          <% else %>
+            <%= link_to t("landing.upcoming.view"), ticket_href(event), class: button_classes(:primary, size: :xs) %>
+          <% end %>
+          <%# Drop (or Leave) while the event runs: the event page offers it only before the swiss. %>
+          <%= render "shared/event_ticket_mine", event: event, participant: participant if participant %>
+        <% end %>
+        <%# A league runs for weeks: its decklist stays open to change, folded in one line with a + (owner, 2026-12-09). %>
+        <% deck = (render("shared/ticket_deck", event: event, participant: participant, always: true) if event.is_a?(League) && participant&.playing?) %>
+        <% if @view == "grid" %>
+          <%# The Grid: the event ticket itself (owner, 2026-12-15). %>
+          <%= render "shared/event_ticket", event: event, enrolled: @enrolled[event.id].to_i, still: true,
+                                            live: { state: chip, line: line, acts: acts, deck: deck, data: { my_live: event.slug } } %>
+        <% else %>
+          <%= tag.article class: "me-live", data: { my_live: event.slug } do %>
+            <%= tag.span class: "me-th", style: my_cover_style(event, size: 800), "aria-hidden": true %>
+            <div class="me-live-tx">
+              <span class="me-chip me-chip-live"><%= chip %></span>
+              <h3><%= link_to event.name, ticket_href(event) %></h3>
+              <p><%= line %></p>
+            </div>
+            <div class="me-acts"><%= acts %></div>
+            <% if deck %><div class="me-live-deck"><%= deck %></div><% end %>
           <% end %>
         <% end %>
       <% end %>
       <% Array(@league_tables).each do |table| %>
         <% open = league_path(table.league, tab: "mine", locale: params[:locale]) %>
-        <%= tag.article class: "me-live", data: { my_league_table: table.id } do %>
-          <%= tag.span class: "me-th", style: my_cover_style(table.league, size: 800), "aria-hidden": true %>
-          <div class="me-live-tx">
-            <span class="me-chip me-chip-live"><%= t("my_events.league_table_#{table.state}") %></span>
-            <h3><%= link_to table.league.name, open %></h3>
-            <p><%= table.participants.map(&:name).join(", ") %></p>
-          </div>
-          <div class="me-acts"><%= link_to t("my_events.league_table_open"), open, class: button_classes(:primary, size: :xs) %></div>
+        <% chip = t("my_events.league_table_#{table.state}") %>
+        <% names = table.participants.map(&:name).join(", ") %>
+        <% acts = link_to(t("my_events.league_table_open"), open, class: button_classes(:primary, size: :xs)) %>
+        <% if @view == "grid" %>
+          <%= render "shared/event_ticket", event: table.league, enrolled: @enrolled[table.league.id].to_i, still: true,
+                                            live: { state: chip, line: names, acts: acts, href: open, data: { my_league_table: table.id } } %>
+        <% else %>
+          <%= tag.article class: "me-live", data: { my_league_table: table.id } do %>
+            <%= tag.span class: "me-th", style: my_cover_style(table.league, size: 800), "aria-hidden": true %>
+            <div class="me-live-tx">
+              <span class="me-chip me-chip-live"><%= chip %></span>
+              <h3><%= link_to table.league.name, open %></h3>
+              <p><%= names %></p>
+            </div>
+            <div class="me-acts"><%= acts %></div>
+          <% end %>
         <% end %>
       <% end %>
     </div>
   <% end %>
 
-  <div class="me-bar-row">
+  <%# Phones (owner, 2026-12-15): the three lists are the pick list of the event pages (shared/_tabs_drawer, option E1);
+      computers keep the switch below. %>
+  <% lists = [{ label: t("my_events.tab_upcoming", count: @upcoming.size), path: here.(show: nil), active: shown.nil?, icon: "calendar-dots" },
+              { label: t("my_events.tab_past", count: @past.size), path: here.(show: "past"), active: @past_tab, icon: "calendar-check" },
+              { label: t("my_events.tab_saved", count: @saved.size), path: here.(show: "saved"), active: @saved_tab, icon: "bookmark" }] %>
+  <div class="me-lists-menu" data-my-tabs-menu><%= render "shared/tabs_drawer", tabs: lists, title: t("my_events.lists") %></div>
+  <div class="me-bar-row tabs-has-drawer">
     <span class="seg" data-view-switch data-my-tabs>
       <%= link_to t("my_events.tab_upcoming", count: @upcoming.size), here.(show: nil), class: ("seg-on" unless shown), "aria-current": shown.nil?.to_s %>
       <%= link_to t("my_events.tab_past", count: @past.size), here.(show: "past"), class: ("seg-on" if @past_tab), "aria-current": @past_tab.to_s %>
