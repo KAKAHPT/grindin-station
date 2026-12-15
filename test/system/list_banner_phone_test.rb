@@ -24,11 +24,15 @@ class ListBannerPhoneTest < ApplicationSystemTestCase
     assert_operator banner_height, :<=, 96
   end
 
-  # Owner, 2026-12-07: on a computer too the banner was still too tall; 176 px became 132.
-  test "on a computer the banner is 132 px tall" do
+  # Owner, 2026-12-07: on a computer too the banner was still too tall; 176 px became 132. Since 2026-12-15 a screen of
+  # 1280 px and up has no banner on /events (events_computer_rows_test), so the 132 px is a tablet's.
+  test "on a tablet the banner is 132 px tall" do
+    page.current_window.resize_to(1024, 900)
     visit events_path
     assert_selector "[data-list-filter]"
     assert_equal 132, banner_height
+  ensure
+    page.current_window.resize_to(1280, 960)
   end
 
   private

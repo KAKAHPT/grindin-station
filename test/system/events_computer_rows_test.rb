@@ -8,14 +8,19 @@ require "application_system_test_case"
 class EventsComputerRowsTest < ApplicationSystemTestCase
   setup do
     @organizer = event_organizers(:standard_organizer)
-    @upcoming = Array.new(14) do |i|
-      Tournament.create!(name: "Row event #{format("%02d", i + 1)}", event_organizer: @organizer, state: :registration_open,
-                         start_time: (i + 2).days.from_now, end_time: (i + 2).days.from_now + 6.hours)
-    end
+    @upcoming = Array.new(14) { |i| upcoming_event(i) }
   end
 
   SHOWN = "(function (s) { return Array.prototype.filter.call(document.querySelectorAll(s), function (e) { " \
           "return e.getClientRects().length > 0; }).length; })(arguments[0])"
+
+  def upcoming_event(index)
+    Tournament.create!(name: "Row event #{format('%02d', index + 1)}", event_organizer: @organizer,
+                       state: :registration_open, start_time: (index + 2).days.from_now,
+                       end_time: (index + 2).days.from_now + 6.hours)
+  end
+
+  DESK_PIECES = %w[[data-organizer-invite] .desk-uppast .desk-arrow .desk-all .desk-extra].freeze
 
   def shown(selector) = page.evaluate_script(SHOWN, selector)
 
@@ -33,7 +38,8 @@ class EventsComputerRowsTest < ApplicationSystemTestCase
     visit events_path
 
     assert_selector "h1", text: "Events", visible: :all
-    assert_equal 0, find("[data-list-header]", visible: :all).evaluate_script("this.getBoundingClientRect().height > 1 ? 1 : 0")
+    header = find("[data-list-header]", visible: :all)
+    assert_equal 0, header.evaluate_script("this.getBoundingClientRect().height > 1 ? 1 : 0")
     assert_selector "[data-organizer-invite]", text: "Become an organizer"
     assert_selector "[data-desk-bar] .desk-uppast a", text: "Past"
     find("[data-desk-bar] .desk-uppast a", text: "Past").click
@@ -69,7 +75,7 @@ class EventsComputerRowsTest < ApplicationSystemTestCase
     tournaments = all("[data-ticket-grid]").find { |grid| grid.has_css?("a[data-row-all][href='#{tournaments_path}']") }
 
     assert tournaments
-    assert_no_selector "[data-ticket-grid] .desk-dup", visible: true
+    assert_no_selector "[data-ticket-grid] .desk-dup", visible: :visible
     assert_not_includes tournaments.all(".lp-evr h3").map(&:text), @upcoming[4].name
   end
 
@@ -84,7 +90,8 @@ class EventsComputerRowsTest < ApplicationSystemTestCase
     assert(wait_until { bar.evaluate_script("getComputedStyle(this, '::before').opacity") == "1" }, "the glass shows")
 
     find("[data-filter-fold-toggle]").click
-    assert_in_delta page.evaluate_script("window.innerHeight"), find(".filter-fold-panel").evaluate_script("this.getBoundingClientRect().height"), 2
+    panel_height = find(".filter-fold-panel").evaluate_script("this.getBoundingClientRect().height")
+    assert_in_delta page.evaluate_script("window.innerHeight"), panel_height, 2
   end
 
   test "phone: the page keeps its banner, four upcoming events and none of the computer's pieces" do
@@ -93,7 +100,7 @@ class EventsComputerRowsTest < ApplicationSystemTestCase
 
     assert_selector "[data-list-header] h1", text: "Events"
     assert_equal 4, find("[data-next-up] [data-ticket-grid]").all(".lp-evr").size
-    %w[[data-organizer-invite] .desk-uppast .desk-arrow .desk-all .desk-extra].each { |selector| assert_equal 0, shown(selector), selector }
+    DESK_PIECES.each { |selector| assert_equal 0, shown(selector), selector }
     assert_equal "static", find("[data-desk-bar]").evaluate_script("getComputedStyle(this).position")
     assert_selector "[data-slide-toggle]"
   end
@@ -103,7 +110,7 @@ class EventsComputerRowsTest < ApplicationSystemTestCase
     visit events_path
 
     assert_selector "[data-list-header] h1", text: "Events"
-    %w[[data-organizer-invite] .desk-uppast .desk-arrow .desk-all .desk-extra].each { |selector| assert_equal 0, shown(selector), selector }
+    DESK_PIECES.each { |selector| assert_equal 0, shown(selector), selector }
   ensure
     page.current_window.resize_to(1280, 960)
   end

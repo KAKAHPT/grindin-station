@@ -208,10 +208,12 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     get events_path
 
     assert_select "[data-next-up] h2", text: "Upcoming events"
-    assert_select "[data-next-up] [data-upcoming-event]", count: 4
+    # Four on phones and tablets; a computer's row adds the next ones as .desk-extra (hidden below 1280 px).
+    assert_select "[data-next-up] [data-upcoming-event]:not(.desk-extra)", count: 4
     assert_select "[data-next-up] h3", text: names.first
-    assert_select "[data-next-up] h3", text: names.last, count: 0
-    assert_select "[data-upcoming-event]", text: /#{names.last}/, count: 1
+    assert_select "[data-next-up] [data-upcoming-event]:not(.desk-extra) h3", text: names.last, count: 0
+    assert_select "[data-next-up] [data-upcoming-event].desk-extra h3", text: names.last
+    assert_select "[data-upcoming-event]:not(.desk-extra)", text: /#{names.last}/, count: 1
 
     get events_path(q: "Next")
 
@@ -410,8 +412,11 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
 
   def upcoming_name(name, index) = upcoming("Next #{name}", from_now: (index + 1).minutes).name
 
+  # A computer's extra Upcoming tickets (.desk-extra, hidden below 1280 px) repeat events listed further down.
   def assert_listed(*events)
-    events.each { |event| assert_select "[data-upcoming-event=?]", event.slug, { count: 1 }, event.name }
+    events.each do |event|
+      assert_select "[data-upcoming-event=?]:not(.desk-extra)", event.slug, { count: 1 }, event.name
+    end
   end
 
   # These events come in this order on the page (other listed events ignored).

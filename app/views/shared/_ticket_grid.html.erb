@@ -20,10 +20,13 @@
            <% if slide %>data-autoslide-auto-value="false"<% end %>>
     <% title = local_assigns[:heading] || row&.dig(:title) %>
     <% if title %>
-      <h2 class="<%= class_names("mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink", "desk-only" => !local_assigns[:heading]) %>">
-        <%= section_icon(icon) if local_assigns[:icon] %><%= title %>
+      <%# The heading and See all side by side on a computer; the wrapper is display: contents below 1280 px. %>
+      <div class="desk-head">
+        <h2 class="<%= class_names("mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink", "desk-only" => !local_assigns[:heading]) %>">
+          <%= section_icon(icon) if local_assigns[:icon] %><%= title %>
+        </h2>
         <% if row&.dig(:all) %><%= link_to t("lists.row.see_all"), row[:all], class: "desk-all", data: { row_all: true } %><% end %>
-      </h2>
+      </div>
     <% end %>
     <% if local_assigns[:list] %>
       <div class="card ev-list divide-y divide-line" data-event-list>

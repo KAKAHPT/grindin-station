@@ -44,7 +44,7 @@ class EventsCircuitsTest < ActionDispatch::IntegrationTest
     other.update_column(:state, Tournament.states[:registration_open]) # rubocop:disable Rails/SkipsModelValidations
 
     get events_path
-    assert_select "[data-events-circuits].ev-slide[data-controller=autoslide]" do
+    assert_select "[data-events-circuits].ev-slide[data-controller~=autoslide]" do
       assert_select "[data-autoslide-target=track] a.circuit-card", count: 2
       assert_select "[data-slide-dots] span", count: 2
     end

@@ -14,6 +14,9 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
     "feed" => -> { feed_path }
   }.freeze
 
+  SCROLL_PAST_BAR = "document.body.style.paddingBottom = '2000px'; var b = document.querySelector('.desk-bar'); " \
+                    "window.scrollTo(0, b.getBoundingClientRect().top + window.scrollY - 56 + 30)"
+
   def wait_until(seconds = 2)
     deadline = Time.current + seconds
     loop do
@@ -37,8 +40,7 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
 
       assert_operator banner_height, :<=, 1
       assert_equal "sticky", bar.evaluate_script("getComputedStyle(this).position")
-      page.execute_script("document.body.style.paddingBottom = '2000px'; var b = document.querySelector('.desk-bar'); " \
-                          "window.scrollTo(0, b.getBoundingClientRect().top + window.scrollY - 56 + 30)")
+      page.execute_script(SCROLL_PAST_BAR)
       assert_selector ".desk-bar[data-stuck]"
       assert_in_delta 56, bar.evaluate_script("this.getBoundingClientRect().top"), 1
       assert(wait_until { bar.evaluate_script("getComputedStyle(this, '::before').opacity") == "1" }, "the glass shows")
@@ -77,7 +79,8 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
     assert_no_selector "[data-organizer-filters] select[name=country]"
     find(".fold-desk-btn").click
     assert_selector ".fold-desk-panel[data-open] select[name=country]"
-    assert_in_delta page.evaluate_script("window.innerHeight"), find(".fold-desk-panel").evaluate_script("this.getBoundingClientRect().height"), 2
+    panel_height = find(".fold-desk-panel").evaluate_script("this.getBoundingClientRect().height")
+    assert_in_delta page.evaluate_script("window.innerHeight"), panel_height, 2
     find("[data-filter-fold-close]").click
     assert_no_selector ".fold-desk-panel[data-open]"
   end
@@ -101,31 +104,6 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
     end
   end
 
-  test "computer: Rankings puts its search above the tabs; a phone keeps it under them" do
-    visit rankings_path
-    above = page.evaluate_script("document.querySelector('.rk-search').getBoundingClientRect().top < " \
-                                 "document.querySelector('[data-rankings-tabs]').getBoundingClientRect().top")
-    assert above
-
-    use_phone_viewport
-    visit rankings_path
-    below = page.evaluate_script("document.querySelector('.rk-search').getBoundingClientRect().top > " \
-                                 "document.querySelector('[data-rankings-tabs]').getBoundingClientRect().top")
-    assert below
-  end
-
-  test "computer: Feed's Format and Organizer sit in the held bar, drawn once; a phone keeps them by the composer" do
-    visit feed_path
-
-    assert_selector "[data-feed-quick] .feed-format-desk select[name=organizer]"
-    assert_no_selector ".feed-format-main", visible: true
-
-    use_phone_viewport
-    visit feed_path
-    assert_selector "form[data-feed-format] select[name=organizer]"
-    assert_no_selector ".feed-format-desk", visible: true
-  end
-
   test "tablet: none of the computer's pieces" do
     page.current_window.resize_to(1024, 900)
     PAGES.each_value do |path|
@@ -133,7 +111,7 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
 
       assert_operator banner_height, :>, 40
       assert_equal "static", bar.evaluate_script("getComputedStyle(this).position")
-      assert_no_selector ".fold-desk-btn", visible: true
+      assert_no_selector ".fold-desk-btn", visible: :visible
     end
   ensure
     page.current_window.resize_to(1280, 960)

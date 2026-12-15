@@ -10,7 +10,7 @@ class TopbarGlassLangMenuTest < ApplicationSystemTestCase
     visit events_path
 
     assert_equal "0px", page.evaluate_script("getComputedStyle(document.querySelector('.topbar')).borderBottomWidth")
-    assert_no_selector "[data-lang-switch]", visible: true
+    assert_no_selector "[data-lang-switch]", visible: :visible
     menu = find("details[data-lang-menu]")
     menu.find("summary").click
     assert_selector "[data-lang-menu] button.on[data-locale=en]", text: "English"
@@ -36,7 +36,7 @@ class TopbarGlassLangMenuTest < ApplicationSystemTestCase
     use_phone_viewport
     visit events_path
 
-    assert_no_selector "details[data-lang-menu]", visible: true
+    assert_no_selector "details[data-lang-menu]", visible: :visible
     assert_equal "1px", page.evaluate_script("getComputedStyle(document.querySelector('.topbar')).borderBottomWidth")
     find(".topbar-burger").click
     assert_selector "[data-lang-switch] button[data-locale=pt]", text: "PT"

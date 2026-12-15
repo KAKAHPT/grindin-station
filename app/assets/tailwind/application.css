@@ -12407,7 +12407,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .desk-arrow,
   .desk-all,
   .ev-invite { display: none !important; }
-  .desk-edge { display: contents; }
+  .desk-edge,
+  .desk-head { display: contents; }
 }
 
 @media (width >= 80rem) {
@@ -12535,6 +12536,9 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .desk-arrow[disabled] { opacity: 0; pointer-events: none; }
   .desk-arrow-back { left: 14px; }
   .desk-arrow-more { right: 14px; }
+  .desk-head { display: contents; }
+  .desk-row > .desk-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .desk-row > .desk-head > h2 { margin-bottom: 0; }
   :is(.desk-all, [data-events-circuits] a[data-circuits-all]) {
     margin-left: auto; display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px;
     color: #fff; font: 600 13px var(--font-display); text-decoration: none;

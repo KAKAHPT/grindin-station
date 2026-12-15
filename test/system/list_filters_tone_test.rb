@@ -4,7 +4,8 @@ require "application_system_test_case"
 
 # The filters at the top of the lists and the circuit cards wear the event tickets' lighter greys (owner, 2026-12-05).
 # New look (owner, 2026-12-12): the search and the menus keep that grey, the year and Grid · List switches are glass
-# boxes like the lists.
+# boxes like the lists. Computers (1280 px and up, owner 2026-12-15): the search and the menus are glass too, so these
+# greys are checked on a tablet.
 class ListFiltersToneTest < ApplicationSystemTestCase
   TICKET = "rgb(63, 69, 77)"
   GLASS = "rgba(30, 34, 39, 0.82)"
@@ -25,6 +26,7 @@ class ListFiltersToneTest < ApplicationSystemTestCase
     event = Tournament.create!(name: "Star", event_organizer: event_organizers(:standard_organizer), state: :draft,
                                start_time: 1.day.from_now, end_time: 2.days.from_now)
     event.update_columns(state: Tournament.states[:registration_open], featured: true) # rubocop:disable Rails/SkipsModelValidations
+    page.current_window.resize_to(1024, 900)
     visit events_path
     assert_selector ".feat-card"
     assert_selector "[data-filter-bar]"
@@ -36,6 +38,16 @@ class ListFiltersToneTest < ApplicationSystemTestCase
     FLOATING.each do |part|
       assert_operator shadow_blur(part), :>=, 16, "#{part} does not float"
     end
+  ensure
+    page.current_window.resize_to(1280, 960)
+  end
+
+  test "on a computer the search and the menus are glass" do
+    visit circuits_path
+    assert_selector "[data-filter-bar]"
+
+    assert_equal GLASS, background("[data-filter-bar] label"), "search field"
+    assert_equal GLASS, background(".fold-desk-panel select, [data-filter-bar] select"), "menus"
   end
 
   test "a featured box shows its event's banner faintly behind it" do
@@ -59,11 +71,14 @@ class ListFiltersToneTest < ApplicationSystemTestCase
   end
 
   test "the circuits filters and cards are as light as the tickets" do
+    page.current_window.resize_to(1024, 900)
     visit circuits_path
     assert_selector ".circuit-card"
 
     assert_equal TICKET, background("[data-filter-bar] label"), "search field"
     assert_equal TICKET, background(".circuit-card"), "circuit card"
     assert_operator shadow_blur(".circuit-card"), :>=, 30, "the circuit card does not float"
+  ensure
+    page.current_window.resize_to(1280, 960)
   end
 end
