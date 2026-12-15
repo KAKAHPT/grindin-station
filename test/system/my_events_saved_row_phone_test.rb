@@ -23,7 +23,7 @@ class MyEventsSavedRowPhoneTest < ApplicationSystemTestCase
     boxes = page.evaluate_script(<<~JS, row)
       (function (row) {
         var box = function (el) { var r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
-        return { row: box(row), name: box(row.querySelector(".me-name")), save: box(row.querySelector(".save-btn")),
+        return { row: box(row), name: box(row.querySelector(".me-name")), save: box(row.querySelector(".me-acts .save-btn")),
                  view: box(row.querySelector(".me-acts a")) };
       })(arguments[0])
     JS

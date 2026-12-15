@@ -12,7 +12,8 @@
   <% end %>
   <div class="ev-row-main">
     <%= ticket_state_line(event, sold_out) %>
-    <h3><%= link_to event.name, href %></h3>
+    <%# Computers: the bookmark follows the name (owner, 2026-12-15); phones keep it among the buttons. %>
+    <h3><%= link_to event.name, href %><span class="save-at-name"><%= save_button(event) %></span></h3>
     <p class="ev-row-line"><%= ticket_line(event) %></p>
     <p class="ev-row-when" data-row-when><%= event_date(event, "%d %b %Y · %H:%M") %></p>
   </div>

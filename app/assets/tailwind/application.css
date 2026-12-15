@@ -12388,3 +12388,17 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     margin-right: 8px;
   }
 }
+
+/* Computers, 2026-12-15 (owner's mockups): every rule from here on is for 1280 px and up only (the width where the
+   top bar shows its links); phones and tablets keep their look exactly. */
+.save-at-name { display: none; }
+
+@media (width >= 80rem) {
+  /* List rows (Events and My events Saved): the bookmark follows the event's name instead of sitting over the
+     buttons. The row's own bookmark is still in the page for phones; here it is hidden. */
+  .save-at-name { display: inline-flex; flex: none; vertical-align: middle; margin-left: 6px; }
+  .save-at-name .save-btn { width: 28px; height: 28px; }
+  .ev-row-main h3:has(> .save-at-name) { display: flex; align-items: center; min-width: 0; }
+  .ev-row-main h3:has(> .save-at-name) > a { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  :is(.ev-row-act, .me-acts) > .save-at-row { display: none; }
+}
