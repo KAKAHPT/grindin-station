@@ -3421,6 +3421,8 @@ en:
       accept_terms: "Accept the event rules to register."
       registration_closed_here: "Registration for this league is on Discord: type /register in its channel."
       on_discord: "Registration for this league is on Discord: type /register in the league's channel."
+      on_discord_channel: "Registration for this league is on Discord: type /register in %{channel}."
+      join_server: "Join the server"
       discord_not_linked: "Your Discord is not linked yet. Link it once on your account."
       discord_account: "Go to my account"
       deck_title: "Your decklist"
@@ -3528,6 +3530,7 @@ en:
         title: "Table of %{name} · %{count}/%{size}"
         closes: "Closes %{time} if it does not fill."
       playing:
+        call: "your table is full: take your seats, the game is on."
         title: "Game %{game} · playing"
         cancel_pending: "A cancellation waits for the staff."
       finished:

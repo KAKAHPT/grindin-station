@@ -8,6 +8,7 @@ module Discord
     GONE = [10_003, 10_008].freeze # unknown channel, unknown message
 
     queue_as :default
+    self.enqueue_after_transaction_commit = true # a worker must see the change that asked for it
     limits_concurrency to: 1, key: ->(table_id) { "discord-table-#{table_id}" }, duration: 2.minutes
     retry_on Discord::RateLimited, Discord::Unavailable, attempts: 5, wait: :polynomially_longer
 
@@ -26,7 +27,9 @@ module Discord
       return unless link&.ready? && Features.on?(:discord) && Discord.configured?
 
       message = TableMessage.for(table, locale: link.language)
-      edit(table, message) || post(table, link, message)
+      edited = edit(table, message)
+      post(table, link, message) unless edited
+      call_players(table, link, message, edited)
     end
 
     private
@@ -43,6 +46,22 @@ module Discord
       raise unless e.status == 404 || GONE.include?(e.code)
 
       false
+    end
+
+    # A full table's four are called once. A message posted with their mentions already pinged them; mentions added
+    # to an existing message by an edit ping nobody, so then a short reply to the table's message calls them.
+    def call_players(table, link, message, edited)
+      users = message.dig(:allowed_mentions, :users)
+      return if table.discord_called_at || users.blank?
+
+      if edited
+        text = I18n.with_locale(link.language) { I18n.t("discord.table.playing.call") }
+        client.post_message(link.channel_id, { content: "#{message[:content]} #{text}",
+                                               allowed_mentions: { parse: [], users: users },
+                                               message_reference: { message_id: table.discord_message_id,
+                                                                    fail_if_not_exists: false } })
+      end
+      table.update_columns(discord_called_at: Time.current) # rubocop:disable Rails/SkipsModelValidations -- no new sync for its own bookkeeping
     end
 
     def post(table, link, message)

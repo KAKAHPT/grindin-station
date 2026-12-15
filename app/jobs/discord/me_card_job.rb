@@ -7,6 +7,8 @@ module Discord
     FILE = "me.png"
 
     queue_as :default
+    self.enqueue_after_transaction_commit = true
+    self.log_arguments = false # the arguments hold Discord's interaction token
     retry_on Discord::RateLimited, Discord::Unavailable, attempts: 3, wait: 2.seconds
 
     def perform(participant_id, token, locale)

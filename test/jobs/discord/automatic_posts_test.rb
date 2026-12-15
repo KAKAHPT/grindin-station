@@ -45,6 +45,19 @@ class DiscordAutomaticPostsTest < ActiveJob::TestCase
     assert_not_requested :post, "https://discord.com/api/v10/channels/702/messages"
   end
 
+  test "a league whose channel refuses the bot does not stop the daily post of the others" do
+    @league.discord_link.update!(standings_post: "daily")
+    other = LeagueBuilder.build(players: 2, organizer: event_organizers(:standard_organizer), state: :play)
+    LeagueDiscordLink.create!(league: other, guild_id: DiscordLeague::GUILD, channel_id: "702",
+                              player_role_ids: ["601"], connected_at: Time.current, standings_post: "daily")
+    stub_request(:post, "https://discord.com/api/v10/channels/702/messages")
+      .to_return(status: 403, body: { code: 50_001, message: "Missing Access" }.to_json)
+
+    with_discord { Discord::PostStandingsJob.perform_now }
+
+    assert_equal 1, posts_with("```ansi").size
+  end
+
   test "start, close and cut are posted once each, the cut with its tables" do
     @league.update_columns(state: League.states.fetch("registration_closed"), min_games_for_cut: 0, top_cut_size: 4) # rubocop:disable Rails/SkipsModelValidations
     organizer = users(:organizer_user)

@@ -7,6 +7,7 @@ module Discord
     KINDS = %w[standings started closed cut expiring stale].freeze
 
     queue_as :default
+    self.enqueue_after_transaction_commit = true # a worker must see the change that asked for it
     retry_on Discord::RateLimited, Discord::Unavailable, attempts: 5, wait: :polynomially_longer
 
     def self.later(league, kind, record_id = nil)

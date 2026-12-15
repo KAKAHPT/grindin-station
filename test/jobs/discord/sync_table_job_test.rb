@@ -31,6 +31,22 @@ class DiscordSyncTableJobTest < ActiveJob::TestCase
     assert_requested(:patch, MESSAGE) { |req| JSON.parse(req.body).dig("embeds", 0, "title").include?("2/4") }
   end
 
+  test "a waiting table that fills calls its four once, in a new message that pings them" do
+    table = run_jobs { Leagues::Tables::Open.call(league: @league, participant: @players[0]) }
+    run_jobs { @players[1..3].each { Leagues::Tables::Join.call(table: table.reload, participant: it) } }
+
+    calls = calls_for_the_four
+    assert_equal 1, calls.size, "one call for the four"
+    call = calls.sole
+    assert_equal "990000000000000001", call.dig("message_reference", "message_id")
+    assert_equal 4, call.dig("allowed_mentions", "users").size
+    assert_equal 4, call["content"].scan(/<@\d+>/).size
+    assert_not_nil table.reload.discord_called_at
+
+    run_jobs { Discord::SyncTableJob.perform_later(table.id) }
+    assert_equal 1, calls_for_the_four.size
+  end
+
   test "a table closed on the site edits its message too" do
     table = run_jobs { Leagues::Tables::Open.call(league: @league, participant: @players[0]) }
 
@@ -77,6 +93,13 @@ class DiscordSyncTableJobTest < ActiveJob::TestCase
   end
 
   private
+
+  # The bot's posts that reply to a table's message (the call of its four).
+  def calls_for_the_four
+    requests = WebMock::RequestRegistry.instance.requested_signatures.hash.keys
+    requests.select { it.method == :post && it.uri.path == URI(MESSAGES).path }
+      .map { discord_payload(it) }.select { it["message_reference"] }
+  end
 
   def run_jobs(&block) = with_discord { perform_enqueued_jobs(&block) }
 end

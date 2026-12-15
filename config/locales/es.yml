@@ -3421,6 +3421,8 @@ es:
       accept_terms: "Acepta las reglas del evento para inscribirte."
       registration_closed_here: "La inscripción en esta liga es en Discord: escribe /register en su canal."
       on_discord: "La inscripción en esta liga es en Discord: escribe /register en el canal de la liga."
+      on_discord_channel: "La inscripción en esta liga es en Discord: escribe /register en %{channel}."
+      join_server: "Unirse al servidor"
       discord_not_linked: "Tu Discord aún no está vinculado. Vincúlalo una vez en tu cuenta."
       discord_account: "Ir a mi cuenta"
       deck_title: "Tu decklist"
@@ -3528,6 +3530,7 @@ es:
         title: "Mesa de %{name} · %{count}/%{size}"
         closes: "Se cierra %{time} si no se llena."
       playing:
+        call: "vuestra mesa está completa: sentaos, la partida empieza."
         title: "Partida %{game} · en juego"
         cancel_pending: "Una cancelación espera al staff."
       finished:

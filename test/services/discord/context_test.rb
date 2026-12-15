@@ -15,18 +15,22 @@ class DiscordContextTest < ActiveSupport::TestCase
     @owner.identities.create!(provider: "discord", uid: "800000000000000001", name: "to")
   end
 
-  test "the league's owner with the staff role passes" do
-    assert_nil context(%w[603]).refusal(:staff)
+  test "the league's owner with the staff role passes for every staff command" do
+    %i[run roster score].each { assert_nil context(%w[603]).refusal(it) }
+  end
+
+  test "a kind the router does not know is an error, never a pass" do
+    assert_raises(ArgumentError) { context(%w[603]).refusal(:staff) }
   end
 
   test "the staff role alone, without a place on the league's staff, is refused" do
     users(:player_two).identities.create!(provider: "discord", uid: "800000000000000002", name: "p2")
 
-    assert_equal :not_staff, context(%w[603], uid: "800000000000000002").refusal(:staff)
+    assert_equal :not_staff, context(%w[603], uid: "800000000000000002").refusal(:score)
   end
 
   test "the league's owner without the staff role in Discord is refused" do
-    assert_equal :not_staff, context(%w[601]).refusal(:staff)
+    assert_equal :not_staff, context(%w[601]).refusal(:run)
   end
 
   test "a judge of the league with the staff role passes" do
@@ -34,13 +38,14 @@ class DiscordContextTest < ActiveSupport::TestCase
     @league.event_staff.create!(user: judge, role: "judge")
     judge.identities.create!(provider: "discord", uid: "800000000000000003", name: "j")
 
-    assert_nil context(%w[603], uid: "800000000000000003").refusal(:staff)
+    assert_nil context(%w[603], uid: "800000000000000003").refusal(:roster)
+    assert_equal :not_staff, context(%w[603], uid: "800000000000000003").refusal(:run)
   end
 
   test "a blocked account counts as not linked" do
     @owner.update_column(:blocked_at, Time.current) # rubocop:disable Rails/SkipsModelValidations
 
-    assert_equal :not_linked, context(%w[603]).refusal(:staff)
+    assert_equal :not_linked, context(%w[603]).refusal(:score)
   end
 
   private

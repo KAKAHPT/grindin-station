@@ -20,6 +20,25 @@ class DiscordRegistrationModeTest < ActionDispatch::IntegrationTest
     assert_select "[data-league-registration] form[data-registration=open]", count: 0
   end
 
+  test "a league registered on Discord gives its server's invite and names the channel" do
+    @league.update!(registration_mode: "discord")
+    LeagueDiscordLink.create!(league: @league, guild_id: "555000000000000001", channel_id: "701",
+                              channel_name: "liga-cedh", player_role_ids: ["601"], connected_at: Time.current,
+                              invite_url: "https://discord.gg/grindin")
+    get league_path(@league)
+
+    assert_select "[data-register-discord] a[data-discord-invite][href='https://discord.gg/grindin']",
+                  text: I18n.t("leagues.registration.join_server")
+    assert_select "[data-register-discord]", text: /#liga-cedh/
+  end
+
+  test "without an invite the Discord registration box has no Join the server" do
+    @league.update!(registration_mode: "discord")
+    get league_path(@league)
+
+    assert_select "[data-register-discord] a[data-discord-invite]", count: 0
+  end
+
   test "the site refuses a registration for a league registered on Discord" do
     @league.update!(registration_mode: "discord")
     sign_in

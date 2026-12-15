@@ -2,7 +2,8 @@
 
 module Discord
   # Turns a signed interaction into Discord's answer (a Hash rendered as JSON), in the person's Discord language.
-  # A command first passes Discord::Context's checks for its kind (player or staff), then runs.
+  # A command first passes Discord::Context's checks for its kind (player, or the desk action a staff command needs:
+  # :run, :roster, :score, as on the organizer's page), then runs.
   module Router
     COMMANDS = {
       "register" => [:player, Commands::Register],
@@ -18,14 +19,14 @@ module Discord
       "judge" => [:player, Commands::Judge],
       "me" => [:player, Commands::Me],
       "standings" => [:player, Commands::Standings],
-      "cancel" => [:staff, Commands::Staff::Cancel],
-      "fix" => [:staff, Commands::Staff::Fix],
-      "drop" => [:staff, Commands::Staff::Drop],
-      "add" => [:staff, Commands::Staff::Add],
-      "close" => [:staff, Commands::Staff::Close],
-      "cut" => [:staff, Commands::Staff::Cut]
+      "cancel" => [:score, Commands::Staff::Cancel],
+      "fix" => [:score, Commands::Staff::Fix],
+      "drop" => [:roster, Commands::Staff::Drop],
+      "add" => [:roster, Commands::Staff::Add],
+      "close" => [:run, Commands::Staff::Close],
+      "cut" => [:run, Commands::Staff::Cut]
     }.freeze
-    BUTTONS = [[:player, Commands::TableButton], [:player, Commands::Results], [:staff, Commands::Staff::Fix]].freeze
+    BUTTONS = [[:player, Commands::TableButton], [:player, Commands::Results], [:score, Commands::Staff::Fix]].freeze
 
     def self.call(payload, base_url:)
       interaction = Interaction.new(payload, base_url: base_url)

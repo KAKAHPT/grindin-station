@@ -6,6 +6,7 @@ module Convoke
   # times; after that the table is marked so its message says to paste a link with /link.
   class CreateGameJob < ApplicationJob
     queue_as :default
+    self.enqueue_after_transaction_commit = true # a worker must see the change that asked for it
     limits_concurrency to: 1, key: ->(table_id) { "convoke-table-#{table_id}" }, duration: 2.minutes
     retry_on Convoke::Unavailable, attempts: 3, wait: 5.seconds do |job, _error|
       LeagueTable.find_by(id: job.arguments.first)&.then { |table| job.give_up(table) }
