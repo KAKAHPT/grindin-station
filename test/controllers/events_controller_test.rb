@@ -229,9 +229,9 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "[data-next-up] [data-upcoming-event=?]", league.slug
     assert_select "section[data-ticket-grid]:has(h2:contains('Leagues')) [data-upcoming-event=?]", league.slug
     assert_select "[data-upcoming-event=?]", cup.slug, count: 1
-    shown = css_select("[data-upcoming-event]").map { it["data-upcoming-event"] }
+    shown = css_select("[data-upcoming-event]").pluck("data-upcoming-event")
     assert_operator shown.size, :>, shown.uniq.size, "the league is not shown twice"
-    assert_select "form[data-filter-bar]", text: /#{I18n.t("lists.events_count", count: shown.uniq.size)}/
+    assert_select "form[data-filter-bar]", text: /#{I18n.t('lists.events_count', count: shown.uniq.size)}/
   end
 
   test "kind narrows the page to tournaments or to leagues" do
