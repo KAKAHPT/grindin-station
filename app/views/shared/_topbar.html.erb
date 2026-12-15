@@ -60,8 +60,9 @@
       <%= render "shared/lang_menu" %>
       <% if authenticated? %>
         <%# The viewer: their picture alone (or initials), no name beside it; hovering or tapping it opens their
-            menu, each line with its icon: profile, events, account, then under a rule Organizer mode and Admin,
-            and Log out last under its own rule. %>
+            menu (owner's option C, 2026-12-15): two glass cards, their own pages (profile, events, decks, account),
+            then the work ones (Organizer mode, Admin, Eurostaff…), and Log out as a small button of its own under
+            them. Only the line under the mouse lights up. %>
         <% unsaved = current_user.handle_changed? %>
         <% profile = current_user.handle.present? && !unsaved && current_user.profile_visible_to?(nil) %>
         <div class="topbar-me" data-user-menu>
@@ -76,28 +77,32 @@
           </span>
           <div class="topbar-me-menu" data-user-menu-panel>
             <div class="topbar-me-card">
-              <% if profile %><%= link_to profile_path(current_user.handle, locale: params[:locale]) do %><%= icon("user-circle", class: "w-[18px] h-[18px]") %><%= t("topbar.my_profile") %><% end %><% end %>
-              <%= link_to my_events_path(locale: params[:locale]) do %><%= icon("calendar-check", class: "w-[18px] h-[18px]") %><%= t("topbar.my_events") %><% end %>
-              <%= link_to decks_path(locale: params[:locale]) do %><%= icon("cards", class: "w-[18px] h-[18px]") %><%= t("topbar.my_decks") %><% end %>
-              <%= link_to account_path(locale: params[:locale]) do %><%= icon("gear", class: "w-[18px] h-[18px]") %><%= t("accounts.nav") %><% end %>
+              <div class="topbar-me-group" data-me-group="me">
+                <% if profile %><%= link_to profile_path(current_user.handle, locale: params[:locale]) do %><%= icon("user-circle", class: "w-[18px] h-[18px]") %><%= t("topbar.my_profile") %><% end %><% end %>
+                <%= link_to my_events_path(locale: params[:locale]) do %><%= icon("calendar-check", class: "w-[18px] h-[18px]") %><%= t("topbar.my_events") %><% end %>
+                <%= link_to decks_path(locale: params[:locale]) do %><%= icon("cards", class: "w-[18px] h-[18px]") %><%= t("topbar.my_decks") %><% end %>
+                <%= link_to account_path(locale: params[:locale]) do %><%= icon("gear", class: "w-[18px] h-[18px]") %><%= t("accounts.nav") %><% end %>
+              </div>
               <% euro_entry = euro_staff_viewer? %>
               <% if current_user.staff? || current_user.admin? || euro_entry %>
-                <hr>
-                <% if current_user.staff? %>
-                  <%= link_to organizer_path_builder, class: ("on" if organizer_mode?), data: { organizer_mode: true } do %><%= icon("briefcase", class: "w-[18px] h-[18px]") %><%= t("topbar.organizer_mode") %><% end %>
-                <% end %>
-                <% if current_user.admin? %>
-                  <%= link_to admin_root_path, class: ("on" if admin_mode? && !admin_euro_mode?), data: { admin_mode: true } do %><%= icon("shield-check", class: "w-[18px] h-[18px]") %><%= t("topbar.admin") %><% end %>
-                <% end %>
-                <% if euro_entry %>
-                  <%= link_to eurostaff_root_path(locale: params[:locale]), class: ("on" if eurostaff_mode?), data: { eurostaff: true } do %><%= euro_menu_mark %><%= t("topbar.eurostaff") %><% end %>
-                  <% if current_user.admin? %>
-                    <%= link_to admin_euro_root_path(locale: params[:locale]), class: ("on" if admin_euro_mode?), data: { admin_euro: true } do %><%= euro_menu_mark %><%= t("topbar.admin_euro") %><% end %>
+                <div class="topbar-me-group" data-me-group="work">
+                  <% if current_user.staff? %>
+                    <%= link_to organizer_path_builder, class: ("on" if organizer_mode?), data: { organizer_mode: true } do %><%= icon("briefcase", class: "w-[18px] h-[18px]") %><%= t("topbar.organizer_mode") %><% end %>
                   <% end %>
-                <% end %>
+                  <% if current_user.admin? %>
+                    <%= link_to admin_root_path, class: ("on" if admin_mode? && !admin_euro_mode?), data: { admin_mode: true } do %><%= icon("shield-check", class: "w-[18px] h-[18px]") %><%= t("topbar.admin") %><% end %>
+                  <% end %>
+                  <% if euro_entry %>
+                    <%= link_to eurostaff_root_path(locale: params[:locale]), class: ("on" if eurostaff_mode?), data: { eurostaff: true } do %><%= euro_menu_mark %><%= t("topbar.eurostaff") %><% end %>
+                    <% if current_user.admin? %>
+                      <%= link_to admin_euro_root_path(locale: params[:locale]), class: ("on" if admin_euro_mode?), data: { admin_euro: true } do %><%= euro_menu_mark %><%= t("topbar.admin_euro") %><% end %>
+                    <% end %>
+                  <% end %>
+                </div>
               <% end %>
-              <hr>
-              <%= link_to session_path, class: "topbar-me-out", data: { turbo_method: :delete } do %><%= icon("sign-out", class: "w-[18px] h-[18px]") %><%= t("topbar.logout") %><% end %>
+              <div class="topbar-me-foot">
+                <%= link_to session_path, class: "topbar-me-out", data: { turbo_method: :delete } do %><%= icon("sign-out", class: "w-[16px] h-[16px]") %><%= t("topbar.logout") %><% end %>
+              </div>
             </div>
           </div>
         </div>

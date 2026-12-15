@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # Organizer mode on a phone (owner, 2026-12-05): an event's tabs fold into one button with the open tab's name that
-# opens them as a menu from the left, as on the public event pages and the leagues; wide screens keep the tabs.
+# opens them as a short menu under it, as on the public event pages and the leagues; wide screens keep the tabs.
 class OrganizerTabsDrawerTest < ApplicationSystemTestCase
   setup do
     @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
@@ -34,25 +34,29 @@ class OrganizerTabsDrawerTest < ApplicationSystemTestCase
   end
 
   # Owner, 2026-12-09 (staging, a league in Organizer mode): with the menu open and the page scrolled down to the
-  # footer, the menu was cut off half way: it must cover the screen from top to bottom wherever the page is.
-  test "on a phone the open menu covers the whole screen even at the bottom of the page" do
+  # footer, the menu was cut off half way. Since 2026-12-15 (option E1) the menu hangs from the held bar and the page
+  # behind it does not scroll while it is open, so it stays whole on the screen under the bar, unclipped.
+  test "on a phone the open menu stays whole under its bar and the page behind does not scroll" do
     league = LeagueBuilder.build(players: 5, organizer: users(:organizer_user).event_organizer)
     use_phone_viewport
     visit organizer_league_path(league)
     find("[data-tabs-drawer-open]").click
     assert_selector ".tabs-drawer[data-open=true]"
-    page.execute_script("window.scrollTo(0, document.documentElement.scrollHeight)")
+    before = evaluate_script("window.scrollY")
+    page.driver.browser.action.scroll_by(0, 3000).perform
     sleep 0.3
-    top, bottom = evaluate_script("(r => [Math.round(r.top), Math.round(r.bottom)])" \
-                                  "(document.querySelector('.tabs-drawer').getBoundingClientRect())")
-    assert_equal 0, top, "the menu starts at the top of the screen"
-    assert_operator bottom, :>=, page.evaluate_script("window.innerHeight") - 1, "the menu reaches the bottom"
-    assert evaluate_script("!!document.elementFromPoint(30, window.innerHeight - 30)?.closest('.tabs-drawer')"),
-           "nothing is painted over the menu's bottom"
-    # Safari on an iPhone cuts a fixed menu held in a sticky bar at the end of a clipping box (the page part above the
-    # footer); Chrome does not. While the menu is open neither may be around it.
-    assert_empty boxes_holding_drawer, "no sticky or clipping box around the open menu"
-    # Owner, 2026-12-12: the new look's dark glass (it was a lighter see-through grey).
+    assert_equal before, evaluate_script("window.scrollY"), "the page behind the open menu stays where it was"
+    box = evaluate_script(<<~JS)
+      (() => { const bar = document.querySelector("[data-tabs-drawer-open]").getBoundingClientRect();
+               const r = document.querySelector(".tabs-drawer").getBoundingClientRect();
+               return { gap: Math.round(r.top - bar.bottom), top: Math.round(r.top), bottom: Math.round(r.bottom),
+                        seen: !!document.elementFromPoint(r.left + 40, r.bottom - 20)?.closest(".tabs-drawer") }; })()
+    JS
+    assert_operator box["top"], :>=, 0, "the menu starts on the screen"
+    assert_operator box["bottom"], :<=, page.evaluate_script("window.innerHeight"), "and ends on it"
+    assert_operator box["gap"], :<=, 16, "right under its button"
+    assert box["seen"], "nothing is painted over the menu's bottom"
+    assert_empty boxes_clipping_drawer, "no clipping box around the open menu"
     assert_equal "rgba(24, 27, 31, 0.92)",
                  evaluate_script("getComputedStyle(document.querySelector('.tabs-drawer')).backgroundColor")
   end
@@ -65,13 +69,13 @@ class OrganizerTabsDrawerTest < ApplicationSystemTestCase
 
   private
 
-  def boxes_holding_drawer
+  def boxes_clipping_drawer
     evaluate_script(<<~JS)
       (() => {
         const out = [];
         for (let a = document.querySelector(".tabs-drawer").parentElement; a && a !== document.body; a = a.parentElement) {
           const s = getComputedStyle(a);
-          if (s.position === "sticky" || ["hidden", "clip"].includes(s.overflowY)) out.push(`${a.tagName}.${a.className}`);
+          if (["hidden", "clip"].includes(s.overflowY)) out.push(`${a.tagName}.${a.className}`);
         }
         return out;
       })()

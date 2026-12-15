@@ -465,12 +465,6 @@
     color: var(--color-accent);
   }
 
-  .topbar-me-card hr {
-    margin: 6px 0;
-    border: 0;
-    border-top: 1px solid rgb(255 255 255 / 0.08);
-  }
-
   /* Phones: the picture is not the last thing in the bar (the bell and the menu button follow it), so the menu
      hangs from the bar's right edge, not from the picture. */
   @media (max-width: 639.98px) {
@@ -4777,31 +4771,6 @@ input[type="search"]::-webkit-search-cancel-button:hover {
     transform: none;
     visibility: visible;
     transition: transform 0.22s ease;
-  }
-
-  .tabs-drawer-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 72px;
-    padding: 0 14px 0 20px;
-    border-bottom: 1px solid rgb(255 255 255 / 0.06);
-    font-family: var(--font-display);
-    font-size: 16px;
-    font-weight: 600;
-  }
-
-  .tabs-drawer-head .topbar-close {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 34px;
-    height: 34px;
-    margin-left: auto;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 9px;
-    background: rgb(255 255 255 / 0.03);
-    color: var(--color-muted);
   }
 
   .tabs-drawer-links {
@@ -12661,4 +12630,89 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   [data-site-metagame] .sm-fold > summary:hover { background: rgb(255 255 255 / 0.11) !important; }
   [data-site-metagame] .sm-sec-ic { width: auto; height: auto; background: none; border-radius: 0; }
   [data-site-metagame] .sm-sec-ic svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6)); }
+}
+
+/* The viewer's menu, owner's option C (2026-12-15): two glass cards, their own pages first, then the work ones
+   (Organizer mode, Admin, Eurostaff…), and Log out as a small glass button of its own under them, at their right.
+   Only the line under the mouse lights up: the open page is not marked. The card around them is only a column now. */
+.topbar-me-card {
+  gap: 8px; min-width: 15rem; padding: 0; border: 0; border-radius: 0; background: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+}
+.topbar-me-group {
+  display: flex; flex-direction: column; gap: 1px; padding: 6px;
+  border: 1px solid rgb(255 255 255 / 0.12); border-radius: 16px; background: rgb(28 31 35 / 0.86);
+  /* -webkit- first: in the other order the CSS build keeps only the prefixed one. */
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px -18px #000;
+}
+.topbar-me-card .topbar-me-group a { margin: 0; padding: 9px 12px; border-radius: 10px; color: var(--color-ink); font-size: 14px; }
+.topbar-me-card .topbar-me-group a svg { color: #9aa2ab; transition: color 0.12s ease; }
+.topbar-me-card .topbar-me-group a.on { color: var(--color-ink); }
+.topbar-me-card .topbar-me-group a.on svg { color: #9aa2ab; }
+.topbar-me-card .topbar-me-group a:hover { background: rgb(255 255 255 / 0.08); }
+.topbar-me-card .topbar-me-group a:hover svg { color: var(--color-ink); }
+.topbar-me-foot { display: flex; justify-content: flex-end; }
+.topbar-me-card .topbar-me-foot a.topbar-me-out {
+  gap: 8px; margin: 0; padding: 7px 14px; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 9999px;
+  background: rgb(28 31 35 / 0.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 12px 28px -16px #000; color: #f3a0a0; font-size: 13px;
+}
+.topbar-me-card .topbar-me-foot a.topbar-me-out:hover { background: rgb(248 113 113 / 0.14); }
+
+/* An event's phone menu, owner's option E1 (2026-12-15). The button: four gold squares, the open page's name and a
+   caret, so it is never taken for the site menu's three lines in the top bar. The pages open as a short glass list
+   right under it (not a panel from the side); the open page in gold, only the line under the finger or mouse lit.
+   Every phone tabs menu (shared/_tabs_drawer) has this look: events, leagues, Organizer mode, admin, Euro. */
+@media (max-width: 639.98px) {
+  .tabs-drawer-bar { position: relative; }
+  .tabs-drawer-bar .tabs-drawer-btn {
+    flex: 0 1 auto; min-width: 0; gap: 10px; min-height: 40px !important; padding: 4px 12px 4px 5px !important;
+    border: 1px solid rgb(255 255 255 / 0.12) !important; border-radius: 12px !important;
+    background: rgb(255 255 255 / 0.07) !important;
+    /* Over the shade of the open menu: it stays bright, and a second tap on it closes the menu. */
+    position: relative; z-index: 61;
+  }
+  .tabs-drawer-bar .tabs-drawer-btn:hover,
+  .tabs-drawer-bar .tabs-drawer-btn[aria-expanded="true"] { background: rgb(255 255 255 / 0.11) !important; }
+  .tabs-drawer-bar .tabs-drawer-btn .tabs-drawer-tile {
+    display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 8px;
+    background: rgb(233 213 140 / 0.16); color: #e9d58c !important;
+  }
+  .tabs-drawer-bar .tabs-drawer-btn .tabs-drawer-tile * { color: #e9d58c !important; }
+  .tabs-drawer-bar .tabs-drawer-btn .tabs-drawer-here { margin: 0; padding: 0; font-size: 17px; }
+  .tabs-drawer-bar .tabs-drawer-btn .tabs-drawer-caret { flex: none; width: 14px; height: 14px; color: #a9b0b8 !important; transition: transform 0.16s ease; }
+  .tabs-drawer-bar .tabs-drawer-btn[aria-expanded="true"] .tabs-drawer-caret { transform: rotate(180deg); }
+
+  .tabs-drawer {
+    position: absolute; top: calc(100% + 8px); left: 0; z-index: 61;
+    width: min(17.5rem, calc(100vw - 32px)); height: auto; max-height: min(70dvh, 32rem); overflow-y: auto;
+    padding: 6px; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 16px;
+    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.7);
+    opacity: 0; transform: translateY(-6px); visibility: hidden;
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s linear 0.16s;
+  }
+  .tabs-drawer[data-open="true"] {
+    opacity: 1; transform: none; visibility: visible;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+  .tabs-drawer-links { gap: 2px; padding: 0; color: var(--color-ink); font-size: 14.5px; }
+  .tabs-drawer-links > a,
+  .tabs-drawer-links > span { min-height: 44px; padding: 0 12px; border-radius: 10px; }
+  .tabs-drawer-links > a:hover { background: rgb(255 255 255 / 0.08); }
+  .tabs-drawer-links > a.on { background: none; color: #e9d58c; font-weight: 600; }
+  .tabs-drawer-links > a.on .tab-icon { color: #e9d58c; }
+  .tabs-drawer-links > a.on::before { display: none; }
+  .tabs-drawer-shade { background: rgb(5 6 8 / 0.25); }
+  /* The side panel needed its bar unstuck while open (Safari cut a fixed panel held in a sticky bar); the short list
+     hangs from the bar, so the bar stays held under the top bar and the list with it. Boxes around still stop
+     clipping while it is open (the rule above). */
+  .lg-tabs:has(.tabs-drawer[data-open="true"]) { position: sticky; }
+  /* While the list is open the page behind it does not scroll (the bar, and the list with it, could leave the screen
+     at the page's end); a long list scrolls on its own. */
+  html:has(.tabs-drawer[data-open="true"]) { overflow: hidden; }
+  .tabs-drawer { overscroll-behavior: contain; }
+}
+@media (max-width: 639.98px) and (prefers-reduced-motion: reduce) {
+  .tabs-drawer, .tabs-drawer[data-open="true"], .tabs-drawer-caret { transition: none; }
 }

@@ -14,8 +14,10 @@ class LeagueTabsDrawerTest < ApplicationSystemTestCase
     visit league_path(@league, tab: "tables")
     assert_no_selector "nav.tabs a", text: I18n.t("leagues.tabs.standings")
     assert_selector "[data-tabs-drawer-here]", text: I18n.t("leagues.tabs.tables")
-    # Owner on staging, 2026-12-11: the button always reads Menu; the open tab's name stands beside it.
-    assert_selector "[data-tabs-drawer-open]", exact_text: I18n.t("topbar.tabs_menu")
+    # Owner, 2026-12-15 (option E1): the button carries the open tab's name, and Menu only for screen readers.
+    label = "#{I18n.t('topbar.tabs_menu')}: #{I18n.t('leagues.tabs.tables')}"
+    assert_selector "[data-tabs-drawer-open][aria-label='#{label}'] [data-tabs-drawer-here]",
+                    text: I18n.t("leagues.tabs.tables")
 
     find("[data-tabs-drawer-open]").click
     within(".tabs-drawer") do
