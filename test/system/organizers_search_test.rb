@@ -3,9 +3,11 @@
 require "application_system_test_case"
 
 # Owner, 2026-12-07: on a computer the search on /organizers filled the whole row. It is a short box on the left now,
-# with the country filter right beside it.
+# with the country filter right beside it. From 1280 px the country is in the Filters drawer (owner, 2026-12-15,
+# list_pages_computer_bar_test), so this is a tablet's row.
 class OrganizersSearchTest < ApplicationSystemTestCase
-  test "on a computer the organizers search is a short box with the country filter beside it" do
+  test "on a tablet the organizers search is a short box with the country filter beside it" do
+    page.current_window.resize_to(1024, 900)
     visit organizers_path
     assert_selector "[data-organizer-filters] select[name=country]"
     box = page.evaluate_script(<<~JS)
@@ -18,6 +20,8 @@ class OrganizersSearchTest < ApplicationSystemTestCase
     JS
     assert_operator box["width"], :<=, 360
     assert_operator box["gap"], :<=, 12
+  ensure
+    page.current_window.resize_to(1280, 960)
   end
 
   # Owner, 2026-12-07: on a phone the search and the country filter sat on two lines; they share one now.

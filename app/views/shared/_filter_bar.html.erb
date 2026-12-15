@@ -4,37 +4,42 @@
     [[label, value]], submits on change via submit-on-change). Locals:
     url:, fields:, count: (text on the right), hidden: {} (extra hidden fields, e.g. the tab), fold: true (the search,
     a Filters button and the page's Grid · List on one row; on phones the other fields open under the button, on wider
-    screens in a drawer from the right over a shade; filter_fold_controller.js; owner, 2026-12-05 and 2026-12-06). %>
+    screens in a drawer from the right over a shade; filter_fold_controller.js; owner, 2026-12-05 and 2026-12-06).
+    fold: :computers (Organizers, Metagame; owner, 2026-12-15): only from 1280 px the selects go into the Filters drawer,
+    the search, the segments and the count staying on the bar; below that the bar is drawn as without fold (its own
+    classes, .fold-desk-*: the panel is display: contents, the button, shade, title and ✕ hidden). %>
 <% hidden = local_assigns.fetch(:hidden, {}) %>
+<% desk_fold = local_assigns[:fold] == :computers %>
 <% fold = local_assigns[:fold] %>
 <%# Segment links keep only this bar's own params (its fields and hidden fields) and point at the current page. %>
 <% kept = params.permit(*fields.map { |field| field.first.to_s }).to_h.merge(hidden.stringify_keys).compact_blank %>
 <%= form_with url: url, method: :get, local: true,
-              data: { turbo_frame: "_top", filter_bar: true, controller: ("filter-fold" if fold), filter_fold: (true if fold),
+              data: { turbo_frame: "_top", filter_bar: true, controller: ("filter-fold" if fold), filter_fold: (true if fold && !desk_fold),
+                      filter_fold_desk: (true if desk_fold),
                       action: ("keydown.esc@window->filter-fold#close turbo:morph@document->filter-fold#restore turbo:before-morph-attribute->filter-fold#keep" if fold) },
               class: "flex flex-wrap items-center gap-2 my-3.5" do %>
   <% if fold %>
-    <% searches, others = fields.partition { |field| field[1] == :search } %>
+    <% searches, others = fields.partition { |field| field[1] == :search || (desk_fold && field[1] == :segment) } %>
     <% searches.each do |field| %><%= render "shared/filter_field", field:, kept: %><% end %>
-    <button type="button" class="<%= button_classes(:secondary, "filter-fold-btn", size: :sm) %>" aria-expanded="false"
+    <button type="button" class="<%= button_classes(:secondary, desk_fold ? "fold-desk-btn" : "filter-fold-btn", size: :sm) %>" aria-expanded="false"
             aria-controls="filter-fold-panel" data-filter-fold-toggle data-filter-fold-target="button"
             data-action="filter-fold#toggle">
       <svg aria-hidden="true" class="size-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
       <%= t("filters.toggle") %>
     </button>
-    <div class="filter-fold-shade" data-filter-fold-shade data-filter-fold-target="shade" data-action="click->filter-fold#close"></div>
-    <div id="filter-fold-panel" class="filter-fold-panel" data-filter-fold-target="panel">
-      <p class="filter-fold-title"><%= t("filters.toggle") %></p>
-      <button type="button" class="filter-fold-close" aria-label="<%= t("filters.close") %>" data-filter-fold-close
+    <div class="<%= desk_fold ? "fold-desk-shade" : "filter-fold-shade" %>" data-filter-fold-shade data-filter-fold-target="shade" data-action="click->filter-fold#close"></div>
+    <div id="filter-fold-panel" class="<%= desk_fold ? "fold-desk-panel" : "filter-fold-panel" %>" data-filter-fold-target="panel">
+      <p class="<%= desk_fold ? "fold-desk-title" : "filter-fold-title" %>"><%= t("filters.toggle") %></p>
+      <button type="button" class="<%= desk_fold ? "fold-desk-close" : "filter-fold-close" %>" aria-label="<%= t("filters.close") %>" data-filter-fold-close
               data-action="filter-fold#close">✕</button>
       <% others.each do |field| %><%= render "shared/filter_field", field:, kept: %><% end %>
-      <span class="ml-auto text-xs text-muted" data-filter-count><%= count %></span>
+      <% unless desk_fold %><span class="ml-auto text-xs text-muted" data-filter-count><%= count %></span><% end %>
     </div>
   <% else %>
     <% fields.each do |field| %><%= render "shared/filter_field", field:, kept: %><% end %>
   <% end %>
   <button type="submit" class="sr-only"><%= t("filters.apply") %></button>
-  <% unless fold %><span class="ml-auto text-xs text-muted" data-filter-count><%= count %></span><% end %>
+  <% if !fold || desk_fold %><span class="ml-auto text-xs text-muted" data-filter-count><%= count %></span><% end %>
   <%# Last in the form: a refresh in place (morph) that adds or drops one (Past adds "filter") leaves the fields
       before it alone. As the first children they shifted every sibling by one, and the morph rebuilt the Filters
       button out of the hidden submit button, which flashed light on a phone (owner, 2026-12-06). %>

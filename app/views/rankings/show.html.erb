@@ -4,8 +4,8 @@
 <% content_for :title, t("rankings.title") %>
 <% count = @tab == "teams" ? t("rankings.count_teams", count: @rows.size) : t("rankings.count_players", count: @rows.size) %>
 <% shown = @all || @tab == "teams" ? @rows : @rows.first(RankingsController::LIMIT) %>
-<div class="col-span-full w-full max-w-5xl mx-auto pt-2 pb-10" data-controller="dialog">
-  <%= render "shared/list_header", title: t("rankings.title"),
+<div class="col-span-full w-full max-w-5xl mx-auto pt-2 pb-10" data-controller="dialog" data-rankings-page>
+  <%= render "shared/list_header", title: t("rankings.title"), bare_on_computers: true,
                                    lead: t(Features.on?(:teams) ? "rankings.lead" : "rankings.lead_without_teams") %>
 
   <nav class="rk-tabs" data-rankings-tabs aria-label="<%= t("rankings.title") %>">
@@ -23,8 +23,9 @@
     <% end %>
   </nav>
 
-  <%# The signed-in player's own place sits at the right end of the filter row (owner, 2026-12-10). %>
-  <div class="rk-search" data-rankings-search>
+  <%# The signed-in player's own place sits at the right end of the filter row (owner, 2026-12-10). Computers: above the
+      tabs, held under the top bar while the page scrolls (owner, 2026-12-15). %>
+  <div class="rk-search desk-bar" data-controller="stuck" data-rankings-search>
     <%= render "shared/filter_bar", url: rankings_path, fields: rankings_filter_fields(@board, @tab), count: count,
                                     hidden: { tab: @tab }, fold: true %>
     <%= render "rankings/me", me: @me if @me %>

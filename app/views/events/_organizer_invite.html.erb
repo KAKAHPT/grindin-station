@@ -1,0 +1,9 @@
+<%# Computers only (owner, 2026-12-15): one quiet line above the filters asking people who do not organize yet to
+    become organizers, linking to the landing's request form. Never shown to a person with an organizer account. %>
+<% unless current_user&.event_organizer %>
+  <p class="col-span-full ev-invite" data-organizer-invite>
+    <span class="ev-invite-ic" aria-hidden="true"><%= icon("trophy", class: "w-4 h-4") %></span>
+    <%= t("lists.invite.question") %>
+    <%= link_to root_path(locale: params[:locale], anchor: "organizers") do %><%= t("lists.invite.link") %><%= icon("caret-right", class: "w-3.5 h-3.5") %><% end %>
+  </p>
+<% end %>

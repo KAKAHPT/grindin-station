@@ -135,6 +135,7 @@ Rails.application.routes.draw do
     end
   end
 
+  get "/events/upcoming", to: "events#upcoming", as: :upcoming_events
   resources :events, only: %i[index] do
     # Saved events (owner, 2026-12-09): POST saves, DELETE unsaves.
     resource :save, only: %i[create destroy], controller: "saved_events"

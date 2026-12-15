@@ -76,6 +76,21 @@ class LayoutTest < ActionDispatch::IntegrationTest
     assert_select "[data-lang-switch] form:has(button[data-locale=es]) input[name=locale][value=es]"
   end
 
+  # Owner, 2026-12-15: on a computer the languages are a menu beside the viewer's picture (or Sign in), in the site's
+  # glass menu look; the drawer's EN / PT / ES row stays for phones and tablets.
+  test "the language menu lists the three languages, each posting its locale, the current one ticked" do
+    get profile_path(users(:player_one).handle, locale: "pt")
+
+    assert_select "[data-topbar] .topbar-end details[data-lang-menu]", count: 1 do
+      assert_select "summary", text: /PT/
+      assert_select "form[action=?][method=post]", locale_path, count: 3
+      assert_select "button[data-locale=en]", text: /English/
+      assert_select "button[data-locale=pt][aria-pressed=true].on", text: /Português/
+      assert_select "button[data-locale=es][aria-pressed=false]", text: /Español/
+      assert_select "button.on", count: 1
+    end
+  end
+
   test "the layouts link the mark as the favicon" do
     get root_path
 

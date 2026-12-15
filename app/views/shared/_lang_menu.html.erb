@@ -1,0 +1,20 @@
+<%# Computers (1280 px and up; owner, 2026-12-15): the languages as a menu beside the viewer's picture, in the site's
+    glass menu look; below 1280 px it is hidden and the drawer keeps its EN / PT / ES row ([data-lang-switch]). Each
+    line posts to LocalesController#update, which stores the locale cookie and comes back to this page. %>
+<details class="topbar-langmenu seat-menu" data-lang-menu data-controller="seat-menu"
+         data-action="toggle->seat-menu#toggled">
+  <summary title="<%= t("topbar.language") %>" aria-label="<%= t("topbar.language") %>">
+    <span><%= I18n.locale.to_s.upcase %></span>
+    <svg class="topbar-langmenu-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </summary>
+  <div class="topbar-langmenu-list" data-action="click->seat-menu#picked">
+    <% I18n.available_locales.each do |code| %>
+      <% on = code == I18n.locale %>
+      <%= button_to locale_path, params: { locale: code }, form_class: "contents", class: ("on" if on), lang: code,
+                                 data: { locale: code }, "aria-pressed": on.to_s do %>
+        <b><%= code.to_s.upcase %></b><span><%= t("topbar.language_names.#{code}") %></span>
+        <% if on %><%= icon("check", class: "topbar-langmenu-tick w-4 h-4") %><% end %>
+      <% end %>
+    <% end %>
+  </div>
+</details>

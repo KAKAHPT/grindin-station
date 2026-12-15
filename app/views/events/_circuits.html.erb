@@ -3,17 +3,23 @@
     circuits, counts (EventTickets#circuit_card_counts). %>
 <% tournaments, leagues, figures = counts %>
 <% slide = circuits.size > 1 %>
-<section class="<%= class_names("col-span-full", "ev-slide" => slide) %>" data-events-circuits
-         <% if slide %>data-controller="autoslide" data-autoslide-auto-value="false"<% end %>>
+<%# Computers (1280 px and up): one sliding row with the round arrows, as the event groups (desk_row_controller). %>
+<section class="<%= class_names("col-span-full desk-row", "ev-slide" => slide) %>" data-events-circuits
+         data-controller="<%= [("autoslide" if slide), "desk-row"].compact.join(" ") %>"
+         <% if slide %>data-autoslide-auto-value="false"<% end %>>
   <h2 class="mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink">
     <%= section_icon(:circuits) %><%= t("lists.circuits.title") %>
     <%= link_to t("lists.circuits.all_link"), circuits_path(locale: params[:locale]), class: "ml-auto text-[13px] font-semibold text-white hover:underline", data: { circuits_all: true } %>
   </h2>
-  <div class="ev-circ-grid grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3"<% if slide %> data-autoslide-target="track"<% end %>>
-    <% circuits.each do |circuit| %>
-      <%= render "circuits/card", circuit: circuit, events_count: tournaments.fetch(circuit.id, 0) + leagues.fetch(circuit.id, 0),
-                                  players_count: figures[:players].fetch(circuit.id, 0), season: figures[:seasons][circuit.id] %>
-    <% end %>
+  <div class="desk-edge">
+    <div class="ev-circ-grid grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3"<% if slide %> data-autoslide-target="track"<% end %>
+         data-desk-row-target="track" data-action="scroll->desk-row#update">
+      <% circuits.each do |circuit| %>
+        <%= render "circuits/card", circuit: circuit, events_count: tournaments.fetch(circuit.id, 0) + leagues.fetch(circuit.id, 0),
+                                    players_count: figures[:players].fetch(circuit.id, 0), season: figures[:seasons][circuit.id] %>
+      <% end %>
+    </div>
+    <%= render "shared/row_arrows" %>
   </div>
   <% if slide %>
     <div class="ev-slide-dots" aria-hidden="true" data-slide-dots>

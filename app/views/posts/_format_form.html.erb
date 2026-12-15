@@ -1,0 +1,23 @@
+<%# Filters: posts about events of one play pool and/or one organizer (?event= still works from links). Drawn twice
+    (owner, 2026-12-15): beside the composers (desk: false, hidden from 1280 px) and in the quick bar on computers
+    (desk: true, hidden below 1280 px; no ids, so the two copies never share one). %>
+<% no_id = desk ? { id: nil } : {} %>
+<%= form_with url: feed_path, method: :get, local: true, class: (desk ? "feed-format-desk" : "shrink-0 sm:w-56 feed-format-main"),
+              data: { turbo_frame: "_top", feed_format: (true unless desk), feed_format_desk: (true if desk) } do %>
+  <%= hidden_field_tag :scope, @feed.scope, id: nil %>
+  <% if @feed.circuit %><%= hidden_field_tag :circuit, @feed.circuit.id, id: nil %><% end %>
+  <div class="flex h-full flex-col justify-between gap-2">
+    <%# The Format select only while 1v1 is on: with it paused every event is Commander / cEDH. %>
+    <% if Features.on?(:one_v_one) %>
+      <%= select_tag :play, options_for_select([[t("feed.all_formats"), ""]] + Event::PLAYS.map { |play| [play_label(play), play] }, @feed.play),
+                     "aria-label": t("feed.format"), class: "field-input h-10 text-[12.5px]", **no_id,
+                     data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
+    <% end %>
+    <%= select_tag :organizer, options_for_select([[t("feed.all_organizers"), ""]] + @feed.organizers.map { |organizer| [organizer.name, organizer.user.handle] }, @feed.organizer&.user&.handle),
+                   "aria-label": t("feed.organizer"), class: "field-input h-10 text-[12.5px]", **no_id,
+                   data: { controller: "submit-on-change", action: "change->submit-on-change#submit", feed_organizer: true } %>
+    <% if @feed.top? %><%= hidden_field_tag :sort, "top", id: nil %><% end %>
+    <% if @feed.mine? %><%= hidden_field_tag :mine, "1", id: nil %><% end %>
+    <% if @feed.mentions? %><%= hidden_field_tag :mentions, "1", id: nil %><% end %>
+  </div>
+<% end %>

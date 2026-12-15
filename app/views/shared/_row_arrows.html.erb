@@ -1,0 +1,6 @@
+<%# Computers (1280 px and up; owner's pick A, 2026-12-15): the round glass arrows floating over a row's first and
+    last tickets (desk_row_controller); hidden below 1280 px, where the row is the phone's slide or the grid. %>
+<button type="button" class="desk-arrow desk-arrow-back" disabled aria-label="<%= t("lists.row.back") %>"
+        data-desk-row-target="back" data-action="desk-row#back"><%= icon("caret-left", class: "w-5 h-5") %></button>
+<button type="button" class="desk-arrow desk-arrow-more" disabled aria-label="<%= t("lists.row.more") %>"
+        data-desk-row-target="more" data-action="desk-row#more"><%= icon("caret-right", class: "w-5 h-5") %></button>

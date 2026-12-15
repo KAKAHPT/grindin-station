@@ -14,6 +14,10 @@ es:
     circuits: "Circuitos"
     feed: "Feed social"
     language: "Idioma"
+    language_names:
+      en: "English"
+      pt: "Português"
+      es: "Español"
     sign_in: "Iniciar sesión"
     sign_up: "Crear cuenta"
     logout: "Cerrar sesión"
@@ -2816,6 +2820,16 @@ es:
       at_least: "%{count}+ jugadores"
       empty: "Ningún evento coincide con estos filtros."
   lists:
+    row:
+      see_all: "Ver todos"
+      back: "Eventos anteriores de esta fila"
+      more: "Más eventos de esta fila"
+    upcoming_page:
+      title: "Próximos eventos"
+      lead: "Todos los torneos y ligas que aún no han empezado, los más próximos primero."
+    invite:
+      question: "¿Organizas torneos?"
+      link: "Hazte organizador"
     slide:
       see_all: "Ver todos (%{count})"
       less: "Mostrar menos"

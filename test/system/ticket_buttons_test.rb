@@ -64,7 +64,9 @@ class TicketButtonsTest < ApplicationSystemTestCase
     [[390, 844], [1280, 900]].each do |width, height|
       page.driver.browser.manage.window.resize_to(width, height)
       visit events_path(view: "grid")
-      ticket = "[data-upcoming-event='#{event.slug}']"
+      # The copy that shows at this width: a computer's Upcoming row repeats it (.desk-extra) and hides the later one.
+      hidden_copy = width < 1280 ? ".desk-extra" : ".desk-dup"
+      ticket = "[data-upcoming-event='#{event.slug}']:not(#{hidden_copy})"
       assert_selector "#{ticket} [data-ticket-foot]"
       assert_equal [true, true, true, true], fit(ticket), "at #{width} px"
     end

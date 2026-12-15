@@ -20,9 +20,9 @@ class EventsPhoneSlideTest < ApplicationSystemTestCase
     use_phone_viewport(width: 375, height: 812)
     visit events_path
 
-    group = find("[data-ticket-grid][data-controller='autoslide']", match: :first)
+    group = find("[data-ticket-grid][data-controller~='autoslide']", match: :first)
     assert_equal "false", group["data-autoslide-auto-value"], "the row never moves by itself"
-    track = "[data-ticket-grid][data-controller='autoslide'] [data-autoslide-target='track']"
+    track = "[data-ticket-grid][data-controller~='autoslide'] [data-autoslide-target='track']"
     assert page.evaluate_script("(() => { const t = document.querySelector(\"#{track}\"); " \
                                 "return t.scrollWidth > t.clientWidth + 50 && " \
                                 "t.children[0].getBoundingClientRect().width >= t.clientWidth - 2; })()"),
@@ -30,7 +30,9 @@ class EventsPhoneSlideTest < ApplicationSystemTestCase
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
 
     # Dots under the ticket: one per event, the long one marks the event on screen.
-    tickets = page.evaluate_script("document.querySelector(\"#{track}\").children.length")
+    # The tickets shown: a computer's extra Upcoming tickets (.desk-extra) are in the row but hidden on a phone.
+    tickets = page.evaluate_script("Array.prototype.filter.call(document.querySelector(\"#{track}\").children, " \
+                                   "function (c) { return c.getClientRects().length > 0; }).length")
     assert_equal tickets, group.all("[data-autoslide-target='dot']").size
     group.assert_selector "[data-autoslide-target='dot'].on", count: 1
     page.execute_script("(() => { const t = document.querySelector(\"#{track}\"); " \
@@ -50,7 +52,7 @@ class EventsPhoneSlideTest < ApplicationSystemTestCase
   test "on a phone the row stops wherever it is let go, and stays there" do
     use_phone_viewport(width: 375, height: 812)
     visit events_path
-    track = "[data-ticket-grid][data-controller='autoslide'] [data-autoslide-target='track']"
+    track = "[data-ticket-grid][data-controller~='autoslide'] [data-autoslide-target='track']"
     assert_selector track
     assert_equal "none", page.evaluate_script("getComputedStyle(document.querySelector(\"#{track}\")).scrollSnapType")
     half = page.evaluate_script("(() => { const t = document.querySelector(\"#{track}\"); " \
@@ -66,7 +68,7 @@ class EventsPhoneSlideTest < ApplicationSystemTestCase
   test "on a phone nothing in a row blurs what is behind it, and the dots still follow the row" do
     use_phone_viewport(width: 375, height: 812)
     visit events_path
-    group = find("[data-ticket-grid][data-controller='autoslide']", match: :first)
+    group = find("[data-ticket-grid][data-controller~='autoslide']", match: :first)
     blurs = page.evaluate_script(<<~JS)
       [...document.querySelectorAll(".ev-slide [data-autoslide-target='track'] *")]
         .filter((el) => (getComputedStyle(el).backdropFilter || "none") !== "none").length
@@ -74,18 +76,22 @@ class EventsPhoneSlideTest < ApplicationSystemTestCase
     assert_equal 0, blurs
 
     page.execute_script(<<~JS)
-      const t = document.querySelector("[data-ticket-grid][data-controller='autoslide'] [data-autoslide-target='track']");
+      const t = document.querySelector("[data-ticket-grid][data-controller~='autoslide'] [data-autoslide-target='track']");
       t.scrollTo({ left: t.children[2].offsetLeft - t.children[0].offsetLeft });
     JS
     group.assert_selector "[data-autoslide-target='dot']:nth-child(3).on"
     group.assert_selector "[data-autoslide-target='dot'].on", count: 1
   end
 
-  test "on a computer the groups stay a grid, with no See all button" do
+  # Since 2026-12-15 a screen of 1280 px and up shows each group as one sliding row (events_computer_rows_test).
+  test "on a tablet the groups stay a grid, with no See all button" do
+    page.current_window.resize_to(1024, 900)
     visit events_path
 
     assert_no_selector "[data-slide-toggle]", visible: :visible
     assert page.evaluate_script("(() => { const t = document.querySelector(\"[data-autoslide-target='track']\"); " \
                                 "return t.scrollWidth <= t.clientWidth + 2; })()")
+  ensure
+    page.current_window.resize_to(1280, 960)
   end
 end

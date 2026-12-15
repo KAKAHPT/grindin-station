@@ -5,9 +5,13 @@ require "application_system_test_case"
 # The Upcoming · Past switch sits in the bottom-right corner of the list banner (Events, Tournaments, Leagues), on a
 # computer and on a phone, clear of the title and the lead (owner, 2026-12-06).
 class ListSwitchCornerTest < ApplicationSystemTestCase
-  test "on a computer the switch sits in the banner's bottom-right corner" do
+  # From 1280 px /events has no banner (owner, 2026-12-15; the switch is on the filter bar there), so a tablet.
+  test "on a tablet the switch sits in the banner's bottom-right corner" do
+    page.current_window.resize_to(1024, 900)
     visit events_path
     assert_in_corner
+  ensure
+    page.current_window.resize_to(1280, 960)
   end
 
   test "on a phone the switch sits in the banner's bottom-right corner, clear of the text" do

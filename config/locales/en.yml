@@ -14,6 +14,10 @@ en:
     circuits: "Circuits"
     feed: "Social feed"
     language: "Language"
+    language_names:
+      en: "English"
+      pt: "Português"
+      es: "Español"
     sign_in: "Sign in"
     sign_up: "Sign up"
     logout: "Logout"
@@ -2816,6 +2820,16 @@ en:
       at_least: "%{count}+ players"
       empty: "No events match these filters."
   lists:
+    row:
+      see_all: "See all"
+      back: "Earlier events in this row"
+      more: "More events in this row"
+    upcoming_page:
+      title: "Upcoming events"
+      lead: "Every tournament and league still to start, soonest first."
+    invite:
+      question: "Run tournaments?"
+      link: "Become an organizer"
     slide:
       see_all: "See all %{count}"
       less: "Show less"

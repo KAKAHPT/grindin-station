@@ -57,6 +57,7 @@
     <div class="topbar-shade" data-action="click->menu#close" aria-hidden="true"></div>
 
     <div class="topbar-end">
+      <%= render "shared/lang_menu" %>
       <% if authenticated? %>
         <%# The viewer: their picture alone (or initials), no name beside it; hovering or tapping it opens their
             menu, each line with its icon: profile, events, account, then under a rule Organizer mode and Admin,

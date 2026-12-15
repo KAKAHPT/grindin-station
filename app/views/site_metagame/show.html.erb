@@ -4,7 +4,7 @@
 <% content_for :title, t("site_metagame.title") %>
 <% content_for :description, t("site_metagame.description") %>
 <div class="col-span-full w-full max-w-6xl mx-auto pt-2 pb-10 sm" data-site-metagame>
-  <%= render "shared/list_header", title: t("site_metagame.title"), lead: t("site_metagame.lead") %>
+  <%= render "shared/list_header", title: t("site_metagame.title"), lead: t("site_metagame.lead"), bare_on_computers: true %>
 
   <%= render "site_metagame/body", url: metagame_path %>
 </div>

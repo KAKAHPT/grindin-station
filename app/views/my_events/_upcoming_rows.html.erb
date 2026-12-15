@@ -10,7 +10,8 @@
       <%= tag.span class: "me-th", style: my_cover_style(event, size: 480), "aria-hidden": true %>
       <div class="me-name">
         <%= my_row_states(event, participant) %>
-        <h3><%= link_to event.name, href %></h3>
+        <%# Computers: a Saved row's bookmark follows the name (owner, 2026-12-15); phones keep it by View event. %>
+        <h3><%= link_to event.name, href %><% if local_assigns[:rows] == "saved" %><span class="save-at-name"><%= save_button(event) %></span><% end %></h3>
         <small><%= [t("my_events.kind.#{event.is_a?(League) ? "league" : "tournament"}"), my_city(event)].compact.join(" · ") %></small>
       </div>
       <div class="me-mid">
