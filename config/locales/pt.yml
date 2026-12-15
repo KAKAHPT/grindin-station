@@ -2820,6 +2820,16 @@ pt:
       at_least: "%{count}+ jogadores"
       empty: "Nenhum evento corresponde a estes filtros."
   lists:
+    row:
+      see_all: "Ver todos"
+      back: "Eventos anteriores desta fila"
+      more: "Mais eventos desta fila"
+    upcoming_page:
+      title: "Próximos eventos"
+      lead: "Todos os torneios e ligas que ainda vão começar, os mais próximos primeiro."
+    invite:
+      question: "Organizas torneios?"
+      link: "Torna-te organizador"
     slide:
       see_all: "Ver todos (%{count})"
       less: "Mostrar menos"

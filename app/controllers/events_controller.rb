@@ -10,6 +10,9 @@ class EventsController < ApplicationController
 
   FEATURED_LIMIT = 10
   NEXT_UP = 4
+  # Computers show each group as one sliding row of up to 12 tickets (owner, 2026-12-15); Upcoming events then lists
+  # the next 12, the first four of them being NEXT_UP (phones show only those).
+  ROW = 12
   KINDS = %w[tournaments leagues].freeze
   CIRCUITS_LIMIT = 9
 
@@ -23,7 +26,9 @@ class EventsController < ApplicationController
     ongoing_tournaments = ongoing_tickets(Tournament)
     ongoing_leagues = Features.on?(:leagues) ? ongoing_tickets(League) : []
     @ongoing = ongoing_tournaments + ongoing_leagues
-    @next_up = next_up_tickets
+    upcoming = next_up_tickets
+    @next_up = upcoming.first(NEXT_UP)
+    @next_up_more = upcoming.drop(NEXT_UP)
     # A tournament shown under "running now" or "Upcoming events" is not listed again below it.
     shown = @ongoing + @next_up
     @tournaments = ticket_scope(Tournament, past: @past, except: shown.grep(Tournament), filters: @filters)
@@ -32,8 +37,17 @@ class EventsController < ApplicationController
     @leagues = @leagues.none unless Features.on?(:leagues) && @filters[:kind] != "tournaments"
     @tournaments = @tournaments.none if @filters[:kind] == "leagues"
     @events_count = @tournaments.total_count + @leagues.total_count + @next_up.grep(Tournament).size
-    @enrolled = enrolled_counts(@tournaments.to_a + @leagues.to_a + @ongoing + @featured + @next_up)
+    @enrolled = enrolled_counts(@tournaments.to_a + @leagues.to_a + @ongoing + @featured + upcoming)
     load_circuits
+  end
+
+  # GET /events/upcoming: every listed event still to start, tournaments and leagues together, soonest first (the
+  # Upcoming events row's See all on a computer; owner, 2026-12-15).
+  def upcoming
+    @view = events_view
+    @events = ticket_preload(not_finished.where(start_time: Time.current..).order(:start_time, :id))
+      .page(params[:page]).per(24)
+    @enrolled = enrolled_counts(@events.to_a)
   end
 
   private
@@ -61,7 +75,7 @@ class EventsController < ApplicationController
     return [] if @past || @filters.any? || ticket_sort != "date" || params[:page].to_i > 1
 
     ticket_preload(not_finished.where(start_time: Time.current..).where.not(id: @ongoing.map(&:id))
-                               .order(:start_time)).limit(NEXT_UP).to_a
+                               .order(:start_time)).limit(ROW).to_a
   end
 
   # Featured visible events running now or upcoming, soonest first.

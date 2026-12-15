@@ -6,13 +6,23 @@
 <%# slide (optional, /events grid view): on a phone one ticket at a time in a row that slides freely under the finger
     (never by itself since 2026-12-13: autoslide with auto off keeps the dots), with a See all button that opens the
     whole group below. %>
+<%# row (optional, /events grid view): on a computer (1280 px and up) the group is one sliding row of up to 12 tickets
+    with round arrows over its ends (desk_row_controller) and See all at the heading's right (owner's pick A,
+    2026-12-15); phones and tablets keep the slide or the grid. A hash: all (See all's address, optional), title (the
+    heading when the page shows none), more (events shown in the row on a computer only, after events), dup (ids
+    hidden from the row on a computer: they are in the Upcoming events row there). %>
 <% slide = local_assigns[:slide] && !local_assigns[:list] && events.size > 1 %>
+<% row = local_assigns[:row] unless local_assigns[:list] %>
+<% controllers = [("autoslide" if slide), ("desk-row" if row)].compact %>
 <% if events.any? %>
-  <section class="<%= class_names("col-span-full", "ev-slide" => slide) %>" data-ticket-grid
-           <% if slide %>data-controller="autoslide" data-autoslide-auto-value="false"<% end %>>
-    <% if local_assigns[:heading] %>
-      <h2 class="mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink">
-        <%= section_icon(icon) if local_assigns[:icon] %><%= heading %>
+  <section class="<%= class_names("col-span-full", "ev-slide" => slide, "desk-row" => row) %>" data-ticket-grid
+           <% if controllers.any? %>data-controller="<%= controllers.join(" ") %>"<% end %>
+           <% if slide %>data-autoslide-auto-value="false"<% end %>>
+    <% title = local_assigns[:heading] || row&.dig(:title) %>
+    <% if title %>
+      <h2 class="<%= class_names("mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink", "desk-only" => !local_assigns[:heading]) %>">
+        <%= section_icon(icon) if local_assigns[:icon] %><%= title %>
+        <% if row&.dig(:all) %><%= link_to t("lists.row.see_all"), row[:all], class: "desk-all", data: { row_all: true } %><% end %>
       </h2>
     <% end %>
     <% if local_assigns[:list] %>
@@ -37,11 +47,20 @@
           <% end %>
         </div>
       <% end %>
-      <div class="<%= class_names("lp-evl", "lp-evl-dense" => local_assigns[:dense], "org-ev-grid" => local_assigns[:phone_rows]) %>"<% if slide %> data-autoslide-target="track"<% end %><% if local_assigns[:still] %> data-controller="still-row"<% end %>>
-        <% events.each do |event| %>
-          <% count = enrolled.fetch(event.id, 0) %>
-          <%= render "shared/event_ticket", event: event, enrolled: count, sold_out: event.sold_out?(count), participant: local_assigns[:participants]&.[](event.id), tier: local_assigns[:tiers]&.[](event.id), still: local_assigns[:still] %>
-        <% end %>
+      <%# A wrapper always (only the row uses it: the arrows are placed over it), display: contents otherwise. %>
+      <div class="<%= row ? "desk-edge" : "contents" %>">
+        <div class="<%= class_names("lp-evl", "lp-evl-dense" => local_assigns[:dense], "org-ev-grid" => local_assigns[:phone_rows]) %>"<% if slide %> data-autoslide-target="track"<% end %><% if row %> data-desk-row-target="track" data-action="scroll->desk-row#update"<% end %><% if local_assigns[:still] %> data-controller="still-row"<% end %>>
+          <% events.each do |event| %>
+            <% count = enrolled.fetch(event.id, 0) %>
+            <%= render "shared/event_ticket", event: event, enrolled: count, sold_out: event.sold_out?(count), participant: local_assigns[:participants]&.[](event.id), tier: local_assigns[:tiers]&.[](event.id), still: local_assigns[:still],
+                                              desk_class: ("desk-dup" if row&.dig(:dup)&.include?(event.id)) %>
+          <% end %>
+          <% (row&.dig(:more) || []).each do |event| %>
+            <% count = enrolled.fetch(event.id, 0) %>
+            <%= render "shared/event_ticket", event: event, enrolled: count, sold_out: event.sold_out?(count), desk_class: "desk-extra" %>
+          <% end %>
+        </div>
+        <%= render "shared/row_arrows" if row %>
       </div>
     <% end %>
     <% if slide %>

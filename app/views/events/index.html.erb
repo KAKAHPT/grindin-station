@@ -3,17 +3,25 @@
 <% base = { filter: ("past" if @past), locale: params[:locale], view: (@view if EventsController::VIEWS.include?(params[:view])),
             sort: params[:sort].presence_in(EventTickets::SORTS) }.compact %>
 <% query = event_filter_query(@filters) %>
-<%= render "shared/list_header", title: t("lists.events.title"), lead: t("lists.events.lead"), past: @past,
+<%= render "shared/list_header", title: t("lists.events.title"), lead: t("lists.events.lead"), past: @past, bare_on_computers: true,
                                  path: ->(filter) { events_path(**base, filter: filter, **query) } %>
 
 <%= render "featured", events: @featured, enrolled: @enrolled %>
 
-<div class="col-span-full">
+<%# Computers (1280 px and up; owner's pick A, 2026-12-15): the banner gives way, a line invites people to organize,
+    then the filters as a bar held under the top bar (glass only while held), above the featured strip (CSS order). %>
+<%= render "organizer_invite" %>
+<div class="col-span-full desk-bar" data-controller="stuck" data-desk-bar>
   <%# From sm up the filters and the Grid · List switch share one row. On a phone (fold: true) the search, a Filters
       button and Grid · List share one row and the other filters open under the button (owner, 2026-12-05). %>
   <div class="flex flex-wrap items-center gap-x-3 [&>form]:min-w-0 [&>form]:grow [&>form]:basis-full sm:[&>form]:basis-0 max-sm:[&>form]:mb-1 max-sm:[&>[data-view-switch]]:mb-3">
     <%= render "shared/filter_bar", url: events_path, fields: event_filter_fields(@filters, @filter_options, kinds: true), hidden: base, fold: true,
                                     count: t("lists.events_count", count: @events_count) %>
+    <%# Computers: the banner's Upcoming · Past, beside Grid · List. %>
+    <span class="seg desk-uppast" data-list-filter>
+      <%= link_to t("lists.upcoming"), events_path(**base, filter: nil, **query), class: ("seg-on" unless @past), "aria-current": ("page" unless @past) %>
+      <%= link_to t("lists.past"), events_path(**base, filter: "past", **query), class: ("seg-on" if @past), "aria-current": ("page" if @past) %>
+    </span>
     <span class="seg ml-auto" role="group" aria-label="<%= t("events.view.label") %>" data-view-switch>
       <% EventsController::VIEWS.each do |view| %>
         <%= link_to t("events.view.#{view}"), events_path(**base, **query, page: params[:page].presence, view: view),
@@ -25,13 +33,19 @@
 </div>
 
 <% list = @view == "list" %>
-<%= render "shared/ticket_grid", events: @ongoing, enrolled: @enrolled, heading: t("lists.ongoing"), icon: :ongoing, dense: true, list: list, slide: true %>
-<%# The next four events to start, before the lists of the rest. %>
-<div class="contents" data-next-up><%= render "shared/ticket_grid", events: @next_up, enrolled: @enrolled, heading: t("lists.next_up"), icon: :next_up, dense: true, list: list, slide: true %></div>
+<% url_locale = params[:locale] %>
+<% shown_more = @next_up_more.map(&:id) %>
+<%= render "shared/ticket_grid", events: @ongoing, enrolled: @enrolled, heading: t("lists.ongoing"), icon: :ongoing, dense: true, list: list, slide: true,
+                                 row: {} %>
+<%# The next four events to start, before the lists of the rest (twelve on a computer, in one row). %>
+<div class="contents" data-next-up><%= render "shared/ticket_grid", events: @next_up, enrolled: @enrolled, heading: t("lists.next_up"), icon: :next_up, dense: true, list: list, slide: true,
+                                                                    row: { all: upcoming_events_path(locale: url_locale), more: @next_up_more } %></div>
 <%= render "shared/ticket_grid", events: @tournaments, enrolled: @enrolled, paginate: @tournaments, dense: true, list: list, slide: true,
-                                 heading: (t("lists.tournaments.title") if @leagues.any? || @next_up.any?), icon: :tournaments %>
+                                 heading: (t("lists.tournaments.title") if @leagues.any? || @next_up.any?), icon: :tournaments,
+                                 row: { all: tournaments_path(filter: ("past" if @past), locale: url_locale), title: t("lists.tournaments.title"), dup: shown_more } %>
 <%= render "shared/ticket_grid", events: @leagues, enrolled: @enrolled, paginate: @leagues, dense: true, list: list, slide: true,
-                                 heading: t("lists.leagues.title"), icon: :leagues %>
+                                 heading: t("lists.leagues.title"), icon: :leagues,
+                                 row: { all: (leagues_path(filter: ("past" if @past), locale: url_locale) if Features.on?(:leagues)) } %>
 
 <%= render "events/circuits", circuits: @circuits, counts: @circuit_counts if @circuits.any? %>
 
