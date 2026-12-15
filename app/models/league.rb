@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class League < Event
+class League < Event # rubocop:disable Metrics/ClassLength
   paginates_per 20
 
   # open_tables: the players open and fill their own tables (the default for a new league); pickup: the
@@ -16,6 +16,8 @@ class League < Event
   CONFIRMATIONS = %w[none one].freeze
   DRAW_RULES = %w[split lost].freeze
   CUT_SIZES = [0, 4, 16].freeze
+  # Where the players register (2026-12-14): on the league page, or with /register in the league's Discord channel.
+  REGISTRATION_MODES = %w[site discord].freeze
   # The organizer-run modes (pickup, scheduled): three rounds and a final of the top 3, as before.
   LEGACY_ROUNDS = { rounds: [{ swiss_round: :standard }] * 3, top: { players: 3, pods: [1] } }.freeze
 
@@ -29,6 +31,8 @@ class League < Event
 
   # Removed by the database with the league (and with a participant who is deleted).
   has_many :league_tables, foreign_key: :event_id, dependent: nil, inverse_of: :league
+  # The Grindin bot's server and channel (module discord); removed by the database with the league.
+  has_one :league_discord_link, dependent: nil, inverse_of: :league
 
   # Leagues pair pods of 3-5; the 1v1 pairer and bracket are tournament-only.
   validates :format, inclusion: { in: %w[multiplayer] }
@@ -37,6 +41,7 @@ class League < Event
   validates :wager_percentage, presence: true, if: :play_mode_open_tables?
   validates :starting_points, numericality: { only_integer: true, greater_than_or_equal_to: 1 }
   validates :draw_rule, inclusion: { in: DRAW_RULES }
+  validates :registration_mode, inclusion: { in: REGISTRATION_MODES }
   validates :min_games_for_cut, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :max_games_per_week, :max_games_vs_same_opponent,
             numericality: { only_integer: true, greater_than_or_equal_to: 1 }, allow_nil: true
@@ -87,6 +92,12 @@ class League < Event
 
   # An open-tables league keeps taking players while it is in play: a late one starts with the starting points.
   def accepts_registrations? = registration_open? || (play? && play_mode_open_tables?)
+
+  # The league's Discord link while it is in use (nil once disconnected).
+  def discord_link = league_discord_link&.then { |link| link if link.in_use? }
+
+  # A league registered on Discord has no Register on the site (an unknown value reads as the site).
+  def registers_on_site? = registration_mode != "discord"
 
   alias pickup_play_mode? play_mode_pickup?
 

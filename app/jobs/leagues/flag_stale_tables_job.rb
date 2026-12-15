@@ -13,6 +13,7 @@ module Leagues
 
         Notify.staff(table.league, kind: "league_table_stale", subject: table.pod)
         table.update!(stale_notified_at: Time.current)
+        Discord::AnnounceJob.later(table.league, "stale", table.id)
       end
     end
   end

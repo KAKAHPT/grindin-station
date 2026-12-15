@@ -43,16 +43,8 @@ class LeagueTablesController < ApplicationController
 
   # A player reports their own win ("win") or a draw ("draw"); nobody reports a win for someone else.
   # The game closes at once or, in a league that asks for it, waits for another player's confirmation.
-  def report # rubocop:disable Metrics/AbcSize
-    type = { "win" => "Win", "draw" => "Draw" }.fetch(params[:result].to_s) { raise Results::NotAllowed, "invalid_type" }
-    raise Leagues::Tables::NotAllowed, "already_reported" if pod!.pending_result
-
-    Results::Report.call(pod: pod!, participant: participant!, type: type, winner: (participant! if type == "Win"))
-    closed = pod!.reload.finished?
-    # The others at the table learn it at once: to confirm it, or to flag a mistake (Pedir correção).
-    others = pod!.users.where.not(id: current_user.id).pluck(:id)
-    Notify.create_for(others, kind: closed ? "league_result_reported" : "league_confirm_result", subject: pod!)
-    Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
+  def report
+    closed = Leagues::Tables::Report.call(table: @table, participant: participant!, result: params[:result])
     # A closed game is in Completed rounds (where a correction is asked); one to confirm stays in My round.
     redirect_to league_path(@league, tab: closed ? "played" : "mine", locale: params[:locale]),
                 bell_notice: t("leagues.tables.notices.#{closed ? 'reported' : 'reported_pending'}")

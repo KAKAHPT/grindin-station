@@ -43,6 +43,14 @@ class StagingGateTest < ActiveSupport::TestCase
     end
   end
 
+  # Discord posts the bot's interactions without the password; the app checks Discord's signature itself
+  # (Discord::Signature), so only that one address passes (2026-12-14).
+  test "Discord's interactions pass without the password; nothing else under /discord does" do
+    assert_equal 200, @request.post("/discord/interactions").status
+    assert_equal 401, @request.get("/discord/interactions/x").status
+    assert_equal 401, @request.post("/discord").status
+  end
+
   test "the right name and password let the request through, still marked noindex" do
     response = @request.get("/", basic(Staging::USER, PASSWORD))
 

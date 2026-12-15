@@ -108,6 +108,7 @@ es:
         judges: "Jueces"
         euro: "Campeonato Europeo"
         metagame: "Metagame"
+        discord: "Discord"
       descriptions:
         feed: "Publicaciones, me gusta, seguidores y la página /feed"
         leagues: "Ligas con mesas abiertas"
@@ -120,6 +121,7 @@ es:
         judges: "Insignia de juez, solicitudes de juez y la vista de juez en los perfiles"
         euro: "Campeonato Europeo de cEDH: /euro, Eurostaff y Admin Euro"
         metagame: "/metagame, el metagame de todos los torneos de cEDH terminados"
+        discord: "El bot de Grindin en el canal de Discord de una liga, la pestaña Discord de la liga y la caja Discord de la cuenta"
     accounts:
       title: "Cuentas"
       actions: 'Acciones'
@@ -2177,6 +2179,14 @@ es:
       delete_prompt: "Escribe \"%{word}\" para confirmar"
       delete_word: "eliminar"
       delete_button: "Eliminar mi cuenta"
+    discord:
+      connected: "Vinculado:"
+      connected_hint: "Juegas ligas en Discord con esta cuenta."
+      disconnect: "Desvincular"
+      only_sign_in: "Solo entras con Discord, así que no se puede desvincular. Pon primero una contraseña."
+      not_connected: "No vinculado"
+      not_connected_hint: "Vincúlalo una vez para jugar ligas en Discord. Sirve para todas las ligas y todos los servidores."
+      connect: "Vincular Discord"
     flash:
       updated: "Cuenta actualizada."
       email_change_sent: "Mira %{email}: el cambio se aplica cuando abras el enlace que enviamos allí."
@@ -2193,6 +2203,7 @@ es:
     email_unverified: "%{provider} no ha verificado tu correo electrónico. Entra con tu contraseña y vincula %{provider} en tu cuenta."
     identity_taken: "Esa cuenta de %{provider} ya está vinculada a otro usuario."
     linked: "%{provider} vinculado."
+    discord_connected: "Discord vinculado como %{name}."
     oauth_failed: "No se ha podido entrar con esa cuenta. Inténtalo de nuevo o usa el correo electrónico y la contraseña."
     or: "o"
     sign_in: "Iniciar sesión"
@@ -3310,6 +3321,8 @@ es:
       correction_corrected: "Corregido por el organizador."
       correction_kept: "El organizador mantuvo este resultado."
       correction_void: "La partida se canceló antes de responder a la corrección."
+      play_online: "Jugar online"
+      game_password: "Contraseña: %{password}"
       table_of: "Mesa de %{name}"
       i_won: "Gané"
       was_draw: "Fue empate"
@@ -3406,11 +3419,258 @@ es:
       sign_in_lead: "Entra en tu cuenta para inscribirte."
       sign_in: "Entrar"
       accept_terms: "Acepta las reglas del evento para inscribirte."
+      registration_closed_here: "La inscripción en esta liga es en Discord: escribe /register en su canal."
+      on_discord: "La inscripción en esta liga es en Discord: escribe /register en el canal de la liga."
+      on_discord_channel: "La inscripción en esta liga es en Discord: escribe /register en %{channel}."
+      join_server: "Unirse al servidor"
+      discord_not_linked: "Tu Discord aún no está vinculado. Vincúlalo una vez en tu cuenta."
+      discord_account: "Ir a mi cuenta"
       deck_title: "Tu decklist"
       deck_help: "Opcional: un enlace de Moxfield y tu comandante. Puedes cambiarlos hasta que termine la liga."
       deck_closed: "La liga ha terminado: la decklist ya no se puede cambiar."
       notices:
         registered: "Inscripción hecha: ¡buenas partidas!"
+  discord:
+    commands:
+      register:
+        description: "Inscríbete en la liga de este canal"
+        options:
+          deck: "Tu decklist (enlace de Moxfield), opcional"
+      leave:
+        description: "Salir de la liga"
+      deck:
+        description: "Cambiar tu decklist"
+        options:
+          link: "Enlace de Moxfield de tu mazo"
+      lfg:
+        description: "Abrir una mesa para que otros entren"
+      start3:
+        description: "Empezar tu mesa en espera con tres jugadores"
+      won:
+        description: "Decir que ganaste la partida de tu mesa"
+      draw:
+        description: "Decir que la partida de tu mesa fue empate"
+      correction:
+        description: "Pedir al staff que corrija tu última partida"
+        options:
+          reason: "Qué está mal"
+      judge:
+        description: "Llamar a un juez a tu mesa"
+      me:
+        description: "Tu puesto, puntuación y partidas"
+      standings:
+        description: "Top 16 y tu puesto"
+      tables:
+        description: "Mesas esperando jugadores"
+      link:
+        description: "Compartir el enlace de la partida de tu mesa (SpellTable, Convoke…)"
+        options:
+          url: "El enlace https de la partida"
+      cancel:
+        description: "Staff: cancelar una mesa"
+        options:
+          table: "Número de la mesa"
+          reason: "Por qué"
+      fix:
+        description: "Staff: corregir el resultado de una partida"
+        options:
+          game: "Número de la partida"
+      drop:
+        description: "Staff: retirar a un jugador de la liga"
+        options:
+          player: "El jugador"
+      add:
+        description: "Staff: añadir un jugador a la liga"
+        options:
+          player: "El jugador"
+      close:
+        description: "Staff: cerrar la liga a nuevas mesas"
+      cut:
+        description: "Staff: hacer el corte"
+    reply:
+      unknown: "Esto aún no está disponible."
+    refused:
+      no_league:
+        title: "Este canal no tiene liga de Grindin"
+        text: "Pregunta al staff del servidor dónde se juega la liga."
+      wrong_channel:
+        title: "La liga se juega en otro canal"
+        text: "Escribe el comando en %{channels}."
+      not_linked:
+        title: "Vincula primero tu cuenta de Discord"
+        text: "Esta liga usa tu cuenta de Grindin Station. Vincula Discord una vez en la página de tu cuenta y escribe el comando otra vez."
+        button: "Vincular cuenta"
+      no_role:
+        title: "Esta liga es para jugadores con uno de estos roles"
+        text: "Pide el rol al staff del servidor y vuelve a intentarlo."
+      not_staff:
+        title: "Solo el staff de la liga puede hacer esto"
+        text: "Necesita el rol de staff aquí y un puesto en el staff de la liga en Grindin."
+    register:
+      done:
+        title: "Estás en %{league}"
+        text: "%{count} jugadores. Abre una mesa con /lfg o únete a una en este canal."
+      no_deck: "Tu decklist: ninguna aún, añádela con /deck."
+      deck_saved: "Tu decklist está guardada."
+      waitlisted:
+        title: "Estás en la lista de espera, puesto %{position}"
+        text: "Te avisaremos cuando se libere un puesto."
+      rules: "Al inscribirte aceptas las reglas de la liga: %{url}"
+    leave:
+      done: "Has salido de %{league}."
+    deck:
+      saved: "Tu decklist está guardada."
+    not_registered: "No estás inscrito en esta liga. Escribe /register para entrar."
+    table:
+      no_link: "Sin enlace automático · pega uno con /link"
+      password: "Contraseña: %{password}"
+      pending_win: "Reportado: **%{name}** ganó · esperando confirmación"
+      pending_draw: "Reportado: empate · esperando confirmación"
+      waiting:
+        title: "Mesa de %{name} · %{count}/%{size}"
+        closes: "Se cierra %{time} si no se llena."
+      playing:
+        call: "vuestra mesa está completa: sentaos, la partida empieza."
+        title: "Partida %{game} · en juego"
+        cancel_pending: "Una cancelación espera al staff."
+      finished:
+        title: "Partida %{game} · terminada"
+      won: "**%{name}** ganó · %{points} puntos"
+      draw: "Empate"
+      closed:
+        title: "Mesa de %{name} · cerrada"
+        text: "Quien la abrió cerró esta mesa."
+      expired:
+        title: "Mesa de %{name} · caducada"
+        text: "No se llenó a tiempo."
+      cancelled:
+        title: "Partida %{game} · cancelada"
+        text: "El staff canceló esta partida."
+      seat: "Asiento %{number} · %{player}"
+      buttons:
+        confirm: "Confirmar"
+        join: "Unirse"
+        leave: "Salir"
+        won: "Gané"
+        draw: "Empate"
+        play_online: "Jugar online"
+    link:
+      saved: "Enlace de la partida guardado."
+      invalid: "Pega el enlace https de la partida (300 caracteres como máximo)."
+    standings:
+      title: "Top 16 · %{league}"
+      none: "Todavía no hay nadie en la clasificación."
+    me:
+      place: "%{rank} de %{players} · %{score} puntos"
+      games: "%{games} partidas · victorias %{rate}"
+    judge:
+      judges_off: "Esta liga no tiene jueces activos."
+      already: "Ya se ha llamado a un juez a tu mesa."
+      called: "La mesa de %{name} necesita un juez: %{players}"
+      open_center: "Abrir Judge Center"
+    staff:
+      no_game: "No hay partida %{game} en esta liga."
+      cancelled: "La partida %{game} se ha cancelado: no cuenta para nada."
+      fix_question: "¿Quién ganó esta partida?"
+      fix_draw: "Empate"
+      fix_keep: "Mantener el resultado"
+      not_in_league: "Ese jugador no está en esta liga."
+      not_linked: "Ese jugador no ha vinculado Discord a una cuenta de Grindin."
+      added: "%{name} está en la liga."
+      added_waitlist: "La liga está llena: %{name} es el n.º %{position} en la lista de espera."
+    posts:
+      started: "%{league} ha empezado"
+      started_text: "Abre una mesa con /lfg, o únete a una con /tables."
+      closed: "%{league} está cerrada a mesas nuevas"
+      closed_text: "Las mesas ya llenas juegan hasta el final."
+      cut: "Top %{size}: el corte está hecho"
+      cut_table: "Mesa %{n}"
+      expiring: "La mesa de %{name} cierra pronto"
+      expiring_text: "%{count} de %{size} sentados · cierra %{time}. Únete con /tables."
+      stale: "Una partida sin resultado"
+      stale_text: "%{game} lleva 7 días sin resultado."
+    pictures:
+      victory: "VICTORIA"
+      draw: "EMPATE"
+      now: "ahora %{place}.º"
+      game: "Partida %{number}"
+      ordinal: "%{place}.º"
+      of_count: "de %{count} · %{name}"
+      kpi:
+        points: "puntos"
+        record: "registro"
+        win_rate: "victorias"
+        games: "partidas"
+      score_line: "Puntuación a lo largo de la liga"
+      in_cut: "Dentro del top %{size}"
+      to_cut: "El top %{size} pide %{score} · estás a %{away}"
+      cut_games: "Corte: %{played} de %{needed} partidas"
+      cut_done: "Corte: hecho (%{needed} partidas)"
+    results:
+      confirm_won: "¿Confirmas que ganaste?"
+      confirm_won_text: "Tu victoria cierra la partida para toda la mesa."
+      answer_yes: "Sí, gané"
+      answer_no: "No"
+      not_reported: "No se reportó nada."
+      no_table: "No tienes ninguna partida en juego en esta liga."
+      no_game: "No tienes ninguna partida terminada en esta liga."
+    tables:
+      no_waiting: "No tienes ninguna mesa esperando jugadores."
+      opened: "Tu mesa está abierta en este canal. Se llena con cuatro jugadores."
+      joined: "Te sentaste en la mesa."
+      left: "Saliste de la mesa."
+      started: "La partida empieza con tres jugadores."
+      gone: "Esta mesa no es de la liga de este canal."
+      none: "Ninguna mesa espera jugadores. Abre una con /lfg."
+      list_title: "Mesas esperando jugadores"
+  league_discord:
+    title: "Discord"
+    intro: "Añade el bot de Grindin Station a tu servidor. Los jugadores se inscriben, abren mesas, reciben el enlace de la partida y reportan resultados en el canal de la liga. Todo queda en Grindin."
+    add: "Añadir a Discord"
+    not_set_up: "El bot de Discord aún no está configurado en este sitio."
+    connected_by: "Conectado por %{name} · %{date}"
+    channel: "Canal de la liga"
+    pick: "Elige un canal"
+    channel_hint: "Las mesas y publicaciones van aquí; los comandos solo funcionan aquí."
+    player_roles: "Roles que pueden jugar"
+    player_roles_hint: "Cualquiera de estos roles deja entrar a un jugador."
+    staff_role: "Rol de staff"
+    none: "Ninguno"
+    staff_role_hint: "Comandos de staff; mencionado en /judge."
+    language: "Idioma del bot en el canal"
+    language_hint: "Las respuestas privadas siguen el Discord de cada jugador."
+    standings_post: "Top 16 en el canal"
+    convoke: "Enlace de Convoke cuando se cierra un pod"
+    convoke_hint: "Una mesa privada en Convoke para los cuatro, con el enlace bajo el pod. Los jugadores pueden pegar uno con /link."
+    invite_url: "Enlace de invitación del servidor"
+    invite_url_hint: "Se muestra en la página de la liga como “Entrar al servidor”. Un enlace discord.gg."
+    save: "Guardar"
+    saved: "Ajustes de Discord guardados."
+    unreachable: "Discord no respondió por este servidor. Puede que el bot haya sido eliminado: añádelo otra vez, o inténtalo más tarde."
+    disconnect: "Desconectar el bot"
+    confirm_disconnect: "¿Desconectar esta liga de Discord? El bot deja de responder en su canal."
+    disconnected: "La liga ya no está en Discord."
+    connected: "El bot está en %{server}. Ahora elige el canal y los roles."
+    steps:
+      - "Añade el bot. Discord pregunta qué servidor; solo quien lo gestiona puede añadir un bot."
+      - "De vuelta aquí, elige el canal, los roles que pueden jugar y el rol de staff."
+      - "Los jugadores vinculan su Discord en su cuenta y escriben /register."
+    standings_posts:
+      after_game: "Después de cada partida"
+      daily: "Una vez al día, 12:00"
+      never: "Nunca"
+    languages:
+      en: "English"
+      pt: "Português"
+      es: "Español"
+    refused:
+      state: "Ese enlace de Discord caducó o no era tuyo. Añade el bot otra vez."
+      cancelled: "Se canceló la adición del bot."
+      discord: "Discord no respondió. Inténtalo en un momento."
+      player_roles_blank: "Elige al menos un rol que pueda jugar."
+      unknown_ids: "Ese canal o rol ya no está en el servidor. Recarga y elige otra vez."
+      channel_taken: "Otra liga ya usa ese canal."
+      invalid: "No se pudieron guardar estos ajustes. Revisa el enlace de invitación."
   league_desk:
     mark_paid: "Marcar pagado"
     undo_paid: "Deshacer pagado"
@@ -3439,6 +3699,7 @@ es:
       edit: "Editar"
       feed: "Feed"
       staff: "Staff"
+      discord: "Discord"
     players: "Jugadores (%{count})"
     no_players: "Todavía no se ha inscrito nadie."
     dropped: "salió"
@@ -3473,6 +3734,9 @@ es:
     pods_of_three: "Aceptar mesas de 3"
     pods_of_three_help: "Quien abre la mesa puede empezarla con 3 jugadores, sin esperar al cuarto."
     confirmation: "Confirmación del resultado"
+    registration_mode: "Inscripción"
+    registration_site: "En la web (Register en la página de la liga)"
+    registration_discord: "Solo en Discord (/register en el canal de la liga)"
     confirmation_none: "No: la partida se cierra enseguida"
     confirmation_one: "Sí: otro jugador de la mesa confirma"
     start: "Iniciar liga"

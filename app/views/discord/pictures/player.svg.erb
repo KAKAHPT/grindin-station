@@ -1,0 +1,45 @@
+<%# A player's place in a league for Discord's /me (Discord::Pictures::Player), 1040 × 610. Locals: initial, eyebrow,
+    place (nil when not ranked), of, figures ([value, label] × 4), line (scores over the league), start, cut,
+    progress (0..1), cut_games. %>
+<% low, high = [*line, start].minmax %>
+<% span = [high - low, 1].max %>
+<% step = line.size > 1 ? 976.0 / (line.size - 1) : 0 %>
+<% y_of = ->(score) { (452 - ((score - low) * 72.0 / span)).round(1) } %>
+<% points = line.each_with_index.map { |score, index| "#{(32 + (index * step)).round(1)},#{y_of.call(score)}" }.join(" ") %>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1040" height="610" viewBox="0 0 1040 610">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#2c3137"/><stop offset="0.7" stop-color="#1b1e22"/></linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="760" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e9d58c" stop-opacity="0.16"/><stop offset="0.55" stop-color="#e9d58c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1040" height="610" fill="url(#bg)"/>
+  <rect width="1040" height="610" fill="url(#glow)"/>
+
+  <circle cx="104" cy="104" r="70" fill="#31363c" stroke="#e9d58c" stroke-width="4"/>
+  <text x="104" y="127" text-anchor="middle" font-family="Sora, sans-serif" font-weight="700" font-size="64" fill="#ffffff"><%= initial %></text>
+  <text x="206" y="78" font-family="Manrope, sans-serif" font-weight="700" font-size="19" letter-spacing="2.3" fill="#a8b0b9"><%= eyebrow.upcase %></text>
+  <text x="204" y="152" font-family="Sora, sans-serif" font-weight="700" font-size="68" fill="#ffffff"><%= place || "–" %></text>
+  <text x="206" y="190" font-family="Manrope, sans-serif" font-weight="600" font-size="24" fill="#a8b0b9"><%= of %></text>
+
+  <% figures.each_with_index do |(value, label), index| %>
+    <% x = 32 + (index * 247) %>
+    <rect x="<%= x %>" y="216" width="235" height="104" rx="16" fill="#ffffff" fill-opacity="0.05"/>
+    <text x="<%= x + 20 %>" y="264" font-family="Sora, sans-serif" font-weight="700" font-size="34" fill="#ffffff"><%= value %></text>
+    <text x="<%= x + 20 %>" y="298" font-family="Manrope, sans-serif" font-weight="600" font-size="19" fill="#a8b0b9"><%= label %></text>
+  <% end %>
+
+  <text x="32" y="362" font-family="Manrope, sans-serif" font-weight="600" font-size="19" fill="#a8b0b9"><%= t("discord.pictures.score_line") %></text>
+  <line x1="32" y1="<%= y_of.call(start) %>" x2="1008" y2="<%= y_of.call(start) %>" stroke="#ffffff" stroke-opacity="0.15" stroke-width="2" stroke-dasharray="6 8"/>
+  <% if line.size > 1 %>
+    <polyline fill="none" stroke="#e9d58c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="<%= points %>"/>
+  <% end %>
+
+  <% if cut %>
+    <text x="32" y="502" font-family="Manrope, sans-serif" font-weight="600" font-size="21" fill="#dfe3e7"><%= cut %></text>
+  <% end %>
+  <rect x="32" y="520" width="976" height="14" rx="7" fill="#ffffff" fill-opacity="0.08"/>
+  <% if progress.positive? %>
+    <rect x="32" y="520" width="<%= [(976 * progress).round, 14].max %>" height="14" rx="7" fill="#e9d58c"/>
+  <% end %>
+  <text x="32" y="578" font-family="Manrope, sans-serif" font-weight="600" font-size="17" letter-spacing="1" fill="#8a929c"><%= cut_games %></text>
+  <text x="1008" y="578" text-anchor="end" font-family="Sora, sans-serif" font-weight="700" font-size="19" fill="#e9d58c">grindin station</text>
+</svg>

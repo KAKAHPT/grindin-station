@@ -55,6 +55,7 @@
         <% end %>
       <% end %>
     </ol>
+    <%= render "leagues/game_link", table: table unless pod.finished? %>
 
     <div class="border-t border-line px-4 py-4 text-center text-[13px]" data-table-result>
       <% if pod.pending_result %>

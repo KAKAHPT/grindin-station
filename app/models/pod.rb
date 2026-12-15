@@ -40,6 +40,10 @@ class Pod < ApplicationRecord # rubocop:disable Metrics/ClassLength
   LIVE_ATTRIBUTES = %w[pending_result confirmations disputed review_requested_at extra_time
                        reported_by_participant_id reported_at].freeze
   after_update_commit :broadcast_live, if: -> { saved_changes.keys.intersect?(LIVE_ATTRIBUTES) }
+  # A league game's report waiting for a confirmation shows on its Discord table message (settled games are synced
+  # by Leagues::SettlePod).
+  after_update_commit -> { Discord::SyncTableJob.later(league_table) if Discord.configured? },
+                      if: -> { saved_changes.keys.intersect?(%w[pending_result confirmations disputed]) }
 
   def open_judge_call?
     return judge_calls.any? { |call| call.status.in?(%w[open acknowledged]) } if judge_calls.loaded?

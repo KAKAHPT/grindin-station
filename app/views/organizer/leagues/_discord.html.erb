@@ -1,0 +1,80 @@
+<%# The league's Discord tab (the owner, module discord): Add to Discord until the bot is in a server, then the
+    server's settings (channel, player roles, staff role, language, Top 16 posts, Convoke, invite link) and
+    Disconnect. Locals: league, link (LeagueDiscordLink or nil), options (Discord::GuildOptions or nil). %>
+<section class="card overflow-clip" data-league-discord>
+  <h2 class="card-title flex items-center gap-2"><%= icon("discord", class: "size-4") %><%= t("league_discord.title") %></h2>
+  <div class="grid gap-4 p-[18px]">
+    <% if link.nil? %>
+      <p class="text-[14px] text-ink"><%= t("league_discord.intro") %></p>
+      <ol class="grid list-decimal gap-1 ps-5 text-[13px] text-ink">
+        <% t("league_discord.steps").each do |step| %><li><%= step %></li><% end %>
+      </ol>
+      <% if Discord.configured? %>
+        <%= link_to t("league_discord.add"), connect_organizer_league_discord_path(league), class: button_classes(:primary, "justify-self-start"), data: { discord_add: true, turbo: false } %>
+      <% else %>
+        <p class="text-[13px] text-muted" data-discord-not-set-up><%= t("league_discord.not_set_up") %></p>
+      <% end %>
+    <% else %>
+      <p class="text-[14px] text-ink" data-discord-server>
+        <strong><%= link.guild_name.presence || link.guild_id %></strong>
+        <span class="block text-[12.5px] text-muted"><%= t("league_discord.connected_by", name: link.connected_by&.name || "–", date: l(link.connected_at.to_date, format: :long)) %></span>
+      </p>
+      <% if options.ok? %>
+        <%= form_with model: link, scope: :league_discord_link, url: organizer_league_discord_path(league), method: :patch, class: "grid gap-4", data: { turbo: false } do |f| %>
+          <div class="field">
+            <%= f.label :channel_id, t("league_discord.channel"), class: "text-[12px] text-muted" %>
+            <%= f.select :channel_id, options.channels.map { |c| ["##{c.name}", c.id] }, { include_blank: t("league_discord.pick") }, class: "field-input" %>
+            <small class="text-[12px] text-muted"><%= t("league_discord.channel_hint") %></small>
+          </div>
+          <fieldset class="field" data-discord-player-roles>
+            <legend class="text-[12px] text-muted"><%= t("league_discord.player_roles") %></legend>
+            <%= hidden_field_tag "league_discord_link[player_role_ids][]", "", id: nil %>
+            <div class="mt-1 flex flex-wrap gap-2">
+              <% options.roles.each do |role| %>
+                <label class="inline-flex items-center gap-2 rounded-md border border-line px-2.5 py-1.5 text-[13px] text-ink">
+                  <%= check_box_tag "league_discord_link[player_role_ids][]", role.id, link.player_role_ids.include?(role.id), id: "discord_role_#{role.id}", class: "field-check" %>
+                  <%= role.name.start_with?("@") ? role.name : "@#{role.name}" %>
+                </label>
+              <% end %>
+            </div>
+            <small class="text-[12px] text-muted"><%= t("league_discord.player_roles_hint") %></small>
+          </fieldset>
+          <div class="field">
+            <%= f.label :staff_role_id, t("league_discord.staff_role"), class: "text-[12px] text-muted" %>
+            <%= f.select :staff_role_id, options.roles.map { |r| [r.name.start_with?("@") ? r.name : "@#{r.name}", r.id] }, { include_blank: t("league_discord.none") }, class: "field-input" %>
+            <small class="text-[12px] text-muted"><%= t("league_discord.staff_role_hint") %></small>
+          </div>
+          <div class="field">
+            <%= f.label :language, t("league_discord.language"), class: "text-[12px] text-muted" %>
+            <%= f.select :language, LeagueDiscordLink::LANGUAGES.map { |code| [t("league_discord.languages.#{code}"), code] }, {}, class: "field-input" %>
+            <small class="text-[12px] text-muted"><%= t("league_discord.language_hint") %></small>
+          </div>
+          <fieldset class="field">
+            <legend class="text-[12px] text-muted"><%= t("league_discord.standings_post") %></legend>
+            <div class="mt-1 flex flex-wrap gap-2">
+              <% LeagueDiscordLink::STANDINGS_POSTS.each do |post| %>
+                <label class="inline-flex items-center gap-2 rounded-md border border-line px-2.5 py-1.5 text-[13px] text-ink">
+                  <%= f.radio_button :standings_post, post %><%= t("league_discord.standings_posts.#{post}") %>
+                </label>
+              <% end %>
+            </div>
+          </fieldset>
+          <label class="flex items-start gap-2 text-[13px] text-ink">
+            <%= f.check_box :convoke, class: "field-check mt-0.5" %>
+            <span><strong><%= t("league_discord.convoke") %></strong><span class="block text-[12px] text-muted"><%= t("league_discord.convoke_hint") %></span></span>
+          </label>
+          <div class="field">
+            <%= f.label :invite_url, t("league_discord.invite_url"), class: "text-[12px] text-muted" %>
+            <%= f.url_field :invite_url, placeholder: "https://discord.gg/…", maxlength: 120, class: "field-input" %>
+            <small class="text-[12px] text-muted"><%= t("league_discord.invite_url_hint") %></small>
+          </div>
+          <%= f.submit t("league_discord.save"), class: button_classes(:primary, "justify-self-start") %>
+        <% end %>
+      <% else %>
+        <p class="rounded-md border border-danger/40 bg-danger/[0.07] px-3 py-2 text-[13px] text-danger" role="alert" data-discord-unreachable><%= t("league_discord.unreachable") %></p>
+      <% end %>
+      <%= button_to t("league_discord.disconnect"), organizer_league_discord_path(league), method: :delete, form_class: "border-t border-line pt-4",
+                    class: button_classes(:secondary, "you-drop", size: :sm), data: { turbo_confirm: t("league_discord.confirm_disconnect"), discord_disconnect: true } %>
+    <% end %>
+  </div>
+</section>

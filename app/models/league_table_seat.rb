@@ -7,4 +7,7 @@ class LeagueTableSeat < ApplicationRecord
   belongs_to :event_participant
 
   scope :active, -> { where(active: true) }
+
+  # A player sitting down or leaving changes the table's Discord message.
+  after_commit(on: %i[create destroy]) { Discord::SyncTableJob.later(league_table) }
 end

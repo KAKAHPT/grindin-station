@@ -14,10 +14,16 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 # Rails app lives here
 WORKDIR /rails
 
-# Install base packages (libvips: avatar variants; postgresql-client: dbconsole)
+# Install base packages (libvips: avatar variants and the Discord bot's pictures; postgresql-client: dbconsole;
+# fontconfig + DejaVu: a fallback for letters Sora and Manrope lack)
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 libyaml-dev libvips postgresql-client && \
+    apt-get install --no-install-recommends -y curl libjemalloc2 libyaml-dev libvips postgresql-client \
+      fontconfig fonts-dejavu-core && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+# Sora and Manrope (SIL OFL, vendor/fonts/OFL.txt) for the pictures the Discord bot draws
+COPY vendor/fonts/ /usr/local/share/fonts/grindin/
+RUN fc-cache -f
 
 # Set production environment
 ENV RAILS_ENV="production" \

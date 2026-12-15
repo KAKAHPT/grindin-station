@@ -62,6 +62,10 @@
     <%= f.select_with_label :result_confirmation, League::CONFIRMATIONS.map { |mode| [t("league_desk.confirmation_#{mode}"), mode] },
                             { selected: league.result_confirmation }, label: { text: t("league_desk.confirmation") } %>
   </div>
+  <% if Features.on?(:discord) %>
+    <%= f.select_with_label :registration_mode, League::REGISTRATION_MODES.map { |mode| [t("league_desk.registration_#{mode}"), mode] },
+                            { selected: league.registration_mode }, label: { text: t("league_desk.registration_mode") } %>
+  <% end %>
   <%= f.check_box_with_label :live_counter_enabled, label: { text: t("live_counter.setting") } %>
   <%= f.check_box_with_label :judge_center_enabled, label: { text: t("league_desk.judge_center") } %>
   <p class="form-help -mt-3 mb-4 ms-6"><%= t("live_counter.setting_help") %></p>

@@ -135,3 +135,9 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Boot production env without a DB
         run: docker run --rm -e SECRET_KEY_BASE_DUMMY=1 gs-smoke:ci bin/rails runner 'puts Rails.env'
+      - name: The image draws the Discord pictures in Sora and Manrope
+        run: |
+          docker run --rm gs-smoke:ci sh -c 'fc-list : family | grep -qx Sora && fc-list : family | grep -qx Manrope'
+          docker run --rm -e SECRET_KEY_BASE_DUMMY=1 gs-smoke:ci bin/rails runner '
+            svg = %(<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><text font-family="Sora">Olá</text></svg>)
+            abort "no picture" unless Discord::Pictures::Render.png(svg).start_with?("\x89PNG".b)'

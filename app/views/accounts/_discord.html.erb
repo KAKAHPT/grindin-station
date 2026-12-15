@@ -1,0 +1,25 @@
+<%# The account's own Discord card (owner, 2026-12-14, like TopDeck's Social links): the one place where a player
+    links Discord for the leagues' bot, on the existing Discord sign-in. Locals: user, hint (the page's hint classes). %>
+<% identity = user.identities.find { |candidate| candidate.provider == "discord" } %>
+<section class="card card-soft" data-account-discord>
+  <h2 class="card-title flex items-center gap-2"><%= icon("discord") %><span>Discord</span></h2>
+  <div class="p-4 space-y-3">
+    <% if identity %>
+      <p class="font-display text-lg font-bold text-ink" data-discord-linked>
+        <%= t(".connected") %> <span><%= identity.name.presence || identity.email %></span>
+      </p>
+      <% if user.can_unlink_identity? %>
+        <p class="<%= hint %>"><%= t(".connected_hint") %></p>
+        <%= button_to t(".disconnect"), unlink_identity_path(identity, locale: params[:locale]), method: :delete,
+                      class: button_classes(:secondary, "you-drop", size: :sm), data: { discord_disconnect: true } %>
+      <% else %>
+        <p class="<%= hint %>" data-discord-only-sign-in><%= t(".only_sign_in") %></p>
+      <% end %>
+    <% else %>
+      <p class="font-display text-lg font-bold text-ink" data-discord-state><%= t(".not_connected") %></p>
+      <p class="<%= hint %>"><%= t(".not_connected_hint") %></p>
+      <%= button_to t(".connect"), "/auth/discord", method: :post, data: { turbo: false },
+                    form: { data: { link_discord: true } }, class: small_button_classes(:primary) %>
+    <% end %>
+  </div>
+</section>

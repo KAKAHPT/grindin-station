@@ -18,14 +18,17 @@ require "rails/test_help"
 require "webmock/minitest"
 require_relative "support/tournament_builder"
 require_relative "support/league_builder"
+require_relative "support/discord_league"
 require_relative "support/feed_tournament"
 require_relative "support/euro_staff"
+require_relative "support/pictures_on_mac"
 require_relative "support/metagame_world"
 require_relative "support/rate_limit_store"
 require_relative "support/circuit_event_helper"
 require_relative "support/seen_colour"
 require_relative "support/keep_place"
 require_relative "support/env_helper"
+require_relative "support/discord_signing"
 
 # Allow WebMock to work with Selenium for system tests
 WebMock.disable_net_connect!(allow_localhost: true)

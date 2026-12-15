@@ -108,6 +108,7 @@ en:
         judges: "Judges"
         euro: "European Championship"
         metagame: "Metagame"
+        discord: "Discord"
       descriptions:
         feed: "Posts, likes, follows and the /feed page"
         leagues: "Leagues with open tables"
@@ -120,6 +121,7 @@ en:
         judges: "Judge badge, judge requests and the judge view on profiles"
         euro: "cEDH European Championship: /euro, Eurostaff and Admin Euro"
         metagame: "/metagame, the metagame of every finished cEDH tournament"
+        discord: "The Grindin bot in a league's Discord channel, the league's Discord tab and the account's Discord card"
     accounts:
       title: "Accounts"
       actions: 'Actions'
@@ -2177,6 +2179,14 @@ en:
       delete_prompt: "Type \"%{word}\" to confirm"
       delete_word: "delete"
       delete_button: "Delete my account"
+    discord:
+      connected: "Connected:"
+      connected_hint: "You play leagues on Discord with this account."
+      disconnect: "Disconnect"
+      only_sign_in: "You sign in with Discord only, so it cannot be disconnected. Set a password first."
+      not_connected: "Not connected"
+      not_connected_hint: "Connect it once to play leagues on Discord. It works in every league and every server."
+      connect: "Connect Discord"
     flash:
       updated: "Account updated."
       email_change_sent: "Check %{email}: the change applies when you open the link we sent there."
@@ -2193,6 +2203,7 @@ en:
     email_unverified: "%{provider} did not verify your e-mail. Sign in with your password and link %{provider} in your account."
     identity_taken: "That %{provider} account is already linked to another user."
     linked: "%{provider} linked."
+    discord_connected: "Discord connected as %{name}."
     oauth_failed: "Could not sign you in with that account. Try again or use your e-mail and password."
     or: "or"
     sign_in: "Sign in"
@@ -3310,6 +3321,8 @@ en:
       correction_corrected: "Corrected by the organizer."
       correction_kept: "The organizer kept this result."
       correction_void: "The game was cancelled before the correction was answered."
+      play_online: "Play online"
+      game_password: "Password: %{password}"
       table_of: "%{name}'s table"
       i_won: "I won"
       was_draw: "It was a draw"
@@ -3406,11 +3419,258 @@ en:
       sign_in_lead: "Sign in to register."
       sign_in: "Sign in"
       accept_terms: "Accept the event rules to register."
+      registration_closed_here: "Registration for this league is on Discord: type /register in its channel."
+      on_discord: "Registration for this league is on Discord: type /register in the league's channel."
+      on_discord_channel: "Registration for this league is on Discord: type /register in %{channel}."
+      join_server: "Join the server"
+      discord_not_linked: "Your Discord is not linked yet. Link it once on your account."
+      discord_account: "Go to my account"
       deck_title: "Your decklist"
       deck_help: "Optional: a Moxfield link and your commander. You can change them until the league ends."
       deck_closed: "The league has ended: the decklist can no longer be changed."
       notices:
         registered: "You are registered: good games!"
+  discord:
+    commands:
+      register:
+        description: "Register in this channel's league"
+        options:
+          deck: "Your decklist (Moxfield link), optional"
+      leave:
+        description: "Leave the league"
+      deck:
+        description: "Change your decklist"
+        options:
+          link: "Moxfield link of your deck"
+      lfg:
+        description: "Open a table for others to join"
+      start3:
+        description: "Start your waiting table with three players"
+      won:
+        description: "Report that you won your table's game"
+      draw:
+        description: "Report that your table's game was a draw"
+      correction:
+        description: "Ask the staff to correct your last game"
+        options:
+          reason: "What is wrong"
+      judge:
+        description: "Call a judge to your table"
+      me:
+        description: "Your place, score and games"
+      standings:
+        description: "Top 16 and your place"
+      tables:
+        description: "Tables waiting for players"
+      link:
+        description: "Share your table's game link (SpellTable, Convoke…)"
+        options:
+          url: "The game's https link"
+      cancel:
+        description: "Staff: cancel a table"
+        options:
+          table: "Table number"
+          reason: "Why"
+      fix:
+        description: "Staff: correct a game's result"
+        options:
+          game: "Game number"
+      drop:
+        description: "Staff: drop a player from the league"
+        options:
+          player: "The player"
+      add:
+        description: "Staff: add a player to the league"
+        options:
+          player: "The player"
+      close:
+        description: "Staff: close the league to new tables"
+      cut:
+        description: "Staff: make the top cut"
+    reply:
+      unknown: "This is not available yet."
+    refused:
+      no_league:
+        title: "This channel has no Grindin league"
+        text: "Ask the server's staff where the league plays."
+      wrong_channel:
+        title: "The league plays in another channel"
+        text: "Type the command in %{channels}."
+      not_linked:
+        title: "Link your Discord account first"
+        text: "This league uses your Grindin Station account. Link Discord once on your account page, then type the command again."
+        button: "Link account"
+      no_role:
+        title: "This league is for players with one of these roles"
+        text: "Ask the server's staff for the role, then try again."
+      not_staff:
+        title: "Only the league's staff can do this"
+        text: "It needs the staff role here and a place on the league's staff on Grindin."
+    register:
+      done:
+        title: "You're in %{league}"
+        text: "%{count} players. Open a table with /lfg or join one in this channel."
+      no_deck: "Your decklist: none yet, add it with /deck."
+      deck_saved: "Your decklist is saved."
+      waitlisted:
+        title: "You're on the waiting list, place %{position}"
+        text: "You'll be told when a place frees up."
+      rules: "Registering means you accept the league's rules: %{url}"
+    leave:
+      done: "You left %{league}."
+    deck:
+      saved: "Your decklist is saved."
+    not_registered: "You are not registered in this league. Type /register to join."
+    table:
+      no_link: "No automatic link · paste one with /link"
+      password: "Password: %{password}"
+      pending_win: "Reported: **%{name}** won · waiting for a confirmation"
+      pending_draw: "Reported: a draw · waiting for a confirmation"
+      waiting:
+        title: "Table of %{name} · %{count}/%{size}"
+        closes: "Closes %{time} if it does not fill."
+      playing:
+        call: "your table is full: take your seats, the game is on."
+        title: "Game %{game} · playing"
+        cancel_pending: "A cancellation waits for the staff."
+      finished:
+        title: "Game %{game} · finished"
+      won: "**%{name}** won · %{points} points"
+      draw: "Draw"
+      closed:
+        title: "Table of %{name} · closed"
+        text: "The opener closed this table."
+      expired:
+        title: "Table of %{name} · expired"
+        text: "It did not fill in time."
+      cancelled:
+        title: "Game %{game} · cancelled"
+        text: "The staff cancelled this game."
+      seat: "Seat %{number} · %{player}"
+      buttons:
+        confirm: "Confirm"
+        join: "Join"
+        leave: "Leave"
+        won: "I won"
+        draw: "Draw"
+        play_online: "Play online"
+    link:
+      saved: "Game link saved."
+      invalid: "Paste the game's https link (300 characters at most)."
+    standings:
+      title: "Top 16 · %{league}"
+      none: "Nobody is in the standings yet."
+    me:
+      place: "%{rank} of %{players} · %{score} points"
+      games: "%{games} games · win rate %{rate}"
+    judge:
+      judges_off: "Judges are not on in this league."
+      already: "A judge is already called to your table."
+      called: "%{name}'s table needs a judge: %{players}"
+      open_center: "Open Judge Center"
+    staff:
+      no_game: "There is no game %{game} in this league."
+      cancelled: "Game %{game} was cancelled: it counts for nothing."
+      fix_question: "Who won this game?"
+      fix_draw: "Draw"
+      fix_keep: "Keep the result"
+      not_in_league: "That player is not in this league."
+      not_linked: "That player has not linked Discord to a Grindin account."
+      added: "%{name} is in the league."
+      added_waitlist: "The league is full: %{name} is number %{position} on the waiting list."
+    posts:
+      started: "%{league} has started"
+      started_text: "Open a table with /lfg, or join one with /tables."
+      closed: "%{league} is closed to new tables"
+      closed_text: "Tables already full play on to the end."
+      cut: "Top %{size}: the cut is made"
+      cut_table: "Table %{n}"
+      expiring: "%{name}'s table closes soon"
+      expiring_text: "%{count} of %{size} seated · closes %{time}. Join with /tables."
+      stale: "A game without a result"
+      stale_text: "%{game} has had no result for 7 days."
+    pictures:
+      victory: "VICTORY"
+      draw: "DRAW"
+      now: "now %{ordinal}"
+      game: "Game %{number}"
+      ordinal: "%{ordinal}"
+      of_count: "of %{count} · %{name}"
+      kpi:
+        points: "points"
+        record: "record"
+        win_rate: "win rate"
+        games: "games"
+      score_line: "Score over the league"
+      in_cut: "Inside the top %{size}"
+      to_cut: "Top %{size} needs %{score} · you are %{away} away"
+      cut_games: "Cut: %{played} of %{needed} games"
+      cut_done: "Cut: done (%{needed} games)"
+    results:
+      confirm_won: "Confirm you won?"
+      confirm_won_text: "Your win closes the game for the whole table."
+      answer_yes: "Yes, I won"
+      answer_no: "No"
+      not_reported: "Nothing was reported."
+      no_table: "You have no game in play in this league."
+      no_game: "You have no finished game in this league."
+    tables:
+      no_waiting: "You have no table waiting for players."
+      opened: "Your table is open in this channel. It fills with four players."
+      joined: "You sat at the table."
+      left: "You left the table."
+      started: "The game starts with three players."
+      gone: "This table is not one of this channel's league."
+      none: "No table is waiting for players. Open one with /lfg."
+      list_title: "Tables waiting for players"
+  league_discord:
+    title: "Discord"
+    intro: "Add the Grindin Station bot to your server. Players register, open tables, get the game link and report results in your league's channel. Everything stays on Grindin."
+    add: "Add to Discord"
+    not_set_up: "The Discord bot is not set up on this site yet."
+    connected_by: "Connected by %{name} · %{date}"
+    channel: "League channel"
+    pick: "Pick a channel"
+    channel_hint: "Tables and posts go here; commands work only here."
+    player_roles: "Roles that may play"
+    player_roles_hint: "Any one of these roles lets a player join."
+    staff_role: "Staff role"
+    none: "None"
+    staff_role_hint: "Staff commands; mentioned on /judge."
+    language: "Bot language in the channel"
+    language_hint: "Private answers follow each player's Discord."
+    standings_post: "Top 16 in the channel"
+    convoke: "Convoke link when a pod closes"
+    convoke_hint: "A private Convoke table for the four, link under the pod. Players can paste one with /link."
+    invite_url: "Server invite link"
+    invite_url_hint: "Shown on the league page as “Join the server”. A discord.gg link."
+    save: "Save"
+    saved: "Discord settings saved."
+    unreachable: "Discord did not answer for this server. The bot may have been removed: add it again, or try later."
+    disconnect: "Disconnect the bot"
+    confirm_disconnect: "Disconnect this league from Discord? The bot stops answering in its channel."
+    disconnected: "The league is no longer on Discord."
+    connected: "The bot is in %{server}. Now pick the channel and the roles."
+    steps:
+      - "Add the bot. Discord asks which server; only someone who manages it can add a bot."
+      - "Back here, pick the channel, the roles that may play and the staff role."
+      - "Players link their Discord on their account and type /register."
+    standings_posts:
+      after_game: "After every game"
+      daily: "Once a day, 12:00"
+      never: "Never"
+    languages:
+      en: "English"
+      pt: "Português"
+      es: "Español"
+    refused:
+      state: "That Discord link expired or was not yours. Add the bot again."
+      cancelled: "Adding the bot was cancelled."
+      discord: "Discord did not answer. Try again in a moment."
+      player_roles_blank: "Pick at least one role that may play."
+      unknown_ids: "That channel or role is not in the server any more. Reload and pick again."
+      channel_taken: "Another league already uses that channel."
+      invalid: "Those settings could not be saved. Check the invite link."
   league_desk:
     mark_paid: "Mark paid"
     undo_paid: "Undo paid"
@@ -3439,6 +3699,7 @@ en:
       edit: "Edit"
       feed: "Feed"
       staff: "Staff"
+      discord: "Discord"
     players: "Players (%{count})"
     no_players: "Nobody has registered yet."
     dropped: "left"
@@ -3473,6 +3734,9 @@ en:
     pods_of_three: "Accept tables of three"
     pods_of_three_help: "Whoever opens a table can start it with three players, without waiting for a fourth."
     confirmation: "Result confirmation"
+    registration_mode: "Registration"
+    registration_site: "On the site (Register on the league page)"
+    registration_discord: "Only on Discord (/register in the league's channel)"
     confirmation_none: "No: the game closes at once"
     confirmation_one: "Yes: another player of the table confirms"
     start: "Start league"

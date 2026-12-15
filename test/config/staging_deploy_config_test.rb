@@ -10,6 +10,7 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
   STAGING_SECRETS = %w[
     SECRET_KEY_BASE STAGING_PASSWORD PRIMARY_DATABASE_URL CACHE_DATABASE_URL QUEUE_DATABASE_URL CABLE_DATABASE_URL
     MOXFIELD_USER_AGENT
+    DISCORD_BOT_TOKEN DISCORD_APPLICATION_ID DISCORD_PUBLIC_KEY CONVOKE_API_KEY DISCORD_CLIENT_ID DISCORD_CLIENT_SECRET
   ].freeze
 
   def config
@@ -41,7 +42,9 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
     assert_nil config["accessories"], "staging must never boot or reboot the shared Postgres"
   end
 
-  test "only the staging switch and its own secrets: no mail, no Google/Discord, no master key" do
+  # The Grindin bot is tried on the test site with its own Discord application (2026-12-14): those keys are
+  # the staging environment's own secrets, never the real site's.
+  test "only the staging switch and its own secrets: no mail, no Google, no master key" do
     assert_equal STAGING_SECRETS.sort, config.dig("env", "secret").sort
     assert_equal "1", config.dig("env", "clear", "GS_STAGING")
     assert_equal "staging.gs.example.test", config.dig("env", "clear", "GS_DOMAIN")
@@ -49,7 +52,7 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
 
     defined = secrets.scan(/^([A-Z][A-Z0-9_]*)=/).flatten
     assert_empty (config.dig("env", "secret") + config.dig("registry", "password")) - defined
-    %w[SMTP GOOGLE DISCORD RAILS_MASTER_KEY POSTGRES_APP_PASSWORD POSTGRES_PASSWORD JARVIS].each do |name|
+    %w[SMTP GOOGLE RAILS_MASTER_KEY POSTGRES_APP_PASSWORD POSTGRES_PASSWORD JARVIS].each do |name|
       assert_no_match(/#{name}/, secrets, "#{name} must not reach the test site")
     end
   end

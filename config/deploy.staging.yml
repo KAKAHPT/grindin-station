@@ -55,6 +55,14 @@ env:
     - CABLE_DATABASE_URL
     # Moxfield's User-Agent key (the same as the real site's: one IP, one shared rate); unset = import off.
     - MOXFIELD_USER_AGENT
+    # The Grindin bot (module discord, 2026-12-14); each optional.
+    - DISCORD_BOT_TOKEN
+    - DISCORD_APPLICATION_ID
+    - DISCORD_PUBLIC_KEY
+    - CONVOKE_API_KEY
+    # Sign in with Discord (for the account's Discord card), the test site's own application.
+    - DISCORD_CLIENT_ID
+    - DISCORD_CLIENT_SECRET
   clear:
     GS_STAGING: "1"
     SOLID_QUEUE_IN_PUMA: true

@@ -12,7 +12,7 @@ module Leagues
       refuse("not_startable") unless league.registration_open? || league.registration_closed?
       # Started after its end date it would show "In play" with no table to open (owner on staging, 2026-12-13).
       refuse("ended") if league.past_end?
-      move(league, :play, by)
+      move(league, :play, by).tap { Discord::AnnounceJob.later(league, "started") }
     end
 
     # No table can be opened or joined any more. Waiting tables are voided; the full ones play to the end,
@@ -31,6 +31,7 @@ module Leagues
         move(league, :closing, by)
         settle_closing(league)
       end
+      Discord::AnnounceJob.later(league, "closed")
     end
 
     def settle_closing(league)
@@ -58,7 +59,7 @@ module Leagues
       return finish(league, by: by) if size.zero?
 
       league.update_column(:top_cut_size, size) # rubocop:disable Rails/SkipsModelValidations
-      move(league, :finals, by)
+      move(league, :finals, by).tap { Discord::AnnounceJob.later(league, "cut") }
     end
 
     def finish(league, by:)

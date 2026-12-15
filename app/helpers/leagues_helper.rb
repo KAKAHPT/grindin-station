@@ -23,7 +23,7 @@ module LeaguesHelper
   LEAGUE_TAB_ICONS = { "about" => "info", "tables" => "users-three", "mine" => "user-circle",
                        "played" => "calendar-check", "standings" => "ranking", "feed" => "newspaper",
                        "players" => "user-list", "details" => "info", "judge" => "gavel", "edit" => "pencil",
-                       "staff" => "shield-check" }.freeze
+                       "staff" => "shield-check", "discord" => "discord" }.freeze
 
   # The tabs of an open-tables league page.
   def league_tabs(league, active)
@@ -43,11 +43,12 @@ module LeaguesHelper
   # The organizer's league page tabs: the tables to deal with, the players, the feed of results, the standings, the
   # league's details and, for who may, the Judge Center (organizer, judge), the form that edits the league and (the
   # owner) the staff.
-  def organizer_league_tabs(league, active, owner: false)
+  def organizer_league_tabs(league, active, owner: false) # rubocop:disable Metrics/CyclomaticComplexity -- one condition per tab
     tabs = %w[tables players feed standings details]
     tabs << "judge" if league_desk_can?(:roster)
     tabs << "edit" if league_desk_can?(:run)
     tabs << "staff" if owner
+    tabs << "discord" if owner && Features.on?(:discord)
     tabs.map do |tab|
       { label: t("league_desk.tabs.#{tab}"), active: tab == active, icon: LEAGUE_TAB_ICONS[tab],
         path: organizer_league_path(league, tab: (tab unless tab == "tables")) }

@@ -150,15 +150,20 @@
 
   <%= render "accounts/team", user: @user if Features.on?(:teams) %>
 
+  <%# With the discord module on, Discord has its own card (accounts/_discord) and is never listed here too. %>
+  <% discord_card = Features.on?(:discord) && oauth_enabled?(:discord) %>
+  <% identities = @user.identities.reject { |identity| discord_card && identity.provider == "discord" } %>
+  <%= render "accounts/discord", user: @user, hint: hint if discord_card %>
+
   <section class="card card-soft">
     <h2 class="card-title"><%= t(".identities") %></h2>
     <div class="p-4 space-y-4">
-      <% if @user.identities.empty? %>
-        <p class="<%= hint %>"><%= oauth_t("accounts.show.no_identities") %></p>
+      <% if identities.empty? %>
+        <p class="<%= hint %>"><%= discord_card ? t(".no_identities_google") : oauth_t("accounts.show.no_identities") %></p>
       <% else %>
-        <ul class="divide-y divide-line">
+        <ul class="divide-y divide-line" data-account-identities>
           <% can_unlink = @user.can_unlink_identity? %>
-          <% @user.identities.each do |identity| %>
+          <% identities.each do |identity| %>
             <li class="flex items-center justify-between gap-3 py-3">
               <span>
                 <span class="font-display font-semibold"><%= OmniauthCallbacksController::PROVIDER_NAMES.fetch(identity.provider, identity.provider) %></span>
@@ -174,7 +179,7 @@
           <p class="<%= hint %>"><%= t(".unlink_hint") %></p>
         <% end %>
       <% end %>
-      <% linkable = OmniauthCallbacksController::PROVIDER_NAMES.select { |provider, _| oauth_enabled?(provider) && @user.identities.none? { |i| i.provider == provider } } %>
+      <% linkable = OmniauthCallbacksController::PROVIDER_NAMES.select { |provider, _| oauth_enabled?(provider) && !(discord_card && provider == "discord") && @user.identities.none? { |i| i.provider == provider } } %>
       <% if linkable.any? %>
         <div class="flex flex-wrap gap-2">
           <% linkable.each do |provider, name| %>

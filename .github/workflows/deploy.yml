@@ -98,6 +98,11 @@ jobs:
       JARVIS_API_TOKEN: ${{ secrets.JARVIS_API_TOKEN }}
       # Optional: Moxfield's User-Agent key; without it the deck import is off.
       MOXFIELD_USER_AGENT: ${{ secrets.MOXFIELD_USER_AGENT }}
+      # Optional: the Grindin bot (module discord) and Convoke; unset = off.
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_APPLICATION_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
+      DISCORD_PUBLIC_KEY: ${{ secrets.DISCORD_PUBLIC_KEY }}
+      CONVOKE_API_KEY: ${{ secrets.CONVOKE_API_KEY }}
 
     steps:
       - name: Checkout the production branch
@@ -152,3 +157,12 @@ jobs:
           KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
           KAMAL_COMMAND: ${{ inputs.command || 'deploy' }}
         run: bin/kamal "$KAMAL_COMMAND"
+
+      # The bot's slash commands, from the running container (it holds the keys). Skipped without the bot token;
+      # a failure here never fails a deploy that went out (the commands seldom change; run it again by hand).
+      - name: Register the Discord bot's commands
+        if: env.DISCORD_BOT_TOKEN != '' && (inputs.command || 'deploy') == 'deploy'
+        continue-on-error: true
+        env:
+          KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: bin/kamal app exec --reuse "bin/rails discord:commands"

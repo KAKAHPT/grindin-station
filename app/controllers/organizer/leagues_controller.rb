@@ -27,7 +27,7 @@ module Organizer
         rounds: :pods,
         event_participants: { player: :user }
       ).find(params[:id])
-      @tab = params[:tab].presence_in(%w[players feed standings details edit staff judge]) || "tables"
+      @tab = params[:tab].presence_in(%w[players feed standings details edit staff judge discord]) || "tables"
       load_tab if @league.play_mode_open_tables?
     rescue ActiveRecord::RecordNotFound
       redirect_to [:organizer, :leagues], alert: t("flash.alert.not_authorized_league")
@@ -270,6 +270,15 @@ module Organizer
       load_feed if @tab == "feed"
       @staff = @league.event_staff.includes(:user).order(:created_at) if @tab == "staff" && @owner
       load_standings if @tab == "standings"
+      load_discord if @tab == "discord"
+    end
+
+    # The Discord tab (the owner, module discord): the link and, once the bot is in a server, what it offers.
+    def load_discord
+      return @tab = "tables" unless @owner && Features.on?(:discord)
+
+      @discord_link = @league.discord_link
+      @discord_options = Discord::GuildOptions.new(@discord_link.guild_id) if @discord_link
     end
 
     # The calls waiting, for the note above the tabs, and on the Judge Center tab (the organizer and the judges) what
@@ -335,6 +344,7 @@ module Organizer
           live_counter_enabled
           pods_of_three
           judge_center_enabled
+          registration_mode
         ]
       ).except(*locked_params)
     end

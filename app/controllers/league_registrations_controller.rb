@@ -12,6 +12,7 @@ class LeagueRegistrationsController < ApplicationController
   BACK_TABS = %w[about tables mine played standings feed].freeze
 
   before_action :load_league
+  before_action :refuse_off_site, only: :create
 
   rate_limit to: 30, within: 10.minutes, only: :create, by: -> { current_user.id },
              with: -> { redirect_to league_path(params[:league_id]), alert: t("flash.alert.try_again_later") }
@@ -65,6 +66,11 @@ class LeagueRegistrationsController < ApplicationController
   end
 
   private
+
+  # A league registered on Discord takes its players there (/register), never here.
+  def refuse_off_site
+    redirect_to back, alert: t("leagues.registration.registration_closed_here") unless @league.registers_on_site?
+  end
 
   def own_registration = current_user.player && @league.event_participants.find_by(player: current_user.player)
 
