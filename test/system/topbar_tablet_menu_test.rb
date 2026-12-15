@@ -6,6 +6,8 @@ require "application_system_test_case"
 # tablets and small computers and ran under Sign up and the viewer's picture. Signed in, in Portuguese, the bar
 # needs about 1270 px, so below 1280 px the links live in the menu button's drawer, as on a phone.
 class TopbarTabletMenuTest < ApplicationSystemTestCase
+  LOCALES = %w[en pt es].freeze
+
   BAR = <<~JS
     (() => {
       const burger = document.querySelector(".topbar-burger");
@@ -54,7 +56,7 @@ class TopbarTabletMenuTest < ApplicationSystemTestCase
     sign_in_as(@user)
     [1280, 1440].each do |width|
       at(width)
-      %w[en pt es].each do |locale|
+      LOCALES.each do |locale|
         visit root_path(locale: locale)
         bar = page.evaluate_script(BAR)
         assert_not bar["burger"], "a menu button at #{width} px (#{locale})"
