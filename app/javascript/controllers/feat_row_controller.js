@@ -51,7 +51,8 @@ export default class extends Controller {
       card.classList.add("on");
       this.facing = setTimeout(() => card.classList.remove("on"), FACING_MS);
     };
-    step();
+    // The first box turns after one interval, not at once: the row first shows still, every box in its place
+    // (owner, 2026-12-15).
     this.timer = setInterval(step, this.intervalValue);
   }
 
