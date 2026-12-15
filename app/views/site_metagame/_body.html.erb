@@ -7,8 +7,9 @@
 <% totals = safe_join(%i[events decks commanders games].map do |key|
      tag.span(data: { total: key }) { tag.b(@figures[key], data: { count_up_target: "number" }) + " " + t("site_metagame.totals.#{key}", count: @figures[key]) }
    end) %>
-<div class="sm-tools" data-controller="count-up">
-  <%= render "shared/filter_bar", url: url, fields: site_metagame_fields(@site),
+<%# Computers: Country and Size in the Filters drawer, the bar held under the top bar (owner, 2026-12-15). %>
+<div class="sm-tools desk-bar" data-controller="count-up stuck">
+  <%= render "shared/filter_bar", url: url, fields: site_metagame_fields(@site), fold: :computers,
                                   count: tag.span(totals, class: "sm-totals", data: { meta_totals: true }) %>
 </div>
 

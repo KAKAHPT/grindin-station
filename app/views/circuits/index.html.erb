@@ -3,10 +3,11 @@
 <%# Circuits: every circuit as a card (banner behind when the organizer set one, name with the grey trophy, organizer, number of open events). %>
 <% url_locale = params[:locale] %>
 <%# The same short banner as /events and /my-events (owner, 2026-12-07); circuits have no Upcoming · Past switch. %>
-<%= render "shared/list_header", title: t("lists.circuits.title"), lead: t("lists.circuits.lead") %>
+<%= render "shared/list_header", title: t("lists.circuits.title"), lead: t("lists.circuits.lead"), bare_on_computers: true %>
 
 <% base = { locale: url_locale, sort: params[:sort].to_s.presence_in(CircuitsController::SORTS) }.compact %>
-<div class="col-span-full">
+<%# Computers: the bar is held under the top bar while the page scrolls (owner, 2026-12-15). %>
+<div class="col-span-full desk-bar" data-controller="stuck">
   <%# The same filters as /events (owner, 2026-12-07): the search and a Filters button; the rest opens in the drawer. %>
   <%= render "shared/filter_bar", url: circuits_path, hidden: base, fold: true, count: t("lists.circuits_count", count: @circuits.total_count),
                                   fields: event_filter_fields(@filters, @filter_options, search: t("circuits.filters.search"),

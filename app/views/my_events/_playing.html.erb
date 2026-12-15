@@ -4,7 +4,8 @@
 <% here = ->(extra = {}) { my_events_path({ show: shown, view: @view, q: @q.presence, locale: params[:locale] }.merge(extra).compact) } %>
 <% total = @running.size + @upcoming.size + @past.size %>
 <section class="col-span-full me-zone" data-my-playing>
-  <div class="me-head">
+  <%# Computers: held under the top bar while the list scrolls (owner, 2026-12-15). %>
+  <div class="me-head desk-bar" data-controller="stuck">
     <h2><%= t("my_events.playing") %></h2>
     <span class="me-count"><%= total %></span>
     <div class="me-tools">

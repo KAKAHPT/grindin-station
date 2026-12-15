@@ -12395,6 +12395,12 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .topbar-langmenu { display: none; }
 
 @media (width < 80rem) {
+  .feed-format-desk { display: none !important; }
+  .fold-desk-panel { display: contents; }
+  .fold-desk-btn,
+  .fold-desk-shade,
+  .fold-desk-title,
+  .fold-desk-close { display: none !important; }
   .desk-only,
   .desk-extra,
   .desk-uppast,
@@ -12471,7 +12477,11 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
      Filters drawer inside it and cut the drawer to the bar's height. While the drawer is open the bar rises over the
      top bar. The layout's overflow boxes clip instead of scrolling, or the bar would not stick. */
   .overflow-hidden:has(.desk-bar), .overflow-y-auto:has(.desk-bar) { overflow: clip; }
-  .desk-bar { position: sticky; top: 56px; z-index: 25; order: -1; padding-block: 8px; }
+  .desk-bar { position: sticky; top: 56px; z-index: 25; padding-block: 8px; }
+  .desk-bar[data-desk-bar] { order: -1; }
+  [data-rankings-page] { display: flex; flex-direction: column; }
+  [data-rankings-page] > .rk-search { order: -1; }
+  .me-search .field-input { background-color: rgb(30 34 39 / 0.82) !important; border: 1px solid rgb(255 255 255 / 0.12) !important; color: #fff; }
   .desk-bar::before {
     content: ""; position: absolute; inset: 0 -16px; z-index: -1; opacity: 0; pointer-events: none;
     transition: opacity 0.2s;
@@ -12481,7 +12491,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     box-shadow: 0 12px 24px -16px rgb(0 0 0 / 0.9);
   }
   .desk-bar[data-stuck]::before { opacity: 1; }
-  .desk-bar:has(.filter-fold-panel[data-open]) { z-index: 45; }
+  .desk-bar:has(:is(.filter-fold-panel, .fold-desk-panel)[data-open]) { z-index: 45; }
   .desk-bar form[data-filter-bar] { margin-block: 0; }
   .desk-uppast { flex: none; margin-left: auto; }
   .desk-uppast + [data-view-switch] { margin-left: 8px; }
@@ -12531,4 +12541,120 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.14);
   }
   :is(.desk-all, [data-events-circuits] a[data-circuits-all]):hover { background: rgb(255 255 255 / 0.12); text-decoration: none; }
+
+  /* Organizers and Metagame: the selects in the same Filters drawer as /events (fold: :computers). */
+  form[data-filter-fold-desk] { flex-wrap: nowrap; }
+  form[data-filter-fold-desk] > label { flex: 0 1 420px; min-width: 0; }
+  .fold-desk-btn { display: inline-flex; flex: none; gap: 6px; height: 36px; padding: 0 12px; }
+  .fold-desk-panel {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: 340px; display: flex; flex-direction: column;
+    gap: 10px; padding: 64px 20px 20px; overflow-y: auto; overscroll-behavior: contain;
+    background: rgb(24 27 31 / 0.92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-left: 1px solid rgb(255 255 255 / 0.10); box-shadow: -20px 0 50px -20px #000;
+    transform: translateX(105%); visibility: hidden;
+    transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s linear 0.3s;
+  }
+  .fold-desk-panel[data-open] { transform: none; visibility: visible; transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .fold-desk-panel[data-instant] { transition: none; }
+  .fold-desk-panel select { width: 100%; }
+  .fold-desk-title { position: absolute; top: 20px; left: 20px; margin: 0; font: 700 16px var(--font-display); color: var(--color-ink); }
+  .fold-desk-close {
+    position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 32px; height: 32px;
+    border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.16); background: rgb(255 255 255 / 0.06); color: #fff;
+    font-size: 15px; cursor: pointer;
+  }
+  .fold-desk-close:hover { background: rgb(255 255 255 / 0.11); }
+  .fold-desk-shade {
+    position: fixed; inset: 0; z-index: 69; background: rgb(0 0 0 / 0.35); opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .fold-desk-shade[data-open] { opacity: 1; pointer-events: auto; }
+  @media (prefers-reduced-motion: reduce) {
+    .fold-desk-panel, .fold-desk-panel[data-open], .fold-desk-shade { transition: none; }
+  }
+
+  /* Glass on the filter bars (owner, 2026-12-15): the search, the selects, the Filters button and the chips. Fields use
+     background-color, never background (it drops the select's arrow). The standings search keeps its light field. */
+  :not([data-standings-search]) > form[data-filter-bar] > label,
+  form[data-filter-bar]:not([data-standings-search] > *) select.field-input,
+  form[data-filter-bar] :is(.filter-fold-btn, .fold-desk-btn),
+  [data-filter-chips] .filter-chip:not([data-clear-all]) {
+    background-color: rgb(30 34 39 / 0.82) !important;
+    border: 1px solid rgb(255 255 255 / 0.12) !important;
+    color: #fff !important;
+    box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.9) !important;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  form[data-filter-bar]:not([data-standings-search] > *) select.field-input:hover,
+  form[data-filter-bar] :is(.filter-fold-btn, .fold-desk-btn):hover,
+  form[data-filter-bar] :is(.filter-fold-btn, .fold-desk-btn)[aria-expanded="true"] {
+    background-color: rgb(44 49 56 / 0.86) !important;
+  }
+  form[data-filter-bar] select.field-input option { background: #1b1e22; color: #fff; }
+  [data-filter-chips] .filter-chip { border-radius: 6px; }
+
+  /* Feed: the hero gives way (its title stays for screen readers), the filters join the quick bar. */
+  [data-feed-hero] {
+    position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important;
+    margin: -1px !important; padding: 0 !important; border: 0 !important; overflow: hidden !important;
+    clip-path: inset(50%) !important; white-space: nowrap !important;
+  }
+  .feed-format-main { display: none !important; }
+  [data-feed-quick] { flex-wrap: nowrap; }
+  .feed-format-desk { margin-left: auto; }
+  .feed-format-desk > div { flex-direction: row !important; align-items: center; }
+  .feed-format-desk select { height: 36px !important; width: auto; min-width: 12rem; border-radius: 6px !important; }
+  [data-feed-quick] .seg { border-radius: 6px; }
+  [data-feed-toggles] .filter-chip {
+    background-color: rgb(255 255 255 / 0.06) !important; border: 1px solid rgb(255 255 255 / 0.16) !important;
+    box-shadow: none !important;
+  }
+  [data-feed-toggles] .filter-chip:hover { background-color: rgb(255 255 255 / 0.11) !important; }
+  [data-feed-toggles] .filter-chip[aria-pressed="true"] { background-color: rgb(255 255 255 / 0.16) !important; }
+  .feed-format-desk select.field-input {
+    background-color: rgb(30 34 39 / 0.82) !important; border: 1px solid rgb(255 255 255 / 0.12) !important; color: #fff !important;
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  }
+  .feed-format-desk select.field-input:hover { background-color: rgb(44 49 56 / 0.86) !important; }
+  .feed-format-desk select option { background: #1b1e22; color: #fff; }
+
+  /* Rankings in glass (owner, 2026-12-15): the card, the summary strip, the table's head and rows, Show all. */
+  [data-rankings-page] > section.card {
+    border: 0 !important; border-radius: 14px !important; background: rgb(24 27 31 / 0.55) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 16px 30px -20px #000 !important;
+  }
+  [data-rankings-page] .rk-strip { background: rgb(255 255 255 / 0.04) !important; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+  [data-rankings-page] .rk-strip > div { border-color: rgb(255 255 255 / 0.08) !important; }
+  [data-rankings-page] > section.card .ctable thead th {
+    background: rgb(255 255 255 / 0.04) !important; border-bottom: 1px solid rgb(255 255 255 / 0.08) !important;
+  }
+  [data-rankings-page] > section.card .ctable tbody tr { background: transparent !important; }
+  [data-rankings-page] > section.card .ctable tbody tr:nth-child(odd) { background: rgb(255 255 255 / 0.035) !important; }
+  [data-rankings-page] > section.card .ctable tbody tr:hover { background: rgb(255 255 255 / 0.07) !important; }
+  [data-rankings-page] a[data-show-all] {
+    border: 0 !important; background: rgb(255 255 255 / 0.06) !important; color: #fff !important;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16) !important;
+  }
+  [data-rankings-page] a[data-show-all]:hover { background: rgb(255 255 255 / 0.11) !important; }
+
+  /* Metagame in glass: boxes, tables and cards; the section symbol without its square. */
+  [data-site-metagame] :is(.sm-box, .sm-card, .sm-table) {
+    background: rgb(24 27 31 / 0.55) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 16px 30px -20px #000 !important;
+  }
+  [data-site-metagame] .sm-box-art::after { background: linear-gradient(90deg, transparent 55%, rgb(24 27 31 / 0.9)) !important; }
+  [data-site-metagame] :is(.sm-card > h3, .sm-table th) {
+    background: rgb(255 255 255 / 0.04) !important; border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+  [data-site-metagame] .sm-table tbody tr:nth-child(odd) { background: rgb(255 255 255 / 0.035) !important; }
+  [data-site-metagame] .sm-table tbody tr:hover { background: rgb(255 255 255 / 0.07) !important; }
+  [data-site-metagame] .sm-fold > summary {
+    background: rgb(255 255 255 / 0.06) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16) !important;
+  }
+  [data-site-metagame] .sm-fold > summary:hover { background: rgb(255 255 255 / 0.11) !important; }
+  [data-site-metagame] .sm-sec-ic { width: auto; height: auto; background: none; border-radius: 0; }
+  [data-site-metagame] .sm-sec-ic svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6)); }
 }
