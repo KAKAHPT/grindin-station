@@ -55,7 +55,7 @@
             <span class="co-tik-kind"><%= t("organizer.circuit_requests.by", name: event.event_organizer.name) %></span>
           </div>
           <div class="co-tik-bd">
-            <%= link_to event.name, play_event_path(event.slug), class: "co-tik-name", target: "_blank", rel: "noopener" %>
+            <%= link_to event.name, event_page_path(event, nil), class: "co-tik-name", target: "_blank", rel: "noopener" %>
             <p class="co-tik-line"><%= [(event_date(event, "%-d %b %Y") if event.start_time), t("organizer.tournaments.enrolled", count: event.event_participants_count)].compact.join(" · ") %></p>
           </div>
           <div class="co-tik-ft">

@@ -123,6 +123,17 @@ class OrganizersControllerTest < ActionDispatch::IntegrationTest # rubocop:disab
     assert_response :not_found
   end
 
+  # A league as the organizer's next event linked to /t/<slug>, which answers 404 (full check, 2026-12-15).
+  test "/organizers links a league as the next event to the league's page" do
+    league = League.create!(name: "Porto League", event_organizer: @organizer, state: :registration_open,
+                            start_time: 1.day.from_now, end_time: 20.days.from_now)
+
+    get organizers_path
+
+    assert_select "[data-organizer='porto-grinders-org'] a[href=?]", league_path(league), text: "Porto League"
+    assert_select "a[href=?]", play_event_path(league.slug), count: 0
+  end
+
   private
 
   def event(name, starts:, state: :registration_open)

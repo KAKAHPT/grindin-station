@@ -45,10 +45,6 @@ module Euro
       end
     end
 
-    # The tickets it takes from its organizer's share: all of them, or only those already won once its tournament
-    # is canceled.
-    def tickets_held = tournament_gone? ? [tickets_given, tickets].min : tickets
-
     # Tickets already given to players: the ones waiting for approval and the approved ones.
     def tickets_given = player_tickets.live.count
     def tickets_to_give = [tickets - tickets_given, 0].max

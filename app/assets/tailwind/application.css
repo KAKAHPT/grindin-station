@@ -1581,13 +1581,6 @@
     color: #a8b0b9;
   }
 
-  /* Notifications page: the same lighter glass as the bell's pop-up (owner 2026-11-29). */
-  .card.card-soft.notif-card {
-    background: radial-gradient(120% 40% at 0% 0%, rgb(255 255 255 / 0.1), transparent 60%),
-      linear-gradient(160deg, #363b42, #2a2e34);
-    border-color: #454c55;
-  }
-
   /* Organizer card / header: the organizer's banner behind the text, darkened on the left so the text stays readable. */
   .org-card {
     position: relative;
@@ -3147,35 +3140,6 @@
   .tier-word[data-tone="gold"] { color: #e5c062; }
   .tier-word[data-tone="platinum"] { color: #d8e7f3; }
 
-  .lp-evr-date {
-    position: absolute;
-    right: 12px;
-    bottom: 4px;
-    text-align: right;
-    text-shadow: 0 2px 14px #000;
-  }
-
-  .lp-evr-date b {
-    display: block;
-    font: 800 34px var(--font-display);
-    line-height: 0.95;
-  }
-
-  .lp-evr-date span {
-    display: block;
-    font: 700 10px var(--font-body);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #c9d1d9;
-  }
-
-  .lp-evr-bd {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 4px 14px 12px;
-  }
-
   .lp-evr-t {
     font: 700 16px var(--font-display);
     letter-spacing: -0.01em;
@@ -3198,31 +3162,6 @@
     margin-top: 2px;
     font-size: 11.5px;
     color: var(--color-muted);
-  }
-
-  /* /events: two wider tickets per row, taller cover, bigger title, time + address and an excerpt. */
-  .lp-evl-lg {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
-  }
-
-  .lp-evr-lg .lp-evr-cov {
-    height: 210px;
-  }
-
-  .lp-evr-lg .lp-evr-t {
-    font-size: 19px;
-  }
-
-  .lp-evr-lg .lp-evr-m {
-    font-size: 12.5px;
-  }
-
-  .lp-evr-x {
-    margin-top: 4px;
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: rgb(238 240 242 / 0.82);
   }
 
   /* State words on a ticket (Swiss round 1, Top 40…): plain text, no frame. Sold out is larger, bold and red. */
@@ -3458,32 +3397,6 @@
     color: var(--color-ink);
   }
 
-  /* The count on its own line, the actions under it across the whole width: the same shape with one button or
-     two, however long their labels are ("Entrar na lista de espera"). */
-  .lp-evr-stub {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: auto;
-    padding: 10px 14px;
-    border-top: 1px solid var(--color-line);
-    background: var(--color-surface-raised);
-  }
-
-  .lp-evr-n {
-    font-size: 11px;
-    font-weight: 600;
-    white-space: nowrap;
-    color: var(--color-muted);
-  }
-
-  .lp-evr-n b {
-    margin-right: 4px;
-    font: 800 14px var(--font-display);
-    color: var(--color-ink);
-  }
-
   @media (max-width: 900px) {
     .lp-evl {
       grid-template-columns: 1fr 1fr;
@@ -3494,43 +3407,6 @@
     display: flex;
     gap: 6px;
     margin-left: auto;
-  }
-
-  /* Two buttons side by side keep some air on each side and between them, not the whole foot (owner, 2026-12-07). */
-  .lp-evr-stub > .lp-evr-act {
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-left: 0;
-    padding-inline: 16px;
-  }
-
-  .lp-evr-stub > .lp-evr-act > * {
-    flex: 1 1 auto;
-  }
-
-  /* The dark buttons of a ticket (View event) carry no grey edge. */
-  .lp-evr-stub .btn-secondary,
-  .lp-evr-stub .btn-secondary:hover,
-  .lp-evr-stub .btn-light,
-  .lp-evr-stub .btn-light:hover {
-    border-color: transparent;
-  }
-
-  /* Join waiting list: an orange-yellow, so a full event's way in is told from Register at a glance. */
-  .lp-evr-stub [data-waitlist] {
-    background: rgb(245 166 35 / 0.16);
-    color: #f5a623;
-  }
-
-  .lp-evr-stub [data-waitlist]:hover {
-    background: rgb(245 166 35 / 0.24);
-  }
-
-  /* A lone button (View event) keeps a button's width and sits in the middle, not across the whole ticket. */
-  .lp-evr-stub > .lp-evr-act > :only-child {
-    flex: 0 0 auto;
-    min-width: 132px;
-    margin-inline: auto;
   }
 
   @media (max-width: 760px) {
@@ -3638,8 +3514,7 @@
 
     /* A single featured ticket sits in the middle, not against the left edge. */
 
-    .lp-evl,
-    .lp-evl-lg {
+    .lp-evl {
       grid-template-columns: 1fr;
     }
   }
@@ -4184,50 +4059,11 @@
   border-top-color: rgb(255 255 255 / 0.08);
 }
 
-/* Ticket buttons (View event, Register, Join waiting list): no edge line and no tight dark rim, only a soft shadow
-   underneath, so they read as clean solid buttons. */
-.lp-evr-stub .btn {
-  border-color: transparent;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.28);
-}
-
-.lp-evr-stub .btn:active {
-  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.25);
-}
-
-/* Ticket buttons one size up: 12 px text (it was 11). */
-.lp-evr-stub .btn {
-  font-size: 12px;
-}
-
 /* Register on a ticket is white with dark text, so the stub is not grey on grey and the way in stands out (owner,
    2026-12-07, option 2 of 4). View event (and Drop, Leave) is a tone lighter than the secondary grey elsewhere, which
    was too dark beside it; Join waiting list keeps its orange. */
 /* No blink under the mouse (owner, 2026-12-07): the sheen on top is the same at rest and on hover, and only the solid
    colour under it eases. Swapping one gradient for another happens at once, with the colour easing in from nothing. */
-/* Owner, later on 2026-12-07: that lighter grey clashed with the foot; View event (Drop, Leave) is a dark grey with
-   white text now, on phones and computers (option B of 3). */
-.lp-evr-stub .btn-secondary,
-.lp-evr-stub .btn-secondary:hover {
-  background-color: #2a2e34;
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(0 0 0 / 0.07));
-  color: #fff;
-}
-
-.lp-evr-stub .btn-secondary:hover {
-  background-color: #343940;
-}
-
-.lp-evr-stub .btn-light:not([data-waitlist]),
-.lp-evr-stub .btn-light:not([data-waitlist]):hover {
-  background-color: #f0f2f5;
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.7), rgb(0 0 0 / 0.04));
-  color: var(--color-ground);
-}
-
-.lp-evr-stub .btn-light:not([data-waitlist]):hover {
-  background-color: #ffffff;
-}
 
 /* Event tickets lean towards the mouse (tilt_controller.js, mouse only, not with reduced motion). */
 .lp-evr.tilt {
@@ -7074,15 +6910,12 @@ body:has(.fr-wrap) {
 
 /* Event boxes (owner, 2026-12-07): the line under the name almost white, the organizer's name and the registered
    count white (they were grey on grey). First on phones; later that day computers too, the same tones. */
-.lp-evr .lp-evr-m,
-.lp-evr .lp-evr-x {
+.lp-evr .lp-evr-m {
   color: #e3e6ea;
 }
 
 .lp-evr .lp-evr-org,
-.lp-evr .lp-evr-org a,
-.lp-evr .lp-evr-n,
-.lp-evr .lp-evr-n * {
+.lp-evr .lp-evr-org a {
   color: #fff;
 }
 
@@ -7548,11 +7381,6 @@ body:has(.fr-wrap) {
   background: linear-gradient(180deg, rgb(17 19 21 / 0) 35%, rgb(54 59 66 / 0.5) 70%, var(--color-surface) 96%);
 }
 
-/* ... and right above the foot the body darkens once more, so the line to the foot is sharp (owner, 2026-12-07). */
-.lp-evr .lp-evr-bd {
-  background: linear-gradient(180deg, rgb(28 31 35 / 0) 45%, #1c1f23);
-}
-
 /* /organizers on a computer: a short search box on the left, the country filter beside it (owner, 2026-12-07). */
 @media (min-width: 640px) {
   [data-organizer-filters] form > label:has(input[type="search"]) {
@@ -7696,11 +7524,6 @@ body:has(.fr-wrap) {
   text-shadow: none;
 }
 [data-profile-follow] :is(a, button):hover { background: #fff; }
-
-/* /my-events on a phone (owner, 2026-12-07): the tiles are two to a row, too narrow for a lone button's 132 px plus
-   the foot's side padding, so "Manage event" spilled off to the right. The lone button never outgrows its foot and
-   these small tiles drop the inner side padding, so it sits in the middle. */
-.lp-evr-stub > .lp-evr-act > :only-child { min-width: min(132px, 100%); }
 
 /* Event tickets (owner, 2026-12-07, option B): a very thin grey line round the banner part, top and sides, none
    under it, to lift it a little; phones and computers alike. */
@@ -7904,33 +7727,17 @@ form[data-filter-bar] [data-filter-count] {
 /* Organizer mode dashboard, option C2 (owner, 2026-12-07): the organizer card in relief with the counts in sunken
    boxes, then Up next as a timeline (the line fades downwards, the soonest event's dot glows), each event a shaded
    card with its banner faint behind it and the next step in a sunken row (white for the soonest). */
-.od-logo {
-  width: 50px;
-  height: 50px;
-  flex: none;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.08), 0 8px 18px rgb(0 0 0 / 0.5);
-}
-.od-logo-initials { display: grid; place-items: center; background: #2a2e34; font: 700 15px var(--font-display); color: #fff; }
 .od-sec { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .od-label { font: 600 11px var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: #e3e6ea; }
 .od-ev { display: block; font: 700 15px var(--font-display); text-shadow: 0 1px 6px rgb(0 0 0 / 0.45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .od-kind { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; color: #e3e6ea; }
 .od-none { padding: 24px 0; text-align: center; font-size: 13px; color: #fff; }
-/* Phones: the Create menu; the separate New buttons, the players column and the date are for computers. */
-.od-create { display: none; }
 
 /* Computers (1024 px up), option E2 (owner, 2026-12-07): the organizer card is a band across the top with the counts
    on its right, Up next has New tournament / league / circuit beside its title, and each event is one row: name with
    its state, kind and date under it, players with a bar in the middle, the next step on the right. */
 @media (min-width: 1024px) {
-  .od-logo { width: 72px; height: 72px; }
-  .od-logo-initials { font-size: 20px; }
   .od-sec { margin: 8px 0 16px; }
-  .od-create-menu { display: none; }
-  .od-create { display: flex; gap: 8px; justify-content: flex-end; }
   /* Name and state on one line (a long name is cut, leaving the state its room), kind and date on the next. */
   .od-ev { order: 1; min-width: 0; max-width: calc(100% - 130px); font-size: 17px; }
   .od-kind { order: 3; flex-basis: 100%; margin-top: 4px; font-size: 12.5px; }
@@ -8416,9 +8223,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 10px; font: 700 14px "Manrope", sans-serif; transition: transform 0.2s; cursor: pointer; }
 .hc-btn:hover { transform: translateY(-1px); }
 .hc-btn-w { background: #fff; color: #16181b; }
-.hc-btn-g { background: #3a4048; color: #fff; box-shadow: inset 0 0 0 1px #5f6771; }
-.hc-btn-d { background: #16181b; color: #fff; }
-.hc-btn-sm { height: 34px; padding: 0 14px; font-size: 13px; border-radius: 8px; }
 
 .hc-brand { position: relative; height: 380px; overflow: hidden; display: grid; place-items: center; text-align: center; background: #1c1f23; }
 .hc-wall { position: absolute; inset: -40px -10%; display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; opacity: 0.22; animation: hc-drift 60s linear infinite; }
@@ -8669,7 +8473,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 [data-my-panel] [data-my-checked-in] { color: #86efac; }
 [data-my-decklist-form] .field-input { border-color: transparent; background: #fff; color: #16181b; }
 [data-my-decklist-form] .field-input::placeholder { color: #5b626b; opacity: 1; }
-
 
 /* Circuit page, option B "Transmissão" (owner, 2026-12-08). The hero holds only the name; under its bottom edge the
    coming events pass as a smaller /events featured row (computers) or the featured strip (phones), with the points deck
@@ -9140,18 +8943,8 @@ main:has([data-tournament-hero]) button[data-action="pod-result#cancel"] { backg
 a[data-settings-back]:hover, main:has([data-tournament-hero]) a[data-settings-back]:hover, [data-result-cancel]:hover,
 button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) button[data-action="pod-result#cancel"]:hover { background: #000 !important; color: #fff !important; }
 
-/* Organizer mode dashboard (owner, 2026-12-08: it looked plain next to the new pages): the organizer as a banner like
-   the circuit, league and tournament pages, and Up next as glass cards with their banner clearer. */
-.od-hero .co-hero-art img.od-hero-img { width: 100%; height: 100%; object-fit: cover; }
-.od-hero-who { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
-.od-hero-who .od-logo { width: 56px; height: 56px; flex: none; border-radius: 50%; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.25), 0 10px 24px -10px #000; }
-.od-hero-who .co-sub { margin-top: 2px; }
-.od-hero .co-acts { margin-top: 14px; }
 .od-stat { color: #fff; text-decoration: none; }
 .od-stat:hover { color: #c3c9d0; }
-.od-hero .btn-secondary { background: #dde1e6; color: #1c1f23; border-color: #dde1e6; box-shadow: none; }
-.od-hero .btn-secondary:hover { background: #fff; color: #16181b; }
-.od-hero .co-eyebrow { margin-bottom: 10px; }
 [data-organizer-dashboard] .od-label { color: #fff; font: 700 16px var(--font-display, inherit); letter-spacing: 0; text-transform: none; }
 /* Sign-up fields (decklist link, Commander, Partner) white with black text in the event's Registration box and the
    league's sign-up, so also in the organizer's live previews (owner, 2026-12-08). */
@@ -9210,12 +9003,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .od2-meta .od-kind { display: inline; margin-top: 0; font-size: 12.5px; }
 .od2-meta { flex-wrap: nowrap; }
 .od2-state, .od2-meta .od-kind { white-space: nowrap; }
-/* Dashboard hero: its three counts (tournaments, leagues, circuits) stay on one row on phones. */
-@media (max-width: 639.98px) {
-  .od-hero .co-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .od-hero .co-stats > div { padding: 0 12px; border-left: 1px solid #ffffff2e; }
-  .od-hero .co-stats > div:first-child { padding-left: 0; border-left: 0; }
-}
 /* League Tables tab: the table cards stand out from the section behind them (darker body, lighter header band). */
 [data-pending-tables] article[data-pending-table] { background: #3a4047; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 14px 30px -22px #000; }
 [data-pending-tables] article[data-pending-table] .band { background: #1c1f23; }
@@ -9751,8 +9538,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .save-btn:hover, .save-btn:focus-visible { color: rgb(255 255 255 / 0.85); }
 .save-btn[aria-pressed="true"] { color: rgb(255 255 255 / 0.9); }
 .save-btn[aria-pressed="true"] svg path { fill: currentColor; }
-.save-at-stub { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-.save-at-stub .save-btn { width: 30px; height: 30px; }
 .save-at-head { position: absolute; right: 58px; bottom: 14px; z-index: 2; }
 .evhead:has(> .save-at-head) .evhead-in { padding-right: 92px; }
 .save-at-row { display: flex; align-items: center; }
@@ -9899,23 +9684,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .rk-me-place {
     font-size: 36px;
   }
-}
-
-/* Ticket foot, owner's option E3 (2026-12-10): the registered count, save and the buttons sit on a grey that eases
-   downwards under a light paper grain, with no line on top; the buttons keep their own look. The plain colour under
-   the image keeps the foot's lighter grey for anything that reads it. A ticket with less text than its neighbours in
-   the row stretches its body down to the foot, so no empty dark band shows between them. */
-.lp-evr .lp-evr-bd {
-  flex: 1 0 auto;
-}
-
-.lp-evr-stub {
-  border-top: 0;
-  padding-top: 14px;
-  background-color: #4a5058;
-  background-image:
-    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, #4a5058, #3c4148);
 }
 
 /* Metagame tab of a finished tournament (play/metagame/show, owner's option A "Pódio", 2026-12-10): the champion over
@@ -10361,7 +10129,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .eu-org .eu-btn { margin-top: 10px; }
 
 /* Euro, phase 3: tickets players win (Eurostaff: more tickets, Give the tickets, Qualified players). */
-.es-row-acts td { padding-top: 0; border-top: 0; }
 .es-row-in { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .es-row-in:empty { display: none; }
 .es-row-in form.button_to { display: inline-flex; }
@@ -10382,11 +10149,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .es-picks i { font-style: normal; font-size: 12px; color: #dfe3e8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px; }
 .es-place { font: 700 12px Sora, sans-serif; color: #dfe3e8; }
 .es-give-foot { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: flex-end; padding: 8px 16px 14px; }
-.es-narrow { display: none; }
 @media (max-width: 639.98px) {
   .es-picks label { grid-template-columns: auto 38px minmax(0, 1fr); }
   .es-picks i { grid-column: 3; max-width: none; }
-  .es-narrow { display: block; }
   .es-more select.field-input { width: 100%; }
 }
 
@@ -11369,7 +11134,6 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 :where(body[data-look="list"]) .circuit-card::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); pointer-events: none; }
 :where(body[data-look="list"]) .lp-evr { --color-surface: #1e2227; --color-surface-raised: #1e2227; background: #1e2227 !important; }
 :where(body[data-look="list"]) .lp-evr .lp-evr-shade { background: linear-gradient(180deg, rgb(30 34 39 / 0) 38%, rgb(30 34 39 / 0.6) 72%, #1e2227 97%) !important; }
-:where(body[data-look="list"]) .lp-evr .lp-evr-bd { background: transparent !important; }
 :where(body[data-look="list"]) .feat-card,
 :where(body[data-look="circuit"]) .feat-card { background: #1e2227 !important; border-color: rgb(255 255 255 / 0.10) !important; }
 :where(body[data-look="list"]) .feat-card-art::after,
@@ -11405,7 +11169,6 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 :where(body[data-look="event"]) .me-rw,
 :where(body[data-look="event"]) .feat-card,
 :where(body[data-look="event"]) .ev-row { background: #1c2025 !important; border: 1px solid rgb(255 255 255 / 0.10) !important; box-shadow: 0 14px 30px -22px #000 !important; border-radius: 10px !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-:where(body[data-look="event"]) .lp-evr-stub,
 :where(body[data-look="event"]) .circuit-card .cc-band { background: #1c2025 !important; border-top: 1px solid rgb(255 255 255 / 0.10) !important; }
 :where(body[data-look="event"]) .circuit-card .cc-cov { background: #1c2025; border-radius: 10px 10px 0 0; isolation: isolate; }
 :where(body[data-look="event"]) .circuit-card .cc-cov::after { background: linear-gradient(to top, #1c2025, rgb(28 32 37 / 0.55) 30%, rgb(28 32 37 / 0) 65%); }
@@ -11524,8 +11287,6 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
   [data-you-chips] form[data-check-in] { grid-column: 2; grid-row: 1 / span 3; align-self: center; justify-self: end; margin: 0 !important; }
 }
 
-/* Ticket feet (option A) */
-.lp-evr-stub { background-color: #41474f !important; background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E"), linear-gradient(180deg, #41474f, #353a41) !important; }
 .me-lives .me-live .me-acts { background: #41474f linear-gradient(180deg, #41474f, #353a41) !important; }
 
 /* Event searches in the filter grey */
@@ -12278,7 +12039,6 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
    No buttons: the whole ticket opens the event through .lp-evr-hit, laid over it; the cover, the body and the foot let
    clicks through to it (pointer-events: none) except on their own links and buttons (share, save, organizer, title). */
 .lp-evr-c .lp-evr-cov { height: 200px; z-index: 2; pointer-events: none; }
-.lp-evr-c.lp-evr-lg .lp-evr-cov { height: 240px; }
 /* The name sits on the cover, so the cover darkens more than the other looks' fade (theirs carry !important). */
 .lp-evr-c .lp-evr-shade {
   background: linear-gradient(180deg, rgb(30 34 39 / 0.15) 0%, rgb(30 34 39 / 0.1) 35%, rgb(20 23 27 / 0.85) 78%, rgb(20 23 27 / 0) 100%) !important;
@@ -12594,4 +12354,24 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .ob-bar { display: flex; flex-wrap: wrap; align-items: center; }
   .ob-tools { grid-template-columns: repeat(3, 120px); }
   .ob-acts { flex-direction: row; margin-inline-start: auto; }
+}
+
+/* Seat swaps and penalties on the round page are for organizers and judges: the pod cards are broadcast alike to
+   every staff member, so a scorekeeper's or a caster's page hides them (full check, 2026-12-15). */
+[data-round-staff="scorekeeper"] [data-staff-only],
+[data-round-staff="caster"] [data-staff-only] {
+  display: none !important;
+}
+
+/* Organizer page from 640 px up: the figures' glass panel stays in the name's row, at its right end, instead of
+   floating over the banner's corner, so a long name is cut short (ellipsis) and the @handle beside it moves under
+   the name rather than running under the figures (full check, 2026-12-15: covered between 640 and 1279 px). */
+@media (min-width: 640px) {
+  [data-organizer-header] .org-stats {
+    position: static;
+    flex: none;
+    align-self: flex-end;
+    margin-left: auto;
+    margin-right: 8px;
+  }
 }

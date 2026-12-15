@@ -33,12 +33,19 @@ module JudgeCalls
     end
 
     # When a table's time ends: the round's time (a league game: from its own Start round) plus the table's extra
-    # time; nil while its clock is not running or once it is over.
+    # time; nil while its clock is not running, once it is over, or in a round with no clock (a tournament's final,
+    # a league's last cut round).
     def ends_at(pod)
-      start = event.is_a?(League) ? pod.clock_started_at || pod.round.started_at : round&.started_at
-      return if start.nil? || pod.round.finished_at
+      table_round = pod.round
+      start = clock_start(pod)
+      return if start.nil? || table_round.finished_at || table_round.duration.nil?
 
-      start + pod.round.duration + pod.extra_time.minutes
+      start + table_round.duration + pod.extra_time.minutes
+    end
+
+    # A league game's clock starts at its own Start round; a tournament table's with the round.
+    def clock_start(pod)
+      event.is_a?(League) ? pod.clock_started_at || pod.round.started_at : round&.started_at
     end
 
     # The round's tables that are not in a call above.

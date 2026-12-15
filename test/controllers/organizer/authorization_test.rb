@@ -57,7 +57,7 @@ module Organizer
 
       assert_response :success
       assert_includes response.body, "Check-in"
-      assert_not_includes response.body, "Record Infraction"
+      assert_select "a[href^=?]", new_organizer_tournament_infraction_path(@tournament), count: 0
       assert_not_includes response.body, "Add player"
     end
 

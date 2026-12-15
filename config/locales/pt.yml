@@ -434,8 +434,6 @@ pt:
         when: "Quando"
         where: "Onde"
         seats: "Lugares"
-        people: "Organizadores"
-        people_line: "%{country} TOs de país · %{regional} TOs regionais"
         not_set: "Ainda por definir"
         nobody: "Ainda ninguém"
         activity: "Atividade recente"
@@ -836,6 +834,10 @@ pt:
         about: "Sobre o campeonato"
         how_to_qualify: "Como se qualificar"
   organizer:
+    infractions:
+      record: "Registar infração"
+      record_for: "Registar infração de %{name}"
+      recorded_for: "Infrações registadas de %{name}"
     judge_tools:
       marks:
         notes:
@@ -1681,7 +1683,6 @@ pt:
       top: "Top %{count}"
       record: "V-D-E"
       win: "% vitórias"
-      place: "Lugar"
       decklist: "Decklist"
       players: "jogadores"
       commanders_note: "%{count} diferentes · por jogadores"
@@ -1798,7 +1799,6 @@ pt:
         other: "Desceu %{count} lugares desde a última ronda"
       moved_none: "Mesmo lugar da última ronda"
     bracket:
-      stages: "Fases"
       running: "A decorrer"
       finished: "Terminada"
       upcoming: "Por jogar"
@@ -1807,7 +1807,6 @@ pt:
       search: "Procurar um jogador"
       your_table: "A tua mesa"
       byes: "Byes"
-      bye: "Bye: %{name}"
       rounds: "Rondas"
       round_word: "Ronda"
       winner: "Vencedor"
@@ -1972,6 +1971,7 @@ pt:
     extra_time_set: "%{table}: %{minutes} min de tempo extra."
   common:
     close: "Fechar"
+    cancel: "Cancelar"
   standings:
     search: "Procurar jogador"
     matches:
@@ -2613,7 +2613,6 @@ pt:
     description: "%{name} no Grindin Station: eventos e resultados."
     sign_in: "Entrar"
     follow: "Seguir"
-    coming_soon: "Em breve"
     no_events: "Ainda sem eventos jogados."
     no_events_hint: "As estatísticas, conquistas e comandantes mais jogados aparecem aqui depois do primeiro torneio."
     find_events: "Procurar um evento"
@@ -2654,7 +2653,6 @@ pt:
       date: "Data"
       event: "Evento"
       result: "Resultado"
-      commander: "Comandante"
     top_cut_tag: "Top %{size}"
     details: "Detalhes"
     detail:
@@ -2844,9 +2842,6 @@ pt:
     events_count:
       one: "1 evento"
       other: "%{count} eventos"
-    leagues_count:
-      one: "1 liga"
-      other: "%{count} ligas"
     circuits:
       views:
         label: "Vistas do circuito"
@@ -2865,9 +2860,6 @@ pt:
       lead: "Os circuitos somam os pontos que os jogadores ganham nos seus eventos."
       featured: "Em destaque"
       one: "Circuito"
-      players_ranked:
-        one: "1 jogador classificado"
-        other: "%{count} jogadores classificados"
       next_event: "Próximo: %{name} · %{date}"
       no_upcoming: "Ainda sem próximo evento."
       show_top: "Mostrar os %{count} primeiros"
@@ -2907,7 +2899,6 @@ pt:
         view_profile: "Ver perfil"
         close: "Fechar"
         place: "Lugar"
-      events_empty: "Ainda não há eventos neste circuito."
       rules:
         title: "Como se ganham pontos"
         every_event: "Todos os eventos"
@@ -2942,7 +2933,6 @@ pt:
       losses: "D"
       position: "Final"
     league:
-      eyebrow: "Liga"
       players: "Jogadores"
       players_line: "%{registered} inscritos · mínimo %{min} · máximo %{max}"
       no_limit: "sem limite"
@@ -3894,7 +3884,6 @@ pt:
     note:
       judges: "A tua decklist só será vista pela equipa de juízes durante o evento."
       public: "No fim do evento, a tua decklist ficará pública."
-      private: "A tua decklist fica privada depois do evento (muda isto na tua conta)."
       private_html: "A tua decklist fica privada depois do evento (muda isto na tua %{account})."
       account: "conta"
     choice:
@@ -4137,15 +4126,12 @@ pt:
       regional_to: "Organizas os eventos da tua região; os teus pedidos vão para o TO do teu país."
     overview:
       seats: "Lugares na Final"
-      seats_note: "nenhum dado ainda"
       country_tos: "TOs de país"
       regional_tos: "TOs regionais"
       your_tickets: "Os teus tickets"
-      your_tickets_note: "para dar"
       your_regionals: "Os teus TOs regionais"
       events: "Eventos"
       qualified: "Jogadores qualificados"
-      soon: "Os eventos, os tickets e o que está à tua espera chegam aqui a seguir."
       waiting: "O que está à espera"
       nothing_waiting: "Não há nada à espera. Ótimo."
       seats_given:
@@ -4288,7 +4274,6 @@ pt:
       in_circuit: "Eventos no circuito"
       none_in_circuit: "Ainda nenhum evento foi aceite."
       event: "Evento"
-      organizer: "Organizador"
       state: "Estado"
       played: "Jogado"
       to_play: "Por jogar"
@@ -4301,10 +4286,6 @@ pt:
         withdrawn: "O pedido para %{event} foi retirado."
         resubmitted: "%{event} foi enviado de novo."
         lowered: "Os tickets de %{event} foram baixados."
-      given:
-        one: "1 entregue"
-        other: "%{count} entregues"
-        zero: "nenhum entregue"
       give:
         one: "Entregar os tickets · falta 1"
         other: "Entregar os tickets · faltam %{count}"
@@ -4448,7 +4429,6 @@ pt:
       only_unpaid: "Por pagar (%{count})"
       search_button: "Pesquisar"
       none: "Ainda não há jogadores qualificados aqui."
-      player: "Jogador"
       approved: "Aprovado"
       paid: "Pago"
       not_paid: "Por pagar"

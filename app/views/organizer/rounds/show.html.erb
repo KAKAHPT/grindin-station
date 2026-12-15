@@ -124,9 +124,12 @@
   </div>
 </div>
 
+<%# The pod cards are broadcast alike to every staff member: the stylesheet hides from a scorekeeper or a caster
+    what only an organizer or a judge may press ([data-staff-only]). %>
 <div
   class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3 content-start col-span-full"
   data-controller="swap"
+  data-round-staff="<%= role %>"
 >
   <%= render @pods %>
   <% if @round.byes.present? %>

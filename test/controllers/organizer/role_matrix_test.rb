@@ -122,6 +122,28 @@ module Organizer
       end
     end
 
+    # The pod cards are broadcast to every staff member alike, so the round page says who is looking and the
+    # stylesheet hides what only an organizer or a judge may press (found by the full check, 2026-12-15).
+    test "the round page hides seat swaps and penalties from a scorekeeper and a caster" do
+      @round.update_columns(published: true, started_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+      %w[scorekeeper caster judge].each do |role|
+        sign_in_as(role)
+        get organizer_tournament_round_path(@tournament, @round)
+        assert_response :success
+        assert_select "[data-round-staff=?]", role
+      end
+      assert_select "a[href*='/infractions/new'][data-staff-only]", minimum: 1
+      assert_select "a[href*='/infractions/new']:not([data-staff-only])", count: 0
+
+      @round.update_columns(published: false, started_at: nil) # rubocop:disable Rails/SkipsModelValidations
+      get organizer_tournament_round_path(@tournament, @round)
+      assert_select "a[href*='/seatings/swap'][data-staff-only]", minimum: 1
+      assert_select "a[href*='/seatings/swap']:not([data-staff-only])", count: 0
+      css = Rails.root.join("app/assets/tailwind/application.css").read
+      assert_match(/\[data-round-staff="scorekeeper"\] \[data-staff-only\]/, css)
+      assert_match(/\[data-round-staff="caster"\] \[data-staff-only\]/, css)
+    end
+
     private
 
     def assert_refused

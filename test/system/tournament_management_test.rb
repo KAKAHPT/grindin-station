@@ -129,7 +129,7 @@ class TournamentManagementTest < ApplicationSystemTestCase # rubocop:disable Met
     select "Warning", from: "Penalty"
     fill_in "Description", with: "Player was rude to opponent"
 
-    click_button "Record Infraction"
+    click_button I18n.t("organizer.infractions.record")
 
     assert_text "Infraction added successfully"
     assert Infraction.exists?(

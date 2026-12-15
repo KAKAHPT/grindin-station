@@ -28,7 +28,6 @@ module Euro
 
     STATES.each { |name| define_method(:"#{name}?") { state == name } }
 
-    def live? = LIVE.include?(state)
     def paid? = paid_at.present?
     # A request to replace or release it is on its way: the money is not touched meanwhile.
     def frozen_by_change? = changes_asked.open.exists?
