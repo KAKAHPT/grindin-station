@@ -263,7 +263,9 @@ window.addEventListener("pageshow", untap);
 // 2026-12-13), except the event's own page (the bar's `data-menu-jump="off"`), which holds the registration. The jump is instant, made before the new page is painted. A short page is given room under it
 // (html.menu-jump, until the next visit that is not someone else's live refresh) so the bar can always get there.
 // Computers have no Menu bar (it is display:none there), so nothing moves.
-const MENU_LINKS = ".event-bar a[href]";
+// Organizer mode's Menu bar (.lg-tabs) does the same from its phone drawer (owner, 2026-12-15); its Overview has
+// data-menu-jump="off". Its row of tabs on computers is not in MENU_LINKS, so nothing moves there.
+const MENU_LINKS = ".event-bar a[href], .lg-tabs .tabs-drawer a[href]";
 let menuJumpTo = null;
 const pathOf = (url) => url.pathname + url.search;
 document.addEventListener("click", (event) => {
@@ -278,7 +280,7 @@ document.addEventListener("turbo:load", () => {
   const wanted = menuJumpTo;
   menuJumpTo = null;
   if (!wanted || wanted !== pathOf(location)) return;
-  const bar = document.querySelector(".event-bar");
+  const bar = document.querySelector(".event-bar, .lg-tabs");
   if (!bar || bar.dataset.menuJump === "off") return; // the event's own page (Event, a league's About) opens at its top
   if (getComputedStyle(bar).display === "none" || getComputedStyle(bar).position !== "sticky") return;
   window.scrollTo(0, 0);

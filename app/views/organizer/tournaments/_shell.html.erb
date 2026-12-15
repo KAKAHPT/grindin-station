@@ -39,8 +39,9 @@
     league desk (owner, 2026-12-08). On phones the tabs fold into the drawer button, in a glass bar under the top bar. %>
 <% content_for :page_top do %>
   <%= render "organizer/tournaments/hero", tournament: tournament, structure: structure, actions: render("organizer/hero_menu", main: main, items: items) %>
-  <div class="col-span-full lg-tabs" data-controller="stuck">
+  <%# A page picked from the phone's Menu bar opens at the held bar, the Overview at its top (owner, 2026-12-15). %>
+  <%= tag.div class: "col-span-full lg-tabs", data: { controller: "stuck", menu_jump: ("off" if tournament_active_tab == :overview) } do %>
     <%= render "shared/tabs", pages: true, drawer: true, drawer_title: tournament.name,
                tabs: tournament_tabs(tournament, role: role, active: tournament_active_tab, open_calls: open_calls) %>
-  </div>
+  <% end %>
 <% end %>
