@@ -218,6 +218,22 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "[data-next-up] [data-upcoming-event]", count: 0
   end
 
+  # Owner, 2026-12-15: a league always has its own section, also while it is among the Upcoming events.
+  test "a league among the Upcoming events is listed again under Leagues, and counted once" do
+    league = League.create!(name: "Soon league", event_organizer: @organizer, state: :registration_open,
+                            start_time: 1.minute.from_now, end_time: 30.days.from_now)
+    cup = upcoming("Soon Cup", from_now: 2.minutes)
+
+    get events_path
+
+    assert_select "[data-next-up] [data-upcoming-event=?]", league.slug
+    assert_select "section[data-ticket-grid]:has(h2:contains('Leagues')) [data-upcoming-event=?]", league.slug
+    assert_select "[data-upcoming-event=?]", cup.slug, count: 1
+    shown = css_select("[data-upcoming-event]").pluck("data-upcoming-event")
+    assert_operator shown.size, :>, shown.uniq.size, "the league is not shown twice"
+    assert_select "form[data-filter-bar]", text: /#{I18n.t('lists.events_count', count: shown.uniq.size)}/
+  end
+
   test "kind narrows the page to tournaments or to leagues" do
     cup = upcoming("Kind Cup")
     league = leagues(:standard_league)
