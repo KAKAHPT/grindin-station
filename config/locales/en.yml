@@ -14,6 +14,10 @@ en:
     circuits: "Circuits"
     feed: "Social feed"
     language: "Language"
+    language_names:
+      en: "English"
+      pt: "Português"
+      es: "Español"
     sign_in: "Sign in"
     sign_up: "Sign up"
     logout: "Logout"
