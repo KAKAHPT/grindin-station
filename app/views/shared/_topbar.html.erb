@@ -29,7 +29,7 @@
     <% end %>
 
     <div id="topbar-panel" class="topbar-panel" data-menu-target="panel" data-open="false">
-      <%# Phones only: the whole logo and the button that closes the drawer. %>
+      <%# Below 1280 px only: the whole logo and the button that closes the drawer. %>
       <div class="topbar-drawer-head">
         <%= link_to root_path(locale: params[:locale]), class: "topbar-drawer-logo" do %><%= render "shared/logo", size: 17 %><% end %>
         <button type="button" class="topbar-close" data-action="menu#close">
@@ -39,12 +39,12 @@
       </div>
       <nav class="topbar-links" aria-label="<%= t("app.name") %>">
         <% links.each do |label, path, on, glyph| %>
-          <%= link_to path, class: ("on" if on), "aria-current": ("page" if on) do %><%= icon(glyph, class: "topbar-link-icon w-5 h-5 md:hidden") %><span><%= label %></span><% end %>
+          <%= link_to path, class: ("on" if on), "aria-current": ("page" if on) do %><%= icon(glyph, class: "topbar-link-icon w-5 h-5 min-[1280px]:hidden") %><span><%= label %></span><% end %>
         <% end %>
       </nav>
       <span class="topbar-sp"></span>
       <span class="lang" title="<%= t("topbar.language") %>" data-lang-switch>
-        <%= icon("translate", class: "topbar-lang-icon w-5 h-5 md:hidden") %>
+        <%= icon("translate", class: "topbar-lang-icon w-5 h-5 min-[1280px]:hidden") %>
         <%# Each code posts to LocalesController#update, which stores the locale cookie and comes back to this page. %>
         <% I18n.available_locales.each do |code| %>
           <% on = code == I18n.locale %>
@@ -53,7 +53,7 @@
         <% end %>
       </span>
     </div>
-    <%# Phones: the page behind the open drawer, darkened; a tap on it closes the drawer. %>
+    <%# Below 1280 px: the page behind the open drawer, darkened; a tap on it closes the drawer. %>
     <div class="topbar-shade" data-action="click->menu#close" aria-hidden="true"></div>
 
     <div class="topbar-end">

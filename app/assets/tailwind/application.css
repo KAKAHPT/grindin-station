@@ -695,8 +695,8 @@
     cursor: pointer;
   }
 
-  /* Phone drawer parts: hidden on wider screens, where the links sit in the bar as text (the link and language
-     icons hide with md:hidden in the view, since the icon helper's inline-block utility outranks this layer). */
+  /* Drawer parts: hidden from 1280 px, where the links sit in the bar as text (the link and language icons hide
+     with min-[1280px]:hidden in the view, since the icon helper's inline-block utility outranks this layer). */
   .topbar-drawer-head,
   .topbar-shade {
     display: none;
@@ -711,7 +711,12 @@
       gap: 10px;
       padding: 0 16px;
     }
+  }
 
+  /* The menu button and its drawer up to 1279 px (owner, 2026-12-15, full check point A): with every module on and
+     signed in, the links need about 1270 px in Portuguese, and below that they broke onto two lines and ran under
+     Sign up and the viewer's picture. */
+  @media (max-width: 1279.98px) {
     .topbar-end {
       margin-left: auto;
     }
