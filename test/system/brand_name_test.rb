@@ -77,17 +77,31 @@ class BrandNameTest < ApplicationSystemTestCase
 
   # Owner, 2026-12-08 (iPhone): the page showed sharp behind the menu. A backdrop-filter on the bar stops the blur of
   # any glass inside it, so the bar's own blur sits on its ::before and the bar itself has none.
+  # Phones keep the dark glass; computers have the clearer one since 2026-12-15 (owner's look A), still on ::before.
   test "the top bar does not stop the blur of the menu and the bell pop-up" do
     visit events_path
-    look = page.evaluate_script(<<~JS)
+    look = bar_glass
+    assert_equal "none", look["bar"]
+    assert_equal "blur(16px) saturate(1.2)", look["before"]
+    assert_equal "rgba(37, 41, 46, 0.62)", look["bg"]
+
+    use_phone_viewport
+    visit events_path
+    look = bar_glass
+    assert_equal "none", look["bar"]
+    assert_equal "blur(8px)", look["before"]
+    assert_equal "rgba(27, 30, 34, 0.9)", look["bg"]
+  end
+
+  private
+
+  def bar_glass
+    page.evaluate_script(<<~JS)
       (() => {
         const bar = document.querySelector(".topbar");
         const before = getComputedStyle(bar, "::before");
         return { bar: getComputedStyle(bar).backdropFilter, before: before.backdropFilter, bg: before.backgroundColor };
       })()
     JS
-    assert_equal "none", look["bar"]
-    assert_equal "blur(8px)", look["before"]
-    assert_equal "rgba(27, 30, 34, 0.9)", look["bg"]
   end
 end
