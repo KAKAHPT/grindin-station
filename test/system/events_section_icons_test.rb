@@ -24,4 +24,18 @@ class EventsSectionIconsTest < ApplicationSystemTestCase
     colour = find("[data-section-icon='featured']").evaluate_script("getComputedStyle(this).color")
     assert_not_equal "rgb(238, 240, 242)", colour, "the symbol has its own colour"
   end
+
+  # Owner on a phone, 2026-12-15: the symbols without their square, as on a computer since #495.
+  test "on a phone the section symbols stand alone, without a square" do
+    use_phone_viewport
+    visit events_path
+    %w[featured next_up].each do |kind|
+      look = find("[data-section-icon='#{kind}']").evaluate_script(<<~JS)
+        (() => { const s = getComputedStyle(this);
+                 return [s.backgroundColor, s.borderTopWidth, s.color]; })()
+      JS
+      assert_equal ["rgba(0, 0, 0, 0)", "0px"], look.first(2), "#{kind} has no square"
+      assert_not_equal "rgb(238, 240, 242)", look.last, "#{kind} keeps its own colour"
+    end
+  end
 end
