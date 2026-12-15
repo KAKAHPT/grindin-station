@@ -12597,6 +12597,12 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .topbar-me[data-shut] .topbar-me-menu { display: none; }
 .topbar-me[data-open]:not([data-shut]) .topbar-me-menu { display: block; }
 .topbar-me-trigger { touch-action: manipulation; }
+/* Below 1280 px the picture is a 28 px target for a thumb at the top of the screen: a tap a few pixels off fell on the
+   bar, or an iPhone gave it to the bell beside it (owner, 2026-12-15). Its tap area is 48 px, the padding taken back
+   by a negative margin, so nothing moves; the bell keeps its own place. From 1280 px the languages sit beside it. */
+@media (max-width: 1279.98px) {
+  .topbar-me-trigger { margin: -10px; padding: 10px; }
+}
 
 /* An event's phone menu, owner's option E1 (2026-12-15). The button: four gold squares, the open page's name and a
    caret, so it is never taken for the site menu's three lines in the top bar. The pages open as a short glass list

@@ -10,6 +10,12 @@ require "application_system_test_case"
 class ViewerMenuTapTest < ApplicationSystemTestCase
   PANEL = "[data-user-menu-panel]"
   CENTRE = "(r => [r.left + r.width / 2, r.top + r.height / 2])(this.getBoundingClientRect())"
+  BESIDE = [[0, -19], [0, 19], [-19, 0], [19, 0]].freeze # inside the 48 px tap area, outside the 28 px picture
+  CLICK = "this.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))"
+  ON_BELL = <<~JS
+    (b => !!document.elementFromPoint(b.left + 2, b.top + b.height / 2).closest("[data-notifications-bell]"))(
+      document.querySelector("[data-notifications-bell]").getBoundingClientRect())
+  JS
 
   setup do
     use_phone_viewport
@@ -70,6 +76,36 @@ class ViewerMenuTapTest < ApplicationSystemTestCase
     touch_point(*centre)
     assert_selector PANEL, visible: :visible, wait: 0.3
     touch_point(20, 300)
+    assert_no_selector PANEL, visible: :visible, wait: 0.3
+  end
+
+  # Owner on staging, 2026-12-15, later: the first tap on the picture still often did something else. The picture is
+  # 28 px: a thumb a few pixels off fell on the bar, and an iPhone gives a tap's click to the nearest thing that takes
+  # clicks, the bell beside it, since the picture took none. Its tap area is now 48 px and it takes the click itself.
+  test "a touch a little beside the picture opens it, and the bell keeps its own place" do
+    [[390, 844], [360, 780]].each do |width, height|
+      use_phone_viewport(width: width, height: height)
+      visit events_path
+      x, y = find("[data-user-menu] .topbar-me-trigger").evaluate_script(CENTRE)
+      BESIDE.each do |dx, dy|
+        touch_point(x + dx, y + dy)
+        assert_selector PANEL, visible: :visible, wait: 0.3
+        touch_point(20, 300)
+        assert_no_selector PANEL, visible: :visible, wait: 0.3
+      end
+      assert page.evaluate_script(ON_BELL), "the picture's tap area covers the bell at #{width} px"
+    end
+  end
+
+  test "a click the iPhone moves onto the picture opens it; one after a press that closed it does not" do
+    trigger = find("[data-user-menu] .topbar-me-trigger")
+    touch_point(150, 28)
+    trigger.execute_script(CLICK)
+    assert_selector PANEL, visible: :visible, wait: 0.3
+
+    touch_point(150, 28)
+    assert_no_selector PANEL, visible: :visible, wait: 0.3
+    trigger.execute_script(CLICK)
     assert_no_selector PANEL, visible: :visible, wait: 0.3
   end
 
