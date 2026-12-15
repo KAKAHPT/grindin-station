@@ -11,11 +11,16 @@
     desk_class (optional, /events rows on a computer): desk-extra (shown from 1280 px only) or desk-dup (hidden there).
     still (optional, /my-events): the ticket does not lean towards the mouse (owner, 2026-12-10: its buttons were hard
     to click while it moved).
+    live (optional, /my-events Grid, owner 2026-12-15): an event the viewer plays in right now, as the same ticket:
+    { state:, line:, acts:, deck: (optional), href: (optional), data: }: the line under the name (their table), the
+    state a green word at the organizer's right, the deck and the buttons (My table, Pairings, Drop) in a row under the
+    foot, data on the article (data-my-live).
     Pieces from EventTicketHelper. %>
 <% sold_out = local_assigns.fetch(:sold_out) { event.sold_out?(enrolled) } %>
-<% href = ticket_href(event) %>
+<% live = local_assigns[:live] %>
+<% href = live&.dig(:href) || ticket_href(event) %>
 <% participant = local_assigns[:participant] %>
-<%= tag.article class: class_names("card lp-evr lp-evr-c", local_assigns[:desk_class]), data: { controller: ("tilt" unless local_assigns[:still]), upcoming_event: event.slug, sold_out: ticket_sold_out?(event, sold_out) || nil } do %>
+<%= tag.article class: class_names("card lp-evr lp-evr-c", local_assigns[:desk_class]), data: { controller: ("tilt" unless local_assigns[:still]), upcoming_event: event.slug, sold_out: ticket_sold_out?(event, sold_out) || nil, **(live&.dig(:data) || {}) } do %>
   <div class="lp-evr-cov">
     <%= ticket_cover(event) %>
     <%= share_button(event, "share-btn-cov") %>
@@ -24,7 +29,7 @@
       <h3 class="lp-evr-t">
         <%= link_to event.name, href %><% if (tier = local_assigns[:tier]) %> <span class="tier-word" data-tone="<%= tier[:tone] %>" data-ticket-tier><%= tier[:name] %></span><% end %>
       </h3>
-      <p class="lp-evr-m"><%= ticket_line(event, structure: !participant, city: false) %></p>
+      <p class="lp-evr-m"><%= live ? live[:line] : ticket_line(event, structure: !participant, city: false) %></p>
     </div>
   </div>
   <% if participant %><%= render "shared/event_ticket_panel", event: event, participant: participant %><% end %>
@@ -33,13 +38,21 @@
   <div class="lp-evr-foot" data-ticket-foot>
     <div class="lp-evr-orgrow">
       <%= ticket_organizer(event) %>
-      <%= ticket_viewer_mark(event) || ticket_state_line(event, sold_out, open: true) %>
+      <% if live %>
+        <%= tag.span live[:state], class: "lp-evr-state", data: { tone: "live", my_live_state: true } %>
+      <% else %>
+        <%= ticket_viewer_mark(event) || ticket_state_line(event, sold_out, open: true) %>
+      <% end %>
     </div>
     <% if (city = ticket_city(event)) %><span class="lp-evr-fi lp-evr-fcity" data-ticket-city title="<%= city %>"><%= icon("map-pin") %><span class="truncate"><%= city %></span></span><% end %>
     <span class="lp-evr-fi lp-evr-fdate" data-ticket-date><%= icon("calendar-blank") %><span class="truncate"><%= event_date(event, "%a %-d %b") %></span></span>
     <span class="lp-evr-fi lp-evr-cnt" data-ticket-count><%= icon("users-three") %><span><%= ticket_count(event, enrolled) %></span></span>
     <%= save_button(event) %>
   </div>
+  <% if live %>
+    <% if live[:deck] %><div class="me-live-deck lp-evr-live-deck"><%= live[:deck] %></div><% end %>
+    <div class="me-acts lp-evr-live-acts"><%= live[:acts] %></div>
+  <% end %>
   <% if participant %>
     <div class="lp-evr-act lp-evr-mine"><%= render "shared/event_ticket_mine", event: event, participant: participant %></div>
   <% end %>

@@ -15,7 +15,7 @@ class CircuitEventsFoldTest < ApplicationSystemTestCase
     visit circuit_path(@circuit)
 
     assert_no_selector "[data-circuit-all-events] [data-ticket-grid]"
-    find("[data-circuit-all-events-toggle]").click
+    find("[data-circuit-next-events] [data-circuit-see-all]").click
     assert_selector "[data-circuit-all-events] [data-ticket-grid]"
   end
 

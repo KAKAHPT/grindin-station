@@ -1729,12 +1729,6 @@
     color: var(--color-ink);
   }
 
-  .sf-tag {
-    margin-top: 12px;
-    max-width: 280px;
-    line-height: 1.55;
-  }
-
   .sf-soc {
     display: flex;
     gap: 8px;
@@ -7857,8 +7851,8 @@ form[data-filter-bar] [data-filter-count] {
 /* See all events (circuit page, phones and computers; owner, 2026-12-07): the events open under the button only while
    its checkbox is checked. */
 .cx-all-check:focus-visible + .cx-all-btn { outline: 2px solid #fff; outline-offset: 2px; }
-.cx-all-check:checked + .cx-all-btn + .cx-all-events { margin-top: 16px; }
-.cx-all-check:not(:checked) + .cx-all-btn + .cx-all-events { display: none; }
+.cx-all-check:checked + .cx-all-btn ~ .cx-all-events { margin-top: 16px; }
+.cx-all-check:not(:checked) ~ .cx-all-events { display: none; }
 
 /* Organizer page, computers (owner, 2026-12-07): the past events open under their button only while its checkbox
    is checked; phones never show the button and keep the past events open under their heading. */
@@ -11819,23 +11813,26 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
    goes down, its glass band showing only while it is held (data-stuck, stuck controller); an open Menu rises over
    the top bar. Owner, 2026-12-13 (the event's pages in the top bar's drawer were taken out the same day). */
 @media (max-width: 639.98px) {
-  .event-bar { position: sticky; top: 65px; z-index: 25; }
-  .event-bar-bleed { top: 57px; }
+  /* Held 18 px under the top bar's edge (owner, 2026-12-15: the player's picture rising out of the bar was cut by the
+     top bar). The band reaches up to the top bar and fades out under the bar with no line, so the bar floats. */
+  .event-bar { position: sticky; top: 75px; z-index: 25; }
+  .event-bar-bleed { top: 67px; }
   .event-bar::before {
     content: "";
     position: absolute;
-    inset: -8px 0 -8px;
+    inset: -18px 0 -18px;
     z-index: -1;
     pointer-events: none;
     opacity: 0;
-    border-bottom: 1px solid rgb(255 255 255 / 0.08);
     background: rgb(27 30 34 / 0.92);
     /* -webkit- first: in the other order the CSS build keeps only the prefixed one. */
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
     transition: opacity 0.15s ease;
   }
-  .event-bar-bleed::before { inset: 0 -16px -8px; }
+  .event-bar-bleed::before { inset: -10px -16px -18px; }
   .event-bar[data-stuck]::before { opacity: 1; }
   .event-bar:has(.tabs-drawer[data-open="true"]) { z-index: 60; }
   /* A sticky box sticks to its nearest box that may scroll: the application layout's boxes clip instead. */
@@ -11911,6 +11908,10 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
   [data-standings-search]:has(> [data-round-clock]) { display: flex; align-items: center; gap: 12px; }
   [data-standings-search]:has(> [data-round-clock]) > form { flex: 1 1 auto; min-width: 0; }
   [data-standings-search]:has(> [data-round-clock]) [data-filter-count]:empty { display: none; }
+  /* The search takes the whole width, the clock's room when there is one (owner, 2026-12-15: a finished tournament
+     left a gap at its right). */
+  [data-standings-search] > form > label { flex: 1 1 auto; }
+  [data-standings-search] [data-filter-count]:empty { display: none; }
 }
 
 /* Notifications page, owner's option B (2026-12-13): one glass box, the title and Mark all as read, the All · Unread
@@ -12655,6 +12656,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 /* Closed by a press outside the cards, a second tap on the picture or Escape (viewer_menu_controller): hidden whatever
    :hover or the picture's focus say, which on an iPhone stay after a tap elsewhere (owner, 2026-12-15). */
 .topbar-me[data-shut] .topbar-me-menu { display: none; }
+.topbar-me[data-open]:not([data-shut]) .topbar-me-menu { display: block; }
 .topbar-me-trigger { touch-action: manipulation; }
 
 /* An event's phone menu, owner's option E1 (2026-12-15). The button: four gold squares, the open page's name and a
@@ -12721,3 +12723,20 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .sec-ic.sec-ic-sm svg { width: 18px; height: 18px; }
 [data-site-metagame] .sm-sec-ic { width: auto; height: auto; background: none; border-radius: 0; }
 [data-site-metagame] .sm-sec-ic svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6)); }
+
+/* My events, a running event in the Grid is the event ticket itself (owner on a phone, 2026-12-15: the running card
+   still had the old look beside the tickets): the state a green word at the organizer's right, then the league's
+   decklist line and the buttons (My table, Pairings, Drop) in one row, one width, under the foot. */
+.lp-evr-c .lp-evr-state[data-tone="live"] { font: 700 13.5px var(--font-body); letter-spacing: normal; text-transform: none; color: #4ade80; }
+.lp-evr-c .lp-evr-live-deck { position: relative; z-index: 2; padding: 0 16px 10px; font-size: 12.5px; }
+.lp-evr-c .lp-evr-live-acts {
+  position: relative; z-index: 2; display: flex; gap: 8px; margin: 0; padding: 0 16px 14px; background: none;
+}
+.lp-evr-c .lp-evr-live-acts > :not(form), .lp-evr-c .lp-evr-live-acts form > :not([type=hidden]) { flex: 1 1 0; min-width: 0; }
+
+/* My events' Upcoming · Past · Saved on phones: the event pages' pick list (shared/_tabs_drawer, owner 2026-12-15);
+   the switch stays on computers. */
+@media (max-width: 639.98px) {
+  .me-bar-row.tabs-has-drawer { display: none; }
+  .me-lists-menu .tabs-drawer-bar { position: relative; margin-bottom: 14px; }
+}

@@ -62,6 +62,8 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-events] [data-stat=events] ~ small", text: "1 played · 1 to play"
     assert_select "[data-circuit-next-events] [data-circuit-see-all][for=circuit_all_events]",
                   text: "See all events (2)"
+    # Owner, 2026-12-15: the Next events box has See all events at its foot; the button under it said the same.
+    assert_select "[data-circuit-all-events-toggle]", 0
   end
 
   test "a standings row shows the player's profile picture, or the initials without one" do
@@ -140,7 +142,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   test "computers: the events stay folded behind See all events until a list is asked for; List shows rows" do
     get circuit_path(@circuit)
     assert_select "[data-circuit-all-events] input#circuit_all_events:not([checked])"
-    assert_select "[data-circuit-all-events] label[for=circuit_all_events]", text: /\ASee all events \(\d+\)\z/
+    assert_select "label[for=circuit_all_events]", text: /\ASee all events \(\d+\)\z/
 
     get circuit_path(@circuit, view: "list")
     assert_select "[data-circuit-all-events] input#circuit_all_events[checked]"

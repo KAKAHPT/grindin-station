@@ -2233,6 +2233,7 @@ pt:
       new_password: "Pelo menos 8 caracteres"
       repeat_password: "Repete a palavra-passe"
   my_events:
+    lists: "As minhas listas"
     your_role: "O teu papel:"
     playing: "Eventos onde jogo"
     playing_now: "A jogar agora"
@@ -2675,7 +2676,6 @@ pt:
       seat: "Lugar %{seat}"
     decklist: "Decklist"
   footer:
-    tagline: "Lugares justos e mesas em direto para torneios de cEDH. Feito pela cEDH PT."
     play: "Jogar"
     fairness: "Como os lugares se mantêm justos"
     website: "Site da cEDH PT"

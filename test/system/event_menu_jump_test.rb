@@ -9,6 +9,9 @@ require "application_system_test_case"
 # top. Computers are unchanged.
 class EventMenuJumpTest < ApplicationSystemTestCase
   TOPBAR = 57
+  # The held bar sits this far under the top bar's edge, so the player's picture rising out of it stays whole
+  # (owner, 2026-12-15: where his screenshot had it).
+  HELD = 18
 
   setup do
     @tournament = TournamentBuilder.build(players: 24, organizer: event_organizers(:standard_organizer))
@@ -29,7 +32,7 @@ class EventMenuJumpTest < ApplicationSystemTestCase
   def assert_starts_at_menu_bar
     wait_until { page.evaluate_script(LANDING)["stuck"] }
     landing = page.evaluate_script(LANDING)
-    assert_in_delta TOPBAR + 8, landing["bar"], 1.5, "the Menu bar sits right under the top bar (#{landing})"
+    assert_in_delta TOPBAR + HELD, landing["bar"], 1.5, "the Menu bar sits under the top bar (#{landing})"
     assert_operator landing["head"], :<=, TOPBAR + 1, "the banner is out of sight (#{landing})"
   end
 

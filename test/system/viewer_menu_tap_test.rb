@@ -58,6 +58,21 @@ class ViewerMenuTapTest < ApplicationSystemTestCase
     assert_current_path my_events_path
   end
 
+  # Owner on staging, 2026-12-15, after the fix above: the first tap on the picture often did nothing and a second was
+  # needed. The menu still waited for Safari's :hover or focus after the tap, which an iPhone does not always give; the
+  # tap alone now opens it, and a second tap alone closes it.
+  test "a bare touch on the picture opens it at once, with no hover or focus from the browser" do
+    centre = find("[data-user-menu] .topbar-me-trigger").evaluate_script(CENTRE)
+    touch_point(*centre)
+    assert_selector PANEL, visible: :visible, wait: 0.3
+    touch_point(*centre)
+    assert_no_selector PANEL, visible: :visible, wait: 0.3
+    touch_point(*centre)
+    assert_selector PANEL, visible: :visible, wait: 0.3
+    touch_point(20, 300)
+    assert_no_selector PANEL, visible: :visible, wait: 0.3
+  end
+
   private
 
   # A tap as an iPhone gives it: a touch pointerdown, then focus and a click on the picture (which leaves :hover on it).

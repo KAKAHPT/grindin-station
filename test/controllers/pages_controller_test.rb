@@ -351,6 +351,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
       assert_select "a[data-privacy-link]"
       assert_select "[data-attribution]"
     end
+    # Owner, 2026-12-15: the line under the logo ("Fair seats and live tables… Made by cEDH PT.") left the footer.
+    assert_no_match "Made by cEDH PT", response.body
   end
 
   test "a pasted link to the site gets a card: title, description and the landing image" do

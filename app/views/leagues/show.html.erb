@@ -32,7 +32,7 @@
       2026-12-13). The top bar's menu stays the site's menu. %>
   <%# About opens at its top when picked from the menus (registration, decklist); every other tab starts at this bar
       (application.js, `data-menu-jump`; owner, 2026-12-13). %>
-  <%= tag.div class: "event-bar event-bar-bleed col-span-full -mb-4 pt-2 sm:hidden",
+  <%= tag.div class: "event-bar event-bar-bleed col-span-full pt-2 sm:hidden",
               data: { league_menu_bar: true, controller: "stuck", menu_jump: (@tab == "about" ? "off" : nil) } do %>
     <%= render "shared/tabs", pages: true, drawer: true, drawer_title: league.name, tabs: league_tabs(league, @tab), trailing: (render("shared/viewer_chip", user: @me.player.user, name: @me.name, rank: @my_rank, wins: @me.number_of_wins, losses: @me.number_of_losses, draws: @me.number_of_draws) if @me) %>
   <% end %>
