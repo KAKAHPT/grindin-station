@@ -12608,9 +12608,11 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     flex: 0 1 auto; min-width: 0; gap: 10px; min-height: 40px !important; padding: 4px 12px 4px 5px !important;
     border: 1px solid rgb(255 255 255 / 0.12) !important; border-radius: 12px !important;
     background: rgb(255 255 255 / 0.07) !important;
-    /* Over the shade of the open menu: it stays bright, and a second tap on it closes the menu. */
-    position: relative; z-index: 61;
+    position: relative;
   }
+  /* Over the shade of its open list only: it stays bright, and a second tap on it closes the list. Lifted always, it
+     showed over the site's menu from the top bar (owner, 2026-12-15). */
+  .tabs-drawer-bar .tabs-drawer-btn[aria-expanded="true"] { z-index: 61; }
   .tabs-drawer-bar .tabs-drawer-btn:hover,
   .tabs-drawer-bar .tabs-drawer-btn[aria-expanded="true"] { background: rgb(255 255 255 / 0.11) !important; }
   .tabs-drawer-bar .tabs-drawer-btn .tabs-drawer-tile {
