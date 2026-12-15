@@ -12426,11 +12426,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .topbar-langmenu-tick { color: #e9d58c; }
   .topbar-langmenu-tick { margin-left: auto; }
 
-  /* Section symbols without their square: the symbol alone, with a soft shadow. */
-  .sec-ic.sec-ic { width: auto; height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; }
-  .sec-ic.sec-ic svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6)); }
-  .sec-ic.sec-ic-sm svg { width: 18px; height: 18px; }
-
   /* A list page's banner gives way to its bar. It stays in the page, visually hidden: its title is still the
      page's heading for screen readers. */
   .evb[data-desk-bare] {
@@ -12628,8 +12623,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     background: rgb(255 255 255 / 0.06) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16) !important;
   }
   [data-site-metagame] .sm-fold > summary:hover { background: rgb(255 255 255 / 0.11) !important; }
-  [data-site-metagame] .sm-sec-ic { width: auto; height: auto; background: none; border-radius: 0; }
-  [data-site-metagame] .sm-sec-ic svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6)); }
 }
 
 /* The viewer's menu, owner's option C (2026-12-15): two glass cards, their own pages first, then the work ones
@@ -12720,3 +12713,11 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 @media (max-width: 639.98px) and (prefers-reduced-motion: reduce) {
   .tabs-drawer, .tabs-drawer[data-open="true"], .tabs-drawer-caret { transition: none; }
 }
+
+/* Section symbols without their square, on every screen (computers since 2026-12-15; phones the same day, owner on
+   an iPhone): the symbol alone in its colour, with a soft shadow. Also the site Metagame's section symbols. */
+.sec-ic.sec-ic { width: auto; height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.sec-ic.sec-ic svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6)); }
+.sec-ic.sec-ic-sm svg { width: 18px; height: 18px; }
+[data-site-metagame] .sm-sec-ic { width: auto; height: auto; background: none; border-radius: 0; }
+[data-site-metagame] .sm-sec-ic svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6)); }

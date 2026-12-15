@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 # Small drawn symbols before the section titles of /events (owner, 2026-12-05): Featured a star, the next events an
-# hourglass, Tournaments crossed swords, Leagues a fan of three cards, the visitor's running events a flame. Each sits
-# in a square tinted with its own colour (.sec-ic-<kind> in application.css). Drawn for Grindin, 24 px grid, strokes.
+# hourglass, Tournaments crossed swords, Leagues a fan of three cards, the visitor's running events a flame. Each is
+# drawn in its own colour, without a square since 2026-12-15 (.sec-ic-<kind> in application.css). Drawn for Grindin,
+# 24 px grid, strokes.
 module SectionIconsHelper
   FAN_CARD = { x: 8, y: 3.5, width: 8, height: 12, rx: 1.4 }.freeze
   SOLID = { fill: "currentColor", stroke: "none" }.freeze
