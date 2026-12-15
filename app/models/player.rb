@@ -24,10 +24,6 @@ class Player < ApplicationRecord
     wizards_email.presence || user&.email_address
   end
 
-  def participant?(event)
-    event_participations.any? { |ep| ep.event_id == event.id }
-  end
-
   def participant(event)
     event_participations.find { |ep| ep.event_id == event.id }
   end

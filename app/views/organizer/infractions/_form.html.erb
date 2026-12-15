@@ -1,8 +1,5 @@
 <%= modal_form_for [:organizer, @infraction.event, @infraction], html: { data: { turbo: false } } do |f| %>
-  <% content_for :title do %>
-    Record Infraction for
-    <%= @infraction.player.name %>
-  <% end %>
+  <% content_for :title do %><%= t("organizer.infractions.record_for", name: @infraction.player.name) %><% end %>
 
   <% if @infraction.errors.present? %>
     <%= safe_join(@infraction.errors.full_messages, tag.br) %>
@@ -34,9 +31,7 @@
   <%= f.text_area_with_label :description %>
 
   <% content_for :footer do %>
-    <%= f.submit "Record Infraction" %>
-    <%= link_to [:organizer, @infraction.event, :event_participants, { layout: 'application' }], class: "ms-3 #{small_button_classes(:ghost)}" do %>
-      Cancel
-    <% end %>
+    <%= f.submit t("organizer.infractions.record") %>
+    <%= link_to t("common.cancel"), staff_roster_path(@infraction.event), class: "ms-3 #{small_button_classes(:ghost)}" %>
   <% end %>
 <% end %>

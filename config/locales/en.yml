@@ -434,8 +434,6 @@ en:
         when: "When"
         where: "Where"
         seats: "Seats"
-        people: "Organizers"
-        people_line: "%{country} country TOs · %{regional} regional TOs"
         not_set: "Not set yet"
         nobody: "Nobody yet"
         activity: "Latest activity"
@@ -836,6 +834,10 @@ en:
         about: "About the championship"
         how_to_qualify: "How to qualify"
   organizer:
+    infractions:
+      record: "Record infraction"
+      record_for: "Record infraction for %{name}"
+      recorded_for: "Infractions recorded for %{name}"
     judge_tools:
       marks:
         notes:
@@ -1681,7 +1683,6 @@ en:
       top: "Top %{count}"
       record: "W-L-D"
       win: "Win %"
-      place: "Place"
       decklist: "Decklist"
       players: "players"
       commanders_note: "%{count} different · by players"
@@ -1798,7 +1799,6 @@ en:
         other: "Down %{count} places since the last round"
       moved_none: "Same place as the last round"
     bracket:
-      stages: "Stages"
       running: "In progress"
       finished: "Finished"
       upcoming: "Upcoming"
@@ -1807,7 +1807,6 @@ en:
       search: "Search a player"
       your_table: "Your table"
       byes: "Byes"
-      bye: "Bye: %{name}"
       rounds: "Rounds"
       round_word: "Round"
       winner: "Winner"
@@ -1972,6 +1971,7 @@ en:
     extra_time_set: "%{table}: %{minutes} min of extra time."
   common:
     close: "Close"
+    cancel: "Cancel"
   standings:
     search: "Search player"
     matches:
@@ -2613,7 +2613,6 @@ en:
     description: "%{name} on Grindin Station: events and results."
     sign_in: "Sign in"
     follow: "Follow"
-    coming_soon: "Coming soon"
     no_events: "No events played yet."
     no_events_hint: "Stats, achievements and most played commanders appear here after the first tournament."
     find_events: "Find an event"
@@ -2654,7 +2653,6 @@ en:
       date: "Date"
       event: "Event"
       result: "Result"
-      commander: "Commander"
     top_cut_tag: "Top %{size}"
     details: "Details"
     detail:
@@ -2844,9 +2842,6 @@ en:
     events_count:
       one: "1 event"
       other: "%{count} events"
-    leagues_count:
-      one: "1 league"
-      other: "%{count} leagues"
     circuits:
       views:
         label: "Circuit views"
@@ -2865,9 +2860,6 @@ en:
       lead: "Circuits add up the points players earn across their events."
       featured: "Featured"
       one: "Circuit"
-      players_ranked:
-        one: "1 player ranked"
-        other: "%{count} players ranked"
       next_event: "Next: %{name} · %{date}"
       no_upcoming: "No upcoming event yet."
       show_top: "Show the top %{count}"
@@ -2907,7 +2899,6 @@ en:
         view_profile: "View profile"
         close: "Close"
         place: "Place"
-      events_empty: "No events in this circuit yet."
       rules:
         title: "How points are given"
         every_event: "Every event"
@@ -2942,7 +2933,6 @@ en:
       losses: "L"
       position: "Final"
     league:
-      eyebrow: "League"
       players: "Players"
       players_line: "%{registered} registered · minimum %{min} · maximum %{max}"
       no_limit: "no limit"
@@ -3894,7 +3884,6 @@ en:
     note:
       judges: "Your decklist will be seen only by the judge team during the event."
       public: "At the end of the event, your decklist will be made public."
-      private: "Your decklist stays private after the event (change this in your account)."
       private_html: "Your decklist stays private after the event (change this in your %{account})."
       account: "account"
     choice:
@@ -4137,15 +4126,12 @@ en:
       regional_to: "You run your region's events; your requests go to your country TO."
     overview:
       seats: "Seats at the Final"
-      seats_note: "none given yet"
       country_tos: "Country TOs"
       regional_tos: "Regional TOs"
       your_tickets: "Your tickets"
-      your_tickets_note: "to give out"
       your_regionals: "Your regional TOs"
       events: "Events"
       qualified: "Qualified players"
-      soon: "Events, tickets and what is waiting for you arrive here next."
       waiting: "What is waiting"
       nothing_waiting: "Nothing is waiting. Good."
       seats_given:
@@ -4288,7 +4274,6 @@ en:
       in_circuit: "Events in the circuit"
       none_in_circuit: "No event has been accepted yet."
       event: "Event"
-      organizer: "Organizer"
       state: "State"
       played: "Played"
       to_play: "To be played"
@@ -4301,10 +4286,6 @@ en:
         withdrawn: "The request for %{event} was withdrawn."
         resubmitted: "%{event} was sent again."
         lowered: "The tickets of %{event} were lowered."
-      given:
-        one: "1 given"
-        other: "%{count} given"
-        zero: "none given"
       give:
         one: "Give the tickets · 1 left"
         other: "Give the tickets · %{count} left"
@@ -4448,7 +4429,6 @@ en:
       only_unpaid: "Not paid (%{count})"
       search_button: "Search"
       none: "No qualified player here yet."
-      player: "Player"
       approved: "Approved"
       paid: "Paid"
       not_paid: "Not paid"

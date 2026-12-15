@@ -37,6 +37,20 @@ module Organizer
       assert_equal @circuit, @event.reload.circuit
     end
 
+    # A league's name linked to /t/<slug>, which answers 404 (full check, 2026-12-15).
+    test "another organizer's league in the circuit links to the league's page" do
+      other = User.create!(name: "Guest Org", email_address: "guest-#{SecureRandom.hex(3)}@example.com",
+                           password: "password123")
+      league = League.create!(name: "Circuit League", event_organizer: EventOrganizer.create!(user: other),
+                              state: :registration_open, start_time: 1.day.from_now, end_time: 20.days.from_now)
+      league.update_columns(circuit_id: @circuit.id) # rubocop:disable Rails/SkipsModelValidations -- joined by request
+
+      get organizer_circuit_path(@circuit)
+
+      assert_select "[data-circuit-guest-event='#{league.id}'] a[href=?]", league_path(league), text: "Circuit League"
+      assert_select "a[href=?]", play_event_path(league.slug), count: 0
+    end
+
     test "the circuit's events are one list with Edit and Remove from circuit, which takes the event out" do
       @event.update!(circuit: @circuit)
 

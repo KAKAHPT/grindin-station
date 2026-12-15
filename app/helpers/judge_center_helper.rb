@@ -9,6 +9,14 @@ module JudgeCenterHelper
     organizer_tournament_judge_calls_path(event, **)
   end
 
+  # Where a staff window (penalty, penalties, decklist) leads back to: the tournament's roster, or the league
+  # desk's Players tab (a league has no roster address of its own).
+  def staff_roster_path(event)
+    return organizer_league_path(event, tab: "players") if event.is_a?(League)
+
+    organizer_tournament_event_participants_path(event, layout: "application")
+  end
+
   # The Judge Center tools' pages (2026-12-12), for a tournament or a league.
   def judge_sheet_path_for(event, participant, **) = judge_tool_path(:judge_sheet, event, participant, **)
   def table_sheet_path_for(event, pod, **) = judge_tool_path(:table_sheet, event, pod, **)

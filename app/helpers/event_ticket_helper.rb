@@ -75,17 +75,6 @@ module EventTicketHelper
     link_to user.name, organizer_profile_path(user.handle, locale: params[:locale])
   end
 
-  # Large tickets (the organizer page /o/:handle): the start time and the full address on one line.
-  def ticket_when_where(event)
-    safe_join([event_date(event, t("play.events.time_format")), event.address.presence].compact, " · ")
-  end
-
-  # Large tickets: the first 160 characters of the description, markdown marks stripped; nil without one.
-  def ticket_excerpt(event)
-    text = event.description.to_s.gsub(/[*_#>`\[\]]/, "").squish
-    truncate(text, length: 160, separator: " ") if text.present?
-  end
-
   # "12 of 48 enrolled" or "12 enrolled".
   def ticket_enrolled(event, enrolled)
     max = event.maximum_participants

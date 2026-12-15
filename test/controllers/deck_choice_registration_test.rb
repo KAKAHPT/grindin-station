@@ -103,7 +103,8 @@ class DeckChoiceRegistrationTest < ActionDispatch::IntegrationTest # rubocop:dis
     assert_select "[data-you] [data-deck-confirm]", text: I18n.t("decks.confirm")
     @user.update!(share_decklists: false)
     get play_event_path(@event.slug)
-    assert_select "[data-you] [data-deck-note]", text: /#{Regexp.escape(I18n.t('decks.note.private'))}/
+    shown = I18n.t("decks.note.private_html", account: I18n.t("decks.note.account"))
+    assert_select "[data-you] [data-deck-note]", text: /#{Regexp.escape(shown)}/
   end
 
   test "a registered player changes the deck and the copy follows" do

@@ -15,7 +15,7 @@
         <div class="co-req" data-circuit-request="<%= request.id %>">
           <span class="co-req-dot" aria-hidden="true"></span>
           <div class="min-w-0 flex-1">
-            <%= link_to event.name, play_event_path(event.slug), class: "font-semibold text-ink hover:underline", target: "_blank", rel: "noopener" %>
+            <%= link_to event.name, event_page_path(event, nil), class: "font-semibold text-ink hover:underline", target: "_blank", rel: "noopener" %>
             <p class="co-req-line">
               <%= t("organizer.circuit_requests.by", name: event.event_organizer.name) %> ·
               <%= t("organizer.circuit_requests.players", count: event.event_participants_count.to_i) %>
