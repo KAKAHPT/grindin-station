@@ -52,10 +52,10 @@ class OrganizerDashboardPhoneTest < ApplicationSystemTestCase
     assert_operator box[1], :<=, box[2], "the list ends on the screen"
     assert_equal page.evaluate_script("document.documentElement.clientWidth"),
                  page.evaluate_script("document.documentElement.scrollWidth"), "the page scrolls sideways"
-    assert page.evaluate_script(<<~JS), "Create takes room from the organizer's name"
+    assert page.evaluate_script(<<~JS), "Create covers the organizer's name"
       (() => { const n = document.querySelector(".od3-name").getBoundingClientRect();
                const c = document.querySelector("[data-dashboard-create] summary").getBoundingClientRect();
-               return c.top >= n.bottom })()
+               return c.left >= n.right })()
     JS
     find(".od3-act-head .od3-h").click
     assert_no_selector "[data-dashboard-create] a[data-create-kind]", visible: :visible

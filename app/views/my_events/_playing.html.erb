@@ -88,12 +88,17 @@
     </div>
   <% end %>
 
-  <%# Phones (owner, 2026-12-15): the three lists are the pick list of the event pages (shared/_tabs_drawer, option E1);
-      computers keep the switch below. %>
+  <%# Phones (owner, 2026-12-15, later that day): the three lists as three equal buttons with their icons in one glass
+      bar, the look of Up next's List · Calendar · Week on Organizer mode (it was the event pages' pick list); computers
+      keep the switch below. %>
   <% lists = [{ label: t("my_events.tab_upcoming", count: @upcoming.size), path: here.(show: nil), active: shown.nil?, icon: "calendar-dots" },
               { label: t("my_events.tab_past", count: @past.size), path: here.(show: "past"), active: @past_tab, icon: "calendar-check" },
               { label: t("my_events.tab_saved", count: @saved.size), path: here.(show: "saved"), active: @saved_tab, icon: "bookmark" }] %>
-  <div class="me-lists-menu" data-my-tabs-menu><%= render "shared/tabs_drawer", tabs: lists, title: t("my_events.lists") %></div>
+  <nav class="glass-seg me-lists-seg" aria-label="<%= t("my_events.lists") %>" data-my-lists data-view-switch>
+    <% lists.each do |list| %>
+      <%= link_to list[:path], aria: { current: ("page" if list[:active]) } do %><%= icon(list[:icon]) %><span><%= list[:label] %></span><% end %>
+    <% end %>
+  </nav>
   <div class="me-bar-row tabs-has-drawer">
     <span class="seg" data-view-switch data-my-tabs>
       <%= link_to t("my_events.tab_upcoming", count: @upcoming.size), here.(show: nil), class: ("seg-on" unless shown), "aria-current": shown.nil?.to_s %>

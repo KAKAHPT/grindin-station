@@ -5240,16 +5240,6 @@ form[data-filter-bar] .seg .seg-on,
   }
 }
 
-/* Dashboard Up next: each event a clearly lighter row inside its card, as the profile's event rows. */
-.org-soft [data-dashboard-up-next] a[data-event] {
-  border-color: transparent;
-  background: #40464e;
-}
-
-.org-soft [data-dashboard-up-next] a[data-event]:hover {
-  background: #49505a;
-}
-
 /* Organizer roster: every other player a lighter row, so the lines are easy to follow. Each player is two rows (the
    row and its hidden stats row), so the lighter ones are the 1st, 5th, 9th… */
 [data-roster-rows] > tr:nth-child(4n + 1),
@@ -7703,20 +7693,16 @@ form[data-filter-bar] [data-filter-count] {
 /* Organizer mode dashboard, option C2 (owner, 2026-12-07): the organizer card in relief with the counts in sunken
    boxes, then Up next as a timeline (the line fades downwards, the soonest event's dot glows), each event a shaded
    card with its banner faint behind it and the next step in a sunken row (white for the soonest). */
-.od-sec { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .od-label { font: 600 11px var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: #e3e6ea; }
 .od-ev { display: block; font: 700 15px var(--font-display); text-shadow: 0 1px 6px rgb(0 0 0 / 0.45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.od-kind { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; color: #e3e6ea; }
 .od-none { padding: 24px 0; text-align: center; font-size: 13px; color: #fff; }
 
 /* Computers (1024 px up), option E2 (owner, 2026-12-07): the organizer card is a band across the top with the counts
    on its right, Up next has New tournament / league / circuit beside its title, and each event is one row: name with
    its state, kind and date under it, players with a bar in the middle, the next step on the right. */
 @media (min-width: 1024px) {
-  .od-sec { margin: 8px 0 16px; }
   /* Name and state on one line (a long name is cut, leaving the state its room), kind and date on the next. */
   .od-ev { order: 1; min-width: 0; max-width: calc(100% - 130px); font-size: 17px; }
-  .od-kind { order: 3; flex-basis: 100%; margin-top: 4px; font-size: 12.5px; }
 }
 
 /* Profile on a phone: the year buttons, the season menu and the count on one line (owner, 2026-12-07). The menu is as
@@ -8935,50 +8921,15 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .card-soft:is([data-you], [data-registration]) .field-input::placeholder,
 [data-league-deck] .field-input::placeholder { color: #6b737d; opacity: 1; }
 
-/* Organizer dashboard, Up next as dark cards by month (owner's option B2, 2026-12-08): no bars, no coloured edge; the
-   banner fades in from the right; the next step a light solid button (white while the event is being played). */
+/* Organizer dashboard, Up next: the month titles and the state's dot (the cards of option B2 gave way to lines,
+   option A, 2026-12-15). */
 .od2-month { margin: 18px 0 8px; color: #9aa2ac; font: 800 11px var(--font-display, inherit); letter-spacing: 0.14em; text-transform: uppercase; }
-.od2-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.od2-card { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr) 150px auto; gap: 16px; align-items: center;
-  overflow: hidden; isolation: isolate; padding: 15px 18px; border-radius: 14px; background: #1c1f23; color: #fff; text-decoration: none;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 16px 32px -24px #000; transition: background 0.15s; }
-.od2-card:hover { background: #22262b; }
-.od2-art { position: absolute; inset: 0 0 0 45%; z-index: -1; background-size: cover; background-position: center 30%; opacity: 0.45; }
-.od2-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #1c1f23 0%, rgb(28 31 35 / 0.7) 45%, rgb(28 31 35 / 0.25)); }
-.od2-card:hover .od2-art::after { background: linear-gradient(90deg, #22262b 0%, rgb(34 38 43 / 0.7) 45%, rgb(34 38 43 / 0.25)); }
-.od2-day { text-align: center; line-height: 1; }
-.od2-day b { display: block; font: 800 24px var(--font-display, inherit); }
-.od2-day span { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; color: #9aa2ac; }
-.od2-titles { min-width: 0; display: grid; gap: 3px; }
-.od2-titles .od-ev { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 800 16px var(--font-display, inherit); color: #fff; }
-.od2-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12.5px; color: #aeb5be; }
-.od2-meta .od-kind { color: #aeb5be; }
 .od2-state { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #c3c9d0; }
 .od2-state i { width: 7px; height: 7px; border-radius: 50%; background: #9aa2ac; }
 .od2-state[data-tone="live"] { color: #8ee0b0; } .od2-state[data-tone="live"] i { background: #6fd39a; box-shadow: 0 0 0 3px rgb(111 211 154 / 0.2); }
 .od2-state[data-tone="registration_open"] { color: #a9cdf5; } .od2-state[data-tone="registration_open"] i { background: #7cb6f2; }
 .od2-state[data-tone="registration_closed"] { color: #ecd38c; } .od2-state[data-tone="registration_closed"] i { background: #e5c062; }
-.od2-count { display: none; }
-.od2-players { font-size: 12.5px; color: #aeb5be; }
-.od2-next { justify-self: end; padding: 8px 13px; border-radius: 9px; background: #dde1e6; color: #1c1f23; font-weight: 700; font-size: 12.5px; white-space: nowrap; }
-.od2-card:hover .od2-next, .od2-next-live { background: #fff; color: #16181b; }
-.od2-it.od-draft .od2-card { opacity: 0.75; }
-@media (max-width: 767.98px) {
-  .od2-card { grid-template-columns: 48px minmax(0, 1fr); gap: 10px 12px; padding: 13px 14px; }
-  .od2-players { display: none; }
-  .od2-count { display: inline; }
-  .od2-next { grid-column: 1 / -1; justify-self: stretch; text-align: center; }
-  .od2-art { inset: 0 0 0 30%; }
-}
-/* Up next B2: keep the dark card under the org-soft theme, the name first, and the art fading in with no hard edge. */
-.org-soft [data-dashboard-up-next] a.od2-card[data-event], [data-dashboard-up-next] a.od2-card[data-event] { background: #1c1f23; border-color: transparent; }
-.org-soft [data-dashboard-up-next] a.od2-card[data-event]:hover, [data-dashboard-up-next] a.od2-card[data-event]:hover { background: #22262b; }
-.od2-titles .od-ev { order: 0; text-shadow: none; }
-.od2-art { -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%); opacity: 0.3; }
-.od2-art::after { display: none; }
-.od2-meta .od-kind { display: inline; margin-top: 0; font-size: 12.5px; }
-.od2-meta { flex-wrap: nowrap; }
-.od2-state, .od2-meta .od-kind { white-space: nowrap; }
+.od2-state { white-space: nowrap; }
 /* League Tables tab: the table cards stand out from the section behind them (darker body, lighter header band). */
 [data-pending-tables] article[data-pending-table] { background: #3a4047; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 14px 30px -22px #000; }
 [data-pending-tables] article[data-pending-table] .band { background: #1c1f23; }
@@ -11722,9 +11673,26 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 .od3-counter[data-hot] { border-color: rgb(216 58 52 / 0.7); box-shadow: inset 0 0 0 1px rgb(216 58 52 / 0.35), 0 10px 30px rgb(0 0 0 / 0.28); }
 .od3-counter[data-hot] b { color: #ff8f88; }
 .od3-h { margin: 0 0 10px; color: #fff; font: 700 16px var(--font-display, inherit); }
-.od3-act { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-.od3-act-solo { grid-template-columns: minmax(0, 1fr); }
-.od3-act-head { display: none; }
+/* The activity is one box, one list, on every screen since option A (2026-12-15; phones only before): the Filter
+   button opens the small menu of kinds. */
+.od3-act { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 14px 16px; border: 1px solid rgb(255 255 255 / 0.10);
+  border-radius: 14px; background: rgb(30 34 39 / 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.od3-act > .od3-box { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.od3-act-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.od3-act-head .od3-h { margin: 0; font-size: 18px; }
+.od3-act > .od3-box .od3-h { margin: 12px 0 4px; color: #b9c0c8; font: 700 11px var(--font-display, inherit); letter-spacing: 0.14em; text-transform: uppercase; }
+.od3-act > .od3-needs .oa-h .od3-h { margin: 0; }
+.od3-act > .od3-happened .od3-happened-h { margin: 12px 0 4px; }
+.od3-act > .od3-happened .od3-happened-h .od3-h { margin: 0; }
+.od3-act > .od3-happened { margin-top: 6px; }
+.od3-filter { position: relative; }
+.od3-filter-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: none; min-width: 180px; padding: 6px;
+  border: 1px solid rgb(255 255 255 / 0.14); border-radius: 12px; background: rgb(28 31 35 / 0.94);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 16px 40px rgb(0 0 0 / 0.45); }
+.od3-filter-menu[data-open="true"] { display: grid; }
+.od3-filter-item { padding: 10px 12px; border-radius: 8px; text-align: left; color: #fff; font-size: 14px; cursor: pointer; }
+.od3-filter-item:hover { background: rgb(255 255 255 / 0.08); }
+.od3-filter-item[aria-pressed="true"] { background: rgb(255 255 255 / 0.12); font-weight: 700; }
 .od3-box { padding: 14px 16px; min-width: 0; }
 .od3-needs .oa-h .od3-h { margin: 0; }
 .od3-needs .oa { gap: 8px; }
@@ -11752,15 +11720,7 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 .od3-x { margin-right: 0; }
 .od3-none { margin: 0; padding: 14px 0 6px; color: #d6dbe0; font-size: 13.5px; }
 .od3-lower { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
-.od3-up .od-sec { margin: 0 0 4px; }
 .od3-up .od2-month:first-of-type { margin-top: 6px; }
-/* The next step on an Up next card: a glass button with white letters (owner: no white buttons there). */
-[data-organizer-dashboard] .od2-next, [data-organizer-dashboard] .od2-next-live,
-[data-organizer-dashboard] .od2-card:hover .od2-next {
-  background: rgb(255 255 255 / 0.08); color: #fff; border: 1px solid rgb(255 255 255 / 0.18); font-weight: 600;
-}
-[data-organizer-dashboard] .od2-next-live { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.30); font-weight: 700; }
-[data-organizer-dashboard] .od2-card:hover .od2-next { background: rgb(255 255 255 / 0.18); }
 /* The filter's pick hides what does not match (phones show the button; computers stay on All). */
 .od3-act[data-filter="needs"] .od3-happened,
 .od3-act[data-filter="players"] #organizer_alerts,
@@ -11774,29 +11734,8 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 }
 @media (max-width: 767px) {
   .od3-bar { flex-wrap: wrap; gap: 10px 12px; }
-  .od3-kinds { order: 3; width: 100%; justify-content: space-between; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / 0.08); }
   .od3-edit { padding: 0 11px; }
   .od3-edit span { display: none; }
-  .od3-counters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* Phone: the activity is one box, one list; the Filter button opens the small menu of kinds. */
-  .od3-act { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 14px 16px; border: 1px solid rgb(255 255 255 / 0.10);
-    border-radius: 14px; background: rgb(30 34 39 / 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-  .od3-act > .od3-box { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .od3-act-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-  .od3-act-head .od3-h { margin: 0; font-size: 18px; }
-  .od3-act > .od3-box .od3-h { margin: 12px 0 4px; color: #b9c0c8; font: 700 11px var(--font-display, inherit); letter-spacing: 0.14em; text-transform: uppercase; }
-  .od3-act > .od3-needs .oa-h .od3-h { margin: 0; }
-  .od3-act > .od3-happened .od3-happened-h { margin: 12px 0 4px; }
-  .od3-act > .od3-happened .od3-happened-h .od3-h { margin: 0; }
-  .od3-act > .od3-happened { margin-top: 6px; }
-  .od3-filter { position: relative; }
-  .od3-filter-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: none; min-width: 180px; padding: 6px;
-    border: 1px solid rgb(255 255 255 / 0.14); border-radius: 12px; background: rgb(28 31 35 / 0.94);
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 16px 40px rgb(0 0 0 / 0.45); }
-  .od3-filter-menu[data-open="true"] { display: grid; }
-  .od3-filter-item { padding: 10px 12px; border-radius: 8px; text-align: left; color: #fff; font-size: 14px; cursor: pointer; }
-  .od3-filter-item:hover { background: rgb(255 255 255 / 0.08); }
-  .od3-filter-item[aria-pressed="true"] { background: rgb(255 255 255 / 0.12); font-weight: 700; }
 }
 
 /* A game loss, match loss or disqualification at this table (owner, 2026-12-13): a red bar down the row's left edge,
@@ -12736,9 +12675,129 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 .lp-evr-c .lp-evr-live-acts > :not(form), .lp-evr-c .lp-evr-live-acts form > :not([type=hidden]) { flex: 1 1 0; min-width: 0; }
 
-/* My events' Upcoming · Past · Saved on phones: the event pages' pick list (shared/_tabs_drawer, owner 2026-12-15);
-   the switch stays on computers. */
+/* Organizer mode's dashboard, owner's option A (2026-12-15): a slim bar (the place and the counts as one small line
+   under the name, Create and an Edit pencil at its right), the four figures loose on the page with no box and small,
+   Up next as short lines with no pictures and a List · Calendar · Week switch, then the activity. On a computer
+   (1024 px up) Up next is the wide left column; the bar, the figures and the activity stand in the right one. */
+.od3 { grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (min-width: 1024px) {
+  .od3 { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "up bar" "up nums" "up act" "up ."; }
+  .od3 > [data-dashboard-profile] { grid-area: bar; }
+  .od3 > [data-dashboard-counters] { grid-area: nums; }
+  .od3 > .od3-act { grid-area: act; }
+  .od3 > .od3-lower { grid-area: up; }
+}
+/* The bar: logo, name (up to two lines), Create and the pencil on the first row; the place and the counts as one
+   small line under the name, the whole width left of it. */
+.od3-bar { flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 14px; }
+.od3-bar .od3-logo { width: 40px; height: 40px; }
+.od3-bar .od3-who { display: contents; }
+.od3-bar .od3-name { flex: 1 1 0; min-width: 0; font-size: 17px; line-height: 1.25; white-space: normal;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word;
+  -webkit-hyphens: auto; hyphens: auto; }
+.od3-bar .od3-sub { order: 5; flex-basis: 100%; padding-left: 52px; }
+.od3-sub { display: flex; flex-wrap: wrap; color: #b9c0c8; font-size: 12.5px; line-height: 1.45; }
+.od3-sub .od3-place { margin: 0; font-size: inherit; }
+.od3-sub .od3-kinds { display: contents; }
+.od3-sub .od3-kinds > .od3-sub-it, .od3-sub-it { display: inline; white-space: nowrap; }
+.od3-sub-it + .od3-sub-it::before { content: "·"; margin: 0 6px; color: #7d858e; }
+.od3-sub .od3-kinds dd, .od3-sub .od3-kinds dt { display: inline; order: 0; margin: 0; }
+.od3-sub .od3-kinds .od-stat { color: #fff; font: 700 12.5px var(--font-display, inherit); }
+.od3-sub .od3-kinds dt { color: #b9c0c8; font-size: inherit; }
+.od3-sub .od3-kinds dd::after { content: " "; }
+.od3-create-menu { order: 0; width: auto; }
+.od3-bar .od3-create-btn { width: auto; height: 36px; padding: 0 12px; }
+.od3-bar .od3-edit { width: 36px; height: 36px; padding: 0; justify-content: center; }
+.od3-bar .od3-edit span { display: none; }
+/* On a phone Create keeps to its plus and word, so the name keeps whole words. */
+@media (max-width: 639.98px) {
+  .od3-bar { gap: 4px 10px; }
+  .od3-bar .od3-create-btn { gap: 6px; padding: 0 11px; }
+  .od3-bar .od3-create-btn .hero-menu-caret { display: none; }
+  .od3-bar .od3-name { font-size: 16px; }
+}
+/* Create's list hangs from the bar's right side, so it stays on the screen beside the pencil. */
+.od3-bar { position: relative; }
+.od3-bar .od3-create-menu { position: static; }
+.od3-bar .od3-create-menu .hero-menu-panel { left: auto; right: 8px; width: min(340px, calc(100% - 16px)); }
+
+/* The figures: no box, small (owner: "sem caixas", then "mais pequenos"). Need you red when something waits. */
+.od3-counters { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0 4px; }
+.od3-counter, .od3-counter[data-hot] { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
+.od3-counter { align-content: start; }
+.od3-counter b { font: 700 18px/1.15 var(--font-display, inherit); }
+.od3-counter span { color: #b9c0c8; font-size: 11.5px; line-height: 1.25; }
+.od3-counter[data-hot] b { color: #f87171; }
+
+/* Up next: the title and the List · Calendar · Week switch on one line, then the lines. */
+.upn-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.upn-head .od-label { margin: 0; }
+/* The glass switch (Up next's views; My events' lists on phones): buttons of an icon and a word, the picked one lighter. */
+.glass-seg { display: inline-flex; margin-left: auto; padding: 3px; border-radius: 10px; border: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.05); }
+.glass-seg > :is(button, a) { display: inline-flex; align-items: center; gap: 5px; min-width: 0; padding: 6px 9px; border-radius: 7px;
+  color: #b9c0c8; font-size: 12px; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; }
+.glass-seg > :is(button, a) svg { flex: none; width: 14px; height: 14px; }
+.glass-seg > :is(button, a) span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.glass-seg > :is(button[aria-pressed="true"], a[aria-current="page"]) { background: rgb(255 255 255 / 0.12); color: #fff; }
+.glass-seg > :is(button, a):focus-visible { outline: 2px solid #e9d58c; outline-offset: 1px; }
+.od3-up .od2-month { margin: 14px 0 2px; }
+.upn-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.upn-list > li + li { border-top: 1px solid rgb(255 255 255 / 0.07); }
+.upn-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; padding: 9px 4px;
+  border-radius: 8px; color: #fff; }
+.upn-row:hover { background: rgb(255 255 255 / 0.04); }
+.od-draft .upn-row { opacity: 0.75; }
+.upn-day { text-align: center; line-height: 1.05; }
+.upn-day b { display: block; font: 700 16px var(--font-display, inherit); }
+.upn-day span { color: #9aa2ac; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; }
+.upn-text { display: grid; gap: 2px; min-width: 0; }
+.upn-text .od-ev { order: 0; max-width: none; font: 700 14.5px var(--font-display, inherit); text-shadow: none; }
+.upn-meta { display: flex; align-items: center; gap: 5px; overflow: hidden; color: #aeb5be; font-size: 12px; white-space: nowrap; }
+.upn-meta .od2-state { gap: 5px; }
+.upn-next { color: #e9d58c; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.upn-next-live { color: #8ee0b0; }
+.upn-none { margin: 0; padding: 12px 4px 4px; color: #d6dbe0; font-size: 13px; }
+/* On a phone the switch has its own row under the title, three equal buttons, in every language. */
+@media (max-width: 639.98px) {
+  .upn-head { flex-wrap: wrap; }
+  .glass-seg { display: flex; flex-basis: 100%; margin-left: 0; }
+  .glass-seg > :is(button, a) { flex: 1 1 0; justify-content: center; padding: 7px 6px; }
+  .upn-row { grid-template-columns: 40px minmax(0, 1fr); }
+  .upn-next { grid-column: 2; font-size: 12px; }
+}
+
+/* The Calendar: the month with Previous and Next, weeks from Monday, a gold dot under a day with events. */
+.upn-cal-nav { display: flex; align-items: center; gap: 6px; margin: 12px 0 8px; }
+.upn-cal-nav b { margin-right: auto; color: #fff; font-size: 14px; }
+.upn-cal-step { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: #fff; cursor: pointer;
+  border: 1px solid rgb(255 255 255 / 0.10); background: rgb(255 255 255 / 0.05); }
+.upn-cal-step:disabled { opacity: 0.35; cursor: default; }
+.upn-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.upn-cal-wd { padding: 2px 0 4px; color: #7d858e; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
+.upn-cal-day { position: relative; display: grid; place-items: center; height: 36px; border-radius: 9px; color: #9aa2ac; font-size: 12.5px; }
+.upn-cal-day[data-cal-today] { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35); color: #fff; }
+.upn-cal-has { background: rgb(233 213 140 / 0.10); color: #fff; font-weight: 700; cursor: pointer; }
+.upn-cal-has::after { content: ""; position: absolute; bottom: 5px; width: 5px; height: 5px; border-radius: 50%; background: #e9d58c; }
+.upn-cal-has[aria-pressed="true"] { background: #e9d58c; color: #17191c; }
+.upn-cal-has[aria-pressed="true"]::after { background: #17191c; }
+.upn-cal-has:focus-visible { outline: 2px solid #e9d58c; outline-offset: 1px; }
+.upn-cal-list { margin-top: 8px; }
+
+/* Week: each group's name and how many events it holds. */
+.upn-week-h { display: flex; justify-content: space-between; }
+.od3-up [data-week] + [data-week] .upn-week-h { margin-top: 16px; }
+
+/* My events' Upcoming · Past · Saved (owner on a phone, 2026-12-15, later that day): on phones the glass switch, three
+   equal buttons across, instead of the pick list; computers keep the white-tab switch (.me-bar-row). */
+.me-lists-seg { display: none; }
 @media (max-width: 639.98px) {
   .me-bar-row.tabs-has-drawer { display: none; }
-  .me-lists-menu .tabs-drawer-bar { position: relative; margin-bottom: 14px; }
+  .me-lists-seg { display: flex; margin-bottom: 14px; }
+  /* The icon over its word, so "Guardados (12)" stays whole on a 360 px phone. */
+  .me-lists-seg > a { flex-direction: column; gap: 3px; padding: 7px 4px 6px; font-size: 12px; }
+  .me-lists-seg > a svg { width: 16px; height: 16px; }
+  .me-lists-seg > a span { max-width: 100%; }
 }
