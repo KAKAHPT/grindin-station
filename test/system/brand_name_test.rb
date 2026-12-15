@@ -56,7 +56,8 @@ class BrandNameTest < ApplicationSystemTestCase
     assert_operator gap, :>=, 0, "and stays on the screen"
   end
 
-  # Owner, 2026-12-08: the viewer's menu wears the bell pop-up's smoked glass (option A3), less see-through (0.86).
+  # Owner, 2026-12-08: the viewer's menu wears the bell pop-up's smoked glass (option A3), less see-through (0.86);
+  # since 2026-12-15 (option C) each of its cards does.
   test "the viewer's menu is the bell pop-up's smoked glass" do
     sign_in_as(users(:organizer_user))
     use_phone_viewport(width: 375, height: 812)
@@ -66,7 +67,7 @@ class BrandNameTest < ApplicationSystemTestCase
     assert_selector "[data-user-menu-panel] a", visible: :visible
     look = page.evaluate_script(<<~JS)
       (() => {
-        const card = getComputedStyle(document.querySelector(".topbar-me-card"));
+        const card = getComputedStyle(document.querySelector(".topbar-me-group"));
         return { bg: card.backgroundColor, blur: card.backdropFilter, border: card.borderTopColor };
       })()
     JS

@@ -22,7 +22,7 @@ class AdminLookTest < ApplicationSystemTestCase
 
     find("[data-tabs-drawer-open]").click
     within(".tabs-drawer") do
-      assert_selector ".tabs-drawer-head", text: I18n.t("admin.title")
+      assert_selector "nav.tabs-drawer-links[aria-label='#{I18n.t('admin.title')}']"
       assert_equal all("nav a").count, all("nav a svg.tab-icon").count, "every line has an icon"
       click_link I18n.t("admin.nav.accounts")
     end

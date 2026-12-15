@@ -1,28 +1,21 @@
-<%# Phones (under 640 px): one button reading Menu, the open tab's name beside it (owner, 2026-12-11), that opens the tabs as a menu sliding in from the
-    left (Stimulus menu); wider screens hide it. Used by shared/tabs (drawer: true, leagues) and the public event
-    pages (layouts/play). Locals: tabs [{ label:, path:, active:, badge:, icon: }] (icon: a sprite name shown before
-    the label, owner 2026-12-05), title (the menu's heading), trailing
+<%# Phones (under 640 px): one button that opens the tabs as a short menu right under it (Stimulus menu and
+    tabs-drawer, which fits the list to the screen); wider screens hide it. Owner's option E1 (2026-12-15): four gold
+    squares, the open tab's name and a caret, so it never looks like the site menu's three lines in the top bar; its
+    accessible name stays Menu. Used by shared/tabs (drawer: true, leagues) and the public event pages (layouts/play). Locals: tabs [{ label:, path:, active:, badge:, icon: }] (icon: a sprite name shown before
+    the label, owner 2026-12-05), title (the menu's accessible name), trailing
     (markup beside the button, or nil), nav_data (data attributes of the menu's nav, optional). %>
 <% trailing = local_assigns[:trailing] %>
 <% current = tabs.find { |tab| tab[:active] } || tabs.first %>
-<div class="tabs-drawer-bar" data-controller="menu" data-tabs-drawer
+<div class="tabs-drawer-bar" data-controller="menu tabs-drawer" data-tabs-drawer
      data-action="keydown.esc@window->menu#close turbo:before-cache@document->menu#close">
-  <button type="button" class="tabs-drawer-btn" data-menu-target="button" data-action="menu#toggle"
-          aria-controls="tabs-drawer" aria-expanded="false" data-tabs-drawer-open>
-    <%= icon("list", class: "w-[18px] h-[18px]") %>
-    <span><%= t("topbar.tabs_menu") %></span>
+  <button type="button" class="tabs-drawer-btn" data-menu-target="button" data-tabs-drawer-target="button" data-action="menu#toggle tabs-drawer#fit"
+          aria-controls="tabs-drawer" aria-expanded="false" aria-label="<%= t("topbar.tabs_menu") %>: <%= current[:label] %>" data-tabs-drawer-open>
+    <span class="tabs-drawer-tile"><%= icon("squares-four", class: "w-4 h-4") %></span>
+    <span class="tabs-drawer-here" data-tabs-drawer-here><%= current[:label] %></span>
+    <%= icon("caret-down", class: "tabs-drawer-caret") %>
   </button>
-  <%# The open page's name beside the button, never on it (owner, 2026-12-11: people did not know to tap "About"). %>
-  <span class="tabs-drawer-here" data-tabs-drawer-here><%= current[:label] %></span>
   <% if trailing.present? %><span class="ms-auto flex shrink-0 items-center gap-3 self-center ps-3"><%= trailing %></span><% end %>
-  <div id="tabs-drawer" class="tabs-drawer" data-menu-target="panel" data-open="false">
-    <div class="tabs-drawer-head">
-      <span><%= title %></span>
-      <button type="button" class="topbar-close" data-action="menu#close">
-        <span class="sr-only"><%= t("topbar.close_menu") %></span>
-        <%= icon("caret-double-left", class: "w-[18px] h-[18px]") %>
-      </button>
-    </div>
+  <div id="tabs-drawer" class="tabs-drawer" data-menu-target="panel" data-tabs-drawer-target="panel" data-open="false">
     <%= tag.nav class: "tabs-drawer-links", "aria-label": title, data: local_assigns[:nav_data] do %>
       <% tabs.each do |tab| %>
         <% if tab[:path] %>

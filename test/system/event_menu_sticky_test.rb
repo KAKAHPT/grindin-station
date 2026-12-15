@@ -50,19 +50,23 @@ class EventMenuStickyTest < ApplicationSystemTestCase
     assert_no_selector "#{bar}[data-stuck]"
   end
 
-  test "on a phone the held Menu bar opens over everything and leads to the chosen page" do
+  test "on a phone the held Menu bar opens its pages under it and leads to the chosen page" do
     use_phone_viewport
     visit play_standings_path(@tournament.slug)
     scroll_to_y(900)
     assert_selector "[data-play-nav-drawer][data-stuck]"
     find("[data-tabs-drawer-open]").click
     assert_selector ".tabs-drawer[data-open=true]"
-    wait_until { page.evaluate_script("document.querySelector('.tabs-drawer').getBoundingClientRect().left") >= 0 }
-    on_top = page.evaluate_script(<<~JS)
+    wait_until { page.evaluate_script("getComputedStyle(document.querySelector('.tabs-drawer')).opacity") == "1" }
+    # Owner, 2026-12-15 (option E1): the pages open right under the held bar, over the page.
+    menu = page.evaluate_script(<<~JS)
       (() => { const r = document.querySelector('.tabs-drawer').getBoundingClientRect();
-               return !!document.elementFromPoint(r.left + 40, 30).closest('.tabs-drawer'); })()
+               return { top: r.top, bottom: r.bottom,
+                        seen: !!document.elementFromPoint(r.left + 40, r.top + 20)?.closest('.tabs-drawer') }; })()
     JS
-    assert on_top, "the menu sits under the top bar"
+    assert_operator menu["top"], :>, TOPBAR + 8, "the menu hangs under the held bar"
+    assert_operator menu["bottom"], :<=, page.evaluate_script("window.innerHeight"), "and fits on the screen"
+    assert menu["seen"], "nothing is painted over the menu"
     within(".tabs-drawer") { click_link I18n.t("play.nav.pairings") }
     assert_selector "[data-tabs-drawer-here]", text: I18n.t("play.nav.pairings")
   end
