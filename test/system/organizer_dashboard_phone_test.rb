@@ -57,7 +57,8 @@ class OrganizerDashboardPhoneTest < ApplicationSystemTestCase
                const c = document.querySelector("[data-dashboard-create] summary").getBoundingClientRect();
                return c.left >= n.right })()
     JS
-    find(".od3-act-head .od3-h").click
+    # A tap outside the list (Up next's title; the activity now sits under the bar, beneath the open list).
+    find("[data-dashboard-up-next] h2.od-label").click
     assert_no_selector "[data-dashboard-create] a[data-create-kind]", visible: :visible
   end
 

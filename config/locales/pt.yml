@@ -1124,6 +1124,16 @@ pt:
       kind_one:
         tournament: "Torneio"
         league: "Liga"
+      kind_count:
+        tournaments:
+          one: "Torneio"
+          other: "Torneios"
+        leagues:
+          one: "Liga"
+          other: "Ligas"
+        circuits:
+          one: "Circuito"
+          other: "Circuitos"
       new:
         tournaments: "Novo torneio"
         leagues: "Nova liga"

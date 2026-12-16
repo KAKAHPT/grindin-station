@@ -1,8 +1,8 @@
 <%# Organizer mode's entrance, owner's option A (2026-12-15): a slim bar (logo, name, then the place and the counts as
-    one small line, Create and Edit profile), the four figures without boxes, Up next as short lines with List ·
-    Calendar · Week (organizer/dashboard/_up_next), then the activity as one box (Needs you and What happened under a
-    Filter button, activity_filter_controller). On a computer Up next is the wide left column and the bar, the figures
-    and the activity stand in the right one. %>
+    two small lines, Create and Edit profile), the four figures without boxes, the activity as one box (Needs you and
+    What happened under a Filter button, activity_filter_controller), then Up next as short lines with List · Calendar ·
+    Week (organizer/dashboard/_up_next). On a computer the bar, the figures and the activity stand in the left column
+    and Up next is the wide right one (owner, 2026-12-16: the activity before Up next, Up next on the right). %>
 <% content_for :title, t("organizer.dashboard.title") %>
 <%= render layout: "organizer/frame" do %>
   <div class="col-span-full grid gap-4 od3" data-organizer-dashboard>
@@ -17,12 +17,13 @@
         <% end %>
         <div class="od3-who">
           <h1 class="od3-name"><%= organizer.name %></h1>
+          <%# The place on its own line, then the counts, each kept whole ("1 Circuit"); owner's iPhone, 2026-12-16. %>
           <div class="od3-sub">
-            <% if organizer.location.present? %><span class="od3-place od3-sub-it"><%= organizer.location %></span><% end %>
+            <% if organizer.location.present? %><span class="od3-place"><%= organizer.location %></span><% end %>
             <dl class="od3-kinds" data-dashboard-pills>
               <% organizer_counts.each do |kind, count| %>
                 <div class="od3-sub-it"><dd><%= link_to count, public_send(organizer_kind(kind)[:list]), class: "od-stat", data: { dashboard_pill: kind } %></dd>
-                  <dt><%= t("organizer.dashboard.kinds.#{kind}") %></dt></div>
+                  <dt><%= t("organizer.dashboard.kind_count.#{kind}", count: count) %></dt></div>
               <% end %>
             </dl>
           </div>
@@ -62,10 +63,6 @@
       <% end %>
     </div>
 
-    <div class="od3-lower">
-      <%= render "organizer/dashboard/up_next", events: @up_next, enrolled: @enrolled %>
-    </div>
-
     <%= tag.section class: ["od3-act", ("od3-act-solo" unless @alerts)], data: { controller: "activity-filter", filter: "all" } do %>
       <div class="od3-act-head">
         <h2 class="od3-h"><%= t("organizer.activity.title") %></h2>
@@ -87,5 +84,9 @@
       <%= render "organizer/dashboard/alerts", alerts: @alerts if @alerts %>
       <%= render "organizer/dashboard/happened", activity: @activity %>
     <% end %>
+
+    <div class="od3-lower">
+      <%= render "organizer/dashboard/up_next", events: @up_next, enrolled: @enrolled %>
+    </div>
   </div>
 <% end %>
