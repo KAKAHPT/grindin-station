@@ -1,0 +1,13 @@
+<%# Site admins only: the tournaments taken off the Road, each with Put back. %>
+<% if events.any? %>
+  <section class="eu-card" data-road-excluded>
+    <div class="eu-h"><h2><%= t("road.page.admin.excluded_title") %></h2><span class="eu-count"><%= events.size %></span></div>
+    <p class="rd-champ-lead"><%= t("road.page.admin.excluded_lead") %></p>
+    <ul class="eu-evs">
+      <% events.each do |event| %>
+        <li data-road-excluded-event="<%= event.id %>"><div><%= link_to event.name, play_event_path(event.slug) %><small><%= road_date(event) %> · <%= t("road.page.tickets", count: event.road_ticket_count) %></small></div>
+          <%= button_to t("road.page.admin.put_back"), admin_road_event_path(event, to: "in"), method: :patch, class: "rd-off rd-on", data: { road_put_back: true } %></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

@@ -1,0 +1,39 @@
+<%# Qualified players: one row per ticket, newest event first, fifty a page. The name always; the @handle and the link
+    only for a public profile. On a phone a list, on a computer a table. %>
+<section class="eu-card" data-road-qualified>
+  <div class="eu-h"><h2><%= t("road.page.qualified.title") %></h2><span class="eu-count"><%= total %></span></div>
+  <% if rows.empty? %>
+    <p class="rd-none"><%= t("road.page.qualified.none") %></p>
+  <% else %>
+    <ul class="rd-ql rd-qlist">
+      <% rows.each do |ticket| %>
+        <% entry = ticket.event_participant %>
+        <% country = entry.player.user&.country %>
+        <li><%= road_flag(country) || tag.span(class: "rd-flag") %>
+          <div><%= road_player(entry) %>
+            <small><%= safe_join([(country_name(country) if country), road_date(ticket.event)].compact, " · ") %></small>
+            <small><%= t("road.page.latest.won_at_html", event: tag.em(ticket.event.name)) %></small></div>
+          <span class="rd-place"><%= my_ordinal(entry.final_position) if entry.final_position %></span></li>
+      <% end %>
+    </ul>
+    <div class="eu-scroll rd-qt">
+      <table class="eu-table eu-qtable">
+        <thead><tr><th><%= t("road.page.qualified.player") %></th><th><%= t("road.page.qualified.country") %></th><th><%= t("road.page.qualified.event") %></th><th><%= t("road.page.qualified.place") %></th><th class="r"><%= t("road.page.qualified.date") %></th></tr></thead>
+        <tbody>
+          <% rows.each do |ticket| %>
+            <% entry = ticket.event_participant %>
+            <% country = entry.player.user&.country %>
+            <tr data-road-holder="<%= ticket.id %>">
+              <td><%= road_flag(country) %><%= road_player(entry) %></td>
+              <td><%= country ? country_name(country) : "–" %></td>
+              <td><%= link_to ticket.event.name, play_event_path(ticket.event.slug), class: "rd-ev-name" %></td>
+              <td><span class="rd-place"><%= entry.final_position ? my_ordinal(entry.final_position) : "–" %></span></td>
+              <td class="r"><%= road_date(ticket.event) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <%= paginate rows, params: { tab: "qualified" } %>
+  <% end %>
+</section>

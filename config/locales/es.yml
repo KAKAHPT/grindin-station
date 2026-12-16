@@ -56,6 +56,78 @@ es:
       by_hand_line: "Este torneo no se jugó en Grindin Station, así que Grindin no conoce la clasificación y no hay elección automática: los tickets se rellenan a mano."
       by_hand_box: "a mano"
       by_hand_go: "Rellenar ahora →"
+    page:
+      title: "Road to the cEDH European Championship"
+      pill: "Tickets disponibles en Grindin Station para el Euro"
+      figures:
+        events: "Eventos clasificatorios"
+        to_play:
+          one: "%{count} por jugar"
+          other: "%{count} por jugar"
+        tickets: "Tickets"
+        in_events:
+          one: "en 1 torneo"
+          other: "en %{count} torneos"
+        given: "Tickets entregados"
+        to_give:
+          one: "%{count} por entregar"
+          other: "%{count} por entregar"
+        qualified: "Jugadores clasificados"
+        different: "jugadores distintos"
+      tabs:
+        events: "Eventos"
+        qualified: "Clasificados"
+      country: "País"
+      all_countries: "Todos los países"
+      filter: "Filtrar"
+      upcoming: "Próximos"
+      played: "Jugados"
+      none_upcoming: "Aún no hay clasificatorios por jugar."
+      none_played: "Aún no se ha jugado ningún clasificatorio."
+      tickets:
+        one: "1 ticket"
+        other: "%{count} tickets"
+      to_give:
+        one: "%{count} por entregar"
+        other: "%{count} por entregar"
+      players:
+        one: "1 jugador"
+        other: "%{count} jugadores"
+      registered: "%{count}/%{max} inscritos"
+      registered_open: "%{count} inscritos"
+      won_by_html: "Ganó %{name}"
+      metagame: "Metagame"
+      champions:
+        title: "Comandantes campeones"
+        lead: "Con qué comandantes se ganaron los clasificatorios"
+        none: "Aún no ha terminado ningún clasificatorio."
+        wins:
+          one: "1 victoria · %{share}"
+          other: "%{count} victorias · %{share}"
+      latest:
+        title: "Últimos clasificados"
+        won_at_html: "Ticket ganado en %{event}"
+      how:
+        title: "Cómo funciona"
+        mark: "Cada organizador marca en su torneo que da tickets y cuántos."
+        pick: "Cuando el torneo termina, el organizador elige quién se quedó con cada ticket. Si el ganador ya tenía uno, el ticket pasa a otro jugador y aquí queda escrito."
+        auto: "Si nadie elige en 7 días, Grindin da los tickets según la clasificación final."
+      qualified:
+        title: "Clasificados"
+        player: "Jugador"
+        country: "País"
+        event: "Ticket ganado en"
+        place: "Puesto"
+        date: "Fecha"
+        none: "Aún ningún jugador tiene ticket."
+      admin:
+        take_off: "Quitar de la Road"
+        put_back: "Volver a poner"
+        confirm: "¿Quitar %{event} de la Road to Euro? Quien tiene los tickets queda guardado."
+        excluded_title: "Quitados de la Road"
+        excluded_lead: "Solo los administradores del sitio ven esta lista."
+        out: "%{event} salió de la Road to Euro."
+        in: "%{event} volvió a la Road to Euro."
     line:
       won_by_html: "Ganó %{name}"
       went_to_html: "los tickets fueron para %{names}"
@@ -2952,6 +3024,9 @@ es:
     circuit_description: "%{circuit}: clasificación del circuito, eventos y reglas de puntos."
     circuit_metagame_description: "Lo que gana en %{circuit}: los comandantes y las cartas más jugados de sus torneos terminados."
     league_description: "%{league}: mesas, clasificación y resultados."
+    road:
+      title: "Road to the cEDH European Championship"
+      description: "Todos los torneos que dan tickets para el cEDH European Championship, los tickets entregados y los jugadores clasificados."
     euro:
       title: "Campeonato Europeo de cEDH"
       description: "El cEDH European Championship: la Final, cómo clasificarse y el programa de la temporada."

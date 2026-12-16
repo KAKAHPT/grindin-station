@@ -1,0 +1,20 @@
+<% content_for :title, t("seo.road.title") %>
+<% content_for :description, t("seo.road.description") %>
+<% content_for :full_main, true %>
+<% content_for :mosaic, "1" %>
+<div class="eu-page rd-page" data-road-page data-keep-place>
+  <%= render "road/head", board: @board %>
+  <div class="rd-bar">
+    <nav class="eu-tabs rd-tabs" data-road-tabs aria-label="<%= t("road.page.title") %>"><%= safe_join(road_tabs(@tab, @board)) %></nav>
+    <%= render "road/country", board: @board, tab: @tab, show: @show %>
+  </div>
+  <% if @tab == "qualified" %>
+    <%= render "road/qualified", rows: @qualified[:rows], total: @qualified[:total] %>
+  <% else %>
+    <div class="eu-cols eu-ov">
+      <div class="eu-stack"><%= render "road/events", board: @board, show: @show, arts: @arts %></div>
+      <%= render "road/aside", board: @board, arts: @arts %>
+    </div>
+  <% end %>
+  <%= render "road/excluded", events: @board.excluded if current_user&.admin? %>
+</div>

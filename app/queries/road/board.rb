@@ -1,0 +1,138 @@
+# frozen_string_literal: true
+
+module Road
+  # What the Road to Euro page reads (owner, 2026-12-16). Listed = a visible multiplayer tournament with tickets, not
+  # taken off (Road::Due.qualifiers). The figures always read the whole Road; `country` narrows the events and the
+  # champions by the event's country, the qualified players and the latest holders by the player's.
+  class Board
+    PER_PAGE = 50
+    NEWEST = Arel.sql("COALESCE(events.end_time, events.start_time) DESC NULLS LAST")
+
+    attr_reader :country
+
+    # A winner's commanders as the Metagame names them: split on " / ", sorted, so partners in either order are one.
+    def self.names(entry) = entry.commander_text.to_s.split(%r{\s+/\s+}).map(&:squish).compact_blank.sort
+
+    def initialize(country: nil)
+      @country = country.to_s.upcase.presence if country.to_s.match?(/\A[a-z]{2}\z/i)
+    end
+
+    # The whole Road, whatever the country: events (and still to play), tickets (and in how many events), tickets
+    # given (and still to give on the played ones), different people qualified (a guest is one person).
+    def figures
+      return @figures if @figures
+
+      events = listed.count
+      @figures = { events: events, to_play: upcoming_of(listed).count, tickets: ticket_total(listed), in_events: events,
+                   given: tickets_of(listed).count, to_give: to_give, qualified: people }
+    end
+
+    # Not finished and its day still to come (or TBA): soonest first, TBA last.
+    def upcoming
+      @upcoming ||= rows(upcoming_of(by_country).order(:date_tba, :start_time, :name))
+    end
+
+    # Finished, or its day has passed (a past one not finished has no winner yet): newest first.
+    def played
+      @played ||= rows(played_of(by_country).order(NEWEST, :name))
+    end
+
+    # The winner (final place 1) of a played row, or nil.
+    def winner(event) = winners[event.id]
+
+    # Players registered (waiting list left out), by event id.
+    def players(event) = counts[event.id].to_i
+
+    # The commanders that won the finished qualifiers: [{names:, wins:, share:}], most wins first; partners in either
+    # order are one row; winners without a commander are left out.
+    def champions
+      @champions ||=
+        begin
+          names = finished_winners.map { |entry| self.class.names(entry) }.compact_blank
+          names.tally.map { |row, wins| { names: row, wins: wins, share: wins.fdiv(names.size) } }
+            .sort_by { |row| [-row[:wins], row[:names].join(" / ")] }
+        end
+    end
+
+    # The latest tickets given, newest first.
+    def latest(limit) = holders.reorder(created_at: :desc, number: :asc).limit(limit).to_a
+
+    # The tickets of the listed qualifiers held by players of the country (all with no country): the Qualified tab's
+    # count.
+    def qualified_count = filtered_holders.count
+
+    # One row per ticket of a listed qualifier: newest event first, then by number, fifty a page.
+    def qualified(page:)
+      rows = holders.reorder(NEWEST, :event_id, :number).page(page).per(PER_PAGE)
+      { rows: rows, total: rows.total_count }
+    end
+
+    # Countries that have a row on a tab: [[code, count]], most first.
+    def event_countries = most_first(listed.where.not(country: [nil, ""]).group(:country).count)
+
+    def player_countries = most_first(all_holders.where.not(users: { country: nil }).group("users.country").count)
+
+    # Tournaments a site admin took off (any country), newest first.
+    def excluded
+      Due.qualifiers.unscope(where: :road_excluded).where(road_excluded: true).visible.order(start_time: :desc).to_a
+    end
+
+    private
+
+    def listed = Due.qualifiers.visible
+
+    def by_country = country ? listed.where(country: country) : listed
+
+    def upcoming_of(scope)
+      scope.where.not(state: "finished")
+        .where("events.date_tba OR COALESCE(events.end_time, events.start_time) >= ?", Date.current.beginning_of_day)
+    end
+
+    def played_of(scope)
+      scope.where("events.state = :finished OR (NOT events.date_tba AND " \
+                  "COALESCE(events.end_time, events.start_time) < :today)",
+                  finished: Tournament.states.fetch("finished"), today: Date.current.beginning_of_day)
+    end
+
+    def tickets_of(scope) = RoadTicket.where(event_id: scope.select(:id))
+
+    def ticket_total(scope) = scope.sum(:road_ticket_count).to_i
+
+    def to_give = [ticket_total(played_of(listed)) - tickets_of(played_of(listed)).count, 0].max
+
+    def people
+      tickets_of(listed).joins(event_participant: :player).distinct
+        .count(Arel.sql("COALESCE(players.user_id::text, players.id::text)"))
+    end
+
+    def rows(scope)
+      scope.includes(:road_tickets, { event_organizer: :user }, cover_attachment: :blob).to_a
+    end
+
+    def winners
+      @winners ||= EventParticipant.where(event_id: played.map(&:id), final_position: 1)
+        .includes(player: :user).index_by(&:event_id)
+    end
+
+    def counts
+      @counts ||= EventParticipant.where(event_id: (upcoming + played).map(&:id), waitlisted: false)
+        .group(:event_id).count
+    end
+
+    def finished_winners
+      EventParticipant.where(event_id: by_country.where(state: "finished").select(:id), final_position: 1)
+    end
+
+    def most_first(counts) = counts.sort_by { |code, count| [-count, code] }
+
+    # Every ticket of a listed qualifier, with its event, player and (for a player with an account) user joined.
+    def all_holders
+      RoadTicket.joins(:event, event_participant: :player).joins("LEFT JOIN users ON users.id = players.user_id")
+        .where(event_id: listed.select(:id))
+    end
+
+    def filtered_holders = country ? all_holders.where(users: { country: country }) : all_holders
+
+    def holders = filtered_holders.includes(:event, event_participant: { player: :user })
+  end
+end

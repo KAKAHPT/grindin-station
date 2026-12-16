@@ -56,6 +56,78 @@ en:
       by_hand_line: "This tournament was not played on Grindin Station, so Grindin does not know its standings and there is no automatic pick: the tickets are filled in by hand."
       by_hand_box: "by hand"
       by_hand_go: "Fill in now →"
+    page:
+      title: "Road to the cEDH European Championship"
+      pill: "Tickets available on Grindin Station for the Euro"
+      figures:
+        events: "Qualifier events"
+        to_play:
+          one: "%{count} still to play"
+          other: "%{count} still to play"
+        tickets: "Tickets"
+        in_events:
+          one: "in 1 tournament"
+          other: "in %{count} tournaments"
+        given: "Tickets given"
+        to_give:
+          one: "%{count} still to give"
+          other: "%{count} still to give"
+        qualified: "Players qualified"
+        different: "different players"
+      tabs:
+        events: "Events"
+        qualified: "Qualified"
+      country: "Country"
+      all_countries: "All countries"
+      filter: "Filter"
+      upcoming: "Upcoming"
+      played: "Played"
+      none_upcoming: "No qualifier to come yet."
+      none_played: "No qualifier played yet."
+      tickets:
+        one: "1 ticket"
+        other: "%{count} tickets"
+      to_give:
+        one: "%{count} still to give"
+        other: "%{count} still to give"
+      players:
+        one: "1 player"
+        other: "%{count} players"
+      registered: "%{count}/%{max} registered"
+      registered_open: "%{count} registered"
+      won_by_html: "Won by %{name}"
+      metagame: "Metagame"
+      champions:
+        title: "Champion commanders"
+        lead: "The commanders that won the qualifiers"
+        none: "No qualifier has finished yet."
+        wins:
+          one: "1 win · %{share}"
+          other: "%{count} wins · %{share}"
+      latest:
+        title: "Latest qualified"
+        won_at_html: "Ticket won at %{event}"
+      how:
+        title: "How it works"
+        mark: "Each organizer marks on their own tournament that it gives tickets, and how many."
+        pick: "When the tournament is over, the organizer chooses who got each ticket. If the winner already had one, the ticket passes to another player and this page says so."
+        auto: "If nobody chooses within 7 days, Grindin gives the tickets by the final standings."
+      qualified:
+        title: "Qualified"
+        player: "Player"
+        country: "Country"
+        event: "Ticket won at"
+        place: "Place"
+        date: "Date"
+        none: "No player holds a ticket yet."
+      admin:
+        take_off: "Take off the Road"
+        put_back: "Put back"
+        confirm: "Take %{event} off the Road to Euro? Its ticket holders stay stored."
+        excluded_title: "Taken off the Road"
+        excluded_lead: "Only site admins see this list."
+        out: "%{event} was taken off the Road to Euro."
+        in: "%{event} is back on the Road to Euro."
     line:
       won_by_html: "Won by %{name}"
       went_to_html: "the tickets went to %{names}"
@@ -2952,6 +3024,9 @@ en:
     circuit_description: "%{circuit}: circuit standings, events and points rules."
     circuit_metagame_description: "What wins in %{circuit}: the most played commanders and cards of its finished tournaments."
     league_description: "%{league}: tables, standings and results."
+    road:
+      title: "Road to the cEDH European Championship"
+      description: "Every tournament that gives tickets to the cEDH European Championship, the tickets given and the players who qualified."
     euro:
       title: "cEDH European Championship"
       description: "The cEDH European Championship: the Final, how to qualify and the season's schedule."

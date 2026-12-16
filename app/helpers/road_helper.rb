@@ -48,6 +48,66 @@ module RoadHelper
     end
   end
 
+  # The Road to Euro page's line for a qualifier: "12 Dec 2026 · Lisboa · cEDH PT · 64 players" once played, "… · 41/64
+  # registered" while to come.
+  def road_event_line(event, players, played:)
+    count = played ? t("road.page.players", count: players) : road_registered(event, players)
+    safe_join([road_date(event), ticket_city(event), event.event_organizer&.name, count].compact_blank, " · ")
+  end
+
+  def road_date(event)
+    if event.date_tba || event.start_time.nil?
+      t("play.events.date_tba")
+    else
+      l(event.start_time.to_date,
+        format: "%-d %b %Y")
+    end
+  end
+
+  def road_registered(event, players)
+    max = event.maximum_participants
+    return t("road.page.registered_open", count: players) if max.infinite?
+
+    t("road.page.registered", count: players, max: max)
+  end
+
+  # The flag of a country code, never boxed; nil without one.
+  def road_flag(code)
+    tag.span(country_flag(code), class: "rd-flag", title: country_name(code)) if code.present?
+  end
+
+  # The commanders' art, two halves for partners; nil without a commander. Art not looked up yet comes from
+  # Scryfall's named card, as on the Metagame tab.
+  def road_art(names, arts)
+    return if names.empty?
+
+    urls = arts[names.join(" / ")]&.art_urls.presence ||
+           names.map { |name| "https://api.scryfall.com/cards/named?exact=#{CGI.escape(name)}&format=image&version=art_crop" }
+    tag.span(class: ["rd-cart", ("rd-cart-2" if urls.size > 1)], aria: { hidden: true }) do
+      safe_join(urls.first(2).map { |url| image_tag(url, alt: "", loading: "lazy", referrerpolicy: "no-referrer") })
+    end
+  end
+
+  # A holder's name; with a public profile also the link to it and the @handle.
+  def road_player(entry)
+    user = entry.player.user
+    name = tag.b(entry.player.name)
+    return name unless euro_public_profile?(user)
+
+    link_to(safe_join([name, tag.small("@#{user.handle}")], " "), profile_path(user.handle), class: "rd-qname")
+  end
+
+  # The page's two tabs with their counts, keeping the country.
+  def road_tabs(open, board)
+    { "events" => board.upcoming.size + board.played.size, "qualified" => board.qualified_count }.map do |name, count|
+      path = road_path(tab: (name unless name == "events"), country: board.country)
+      link_to path, class: ("on" if name == open), "aria-current": ("page" if name == open),
+                    data: { keep_scroll: true } do
+        safe_join([t("road.page.tabs.#{name}"), tag.span(count)], " ")
+      end
+    end
+  end
+
   # Who was passed over by Grindin's pick because they already held a ticket: "Rui Costa (1st)".
   def road_passed_over(event)
     entries =

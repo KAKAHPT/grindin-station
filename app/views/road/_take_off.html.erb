@@ -1,0 +1,4 @@
+<%# A site admin's Take off the Road (owner, 2026-12-16): the tournament leaves the page and its figures; its holders
+    stay stored. %>
+<%= button_to t("road.page.admin.take_off"), admin_road_event_path(event, to: "out"), method: :patch, class: "rd-off",
+              data: { road_take_off: true }, form: { data: { turbo_confirm: t("road.page.admin.confirm", event: event.name) } } %>
