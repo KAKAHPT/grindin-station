@@ -13131,6 +13131,9 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .odt-st { white-space: normal; }
   .odt-st-next { display: block; margin-top: 3px; }
   .odt-events[data-hide~="state"] [data-col="next"] { display: table-cell; }
+  /* A column hidden in Columns hides its copy here too. */
+  .odt-events[data-hide~="kind"] .odt-name-kind,
+  .odt-events[data-hide~="next"] .odt-st-next { display: none; }
   .odt-tools-end .odt-chip > span { display: none; }
   .odt-tools-end [data-dashboard-archive] > span { display: inline; }
 }

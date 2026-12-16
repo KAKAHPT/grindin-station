@@ -152,6 +152,22 @@ class OrganizerDashboardTableTest < ApplicationSystemTestCase # rubocop:disable 
     assert_current_path organizer_tournament_path(@open)
   end
 
+  test "between 1024 and 1279 px Type and Next step fold into the row, and Columns hides those copies too" do
+    sign_in_as users(:organizer_user)
+    use_phone_viewport(width: 1100, height: 900)
+    visit organizer_root_path
+
+    assert_no_selector "[data-dashboard-part=upcoming] th[data-col=next]", visible: :visible
+    assert_selector "#{row(@open)} .odt-name-kind", visible: :visible
+    assert_selector "#{row(@open)} .odt-st-next", visible: :visible
+
+    find("[data-dashboard-columns] summary").click
+    %w[kind next].each { |column| find("[data-dashboard-columns] input[data-column=#{column}]").uncheck }
+    assert_no_selector "#{row(@open)} .odt-name-kind", visible: :visible
+    assert_no_selector "#{row(@open)} .odt-st-next", visible: :visible
+    %w[kind next].each { |column| find("[data-dashboard-columns] input[data-column=#{column}]").check }
+  end
+
   [[390, 844], [360, 740]].each do |width, height|
     test "on a #{width} px phone each event is a short block and nothing passes the screen's edge" do
       @open.update!(name: "Torneio de Inverno de Commander Competitivo · Edição Especial de Lisboa 2026")

@@ -43,7 +43,7 @@ module Organizer
       tournaments = Tournament.staffed_by(organizer).where.not(state: :canceled).count
       circuits = Circuit.for_organizer(organizer.event_organizer).count
       assert_select "[data-dashboard-head] a[data-dashboard-profile][href=?]", edit_organizer_about_path do
-        assert_select ".odt-name", text: organizer.event_organizer.name
+        assert_select ".odt-org-name", text: organizer.event_organizer.name
         assert_select "[data-dashboard-pill=tournaments] b", text: tournaments.to_s
         assert_select "[data-dashboard-pill=circuits] b", text: circuits.to_s
       end
