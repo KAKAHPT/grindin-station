@@ -6,6 +6,24 @@ module Road
   module Due
     extend self
 
+    # One card on the Organizer dashboard: kind :due (finished, a deadline running), :left (Grindin gave the tickets
+    # and some are still empty; left = how many) or :by_hand (not finished on the site and past its last day);
+    # left is the days to the deadline for :due.
+    Card = Data.define(:event, :kind, :left)
+
+    # Listed qualifiers: a multiplayer tournament with tickets, not taken off, not a draft or canceled.
+    def qualifiers
+      Tournament.where(format: "multiplayer", road_excluded: false).where.not(road_ticket_count: nil)
+        .where.not(state: Event::HIDDEN_STATES)
+    end
+
+    # The cards of the qualifiers the user owns or staffs as organizer that still have an empty ticket: deadlines
+    # first (soonest first), then the by-hand ones by their last day.
+    def for(user)
+      cards = mine(user).filter_map { |event| card(event) }
+      cards.sort_by { |card| [card.kind == :by_hand ? 1 : 0, card_date(card)] }
+    end
+
     # Starts the deadline of a finished qualifier with an empty ticket and no deadline yet, and tells its organizers
     # unless they were already told (the by-hand notice). True when it set the deadline. Nothing while the module is
     # off or the event is not listed on the Road.
@@ -46,6 +64,29 @@ module Road
     def by_hand?(event)
       event.road_last_day.present? && event.road_last_day < Date.current &&
         event.road_tickets_left.positive?
+    end
+
+    def mine(user)
+      staffed = qualifiers.where(id: EventStaff.where(user_id: user.id, role: "organizer").select(:event_id))
+      owned = user.event_organizer && qualifiers.where(event_organizer: user.event_organizer)
+      (owned ? owned.or(staffed) : staffed).includes(:road_tickets).to_a
+    end
+
+    def card(event)
+      return if event.road_tickets_left.zero?
+      return by_hand_card(event) unless event.state.to_s == "finished"
+      return Card.new(event: event, kind: :left, left: event.road_tickets_left) if event.road_auto_given_at
+      return if event.road_due_at.nil?
+
+      Card.new(event: event, kind: :due, left: days_left(event))
+    end
+
+    def by_hand_card(event)
+      Card.new(event: event, kind: :by_hand, left: event.road_tickets_left) if by_hand?(event)
+    end
+
+    def card_date(card)
+      card.kind == :by_hand ? card.event.road_last_day.to_time : (card.event.road_due_at || Time.current)
     end
 
     # Whole days left to pick, rounded up, never under 1.

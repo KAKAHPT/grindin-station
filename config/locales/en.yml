@@ -31,6 +31,31 @@ en:
         not_in_event: "Pick a player of this tournament."
         too_many: "This tournament does not have that many tickets."
         not_open: "The holders are picked once the tournament is over."
+    due:
+      eyebrow: "Road to the cEDH European Championship"
+      title:
+        one: "%{event} ended. Choose who gets the Euro ticket."
+        other: "%{event} ended. Choose who gets the %{count} Euro tickets."
+      line:
+        one: "You have until %{date}. If you do not choose, Grindin gives it by the final standings and passes over players who already hold a ticket."
+        other: "You have until %{date}. If you do not choose, Grindin gives them by the final standings and passes over players who already hold a ticket."
+      fine: "Grindin only picks for tournaments played on Grindin Station; the others are filled in by hand."
+      days:
+        one: "day"
+        other: "days"
+      go: "Choose now →"
+      left_title:
+        one: "Grindin gave the Euro tickets of %{event}, but 1 is still empty."
+        other: "Grindin gave the Euro tickets of %{event}, but %{count} are still empty."
+      left_line:
+        one: "There were not enough players left to pass it down to. Choose who gets it."
+        other: "There were not enough players left to pass them down to. Choose who gets them."
+      by_hand_title:
+        one: "%{event} is over. Say who took its Euro ticket."
+        other: "%{event} is over. Say who took its %{count} Euro tickets."
+      by_hand_line: "This tournament was not played on Grindin Station, so Grindin does not know its standings and there is no automatic pick: the tickets are filled in by hand."
+      by_hand_box: "by hand"
+      by_hand_go: "Fill in now →"
     line:
       won_by_html: "Won by %{name}"
       went_to_html: "the tickets went to %{names}"

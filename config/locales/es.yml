@@ -31,6 +31,31 @@ es:
         not_in_event: "Elige un jugador de este torneo."
         too_many: "Este torneo no tiene tantos tickets."
         not_open: "Quién se queda con los tickets se elige cuando termina el torneo."
+    due:
+      eyebrow: "Road to the cEDH European Championship"
+      title:
+        one: "%{event} terminó. Elige quién se queda el ticket del Euro."
+        other: "%{event} terminó. Elige quién se queda los %{count} tickets del Euro."
+      line:
+        one: "Tienes hasta el %{date}. Si no eliges, Grindin lo da por la clasificación final y salta a quien ya tiene ticket."
+        other: "Tienes hasta el %{date}. Si no eliges, Grindin los da por la clasificación final y salta a quien ya tiene ticket."
+      fine: "La elección automática solo ocurre en torneos jugados en Grindin Station. Los demás se rellenan a mano."
+      days:
+        one: "día"
+        other: "días"
+      go: "Elegir ahora →"
+      left_title:
+        one: "Grindin dio los tickets del Euro de %{event}, pero 1 sigue vacío."
+        other: "Grindin dio los tickets del Euro de %{event}, pero %{count} siguen vacíos."
+      left_line:
+        one: "No había jugadores suficientes para pasarlo. Elige quién se lo queda."
+        other: "No había jugadores suficientes para pasarlos. Elige quién se los queda."
+      by_hand_title:
+        one: "%{event} ya pasó. Indica quién se quedó el ticket del Euro."
+        other: "%{event} ya pasó. Indica quién se quedó los %{count} tickets del Euro."
+      by_hand_line: "Este torneo no se jugó en Grindin Station, así que Grindin no conoce la clasificación y no hay elección automática: los tickets se rellenan a mano."
+      by_hand_box: "a mano"
+      by_hand_go: "Rellenar ahora →"
     line:
       won_by_html: "Ganó %{name}"
       went_to_html: "los tickets fueron para %{names}"
