@@ -1023,8 +1023,6 @@ en:
       title: "Activity"
       needs_you: "Needs you"
       happened: "What happened"
-      nothing: "Nothing new in the last day."
-      nothing_needed: "Nothing waiting for you."
       ago:
         now: "now"
         minutes: "%{count} min"

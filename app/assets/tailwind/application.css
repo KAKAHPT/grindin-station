@@ -11635,11 +11635,24 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 .od3-counter[data-hot] { border-color: rgb(216 58 52 / 0.7); box-shadow: inset 0 0 0 1px rgb(216 58 52 / 0.35), 0 10px 30px rgb(0 0 0 / 0.28); }
 .od3-counter[data-hot] b { color: #ff8f88; }
 .od3-h { margin: 0 0 10px; color: #fff; font: 700 16px var(--font-display, inherit); }
-/* The activity is one box, one list, on every screen since option A (2026-12-15; phones only before): the Filter
-   button opens the small menu of kinds. */
-.od3-act { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 14px 16px; border: 1px solid rgb(255 255 255 / 0.10);
-  border-radius: 14px; background: rgb(30 34 39 / 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+/* The activity is one list on every screen since option A (2026-12-15; phones only before): the Filter button opens the
+   small menu of kinds. Since 2026-12-16 (owner) it has no box: each notice is a glass card of its own, like the Judge
+   Center's calls, and a part with nothing to tell is hidden, the whole activity too when both are empty (no "Nothing
+   waiting" lines). */
+.od3-act { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; min-width: 0; }
+.od3-act:not(:has([data-alert], [data-act-group])),
+.od3-act #organizer_alerts:not(:has([data-alert])),
+.od3-act .od3-happened:not(:has([data-act-group])) { display: none; }
 .od3-act > .od3-box { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.od3-act .oa-card, .od3-act .od3-li {
+  border: 1px solid rgb(255 255 255 / 0.12); border-radius: 12px; background: rgb(30 34 39 / 0.82);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 8px 22px rgb(0 0 0 / 0.30);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.od3-act .oa-card:hover, .od3-act .od3-li:hover { background: rgb(40 45 51 / 0.88); }
+.od3-act .oa-card[data-urgent] { border-left: 3px solid #d83a34; }
+.od3-act .od3-list { gap: 8px; }
+.od3-act .od3-li { padding: 0 6px 0 12px; }
 .od3-act-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .od3-act-head .od3-h { margin: 0; font-size: 18px; }
 .od3-act > .od3-box .od3-h { margin: 12px 0 4px; color: #b9c0c8; font: 700 11px var(--font-display, inherit); letter-spacing: 0.14em; text-transform: uppercase; }
@@ -11651,7 +11664,7 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 .od3-filter-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: none; min-width: 180px; padding: 6px;
   border: 1px solid rgb(255 255 255 / 0.14); border-radius: 12px; background: rgb(28 31 35);
   box-shadow: 0 16px 40px rgb(0 0 0 / 0.45); }
-/* Solid: inside the activity's glass a blur of its own does nothing, and the text behind showed through. */
+/* Solid: a see-through menu let the text of the notices under it show through. */
 .od3-filter-menu[data-open="true"] { display: grid; }
 .od3-filter-menu[data-up] { top: auto; bottom: calc(100% + 6px); }
 /* The activity is a glass box of its own, so its menu stands only as high as the box: while the menu is open the box
@@ -11667,8 +11680,6 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 .od3-box { padding: 14px 16px; min-width: 0; }
 .od3-needs .oa-h .od3-h { margin: 0; }
 .od3-needs .oa { gap: 8px; }
-.od3-needs .oa-card { background: rgb(255 255 255 / 0.05); border-color: rgb(255 255 255 / 0.12); }
-.od3-needs .oa-card:hover { background: rgb(255 255 255 / 0.09); }
 .od3-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .od3-list li + li { border-top: 1px solid rgb(255 255 255 / 0.08); }
 .od3-it { display: flex; align-items: center; gap: 12px; padding: 10px 2px; color: #fff; }
@@ -11689,7 +11700,6 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 .od3-li > .od3-it { flex: 1; min-width: 0; }
 .od3-dismiss { flex: none; }
 .od3-x { margin-right: 0; }
-.od3-none { margin: 0; padding: 14px 0 6px; color: #d6dbe0; font-size: 13.5px; }
 .od3-lower { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
 .od3-up .od2-month:first-of-type { margin-top: 6px; }
 /* The filter's pick hides what does not match (phones show the button; computers stay on All). */
