@@ -4,7 +4,7 @@
     label goes and the two are ordinary lines. %>
 <% euro_here, road_here = here.(euro_path), here.(road_path) %>
 <div class="topbar-group<%= " on" if euro_here || road_here %>" data-topbar-euro-group data-controller="topbar-group"
-     data-action="pointerenter->topbar-group#enter focusin->topbar-group#focus keydown.esc@window->topbar-group#escape turbo:before-cache@document->topbar-group#close">
+     data-action="pointerenter->topbar-group#enter pointerleave->topbar-group#leave focusin->topbar-group#focus keydown.esc@window->topbar-group#escape turbo:before-cache@document->topbar-group#close">
   <button type="button" class="topbar-group-label" data-topbar-group-target="label" data-action="click->topbar-group#click"
           aria-haspopup="true" aria-expanded="false" aria-controls="topbar-euro-sub">
     <span><%= t("topbar.euro_menu") %></span><%= icon("caret-down", class: "topbar-group-caret") %>

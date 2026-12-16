@@ -34,6 +34,7 @@ class RoadTopbarTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
   teardown do
     Features.settings = nil
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
   end
 
   def modules(**switches) = Features.settings = Features.settings.merge(switches)
@@ -109,6 +110,21 @@ class RoadTopbarTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     page.execute_script("document.querySelector(arguments[0]).focus()", LABEL)
     assert_selector ROAD_ITEM, visible: :visible
     find("body").send_keys(:escape)
+    assert_no_selector ROAD_ITEM, visible: :visible
+  end
+
+  # CI's Chrome on Linux has no mouse and says so ((hover: none)); so does a touch laptop in tablet mode with a mouse
+  # plugged in. The mouse passing over the label still opens the menu there, and leaving it still closes it.
+  test "both on: the mouse opens the Euro entry even where the browser says it cannot hover" do
+    modules(road: true, euro: true)
+    computer
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 1)
+    visit events_path
+    assert_equal false, page.evaluate_script("matchMedia('(hover: hover)').matches")
+    find(LABEL, text: "Euro").hover
+    assert_selector "#{GROUP} a[data-topbar-euro][href^='/euro']", visible: :visible
+    assert_selector ROAD_ITEM, visible: :visible
+    find("main", match: :first).hover
     assert_no_selector ROAD_ITEM, visible: :visible
   end
 

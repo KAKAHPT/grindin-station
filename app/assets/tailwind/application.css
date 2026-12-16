@@ -13906,6 +13906,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 @media (min-width: 1280px) {
   .topbar-group:focus-within:not([data-shut]) .topbar-sub,
+  .topbar-group[data-hover]:not([data-shut]) .topbar-sub,
   .topbar-group[data-open]:not([data-shut]) .topbar-sub { display: block; }
   .topbar-group[data-open]:not([data-shut]) .topbar-group-caret { transform: rotate(180deg); }
 }

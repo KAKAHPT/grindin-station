@@ -1,7 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
 
-// The top bar's Euro entry (shared/_topbar_euro_group; owner's option A, 2026-12-16). From 1280 px its menu shows by
-// CSS under the mouse (:hover) and the keyboard's focus (:focus-within); a tap or a pen toggles it here (data-open),
+// The top bar's Euro entry (shared/_topbar_euro_group; owner's option A, 2026-12-16). From 1280 px its menu shows
+// under the mouse (data-hover, set here from the mouse's own pointer events, since a browser may say it cannot hover
+// while a mouse is plugged in: a touch laptop in tablet mode, CI's Chrome; plus CSS :hover where it can) and the
+// keyboard's focus (:focus-within); a tap or a pen toggles it here (data-open),
 // and a press outside, Escape or leaving the page closes it (data-shut hides it whatever :hover or focus say, which an
 // iPhone or iPad keeps after a tap). The mouse coming back or a keyboard focus opens it again. Below 1280 px the CSS
 // draws the two links as drawer lines and none of this shows.
@@ -14,7 +16,7 @@ export default class extends Controller {
     // Someone else's change refreshing the page keeps the menu as the viewer left it.
     this.keep = (event) => {
       const name = event.detail.attributeName;
-      const own = event.target === this.element && (name === "data-open" || name === "data-shut");
+      const own = event.target === this.element && ["data-open", "data-shut", "data-hover"].includes(name);
       if (own || (event.target === this.labelTarget && name === "aria-expanded")) event.preventDefault();
     };
     this.element.addEventListener("turbo:before-morph-attribute", this.keep);
@@ -45,7 +47,13 @@ export default class extends Controller {
   }
 
   enter(event) {
-    if (event.pointerType === "mouse") delete this.element.dataset.shut;
+    if (event.pointerType !== "mouse") return;
+    delete this.element.dataset.shut;
+    this.element.dataset.hover = "";
+  }
+
+  leave(event) {
+    if (event.pointerType === "mouse") delete this.element.dataset.hover;
   }
 
   focus() {
@@ -64,6 +72,7 @@ export default class extends Controller {
 
   close() {
     delete this.element.dataset.open;
+    delete this.element.dataset.hover;
     this.element.dataset.shut = "";
     this.labelTarget.setAttribute("aria-expanded", "false");
     if (this.element.contains(document.activeElement)) document.activeElement.blur();
