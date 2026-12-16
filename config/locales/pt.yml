@@ -1023,8 +1023,6 @@ pt:
       title: "Atividade"
       needs_you: "Precisa de ti"
       happened: "O que aconteceu"
-      nothing: "Nada de novo nas últimas 24 horas."
-      nothing_needed: "Nada à tua espera."
       ago:
         now: "agora"
         minutes: "%{count} min"

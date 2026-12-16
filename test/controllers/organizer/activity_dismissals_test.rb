@@ -48,7 +48,7 @@ module Organizer
       assert_response :success
       get organizer_root_path
       assert_select "[data-dashboard-happened] [data-act-group]", count: 0
-      assert_select "[data-dashboard-happened] [data-act-none]"
+      assert_select "[data-dashboard-happened][data-act-none]"
     end
 
     test "without JavaScript it comes back to the dashboard" do

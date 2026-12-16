@@ -1,16 +1,16 @@
 <%# What happened in the viewer's events over the last day (OrganizerActivity). Each line opens the event's organizer
     page; its X clears it and Dismiss all clears them all (owner, 2026-12-13, like Needs you), the box drawn again in
     place (Organizer::ActivityDismissalsController). A cleared line comes back when something new happens in it.
-    Local: activity. %>
-<section id="dashboard_happened" class="od3-box od3-happened" data-dashboard-happened>
-  <div class="od3-happened-h">
-    <h2 class="od3-h"><%= t("organizer.activity.happened") %></h2>
-    <% if activity.items.any? %>
+    Since 2026-12-16 (owner) each line is a card of its own with no box around them, and with none the part is empty
+    (no line saying so) and hidden. Local: activity. %>
+<%= tag.section id: "dashboard_happened", class: "od3-box od3-happened",
+                data: { dashboard_happened: true, act_none: (true if activity.items.none?) } do %>
+  <% if activity.items.any? %>
+    <div class="od3-happened-h">
+      <h2 class="od3-h"><%= t("organizer.activity.happened") %></h2>
       <%= button_to t("organizer.alerts.dismiss_all"), dismiss_all_organizer_activity_dismissals_path, class: "oa-clear",
                     form_class: "oa-clear-form", data: { activity_dismiss_all: true, turbo_stream: true } %>
-    <% end %>
-  </div>
-  <% if activity.items.any? %>
+    </div>
     <ol class="od3-list">
       <% activity.items.each do |item| %>
         <li class="od3-li">
@@ -29,7 +29,5 @@
         </li>
       <% end %>
     </ol>
-  <% else %>
-    <p class="od3-none" data-act-none><%= t("organizer.activity.nothing") %></p>
   <% end %>
-</section>
+<% end %>

@@ -80,11 +80,14 @@ module Organizer
       assert_select "a.od-new", 0
     end
 
-    test "a quiet day says so" do
+    # Owner, 2026-12-16: a quiet day shows nothing, no line saying so.
+    test "a quiet day shows no line of What happened" do
       travel 3.days do
         get organizer_root_path
 
-        assert_select "[data-dashboard-happened] [data-act-none]"
+        assert_select "[data-dashboard-happened][data-act-none]"
+        assert_select "[data-dashboard-happened] [data-act-group]", count: 0
+        assert_select "[data-dashboard-happened]", text: /\S/, count: 0
       end
     end
   end

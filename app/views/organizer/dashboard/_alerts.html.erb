@@ -4,9 +4,10 @@
     click opens where it is dealt with and marks it read (NotificationsController#open); the X marks it read and
     redraws the alerts in place (#dismiss with alert=1), the next one moving up; Dismiss all
     (#dismiss_alerts) closes every alert. Nothing shows without alerts. %>
-<%# Since 2026-12-13 the alerts are the dashboard's Needs you box (one of the activity's two boxes); with none it says
-    so in a calm line, and the box stays so the two boxes keep their places. %>
-<div id="organizer_alerts" class="od3-box od3-needs">
+<%# Since 2026-12-13 the alerts are the dashboard's Needs you part of the activity. Since 2026-12-16 (owner) there is
+    no box: each alert is a card of its own, and with none the part is empty (no line saying so) and hidden; the
+    element stays so the dismiss streams can replace it. %>
+<%= tag.div id: "organizer_alerts", class: "od3-box od3-needs", data: { alerts_empty: (true if alerts.list.none?) } do %>
   <% if alerts.list.any? %>
     <section class="oa" data-organizer-alerts>
       <div class="oa-h">
@@ -35,8 +36,5 @@
         <% end %>
       <% end %>
     </section>
-  <% else %>
-    <h2 class="od3-h"><%= t("organizer.activity.needs_you") %></h2>
-    <p class="od3-none" data-alerts-empty><%= t("organizer.activity.nothing_needed") %></p>
   <% end %>
-</div>
+<% end %>

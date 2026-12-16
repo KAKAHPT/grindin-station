@@ -38,8 +38,6 @@ class OrganizerDashboardBarTest < ApplicationSystemTestCase
     @organizer = event_organizers(:standard_organizer)
     @organizer.update!(location: "Lisbon")
     3.times { TournamentBuilder.build(players: 4, organizer: @organizer) }
-    # As on the owner's staging: nothing waits and nothing new, so the activity box is short and ends the page.
-    ActivityDismissal.dismiss!(users(:organizer_user), "all", now: 1.second.from_now)
     sign_in_as users(:organizer_user)
   end
 
@@ -82,13 +80,10 @@ class OrganizerDashboardBarTest < ApplicationSystemTestCase
       visit organizer_root_path
       toggle = find("[data-act-filter-toggle]")
       page.execute_script("arguments[0].scrollIntoView({ block: 'center' })", toggle)
-      assert_selector ".od3-act [data-act-none]"
-      assert_selector ".od3-act [data-alerts-empty]"
       toggle.click
       assert_selector "[data-act-filter-menu][data-open=true]"
 
-      # Inside the activity's glass its own blur does nothing (a glass in a glass), so the text behind showed
-      # through: the menu is solid.
+      # The menu is solid: over the notices' glass cards a see-through menu let their text show through.
       assert_equal "rgb(28, 31, 35)", page.evaluate_script(
         "getComputedStyle(document.querySelector('[data-act-filter-menu]')).backgroundColor"
       ), "the menu lets the page show through at #{width} px"
