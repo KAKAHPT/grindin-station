@@ -63,7 +63,6 @@ Rails.application.routes.draw do
   end
   resources :notifications, only: :index do
     post :mark_all_read, on: :collection
-    patch :dismiss_alerts, on: :collection
     get :popover, on: :collection
     patch :dismiss, on: :member
     post :open, on: :member

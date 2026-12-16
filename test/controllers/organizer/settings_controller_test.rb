@@ -65,8 +65,8 @@ module Organizer
       assert_equal %w[league_table_stale], @user.reload.organizer_alerts_off
       get organizer_root_path
       assert_select "[data-organizer-alerts] [data-alert]", count: 1
-      assert_select "[data-alerts-count]", "1"
-      patch dismiss_alerts_notifications_path, as: :turbo_stream
+      assert_select "[data-counter=need_you] b", "1"
+      post dismiss_all_organizer_activity_dismissals_path, params: { scope: "needs" }, as: :turbo_stream
       assert_nil stale.reload.read_at, "Dismiss all closes only the alerts shown"
     end
 

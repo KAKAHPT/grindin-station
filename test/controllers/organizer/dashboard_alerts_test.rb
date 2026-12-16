@@ -31,7 +31,7 @@ module Organizer
       assert_select "[data-alert='#{call.id}'][data-urgent] [data-alert-sign=warning]"
       assert_select "[data-alert='#{stale.id}']:not([data-urgent]) [data-alert-sign=info]"
       assert_select "[data-alert='#{call.id}'] [data-alert-to]", text: I18n.t("organizer.alerts.to.judge_call")
-      assert_select "[data-organizer-alerts] a[href=?]", notifications_path
+      assert_select ".od3-act-head a[data-alerts-see-all][href=?]", notifications_path
     end
 
     test "the alerts sit under the banner and before Up next (owner, 2026-12-16)" do
@@ -64,7 +64,7 @@ module Organizer
       get organizer_root_path
 
       assert_select "[data-organizer-alerts] [data-alert]", 5
-      assert_select "[data-organizer-alerts] [data-alerts-count]", text: "6"
+      assert_select "[data-counter=need_you] b", text: "6"
     end
 
     test "no alerts, no strip" do

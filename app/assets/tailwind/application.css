@@ -9696,12 +9696,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .deck-pick select option[value=""] { color: #c3c9d0; }
 }
 
-/* Organizer mode alerts (owner, 2026-12-10): a title line, then each alert a card of its own floating over the page
-   (the event boxes' lighter grey, a shadow, a gap between them), a road sign before it and an X to dismiss it. */
+/* Organizer mode alerts (owner, 2026-12-10): each alert a card of its own floating over the page (the event boxes'
+   lighter grey, a shadow, a gap between them), a road sign before it and an X to dismiss it; no title line since
+   2026-12-16 (owner). */
 .oa { display: grid; gap: 8px; }
-.oa-h { display: flex; align-items: center; gap: 8px; }
-.oa-h .od-label { margin: 0; }
-.oa-count { background: #eef0f2; color: #1b1e22; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; }
 .oa-clear-form { margin-left: auto; }
 .oa-clear { font-size: 12.5px; color: #e3e6ea; padding: 3px 10px; border: 1px solid rgb(255 255 255 / 0.22); border-radius: 999px; cursor: pointer; }
 .oa-clear:hover { background: rgb(255 255 255 / 0.12); color: #fff; }
@@ -11634,7 +11632,6 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 .od3-counter span { color: #c9cfd6; font-size: 13px; }
 .od3-counter[data-hot] { border-color: rgb(216 58 52 / 0.7); box-shadow: inset 0 0 0 1px rgb(216 58 52 / 0.35), 0 10px 30px rgb(0 0 0 / 0.28); }
 .od3-counter[data-hot] b { color: #ff8f88; }
-.od3-h { margin: 0 0 10px; color: #fff; font: 700 16px var(--font-display, inherit); }
 /* The activity is one list on every screen since option A (2026-12-15; phones only before): the Filter button opens the
    small menu of kinds. Since 2026-12-16 (owner) it has no box: each notice is a glass card of its own, like the Judge
    Center's calls, and a part with nothing to tell is hidden, the whole activity too when both are empty (no "Nothing
@@ -11653,13 +11650,17 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 .od3-act .oa-card[data-urgent] { border-left: 3px solid #d83a34; }
 .od3-act .od3-list { gap: 8px; }
 .od3-act .od3-li { padding: 0 6px 0 12px; }
-.od3-act-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-.od3-act-head .od3-h { margin: 0; font-size: 18px; }
-.od3-act > .od3-box .od3-h { margin: 12px 0 4px; color: #b9c0c8; font: 700 11px var(--font-display, inherit); letter-spacing: 0.14em; text-transform: uppercase; }
-.od3-act > .od3-needs .oa-h .od3-h { margin: 0; }
-.od3-act > .od3-happened .od3-happened-h { margin: 12px 0 4px; }
-.od3-act > .od3-happened .od3-happened-h .od3-h { margin: 0; }
-.od3-act > .od3-happened { margin-top: 6px; }
+/* No titles (owner, 2026-12-16): the head is Dismiss all and See all at the left, the Filter at the right; a little
+   more room between the alerts and What happened than between two cards. See all goes with the alerts. */
+.od3-act-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.od3-act-tools { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.od3-act-tools .oa-clear-form { margin-left: 0; }
+.od3-act-tools .oa-clear { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; font-size: 13px; }
+.od3-act:not(:has([data-alert])) .oa-all,
+.od3-act:is([data-filter="players"], [data-filter="rounds"], [data-filter="results"]) .oa-all { display: none; }
+.od3-act > .od3-happened { margin-top: 14px; }
+.od3-act:not(:has([data-alert])) > .od3-happened,
+.od3-act[data-filter]:not([data-filter="all"]) > .od3-happened { margin-top: 0; }
 .od3-filter { position: relative; }
 .od3-filter-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: none; min-width: 180px; padding: 6px;
   border: 1px solid rgb(255 255 255 / 0.14); border-radius: 12px; background: rgb(28 31 35);
@@ -11678,7 +11679,6 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 .od3-filter-item:hover { background: rgb(255 255 255 / 0.08); }
 .od3-filter-item[aria-pressed="true"] { background: rgb(255 255 255 / 0.12); font-weight: 700; }
 .od3-box { padding: 14px 16px; min-width: 0; }
-.od3-needs .oa-h .od3-h { margin: 0; }
 .od3-needs .oa { gap: 8px; }
 .od3-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .od3-list li + li { border-top: 1px solid rgb(255 255 255 / 0.08); }
@@ -11693,9 +11693,7 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 .od3-what { font-size: 14px; font-weight: 600; }
 .od3-ev, .od3-time { color: #b9c0c8; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .od3-time { flex: none; }
-/* What happened's own X and Dismiss all (owner, 2026-12-13), the Needs you buttons' look. */
-.od3-happened-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-.od3-happened-h .od3-h { margin: 0; }
+/* What happened's own X (owner, 2026-12-13), the Needs you buttons' look. */
 .od3-li { display: flex; align-items: center; gap: 4px; }
 .od3-li > .od3-it { flex: 1; min-width: 0; }
 .od3-dismiss { flex: none; }
