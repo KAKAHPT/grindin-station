@@ -87,5 +87,6 @@ class OrganizerDashboardNoticesTest < ApplicationSystemTestCase
     find("[data-alert] [data-alert-dismiss]").click
     assert_no_selector "[data-alert]"
     assert_no_selector ".od3-act", visible: :visible
+    assert_selector "[data-counter=need_you] b", text: "0"
   end
 end

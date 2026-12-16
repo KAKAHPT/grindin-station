@@ -1,17 +1,13 @@
 <%# What happened in the viewer's events over the last day (OrganizerActivity). Each line opens the event's organizer
-    page; its X clears it and Dismiss all clears them all (owner, 2026-12-13, like Needs you), the box drawn again in
-    place (Organizer::ActivityDismissalsController). A cleared line comes back when something new happens in it.
+    page; its X clears it (owner, 2026-12-13, like Needs you), the part drawn again in place
+    (Organizer::ActivityDismissalsController). A cleared line comes back when something new happens in it.
     Since 2026-12-16 (owner) each line is a card of its own with no box around them, and with none the part is empty
-    (no line saying so) and hidden. Local: activity. %>
+    (no line saying so) and hidden; no title either, and Dismiss all is the activity's one (show), which clears them
+    all on All and a kind's lines on that kind (owner, 2026-12-16). Local: activity. %>
 <%= tag.section id: "dashboard_happened", class: "od3-box od3-happened",
                 data: { dashboard_happened: true, act_none: (true if activity.items.none?) } do %>
   <% if activity.items.any? %>
-    <div class="od3-happened-h">
-      <h2 class="od3-h"><%= t("organizer.activity.happened") %></h2>
-      <%= button_to t("organizer.alerts.dismiss_all"), dismiss_all_organizer_activity_dismissals_path, class: "oa-clear",
-                    form_class: "oa-clear-form", data: { activity_dismiss_all: true, turbo_stream: true } %>
-    </div>
-    <ol class="od3-list">
+    <%= tag.ol class: "od3-list", aria: { label: t("organizer.activity.happened") } do %>
       <% activity.items.each do |item| %>
         <li class="od3-li">
           <%= link_to activity_path(item.event), class: "od3-it", data: { act_group: item.group } do %>
@@ -28,6 +24,6 @@
           <% end %>
         </li>
       <% end %>
-    </ol>
+    <% end %>
   <% end %>
 <% end %>

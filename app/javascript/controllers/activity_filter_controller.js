@@ -4,7 +4,8 @@ import { Controller } from "@hotwired/stimulus";
 // button opens a small menu of kinds (All, Needs you, Registrations, Rounds, Results). The pick sets data-filter on
 // the activity; CSS hides what does not match. A tap outside or Escape closes the menu; a Turbo morph keeps the pick.
 // The box often ends the page, whose box clips what passes its end: then the menu opens upwards (data-up), as the
-// Judge Center's seat menus do (owner's iPhone, 2026-12-16: Rounds and Results were cut).
+// Judge Center's seat menus do (owner's iPhone, 2026-12-16: Rounds and Results were cut). The activity's one Dismiss
+// all sends the pick (scope).
 export default class extends Controller {
   static targets = ["menu", "toggle", "label"];
 
@@ -40,6 +41,12 @@ export default class extends Controller {
       item.setAttribute("aria-pressed", String(item === button));
     });
     this.set(false);
+  }
+
+  // Dismiss all clears what the filter shows (owner, 2026-12-16): the pick goes with its form as it is sent.
+  sendPick(event) {
+    const field = event.target.querySelector("input[name=scope]");
+    if (field) field.value = this.element.dataset.filter || "all";
   }
 
   set(open) {

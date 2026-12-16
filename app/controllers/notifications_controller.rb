@@ -4,6 +4,8 @@
 # filter=unread) and the bell's pop-up (the unread ones, each dismissable; dismissing marks a notice read, it stays on
 # the page).
 class NotificationsController < ApplicationController
+  include OrganizerAlertStreams
+
   PAGE_LIMIT = 100
 
   def index
@@ -26,11 +28,6 @@ class NotificationsController < ApplicationController
     mark_read(current_user.notifications.unread)
   end
 
-  # Dismiss all on Organizer mode's alerts: every alert shown read, the other notices left as they are.
-  def dismiss_alerts
-    redraw_alerts(current_user.notifications.unread.where(kind: OrganizerAlerts.kinds_for(current_user)))
-  end
-
   # An alert on Organizer mode's dashboard: marked read, then off to where it is dealt with.
   def open
     notification = current_user.notifications.find(params.expect(:id))
@@ -40,17 +37,11 @@ class NotificationsController < ApplicationController
 
   private
 
-  # The X on an Organizer mode alert: read, then the alerts and the bell's count redrawn in place.
-  def dismiss_alert = redraw_alerts(current_user.notifications.unread.where(id: params[:id]))
-
-  def redraw_alerts(scope)
-    scope.update_all(read_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
-    render turbo_stream: [
-      turbo_stream.replace("organizer_alerts", partial: "organizer/dashboard/alerts",
-                                               locals: { alerts: OrganizerAlerts.new(current_user) }),
-      turbo_stream.replace("notifications_unread_count", partial: "unread_count",
-                                                         locals: { unread: current_user.unread_notifications_count })
-    ]
+  # The X on an Organizer mode alert: read, then the alerts, the Need you figure and the bell's count redrawn in place.
+  # (Dismiss all is the dashboard activity's, Organizer::ActivityDismissalsController#dismiss_all.)
+  def dismiss_alert
+    current_user.notifications.unread.where(id: params[:id]).update_all(read_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    render turbo_stream: alert_streams
   end
 
   # The pop-up's forms (popover=1) get turbo streams; the page's X (page=1) too, so the page stays where it was;
