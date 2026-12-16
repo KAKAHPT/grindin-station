@@ -1,0 +1,53 @@
+<%# Road to Euro (module road, 2026-12-16): who holds each ticket of this qualifier, picked by its organizers once the
+    tournament is over (Road::Tickets.open?). A tournament finished on the site has a deadline and Grindin's pick as
+    the fallback (the help, or the gold box once Grindin gave them); one never finished here is filled in by hand.
+    Local: tournament. %>
+<%= tag.section id: "road-tickets", class: "card rd-holders", data: { road_holders: true, event_form: true } do %>
+  <h2 class="form-section"><%= t("road.holders.title") %></h2>
+  <% if Road::Tickets.open?(tournament) %>
+    <% if tournament.road_auto_given_at %>
+      <div class="rd-auto" data-road-auto>
+        <%= road_logo(40) %>
+        <span>
+          <b><%= t("road.holders.auto.given", date: l(tournament.road_auto_given_at.to_date, format: "%-d %b")) %></b>
+          <%= t("road.holders.auto.why") %>
+          <% if tournament.road_passed_over_ids.any? %>
+            <%= t("road.holders.auto.passed_html", names: road_passed_over(tournament), count: tournament.road_passed_over_ids.size) %>
+          <% end %>
+          <%= t("road.holders.auto.change") %>
+        </span>
+      </div>
+    <% elsif tournament.state.to_s != "finished" %>
+      <p class="form-help" data-road-help data-road-by-hand><%= t("road.holders.by_hand") %></p>
+    <% else %>
+      <p class="form-help" data-road-help>
+        <% if (deadline = road_deadline(tournament)) %>
+          <%= t("road.holders.help_due", date: deadline) %>
+          <%= t("road.holders.help_rule") %>
+        <% else %>
+          <%= t("road.holders.help_open") %>
+        <% end %>
+        <em class="rd-fine" data-road-fine><%= t("road.holders.fine") %></em>
+      </p>
+    <% end %>
+    <%= form_with url: road_tickets_organizer_tournament_path(tournament), method: :patch, class: "rd-form" do %>
+      <%= hidden_field_tag :seen, Road::Tickets.seen_mark(tournament), id: nil %>
+      <% options = road_choice_options(tournament) %>
+      <% holders = tournament.road_tickets.index_by(&:number) %>
+      <div class="rd-rows">
+        <% (1..tournament.road_ticket_count).each do |number| %>
+          <div class="rd-row">
+            <label for="road_holder_<%= number %>"><%= icon("ticket") %><%= t("road.holders.ticket", number: number) %></label>
+            <%= select_tag "holders[#{number}]",
+                           options_for_select(options, holders[number]&.event_participant_id),
+                           include_blank: t("road.holders.not_given"), id: "road_holder_#{number}", class: "field-input" %>
+          </div>
+        <% end %>
+      </div>
+      <div class="rd-note" data-road-line><%= t("road.holders.line_intro") %> <%= road_holders_line(tournament) %></div>
+      <div class="rd-save"><%= button_tag t("road.holders.save"), type: "submit", class: button_classes(:primary, size: :xs) %></div>
+    <% end %>
+  <% else %>
+    <p class="form-help" data-road-holders-later><%= t("road.holders.later") %></p>
+  <% end %>
+<% end %>

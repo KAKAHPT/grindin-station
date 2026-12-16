@@ -1,0 +1,33 @@
+<%# Road to Euro (owner, 2026-12-16): one card per qualifier of the viewer's that still has an empty ticket
+    (Road::Due.for), between the head and the notes bar: gold while the 7 days run (:due) or after Grindin's pick left
+    a ticket empty (:left), amber for a qualifier played off the site (:by_hand). No X: a card leaves when every
+    ticket has a holder. %>
+<% cards.each do |card| %>
+  <% event = card.event %>
+  <% count = event.road_ticket_count %>
+  <section class="rd-due<%= " rd-due-out" if card.kind == :by_hand %>" data-road-due="<%= card.kind %>">
+    <%= road_logo(70, class: "rd-due-logo") %>
+    <div class="rd-due-tx">
+      <span class="rd-due-eyebrow"><%= t("road.due.eyebrow") %></span>
+      <% if card.kind == :due %>
+        <b><%= t("road.due.title", event: event.name, count: count) %></b>
+        <small><%= t("road.due.line", date: road_deadline(event), count: count) %></small>
+        <small class="rd-due-fine"><%= t("road.due.fine") %></small>
+      <% elsif card.kind == :left %>
+        <b><%= t("road.due.left_title", event: event.name, count: card.left) %></b>
+        <small><%= t("road.due.left_line", count: card.left) %></small>
+      <% else %>
+        <b><%= t("road.due.by_hand_title", event: event.name, count: count) %></b>
+        <small><%= t("road.due.by_hand_line") %></small>
+      <% end %>
+    </div>
+    <% if card.kind == :due %>
+      <span class="rd-due-left"><b><%= card.left %></b><%= t("road.due.days", count: card.left) %></span>
+    <% elsif card.kind == :by_hand %>
+      <span class="rd-due-left"><%= icon("pencil") %><%= t("road.due.by_hand_box") %></span>
+    <% end %>
+    <%= link_to t(card.kind == :by_hand ? "road.due.by_hand_go" : "road.due.go"),
+                edit_organizer_tournament_path(event, anchor: "road-tickets"),
+                class: "rd-due-go", data: { road_due_go: true } %>
+  </section>
+<% end %>

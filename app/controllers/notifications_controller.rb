@@ -67,8 +67,9 @@ class NotificationsController < ApplicationController
     unread = current_user.unread_notifications_count
     scope = current_user.notifications
     scope = scope.unread if page_filter
-    { notifications: scope.preload(subject: :event).order(created_at: :desc).limit(PAGE_LIMIT).to_a,
-      unread: unread, filter: page_filter }
+    rows = scope.preload(subject: :event).order(created_at: :desc).limit(PAGE_LIMIT).to_a
+    helpers.preload_notification_words(rows.filter_map(&:subject))
+    { notifications: rows, unread: unread, filter: page_filter }
   end
 
   # The page's box and the bell's count, both after the change.

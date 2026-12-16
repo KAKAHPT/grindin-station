@@ -622,6 +622,8 @@
   .notif-ic-circuit { --c: #f2c14e; }
   .notif-ic-badge { --c: #e9d58c; }
   .notif-ic-euro { --c: #7fa8ff; }
+  .notif-ic-road { --c: #e9d58c; }
+  .notif-ic-road img { width: 18px; height: auto; object-fit: contain; }
   .notif-ic-saved { --c: #7fd4a0; }
 
   /* The notifications page: a read notice's symbol dimmed. */
@@ -13662,5 +13664,481 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     padding-right: 30px !important;
     background-position: right 8px center !important;
     text-overflow: ellipsis;
+  }
+}
+/* Road to Euro (module road, 2026-12-16): the holders card under a qualifier's Settings (mockups 5b and 15d). */
+.rd-holders { padding: 18px; }
+.rd-holders > .form-section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.rd-holders .form-help { color: #d5d9de; }
+/* One grid for every ticket, so "Ticket 9" and "Ticket 10" line up and a label never breaks. */
+.rd-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 14px; align-items: center; margin-top: 12px; }
+.rd-row { display: contents; }
+.rd-row label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font: 700 13px var(--font-display); color: #e9d58c; }
+.rd-note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); font-size: 12.5px; color: #e3e6ea; }
+.rd-note b { color: #fff; }
+.rd-save { margin-top: 14px; text-align: right; }
+.rd-auto { display: flex; gap: 12px; align-items: center; margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px;
+  background: rgb(233 213 140 / 0.08); box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.35); font-size: 13.5px; color: #e3e6ea; }
+.rd-auto img { width: 40px; height: auto; object-fit: contain; flex: none; }
+.rd-auto b { color: #f3e7b8; }
+.rd-fine { display: block; margin-top: 6px; font-size: 12px; font-style: normal; color: #aab2bb; }
+.rd-fine::before { content: "i"; display: inline-grid; place-items: center; width: 15px; height: 15px; margin-right: 6px;
+  border-radius: 50%; box-shadow: inset 0 0 0 1px #8b939c; font: 700 10px/1 var(--font-display); vertical-align: 1px; }
+
+/* Road to Euro: the Organizer dashboard's cards (organizer/dashboard/_road_due, owner's mock 2026-12-16): glass with a
+   5 px gold edge on the left, the logo, the texts, the days box and the gold button; amber for a qualifier played off
+   the site; on a phone the logo, the texts and the box in a grid and the button across the card. */
+.rd-due {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 20px;
+  padding: 16px 22px 16px 20px; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(90deg, rgb(233 213 140 / 0.16), rgb(30 34 39 / 0.86) 45%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.5), 0 22px 40px -18px rgb(0 0 0 / 0.8);
+}
+.rd-due:not(:has(.rd-due-left)) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.rd-due::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #e9d58c; }
+.rd-due-logo { width: 70px; height: auto; object-fit: contain; filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.6)); }
+.rd-due-eyebrow { display: block; margin-bottom: 4px; font: 700 11px/1.2 var(--font-display); letter-spacing: 0.08em;
+  text-transform: uppercase; color: #e9d58c; }
+.rd-due-tx b { display: block; font: 700 18px/1.3 var(--font-display); color: #fff; overflow-wrap: anywhere; }
+.rd-due-tx small { display: block; margin-top: 5px; font-size: 13.5px; line-height: 1.45; color: #d5d9de; }
+.rd-due-tx .rd-due-fine { margin-top: 6px; font-size: 12px; color: #aab2bb; }
+.rd-due-tx .rd-due-fine::before { content: "i"; display: inline-grid; place-items: center; width: 15px; height: 15px;
+  margin-right: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px #8b939c; font: 700 10px/1 var(--font-display);
+  vertical-align: 1px; }
+.rd-due-out { background: linear-gradient(90deg, rgb(251 191 36 / 0.12), rgb(30 34 39 / 0.86) 45%);
+  box-shadow: inset 0 0 0 1px rgb(251 191 36 / 0.45), 0 22px 40px -18px rgb(0 0 0 / 0.8); }
+.rd-due-out::before { background: #fbbf24; }
+.rd-due-left { display: grid; place-items: center; min-width: 78px; padding: 8px 10px; border-radius: 12px;
+  background: rgb(251 191 36 / 0.1); box-shadow: inset 0 0 0 1px rgb(251 191 36 / 0.45); color: #fbbf24;
+  font: 700 11px/1.3 var(--font-display); text-transform: uppercase; letter-spacing: 0.06em; }
+.rd-due-left b { font: 800 28px/1 var(--font-display); letter-spacing: 0; }
+.rd-due-left svg { width: 26px; height: 26px; margin-bottom: 2px; }
+.rd-due-go { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px;
+  border-radius: 10px; background: #e9d58c; color: #1b1e22; font: 700 14px var(--font-display); white-space: nowrap;
+  text-decoration: none; box-shadow: 0 10px 20px -10px rgb(233 213 140 / 0.7); }
+.rd-due-go:hover { background: #f3e7b8; }
+@media (max-width: 639.98px) {
+  .rd-due, .rd-due:not(:has(.rd-due-left)) { grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px;
+    padding: 14px 14px 14px 16px; align-items: start; }
+  .rd-due-logo { width: 54px; }
+  .rd-due-tx b { font-size: 15px; }
+  .rd-due-tx small { font-size: 12.5px; }
+  .rd-due-left { min-width: 56px; padding: 6px 8px; font-size: 10px; }
+  .rd-due-left b { font-size: 22px; }
+  .rd-due-left svg { width: 20px; height: 20px; }
+  .rd-due-go { grid-column: 1 / -1; width: 100%; }
+}
+
+/* Road to Euro page (/road-to-euro, owner 2026-12-16): the Euro page's pieces in the site's glass, the logo floating
+   (animation C: it rises and falls, a gold light breathes behind it, a shine crosses it; still with reduced motion). */
+.rd-page { --g: rgb(30 34 39 / 0.82); --edge: rgb(255 255 255 / 0.09); --hair: rgb(255 255 255 / 0.07); }
+.rd-head { display: flex; align-items: center; gap: 40px; padding: 10px 4px 6px; }
+.rd-stage { position: relative; flex: none; width: 290px; padding: 10px 0 26px; }
+.rd-stage .rd-logo { display: block; width: 290px; height: auto; filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.7)); }
+.rd-float { position: relative; z-index: 1; animation: rd-float 4.5s ease-in-out infinite; }
+.rd-shadow { position: absolute; left: 50%; bottom: 8px; width: 150px; height: 16px; margin-left: -75px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent); animation: rd-shadow 4.5s ease-in-out infinite; }
+.rd-glow { position: absolute; inset: 18% 14%; border-radius: 50%; filter: blur(34px); pointer-events: none;
+  background: radial-gradient(closest-side, rgb(233 213 140 / 0.8), rgb(233 213 140 / 0)); animation: rd-glow 4.5s ease-in-out infinite; }
+.rd-shine { position: relative; display: block; }
+.rd-shine::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.55) 50%, transparent 62%) no-repeat;
+  background-size: 250% 100%; background-position: 160% 0;
+  -webkit-mask: var(--rd-logo) center / contain no-repeat; mask: var(--rd-logo) center / contain no-repeat;
+  animation: rd-shine 6.5s ease-in-out infinite; }
+@keyframes rd-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes rd-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(0.78); opacity: 0.55; } }
+@keyframes rd-glow { 0%, 100% { opacity: 0.45; transform: scale(0.95); } 50% { opacity: 0.9; transform: scale(1.08); } }
+@keyframes rd-shine { 0%, 62% { background-position: 160% 0; } 85%, 100% { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .rd-float, .rd-shadow, .rd-glow, .rd-shine::after { animation: none; }
+}
+.rd-headtext { flex: 1 1 0; min-width: 0; }
+.rd-head h1 { margin: 0; font: 800 34px/1.12 Sora, sans-serif; color: #fff; text-shadow: 0 4px 18px rgb(0 0 0 / 0.5); }
+.rd-head p.rd-sub { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 0; padding: 7px 14px 7px 11px;
+  border-radius: 999px; background: rgb(233 213 140 / 0.1); box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.32);
+  font: 600 14px Manrope, sans-serif; color: #f3e7b8; }
+.rd-head p.rd-sub svg { color: #e9d58c; width: 18px; height: 18px; }
+.rd-head .eu-figs { margin-top: 22px; }
+.rd-head .eu-fig small { display: flex; align-items: flex-end; justify-content: center; min-height: 2.7em; }
+.rd-page :is(.eu-card, .eu-fig) { background: var(--g); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 rgb(255 255 255 / 0.07), 0 24px 44px -16px rgb(0 0 0 / 0.75), 0 4px 10px rgb(0 0 0 / 0.25);
+  border-radius: 14px; }
+.rd-page .eu-fig small { color: #c9ced4; font-weight: 700; }
+.rd-page .eu-fig b i { color: #c3c9d0; font-weight: 500; }
+.rd-page .eu-h { padding: 15px 18px 12px; border-bottom: 1px solid var(--hair); }
+.rd-page .eu-count { background: rgb(255 255 255 / 0.12); color: #fff; }
+.rd-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.rd-page .rd-tabs { display: inline-flex; gap: 0; padding: 3px; border: 1px solid rgb(255 255 255 / 0.08); border-radius: 10px;
+  background: rgb(255 255 255 / 0.05); width: max-content; }
+.rd-page .rd-tabs a { padding: 7px 14px; border-radius: 7px; color: #b9c0c8; font: 600 13px Manrope, sans-serif; box-shadow: none; }
+.rd-page .rd-tabs a.on { background: rgb(255 255 255 / 0.12); color: #fff; box-shadow: none; }
+.rd-page .rd-tabs a span { margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: rgb(255 255 255 / 0.1); color: #fff; font-size: 11px; }
+.rd-country select { height: 36px; max-width: 100%; padding: 0 32px 0 12px; border-radius: 10px; border: 1px solid rgb(255 255 255 / 0.08);
+  background-color: rgb(255 255 255 / 0.05); color: #fff; font: 600 13px Manrope, sans-serif; }
+.rd-country option { color: #1b1e22; }
+.rd-page .seg { padding: 3px; border-radius: 10px; border: 1px solid rgb(255 255 255 / 0.08); background: rgb(255 255 255 / 0.05); }
+.rd-page .seg a { color: #b9c0c8; }
+.rd-page .seg a.seg-on { background: rgb(255 255 255 / 0.12); color: #fff; }
+.rd-page :is(.eu-evs, .rd-ql) { gap: 0; padding: 0 0 4px; }
+.rd-page :is(.eu-evs li, .rd-ql li) { grid-template-columns: minmax(0, 1fr) auto; padding: 13px 18px; border-radius: 0; background: none; box-shadow: none; }
+.rd-page .rd-ql li { grid-template-columns: auto minmax(0, 1fr) auto; }
+.rd-page :is(.eu-evs li + li, .rd-ql li + li) { border-top: 1px solid var(--hair); }
+.rd-page :is(.eu-evs li, .rd-ql li):hover { background: rgb(255 255 255 / 0.04); }
+.rd-page .eu-evs li > div > a { color: #fff; font-weight: 700; }
+.rd-page .eu-evs li small, .rd-page .rd-ql small { color: #c3c9d0; }
+.rd-ev small { display: block; margin-top: 2px; }
+.rd-page .eu-evs li.rd-ev-art { position: relative; isolation: isolate; overflow: hidden; }
+.rd-page .eu-evs li.rd-ev-art::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--rd-art) center 30% / cover; opacity: 0.42;
+  -webkit-mask-image: linear-gradient(90deg, transparent 8%, rgb(0 0 0 / 0.35) 45%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 8%, rgb(0 0 0 / 0.35) 45%, #000 100%); }
+.rd-page .eu-evs li.rd-ev-art::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, rgb(30 34 39 / 0.2), rgb(30 34 39 / 0.55)); }
+.rd-page .eu-evs li.rd-ev-art small { color: #d5d9de; }
+.rd-champ { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: #e3e6ea; }
+.rd-champ b { color: #fff; }
+.rd-page .rd-champ small { display: block; margin-top: 1px; color: #e9d58c; font-weight: 600; font-size: 12px; }
+.rd-cart { display: flex; flex: none; width: 54px; height: 40px; overflow: hidden; border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), 0 6px 12px -6px rgb(0 0 0 / 0.8); background: #1b1e22; }
+.rd-cart img { width: 100%; height: 100%; object-fit: cover; }
+.rd-cart-2 img { width: 50%; }
+.rd-n { display: inline-flex; align-items: center; gap: 6px; font: 800 13px Sora, sans-serif; color: #e9d58c; white-space: nowrap; }
+.rd-page .eu-evs .rd-n { font: 800 13px Sora, sans-serif; color: #e9d58c; }
+.rd-n svg { width: 16px; height: 16px; }
+.rd-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.rd-wait { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #fbbf24; white-space: nowrap; }
+.rd-wait::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; }
+.rd-page .eu-evs li a.rd-mg, .rd-mg { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  background: rgb(255 255 255 / 0.07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 6px 12px -6px rgb(0 0 0 / 0.6);
+  font: 700 12px/1.2 Manrope, sans-serif; color: #fff; white-space: nowrap; text-decoration: none; }
+.rd-mg svg { width: 14px; height: 14px; color: #e9d58c; }
+.rd-off { padding: 4px 10px; border-radius: 8px; border: 0; font: 700 11.5px Manrope, sans-serif; color: #fff; white-space: nowrap;
+  background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); cursor: pointer; }
+.rd-off::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%;
+  background: #f87171; vertical-align: 1px; }
+.rd-off.rd-on::before { background: #4ade80; }
+.rd-none { margin: 0; padding: 14px 18px 16px; font-size: 13px; color: #e3e6ea; }
+.rd-champ-lead { margin: 0; padding: 10px 18px 2px; font-size: 12.5px; color: #c3c9d0; }
+.rd-cl { list-style: none; margin: 0; padding: 6px 0 8px; }
+.rd-cl li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 9px 18px; }
+.rd-cl li + li { border-top: 1px solid var(--hair); }
+.rd-cl b { display: block; font-size: 13px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-cl small { display: block; margin-top: 2px; font-size: 12px; color: #c3c9d0; }
+.rd-cl i { position: relative; display: block; height: 4px; margin-top: 6px; overflow: hidden; border-radius: 999px; background: rgb(255 255 255 / 0.08); }
+.rd-cl i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit; background: #e9d58c; }
+.rd-ql { display: grid; margin: 0; list-style: none; }
+.rd-ql li { display: grid; gap: 10px; align-items: center; font-size: 13px; }
+.rd-ql b { color: #fff; }
+.rd-ql small { display: block; font-size: 11.5px; }
+.rd-qname { color: #fff; text-decoration: none; }
+.rd-qname small, .rd-ql .rd-qname small { display: inline; color: #c3c9d0; font-size: 11.5px; }
+.rd-page small em, .rd-ev-name { font-style: normal; color: #fff; font-weight: 600; }
+.rd-place { color: #e9d58c; font-weight: 800; white-space: nowrap; }
+.rd-flag { display: inline-block; min-width: 18px; margin-right: 8px; font-size: 18px; line-height: 1; vertical-align: middle;
+  border: 0; box-shadow: none; outline: 0; background: none; }
+.rd-ev small .rd-flag { margin-right: 6px; font-size: 15px; vertical-align: -1px; }
+.rd-ql .rd-flag { margin-right: 0; }
+.rd-how { padding: 14px 18px 16px; font-size: 13px; line-height: 1.55; color: #e3e6ea; }
+.rd-how p { margin: 0 0 8px; }
+.rd-how p:last-child { margin-bottom: 0; }
+.rd-page .eu-table { border-collapse: separate; border-spacing: 0 7px; padding: 4px 12px 10px; }
+.rd-page .eu-table th { padding: 8px 14px 2px; color: #c9ced4; background: none; }
+.rd-page .eu-table td { padding: 12px 14px; }
+.rd-page .eu-table td:first-child { border-radius: 10px 0 0 10px; }
+.rd-page .eu-table td:last-child { border-radius: 0 10px 10px 0; }
+.rd-page .eu-table tbody tr { background: linear-gradient(180deg, rgb(255 255 255 / 0.065), rgb(255 255 255 / 0.03));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 10px 18px -10px rgb(0 0 0 / 0.85); }
+.rd-page .eu-table tbody tr:hover { background: rgb(255 255 255 / 0.08); }
+@media (min-width: 640px) { .rd-qlist { display: none; } }
+@media (max-width: 639.98px) {
+  .rd-head { flex-direction: column; gap: 12px; padding-top: 4px; text-align: center; }
+  .rd-stage { width: 190px; padding-bottom: 18px; }
+  .rd-stage .rd-logo { width: 190px; }
+  .rd-shadow { width: 110px; margin-left: -55px; }
+  .rd-headtext { width: 100%; }
+  .rd-head h1 { font-size: 23px; }
+  .rd-head p.rd-sub { margin-top: 12px; font-size: 13px; }
+  .rd-head .eu-figs { margin-top: 18px; }
+  .rd-bar { flex-direction: column; align-items: stretch; }
+  .rd-page .rd-tabs { display: flex; width: 100%; }
+  .rd-page .rd-tabs a { flex: 1 1 0; text-align: center; }
+  .rd-country select { width: 100%; }
+  .rd-qt { display: none; }
+  .rd-page .eu-evs li.rd-ev-art::before { opacity: 0.32; background-position: right 30%; }
+  .rd-cart { width: 46px; height: 34px; }
+  .rd-page .eu-h { flex-wrap: wrap; }
+}
+
+/* The top bar's Euro entry, Road to Euro on (owner's option A, 2026-12-16; shared/_topbar_euro_group). From 1280 px a
+   label like the bar's links whose two pages open under it in the site's glass menu (the viewer's menu's look): with
+   the mouse over it, the keyboard's focus or a tap (data-open); data-shut (a press outside, Escape) hides it whatever
+   :hover and focus say. Below 1280 px the label goes and the two links are the drawer's ordinary lines. */
+.topbar-group { position: relative; display: flex; align-items: center; }
+.topbar-group-label {
+  display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit;
+  font: inherit; cursor: pointer;
+}
+.topbar-group-caret { width: 12px; height: 12px; opacity: 0.7; transition: transform 0.15s ease; }
+.topbar-group:hover .topbar-group-label,
+.topbar-group.on .topbar-group-label { color: var(--color-ink); }
+.topbar-group-label:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
+.topbar-sub { display: none; position: absolute; top: 100%; left: -18px; z-index: 40; padding-top: 14px; }
+.topbar-sub-card {
+  display: flex; flex-direction: column; gap: 1px; min-width: 15rem; padding: 6px;
+  border: 1px solid rgb(255 255 255 / 0.12); border-radius: 16px; background: rgb(28 31 35 / 0.86);
+  /* -webkit- first: in the other order the CSS build keeps only the prefixed one. */
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px -18px #000;
+}
+.topbar-sub-card a {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; color: var(--color-ink);
+  font-size: 14px; white-space: nowrap;
+}
+.topbar-sub-card a svg { width: 18px; height: 18px; color: #9aa2ab; transition: color 0.12s ease; }
+.topbar-sub-card a:hover { background: rgb(255 255 255 / 0.08); }
+.topbar-sub-card a:hover svg { color: var(--color-ink); }
+.topbar-sub-card a.on svg { color: #e9d58c; }
+@media (min-width: 1280px) and (hover: hover) {
+  .topbar-group:hover:not([data-shut]) .topbar-sub { display: block; }
+}
+@media (min-width: 1280px) {
+  .topbar-group:focus-within:not([data-shut]) .topbar-sub,
+  .topbar-group[data-hover]:not([data-shut]) .topbar-sub,
+  .topbar-group[data-open]:not([data-shut]) .topbar-sub { display: block; }
+  .topbar-group[data-open]:not([data-shut]) .topbar-group-caret { transform: rotate(180deg); }
+}
+@media (max-width: 1279.98px) {
+  .topbar-group, .topbar-sub, .topbar-sub-card { display: contents; }
+  .topbar-group-label { display: none; }
+  .topbar-sub-card a { gap: 14px; padding: 0 12px; color: inherit; font-size: inherit; }
+  .topbar-sub-card a svg { width: 20px; height: 20px; color: var(--color-muted); }
+  .topbar-sub-card a:hover { background: none; }
+  .topbar-sub-card a:hover, .topbar-sub-card a.on, .topbar-sub-card a.on svg { color: var(--color-ink); }
+  .topbar-sub-card a.on { background: rgb(255 255 255 / 0.08); }
+}
+
+/* Road to Euro's mark elsewhere (owner, 2026-12-16; spec "Elsewhere on the site"). A listed qualifier's event ticket:
+   the logo with ×N on it, on the cover under the share button, clear of the name's tiles (they end at 66 % of the
+   cover) and of the name below (2 lines at most): the foot, its date included, is untouched. */
+.lp-evr-c .rd-x-cov {
+  position: absolute;
+  top: 52px;
+  right: 10px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 36px;
+  pointer-events: none;
+}
+
+.lp-evr-c .rd-x-cov img {
+  width: 34px;
+  height: 36px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.75));
+}
+
+/* Positioned, so it paints over the logo (whose drop-shadow filter would otherwise lift it above the pill). */
+.lp-evr-c .rd-x-cov b {
+  position: relative;
+  margin-top: -7px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #e9d58c;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.6);
+  font: 800 11.5px/1.2 var(--font-display);
+  color: #1b1e22;
+  white-space: nowrap;
+}
+
+/* The tournament page's Road card, first in the side column (option 9). */
+.rd-evcard {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgb(233 213 140 / 0.1), rgb(30 34 39 / 0.86) 55%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.35), 0 22px 40px -16px rgb(0 0 0 / 0.75);
+}
+
+.rd-evcard > img {
+  width: 74px;
+  height: auto;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.6));
+}
+
+.rd-evcard .rd-eyebrow {
+  display: block;
+  font: 700 10.5px var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e9d58c;
+}
+
+.rd-evcard b.rd-big {
+  display: block;
+  margin-top: 3px;
+  font: 700 16px/1.3 var(--font-display);
+  color: #fff;
+}
+
+.rd-evcard p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: #d5d9de;
+}
+
+.rd-evcard p b {
+  color: #fff;
+}
+
+.rd-evcard .rd-tks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.rd-evcard .rd-tk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: rgb(233 213 140 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.35);
+  font-size: 12.5px;
+  color: #f3e7b8;
+}
+
+.rd-evcard .rd-tk b {
+  overflow: hidden;
+  min-width: 0;
+  font-weight: 700;
+  color: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rd-evcard .rd-tk svg {
+  color: #e9d58c;
+}
+
+.rd-evcard .rd-wait {
+  margin-top: 9px;
+}
+
+.rd-evcard a.rd-go {
+  display: flex;
+  width: fit-content;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e9d58c;
+  text-decoration: none;
+}
+
+.rd-evcard a.rd-go:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 639.98px) {
+  .rd-evcard {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .rd-evcard > img {
+    width: 56px;
+  }
+
+  .rd-evcard .rd-eyebrow {
+    font-size: 9.5px;
+  }
+}
+
+/* The organizer page's Road stat, first among the figures (option B): logo and ×N, given · still to give. From 1280
+   px it stands first in the figures' row (narrower sides so four fit in its 520 px); below that it takes its own row
+   under the other figures (on a phone as on a tablet, where the row has no room for a fourth). */
+[data-organizer-header] .org-stats .rd-ostat dd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #f3e7b8;
+}
+
+[data-organizer-header] .org-stats .rd-ostat dd img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.6));
+}
+
+[data-organizer-header] .org-stats .rd-ostat dt {
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+[data-organizer-header] .org-stats .rd-ostat dt i {
+  font-style: normal;
+  color: #fbbf24;
+}
+
+@media (min-width: 1280px) {
+  [data-organizer-header] .org-stats > .rd-ostat {
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 639.98px) {
+  [data-organizer-header] .org-stats:has(.rd-ostat) {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}
+
+@media (max-width: 1279.98px) {
+
+  [data-organizer-header] .org-stats .rd-ostat {
+    display: flex;
+    flex-basis: 100%;
+    order: 9;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  [data-organizer-header] .org-stats .rd-ostat dt {
+    margin: 0;
+  }
+}
+
+/* On a tablet the figures keep their one row exactly as without the stat (a grid, so a long language never wraps
+   Followers under the others), and the stat spans the row under them, the logo and ×N over the line. */
+@media (min-width: 640px) and (max-width: 1279.98px) {
+  [data-organizer-header] .org-stats:has(.rd-ostat) {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+  }
+
+  [data-organizer-header] .org-stats .rd-ostat {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    gap: 2px;
   }
 }

@@ -18,6 +18,7 @@ module Organizer
       load_table
       @alerts = OrganizerAlerts.new(current_user) if current_user.organizer_alerts
       @activity = OrganizerActivity.new(current_user)
+      @road_cards = Features.on?(:road) ? Road::Due.for(current_user) : []
       load_circuits
     end
 

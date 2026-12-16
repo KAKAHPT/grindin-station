@@ -13,6 +13,12 @@ module Notify
     create_for(user_ids - except, kind: kind, subject: subject)
   end
 
+  # The event's owner plus its staff organizers (never judges or scorekeepers), once each.
+  def organizers(event, kind:, subject:)
+    user_ids = event.event_staff.where(role: "organizer").pluck(:user_id) << event.event_organizer&.user_id
+    create_for(user_ids, kind: kind, subject: subject)
+  end
+
   # Every user seated in the pod.
   def participants(pod, kind:, subject:)
     create_for(pod.users.pluck(:id), kind: kind, subject: subject)

@@ -1,0 +1,18 @@
+<%# Euro and Road to Euro both on (owner's option A, 2026-12-16): one entry "Euro" in the Euro link's place, marked as
+    the open page on /euro, /euro/… and /road-to-euro. From 1280 px its two pages open in a small glass menu under it
+    (the mouse over it, the keyboard's focus or a tap: topbar_group_controller); below 1280 px, in the drawer, the
+    label goes and the two are ordinary lines. %>
+<% euro_here, road_here = here.(euro_path), here.(road_path) %>
+<div class="topbar-group<%= " on" if euro_here || road_here %>" data-topbar-euro-group data-controller="topbar-group"
+     data-action="pointerenter->topbar-group#enter pointerleave->topbar-group#leave focusin->topbar-group#focus keydown.esc@window->topbar-group#escape turbo:before-cache@document->topbar-group#close">
+  <button type="button" class="topbar-group-label" data-topbar-group-target="label" data-action="click->topbar-group#click"
+          aria-haspopup="true" aria-expanded="false" aria-controls="topbar-euro-sub">
+    <span><%= t("topbar.euro_menu") %></span><%= icon("caret-down", class: "topbar-group-caret") %>
+  </button>
+  <div id="topbar-euro-sub" class="topbar-sub">
+    <div class="topbar-sub-card">
+      <%= link_to euro_path(locale: params[:locale]), class: ("on" if euro_here), "aria-current": ("page" if euro_here), data: { topbar_euro: true } do %><%= icon("trophy", class: "topbar-link-icon w-5 h-5") %><span><%= t("topbar.euro") %></span><% end %>
+      <%= link_to road_path(locale: params[:locale]), class: ("on" if road_here), "aria-current": ("page" if road_here), data: { topbar_road: true } do %><%= icon("ticket", class: "topbar-link-icon w-5 h-5") %><span><%= t("topbar.road") %></span><% end %>
+    </div>
+  </div>
+</div>

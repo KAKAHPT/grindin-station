@@ -76,6 +76,23 @@ module Organizer
       assert_equal 1, winner.reload.final_position
     end
 
+    test "Finish without cut on a Road to Euro qualifier keeps its state change in the audit" do
+      @t.update_columns(swiss_rounds_count: 1, top_cut_size: 4, road_ticket_count: 1) # rubocop:disable Rails/SkipsModelValidations
+      round = @t.rounds.create!(type: SwissRound, number: 1)
+      round.update!(published: true, started_at: Time.current)
+      winner = round.pods.sole.seatings.find_by!(order: 1).event_participant
+      post organizer_tournament_round_pod_results_path(@t, round, round.pods.sole),
+           params: { result: { type: "Win", event_participant_id: winner.id } }
+      patch organizer_tournament_round_path(@t, round), params: { round: { action: :close } }
+
+      patch organizer_tournament_path(@t), params: { tournament: { state: :finished } }
+
+      audit = AuditEvent.where(action: "event_state_changed", event_id: @t.id).last
+      assert audit, "the finish is audited"
+      assert_equal %w[swiss finished], [audit.data["from"], audit.data["to"]]
+      assert @t.reload.road_due_at, "the Road deadline started"
+    end
+
     test "/rounds without an id opens the latest round, or the Overview before the first one" do
       get organizer_tournament_rounds_path(@t)
       assert_redirected_to organizer_tournament_path(@t)

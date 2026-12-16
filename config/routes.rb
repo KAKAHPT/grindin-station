@@ -153,6 +153,8 @@ Rails.application.routes.draw do
     get :metagame, on: :member, constraints: Features.constraint(:metagame)
   end
   get "/rankings", to: "rankings#show", as: :rankings, constraints: Features.constraint(:rankings)
+  # Road to the cEDH European Championship (docs/superpowers/specs/2026-12-16-road-to-euro-design.md).
+  get "/road-to-euro", to: "road#show", as: :road, constraints: Features.constraint(:road)
   # cEDH European Championship (docs/superpowers/specs/2026-12-11-euro-championship-design.md).
   constraints(Features.constraint(:euro)) do
     get "/euro", to: "euro/pages#show", as: :euro
@@ -221,6 +223,8 @@ Rails.application.routes.draw do
       patch "feed/:id/keep", to: "feed#keep", as: :keep_feed
       delete "feed/:id/remove", to: "feed#remove", as: :remove_feed
     end
+    # Take a tournament off the Road to Euro (to=out) or put it back (to=in).
+    patch "road/events/:id", to: "road_events#update", as: :road_event, constraints: Features.constraint(:road)
     constraints(Features.constraint(:euro)) do
       namespace :euro do
         root "overview#show"
@@ -269,6 +273,7 @@ Rails.application.routes.draw do
       member do
         get :preview, to: "previews#show"
         patch :reopen
+        patch :road_tickets, to: "road_tickets#update", constraints: Features.constraint(:road)
         %w[players melee standings rounds pairings].each do |kind|
           get "export/#{kind}", to: "exports##{kind}", as: "export_#{kind}"
         end

@@ -1,0 +1,37 @@
+<%# Beside the events: the commanders that won the qualifiers, the latest players qualified and how the Road works. %>
+<% champions = board.champions %>
+<% latest = board.latest(5) %>
+<aside class="eu-stack">
+  <section class="eu-card" data-road-champions>
+    <div class="eu-h"><h2><%= t("road.page.champions.title") %></h2><% if champions.any? %><span class="eu-count"><%= champions.size %></span><% end %></div>
+    <% if champions.empty? %>
+      <p class="rd-none"><%= t("road.page.champions.none") %></p>
+    <% else %>
+      <p class="rd-champ-lead"><%= t("road.page.champions.lead") %></p>
+      <ul class="rd-cl">
+        <% champions.each do |row| %>
+          <% share = number_to_percentage(row[:share] * 100, precision: 0) %>
+          <li><%= road_art(row[:names], arts) %><div><b title="<%= row[:names].join(" + ") %>"><%= row[:names].join(" + ") %></b>
+            <small><%= t("road.page.champions.wins", count: row[:wins], share: share) %></small><i style="--w: <%= (row[:share] * 100).round %>%"></i></div></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+  <% if latest.any? %>
+    <section class="eu-card" data-road-latest>
+      <div class="eu-h"><h2><%= t("road.page.latest.title") %></h2></div>
+      <ul class="rd-ql">
+        <% latest.each do |ticket| %>
+          <% entry = ticket.event_participant %>
+          <li><%= road_flag(entry.player.user&.country) || tag.span(class: "rd-flag") %>
+            <div><%= road_player(entry) %><small><%= t("road.page.latest.won_at_html", event: tag.em(ticket.event.name)) %></small></div>
+            <span class="rd-place"><%= my_ordinal(entry.final_position) if entry.final_position %></span></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+  <section class="eu-card" data-road-how>
+    <div class="eu-h"><h2><%= t("road.page.how.title") %></h2></div>
+    <div class="rd-how"><p><%= t("road.page.how.mark") %></p><p><%= t("road.page.how.pick") %></p><p><%= t("road.page.how.auto") %></p></div>
+  </section>
+</aside>

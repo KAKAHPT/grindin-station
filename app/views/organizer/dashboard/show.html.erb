@@ -53,6 +53,7 @@
       <% end %>
     </section>
 
+    <%= render "organizer/dashboard/road_due", cards: @road_cards if @road_cards.any? %>
     <%= render "organizer/dashboard/notes", alerts: @alerts, activity: @activity %>
     <%= render "organizer/dashboard/events", upcoming: @upcoming, archived: @archived, archived_count: @archived_count,
                                              enrolled: @enrolled, waiting: @waiting %>

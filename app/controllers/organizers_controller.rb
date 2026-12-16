@@ -29,6 +29,7 @@ class OrganizersController < ApplicationController
     @past = past_page
     @events_count = visible_events.count
     @enrolled = enrolled_counts(@upcoming + @past.to_a)
+    @road_figures = Road::Board.organizer_figures(@organizer) if Features.on?(:road)
     load_circuits
   end
 

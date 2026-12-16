@@ -1,0 +1,9 @@
+<%# The organizer's tickets on the Road to Euro, first among the figures (owner's option B, 2026-12-16): the logo and
+    ×N, under it given · still to give (amber, left out when none). %>
+<% tickets = t("road.page.tickets", count: figures[:tickets]) %>
+<% given = t("road.organizer.given", count: figures[:given]) %>
+<% to_give = t("road.page.to_give", count: figures[:to_give]) if figures[:to_give].positive? %>
+<div class="rd-ostat" data-stat="euro" title="<%= t("road.organizer.title", tickets: tickets, given: given, to_give: to_give || t("road.page.to_give", count: 0)) %>">
+  <dd><%= road_logo(30) %>×<%= figures[:tickets] %></dd>
+  <dt><%= given %><% if to_give %> · <i><%= to_give %></i><% end %></dt>
+</div>

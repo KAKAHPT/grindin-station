@@ -17,6 +17,7 @@ shared:
   euro: false          # cEDH European Championship: /euro, Eurostaff, Admin Euro (2026-12-11)
   metagame: false      # /metagame, the site-wide metagame of every finished cEDH tournament (2026-12-11)
   discord: false       # the Grindin bot in a league's Discord channel, its Discord tab and the account's Discord card (2026-12-14)
+  road: false          # Road to the cEDH European Championship: /road-to-euro, qualifiers and their tickets (2026-12-16)
 
 # The tests run with everything on, so a paused module cannot rot; test/integration/launch_phase_test.rb
 # switches to the set above.
@@ -33,6 +34,7 @@ test:
   euro: true
   metagame: true
   discord: true
+  road: true
 
 # The test site (staging.grindin.cedhpt.com, GS_STAGING=1; see lib/staging.rb) runs with everything on, so new
 # work can be tried there before a module is switched on here.
@@ -49,3 +51,4 @@ staging:
   euro: true
   metagame: true
   discord: true
+  road: true

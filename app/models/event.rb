@@ -20,6 +20,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :posts, dependent: :destroy
   has_many :circuit_requests, dependent: :destroy
   has_many :euro_entries, class_name: "Euro::Event", dependent: :destroy
+  has_many :road_tickets, -> { order(:number) }, dependent: :delete_all, inverse_of: :event
 
   PREFERRED_POD_SIZE = 4
   SMALLER_POD_SIZE = 3
@@ -46,6 +47,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   TOP_CUT_TIMEOUT_RULES = %w[highest_seed_advances replay].freeze
   # A draft or canceled event exists only for its staff: hidden from public pages.
   HIDDEN_STATES = %w[draft canceled].freeze
+  # States in which a Road qualifier past its last day is not "gone by": finished here, or still being played.
+  ROAD_OPEN_STATES = %w[finished swiss single_elimination].freeze
   COVER_TYPES = %w[image/jpeg image/png image/webp].freeze
   COVER_MAX_SIZE = 4.megabytes
 
@@ -105,6 +108,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validates :slug, uniqueness: true
   validate :circuit_of_the_same_organizer, if: :will_save_change_to_circuit_id?
   validate :cover_type_and_size
+  validates :road_ticket_count, numericality: { only_integer: true, in: 1..999 }, allow_nil: true
+  validate :road_qualifier_rules, if: :will_save_change_to_road_ticket_count?
   # Points not given for a new 1v1 event start at the MTR values instead of the multiplayer defaults.
   after_initialize :apply_one_v_one_points, if: :new_record?
   before_validation :populate_slug, if: -> { slug.blank? }
@@ -114,6 +119,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # The country filter on /events (M13 D12): a new event starts in its organizer's country.
   # Featured is the admins' call; an organizer who withdraws the request takes the event out of Featured too.
   before_save { self.featured = false if featured_requested_changed? && !featured_requested }
+  # No longer a qualifier: its deadline and Grindin's marks go, so marking it again starts afresh (final review).
+  before_save :clear_road_marks, if: -> { road_ticket_count.nil? && road_ticket_count_changed? }
   before_validation(on: :create) { self.country = event_organizer&.user&.country if country.blank? }
 
   after_update :perform_state_based_actions, if: -> { state_previously_changed? }
@@ -151,6 +158,26 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Off the public site: a draft, a canceled event, or an unfinished one whose organizer is suspended.
   def hidden_from_public?
     state.in?(HIDDEN_STATES) || (!finished? && event_organizer&.suspended?)
+  end
+
+  # Road to Euro: a multiplayer tournament its organizer marked with a number of tickets.
+  def road_qualifier? = road_ticket_count.present? && is_a?(Tournament) && multiplayer?
+
+  # On the Road's public page and marks: a qualifier still shown on the site and not taken off by an admin.
+  def road_listed? = road_qualifier? && !road_excluded && !state.to_s.in?(HIDDEN_STATES)
+
+  def road_tickets_left = [road_ticket_count.to_i - road_tickets.size, 0].max
+
+  # The day after which a qualifier not finished on the site waits for its holders by hand; none while TBA.
+  def road_last_day = date_tba ? nil : (end_time || start_time)&.to_date
+
+  # Over for the Road: finished, or its last day gone by without being run here. A swiss or a top cut still being
+  # played after midnight of its last day is not over (final review, 2026-12-16).
+  def road_over? = state.to_s == "finished" || road_gone_by?
+
+  # Its last day has passed, it is not finished and nothing of it is being played on the site.
+  def road_gone_by?
+    !state.to_s.in?(ROAD_OPEN_STATES) && road_last_day.present? && road_last_day < Date.current
   end
 
   # By invitation: only an invited account registers itself (the organizer still adds anyone from the roster).
@@ -388,8 +415,24 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     errors.add(:format, :locked) if format_changed?
   end
 
+  # A Road to Euro qualifier is a multiplayer tournament, and its count never goes under the tickets given.
+  def road_qualifier_rules
+    if road_ticket_count.present? && !(is_a?(Tournament) && multiplayer?)
+      errors.add(:road_ticket_count, :not_multiplayer)
+    elsif new_record?
+      nil
+    elsif road_ticket_count.to_i < (given = road_tickets.count)
+      errors.add(:road_ticket_count, :below_given, count: given)
+    end
+  end
+
   # Commander is the pods' format: a 1v1 event names a 1v1 one.
   def one_v_one_game_format
     errors.add(:game_format, :one_v_one) if game_format == "commander"
+  end
+
+  def clear_road_marks
+    self.road_due_at = self.road_notified_at = self.road_auto_given_at = nil
+    self.road_passed_over_ids = []
   end
 end

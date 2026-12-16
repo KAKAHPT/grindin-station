@@ -4,7 +4,9 @@
     in a drawer that slides in from the left, with the whole logo and a button that closes it (Stimulus menu).
     Local modal_sign_in: true opens Sign in in the modal frame (only the application layout has one). %>
 <% here = ->(path) { request.path == path || request.path.start_with?("#{path}/") } %>
-<%# A paused module (config/features.yml) has no link. %>
+<%# A paused module (config/features.yml) has no link. Euro and Road to Euro share one place (owner's option A,
+    2026-12-16): Road alone is a link there, both are one entry "Euro" (:euro_group, shared/_topbar_euro_group). %>
+<% euro, road = Features.on?(:euro), Features.on?(:road) %>
 <% links = [[t("topbar.home"), root_path(locale: params[:locale]), request.path == root_path, "house"],
             [t("topbar.events"), events_path(locale: params[:locale]), here.(events_path), "calendar-dots"],
             ([t("topbar.my_events"), my_events_path(locale: params[:locale]), here.(my_events_path), "calendar-check"] if authenticated?),
@@ -12,7 +14,9 @@
             ([t("topbar.metagame"), metagame_path(locale: params[:locale]), here.(metagame_path), "crown"] if Features.on?(:metagame)),
             ([t("topbar.circuits"), circuits_path(locale: params[:locale]), here.(circuits_path), "tree-structure"] if Features.on?(:circuits)),
             ([t("topbar.organizers"), organizers_path(locale: params[:locale]), here.(organizers_path) || request.path.start_with?("/o/"), "users-three"] if Features.on?(:organizers)),
-            ([t("topbar.euro"), euro_path(locale: params[:locale]), here.(euro_path), "trophy"] if Features.on?(:euro)),
+            ([t("topbar.euro"), euro_path(locale: params[:locale]), here.(euro_path), "trophy"] if euro && !road),
+            ([t("topbar.road"), road_path(locale: params[:locale]), here.(road_path), "ticket", { topbar_road: true }] if road && !euro),
+            (:euro_group if euro && road),
             ([t("topbar.feed"), feed_path(locale: params[:locale]), here.(feed_path), "newspaper"] if Features.on?(:feed))].compact %>
 <header class="topbar" data-controller="menu" data-action="keydown.esc@window->menu#close turbo:before-cache@document->menu#close" data-topbar>
   <div class="topbar-in">
@@ -38,8 +42,13 @@
         </button>
       </div>
       <nav class="topbar-links" aria-label="<%= t("app.name") %>">
-        <% links.each do |label, path, on, glyph| %>
-          <%= link_to path, class: ("on" if on), "aria-current": ("page" if on) do %><%= icon(glyph, class: "topbar-link-icon w-5 h-5 min-[1280px]:hidden") %><span><%= label %></span><% end %>
+        <% links.each do |entry| %>
+          <% if entry == :euro_group %>
+            <%= render "shared/topbar_euro_group", here: here %>
+          <% else %>
+            <% label, path, on, glyph, data = entry %>
+            <%= link_to path, class: ("on" if on), "aria-current": ("page" if on), data: data do %><%= icon(glyph, class: "topbar-link-icon w-5 h-5 min-[1280px]:hidden") %><span><%= label %></span><% end %>
+          <% end %>
         <% end %>
       </nav>
       <span class="topbar-sp"></span>

@@ -1,0 +1,6 @@
+<li class="rd-ev rd-ev-art" data-road-event="<%= event.id %>" style="--rd-art: url('<%= euro_css_url(ticket_banner(event)) %>')">
+  <div><%= link_to event.name, play_event_path(event.slug) %>
+    <small><%= road_flag(event.country) %><%= road_event_line(event, board.players(event), played: false) %></small></div>
+  <span class="rd-right"><b class="rd-n" data-road-tickets><%= icon("ticket") %><%= t("road.page.tickets", count: event.road_ticket_count) %></b>
+    <%= render "road/take_off", event: event if current_user&.admin? %></span>
+</li>

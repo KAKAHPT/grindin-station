@@ -4,14 +4,15 @@ require "application_system_test_case"
 
 # Owner, 2026-12-15 (full check, point A): with every module on, the top bar's links broke onto two lines on
 # tablets and small computers and ran under Sign up and the viewer's picture. Signed in, in Portuguese, the bar
-# needs about 1270 px, so below 1280 px the links live in the menu button's drawer, as on a phone.
+# needs about 1270 px, so below 1280 px the links live in the menu button's drawer, as on a phone. With Euro and Road
+# to Euro both on, their entry is a button (its label "Euro"), counted with the links.
 class TopbarTabletMenuTest < ApplicationSystemTestCase
   LOCALES = %w[en pt es].freeze
 
   BAR = <<~JS
     (() => {
       const burger = document.querySelector(".topbar-burger");
-      const links = [...document.querySelectorAll(".topbar-links a")].filter((a) => a.getClientRects().length && getComputedStyle(document.querySelector(".topbar-panel")).visibility !== "hidden");
+      const links = [...document.querySelectorAll(".topbar-links a, .topbar-links .topbar-group-label")].filter((a) => a.getClientRects().length && getComputedStyle(document.querySelector(".topbar-panel")).visibility !== "hidden");
       const end = document.querySelector(".topbar-end").getBoundingClientRect();
       const tops = new Set(links.map((a) => Math.round(a.getBoundingClientRect().top)));
       const under = links.filter((a) => { const r = a.getBoundingClientRect(); return r.right > end.left && r.left < end.right; });
