@@ -6,6 +6,35 @@ en:
       count: "Tickets"
       help: "No limit on tournaments or tickets. The tournament shows at once on the Road to Euro page."
       excluded: "The site's team took this tournament off the Road to Euro. Its tickets stay as they are."
+    holders:
+      title: "Who got the tickets"
+      help_due: "The tournament is over. Choose who got each ticket by %{date}. If the winner already had one, choose the player it passed to."
+      help_rule: "If you do not choose by then, Grindin gives them by the final standings and passes over players who already hold a ticket."
+      help_open: "The tournament is over. Choose who got each ticket. If the winner already had one, choose the player it passed to."
+      fine: "This only happens for tournaments played on Grindin Station; the others are filled in by hand."
+      by_hand: "This tournament was not played on Grindin Station, so Grindin does not know the standings and there is no automatic pick: fill in the tickets by hand."
+      auto:
+        given: "Given by Grindin on %{date}."
+        why: "Nobody picked in time, so the tickets went by the final standings."
+        passed_html:
+          one: "%{names} already had a ticket and was passed over."
+          other: "%{names} already had tickets and were passed over."
+        change: "You can change and save."
+      ticket: "Ticket %{number}"
+      not_given: "Not given yet"
+      line_intro: "On the Road to Euro page:"
+      save: "Save"
+      later: "Once the tournament is over, you choose here who got each ticket."
+      saved: "Ticket holders saved."
+      refused:
+        twice: "A player can hold only one ticket of this tournament."
+        not_in_event: "Pick a player of this tournament."
+        too_many: "This tournament does not have that many tickets."
+        not_open: "The holders are picked once the tournament is over."
+    line:
+      won_by_html: "Won by %{name}"
+      went_to_html: "the tickets went to %{names}"
+      none_yet: "no ticket given yet"
   pod_penalty:
     game_loss: "Game loss"
     match_loss: "Match loss"

@@ -269,6 +269,7 @@ Rails.application.routes.draw do
       member do
         get :preview, to: "previews#show"
         patch :reopen
+        patch :road_tickets, to: "road_tickets#update", constraints: Features.constraint(:road)
         %w[players melee standings rounds pairings].each do |kind|
           get "export/#{kind}", to: "exports##{kind}", as: "export_#{kind}"
         end

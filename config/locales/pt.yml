@@ -6,6 +6,35 @@ pt:
       count: "Tickets"
       help: "Sem limite de torneios nem de tickets. O torneio aparece logo na página Road to Euro."
       excluded: "A equipa do site retirou este torneio da Road to Euro. Os seus tickets ficam como estão."
+    holders:
+      title: "Quem ficou com os tickets"
+      help_due: "O torneio acabou. Escolhe quem ficou com cada ticket até %{date}. Se o vencedor já tinha um, escolhe o jogador a quem passou."
+      help_rule: "Se não escolheres até lá, a Grindin dá-os pela classificação final e salta quem já tem ticket."
+      help_open: "O torneio acabou. Escolhe quem ficou com cada ticket. Se o vencedor já tinha um, escolhe o jogador a quem passou."
+      fine: "Isto só acontece em torneios jogados na Grindin Station; os outros têm de ser preenchidos à mão."
+      by_hand: "Este torneio não foi jogado na Grindin Station, por isso a Grindin não sabe a classificação e não há escolha automática: os tickets têm de ser preenchidos à mão."
+      auto:
+        given: "Dados pela Grindin a %{date}."
+        why: "Ninguém escolheu a tempo, por isso os tickets foram pela classificação final."
+        passed_html:
+          one: "%{names} já tinha ticket, passou para o seguinte."
+          other: "%{names} já tinham ticket, passaram para os seguintes."
+        change: "Podes mudar e guardar."
+      ticket: "Ticket %{number}"
+      not_given: "Ainda não entregue"
+      line_intro: "Na página Road to Euro vai aparecer:"
+      save: "Guardar"
+      later: "Quando o torneio acabar, escolhes aqui quem ficou com cada ticket."
+      saved: "Tickets guardados."
+      refused:
+        twice: "Um jogador só pode ficar com um ticket deste torneio."
+        not_in_event: "Escolhe um jogador deste torneio."
+        too_many: "Este torneio não tem tantos tickets."
+        not_open: "Quem fica com os tickets escolhe-se quando o torneio acabar."
+    line:
+      won_by_html: "Venceu %{name}"
+      went_to_html: "os tickets foram para %{names}"
+      none_yet: "ainda nenhum ticket entregue"
   pod_penalty:
     game_loss: "Game loss"
     match_loss: "Match loss"

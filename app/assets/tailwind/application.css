@@ -13664,3 +13664,22 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     text-overflow: ellipsis;
   }
 }
+/* Road to Euro (module road, 2026-12-16): the holders card under a qualifier's Settings (mockups 5b and 15d). */
+.rd-holders { padding: 18px; }
+.rd-holders > .form-section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.rd-holders .form-help { color: #d5d9de; }
+/* One grid for every ticket, so "Ticket 9" and "Ticket 10" line up and a label never breaks. */
+.rd-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 14px; align-items: center; margin-top: 12px; }
+.rd-row { display: contents; }
+.rd-row label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font: 700 13px var(--font-display); color: #e9d58c; }
+.rd-note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); font-size: 12.5px; color: #e3e6ea; }
+.rd-note b { color: #fff; }
+.rd-save { margin-top: 14px; text-align: right; }
+.rd-auto { display: flex; gap: 12px; align-items: center; margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px;
+  background: rgb(233 213 140 / 0.08); box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.35); font-size: 13.5px; color: #e3e6ea; }
+.rd-auto img { width: 40px; height: auto; object-fit: contain; flex: none; }
+.rd-auto b { color: #f3e7b8; }
+.rd-fine { display: block; margin-top: 6px; font-size: 12px; font-style: normal; color: #aab2bb; }
+.rd-fine::before { content: "i"; display: inline-grid; place-items: center; width: 15px; height: 15px; margin-right: 6px;
+  border-radius: 50%; box-shadow: inset 0 0 0 1px #8b939c; font: 700 10px/1 var(--font-display); vertical-align: 1px; }
