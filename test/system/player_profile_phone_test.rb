@@ -55,10 +55,10 @@ class PlayerProfilePhoneTest < ApplicationSystemTestCase
     assert_equal [0, 0], gaps
   end
 
-  # The three achievement tiles: each label on one line and the numbers level, so no tile is taller than the others
-  # (es has the longest label, "Victorias").
+  # The three achievements, one under the other since option C (2026-12-16): each label on one line and inside its
+  # column (es has the longest label, "Victorias").
   [[390, :en], [360, :es]].each do |width, locale|
-    test "achievement tiles keep one-line labels and level numbers at #{width} px (#{locale})" do
+    test "achievements keep one-line labels, one under the other, at #{width} px (#{locale})" do
       use_phone_viewport(width: width, height: 800)
       visit profile_path("rita", locale: locale)
 
@@ -73,8 +73,8 @@ class PlayerProfilePhoneTest < ApplicationSystemTestCase
       JS
       assert_equal 3, tiles.size
       assert_equal [1, 1, 1], tiles.pluck("lines")
-      assert_equal 1, tiles.pluck("top").uniq.size
-      assert_equal 1, tiles.pluck("height").uniq.size
+      assert_equal tiles.pluck("top").sort, tiles.pluck("top")
+      assert_equal 3, tiles.pluck("top").uniq.size
       assert(tiles.all? { |tile| tile["fits"] }, "a label spills out of its tile")
     end
   end

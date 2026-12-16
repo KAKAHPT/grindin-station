@@ -1,7 +1,7 @@
-<%# Year and season filters over the events table (wired in the browser by the profile events controller), and
+<%# Year and season filters on top of the events box (wired in the browser by the profile events controller), and
     for a player with both a Tournaments · Leagues switch at the row's right end (owner, 2026-12-10, option A). %>
 <% seasons = profile_seasons(rows) %>
-<div data-profile-tools class="mt-6 mb-2.5 flex flex-wrap items-center gap-2">
+<div data-profile-tools class="flex flex-wrap items-center gap-2 px-3 py-2.5">
   <span class="seg">
     <button type="button" data-year="all" aria-pressed="true" class="seg-on"><%= t("profiles.all_years") %></button>
     <% profile_years(rows).each do |year| %>
