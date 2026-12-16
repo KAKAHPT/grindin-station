@@ -47,31 +47,34 @@ class PlayerProfileTest < ApplicationSystemTestCase
     assert_selector "button[data-year='2025'][aria-pressed=true].seg-on"
     assert_selector "[data-count]", text: "3 of 8 events"
     assert_selector "[data-stat=events]", text: "3"
-    assert_selector "[data-commander-main]", text: /\d · \d+%/
+    assert_selector "[data-commander-main]", text: /\d+ events?/
     find("select[data-season]").select("Second Circuit")
     assert_selector "[data-count]", text: "1 of 8 events"
 
     assert_opens_details("Evora Grind")
 
     assert_no_selector "[data-profile-tools] input[type=search]"
-    # The band follows the shown rows: the one Evora event's commander, 1 of 1.
-    assert_selector "[data-commander-main]", text: /1 · 100%/
+    # The band follows the shown rows: the one Evora event's commander, in 1 event.
+    assert_selector "[data-commander-main]", text: /\b1 event\b/
     assert_no_selector "th", text: /commander/i
     assert_no_text "Kinnan, Bonder Prodigy"
   end
 
-  # Owner, 2026-12-05: the search, year and season filters were near-black holes; now the raised grey of the other
-  # filter bars.
-  test "the year and season filters are the lighter raised grey" do
+  # Owner, 2026-12-05: the search, year and season filters were near-black holes; since 2026-12-16 (owner's design)
+  # they float as the site's glass pills, with a light edge.
+  test "the year and season filters are glass pills with a light edge" do
     visit profile_path("rita")
     assert_selector "[data-profile-tools] select[data-season]"
 
     fields = page.evaluate_script(<<~JS)
       ["[data-profile-tools] .seg", "[data-profile-tools] select"]
-        .map((s) => getComputedStyle(document.querySelector(s)).backgroundColor.match(/\\d+/g).slice(0, 3)
-          .map(Number).reduce((a, b) => a + b))
+        .map((s) => [getComputedStyle(document.querySelector(s)).backgroundColor,
+                     getComputedStyle(document.querySelector(s)).boxShadow])
     JS
-    fields.each { |sum| assert_operator sum, :>=, 150, "a filter is the lighter grey (#{fields.inspect})" }
+    fields.each do |colour, edge|
+      assert_equal "rgba(30, 34, 39, 0.82)", colour, "a filter is not the glass"
+      assert_includes edge, "rgba(255, 255, 255, 0.08) 0px 0px 0px 1px inset", "a filter has no light edge"
+    end
   end
 
   test "headers sort by click and by keyboard, the active one flips, and the stripes follow the visible rows" do

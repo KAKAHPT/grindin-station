@@ -13,8 +13,9 @@
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-  <%# The grey card mosaic, still and very faint, behind every page but the landing, which brings its own hero. %>
-  <% mosaic = !content_for?(:full_main) %>
+  <%# The grey card mosaic, still and very faint, behind every page but the landing, which brings its own hero. A
+      full-width page that wants it says content_for(:mosaic) (the feed, owner 2026-12-16). %>
+  <% mosaic = !content_for?(:full_main) || content_for?(:mosaic) %>
   <%= tag.body class: ["flex min-h-dvh flex-col bg-ground text-ink font-body antialiased", ("mosaic-bg" if mosaic)], style: (mosaic_style if mosaic), data: { controller: "keep-scroll", action: "click->keep-scroll#remember submit->keep-scroll#remember", look: page_look } do %>
     <%= render "shared/staging_strip" if Staging.on? %>
     <%= render "shared/topbar" %>

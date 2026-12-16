@@ -32,6 +32,20 @@ class PageMosaicTest < ApplicationSystemTestCase
     assert_in_delta 0.06, opacity.to_f, 0.001
   end
 
+  # Owner, 2026-12-16: the social feed had a plain ground, without the card mosaic of the other pages.
+  test "the social feed has the card mosaic of the other pages, on a phone and a wide screen" do
+    [[393, 852], [1280, 900]].each do |width, height|
+      use_phone_viewport(width: width, height: height)
+      visit feed_path
+      assert_selector "[data-feed]"
+      assert page.evaluate_script("document.body.classList.contains('mosaic-bg')"),
+             "no mosaic behind the feed at #{width} px"
+      isolation, opacity = page.evaluate_script(MOSAIC)
+      assert_equal "isolate", isolation
+      assert_in_delta 0.06, opacity.to_f, 0.001
+    end
+  end
+
   # Every declaration of a selector's rules, layers included, as "property: value" strings.
   SIZING = <<~JS
     (selector) => {

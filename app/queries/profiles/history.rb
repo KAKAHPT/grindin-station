@@ -4,10 +4,13 @@ module Profiles
   # A player's finished events, newest first, for the public profile. A fixed number of queries
   # whatever the number of events: participations joined to their events, circuits and organizers, results,
   # field sizes, swiss seats, cut participations and (for tournaments without a set cut) enrolled counts.
+  # `swiss_games` is each swiss round's [seat, result] in round order (seat nil in 1v1, result :win, :loss, :draw or
+  # :bye; nil for a league), for the profile's feats.
   class History
     Row = Data.define(:event, :position, :participants, :wins, :losses, :draws, :seats, :decklist_visible, :decklist,
                       :games, :made_cut, :cut_size, :commander, :organizer_name, :format_line, :season, :round_seats,
-                      :kind)
+                      :kind, :swiss_games)
+    SWISS_OUTCOMES = { "Win" => :win, "Draw" => :draw, "Advance" => :bye }.freeze
 
     def self.call(user:) = new(user).call
 
@@ -21,7 +24,7 @@ module Profiles
       participations = finished_participations
       return [] if participations.empty?
 
-      context = { sizes: field_sizes(participations), round_seats: round_seats(participations),
+      context = { sizes: field_sizes(participations), seats: seats_by_round(participations),
                   cut_ids: cut_ids(participations), cut_sizes: cut_sizes(participations) }
       participations.map { |participation| row(participation, context) }
     end
@@ -30,7 +33,7 @@ module Profiles
 
     def finished_participations
       @user.player.event_participations.where(events: { state: Tournament.states[:finished] })
-        .eager_load(event: [:circuit, { event_organizer: :user }]).preload(:results)
+        .eager_load(event: [:circuit, { event_organizer: :user }]).preload(results: :round)
         .order("events.start_time DESC").to_a
     end
 
@@ -39,14 +42,25 @@ module Profiles
       EventParticipant.where(event_id: participations.map(&:event_id), waitlisted: false).group(:event_id).count
     end
 
-    # { participant id => [seat of swiss round 1, seat of round 2, ...] } over the finished or published swiss
-    # rounds. Multiplayer events only: 1v1 seats are random and never shown.
-    def round_seats(participations)
+    # { participant id => { swiss round number => seat } } over the finished or published swiss rounds. Multiplayer
+    # events only: 1v1 seats are random and never shown.
+    def seats_by_round(participations)
       ids = participations.reject { |participation| participation.event.one_v_one? }.map(&:id)
       Seating.joins(pod: :round).where(event_participant_id: ids, rounds: { type: "SwissRound" })
         .where("rounds.finished_at IS NOT NULL OR rounds.published = TRUE")
         .pluck(:event_participant_id, "rounds.number", :order)
-        .group_by(&:first).transform_values { |seats| seats.sort_by { |_, number, _| number }.map(&:last) }
+        .group_by(&:first).transform_values { |seats| seats.to_h { |_, number, seat| [number, seat] } }
+    end
+
+    # [[seat, :win | :loss | :draw | :bye], ...] over the closed swiss rounds, in round order (a penalty is a loss).
+    def swiss_games(participation, by_round)
+      return if participation.event.is_a?(League)
+
+      swiss_results(participation).map { |res| [by_round[res.round.number], SWISS_OUTCOMES.fetch(res.type, :loss)] }
+    end
+
+    def swiss_results(participation)
+      participation.results.select { |result| result.round.is_a?(SwissRound) }.sort_by { |result| result.round.number }
     end
 
     # Participants seated in a cut pod (a tournament's single elimination or a league's top cut), or advanced
@@ -78,13 +92,6 @@ module Profiles
       events.empty? ? {} : EventParticipant.enrolled.where(event_id: events.map(&:id)).group(:event_id).count
     end
 
-    # { seat => times } from the round seats; nil for 1v1 (no seats shown).
-    def seats_of(participation, round_seats)
-      return if participation.event.one_v_one?
-
-      EventParticipant.empty_seat_counts.merge(round_seats.fetch(participation.id, []).tally)
-    end
-
     # Same text as EventsHelper#event_format_label.
     def format_line(event)
       return I18n.t("play.header.multiplayer") unless event.one_v_one?
@@ -100,9 +107,12 @@ module Profiles
               **seat_fields(participation, context), **event_fields(event))
     end
 
+    # Seats taken ({ seat => times }) and each swiss round's seat, nil for 1v1 (no seats shown); the swiss games.
     def seat_fields(participation, context)
-      { seats: seats_of(participation, context[:round_seats]),
-        round_seats: (context[:round_seats].fetch(participation.id, []) unless participation.event.one_v_one?) }
+      by_round = context[:seats].fetch(participation.id, {})
+      in_order = by_round.sort.map(&:last) unless participation.event.one_v_one?
+      { seats: in_order && EventParticipant.empty_seat_counts.merge(in_order.tally), round_seats: in_order,
+        swiss_games: swiss_games(participation, by_round) }
     end
 
     def event_fields(event)
