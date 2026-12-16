@@ -13871,3 +13871,50 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .rd-cart { width: 46px; height: 34px; }
   .rd-page .eu-h { flex-wrap: wrap; }
 }
+
+/* The top bar's Euro entry, Road to Euro on (owner's option A, 2026-12-16; shared/_topbar_euro_group). From 1280 px a
+   label like the bar's links whose two pages open under it in the site's glass menu (the viewer's menu's look): with
+   the mouse over it, the keyboard's focus or a tap (data-open); data-shut (a press outside, Escape) hides it whatever
+   :hover and focus say. Below 1280 px the label goes and the two links are the drawer's ordinary lines. */
+.topbar-group { position: relative; display: flex; align-items: center; }
+.topbar-group-label {
+  display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit;
+  font: inherit; cursor: pointer;
+}
+.topbar-group-caret { width: 12px; height: 12px; opacity: 0.7; transition: transform 0.15s ease; }
+.topbar-group:hover .topbar-group-label,
+.topbar-group.on .topbar-group-label { color: var(--color-ink); }
+.topbar-group-label:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
+.topbar-sub { display: none; position: absolute; top: 100%; left: -18px; z-index: 40; padding-top: 14px; }
+.topbar-sub-card {
+  display: flex; flex-direction: column; gap: 1px; min-width: 15rem; padding: 6px;
+  border: 1px solid rgb(255 255 255 / 0.12); border-radius: 16px; background: rgb(28 31 35 / 0.86);
+  /* -webkit- first: in the other order the CSS build keeps only the prefixed one. */
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px -18px #000;
+}
+.topbar-sub-card a {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; color: var(--color-ink);
+  font-size: 14px; white-space: nowrap;
+}
+.topbar-sub-card a svg { width: 18px; height: 18px; color: #9aa2ab; transition: color 0.12s ease; }
+.topbar-sub-card a:hover { background: rgb(255 255 255 / 0.08); }
+.topbar-sub-card a:hover svg { color: var(--color-ink); }
+.topbar-sub-card a.on svg { color: #e9d58c; }
+@media (min-width: 1280px) and (hover: hover) {
+  .topbar-group:hover:not([data-shut]) .topbar-sub { display: block; }
+}
+@media (min-width: 1280px) {
+  .topbar-group:focus-within:not([data-shut]) .topbar-sub,
+  .topbar-group[data-open]:not([data-shut]) .topbar-sub { display: block; }
+  .topbar-group[data-open]:not([data-shut]) .topbar-group-caret { transform: rotate(180deg); }
+}
+@media (max-width: 1279.98px) {
+  .topbar-group, .topbar-sub, .topbar-sub-card { display: contents; }
+  .topbar-group-label { display: none; }
+  .topbar-sub-card a { gap: 14px; padding: 0 12px; color: inherit; font-size: inherit; }
+  .topbar-sub-card a svg { width: 20px; height: 20px; color: var(--color-muted); }
+  .topbar-sub-card a:hover { background: none; }
+  .topbar-sub-card a:hover, .topbar-sub-card a.on, .topbar-sub-card a.on svg { color: var(--color-ink); }
+  .topbar-sub-card a.on { background: rgb(255 255 255 / 0.08); }
+}

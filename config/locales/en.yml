@@ -161,6 +161,8 @@ en:
     close_menu: "Close menu"
     my_profile: "My profile"
     euro: "European Championship"
+    euro_menu: "Euro"
+    road: "Road to Euro"
     eurostaff: "Eurostaff"
     admin_euro: "Admin Euro"
   admin:
