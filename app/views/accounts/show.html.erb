@@ -1,4 +1,4 @@
-<%# Account (spec §4): the event page's lighter grey boxes (card-soft) and grey fields (owner, 2026-12-05). %>
+<%# Account (spec §4): glass boxes and dark glass fields since 2026-12-15 (owner; CSS [data-account] at the end of application.css). %>
 <% input = "field-input" %>
 <% field = "field" %>
 <% hint = "form-help" %>
@@ -215,7 +215,7 @@
     </div>
   </section>
 
-  <section class="card card-soft border-danger/40">
+  <section class="card card-soft border-danger/40" data-account-delete>
     <h2 class="card-title text-danger"><%= t(".delete_title") %></h2>
     <div class="p-4 space-y-3">
       <p class="<%= hint %>"><%= t(".delete_explanation") %></p>
