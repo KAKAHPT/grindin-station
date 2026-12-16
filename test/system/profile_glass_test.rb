@@ -18,7 +18,7 @@ class ProfileGlassTest < ApplicationSystemTestCase
         parseFloat(css(el)[`border${side}Width`]) > 0 && css(el)[`border${side}Style`] !== "none" &&
         css(el)[`border${side}Color`] !== "rgba(0, 0, 0, 0)");
       const band = q("[data-profile-summary]");
-      const separators = [band, ...band.querySelectorAll(".pf-stats, .pf-stats > div, .pf-ach, .pf-ach + *, [data-profile-summary] > div, .pf-cmd-main, [data-profile-months]")]
+      const separators = [band, ...band.querySelectorAll(".pf-figures, .pf-medals, .pf-list, .pf-list > div, .pf-ach, [data-profile-summary] > div, .pf-cmd-main, [data-profile-months]")]
         .filter(lined).map((el) => el.className || el.tagName);
       const tools = q("[data-profile-tools]");
       const select = tools.querySelector("select");

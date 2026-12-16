@@ -12822,7 +12822,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 [data-profile-page] :is([data-profile-summary], .jv-summary) { background-color: transparent; }
 [data-profile-page] .pf-stats > div { border-right: 0; }
 [data-profile-page] .pf-stats b { text-shadow: none; }
-[data-profile-summary] .pf-ach { border: 0; border-radius: 0; background: none; box-shadow: none; justify-content: center; }
 [data-profile-page] .pf-cmd-main { border: 0; background: none; box-shadow: none; }
 [data-profile-page] .pf-cmd-main::before,
 [data-profile-page] .pf-cmd-main::after { display: none; }
@@ -12880,4 +12879,47 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 @media (max-width: 379.98px) {
   [data-profile-page] [data-profile-tools] > .seg:first-child button { padding-left: 6px; padding-right: 6px; }
+}
+
+/* The figures above Events per month in two columns (owner's option C, 2026-12-16): wins, top 4 and other cuts on
+   the left, one under the other (mark, number and name on one line); events, top cuts, W-L-D, win rate and
+   conversion as a list on the right, the name at the left and the value at the right edge. No lines, no boxes.
+   The judge view keeps its own band (.pf-stats.jv-stats) and tiles. */
+.pf-figures {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  column-gap: 18px;
+  padding: 14px 16px 6px;
+}
+.pf-medals {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  min-width: 0;
+}
+[data-profile-summary] .pf-ach {
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+[data-profile-summary] .pf-ach .pf-mark { width: 24px; height: 24px; }
+[data-profile-summary] .pf-ach > div { display: flex; align-items: baseline; gap: 7px; }
+[data-profile-summary] .pf-ach b { font-size: 20px; line-height: 1.2; white-space: nowrap; }
+[data-profile-summary] .pf-ach span,
+.pf-list span { font-size: 9.5px; white-space: nowrap; }
+.pf-list { display: flex; flex-direction: column; min-width: 0; }
+.pf-list > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; }
+.pf-list b { font-size: 15px; line-height: 1.25; white-space: nowrap; }
+@media (min-width: 640px) {
+  .pf-figures { column-gap: 40px; padding: 18px 16px 8px; }
+  [data-profile-summary] .pf-ach .pf-mark { width: 30px; height: 30px; }
+  [data-profile-summary] .pf-ach b { font-size: 26px; }
+  [data-profile-summary] .pf-ach span,
+  .pf-list span { font-size: 11px; }
+  .pf-list > div { padding: 7px 0; }
+  .pf-list b { font-size: 19px; }
 }
