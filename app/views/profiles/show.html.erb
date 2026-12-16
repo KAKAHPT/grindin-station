@@ -85,7 +85,9 @@
     <%= render "profiles/summary", summary: @summary unless @results_hidden %>
   <% end %>
 </section>
-<% unless @view == :judge || @results_hidden %>
+<% if @view == :judge %>
+  <%= render "profiles/judge_band", record: @record %>
+<% elsif !@results_hidden %>
   <%= render "profiles/band", summary: @summary, commander_arts: @commander_arts, rows: @shown, feats: @feats, kind: @kind %>
 <% end %>
 

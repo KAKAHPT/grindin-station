@@ -2215,6 +2215,10 @@ en:
     show:
       judge:
         title: "Judge"
+        states:
+          pending: "Waiting for an answer"
+          declined: "Not approved"
+          revoked: "Badge removed"
         intro: "Judge at events on Grindin Station? Ask for the Judge badge: a site admin checks your answers."
         ask: "I'm a judge"
         new_request: "Send a new request"
