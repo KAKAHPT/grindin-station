@@ -19,6 +19,7 @@ class RoadFieldsTest < ApplicationSystemTestCase
     check "road_gives"
     fill_in count, with: "3"
     find("[data-settings] form [type=submit]").click
+    assert_text I18n.t("flash.notice.tournament_updated")
     assert_equal 3, @tournament.reload.road_ticket_count
 
     visit edit_organizer_tournament_path(@tournament)
