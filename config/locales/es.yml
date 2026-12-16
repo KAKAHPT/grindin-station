@@ -1124,6 +1124,16 @@ es:
       kind_one:
         tournament: "Torneo"
         league: "Liga"
+      kind_count:
+        tournaments:
+          one: "Torneo"
+          other: "Torneos"
+        leagues:
+          one: "Liga"
+          other: "Ligas"
+        circuits:
+          one: "Circuito"
+          other: "Circuitos"
       new:
         tournaments: "Nuevo torneo"
         leagues: "Nueva liga"

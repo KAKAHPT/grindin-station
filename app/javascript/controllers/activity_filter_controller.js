@@ -3,6 +3,8 @@ import { Controller } from "@hotwired/stimulus";
 // Organizer mode's dashboard on a phone (owner's option D, 2026-12-13): the activity is one list, and its Filter
 // button opens a small menu of kinds (All, Needs you, Registrations, Rounds, Results). The pick sets data-filter on
 // the activity; CSS hides what does not match. A tap outside or Escape closes the menu; a Turbo morph keeps the pick.
+// The box often ends the page, whose box clips what passes its end: then the menu opens upwards (data-up), as the
+// Judge Center's seat menus do (owner's iPhone, 2026-12-16: Rounds and Results were cut).
 export default class extends Controller {
   static targets = ["menu", "toggle", "label"];
 
@@ -12,7 +14,7 @@ export default class extends Controller {
     this.keep = (event) => {
       const { attributeName } = event.detail;
       if ((event.target === this.element && attributeName === "data-filter") ||
-          (event.target === this.menuTarget && attributeName === "data-open") ||
+          (event.target === this.menuTarget && ["data-open", "data-up"].includes(attributeName)) ||
           (event.target === this.toggleTarget && attributeName === "aria-expanded")) event.preventDefault();
     };
     document.addEventListener("click", this.outside);
@@ -43,5 +45,26 @@ export default class extends Controller {
   set(open) {
     this.menuTarget.dataset.open = String(open);
     this.toggleTarget.setAttribute("aria-expanded", String(open));
+    if (open) this.place();
+  }
+
+  // Downwards when the whole menu fits under the button (the screen, the top bar and every box that clips), else
+  // upwards when there is more room above.
+  place() {
+    const menu = this.menuTarget;
+    menu.removeAttribute("data-up");
+    let top = document.querySelector("[data-topbar]")?.getBoundingClientRect().bottom || 0;
+    let bottom = window.innerHeight;
+    for (let box = menu.parentElement; box; box = box.parentElement) {
+      if (["hidden", "clip", "auto", "scroll"].includes(getComputedStyle(box).overflowY)) {
+        const rect = box.getBoundingClientRect();
+        top = Math.max(top, rect.top);
+        bottom = Math.min(bottom, rect.bottom);
+      }
+    }
+    const button = this.toggleTarget.getBoundingClientRect();
+    if (menu.getBoundingClientRect().bottom > bottom && button.top - top > bottom - button.bottom) {
+      menu.setAttribute("data-up", "");
+    }
   }
 }

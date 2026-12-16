@@ -1124,6 +1124,16 @@ en:
       kind_one:
         tournament: "Tournament"
         league: "League"
+      kind_count:
+        tournaments:
+          one: "Tournament"
+          other: "Tournaments"
+        leagues:
+          one: "League"
+          other: "Leagues"
+        circuits:
+          one: "Circuit"
+          other: "Circuits"
       new:
         tournaments: "New tournament"
         leagues: "New league"
