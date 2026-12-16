@@ -1,0 +1,39 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# Road to Euro on the tournament form (owner, 2026-12-16): ticking "This tournament gives tickets" shows the Tickets
+# field; unticking empties it, so the tournament saves as not a qualifier; a 1v1 format hides the section.
+class RoadFieldsTest < ApplicationSystemTestCase
+  setup do
+    @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
+                                          state: :registration_open)
+    sign_in_as(users(:organizer_user))
+  end
+
+  test "tick to give tickets, untick to stop, and the tournament saves either way" do
+    visit edit_organizer_tournament_path(@tournament)
+    count = "tournament[road_ticket_count]"
+    assert_no_field count
+
+    check "road_gives"
+    fill_in count, with: "3"
+    find("[data-settings] form [type=submit]").click
+    assert_equal 3, @tournament.reload.road_ticket_count
+
+    visit edit_organizer_tournament_path(@tournament)
+    assert_field count, with: "3"
+    uncheck "road_gives"
+    assert_no_field count
+    find("[data-settings] form [type=submit]").click
+    assert_text I18n.t("flash.notice.tournament_updated")
+    assert_nil @tournament.reload.road_ticket_count
+  end
+
+  test "a new tournament in a 1v1 format hides the section" do
+    visit new_organizer_tournament_path
+    assert_selector "[data-road-fields]"
+    select "Pauper", from: "tournament[game_format]"
+    assert_no_selector "[data-road-fields]"
+  end
+end

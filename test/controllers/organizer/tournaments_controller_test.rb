@@ -561,7 +561,9 @@ module Organizer
 
       assert_select "turbo-frame#modal form", 0
       assert_select "[data-settings] .form-section" do |sections|
-        assert_equal(["Event", "Structure", "Results", "Registration & check-in", "Standings"],
+        # The Road to Euro section (module road, on in tests) sits before Registration.
+        assert_equal(["Event", "Structure", "Results", "Road to the cEDH European Championship",
+                      "Registration & check-in", "Standings"],
                      sections.map { |section| section.text.strip })
       end
       assert_select "[data-danger-zone] button", text: "Cancel event"

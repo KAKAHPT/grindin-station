@@ -122,8 +122,10 @@ module Organizer
       Audit.record(:featured_changed, subject: tournament, event: tournament, featured: tournament.featured)
     end
 
+    # Road to Euro's tickets only while its module is on, never on a tournament an admin took off the Road.
     def tournament_params
-      params.expect(tournament: Tournament::SETTINGS_ATTRIBUTES)
+      attributes = params.expect(tournament: Tournament::SETTINGS_ATTRIBUTES)
+      Features.on?(:road) && !@tournament&.road_excluded ? attributes : attributes.except(:road_ticket_count)
     end
   end
 end

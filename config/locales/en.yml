@@ -1,4 +1,11 @@
 en:
+  road:
+    form:
+      title: "Road to the cEDH European Championship"
+      gives: "This tournament gives tickets to the cEDH European Championship"
+      count: "Tickets"
+      help: "No limit on tournaments or tickets. The tournament shows at once on the Road to Euro page."
+      excluded: "The site's team took this tournament off the Road to Euro. Its tickets stay as they are."
   pod_penalty:
     game_loss: "Game loss"
     match_loss: "Match loss"

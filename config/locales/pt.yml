@@ -1,4 +1,11 @@
 pt:
+  road:
+    form:
+      title: "Road to the cEDH European Championship"
+      gives: "Este torneio dá tickets para o cEDH European Championship"
+      count: "Tickets"
+      help: "Sem limite de torneios nem de tickets. O torneio aparece logo na página Road to Euro."
+      excluded: "A equipa do site retirou este torneio da Road to Euro. Os seus tickets ficam como estão."
   pod_penalty:
     game_loss: "Game loss"
     match_loss: "Match loss"
