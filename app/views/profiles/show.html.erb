@@ -93,8 +93,9 @@
   <% unless @user.show_results? %>
     <p class="mt-4 text-[12.5px] text-muted" data-profile-results-own><%= t("profiles.results_only_you") %></p>
   <% end %>
-  <%= render "profiles/toolbar", rows: @history, kinds: @kinds, kind: @kind, shown: @shown.size %>
-  <section class="card overflow-hidden">
+  <%# The filters sit inside the events box, on its top (owner on staging, 2026-12-15, option B: fewer boxes). %>
+  <section class="card overflow-hidden mt-6" data-profile-events-box>
+    <%= render "profiles/toolbar", rows: @history, kinds: @kinds, kind: @kind, shown: @shown.size %>
     <table data-profile-events class="ctable pf-events" data-profile-events-target="table">
       <thead>
         <tr>
