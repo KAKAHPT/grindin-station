@@ -1,0 +1,68 @@
+<%# Under the head card in the judge view, floating with no box like the player's band (owner on staging, 2026-12-16):
+    events per month as the player's squares (gold the months as head judge) with a legend, and under them the
+    record's chips; beside them (under them on phones) the penalties given, each its small card in the penalty's
+    colour, its name, its number and a bar of its part of them all. Locals: record (Judges::Record::Result). %>
+<% penalty_metals = { "warning" => "#e9d58c", "game_loss" => "#f0a35e", "match_loss" => "#e5735c",
+                      "disqualification" => "#d04a5a" } %>
+<div class="pf-band" data-judge-float>
+  <section class="pf-activity" data-judge-months-box>
+    <h2 class="pf-band-title">
+      <span class="pf-lab"><%= t("profiles.judge.per_month") %></span>
+      <% if record.months.any? %>
+        <span data-judge-months-span><%= l(record.months.first[:month], format: "%b %Y") %> – <%= l(record.months.last[:month], format: "%b %Y") %></span>
+      <% end %>
+    </h2>
+    <% if record.months.any? %>
+      <%# One square per event that month, the first gold when the judge was head judge that month. %>
+      <div class="pf-months" data-judge-months>
+        <% record.months.each do |month| %>
+          <div class="pf-month">
+            <div class="pf-month-dots">
+              <% month[:events].times do |i| %><i class="pf-dot <%= month[:head_judge] && i.zero? ? "pf-dot-win" : "pf-dot-played" %>"></i><% end %>
+            </div>
+            <span class="pf-month-name"><%= l(month[:month], format: "%b") %></span>
+          </div>
+        <% end %>
+      </div>
+      <ul class="pf-legend">
+        <li><i class="pf-key pf-dot-win"></i><%= t("profiles.judge.roles.head") %></li>
+        <li><i class="pf-key pf-dot-played"></i><%= t("profiles.judge.roles.judge") %></li>
+      </ul>
+    <% else %>
+      <p class="text-[11.5px] text-muted">–</p>
+    <% end %>
+
+    <% if record.since %>
+      <h3 class="jv-since pf-lab" data-judge-since><%= t("profiles.judge.since", date: l(record.since, format: "%B %Y"), count: record.organizers_count) %></h3>
+      <div class="jv-chips" data-judge-chips>
+        <% record.plays.each do |play, count| %><span><%= play_label(play) %> · <%= count %></span><% end %>
+        <span><%= t("profiles.judge.chips.tournaments", count: record.tournaments_count) %></span>
+        <span><%= t("profiles.judge.chips.leagues", count: record.leagues_count) %></span>
+        <% record.countries.each do |code, count| %><span><%= country_flag(code) %> <%= country_name(code) %> · <%= count %></span><% end %>
+        <span><%= t("profiles.judge.chips.largest", count: record.largest_event) %></span>
+        <%# Read from the audit, kept 12 months: the chips say so (spec). %>
+        <span data-judge-audit-chip><%= t("profiles.judge.chips.corrected", count: record.results_corrected) %> · <%= t("profiles.judge.last_12_months") %></span>
+        <span data-judge-audit-chip><%= t("profiles.judge.chips.rounds_closed", count: record.rounds_closed) %> · <%= t("profiles.judge.last_12_months") %></span>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="jv-pens" data-judge-penalties>
+    <h2 class="pf-band-title">
+      <span class="pf-lab"><%= t("profiles.judge.penalties") %></span>
+      <span data-penalties-total><%= t("profiles.judge.penalties_total", count: record.penalties_total) %><%= " · #{t("profiles.judge.last_12_months")}" if record.penalties_from_audit %></span>
+    </h2>
+    <ul class="jv-pen-list">
+      <% record.penalties.each do |penalty, count| %>
+        <li class="jv-pen" data-penalty-card="<%= penalty %>" style="--pf-metal: <%= penalty_metals.fetch(penalty) %>">
+          <i class="jv-card<%= " two" if penalty == "match_loss" %>" aria-hidden="true"></i>
+          <span class="jv-pen-name"><%= t("profiles.judge.penalty_names.#{penalty}", count: count) %></span>
+          <span class="jv-pen-fig tabular">
+            <i class="jv-pen-bar" style="--w: <%= judge_penalty_share(count, record.penalties_total) %>"></i>
+            <b><%= count %></b>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</div>

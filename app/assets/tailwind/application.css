@@ -8967,8 +8967,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .league-page [data-waiting-foot] > span.text-muted { color: #fff; }
 
 /* Judge profile (2026-12-09): the Judge badge, the glass Player | Judge switch in the banner's top-left corner, and
-   the judge view (.jv-*) in the player band's look (owner, 2026-12-09: the same lighter grey, raised metal tiles
-   (.pf-ach), the profile's gold #f2c94c, the dots and the events table of the player view). */
+   the judge view (.jv-*): since 2026-12-16 in the player profile's new look, with the profile's rules further down
+   ("The judge view in the new look"). */
 .judge-badge {
   display: inline-flex;
   align-items: center;
@@ -9018,148 +9018,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .jv-switch a[aria-current] {
   background: #fff;
   color: #16181b;
-}
-
-/* The band and record on the player band's lighter grey ([data-profile-summary]). */
-.jv-summary {
-  border-radius: 0 0 12px 12px;
-  background-color: color-mix(in srgb, var(--color-surface-raised) 90%, white);
-}
-
-.pf-stats.jv-stats {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.jv-type {
-  margin-top: 12px;
-  padding: 12px 14px;
-}
-
-.jv-type .jv-ok {
-  margin-left: auto;
-  color: #6fd39a;
-  font-size: 11.5px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.jv-sub {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 16px 0 8px;
-}
-
-/* Rulings tiles: the achievements' raised tile in a neutral light. */
-.jv-tile {
-  --pf-metal: #8c96a3;
-  padding: 12px 14px;
-}
-
-.jv-pens {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-
-/* Number beside the small card, the name under them across the tile (a long name like Disqualifications fits). */
-.jv-pen {
-  display: block;
-  padding: 12px;
-}
-
-.jv-pen-name {
-  display: block;
-  margin-top: 8px;
-  color: var(--color-muted);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-/* A small tilted card in the penalty's colour (two for a match loss). */
-.jv-card {
-  flex: none;
-  width: 20px;
-  height: 28px;
-  border-radius: 4px;
-  background: var(--pf-metal);
-  transform: rotate(-8deg);
-  box-shadow: 0 4px 10px -4px #000, inset 0 0 0 1px rgb(255 255 255 / 0.25);
-}
-
-.jv-card.two {
-  box-shadow: 6px -3px 0 -1px var(--pf-metal), 0 4px 10px -4px #000;
-}
-
-.jv-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.jv-chips span {
-  padding: 4px 10px;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  border-radius: 99px;
-  background: rgb(255 255 255 / 0.05);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 2px 5px rgb(0 0 0 / 0.25);
-  color: var(--color-ink);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.jv-tools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-/* The year switch as the player view's filters ([data-profile-tools] .seg). */
-.jv-tools .seg {
-  border-color: #5f6771;
-  background-color: #3f454d;
-  box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.85), 0 2px 4px rgb(0 0 0 / 0.3);
-}
-
-.jv-tools .seg a {
-  color: #fff;
-}
-
-.jv-tools .seg .seg-on {
-  background: #59626d;
-  color: var(--color-ink);
-}
-
-/* Events rows as the player's; a head judge row gets the gold light of a win row. */
-.pf-events tbody tr[data-judge-event] td {
-  background-color: rgb(255 255 255 / 0.05);
-}
-
-.pf-events tbody tr[data-judge-event][data-head="true"] {
-  background-image: linear-gradient(90deg, rgb(242 201 76 / 0.2), transparent 55%);
-}
-
-.jv-events [data-judge-role="head"] {
-  color: #f2c94c;
-  font-weight: 800;
-}
-
-@media (max-width: 639.98px) {
-  .jv-pens {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .jv-type .jv-ok {
-    display: none;
-  }
-
-  .jv-tile {
-    padding: 10px 8px;
-  }
 }
 
 /* My decks (2026-12-09): Moxfield deck cards, mana symbols, the update date in green (fresh) or orange (old),
@@ -12856,7 +12714,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   backdrop-filter: blur(10px);
 }
 [data-profile-page] .pf-head { background: transparent; }
-[data-profile-page] :is([data-profile-summary], .jv-summary) { background-color: transparent; }
+[data-profile-page] [data-profile-summary] { background-color: transparent; }
 [data-profile-page] .pf-stats > div { border-right: 0; }
 [data-profile-page] .pf-stats b { text-shadow: none; }
 [data-profile-page] .pf-cmd-main { border: 0; background: none; box-shadow: none; }
@@ -12899,13 +12757,13 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 [data-profile-page] .pf-events .pf-detail { background-color: rgb(255 255 255 / 0.05); border-color: rgb(255 255 255 / 0.10); box-shadow: none; }
 [data-profile-page] .card > .border-t { border-color: rgb(255 255 255 / 0.08); }
-[data-profile-page] :is(.card:not(.pf-card), [data-profile-events-box]) .btn.btn.btn-secondary {
+[data-profile-page] :is(.card:not(.pf-card), [data-profile-events-box], [data-judge-events-box]) .btn.btn.btn-secondary {
   border: 1px solid rgb(255 255 255 / 0.16) !important;
   background: rgb(255 255 255 / 0.06) !important;
   box-shadow: none !important;
   color: #fff !important;
 }
-[data-profile-page] :is(.card:not(.pf-card), [data-profile-events-box]) .btn.btn.btn-secondary:hover { background: rgb(255 255 255 / 0.12) !important; }
+[data-profile-page] :is(.card:not(.pf-card), [data-profile-events-box], [data-judge-events-box]) .btn.btn.btn-secondary:hover { background: rgb(255 255 255 / 0.12) !important; }
 /* Phones: the filters keep one line: narrower year buttons, a smaller count. */
 @media (max-width: 639.98px) {
   [data-profile-page] [data-profile-tools] { column-gap: 6px; }
@@ -13056,17 +12914,19 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .pf-band { grid-template-columns: minmax(0, 1fr); gap: 26px; }
 }
 
-/* Events per month as squares: three empty ones in every month (drawn behind, so they cost no markup), one in the
-   result's colour per event, the best on top. */
-[data-profile-band] .pf-months { gap: 6px; }
-[data-profile-band] .pf-month-dots {
+/* Events per month as squares: three empty ones in every month (drawn behind, so they cost no markup; the column
+   keeps its 16 px with no event, or a month without one showed nothing), one in the result's colour per event, the
+   best on top. */
+:is([data-profile-band], [data-judge-float]) .pf-months { gap: 6px; }
+:is([data-profile-band], [data-judge-float]) .pf-month-dots {
+  width: 16px;
   min-height: 56px;
   background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='56'%3e%3cg fill='%23fff' fill-opacity='.06'%3e%3crect y='0' width='16' height='16' rx='4'/%3e%3crect y='20' width='16' height='16' rx='4'/%3e%3crect y='40' width='16' height='16' rx='4'/%3e%3c/g%3e%3c/svg%3e") center bottom / 16px 56px no-repeat;
 }
-[data-profile-band] .pf-dot { width: 16px; height: 16px; border-radius: 4px; box-shadow: none; }
-[data-profile-band] .pf-dot-played { background: rgb(255 255 255 / 0.3); }
-[data-profile-band] .pf-dot-win { background: #f2c94c; box-shadow: 0 0 6px rgb(242 201 76 / 0.5); }
-[data-profile-band] .pf-month-name { font-size: 10.5px; }
+:is([data-profile-band], [data-judge-float]) .pf-dot { width: 16px; height: 16px; border-radius: 4px; box-shadow: none; }
+:is([data-profile-band], [data-judge-float]) .pf-dot-played { background: rgb(255 255 255 / 0.3); }
+:is([data-profile-band], [data-judge-float]) .pf-dot-win { background: #f2c94c; box-shadow: 0 0 6px rgb(242 201 76 / 0.5); }
+:is([data-profile-band], [data-judge-float]) .pf-month-name { font-size: 10.5px; }
 .pf-legend {
   display: flex;
   flex-wrap: wrap;
@@ -13219,13 +13079,13 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
-[data-profile-events-box] .pf-events { border-collapse: separate; border-spacing: 0 8px; background: transparent; }
-[data-profile-events-box] .pf-events th { border-bottom: 0; padding-bottom: 0; background: transparent; }
+:is([data-profile-events-box], [data-judge-events-box]) .pf-events { border-collapse: separate; border-spacing: 0 8px; background: transparent; }
+:is([data-profile-events-box], [data-judge-events-box]) .pf-events th { border-bottom: 0; padding-bottom: 0; background: transparent; }
 [data-profile-events-box] .pf-events tbody tr[data-achievement] { background-image: none; }
 [data-profile-events-box] .pf-events tr[data-achievement="win"] { --pf-tint: rgb(242 201 76 / 0.14); }
 [data-profile-events-box] .pf-events tr[data-achievement="top4"] { --pf-tint: rgb(168 184 204 / 0.13); }
 [data-profile-events-box] .pf-events tr[data-achievement="cut"] { --pf-tint: rgb(214 140 82 / 0.12); }
-[data-profile-events-box] .pf-events tbody tr[data-event] td {
+:is([data-profile-events-box], [data-judge-events-box]) .pf-events tbody tr:is([data-event], [data-judge-event]) td {
   --pf-edge: rgb(255 255 255 / 0.08);
   border-bottom: 0;
   background: rgb(30 34 39 / 0.82);
@@ -13234,17 +13094,17 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   backdrop-filter: blur(10px);
 }
 /* The metal's light: solid in the date cell, fading out across the name cell, so the row reads as one card. */
-[data-profile-events-box] .pf-events tbody tr[data-event] td:first-child {
+:is([data-profile-events-box], [data-judge-events-box]) .pf-events tbody tr:is([data-event], [data-judge-event]) td:first-child {
   background: linear-gradient(var(--pf-tint, transparent), var(--pf-tint, transparent)), rgb(30 34 39 / 0.82);
 }
-[data-profile-events-box] .pf-events tbody tr[data-event] td:nth-child(2) {
+:is([data-profile-events-box], [data-judge-events-box]) .pf-events tbody tr:is([data-event], [data-judge-event]) td:nth-child(2) {
   background: linear-gradient(90deg, var(--pf-tint, transparent), transparent 70%), rgb(30 34 39 / 0.82);
 }
-[data-profile-events-box] .pf-events tbody tr[data-event] td:first-child {
+:is([data-profile-events-box], [data-judge-events-box]) .pf-events tbody tr:is([data-event], [data-judge-event]) td:first-child {
   border-radius: 12px 0 0 12px;
   box-shadow: inset 1px 0 0 var(--pf-edge), inset 0 1px 0 var(--pf-edge), inset 0 -1px 0 var(--pf-edge), 0 14px 24px -18px #000;
 }
-[data-profile-events-box] .pf-events tbody tr[data-event] td:last-child {
+:is([data-profile-events-box], [data-judge-events-box]) .pf-events tbody tr:is([data-event], [data-judge-event]) td:last-child {
   border-radius: 0 12px 12px 0;
   box-shadow: inset -1px 0 0 var(--pf-edge), inset 0 1px 0 var(--pf-edge), inset 0 -1px 0 var(--pf-edge), 0 14px 24px -18px #000;
 }
@@ -13258,10 +13118,86 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 /* Phones: no date column, so the name cell starts the card. */
 @media (max-width: 639.98px) {
-  [data-profile-events-box] .pf-events tbody tr[data-event] td:nth-child(2) {
+  :is([data-profile-events-box], [data-judge-events-box]) .pf-events tbody tr:is([data-event], [data-judge-event]) td:nth-child(2) {
     border-radius: 12px 0 0 12px;
     box-shadow: inset 1px 0 0 var(--pf-edge), inset 0 1px 0 var(--pf-edge), inset 0 -1px 0 var(--pf-edge), 0 14px 24px -18px #000;
   }
+}
+
+/* The judge view in the new look (owner on staging, 2026-12-16: the structure and the colours of the new player
+   profile). In the head card: the type line (the gavel silver, gold for a certified judge; the verified date green at
+   the right), the four figures as the player's (.pf-stats-row) and the three ruling times as the player's medals, each
+   its fine-line mark. Under the card, floating (.pf-band): the months as the player's squares with a legend and the
+   record's chips under them; beside them the penalties given, each its small card, its name, a bar of its part and its
+   number. The events as the player's glass cards, a head judge event lit in gold. */
+.jv-type { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.jv-type-mark { flex: none; width: 26px; height: 26px; color: #b9c6d6; }
+.jv-type-mark.jv-type-gold { color: #f2c94c; }
+.jv-type-text { flex: 1 1 0; min-width: 0; }
+.jv-type-name { display: block; font: 600 15px/1.3 var(--font-display); color: #fff; }
+.jv-type-details { display: block; margin-top: 1px; font-size: 12.5px; color: var(--color-muted); }
+.jv-type .jv-ok { flex: none; margin-left: auto; color: #6fd39a; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+.jv-ruling { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: #dfe3e7; white-space: nowrap; }
+.jv-ruling-mark { flex: none; width: 24px; height: 24px; color: #c9d2dc; }
+.jv-ruling b { font-size: 16px; line-height: 1.2; }
+
+.jv-since { display: block; margin: 18px 0 10px; }
+.jv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.jv-chips span {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgb(30 34 39 / 0.82);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 10px 20px -14px #000;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #dfe3e7;
+  font-size: 12px;
+  font-weight: 600;
+}
+.jv-pens { min-width: 0; }
+.jv-pen-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.jv-pen { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.jv-pen-name { overflow: hidden; font: 600 12.5px var(--font-display); color: #fff; text-overflow: ellipsis; white-space: nowrap; }
+.jv-pen-fig { display: inline-flex; align-items: center; gap: 8px; }
+.jv-pen-fig b { min-width: 22px; font: 700 15px var(--font-display); color: #fff; text-align: right; }
+.jv-pen-bar { position: relative; width: 56px; height: 5px; overflow: hidden; border-radius: 99px; background: rgb(255 255 255 / 0.09); }
+.jv-pen-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w, 0%);
+  border-radius: inherit;
+  background: var(--pf-metal);
+}
+/* A small tilted card in the penalty's colour (two for a match loss). */
+.jv-card {
+  width: 14px;
+  height: 20px;
+  margin-left: 3px;
+  border-radius: 3px;
+  background: var(--pf-metal);
+  transform: rotate(-8deg);
+  box-shadow: 0 4px 10px -4px #000, inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+.jv-card.two { box-shadow: 4px -2px 0 -1px var(--pf-metal), 0 4px 10px -4px #000; }
+
+[data-judge-events-box] .jv-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 4px; }
+[data-judge-events-box] .jv-tools .seg {
+  border: 0;
+  background-color: rgb(30 34 39 / 0.82);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 10px 20px -14px #000;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+[data-judge-events-box] .pf-events tr[data-head="true"] { --pf-tint: rgb(242 201 76 / 0.14); }
+[data-judge-events-box] .jv-events [data-judge-role="head"] { color: #f2c94c; font-weight: 800; }
+/* Phones: the gavel beside the type, the verified date under it; the ruling times one under the other in every
+   language (two of them on a row fitted in some languages only). */
+@media (max-width: 639.98px) {
+  .jv-type { flex-wrap: wrap; row-gap: 4px; }
+  .jv-type .jv-ok { flex-basis: 100%; margin-left: 38px; }
+  .jv-rulings { display: grid; gap: 10px; }
+  .jv-ruling { gap: 6px; font-size: 12px; }
 }
 
 /* Organizer mode's dashboard, owner's option A of the TopDeck-like panel (2026-12-16; organizer/dashboard/show):

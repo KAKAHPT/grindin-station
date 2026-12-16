@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# The Player | Judge switch sits in the banner's top-left corner and opens the judge view; on a phone the penalty
-# cards go two by two (judge profile phase 1, 2026-12-09).
+# The Player | Judge switch sits in the banner's top-left corner and opens the judge view; on a phone the penalties
+# are one under the other, inside the screen (judge profile phase 1, 2026-12-09; rows since the new look, 2026-12-16).
 class ProfileJudgeViewSystemTest < ApplicationSystemTestCase
   setup do
     @judge = User.create!(name: "Alfie Judge", handle: "alfie", email_address: "alfie@example.com",
@@ -19,17 +19,22 @@ class ProfileJudgeViewSystemTest < ApplicationSystemTestCase
     assert_selector "[data-judge-band]"
   end
 
-  test "on a phone the switch sits in the corner too and the penalty cards go two by two" do
+  test "on a phone the switch sits in the corner too and the penalties go one under the other" do
     use_phone_viewport
     visit profile_path("alfie")
     assert_switch_in_corner
     within("[data-judge-switch]") { click_on I18n.t("profiles.judge.switch.judge") }
     assert_selector "[data-judge-band]"
-    tops = page.evaluate_script(<<~JS)
-      [...document.querySelectorAll("[data-penalty-card]")].map((card) => Math.round(card.getBoundingClientRect().top))
+    rows = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("[data-penalty-card]")].map((row) => {
+        const box = row.getBoundingClientRect();
+        return [Math.round(box.top), Math.round(box.right)];
+      })
     JS
-    assert_equal tops[0], tops[1]
-    assert_operator tops[2], :>, tops[0]
+    tops = rows.map(&:first)
+    assert_equal tops.sort, tops
+    assert_equal 4, tops.uniq.size, "each penalty on its own row"
+    assert rows.all? { |(_, right)| right <= 390 }, "every penalty inside the screen"
   end
 
   private
