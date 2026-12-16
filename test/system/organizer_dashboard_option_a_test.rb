@@ -3,7 +3,8 @@
 require "application_system_test_case"
 
 # Organizer mode's dashboard, owner's option A (2026-12-15): the figures with no box and small; Up next as short lines
-# with List · Calendar · Week; on a computer Up next on the left and the bar, the figures and the activity on the right.
+# with List · Calendar · Week; on a computer Up next on the right and the bar, the figures and the activity on the left
+# (owner, 2026-12-16; it was the other way round).
 class OrganizerDashboardOptionATest < ApplicationSystemTestCase
   FIGURES = <<~JS
     [...document.querySelectorAll("[data-dashboard-counters] [data-counter]")].map((counter) => {
@@ -50,24 +51,25 @@ class OrganizerDashboardOptionATest < ApplicationSystemTestCase
     end
   end
 
-  test "on a computer Up next is the left column and the bar, the figures and the activity stand at its right" do
+  # Owner, 2026-12-16: Up next on the right; the bar, the figures and the activity on the left.
+  test "on a computer Up next is the right column and the bar, the figures and the activity stand at its left" do
     visit organizer_root_path
 
     up, bar, figures, activity =
       %w[[data-dashboard-up-next] [data-dashboard-profile] [data-dashboard-counters] .od3-act].map { |sel| box(sel) }
-    [bar, figures, activity].each { |side| assert_operator side[0], :>=, up[1], "#{side} is not right of Up next" }
+    [bar, figures, activity].each { |side| assert_operator side[1], :<=, up[0], "#{side} is not left of Up next" }
     assert_operator bar[2], :<, figures[2]
     assert_operator figures[2], :<, activity[2]
     assert_in_delta up[2], bar[2], 1, "Up next and the bar start on the same line"
   end
 
-  test "on a phone Up next comes before the activity and nothing runs past the screen" do
+  test "on a phone the activity comes before Up next and nothing runs past the screen" do
     use_phone_viewport(width: 390, height: 844)
     visit organizer_root_path
 
-    marks = %w[[data-dashboard-profile] [data-dashboard-counters] [data-dashboard-up-next] .od3-act]
+    marks = %w[[data-dashboard-profile] [data-dashboard-counters] .od3-act [data-dashboard-up-next]]
     tops = marks.map { |sel| box(sel)[2] }
-    assert_equal tops.sort, tops, "bar, figures, Up next, activity"
+    assert_equal tops.sort, tops, "bar, figures, activity, Up next"
     assert_equal page.evaluate_script("document.documentElement.clientWidth"),
                  page.evaluate_script("document.documentElement.scrollWidth"), "the page scrolls sideways"
     assert page.evaluate_script(<<~JS), "Create covers the organizer's name"

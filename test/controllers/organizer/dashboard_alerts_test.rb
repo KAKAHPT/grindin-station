@@ -34,25 +34,25 @@ module Organizer
       assert_select "[data-organizer-alerts] a[href=?]", notifications_path
     end
 
-    test "the alerts sit under the banner and Up next (owner's option A, 2026-12-15)" do
+    test "the alerts sit under the banner and before Up next (owner, 2026-12-16)" do
       notice("judge_call", @tournament, 1.minute)
 
       get organizer_root_path
 
-      banner, up_next, alerts =
-        %w[data-dashboard-profile data-dashboard-up-next data-organizer-alerts]
+      banner, alerts, up_next =
+        %w[data-dashboard-profile data-organizer-alerts data-dashboard-up-next]
           .map { |mark| response.body.index(mark) }
-      assert_operator banner, :<, up_next
-      assert_operator up_next, :<, alerts
+      assert_operator banner, :<, alerts
+      assert_operator alerts, :<, up_next
     end
 
-    test "panel order (owner's option A, 2026-12-15): the bar with Create, the figures, Up next, then the activity" do
+    test "panel order (owner, 2026-12-16): the bar with Create, the figures, the activity, then Up next" do
       notice("judge_call", @tournament, 1.minute)
 
       get organizer_root_path
 
-      marks = %w[data-dashboard-profile data-dashboard-create data-dashboard-counters data-dashboard-up-next
-                 data-organizer-alerts data-dashboard-happened]
+      marks = %w[data-dashboard-profile data-dashboard-create data-dashboard-counters data-organizer-alerts
+                 data-dashboard-happened data-dashboard-up-next]
       in_page = marks.sort_by { |mark| response.body.index(mark) }
       assert_equal marks, in_page
       assert_select "[data-dashboard-up-next] [data-dashboard-create]", count: 0

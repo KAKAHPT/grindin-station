@@ -11654,6 +11654,13 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 /* Solid: inside the activity's glass a blur of its own does nothing, and the text behind showed through. */
 .od3-filter-menu[data-open="true"] { display: grid; }
 .od3-filter-menu[data-up] { top: auto; bottom: calc(100% + 6px); }
+/* The activity is a glass box of its own, so its menu stands only as high as the box: while the menu is open the box
+   stands above Up next, which comes after it (owner, 2026-12-16). */
+.od3-act:has(.od3-filter-menu[data-open="true"]) { position: relative; z-index: 2; }
+/* The layout's two page boxes end with the content and clip what passes it (on organizer pages "clip", for the sticky
+   menu, which sticks as well without it): on the dashboard they let the Filter menu hang past the content's end, so
+   it opens downwards whenever the screen has room (owner, 2026-12-16; at 1024 px it rose over the organizer's name). */
+.overflow-hidden:has(.od3), .overflow-y-auto:has(.od3) { overflow: visible; }
 .od3-filter-item { padding: 10px 12px; border-radius: 8px; text-align: left; color: #fff; font-size: 14px; cursor: pointer; }
 .od3-filter-item:hover { background: rgb(255 255 255 / 0.08); }
 .od3-filter-item[aria-pressed="true"] { background: rgb(255 255 255 / 0.12); font-weight: 700; }
@@ -12648,14 +12655,15 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 .lp-evr-c .lp-evr-live-acts > :not(form), .lp-evr-c .lp-evr-live-acts form > :not([type=hidden]) { flex: 1 1 0; min-width: 0; }
 
-/* Organizer mode's dashboard, owner's option A (2026-12-15): a slim bar (the place and the counts as one small line
-   under the name, Create and an Edit pencil at its right), the four figures loose on the page with no box and small,
-   Up next as short lines with no pictures and a List · Calendar · Week switch, then the activity. On a computer
-   (1024 px up) Up next is the wide left column; the bar, the figures and the activity stand in the right one. */
+/* Organizer mode's dashboard, owner's option A (2026-12-15): a slim bar (the place and the counts under the name,
+   Create and an Edit pencil at its right), the four figures loose on the page with no box and small, the activity,
+   then Up next as short lines with no pictures and a List · Calendar · Week switch. On a computer (1024 px up) the
+   bar, the figures and the activity stand in the left column and Up next is the wide right one (owner, 2026-12-16:
+   it was on the left). */
 .od3 { grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
 @media (min-width: 1024px) {
-  .od3 { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr;
-    grid-template-areas: "up bar" "up nums" "up act" "up ."; }
+  .od3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "bar up" "nums up" "act up" ". up"; }
   .od3 > [data-dashboard-profile] { grid-area: bar; }
   .od3 > [data-dashboard-counters] { grid-area: nums; }
   .od3 > .od3-act { grid-area: act; }

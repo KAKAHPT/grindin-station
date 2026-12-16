@@ -69,8 +69,15 @@ class OrganizerDashboardBarTest < ApplicationSystemTestCase
     end
   end
 
+  # Where the menu opened against the button: [menu top, menu height, button top, button bottom, screen height].
+  MENU_PLACE = <<~JS
+    (() => { const m = document.querySelector("[data-act-filter-menu]").getBoundingClientRect();
+             const b = document.querySelector("[data-act-filter-toggle]").getBoundingClientRect();
+             return [m.top, m.height, b.top, b.bottom, window.innerHeight]; })()
+  JS
+
   test "the activity's Filter menu shows every kind, on a phone and on a computer" do
-    [[393, 852], [360, 780], [1280, 960]].each do |width, height|
+    [[393, 852], [360, 780], [1024, 768], [1280, 960]].each do |width, height|
       use_phone_viewport(width: width, height: height)
       visit organizer_root_path
       toggle = find("[data-act-filter-toggle]")
@@ -85,6 +92,12 @@ class OrganizerDashboardBarTest < ApplicationSystemTestCase
       assert_equal "rgb(28, 31, 35)", page.evaluate_script(
         "getComputedStyle(document.querySelector('[data-act-filter-menu]')).backgroundColor"
       ), "the menu lets the page show through at #{width} px"
+
+      # Downwards whenever the screen has room under the button, even past the end of the page's content.
+      top, tall, _button_top, button_bottom, screen = page.evaluate_script(MENU_PLACE)
+      if button_bottom + 6 + tall <= screen
+        assert_operator top, :>=, button_bottom, "the menu opened upwards with room under it at #{width} px"
+      end
 
       shown = page.evaluate_script(MENU_SHOWN)
       assert_equal %w[all needs players rounds results], shown.map(&:first)
