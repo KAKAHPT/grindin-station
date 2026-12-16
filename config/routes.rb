@@ -207,6 +207,7 @@ Rails.application.routes.draw do
     resources :events, only: %i[index] do
       patch :featured, on: :member
       patch :tier, on: :member
+      patch :metagame, on: :member
     end
     constraints(Features.constraint(:circuits)) do
       resources :circuits, only: %i[index] do

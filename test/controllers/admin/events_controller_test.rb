@@ -138,6 +138,63 @@ module Admin
       assert_equal "none", event.reload.tier
     end
 
+    test "an admin leaves a tournament out of the metagame and takes it back, both audited, the filters kept" do
+      event = events(:standard_tournament)
+
+      patch metagame_admin_event_path(event, to: "out", filters: { state: "finished" }, page: 2)
+
+      assert_redirected_to admin_events_path(state: "finished", page: 2)
+      assert event.reload.metagame_excluded
+      audit = AuditEvent.recent.first
+      assert_equal ["metagame_excluded", users(:admin_user), event.id], [audit.action, audit.actor_user, audit.event_id]
+
+      patch metagame_admin_event_path(event, to: "in")
+
+      assert_not event.reload.metagame_excluded
+      assert_equal "metagame_included", AuditEvent.recent.first.action
+    end
+
+    test "a row says whether the tournament counts in the metagame; a league or a 1v1 event has nothing to say" do
+      tournament = events(:standard_tournament)
+      out = porto_gold_events.first
+      out.update_columns(metagame_excluded: true) # rubocop:disable Rails/SkipsModelValidations
+      one_v_one = Tournament.where(format: "multiplayer").where.not(id: [tournament.id, out.id]).first
+      one_v_one.update_columns(format: "one_v_one") # rubocop:disable Rails/SkipsModelValidations
+      league = League.first
+
+      get admin_events_path
+
+      assert_select "tr[data-event='#{tournament.id}'] button[data-metagame-exclude]", count: 1
+      assert_select "tr[data-event='#{out.id}'] [data-metagame-excluded]", count: 1
+      assert_select "tr[data-event='#{out.id}'] button[data-metagame-include]", count: 1
+      [one_v_one, league].each do |event|
+        assert_select "tr[data-event='#{event.id}'] [data-metagame-exclude]", count: 0
+        assert_select "tr[data-event='#{event.id}'] [data-metagame-include]", count: 0
+      end
+    end
+
+    test "the metagame filter lists only the tournaments left out" do
+      out = events(:standard_tournament)
+      out.update_columns(metagame_excluded: true) # rubocop:disable Rails/SkipsModelValidations
+
+      get admin_events_path(metagame: "out")
+
+      assert_select "tr[data-event]", count: 1
+      assert_select "tr[data-event='#{out.id}']"
+    end
+
+    test "a non-admin cannot leave a tournament out of the metagame" do
+      event = events(:standard_tournament)
+      delete session_path
+      post session_path, params: { session: { email_address: users(:organizer_user).email_address,
+                                              password: "password123" } }
+
+      patch metagame_admin_event_path(event, to: "out")
+
+      assert_response :not_found
+      assert_not event.reload.metagame_excluded
+    end
+
     test "a non-admin cannot set a tier" do
       delete session_path
       post session_path, params: { session: { email_address: users(:organizer_user).email_address,
