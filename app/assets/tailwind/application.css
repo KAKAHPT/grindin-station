@@ -12403,8 +12403,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .desk-row .ev-circ-grid { grid-auto-columns: calc((100% - 2 * 16px) / 3); }
   .desk-row :is(.lp-evl, .ev-circ-grid)::-webkit-scrollbar { display: none; }
   .desk-row :is(.lp-evl, .ev-circ-grid) > * { min-width: 0; scroll-snap-align: start; }
-  .desk-row .lp-evl > .desk-dup,
-  .desk-row .lp-evl > :nth-child(n + 13 of :not(.desk-dup)),
+  .desk-row .lp-evl > :nth-child(n + 13),
   .desk-row .ev-slide-more { display: none; }
   .desk-edge { position: relative; }
   .desk-arrow {
@@ -12939,7 +12938,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   background: none;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -40px 40px -24px rgb(0 0 0 / 0.65);
 }
-/* The picture rises into the window's lower edge; the name starts under the window, so a long one never covers it. */
+/* The picture rises into the window's lower edge; the name and the country sit right under the window beside it, the
+   @handle right under the picture, on the follower counts' row (owner on staging, 2026-12-16). */
 [data-profile-page] .pf-avatar {
   position: relative;
   z-index: 1;
@@ -12949,17 +12949,37 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 [data-profile-page] .pf-card:not(.pf-has-window) .pf-id { align-items: center; }
 [data-profile-page] .pf-has-window .pf-avatar { margin-top: -52px; }
-[data-profile-page] .pf-has-window .pf-who { margin-top: 44px; }
 [data-profile-page] .pf-name { font-size: 26px; line-height: 1.1; }
-@media (min-width: 640px) {
-  [data-profile-page] .pf-has-window [data-profile-actions] { margin-top: 44px; }
+[data-profile-page] .pf-has-window [data-profile-foot] { margin-top: 4px; }
+/* The organizer page link in the window's top-right corner, the glass of the Player | Judge switch at its left. */
+[data-profile-page] .pf-banner-org { position: absolute; top: 14px; right: 14px; z-index: 2; max-width: 46%; }
+[data-profile-page] .pf-banner-org a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 6px 13px;
+  border-radius: 99px;
+  background: rgb(20 22 25 / 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  color: #dde1e6;
+  font-size: 11.5px;
+  font-weight: 800;
 }
+[data-profile-page] .pf-banner-org a:hover { color: #fff; background: rgb(20 22 25 / 0.72); }
 @media (max-width: 639.98px) {
   [data-profile-page] .pf-card.pf-has-window { margin-top: 20px; padding-top: 86px; }
   [data-profile-page] .pf-has-window .pf-banner { top: -20px; left: 10px; right: 10px; height: 118px; }
   [data-profile-page] .pf-avatar { width: 76px; height: 76px; }
   [data-profile-page] .pf-has-window .pf-avatar { margin-top: -38px; }
-  [data-profile-page] .pf-has-window .pf-who { margin-top: 34px; }
+  /* The handle stays right under the picture: Follow comes after its row, at the right edge. */
+  [data-profile-page] .pf-has-window .pf-head { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 16px; }
+  [data-profile-page] .pf-has-window .pf-id { display: contents; }
+  [data-profile-page] .pf-has-window [data-profile-foot] { order: 3; width: 100%; }
+  [data-profile-page] .pf-has-window [data-profile-actions] { order: 4; margin-top: 10px; }
+  [data-profile-page] .pf-has-window [data-profile-bio] { order: 5; width: 100%; }
   [data-profile-page] .pf-name { font-size: 22px; }
 }
 

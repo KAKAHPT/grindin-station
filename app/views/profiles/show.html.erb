@@ -5,24 +5,31 @@
 <div class="pt-8" data-profile-page data-controller="profile-events" data-action="input->profile-events#search change->profile-events#season click->profile-events#year click->profile-events#kind click->profile-events#toggle">
 <%# The banner is a window set into the head card, standing a little out of its top, the picture on its lower edge
     (owner's design A2 of 2026-12-16). %>
-<section class="card pf-card<%= " pf-has-window" if @user.banner.attached? %>">
-  <% if @user.banner.attached? %>
+<% window = @user.banner.attached? %>
+<% organizer_link = Features.on?(:organizers) && @user.event_organizer && !@user.event_organizer.suspended? %>
+<%# A personal account that runs its events through a separate organizer account (User#organizes_as). %>
+<% organizes_as = @user.organizes_as unless organizer_link %>
+<% organizes_as = nil if organizes_as&.suspended? || organizes_as&.user&.handle.blank? %>
+<% org_link = { user: @user, organizer_link: organizer_link, organizes_as: organizes_as } %>
+<section class="card pf-card<%= " pf-has-window" if window %>">
+  <% if window %>
     <div class="pf-banner">
       <%= image_tag url_for(@user.banner.variant(:wide)), alt: "", class: "block size-full object-cover", data: { profile_banner: true } %>
       <%= render "profiles/view_switch", user: @user, view: @view if @judge_view_visible %>
+      <%# With a banner the organizer page link sits in its top-right corner (owner on staging, 2026-12-16). %>
+      <% if organizer_link || organizes_as %>
+        <div class="pf-banner-org"><%= render "profiles/organizer_link", **org_link %></div>
+      <% end %>
     </div>
   <% end %>
-  <% organizer_link = Features.on?(:organizers) && @user.event_organizer && !@user.event_organizer.suspended? %>
-  <%# A personal account that runs its events through a separate organizer account (User#organizes_as). %>
-  <% organizes_as = @user.organizes_as unless organizer_link %>
-  <% organizes_as = nil if organizes_as&.suspended? || organizes_as&.user&.handle.blank? %>
   <div class="pf-head p-5">
     <%# Without a banner the Player | Judge switch sits at the top of the head (judge profile, 2026-12-09). %>
     <% if @judge_view_visible && !@user.banner.attached? %>
       <div class="mb-3"><%= render "profiles/view_switch", user: @user, view: @view %></div>
     <% end %>
-    <%# Phones: Follow wraps to its own row under the name (on one row it squeezed the name out), at the right edge;
-        the follower counts sit in the header's bottom-right corner (owner, 2026-12-05). %>
+    <%# Phones: Follow wraps to its own row under the name (on one row it squeezed the name out), at the right edge
+        (with a banner under the handle's row); the follower counts sit in the header's bottom-right corner
+        (owner, 2026-12-05). %>
     <div class="pf-id flex flex-wrap items-start gap-x-4 gap-y-3">
       <% if @user.avatar.attached? %>
         <%= image_tag url_for(@user.avatar.variant(:thumb)), alt: "", width: 96, height: 96, class: "pf-avatar shrink-0 rounded-full object-cover" %>
@@ -32,13 +39,16 @@
       <% end %>
       <div class="pf-who min-w-0 flex-1">
         <%# The name on its own line (a long one goes onto a second line, never cut), the @handle under it a little
-            smaller, the country under the handle (owner, 2026-12-12; the handle sat beside the name and both were cut). %>
+            smaller, the country under the handle (owner, 2026-12-12; the handle sat beside the name and both were cut).
+            With a banner the handle is under the picture instead (the row under this one). %>
         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
           <h1 class="pf-name min-w-0 font-display font-bold [overflow-wrap:anywhere]"><%= @user.display_name %></h1>
           <%= render "shared/judge_badge", user: @user %>
           <%= profile_team_tag(@user) if Features.on?(:teams) %>
         </div>
-        <p data-profile-handle class="mt-0.5 text-[13px] text-muted [overflow-wrap:anywhere]">@<%= @user.handle %></p>
+        <% unless window %>
+          <p data-profile-handle class="mt-0.5 text-[13px] text-muted [overflow-wrap:anywhere]">@<%= @user.handle %></p>
+        <% end %>
         <% if @user.country.present? %>
           <p data-profile-country class="text-sm text-muted"><%= country_name(@user.country) %></p>
         <% end %>
@@ -50,19 +60,14 @@
       <% end %>
     </div>
     <%# A player who also organizes: a quiet link to their organizer page (/o/:handle) under the name and country;
-        the follower counts sit at the right end of that row (owner, 2026-12-05). %>
-    <% if organizer_link || organizes_as || Features.on?(:feed) %>
+        the follower counts sit at the right end of that row (owner, 2026-12-05). With a banner the link is in the
+        banner's corner and the @handle starts this row, right under the picture (owner on staging, 2026-12-16). %>
+    <% if window || organizer_link || organizes_as || Features.on?(:feed) %>
       <div class="mt-3 flex items-center justify-between gap-3" data-profile-foot>
-        <% if organizer_link %>
-          <%= link_to t("profiles.organizer_page"), organizer_profile_path(@user.handle, locale: params[:locale]),
-                      class: "inline-block rounded-full px-3 py-1 text-xs text-muted hover:text-ink shadow-[0_0_14px_rgba(255,255,255,0.10)] hover:shadow-[0_0_16px_rgba(255,255,255,0.18)] transition-[color,box-shadow]",
-                      data: { profile_organizer: true } %>
-        <% elsif organizes_as %>
-          <% handle = organizes_as.user.handle %>
-          <%= link_to t("profiles.organizes_as", name: organizes_as.name),
-                      Features.on?(:organizers) ? organizer_profile_path(handle, locale: params[:locale]) : profile_path(handle, locale: params[:locale]),
-                      class: "inline-block rounded-full px-3 py-1 text-xs text-muted hover:text-ink shadow-[0_0_14px_rgba(255,255,255,0.10)] hover:shadow-[0_0_16px_rgba(255,255,255,0.18)] transition-[color,box-shadow]",
-                      data: { profile_organizes_as: true } %>
+        <% if window %>
+          <p data-profile-handle class="min-w-0 text-[13px] text-muted [overflow-wrap:anywhere]">@<%= @user.handle %></p>
+        <% elsif organizer_link || organizes_as %>
+          <%= render "profiles/organizer_link", **org_link %>
         <% else %>
           <span></span>
         <% end %>
