@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Admin
-  class DashboardControllerTest < ActionDispatch::IntegrationTest
+  class DashboardControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
     test "anonymous visitors get a 404" do
       get admin_root_path
 
@@ -26,6 +26,8 @@ module Admin
       assert_response :success
       assert_select "section.card h2.card-title", text: "People"
       assert_select "nav.tabs a", text: "Overview"
+      assert_select "[data-admin-head] h1", text: "Overview"
+      assert_select "[data-admin-head] p", text: /#{Date.current.day}/
     end
 
     test "the overview shows the health row of a running tournament with a late round" do
@@ -41,15 +43,35 @@ module Admin
       get admin_root_path
 
       assert_response :success
+      planned = tournament.number_of_swiss_rounds + tournament.number_of_single_elimination_rounds
       assert_select "tr[data-health='#{tournament.id}']" do
         assert_select "a[href='#{organizer_tournament_path(tournament)}']", text: tournament.name
-        assert_select "td[data-col=round]", text: "1"
+        assert_select "td[data-col=round]", text: /1 of #{planned}/
+        assert_select "td[data-col=round] [data-round-squares] i", count: planned
+        assert_select "td[data-col=round] [data-round-squares] i.now", count: 1
         assert_select "td[data-col=judge_calls]", text: "1"
         assert_select "td[data-col=disputed]", text: "1"
         assert_select "td[data-col=pending]", text: "1"
         assert_select "td[data-col=review]", text: "1"
-        assert_select "td[data-col=late]", text: /Late/
+        assert_select "td[data-col=late]", text: /Late \d+ min/
       end
+      assert_select "[data-health-block='#{tournament.id}']", text: /Round 1 of #{planned}.*1.*judge call/m
+      assert_select "[data-admin-head] [data-head-late]", text: "1 tournament late"
+    end
+
+    test "a count of nought shows a dash, a league shows its tables being played" do
+      tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+      tournament.rounds.create!(type: "SwissRound", number: 1).update_columns(started_at: 5.minutes.ago) # rubocop:disable Rails/SkipsModelValidations
+      league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+      LeagueBuilder.fill_table!(league, league.event_participants.to_a)
+      sign_in users(:admin_user)
+
+      get admin_root_path
+
+      assert_select "tr[data-health='#{tournament.id}'] td[data-col=judge_calls]", text: "–"
+      assert_select "tr[data-health='#{tournament.id}'] td[data-col=late]", text: "On time"
+      assert_select "tr[data-health='#{league.id}'] td[data-col=round]", text: "League · 1 table playing"
+      assert_select "[data-admin-head] [data-head-late]", count: 0
     end
 
     test "the overview says nothing is running when no event is ongoing" do
@@ -76,9 +98,31 @@ module Admin
       assert_select "[data-errors] [data-stat=unresolved]", text: "1"
       assert_select "[data-now] [data-stat=accounts]", text: User.count.to_s
       assert_select "[data-now] [data-stat=errors_open].text-danger", text: "1"
+      assert_select "[data-now] [data-stat=requests]", count: 0
+      assert_select "[data-errors] [data-errors-open]", text: "1 to resolve"
+      assert_select "[data-events] [data-events-states]"
       assert_select "[data-recent-audit]", count: 0
       assert_select "nav.tabs.tabs-pages"
       assert_select "a[href='#{admin_errors_path}']"
+    end
+
+    test "a phone's coming-up block says the players in words" do
+      sign_in users(:admin_user)
+
+      get admin_root_path
+
+      assert_select "[data-upcoming-block] [data-upcoming-players]", minimum: 1 do |cells|
+        cells.each { |cell| assert_match(%r{\A\d+( / \d+)? players?\z}, cell.text.squish) }
+      end
+    end
+
+    test "with no errors to resolve the errors card says all is clear" do
+      sign_in users(:admin_user)
+
+      get admin_root_path
+
+      assert_select "[data-errors] [data-errors-clear]", text: "All clear"
+      assert_select "[data-now] [data-stat=errors_open].text-ok", text: "0"
     end
 
     test "the request context is recorded in Current" do

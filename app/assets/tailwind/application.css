@@ -6376,87 +6376,164 @@ body:has(.fr-wrap) {
    last included, with a sliver of its neighbours at each side (owner, 2026-12-06). The rail's side padding is
    the room the first and last need to reach the middle; each ticket fills the padded width. */
 
-/* Admin area in the tournament and league look (owner, 2026-12-06): grey boxes under the tables' dark band, two light
-   stripes, white writing and lighter small print; the open tab is the band's colour, so it joins the box under it. */
+/* Admin area, owner's option A (2026-12-16): Organizer mode's glass. On a computer (1024 px and up) the pages are a
+   glass menu at the side (admin/_sidebar, sticky like Organizer mode's); from 640 px a glass strip of tabs; on phones
+   the E1 menu button (shared/_tabs_drawer). The page has no box of its own: its cards are glass with a white title
+   over a hairline (no band); tables have small grey heads, hairlines and faint stripes. */
 .admin-page {
-  --pod-band: #262b31;
   --color-muted: #c9cfd6;
   --color-line: #59616b;
   --color-line-strong: #6b737d;
+  --adm-glass: rgb(30 34 39 / 0.82);
+  --adm-edge: rgb(255 255 255 / 0.09);
+  --adm-hair: rgb(255 255 255 / 0.07);
+  --adm-live: #6fcf97;
+  --adm-open: #7fb2f0;
+  --adm-closed: #e2b45a;
+  --adm-draft: #8a929b;
+  --adm-red: #f87171;
 }
 
+/* One column of minmax(0, 1fr) at every level: an auto column takes its widest line (the tab strip at 800 px, a
+   waiting request's names on a phone) and pushes the page past the screen. */
+.admin-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.admin-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; align-content: start; }
+.admin-page .admin-main > .tab-page {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0;
+  padding: 0 0 48px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* The side menu: hidden under 1024 px, where the tabs take its place. */
+.admin-side { display: none; }
+.overflow-hidden:has([data-admin-sidebar]), .overflow-y-auto:has([data-admin-sidebar]) { overflow: clip; }
+
+@media (min-width: 1024px) {
+  .admin-shell { grid-template-columns: 222px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .admin-main > [data-admin-tabs] { display: none; }
+  .admin-side {
+    display: block;
+    position: sticky;
+    top: 76px;
+    max-height: calc(100dvh - 92px);
+    overflow-y: auto;
+    padding: 16px 10px;
+    border-radius: 14px;
+    background: rgb(24 27 31 / 0.92);
+    box-shadow: inset 0 0 0 1px var(--adm-edge), 0 18px 36px -24px #000;
+  }
+}
+
+.admin-side-who { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 2px 8px 14px; border-bottom: 1px solid var(--adm-hair); }
+.admin-side-tile { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: #e9d58c; color: #1b1e22; font-size: 17px; }
+.admin-side-who b { display: block; color: #fff; font: 700 14px/1.2 var(--font-display); }
+.admin-side-who small { display: block; color: #9aa2ab; font-size: 11px; }
+.admin-side-group + .admin-side-group { margin-top: 10px; }
+.admin-side-group p { margin: 0; padding: 6px 10px 4px; color: #8a929b; font: 700 10.5px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; }
+.admin-side a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; color: #b9c0c8; font: 600 13px var(--font-body); }
+.admin-side a svg { color: #8a929b; font-size: 15px; }
+.admin-side a span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-side a:hover { background: rgb(255 255 255 / 0.04); color: #fff; }
+.admin-side a.on { background: rgb(255 255 255 / 0.07); color: #fff; }
+.admin-side a.on svg { color: #e9d58c; }
+
+/* What waits beside its page, in the colour of the Overview's dots; errors a red count; the total white (orange
+   beside the phone's menu button). */
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #f0f2f5;
+  color: #1b1e22;
+  font: 700 11px/1 var(--font-display);
+  font-style: normal;
+}
+.admin-badge-organizers { background: #fb923c; }
+.admin-badge-judges { background: #60a5fa; }
+.admin-badge-featured { background: #e9d58c; }
+.admin-badge-posts { background: #f87171; }
+.admin-badge-euro { background: #4ade80; }
+.admin-badge-errors { min-width: 0; padding: 0; background: none; color: var(--adm-red); }
+.tabs-drawer-bar .admin-badge-total { background: #fb923c; }
+.tabs-drawer-links .admin-badge { margin-left: auto; }
+
+/* The phone menu's group names (Requests, Site, System). */
+.tabs-drawer-group { margin: 8px 0 0; padding: 6px 12px 2px; color: #8a929b; font: 700 10.5px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* From 640 px to 1023 px the tabs are a glass strip of pills. */
+@media (min-width: 640px) {
+  .admin-page [data-admin-tabs] .tabs-pages {
+    gap: 2px;
+    padding: 5px;
+    border-radius: 14px;
+    background: rgb(24 27 31 / 0.92);
+    box-shadow: inset 0 0 0 1px var(--adm-edge), 0 18px 36px -24px #000;
+  }
+
+  .admin-page [data-admin-tabs] .tabs-pages .tab {
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    box-shadow: none;
+    color: #b9c0c8;
+    text-shadow: none;
+  }
+
+  .admin-page [data-admin-tabs] .tabs-pages .tab:hover { background: rgb(255 255 255 / 0.05); color: #fff; }
+
+  .admin-page [data-admin-tabs] .tabs-pages .tab-on,
+  .admin-page [data-admin-tabs] .tabs-pages .tab-on:hover { background: rgb(255 255 255 / 0.09); color: #fff; }
+}
+
+/* Cards and tables. */
 .admin-page .card {
-  background: #464b51;
+  border: 0;
+  border-radius: 14px;
+  background: var(--adm-glass);
+  box-shadow: inset 0 0 0 1px var(--adm-edge), 0 18px 36px -24px #000;
 }
 
-.admin-page .card-title,
+.admin-page .card-title {
+  padding: 14px 18px 11px;
+  border-bottom: 1px solid var(--adm-hair);
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  font: 700 15px var(--font-display);
+}
+
 .admin-page .ctable thead th {
-  background: var(--pod-band);
+  padding-top: 10px;
+  padding-bottom: 8px;
   border-bottom: 0;
+  background: none;
+  color: #9aa2ab;
+  font: 700 10.5px var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .admin-page .ctable tbody tr:nth-child(n) td {
+  border-top: 1px solid rgb(255 255 255 / 0.06);
   border-bottom: 0;
 }
 
-.admin-page .ctable tbody tr:nth-child(odd of :not([data-admin-detail])) td {
-  background: rgb(255 255 255 / 0.08);
-}
-
-.admin-page .ctable tbody tr:nth-child(even of :not([data-admin-detail])) td {
-  background: rgb(255 255 255 / 0.02);
-}
-
-.admin-page .ctable tbody tr:not([data-admin-detail]):hover td {
-  background: rgb(255 255 255 / 0.13);
-}
+.admin-page .ctable tbody tr:nth-child(odd of :not([data-admin-detail])) td { background: rgb(255 255 255 / 0.025); }
+.admin-page .ctable tbody tr:nth-child(even of :not([data-admin-detail])) td { background: transparent; }
+.admin-page .ctable tbody tr:not([data-admin-detail]):hover td { background: rgb(255 255 255 / 0.05); }
 
 /* Phones: the row a "+" opens, a tone darker than the rows. */
-.admin-page .ctable tbody tr[data-admin-detail] td {
-  background: rgb(0 0 0 / 0.14);
-}
-
-/* The admin tabs on a computer, a league page's folder tabs but lighter and with more depth (owner, 2026-12-06):
-   light grey raised tabs (a bright top edge, a shadow behind and one where they sink into the page), the open one
-   lighter still, taller and joined to the page under it, which starts in the tab's grey and darkens downwards. */
-.admin-page .tabs-pages {
-  gap: 5px;
-}
-
-.admin-page .tabs-pages .tab {
-  border: 0;
-  color: #e3e7eb;
-  background: linear-gradient(180deg, #7b848e, #5d656f 55%, #4c535c);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -7px 8px -6px rgb(0 0 0 / 0.5), 0 -4px 12px -4px rgb(0 0 0 / 0.75);
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
-  transition: color 0.15s, background 0.15s, transform 0.15s;
-}
-
-.admin-page .tabs-pages .tab:hover {
-  color: #fff;
-  background: linear-gradient(180deg, #8b949e, #6a727c 55%, #565d66);
-}
-
-.admin-page .tabs-pages .tab-on,
-.admin-page .tabs-pages .tab-on:hover {
-  color: #fff;
-  background: linear-gradient(180deg, #a3abb4, #747c86 45%, #4b5159);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 -6px 16px -4px rgb(0 0 0 / 0.85);
-  text-shadow: 0 1px 4px rgb(0 0 0 / 0.55);
-}
-
-@media (min-width: 640px) {
-  .admin-page .tab-page {
-    border: 0;
-    background: linear-gradient(180deg, #4b5159 0, #3a3f46 260px, #2a2e33);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 18px 34px -14px rgb(0 0 0 / 0.9);
-  }
-
-  /* On the lighter page the boxes keep standing off it. */
-  .admin-page .tab-page .card {
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 10px 22px -12px rgb(0 0 0 / 0.85);
-  }
-}
+.admin-page .ctable tbody tr[data-admin-detail] td { background: rgb(0 0 0 / 0.14); }
 
 /* Phones: the name column takes the room the others leave and cuts a long name with "…" (the table never scrolls
    sideways); the other columns shrink to their content. */
@@ -6470,6 +6547,75 @@ body:has(.fr-wrap) {
     white-space: nowrap;
   }
 }
+
+/* The Overview (admin/dashboard/show). */
+.adm-head h1 { margin: 0; color: #fff; font: 700 24px/1.2 var(--font-display); }
+.adm-head p { margin: 5px 0 0; color: #c9cfd6; font-size: 13.5px; }
+.adm-head p b { color: #fff; font-weight: 700; }
+.adm-head .adm-sep { margin: 0 4px; color: #6b737d; }
+.adm-head .adm-late { color: var(--adm-red); }
+
+.adm-figs { display: flex; flex-wrap: wrap; gap: 12px 34px; padding: 2px; color: #fff; }
+.adm-figs > * { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.adm-figs b { font: 700 22px/1.1 var(--font-display); }
+.adm-figs > * > span { color: #b9c0c8; font-size: 12.5px; }
+.adm-figs a:hover > span { color: #fff; }
+
+@media (max-width: 639.98px) {
+  .adm-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+  .adm-figs > * { flex-direction: column; gap: 2px; }
+}
+
+.adm-segs { display: inline-flex; gap: 3px; margin-right: 8px; vertical-align: middle; }
+.adm-segs i { display: block; width: 12px; height: 6px; border-radius: 2px; background: rgb(255 255 255 / 0.16); }
+.adm-segs i.done { background: var(--adm-live); }
+.adm-segs i.now { background: #e9d58c; }
+
+.adm-st { --dot: var(--adm-draft); display: inline-flex; align-items: center; gap: 7px; color: #dfe3e7; font: 600 12.5px var(--font-body); white-space: nowrap; }
+.adm-st::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--dot); }
+.adm-st-ok, .adm-st-live { --dot: var(--adm-live); }
+.adm-st-late { --dot: var(--adm-red); color: var(--adm-red); }
+.adm-st-open { --dot: var(--adm-open); }
+.adm-st-closed { --dot: var(--adm-closed); }
+.adm-st-draft { --dot: var(--adm-draft); }
+
+.adm-end { margin-left: auto; color: #e9d58c; font: 600 12px var(--font-body); white-space: nowrap; }
+a.adm-end:hover { text-decoration: underline; }
+.card-title .adm-end.text-ok { color: var(--adm-live); }
+.card-title .adm-end.text-danger { color: var(--adm-red); }
+
+.adm-blocks { margin: 0; padding: 0; list-style: none; }
+.adm-blk { padding: 12px 16px; border-top: 1px solid rgb(255 255 255 / 0.06); }
+.adm-blk:first-child { border-top: 0; }
+.adm-blk-l1 { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.adm-blk-l1 > a, .adm-blk-l1 > :first-child:not(.adm-st) { min-width: 0; overflow: hidden; color: #fff; font: 600 13.5px var(--font-body); text-overflow: ellipsis; white-space: nowrap; }
+.adm-blk-l2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; min-width: 0; color: #b9c0c8; font-size: 12px; }
+.adm-blk-l2 .adm-segs { margin-right: 0; }
+
+.adm-kv { margin: 0; padding: 4px 18px; }
+.adm-kv > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid rgb(255 255 255 / 0.06); font-size: 13px; }
+.adm-kv > div:first-child { border-top: 0; }
+.adm-kv dt { color: #c9cfd6; }
+.adm-kv dd { margin: 0; color: #fff; font-weight: 600; text-align: right; }
+
+.adm-spark { padding: 6px 18px 16px; }
+.adm-spark p, .adm-states p { margin: 0 0 8px; color: #9aa2ab; font-size: 11.5px; }
+.adm-spark .sparkline { display: block; width: 100%; height: 40px; color: rgb(233 213 140 / 0.75); }
+
+.adm-states { padding: 12px 18px 6px; }
+.adm-stack { display: flex; height: 8px; overflow: hidden; border-radius: 4px; background: rgb(255 255 255 / 0.06); }
+.adm-stack i { display: block; height: 100%; }
+.adm-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 9px 0 0; padding: 0; list-style: none; color: #c9cfd6; font-size: 11.5px; }
+.adm-legend li { display: inline-flex; align-items: center; gap: 5px; }
+.adm-legend li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
+.adm-legend b { color: #fff; font-weight: 700; }
+.adm-tone-draft { --tone: var(--adm-draft); }
+.adm-tone-open { --tone: var(--adm-open); }
+.adm-tone-closed { --tone: var(--adm-closed); }
+.adm-tone-live { --tone: var(--adm-live); }
+.adm-tone-over { --tone: #c9cfd6; }
+.adm-tone-canceled { --tone: var(--adm-red); }
+.adm-stack i { background: var(--tone); }
 
 /* Sign in / sign up / forgot / reset card (owner, 2026-12-06: not the old near-black): the lighter greys of the other
    dialogs. A browser's saved-password fill keeps the field's own grey instead of its yellow. */

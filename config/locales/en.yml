@@ -74,6 +74,10 @@ en:
       declined_notice: "Request from %{name} declined."
       revoked_notice: "Judge badge taken from %{name}."
     nav:
+      groups:
+        requests: "Requests"
+        site: "Site"
+        system: "System"
       judges: "Judges"
       accounts: "Accounts"
       overview: "Overview"
@@ -168,6 +172,15 @@ en:
       closing: "Closing"
       closed: "Closed"
     overview:
+      head:
+        date: "%A, %-d %B"
+        waiting:
+          one: "%{count} request waiting for you"
+          other: "%{count} requests waiting for you"
+        nothing_waiting: "Nothing waiting for you"
+        late:
+          one: "%{count} tournament late"
+          other: "%{count} tournaments late"
       people:
         title: "People"
         players: "Players"
@@ -190,7 +203,25 @@ en:
         pending: "Awaiting confirmation"
         review: "Sent to review"
         late: "Late"
-        late_chip: "Late"
+        round_of: "%{number} of %{total}"
+        block_round: "Round %{number} of %{total}"
+        league_tables:
+          one: "League · %{count} table playing"
+          other: "League · %{count} tables playing"
+        late_by: "Late %{count} min"
+        counts:
+          judge_calls:
+            one: "%{count} judge call"
+            other: "%{count} judge calls"
+          disputed:
+            one: "%{count} disputed"
+            other: "%{count} disputed"
+          pending:
+            one: "%{count} awaiting confirmation"
+            other: "%{count} awaiting confirmation"
+          review:
+            one: "%{count} sent to review"
+            other: "%{count} sent to review"
         on_time: "On time"
         empty: "Nothing running"
       errors:
@@ -200,13 +231,16 @@ en:
         csp_week: "CSP reports, last 7 days"
         rate_limited_week: "Rate-limit hits, last 7 days"
         open: "Open errors"
+        to_resolve:
+          one: "%{count} to resolve"
+          other: "%{count} to resolve"
+        clear: "All clear"
       now:
         accounts: "Users in total"
         accounts_week: "+%{count} this week"
         registrations: "Event sign-ups, last 7 days"
         open_events: "Open for registration"
         running: "Running now"
-        requests: "Organizer requests waiting"
         errors: "Errors to look at"
         failed_sign_ins: "Failed sign-ins, last 24 h"
       upcoming:
@@ -217,6 +251,14 @@ en:
         players: "Players"
         start: "Start"
         empty: "No events ahead"
+        date: "%a %-d %b"
+        see_all: "See all events"
+        players_count:
+          one: "1 player"
+          other: "%{count} players"
+        players_of:
+          one: "1 / %{seats} players"
+          other: "%{count} / %{seats} players"
       waiting:
         title: "Waiting for you"
         none: "Nothing is waiting for you."

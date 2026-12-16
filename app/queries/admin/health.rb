@@ -1,10 +1,14 @@
 # frozen_string_literal: true
 
 module Admin
-  # Tournament-day health: one row per ongoing tournament or league, for its latest round. Five queries in
+  # Tournament-day health: one row per ongoing tournament or league, for its latest round. Six queries in
   # all: round durations come from the event columns, never from Round#duration (which queries per event).
+  # planned_rounds: a tournament's swiss rounds and cut stages (nil for a league); tables_playing: a league's full
+  # tables still being played (nil for a tournament); late_minutes: whole minutes past the round's end, rounded up
+  # (nil when not late).
   class Health
-    Row = Data.define(:event, :round_number, :judge_calls, :disputed, :pending, :review, :late)
+    Row = Data.define(:event, :round_number, :planned_rounds, :tables_playing, :judge_calls, :disputed, :pending,
+                      :review, :late, :late_minutes)
 
     def self.call = new.call
 
@@ -15,7 +19,7 @@ module Admin
       rounds = latest_rounds(events)
       pods = pod_counts(rounds.values.map(&:id))
       calls = per_event(JudgeCall.open_or_acknowledged, events)
-      @enrolled = per_event(EventParticipant.enrolled, events)
+      count_players_and_tables(events)
       events.map { |event| row(event, rounds[event.id], pods, calls) }
     end
 
@@ -28,6 +32,12 @@ module Admin
     end
 
     def per_event(scope, events) = scope.where(event_id: events.map(&:id)).group(:event_id).count
+
+    # Enrolled players per event, and a league's full tables still being played.
+    def count_players_and_tables(events)
+      @enrolled = per_event(EventParticipant.enrolled, events)
+      @tables = LeagueTable.where(event_id: events.grep(League).map(&:id), state: "filled").group(:event_id).count
+    end
 
     def latest_rounds(events)
       by_id = events.index_by(&:id)
@@ -47,15 +57,22 @@ module Admin
 
     def row(event, round, pods, calls)
       disputed, pending, review, extra = pods.fetch(round&.id, [0, 0, 0, 0])
-      Row.new(event: event, round_number: round&.number, judge_calls: calls.fetch(event.id, 0),
-              disputed: disputed, pending: pending, review: review, late: late?(round, extra.to_i))
+      late_by = minutes_late(round, extra.to_i)
+      Row.new(event: event, round_number: round&.number, planned_rounds: planned_rounds(event),
+              tables_playing: (@tables.fetch(event.id, 0) if event.is_a?(League)),
+              judge_calls: calls.fetch(event.id, 0), disputed: disputed, pending: pending, review: review,
+              late: late_by.present?, late_minutes: late_by)
     end
 
-    def late?(round, extra_minutes)
-      return false unless round&.started_at && round.finished_at.nil?
+    # Past the round's start plus its duration plus the largest extra time: the whole minutes since, rounded up.
+    def minutes_late(round, extra_minutes)
+      return unless round&.started_at && round.finished_at.nil?
 
       minutes = round_minutes(round)
-      minutes.present? && Time.current > round.started_at + (minutes + extra_minutes).minutes
+      return if minutes.blank?
+
+      past = Time.current - (round.started_at + (minutes + extra_minutes).minutes)
+      (past / 60).ceil if past.positive?
     end
 
     # Same as SwissRound#duration / SingleEliminationRound#duration (nil for the last cut round). League rounds
@@ -70,13 +87,16 @@ module Admin
       end
     end
 
+    def last_cut_round?(round, event) = round.number == planned_rounds(event)
+
     # Tournament#rounds_info's planned swiss rounds + cut stages, with the enrolled count from one grouped query.
-    def last_cut_round?(round, event)
+    def planned_rounds(event)
+      return unless event.is_a?(Tournament)
+
       suggested = Tournaments::Structure.suggested(@enrolled.fetch(event.id, 0), format: event.format)
       swiss = event.swiss_rounds_count || suggested[:swiss_rounds]
       cut = event.top_cut_size || suggested[:top_cut_size]
-      stages = cut.positive? ? Tournaments::TopCut.for(cut, format: event.format).stages.size : 0
-      round.number == swiss + stages
+      swiss + (cut.positive? ? Tournaments::TopCut.for(cut, format: event.format).stages.size : 0)
     end
   end
 end

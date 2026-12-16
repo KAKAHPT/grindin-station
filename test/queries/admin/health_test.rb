@@ -56,6 +56,35 @@ module Admin
       travel_to(@start + 3.days) { assert_not(Health.call.find { |r| r.event == league }.late) }
     end
 
+    test "a late round says by how many minutes, rounded up; one on time says none" do
+      @round.pods.first.update_columns(extra_time: 10) # rubocop:disable Rails/SkipsModelValidations
+
+      travel_to(@start + 85.minutes) { assert_nil row.late_minutes }
+      travel_to(@start + 85.minutes + 20.seconds) { assert_equal 1, row.late_minutes }
+      travel_to(@start + 91.minutes) { assert_equal 6, row.late_minutes }
+    end
+
+    test "a tournament's row knows how many rounds it plays: the swiss and the cut" do
+      @tournament.update_columns(swiss_rounds_count: 4, top_cut_size: 4) # rubocop:disable Rails/SkipsModelValidations
+
+      assert_equal @tournament.number_of_swiss_rounds + @tournament.number_of_single_elimination_rounds,
+                   row.planned_rounds
+      assert_nil row.tables_playing
+    end
+
+    test "a league's row counts the tables being played, without planned rounds" do
+      league = LeagueBuilder.build(players: 9, organizer: event_organizers(:standard_organizer))
+      players = league.event_participants.order(:created_at).to_a
+      LeagueBuilder.fill_table!(league, players.first(4))
+      LeagueBuilder.fill_table!(league, players[4, 4])
+      Leagues::Tables::Open.call(league: league, participant: players.last)
+
+      league_row = Health.call.find { |r| r.event == league }
+
+      assert_equal 2, league_row.tables_playing
+      assert_nil league_row.planned_rounds
+    end
+
     private
 
     # A started single elimination round, the last of its tournament's cut or the one before it.
