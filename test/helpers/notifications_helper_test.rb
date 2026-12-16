@@ -41,6 +41,7 @@ class NotificationsHelperTest < ActionView::TestCase
     notice = Notification.create!(user: users(:organizer_user), kind: "road_tickets_auto_given", subject: event)
 
     line = notification_line(notice)
+    assert_includes line, "#{second.player.name} (#{my_ordinal(second.final_position)})" if second.final_position
     assert_includes line, second.player.name
     assert_includes line, I18n.t("notifications.road_passed", names: first.player.name, count: 1)
   end

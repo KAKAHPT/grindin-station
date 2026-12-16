@@ -3,6 +3,8 @@
 # Road to the cEDH European Championship (module road, 2026-12-16): the logo, the pick's deadline and the line the
 # Road to Euro page shows for a qualifier.
 module RoadHelper
+  include MyEventsHelper # my_ordinal: "2nd" / "2.º"
+
   LOGO = "road/cedh-euro-logo.webp"
   LOGO_RATIO = 954.0 / 900
 

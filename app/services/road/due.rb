@@ -29,6 +29,25 @@ module Road
       Notify.organizers(event, kind: "road_tickets_due", subject: event) if tell
     end
 
+    # A qualifier not finished on the site whose last day has passed: its organizers are told once to fill the
+    # holders in by hand (they get no deadline: Grindin knows no standings). True when it told them.
+    def tell_by_hand(event)
+      return false unless Features.on?(:road) && event.road_listed? && event.state.to_s != "finished"
+
+      event.with_lock do
+        next false unless event.road_notified_at.nil? && by_hand?(event)
+
+        event.update_columns(road_notified_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+        Notify.organizers(event, kind: "road_tickets_by_hand", subject: event)
+        true
+      end
+    end
+
+    def by_hand?(event)
+      event.road_last_day.present? && event.road_last_day < Date.current &&
+        event.road_tickets_left.positive?
+    end
+
     # Whole days left to pick, rounded up, never under 1.
     def days_left(event)
       [((event.road_due_at - Time.current) / 1.day).ceil, 1].max

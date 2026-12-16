@@ -22,6 +22,9 @@ production:
   leagues_accept_pending:
     class: Leagues::AcceptPendingJob
     schedule: every 5 minutes
+  road_auto_give:
+    class: Road::AutoGiveJob
+    schedule: every hour at minute 7
   leagues_flag_stale_tables:
     class: Leagues::FlagStaleTablesJob
     schedule: every day at 6am

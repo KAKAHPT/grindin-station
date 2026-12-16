@@ -162,7 +162,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
               due: event.road_due_at && l(event.road_due_at.to_date, format: "%-d %b") }
     return words unless notification.kind == "road_tickets_auto_given"
 
-    words.merge(holders: road_names(road_holders(event)), passed: road_passed_words(event))
+    words.merge(holders: road_placed_names(road_holders(event)), passed: road_passed_words(event))
   end
 
   def road_holders(event)
@@ -184,6 +184,13 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   end
 
   def road_names(entries) = entries.map { |entry| entry.player.name }.to_sentence
+
+  # "Ana Lopes (2nd) and Marta Reis (3rd)".
+  def road_placed_names(entries)
+    entries.map do |entry|
+      entry.final_position ? "#{entry.player.name} (#{my_ordinal(entry.final_position)})" : entry.player.name
+    end.to_sentence
+  end
 
   # Judge call → the staff's Judge Center; contested result or published round → the player's table; mention → the
   # feed; team request, invitation or acceptance → the account's Team card; registration or waiting list → the event
