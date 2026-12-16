@@ -2,11 +2,12 @@
 
 module Admin
   # /admin/events: every tournament and league, newest first, filtered by GET params (search, state, play = one of
-  # Event::PLAYS, tier, organizer handle); Featured and the tier (M13 D16) are editable here.
+  # Event::PLAYS, tier, organizer handle, metagame = out); Featured, the tier (M13 D16) and whether a cEDH tournament
+  # counts in the site's metagame are editable here.
   class EventsController < BaseController
     PER_PAGE = 50
 
-    FILTERS = %i[q state play tier organizer featured].freeze
+    FILTERS = %i[q state play tier organizer featured metagame].freeze
     # Tournament and league states; the shared ones have the same integer in both.
     STATES = (Tournament.states.keys | League.states.keys).freeze
 
@@ -37,7 +38,22 @@ module Admin
       redirect_to back_to_index, notice: t("admin.events.tier_saved")
     end
 
+    # `to=out` leaves a tournament out of the site's Metagame page and the circuits' Metagame tabs, anything else takes
+    # it back (owner, 2026-12-16: tournaments that have nothing to do with it must not move the metagame). The
+    # tournament's own Metagame tab stays as it is.
+    def metagame
+      event = Event.find(params.expect(:id))
+      out = params[:to] == "out"
+      change_metagame(event, out) if out != event.metagame_excluded
+      redirect_to back_to_index, notice: t(out ? "admin.events.metagame_out_saved" : "admin.events.metagame_in_saved")
+    end
+
     private
+
+    def change_metagame(event, out)
+      event.update_columns(metagame_excluded: out, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+      Audit.record(out ? "metagame_excluded" : "metagame_included", subject: event, event: event)
+    end
 
     def change_tier(event, tier)
       from = event.tier
@@ -60,6 +76,7 @@ module Admin
       scope = state_scope(scope, filters[:state]) if filters[:state]
       scope = organizer_scope(scope, filters[:organizer]) if filters[:organizer]
       scope = featured_scope(scope, filters[:featured])
+      scope = scope.where(metagame_excluded: true) if filters[:metagame] == "out"
       filters[:q] ? search(scope, filters[:q].strip) : scope
     end
 

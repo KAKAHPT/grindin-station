@@ -6548,6 +6548,15 @@ body:has(.fr-wrap) {
   }
 }
 
+/* Admin → Events on computers (owner, 2026-12-16): with the Metagame column the table has ten columns, so their
+   sides are 8 px instead of 12 and the row fits a 1440 px screen without scrolling sideways. */
+@media (min-width: 640px) {
+  .admin-page [data-admin-events] .ctable :is(th, td) {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
 /* The Overview (admin/dashboard/show). */
 .adm-head h1 { margin: 0; color: #fff; font: 700 24px/1.2 var(--font-display); }
 .adm-head p { margin: 5px 0 0; color: #c9cfd6; font-size: 13.5px; }

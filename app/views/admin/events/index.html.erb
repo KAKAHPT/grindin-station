@@ -25,6 +25,10 @@
       <%= t("admin.events.featured") %>
       <%= f.select :featured, [[t("admin.events.featured_requested"), "requested"], [t("admin.events.featured_on"), "on"]], { include_blank: t("admin.events.all"), selected: @filters[:featured] }, class: "field-input" %>
     </label>
+    <label class="field">
+      <%= t("admin.events.metagame") %>
+      <%= f.select :metagame, [[t("admin.events.metagame_excluded"), "out"]], { include_blank: t("admin.events.all"), selected: @filters[:metagame] }, class: "field-input" %>
+    </label>
     <%= f.submit t("admin.events.filter"), name: nil, class: button_classes(:primary, size: :sm) %>
     <%= link_to t("admin.events.clear"), admin_events_path, class: button_classes(:ghost, size: :sm) %>
   <% end %>
@@ -43,6 +47,7 @@
           <th class="r hidden sm:table-cell"><%= t("admin.events.start") %></th>
           <th class="hidden sm:table-cell"><%= t("admin.events.tier") %></th>
           <th class="r hidden sm:table-cell"><%= t("admin.events.featured") %></th>
+          <th class="r hidden sm:table-cell"><%= t("admin.events.metagame") %></th>
           <th class="sm:hidden"></th>
         </tr>
       </thead>
@@ -53,7 +58,7 @@
           <% back = { filters: @filters.to_h.compact_blank.presence, page: params[:page] } %>
           <% tier = capture do %>
             <%= form_with url: tier_admin_event_path(event, **back), method: :patch, class: "flex items-center gap-1.5" do %>
-              <%= select_tag :tier, options_for_select(Event::TIERS.map { |tier| [t("admin.tiers.#{tier}"), tier] }, event.tier), id: nil, class: "field-input py-1 text-[12px]", "aria-label": t("admin.events.tier_for", name: event.name), data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
+              <%= select_tag :tier, options_for_select(Event::TIERS.map { |tier| [t("admin.tiers.#{tier}"), tier] }, event.tier), id: nil, class: "field-input min-w-24 py-1 pr-8 text-[12px]", "aria-label": t("admin.events.tier_for", name: event.name), data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
               <noscript><%= button_tag t("admin.events.set_tier"), class: button_classes(:ghost, size: :sm) %></noscript>
             <% end %>
           <% end %>
@@ -71,16 +76,32 @@
               <%= button_to t("admin.events.featured_off"), featured_admin_event_path(event, to: "on", **back), method: :patch, class: button_classes(:ghost, size: :sm), "aria-pressed": false %>
             <% end %>
           <% end %>
+          <%# Only a cEDH tournament can count in the site's metagame: a league or a 1v1 event has nothing to leave out. %>
+          <% metagame = capture do %>
+            <% if event.is_a?(Tournament) && event.multiplayer? %>
+              <%# One button, as Featured: Exclude, or Excluded (a red dot, pressed) that takes it back. %>
+              <% if event.metagame_excluded %>
+                <%= button_to metagame_admin_event_path(event, to: "in", **back), method: :patch, class: button_classes(:ghost, size: :sm), "aria-pressed": true, title: t("admin.events.metagame_include"), data: { metagame_excluded: true, metagame_include: true } do %>
+                  <span class="size-1.5 shrink-0 rounded-full bg-red-400" aria-hidden="true"></span><%= t("admin.events.metagame_excluded") %>
+                <% end %>
+              <% else %>
+                <%= button_to t("admin.events.metagame_exclude"), metagame_admin_event_path(event, to: "out", **back), method: :patch, class: button_classes(:ghost, size: :sm), "aria-pressed": false, title: t("admin.events.metagame_exclude_hint"), data: { metagame_exclude: true } %>
+              <% end %>
+            <% else %>
+              <span class="text-muted">—</span>
+            <% end %>
+          <% end %>
           <tr data-event="<%= event.id %>">
             <%# A league has no page to open while leagues are paused (config/features.yml). %>
-            <td class="admin-name font-semibold"><span class="block min-w-0 truncate sm:max-w-56" title="<%= event.name %>"><%= event.is_a?(League) && !Features.on?(:leagues) ? event.name : link_to(event.name, [:organizer, event], class: "hover:text-accent") %></span></td>
-            <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= organizer_email %></td>
+            <td class="admin-name font-semibold"><span class="block min-w-0 truncate sm:max-w-44 2xl:max-w-56" title="<%= event.name %>"><%= event.is_a?(League) && !Features.on?(:leagues) ? event.name : link_to(event.name, [:organizer, event], class: "hover:text-accent") %></span></td>
+            <td class="hidden sm:table-cell whitespace-nowrap text-muted"><span class="block truncate sm:max-w-40" title="<%= organizer_email %>"><%= organizer_email %></span></td>
             <td><%= admin_state(event.state) %></td>
             <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= event_format_label(event) %></td>
             <td class="r hidden sm:table-cell tabular"><%= event.event_participants_count %></td>
             <td class="r hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(event.start_time.to_date) %></td>
             <td class="hidden sm:table-cell"><%= tier %></td>
             <td class="r hidden sm:table-cell"><%= featured %></td>
+            <td class="r hidden sm:table-cell"><%= metagame %></td>
             <%= admin_more(detail_id) %>
           </tr>
           <%= admin_detail_row(detail_id, columns: 3) do %>
@@ -90,6 +111,7 @@
             <%= admin_detail(t("admin.events.start")) { l(event.start_time.to_date) } %>
             <%= admin_detail(t("admin.events.tier")) { tier } %>
             <%= admin_detail(t("admin.events.featured")) { featured } %>
+            <%= admin_detail(t("admin.events.metagame")) { metagame } %>
           <% end %>
         <% end %>
       </tbody>
