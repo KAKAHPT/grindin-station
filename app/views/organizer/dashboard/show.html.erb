@@ -51,11 +51,7 @@
 
     <% counters = @activity.counters %>
     <div class="od3-counters" data-dashboard-counters>
-      <% if @alerts %>
-        <%= tag.div class: "od3-counter", data: { counter: "need_you", hot: (true if @alerts.count.positive?) } do %>
-          <b><%= @alerts.count %></b><span><%= t("organizer.dashboard.counters.need_you") %></span>
-        <% end %>
-      <% end %>
+      <%= render "organizer/dashboard/need_you", alerts: @alerts if @alerts %>
       <% %i[live registrations this_month].each do |name| %>
         <div class="od3-counter" data-counter="<%= name %>">
           <b><%= name == :registrations && counters[name].positive? ? "+#{counters[name]}" : counters[name] %></b>
@@ -64,9 +60,20 @@
       <% end %>
     </div>
 
-    <%= tag.section class: ["od3-act", ("od3-act-solo" unless @alerts)], data: { controller: "activity-filter", filter: "all" } do %>
+    <%# No titles (owner, 2026-12-16): one Dismiss all beside the Filter clears what the filter shows (the pick goes with
+        the form, activity_filter_controller#sendPick), See all opens the notices while there are alerts. %>
+    <%= tag.section class: ["od3-act", ("od3-act-solo" unless @alerts)], data: { controller: "activity-filter", filter: "all" },
+                    aria: { label: t("organizer.activity.title") } do %>
       <div class="od3-act-head">
-        <h2 class="od3-h"><%= t("organizer.activity.title") %></h2>
+        <div class="od3-act-tools">
+          <%= button_to t("organizer.alerts.dismiss_all"), dismiss_all_organizer_activity_dismissals_path, params: { scope: "all" },
+                        class: "oa-clear", form_class: "oa-clear-form", form: { data: { action: "submit->activity-filter#sendPick" } },
+                        data: { act_dismiss_all: true, turbo_stream: true } %>
+          <% if @alerts %>
+            <%= link_to t("organizer.alerts.see_all") + " ›", notifications_path(locale: params[:locale]), class: "oa-all",
+                        data: { alerts_see_all: true } %>
+          <% end %>
+        </div>
         <div class="od3-filter">
           <button type="button" class="od3-filter-btn" aria-haspopup="true" aria-expanded="false"
                   data-act-filter-toggle data-activity-filter-target="toggle" data-action="activity-filter#toggle">

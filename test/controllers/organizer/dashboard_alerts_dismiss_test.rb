@@ -36,7 +36,7 @@ module Organizer
       assert_includes response.body, %(<turbo-stream action="replace" target="organizer_alerts">)
       stream = Nokogiri::HTML5.fragment(response.body)
       assert_equal 5, stream.css("[data-alert]").size
-      assert_equal "6", stream.at_css("[data-alerts-count]").text.strip
+      assert_equal "6", stream.at_css("turbo-stream[target=dashboard_need_you] [data-counter=need_you] b").text.strip
     end
 
     test "dismissing the last alert takes the strip away" do
@@ -53,11 +53,7 @@ module Organizer
       alerts = [notice("judge_call", @tournament, 1.minute), notice("league_table_stale", @league, 2.minutes)]
       other = notice("round_published", @tournament, 3.minutes)
 
-      get organizer_root_path
-      assert_select "[data-organizer-alerts] form[action=?] button[data-alerts-dismiss-all]",
-                    dismiss_alerts_notifications_path
-
-      patch dismiss_alerts_notifications_path, as: :turbo_stream
+      post dismiss_all_organizer_activity_dismissals_path, params: { scope: "needs" }, as: :turbo_stream
 
       assert(alerts.all? { |alert| alert.reload.read_at })
       assert_nil other.reload.read_at

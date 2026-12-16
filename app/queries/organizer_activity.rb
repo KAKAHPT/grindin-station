@@ -19,14 +19,13 @@ class OrganizerActivity
       # What a dismissal of this line is stored under: the kind, the event and the round (0 for registrations).
       def key = OrganizerActivity.key(kind, event.id, round)
 
-      # The filter a line belongs to on a phone: registrations, rounds or results.
-      def group
-        { registered: :players, waitlisted: :players, dropped: :players,
-          round_started: :rounds, round_closed: :rounds, results: :results }.fetch(kind)
-      end
+      # The filter a line belongs to: registrations, rounds or results.
+      def group = OrganizerActivity::GROUPS.fetch(kind)
     end
 
   KINDS = %i[registered waitlisted dropped round_started round_closed results].freeze
+  GROUPS = { registered: :players, waitlisted: :players, dropped: :players,
+             round_started: :rounds, round_closed: :rounds, results: :results }.freeze
 
   def self.uuid?(text) = text.to_s.match?(/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/)
 
@@ -58,6 +57,14 @@ class OrganizerActivity
           Item.new(kind: kind, event: events.fetch(event_id), at: at, count: count, round: round)
         end
       end
+  end
+
+  # The dismissal keys of every line of one filter group (:players, :rounds, :results), past the SHOWN too: Dismiss
+  # all on that filter clears them all, so none moves up in their place (owner, 2026-12-16).
+  def keys_of(group)
+    (entries + rounds + results).filter_map do |kind, event_id, _, _, round|
+      self.class.key(kind, event_id, round) if GROUPS.fetch(kind) == group
+    end
   end
 
   def counters

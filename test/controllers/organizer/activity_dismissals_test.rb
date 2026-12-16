@@ -13,7 +13,7 @@ module Organizer
       post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
     end
 
-    test "each line has its X and the box a Dismiss all" do
+    test "each line has its X, and Dismiss all is the activity's one (owner, 2026-12-16)" do
       get organizer_root_path
 
       line =
@@ -23,7 +23,8 @@ module Organizer
       assert line, "the tournament's line"
       assert line.at_css("form[action='#{organizer_activity_dismissals_path}'] button[data-activity-dismiss]")
       all = dismiss_all_organizer_activity_dismissals_path
-      assert_select "[data-dashboard-happened] form[action='#{all}'] button[data-activity-dismiss-all]"
+      assert_select ".od3-act-head form[action='#{all}'] button[data-act-dismiss-all]"
+      assert_select "[data-dashboard-happened] form[action='#{all}']", count: 0
     end
 
     test "the X takes the line away in place" do
