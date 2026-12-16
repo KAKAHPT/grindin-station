@@ -7,6 +7,8 @@ import { Controller } from "@hotwired/stimulus";
 // a second tap on the picture closes it too, and Escape. A mouse passing over the picture, a tap on it or a keyboard
 // focus opens it again. A tap on the picture opens it by itself (data-open), never waiting for Safari's :hover or focus,
 // which an iPhone does not always give after a tap (owner, 2026-12-15: the first tap often did nothing).
+// The picture also takes the click itself (tap): an iPhone hands a tap's click to the nearest thing that takes clicks,
+// which was the bell beside it, and a thumb a little off the picture sent its press to the bar (owner, later that day).
 const CARDS = ".topbar-me-group, .topbar-me-foot a";
 const TRIGGER = ".topbar-me-trigger";
 
@@ -41,7 +43,16 @@ export default class extends Controller {
       return;
     }
     if (target && this.element.contains(target) && target.closest(CARDS)) return;
-    if (this.shown) this.shut(true);
+    if (!this.shown) return;
+    this.pressedAt = Date.now();
+    this.shut(true);
+  }
+
+  // The click of a tap whose press fell just beside the picture opens it; the click of a press already answered here
+  // (a tap on the picture, or one that closed the menu) changes nothing, nor does a mouse's (the menu already shows).
+  tap() {
+    if (Date.now() - (this.pressedAt || 0) < 600 || this.shown) return;
+    this.open(true);
   }
 
   // A mouse coming over the picture again, or a keyboard focus (not the one a tap gives), opens it again.

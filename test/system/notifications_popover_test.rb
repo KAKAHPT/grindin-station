@@ -14,6 +14,9 @@ class NotificationsPopoverTest < ApplicationSystemTestCase
 
     find("[data-notifications-bell]").click
     assert_current_path events_path, ignore_query: true
+    # The rows come with the page, then the lazy frame loads and draws them again: a click in between hit a row that
+    # was gone (a stale element on CI, 2026-12-15).
+    assert_selector "turbo-frame#notifications_popover[complete]", visible: :all
     assert_selector "[data-popover-notification]", count: 2
     assert_selector "[data-notifications-bell] [data-unread-count]", text: "2"
 
