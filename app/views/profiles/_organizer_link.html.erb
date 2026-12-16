@@ -1,0 +1,12 @@
+<%# The player's organizer page (/o/:handle), or the organizer account they run their events as (User#organizes_as),
+    whose own profile opens while the organizers module is paused. Locals: user, organizer_link, organizes_as. %>
+<% pill = "inline-block rounded-full px-3 py-1 text-xs text-muted hover:text-ink shadow-[0_0_14px_rgba(255,255,255,0.10)] hover:shadow-[0_0_16px_rgba(255,255,255,0.18)] transition-[color,box-shadow]" %>
+<% if organizer_link %>
+  <%= link_to t("profiles.organizer_page"), organizer_profile_path(user.handle, locale: params[:locale]),
+              class: pill, data: { profile_organizer: true } %>
+<% elsif organizes_as %>
+  <% handle = organizes_as.user.handle %>
+  <%= link_to t("profiles.organizes_as", name: organizes_as.name),
+              Features.on?(:organizers) ? organizer_profile_path(handle, locale: params[:locale]) : profile_path(handle, locale: params[:locale]),
+              class: pill, title: t("profiles.organizes_as", name: organizes_as.name), data: { profile_organizes_as: true } %>
+<% end %>

@@ -70,13 +70,15 @@ class EventsComputerRowsTest < ApplicationSystemTestCase
     assert_equal @upcoming.map(&:name), names & @upcoming.map(&:name), "all of them, soonest first"
   end
 
-  test "computer: an event in the Upcoming row is not shown again in Tournaments" do
+  # Owner on staging, 2026-12-16: the Tournaments row stood empty while every tournament was in the Upcoming row.
+  test "computer: a tournament in the Upcoming row is listed in the Tournaments row too" do
     visit events_path
     tournaments = all("[data-ticket-grid]").find { |grid| grid.has_css?("a[data-row-all][href='#{tournaments_path}']") }
 
     assert tournaments
-    assert_no_selector "[data-ticket-grid] .desk-dup", visible: :visible
-    assert_not_includes tournaments.all(".lp-evr h3").map(&:text), @upcoming[4].name
+    names = tournaments.all(".lp-evr h3").map(&:text)
+    assert_includes names, @upcoming[0].name
+    assert_includes names, @upcoming[4].name
   end
 
   test "computer: the bar is held under the top bar with glass only once the page moves" do

@@ -38,7 +38,7 @@ class TicketButtonsTest < ApplicationSystemTestCase
     sign_in_as users(:player_one)
     visit events_path(view: "grid")
     button = "[data-upcoming-event='#{event.slug}'] [data-ticket-foot] [data-save-event] button"
-    find(button).click
+    find(button, match: :first).click
     assert_selector "#{button}[aria-pressed=true]"
     assert_current_path events_path(view: "grid")
   end
@@ -64,9 +64,8 @@ class TicketButtonsTest < ApplicationSystemTestCase
     [[390, 844], [1280, 900]].each do |width, height|
       page.driver.browser.manage.window.resize_to(width, height)
       visit events_path(view: "grid")
-      # The copy that shows at this width: a computer's Upcoming row repeats it (.desk-extra) and hides the later one.
-      hidden_copy = width < 1280 ? ".desk-extra" : ".desk-dup"
-      ticket = "[data-upcoming-event='#{event.slug}']:not(#{hidden_copy})"
+      # The first copy that shows at this width: the Upcoming row's later tickets (.desk-extra) show on a computer only.
+      ticket = "[data-upcoming-event='#{event.slug}']#{':not(.desk-extra)' if width < 1280}"
       assert_selector "#{ticket} [data-ticket-foot]"
       assert_equal [true, true, true, true], fit(ticket), "at #{width} px"
     end

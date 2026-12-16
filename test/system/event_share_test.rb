@@ -16,7 +16,7 @@ class EventShareTest < ApplicationSystemTestCase
   test "the ticket's share button opens the QR code; Share… opens the share sheet with the event's link" do
     visit events_path
     stub_share
-    ticket = find("article.lp-evr[data-upcoming-event='#{@tournament.slug}']")
+    ticket = find("article.lp-evr[data-upcoming-event='#{@tournament.slug}']", match: :first)
     ticket.find(".lp-evr-cov [data-share-button]").click
 
     within "dialog[data-share-dialog][open]" do
