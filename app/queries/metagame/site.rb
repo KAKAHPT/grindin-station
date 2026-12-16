@@ -109,7 +109,8 @@ class Metagame
     def all_events
       @all_events ||=
         begin
-          scope = Tournament.visible.where(state: :finished, format: "multiplayer")
+          # A tournament a site admin left out (Admin → Events, owner 2026-12-16) counts nowhere here.
+          scope = Tournament.visible.where(state: :finished, format: "multiplayer", metagame_excluded: false)
           scope = scope.where(circuit_id: @circuit.id) if @circuit
           scope.order(start_time: :desc, id: :asc).to_a
         end

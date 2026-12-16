@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -522,6 +522,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_000000) do
     t.boolean "pods_of_three", default: false, null: false
     t.string "decklist_rule", default: "player", null: false
     t.string "registration_mode", default: "site", null: false
+    t.boolean "metagame_excluded", default: false, null: false
     t.index ["circuit_id"], name: "index_events_on_circuit_id"
     t.index ["event_organizer_id"], name: "index_events_on_event_organizer_id"
     t.index ["featured"], name: "index_events_on_featured"

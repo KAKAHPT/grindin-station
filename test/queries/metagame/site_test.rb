@@ -135,6 +135,18 @@ class MetagameSiteTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     CommanderArt.create!(name_key: CommanderArt.key_for(name), card_names: name.split(" / "), artists: ["A"],
                          art_urls: ["https://img/a.jpg"], looked_up_at: Time.current, colors: colors)
   end
+  test "a tournament an admin left out of the metagame counts nowhere, not on its circuit's tab either" do
+    circuit = circuits(:standard_circuit)
+    @lisbon.update_columns(metagame_excluded: true, circuit_id: circuit.id) # rubocop:disable Rails/SkipsModelValidations
+
+    site = Site.new(period: "all")
+
+    assert_not_includes site.events.map(&:id), @lisbon.id
+    assert_equal [KINNAN, KRAUM, TIVIT], site.commanders.map(&:name)
+    assert_equal [4, 1, 1], site.commanders.map(&:decks)
+    assert_empty Site.new({}, circuit).events
+  end
+
   test "for a circuit: only its tournaments, opening on all time" do
     circuit = circuits(:standard_circuit)
     @older.update_columns(circuit_id: circuit.id) # rubocop:disable Rails/SkipsModelValidations
