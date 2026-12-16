@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module NotificationsHelper # rubocop:disable Metrics/ModuleLength
+  include RoadHelper # the Road group's tile draws road_logo
+
   EURO_NOTICE_PAGES = [[/\Aeuro_(event|tickets)_/, :eurostaff_events_path],
                        [/\Aeuro_article_/, :eurostaff_articles_path],
                        [/\Aeuro_(pool|share)_set\z/, :eurostaff_tickets_path],
@@ -28,6 +30,19 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
       names = WORD_ASSOCIATIONS.select { |name| klass.reflect_on_association(name) }
       ActiveRecord::Associations::Preloader.new(records: list, associations: names).call if names.any?
     end
+    preload_road_words(subjects)
+  end
+
+  # A Road notice names the qualifier's holders and the players passed over: both come with the rows.
+  def preload_road_words(subjects)
+    qualifiers = subjects.select { |subject| subject.is_a?(Event) && subject.road_ticket_count }
+    preload_words_of(qualifiers, road_tickets: { event_participant: { player: :user } })
+    passed = qualifiers.select { |event| event.road_passed_over_ids.any? }
+    preload_words_of(passed, event_participants: { player: :user })
+  end
+
+  def preload_words_of(records, associations)
+    ActiveRecord::Associations::Preloader.new(records: records, associations: associations).call if records.any?
   end
 
   STAFF_LEAGUE_KINDS = %w[league_cancel_requested league_table_stale league_correction_requested].freeze
@@ -56,7 +71,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
                  euro_tickets_granted euro_tickets_declined euro_ticket_to_approve euro_ticket_approved
                  euro_ticket_sent_back euro_ticket_paid euro_ticket_unpaid euro_change_waiting euro_change_sent_back
                  euro_change_accepted euro_change_declined euro_article_waiting euro_article_approved
-                 euro_article_sent_back]
+                 euro_article_sent_back],
+    "road" => %w[road_tickets_due road_tickets_by_hand road_tickets_auto_given]
   }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
 
   # One stroked path per group (24×24); "other" for a kind without a group.
@@ -85,9 +101,13 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
                        "stroke-linecap": "round", "stroke-linejoin": "round" }.freeze
 
   # The coloured symbol before a notice: a small tile in its group's colour (CSS .notif-ic-<group>).
+  # The Road group's tile holds the championship's logo instead of a drawn symbol.
   def notification_icon(notification)
     group = NOTIFICATION_GROUPS.fetch(notification.kind, "other")
-    svg = tag.svg(tag.path(d: NOTIFICATION_ICON_PATHS.fetch(group)), **NOTIFICATION_SVG)
+    svg =
+      if group == "road" then road_logo(18)
+      else tag.svg(tag.path(d: NOTIFICATION_ICON_PATHS.fetch(group)), **NOTIFICATION_SVG)
+      end
     tag.span(svg, class: ["notif-ic", "notif-ic-#{group}"], data: { notification_icon: group }, "aria-hidden": "true")
   end
 
@@ -106,6 +126,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     t("notifications.kinds.#{notification.kind}", default: notification.kind.humanize,
                                                   **notification_words(notification.subject,
                                                                        notification_event(notification)),
+                                                  **road_notification_words(notification),
                                                   euro_role: notification.subject.try(:label),
                                                   article: (notification.subject.title if notification.subject.is_a?(::Euro::Article)))
   end
@@ -132,6 +153,38 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
       confirm: (subject.try(:deck_unconfirmed?) ? " #{t('notifications.decklist_confirm')}" : "") }
   end
 
+  # A Road notice's words: the tickets, the deadline, and for Grindin's pick the holders and who was passed over.
+  def road_notification_words(notification)
+    event = notification.subject
+    return {} unless notification.kind.start_with?("road_") && event.is_a?(Event)
+
+    words = { count: event.road_ticket_count.to_i,
+              due: event.road_due_at && l(event.road_due_at.to_date, format: "%-d %b") }
+    return words unless notification.kind == "road_tickets_auto_given"
+
+    words.merge(holders: road_names(road_holders(event)), passed: road_passed_words(event))
+  end
+
+  def road_holders(event)
+    tickets = event.road_tickets
+    tickets = tickets.includes(event_participant: { player: :user }) unless tickets.loaded?
+    tickets.map(&:event_participant)
+  end
+
+  # Grindin's pick: the players passed over because they already held a ticket, in the pick's order.
+  def road_passed_words(event)
+    ids = event.road_passed_over_ids
+    return "" if ids.empty?
+
+    entries = event.event_participants
+    entries = entries.includes(player: :user) unless entries.loaded?
+    by_id = entries.index_by(&:id)
+    passed = ids.filter_map { |id| by_id[id] }
+    passed.empty? ? "" : t("notifications.road_passed", names: road_names(passed), count: passed.size)
+  end
+
+  def road_names(entries) = entries.map { |entry| entry.player.name }.to_sentence
+
   # Judge call → the staff's Judge Center; contested result or published round → the player's table; mention → the
   # feed; team request, invitation or acceptance → the account's Team card; registration or waiting list → the event
   # page.
@@ -148,6 +201,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
       judge_badge_notification_path(notification.kind, event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)
     when /\Aeuro_/ then euro_notification_path(notification.kind, locale)
+    when /\Aroad_/ then road_notification_path(event, locale)
     when "featured_requested" then admin_events_path(featured: "requested", locale: locale)
     when *EVENT_PAGE_KINDS then event && event_page_path(event, locale)
     end
@@ -155,6 +209,11 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
 
   # The championship's notices open the Eurostaff page where each is dealt with (nothing for a role taken away);
   # the player's own notice opens the public list of qualified players.
+  # A Road notice opens the qualifier's holders card, while the module is on.
+  def road_notification_path(event, locale)
+    event && Features.on?(:road) && edit_organizer_tournament_path(event, anchor: "road-tickets", locale: locale)
+  end
+
   def euro_notification_path(kind, locale)
     return if kind == "euro_role_removed" || !Features.on?(:euro)
     return euro_path(tab: "qualified", locale: locale) if kind == "euro_ticket_approved"

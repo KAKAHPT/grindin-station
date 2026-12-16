@@ -2583,6 +2583,9 @@ en:
       other: "%{count} more unread"
     empty: "No notifications yet."
     decklist_confirm: "Confirm your deck on the event page to freeze the list the judges see."
+    road_passed:
+      one: " %{names} already had a ticket."
+      other: " %{names} already had tickets."
     kinds:
       judge_approved: "Your judge request was approved: you now have the Judge badge."
       judge_declined: "Your judge request was not approved. See the reason on your account."
@@ -2645,6 +2648,13 @@ en:
       euro_article_waiting: "A news article waits for your approval: %{article}."
       euro_article_approved: "Your article \"%{article}\" is published on the European Championship page."
       euro_article_sent_back: "Your article \"%{article}\" was sent back: change it and send it again."
+      road_tickets_due:
+        one: "%{event} ended and gives 1 ticket to the Euro. Choose who gets it by %{due}."
+        other: "%{event} ended and gives %{count} tickets to the Euro. Choose who gets them by %{due}."
+      road_tickets_by_hand:
+        one: "%{event} is over. Say who took its Euro ticket: it was not played on Grindin Station, so it is filled in by hand."
+        other: "%{event} is over. Say who took its %{count} Euro tickets: it was not played on Grindin Station, so they are filled in by hand."
+      road_tickets_auto_given: "Nobody picked in time: Grindin gave the Euro tickets of %{event} to %{holders}, by the final standings.%{passed} You can change them."
   follows:
     followers_count:
       one: "%{count} follower"

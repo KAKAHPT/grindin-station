@@ -2583,6 +2583,9 @@ es:
       other: "%{count} más sin leer"
     empty: "Aún no hay notificaciones."
     decklist_confirm: "Confirma tu mazo en la página del evento para fijar la lista que ven los jueces."
+    road_passed:
+      one: " %{names} ya tenía ticket."
+      other: " %{names} ya tenían ticket."
     kinds:
       judge_approved: "Tu solicitud de juez fue aprobada: ya tienes la insignia Judge."
       judge_declined: "Tu solicitud de juez no fue aprobada. Mira el motivo en tu cuenta."
@@ -2645,6 +2648,13 @@ es:
       euro_article_waiting: "Un artículo espera tu aprobación: %{article}."
       euro_article_approved: "Tu artículo \"%{article}\" está publicado en la página del Campeonato Europeo."
       euro_article_sent_back: "Tu artículo \"%{article}\" fue devuelto: cámbialo y envíalo de nuevo."
+      road_tickets_due:
+        one: "%{event} terminó y da 1 ticket para el Euro. Elige quién se lo queda hasta el %{due}."
+        other: "%{event} terminó y da %{count} tickets para el Euro. Elige quién se los queda hasta el %{due}."
+      road_tickets_by_hand:
+        one: "%{event} terminó. Di quién se quedó con su ticket del Euro: no se jugó en Grindin Station, así que se rellena a mano."
+        other: "%{event} terminó. Di quién se quedó con sus %{count} tickets del Euro: no se jugó en Grindin Station, así que se rellenan a mano."
+      road_tickets_auto_given: "Nadie eligió a tiempo: Grindin dio los tickets del Euro de %{event} a %{holders}, por la clasificación final.%{passed} Puedes cambiarlos."
   follows:
     followers_count:
       one: "%{count} seguidor"

@@ -622,6 +622,8 @@
   .notif-ic-circuit { --c: #f2c14e; }
   .notif-ic-badge { --c: #e9d58c; }
   .notif-ic-euro { --c: #7fa8ff; }
+  .notif-ic-road { --c: #e9d58c; }
+  .notif-ic-road img { width: 18px; height: auto; object-fit: contain; }
   .notif-ic-saved { --c: #7fd4a0; }
 
   /* The notifications page: a read notice's symbol dimmed. */

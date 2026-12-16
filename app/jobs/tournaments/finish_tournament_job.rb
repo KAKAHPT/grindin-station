@@ -9,6 +9,7 @@ module Tournaments
         Circuits::UpdateStandingsJob.perform_now(tournament.circuit, tournament)
       end
       Rankings::RebuildJob.schedule!
+      Road::Due.start(tournament)
     end
 
     private
