@@ -12538,22 +12538,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   }
   [data-rankings-page] a[data-show-all]:hover { background: rgb(255 255 255 / 0.11) !important; }
 
-  /* Metagame in glass: boxes, tables and cards; the section symbol without its square. */
-  [data-site-metagame] :is(.sm-box, .sm-card, .sm-table) {
-    background: rgb(24 27 31 / 0.55) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 16px 30px -20px #000 !important;
-  }
-  [data-site-metagame] .sm-box-art::after { background: linear-gradient(90deg, transparent 55%, rgb(24 27 31 / 0.9)) !important; }
-  [data-site-metagame] :is(.sm-card > h3, .sm-table th) {
-    background: rgb(255 255 255 / 0.04) !important; border-bottom: 1px solid rgb(255 255 255 / 0.08);
-  }
-  [data-site-metagame] .sm-table tbody tr:nth-child(odd) { background: rgb(255 255 255 / 0.035) !important; }
-  [data-site-metagame] .sm-table tbody tr:hover { background: rgb(255 255 255 / 0.07) !important; }
-  [data-site-metagame] .sm-fold > summary {
-    background: rgb(255 255 255 / 0.06) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16) !important;
-  }
-  [data-site-metagame] .sm-fold > summary:hover { background: rgb(255 255 255 / 0.11) !important; }
 }
 
 /* The viewer's menu, owner's option C (2026-12-15): two glass cards, their own pages first, then the work ones
@@ -13578,4 +13562,105 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .odt-tools-end { order: 1; margin-left: 0; }
   .odt-filters { order: 2; flex-basis: 100%; }
   .odt-no-phone { display: none; }
+}
+
+/* Metagame in the site's glass on every screen (owner approved, 2026-12-16): /metagame and a circuit's Metagame tab
+   (`site_metagame/_body`). Boxes, the table, the side cards and the cards list are the glass of the account and
+   admin pages; card titles white over a hairline, no band; the period switch the glass switch, the fields dark glass;
+   the folds a glass pill with a caret; on a phone the four totals in one row, figure over word. Replaces the
+   computer-only glass of 2026-12-15. `test/system/site_metagame_glass_test.rb` */
+[data-site-metagame] {
+  --mg-glass: rgb(30 34 39 / 0.82);
+  --mg-edge: rgb(255 255 255 / 0.09);
+  --mg-hair: rgb(255 255 255 / 0.07);
+}
+
+[data-site-metagame] form[data-filter-bar] .seg {
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / 0.08) !important;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.05) !important;
+  box-shadow: none !important;
+}
+[data-site-metagame] form[data-filter-bar] .seg a { border-radius: 7px; background: none !important; color: #b9c0c8 !important; }
+[data-site-metagame] form[data-filter-bar] .seg .seg-on { background: rgb(255 255 255 / 0.12) !important; color: #fff !important; }
+[data-site-metagame] form[data-filter-bar] .field-input {
+  border: 1px solid rgb(255 255 255 / 0.16) !important;
+  background-color: rgb(255 255 255 / 0.06) !important;
+  box-shadow: none !important;
+  color: #fff !important;
+}
+[data-site-metagame] form[data-filter-bar] .btn {
+  border: 1px solid rgb(255 255 255 / 0.14) !important;
+  background: rgb(255 255 255 / 0.06) !important;
+  box-shadow: none !important;
+  color: #fff !important;
+}
+
+[data-site-metagame] .sm-totals b { font-size: 19px; }
+
+[data-site-metagame] :is(.sm-box, .sm-card, .sm-table, .sm-more-cards) {
+  background: var(--mg-glass) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: inset 0 0 0 1px var(--mg-edge), 0 18px 36px -24px #000 !important;
+}
+[data-site-metagame] .sm-box-art::after { background: linear-gradient(90deg, transparent 50%, rgb(30 34 39 / 0.95)) !important; }
+[data-site-metagame] .sm-bar { background: rgb(255 255 255 / 0.1); }
+
+[data-site-metagame] .sm-card > h3 {
+  padding: 15px 18px 12px;
+  border-bottom: 1px solid var(--mg-hair) !important;
+  background: none !important;
+}
+[data-site-metagame] .sm-table th { border-bottom: 1px solid var(--mg-hair); background: none !important; color: #c9ced4 !important; }
+[data-site-metagame] .sm-table tbody tr:nth-child(odd) { background: rgb(255 255 255 / 0.03) !important; }
+[data-site-metagame] .sm-table tbody tr:hover { background: rgb(255 255 255 / 0.07) !important; }
+
+/* Champions: rows apart by a hairline, no stripes. */
+[data-site-metagame] .sm-win { padding: 12px 18px; background: none !important; }
+[data-site-metagame] .sm-win + .sm-win { border-top: 1px solid var(--mg-hair); }
+[data-site-metagame] .sm-ci { padding: 9px 18px; }
+
+[data-site-metagame] .sm-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgb(255 255 255 / 0.05) !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14) !important;
+}
+[data-site-metagame] .sm-fold > summary:hover { background: rgb(255 255 255 / 0.1) !important; }
+[data-site-metagame] .sm-fold > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  opacity: 0.8;
+  transform: translateY(-2px) rotate(45deg);
+}
+[data-site-metagame] .sm-fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+
+[data-site-metagame] .sm-cd { box-shadow: 0 14px 26px -16px #000, inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+
+@media (max-width: 639.98px) {
+  [data-site-metagame] .sm-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; width: 100%; }
+  [data-site-metagame] .sm-totals > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 11.5px;
+    color: #c3c9d0;
+  }
+  [data-site-metagame] .sm-totals > span + span { border-left: 1px solid var(--mg-hair); }
+  [data-site-metagame] .sm-totals b { margin: 0 0 1px; font-size: 20px; }
+  [data-site-metagame] [data-filter-count] { width: 100%; margin: 6px 0 0 !important; }
+  /* "Qualquer tamanho" ends in "…" instead of under the arrow. */
+  [data-site-metagame] form[data-filter-bar] select.field-input {
+    padding-left: 12px !important;
+    padding-right: 30px !important;
+    background-position: right 8px center !important;
+    text-overflow: ellipsis;
+  }
 }
