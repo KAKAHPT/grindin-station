@@ -36,7 +36,7 @@ module Organizer
       assert_includes response.body, %(<turbo-stream action="replace" target="organizer_alerts">)
       stream = Nokogiri::HTML5.fragment(response.body)
       assert_equal 5, stream.css("[data-alert]").size
-      assert_equal "6", stream.at_css("turbo-stream[target=dashboard_need_you] [data-counter=need_you] b").text.strip
+      assert_equal "6", stream.at_css("turbo-stream[target=dashboard_need_you] [data-notes-count]").text.strip
     end
 
     test "dismissing the last alert takes the strip away" do

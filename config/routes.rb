@@ -255,6 +255,7 @@ Rails.application.routes.draw do
 
   namespace :organizer do
     root "dashboard#show"
+    get "dashboard/export", to: "dashboard#export", as: :dashboard_export, defaults: { format: :csv }
     resources :activity_dismissals, only: :create do
       post :dismiss_all, on: :collection
     end

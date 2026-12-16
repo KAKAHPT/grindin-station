@@ -1,38 +1,46 @@
-<%# Organizer mode's entrance, owner's option A (2026-12-15): a slim bar (logo, name, then the place and the counts as
-    two small lines, Create and Edit profile), the four figures without boxes, the activity (Needs you and What happened
-    as loose cards under a Filter button, activity_filter_controller; nothing when there is nothing to tell, owner
-    2026-12-16), then Up next as short lines with List · Calendar ·
-    Week (organizer/dashboard/_up_next). On a computer the bar, the figures and the activity stand in the left column
-    and Up next is the wide right one (owner, 2026-12-16: the activity before Up next, Up next on the right). %>
+<%# Organizer mode's entrance, owner's option A of the TopDeck-like panel (2026-12-16): a slim head (logo, name, place and
+    counts, both leading to the organizer's profile editor; at its right List · Calendar · Week and Create, the switch
+    on its own row under them on a phone), one bar with two halves, Needs you · What happened, each opening its list
+    under it (organizer/dashboard/_notes), then every event still to come in one table (organizer/dashboard/_events:
+    search, State, Type, Date, Archived, Export, Columns; rows on a phone), and the organizer's circuits. The switch
+    and the table's views share up_next_view_controller (the pick kept on this device). Staff who organize nothing
+    get the switch only. %>
 <% content_for :title, t("organizer.dashboard.title") %>
 <%= render layout: "organizer/frame" do %>
-  <div class="col-span-full grid gap-4 od3" data-organizer-dashboard>
+  <div class="col-span-full odt" data-organizer-dashboard data-controller="up-next-view">
     <% organizer = current_user.event_organizer if current_user.organizer? %>
-    <% if organizer %>
-      <section class="od3-bar" data-dashboard-profile>
-        <% picture = organizer.picture %>
-        <% if picture&.attached? %>
-          <%= image_tag url_for(picture.variant(:thumb)), alt: "", width: 48, height: 48, class: "od3-logo" %>
-        <% else %>
-          <span class="od3-logo od3-logo-initials" aria-hidden="true"><%= organizer.initials %></span>
-        <% end %>
-        <div class="od3-who">
-          <h1 class="od3-name"><%= organizer.name %></h1>
-          <%# The place on its own line, then the counts, each kept whole ("1 Circuit"); owner's iPhone, 2026-12-16. %>
-          <div class="od3-sub">
-            <% if organizer.location.present? %><span class="od3-place"><%= organizer.location %></span><% end %>
-            <dl class="od3-kinds" data-dashboard-pills>
+    <section class="odt-head<%= " odt-head-staff" unless organizer %>" data-dashboard-head>
+      <% if organizer %>
+        <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: "odt-who",
+                    title: t("organizer.dashboard.edit_profile"), data: { dashboard_profile: true } do %>
+          <% picture = organizer.picture %>
+          <% if picture&.attached? %>
+            <%= image_tag url_for(picture.variant(:thumb)), alt: "", width: 44, height: 44, class: "odt-logo" %>
+          <% else %>
+            <span class="odt-logo odt-logo-initials" aria-hidden="true"><%= organizer.initials %></span>
+          <% end %>
+          <span class="odt-who-text">
+            <span class="odt-org-name"><%= organizer.name %></span>
+            <span class="odt-sub">
+              <% if organizer.location.present? %><span class="odt-place"><%= organizer.location %></span><% end %>
               <% organizer_counts.each do |kind, count| %>
-                <div class="od3-sub-it"><dd><%= link_to count, public_send(organizer_kind(kind)[:list]), class: "od-stat", data: { dashboard_pill: kind } %></dd>
-                  <dt><%= t("organizer.dashboard.kind_count.#{kind}", count: count) %></dt></div>
+                <span class="odt-sub-it" data-dashboard-pill="<%= kind %>"><b><%= count %></b> <%= t("organizer.dashboard.kind_count.#{kind}", count: count) %></span>
               <% end %>
-            </dl>
-          </div>
-        </div>
-        <%# Create first (owner, 2026-12-13): one button that opens the kinds to pick from, as the Actions button on an
+            </span>
+          </span>
+        <% end %>
+      <% end %>
+      <div class="glass-seg odt-views" role="group" aria-label="<%= t("organizer.dashboard.views.label") %>" data-dashboard-views>
+        <% OrganizerDashboardHelper::UP_NEXT_VIEWS.each do |view, icon_name| %>
+          <button type="button" aria-pressed="<%= view == "list" %>" data-view-pick="<%= view %>"
+                  data-up-next-view-target="pick" data-action="up-next-view#pick"><%= icon(icon_name) %><span><%= t("organizer.dashboard.views.#{view}") %></span></button>
+        <% end %>
+      </div>
+      <% if organizer %>
+        <%# Create (owner, 2026-12-13): one button that opens the kinds to pick from, as the Actions button on an
             event's banner (organizer/_hero_menu, seat_menu_controller: a tap outside, Escape or a pick closes it). %>
-        <details class="hero-menu od3-create-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-dashboard-create>
-          <summary class="hero-menu-btn od3-create-btn"><%= icon("plus") %><span><%= t("organizer.dashboard.create") %></span><%= icon("caret-right", class: "hero-menu-caret") %></summary>
+        <details class="hero-menu odt-create" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-dashboard-create>
+          <summary class="hero-menu-btn odt-create-btn"><%= icon("plus") %><span><%= t("organizer.dashboard.create") %></span><%= icon("caret-right", class: "hero-menu-caret") %></summary>
           <div class="hero-menu-panel" role="menu" data-action="click->seat-menu#picked">
             <% organizer_counts.each_key do |kind| %>
               <%= link_to public_send(organizer_kind(kind)[:new]), class: "hero-menu-item", role: "menuitem", data: { create_kind: kind } do %>
@@ -42,59 +50,12 @@
             <% end %>
           </div>
         </details>
-        <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: "od3-edit",
-                    title: t("organizer.dashboard.edit_profile"), aria: { label: t("organizer.dashboard.edit_profile") } do %>
-          <%= icon("pencil") %><span><%= t("organizer.dashboard.edit_profile") %></span>
-        <% end %>
-      </section>
-    <% end %>
-
-    <% counters = @activity.counters %>
-    <div class="od3-counters" data-dashboard-counters>
-      <%= render "organizer/dashboard/need_you", alerts: @alerts if @alerts %>
-      <% %i[live registrations this_month].each do |name| %>
-        <div class="od3-counter" data-counter="<%= name %>">
-          <b><%= name == :registrations && counters[name].positive? ? "+#{counters[name]}" : counters[name] %></b>
-          <span><%= t("organizer.dashboard.counters.#{name}") %></span>
-        </div>
       <% end %>
-    </div>
+    </section>
 
-    <%# No titles (owner, 2026-12-16): one Dismiss all beside the Filter clears what the filter shows (the pick goes with
-        the form, activity_filter_controller#sendPick), See all opens the notices while there are alerts. %>
-    <%= tag.section class: ["od3-act", ("od3-act-solo" unless @alerts)], data: { controller: "activity-filter", filter: "all" },
-                    aria: { label: t("organizer.activity.title") } do %>
-      <div class="od3-act-head">
-        <div class="od3-act-tools">
-          <%= button_to t("organizer.alerts.dismiss_all"), dismiss_all_organizer_activity_dismissals_path, params: { scope: "all" },
-                        class: "oa-clear", form_class: "oa-clear-form", form: { data: { action: "submit->activity-filter#sendPick" } },
-                        data: { act_dismiss_all: true, turbo_stream: true } %>
-          <% if @alerts %>
-            <%= link_to t("organizer.alerts.see_all") + " ›", notifications_path(locale: params[:locale]), class: "oa-all",
-                        data: { alerts_see_all: true } %>
-          <% end %>
-        </div>
-        <div class="od3-filter">
-          <button type="button" class="od3-filter-btn" aria-haspopup="true" aria-expanded="false"
-                  data-act-filter-toggle data-activity-filter-target="toggle" data-action="activity-filter#toggle">
-            <span data-activity-filter-target="label"><%= t("organizer.activity.filters.all") %></span>
-            <%= icon("list") %>
-          </button>
-          <div class="od3-filter-menu" data-open="false" data-act-filter-menu data-activity-filter-target="menu">
-            <% %w[all needs players rounds results].each do |kind| %>
-              <% next if kind == "needs" && !@alerts %>
-              <button type="button" class="od3-filter-item" data-act-filter="<%= kind %>" aria-pressed="<%= kind == "all" %>"
-                      data-action="activity-filter#pick"><%= t("organizer.activity.filters.#{kind}") %></button>
-            <% end %>
-          </div>
-        </div>
-      </div>
-      <%= render "organizer/dashboard/alerts", alerts: @alerts if @alerts %>
-      <%= render "organizer/dashboard/happened", activity: @activity %>
-    <% end %>
-
-    <div class="od3-lower">
-      <%= render "organizer/dashboard/up_next", events: @up_next, enrolled: @enrolled %>
-    </div>
+    <%= render "organizer/dashboard/notes", alerts: @alerts, activity: @activity %>
+    <%= render "organizer/dashboard/events", upcoming: @upcoming, archived: @archived, archived_count: @archived_count,
+                                             enrolled: @enrolled, waiting: @waiting %>
+    <%= render "organizer/dashboard/circuits", circuits: @circuits, players: @circuit_players if @circuits.any? %>
   </div>
 <% end %>

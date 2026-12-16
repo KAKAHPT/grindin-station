@@ -1023,18 +1023,14 @@ es:
       title: "Actividad"
       needs_you: "Te necesita"
       happened: "Lo que pasó"
+      happened_short: "Pasó"
+      in_bell: "También en la campana"
+      last_day: "Últimas 24 h"
       ago:
         now: "ahora"
         minutes: "%{count} min"
         hours: "%{count} h"
         days: "%{count} d"
-      filter: "Filtrar"
-      filters:
-        all: "Todo"
-        needs: "Te necesita"
-        players: "Inscripciones"
-        rounds: "Rondas"
-        results: "Resultados"
       kinds:
         registered:
           one: "1 inscripción"
@@ -1064,15 +1060,9 @@ es:
         league_correction_requested: "Liga · Solicitudes"
         league_table_stale: "Liga · Mesas"
     dashboard:
-      counters:
-        need_you: "Te necesitan"
-        live: "En curso"
-        registrations: "Inscripciones hoy"
-        this_month: "Este mes"
       create: "Crear"
       title: "Panel"
       my_events: "Mis eventos"
-      up_next: "A continuación"
       views:
         label: "Vista de A continuación"
         list: "Lista"
@@ -1113,7 +1103,7 @@ es:
         closed: "Siguiente: hacer el corte"
         finals: "Finales en juego"
       manage: "Gestionar"
-      nothing_next: "Nada programado. Crea un evento con el + de la izquierda."
+      nothing_next: "Nada programado."
       kinds:
         tournaments: "Torneos"
         leagues: "Ligas"
@@ -1140,6 +1130,86 @@ es:
         tournaments: "Rondas suizas y luego un top cut"
         leagues: "Mesas abiertas durante semanas, apuestas de puntos"
         circuits: "Puntos a lo largo de varios eventos"
+      table:
+        search: "Buscar eventos"
+        filters:
+          state: "Estado"
+          kind: "Tipo"
+          date: "Fecha"
+        all: "Todos"
+        values:
+          state:
+            live: "En juego"
+            open: "Inscripciones abiertas"
+            closed: "Inscripciones cerradas"
+            draft: "Borrador"
+          kind:
+            tournament: "Torneos"
+            league: "Ligas"
+          date:
+            earlier: "Antes"
+            this_week: "Esta semana"
+            next_week: "La próxima semana"
+            later: "Más adelante"
+            no_date: "Sin fecha"
+        archived: "Archivados"
+        archived_note:
+          one: "Archivados · 1 evento terminado o cancelado"
+          other: "Archivados · %{count} eventos terminados o cancelados"
+        archived_latest: "aquí los últimos %{shown}"
+        archived_back: "Volver a los próximos"
+        export: "Exportar"
+        columns: "Columnas"
+        head:
+          name: "Nombre"
+          date: "Fecha"
+          kind: "Tipo"
+          registered: "Inscritos"
+          state: "Estado"
+          next: "Siguiente paso"
+          dates: "Fechas"
+          events: "Eventos"
+          players: "Jugadores"
+        more: "Más"
+        more_for: "Más para %{name}"
+        waiting:
+          one: "+1 en espera"
+          other: "+%{count} en espera"
+        states:
+          live: "En juego"
+          open: "Inscripciones abiertas"
+          registration_closed: "Inscripciones cerradas"
+          closed: "Cerrada para el corte"
+          draft: "Borrador"
+          finished: "Terminado"
+          canceled: "Cancelado"
+        round: "Ronda %{number}"
+        next:
+          draft: "Abrir inscripciones"
+          registration_open: "Cerrar inscripciones"
+          registration_closed_tournament: "Empezar el suizo"
+          registration_closed_league: "Empezar la liga"
+          swiss: "Rondas suizas en juego"
+          single_elimination: "Top cut en juego"
+          play: "Liga en juego"
+          closing: "Últimas mesas en juego"
+          closed: "Hacer el corte"
+          finals: "Finales en juego"
+          done: "Ver resultados"
+        players_word:
+          one: " jugador"
+          other: " jugadores"
+        no_match: "Ningún evento coincide."
+        events_count:
+          one: "1 evento"
+          other: "%{count} eventos"
+        players_count:
+          one: "1 jugador"
+          other: "%{count} jugadores"
+        circuit_states:
+          upcoming: "Por empezar"
+          running: "En curso"
+          over: "Terminado"
     preview:
       title: "Vista previa"
       help: "La página pública tal como quedará con lo que escribiste. Solo se guarda al enviar el formulario."

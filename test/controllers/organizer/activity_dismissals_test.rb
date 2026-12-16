@@ -13,7 +13,7 @@ module Organizer
       post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
     end
 
-    test "each line has its X, and Dismiss all is the activity's one (owner, 2026-12-16)" do
+    test "each line has its X, and Dismiss all is the foot of What happened's list (owner, 2026-12-16)" do
       get organizer_root_path
 
       line =
@@ -23,7 +23,8 @@ module Organizer
       assert line, "the tournament's line"
       assert line.at_css("form[action='#{organizer_activity_dismissals_path}'] button[data-activity-dismiss]")
       all = dismiss_all_organizer_activity_dismissals_path
-      assert_select ".od3-act-head form[action='#{all}'] button[data-act-dismiss-all]"
+      assert_select "[data-notes-list=happened] .odt-notes-foot form[action='#{all}'] " \
+                    "button[data-act-dismiss-all=happened]"
       assert_select "[data-dashboard-happened] form[action='#{all}']", count: 0
     end
 
@@ -38,13 +39,14 @@ module Organizer
       assert_response :success
       assert_equal "text/vnd.turbo-stream.html", response.media_type
       assert_includes response.body, %(target="dashboard_happened")
+      assert_includes response.body, %(target="dashboard_happened_half")
       assert ActivityDismissal.exists?(user: @user, key: key)
       get organizer_root_path
       assert_select line, 0
     end
 
-    test "Dismiss all empties the box" do
-      post dismiss_all_organizer_activity_dismissals_path, as: :turbo_stream
+    test "Dismiss all empties the list" do
+      post dismiss_all_organizer_activity_dismissals_path, params: { scope: "happened" }, as: :turbo_stream
 
       assert_response :success
       get organizer_root_path

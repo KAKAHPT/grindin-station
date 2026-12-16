@@ -2,15 +2,13 @@
 
 # What happened in the events someone runs or works, over the last day (owner, 2026-12-13, Organizer mode's
 # dashboard): registrations, the waiting list, drops (one line per event with the count and the latest time), rounds
-# started and closed, tables reported per round; newest first, SHOWN at most. Plus the dashboard's counters. Read only,
+# started and closed, tables reported per round; newest first, SHOWN at most. Read only,
 # from the events' own rows: nothing is stored for it. A league's games are its one game round, so its rounds are not
 # lines; its tables reported are ("N games finished"). A line cleared by its X (or every line, by Dismiss all) shows
 # again only for what happened after (ActivityDismissal): its count starts again from there.
 class OrganizerActivity
   WINDOW = 24.hours
   SHOWN = 8
-  # finished and canceled carry the same integers in Tournament's and League's state enums.
-  DONE_STATES = Tournament.states.values_at("finished", "canceled").freeze
 
   Item =
     Data.define(:kind, :event, :at, :count, :round) do
@@ -59,22 +57,6 @@ class OrganizerActivity
       end
   end
 
-  # The dismissal keys of every line of one filter group (:players, :rounds, :results), past the SHOWN too: Dismiss
-  # all on that filter clears them all, so none moves up in their place (owner, 2026-12-16).
-  def keys_of(group)
-    (entries + rounds + results).filter_map do |kind, event_id, _, _, round|
-      self.class.key(kind, event_id, round) if GROUPS.fetch(kind) == group
-    end
-  end
-
-  def counters
-    {
-      live: live_count,
-      registrations: EventParticipant.where(event_id: events.select(:id), created_at: @window_start..@now).count,
-      this_month: events.where(start_time: @now.all_month).where.not(state: DONE_STATES.last).count
-    }
-  end
-
   def events = Event.where(type: kinds).staffed_by(@user)
 
   private
@@ -87,12 +69,6 @@ class OrganizerActivity
   def cleared_at(kind, event_id, round) = [@since, @dismissed[self.class.key(kind, event_id, round)]].compact.max
 
   def after_cleared?(kind, event_id, round, at) = at > cleared_at(kind, event_id, round)
-
-  def live_count
-    count = Tournament.staffed_by(@user).where(state: %w[swiss single_elimination]).count
-    count += League.staffed_by(@user).where(state: %w[play closing finals]).count if Features.on?(:leagues)
-    count
-  end
 
   # Registrations (not on the waiting list), waiting-list entries and drops: each a line per event.
   def entries
