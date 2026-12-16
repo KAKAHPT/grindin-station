@@ -6,10 +6,11 @@ module Profiles
   # outside the top 4, so a win or a top 4 is not counted again in the achievements), win rate
   # (wins over games), the record (games won, lost and drawn), conversion rate (cuts over events) in whole
   # percents (nil without a denominator),
-  # and the six most played commanders as [[name, count], ...].
+  # the six most played commanders as [[name, count], ...] and their win rates as { name => whole percent or nil }
+  # (games won over games played in the events with that commander, nil without a game).
   class Summary
     Result = Data.define(:events, :top_cuts, :record, :win_rate, :conversion_rate, :wins, :top4, :other_cuts,
-                         :commanders)
+                         :commanders, :commander_win_rates)
 
     COMMANDERS = 6
 
@@ -24,7 +25,7 @@ module Profiles
       Result.new(events: @rows.size, top_cuts: top_cuts, record: %i[wins losses draws].map { |key| @rows.sum(&key) },
                  win_rate: percent(@rows.sum(&:wins), @rows.sum(&:games)),
                  conversion_rate: percent(top_cuts, @rows.size),
-                 **placings, commanders: commanders)
+                 **placings, commanders: commanders, commander_win_rates: commander_win_rates(commanders))
     end
 
     private
@@ -41,6 +42,13 @@ module Profiles
 
     def commanders
       @rows.filter_map(&:commander).tally.sort_by { |name, count| [-count, name] }.first(COMMANDERS)
+    end
+
+    def commander_win_rates(top)
+      top.to_h do |name, _count|
+        rows = @rows.select { |row| row.commander == name }
+        [name, percent(rows.sum(&:wins), rows.sum(&:games))]
+      end
     end
   end
 end

@@ -1,86 +1,26 @@
-<%# The profile band: medals and figures, events per month and most played commanders (server totals; the profile
-    events controller recomputes them from the visible rows). Commanders came back on 2026-12-09 (owner): an entry's
-    commander now comes from the commander picker or its frozen Moxfield deck. %>
-<% label = "text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted" %>
-<div data-profile-summary class="bg-surface-raised rounded-b-[12px]">
-  <%# Two columns (owner's option C, 2026-12-16): wins, top 4 and other cuts in gold, silver and bronze (the event
-      rows' marks) one under the other on the left; events, top cuts, W-L-D, win rate and conversion as a list on
-      the right, the name at the left and the value at the right edge. %>
-  <div class="pf-figures">
-    <div class="pf-medals">
-      <% { wins: [:wins, summary.wins, :win], top4: [:top4, summary.top4, :top4],
-           cuts: [:top_cuts, summary.other_cuts, :cut] }.each do |ach, (key, value, icon_kind)| %>
-        <div class="pf-ach pf-ach-<%= icon_kind %>">
-          <%= profile_achievement_icon(icon_kind, "pf-mark pf-mark-#{icon_kind} shrink-0") %>
-          <div class="min-w-0">
-            <b data-ach="<%= ach %>" class="font-display font-bold text-ink tabular"><%= value %></b>
-            <span class="<%= label %>"><%= t("profiles.achievements.#{key}") %></span>
-          </div>
-        </div>
-      <% end %>
-    </div>
-    <div class="pf-list">
-      <% { events: [:events, summary.events], top_cuts: [:top_cuts, summary.top_cuts],
-           record: [:record, summary.record.join("-")],
-           win_rate: [:win_rate, profile_percent(summary.win_rate)],
-           conversion: [:conversion_rate, profile_percent(summary.conversion_rate)] }.each do |stat, (key, value)| %>
-        <div>
-          <span class="<%= label %>"><%= t("profiles.stats.#{key}") %></span>
-          <b data-stat="<%= stat %>" class="font-display font-bold text-ink tabular"><%= value %></b>
-        </div>
-      <% end %>
-    </div>
+<%# The profile's figures, in the head card under the name (owner's design of 2026-12-16): events, W-L-D, win rate
+    and conversion in one row (two by two on phones), then wins, top 4 and other cuts in gold, silver and bronze (the
+    event rows' marks) in one row. Server totals; the profile events controller recomputes them from the visible
+    rows. Events per month, the feats and the commanders float under the card (profiles/band). %>
+<div data-profile-summary class="pf-figures">
+  <div class="pf-stats-row">
+    <% { events: [:events, summary.events], record: [:record, summary.record.join("-")],
+         win_rate: [:win_rate, profile_percent(summary.win_rate)],
+         conversion: [:conversion_rate, profile_percent(summary.conversion_rate)] }.each do |stat, (key, value)| %>
+      <div>
+        <b data-stat="<%= stat %>" class="font-display font-bold text-ink tabular"><%= value %></b>
+        <span class="pf-lab"><%= t("profiles.stats.#{key}") %></span>
+      </div>
+    <% end %>
   </div>
-
-  <%# Events per month: one dot per event in the 12 months up to the newest one, in the colour of its result. %>
-  <% months = profile_months(rows) %>
-  <div data-profile-months class="px-4 pt-3 <%= "hidden" if months.empty? %>"
-       data-names="<%= t("date.abbr_month_names").drop(1).to_json %>"
-       data-one="<%= t("profiles.monthly.total.one") %>" data-other="<%= t("profiles.monthly.total.other") %>">
-    <h2 class="mb-2 flex items-baseline justify-between gap-3 <%= label %>">
-      <span><%= t("profiles.monthly.title") %></span>
-      <span data-months-total class="normal-case tracking-normal font-medium"><%= t("profiles.monthly.total", count: months.sum { |_, events| events.size }) %></span>
-    </h2>
-    <div data-months-grid class="pf-months">
-      <% months.each do |month, events| %>
-        <div class="pf-month">
-          <div class="pf-month-dots">
-            <% events.each do |kind, name| %>
-              <i class="pf-dot pf-dot-<%= kind || "played" %>" title="<%= name %>"></i>
-            <% end %>
-          </div>
-          <span class="pf-month-name"><%= t("date.abbr_month_names")[month.month] %></span>
-        </div>
-      <% end %>
-    </div>
-  </div>
-
-  <div class="px-4 pt-3 pb-3.5">
-    <h2 class="mb-1.5 <%= label %>"><%= t("profiles.commanders") %></h2>
-    <%# The most played commander as a wide band with its card art, the others as small round arts beside their
-        names (Scryfall art, looked up automatically; initials when the name is not found). %>
-    <div data-commanders data-arts="<%= profile_commander_arts_json(commander_arts) %>">
-      <% name, count = summary.commanders.first %>
-      <% if name %>
-        <div data-commander-main class="pf-cmd-main">
-          <%= profile_commander_art(name, commander_arts[name], "pf-cmd-arts") %>
-          <div class="pf-cmd-cap">
-            <b class="font-display text-base font-bold leading-snug text-ink min-w-0"><%= profile_commander_lines(name) %></b>
-            <span class="text-xs text-muted tabular"><%= count %> · <%= profile_percent(profile_share(count, summary.events)) %></span>
-          </div>
-        </div>
-        <ul class="pf-cmd-rest">
-          <% summary.commanders.drop(1).each do |name, count| %>
-            <li class="flex items-center gap-2 min-w-0">
-              <%= profile_commander_art(name, commander_arts[name], "pf-cmd-ava") %>
-              <b class="font-display text-xs font-semibold text-ink truncate"><%= name %></b>
-              <span class="text-[11.5px] text-muted tabular whitespace-nowrap"><%= count %> · <%= profile_percent(profile_share(count, summary.events)) %></span>
-            </li>
-          <% end %>
-        </ul>
-      <% else %>
-        <p class="text-[11.5px] text-muted">–</p>
-      <% end %>
-    </div>
+  <div class="pf-medals">
+    <% { wins: [:wins, summary.wins, :win], top4: [:top4, summary.top4, :top4],
+         cuts: [:top_cuts, summary.other_cuts, :cut] }.each do |ach, (key, value, icon_kind)| %>
+      <div class="pf-ach pf-ach-<%= icon_kind %>">
+        <%= profile_achievement_icon(icon_kind, "pf-mark pf-mark-#{icon_kind} shrink-0") %>
+        <b data-ach="<%= ach %>" class="font-display font-bold text-ink tabular"><%= value %></b>
+        <span><%= t("profiles.achievements.#{key}") %></span>
+      </div>
+    <% end %>
   </div>
 </div>

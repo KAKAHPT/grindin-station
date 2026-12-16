@@ -140,6 +140,44 @@ module Profiles
       assert_equal "Standard · Bo3", row.format_line
     end
 
+    # The profile's feats (owner, 2026-12-16: tables won in a row, wins from seat 4, swiss without a loss) read each
+    # swiss round's seat and result in round order; a cut round is not a swiss game.
+    test "swiss games: the seat and the result of each swiss round, in round order" do
+      event =
+        played_event(@user, position: 2, winner_seat: 0, rounds: 2, top_cut_size: 4) do |tournament|
+          tournament.rounds.create!(type: SingleEliminationRound, number: 3)
+        end
+      me = participant(event, @user)
+      outcomes = { "Win" => :win, "Draw" => :draw, "Loss" => :loss }
+      expected =
+        (1..2).map do |number|
+          round = event.rounds.find_by(number: number)
+          seat = Seating.joins(:pod).find_by(pods: { round_id: round.id }, event_participant: me).order
+          result = Result.current.find_by(round: round, event_participant: me)
+          [seat, outcomes.fetch(result.type)]
+        end
+
+      assert_equal expected, History.call(user: @user).first.swiss_games
+    end
+
+    test "1v1 swiss games have no seat; a league row has no swiss games" do
+      event = event_with(@user, format: "one_v_one")
+      event.update_columns(swiss_rounds_count: 1, top_cut_size: 0) # rubocop:disable Rails/SkipsModelValidations
+      event.rounds.create!(type: SwissRound, number: 1)
+      TournamentBuilder.play_1v1_round!(event, scores: { 1 => [2, 0], 2 => [2, 1] })
+      participant(event, @user).update_columns(final_position: 1) # rubocop:disable Rails/SkipsModelValidations
+      event.update_column(:state, :finished) # rubocop:disable Rails/SkipsModelValidations
+      league = LeagueBuilder.build(players: 3, organizer: event_organizers(:standard_organizer), state: :finished)
+      league.event_participants.create!(player: @user.player, accepted_terms: true)
+
+      rows = History.call(user: @user).index_by(&:kind)
+
+      assert_equal 1, rows["tournament"].swiss_games.size
+      assert_nil rows["tournament"].swiss_games.first.first
+      assert_includes %i[win loss], rows["tournament"].swiss_games.first.last
+      assert_nil rows["league"].swiss_games
+    end
+
     test "the number of queries does not grow with the number of events" do
       circuit = circuits(:standard_circuit).id
       played_event(@user, position: 1, start_time: 3.days.ago, top_cut_size: nil, circuit_id: circuit)

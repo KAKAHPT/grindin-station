@@ -55,10 +55,10 @@ class PlayerProfilePhoneTest < ApplicationSystemTestCase
     assert_equal [0, 0], gaps
   end
 
-  # The three achievements, one under the other since option C (2026-12-16): each label on one line and inside its
-  # column (es has the longest label, "Victorias").
+  # The three achievements in one row since the owner's design of 2026-12-16: each label on one line and inside the
+  # card (es has the longest label, "Victorias").
   [[390, :en], [360, :es]].each do |width, locale|
-    test "achievements keep one-line labels, one under the other, at #{width} px (#{locale})" do
+    test "achievements keep one-line labels, in one row, at #{width} px (#{locale})" do
       use_phone_viewport(width: width, height: 800)
       visit profile_path("rita", locale: locale)
 
@@ -68,14 +68,13 @@ class PlayerProfilePhoneTest < ApplicationSystemTestCase
           return { lines: Math.round(label.getBoundingClientRect().height / parseFloat(getComputedStyle(label).lineHeight)),
                    top: Math.round(tile.querySelector("b").getBoundingClientRect().top),
                    height: Math.round(tile.getBoundingClientRect().height),
-                   fits: label.getBoundingClientRect().right <= tile.getBoundingClientRect().right - 4 };
+                   fits: label.getBoundingClientRect().right <= document.querySelector(".pf-card").getBoundingClientRect().right - 16 };
         })
       JS
       assert_equal 3, tiles.size
       assert_equal [1, 1, 1], tiles.pluck("lines")
-      assert_equal tiles.pluck("top").sort, tiles.pluck("top")
-      assert_equal 3, tiles.pluck("top").uniq.size
-      assert(tiles.all? { |tile| tile["fits"] }, "a label spills out of its tile")
+      assert_equal 1, tiles.pluck("top").uniq.size, "the achievements are not in one row"
+      assert(tiles.all? { |tile| tile["fits"] }, "a label spills out of the card")
     end
   end
   # The profile starts well below the top bar: three times the layout's usual 16 px.

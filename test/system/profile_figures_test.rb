@@ -2,12 +2,12 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-16 (option C of four): the figures above Events per month in two columns. Wins, top 4
-# and other cuts on the left, one under the other (mark, number, name on one line); the five figures on the right as
-# a list, the name at the left and the value at the right edge. No lines, nothing cut, on phones and computers.
+# Owner's design of 2026-12-16 (mock "perfil-feitos"): under the name, events, W-L-D, win rate and conversion in one
+# row with the label beside the number (two by two on phones, the label under it), then wins, top 4 and other cuts in
+# one row. Nothing wraps or is cut, nothing scrolls sideways, on phones and computers, in the three languages.
 class ProfileFiguresTest < ApplicationSystemTestCase
   SIZES = [[nil, :en], [[1024, 768], :pt], [[390, 844], :en], [[360, 780], :es]].freeze
-  # The longest values the band can show (the profile events controller writes them as filters change).
+  # The longest values the figures can show (the profile events controller writes them as filters change).
   LONGEST = <<~JS
     document.querySelector("[data-stat=record]").textContent = "123-145-67";
     document.querySelector("[data-stat=conversion]").textContent = "100%";
@@ -16,22 +16,18 @@ class ProfileFiguresTest < ApplicationSystemTestCase
   LOOK = <<~JS
     (() => {
       const box = (el) => el.getBoundingClientRect();
-      const band = document.querySelector("[data-profile-summary]");
-      const medals = [...band.querySelectorAll(".pf-ach")];
-      const rows = [...band.querySelectorAll("[data-stat]")].map((value) => value.parentElement);
-      const list = rows[0].parentElement;
       const oneLine = (el) => box(el).height < parseFloat(getComputedStyle(el).lineHeight) * 1.5;
+      const figures = document.querySelector("[data-profile-summary]");
+      const card = document.querySelector(".pf-card");
       return {
-        medals: medals.map((m) => ({ top: box(m).top, right: Math.max(...[...m.querySelectorAll("*")].map((el) => box(el).right)),
-                                     one: [...m.querySelectorAll("b, span")].every(oneLine) })),
-        column: box(medals[0].parentElement).right,
-        rows: rows.map((row) => {
-          const label = row.querySelector("span"), value = row.querySelector("b");
-          return { top: box(row).top, labelRight: box(label).right, valueLeft: box(value).left, valueRight: box(value).right,
-                   middle: Math.abs((box(label).top + box(label).bottom) / 2 - (box(value).top + box(value).bottom) / 2),
-                   one: oneLine(label) && oneLine(value) };
+        stats: [...figures.querySelectorAll("[data-stat]")].map((value) => {
+          const label = value.parentElement.querySelector("span");
+          return { top: Math.round(box(value).top), valueRight: box(value).right, labelLeft: box(label).left,
+                   valueBottom: box(value).bottom, labelTop: box(label).top, one: oneLine(value) && oneLine(label) };
         }),
-        listLeft: box(list).left, listRight: box(list).right - parseFloat(getComputedStyle(list).paddingRight),
+        medals: [...figures.querySelectorAll(".pf-ach")].map((m) => ({
+          top: Math.round(box(m).top), one: [...m.querySelectorAll("b, span")].every(oneLine) })),
+        inside: box(figures).right <= box(card).right + 0.5,
         sideways: document.documentElement.scrollWidth > window.innerWidth
       };
     })()
@@ -42,29 +38,29 @@ class ProfileFiguresTest < ApplicationSystemTestCase
     [[Date.new(2026, 10, 10), 1], [Date.new(2027, 2, 12), 3]].each { |date, place| finished_tournament(date, place) }
   end
 
-  test "medals on the left one under the other, the figures as a list on the right" do
+  test "four figures in a row (two by two on phones), the medals in one row" do
     SIZES.each do |size, locale|
       use_phone_viewport(width: size[0], height: size[1]) if size
       visit profile_path("rita", locale: locale)
       page.execute_script(LONGEST)
       where = size ? "#{size[0]} px #{locale}" : "computer"
       look = page.evaluate_script(LOOK)
+      phone = size && size[0] < 640
 
-      assert_equal 3, look["medals"].size
-      tops = look["medals"].pluck("top")
-      assert_equal tops.sort, tops, "medals one under the other (#{where})"
-      assert_equal 3, tops.uniq.size, "medals one under the other (#{where})"
-      assert(look["medals"].all? { |m| m["one"] }, "a medal's number or name wraps (#{where})")
-      assert(look["medals"].all? { |m| m["right"] <= look["column"] + 0.5 }, "a medal leaves its column (#{where})")
-      assert_operator look["column"], :<, look["listLeft"], "the medals are not left of the figures (#{where})"
-      assert_equal 5, look["rows"].size
-      assert_equal 5, look["rows"].pluck("top").uniq.size, "the figures are not one under the other (#{where})"
-      look["rows"].each do |row|
-        assert row["one"], "a figure wraps (#{where})"
-        assert_operator row["labelRight"], :<, row["valueLeft"], "a name runs into its value (#{where})"
-        assert_in_delta look["listRight"], row["valueRight"], 1, "a value is not at the right edge (#{where})"
-        assert_operator row["middle"], :<=, 4, "a name and its value are not on one line (#{where})"
+      assert_equal 4, look["stats"].size
+      assert_equal (phone ? 2 : 1), look["stats"].pluck("top").uniq.size, "figures per row (#{where})"
+      look["stats"].each do |stat|
+        assert stat["one"], "a figure wraps (#{where})"
+        if phone
+          assert_operator stat["labelTop"], :>=, stat["valueBottom"] - 2, "a label is not under its number (#{where})"
+        else
+          assert_operator stat["labelLeft"], :>, stat["valueRight"], "a label is not beside its number (#{where})"
+        end
       end
+      assert_equal 3, look["medals"].size
+      assert_equal 1, look["medals"].pluck("top").uniq.size, "the medals are not in one row (#{where})"
+      assert(look["medals"].all? { |m| m["one"] }, "a medal's number or name wraps (#{where})")
+      assert look["inside"], "the figures leave the card (#{where})"
       assert_not look["sideways"], "the page scrolls sideways (#{where})"
     end
   end

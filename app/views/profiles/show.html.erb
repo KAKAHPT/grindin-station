@@ -3,11 +3,12 @@
 <% content_for :wide_main, "1" %>
 <%# pt-8 on top of the layout's pt-4: the profile starts three times further below the top bar (owner, 2026-12-04). %>
 <div class="pt-8" data-profile-page data-controller="profile-events" data-action="input->profile-events#search change->profile-events#season click->profile-events#year click->profile-events#kind click->profile-events#toggle">
-<section class="card pf-card overflow-clip">
-  <%# An organizer's banner (set on the account page) tops their profile. %>
+<%# The banner is a window set into the head card, standing a little out of its top, the picture on its lower edge
+    (owner's design A2 of 2026-12-16). %>
+<section class="card pf-card<%= " pf-has-window" if @user.banner.attached? %>">
   <% if @user.banner.attached? %>
-    <div class="pf-banner relative">
-      <%= image_tag url_for(@user.banner.variant(:wide)), alt: "", class: "block w-full h-28 sm:h-44 object-cover", data: { profile_banner: true } %>
+    <div class="pf-banner">
+      <%= image_tag url_for(@user.banner.variant(:wide)), alt: "", class: "block size-full object-cover", data: { profile_banner: true } %>
       <%= render "profiles/view_switch", user: @user, view: @view if @judge_view_visible %>
     </div>
   <% end %>
@@ -22,18 +23,18 @@
     <% end %>
     <%# Phones: Follow wraps to its own row under the name (on one row it squeezed the name out), at the right edge;
         the follower counts sit in the header's bottom-right corner (owner, 2026-12-05). %>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+    <div class="pf-id flex flex-wrap items-start gap-x-4 gap-y-3">
       <% if @user.avatar.attached? %>
-        <%= image_tag url_for(@user.avatar.variant(:thumb)), alt: "", width: 64, height: 64, class: "size-16 shrink-0 rounded-full object-cover border border-line" %>
+        <%= image_tag url_for(@user.avatar.variant(:thumb)), alt: "", width: 96, height: 96, class: "pf-avatar shrink-0 rounded-full object-cover" %>
       <% else %>
         <span data-profile-initials aria-hidden="true"
-              class="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-xl font-semibold text-muted"><%= profile_initials(@user) %></span>
+              class="pf-avatar inline-flex shrink-0 items-center justify-center rounded-full bg-surface-raised font-display text-2xl font-semibold text-muted"><%= profile_initials(@user) %></span>
       <% end %>
-      <div class="min-w-0 flex-1">
+      <div class="pf-who min-w-0 flex-1">
         <%# The name on its own line (a long one goes onto a second line, never cut), the @handle under it a little
             smaller, the country under the handle (owner, 2026-12-12; the handle sat beside the name and both were cut). %>
         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-          <h1 class="min-w-0 font-display text-xl font-semibold leading-tight [overflow-wrap:anywhere]"><%= @user.display_name %></h1>
+          <h1 class="pf-name min-w-0 font-display font-bold [overflow-wrap:anywhere]"><%= @user.display_name %></h1>
           <%= render "shared/judge_badge", user: @user %>
           <%= profile_team_tag(@user) if Features.on?(:teams) %>
         </div>
@@ -72,13 +73,16 @@
       <div data-profile-bio class="mt-4 text-sm text-ink/90 space-y-2 break-words"><%= simple_format(@user.bio) %></div>
     <% end %>
   </div>
-  <%# The band shows from day one, with zeros and dashes, so a new player sees what will fill in. %>
+  <%# The figures show from day one, with zeros and dashes, so a new player sees what will fill in. %>
   <% if @view == :judge %>
     <%= render "profiles/judge", user: @user, record: @record %>
   <% else %>
-    <%= render "profiles/summary", summary: @summary, commander_arts: @commander_arts, rows: @shown unless @results_hidden %>
+    <%= render "profiles/summary", summary: @summary unless @results_hidden %>
   <% end %>
 </section>
+<% unless @view == :judge || @results_hidden %>
+  <%= render "profiles/band", summary: @summary, commander_arts: @commander_arts, rows: @shown, feats: @feats, kind: @kind %>
+<% end %>
 
 <% if @view == :judge %>
   <% unless @user.judge_public? %>
@@ -93,8 +97,8 @@
   <% unless @user.show_results? %>
     <p class="mt-4 text-[12.5px] text-muted" data-profile-results-own><%= t("profiles.results_only_you") %></p>
   <% end %>
-  <%# The filters sit inside the events box, on its top (owner on staging, 2026-12-15, option B: fewer boxes). %>
-  <section class="card overflow-hidden mt-6" data-profile-events-box>
+  <%# No box (owner, 2026-12-16): the filters float as glass pills and each event is a glass card of its own. %>
+  <section class="pf-events-box" data-profile-events-box>
     <%= render "profiles/toolbar", rows: @history, kinds: @kinds, kind: @kind, shown: @shown.size %>
     <table data-profile-events class="ctable pf-events" data-profile-events-target="table">
       <thead>
@@ -111,7 +115,7 @@
       </tbody>
     </table>
     <% if @history.size > 6 %>
-      <%= tag.div class: "flex justify-center p-2.5 border-t border-line", hidden: @shown.size <= 6 do %>
+      <%= tag.div class: "flex justify-center pt-3", hidden: @shown.size <= 6 do %>
         <button type="button" data-more data-profile-events-target="more" data-action="profile-events#more" data-show-all="<%= t("profiles.show_all", count: "%{count}") %>"
                 data-show-less="<%= t("profiles.show_less") %>"
                 class="<%= button_classes(:secondary, size: :sm) %>"><%= t("profiles.show_all", count: @shown.size) %></button>

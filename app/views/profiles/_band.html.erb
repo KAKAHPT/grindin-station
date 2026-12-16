@@ -1,0 +1,77 @@
+<%# Under the head card, floating on the page with no box (owner's design of 2026-12-16): Events per month with its
+    legend and, centred in the room under it, the feats as hexagon stickers; beside it the most played commanders
+    with their events and win rate. Server totals; the profile events controller redraws the months and the
+    commanders from the visible rows and shows the shown kind's feats (career long, never filtered by year). %>
+<div data-profile-band class="pf-band">
+  <section data-profile-activity class="pf-activity">
+    <% months = profile_months(rows) %>
+    <div data-profile-months class="<%= "hidden" if months.empty? %>"
+         data-names="<%= t("date.abbr_month_names").drop(1).to_json %>"
+         data-one="<%= t("profiles.monthly.total.one") %>" data-other="<%= t("profiles.monthly.total.other") %>">
+      <h2 class="pf-band-title">
+        <span class="pf-lab"><%= t("profiles.monthly.title") %></span>
+        <span data-months-total><%= t("profiles.monthly.total", count: months.sum { |_, events| events.size }) %></span>
+      </h2>
+      <div data-months-grid class="pf-months">
+        <% months.each do |month, events| %>
+          <div class="pf-month">
+            <div class="pf-month-dots">
+              <% events.each do |kind, name| %>
+                <i class="pf-dot pf-dot-<%= kind || "played" %>" title="<%= name %>"></i>
+              <% end %>
+            </div>
+            <span class="pf-month-name"><%= t("date.abbr_month_names")[month.month] %></span>
+          </div>
+        <% end %>
+      </div>
+      <ul data-months-legend class="pf-legend">
+        <% %w[win top4 cut played].each do |key| %>
+          <li><i class="pf-key pf-dot-<%= key %>"></i><%= t("profiles.monthly.legend.#{key}") %></li>
+        <% end %>
+      </ul>
+    </div>
+    <% feats.each do |feats_kind, list| %>
+      <%= render "profiles/feats", feats: list, kind: feats_kind, open: feats_kind == kind if list.any? %>
+    <% end %>
+  </section>
+
+  <section class="pf-cmds">
+    <h2 class="pf-band-title">
+      <span class="pf-lab"><%= t("profiles.commanders") %></span>
+      <span data-commanders-legend><%= t("profiles.commanders_legend") %></span>
+    </h2>
+    <%# The most played commander as a wide band with its card art, its events and win rate; the others as small round
+        arts beside their names, their events and a bar of their win rate (Scryfall art, initials when not found). %>
+    <div data-commanders data-arts="<%= profile_commander_arts_json(commander_arts) %>"
+         data-events-one="<%= t("profiles.commander_events.one") %>"
+         data-events-other="<%= t("profiles.commander_events.other") %>"
+         data-rate="<%= t("profiles.commander_win_rate") %>" data-short="<%= t("profiles.commander_short") %>">
+      <% name, count = summary.commanders.first %>
+      <% if name %>
+        <div data-commander-main class="pf-cmd-main">
+          <%= profile_commander_art(name, commander_arts[name], "pf-cmd-arts") %>
+          <div class="pf-cmd-cap">
+            <b class="font-display text-base font-bold leading-snug text-ink min-w-0"><%= profile_commander_lines(name) %></b>
+            <span class="pf-cmd-line tabular"><%= profile_commander_main_line(count, summary.commander_win_rates[name]) %></span>
+          </div>
+        </div>
+        <ul class="pf-cmd-rest">
+          <% summary.commanders.drop(1).each do |other, times| %>
+            <% rate = summary.commander_win_rates[other] %>
+            <li>
+              <%= profile_commander_art(other, commander_arts[other], "pf-cmd-ava") %>
+              <b class="pf-cmd-name"><%= other %></b>
+              <span class="pf-cmd-wr tabular">
+                <u><%= t("profiles.commander_short", count: times) %></u>
+                <i class="pf-cmd-bar" style="--w: <%= rate.to_i %>%"></i>
+                <span><%= profile_percent(rate) %></span>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-[11.5px] text-muted">–</p>
+      <% end %>
+    </div>
+  </section>
+</div>

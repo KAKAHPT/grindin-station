@@ -24,6 +24,16 @@ class ProfilesController < ApplicationController
     choose_kind
     @summary = Profiles::Summary.call(@shown)
     @commander_arts = CommanderArt.for(@history.filter_map(&:commander))
+    peak = peak_elo
+    @feats = @kinds.index_with { |kind| Profiles::Feats.call(@history.select { |row| row.kind == kind }, peak_elo: peak) }
+  end
+
+  # The all-time cEDH pods rating's peak, once the player is no longer provisional (Rankings), for the feats.
+  def peak_elo
+    return unless Features.on?(:rankings) && @user.player
+
+    rating = EloRating.find_by(player: @user.player, season: nil, play: "multiplayer")
+    rating.peak if rating && rating.games >= Rankings::Elo::PROVISIONAL_GAMES
   end
 
   def choose_kind
