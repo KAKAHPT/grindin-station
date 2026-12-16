@@ -117,6 +117,7 @@ en:
         euro: "European Championship"
         metagame: "Metagame"
         discord: "Discord"
+        road: "Road to Euro"
       descriptions:
         feed: "Posts, likes, follows and the /feed page"
         leagues: "Leagues with open tables"
@@ -130,6 +131,7 @@ en:
         euro: "cEDH European Championship: /euro, Eurostaff and Admin Euro"
         metagame: "/metagame, the metagame of every finished cEDH tournament"
         discord: "The Grindin bot in a league's Discord channel, the league's Discord tab and the account's Discord card"
+        road: "Road to the cEDH European Championship: /road-to-euro, qualifiers and their tickets"
     accounts:
       title: "Accounts"
       actions: 'Actions'
@@ -686,10 +688,19 @@ en:
             banner:
               content_type: "must be a JPEG, PNG or WebP image"
               too_big: "must be 4 MB or smaller"
+        road_ticket:
+          attributes:
+            number:
+              too_high: "is above the tournament's tickets"
+            event_participant:
+              not_in_event: "does not play in this tournament"
         event:
           attributes:
             circuit:
               other_organizer: "belongs to another organizer"
+            road_ticket_count:
+              not_multiplayer: "only a cEDH tournament can give tickets"
+              below_given: "cannot be under the %{count} tickets already given"
             cover:
               content_type: "must be a JPEG, PNG or WebP image"
               too_big: "must be 4 MB or smaller"

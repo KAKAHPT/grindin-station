@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -523,10 +523,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
     t.string "decklist_rule", default: "player", null: false
     t.string "registration_mode", default: "site", null: false
     t.boolean "metagame_excluded", default: false, null: false
+    t.integer "road_ticket_count"
+    t.boolean "road_excluded", default: false, null: false
+    t.datetime "road_due_at"
+    t.datetime "road_notified_at"
+    t.datetime "road_auto_given_at"
+    t.uuid "road_passed_over_ids", default: [], null: false, array: true
     t.index ["circuit_id"], name: "index_events_on_circuit_id"
     t.index ["event_organizer_id"], name: "index_events_on_event_organizer_id"
     t.index ["featured"], name: "index_events_on_featured"
     t.index ["location"], name: "index_events_on_location", using: :gist
+    t.index ["road_ticket_count"], name: "index_events_on_road_ticket_count", where: "(road_ticket_count IS NOT NULL)"
     t.index ["slug"], name: "index_events_on_slug", unique: true
   end
 
@@ -828,6 +835,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
     t.index ["superseded_by_id"], name: "index_results_on_superseded_by_id"
   end
 
+  create_table "road_tickets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "event_participant_id", null: false
+    t.integer "number", null: false
+    t.uuid "given_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "event_participant_id"], name: "index_road_tickets_on_event_id_and_event_participant_id", unique: true
+    t.index ["event_id", "number"], name: "index_road_tickets_on_event_id_and_number", unique: true
+    t.index ["event_participant_id"], name: "index_road_tickets_on_event_participant_id"
+    t.index ["given_by_id"], name: "index_road_tickets_on_given_by_id"
+  end
+
   create_table "rooms", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "event_id"
     t.text "name"
@@ -1076,6 +1096,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
   add_foreign_key "results", "results", column: "superseded_by_id", on_delete: :nullify, deferrable: :deferred
   add_foreign_key "results", "rounds"
   add_foreign_key "results", "users", column: "recorded_by_user_id", on_delete: :nullify
+  add_foreign_key "road_tickets", "event_participants", on_delete: :cascade
+  add_foreign_key "road_tickets", "events", on_delete: :cascade
+  add_foreign_key "road_tickets", "users", column: "given_by_id", on_delete: :nullify
   add_foreign_key "rooms", "events"
   add_foreign_key "rounds", "events"
   add_foreign_key "saved_events", "events"

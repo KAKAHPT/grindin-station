@@ -117,6 +117,7 @@ pt:
         euro: "Campeonato Europeu"
         metagame: "Metagame"
         discord: "Discord"
+        road: "Road to Euro"
       descriptions:
         feed: "Publicações, gostos, seguidores e a página /feed"
         leagues: "Ligas com mesas abertas"
@@ -130,6 +131,7 @@ pt:
         euro: "Campeonato Europeu de cEDH: /euro, Eurostaff e Admin Euro"
         metagame: "/metagame, o metagame de todos os torneios de cEDH terminados"
         discord: "O bot do Grindin no canal Discord de uma liga, o separador Discord da liga e a caixa Discord da conta"
+        road: "Road to the cEDH European Championship: /road-to-euro, os torneios qualificadores e os seus tickets"
     accounts:
       title: "Contas"
       actions: 'Ações'
@@ -686,10 +688,19 @@ pt:
             banner:
               content_type: "tem de ser uma imagem JPEG, PNG ou WebP"
               too_big: "tem de ter 4 MB ou menos"
+        road_ticket:
+          attributes:
+            number:
+              too_high: "passa dos tickets do torneio"
+            event_participant:
+              not_in_event: "não joga neste torneio"
         event:
           attributes:
             circuit:
               other_organizer: "pertence a outro organizador"
+            road_ticket_count:
+              not_multiplayer: "só um torneio cEDH pode dar tickets"
+              below_given: "não pode ficar abaixo dos %{count} tickets já dados"
             cover:
               content_type: "tem de ser uma imagem JPEG, PNG ou WebP"
               too_big: "tem de ter 4 MB ou menos"
