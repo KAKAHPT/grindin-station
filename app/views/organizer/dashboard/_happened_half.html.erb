@@ -1,0 +1,15 @@
+<%# What happened's half of the dashboard's bar (owner's option A, 2026-12-16): how many lines, the label ("Happened" on a
+    phone), the newest line on a computer, a caret; it opens the lines' list (dashboard_notes_controller). Hidden with
+    no line ([data-empty]). Redrawn with the lines by Organizer::ActivityDismissalsController. Local: activity. %>
+<% first = activity.items.first %>
+<%= tag.button type: "button", id: "dashboard_happened_half", class: "odt-half",
+               data: { notes_half: "happened", empty: (true if first.nil?), dashboard_notes_target: "half",
+                       action: "dashboard-notes#toggle" },
+               aria: { expanded: false } do %>
+  <span class="odt-count" data-notes-count><%= activity.items.size %></span>
+  <span class="odt-lab"><span class="odt-lab-long"><%= t("organizer.activity.happened") %></span><span class="odt-lab-short"><%= t("organizer.activity.happened_short") %></span></span>
+  <% if first %>
+    <span class="odt-first"><%= activity_text(first) %> · <%= first.event.name %></span>
+  <% end %>
+  <%= icon("caret-down", class: "odt-caret") %>
+<% end %>

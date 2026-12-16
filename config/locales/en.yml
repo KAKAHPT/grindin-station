@@ -1023,18 +1023,14 @@ en:
       title: "Activity"
       needs_you: "Needs you"
       happened: "What happened"
+      happened_short: "Happened"
+      in_bell: "Also under the bell"
+      last_day: "Last 24 h"
       ago:
         now: "now"
         minutes: "%{count} min"
         hours: "%{count} h"
         days: "%{count} d"
-      filter: "Filter"
-      filters:
-        all: "All"
-        needs: "Needs you"
-        players: "Registrations"
-        rounds: "Rounds"
-        results: "Results"
       kinds:
         registered:
           one: "1 registration"
@@ -1064,15 +1060,9 @@ en:
         league_correction_requested: "League · Requests"
         league_table_stale: "League · Tables"
     dashboard:
-      counters:
-        need_you: "Need you"
-        live: "Live now"
-        registrations: "Registrations today"
-        this_month: "This month"
       create: "Create"
       title: "Dashboard"
       my_events: "My events"
-      up_next: "Up next"
       views:
         label: "Up next view"
         list: "List"
@@ -1113,7 +1103,7 @@ en:
         closed: "Next: make the cut"
         finals: "Finals in play"
       manage: "Manage"
-      nothing_next: "Nothing coming up. Create an event with the + on the left."
+      nothing_next: "Nothing coming up."
       kinds:
         tournaments: "Tournaments"
         leagues: "Leagues"
@@ -1140,6 +1130,86 @@ en:
         tournaments: "Swiss rounds, then a top cut"
         leagues: "Open tables over the weeks, point wagers"
         circuits: "Points across several events"
+      table:
+        search: "Search events"
+        filters:
+          state: "State"
+          kind: "Type"
+          date: "Date"
+        all: "All"
+        values:
+          state:
+            live: "In play"
+            open: "Registration open"
+            closed: "Registration closed"
+            draft: "Draft"
+          kind:
+            tournament: "Tournaments"
+            league: "Leagues"
+          date:
+            earlier: "Earlier"
+            this_week: "This week"
+            next_week: "Next week"
+            later: "Later"
+            no_date: "No date"
+        archived: "Archived"
+        archived_note:
+          one: "Archived · 1 event finished or canceled"
+          other: "Archived · %{count} events finished or canceled"
+        archived_latest: "the latest %{shown} here"
+        archived_back: "Back to upcoming"
+        export: "Export"
+        columns: "Columns"
+        head:
+          name: "Name"
+          date: "Date"
+          kind: "Type"
+          registered: "Registered"
+          state: "State"
+          next: "Next step"
+          dates: "Dates"
+          events: "Events"
+          players: "Players"
+        more: "More"
+        more_for: "More for %{name}"
+        waiting:
+          one: "+1 waiting"
+          other: "+%{count} waiting"
+        states:
+          live: "In play"
+          open: "Registration open"
+          registration_closed: "Registration closed"
+          closed: "Closed for the cut"
+          draft: "Draft"
+          finished: "Finished"
+          canceled: "Canceled"
+        round: "Round %{number}"
+        next:
+          draft: "Open registration"
+          registration_open: "Close registration"
+          registration_closed_tournament: "Start the swiss"
+          registration_closed_league: "Start the league"
+          swiss: "Swiss rounds in play"
+          single_elimination: "Top cut in play"
+          play: "League in play"
+          closing: "Last tables play on"
+          closed: "Make the cut"
+          finals: "Finals in play"
+          done: "See results"
+        players_word:
+          one: " player"
+          other: " players"
+        no_match: "No event matches."
+        events_count:
+          one: "1 event"
+          other: "%{count} events"
+        players_count:
+          one: "1 player"
+          other: "%{count} players"
+        circuit_states:
+          upcoming: "Upcoming"
+          running: "Running"
+          over: "Over"
     preview:
       title: "Live preview"
       help: "The public page as it will look with what you typed. Saved when you submit the form."

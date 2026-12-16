@@ -3,8 +3,8 @@
 require "test_helper"
 
 module Organizer
-  # Organizer mode's dashboard, owner's option A (2026-12-15): Up next as short lines with no pictures and a
-  # List · Calendar · Week switch; the figures on top without boxes.
+  # Organizer mode's dashboard, owner's option A (2026-12-15), kept in the TopDeck-like panel (2026-12-16): the head's
+  # List · Calendar · Week switch shows the events table, our calendar or the weeks.
   class DashboardUpNextViewsTest < ActionDispatch::IntegrationTest
     setup do
       travel_to Time.zone.local(2026, 12, 16, 12)
@@ -14,25 +14,24 @@ module Organizer
       post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
     end
 
-    test "Up next has List, Calendar and Week, the List shown first, and no event pictures" do
+    test "the switch shows the table first; Calendar and Week are hidden panels with no pictures" do
       get organizer_root_path
 
-      assert_select "[data-dashboard-up-next][data-controller=up-next-view]" do
+      assert_select "[data-organizer-dashboard][data-controller=up-next-view]" do
         assert_select "button[data-view-pick]", 3
         assert_select "button[data-view-pick=list][aria-pressed=true]"
-        assert_select "[data-view-panel=list]:not([hidden])"
+        assert_select "[data-dashboard-events] [data-view-panel=list]:not([hidden]) table.odt-table"
         assert_select "[data-view-panel=calendar][hidden]"
         assert_select "[data-view-panel=week][hidden]"
-        assert_select ".od2-art", count: 0
         assert_select "[style*=background-image]", count: 0
       end
     end
 
-    test "each event is marked once, in the List, and the Calendar and Week carry copies" do
+    test "each event is marked once, in the table, and the Calendar and Week carry copies" do
       get organizer_root_path
 
-      assert_select "[data-dashboard-up-next] a[data-event=?]", @tournament.id, count: 1
-      assert_select "[data-view-panel=list] a[data-event=?]", @tournament.id
+      assert_select "[data-organizer-dashboard] [data-event=?]", @tournament.id, count: 1
+      assert_select "[data-view-panel=list] tr[data-event=?]", @tournament.id
       assert_select "[data-view-panel=week] [data-upn-copy]", minimum: 1
       assert_select "[data-view-panel=calendar] [data-upn-copy]", minimum: 1
     end
@@ -50,13 +49,11 @@ module Organizer
       assert_select "[data-view-panel=week] [data-week=this_week] [data-upn-copy]", minimum: 1
     end
 
-    test "the figures stay a line of four, Need you first" do
-      Notification.create!(user: users(:organizer_user), kind: "judge_call", subject: @tournament)
-
+    test "the table's Date filter puts the event under This week" do
       get organizer_root_path
 
-      assert_equal %w[need_you live registrations this_month],
-                   css_select("[data-dashboard-counters] [data-counter]").pluck("data-counter")
+      assert_select "tr[data-event=?][data-date=this_week]", @tournament.id
+      assert_select "tr[data-event=?][data-start=?]", @tournament.id, @tournament.start_time.to_i.to_s
     end
   end
 end

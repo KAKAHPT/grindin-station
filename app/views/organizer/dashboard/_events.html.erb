@@ -1,0 +1,97 @@
+<%# The dashboard's events (owner's option A, 2026-12-16, TopDeck-like): every event still to come in one card. Its
+    tools: the search (name and place), State, Type (leagues on) and Date menus, at the right Archived (the finished and
+    canceled ones in place of those to come), Export (a CSV of every event) and Columns (kept on this device). The List
+    view is one table, sortable by name, date, registered and state; a narrow card (a phone) shows each event as a
+    short block of lines (CSS container query). Calendar and Week (the head's switch, up_next_view_controller) show the
+    events to come as before. dashboard_table_controller filters, sorts and keeps the columns; without JavaScript the
+    table shows whole. Locals: upcoming, archived, archived_count, enrolled, waiting. %>
+<% monday = Time.zone.today.beginning_of_week(:monday) %>
+<% leagues = Features.on?(:leagues) %>
+<%= tag.section class: "odt-card odt-events", aria: { label: t("organizer.dashboard.my_events") },
+                data: { dashboard_events: true, controller: "dashboard-table" } do %>
+  <div class="odt-tools" data-dashboard-tools>
+    <label class="odt-search">
+      <%= icon("magnifying-glass") %>
+      <input type="search" autocomplete="off" placeholder="<%= t("filters.search") %>"
+             aria-label="<%= t("organizer.dashboard.table.search") %>" data-dashboard-table-target="search"
+             data-action="input->dashboard-table#filter">
+    </label>
+    <% filters = { state: %w[live open closed draft], date: OrganizerDashboardHelper::UP_NEXT_WEEKS.map(&:to_s) } %>
+    <% filters = { state: filters[:state], kind: %w[tournament league], date: filters[:date] } if leagues %>
+    <div class="odt-filters">
+    <% filters.each do |key, values| %>
+      <details class="odt-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-dashboard-filter="<%= key %>"
+               data-dashboard-table-target="menu" data-upcoming-only="<%= key != :kind %>">
+        <summary class="odt-chip"><%= icon(key == :date ? "calendar-blank" : "funnel-simple") %><span data-filter-label><%= t("organizer.dashboard.table.filters.#{key}") %></span></summary>
+        <div class="odt-menu-panel" role="menu" data-action="click->seat-menu#picked">
+          <button type="button" role="menuitemradio" aria-checked="true" data-filter-key="<%= key %>" data-filter-value=""
+                  data-action="dashboard-table#pick"><%= t("organizer.dashboard.table.all") %></button>
+          <% values.each do |value| %>
+            <button type="button" role="menuitemradio" aria-checked="false" data-filter-key="<%= key %>" data-filter-value="<%= value %>"
+                    data-action="dashboard-table#pick"><%= t("organizer.dashboard.table.values.#{key}.#{value}") %></button>
+          <% end %>
+        </div>
+      </details>
+    <% end %>
+    </div>
+    <div class="odt-tools-end">
+      <% if archived_count.positive? %>
+        <button type="button" class="odt-chip" aria-pressed="false" data-dashboard-archive data-dashboard-table-target="archive"
+                data-action="dashboard-table#archive"><%= icon("archive") %><span><%= t("organizer.dashboard.table.archived") %></span><small><%= archived_count %></small></button>
+      <% end %>
+      <%= link_to organizer_dashboard_export_path, class: "odt-chip odt-no-phone", title: t("organizer.dashboard.table.export"),
+                  aria: { label: t("organizer.dashboard.table.export") }, data: { dashboard_export: true, turbo: false } do %>
+        <%= icon("download-simple") %><span><%= t("organizer.dashboard.table.export") %></span>
+      <% end %>
+      <details class="odt-menu odt-menu-end odt-wide" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-dashboard-columns>
+        <summary class="odt-chip" title="<%= t("organizer.dashboard.table.columns") %>" aria-label="<%= t("organizer.dashboard.table.columns") %>"><%= icon("columns") %><span><%= t("organizer.dashboard.table.columns") %></span></summary>
+        <div class="odt-menu-panel" role="group" aria-label="<%= t("organizer.dashboard.table.columns") %>">
+          <% OrganizerDashboardTableHelper::TABLE_COLUMNS.each do |column| %>
+            <% next if column == :kind && !leagues %>
+            <label><input type="checkbox" checked data-column="<%= column %>" data-action="dashboard-table#column"><%= t("organizer.dashboard.table.head.#{column}") %></label>
+          <% end %>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div data-view-panel="list" data-up-next-view-target="panel">
+    <% [[:upcoming, upcoming], [:archived, archived]].each do |part, events| %>
+      <% next if part == :archived && events.empty? %>
+      <%= tag.div data: { dashboard_part: part, dashboard_table_target: "part" }, hidden: (true if part == :archived) do %>
+        <% if part == :archived %>
+          <p class="odt-arch-note">
+            <span><%= t("organizer.dashboard.table.archived_note", count: archived_count) %><% if archived_count > events.size %> · <%= t("organizer.dashboard.table.archived_latest", shown: events.size) %><% end %></span>
+            <button type="button" data-action="dashboard-table#archive"><%= t("organizer.dashboard.table.archived_back") %></button>
+          </p>
+        <% end %>
+        <% if events.any? %>
+          <table class="odt-table" data-dashboard-table-target="table">
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="none" data-sort="name"><button type="button" data-action="dashboard-table#sort"><%= t("organizer.dashboard.table.head.name") %></button></th>
+                <th scope="col" aria-sort="<%= part == :archived ? "descending" : "ascending" %>" data-sort="date" data-col="date"><button type="button" data-action="dashboard-table#sort"><%= t("organizer.dashboard.table.head.date") %></button></th>
+                <% if leagues %><th scope="col" data-col="kind"><%= t("organizer.dashboard.table.head.kind") %></th><% end %>
+                <th scope="col" aria-sort="none" data-sort="registered" data-col="registered" class="odt-num"><button type="button" data-action="dashboard-table#sort"><%= t("organizer.dashboard.table.head.registered") %></button></th>
+                <th scope="col" aria-sort="none" data-sort="state" data-col="state"><button type="button" data-action="dashboard-table#sort"><%= t("organizer.dashboard.table.head.state") %></button></th>
+                <th scope="col" data-col="next"><%= t("organizer.dashboard.table.head.next") %></th>
+                <th scope="col"><span class="sr-only"><%= t("organizer.dashboard.table.more") %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% events.each_with_index do |event, index| %>
+                <%= render "organizer/dashboard/event_row", event: event, index: index, leagues: leagues, monday: monday,
+                                                            enrolled: enrolled.fetch(event.id, 0), waiting: waiting.fetch(event.id, 0) %>
+              <% end %>
+            </tbody>
+          </table>
+          <p class="odt-none" data-dashboard-no-match hidden><%= t("organizer.dashboard.table.no_match") %></p>
+        <% else %>
+          <p class="odt-none" data-dashboard-nothing><%= t("organizer.dashboard.nothing_next") %></p>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= render "organizer/dashboard/views", events: upcoming, enrolled: enrolled %>
+<% end %>

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Organizer mode's dashboard (option C2): the short state on each Up next card and the step that comes next; Up next's
-# Calendar and Week views (option A, 2026-12-15).
+# Calendar and Week views (option A, 2026-12-15). The events table's own words are OrganizerDashboardTableHelper.
 module OrganizerDashboardHelper
   # States in which the event is being played: the card shows "In play" with a dot and the clock.
   LIVE_STATES = %w[swiss single_elimination play closing finals].freeze

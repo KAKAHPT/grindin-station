@@ -59,14 +59,6 @@ class OrganizerActivityTest < ActiveSupport::TestCase
     assert_nil(activity.items.find { |i| i.event == other })
   end
 
-  test "the counters: live now, registrations today, events this month" do
-    counters = activity.counters
-
-    assert_equal 1, counters[:live]
-    assert_equal 8, counters[:registrations]
-    assert_equal 2, counters[:this_month]
-  end
-
   test "at most SHOWN lines" do
     (OrganizerActivity::SHOWN + 2).times do
       TournamentBuilder.build(players: 1, organizer: @organizer, state: :registration_open)
@@ -103,7 +95,6 @@ class OrganizerActivityTest < ActiveSupport::TestCase
     ActivityDismissal.dismiss!(@user, ActivityDismissal::ALL)
 
     assert_empty activity.items
-    assert_equal 8, activity.counters[:registrations], "the counters do not change"
     travel 1.minute do
       @tournament.event_participants.create!(player_name: "Late", player_email: "late@example.com",
                                              accepted_terms: true)

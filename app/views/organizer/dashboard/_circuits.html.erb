@@ -1,0 +1,29 @@
+<%# The organizer's circuits under the events (owner's option A, 2026-12-16): the name, the period on one line, how
+    many events and different players, and its state from the dates (upcoming, running, over), each to the circuit's
+    organizer page. The same table turns into short blocks in a narrow card. Locals: circuits, players. %>
+<%= tag.section class: "odt-card odt-circuits", aria: { label: t("organizer.dashboard.kinds.circuits") }, data: { dashboard_circuits: true } do %>
+  <h2 class="odt-card-title"><%= t("organizer.dashboard.kinds.circuits") %></h2>
+  <table class="odt-table">
+    <thead>
+      <tr>
+        <th scope="col"><%= t("organizer.dashboard.table.head.name") %></th>
+        <th scope="col"><%= t("organizer.dashboard.table.head.dates") %></th>
+        <th scope="col" class="odt-num"><%= t("organizer.dashboard.table.head.events") %></th>
+        <th scope="col" class="odt-num"><%= t("organizer.dashboard.table.head.players") %></th>
+        <th scope="col"><%= t("organizer.dashboard.table.head.state") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% circuits.each do |circuit| %>
+        <% state = dashboard_circuit_state(circuit) %>
+        <tr data-circuit="<%= circuit.id %>">
+          <td class="odt-name"><%= link_to organizer_circuit_path(circuit) do %><b><%= circuit.name %></b><% end %></td>
+          <td class="odt-date"><%= dashboard_circuit_dates(circuit) %></td>
+          <td class="odt-num" data-circuit-events><%= t("organizer.dashboard.table.events_count", count: circuit.events.size) %></td>
+          <td class="odt-num" data-circuit-players><%= t("organizer.dashboard.table.players_count", count: players.fetch(circuit.id, 0)) %></td>
+          <td class="odt-st"><% if state %><span class="odt-state" data-tone="<%= state %>"><i aria-hidden="true"></i><%= t("organizer.dashboard.table.circuit_states.#{state}") %></span><% end %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
