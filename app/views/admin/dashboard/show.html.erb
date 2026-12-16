@@ -1,171 +1,197 @@
+<%# Admin Overview, owner's option A (2026-12-16): the day's line, what waits, the week's figures without boxes, Today
+    and Coming up (tables from 640 px, short blocks on phones), then People, Events and Errors. %>
 <% now = @overview.now %>
 <% people = @overview.people %>
 <% events = @overview.events %>
 <% errors = @overview.errors %>
+<% late = @overview.health.count(&:late) %>
+
+<header class="col-span-full adm-head" data-admin-head>
+  <h1><%= t("admin.nav.overview") %></h1>
+  <p>
+    <span><%= l(Date.current, format: t("admin.overview.head.date")).upcase_first %></span>
+    <span class="adm-sep" aria-hidden="true">·</span>
+    <% if @waiting.total.positive? %>
+      <b data-head-waiting><%= t("admin.overview.head.waiting", count: @waiting.total) %></b>
+    <% else %>
+      <span><%= t("admin.overview.head.nothing_waiting") %></span>
+    <% end %>
+    <% if late.positive? %>
+      <span class="adm-sep" aria-hidden="true">·</span>
+      <b class="adm-late" data-head-late><%= t("admin.overview.head.late", count: late) %></b>
+    <% end %>
+  </p>
+</header>
 
 <%= render "admin/dashboard/waiting", waiting: @waiting %>
 
-<%# First what is waiting and what moved this week; each counter opens its list. A zero that is good news is green,
-    something waiting is orange, errors are red. %>
-<div class="col-span-full kpi" data-now>
-  <%= link_to admin_accounts_path, class: "card" do %><b class="tabular" data-stat="accounts"><%= now.accounts %></b><span><%= t("admin.overview.now.accounts") %> · <em class="whitespace-nowrap not-italic text-ok" data-stat="accounts_week"><%= t("admin.overview.now.accounts_week", count: now.accounts_week) %></em></span><% end %>
-  <%= link_to admin_events_path(state: "registration_open"), class: "card" do %><b class="tabular text-ok" data-stat="open_events"><%= now.open_events %></b><span><%= t("admin.overview.now.open_events") %></span><% end %>
-  <div class="card"><b class="tabular" data-stat="registrations_week"><%= now.registrations_week %></b><span><%= t("admin.overview.now.registrations") %></span></div>
-  <div class="card"><b class="tabular" data-stat="running"><%= now.running %></b><span><%= t("admin.overview.now.running") %></span></div>
-  <%= link_to admin_organizers_path, class: "card" do %><b class="tabular <%= "text-orange" if now.requests.positive? %>" data-stat="requests"><%= now.requests %></b><span><%= t("admin.overview.now.requests") %></span><% end %>
-  <%= link_to admin_errors_path, class: "card" do %><b class="tabular <%= errors.unresolved.positive? ? "text-danger" : "text-ok" %>" data-stat="errors_open"><%= errors.unresolved %></b><span><%= t("admin.overview.now.errors") %></span><% end %>
-  <%= link_to admin_audit_path(action_name: "sign_in_failed"), class: "card" do %><b class="tabular <%= "text-danger" if now.failed_sign_ins.positive? %>" data-stat="failed_sign_ins"><%= now.failed_sign_ins %></b><span><%= t("admin.overview.now.failed_sign_ins") %></span><% end %>
+<%# What moved this week; each figure opens its list. A zero that is good news is green, errors are red. %>
+<div class="col-span-full adm-figs" data-now>
+  <%= link_to admin_accounts_path do %><b class="tabular" data-stat="accounts"><%= now.accounts %></b><span><%= t("admin.overview.now.accounts") %> · <em class="whitespace-nowrap not-italic text-ok" data-stat="accounts_week"><%= t("admin.overview.now.accounts_week", count: now.accounts_week) %></em></span><% end %>
+  <%= link_to admin_events_path(state: "registration_open") do %><b class="tabular text-ok" data-stat="open_events"><%= now.open_events %></b><span><%= t("admin.overview.now.open_events") %></span><% end %>
+  <div><b class="tabular" data-stat="registrations_week"><%= now.registrations_week %></b><span><%= t("admin.overview.now.registrations") %></span></div>
+  <div><b class="tabular" data-stat="running"><%= now.running %></b><span><%= t("admin.overview.now.running") %></span></div>
+  <%= link_to admin_errors_path do %><b class="tabular <%= errors.unresolved.positive? ? "text-danger" : "text-ok" %>" data-stat="errors_open"><%= errors.unresolved %></b><span><%= t("admin.overview.now.errors") %></span><% end %>
+  <%= link_to admin_audit_path(action_name: "sign_in_failed") do %><b class="tabular <%= "text-danger" if now.failed_sign_ins.positive? %>" data-stat="failed_sign_ins"><%= now.failed_sign_ins %></b><span><%= t("admin.overview.now.failed_sign_ins") %></span><% end %>
 </div>
 
 <section class="col-span-full card overflow-clip" data-health>
   <h2 class="card-title"><%= t("admin.overview.health.title") %></h2>
   <% if @overview.health.any? %>
-    <div class="overflow-x-auto">
-      <table class="ctable" data-controller="row-expander">
+    <div class="hidden overflow-x-auto sm:block">
+      <table class="ctable">
         <thead>
           <tr>
             <th><%= t("admin.overview.health.event") %></th>
-            <th class="r"><%= t("admin.overview.health.round") %></th>
-            <th class="hidden sm:table-cell r"><%= t("admin.overview.health.judge_calls") %></th>
-            <th class="hidden sm:table-cell r"><%= t("admin.overview.health.disputed") %></th>
-            <th class="hidden sm:table-cell r"><%= t("admin.overview.health.pending") %></th>
-            <th class="hidden sm:table-cell r"><%= t("admin.overview.health.review") %></th>
+            <th><%= t("admin.overview.health.round") %></th>
+            <th class="r"><%= t("admin.overview.health.judge_calls") %></th>
+            <th class="r"><%= t("admin.overview.health.disputed") %></th>
+            <th class="r"><%= t("admin.overview.health.pending") %></th>
+            <th class="r"><%= t("admin.overview.health.review") %></th>
             <th class="r"><%= t("admin.overview.health.late") %></th>
-            <th class="sm:hidden"></th>
           </tr>
         </thead>
         <tbody>
           <% @overview.health.each do |row| %>
             <tr data-health="<%= row.event.id %>">
-              <td class="admin-name font-semibold"><%= link_to row.event.name, [:organizer, row.event], class: "block min-w-0 truncate hover:text-accent sm:max-w-56", title: row.event.name %></td>
-              <td class="r tabular" data-col="round"><%= row.round_number || "—" %></td>
-              <td class="hidden sm:table-cell r tabular" data-col="judge_calls"><%= row.judge_calls %></td>
-              <td class="hidden sm:table-cell r tabular" data-col="disputed"><%= row.disputed %></td>
-              <td class="hidden sm:table-cell r tabular" data-col="pending"><%= row.pending %></td>
-              <td class="hidden sm:table-cell r tabular" data-col="review"><%= row.review %></td>
-              <td class="r" data-col="late">
-                <%= row.late ? status_chip(:danger) { t("admin.overview.health.late_chip") } : status_chip(:muted) { t("admin.overview.health.on_time") } %>
-              </td>
-              <%= admin_more("health-more-#{row.event.id}") %>
-            </tr>
-            <%= admin_detail_row("health-more-#{row.event.id}", columns: 4) do %>
+              <td class="font-semibold"><%= link_to row.event.name, [:organizer, row.event], class: "block max-w-64 truncate hover:text-accent", title: row.event.name %></td>
+              <td class="whitespace-nowrap tabular" data-col="round"><%= admin_health_round(row) %></td>
               <% %i[judge_calls disputed pending review].each do |column| %>
-                <%= admin_detail(t("admin.overview.health.#{column}")) { row.public_send(column).to_s } %>
+                <td class="r tabular font-semibold" data-col="<%= column %>"><%= admin_health_count(row.public_send(column), column) %></td>
               <% end %>
-            <% end %>
+              <td class="r" data-col="late"><%= admin_health_time(row) %></td>
+            </tr>
           <% end %>
         </tbody>
       </table>
     </div>
+    <ul class="adm-blocks sm:hidden">
+      <% @overview.health.each do |row| %>
+        <li class="adm-blk" data-health-block="<%= row.event.id %>">
+          <div class="adm-blk-l1">
+            <%= link_to row.event.name, [:organizer, row.event], title: row.event.name %>
+            <%= admin_health_time(row) %>
+          </div>
+          <div class="adm-blk-l2">
+            <% if row.round_number && !row.tables_playing %><%= admin_round_squares_for(row) %><% end %>
+            <span><%= admin_health_block_round(row) %></span>
+            <% counts = admin_health_counts(row) %>
+            <% if counts.present? %><span><%= counts %></span><% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
   <% else %>
-    <p class="px-4 py-3 text-[12px] text-muted" data-health-empty><%= t("admin.overview.health.empty") %></p>
+    <p class="px-[18px] py-3.5 text-[13px] text-muted" data-health-empty><%= t("admin.overview.health.empty") %></p>
   <% end %>
 </section>
 
 <section class="col-span-full card overflow-clip" data-upcoming>
-  <h2 class="card-title"><%= t("admin.overview.upcoming.title") %></h2>
+  <h2 class="card-title flex items-center gap-3">
+    <span><%= t("admin.overview.upcoming.title") %></span>
+    <%= link_to t("admin.overview.upcoming.see_all"), admin_events_path, class: "adm-end" %>
+  </h2>
   <% if @overview.upcoming.any? %>
-    <div class="overflow-x-auto">
-      <table class="ctable" data-controller="row-expander">
+    <div class="hidden overflow-x-auto sm:block">
+      <table class="ctable">
         <thead>
           <tr>
             <th><%= t("admin.overview.upcoming.event") %></th>
-            <th class="hidden sm:table-cell"><%= t("admin.overview.upcoming.organizer") %></th>
+            <th><%= t("admin.overview.upcoming.organizer") %></th>
             <th><%= t("admin.overview.upcoming.state") %></th>
-            <th class="hidden sm:table-cell r"><%= t("admin.overview.upcoming.players") %></th>
-            <th class="r hidden sm:table-cell"><%= t("admin.overview.upcoming.start") %></th>
-            <th class="sm:hidden"></th>
+            <th class="r"><%= t("admin.overview.upcoming.players") %></th>
+            <th class="r"><%= t("admin.overview.upcoming.start") %></th>
           </tr>
         </thead>
         <tbody>
           <% @overview.upcoming.each do |event| %>
-            <% seats = event.maximum_participants %>
-            <% organizer_name = event.event_organizer.user&.name || "—" %>
-            <% players = capture do %><%= event.event_participants_count %><% if seats.finite? %> <span class="text-muted">/ <%= seats.to_i %></span><% end %><% end %>
             <tr data-upcoming="<%= event.id %>">
-              <td class="admin-name font-semibold"><span class="block min-w-0 truncate sm:max-w-64" title="<%= event.name %>"><%= event.is_a?(League) && !Features.on?(:leagues) ? event.name : link_to(event.name, [:organizer, event], class: "hover:text-accent") %></span></td>
-              <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= organizer_name %></td>
-              <td><%= admin_state(event.state) %></td>
-              <td class="r hidden sm:table-cell tabular"><%= players %></td>
-              <td class="r hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(event.start_time.to_date) %></td>
-              <%= admin_more("upcoming-more-#{event.id}") %>
+              <td class="font-semibold"><span class="block max-w-64 truncate" title="<%= event.name %>"><%= admin_upcoming_name(event) %></span></td>
+              <td class="whitespace-nowrap text-muted"><%= event.event_organizer.user&.name || "—" %></td>
+              <td><%= admin_state_dot(event) %></td>
+              <td class="r whitespace-nowrap tabular"><%= admin_upcoming_players(event) %></td>
+              <td class="r whitespace-nowrap tabular text-muted"><%= l(event.start_time.to_date, format: t("admin.overview.upcoming.date")) %></td>
             </tr>
-            <%= admin_detail_row("upcoming-more-#{event.id}", columns: 3) do %>
-              <%= admin_detail(t("admin.overview.upcoming.organizer")) { organizer_name } %>
-              <%= admin_detail(t("admin.overview.upcoming.players")) { players } %>
-              <%= admin_detail(t("admin.overview.upcoming.start")) { l(event.start_time.to_date) } %>
-            <% end %>
           <% end %>
         </tbody>
       </table>
     </div>
+    <ul class="adm-blocks sm:hidden">
+      <% @overview.upcoming.each do |event| %>
+        <li class="adm-blk" data-upcoming-block="<%= event.id %>">
+          <div class="adm-blk-l1"><%= admin_upcoming_name(event) %><%= admin_state_dot(event) %></div>
+          <div class="adm-blk-l2">
+            <span class="tabular"><%= l(event.start_time.to_date, format: t("admin.overview.upcoming.date")) %></span>
+            <%= admin_upcoming_players_words(event) %>
+            <span class="min-w-0 truncate"><%= event.event_organizer.user&.name || "—" %></span>
+          </div>
+        </li>
+      <% end %>
+    </ul>
   <% else %>
-    <p class="px-4 py-3 text-[12px] text-muted" data-upcoming-empty><%= t("admin.overview.upcoming.empty") %></p>
+    <p class="px-[18px] py-3.5 text-[13px] text-muted" data-upcoming-empty><%= t("admin.overview.upcoming.empty") %></p>
   <% end %>
 </section>
 
-<div class="col-span-full grid grid-cols-1 gap-3.5 lg:grid-cols-3">
+<div class="col-span-full grid grid-cols-1 gap-4 xl:grid-cols-3">
   <section class="card overflow-clip" data-people>
     <h2 class="card-title"><%= t("admin.overview.people.title") %></h2>
-    <table class="ctable">
-      <tbody>
-        <tr><td><%= t("admin.overview.people.players") %></td><td class="r tabular" data-stat="players"><%= people.players %></td></tr>
-        <tr><td><%= t("admin.overview.people.new_users") %></td><td class="r tabular" data-stat="new_users"><%= people.new_users %></td></tr>
-        <tr><td><%= t("admin.overview.people.organizers") %></td><td class="r tabular" data-stat="organizers"><%= people.organizers %></td></tr>
-        <tr><td><%= t("admin.overview.people.admins") %></td><td class="r tabular" data-stat="admins"><%= people.admins %></td></tr>
-        <tr>
-          <td><%= t("admin.overview.people.signups", count: Admin::Overview::WEEKS) %></td>
-          <td class="r"><%= sparkline(people.signups_per_week) %></td>
-        </tr>
-      </tbody>
-    </table>
+    <dl class="adm-kv">
+      <div><dt><%= t("admin.overview.people.players") %></dt><dd class="tabular" data-stat="players"><%= people.players %></dd></div>
+      <div><dt><%= t("admin.overview.people.new_users") %></dt><dd class="tabular" data-stat="new_users"><%= people.new_users %></dd></div>
+      <div><dt><%= t("admin.overview.people.organizers") %></dt><dd class="tabular" data-stat="organizers"><%= people.organizers %></dd></div>
+      <div><dt><%= t("admin.overview.people.admins") %></dt><dd class="tabular" data-stat="admins"><%= people.admins %></dd></div>
+    </dl>
+    <div class="adm-spark">
+      <p><%= t("admin.overview.people.signups", count: Admin::Overview::WEEKS) %></p>
+      <%= sparkline(people.signups_per_week) %>
+    </div>
   </section>
 
   <section class="card overflow-clip" data-events>
     <h2 class="card-title"><%= t("admin.overview.events.title") %></h2>
-    <table class="ctable">
-      <tbody>
-        <tr>
-          <td><%= t("admin.overview.events.by_state") %></td>
-          <td class="r">
-            <div class="flex flex-wrap justify-end gap-x-3 gap-y-1">
-              <% Tournament.states.each_key do |state| %>
-                <% next unless events.by_state[state] %>
-                <span class="inline-flex items-baseline gap-1"><%= admin_state(state) %><span class="tabular text-[12px]"><%= events.by_state[state] %></span></span>
-              <% end %>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td><%= t("admin.overview.events.by_format") %></td>
-          <td class="r tabular">
-            <%= safe_join(Event::FORMATS.map { |format| "#{t("organizer.format_options.#{format}")} #{events.by_format.fetch(format, 0)}" }, " · ") %>
-          </td>
-        </tr>
-        <tr>
-          <td><%= t("admin.overview.events.per_month", count: Admin::Overview::MONTHS) %></td>
-          <td class="r"><%= sparkline(events.per_month) %></td>
-        </tr>
-        <tr>
-          <td><%= t("admin.overview.events.average_players") %></td>
-          <td class="r tabular" data-stat="average_players"><%= events.average_players || "—" %></td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="adm-states" data-events-states>
+      <p><%= t("admin.overview.events.by_state") %></p>
+      <% parts = admin_state_parts(events.by_state) %>
+      <div class="adm-stack" aria-hidden="true">
+        <% parts.each do |state, _count, percent| %><i class="adm-tone-<%= AdminOverviewHelper::STATE_BAR_TONES.fetch(state) %>" style="width: <%= percent %>%"></i><% end %>
+      </div>
+      <ul class="adm-legend">
+        <% parts.each do |state, count, _percent| %>
+          <li class="adm-tone-<%= AdminOverviewHelper::STATE_BAR_TONES.fetch(state) %>" data-state="<%= state %>"><%= t("admin.states.#{state}") %> <b class="tabular"><%= count %></b></li>
+        <% end %>
+      </ul>
+    </div>
+    <dl class="adm-kv">
+      <div>
+        <dt><%= t("admin.overview.events.by_format") %></dt>
+        <dd class="tabular"><%= safe_join(Event::FORMATS.map { |format| "#{t("organizer.format_options.#{format}")} #{events.by_format.fetch(format, 0)}" }, " · ") %></dd>
+      </div>
+      <div><dt><%= t("admin.overview.events.average_players") %></dt><dd class="tabular" data-stat="average_players"><%= events.average_players || "—" %></dd></div>
+    </dl>
+    <div class="adm-spark">
+      <p><%= t("admin.overview.events.per_month", count: Admin::Overview::MONTHS) %></p>
+      <%= sparkline(events.per_month) %>
+    </div>
   </section>
 
   <section class="card overflow-clip" data-errors>
-    <h2 class="card-title"><%= t("admin.overview.errors.title") %></h2>
-    <table class="ctable">
-      <tbody>
-        <tr><td><%= t("admin.overview.errors.unresolved") %></td><td class="r tabular" data-stat="unresolved"><%= errors.unresolved %></td></tr>
-        <tr><td><%= t("admin.overview.errors.last_day") %></td><td class="r tabular" data-stat="last_day"><%= errors.last_day %></td></tr>
-        <tr><td><%= t("admin.overview.errors.csp_week") %></td><td class="r tabular" data-stat="csp_week"><%= errors.csp_week %></td></tr>
-        <tr><td><%= t("admin.overview.errors.rate_limited_week") %></td><td class="r tabular" data-stat="rate_limited_week"><%= errors.rate_limited_week %></td></tr>
-      </tbody>
-    </table>
-    <div class="border-t border-line px-3.5 py-3">
-      <%= link_to t("admin.overview.errors.open"), admin_errors_path, class: button_classes(:ghost, size: :sm) %>
+    <h2 class="card-title flex items-center gap-3">
+      <span><%= t("admin.overview.errors.title") %></span>
+      <% if errors.unresolved.positive? %>
+        <span class="adm-end text-danger" data-errors-open><%= t("admin.overview.errors.to_resolve", count: errors.unresolved) %></span>
+      <% else %>
+        <span class="adm-end text-ok" data-errors-clear><%= t("admin.overview.errors.clear") %></span>
+      <% end %>
+    </h2>
+    <dl class="adm-kv">
+      <div><dt><%= t("admin.overview.errors.unresolved") %></dt><dd class="tabular" data-stat="unresolved"><%= errors.unresolved %></dd></div>
+      <div><dt><%= t("admin.overview.errors.last_day") %></dt><dd class="tabular" data-stat="last_day"><%= errors.last_day %></dd></div>
+      <div><dt><%= t("admin.overview.errors.csp_week") %></dt><dd class="tabular" data-stat="csp_week"><%= errors.csp_week %></dd></div>
+      <div><dt><%= t("admin.overview.errors.rate_limited_week") %></dt><dd class="tabular" data-stat="rate_limited_week"><%= errors.rate_limited_week %></dd></div>
+    </dl>
+    <div class="px-[18px] pb-4 pt-1">
+      <%= link_to t("admin.overview.errors.open"), admin_errors_path, class: button_classes(:secondary, size: :sm) %>
     </div>
   </section>
 </div>

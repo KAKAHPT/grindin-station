@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The /admin pages: the sparkline and the compact audit details.
+# The /admin pages: the sparkline bars and the compact audit details (the menu: AdminMenuHelper).
 module AdminHelper
   # The admin tab a controller's pages belong to (layouts/admin).
   def admin_tab
@@ -9,12 +9,14 @@ module AdminHelper
     { "dashboard" => :overview, "audit_events" => :audit }.fetch(controller_name) { controller_name.to_sym }
   end
 
-  # Inline SVG polyline of values (oldest first), scaled to the box; no axes. The stroke is the text colour.
+  # Inline SVG bars of values (oldest first), 2 px apart, the largest the full height, a zero a 1 px stub on the
+  # base line; no axes. The fill is the text colour (the Overview's cards, option A).
   def sparkline(values, width: 120, height: 28)
-    tag.svg(class: "sparkline text-accent", viewBox: "0 0 #{width} #{height}", preserveAspectRatio: "none",
-            "aria-hidden": true) do
-      tag.polyline(points: sparkline_points(values, width, height), fill: "none", stroke: "currentColor",
-                   "stroke-width": 1.5, "vector-effect": "non-scaling-stroke")
+    tag.svg(class: "sparkline", viewBox: "0 0 #{width} #{height}", preserveAspectRatio: "none", "aria-hidden": true) do
+      safe_join(sparkline_bars(values, width, height).map do |x, bar_width, bar_height|
+        tag.rect(x: x, y: (height - bar_height).round(1), width: bar_width, height: bar_height, rx: 1,
+                 fill: "currentColor")
+      end)
     end
   end
 
@@ -71,18 +73,20 @@ module AdminHelper
     data.to_h.map { |key, value| "#{key}: #{value}" }.join(", ")
   end
 
+  SPARK_GAP = 2
+
   private
 
-  def sparkline_points(values, width, height)
-    step = values.size > 1 ? width.to_f / (values.size - 1) : 0
-    sparkline_ys(values, height).each_with_index.map { |y, i| "#{(i * step).round(1)},#{y}" }.join(" ")
+  # [x, width, height] of each bar.
+  def sparkline_bars(values, width, height)
+    bar_width = spark_bar_width(values.size, width)
+    y_scale = height / [values.max.to_i, 1].max.to_f
+    values.each_with_index.map do |value, index|
+      [(index * (bar_width + SPARK_GAP)).round(1), bar_width, [value * y_scale, 1].max.round(1).to_f]
+    end
   end
 
-  # SVG y of each value: 0 at the bottom (height), the largest at the top (0).
-  def sparkline_ys(values, height)
-    y_scale = height / [values.max.to_i, 1].max.to_f
-    values.map { |value| (height - (value * y_scale)).round(1) }
-  end
+  def spark_bar_width(count, width) = ((width - (SPARK_GAP * (count - 1))) / [count, 1].max.to_f).round(1)
 
   # "Ana, Rui and 2 more": who waits in a row of the Overview's board, the rest counted.
   def admin_waiting_names(row)

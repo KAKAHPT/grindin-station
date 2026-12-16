@@ -2,7 +2,8 @@
     tabs-drawer, which fits the list to the screen); wider screens hide it. Owner's option E1 (2026-12-15): four gold
     squares, the open tab's name and a caret, so it never looks like the site menu's three lines in the top bar; its
     accessible name stays Menu. Used by shared/tabs (drawer: true, leagues) and the public event pages (layouts/play). Locals: tabs [{ label:, path:, active:, badge:, icon: }] (icon: a sprite name shown before
-    the label, owner 2026-12-05), title (the menu's accessible name), trailing
+    the label, owner 2026-12-05; optional group: a heading drawn before the first tab of each group, badge_class /
+    badge_data on the badge; admin, 2026-12-16), title (the menu's accessible name), trailing
     (markup beside the button, or nil), nav_data (data attributes of the menu's nav, optional). %>
 <% trailing = local_assigns[:trailing] %>
 <% current = tabs.find { |tab| tab[:active] } || tabs.first %>
@@ -17,12 +18,15 @@
   <% if trailing.present? %><span class="ms-auto flex shrink-0 items-center gap-3 self-center ps-3"><%= trailing %></span><% end %>
   <div id="tabs-drawer" class="tabs-drawer" data-menu-target="panel" data-tabs-drawer-target="panel" data-open="false">
     <%= tag.nav class: "tabs-drawer-links", "aria-label": title, data: local_assigns[:nav_data] do %>
+      <% group = nil %>
       <% tabs.each do |tab| %>
+        <% if tab[:group] && tab[:group] != group %><p class="tabs-drawer-group" data-tabs-group><%= tab[:group] %></p><% end %>
+        <% group = tab[:group] %>
         <% if tab[:path] %>
           <%= link_to tab[:path], class: ("on" if tab[:active]), "aria-current": ("page" if tab[:active]) do %>
             <%= icon(tab[:icon], class: "tab-icon") if tab[:icon] %>
             <span><%= tab[:label] %></span>
-            <% if tab[:badge].present? %><%= tag.span tab[:badge], class: "tab-badge tabular" %><% end %>
+            <% if tab[:badge].present? %><%= tag.span tab[:badge], class: ["tab-badge tabular", tab[:badge_class]], data: tab[:badge_data] %><% end %>
           <% end %>
         <% else %>
           <span class="tab-off" aria-disabled="true"><%= icon(tab[:icon], class: "tab-icon") if tab[:icon] %><%= tab[:label] %></span>

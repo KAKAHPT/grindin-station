@@ -10,8 +10,7 @@ module Admin
     People = Data.define(:players, :new_users, :organizers, :admins, :signups_per_week)
     Events = Data.define(:by_state, :by_format, :per_month, :average_players)
     Errors = Data.define(:unresolved, :last_day, :csp_week, :rate_limited_week)
-    Now = Data.define(:accounts, :accounts_week, :registrations_week, :open_events, :running, :requests,
-                      :failed_sign_ins)
+    Now = Data.define(:accounts, :accounts_week, :registrations_week, :open_events, :running, :failed_sign_ins)
     Result = Data.define(:now, :people, :events, :health, :errors, :upcoming)
     UPCOMING = 8
 
@@ -38,17 +37,19 @@ module Admin
 
     private
 
+    # The blocks are Data objects: when one changes shape, bump the version, or a copy cached before a deploy is
+    # read into the new class (struct size differs) and the Overview fails for a minute.
     def cached(block, &compute)
-      Rails.cache.fetch("admin/overview/#{block}", expires_in: TTL, &compute)
+      Rails.cache.fetch("admin/overview/v2/#{block}", expires_in: TTL, &compute)
     end
 
-    # The top row: what moved this week and what is waiting for the admin.
+    # The top row: what moved this week (what waits for the admin is Admin::Waiting).
     def now
       week = (7.days.ago..)
       Now.new(accounts: User.count, accounts_week: User.where(created_at: week).count,
               registrations_week: EventParticipant.where(created_at: week).count,
               open_events: Tournament.where(state: :registration_open).count, running: running,
-              requests: WaitlistSignup.pending.count, failed_sign_ins: failed_sign_ins)
+              failed_sign_ins: failed_sign_ins)
     end
 
     # Tournaments in the swiss or the cut and leagues in play or finals (the same two numbers in both enums).

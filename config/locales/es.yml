@@ -74,6 +74,10 @@ es:
       declined_notice: "Solicitud de %{name} rechazada."
       revoked_notice: "Insignia Judge retirada a %{name}."
     nav:
+      groups:
+        requests: "Solicitudes"
+        site: "Sitio"
+        system: "Sistema"
       judges: "Jueces"
       accounts: "Cuentas"
       overview: "Resumen"
@@ -168,6 +172,15 @@ es:
       closing: "Cerrando"
       closed: "Cerrada"
     overview:
+      head:
+        date: "%A, %-d de %B"
+        waiting:
+          one: "%{count} solicitud te espera"
+          other: "%{count} solicitudes te esperan"
+        nothing_waiting: "Nada te espera"
+        late:
+          one: "%{count} torneo con retraso"
+          other: "%{count} torneos con retraso"
       people:
         title: "Personas"
         players: "Jugadores"
@@ -190,7 +203,25 @@ es:
         pending: "Esperando confirmación"
         review: "Enviadas a revisión"
         late: "Retraso"
-        late_chip: "Atrasada"
+        round_of: "%{number} de %{total}"
+        block_round: "Ronda %{number} de %{total}"
+        league_tables:
+          one: "Liga · %{count} mesa en juego"
+          other: "Liga · %{count} mesas en juego"
+        late_by: "Retraso de %{count} min"
+        counts:
+          judge_calls:
+            one: "%{count} llamada al juez"
+            other: "%{count} llamadas al juez"
+          disputed:
+            one: "%{count} en disputa"
+            other: "%{count} en disputa"
+          pending:
+            one: "%{count} por confirmar"
+            other: "%{count} por confirmar"
+          review:
+            one: "%{count} en revisión"
+            other: "%{count} en revisión"
         on_time: "A tiempo"
         empty: "Nada en curso"
       errors:
@@ -200,13 +231,16 @@ es:
         csp_week: "Informes CSP, últimos 7 días"
         rate_limited_week: "Peticiones limitadas, últimos 7 días"
         open: "Ver errores"
+        to_resolve:
+          one: "%{count} por resolver"
+          other: "%{count} por resolver"
+        clear: "Todo en orden"
       now:
         accounts: "Usuarios en total"
         accounts_week: "+%{count} esta semana"
         registrations: "Inscripciones en eventos, últimos 7 días"
         open_events: "Con inscripciones abiertas"
         running: "En curso ahora"
-        requests: "Solicitudes de organizador en espera"
         errors: "Errores por revisar"
         failed_sign_ins: "Entradas fallidas, últimas 24 h"
       upcoming:
@@ -217,6 +251,14 @@ es:
         players: "Jugadores"
         start: "Inicio"
         empty: "Sin eventos próximos"
+        date: "%a %-d %b"
+        see_all: "Ver todos los eventos"
+        players_count:
+          one: "1 jugador"
+          other: "%{count} jugadores"
+        players_of:
+          one: "1 / %{seats} jugadores"
+          other: "%{count} / %{seats} jugadores"
       waiting:
         title: "Esperándote"
         none: "Nada te está esperando."

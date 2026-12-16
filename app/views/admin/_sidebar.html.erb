@@ -1,0 +1,20 @@
+<%# Admin's side menu on a computer, 1024 px and up (owner's option A, 2026-12-16): Organizer mode's glass panel,
+    the pages in groups (AdminHelper#admin_menu), what waits beside its page in the Overview dots' colour. It follows
+    the page down (sticky, application.css). Narrower screens get the same pages from admin/_nav. %>
+<nav class="admin-side" data-admin-sidebar aria-label="<%= t("admin.title") %>">
+  <div class="admin-side-who">
+    <span class="admin-side-tile"><%= icon("shield-check") %></span>
+    <span><b><%= t("admin.title") %></b><small><%= t("app.name") %></small></span>
+  </div>
+  <% admin_menu.each do |group, pages| %>
+    <%= tag.div class: "admin-side-group", data: { admin_group: group } do %>
+      <% if group %><p><%= t("admin.nav.groups.#{group}") %></p><% end %>
+      <% pages.each do |page| %>
+        <%= link_to page[:path], class: ("on" if page[:active]), "aria-current": ("page" if page[:active]) do %>
+          <%= icon(page[:icon]) %><span><%= page[:label] %></span>
+          <% if page[:badge] %><%= tag.em page[:badge], class: "admin-badge admin-badge-#{page[:badge_kind]} tabular", data: { admin_badge: page[:badge_kind] } %><% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</nav>
