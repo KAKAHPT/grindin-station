@@ -132,6 +132,28 @@ es:
       won_by_html: "Ganó %{name}"
       went_to_html: "los tickets fueron para %{names}"
       none_yet: "aún ningún ticket entregado"
+    mark:
+      title:
+        one: "1 ticket para el cEDH European Championship"
+        other: "%{count} tickets para el cEDH European Championship"
+    event:
+      eyebrow: "Clasificatorio · cEDH European Championship"
+      gives:
+        one: "Este torneo da 1 ticket para el Euro"
+        other: "Este torneo da %{count} tickets para el Euro"
+      how: "Al terminar el torneo, el organizador indica quién recibe cada ticket."
+      gave:
+        one: "Dio 1 ticket para el Euro"
+        other: "Dio %{count} tickets para el Euro"
+      went_to:
+        one: "el ticket fue para:"
+        other: "los tickets fueron para:"
+      see: "Ver la Road to Euro →"
+    organizer:
+      given:
+        one: "%{count} entregado"
+        other: "%{count} entregados"
+      title: "Road to the cEDH European Championship: %{tickets}, %{given}, %{to_give}"
   pod_penalty:
     game_loss: "Game loss"
     match_loss: "Match loss"

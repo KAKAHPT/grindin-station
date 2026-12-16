@@ -13918,3 +13918,226 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .topbar-sub-card a:hover, .topbar-sub-card a.on, .topbar-sub-card a.on svg { color: var(--color-ink); }
   .topbar-sub-card a.on { background: rgb(255 255 255 / 0.08); }
 }
+
+/* Road to Euro's mark elsewhere (owner, 2026-12-16; spec "Elsewhere on the site"). A listed qualifier's event ticket:
+   the logo with ×N on it, on the cover under the share button, clear of the name's tiles (they end at 66 % of the
+   cover) and of the name below (2 lines at most): the foot, its date included, is untouched. */
+.lp-evr-c .rd-x-cov {
+  position: absolute;
+  top: 52px;
+  right: 10px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 36px;
+  pointer-events: none;
+}
+
+.lp-evr-c .rd-x-cov img {
+  width: 34px;
+  height: 36px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.75));
+}
+
+/* Positioned, so it paints over the logo (whose drop-shadow filter would otherwise lift it above the pill). */
+.lp-evr-c .rd-x-cov b {
+  position: relative;
+  margin-top: -7px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #e9d58c;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.6);
+  font: 800 11.5px/1.2 var(--font-display);
+  color: #1b1e22;
+  white-space: nowrap;
+}
+
+/* The tournament page's Road card, first in the side column (option 9). */
+.rd-evcard {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgb(233 213 140 / 0.1), rgb(30 34 39 / 0.86) 55%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.35), 0 22px 40px -16px rgb(0 0 0 / 0.75);
+}
+
+.rd-evcard > img {
+  width: 74px;
+  height: auto;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.6));
+}
+
+.rd-evcard .rd-eyebrow {
+  display: block;
+  font: 700 10.5px var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e9d58c;
+}
+
+.rd-evcard b.rd-big {
+  display: block;
+  margin-top: 3px;
+  font: 700 16px/1.3 var(--font-display);
+  color: #fff;
+}
+
+.rd-evcard p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: #d5d9de;
+}
+
+.rd-evcard p b {
+  color: #fff;
+}
+
+.rd-evcard .rd-tks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.rd-evcard .rd-tk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: rgb(233 213 140 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.35);
+  font-size: 12.5px;
+  color: #f3e7b8;
+}
+
+.rd-evcard .rd-tk b {
+  overflow: hidden;
+  min-width: 0;
+  font-weight: 700;
+  color: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rd-evcard .rd-tk svg {
+  color: #e9d58c;
+}
+
+.rd-evcard .rd-wait {
+  margin-top: 9px;
+}
+
+.rd-evcard a.rd-go {
+  display: flex;
+  width: fit-content;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e9d58c;
+  text-decoration: none;
+}
+
+.rd-evcard a.rd-go:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 639.98px) {
+  .rd-evcard {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .rd-evcard > img {
+    width: 56px;
+  }
+
+  .rd-evcard .rd-eyebrow {
+    font-size: 9.5px;
+  }
+}
+
+/* The organizer page's Road stat, first among the figures (option B): logo and ×N, given · still to give. From 1280
+   px it stands first in the figures' row (narrower sides so four fit in its 520 px); below that it takes its own row
+   under the other figures (on a phone as on a tablet, where the row has no room for a fourth). */
+[data-organizer-header] .org-stats .rd-ostat dd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #f3e7b8;
+}
+
+[data-organizer-header] .org-stats .rd-ostat dd img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.6));
+}
+
+[data-organizer-header] .org-stats .rd-ostat dt {
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+[data-organizer-header] .org-stats .rd-ostat dt i {
+  font-style: normal;
+  color: #fbbf24;
+}
+
+@media (min-width: 1280px) {
+  [data-organizer-header] .org-stats > .rd-ostat {
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 639.98px) {
+  [data-organizer-header] .org-stats:has(.rd-ostat) {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}
+
+@media (max-width: 1279.98px) {
+
+  [data-organizer-header] .org-stats .rd-ostat {
+    display: flex;
+    flex-basis: 100%;
+    order: 9;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  [data-organizer-header] .org-stats .rd-ostat dt {
+    margin: 0;
+  }
+}
+
+/* On a tablet the figures keep their one row exactly as without the stat (a grid, so a long language never wraps
+   Followers under the others), and the stat spans the row under them, the logo and ×N over the line. */
+@media (min-width: 640px) and (max-width: 1279.98px) {
+  [data-organizer-header] .org-stats:has(.rd-ostat) {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+  }
+
+  [data-organizer-header] .org-stats .rd-ostat {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    gap: 2px;
+  }
+}

@@ -115,4 +115,29 @@ module RoadHelper
         .sort_by { |entry| entry.final_position || Float::INFINITY }
     to_sentence(entries.map { |entry| road_named(entry) })
   end
+
+  # A listed qualifier's mark on its event ticket's cover, under the share button: the logo (34 px) and ×N on it. Nil
+  # for any other event and while the module is off, so the ticket stays as it was.
+  def road_ticket_mark(event)
+    return unless road_card?(event)
+
+    tag.span(class: "rd-x rd-x-cov", data: { road_mark: true }) do
+      safe_join([road_logo(34), tag.b("×#{event.road_ticket_count}", "aria-hidden": true),
+                 tag.span(t("road.mark.title", count: event.road_ticket_count), class: "sr-only")])
+    end
+  end
+
+  # Whether a tournament page shows the Road card: the module on and the tournament a listed qualifier.
+  def road_card?(event) = Features.on?(:road) && event.road_listed?
+
+  # The Road card's "after the end": finished, or its last day gone by (as the Road page's Played).
+  def road_ended?(event)
+    event.state.to_s == "finished" || (event.road_last_day.present? && event.road_last_day < Date.current)
+  end
+
+  # A holder's chip on the tournament's Road card: the ticket, the name and the place when known.
+  def road_holder_chip(entry)
+    place = entry.final_position && " #{my_ordinal(entry.final_position)}"
+    tag.span(safe_join([icon("ticket", class: "w-4 h-4"), tag.b(entry.player.name), place].compact), class: "rd-tk")
+  end
 end

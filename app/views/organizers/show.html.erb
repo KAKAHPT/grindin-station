@@ -46,6 +46,7 @@
           corner on larger screens (Follow goes to the top right). Organizers follow nobody: no "following". %>
       <% followers = @user.followers.count %>
       <dl class="org-stats" data-organizer-stats>
+        <%= render "organizers/road_stat", figures: @road_figures if @road_figures %>
         <% { events: @events_count, followers: followers, circuits: @circuits.size }.each do |key, figure| %>
           <div data-stat="<%= key %>"><dd><%= figure %></dd><dt><%= t("organizers.stats.#{key}") %></dt></div>
         <% end %>

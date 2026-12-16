@@ -132,6 +132,28 @@ en:
       won_by_html: "Won by %{name}"
       went_to_html: "the tickets went to %{names}"
       none_yet: "no ticket given yet"
+    mark:
+      title:
+        one: "1 ticket for the cEDH European Championship"
+        other: "%{count} tickets for the cEDH European Championship"
+    event:
+      eyebrow: "Qualifier · cEDH European Championship"
+      gives:
+        one: "This tournament gives 1 ticket to the Euro"
+        other: "This tournament gives %{count} tickets to the Euro"
+      how: "When the tournament ends, the organizer says who gets each ticket."
+      gave:
+        one: "Gave 1 ticket to the Euro"
+        other: "Gave %{count} tickets to the Euro"
+      went_to:
+        one: "the ticket went to:"
+        other: "the tickets went to:"
+      see: "See the Road to Euro →"
+    organizer:
+      given:
+        one: "%{count} given"
+        other: "%{count} given"
+      title: "Road to the cEDH European Championship: %{tickets}, %{given}, %{to_give}"
   pod_penalty:
     game_loss: "Game loss"
     match_loss: "Match loss"

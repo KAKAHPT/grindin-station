@@ -13,6 +13,7 @@
     one registers and gives the decklist). %>
 <div class="grid grid-cols-1 md:grid-cols-[1.3fr_1fr] gap-3 items-start">
   <div class="flex flex-col gap-3 md:order-last">
+    <%= render "play/events/road", event: event if road_card?(event) %>
     <%= render "play/events/organizer", event: event, enrolled: @enrolled_count if event.event_organizer %>
     <% if participant %>
       <%= render "play/events/you", event: event, participant: participant, locked: @decklist_locked %>

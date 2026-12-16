@@ -13,6 +13,10 @@ module Road
     # A winner's commanders as the Metagame names them: split on " / ", sorted, so partners in either order are one.
     def self.names(entry) = entry.commander_text.to_s.split(%r{\s+/\s+}).map(&:squish).compact_blank.sort
 
+    # An organizer's tickets on the Road (their listed qualifiers): tickets, given, still to give on the played
+    # ones; nil when they have none.
+    def self.organizer_figures(organizer) = new.organizer_figures(organizer)
+
     def initialize(country: nil)
       @country = country.to_s.upcase.presence if country.to_s.match?(/\A[a-z]{2}\z/i)
     end
@@ -25,6 +29,13 @@ module Road
       events = listed.count
       @figures = { events: events, to_play: upcoming_of(listed).count, tickets: ticket_total(listed), in_events: events,
                    given: tickets_of(listed).count, to_give: to_give, qualified: people }
+    end
+
+    def organizer_figures(organizer)
+      scope = listed.where(event_organizer_id: organizer.id)
+      return unless scope.exists?
+
+      { tickets: ticket_total(scope), given: tickets_of(scope).count, to_give: to_give(scope) }
     end
 
     # Not finished and its day still to come (or TBA): soonest first, TBA last.
@@ -98,7 +109,7 @@ module Road
 
     def ticket_total(scope) = scope.sum(:road_ticket_count).to_i
 
-    def to_give = [ticket_total(played_of(listed)) - tickets_of(played_of(listed)).count, 0].max
+    def to_give(scope = listed) = [ticket_total(played_of(scope)) - tickets_of(played_of(scope)).count, 0].max
 
     def people
       tickets_of(listed).joins(event_participant: :player).distinct
