@@ -12699,6 +12699,12 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 [data-account] .card-soft .btn.btn.btn-secondary:hover { background: rgb(255 255 255 / 0.12) !important; }
 [data-account] .card.card-soft[data-account-delete] { box-shadow: inset 0 0 0 1px rgb(248 113 113 / 0.35), 0 22px 40px rgb(0 0 0 / 0.35); }
 [data-account] .card.card-soft[data-account-delete] > .card-title { color: #f87171; }
+/* The Judge card's state in a coloured word (owner on staging, 2026-12-16): waiting amber, not approved or removed
+   red, a judge's verified date green (the profile's verified green). */
+[data-account] .jr-state { font-size: 13px; font-weight: 800; }
+[data-account] .jr-state-wait { color: #fbbf24; }
+[data-account] .jr-state-no { color: #f87171; }
+[data-account] .jr-state-ok { color: #6fd39a; }
 
 /* The player profile in the glass look (owner on staging, 2026-12-15: option B, then no lines). The head card and the
    events box are the site's glass; inside the head nothing separates the figures: no lines between the stats, no
@@ -13125,14 +13131,13 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 
 /* The judge view in the new look (owner on staging, 2026-12-16: the structure and the colours of the new player
-   profile). In the head card: the type line (the gavel silver, gold for a certified judge; the verified date green at
-   the right), the four figures as the player's (.pf-stats-row) and the three ruling times as the player's medals, each
-   its fine-line mark. Under the card, floating (.pf-band): the months as the player's squares with a legend and the
-   record's chips under them; beside them the penalties given, each its small card, its name, a bar of its part and its
-   number. The events as the player's glass cards, a head judge event lit in gold. */
+   profile). In the head card: the type line (no symbol, owner: the gavel did not read; the verified date green at the
+   right), the four figures as the player's (.pf-stats-row) and the three ruling times as the player's medals, each
+   its fine-line mark. Under the card, floating (.pf-band): the months as the player's squares with a legend; beside
+   them the penalties given, each its small card, its name, a bar of its part and its number; under both, across the
+   whole width, the record's chips (owner: in the months' column they ran one under the other). The events as the
+   player's glass cards, a head judge event lit in gold. */
 .jv-type { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-.jv-type-mark { flex: none; width: 26px; height: 26px; color: #b9c6d6; }
-.jv-type-mark.jv-type-gold { color: #f2c94c; }
 .jv-type-text { flex: 1 1 0; min-width: 0; }
 .jv-type-name { display: block; font: 600 15px/1.3 var(--font-display); color: #fff; }
 .jv-type-details { display: block; margin-top: 1px; font-size: 12.5px; color: var(--color-muted); }
@@ -13141,7 +13146,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .jv-ruling-mark { flex: none; width: 24px; height: 24px; color: #c9d2dc; }
 .jv-ruling b { font-size: 16px; line-height: 1.2; }
 
-.jv-since { display: block; margin: 18px 0 10px; }
+.jv-record { grid-column: 1 / -1; min-width: 0; }
+.jv-since { display: block; margin: 0 0 10px; }
 .jv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .jv-chips span {
   padding: 4px 10px;
@@ -13191,11 +13197,11 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 [data-judge-events-box] .pf-events tr[data-head="true"] { --pf-tint: rgb(242 201 76 / 0.14); }
 [data-judge-events-box] .jv-events [data-judge-role="head"] { color: #f2c94c; font-weight: 800; }
-/* Phones: the gavel beside the type, the verified date under it; the ruling times one under the other in every
+/* Phones: the verified date under the type; the ruling times one under the other in every
    language (two of them on a row fitted in some languages only). */
 @media (max-width: 639.98px) {
   .jv-type { flex-wrap: wrap; row-gap: 4px; }
-  .jv-type .jv-ok { flex-basis: 100%; margin-left: 38px; }
+  .jv-type .jv-ok { flex-basis: 100%; margin-left: 0; }
   .jv-rulings { display: grid; gap: 10px; }
   .jv-ruling { gap: 6px; font-size: 12px; }
 }

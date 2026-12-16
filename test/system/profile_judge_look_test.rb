@@ -36,6 +36,9 @@ class ProfileJudgeLookTest < ApplicationSystemTestCase
     assert look["headLit"], "a head judge event is lit in gold from the left"
     assert_not look["sideways"], "no sideways scroll"
     assert_equal [16], look["monthWidths"], "every month keeps its three empty squares, with an event or not"
+    assert_not look["typeMark"], "no symbol before the judge's type (owner: the gavel did not read)"
+    assert_operator look["recordWidth"], :>=, look["bandWidth"] - 4, "the record's chips take the band's whole width"
+    assert_operator look["recordTop"], :>=, look["pensBottom"], "the chips under the months and the penalties"
   end
 
   [[390, 844], [360, 780]].each do |width, height|
@@ -81,6 +84,11 @@ class ProfileJudgeLookTest < ApplicationSystemTestCase
         }),
         headLit: !!head && getComputedStyle(firstCell(head.parentElement)).backgroundImage.includes("242, 201, 76"),
         sideways: document.documentElement.scrollWidth > window.innerWidth,
+        typeMark: !!q("[data-judge-type] svg"),
+        recordWidth: box(q("[data-judge-record]")).width,
+        recordTop: box(q("[data-judge-record]")).top,
+        bandWidth: box(q("[data-judge-float]")).width,
+        pensBottom: Math.max(months.bottom, pens.bottom),
         monthWidths: [...new Set([...document.querySelectorAll("[data-judge-months] .pf-month-dots")].map((el) => Math.round(box(el).width)))]
       };
     })()

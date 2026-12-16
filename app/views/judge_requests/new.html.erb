@@ -24,7 +24,7 @@
 
       <div class="field" data-community-only>
         <%= f.label :reference, t(".reference") %>
-        <%= f.text_field :reference, maxlength: 200, class: "field-input" %>
+        <%= f.text_field :reference, maxlength: 200, required: true, class: "field-input" %>
         <p class="form-help"><%= t(".reference_hint") %></p>
       </div>
 

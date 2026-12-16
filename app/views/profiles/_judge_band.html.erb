@@ -1,7 +1,7 @@
 <%# Under the head card in the judge view, floating with no box like the player's band (owner on staging, 2026-12-16):
-    events per month as the player's squares (gold the months as head judge) with a legend, and under them the
-    record's chips; beside them (under them on phones) the penalties given, each its small card in the penalty's
-    colour, its name, its number and a bar of its part of them all. Locals: record (Judges::Record::Result). %>
+    events per month as the player's squares (gold the months as head judge) with a legend; beside them (under them
+    on phones) the penalties given, each its small card in the penalty's colour, its name, its number and a bar of its
+    part of them all; then the record's chips across the whole width. Locals: record (Judges::Record::Result). %>
 <% penalty_metals = { "warning" => "#e9d58c", "game_loss" => "#f0a35e", "match_loss" => "#e5735c",
                       "disqualification" => "#d04a5a" } %>
 <div class="pf-band" data-judge-float>
@@ -31,20 +31,6 @@
     <% else %>
       <p class="text-[11.5px] text-muted">–</p>
     <% end %>
-
-    <% if record.since %>
-      <h3 class="jv-since pf-lab" data-judge-since><%= t("profiles.judge.since", date: l(record.since, format: "%B %Y"), count: record.organizers_count) %></h3>
-      <div class="jv-chips" data-judge-chips>
-        <% record.plays.each do |play, count| %><span><%= play_label(play) %> · <%= count %></span><% end %>
-        <span><%= t("profiles.judge.chips.tournaments", count: record.tournaments_count) %></span>
-        <span><%= t("profiles.judge.chips.leagues", count: record.leagues_count) %></span>
-        <% record.countries.each do |code, count| %><span><%= country_flag(code) %> <%= country_name(code) %> · <%= count %></span><% end %>
-        <span><%= t("profiles.judge.chips.largest", count: record.largest_event) %></span>
-        <%# Read from the audit, kept 12 months: the chips say so (spec). %>
-        <span data-judge-audit-chip><%= t("profiles.judge.chips.corrected", count: record.results_corrected) %> · <%= t("profiles.judge.last_12_months") %></span>
-        <span data-judge-audit-chip><%= t("profiles.judge.chips.rounds_closed", count: record.rounds_closed) %> · <%= t("profiles.judge.last_12_months") %></span>
-      </div>
-    <% end %>
   </section>
 
   <section class="jv-pens" data-judge-penalties>
@@ -65,4 +51,22 @@
       <% end %>
     </ul>
   </section>
+
+  <% if record.since %>
+    <%# The record's chips across the band's whole width, under the months and the penalties (owner on staging,
+        2026-12-16: squeezed in the months' column they ran one under the other). %>
+    <section class="jv-record" data-judge-record>
+      <h3 class="jv-since pf-lab" data-judge-since><%= t("profiles.judge.since", date: l(record.since, format: "%B %Y"), count: record.organizers_count) %></h3>
+      <div class="jv-chips" data-judge-chips>
+        <% record.plays.each do |play, count| %><span><%= play_label(play) %> · <%= count %></span><% end %>
+        <span><%= t("profiles.judge.chips.tournaments", count: record.tournaments_count) %></span>
+        <span><%= t("profiles.judge.chips.leagues", count: record.leagues_count) %></span>
+        <% record.countries.each do |code, count| %><span><%= country_flag(code) %> <%= country_name(code) %> · <%= count %></span><% end %>
+        <span><%= t("profiles.judge.chips.largest", count: record.largest_event) %></span>
+        <%# Read from the audit, kept 12 months: the chips say so (spec). %>
+        <span data-judge-audit-chip><%= t("profiles.judge.chips.corrected", count: record.results_corrected) %> · <%= t("profiles.judge.last_12_months") %></span>
+        <span data-judge-audit-chip><%= t("profiles.judge.chips.rounds_closed", count: record.rounds_closed) %> · <%= t("profiles.judge.last_12_months") %></span>
+      </div>
+    </section>
+  <% end %>
 </div>

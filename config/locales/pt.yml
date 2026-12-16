@@ -2215,6 +2215,10 @@ pt:
     show:
       judge:
         title: "Juiz"
+        states:
+          pending: "À espera de resposta"
+          declined: "Não aprovado"
+          revoked: "Selo retirado"
         intro: "És juiz em eventos no Grindin Station? Pede o selo Judge: um admin do site verifica as tuas respostas."
         ask: "Sou juiz"
         new_request: "Enviar um novo pedido"

@@ -7,6 +7,10 @@
 class JudgeRequestsController < ApplicationController
   FIELDS = %i[experience reference country languages accepted_conduct].freeze
 
+  # A page like the account it comes from, not the pop-up frame other forms open in (owner on staging, 2026-12-16:
+  # the frame drew an empty band over the form; a refused send already came back in this layout).
+  layout "application"
+
   rate_limit to: 5, within: 10.minutes, only: :create, by: -> { current_user.id },
              with: -> { redirect_to account_path(anchor: "judge"), alert: t("flash.alert.try_again_later") }
 

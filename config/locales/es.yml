@@ -2215,6 +2215,10 @@ es:
     show:
       judge:
         title: "Juez"
+        states:
+          pending: "Esperando respuesta"
+          declined: "No aprobada"
+          revoked: "Insignia retirada"
         intro: "¿Eres juez en eventos de Grindin Station? Pide la insignia Judge: un admin del sitio revisa tus respuestas."
         ask: "Soy juez"
         new_request: "Enviar una nueva solicitud"
