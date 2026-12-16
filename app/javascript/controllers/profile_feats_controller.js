@@ -1,8 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
 
 // A kind's feats on the profile (owner, 2026-12-16): five stickers in view and the rest behind the +N hexagon, which
-// turns into a "−" while they show. A sticker's full name shows under the mouse (CSS) or on a tap, kept inside the
-// screen; one name at a time, gone on a tap elsewhere or after a few seconds.
+// turns into a "−" while they show. A sticker's full name shows under the mouse (data-hover, set from the pointer
+// itself: a CSS (hover: hover) rule is never true on a machine that reports no hovering device) or on a tap, kept
+// inside the screen; one name at a time, gone on a tap elsewhere or after a few seconds.
 const SHOWN_FOR = 3500;
 
 export default class extends Controller {
@@ -33,6 +34,17 @@ export default class extends Controller {
     this.place({ currentTarget: feat });
     feat.setAttribute("data-shown", "");
     this.timer = setTimeout(() => this.hide(), SHOWN_FOR);
+  }
+
+  // A mouse over a sticker shows its name; a finger's pointer is left to the tap (show).
+  enter(event) {
+    if (event.pointerType !== "mouse") return;
+    this.place(event);
+    event.currentTarget.setAttribute("data-hover", "");
+  }
+
+  leave(event) {
+    event.currentTarget.removeAttribute("data-hover");
   }
 
   // Moves the name sideways so it never leaves the screen (a sticker near an edge on a phone).

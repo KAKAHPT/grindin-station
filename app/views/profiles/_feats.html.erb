@@ -10,7 +10,7 @@
       <% name = profile_feat_name(feat) %>
       <%= tag.li class: ["pf-feat", "pf-feat-#{feat.tone}", ("pf-feat-locked" if feat.locked?)],
                  data: { feat: feat.key, feat_extra: ("" if index >= shown),
-                         action: "mouseenter->profile-feats#place" } do %>
+                         action: "pointerenter->profile-feats#enter pointerleave->profile-feats#leave" } do %>
         <button type="button" class="pf-feat-btn" aria-label="<%= name %>" data-action="profile-feats#show">
           <i class="pf-feat-sh" aria-hidden="true"></i>
           <%= profile_feat_icon(feat.icon) %>

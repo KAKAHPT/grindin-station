@@ -13065,7 +13065,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .pf-feats:not([data-open="true"]) [data-feat-extra] { display: none; }
 .pf-feat-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pf-feat { position: relative; }
-.pf-feat:hover,
+.pf-feat[data-hover],
 .pf-feat[data-shown] { z-index: 3; }
 .pf-feat-gold { --c: #f2c94c; }
 .pf-feat-silver { --c: #b9c6d6; }
@@ -13128,10 +13128,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   transition: opacity 0.12s;
 }
 .pf-feat[data-shown] .pf-feat-name,
+.pf-feat[data-hover] .pf-feat-name,
 .pf-feat-btn:focus-visible .pf-feat-name { opacity: 1; visibility: visible; }
-@media (hover: hover) {
-  .pf-feat:hover .pf-feat-name { opacity: 1; visibility: visible; }
-}
 /* The +N (− while open): a grey hexagon with a thin edge. */
 .pf-feat-more {
   isolation: isolate;
