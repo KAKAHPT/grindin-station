@@ -250,7 +250,9 @@ Herb ERB, Minitest + Capybara/Selenium, i18n en/pt/es.
   Features.constraint(:road)`; `namespace :admin` `patch "road/events/:id", to: "road_events#update", as:
   :road_event` inside the same constraint), `app/controllers/sitemaps_controller.rb` (`road: :road_url`),
   `app/helpers/road_helper.rb` (row helpers), `app/assets/tailwind/application.css` (`.rd-*` page rules from the
-  mock: head, rows with `--rd-art`, champions, flags without a ring), locales (`road.*`, `seo.road.*`)
+  mock: head, rows with `--rd-art`, champions, flags without a ring; the head logo's option C animation from
+  `scratchpad/mockups/road/logo-anim.html`: `rd-float`, `rd-shadow`, `rd-glow`, `rd-shine`, all off under
+  `prefers-reduced-motion`), locales (`road.*`, `seo.road.*`)
 - Test: `test/queries/road/board_test.rb`, `test/controllers/road_controller_test.rb`,
   `test/controllers/admin/road_events_controller_test.rb`, `test/system/road_page_test.rb`
 
@@ -268,7 +270,8 @@ Herb ERB, Minitest + Capybara/Selenium, i18n en/pt/es.
   no commander shows "Won by" without art (Review Focus); admin sees `button[data-road-take-off]`, a visitor does not;
   the admin PATCH takes off and puts back (audited), non-admin 404; module off → 404 and no sitemap line. System
   (390, 360, 1440): head logo 290 px beside the text on a computer and 190 px over it on a phone, no sideways scroll,
-  the flag has no ring (computed `box-shadow` and `border` none).
+  the flag has no ring (computed `box-shadow` and `border` none), the head logo's float wrapper has
+  `animation-name` `rd-float` and nothing else on the page animates.
 - [ ] **Step 2: Run** → FAIL.
 - [ ] **Step 3: Implement** (layout `public`, `allow_unauthenticated_access`, `.eu-page` wrapper and the mosaic
   background as the mock, `data-keep-place`).

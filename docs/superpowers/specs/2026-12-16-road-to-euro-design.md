@@ -181,6 +181,10 @@ document records every decision made there.
   below). On its right the title "Road to the cEDH European Championship", under it a gold pill with the ticket mark
   "Tickets available on Grindin Station for the Euro", then the four figures under them. On a phone one column: the
   logo 190 px, centred, then the title, the pill and the figures centred. No dates, no lead, no link in the head.
+- **The logo floats (owner's option C, 2026-12-16)**: it rises 12 px and comes back over 4.5 s (ease in and out),
+  a soft shadow under it shrinks and fades as it rises, a gold glow behind it brightens and dims on the same beat,
+  and a light sweep crosses the logo (masked to its shape) every 6.5 s. With reduced motion it stands still. Only
+  the head's logo moves; the small marks elsewhere never do.
 - Figures: qualifier events (with "N still to play"), tickets (with "in N tournaments"), tickets given (with "N still
   to give"), players qualified (distinct people). The small labels over the numbers line up at their foot, one line
   or two.
