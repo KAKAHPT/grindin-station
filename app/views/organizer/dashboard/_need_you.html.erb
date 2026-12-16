@@ -1,4 +1,17 @@
-<%# The dashboard's Need you figure, red above 0; redrawn by OrganizerAlertStreams when alerts are read. Local: alerts. %>
-<%= tag.div id: "dashboard_need_you", class: "od3-counter", data: { counter: "need_you", hot: (true if alerts.count.positive?) } do %>
-  <b><%= alerts.count %></b><span><%= t("organizer.dashboard.counters.need_you") %></span>
+<%# Needs you's half of the dashboard's bar (owner's option A, 2026-12-16): the alerts' count in red, the label, the
+    newest alert on a computer, a caret; it opens the alerts' list (dashboard_notes_controller). Hidden with no alert
+    ([data-empty]). Redrawn by OrganizerAlertStreams when alerts are read. Local: alerts. %>
+<% first = alerts.list.first %>
+<%= tag.button type: "button", id: "dashboard_need_you", class: "odt-half",
+               data: { notes_half: "needs", empty: (true if alerts.count.zero?), dashboard_notes_target: "half",
+                       action: "dashboard-notes#toggle" },
+               aria: { expanded: false } do %>
+  <span class="odt-count odt-count-red" data-notes-count><%= alerts.count %></span>
+  <span class="odt-lab"><%= t("organizer.activity.needs_you") %></span>
+  <% if first %>
+    <% text = notification_text(first) %>
+    <% event = notification_event(first)&.name %>
+    <span class="odt-first"><%= [text, (event unless event.nil? || text.include?(event))].compact.join(" · ") %></span>
+  <% end %>
+  <%= icon("caret-down", class: "odt-caret") %>
 <% end %>

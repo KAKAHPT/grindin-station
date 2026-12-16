@@ -31,31 +31,19 @@ module Organizer
       assert_select "[data-alert='#{call.id}'][data-urgent] [data-alert-sign=warning]"
       assert_select "[data-alert='#{stale.id}']:not([data-urgent]) [data-alert-sign=info]"
       assert_select "[data-alert='#{call.id}'] [data-alert-to]", text: I18n.t("organizer.alerts.to.judge_call")
-      assert_select ".od3-act-head a[data-alerts-see-all][href=?]", notifications_path
+      assert_select "[data-notes-list=needs] .odt-notes-foot a[data-alerts-see-all][href=?]", notifications_path
     end
 
-    test "the alerts sit under the banner and before Up next (owner, 2026-12-16)" do
+    test "panel order (owner, 2026-12-16): the head with Create, the notices bar, the events, the circuits" do
       notice("judge_call", @tournament, 1.minute)
 
       get organizer_root_path
 
-      banner, alerts, up_next =
-        %w[data-dashboard-profile data-organizer-alerts data-dashboard-up-next]
-          .map { |mark| response.body.index(mark) }
-      assert_operator banner, :<, alerts
-      assert_operator alerts, :<, up_next
-    end
-
-    test "panel order (owner, 2026-12-16): the bar with Create, the figures, the activity, then Up next" do
-      notice("judge_call", @tournament, 1.minute)
-
-      get organizer_root_path
-
-      marks = %w[data-dashboard-profile data-dashboard-create data-dashboard-counters data-organizer-alerts
-                 data-dashboard-happened data-dashboard-up-next]
+      marks = %w[data-dashboard-head data-dashboard-profile data-dashboard-create data-dashboard-notes
+                 data-organizer-alerts data-dashboard-happened data-dashboard-events data-dashboard-circuits]
       in_page = marks.sort_by { |mark| response.body.index(mark) }
       assert_equal marks, in_page
-      assert_select "[data-dashboard-up-next] [data-dashboard-create]", count: 0
+      assert_select "[data-dashboard-events] [data-dashboard-create]", count: 0
     end
 
     test "at most five alerts, with the count of all of them" do
@@ -64,13 +52,14 @@ module Organizer
       get organizer_root_path
 
       assert_select "[data-organizer-alerts] [data-alert]", 5
-      assert_select "[data-counter=need_you] b", text: "6"
+      assert_select "#dashboard_need_you [data-notes-count]", text: "6"
     end
 
-    test "no alerts, no strip" do
+    test "no alerts, no strip, and Needs you's half is hidden" do
       get organizer_root_path
 
       assert_select "[data-organizer-alerts]", count: 0
+      assert_select "#dashboard_need_you[data-empty]"
     end
 
     test "opening an alert marks it read and goes where it is dealt with" do

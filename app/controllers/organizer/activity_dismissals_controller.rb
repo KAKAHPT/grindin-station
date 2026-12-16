@@ -1,16 +1,14 @@
 # frozen_string_literal: true
 
 module Organizer
-  # The X on a line of What happened (owner, 2026-12-13), like Needs you's: the part is drawn again in place. A line
-  # returns when something new happens in it (OrganizerActivity, ActivityDismissal). Dismiss all is the activity's
-  # only one since its titles went (owner, 2026-12-16): it clears what the Filter shows (scope = the pick): the alerts
-  # and every line on All, the alerts on Needs you, that kind's lines on a kind of What happened.
+  # The X on a line of What happened (owner, 2026-12-13), like Needs you's: the part is drawn again in place, with its
+  # half of the dashboard's bar (count and latest line). A line returns when something new happens in it
+  # (OrganizerActivity, ActivityDismissal). Dismiss all clears by scope: the alerts on needs (the foot of Needs you's
+  # list), every line on happened (the foot of What happened's list), both on anything else (owner, 2026-12-16).
   class ActivityDismissalsController < OrganizerController
     include OrganizerAlertStreams
 
     public_actions :create, :dismiss_all
-
-    LINE_KINDS = %w[players rounds results].freeze
 
     def create
       key = params[:key].to_s
@@ -22,10 +20,10 @@ module Organizer
 
     def dismiss_all
       scope = params[:scope].to_s
-      alerts = current_user.organizer_alerts && LINE_KINDS.exclude?(scope)
+      alerts = current_user.organizer_alerts && scope != "happened"
       happened = scope != "needs"
       read_alerts if alerts
-      clear_lines(scope) if happened
+      ActivityDismissal.dismiss!(current_user, ActivityDismissal::ALL) if happened
       redraw(alerts: alerts, happened: happened)
     end
 
@@ -37,24 +35,19 @@ module Organizer
         .update_all(read_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
     end
 
-    # A kind's lines one by one, shown or not (each returns when something new happens in it), or the whole list.
-    def clear_lines(scope)
-      return ActivityDismissal.dismiss!(current_user, ActivityDismissal::ALL) if LINE_KINDS.exclude?(scope)
-
-      keys = OrganizerActivity.new(current_user).keys_of(scope.to_sym)
-      keys.each { |key| ActivityDismissal.dismiss!(current_user, key) }
-    end
-
     def redraw(alerts: false, happened: false)
       respond_to do |format|
-        format.turbo_stream { render turbo_stream: (alerts ? alert_streams : []) + (happened ? [happened_stream] : []) }
+        format.turbo_stream { render turbo_stream: (alerts ? alert_streams : []) + (happened ? happened_stream : []) }
         format.html { redirect_to organizer_root_path }
       end
     end
 
     def happened_stream
-      turbo_stream.replace("dashboard_happened", partial: "organizer/dashboard/happened",
-                                                 locals: { activity: OrganizerActivity.new(current_user) })
+      activity = OrganizerActivity.new(current_user)
+      [turbo_stream.replace("dashboard_happened", partial: "organizer/dashboard/happened",
+                                                  locals: { activity: activity }),
+       turbo_stream.replace("dashboard_happened_half", partial: "organizer/dashboard/happened_half",
+                                                       locals: { activity: activity })]
     end
   end
 end
