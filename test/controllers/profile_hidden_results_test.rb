@@ -28,7 +28,7 @@ class ProfileHiddenResultsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: "Rita Grind"
-    assert_select "[data-profile-summary]", count: 0
+    assert_select "[data-profile-summary], [data-profile-band], [data-feats]", count: 0
     assert_select "[data-profile-events]", count: 0
     assert_select "[data-profile-empty]", count: 0
     assert_select "[data-profile-results-hidden]", text: I18n.t("profiles.results_hidden")

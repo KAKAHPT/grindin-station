@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The profile band's pictures: commander card art and the events-per-month dots.
+# The profile band's pictures and lines: commander card art and win rates, the events-per-month squares, the feats.
 module ProfileBandHelper
   # A commander's card art (partners side by side), or its initials when Scryfall has no card for the name.
   def profile_commander_art(name, art, css)
@@ -25,6 +25,20 @@ module ProfileBandHelper
   # { name => { urls:, title: } } for the profile script, which redraws the commanders after a filter.
   def profile_commander_arts_json(arts)
     arts.compact.transform_values { |art| { urls: art.art_urls, title: art.credit } }.to_json
+  end
+
+  # The top commander's line: "4 events · 47% wins" with the rate in gold, only the events without a game.
+  def profile_commander_main_line(count, rate)
+    events = t("profiles.commander_events", count: count)
+    return events unless rate
+
+    safe_join([events, " · ", tag.em(t("profiles.commander_win_rate", rate: profile_percent(rate)))])
+  end
+
+  # A feat's full name: "4 top cuts in a row"; a milestone still to reach adds what is left, "25 events · 13 to go".
+  def profile_feat_name(feat)
+    name = t("profiles.feats.#{feat.key.to_s.delete_suffix('_next')}", count: feat.count)
+    feat.locked? ? "#{name} · #{t('profiles.feats.to_go', count: feat.left)}" : name
   end
 
   PROFILE_MONTH_ORDER = { nil => 0, cut: 1, top4: 2, win: 3 }.freeze

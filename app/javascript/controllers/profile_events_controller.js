@@ -1,9 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
 
 // Public profile: filters (search, year, season, tournaments or leagues), sorts and pages the events table, opens an
-// event's detail row with the "+" and recomputes the band (stats, achievements, most played commanders) from the
-// matching rows, with the same figures as Profiles::Summary. Without JavaScript the server-rendered table and totals
-// stay as they are.
+// event's detail row with the "+" and recomputes the figures (stats, achievements), events per month and the most
+// played commanders from the matching rows, with the same figures as Profiles::Summary; the Tournaments · Leagues
+// switch also shows that kind's feats. Without JavaScript the server-rendered table and totals stay as they are.
 // The toolbar and the "+" buttons sit in partials, so their clicks and changes reach this element and are picked
 // out by what was clicked. Rows past PAGE stay hidden until "Show all"; filtering closes details and resets it.
 const PAGE = 6;
@@ -18,7 +18,6 @@ export default class extends Controller {
     if (!this.hasTableTarget) return;
     this.rows = [...this.tableTarget.querySelectorAll("tr[data-event]")];
     this.details = new Map(this.rows.map((row) => [row, row.nextElementSibling]));
-    this.summary = this.element.querySelector("[data-profile-summary]");
     this.count = this.element.querySelector("[data-count]");
     // Turbo can restore a cached page whose controls keep their state, so read it back instead of assuming defaults (the search box is read live by matches()).
     this.yearFilter = this.element.querySelector("button[data-year][aria-pressed=\"true\"]")?.dataset.year || "all";
@@ -59,6 +58,9 @@ export default class extends Controller {
       const on = b === button;
       b.classList.toggle("seg-on", on);
       b.setAttribute("aria-pressed", String(on));
+    });
+    this.element.querySelectorAll("[data-feats][data-kind]").forEach((feats) => {
+      feats.hidden = feats.dataset.kind !== this.kindFilter;
     });
     this.filtered();
   }
@@ -169,9 +171,12 @@ export default class extends Controller {
     const sum = (key) => rows.reduce((total, row) => total + Number(row.dataset[key]), 0);
     const positions = rows.map((row) => Number(row.dataset.position || 0)).filter((p) => p > 0);
     const cuts = rows.filter((row) => row.dataset.cut === "1").length;
-    const set = (selector, value) => { this.summary.querySelector(selector).textContent = value; };
+    // Each figure is optional: the judge view and hidden results have none.
+    const set = (selector, value) => {
+      const node = this.element.querySelector(selector);
+      if (node) node.textContent = value;
+    };
     set("[data-stat=events]", rows.length);
-    set("[data-stat=top_cuts]", cuts);
     set("[data-stat=record]", [sum("wins"), sum("losses"), sum("draws")].join("-"));
     set("[data-stat=win_rate]", percent(sum("wins"), sum("wins") + sum("losses") + sum("draws")));
     set("[data-stat=conversion]", percent(cuts, rows.length));
@@ -184,10 +189,10 @@ export default class extends Controller {
     this.renderMonths(rows);
   }
 
-  // Same shape as profiles/_summary: one dot per event in the 12 months up to the newest matching one, best result
+  // Same shape as profiles/_band: one square per event in the 12 months up to the newest matching one, best result
   // on top of each month.
   renderMonths(rows) {
-    const box = this.summary.querySelector("[data-profile-months]");
+    const box = this.element.querySelector("[data-profile-months]");
     if (!box) return;
     const dates = rows.map((row) => row.dataset.date).sort();
     box.classList.toggle("hidden", dates.length === 0);
@@ -220,37 +225,50 @@ export default class extends Controller {
     }));
   }
 
-  // Same shape as profiles/_summary: the most played commander as a band with its art, the others as small round
-  // arts. Arts come from the band's data-arts ({ name: { urls, title } }); a name without one shows initials.
+  // Same shape as profiles/_band: the most played commander as a band with its art, its events and win rate (wins
+  // over games, as Profiles::Summary#commander_win_rates), the others as small round arts with their events and a bar
+  // of their win rate. Arts come from data-arts ({ name: { urls, title } }); a name without one shows initials.
   renderCommanders(rows) {
     const tally = new Map();
-    rows.forEach(({ dataset: { commander } }) => {
-      if (commander) tally.set(commander, (tally.get(commander) || 0) + 1);
+    rows.forEach(({ dataset: d }) => {
+      if (!d.commander) return;
+      const t = tally.get(d.commander) || { count: 0, wins: 0, games: 0 };
+      t.count += 1;
+      t.wins += Number(d.wins);
+      t.games += Number(d.wins) + Number(d.losses) + Number(d.draws);
+      tally.set(d.commander, t);
     });
-    const top = [...tally].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0)).slice(0, 6);
-    const box = this.summary.querySelector("[data-commanders]");
+    const top = [...tally].sort(([a, x], [b, y]) => y.count - x.count || (a < b ? -1 : a > b ? 1 : 0)).slice(0, 6);
+    const box = this.element.querySelector("[data-commanders]");
     if (!box) return; // no band when the player hides their results
     const arts = JSON.parse(box.dataset.arts || "{}");
-    const line = (count) => `${count} · ${Math.round((count * 100) / rows.length)}%`;
+    const rate = ({ wins, games }) => (games === 0 ? null : Math.round((wins * 100) / games));
     if (top.length === 0) {
       box.replaceChildren(element("p", "text-[11.5px] text-muted", "–"));
       return;
     }
-    const [[name, count], ...rest] = top;
+    const [[name, first], ...rest] = top;
     const main = element("div", "pf-cmd-main");
     main.dataset.commanderMain = "";
     const cap = element("div", "pf-cmd-cap");
     const title = element("b", "font-display text-base font-bold leading-snug text-ink min-w-0");
     name.split(/\s+\/\s+/).forEach((part) => title.append(element("span", "block truncate", part)));
-    cap.append(title,
-      element("span", "text-xs text-muted tabular", line(count)));
+    const line = element("span", "pf-cmd-line tabular",
+      (first.count === 1 ? box.dataset.eventsOne : box.dataset.eventsOther).replace("%{count}", first.count));
+    const firstRate = rate(first);
+    if (firstRate !== null) line.append(" · ", element("em", "", box.dataset.rate.replace("%{rate}", `${firstRate}%`)));
+    cap.append(title, line);
     main.append(commanderArt(name, arts[name], "pf-cmd-arts"), cap);
     const list = element("ul", "pf-cmd-rest");
-    rest.forEach(([other, times]) => {
-      const li = element("li", "flex items-center gap-2 min-w-0");
-      li.append(commanderArt(other, arts[other], "pf-cmd-ava"),
-        element("b", "font-display text-xs font-semibold text-ink truncate", other),
-        element("span", "text-[11.5px] text-muted tabular whitespace-nowrap", line(times)));
+    rest.forEach(([other, stats]) => {
+      const share = rate(stats);
+      const li = document.createElement("li");
+      const wr = element("span", "pf-cmd-wr tabular");
+      const bar = element("i", "pf-cmd-bar");
+      bar.style.setProperty("--w", `${share || 0}%`);
+      wr.append(element("u", "", box.dataset.short.replace("%{count}", stats.count)), bar,
+        element("span", "", share === null ? "–" : `${share}%`));
+      li.append(commanderArt(other, arts[other], "pf-cmd-ava"), element("b", "pf-cmd-name", other), wr);
       list.append(li);
     });
     box.replaceChildren(main, list);

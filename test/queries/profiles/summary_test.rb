@@ -53,6 +53,14 @@ module Profiles
                    Summary.call(rows).commanders
     end
 
+    # The profile's commanders show each one's win rate (owner, 2026-12-16): its games won over its games played.
+    test "commander win rates: wins over games of the events played with it, nil without a game" do
+      rows = [row(commander: "Kinnan", wins: 2, losses: 1), row(commander: "Kinnan", wins: 0, losses: 3, draws: 1),
+              row(commander: "Tymna", wins: 0, losses: 0, draws: 0), row(wins: 5, losses: 0)]
+
+      assert_equal({ "Kinnan" => 29, "Tymna" => nil }, Summary.call(rows).commander_win_rates)
+    end
+
     private
 
     # A History row with 1 win and 1 loss at 5th place unless given.
@@ -60,7 +68,8 @@ module Profiles
       record = { wins: 1, losses: 1, draws: 0 }.merge(attrs.slice(:wins, :losses, :draws))
       History::Row.new(event: nil, position: 5, participants: 16, seats: nil, decklist_visible: false, decklist: nil,
                        made_cut: false, cut_size: nil, commander: nil, organizer_name: "Org", format_line: "cEDH",
-                       season: nil, round_seats: nil, kind: "tournament", **record, games: record.values.sum,
+                       season: nil, round_seats: nil, kind: "tournament", swiss_games: nil,
+                       **record, games: record.values.sum,
                        **attrs.except(*record.keys))
     end
   end

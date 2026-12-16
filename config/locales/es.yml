@@ -2646,7 +2646,6 @@ es:
     of_total: "de %{total}"
     stats:
       events: "Eventos"
-      top_cuts: "Top cuts"
       record: "V-D-E"
       win_rate: "% victorias"
       conversion_rate: "Conversión"
@@ -2660,11 +2659,45 @@ es:
       cut: "Top cut"
     commanders: "Comandantes más jugados"
     art_by: "Arte: %{artist}"
+    commanders_legend: "eventos · victorias"
+    commander_events:
+      one: "%{count} evento"
+      other: "%{count} eventos"
+    commander_win_rate: "%{rate} victorias"
+    commander_short: "%{count} ev."
+    feats:
+      title: "Logros"
+      more: "Mostrar %{count} logros más"
+      less: "Mostrar menos logros"
+      cut_streak: "%{count} top cuts seguidos"
+      month_streak: "%{count} meses seguidos jugando"
+      wins:
+        one: "Primera victoria"
+        other: "%{count} victorias"
+      table_streak: "%{count} mesas ganadas seguidas"
+      seat_four_wins:
+        one: "Una mesa ganada desde el asiento 4"
+        other: "%{count} mesas ganadas desde el asiento 4"
+      big_cut: "Top cut entre %{count} jugadores"
+      clean_swiss:
+        one: "Suizo sin derrotas"
+        other: "Suizo sin derrotas, %{count} veces"
+      peak_elo: "Elo máximo %{count}"
+      commanders: "%{count} comandantes jugados"
+      events: "%{count} eventos"
+      to_go:
+        one: "falta 1"
+        other: "faltan %{count}"
     monthly:
       title: "Torneos por mes"
       total:
         one: "%{count} torneo en 12 meses"
         other: "%{count} torneos en 12 meses"
+      legend:
+        win: "Victoria"
+        top4: "Top 4"
+        cut: "Top cut"
+        played: "Jugado"
     all_years: "Todos"
     kinds:
       label: "Eventos mostrados"

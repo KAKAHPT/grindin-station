@@ -1,0 +1,31 @@
+<%# One kind's feats (tournaments or leagues) as hexagon stickers in the metal of the result (owner, 2026-12-16):
+    the full name on a tap or under the mouse, the number on a small badge, a milestone still to reach greyed out
+    with what is left. Five in view, the rest behind the +N hexagon (profile_feats_controller). %>
+<% shown = 5 %>
+<%= tag.div class: "pf-feats", hidden: !open,
+            data: { feats: "", kind: kind, open: false, controller: "profile-feats" },
+            aria: { label: t("profiles.feats.title") } do %>
+  <ul class="pf-feat-row">
+    <% feats.each_with_index do |feat, index| %>
+      <% name = profile_feat_name(feat) %>
+      <%= tag.li class: ["pf-feat", "pf-feat-#{feat.tone}", ("pf-feat-locked" if feat.locked?)],
+                 data: { feat: feat.key, feat_extra: ("" if index >= shown),
+                         action: "mouseenter->profile-feats#place" } do %>
+        <button type="button" class="pf-feat-btn" aria-label="<%= name %>" data-action="profile-feats#show">
+          <i class="pf-feat-sh" aria-hidden="true"></i>
+          <%= profile_feat_icon(feat.icon) %>
+          <% if feat.badge? %><b aria-hidden="true"><%= feat.count %></b><% end %>
+          <span class="pf-feat-name" aria-hidden="true"><%= name %></span>
+        </button>
+      <% end %>
+    <% end %>
+    <% if feats.size > shown %>
+      <li class="pf-feat">
+        <button type="button" class="pf-feat-more" data-feats-more aria-expanded="false"
+                aria-label="<%= t("profiles.feats.more", count: feats.size - shown) %>"
+                data-more="<%= t("profiles.feats.more", count: feats.size - shown) %>"
+                data-less="<%= t("profiles.feats.less") %>" data-action="profile-feats#toggle">+<%= feats.size - shown %></button>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

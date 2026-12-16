@@ -12857,9 +12857,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   backdrop-filter: blur(10px);
 }
 [data-profile-page] .pf-head { background: transparent; }
-[data-profile-page] .pf-banner::after {
-  background: linear-gradient(to top, rgb(30 34 39 / 0.96), rgb(30 34 39 / 0.45) 50%, rgb(0 0 0 / 0) 90%);
-}
 [data-profile-page] :is([data-profile-summary], .jv-summary) { background-color: transparent; }
 [data-profile-page] .pf-stats > div { border-right: 0; }
 [data-profile-page] .pf-stats b { text-shadow: none; }
@@ -12867,11 +12864,10 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 [data-profile-page] .pf-cmd-main::before,
 [data-profile-page] .pf-cmd-main::after { display: none; }
 [data-profile-page] .pf-cmd-main .pf-cmd-arts {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%);
-  mask-image: linear-gradient(90deg, transparent, #000 55%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%);
+  mask-image: linear-gradient(90deg, transparent, #000 38%);
 }
 [data-profile-page] .pf-cmd-main .pf-cmd-cap { padding-left: 0; }
-[data-profile-page] [data-profile-tools] { border-bottom: 1px solid rgb(255 255 255 / 0.08); }
 [data-profile-page] :is([data-profile-tools], .jv-tools) .seg {
   padding: 3px;
   border-radius: 10px;
@@ -12904,16 +12900,16 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 [data-profile-page] .pf-events .pf-detail { background-color: rgb(255 255 255 / 0.05); border-color: rgb(255 255 255 / 0.10); box-shadow: none; }
 [data-profile-page] .card > .border-t { border-color: rgb(255 255 255 / 0.08); }
-[data-profile-page] .card:not(.pf-card) .btn.btn.btn-secondary {
+[data-profile-page] :is(.card:not(.pf-card), [data-profile-events-box]) .btn.btn.btn-secondary {
   border: 1px solid rgb(255 255 255 / 0.16) !important;
   background: rgb(255 255 255 / 0.06) !important;
   box-shadow: none !important;
   color: #fff !important;
 }
-[data-profile-page] .card:not(.pf-card) .btn.btn.btn-secondary:hover { background: rgb(255 255 255 / 0.12) !important; }
-/* Phones: the filters keep one line inside the box (it has its own padding): narrower year buttons, a smaller count. */
+[data-profile-page] :is(.card:not(.pf-card), [data-profile-events-box]) .btn.btn.btn-secondary:hover { background: rgb(255 255 255 / 0.12) !important; }
+/* Phones: the filters keep one line: narrower year buttons, a smaller count. */
 @media (max-width: 639.98px) {
-  [data-profile-page] [data-profile-tools] { padding-left: 10px; padding-right: 10px; column-gap: 6px; }
+  [data-profile-page] [data-profile-tools] { column-gap: 6px; }
   [data-profile-page] [data-profile-tools] > .seg:first-child button { padding-left: 8px; padding-right: 8px; }
   [data-profile-page] [data-profile-tools] > select.field-input { padding-left: 10px; padding-right: 24px; background-position: right 4px center; }
   [data-profile-page] [data-profile-tools] > [data-count] { font-size: 11px; }
@@ -12922,45 +12918,330 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   [data-profile-page] [data-profile-tools] > .seg:first-child button { padding-left: 6px; padding-right: 6px; }
 }
 
-/* The figures above Events per month in two columns (owner's option C, 2026-12-16): wins, top 4 and other cuts on
-   the left, one under the other (mark, number and name on one line); events, top cuts, W-L-D, win rate and
-   conversion as a list on the right, the name at the left and the value at the right edge. No lines, no boxes.
-   The judge view keeps its own band (.pf-stats.jv-stats) and tiles. */
-.pf-figures {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  column-gap: 18px;
-  padding: 14px 16px 6px;
+/* The player profile, owner's design of 2026-12-16 (mock "perfil-feitos", A2 · Janela). Layout only: the hooks the
+   profile events controller and the tests read are the same. */
+
+/* The banner is a window set into the head card, standing 26 px out of its top (20 on phones), with the picture on
+   its lower edge; the card leaves the window's room. Without a banner the card starts with the name, as before. */
+[data-profile-page] .pf-card.pf-has-window { position: relative; margin-top: 26px; padding-top: 118px; }
+[data-profile-page] .pf-has-window .pf-banner {
+  position: absolute;
+  top: -26px;
+  left: 14px;
+  right: 14px;
+  height: 152px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 18px 30px -16px #000, 0 0 0 1px rgb(255 255 255 / 0.1);
 }
-.pf-medals {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  min-width: 0;
+[data-profile-page] .pf-banner::after {
+  border-radius: inherit;
+  background: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -40px 40px -24px rgb(0 0 0 / 0.65);
 }
+/* The picture rises into the window's lower edge; the name starts under the window, so a long one never covers it. */
+[data-profile-page] .pf-avatar {
+  position: relative;
+  z-index: 1;
+  width: 96px;
+  height: 96px;
+  box-shadow: 0 0 0 4px #1e2227, 0 10px 24px -8px #000;
+}
+[data-profile-page] .pf-card:not(.pf-has-window) .pf-id { align-items: center; }
+[data-profile-page] .pf-has-window .pf-avatar { margin-top: -52px; }
+[data-profile-page] .pf-has-window .pf-who { margin-top: 44px; }
+[data-profile-page] .pf-name { font-size: 26px; line-height: 1.1; }
+@media (min-width: 640px) {
+  [data-profile-page] .pf-has-window [data-profile-actions] { margin-top: 44px; }
+}
+@media (max-width: 639.98px) {
+  [data-profile-page] .pf-card.pf-has-window { margin-top: 20px; padding-top: 86px; }
+  [data-profile-page] .pf-has-window .pf-banner { top: -20px; left: 10px; right: 10px; height: 118px; }
+  [data-profile-page] .pf-avatar { width: 76px; height: 76px; }
+  [data-profile-page] .pf-has-window .pf-avatar { margin-top: -38px; }
+  [data-profile-page] .pf-has-window .pf-who { margin-top: 34px; }
+  [data-profile-page] .pf-name { font-size: 22px; }
+}
+
+/* The figures under the name: events, W-L-D, win rate and conversion in one row, the label beside the number (two by
+   two on phones, the label under it); then wins, top 4 and other cuts in one row, each its mark, number and name.
+   No lines, no boxes. */
+.pf-lab {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.pf-figures { padding: 0 20px 20px; }
+.pf-stats-row { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 12px; }
+.pf-stats-row > div { display: flex; align-items: baseline; gap: 7px; padding: 0 18px; }
+.pf-stats-row > div:first-child { padding-left: 0; }
+.pf-stats-row b { font-size: 19px; line-height: 1.2; white-space: nowrap; }
+.pf-medals { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 14px; }
 [data-profile-summary] .pf-ach {
-  justify-content: flex-start;
-  gap: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
+  font-size: 12.5px;
+  color: #dfe3e7;
+  white-space: nowrap;
 }
-[data-profile-summary] .pf-ach .pf-mark { width: 24px; height: 24px; }
-[data-profile-summary] .pf-ach > div { display: flex; align-items: baseline; gap: 7px; }
-[data-profile-summary] .pf-ach b { font-size: 20px; line-height: 1.2; white-space: nowrap; }
-[data-profile-summary] .pf-ach span,
-.pf-list span { font-size: 9.5px; white-space: nowrap; }
-.pf-list { display: flex; flex-direction: column; min-width: 0; }
-.pf-list > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; }
-.pf-list b { font-size: 15px; line-height: 1.25; white-space: nowrap; }
-@media (min-width: 640px) {
-  .pf-figures { column-gap: 40px; padding: 18px 16px 8px; }
-  [data-profile-summary] .pf-ach .pf-mark { width: 30px; height: 30px; }
-  [data-profile-summary] .pf-ach b { font-size: 26px; }
-  [data-profile-summary] .pf-ach span,
-  .pf-list span { font-size: 11px; }
-  .pf-list > div { padding: 7px 0; }
-  .pf-list b { font-size: 19px; }
+[data-profile-summary] .pf-ach .pf-mark { width: 26px; height: 26px; }
+[data-profile-summary] .pf-ach b { font-size: 16px; line-height: 1.2; }
+[data-profile-summary] .pf-ach span { font-size: 12.5px; letter-spacing: 0; }
+@media (max-width: 639.98px) {
+  .pf-stats-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-stats-row > div { flex-direction: column; gap: 0; padding: 0; }
+  .pf-medals { gap: 10px 18px; }
+  [data-profile-summary] .pf-ach { gap: 6px; font-size: 12px; }
+  [data-profile-summary] .pf-ach span { font-size: 12px; }
+}
+/* Narrow phones (360): the three medals keep one row in every language, up to 99 wins. */
+@media (max-width: 379.98px) {
+  .pf-medals { column-gap: 12px; }
+  [data-profile-summary] .pf-ach { gap: 4px; }
+  [data-profile-summary] .pf-ach .pf-mark { width: 20px; height: 20px; }
+  [data-profile-summary] .pf-ach b { font-size: 14px; }
+  [data-profile-summary] .pf-ach span { font-size: 11px; }
+}
+
+/* Under the card, floating with no box: Events per month (with the feats under it) beside the most played
+   commanders; one under the other on phones. */
+.pf-band {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+  margin-top: 24px;
+  padding: 4px 2px;
+}
+.pf-activity { display: flex; flex-direction: column; min-width: 0; }
+.pf-cmds { min-width: 0; }
+.pf-band-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+@media (max-width: 639.98px) {
+  .pf-band { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+}
+
+/* Events per month as squares: three empty ones in every month (drawn behind, so they cost no markup), one in the
+   result's colour per event, the best on top. */
+[data-profile-band] .pf-months { gap: 6px; }
+[data-profile-band] .pf-month-dots {
+  min-height: 56px;
+  background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='56'%3e%3cg fill='%23fff' fill-opacity='.06'%3e%3crect y='0' width='16' height='16' rx='4'/%3e%3crect y='20' width='16' height='16' rx='4'/%3e%3crect y='40' width='16' height='16' rx='4'/%3e%3c/g%3e%3c/svg%3e") center bottom / 16px 56px no-repeat;
+}
+[data-profile-band] .pf-dot { width: 16px; height: 16px; border-radius: 4px; box-shadow: none; }
+[data-profile-band] .pf-dot-played { background: rgb(255 255 255 / 0.3); }
+[data-profile-band] .pf-dot-win { background: #f2c94c; box-shadow: 0 0 6px rgb(242 201 76 / 0.5); }
+[data-profile-band] .pf-month-name { font-size: 10.5px; }
+.pf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: #dfe3e7;
+}
+.pf-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.pf-legend .pf-key { width: 9px; height: 9px; border-radius: 3px; box-shadow: none; }
+
+/* The feats: hexagon stickers in their metal, centred in the room under the legend; the number on a small badge,
+   the name over the sticker under the mouse or on a tap, a milestone still to reach greyed out. */
+.pf-feats { display: flex; align-items: center; justify-content: center; margin: auto 0; padding: 14px 0 4px; }
+.pf-feats[hidden] { display: none; }
+.pf-feats:not([data-open="true"]) [data-feat-extra] { display: none; }
+.pf-feat-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pf-feat { position: relative; }
+.pf-feat:hover,
+.pf-feat[data-shown] { z-index: 3; }
+.pf-feat-gold { --c: #f2c94c; }
+.pf-feat-silver { --c: #b9c6d6; }
+.pf-feat-bronze { --c: #d68c52; }
+.pf-feat-white { --c: #e6e9ec; }
+.pf-feat-btn,
+.pf-feat-more {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  margin: 2px 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pf-feat-btn { color: var(--c); filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.45)); }
+.pf-feat-sh,
+.pf-feat-sh::before { position: absolute; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.pf-feat-sh { inset: 0; background: var(--c); }
+.pf-feat-sh::before { content: ""; inset: 2px; background: radial-gradient(circle at 50% 35%, #3a4047, #23272c); }
+.pf-feat-ic { position: relative; z-index: 1; width: 17px; height: 17px; }
+.pf-feat-btn b {
+  position: absolute;
+  z-index: 2;
+  right: -6px;
+  bottom: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 99px;
+  background: #f2f4f6;
+  color: #1b1e22;
+  font: 700 10px/16px var(--font-display);
+  text-align: center;
+}
+.pf-feat-locked .pf-feat-btn { opacity: 0.6; color: #c3c9cf; }
+.pf-feat-locked .pf-feat-sh { filter: grayscale(1); opacity: 0.45; }
+.pf-feat-name {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 24px));
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #111;
+  color: #fff;
+  font: 600 11px/1.35 var(--font-body);
+  text-align: center;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.5);
+  transform: translateX(calc(-50% + var(--nudge, 0px)));
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s;
+}
+.pf-feat[data-shown] .pf-feat-name,
+.pf-feat-btn:focus-visible .pf-feat-name { opacity: 1; visibility: visible; }
+@media (hover: hover) {
+  .pf-feat:hover .pf-feat-name { opacity: 1; visibility: visible; }
+}
+/* The +N (− while open): a grey hexagon with a thin edge. */
+.pf-feat-more {
+  isolation: isolate;
+  background: rgb(255 255 255 / 0.24);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  color: #cfd5db;
+  font: 700 11.5px var(--font-display);
+}
+.pf-feat-more::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  background: #25292e;
+  clip-path: inherit;
+}
+
+/* Most played commanders: the top one's band with its events and win rate (the rate in gold), the others in rows
+   with their events, a bar of their win rate and the figure. */
+[data-profile-band] .pf-cmd-main { height: 92px; border-radius: 12px; }
+.pf-cmd-line { font-size: 12px; color: var(--color-muted); }
+.pf-cmd-line em { font-style: normal; color: #e9d58c; }
+[data-profile-band] .pf-cmd-rest { display: grid; gap: 8px; margin-top: 12px; padding: 0; list-style: none; }
+[data-profile-band] .pf-cmd-rest li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+[data-profile-band] .pf-cmd-ava { width: 28px; height: 28px; }
+.pf-cmd-name {
+  overflow: hidden;
+  font: 600 12.5px var(--font-display);
+  color: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf-cmd-wr { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #dfe3e7; white-space: nowrap; }
+.pf-cmd-wr u { color: var(--color-muted); text-decoration: none; }
+.pf-cmd-wr > span { min-width: 30px; text-align: right; }
+.pf-cmd-bar {
+  position: relative;
+  width: 40px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.09);
+}
+.pf-cmd-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w, 0%);
+  border-radius: inherit;
+  background: #e9d58c;
+}
+
+/* The events float: the filters are glass pills on the page and each event is a glass card of its own (a win, top 4
+   or cut lit from the left in its metal); the "+" detail opens as a card under it. */
+[data-profile-page] .pf-events-box { margin-top: 26px; }
+[data-profile-events-box] [data-profile-tools] { padding: 0 0 4px; }
+[data-profile-events-box] [data-profile-tools] .seg,
+[data-profile-events-box] [data-profile-tools] select.field-input {
+  border: 0;
+  background-color: rgb(30 34 39 / 0.82);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 10px 20px -14px #000;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+[data-profile-events-box] .pf-events { border-collapse: separate; border-spacing: 0 8px; background: transparent; }
+[data-profile-events-box] .pf-events th { border-bottom: 0; padding-bottom: 0; background: transparent; }
+[data-profile-events-box] .pf-events tbody tr[data-achievement] { background-image: none; }
+[data-profile-events-box] .pf-events tr[data-achievement="win"] { --pf-tint: rgb(242 201 76 / 0.14); }
+[data-profile-events-box] .pf-events tr[data-achievement="top4"] { --pf-tint: rgb(168 184 204 / 0.13); }
+[data-profile-events-box] .pf-events tr[data-achievement="cut"] { --pf-tint: rgb(214 140 82 / 0.12); }
+[data-profile-events-box] .pf-events tbody tr[data-event] td {
+  --pf-edge: rgb(255 255 255 / 0.08);
+  border-bottom: 0;
+  background: rgb(30 34 39 / 0.82);
+  box-shadow: inset 0 1px 0 var(--pf-edge), inset 0 -1px 0 var(--pf-edge), 0 14px 24px -18px #000;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+/* The metal's light: solid in the date cell, fading out across the name cell, so the row reads as one card. */
+[data-profile-events-box] .pf-events tbody tr[data-event] td:first-child {
+  background: linear-gradient(var(--pf-tint, transparent), var(--pf-tint, transparent)), rgb(30 34 39 / 0.82);
+}
+[data-profile-events-box] .pf-events tbody tr[data-event] td:nth-child(2) {
+  background: linear-gradient(90deg, var(--pf-tint, transparent), transparent 70%), rgb(30 34 39 / 0.82);
+}
+[data-profile-events-box] .pf-events tbody tr[data-event] td:first-child {
+  border-radius: 12px 0 0 12px;
+  box-shadow: inset 1px 0 0 var(--pf-edge), inset 0 1px 0 var(--pf-edge), inset 0 -1px 0 var(--pf-edge), 0 14px 24px -18px #000;
+}
+[data-profile-events-box] .pf-events tbody tr[data-event] td:last-child {
+  border-radius: 0 12px 12px 0;
+  box-shadow: inset -1px 0 0 var(--pf-edge), inset 0 1px 0 var(--pf-edge), inset 0 -1px 0 var(--pf-edge), 0 14px 24px -18px #000;
+}
+[data-profile-events-box] .pf-events tbody tr[data-event-detail] td { padding: 0 10px; background: transparent; border: 0; }
+[data-profile-events-box] .pf-events .pf-detail {
+  border: 0;
+  background-color: rgb(30 34 39 / 0.7);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+/* Phones: no date column, so the name cell starts the card. */
+@media (max-width: 639.98px) {
+  [data-profile-events-box] .pf-events tbody tr[data-event] td:nth-child(2) {
+    border-radius: 12px 0 0 12px;
+    box-shadow: inset 1px 0 0 var(--pf-edge), inset 0 1px 0 var(--pf-edge), inset 0 -1px 0 var(--pf-edge), 0 14px 24px -18px #000;
+  }
 }

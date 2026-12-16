@@ -113,16 +113,17 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_operator record.sum, :>, 0, "the events have games"
     assert_select "[data-profile-summary]" do
       assert_select "[data-stat=events]", text: "3"
-      assert_select "[data-stat=top_cuts]", text: "1"
       assert_select "[data-stat=record]", text: record.join("-") # W-L-D over every game (owner, 2026-12-05)
       assert_select "[data-stat=win_rate]", text: win_rate ? "#{win_rate}%" : "–"
       assert_select "[data-stat=conversion]", text: "33%"
       assert_select "[data-ach=wins]", text: "1"
       assert_select "[data-ach=top4]", text: "2"
       assert_select "[data-ach=cuts]", text: "0" # the one cut was the win, counted there
-      assert_select "[data-commander-main]", text: /Kinnan, Bonder Prodigy\s*1 · 33%/
+    end
+    assert_select "[data-profile-band]" do
+      assert_select "[data-commander-main]", text: /Kinnan, Bonder Prodigy\s*1 event/
       assert_select "[data-commanders] li", 1
-      assert_select "[data-commanders] li", text: /Mono-U Tempo\s*1 · 33%/
+      assert_select "[data-commanders] li", text: /Mono-U Tempo\s*1 ev\./
     end
   end
 
@@ -144,6 +145,33 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-count]", text: "1 of 1 events"
     assert_select "tr[data-event][data-kind=league][hidden]", 1
     assert_select "tr[data-event][data-kind=tournament]:not([hidden])", 1
+    # Each kind's feats (owner, 2026-12-16): the league's first win waits behind the switch.
+    assert_select "[data-feats][data-kind=league][hidden] li[data-feat=wins]", 1
+    assert_select "[data-feats][data-kind=tournament]:not([hidden]) li[data-feat=wins]", 0
+  end
+
+  # Feats as hexagon stickers under Events per month (owner, 2026-12-16), on the profile only; the peak Elo once
+  # the player is rated (Rankings::Elo::PROVISIONAL_GAMES games), from the all-time cEDH pods rating.
+  test "feats: the stickers under Events per month, with the peak Elo once rated" do
+    three_events
+    EloRating.create!(player: @owner.player, season: nil, play: "multiplayer", rating: 1650, peak: 1712.4, games: 12)
+
+    get profile_path("rita")
+
+    assert_select "[data-profile-band] [data-profile-activity] [data-feats][data-kind=tournament]" do
+      assert_select "li[data-feat=wins] button[aria-label=?]", "First win"
+      assert_select "li[data-feat=peak_elo] button[aria-label=?]", "Peak Elo 1712"
+    end
+  end
+
+  test "feats: no peak Elo while the rating is provisional" do
+    three_events
+    EloRating.create!(player: @owner.player, season: nil, play: "multiplayer", rating: 1650, peak: 1712, games: 9)
+
+    get profile_path("rita")
+
+    assert_select "li[data-feat=wins]", 1
+    assert_select "li[data-feat=peak_elo]", 0
   end
 
   test "only tournaments: no switch" do
@@ -243,7 +271,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-profile-summary] [data-stat=events]", text: "0"
     assert_select "[data-profile-summary] [data-stat=win_rate]", text: "–"
     assert_select "[data-profile-summary] [data-ach=wins]", text: "0"
-    assert_select "[data-profile-summary] [data-commanders] p", text: "–"
+    assert_select "[data-profile-band] [data-commanders] p", text: "–"
     assert_select "[data-profile-tools]", 0
     assert_select "[data-profile-events]", 0
     assert_select "[data-profile-empty] p", text: "No events played yet."
@@ -297,7 +325,9 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "tr[data-event]", 5
     puts "\n[query budget] profile with 5 events: #{count}" if ENV["QUERY_BUDGET_REPORT"]
     # 13: one fixed lookup of the organizer row, for the link to the organizer page; it does not grow with events.
-    assert_operator count, :<=, 13
+    # 15 since the feats (2026-12-16): the rounds of the results (each swiss game's seat and outcome) and the player's
+    # all-time Elo for the peak; neither grows with events.
+    assert_operator count, :<=, 15
   end
 
   test "final standings open the player's path, which links the profile only when it is public" do
