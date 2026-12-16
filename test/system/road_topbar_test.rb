@@ -48,6 +48,11 @@ class RoadTopbarTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     visit path
     find(".topbar-burger").click
     assert_selector ".topbar-panel[data-open='true']"
+    # Measured only once it has slid in (0.22 s): a measure taken mid-slide put the lines 50 px apart.
+    page.document.synchronize do
+      slid = page.evaluate_script("getComputedStyle(document.querySelector('.topbar-panel')).transform") == "none"
+      raise Capybara::ExpectationNotMet, "the drawer is still sliding" unless slid
+    end
   end
 
   def no_sideways_scroll
