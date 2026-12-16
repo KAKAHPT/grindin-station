@@ -46,6 +46,27 @@ class NotificationsHelperTest < ActionView::TestCase
     assert_includes line, I18n.t("notifications.road_passed", names: first.player.name, count: 1)
   end
 
+  # Final review, 2026-12-16: the notice names what Grindin gave, never the organizer's own pick, and reads whole
+  # when none of Grindin's picks is left (all passed over, or the organizer changed them).
+  test "Grindin's pick names only the tickets Grindin gave, and reads whole when none is left" do
+    event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :finished)
+    event.update!(road_ticket_count: 2)
+    first, second = event.event_participants.order(:created_at).to_a
+    event.road_tickets.create!(event_participant: first, number: 1, given_by: users(:organizer_user))
+    grindin = event.road_tickets.create!(event_participant: second, number: 2)
+    notice = Notification.create!(user: users(:organizer_user), kind: "road_tickets_auto_given", subject: event)
+
+    line = notification_text(notice)
+    assert_includes line, second.player.name
+    assert_not_includes line, first.player.name
+
+    grindin.destroy!
+    line = notification_text(Notification.find(notice.id))
+    assert_not_includes line, first.player.name
+    assert_no_match(/ to ,| to \.|to\s*$/, line)
+    assert_includes line, event.name
+  end
+
   test "the symbol names its group" do
     html = notification_icon(Notification.new(kind: "round_published"))
     assert_includes html, 'data-notification-icon="round"'

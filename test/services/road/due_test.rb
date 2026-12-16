@@ -32,10 +32,19 @@ module Road
       assert_equal due, @event.reload.road_due_at
     end
 
-    test "already told (the by-hand notice) sets the deadline without a second notice" do
+    # Final review, 2026-12-16: the by-hand notice said "no automatic pick"; the deadline's notice says there is one.
+    test "told by hand before: the deadline still sends its own notice" do
       @event.update_columns(road_notified_at: 1.day.ago) # rubocop:disable Rails/SkipsModelValidations
-      assert_no_difference("Notification.count") { assert Due.start(@event) }
+      assert_difference("Notification.where(kind: 'road_tickets_due').count", 2) { assert Due.start(@event) }
       assert @event.reload.road_due_at
+    end
+
+    test "finishing a qualifier keeps the saved change on the caller's record (the Settings audit reads it)" do
+      @event.update_columns(state: "swiss") # rubocop:disable Rails/SkipsModelValidations
+      event = Tournament.find(@event.id)
+      event.update!(state: "finished")
+      assert @event.reload.road_due_at, "the finish started the deadline"
+      assert_equal %w[swiss finished], event.state_previous_change
     end
 
     test "nothing for every ticket given, a non-qualifier, one taken off, one not finished, or the module off" do

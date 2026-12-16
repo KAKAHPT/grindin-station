@@ -124,6 +124,13 @@ class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/
     assert_select "[data-road-event] .rd-wait", count: 0
   end
 
+  test "a top cut still being played after its last day still says what it gives" do
+    @qualifier.update_columns(state: "single_elimination", start_time: 1.day.ago.change(hour: 10), # rubocop:disable Rails/SkipsModelValidations
+                              end_time: 1.day.ago.change(hour: 22))
+    get play_event_path(@qualifier.slug)
+    assert_select "[data-road-event] b.rd-big", text: "This tournament gives 2 tickets to the Euro"
+  end
+
   test "after the end with no holder yet the page says what is still to give, without an empty list" do
     finish(@qualifier)
     get play_event_path(@qualifier.slug)

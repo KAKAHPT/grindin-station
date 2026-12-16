@@ -16,11 +16,17 @@ module Road
     extend self
 
     # The holders are picked once the tournament is over: finished on the site, or (run elsewhere, abandoned,
-    # forgotten) its last day already past. Only while it is listed on the Road (not a draft, canceled or taken off).
+    # forgotten) its last day already past while nothing of it is being played here. Only while it is listed on the
+    # Road (not a draft, canceled or taken off).
     def open?(event)
-      return false unless event.road_listed?
+      event.road_listed? && event.road_over?
+    end
 
-      event.state.to_s == "finished" || (event.road_last_day.present? && event.road_last_day < Date.current)
+    # The holders card's mark of Grindin's pick: when it was made, blank before. Saved with the form so a card drawn
+    # before the pick cannot wipe it (Save refuses :changed).
+    def seen_mark(event)
+      given = event.road_auto_given_at
+      given ? given.to_i.to_s : ""
     end
 
     # Who may hold a ticket: the registered players (never the waiting list, never one who withdrew without a final

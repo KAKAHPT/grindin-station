@@ -3,7 +3,8 @@
      data-controller="live-preview" data-live-preview-url-value="<%= preview_organizer_tournament_path(@tournament) %>">
 <div class="w-full max-w-[720px] space-y-3.5">
   <div class="card" data-settings data-event-form><%= render "form", tournament: @tournament %></div>
-  <% if Features.on?(:road) && @tournament.road_listed? %>
+  <%# The holders are the organizers' (a judge reaches this page only when a state change is refused). %>
+  <% if Features.on?(:road) && @tournament.road_listed? && staff_role(@tournament) == "organizer" %>
     <%= render "organizer/tournaments/road_holders", tournament: @tournament %>
   <% end %>
 

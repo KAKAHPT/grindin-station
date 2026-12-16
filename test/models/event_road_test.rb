@@ -57,6 +57,20 @@ class EventRoadTest < ActiveSupport::TestCase
     assert_not @event.valid?, "a qualifier with holders cannot stop being one"
   end
 
+  test "no longer a qualifier: its deadline and Grindin's marks go, so marking it again starts afresh" do
+    @event.update!(road_ticket_count: 2)
+    @event.update_columns(road_due_at: 1.day.ago, road_notified_at: 8.days.ago, road_auto_given_at: 1.day.ago, # rubocop:disable Rails/SkipsModelValidations
+                          road_passed_over_ids: [@event.event_participants.first.id])
+
+    @event.update!(road_ticket_count: nil)
+
+    @event.reload
+    assert_nil @event.road_due_at
+    assert_nil @event.road_notified_at
+    assert_nil @event.road_auto_given_at
+    assert_empty @event.road_passed_over_ids
+  end
+
   test "tickets left never go under zero" do
     @event.update!(road_ticket_count: 2)
     assert_equal 2, @event.road_tickets_left

@@ -25,15 +25,16 @@ module Road
     end
 
     # Starts the deadline of a finished qualifier with an empty ticket and no deadline yet, and tells its organizers
-    # unless they were already told (the by-hand notice). True when it set the deadline. Nothing while the module is
-    # off or the event is not listed on the Road.
+    # (an earlier by-hand notice said there was no deadline, so this one is sent too). True when it set the deadline.
+    # Nothing while the module is off or the event is not listed on the Road. Locks a copy of the row: the caller's
+    # record (a tournament being saved, whose saved changes the Settings audit still reads) is left as it is.
     def start(event)
       return false unless Features.on?(:road) && event.road_listed? && event.state.to_s == "finished"
 
-      event.with_lock do
-        next false unless due?(event)
+      locked(event) do |copy|
+        next false unless due?(copy)
 
-        begin_deadline(event)
+        begin_deadline(copy)
         true
       end
     end
@@ -41,10 +42,8 @@ module Road
     def due?(event) = event.road_due_at.nil? && event.road_tickets_left.positive?
 
     def begin_deadline(event)
-      tell = event.road_notified_at.nil?
-      event.update_columns(road_due_at: PICK_DAYS.days.from_now, # rubocop:disable Rails/SkipsModelValidations
-                           road_notified_at: event.road_notified_at || Time.current)
-      Notify.organizers(event, kind: "road_tickets_due", subject: event) if tell
+      event.update_columns(road_due_at: PICK_DAYS.days.from_now, road_notified_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+      Notify.organizers(event, kind: "road_tickets_due", subject: event)
     end
 
     # A qualifier not finished on the site whose last day has passed: its organizers are told once to fill the
@@ -52,18 +51,21 @@ module Road
     def tell_by_hand(event)
       return false unless Features.on?(:road) && event.road_listed? && event.state.to_s != "finished"
 
-      event.with_lock do
-        next false unless event.road_notified_at.nil? && by_hand?(event)
+      locked(event) do |copy|
+        next false unless copy.road_notified_at.nil? && by_hand?(copy)
 
-        event.update_columns(road_notified_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
-        Notify.organizers(event, kind: "road_tickets_by_hand", subject: event)
+        copy.update_columns(road_notified_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+        Notify.organizers(copy, kind: "road_tickets_by_hand", subject: copy)
         true
       end
     end
 
-    def by_hand?(event)
-      event.road_last_day.present? && event.road_last_day < Date.current &&
-        event.road_tickets_left.positive?
+    # Gone by without being run here (never while a swiss or a top cut is still being played) with a ticket empty.
+    def by_hand?(event) = event.road_gone_by? && event.road_tickets_left.positive?
+
+    # Yields a fresh copy of the event's row, locked for the block.
+    def locked(event)
+      Tournament.transaction { yield Tournament.lock.find(event.id) }
     end
 
     def mine(user)

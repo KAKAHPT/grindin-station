@@ -61,6 +61,7 @@ module Organizer
       assert_select "[data-road-due=left]", 1 do
         assert_select ".rd-due-left", 0
         assert_select ".rd-due-tx b", text: /but 1 is still empty/
+        assert_select ".rd-due-tx", text: /not enough players/, count: 0 # true only if nobody emptied it since
       end
     end
 

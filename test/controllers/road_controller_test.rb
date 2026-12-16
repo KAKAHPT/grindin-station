@@ -3,7 +3,7 @@
 require "test_helper"
 
 # /road-to-euro (owner, 2026-12-16): the public page of the qualifiers, their tickets and the qualified players.
-class RoadControllerTest < ActionDispatch::IntegrationTest
+class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- one page, all its parts
   setup { travel_to Time.zone.local(2026, 12, 16, 12, 0) }
   teardown { Features.settings = nil }
 
@@ -66,6 +66,27 @@ class RoadControllerTest < ActionDispatch::IntegrationTest
     get road_path(tab: "qualified", country: "ES")
     assert_select "[data-road-qualified] tbody tr", 1
     assert_select "[data-road-qualified] tbody tr", text: /#{hidden.player.name}/
+  end
+
+  test "a page number that is not one, or past the end, still lists the qualified players" do
+    event = qualifier(:finished, days: -1, tickets: 1)
+    event.road_tickets.create!(event_participant: event.event_participants.find_by(final_position: 1), number: 1)
+
+    get "#{road_path(tab: 'qualified')}&page[]=x"
+    assert_response :success
+    assert_select "[data-road-qualified] tbody tr", 1
+
+    get road_path(tab: "qualified", page: 99)
+    assert_select "[data-road-qualified] tbody tr", 1
+    assert_select "[data-road-qualified] .rd-none", 0
+  end
+
+  test "Take off keeps the list the admin was on" do
+    kept = qualifier(:finished, days: -1)
+    post session_path, params: { session: { email_address: users(:admin_user).email_address, password: "password123" } }
+    get road_path(show: "played", country: "pt")
+    assert_select "li[data-road-event='#{kept.id}'] form[action=?]",
+                  admin_road_event_path(kept, to: "out", show: "played", country: "PT")
   end
 
   test "a site admin sees Take off the Road on each row and the Taken off list" do

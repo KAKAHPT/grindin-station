@@ -31,6 +31,7 @@
       </p>
     <% end %>
     <%= form_with url: road_tickets_organizer_tournament_path(tournament), method: :patch, class: "rd-form" do %>
+      <%= hidden_field_tag :seen, Road::Tickets.seen_mark(tournament), id: nil %>
       <% options = road_choice_options(tournament) %>
       <% holders = tournament.road_tickets.index_by(&:number) %>
       <div class="rd-rows">

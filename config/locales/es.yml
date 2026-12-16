@@ -31,6 +31,7 @@ es:
         not_in_event: "Elige un jugador de este torneo."
         too_many: "Este torneo no tiene tantos tickets."
         not_open: "Quién se queda con los tickets se elige cuando termina el torneo."
+        changed: "Grindin dio los tickets mientras esta página estaba abierta. Míralos otra vez y guarda."
     due:
       eyebrow: "Road to the cEDH European Championship"
       title:
@@ -48,8 +49,8 @@ es:
         one: "Grindin dio los tickets del Euro de %{event}, pero 1 sigue vacío."
         other: "Grindin dio los tickets del Euro de %{event}, pero %{count} siguen vacíos."
       left_line:
-        one: "No había jugadores suficientes para pasarlo. Elige quién se lo queda."
-        other: "No había jugadores suficientes para pasarlos. Elige quién se los queda."
+        one: "Elige quién se lo queda."
+        other: "Elige quién se los queda."
       by_hand_title:
         one: "%{event} ya pasó. Indica quién se quedó el ticket del Euro."
         other: "%{event} ya pasó. Indica quién se quedó los %{count} tickets del Euro."
@@ -2704,6 +2705,7 @@ es:
       other: "%{count} más sin leer"
     empty: "Aún no hay notificaciones."
     decklist_confirm: "Confirma tu mazo en la página del evento para fijar la lista que ven los jueces."
+    road_auto_given_none: "Nadie eligió a tiempo: Grindin recorrió la clasificación final de %{event} para sus tickets del Euro.%{passed} Mira quién los tiene en sus Ajustes."
     road_passed:
       one: " %{names} ya tenía ticket."
       other: " %{names} ya tenían ticket."

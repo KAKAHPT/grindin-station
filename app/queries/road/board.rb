@@ -17,8 +17,11 @@ module Road
     # ones; nil when they have none.
     def self.organizer_figures(organizer) = new.organizer_figures(organizer)
 
+    # The ?country= filter as a two-letter code, or nil.
+    def self.country_code(value) = (value.to_s.upcase if value.to_s.match?(/\A[a-z]{2}\z/i))
+
     def initialize(country: nil)
-      @country = country.to_s.upcase.presence if country.to_s.match?(/\A[a-z]{2}\z/i)
+      @country = self.class.country_code(country)
     end
 
     # The whole Road, whatever the country: events (and still to play), tickets (and in how many events), tickets
@@ -70,12 +73,17 @@ module Road
 
     # The tickets of the listed qualifiers held by players of the country (all with no country): the Qualified tab's
     # count.
-    def qualified_count = filtered_holders.count
+    def qualified_count = @qualified_count ||= filtered_holders.count
 
-    # One row per ticket of a listed qualifier: newest event first, then by number, fifty a page.
+    # Both event lists together, counted without loading them (the tab's figure).
+    def events_count = upcoming_of(by_country).count + played_of(by_country).count
+
+    # One row per ticket of a listed qualifier: newest event first, then by number, fifty a page. A page that is not
+    # a number is the first, one past the end the last.
     def qualified(page:)
-      rows = holders.reorder(NEWEST, :event_id, :number).page(page).per(PER_PAGE)
-      { rows: rows, total: rows.total_count }
+      last = [(qualified_count.to_f / PER_PAGE).ceil, 1].max
+      page = page.to_s.to_i.clamp(1, last)
+      { rows: holders.reorder(NEWEST, :event_id, :number).page(page).per(PER_PAGE), total: qualified_count }
     end
 
     # Countries that have a row on a tab: [[code, count]], most first.
@@ -94,16 +102,22 @@ module Road
 
     def by_country = country ? listed.where(country: country) : listed
 
+    # Not finished, and to be played (a date to come or to be announced) or being played (Event#road_over?).
     def upcoming_of(scope)
       scope.where.not(state: "finished")
-        .where("events.date_tba OR COALESCE(events.end_time, events.start_time) >= ?", Date.current.beginning_of_day)
+        .where("events.state IN (:playing) OR events.date_tba OR " \
+               "COALESCE(events.end_time, events.start_time) >= :today",
+               playing: playing_states, today: Date.current.beginning_of_day)
     end
 
     def played_of(scope)
-      scope.where("events.state = :finished OR (NOT events.date_tba AND " \
+      scope.where("events.state = :finished OR (events.state NOT IN (:playing) AND NOT events.date_tba AND " \
                   "COALESCE(events.end_time, events.start_time) < :today)",
-                  finished: Tournament.states.fetch("finished"), today: Date.current.beginning_of_day)
+                  finished: Tournament.states.fetch("finished"), playing: playing_states,
+                  today: Date.current.beginning_of_day)
     end
+
+    def playing_states = Tournament.states.values_at("swiss", "single_elimination")
 
     def tickets_of(scope) = RoadTicket.where(event_id: scope.select(:id))
 

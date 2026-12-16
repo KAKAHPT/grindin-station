@@ -123,12 +123,23 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
 
   # A notice's sentence, as the bell writes it.
   def notification_text(notification)
-    t("notifications.kinds.#{notification.kind}", default: notification.kind.humanize,
-                                                  **notification_words(notification.subject,
-                                                                       notification_event(notification)),
-                                                  **road_notification_words(notification),
-                                                  euro_role: notification.subject.try(:label),
-                                                  article: (notification.subject.title if notification.subject.is_a?(::Euro::Article)))
+    t(notification_key(notification),
+      default: notification.kind.humanize,
+      **notification_words(notification.subject, notification_event(notification)),
+      **road_notification_words(notification),
+      euro_role: notification.subject.try(:label),
+      article: (notification.subject.title if notification.subject.is_a?(::Euro::Article)))
+  end
+
+  # Grindin's pick with none of its tickets still held (every player passed over, or the organizer changed them)
+  # reads without a list of names.
+  def notification_key(notification)
+    if notification.kind == "road_tickets_auto_given" && notification.subject.is_a?(Event) &&
+       road_holders(notification.subject).empty?
+      return "notifications.road_auto_given_none"
+    end
+
+    "notifications.kinds.#{notification.kind}"
   end
 
   # Where a notice is dealt with, or nil.
@@ -165,10 +176,11 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     words.merge(holders: road_placed_names(road_holders(event)), passed: road_passed_words(event))
   end
 
+  # The tickets Grindin gave that are still held as it gave them (given_by nil); the organizer's own picks are theirs.
   def road_holders(event)
     tickets = event.road_tickets
     tickets = tickets.includes(event_participant: { player: :user }) unless tickets.loaded?
-    tickets.map(&:event_participant)
+    tickets.select { |ticket| ticket.given_by_id.nil? }.map(&:event_participant)
   end
 
   # Grindin's pick: the players passed over because they already held a ticket, in the pick's order.
@@ -214,13 +226,13 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     end
   end
 
-  # The championship's notices open the Eurostaff page where each is dealt with (nothing for a role taken away);
-  # the player's own notice opens the public list of qualified players.
   # A Road notice opens the qualifier's holders card, while the module is on.
   def road_notification_path(event, locale)
     event && Features.on?(:road) && edit_organizer_tournament_path(event, anchor: "road-tickets", locale: locale)
   end
 
+  # The championship's notices open the Eurostaff page where each is dealt with (nothing for a role taken away);
+  # the player's own notice opens the public list of qualified players.
   def euro_notification_path(kind, locale)
     return if kind == "euro_role_removed" || !Features.on?(:euro)
     return euro_path(tab: "qualified", locale: locale) if kind == "euro_ticket_approved"

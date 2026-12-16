@@ -24,6 +24,16 @@ module Road
       assert_equal recent.event_participants.find_by(final_position: 1), board.winner(recent)
     end
 
+    test "a qualifier still being played after its last day stays with the upcoming ones" do
+      playing = qualifier(:single_elimination, days: -1, tickets: 2)
+
+      board = Board.new
+      assert_equal [playing.id], board.upcoming.map(&:id)
+      assert_empty board.played
+      assert_equal 1, board.figures[:to_play]
+      assert_equal 0, board.figures[:to_give]
+    end
+
     test "taken off, draft, canceled and 1v1 tournaments count nowhere" do
       counted = qualifier(:finished, days: -1, tickets: 2)
       qualifier(:finished, days: -1).update_columns(road_excluded: true) # rubocop:disable Rails/SkipsModelValidations

@@ -32,6 +32,27 @@ module Organizer
       assert_empty @event.road_tickets
     end
 
+    test "the card remembers whether Grindin had given the tickets; a page opened before is told to look again" do
+      sign_in users(:organizer_user)
+      get edit_organizer_tournament_path(@event)
+      assert_select "form[action=?] input[type=hidden][name=seen][value='']",
+                    road_tickets_organizer_tournament_path(@event)
+
+      @event.update_columns(road_auto_given_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+      @event.road_tickets.create!(event_participant: @entries[0], number: 1)
+      patch road_tickets_organizer_tournament_path(@event), params: { seen: "", holders: { "1" => "", "2" => "" } }
+      assert_equal I18n.t("road.holders.refused.changed"), flash[:alert]
+      assert_equal [@entries[0].id], @event.road_tickets.reload.map(&:event_participant_id)
+    end
+
+    test "a judge whose state change is refused never sees the holders card" do
+      user = staff_member("judge")
+      sign_in user
+      patch organizer_tournament_path(@event), params: { tournament: { state: "swiss" } } # refused, still listed
+      assert_response :unprocessable_entity
+      assert_select "[data-road-holders]", 0
+    end
+
     test "a judge and a scorekeeper of the event cannot save" do
       %w[judge scorekeeper].each do |role|
         user = staff_member(role)

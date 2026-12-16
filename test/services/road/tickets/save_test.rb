@@ -5,7 +5,7 @@ require "test_helper"
 module Road
   module Tickets
     # The organizers pick who holds each ticket of a qualifier (owner, 2026-12-16).
-    class SaveTest < ActiveSupport::TestCase
+    class SaveTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength -- every refusal and keep rule
       setup do
         @event = TournamentBuilder.build(players: 6, organizer: event_organizers(:standard_organizer), state: :finished)
         @event.update!(road_ticket_count: 3)
@@ -42,6 +42,33 @@ module Road
         tickets = @event.road_tickets.reload
         assert tickets.first.given_by_grindin?
         assert_equal @organizer.id, tickets.second.given_by_id
+      end
+
+      # Final review, 2026-12-16: a card left open across Grindin's hourly pick must not wipe it on save.
+      test "a holders page opened before Grindin gave the tickets is refused, and Grindin's pick stays" do
+        @event.road_tickets.create!(event_participant: @second, number: 2)
+        @event.update_columns(road_auto_given_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+        stale = { "1" => @first.id, "2" => "", "3" => "" }
+
+        error = assert_raises(Refused) { Save.call(event: @event, holders: stale, by: @organizer, seen: "") }
+        assert_equal :changed, error.reason
+        assert_equal [@second.id], @event.road_tickets.reload.map(&:event_participant_id)
+
+        Save.call(event: @event, holders: stale, by: @organizer, seen: @event.reload.road_auto_given_at.to_i.to_s)
+        assert_equal [@first.id], @event.road_tickets.reload.map(&:event_participant_id)
+      end
+
+      test "saving again keeps the date of every ticket that did not change" do
+        Save.call(event: @event, holders: { "1" => @first.id, "2" => @second.id }, by: @organizer)
+        before = @event.road_tickets.reload.to_h { |ticket| [ticket.number, ticket.created_at] }
+
+        travel 1.day do
+          Save.call(event: @event, holders: { "1" => @first.id, "2" => @third.id }, by: @organizer)
+        end
+
+        after = @event.road_tickets.reload.index_by(&:number)
+        assert_equal before[1], after[1].created_at
+        assert_operator after[2].created_at, :>, before[2]
       end
 
       test "refuses the same player twice" do

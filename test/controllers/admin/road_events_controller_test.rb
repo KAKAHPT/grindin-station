@@ -28,6 +28,15 @@ module Admin
       assert_not @event.reload.road_excluded
     end
 
+    test "back to the list it came from; nothing is audited when nothing changes" do
+      sign_in users(:admin_user)
+      patch admin_road_event_path(@event, to: "out", show: "played", country: "PT")
+      assert_redirected_to road_path(show: "played", country: "PT")
+
+      assert_no_difference("AuditEvent.count") { patch admin_road_event_path(@event, to: "out") }
+      assert @event.reload.road_excluded
+    end
+
     test "anything but out or in changes nothing; a tournament that gives no ticket is 404" do
       sign_in users(:admin_user)
       patch admin_road_event_path(@event, to: "maybe")

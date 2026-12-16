@@ -99,7 +99,7 @@ module RoadHelper
 
   # The page's two tabs with their counts, keeping the country.
   def road_tabs(open, board)
-    { "events" => board.upcoming.size + board.played.size, "qualified" => board.qualified_count }.map do |name, count|
+    { "events" => board.events_count, "qualified" => board.qualified_count }.map do |name, count|
       path = road_path(tab: (name unless name == "events"), country: board.country)
       link_to path, class: ("on" if name == open), "aria-current": ("page" if name == open),
                     data: { keep_scroll: true } do
@@ -130,10 +130,12 @@ module RoadHelper
   # Whether a tournament page shows the Road card: the module on and the tournament a listed qualifier.
   def road_card?(event) = Features.on?(:road) && event.road_listed?
 
-  # The Road card's "after the end": finished, or its last day gone by (as the Road page's Played).
-  def road_ended?(event)
-    event.state.to_s == "finished" || (event.road_last_day.present? && event.road_last_day < Date.current)
-  end
+  # The list a site admin's Take off / Put back comes back to: Played or not, and the country filter.
+  def road_admin_back = Road.back_params(params)
+
+  # The Road card's "after the end": finished, or its last day gone by without being played here (as the Road page's
+  # Played).
+  def road_ended?(event) = event.road_over?
 
   # A holder's chip on the tournament's Road card: the ticket, the name and the place when known.
   def road_holder_chip(entry)
