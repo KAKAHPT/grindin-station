@@ -3,10 +3,11 @@
 require "application_system_test_case"
 
 # The new look must not cover the pictures people uploaded (owner on staging, 2026-12-12): the organizer's banner on
-# their page and on /organizers, the circuit cards' banner fading into the card's own colour, and a circuit's Next
-# events boxes in the /events featured look.
+# their page and on /organizers, the circuit cards' banner (framed inside the card since the owner's option B,
+# 2026-12-17, with a light shade at its foot only), and a circuit's Next events boxes in the /events featured look.
 class NewLookBannersTest < ApplicationSystemTestCase
   LIST_CARD = "rgb(30, 34, 39)"
+  GLASS = "rgba(30, 34, 39, 0.82)"
 
   setup do
     @organizer = event_organizers(:standard_organizer)
@@ -26,30 +27,22 @@ class NewLookBannersTest < ApplicationSystemTestCase
     assert_includes style_of("li[data-organizer-banner]", "backgroundImage"), "url("
   end
 
-  test "a circuit card's banner fades into the card's own dark, on the organizer page and on /events" do
+  test "a circuit card's banner shows whole, framed inside the glass card, on every list" do
     attach(@circuit, "cover2.jpg")
     Tournament.create!(name: "Stage 2", event_organizer: @organizer, circuit: @circuit, state: :registration_open,
                        start_time: 2.weeks.from_now, end_time: 2.weeks.from_now + 8.hours)
 
-    [organizer_profile_path(@organizer.user.handle), events_path].each do |path|
+    [organizer_profile_path(@organizer.user.handle), events_path, circuits_path].each do |path|
       visit path
       assert_selector ".circuit-card[data-circuit-banner] .cc-ban"
-      fade = after_style(".circuit-card .cc-cov", "backgroundImage")
-      assert fade.end_with?("#{LIST_CARD})"), "#{path}: the fade ends in #{fade}, not the card's dark"
+      assert_includes style_of(".circuit-card .cc-ban", "backgroundImage"), "url(", path
+      assert_equal GLASS, style_of(".circuit-card", "backgroundColor"), "#{path}: the card is not the glass"
+      shade = after_style(".circuit-card .cc-cov", "backgroundImage")
+      assert_includes shade, "rgba(20, 23, 27, 0) 45%", "#{path}: the shade covers more than the banner's foot"
       assert_equal "isolate", style_of(".circuit-card .cc-cov", "isolation"),
-                   "#{path}: the zoomed banner may leave the card"
-      edge = after_style(".circuit-card", "boxShadow")
-      assert_includes edge, "inset", "#{path}: the card's edge is drawn under the banner"
+                   "#{path}: the zoomed banner may leave its frame"
+      assert_includes style_of(".circuit-card", "boxShadow"), "inset", "#{path}: the card has no edge"
     end
-  end
-
-  test "/circuits keeps its grey cards, the banner fading into that grey (owner: no box change there)" do
-    attach(@circuit, "cover2.jpg")
-    visit circuits_path
-    assert_selector "body[data-look=circuit] .circuit-card[data-circuit-banner]"
-    assert_equal "rgb(63, 69, 77)", style_of(".circuit-card", "backgroundColor")
-    fade = after_style(".circuit-card .cc-cov", "backgroundImage")
-    assert fade.end_with?("rgb(63, 69, 77))"), fade
   end
 
   test "a circuit's Next events boxes wear the /events featured look" do

@@ -3,6 +3,18 @@
 # The circuit pages: its points rules as tier cards (so a player can recompute the standings) and events
 # played / counted.
 module CircuitsHelper
+  # A circuit card's next event (owner's option B, 2026-12-17): the town of its address, else its name, and the day:
+  # "Braga · 10 Jan".
+  def circuit_card_next(event)
+    place = event.address.to_s.split(",").last.to_s.strip.presence || event.name
+    "#{place} · #{l(event.start_time.to_date, format: '%-d %b')}"
+  end
+
+  def circuit_card_points(points)
+    figure = number_with_precision(points, precision: 2, strip_insignificant_zeros: true)
+    t("lists.circuits.card.points", points: figure)
+  end
+
   def circuit_events(standing)
     counted = standing.events_counted
     return standing.events_count.to_s if counted.zero? || counted >= standing.events_count

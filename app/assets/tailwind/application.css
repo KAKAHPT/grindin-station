@@ -4118,8 +4118,10 @@
   --color-line-strong: #5f6771;
 }
 
-/* Circuit cards (/circuits) in the same lighter greys as the event tickets, floating on the same deep shadow
-   (owner, 2026-12-05). */
+/* A circuit card, the owner's option B (2026-12-17), on /circuits, /events and the organizer's page alike: the site's
+   glass, the banner framed inside the card (8 px of glass around it), under it the name and organizer with the state
+   word at the right, the three figures in one row with their labels beside them, then a gold strip with the first of
+   the standings or the next event, held at the card's foot. The greys below stay for the automatic banner. */
 .circuit-card {
   --color-surface: #3f454d;
   --color-surface-raised: #49505a;
@@ -4127,18 +4129,22 @@
   --color-line-strong: #5f6771;
   display: flex;
   flex-direction: column;
+  padding: 8px;
   overflow: hidden;
-  border-radius: 14px;
-  background-color: var(--color-surface);
-  box-shadow: 0 16px 34px -16px rgb(0 0 0 / 0.95);
+  border-radius: 12px;
+  background-color: rgb(30 34 39 / 0.82);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 22px 40px -26px #000;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
-/* The card's parts (owner's option 4 of four, 2026-12-07): the banner as a cover that fades into the card, the
-   name over the cover's edge, then a band of three numbers (events, players, season). */
 .cc-cov {
   position: relative;
-  height: 140px;
+  flex: none;
+  height: 130px;
   overflow: hidden;
+  border-radius: 9px;
+  isolation: isolate;
   background: linear-gradient(160deg, #565e69, #3f454d);
 }
 
@@ -4154,11 +4160,13 @@
   transform: scale(1.05);
 }
 
+/* A light shade at the banner's foot only: the picture stays as the organizer made it. */
 .cc-cov::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, #3f454d, rgb(63 69 77 / 0.35) 55%, rgb(0 0 0 / 0.05));
+  background: linear-gradient(to top, rgb(20 23 27 / 0.5), rgb(20 23 27 / 0) 55%);
+  pointer-events: none;
 }
 
 .cc-feat {
@@ -4178,61 +4186,108 @@
 }
 
 .cc-hd {
-  position: relative;
-  margin-top: -34px;
-  padding: 0 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 8px 0;
+}
+
+.cc-who {
+  min-width: 0;
 }
 
 .cc-name {
   overflow: hidden;
   font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 800;
   line-height: 1.2;
-  color: var(--color-ink);
+  color: #fff;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .cc-org {
   margin-top: 3px;
+  overflow: hidden;
   font-size: 12.5px;
-  color: #a8b0b9;
+  color: #aeb5bd;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.cc-band {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: auto;
-  background: var(--color-surface-raised);
-  border-top: 1px solid var(--color-line);
+.cc-state {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
 }
 
-.cc-band > div {
-  padding: 10px 0 11px;
-  text-align: center;
+.cc-state[data-circuit-state="running"] { color: #6fd39a; }
+.cc-state[data-circuit-state="upcoming"] { color: #8ab4f8; }
+.cc-state[data-circuit-state="over"] { color: #aeb5bd; }
+
+.cc-figs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding: 12px 8px;
 }
 
-.cc-band > div + div {
-  border-left: 1px solid var(--color-line);
+.cc-figs > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
 }
 
-.cc-band b {
-  display: block;
+.cc-figs b {
   font-family: var(--font-display);
   font-size: 19px;
   font-weight: 800;
   line-height: 1.1;
-  color: var(--color-ink);
+  color: #fff;
 }
 
-.cc-band span {
-  font-family: var(--font-display);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #a8b0b9;
+.cc-figs span {
+  font-size: 12px;
+  color: #aeb5bd;
+  text-transform: lowercase;
+}
+
+.cc-lead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: auto 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgb(233 213 140 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.22);
+  font-size: 12.5px;
+  color: #e3e6ea;
+}
+
+.cc-lead span {
+  flex: none;
+}
+
+.cc-lead i {
+  min-width: 0;
+  overflow: hidden;
+  font-style: normal;
+  font-weight: 800;
+  color: #e9d58c;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cc-lead em {
+  flex: none;
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 800;
+  color: #e9d58c;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6792,6 +6847,8 @@ a.adm-end:hover { text-decoration: underline; }
 /* A circuit without a banner: the automatic one (AutoBannerHelper) on its card and behind its page's hero. */
 .cc-cov { container-type: inline-size; }
 .cc-cov .lp-evr-auto ~ .cc-feat { left: auto; right: 12px; }
+/* With the Road mark in the top-right corner too, the tag goes to the banner's foot. */
+.cc-cov:has(.rd-x-cov) .lp-evr-auto ~ .cc-feat { top: auto; bottom: 12px; }
 .cx-hero > .lp-evr-auto { z-index: 0; background: transparent; }
 .cx-hero > .lp-evr-auto .lp-evr-auto-art img { filter: blur(2px) saturate(.9) brightness(.75); }
 .cx-hero::before { z-index: 1; }
@@ -7407,20 +7464,6 @@ a.adm-end:hover { text-decoration: underline; }
 
 [data-organizer-header] [data-organizer-actions] :is(a, button):hover {
   background: #fff;
-}
-
-/* Circuit cards (owner, 2026-12-07): the band of figures (events, players, season) is darker than the card. */
-.circuit-card .cc-band {
-  background: #1f2328;
-  border-top-color: rgb(255 255 255 / 0.1);
-}
-
-.circuit-card .cc-band > div + div {
-  border-left-color: rgb(255 255 255 / 0.1);
-}
-
-.circuit-card .cc-band span {
-  color: #c9cfd6;
 }
 
 /* Touch screens (owner, 2026-12-07): a ticket has no extra motion; the banner does not zoom under a finger. */
@@ -9285,8 +9328,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 
 /* A submitted deck folds into one line "✓ Decklist submitted · deck name  +" that opens the box, the + turning into a
    - : on phones the /my-events tickets and the event's You card (owner, 2026-12-09); on computers the /my-events
-   tickets only (`[data-my-deck]`, owner 2026-12-10: the open box, deck and commanders, took too much room), the You
-   card stays open there. A running league's live card (`.me-deck-all`) also has the line without a deck, "Decklist
+   tickets (`[data-my-deck]`, owner 2026-12-10: the open box, deck and commanders, took too much room) and, once a deck
+   is submitted, the You card (`[data-you-deck=submitted]`, owner 2026-12-17). A running league's live card (`.me-deck-all`) also has the line without a deck, "Decklist
    (optional)". */
 .me-deck-sum { display: none; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px;
                background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12); cursor: pointer; }
@@ -9308,6 +9351,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 [data-my-deck] .me-deck-sum { display: flex; }
 [data-my-deck] .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
 [data-my-deck] .me-deck-body [data-my-decklist] { display: none; }
+/* The You card on a computer: a submitted deck folds as on My events (owner on staging, 2026-12-17). */
+[data-you-deck=submitted] .me-deck-sum { display: flex; }
+[data-you-deck=submitted] .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
 .me-live-deck { grid-column: 1 / -1; font-size: 12.5px; }
 .me-lives { align-items: start; } /* an open league decklist does not stretch the cards beside it */
 
@@ -11025,15 +11071,6 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 :where(body[data-look="list"]) .feat-card,
 :where(body[data-look="circuit"]) .feat-card,
 :where(body[data-look="list"]) .ev-row { background: rgb(30 34 39 / 0.82) !important; border-color: transparent !important; border-radius: 12px !important;box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important;-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-:where(body[data-look="list"]) .circuit-card .cc-band { background: transparent !important; border-top: 1px solid rgb(255 255 255 / 0.10) !important; }
-/* The circuit card's banner fades into the card's own dark (it faded into the old grey, a pale strip under the name;
-   owner, 2026-12-12) and stays inside the card's corners when it zooms (isolation: Safari let it out over the glass). */
-:where(body[data-look="list"]) .circuit-card .cc-cov { background: rgb(30 34 39); border-radius: 12px 12px 0 0; isolation: isolate; }
-:where(body[data-look="list"]) .circuit-card .cc-cov::after { background: linear-gradient(to top, rgb(30 34 39), rgb(30 34 39 / 0.55) 30%, rgb(30 34 39 / 0) 65%); }
-/* The card's thin edge drawn over the banner: as an inset shadow it sat under the picture and showed only from the
-   name down. */
-:where(body[data-look="list"]) .circuit-card { position: relative; }
-:where(body[data-look="list"]) .circuit-card::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); pointer-events: none; }
 :where(body[data-look="list"]) .lp-evr { --color-surface: #1e2227; --color-surface-raised: #1e2227; background: #1e2227 !important; }
 :where(body[data-look="list"]) .lp-evr .lp-evr-shade { background: linear-gradient(180deg, rgb(30 34 39 / 0) 38%, rgb(30 34 39 / 0.6) 72%, #1e2227 97%) !important; }
 :where(body[data-look="list"]) .feat-card,
@@ -11071,9 +11108,6 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 :where(body[data-look="event"]) .me-rw,
 :where(body[data-look="event"]) .feat-card,
 :where(body[data-look="event"]) .ev-row { background: #1c2025 !important; border: 1px solid rgb(255 255 255 / 0.10) !important; box-shadow: 0 14px 30px -22px #000 !important; border-radius: 10px !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-:where(body[data-look="event"]) .circuit-card .cc-band { background: #1c2025 !important; border-top: 1px solid rgb(255 255 255 / 0.10) !important; }
-:where(body[data-look="event"]) .circuit-card .cc-cov { background: #1c2025; border-radius: 10px 10px 0 0; isolation: isolate; }
-:where(body[data-look="event"]) .circuit-card .cc-cov::after { background: linear-gradient(to top, #1c2025, rgb(28 32 37 / 0.55) 30%, rgb(28 32 37 / 0) 65%); }
 :where(body[data-look="event"]) .seg { background: #1c2025 !important; border-color: rgb(255 255 255 / 0.10) !important; }
 :where(body[data-look="event"]) [data-waiting-pairings] { background: rgb(28 32 37 / 0.8) !important; border: 1px solid rgb(255 255 255 / 0.10) !important; border-radius: 10px !important; box-shadow: 0 14px 30px -22px #000 !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 24px 16px !important; }
 :where(body[data-look="event"]) [data-waiting-pairings] p { color: #fff; font-size: 17px !important; }
@@ -13770,6 +13804,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .rd-page .eu-fig b i { color: #c3c9d0; font-weight: 500; }
 .rd-page .eu-h { padding: 15px 18px 12px; border-bottom: 1px solid var(--hair); }
 .rd-page .eu-count { background: rgb(255 255 255 / 0.12); color: #fff; }
+.rd-body { min-height: 100vh; min-height: 100lvh; }
 .rd-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .rd-page .rd-tabs { display: inline-flex; gap: 0; padding: 3px; border: 1px solid rgb(255 255 255 / 0.08); border-radius: 10px;
   background: rgb(255 255 255 / 0.05); width: max-content; }
@@ -13841,9 +13876,13 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   border: 0; box-shadow: none; outline: 0; background: none; }
 .rd-ev small .rd-flag { margin-right: 6px; font-size: 15px; vertical-align: -1px; }
 .rd-ql .rd-flag { margin-right: 0; }
-.rd-how { padding: 14px 18px 16px; font-size: 13px; line-height: 1.55; color: #e3e6ea; }
-.rd-how p { margin: 0 0 8px; }
-.rd-how p:last-child { margin-bottom: 0; }
+.rd-more { padding: 14px 18px 16px; font-size: 13px; line-height: 1.55; color: #e3e6ea; }
+.rd-more p { margin: 0 0 12px; }
+.rd-more-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.rd-more-links a { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 0.16); background: rgb(255 255 255 / 0.06); color: #fff; font: 600 13px Manrope, sans-serif; }
+.rd-more-links a:hover { background: rgb(255 255 255 / 0.12); }
+.rd-more-links a svg { width: 16px; height: 16px; color: #e9d58c; }
 .rd-page .eu-table { border-collapse: separate; border-spacing: 0 7px; padding: 4px 12px 10px; }
 .rd-page .eu-table th { padding: 8px 14px 2px; color: #c9ced4; background: none; }
 .rd-page .eu-table td { padding: 12px 14px; }
@@ -13923,7 +13962,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 /* Road to Euro's mark elsewhere (owner, 2026-12-16; spec "Elsewhere on the site"). A listed qualifier's event ticket:
    the logo with ×N on it, on the cover under the share button, clear of the name's tiles (they end at 66 % of the
    cover) and of the name below (2 lines at most): the foot, its date included, is untouched. */
-.lp-evr-c .rd-x-cov {
+:is(.lp-evr-c, .circuit-card) .rd-x-cov {
   position: absolute;
   top: 52px;
   right: 10px;
@@ -13935,7 +13974,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   pointer-events: none;
 }
 
-.lp-evr-c .rd-x-cov img {
+:is(.lp-evr-c, .circuit-card) .rd-x-cov img {
   width: 34px;
   height: 36px;
   object-fit: contain;
@@ -13943,7 +13982,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 
 /* Positioned, so it paints over the logo (whose drop-shadow filter would otherwise lift it above the pill). */
-.lp-evr-c .rd-x-cov b {
+:is(.lp-evr-c, .circuit-card) .rd-x-cov b {
   position: relative;
   margin-top: -7px;
   padding: 2px 6px;
@@ -13953,6 +13992,12 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   font: 800 11.5px/1.2 var(--font-display);
   color: #1b1e22;
   white-space: nowrap;
+}
+
+/* On a circuit card (owner, 2026-12-17) the mark sits in the banner's own top-right corner: no share button there. */
+.circuit-card .rd-x-cov {
+  top: 8px;
+  right: 8px;
 }
 
 /* The tournament page's Road card, first in the side column (option 9). */

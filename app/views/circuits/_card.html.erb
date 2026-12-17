@@ -1,19 +1,37 @@
-<%# One circuit card (/circuits and the organizer page), the owner's option 4 of four (2026-12-07): the banner as a
-    cover on top (the automatic banner without one), the name over its edge, the organizer, then a band of three
-    numbers: events, different players, season. Locals: circuit, events_count, players_count, season. %>
+<%# One circuit card (/circuits, /events and the organizer page), the owner's option B (2026-12-17): the banner (the
+    automatic one without it) framed inside the card, with the Road to Euro mark on its corner when the circuit's
+    qualifiers give tickets; the name and organizer with the state word at the right; events, different players and
+    season in one row; then a gold strip with the first of the standings (the champion once over) or, without
+    standings, the next event. Locals: circuit, events_count, players_count, season, facts (Circuits::CardFacts). %>
 <% banner = circuit.banner.attached? %>
 <%= link_to circuit_path(circuit, locale: params[:locale]), class: "circuit-card", data: { circuit: circuit.id, circuit_banner: banner || nil } do %>
   <div class="cc-cov">
     <% if banner %><div class="cc-ban" style="background-image: url('<%= url_for(circuit.banner.variant(:card)) %>')"></div><% else %><%= auto_banner(circuit) %><% end %>
     <% if circuit.featured %><span class="cc-feat" data-circuit-featured><%= t("lists.circuits.featured") %></span><% end %>
+    <%= road_circuit_mark(facts.road_tickets) %>
   </div>
   <div class="cc-hd">
-    <h2 class="cc-name" title="<%= circuit.name %>"><%= circuit.name %></h2>
-    <% if circuit.event_organizer %><p class="cc-org"><%= t("lists.organized_by_html", name: circuit.event_organizer.name) %></p><% end %>
+    <div class="cc-who">
+      <h2 class="cc-name" title="<%= circuit.name %>"><%= circuit.name %></h2>
+      <% if circuit.event_organizer %><p class="cc-org"><%= t("lists.organized_by_html", name: circuit.event_organizer.name) %></p><% end %>
+    </div>
+    <% if facts.state %><span class="cc-state" data-circuit-state="<%= facts.state %>"><%= t("lists.circuits.card.states.#{facts.state}") %></span><% end %>
   </div>
-  <div class="cc-band">
+  <div class="cc-figs">
     <div data-circuit-events><b><%= events_count %></b><span><%= t("lists.circuits.card.events", count: events_count) %></span></div>
     <div data-card-players><b><%= players_count %></b><span><%= t("lists.circuits.card.players", count: players_count) %></span></div>
     <div data-card-season><b><%= circuit.season || season || "–" %></b><span><%= t("lists.circuits.card.season") %></span></div>
   </div>
+  <% if (leader = facts.leader) %>
+    <p class="cc-lead" data-circuit-leader>
+      <span><%= t(facts.state == "over" ? "lists.circuits.card.champion" : "lists.circuits.card.leader") %></span>
+      <i><%= leader.player.name %></i>
+      <em><%= circuit_card_points(leader.points) %></em>
+    </p>
+  <% elsif (coming = facts.next_event) %>
+    <p class="cc-lead" data-circuit-next>
+      <span><%= t(facts.state == "upcoming" ? "lists.circuits.card.starts" : "lists.circuits.card.next") %></span>
+      <i><%= circuit_card_next(coming) %></i>
+    </p>
+  <% end %>
 <% end %>

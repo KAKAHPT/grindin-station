@@ -1,7 +1,7 @@
 <%# Circuits after Leagues (owner, 2026-12-08): the circuits of the listed events as circuits/_card. On a phone one
     card at a time in a row that swipes sideways (autoslide, the dots and See all as the event groups). Locals:
     circuits, counts (EventTickets#circuit_card_counts). %>
-<% tournaments, leagues, figures = counts %>
+<% tournaments, leagues, figures, facts = counts %>
 <% slide = circuits.size > 1 %>
 <%# Computers (1280 px and up): one sliding row with the round arrows, as the event groups (desk_row_controller). %>
 <section class="<%= class_names("col-span-full desk-row", "ev-slide" => slide) %>" data-events-circuits
@@ -16,7 +16,8 @@
          data-desk-row-target="track" data-action="scroll->desk-row#update">
       <% circuits.each do |circuit| %>
         <%= render "circuits/card", circuit: circuit, events_count: tournaments.fetch(circuit.id, 0) + leagues.fetch(circuit.id, 0),
-                                    players_count: figures[:players].fetch(circuit.id, 0), season: figures[:seasons][circuit.id] %>
+                                    players_count: figures[:players].fetch(circuit.id, 0), season: figures[:seasons][circuit.id],
+                                    facts: facts.fetch(circuit.id) %>
       <% end %>
     </div>
     <%= render "shared/row_arrows" %>

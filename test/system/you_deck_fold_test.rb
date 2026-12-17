@@ -3,8 +3,9 @@
 require "application_system_test_case"
 
 # Owner, 2026-12-10, on an iPhone: on the event page the You card's deck box (the deck menu, the link, the preview)
-# took most of the screen. On a phone it folds into one line with a + that turns into a - when open, as on My events;
-# computers keep it open.
+# took most of the screen. On a phone it folds into one line with a + that turns into a - when open, as on My events.
+# On a computer a submitted deck folds the same way, as on My events (owner on staging, 2026-12-17); without a deck
+# the box stays open there.
 class YouDeckFoldTest < ApplicationSystemTestCase
   setup do
     @previous_agent = ENV.fetch("MOXFIELD_USER_AGENT", nil)
@@ -58,12 +59,28 @@ class YouDeckFoldTest < ApplicationSystemTestCase
     end
   end
 
-  test "on a computer the deck box stays open, without the line" do
+  test "on a computer, without a deck, the deck box stays open, without the line" do
     sign_in_as @user
     visit play_event_path(@event.slug)
     within "[data-you]" do
       assert_no_selector "[data-you-deck-summary]"
       assert_selector "select[name='event_participant[deck_id]']"
+    end
+  end
+
+  test "on a computer a submitted deck folds behind the line with a +, which opens and closes it" do
+    entry = @event.event_participants.find_by!(player: @user.player)
+    entry.update!(decklist: "https://moxfield.com/decks/jrEYWVwmNkmcu1ykoAIHBg",
+                  deck_snapshot: decks(:four_c_p).data.merge("name" => "4CP"), deck_snapshot_at: 1.hour.ago)
+    sign_in_as @user
+    visit play_event_path(@event.slug)
+    within "[data-you]" do
+      assert_selector "[data-you-deck-summary]", text: /#{I18n.t('play.events.decklist_submitted')}.*4CP/m
+      assert_no_selector "select[name='event_participant[deck_id]']"
+      find("[data-you-deck-summary]").click
+      assert_selector "select[name='event_participant[deck_id]']"
+      find("[data-you-deck-summary]").click
+      assert_no_selector "select[name='event_participant[deck_id]']"
     end
   end
 end

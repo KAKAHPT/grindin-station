@@ -27,6 +27,8 @@ export default class extends Controller {
   remember(event) {
     const source = event.target.closest?.(SOURCES);
     if (!source) return;
+    // A link or form that refreshes the page in place keeps the scroll itself (application.js).
+    if (event.target.closest("[data-in-place]")) return;
     if (event.type === "click" && !event.target.closest("a[href]")) return;
     sessionStorage.setItem(KEY, JSON.stringify({ path: location.pathname, y: window.scrollY, at: Date.now() }));
   }

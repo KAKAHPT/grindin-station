@@ -161,8 +161,10 @@ document.addEventListener("turbo:before-visit", (event) => {
 // painted its stored copy of the other list at the top, then swapped the whole page and scrolled back down, which
 // flashed on a phone. Morphing keeps the page, its banner art and the scroll position; only what changed is redrawn.
 // Grid · List ([data-view-switch]) does the same: on an iPhone it still jumped to the top for a frame and came back.
+// So does any link marked data-in-place (the Road page's tabs and Upcoming · Played, owner 2026-12-16: the floating
+// logo jumped back to the start of its float and the footer jumped; morphed, the head stays the same element).
 document.addEventListener("click", (event) => {
-  const link = event.target.closest?.("[data-list-filter] a[href], [data-view-switch] a[href]");
+  const link = event.target.closest?.("[data-list-filter] a[href], [data-view-switch] a[href], a[data-in-place]");
   if (!link || event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -172,11 +174,12 @@ document.addEventListener("click", (event) => {
 // The filters refresh in place as well (owner, 2026-12-07): a select, a season button or a chip's ✕ loaded a whole new
 // page, so on a computer the open filters drawer was drawn closed and opened again, a flash. A filter bar whose
 // address is this page is sent as the same in-place refresh the search uses; its buttons and chips are links to this
-// page and go the same way. A bar aimed at a turbo-frame, or at another page, is left alone.
+// page and go the same way. A bar aimed at a turbo-frame, or at another page, is left alone. A GET form marked
+// data-in-place (the Road page's country) goes the same way.
 const IN_PLACE = { action: "replace", refresh: { method: "morph", scroll: "preserve" } };
 document.addEventListener("submit", (event) => {
   const form = event.target;
-  if (!(form instanceof HTMLFormElement) || !form.matches("[data-filter-bar]") || form.method !== "get") return;
+  if (!(form instanceof HTMLFormElement) || !form.matches("[data-filter-bar], [data-in-place]") || form.method !== "get") return;
   const frame = form.dataset.turboFrame;
   if (frame && frame !== "_top") return;
   const url = new URL(form.action, window.location.href);

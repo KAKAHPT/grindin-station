@@ -53,6 +53,7 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
     sign_in_as @user
     visit play_event_path(@event.slug)
     within "[data-you]" do
+      find("[data-you-deck-summary]").click # a submitted deck folds behind its + (owner on staging, 2026-12-17)
       assert_selector "[data-deck-confirm]", text: I18n.t("decks.confirm")
       assert_includes I18n.t("decks.confirm"), "Refresh"
       assert_selector "[data-deck-preview=ready]"
@@ -91,6 +92,7 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
     count_deck_redraws
     find("[data-play-tab-row] a", text: I18n.t("play.nav.event")).click
     within "[data-you]" do
+      find("[data-you-deck-summary]").click
       assert_selector "[data-deck-preview=ready]"
       assert_no_selector "[data-deck-copy]"
       assert_no_selector "turbo-frame[src]"

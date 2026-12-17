@@ -47,12 +47,13 @@
     <% end %>
 
     <%# On a phone the Moxfield deck box folds into one line with a + (owner, 2026-12-10: it took most of the screen),
-        as the /my-events tickets (shared/_ticket_deck, .me-deck-*); computers keep it open. CSS only (the checkbox).
-        Without the import the deck part is one small field and stays as it is. %>
+        as the /my-events tickets (shared/_ticket_deck, .me-deck-*); on a computer a submitted deck folds the same way
+        (data-you-deck, owner on staging 2026-12-17: as on My events), without one the box stays open there. CSS only
+        (the checkbox). Without the import the deck part is one small field and stays as it is. %>
     <%# Only once in the event: nothing about decks while on the waiting list (owner, 2026-12-10). %>
     <% if participant.enrolled? %>
     <% fold = "you_deck_fold_#{participant.id}" if Moxfield.enabled? %>
-    <div class="flex flex-col gap-2.5">
+    <%= tag.div class: "flex flex-col gap-2.5", data: { you_deck: (participant.decklist.present? ? "submitted" : "none") } do %>
       <% if fold %>
         <input type="checkbox" id="<%= fold %>" class="me-deck-check sr-only">
         <label for="<%= fold %>" class="me-deck-sum" data-you-deck-summary>
@@ -104,7 +105,7 @@
           <p class="mt-2 text-[11.5px] text-muted"><%= t("play.events.decklist_help") %></p>
         <% end %>
       </div>
-    </div>
+    <% end %>
     <% end %>
 
     <%# Drop (before the swiss): a red button that asks first, in a dialog; the Drop inside it leaves the event. %>

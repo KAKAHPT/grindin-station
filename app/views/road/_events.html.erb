@@ -4,8 +4,8 @@
 <section class="eu-card" data-road-events="<%= played ? "played" : "upcoming" %>">
   <div class="eu-h"><h2><%= t("road.page.#{played ? "played" : "upcoming"}") %></h2><span class="eu-count"><%= rows.size %></span>
     <span class="seg es-h-end" data-road-show>
-      <%= link_to t("road.page.upcoming"), road_path(country: board.country), class: ("seg-on" unless played), data: { keep_scroll: true } %>
-      <%= link_to t("road.page.played"), road_path(show: "played", country: board.country), class: ("seg-on" if played), data: { keep_scroll: true } %>
+      <%= link_to t("road.page.upcoming"), road_path(country: board.country), class: ("seg-on" unless played), data: { keep_scroll: true, in_place: true } %>
+      <%= link_to t("road.page.played"), road_path(show: "played", country: board.country), class: ("seg-on" if played), data: { keep_scroll: true, in_place: true } %>
     </span></div>
   <% if rows.empty? %>
     <p class="rd-none" data-road-none><%= t("road.page.none_#{played ? "played" : "upcoming"}") %></p>

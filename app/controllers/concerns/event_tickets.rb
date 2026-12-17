@@ -133,11 +133,14 @@ module EventTickets
   # The signed-in viewer's own events of a type running now (none for a visitor).
   def ongoing_tickets(klass) = ticket_preload(klass.for_player(current_user&.player).ongoing).to_a
 
-  # What a circuit card (circuits/_card) counts: tournaments and leagues per circuit, then its players and season.
-  def circuit_card_counts(ids)
+  # What a circuit card (circuits/_card) counts: tournaments and leagues per circuit, then its players and season,
+  # then its state, leader, next event and Road tickets (Circuits::CardFacts).
+  def circuit_card_counts(circuits)
+    ids = circuits.map(&:id)
     [Tournament.visible.where(circuit_id: ids).group(:circuit_id).count,
      League.visible.where(circuit_id: ids).group(:circuit_id).count,
-     Circuit.card_figures(visible_events.where(circuit_id: ids))]
+     Circuit.card_figures(visible_events.where(circuit_id: ids)),
+     Circuits::CardFacts.for(circuits, visible_events)]
   end
 
   def ticket_preload(scope)
