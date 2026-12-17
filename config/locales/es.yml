@@ -1669,10 +1669,25 @@ es:
           declined: "No puede ir"
           removed: "Quitado"
           no_account: "Sin cuenta"
+        closed:
+          draft:
+            one: "1 jugador por invitar: la inscripción de la final aún no está abierta."
+            other: "%{count} jugadores por invitar: la inscripción de la final aún no está abierta."
+          draft_link: "Abrirla"
+          canceled:
+            one: "1 jugador por invitar, pero la final fue cancelada."
+            other: "%{count} jugadores por invitar, pero la final fue cancelada."
+          canceled_link: "Elegir otra final"
+          closed:
+            one: "1 plaza por llenar: la inscripción de la final está cerrada, añade al jugador en su pestaña Jugadores."
+            other: "%{count} plazas por llenar: la inscripción de la final está cerrada, añade a los jugadores en su pestaña Jugadores."
+          closed_link: "Abrir Jugadores"
         refused:
           no_final: "Elige primero el torneo final en los ajustes del circuito."
           not_ready: "Todos los eventos del circuito deben terminar primero."
           final_not_open: "Abre primero las inscripciones de la final."
+          final_closed: "La inscripción de la final está cerrada: añade a los siguientes jugadores en su pestaña Jugadores."
+          final_canceled: "La final fue cancelada: elige otra final en los ajustes del circuito."
           registered: "Ese jugador ya está inscrito en la final."
       ending:
         title: "Cómo termina el circuito"

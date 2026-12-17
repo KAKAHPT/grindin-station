@@ -3,6 +3,16 @@
 # The circuit pages: its points rules as tier cards (so a player can recompute the standings) and events
 # played / counted.
 module CircuitsHelper
+  # Why the Final section has no Invite N (review, 2026-12-17) and where to go: a draft final to open its
+  # registration, a canceled one to choose another final, any other to add the next players on its Players tab.
+  def circuit_final_closed(circuit, final)
+    case final.state
+    when "draft" then ["draft", organizer_tournament_path(final)]
+    when "canceled" then ["canceled", edit_organizer_circuit_path(circuit)]
+    else ["closed", organizer_tournament_event_participants_path(final)]
+    end
+  end
+
   # The circuit form's final choices (Circuit.final_choices): "name · day", the day left out when to be announced.
   def circuit_final_options(circuit)
     Circuit.final_choices(circuit.event_organizer || current_user.event_organizer, circuit).map do |event|

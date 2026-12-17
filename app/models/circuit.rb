@@ -93,14 +93,22 @@ class Circuit < ApplicationRecord
   # The tournaments other circuits made their final.
   def self.finals_besides(circuit) = where.not(id: circuit.id).where.not(final_event_id: nil).select(:final_event_id)
 
-  # The tournaments the organizer may make this circuit's final: their own, not canceled, not events of this circuit
-  # and no other circuit's final; newest first.
+  # A final is a tournament still to play: not started yet.
+  FINAL_STATES = %w[draft registration_open registration_closed].freeze
+
+  # The tournaments the organizer may make this circuit's final: their own, not started yet, not events of this
+  # circuit and no other circuit's final, and always the current final (also once it is played or canceled, so a
+  # save keeps it); newest first.
   def self.final_choices(organizer, circuit)
-    own = Tournament.for_organizer(organizer).where.not(state: Tournament.states.fetch("canceled"))
-      .where.not(id: finals_besides(circuit))
-    own = own.where(circuit_id: nil).or(own.where.not(circuit_id: circuit.id)) if circuit.id
-    own.order(start_time: :desc)
+    candidates = Tournament.where(id: final_candidates(organizer, circuit).select(:id))
+    candidates.or(Tournament.where(id: circuit.final_event_id)).order(start_time: :desc)
   end
+
+  def self.final_candidates(organizer, circuit)
+    own = Tournament.for_organizer(organizer).where(state: FINAL_STATES).where.not(id: finals_besides(circuit))
+    circuit.id ? own.where(circuit_id: nil).or(own.where.not(circuit_id: circuit.id)) : own
+  end
+  private_class_method :final_candidates
 
   private
 

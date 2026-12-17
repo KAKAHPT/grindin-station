@@ -15,12 +15,20 @@
         <p class="cf-champ" data-final-champion><%= t("organizer.circuits.final.champion", name: champion.player.name) %></p>
       <% end %>
     </div>
-    <% if list.ready? && list.to_invite.any? %>
+    <% if list.ready? && list.to_invite.any? && final.registration_open? %>
       <%= button_to t("organizer.circuits.final.invite", count: list.to_invite.size), organizer_circuit_final_invitations_path(circuit),
             class: button_classes(:primary, size: :sm), data: { final_invite: "" },
             form: { data: { turbo_confirm: t("organizer.circuits.final.invite_confirm", count: list.to_invite.size) } } %>
     <% end %>
   </div>
+  <%# Invite N works only while the final takes registrations; otherwise the note says what to do (review, 2026-12-17). %>
+  <% if list.ready? && list.to_invite.any? && !final.registration_open? %>
+    <% reason, path = circuit_final_closed(circuit, final) %>
+    <p class="cf-note" data-final-closed="<%= reason %>">
+      <%= t("organizer.circuits.final.closed.#{reason}", count: list.to_invite.size) %>
+      <%= link_to t("organizer.circuits.final.closed.#{reason}_link"), path, class: "underline" %>
+    </p>
+  <% end %>
   <% unless list.ready? %>
     <p class="cf-note" data-final-provisional>
       <%= list.events_left.zero? ? t("organizer.circuits.final.no_events") : t("organizer.circuits.final.provisional", count: list.events_left) %>

@@ -58,9 +58,12 @@ module Circuits
       @also_invited = below.select { |row| row.state.in?(%w[invited registered]) }
     end
 
+    # An account that can be invited and sign in: none for a guest, a removed or a blocked account.
+    def usable?(user) = user.present? && !user.anonymized? && !user.blocked?
+
     def state_of(player)
       return "registered" if registered.include?(player.id)
-      return "no_account" if player.user.nil? || player.user.anonymized?
+      return "no_account" unless usable?(player.user)
       return "removed" if removed.include?(player.id)
 
       invitation = invitations[player.user_id]

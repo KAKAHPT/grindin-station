@@ -1669,10 +1669,25 @@ en:
           declined: "Can't go"
           removed: "Taken out"
           no_account: "No account"
+        closed:
+          draft:
+            one: "1 player to invite: the final's registration is not open yet."
+            other: "%{count} players to invite: the final's registration is not open yet."
+          draft_link: "Open it"
+          canceled:
+            one: "1 player to invite, but the final was canceled."
+            other: "%{count} players to invite, but the final was canceled."
+          canceled_link: "Choose another final"
+          closed:
+            one: "1 seat to fill: the final's registration is closed, so add the player on its Roster tab."
+            other: "%{count} seats to fill: the final's registration is closed, so add the players on its Roster tab."
+          closed_link: "Open Roster"
         refused:
           no_final: "Choose the final tournament in the circuit's settings first."
           not_ready: "Every event of the circuit must be over first."
           final_not_open: "Open registration on the final first."
+          final_closed: "The final's registration is closed: add the next players on its Roster tab."
+          final_canceled: "The final was canceled: choose another final in the circuit's settings."
           registered: "That player is already registered in the final."
       ending:
         title: "How the circuit ends"

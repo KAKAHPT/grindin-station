@@ -223,7 +223,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Aeuro_/ then euro_notification_path(notification.kind, locale)
     when /\Aroad_/ then road_notification_path(event, locale)
     when "featured_requested" then admin_events_path(featured: "requested", locale: locale)
-    when "invitation_declined" then invitation_declined_path(event, locale)
+    when "invitation_declined" then invitation_declined_path(event, locale, notification.user_id)
     when *EVENT_PAGE_KINDS then event && event_page_path(event, locale)
     end
   end
@@ -252,12 +252,15 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     organizer_tournament_staff_index_path(event, locale: locale)
   end
 
-  # "I can't go": a circuit's final opens its Final section (where the seat passed on), any other event its Invitations.
-  def invitation_declined_path(event, locale)
+  # "I can't go": a circuit's final opens its Final section (where the seat passed on) for the circuit's owner; any
+  # other event, and a co-organizer of the final (who cannot open the circuit), its Invitations.
+  def invitation_declined_path(event, locale, user_id)
     return if event.nil?
 
     circuit = event.final_circuit if Features.on?(:circuits)
-    return organizer_circuit_path(circuit, anchor: "circuit-final", locale: locale) if circuit
+    if circuit && circuit.event_organizer&.user_id == user_id
+      return organizer_circuit_path(circuit, anchor: "circuit-final", locale: locale)
+    end
 
     organizer_tournament_invitations_path(event, locale: locale)
   end

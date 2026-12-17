@@ -22,12 +22,16 @@ module Circuits
         created.size
       end
 
+      # Why a final that takes no registrations cannot be invited to (the Final section says the same).
+      CLOSED_REASONS = { "draft" => :final_not_open, "canceled" => :final_canceled }.freeze
+      def self.closed_reason(final) = CLOSED_REASONS.fetch(final.state, :final_closed)
+
       private
 
       def check!(final)
         raise Refused, :no_final unless @circuit.final? && final
         raise Refused, :not_ready unless FinalList.new(@circuit).ready?
-        raise Refused, :final_not_open unless final.registration_open?
+        raise Refused, Invite.closed_reason(final) unless final.registration_open?
       end
 
       # One insert for every seat; a user already invited is skipped by the unique [event, user] index.
