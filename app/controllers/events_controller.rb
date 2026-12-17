@@ -62,7 +62,7 @@ class EventsController < ApplicationController
     @circuits = Circuit.where(id: ids).or(Circuit.where(id: lists[0])).or(Circuit.where(id: lists[1]))
       .order(featured: :desc, created_at: :desc).limit(CIRCUITS_LIMIT)
       .preload(event_organizer: :user).with_attached_banner.to_a
-    @circuit_counts = circuit_card_counts(@circuits.map(&:id))
+    @circuit_counts = circuit_card_counts(@circuits)
   end
 
   def kind_filter = (params.permit(:kind)[:kind].presence_in(KINDS) if Features.on?(:leagues))

@@ -70,13 +70,14 @@ class ListFiltersToneTest < ApplicationSystemTestCase
     assert_operator art["width"], :>=, art["box"] - 2, "the banner does not fill the box"
   end
 
-  test "the circuits filters and cards are as light as the tickets" do
+  # The cards wear the lists' glass since the owner's option B (2026-12-17); the filters keep the tickets' grey.
+  test "the circuits filters are as light as the tickets, the cards the glass of option B" do
     page.current_window.resize_to(1024, 900)
     visit circuits_path
     assert_selector ".circuit-card"
 
     assert_equal TICKET, background("[data-filter-bar] label"), "search field"
-    assert_equal TICKET, background(".circuit-card"), "circuit card"
+    assert_equal "rgba(30, 34, 39, 0.82)", background(".circuit-card"), "circuit card"
     assert_operator shadow_blur(".circuit-card"), :>=, 30, "the circuit card does not float"
   ensure
     page.current_window.resize_to(1280, 960)

@@ -122,11 +122,19 @@ module RoadHelper
   # A listed qualifier's mark on its event ticket's cover, under the share button: the logo (34 px) and ×N on it. Nil
   # for any other event and while the module is off, so the ticket stays as it was.
   def road_ticket_mark(event)
-    return unless road_card?(event)
+    road_mark(event.road_ticket_count) if road_card?(event)
+  end
 
+  # The same mark on a circuit card's banner (owner, 2026-12-17): the tickets of the circuit's listed qualifiers
+  # (Circuits::CardFacts). Nil without any and while the module is off.
+  def road_circuit_mark(count)
+    road_mark(count) if Features.on?(:road) && count.positive?
+  end
+
+  def road_mark(count)
     tag.span(class: "rd-x rd-x-cov", data: { road_mark: true }) do
-      safe_join([road_logo(34), tag.b("×#{event.road_ticket_count}", "aria-hidden": true),
-                 tag.span(t("road.mark.title", count: event.road_ticket_count), class: "sr-only")])
+      safe_join([road_logo(34), tag.b("×#{count}", "aria-hidden": true),
+                 tag.span(t("road.mark.title", count: count), class: "sr-only")])
     end
   end
 

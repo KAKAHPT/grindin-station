@@ -17,7 +17,7 @@ class CircuitsController < ApplicationController
     @filter_options = ticket_filter_options
     @circuits = filter_circuits(sorted_circuits, @filters).preload(event_organizer: :user).with_attached_banner
       .page(params[:page])
-    @tournament_counts, @league_counts, @card_figures = circuit_card_counts(@circuits.map(&:id))
+    @tournament_counts, @league_counts, @card_figures, @card_facts = circuit_card_counts(@circuits)
   end
 
   STANDINGS_SHOWN = 20

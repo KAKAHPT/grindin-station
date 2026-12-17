@@ -81,7 +81,8 @@
       <% @circuits.each do |circuit| %>
         <% events_count = @tournament_counts.fetch(circuit.id, 0) + @league_counts.fetch(circuit.id, 0) %>
         <%= render "circuits/card", circuit: circuit, events_count: events_count,
-                                  players_count: @card_figures[:players].fetch(circuit.id, 0), season: @card_figures[:seasons][circuit.id] %>
+                                  players_count: @card_figures[:players].fetch(circuit.id, 0), season: @card_figures[:seasons][circuit.id],
+                                  facts: @card_facts.fetch(circuit.id) %>
       <% end %>
     </div>
   </section>

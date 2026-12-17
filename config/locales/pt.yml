@@ -3228,6 +3228,16 @@ pt:
           one: "Jogador"
           other: "Jogadores"
         season: "Época"
+        # The circuit card, option B (owner, 2026-12-17): the state word and the gold strip.
+        states:
+          upcoming: "Por começar"
+          running: "A decorrer"
+          over: "Terminado"
+        leader: "Líder"
+        champion: "Campeão"
+        starts: "Começa"
+        next: "Próximo evento"
+        points: "%{points} pts"
       title: "Circuitos"
       lead: "Os circuitos somam os pontos que os jogadores ganham nos seus eventos."
       featured: "Em destaque"

@@ -3228,6 +3228,16 @@ en:
           one: "Player"
           other: "Players"
         season: "Season"
+        # The circuit card, option B (owner, 2026-12-17): the state word and the gold strip.
+        states:
+          upcoming: "Upcoming"
+          running: "Running"
+          over: "Over"
+        leader: "Leader"
+        champion: "Champion"
+        starts: "Starts"
+        next: "Next event"
+        points: "%{points} pts"
       title: "Circuits"
       lead: "Circuits add up the points players earn across their events."
       featured: "Featured"

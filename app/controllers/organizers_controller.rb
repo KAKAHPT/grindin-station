@@ -43,6 +43,7 @@ class OrganizersController < ApplicationController
     @tournament_counts = events.where(type: "Tournament").group(:circuit_id).count
     @league_counts = events.where(type: "League").group(:circuit_id).count
     @card_figures = Circuit.card_figures(events)
+    @card_facts = Circuits::CardFacts.for(@circuits, public_events)
   end
 
   def listed_organizers
