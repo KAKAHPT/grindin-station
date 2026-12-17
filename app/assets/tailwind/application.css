@@ -13924,8 +13924,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 
 /* Road to Euro's mark elsewhere (owner, 2026-12-16; spec "Elsewhere on the site"). A listed qualifier's event ticket:
-   the logo and ×N side by side in one dark glass capsule, the share button's glass, the number gold on no ground
-   (owner's option C, 2026-12-17; it was the logo with a gold ×N pill under it); on the cover under the share button,
+   the logo and ×N side by side in one dark glass capsule, the share button's glass, the number white on no ground
+   (owner's option C, 2026-12-17, then white rather than gold; it was the logo with a gold ×N pill under it); on the cover under the share button,
    clear of the name below (2 lines at most): the foot, its date included, is untouched. */
 :is(.lp-evr-c, .circuit-card) .rd-x-cov {
   position: absolute;
@@ -13952,7 +13952,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 
 :is(.lp-evr-c, .circuit-card) .rd-x-cov b {
   font: 800 12px/1 var(--font-display);
-  color: #e9d58c;
+  color: #fff;
   white-space: nowrap;
 }
 

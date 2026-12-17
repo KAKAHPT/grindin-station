@@ -98,7 +98,7 @@ class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/
   end
 
   # The owner's option C (2026-12-17): the logo and ×N side by side in one dark glass capsule, the share button's glass,
-  # the number gold on no ground.
+  # the number white on no ground (owner, same day: white, not gold).
   CAPSULE = <<~JS
     ((selector) => {
       const mark = [...document.querySelectorAll(selector)].find((el) => el.getBoundingClientRect().width > 0);
@@ -118,7 +118,7 @@ class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/
   JS
 
   CAPSULE_LOOK = { "glass" => "rgba(20, 22, 25, 0.8)", "round" => true, "side" => true, "level" => true,
-                   "inside" => true, "ground" => "rgba(0, 0, 0, 0)", "colour" => "rgb(233, 213, 140)" }.freeze
+                   "inside" => true, "ground" => "rgba(0, 0, 0, 0)", "colour" => "rgb(255, 255, 255)" }.freeze
 
   test "the mark is one glass capsule, the logo and the number side by side, on tickets and circuit cards" do
     circuit = circuits(:standard_circuit)
