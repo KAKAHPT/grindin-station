@@ -13924,37 +13924,35 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 
 /* Road to Euro's mark elsewhere (owner, 2026-12-16; spec "Elsewhere on the site"). A listed qualifier's event ticket:
-   the logo with ×N on it, on the cover under the share button, clear of the name's tiles (they end at 66 % of the
-   cover) and of the name below (2 lines at most): the foot, its date included, is untouched. */
+   the logo and ×N side by side in one dark glass capsule, the share button's glass, the number gold on no ground
+   (owner's option C, 2026-12-17; it was the logo with a gold ×N pill under it); on the cover under the share button,
+   clear of the name below (2 lines at most): the foot, its date included, is untouched. */
 :is(.lp-evr-c, .circuit-card) .rd-x-cov {
   position: absolute;
   top: 52px;
   right: 10px;
   z-index: 3;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  width: 36px;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px 0 5px;
+  border-radius: 999px;
+  background: rgb(20 22 25 / 0.8);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   pointer-events: none;
 }
 
 :is(.lp-evr-c, .circuit-card) .rd-x-cov img {
-  width: 34px;
-  height: 36px;
+  width: 22px;
+  height: 23px;
   object-fit: contain;
-  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.75));
 }
 
-/* Positioned, so it paints over the logo (whose drop-shadow filter would otherwise lift it above the pill). */
 :is(.lp-evr-c, .circuit-card) .rd-x-cov b {
-  position: relative;
-  margin-top: -7px;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: #e9d58c;
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.6);
-  font: 800 11.5px/1.2 var(--font-display);
-  color: #1b1e22;
+  font: 800 12px/1 var(--font-display);
+  color: #e9d58c;
   white-space: nowrap;
 }
 

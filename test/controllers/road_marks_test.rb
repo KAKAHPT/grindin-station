@@ -47,7 +47,8 @@ class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/
   end
 
   def assert_mark_reads(mark, count)
-    assert_equal 1, mark.css("img[width='34'][height='36'][alt='']").size
+    # The logo beside ×N in one capsule (owner's option C, 2026-12-17): 22 px wide, its height kept.
+    assert_equal 1, mark.css("img[width='22'][height='23'][alt='']").size
     assert_equal "×#{count}", mark.at_css("b").text
     assert_equal "#{count} tickets for the cEDH European Championship", mark.at_css(".sr-only").text
   end
