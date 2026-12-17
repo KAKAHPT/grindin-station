@@ -17,7 +17,7 @@
   <% if banner %>
     <div class="co-hero-art" style="background-image: url('<%= url_for(@circuit.banner.variant(:wide)) %>')" aria-hidden="true"></div>
   <% else %>
-    <div class="co-hero-art"><%= auto_banner(@circuit, flaps: false) %></div>
+    <div class="co-hero-art"><%= auto_banner(@circuit) %></div>
   <% end %>
   <div class="co-hero-in">
     <%= link_to t("organizer.circuits.title"), organizer_circuits_path, class: "co-eyebrow" %>

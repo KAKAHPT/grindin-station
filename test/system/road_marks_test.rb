@@ -3,12 +3,12 @@
 require "application_system_test_case"
 
 # The Road to Euro's marks on every screen (owner, 2026-12-16): the ticket's mark sits on the cover under the share
-# button, clear of the name's tiles, the name and the foot, so the date is never cut and the ticket keeps its height;
+# button, clear of the name and the foot, so the date is never cut and the ticket keeps its height;
 # the organizer's stat never pushes the page sideways.
 class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   LOCALES = %w[en pt es].freeze
 
-  # The qualifier's ticket against the plain one: the mark's box beside the share button, the tiles and the name.
+  # The qualifier's ticket against the plain one: the mark's box beside the share button and the name.
   TICKETS = <<~JS
     (([marked, plain]) => {
       const card = (slug) => [...document.querySelectorAll(`article.lp-evr[data-upcoming-event='${slug}']`)]
@@ -20,7 +20,6 @@ class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/
       const mark = box(one.querySelector("[data-road-mark]"));
       const cover = box(one.querySelector(".lp-evr-cov"));
       const share = box(one.querySelector(".share-btn-cov"));
-      const tiles = box(one.querySelector(".lp-evr-flaps"));
       const name = box(one.querySelector(".lp-evr-ovl"));
       const nameText = [...one.querySelectorAll(".lp-evr-ovl > *")].map(box);
       const date = one.querySelector("[data-ticket-date] > span");
@@ -35,7 +34,6 @@ class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/
         inCover: mark.left >= cover.left && mark.right <= cover.right && mark.top >= cover.top &&
                  mark.bottom <= cover.bottom,
         underShare: mark.top >= share.bottom,
-        clearOfTiles: !tiles || tiles.right <= mark.left || tiles.bottom <= mark.top,
         clearOfName: nameText.every((line) => line.top >= mark.bottom || line.right <= mark.left),
         dateAsPlain: date.scrollWidth - date.clientWidth ===
           other.querySelector("[data-ticket-date] > span").scrollWidth -
@@ -49,7 +47,7 @@ class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/
   setup do
     @organizer = event_organizers(:standard_organizer)
     @organizer.user.update_columns(handle: "road-org") if @organizer.user.handle.blank? # rubocop:disable Rails/SkipsModelValidations
-    # A long name (three lines of tiles, two of name) and a two-digit count of a limited field, both tickets alike.
+    # A long name (two lines) and a two-digit count of a limited field, both tickets alike.
     @qualifier = tournament("Campeonato Nacional Portugal cEDH Lisboa Qualifier", tickets: 12)
     @plain = tournament("Campeonato Nacional Portugal cEDH Porto Qualifier")
   end
