@@ -35,9 +35,11 @@ end
 Capybara::Selenium::Driver::ChromeDriver.prepend(ClearStorageWithoutWildcardOrigin)
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  SCREEN = [1280, 960].freeze
+
   # Chrome's password manager flags the fixtures' "password123" as leaked and its dialog swallows every
   # click after signing in, so it is switched off.
-  driven_by :selenium, using: :headless_chrome, screen_size: [1280, 960] do |options|
+  driven_by :selenium, using: :headless_chrome, screen_size: SCREEN do |options|
     options.add_preference("credentials_enable_service", false)
     options.add_preference("profile.password_manager_enabled", false)
     options.add_preference("profile.password_manager_leak_detection", false)
@@ -59,6 +61,13 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     (@phone_sessions || []).uniq.each do |name|
       Capybara.using_session(name) { page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride") }
     end
+  end
+
+  # A window resized by a test stays so for the next test in the same browser: a 390 px test left it at 500 px
+  # (Chrome's smallest) and the computer-width tests that came after it failed at random on CI (2026-12-17).
+  teardown do
+    window = page.driver.browser.manage.window
+    window.resize_to(*SCREEN) unless window.size.to_a == SCREEN
   end
 
   private
