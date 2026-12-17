@@ -154,6 +154,18 @@
         <div class="cx-ticks" aria-hidden="true"><% events.size.times do |index| %><u<% if index < played %> class="on"<% end %>></u><% end %></div>
       </div>
     <% end %>
+    <%# A circuit ending in a final (2026-12-17): the tournament, the top that goes and, once played, the champion. %>
+    <% if @final %>
+      <p class="cx-period cx-final" data-circuit-final>
+        <span><%= t("lists.circuits.info.final") %></span>
+        <b><%= link_to @final.name, play_event_path(@final.slug, locale: params[:locale]), class: "hover:underline" %></b>
+        <% unless @final.date_tba || @final.start_time.nil? %><span>· <%= l(@final.start_time.to_date, format: "%-d %b %Y") %></span><% end %>
+        <span>· <%= t("lists.circuits.info.final_top", count: @circuit.final_spots) %></span>
+        <% if @champion %>
+          <span class="cx-final-champ" data-circuit-champion><%= t("lists.circuits.info.final_champion", name: @champion.player.name) %></span>
+        <% end %>
+      </p>
+    <% end %>
     <p class="cx-next" data-circuit-next>
       <% if upcoming %>
         <%= t("lists.circuits.next_event", name: link_to(upcoming.name, ticket_href(upcoming), class: "hover:underline"), date: event_date(upcoming, "%d %b %Y")).html_safe %>

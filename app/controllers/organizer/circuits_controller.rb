@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Organizer
-  class CircuitsController < OrganizerController
+  class CircuitsController < OrganizerController # rubocop:disable Metrics/ClassLength -- the circuit, its settings, Points
     TIER_FIELDS = %i[name min_players first second_to_fourth rest_of_cut].freeze
 
     require_organizer
@@ -29,6 +29,7 @@ module Organizer
       @circuit = Circuit.create!(
         circuit_params.merge(event_organizer: current_organizer)
       )
+      Circuits::Final::Linked.call(@circuit, by: current_user)
 
       redirect_to [:organizer, @circuit], notice: t("flash.notice.circuit_created")
     rescue ActiveRecord::RecordInvalid => e
@@ -42,6 +43,7 @@ module Organizer
       @circuit.attributes = circuit_params
 
       if @circuit.save
+        Circuits::Final::Linked.call(@circuit, by: current_user)
         redirect_to [:organizer, @circuit], notice: t("flash.notice.circuit_updated")
       else
         render :edit, status: :unprocessable_entity
@@ -78,13 +80,16 @@ module Organizer
     private
 
     def circuit_params
-      params.expect(circuit: %i[name description banner accepts_requests starts_on ends_on])
+      fields = params.expect(circuit: %i[name description banner accepts_requests starts_on ends_on
+                                         ending final_spots final_event_id])
+      # Back to the standings: the final's link and places go (the tournament keeps its own settings).
+      fields.merge(fields[:ending] == "standings" ? { final_event_id: nil, final_spots: nil } : {})
     end
 
     def find_for_show
       Circuit.for_organizer(current_organizer).preload(
         { events: [:rounds, { event_organizer: :user }, { cover_attachment: :blob }] },
-        :leagues, { event_organizer: :user }, { banner_attachment: :blob },
+        :leagues, :final_event, { event_organizer: :user }, { banner_attachment: :blob },
         tournaments: [:rounds, { cover_attachment: :blob }],
         circuit_standings: { player: { user: { avatar_attachment: :blob } } }
       ).find(params[:id])
@@ -95,6 +100,7 @@ module Organizer
       @guest_events = @circuit.events.reject { |event| event.event_organizer_id == @circuit.event_organizer_id }
       @requests = @circuit.circuit_requests.pending.includes(event: { event_organizer: :user }).order(:created_at)
       @addable_events = @circuit.addable_events(current_organizer).includes(:circuit).order(start_time: :desc)
+      @final_list = Circuits::FinalList.new(@circuit) if @circuit.final? && @circuit.final_event
     end
 
     def guest_event

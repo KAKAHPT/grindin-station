@@ -11,6 +11,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :pods, through: :rounds
   has_many :event_staff, class_name: "EventStaff", dependent: :destroy
   has_many :event_invitations, dependent: :destroy
+  # The circuit whose final this tournament is (Circuit#final_event), if any.
+  has_one :final_circuit, class_name: "Circuit", foreign_key: :final_event_id, inverse_of: :final_event,
+                          dependent: :nullify
   has_many :judge_calls, dependent: :destroy
   has_many :judge_call_mutes, dependent: :destroy
   has_many :event_messages, dependent: :destroy
@@ -180,9 +183,14 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     !state.to_s.in?(ROAD_OPEN_STATES) && road_last_day.present? && road_last_day < Date.current
   end
 
-  # By invitation: only an invited account registers itself (the organizer still adds anyone from the roster).
+  # By invitation: only an invited account registers itself (the organizer still adds anyone from the roster). An
+  # invitation the player answered "I can't go" to no longer counts.
   def invited?(user)
-    user.present? && event_invitations.exists?(user_id: user.id)
+    user.present? && event_invitations.standing.exists?(user_id: user.id)
+  end
+
+  def declined_invitation?(user)
+    user.present? && event_invitations.where(user_id: user.id).where.not(declined_at: nil).exists?
   end
 
   # Players can sign themselves up (Registrations::Enroll).

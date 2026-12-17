@@ -31,6 +31,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
       ActiveRecord::Associations::Preloader.new(records: list, associations: names).call if names.any?
     end
     preload_road_words(subjects)
+    preload_words_of(subjects.grep(EventInvitation), event: :final_circuit)
   end
 
   # A Road notice names the qualifier's holders and the players passed over: both come with the rows.
@@ -53,7 +54,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   NOTIFICATION_GROUPS = {
     "round" => %w[round_published league_table_full],
     "ticket" => %w[registered waitlist_promoted decklist_public featured_requested featured_approved
-                   featured_declined],
+                   featured_declined invitation_declined],
     "wait" => %w[waitlisted waitlist_invited],
     "judge" => %w[judge_call table_contested result_contested],
     "result" => %w[league_result_reported league_confirm_result league_correction_requested league_correction_done
@@ -222,6 +223,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Aeuro_/ then euro_notification_path(notification.kind, locale)
     when /\Aroad_/ then road_notification_path(event, locale)
     when "featured_requested" then admin_events_path(featured: "requested", locale: locale)
+    when "invitation_declined" then invitation_declined_path(event, locale, notification.user_id)
     when *EVENT_PAGE_KINDS then event && event_page_path(event, locale)
     end
   end
@@ -248,6 +250,19 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     return organizer_league_path(event, tab: "staff", locale: locale) if event.is_a?(League)
 
     organizer_tournament_staff_index_path(event, locale: locale)
+  end
+
+  # "I can't go": a circuit's final opens its Final section (where the seat passed on) for the circuit's owner; any
+  # other event, and a co-organizer of the final (who cannot open the circuit), its Invitations.
+  def invitation_declined_path(event, locale, user_id)
+    return if event.nil?
+
+    circuit = event.final_circuit if Features.on?(:circuits)
+    if circuit && circuit.event_organizer&.user_id == user_id
+      return organizer_circuit_path(circuit, anchor: "circuit-final", locale: locale)
+    end
+
+    organizer_tournament_invitations_path(event, locale: locale)
   end
 
   # A tournament's public page, or the league's page.

@@ -839,6 +839,10 @@ es:
               invalid_url: "%{label} debe ser una dirección completa que empiece por http:// o https://"
         circuit:
           attributes:
+            final_event:
+              not_yours: "debe ser uno de tus torneos"
+              in_circuit: "no puede ser un evento de este circuito"
+              taken: "ya es la final de otro circuito"
             ends_on:
               before_start: "no puede ser anterior al inicio"
             banner:
@@ -945,6 +949,10 @@ es:
         languages: "Idiomas"
         accepted_conduct: "Código de conducta"
       circuit:
+        ending: "Cómo termina el circuito"
+        final_spots: "Jugadores invitados"
+        final_event: "Torneo final"
+        final_event_id: "Torneo final"
         accepts_requests: "Acepta solicitudes de otros organizadores"
         starts_on: "Empieza"
         ends_on: "Termina"
@@ -1626,6 +1634,69 @@ es:
       empty: "Aún no hay circuitos."
       banner_hint: "Se muestra detrás de la tarjeta del circuito en /circuits y en su página. JPEG, PNG o WebP, hasta 4 MB; alrededor de 4:1 queda mejor."
       dates_hint: "Opcional. Las tarjetas del circuito muestran la temporada a partir de estas fechas; sin ellas, el año del último evento."
+      final:
+        nav: "Final"
+        title: "Final"
+        top: "Top %{count}"
+        champion: "Campeón: %{name}"
+        provisional:
+          one: "Falta terminar 1 evento · lista provisional"
+          other: "Faltan terminar %{count} eventos · lista provisional"
+        no_events: "Aún no hay eventos en el circuito · lista provisional"
+        room: "La final tiene sitio para %{count} jugadores."
+        invite:
+          one: "Invitar a 1"
+          other: "Invitar a %{count}"
+        invite_confirm:
+          one: "¿Enviar 1 invitación a la final?"
+          other: "¿Enviar %{count} invitaciones a la final?"
+        invited:
+          one: "1 invitación enviada."
+          other: "%{count} invitaciones enviadas."
+        removed: "%{name} salió de la lista de la final."
+        put_back: "%{name} volvió a la lista de la final."
+        remove: "Quitar"
+        remove_confirm: "¿Quitar a %{name} de la lista de la final? El siguiente jugador ocupa la plaza."
+        put_back_button: "Devolver"
+        out_title: "Fuera de la lista"
+        also_title: "También invitados"
+        also_help: "Invitados antes de que cambiara la clasificación; su invitación se mantiene."
+        empty: "Aún no hay clasificación."
+        states:
+          to_invite: "Por invitar"
+          invited: "Invitado"
+          registered: "Inscrito"
+          declined: "No puede ir"
+          removed: "Quitado"
+          no_account: "Sin cuenta"
+        closed:
+          draft:
+            one: "1 jugador por invitar: la inscripción de la final aún no está abierta."
+            other: "%{count} jugadores por invitar: la inscripción de la final aún no está abierta."
+          draft_link: "Abrirla"
+          canceled:
+            one: "1 jugador por invitar, pero la final fue cancelada."
+            other: "%{count} jugadores por invitar, pero la final fue cancelada."
+          canceled_link: "Elegir otra final"
+          closed:
+            one: "1 plaza por llenar: la inscripción de la final está cerrada, añade al jugador en su pestaña Jugadores."
+            other: "%{count} plazas por llenar: la inscripción de la final está cerrada, añade a los jugadores en su pestaña Jugadores."
+          closed_link: "Abrir Jugadores"
+        refused:
+          no_final: "Elige primero el torneo final en los ajustes del circuito."
+          not_ready: "Todos los eventos del circuito deben terminar primero."
+          final_not_open: "Abre primero las inscripciones de la final."
+          final_closed: "La inscripción de la final está cerrada: añade a los siguientes jugadores en su pestaña Jugadores."
+          final_canceled: "La final fue cancelada: elige otra final en los ajustes del circuito."
+          registered: "Ese jugador ya está inscrito en la final."
+      ending:
+        title: "Cómo termina el circuito"
+        standings: "Por la clasificación"
+        standings_hint: "El primero de la clasificación es el campeón."
+        final: "Un torneo final"
+        final_hint: "Los mejores de la clasificación son invitados a una final; quien la gana es el campeón."
+        pick: "Elige un torneo"
+        help: "Al guardar, el torneo pasa a Solo por invitación. Invitas a los jugadores desde la página del circuito cuando todos los eventos terminen. Cambiar la final mantiene las invitaciones ya enviadas."
       description_placeholder: "Qué es el circuito, cómo suman los puntos, dónde están las reglas"
       events:
         one: "1 evento"
@@ -2331,6 +2402,7 @@ es:
       decklist_saved: "%{event}: decklist guardada"
       left_league: "%{event}: has dejado la liga"
       registration_canceled: "%{event}: inscripción cancelada"
+      invitation_declined: "%{event}: le dijiste al organizador que no puedes ir"
     notice:
       circuit_requested: "Solicitud enviada a %{circuit}: el evento entra cuando su organizador la apruebe."
       checked_in: "Check-in hecho. ¡Nos vemos en las mesas!"
@@ -2396,6 +2468,7 @@ es:
       check_in_closed: "El check-in no está abierto."
       check_in_needs_deck: "Este evento exige una decklist: añádela antes del check-in."
       not_registered: "No estás inscrito en este evento."
+      not_invited_now: "Aquí no hay ninguna invitación tuya que responder."
       decklist_required: "Este evento exige una decklist."
       registration_closed: "Inscripciones cerradas: el torneo ya ha empezado."
       waitlist_invite_gone: "Esta invitación ya no está disponible."
@@ -2616,6 +2689,10 @@ es:
     sent_again: "Invitación enviada otra vez a %{name}."
     removed: "Invitación de %{name} eliminada."
     no_account: "Ese jugador no tiene cuenta a la que invitar."
+    cant_go: "No puedo ir"
+    cant_go_confirm: "¿Decirle al organizador que no puedes ir? Solo el organizador puede volver a invitarte."
+    declined: "No puede ir"
+    you_declined: "Dijiste que no puedes ir. Solo el organizador puede volver a invitarte."
   invitations_mailer:
     invited:
       subject: "Tienes una invitación a %{event}"
@@ -2718,6 +2795,7 @@ es:
       saved_date_announced: "%{event} ya tiene fecha."
       decklist_public: "Cuando %{event} termine, tu lista será pública. Puedes desactivarlo en tu cuenta.%{confirm}"
       circuit_request_received: "%{event} pide unirse a tu circuito %{circuit}."
+      invitation_declined: "%{name} no puede ir a %{event}."
       circuit_request_approved: "%{event} entró en el circuito %{circuit}."
       circuit_request_declined: "%{event} no fue aceptado en el circuito %{circuit}."
       judge_call: "Se ha llamado a un juez en %{event}."
@@ -3235,6 +3313,7 @@ es:
           over: "Terminado"
         leader: "Líder"
         champion: "Campeón"
+        final: "Final"
         starts: "Empieza"
         next: "Próximo evento"
         points: "%{points} pts"
@@ -3255,6 +3334,9 @@ es:
         gap: "Diferencia"
         leader: "Líder"
       info:
+        final: "Final"
+        final_top: "Top %{count}"
+        final_champion: "Campeón: %{name}"
         played: "%{played} jugados · %{left} por jugar"
         period: "Se juega"
         in_standings: "en la clasificación"

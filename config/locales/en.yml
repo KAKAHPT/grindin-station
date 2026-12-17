@@ -839,6 +839,10 @@ en:
               invalid_url: "%{label} must be a full address starting with http:// or https://"
         circuit:
           attributes:
+            final_event:
+              not_yours: "must be one of your own tournaments"
+              in_circuit: "cannot be an event of this circuit"
+              taken: "is already another circuit's final"
             ends_on:
               before_start: "cannot be before the start"
             banner:
@@ -945,6 +949,10 @@ en:
         languages: "Languages"
         accepted_conduct: "Code of conduct"
       circuit:
+        ending: "How the circuit ends"
+        final_spots: "Players invited"
+        final_event: "Final tournament"
+        final_event_id: "Final tournament"
         accepts_requests: "Accepts requests from other organizers"
         starts_on: "Starts"
         ends_on: "Ends"
@@ -1626,6 +1634,69 @@ en:
       empty: "No circuits yet."
       banner_hint: "Shown behind the circuit's card on /circuits and on its page. JPEG, PNG or WebP, up to 4 MB; about 4:1 works best."
       dates_hint: "Optional. The circuit's cards show the season from these dates; without them, the year of its latest event."
+      final:
+        nav: "Final"
+        title: "Final"
+        top: "Top %{count}"
+        champion: "Champion: %{name}"
+        provisional:
+          one: "1 event still to finish · provisional list"
+          other: "%{count} events still to finish · provisional list"
+        no_events: "No event in the circuit yet · provisional list"
+        room: "The final has room for %{count} players."
+        invite:
+          one: "Invite 1"
+          other: "Invite %{count}"
+        invite_confirm:
+          one: "Send 1 invitation to the final?"
+          other: "Send %{count} invitations to the final?"
+        invited:
+          one: "1 invitation sent."
+          other: "%{count} invitations sent."
+        removed: "%{name} was taken out of the final's list."
+        put_back: "%{name} is back in the final's list."
+        remove: "Take out"
+        remove_confirm: "Take %{name} out of the final's list? The next player takes the seat."
+        put_back_button: "Put back"
+        out_title: "Out of the list"
+        also_title: "Also invited"
+        also_help: "Invited before the standings changed; their invitation stays."
+        empty: "No standings yet."
+        states:
+          to_invite: "To invite"
+          invited: "Invited"
+          registered: "Registered"
+          declined: "Can't go"
+          removed: "Taken out"
+          no_account: "No account"
+        closed:
+          draft:
+            one: "1 player to invite: the final's registration is not open yet."
+            other: "%{count} players to invite: the final's registration is not open yet."
+          draft_link: "Open it"
+          canceled:
+            one: "1 player to invite, but the final was canceled."
+            other: "%{count} players to invite, but the final was canceled."
+          canceled_link: "Choose another final"
+          closed:
+            one: "1 seat to fill: the final's registration is closed, so add the player on its Roster tab."
+            other: "%{count} seats to fill: the final's registration is closed, so add the players on its Roster tab."
+          closed_link: "Open Roster"
+        refused:
+          no_final: "Choose the final tournament in the circuit's settings first."
+          not_ready: "Every event of the circuit must be over first."
+          final_not_open: "Open registration on the final first."
+          final_closed: "The final's registration is closed: add the next players on its Roster tab."
+          final_canceled: "The final was canceled: choose another final in the circuit's settings."
+          registered: "That player is already registered in the final."
+      ending:
+        title: "How the circuit ends"
+        standings: "By the standings"
+        standings_hint: "The first of the standings is the champion."
+        final: "A final tournament"
+        final_hint: "The top players of the standings are invited to a final; its winner is the champion."
+        pick: "Pick a tournament"
+        help: "Saving turns the tournament's Invitation only on. You invite the players from the circuit's page once every event is over. Changing the final keeps the invitations already sent."
       description_placeholder: "What the circuit is, how points add up, where to find the rules"
       events:
         one: "1 event"
@@ -2331,6 +2402,7 @@ en:
       decklist_saved: "%{event}: decklist saved"
       left_league: "%{event}: you left the league"
       registration_canceled: "%{event}: registration canceled"
+      invitation_declined: "%{event}: you told the organizer you can't go"
     notice:
       circuit_requested: "Request sent to %{circuit}: the event joins once its organizer approves."
       checked_in: "You are checked in. See you at the tables!"
@@ -2396,6 +2468,7 @@ en:
       check_in_closed: "Check-in is not open."
       check_in_needs_deck: "This event requires a decklist: add it before checking in."
       not_registered: "You are not registered for this event."
+      not_invited_now: "There is no invitation of yours to answer here."
       decklist_required: "This event requires a decklist."
       registration_closed: "Registration closed: the tournament has started."
       waitlist_invite_gone: "This invite is no longer available."
@@ -2616,6 +2689,10 @@ en:
     sent_again: "Invitation sent again to %{name}."
     removed: "Invitation of %{name} removed."
     no_account: "That player has no account to invite."
+    cant_go: "I can't go"
+    cant_go_confirm: "Tell the organizer you can't go? Only they can invite you again."
+    declined: "Can't go"
+    you_declined: "You said you can't go. Only the organizer can invite you again."
   invitations_mailer:
     invited:
       subject: "You are invited to %{event}"
@@ -2718,6 +2795,7 @@ en:
       saved_date_announced: "%{event} has a date now."
       decklist_public: "When %{event} ends, your decklist will be public. You can turn this off in your account.%{confirm}"
       circuit_request_received: "%{event} asks to join your circuit %{circuit}."
+      invitation_declined: "%{name} can't go to %{event}."
       circuit_request_approved: "%{event} joined the circuit %{circuit}."
       circuit_request_declined: "%{event} was not accepted into the circuit %{circuit}."
       judge_call: "A judge was called at %{event}."
@@ -3235,6 +3313,7 @@ en:
           over: "Over"
         leader: "Leader"
         champion: "Champion"
+        final: "Final"
         starts: "Starts"
         next: "Next event"
         points: "%{points} pts"
@@ -3255,6 +3334,9 @@ en:
         gap: "Gap"
         leader: "Leader"
       info:
+        final: "Final"
+        final_top: "Top %{count}"
+        final_champion: "Champion: %{name}"
         played: "%{played} played · %{left} to play"
         period: "Runs"
         in_standings: "in the standings"

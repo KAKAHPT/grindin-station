@@ -43,11 +43,12 @@ module Organizer
       Registrations::PlayerSearch.new(@tournament, mode: text.include?("@") ? "email" : "name", text: text).call
     end
 
-    # Saves the invitation and sends its e-mail; true when the user was already invited.
+    # Saves the invitation and sends its e-mail; true when the user was already invited. Sending again clears a
+    # player's "I can't go".
     def invite(user)
       invitation = load_tournament.event_invitations.find_or_initialize_by(user: user)
       again = invitation.persisted?
-      invitation.update!(invited_by: current_user)
+      invitation.update!(invited_by: current_user, declined_at: nil)
       InvitationsMailer.invited(invitation).deliver_later
       again
     end

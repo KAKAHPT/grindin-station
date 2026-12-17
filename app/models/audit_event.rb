@@ -29,6 +29,7 @@ class AuditEvent < ApplicationRecord
     euro_change_declined euro_change_withdrawn euro_article_published euro_article_unpublished euro_article_deleted
     euro_article_submitted euro_article_sent_back
     circuit_request_sent circuit_request_approved circuit_request_declined circuit_event_removed
+    circuit_final_set circuit_final_invited circuit_final_removed circuit_final_put_back invitation_declined
     event_message_sent staff_message_sent judge_note_added deck_check_recorded
     league_discord_connected league_discord_changed league_discord_disconnected discord_staff_command
   ].freeze

@@ -1,0 +1,26 @@
+<%# One player of the final's list: place, picture, name and points, the state word, and Take out (a seat not yet in
+    the final) or Put back (taken out). kind: seat | out | also. %>
+<% user = row.player.user %>
+<%= tag.li class: "cf-row", data: { "final_#{kind}": "", state: row.state } do %>
+  <span class="cf-place">#<%= row.place %></span>
+  <% if user&.avatar&.attached? %>
+    <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 28, height: 28, class: "co-av" %>
+  <% else %>
+    <span class="co-av" aria-hidden="true"><%= ranking_initials(row.player.name) %></span>
+  <% end %>
+  <span class="cf-name">
+    <b><%= row.player.name %></b>
+    <small><%= t("organizer.circuits.page.pts", points: number_with_precision(row.standing.points, precision: 2, strip_insignificant_zeros: true)) %></small>
+  </span>
+  <span class="cf-state cf-state-<%= row.state %>"><%= t("organizer.circuits.final.states.#{row.state}") %></span>
+  <div class="cf-act">
+    <% if kind == :seat && row.state != "registered" %>
+      <%= button_to t("organizer.circuits.final.remove"), organizer_circuit_final_removals_path(circuit),
+            params: { player_id: row.player.id }, class: button_classes(:secondary, size: :xs), data: { final_remove: "" },
+            form: { data: { turbo_confirm: t("organizer.circuits.final.remove_confirm", name: row.player.name) } } %>
+    <% elsif row.state == "removed" %>
+      <%= button_to t("organizer.circuits.final.put_back_button"), organizer_circuit_final_removal_path(circuit, row.player.id),
+            method: :delete, class: button_classes(:secondary, size: :xs), data: { final_put_back: "" } %>
+    <% end %>
+  </div>
+<% end %>

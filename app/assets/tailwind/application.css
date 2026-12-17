@@ -14187,3 +14187,52 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     gap: 2px;
   }
 }
+
+/* How the circuit ends (owner, 2026-12-17): two choices in the circuit form, the final's fields only under the second. */
+.cf-ending { border: 0; padding: 0; margin: 0 0 1rem; }
+.cf-choice {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgb(255 255 255 / 0.12); background-color: rgb(255 255 255 / 0.04); color: var(--color-ink);
+}
+.cf-choice:has(input:checked) { border-color: rgb(233 213 140 / 0.55); background-color: rgb(233 213 140 / 0.07); }
+.cf-choice input { margin-top: 2px; border-radius: 9999px; flex: none; }
+.cf-choice b { display: block; font-size: 13.5px; font-weight: 600; }
+.cf-choice small { display: block; margin-top: 2px; font-size: 12px; color: var(--color-muted); }
+.cf-final-fields { margin-top: 12px; }
+.cf-ending:has(input[value="standings"]:checked) .cf-final-fields { display: none; }
+
+/* The circuit's final on the organizer's circuit page (owner, 2026-12-17): the seats in the circuit table's glass,
+   each a row of place, picture, name with points, the state word and its button (under the name on phones). */
+.cf-meta { display: flex; flex-wrap: wrap; gap: 0 6px; }
+.cf-meta a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.cf-note { margin: 0 0 10px; font-size: 12.5px; color: #fbbf24; }
+.cf-list {
+  list-style: none; margin: 0; padding: 6px; display: grid; gap: 2px; border-radius: 14px;
+  background: linear-gradient(180deg, rgb(63 69 77 / 0.72), rgb(43 48 54 / 0.6));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 20px 40px -28px #000;
+}
+.cf-row {
+  display: grid; grid-template-columns: 2.5rem 28px minmax(0, 1fr) auto auto; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 10px;
+}
+.cf-row:nth-child(odd) { background: rgb(255 255 255 / 0.05); }
+.cf-place { font: 700 13px var(--font-display); color: #dde1e6; font-variant-numeric: tabular-nums; }
+.cf-name { min-width: 0; }
+.cf-name b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-size: 14px; font-weight: 600; }
+.cf-name small { display: block; color: #c3c9d0; font-size: 12px; }
+.cf-state { font-size: 12.5px; font-weight: 600; white-space: nowrap; color: #c3c9d0; }
+.cf-state-invited { color: #fbbf24; }
+.cf-state-registered { color: #6fd39a; }
+.cf-state-declined, .cf-state-removed, .cf-state-no_account { color: #f87171; }
+.cf-act { justify-self: end; }
+.cf-act:empty { display: none; }
+.cf-group-t { margin: 18px 0 6px; font: 600 14px var(--font-display); color: #fff; }
+.cf-group-p { margin: -2px 0 8px; font-size: 12.5px; color: #dde1e6; }
+@media (max-width: 639px) {
+  .cf-row { grid-template-columns: 2.25rem 28px minmax(0, 1fr) auto; row-gap: 6px; }
+  .cf-act { grid-column: 3 / -1; justify-self: start; }
+}
+/* The circuit final's line on the public circuit page and its champion on the organizer's Final section. */
+.cx-info .cx-final span { color: #c9cfd6; }
+.cx-info .cx-final .cx-final-champ { display: block; margin-top: 4px; color: #e9d58c; font-weight: 600; }
+.cf-champ { margin: 4px 0 0; color: #e9d58c; font-weight: 600; font-size: 13px; }

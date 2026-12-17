@@ -97,6 +97,17 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     redirect_to @event, bell_notice: t("flash.notice.waitlist_invite_declined")
   end
 
+  # The invited player's "I can't go" (owner, 2026-12-17): only with an invitation still standing, before the event
+  # starts and while the player is not in it.
+  def decline_invitation
+    @event = load_event
+    invitation = declinable_invitation
+    return redirect_to(@event, alert: t("flash.alert.not_invited_now")) if invitation.nil?
+
+    Invitations::Decline.call(invitation, by: current_user)
+    redirect_to @event, bell_notice: t("flash.bell.invitation_declined", event: @event.name)
+  end
+
   def destroy
     @event = load_event
     @destroyed_participant = load_participant(@event)
@@ -125,6 +136,23 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
       participant.destroy
       @event.fill_from_waitlist!(freed_place: freed_place)
     end
+    decline_final_seat
+  end
+
+  def declinable_invitation
+    return unless Invitations::Decline.open?(@event) && load_participant(@event).nil?
+
+    @event.event_invitations.standing.find_by(user: current_user)
+  end
+
+  # In a circuit's final, giving one's place back before it starts is "I can't go" (spec call 5): the seat passes on
+  # and the organizers are told. A player the organizer added without an invitation gets one marked declined, so Invite
+  # never asks them again. Every other event cancels as before.
+  def decline_final_seat
+    return if @event.final_circuit.nil?
+
+    invitation = @event.event_invitations.find_or_create_by!(user: current_user)
+    Invitations::Decline.call(invitation, by: current_user)
   end
 
   # Players edit their decklist until the swiss starts; staff can still change it from the roster.
