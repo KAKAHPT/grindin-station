@@ -477,10 +477,16 @@
     }
   }
 
-  /* Hovering or tapping (focus) the picture opens the menu, on every screen. */
-  .topbar-me:hover .topbar-me-menu,
+  /* Tapping (focus) the picture opens the menu on every screen; hovering it, only on a screen that can hover. A phone
+     puts :hover on what a finger touches before the press, which made the first tap close the menu (2026-12-17). */
   .topbar-me:focus-within .topbar-me-menu {
     display: block;
+  }
+
+  @media (hover: hover) {
+    .topbar-me:hover .topbar-me-menu {
+      display: block;
+    }
   }
 
   /* The bell's pop-up: the same frosted glass as the viewer's menu, under the bar at the right. */
@@ -12266,7 +12272,13 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity 0.15s ease;
   }
   .lg-tabs[data-stuck]::before { opacity: 1; }
+  /* Held 18 px under the top bar, as the event pages' Menu bar (owner on a phone, 2026-12-17: it sat tight under the
+     top bar); the band still reaches up to the top bar's edge. */
+  .lg-tabs { top: 75px; }
+  .lg-tabs::before { top: -18px; }
 }
+/* A bar that arrives already held, or is redrawn by a live refresh, takes its band at once (stuck_controller). */
+[data-stuck-now]::before { transition: none !important; }
 
 /* The winner picked on an organizer's table (owner's option A, 2026-12-14): the row soft gold with a gold bar at its
    left, the trophy a full gold circle, the other rows faded, until Confirm or Cancel. A tap showed nothing before:
@@ -12606,7 +12618,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 /* Closed by a press outside the cards, a second tap on the picture or Escape (viewer_menu_controller): hidden whatever
    :hover or the picture's focus say, which on an iPhone stay after a tap elsewhere (owner, 2026-12-15). */
 .topbar-me[data-shut] .topbar-me-menu { display: none; }
-.topbar-me[data-open]:not([data-shut]) .topbar-me-menu { display: block; }
+.topbar-me:is([data-open], [data-hover]):not([data-shut]) .topbar-me-menu { display: block; }
 .topbar-me-trigger { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* A finger presses the picture's button, never the <img>: an iPhone lifts a pressed picture as a square for a moment
    (its press-and-hold preview), which showed on a tap (owner, 2026-12-15). */

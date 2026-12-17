@@ -21,7 +21,7 @@ export default class extends Controller {
     // A live refresh of the page (someone else's change) keeps a menu the viewer closed closed.
     this.keepShut = (event) => {
       const name = event.detail.attributeName;
-      if (event.target === this.element && (name === "data-shut" || name === "data-open")) event.preventDefault();
+      if (event.target === this.element && ["data-shut", "data-open", "data-hover"].includes(name)) event.preventDefault();
     };
     this.element.addEventListener("turbo:before-morph-attribute", this.keepShut);
   }
@@ -38,7 +38,7 @@ export default class extends Controller {
       // A mouse opens it by passing over the picture; only a touch or a pen toggles it.
       if (event.pointerType === "mouse") return;
       this.pressedAt = Date.now();
-      if (this.shown) this.shut(false);
+      if (this.held) this.shut(false);
       else this.open(true);
       return;
     }
@@ -55,9 +55,17 @@ export default class extends Controller {
     this.open(true);
   }
 
-  // A mouse coming over the picture again, or a keyboard focus (not the one a tap gives), opens it again.
+  // A mouse coming over the picture again, or a keyboard focus (not the one a tap gives), opens it again. The mouse's
+  // own events say it is there (data-hover), since a browser may say it cannot hover while a mouse is plugged in (a
+  // touch laptop in tablet mode, CI's Chrome) and CSS then shows nothing on :hover; leaving takes it away.
   enter(event) {
-    if (event.pointerType === "mouse") this.open();
+    if (event.pointerType !== "mouse") return;
+    this.open();
+    this.element.dataset.hover = "";
+  }
+
+  leave(event) {
+    if (event.pointerType === "mouse") delete this.element.dataset.hover;
   }
 
   focus() {
@@ -76,11 +84,19 @@ export default class extends Controller {
 
   shut(blur) {
     delete this.element.dataset.open;
+    delete this.element.dataset.hover;
     this.element.dataset.shut = "";
     if (blur && this.element.contains(document.activeElement)) document.activeElement.blur();
   }
 
   get shown() {
     return this.hasPanelTarget && getComputedStyle(this.panelTarget).display !== "none";
+  }
+
+  // Open by a tap or kept open by focus, never counting :hover: Safari puts :hover on what a finger touches before the
+  // press reaches here, so the first light tap found the menu "shown" and closed it (owner on a phone, 2026-12-17).
+  get held() {
+    if (this.element.hasAttribute("data-shut")) return false;
+    return this.element.hasAttribute("data-open") || this.element.matches(":focus-within");
   }
 }
