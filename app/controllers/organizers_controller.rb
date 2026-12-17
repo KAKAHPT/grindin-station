@@ -40,10 +40,15 @@ class OrganizersController < ApplicationController
     @circuits = Circuit.where(event_organizer: @organizer).with_attached_banner.preload(event_organizer: :user)
       .order(featured: :desc, name: :asc).to_a
     events = public_events.where(circuit_id: @circuits.map(&:id))
-    @tournament_counts = events.where(type: "Tournament").group(:circuit_id).count
-    @league_counts = events.where(type: "League").group(:circuit_id).count
-    @card_figures = Circuit.card_figures(events)
+    @tournament_counts, @league_counts, @card_figures = circuit_counts(events)
     @card_facts = Circuits::CardFacts.for(@circuits, public_events)
+  end
+
+  # Tournaments and leagues per circuit (one query), then the cards' figures.
+  def circuit_counts(events)
+    counts = events.group(:type, :circuit_id).count
+    of = ->(type) { counts.filter_map { |(kind, circuit_id), count| [circuit_id, count] if kind == type }.to_h }
+    [of.call("Tournament"), of.call("League"), Circuit.card_figures(events)]
   end
 
   def listed_organizers
