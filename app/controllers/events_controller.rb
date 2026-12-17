@@ -84,5 +84,5 @@ class EventsController < ApplicationController
   end
 
   # A finished event is past at once, even before its dates (both state enums map finished to the same integer).
-  def not_finished = visible_events.where.not(state: Tournament.states.fetch("finished"))
+  def not_finished = listed_events.where.not(state: Tournament.states.fetch("finished"))
 end

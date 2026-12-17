@@ -347,6 +347,8 @@ module Organizer
           registration_mode
           online
           discord_invite_url
+          registration_opens_at
+          unlisted
         ]
       ).except(*locked_params)
     end

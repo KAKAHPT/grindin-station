@@ -59,6 +59,7 @@
       </div>
     </div>
   </div>
+  <%= render "organizer/opening_fields", f: f %>
   <%= render layout: "shared/picture_preview", locals: { kind: "cover",
         url: (ticket_banner(league, size: 800) if league.cover.attached? && league.cover.blob.persisted?) } do %>
     <%= f.file_field_with_label :cover %>

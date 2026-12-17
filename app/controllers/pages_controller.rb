@@ -14,7 +14,7 @@ class PagesController < ApplicationController
 
   # Not over yet by its dates, or running now (a live swiss or cut); finished, draft and canceled ones are left out.
   def self.listed_tournaments
-    Tournament.visible.where.not(state: :finished).merge(Tournament.not_ended.or(Tournament.ongoing))
+    Tournament.visible.listed.where.not(state: :finished).merge(Tournament.not_ended.or(Tournament.ongoing))
   end
 
   def home

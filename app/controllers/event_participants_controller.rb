@@ -9,6 +9,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
 
   skip_before_action :require_authentication, only: %i[index]
   rescue_from(Registrations::Closed) { redirect_to load_event, alert: t("flash.alert.registration_closed") }
+  rescue_from(Registrations::NotYetOpen) { redirect_to load_event, alert: t("flash.alert.registration_not_open_yet") }
   rescue_from(Registrations::Full) { redirect_to load_event, alert: t("flash.alert.registration_full") }
   rescue_from(Registrations::AlreadyEnrolled) { redirect_to load_event, alert: t("flash.alert.already_enrolled") }
   rescue_from(Registrations::JudgeOfEvent) { redirect_to load_event, alert: t("flash.alert.judge_of_event") }

@@ -25,7 +25,7 @@ module Api
       def upcoming(organizer)
         states = Tournament.states
         types = Features.on?(:leagues) ? %w[Tournament League] : %w[Tournament]
-        base = Event.where(type: types, event_organizer: organizer)
+        base = Event.listed.where(type: types, event_organizer: organizer)
           .where.not(state: states.values_at(*Event::HIDDEN_STATES, "finished"))
         base.where(end_time: Time.current..).or(base.where(state: states.values_at("swiss", "single_elimination")))
           .preload(cover_attachment: :blob).order(:start_time).limit(LIMIT).to_a

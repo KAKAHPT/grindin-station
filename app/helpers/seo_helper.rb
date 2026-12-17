@@ -16,10 +16,16 @@ module SeoHelper
 
   # schema.org Event for a tournament or league page, so search engines can list it as an event (name, dates, place,
   # organizer, price). Nothing while the date is to be announced: an event without its start date is not listed.
+  # Nothing for an unlisted event either, whose pages also ask search engines not to list them (unlisted_robots_tag).
   def event_structured_data(event)
-    return if event.date_tba || event.start_time.nil?
+    return if event.date_tba || event.start_time.nil? || event.unlisted
 
     json_ld(event_data(event).compact)
+  end
+
+  # An unlisted event's pages (owner, 2026-12-17): anyone with the link opens them, search engines do not list them.
+  def unlisted_robots_tag(event)
+    tag.meta(name: "robots", content: "noindex") if event&.unlisted
   end
 
   # The landing: the site and who runs it.

@@ -88,20 +88,29 @@ module EventTicketHelper
 
   # Full while registration is open: the chip reads Sold out and Register becomes Join waiting list.
   def ticket_sold_out?(event, sold_out)
-    sold_out && event.registration_open?
+    sold_out && event.registration_open? && !event.registration_waiting?
   end
 
   # The state as a small outlined tag before the event name ("Sold out", "Registration open", "Swiss round 2");
   # sold out in the warn tone, everything else muted.
   # No tag while registration is simply open where a Register button already says it; open: true (the event ticket,
   # which has no button since 2026-12-13) names it in the open tone. Sold out, closed, running and finished keep theirs.
+  # Registration opening later says when ("Opens 20 Mar, 18:00", owner 2026-12-17) wherever it is shown.
   def ticket_state_line(event, sold_out, open: false)
     sold = ticket_sold_out?(event, sold_out)
-    return if event.registration_open? && !sold && !open
+    key = ticket_state_key(event, sold)
+    return if key == "registration_open" && !open
 
     text = sold ? t("play.events.state.sold_out") : event_state_label(event, event.latest_published_round_number)
-    tag.span(text, class: "lp-evr-state",
-                   data: { state_line: (sold ? "sold_out" : event.state), tone: ticket_state_tone(event, sold) })
+    tag.span(text, class: "lp-evr-state", data: { state_line: key, tone: ticket_state_tone(event, sold) })
+  end
+
+  # The state line's key: sold_out, opens (registration opens later) or the event's state.
+  def ticket_state_key(event, sold)
+    return "sold_out" if sold
+    return "opens" if event.registration_open? && event.registration_waiting?
+
+    event.state
   end
 
   # Register while a tournament's registration is open; Join waiting list once it is full (when the event keeps
@@ -111,7 +120,7 @@ module EventTicketHelper
     mine = viewer_registrations
     return ticket_registered(mine[event.id]) if mine.key?(event.id)
 
-    ticket_register_link(event, sold_out) if event.is_a?(Tournament) && event.registration_open?
+    ticket_register_link(event, sold_out) if event.is_a?(Tournament) && event.accepts_registrations?
   end
 
   def ticket_register_link(event, sold_out)

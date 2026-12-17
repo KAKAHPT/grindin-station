@@ -102,5 +102,5 @@ class OrganizersController < ApplicationController
   # (draft, canceled) to the same integers, so the base class can filter them by value.
   def visible_events = public_events.where(event_organizer: @organizer)
 
-  def public_events = Event.where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
+  def public_events = Event.listed.where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
 end
