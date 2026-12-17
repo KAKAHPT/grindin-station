@@ -50,13 +50,12 @@ module Rankings
       pod = %i[a b c d].combination(2).map { |x, y| [x, y, 0.5] }
       9.times { elo.play_pod(pod) }
 
-      assert elo.provisional?(:a)
-      assert elo.provisional?(:unknown)
+      assert_operator elo.games(:a), :<, Elo::PROVISIONAL_GAMES
+      assert_operator elo.games(:unknown), :<, Elo::PROVISIONAL_GAMES
 
       elo.play_pod(pod)
 
-      assert_not elo.provisional?(:a)
-      assert_equal 10, elo.games(:a)
+      assert_equal Elo::PROVISIONAL_GAMES, elo.games(:a)
     end
 
     test "to_h lists rating, peak, games and wins per player" do

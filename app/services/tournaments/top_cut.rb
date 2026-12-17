@@ -12,8 +12,6 @@ module Tournaments
 
       def self.sizes_for(format) = format == "one_v_one" ? self::ONE_V_ONE_SIZES : self::SIZES
 
-      def self.rounds_for(size, format: "multiplayer") = self.for(size, format: format).rounds
-
       # walkovers: a 1v1 straight single elimination (no swiss) may fill the bracket up to the next power of
       # two at or above the field, the vacant slots being walkovers for the top seeds.
       def self.valid_for?(size, players:, format: "multiplayer", walkovers: false)

@@ -20,7 +20,7 @@ class TicketCoverSeamTest < ApplicationSystemTestCase
 
   test "the cover fades out at its bottom, so nothing marks the edge to the lower part" do
     covered = events(:medium_tournament)
-    covered.cover.attach(io: Rails.root.join("db/euro_defaults/banner.jpg").open, filename: "banner.jpg")
+    covered.cover.attach(io: file_fixture("cover1.jpg").open, filename: "cover1.jpg")
     plain = TournamentBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
                                     state: :registration_open)
     visit events_path

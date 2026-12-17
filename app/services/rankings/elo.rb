@@ -23,7 +23,6 @@ module Rankings
     def peak(id) = @players.dig(id, :peak) || @start
     def games(id) = @players.dig(id, :games) || 0
     def wins(id) = @players.dig(id, :wins) || 0
-    def provisional?(id) = games(id) < PROVISIONAL_GAMES
 
     # One duel; score_a is 1 (a won), 0.5 (draw) or 0 (b won).
     def play(id_a, id_b, score_a) = play_pod([[id_a, id_b, score_a]])
