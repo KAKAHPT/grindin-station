@@ -18,7 +18,7 @@ module Tournaments
     def post_result(tournament)
       winner = tournament.event_participants.find_by(final_position: 1)
       author = tournament.event_organizer&.user
-      return unless winner && author
+      return unless winner && author && !tournament.unlisted
       return if Post.exists?(event: tournament, kind: "result")
 
       players = tournament.event_participants.where.not(final_position: nil).count

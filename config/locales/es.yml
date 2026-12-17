@@ -860,6 +860,8 @@ es:
           attributes:
             circuit:
               other_organizer: "pertenece a otro organizador"
+            registration_opens_at:
+              after_end: "debe ser antes del final del evento"
             road_ticket_count:
               not_multiplayer: "solo un torneo cEDH puede dar tickets"
               below_given: "no puede quedar por debajo de los %{count} tickets ya dados"
@@ -1037,6 +1039,8 @@ es:
         rules: "Reglas"
         description: "Descripción"
         featured_requested: "Pedir estar en destacados"
+        registration_opens_at: "Inscripciones abren"
+        unlisted: "No listado"
       event_participant:
         accepted_terms: "He leído y acepto las reglas de este evento."
         commander: "Comandante"
@@ -1612,6 +1616,8 @@ es:
       description_placeholder: "Cómo llegar al lugar, dónde comer, etc."
       featured_help: "Pide un lugar en la franja Destacados en lo alto de grindin.cedhpt.com. Un administrador del sitio lo aprueba primero; después aparece mientras el evento esté por venir o en curso."
       date_tba_help: 'Los jugadores ven "Fecha por anunciar" en lugar de la fecha. Deja arriba tu mejor estimación: solo sirve para ordenar las listas de eventos.'
+      registration_opens_help: "Déjalo en blanco para que las inscripciones abran en cuanto las abras. Con una hora, abre ya las inscripciones: hasta entonces el evento muestra esa hora en lugar de Inscribirse y nadie se inscribe; a esa hora el botón Inscribirse aparece solo."
+      unlisted_help: "Queda fuera de las listas de eventos, la página de inicio, tu página de organizador, los buscadores y el feed. Quien tenga el enlace lo ve y puede inscribirse; sus resultados cuentan como siempre."
       date_tba_hidden: "oculta a los jugadores"
       back: "Volver"
       danger_zone: "Zona de peligro"
@@ -2102,6 +2108,7 @@ es:
       about: "Acerca de"
       format: "Formato"
       registration: "Inscripción"
+      registration_opens: "Las inscripciones abren el %{day} a las %{time}."
       counts_open:
         one: "Inscripciones abiertas. 1 jugador inscrito."
         other: "Inscripciones abiertas. %{count} jugadores inscritos."
@@ -2162,6 +2169,7 @@ es:
       state:
         draft: "Borrador"
         registration_open: "Inscripciones abiertas"
+        opens: "Abre %{at}"
         sold_out: "Agotado"
         registration_closed: "Inscripciones cerradas"
         swiss: "Ronda suiza %{number}"
@@ -2475,6 +2483,7 @@ es:
       not_invited_now: "Aquí no hay ninguna invitación tuya que responder."
       decklist_required: "Este evento exige una decklist."
       registration_closed: "Inscripciones cerradas: el torneo ya ha empezado."
+      registration_not_open_yet: "Las inscripciones aún no están abiertas."
       waitlist_invite_gone: "Esta invitación ya no está disponible."
       registration_full: "Inscripciones agotadas."
       already_enrolled: "Ya estás inscrito en este evento."

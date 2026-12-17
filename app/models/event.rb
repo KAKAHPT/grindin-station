@@ -68,6 +68,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
       .where("events.state = ? OR events.event_organizer_id NOT IN (?)", Tournament.states.fetch("finished"),
              EventOrganizer.suspended.select(:id))
   }
+  # Not unlisted (owner, 2026-12-17): unlisted events stay out of every public list; their page and results do not.
+  scope :listed, -> { where(unlisted: false) }
   scope :past, -> { where(end_time: ...Time.current) }
   # Asked to be featured by the organizer, still waiting for a site admin's word.
   scope :featured_waiting, -> { where(featured_requested: true, featured: false) }
@@ -113,6 +115,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validate :cover_type_and_size
   validates :road_ticket_count, numericality: { only_integer: true, in: 1..999 }, allow_nil: true
   validate :road_qualifier_rules, if: :will_save_change_to_road_ticket_count?
+  validate :opens_before_the_end, if: -> { registration_opens_at && end_time }
   # Points not given for a new 1v1 event start at the MTR values instead of the multiplayer defaults.
   after_initialize :apply_one_v_one_points, if: :new_record?
   before_validation :populate_slug, if: -> { slug.blank? }
@@ -189,8 +192,14 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     user.present? && event_invitations.standing.exists?(user_id: user.id)
   end
 
-  # Players can sign themselves up (Registrations::Enroll).
-  def accepts_registrations? = registration_open?
+  # Players can sign themselves up (Registrations::Enroll): registration open and its opening time, if any, reached.
+  def accepts_registrations? = registration_open? && !opening_later?
+
+  # Registration open with an opening time still to come (owner, 2026-12-17): the pages say when it opens, nobody
+  # registers before it, and from that moment the same check lets people in (no job, no change of state).
+  def registration_waiting? = registration_open? && opening_later?
+
+  def opening_later? = registration_opens_at.present? && registration_opens_at.future?
 
   def points_locked?
     UNLOCKED_POINTS_STATES.exclude?(state) || (persisted? && UNLOCKED_POINTS_STATES.exclude?(state_was))
@@ -428,6 +437,11 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     elsif road_ticket_count.to_i < (given = road_tickets.count)
       errors.add(:road_ticket_count, :below_given, count: given)
     end
+  end
+
+  # Registration opens before the event is over (owner, 2026-12-17).
+  def opens_before_the_end
+    errors.add(:registration_opens_at, :after_end) if registration_opens_at >= end_time
   end
 
   # Commander is the pods' format: a 1v1 event names a 1v1 one.

@@ -74,6 +74,18 @@ class DiscordPlayerCommandsTest < ActionDispatch::IntegrationTest # rubocop:disa
     assert_equal I18n.t("discord.register.waitlisted.title", position: 1), embed(reply)["title"]
   end
 
+  # Registration opens at a set time (owner, 2026-12-17): /register says it is not open yet, then works at that time.
+  test "/register before the league's opening time is refused, then accepted at it" do
+    opens = 2.days.from_now.change(sec: 0)
+    @league.update!(registration_opens_at: opens)
+
+    assert_equal I18n.t("flash.alert.registration_not_open_yet"), embed(run_command("register"))["description"]
+    assert_nil participant
+
+    travel_to(opens) { run_command("register") }
+    assert_predicate participant, :enrolled?
+  end
+
   test "/register is refused when the league takes no players, or twice" do
     @league.update_column(:state, League.states.fetch("draft")) # rubocop:disable Rails/SkipsModelValidations
     assert_equal I18n.t("flash.alert.registration_closed"), embed(run_command("register"))["description"]

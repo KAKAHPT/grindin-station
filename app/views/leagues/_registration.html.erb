@@ -30,6 +30,8 @@
     <%= render "leagues/register_elsewhere", league: league %>
   <% elsif !league.registers_on_site? %>
     <%= render "leagues/register_on_discord", league: league %>
+  <% elsif league.registration_waiting? %>
+    <%= render "shared/registration_opens", event: league %>
   <% elsif !league.accepts_registrations? %>
     <p class="text-ink" data-registration="closed"><%= t("leagues.registration.closed") %></p>
   <% elsif !authenticated? %>

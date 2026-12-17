@@ -83,7 +83,7 @@ class CircuitsController < ApplicationController
   end
 
   # The filter bar's choices come from the events of circuits only.
-  def visible_events = super.where.not(circuit_id: nil)
+  def visible_events = super.listed.where.not(circuit_id: nil)
 
   def filter_circuits(scope, filters)
     scope = scope.where("circuits.name ILIKE ?", "%#{Circuit.sanitize_sql_like(filters[:q])}%") if filters[:q]
@@ -128,5 +128,5 @@ class CircuitsController < ApplicationController
     @enrolled = enrolled_counts(@tournaments + @leagues)
   end
 
-  def circuit_events(scope) = ticket_preload(scope.visible.order(start_time: :desc)).to_a
+  def circuit_events(scope) = ticket_preload(scope.visible.listed.order(start_time: :desc)).to_a
 end

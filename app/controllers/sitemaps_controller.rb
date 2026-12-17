@@ -30,8 +30,8 @@ class SitemapsController < ApplicationController
   # One query. Event.visible needs the subclass (the state names cast through Tournament's or League's enum), so each
   # subclass gives its ids.
   def visible_events
-    scope = Event.where(id: Tournament.visible.select(:id))
-    scope = scope.or(Event.where(id: League.visible.select(:id))) if Features.on?(:leagues)
+    scope = Event.where(id: Tournament.visible.listed.select(:id))
+    scope = scope.or(Event.where(id: League.visible.listed.select(:id))) if Features.on?(:leagues)
     scope.order(updated_at: :desc).select(:id, :type, :slug, :updated_at).to_a
   end
 

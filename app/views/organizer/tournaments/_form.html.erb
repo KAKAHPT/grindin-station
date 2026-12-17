@@ -119,6 +119,7 @@
     <%= render "organizer/tournaments/road_fields", f: f, tournament: tournament %>
   <% end %>
   <h2 class="form-section"><%= t("organizer.settings.registration") %></h2>
+  <%= render "organizer/opening_fields", f: f %>
   <%= f.check_box_with_label :invitation_only %>
   <p class="form-help -mt-3 mb-4 ms-6"><%= t("invitations.setting_help") %></p>
   <%= f.check_box_with_label :waitlist_enabled %>

@@ -1,0 +1,10 @@
+<%# Both event forms (owner, 2026-12-17): when registration opens (blank = as soon as it is opened) and Unlisted (out
+    of every list, the link still works). Locals: f. %>
+<div data-registration-opens-field>
+  <%= f.datetime_local_field_with_label :registration_opens_at %>
+  <p class="form-help -mt-3 mb-4"><%= t("organizer.settings.registration_opens_help") %></p>
+</div>
+<div data-unlisted-field>
+  <%= f.check_box_with_label :unlisted %>
+  <p class="form-help -mt-3 mb-4 ms-6"><%= t("organizer.settings.unlisted_help") %></p>
+</div>

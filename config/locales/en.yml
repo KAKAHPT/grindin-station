@@ -860,6 +860,8 @@ en:
           attributes:
             circuit:
               other_organizer: "belongs to another organizer"
+            registration_opens_at:
+              after_end: "must be before the event ends"
             road_ticket_count:
               not_multiplayer: "only a cEDH tournament can give tickets"
               below_given: "cannot be under the %{count} tickets already given"
@@ -1037,6 +1039,8 @@ en:
         rules: "Rules"
         description: "Description"
         featured_requested: "Ask to be featured"
+        registration_opens_at: "Registration opens"
+        unlisted: "Unlisted"
       event_participant:
         accepted_terms: "I have read and accepted the rules for this event."
         commander: "Commander"
@@ -1612,6 +1616,8 @@ en:
       description_placeholder: "How to get to the venue, where to eat, etc."
       featured_help: "Asks for a place in the Featured strip at the top of grindin.cedhpt.com. A site admin approves it first; then it shows while the event is upcoming or running."
       date_tba_help: 'Players see "Date to be announced" instead of the date. Keep your best guess above: it only orders the event lists.'
+      registration_opens_help: "Leave it blank to open registration the moment you open it. With a time, open registration now: until then the event shows that time instead of Register and nobody can register; at that time Register appears by itself."
+      unlisted_help: "Kept out of the event lists, the home page, your organizer page, search engines and the feed. Anyone with the link sees it and can register; its results count as usual."
       date_tba_hidden: "hidden from players"
       back: "Back"
       danger_zone: "Danger zone"
@@ -2102,6 +2108,7 @@ en:
       about: "About"
       format: "Format"
       registration: "Registration"
+      registration_opens: "Registration opens on %{day} at %{time}."
       counts_open:
         one: "Registration is open. 1 player registered."
         other: "Registration is open. %{count} players registered."
@@ -2162,6 +2169,7 @@ en:
       state:
         draft: "Draft"
         registration_open: "Registration open"
+        opens: "Opens %{at}"
         sold_out: "Sold out"
         registration_closed: "Registration closed"
         swiss: "Swiss round %{number}"
@@ -2475,6 +2483,7 @@ en:
       not_invited_now: "There is no invitation of yours to answer here."
       decklist_required: "This event requires a decklist."
       registration_closed: "Registration closed: the tournament has started."
+      registration_not_open_yet: "Registration is not open yet."
       waitlist_invite_gone: "This invite is no longer available."
       registration_full: "Registration full."
       already_enrolled: "You are already registered for this event."

@@ -2,6 +2,7 @@
     rules), the wager, the rounds and the standings by league score. %>
 <% content_for :title, @league.name %>
 <% content_for :description, t("seo.league_description", league: @league.name) %>
+<% content_for :head, unlisted_robots_tag(@league) %>
 <% league = @league %>
 <% playing = league.event_participants.reject(&:dropped) %>
 <% content_for :page_width, "max-w-6xl" if @tab %>

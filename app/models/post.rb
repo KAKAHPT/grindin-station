@@ -69,7 +69,7 @@ class Post < ApplicationRecord
     played = EventParticipant.joins(:player).where(players: { user_id: user.id }).select(:event_id)
     scope = Event.where(id: played)
     scope = scope.or(Event.where(event_organizer_id: user.event_organizer.id)) if user.event_organizer
-    scope.where(state: Tournament.states[:finished]).order(start_time: :desc)
+    scope.where(state: Tournament.states[:finished]).listed.order(start_time: :desc)
   end
 
   def self.can_post?(user, event) = postable_events_for(user).exists?(id: event.id)

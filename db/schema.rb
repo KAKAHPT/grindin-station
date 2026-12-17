@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_300000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -547,6 +547,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200000) do
     t.uuid "road_passed_over_ids", default: [], null: false, array: true
     t.boolean "online", default: false, null: false
     t.string "discord_invite_url"
+    t.datetime "registration_opens_at"
+    t.boolean "unlisted", default: false, null: false
     t.index ["circuit_id"], name: "index_events_on_circuit_id"
     t.index ["event_organizer_id"], name: "index_events_on_event_organizer_id"
     t.index ["featured"], name: "index_events_on_featured"

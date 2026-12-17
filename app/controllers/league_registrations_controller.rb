@@ -18,6 +18,7 @@ class LeagueRegistrationsController < ApplicationController
              with: -> { redirect_to league_path(params[:league_id]), alert: t("flash.alert.try_again_later") }
 
   { Registrations::Closed => "flash.alert.registration_closed", Registrations::Full => "flash.alert.registration_full",
+    Registrations::NotYetOpen => "flash.alert.registration_not_open_yet",
     Registrations::AlreadyEnrolled => "flash.alert.already_enrolled",
     Registrations::JudgeOfEvent => "flash.alert.judge_of_event",
     Registrations::NotInvited => "invitations.not_invited" }.each do |error, key|
