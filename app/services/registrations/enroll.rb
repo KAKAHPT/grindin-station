@@ -30,13 +30,21 @@ module Registrations
 
     def self.guard!(event, player)
       raise ArgumentError, "a player is required" if player.nil?
-      # Self-registration only while the organizer keeps it open (closing registrations must stick).
-      raise Closed unless event.accepts_registrations?
+
+      guard_open!(event)
       raise AlreadyEnrolled if event.event_participants.exists?(player: player)
       raise JudgeOfEvent if judge_of?(event, player)
       raise NotInvited if event.invitation_only && !event.invited?(player.user)
     end
     private_class_method :guard!
+
+    # Self-registration only while the organizer keeps it open (closing registrations must stick) and, with an
+    # opening time, from that time on (owner, 2026-12-17).
+    def self.guard_open!(event)
+      raise NotYetOpen if event.registration_waiting?
+      raise Closed unless event.accepts_registrations?
+    end
+    private_class_method :guard_open!
 
     # A judge never plays the event they judge (owner, 2026-12-09).
     def self.judge_of?(event, player) = EventStaff.judges.exists?(event: event, user_id: player.user_id)

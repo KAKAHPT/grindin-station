@@ -98,7 +98,8 @@ module Road
 
     private
 
-    def listed = Due.qualifiers.visible
+    # Unlisted events stay off the page (owner, 2026-12-17).
+    def listed = Due.qualifiers.visible.listed
 
     def by_country = country ? listed.where(country: country) : listed
 

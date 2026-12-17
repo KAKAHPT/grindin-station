@@ -13,6 +13,7 @@
       <span class="lg-dot" data-tone="<%= tournament.state.in?(%w[swiss single_elimination]) ? "play" : tournament.state %>" aria-hidden="true"></span>
       <%= tournament_eyebrow(tournament).split(" · ").drop(1).join(" · ") %>
     </p>
+    <%= render "organizer/desk_marks", event: tournament %>
     <div class="co-acts"><%= actions %></div>
     <dl class="co-stats">
       <div><dt><%= t("tournament_hero.checked_in") %></dt><dd><%= counters[:checked_in] %><small> / <%= counters[:enrolled] %></small></dd></div>

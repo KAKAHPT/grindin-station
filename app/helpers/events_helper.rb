@@ -9,11 +9,18 @@ module EventsHelper
   end
 
   def event_state_label(event, round_number)
+    return event_opens_label(event) if event.registration_open? && event.registration_waiting?
+
     case event.state
     when "swiss" then t("play.events.state.swiss", number: round_number || 1)
     when "single_elimination" then cut_state_label(event, round_number)
     else t("play.events.state.#{event.state}")
     end
+  end
+
+  # "Opens 20 Mar, 18:00": registration open with its opening time still to come (owner, 2026-12-17).
+  def event_opens_label(event)
+    t("play.events.state.opens", at: l(event.registration_opens_at, format: "%-d %b, %H:%M"))
   end
 
   # "cEDH · pods of four" or "Legacy · Bo3".
@@ -31,7 +38,7 @@ module EventsHelper
   # Header eyebrow: "Swiss round 3 · cEDH · pods of four · live" (live only while a round is running); "Sold out"
   # in place of "Registration open" once the enrolled players fill the maximum.
   def play_eyebrow(event, round, players = nil)
-    sold_out = event.registration_open? && players && event.sold_out?(players)
+    sold_out = event.registration_open? && !event.registration_waiting? && players && event.sold_out?(players)
     state = sold_out ? t("play.events.state.sold_out") : event_state_label(event, round&.number)
     parts = [state, event_format_label(event)]
     parts << t("play.header.live") if round&.started? && round.finished_at.nil?

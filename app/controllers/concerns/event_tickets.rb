@@ -38,7 +38,7 @@ module EventTickets
   # once, even before its end date.
   # except: events already shown elsewhere on the page (the viewer's running now); filters: from ticket_filters.
   def ticket_scope(klass, past:, except: [], filters: {})
-    scope = filter_tickets(klass.visible.where.not(id: except.map(&:id)), filters)
+    scope = filter_tickets(klass.visible.listed.where.not(id: except.map(&:id)), filters)
     scope = past ? listed_past(scope, klass) : listed_now(scope)
     ticket_preload(sort_tickets(scope, past: past)).page(params[:page]).load
   end
@@ -84,7 +84,7 @@ module EventTickets
   def ticket_filter_options
     @ticket_filter_options ||=
       begin
-        visible = visible_events
+        visible = listed_events
         {
           seasons: visible.distinct.pluck(Arel.sql(SEASON_SQL)).sort.reverse,
           countries: visible.where.not(country: nil).distinct.order(:country).pluck(:country),
@@ -99,6 +99,10 @@ module EventTickets
   def visible_events
     (Features.on?(:leagues) ? Event : Tournament).where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
   end
+
+  # What the public lists show: the visible events that are not unlisted (owner, 2026-12-17). The viewer's own
+  # events (My events: playing, saved) keep visible_events.
+  def listed_events = visible_events.listed
 
   def ticket_filter_organizers(events)
     EventOrganizer.joins(:user).where(id: events.select(:event_organizer_id))
@@ -137,10 +141,10 @@ module EventTickets
   # then its state, leader, next event and Road tickets (Circuits::CardFacts).
   def circuit_card_counts(circuits)
     ids = circuits.map(&:id)
-    [Tournament.visible.where(circuit_id: ids).group(:circuit_id).count,
-     League.visible.where(circuit_id: ids).group(:circuit_id).count,
-     Circuit.card_figures(visible_events.where(circuit_id: ids)),
-     Circuits::CardFacts.for(circuits, visible_events)]
+    listed = visible_events.listed
+    [Tournament.visible.listed.where(circuit_id: ids).group(:circuit_id).count,
+     League.visible.listed.where(circuit_id: ids).group(:circuit_id).count,
+     Circuit.card_figures(listed.where(circuit_id: ids)), Circuits::CardFacts.for(circuits, listed)]
   end
 
   def ticket_preload(scope)

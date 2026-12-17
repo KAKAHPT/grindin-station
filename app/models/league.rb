@@ -99,7 +99,12 @@ class League < Event # rubocop:disable Metrics/ClassLength
   def past_end? = end_time.present? && !end_time.future?
 
   # An open-tables league keeps taking players while it is in play: a late one starts with the starting points.
-  def accepts_registrations? = registration_open? || (play? && play_mode_open_tables?)
+  def accepts_registrations? = takes_players? && !opening_later?
+
+  # While its opening time is still to come, an open-tables league in play waits too (Event#registration_waiting?).
+  def registration_waiting? = takes_players? && opening_later?
+
+  def takes_players? = registration_open? || (play? && play_mode_open_tables?)
 
   # The league's Discord link while it is in use (nil once disconnected).
   def discord_link = league_discord_link&.then { |link| link if link.in_use? }

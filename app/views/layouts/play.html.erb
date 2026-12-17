@@ -8,6 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="<%= asset_path("mark.svg") %>">
     <%= home_screen_icon_link %>
     <%= yield :head %>
+    <%= unlisted_robots_tag(current_event) %>
     <%= seo_links %>
     <%= render "layouts/phone_head", description: t("play.description", event: current_event.name),
                                      title: "#{current_event.name} · #{t("app.name")}" %>

@@ -1,9 +1,11 @@
 <%# Registration card for anyone not in the event: the counts only (no names), then sign in, the enrol form (Join
     waiting list once the event is full and keeps a waiting list; none when it is full without one) or why
-    registration is not open. The form has no deck box: the deck is given once registered (You card). %>
+    registration is not open, or when it opens (owner, 2026-12-17). The form has no deck box: the deck is given once
+    registered (You card). %>
 <% full = event.sold_out?(enrolled) %>
 <% join_waitlist = full && event.waitlist_enabled %>
 <% shut = full && !event.waitlist_enabled %>
+<% waiting = event.registration_waiting? %>
 <section data-registration class="card card-soft">
   <%# By invitation: only an invited account gets the form; anyone else reads why not. An invited player not in the
       event may answer "I can't go" (circuit final, 2026-12-17), beside Register and, once registration closes, alone;
@@ -14,7 +16,7 @@
   <h2 class="card-title flex items-center justify-between gap-3"><%= t("play.events.registration") %><% if event.invitation_only %><span data-invitation-only><%= desk_chip(:info) { t("invitations.chip") } %></span><% end %></h2>
   <div class="p-4 flex flex-col gap-3">
     <p data-counters class="text-[13px] text-muted">
-      <%= t(event.registration_open? && !shut ? "play.events.counts_open" : "play.events.counts", count: enrolled) %>
+      <%= t(event.accepts_registrations? && !shut ? "play.events.counts_open" : "play.events.counts", count: enrolled) %>
       <% if event.waitlist_enabled || waitlist.positive? %>
         <%= t("play.events.counts_waitlist", count: waitlist) %>
       <% end %>
@@ -28,6 +30,9 @@
       <% end %>
     <% elsif event.registration_open? && current_participant.nil? && shut %>
       <p data-full class="text-[13px] text-warn/80"><%= t("play.events.full") %></p>
+    <% elsif waiting && current_participant.nil? %>
+      <% if event.invitation_only %><p data-invited class="text-[13px] text-accent"><%= t("invitations.you_are_invited") %></p><% end %>
+      <%= render "shared/registration_opens", event: event %>
     <% elsif event.registration_open? && current_participant.nil? %>
       <% if join_waitlist %>
         <p class="text-[13px] text-warn"><%= t("play.events.full_waitlist") %></p>
