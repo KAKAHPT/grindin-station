@@ -110,14 +110,6 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
     TRANSITIONS.merge(registration_closed: to)
   end
 
-  def progress_percent
-    finished = rounds.loaded? ? rounds.count(&:past?) : rounds.finished.count
-    return 0 if finished.zero?
-
-    total_rounds = number_of_swiss_rounds + number_of_single_elimination_rounds
-    total_rounds.zero? ? 0 : (finished.to_f / total_rounds) * 100
-  end
-
   def number_of_swiss_rounds
     rounds_info[:rounds]&.size || 0
   end

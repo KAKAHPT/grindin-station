@@ -22,7 +22,7 @@ module Tournaments
       assert_equal [2, 4, 8, 16, 32], Tournaments::TopCut.sizes_for("one_v_one")
       assert_equal [4, 10, 13, 16, 40], Tournaments::TopCut.sizes_for("multiplayer")
       assert_equal({ 2 => 1, 4 => 2, 8 => 3, 16 => 4, 32 => 5 },
-                   [2, 4, 8, 16, 32].index_with { |s| Tournaments::TopCut.rounds_for(s, format: "one_v_one") })
+                   [2, 4, 8, 16, 32].index_with { |s| Tournaments::TopCut.for(s, format: "one_v_one").rounds })
       assert_equal [{ byes: 0, pods: 4 }, { byes: 0, pods: 2 }, { byes: 0, pods: 1 }],
                    Tournaments::TopCut.for(8, format: "one_v_one").stages
       assert_raises(ArgumentError) { Tournaments::TopCut.for(10, format: "one_v_one") }

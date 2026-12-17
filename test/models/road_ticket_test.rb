@@ -28,9 +28,4 @@ class RoadTicketTest < ActiveSupport::TestCase
     assert_not ticket.valid?
     assert ticket.errors.added?(:event_participant, :not_in_event)
   end
-
-  test "given by Grindin when nobody gave it" do
-    assert RoadTicket.new(given_by: nil).given_by_grindin?
-    assert_not RoadTicket.new(given_by: users(:organizer_user)).given_by_grindin?
-  end
 end

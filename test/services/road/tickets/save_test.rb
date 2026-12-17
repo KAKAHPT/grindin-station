@@ -40,7 +40,7 @@ module Road
         @event.road_tickets.create!(event_participant: @first, number: 1, given_by: nil)
         Save.call(event: @event, holders: { "1" => @first.id, "2" => @second.id }, by: @organizer)
         tickets = @event.road_tickets.reload
-        assert tickets.first.given_by_grindin?
+        assert_nil tickets.first.given_by_id
         assert_equal @organizer.id, tickets.second.given_by_id
       end
 

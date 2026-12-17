@@ -346,10 +346,6 @@ class EventParticipant < ApplicationRecord
     @standings ? @standings.movement(id) : StandingsSnapshot.movements_for(event)[id]
   end
 
-  def played_against?(another)
-    opponents.include?(another)
-  end
-
   # Advance results in single-elimination rounds (byes into the next cut round).
   # Settled games of a league (not its cut).
   def league_games

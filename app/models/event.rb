@@ -192,10 +192,6 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     user.present? && event_invitations.standing.exists?(user_id: user.id)
   end
 
-  def declined_invitation?(user)
-    user.present? && event_invitations.where(user_id: user.id).where.not(declined_at: nil).exists?
-  end
-
   # Players can sign themselves up (Registrations::Enroll): registration open and its opening time, if any, reached.
   def accepts_registrations? = registration_open? && !opening_later?
 

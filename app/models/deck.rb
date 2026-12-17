@@ -52,7 +52,6 @@ class Deck < ApplicationRecord
   def ready? = state == "ready"
   def importing? = status == "importing"
   def failed? = status == "failed"
-  def fresh? = imported_at.present? && imported_at >= FRESH_FOR.ago
   def refreshable? = refreshed_at.nil? || refreshed_at < REFRESH_EVERY.ago
   def url = Moxfield.deck_url(moxfield_id)
 

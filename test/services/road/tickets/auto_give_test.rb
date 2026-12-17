@@ -27,7 +27,7 @@ module Road
         assert_equal([[1, @second.id], [2, @third.id]], @event.road_tickets.map do |t|
           [t.number, t.event_participant_id]
         end)
-        assert(@event.road_tickets.all?(&:given_by_grindin?))
+        assert_equal [nil], @event.road_tickets.map(&:given_by_id).uniq
         assert @event.road_auto_given_at
         assert_equal [@first.id], @event.road_passed_over_ids
         audit = AuditEvent.where(action: "road_tickets_auto_given").last
