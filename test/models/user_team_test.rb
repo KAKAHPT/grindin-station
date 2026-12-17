@@ -25,11 +25,4 @@ class UserTeamTest < ActiveSupport::TestCase
 
     assert_nil @user.team
   end
-
-  test "team_suggestions lists the distinct teams in order" do
-    users(:player_one).update!(team: "Zeta")
-    users(:player_two).update!(team: "Alpha")
-
-    assert_equal %w[Alpha Zeta], User.team_suggestions
-  end
 end

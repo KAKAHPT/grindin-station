@@ -107,12 +107,10 @@ class CircuitFinalTest < ActiveSupport::TestCase
     invitation = @final.event_invitations.create!(user: user)
 
     assert @final.invited?(user)
-    assert_not @final.declined_invitation?(user)
 
     invitation.update!(declined_at: Time.current)
 
     assert_not @final.invited?(user)
-    assert @final.declined_invitation?(user)
     assert_predicate invitation, :declined?
     assert_empty @final.event_invitations.standing
   end

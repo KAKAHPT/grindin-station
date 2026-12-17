@@ -12,8 +12,6 @@ class RoadTicket < ApplicationRecord
   validate :number_within_count
   validate :holder_plays_in_event
 
-  def given_by_grindin? = given_by_id.nil?
-
   private
 
   def number_within_count

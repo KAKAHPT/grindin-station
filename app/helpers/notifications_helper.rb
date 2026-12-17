@@ -156,7 +156,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   private
 
   # What the texts may name: the event, the user or team behind the subject, and the round that was published; the
-  # deploy-day decklist notice (Decklists::Rollout) also asks a registration with a link but no copy to confirm.
+  # deploy-day decklist notice (decklist_public) also asks a registration with a link but no copy to confirm.
   def notification_words(subject, event)
     { event: event&.name, name: subject.try(:user).try(:display_name), team: subject.try(:team).try(:name),
       round: (subject.display_name if subject.is_a?(Round)), circuit: subject.try(:circuit).try(:name),

@@ -45,8 +45,6 @@ module Euro
       role.country_to? ? pool_free(role.country) : 0
     end
 
-    def room_for?(role, tickets) = tickets <= room(role)
-
     private
 
     # A regional TO's share while they hold the role; once removed, only what their accepted events still hold.
