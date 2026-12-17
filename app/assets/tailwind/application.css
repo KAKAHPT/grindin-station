@@ -10580,6 +10580,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .cx-hero.cx-hero-short { min-height: 9.5rem; border-radius: 14px; }
 @media (max-width: 767.98px) {
   .cx-views { position: static; justify-self: start; }
+  /* Phones (owner, 2026-12-17): the Metagame tab's banner is the Circuit tab's, the same height and corners, so the
+     picture is not zoomed in on one tab and nothing under it jumps when the switch is tapped. */
+  .cx-hero.cx-hero-short { min-height: 0; border-radius: 14px 14px 0 0; }
 }
 
 /* Tabs menu on phones (owner, 2026-12-11): the button always reads Menu and the open page's name stands beside it,
