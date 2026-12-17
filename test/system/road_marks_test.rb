@@ -23,14 +23,14 @@ class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/
       const name = box(one.querySelector(".lp-evr-ovl"));
       const nameText = [...one.querySelectorAll(".lp-evr-ovl > *")].map(box);
       const date = one.querySelector("[data-ticket-date] > span");
-      // The ×N pill is drawn over the logo, not under it (read where the two meet, the pill's top edge).
+      // Nothing covers the ×N (read just under its top edge).
       const holder = one.querySelector("[data-road-mark]");
       const pill = holder.querySelector("b").getBoundingClientRect();
       holder.style.pointerEvents = "auto";
       const seen = document.elementFromPoint(pill.left + pill.width / 2, pill.top + 3);
       holder.style.pointerEvents = "";
       return {
-        pillOnTop: seen === holder.querySelector("b"),
+        countSeen: seen === holder.querySelector("b"),
         inCover: mark.left >= cover.left && mark.right <= cover.right && mark.top >= cover.top &&
                  mark.bottom <= cover.bottom,
         underShare: mark.top >= share.bottom,
@@ -94,6 +94,44 @@ class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/
         assert place.values.all?, "the mark is out of place at #{width} px (#{locale}): #{place}"
         no_sideways_scroll
       end
+    end
+  end
+
+  # The owner's option C (2026-12-17): the logo and ×N side by side in one dark glass capsule, the share button's glass,
+  # the number white on no ground (owner, same day: white, not gold).
+  CAPSULE = <<~JS
+    ((selector) => {
+      const mark = [...document.querySelectorAll(selector)].find((el) => el.getBoundingClientRect().width > 0);
+      mark.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+      const own = mark.getBoundingClientRect();
+      const logo = mark.querySelector("img").getBoundingClientRect();
+      const count = mark.querySelector("b");
+      const number = count.getBoundingClientRect();
+      const middle = (box) => box.top + box.height / 2;
+      const style = getComputedStyle(mark);
+      return { glass: style.backgroundColor, round: parseFloat(style.borderTopLeftRadius) >= own.height / 2 - 0.5,
+               side: number.left >= logo.right, level: Math.abs(middle(logo) - middle(number)) < 1.5,
+               inside: logo.left >= own.left && number.right <= own.right && logo.top >= own.top &&
+                       logo.bottom <= own.bottom,
+               ground: getComputedStyle(count).backgroundColor, colour: getComputedStyle(count).color };
+    })(arguments[0])
+  JS
+
+  CAPSULE_LOOK = { "glass" => "rgba(20, 22, 25, 0.8)", "round" => true, "side" => true, "level" => true,
+                   "inside" => true, "ground" => "rgba(0, 0, 0, 0)", "colour" => "rgb(255, 255, 255)" }.freeze
+
+  test "the mark is one glass capsule, the logo and the number side by side, on tickets and circuit cards" do
+    circuit = circuits(:standard_circuit)
+    @qualifier.update_columns(circuit_id: circuit.id) # rubocop:disable Rails/SkipsModelValidations
+    ticket = "article.lp-evr[data-upcoming-event='#{@qualifier.slug}'] [data-road-mark]"
+    card = "a.circuit-card[data-circuit='#{circuit.id}'] [data-road-mark]"
+    places = [[390, events_path, ticket], [1280, events_path, ticket], [360, circuits_path, card]]
+    places.each do |width, path, selector|
+      screen(width)
+      visit path
+      assert_selector selector, visible: :all
+      look = page.evaluate_script(CAPSULE.sub("arguments[0]", selector.to_json))
+      assert_equal CAPSULE_LOOK, look, "#{path} #{width}: #{look}"
     end
   end
 
