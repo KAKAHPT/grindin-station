@@ -4,6 +4,8 @@ require "test_helper"
 
 module Tournaments
   class CreatePodsJobTest < ActiveJob::TestCase # rubocop:disable Metrics/ClassLength
+    include PairingMeetings
+
     test "17 players: two pods of 4 and three pods of 3, every player seated once" do
       t = TournamentBuilder.build(players: 17, organizer: event_organizers(:standard_organizer))
       round = t.rounds.create!(type: SwissRound, number: 1) # after_create builds the pods
@@ -29,7 +31,7 @@ module Tournaments
       r2 = t.rounds.create!(type: SwissRound, number: 2)
       r2.pods.each do |pod|
         pod.event_participants.to_a.combination(2).each do |a, b|
-          assert_not a.played_against?(b), "#{a.name} and #{b.name} met in round 1"
+          assert_not met?(a, b), "#{a.name} and #{b.name} met in round 1"
         end
       end
     end
@@ -43,7 +45,7 @@ module Tournaments
       assert_equal 20, r2.seatings.count
       rematches =
         r2.pods.sum do |pod|
-          pod.event_participants.to_a.combination(2).count { |a, b| a.played_against?(b) }
+          pod.event_participants.to_a.combination(2).count { |a, b| met?(a, b) }
         end
       assert_equal 0, rematches
     end
@@ -238,7 +240,7 @@ module Tournaments
       top4 = t.event_participants.reload.max_by(4, &:match_points).map(&:id).sort
       assert_equal leaders.map(&:id).sort, top4
       assert_equal top4, pods.first.map(&:id).sort, "pods: #{points_of(pods)}"
-      assert_equal(0, pods.sum { |pod| pod.combination(2).count { |a, b| a.played_against?(b) } })
+      assert_equal(0, pods.sum { |pod| pod.combination(2).count { |a, b| met?(a, b) } })
     end
 
     private
@@ -322,12 +324,12 @@ module Tournaments
       end
     end
 
-    def clean_after_swap?(rest, newcomer) = rest.none? { |x| x.played_against?(newcomer) }
+    def clean_after_swap?(rest, newcomer) = rest.none? { |x| met?(x, newcomer) }
 
     def pod_ids(round) = round.pods.order(:number).map { |pod| pod.event_participants.map(&:id).sort }
 
     def rematches(round)
-      round.pods.sum { |pod| pod.event_participants.to_a.combination(2).count { |a, b| a.played_against?(b) } }
+      round.pods.sum { |pod| pod.event_participants.to_a.combination(2).count { |a, b| met?(a, b) } }
     end
 
     def points_of(pods)

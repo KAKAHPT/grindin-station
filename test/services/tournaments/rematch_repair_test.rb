@@ -5,6 +5,8 @@ require "test_helper"
 
 module Tournaments
   class RematchRepairTest < ActiveSupport::TestCase
+    include PairingMeetings
+
     test "removes every rematch when a clean arrangement exists (16 players after an all-draw round)" do
       t = TournamentBuilder.build(players: 16, organizer: event_organizers(:standard_organizer))
       t.rounds.create!(type: SwissRound, number: 1)
@@ -116,11 +118,11 @@ module Tournaments
     end
 
     def candidate_rematch_pairs(pods)
-      pods.sum { |pod| pod.candidates.combination(2).count { |a, b| a.played_against?(b) } }
+      pods.sum { |pod| pod.candidates.combination(2).count { |a, b| met?(a, b) } }
     end
 
     def rematch_pairs(round)
-      round.pods.sum { |pod| pod.event_participants.to_a.combination(2).count { |a, b| a.played_against?(b) } }
+      round.pods.sum { |pod| pod.event_participants.to_a.combination(2).count { |a, b| met?(a, b) } }
     end
   end
 end

@@ -42,14 +42,4 @@ class Result < ApplicationRecord
   def score
     [games_won, games_lost, (games_drawn if games_drawn.positive?)].compact.join("-") unless games.sum.zero?
   end
-
-  # In-place write for open rounds only; closed rounds go through Results::Apply (superseding).
-  def self.create_or_update_by(**keys)
-    result = Result.current.find_by(keys)
-    result = Result.new(keys) if result.blank?
-
-    yield(result)
-
-    result.save
-  end
 end

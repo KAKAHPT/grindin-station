@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-class ResultTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
+class ResultTest < ActiveSupport::TestCase
   # ===== BASIC FIXTURE TEST =====
 
   test "fixtures load correctly" do
@@ -128,46 +128,5 @@ class ResultTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
     )
 
     assert_not_includes publishable_results, unfinished_result
-  end
-
-  # ===== CLASS METHOD TESTS =====
-
-  test "create_or_update_by finds existing result" do
-    existing_result = results(:win_result)
-    original_id = existing_result.id
-
-    # Should find and update the existing result (but keep same type for STI)
-    found_result = nil
-    Result.create_or_update_by(
-      event_participant: existing_result.event_participant,
-      round: existing_result.round
-    ) do |result|
-      found_result = result
-      # Don't change type due to STI complications - just verify it was found
-    end
-
-    assert_equal original_id, found_result.id
-    assert_instance_of Win, found_result
-  end
-
-  test "create_or_update_by creates new result when not found" do
-    # Use a different participant/round combination
-    participant = event_participants(:small_event_participant_one)
-    round = rounds(:ongoing_round)
-
-    # Should create a new result
-    new_result = nil
-    Result.create_or_update_by(
-      event_participant: participant,
-      round: round
-    ) do |result|
-      new_result = result
-      result.type = "Draw"
-    end
-
-    assert new_result.persisted?
-    assert_equal "Draw", new_result.type
-    assert_equal participant, new_result.event_participant
-    assert_equal round, new_result.round
   end
 end

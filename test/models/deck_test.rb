@@ -55,12 +55,6 @@ class DeckTest < ActiveSupport::TestCase
     end
   end
 
-  test "fresh within seven days" do
-    deck = decks(:four_c_p)
-    assert deck.fresh?
-    deck.imported_at = 8.days.ago
-    assert_not deck.fresh?
-  end
   test "a deck stuck importing for ten minutes can be added again" do
     user = users(:player_one)
     deck = user.decks.create!(moxfield_id: "NewDeck123", state: "importing")

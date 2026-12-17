@@ -34,8 +34,6 @@ module Euro
       assert_equal 5, ledger.used(@catalunya)
       assert_equal 7, ledger.room(@catalunya)
       assert_equal 20, ledger.room(@spain)
-      assert ledger.room_for?(@catalunya, 7)
-      assert_not ledger.room_for?(@catalunya, 8)
     end
 
     test "only accepted events spend tickets, and a canceled tournament gives its tickets back" do

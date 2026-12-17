@@ -15,6 +15,5 @@ module Euro
     def to_win = [seats - qualified, 0].max
     def events_count = @circuit.events.size
     def events_played = @circuit.played.size
-    def events_to_come = @circuit.to_come.size
   end
 end

@@ -100,10 +100,6 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
     team_memberships.accepted.includes(:team).first
   end
 
-  def self.team_suggestions
-    where.not(team: nil).distinct.order(:team).limit(50).pluck(:team)
-  end
-
   # A retry has to wrap the whole save (callbacks run inside it), so these override save itself.
   def save(**) # rubocop:disable Rails/ActiveRecordOverride
     with_handle_retry { super }

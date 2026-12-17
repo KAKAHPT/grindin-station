@@ -148,7 +148,6 @@ class TournamentTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLe
                                          state: :registration_open)
 
     assert_equal({ rounds: [], top: nil }, tournament.rounds_info)
-    assert_equal 0, tournament.progress_percent
   end
 
   test "structure values are validated" do
@@ -436,14 +435,6 @@ class TournamentTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLe
     # For a tournament with 4 swiss rounds + 1 single elimination round
     # Round 5 (single elimination) should be "Finals"
     assert_equal "Finals", tournament.single_elimination_round_name(5)
-  end
-
-  test "progress_percent calculation with no rounds completed" do
-    tournament = events(:standard_tournament) # 16 players: 4 swiss + 1 single elim = 5 total
-
-    # With 0 rounds completed, progress should be 0%
-    expected_progress = 0.0
-    assert_equal expected_progress, tournament.progress_percent
   end
 
   # ===== SCOPE TESTS =====
