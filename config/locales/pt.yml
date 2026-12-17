@@ -1634,6 +1634,45 @@ pt:
       empty: "Ainda não há circuitos."
       banner_hint: "Aparece por trás do cartão do circuito em /circuits e na página dele. JPEG, PNG ou WebP, até 4 MB; cerca de 4:1 fica melhor."
       dates_hint: "Opcional. Os cartões do circuito mostram a época a partir destas datas; sem elas, o ano do último evento."
+      final:
+        nav: "Final"
+        title: "Final"
+        top: "Top %{count}"
+        provisional:
+          one: "Falta acabar 1 evento · lista provisória"
+          other: "Faltam acabar %{count} eventos · lista provisória"
+        no_events: "Ainda não há eventos no circuito · lista provisória"
+        room: "A final tem lugar para %{count} jogadores."
+        invite:
+          one: "Convidar 1"
+          other: "Convidar %{count}"
+        invite_confirm:
+          one: "Enviar 1 convite para a final?"
+          other: "Enviar %{count} convites para a final?"
+        invited:
+          one: "1 convite enviado."
+          other: "%{count} convites enviados."
+        removed: "%{name} saiu da lista da final."
+        put_back: "%{name} voltou à lista da final."
+        remove: "Tirar"
+        remove_confirm: "Tirar %{name} da lista da final? O jogador seguinte fica com o lugar."
+        put_back_button: "Repor"
+        out_title: "Fora da lista"
+        also_title: "Também convidados"
+        also_help: "Convidados antes de a classificação mudar; o convite mantém-se."
+        empty: "Ainda não há classificação."
+        states:
+          to_invite: "Por convidar"
+          invited: "Convidado"
+          registered: "Inscrito"
+          declined: "Não pode ir"
+          removed: "Tirado"
+          no_account: "Sem conta"
+        refused:
+          no_final: "Escolhe primeiro o torneio final nas definições do circuito."
+          not_ready: "Todos os eventos do circuito têm de acabar primeiro."
+          final_not_open: "Abre primeiro as inscrições da final."
+          registered: "Esse jogador já está inscrito na final."
       ending:
         title: "Como o circuito acaba"
         standings: "Pela classificação"

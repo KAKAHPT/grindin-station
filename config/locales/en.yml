@@ -1634,6 +1634,45 @@ en:
       empty: "No circuits yet."
       banner_hint: "Shown behind the circuit's card on /circuits and on its page. JPEG, PNG or WebP, up to 4 MB; about 4:1 works best."
       dates_hint: "Optional. The circuit's cards show the season from these dates; without them, the year of its latest event."
+      final:
+        nav: "Final"
+        title: "Final"
+        top: "Top %{count}"
+        provisional:
+          one: "1 event still to finish · provisional list"
+          other: "%{count} events still to finish · provisional list"
+        no_events: "No event in the circuit yet · provisional list"
+        room: "The final has room for %{count} players."
+        invite:
+          one: "Invite 1"
+          other: "Invite %{count}"
+        invite_confirm:
+          one: "Send 1 invitation to the final?"
+          other: "Send %{count} invitations to the final?"
+        invited:
+          one: "1 invitation sent."
+          other: "%{count} invitations sent."
+        removed: "%{name} was taken out of the final's list."
+        put_back: "%{name} is back in the final's list."
+        remove: "Take out"
+        remove_confirm: "Take %{name} out of the final's list? The next player takes the seat."
+        put_back_button: "Put back"
+        out_title: "Out of the list"
+        also_title: "Also invited"
+        also_help: "Invited before the standings changed; their invitation stays."
+        empty: "No standings yet."
+        states:
+          to_invite: "To invite"
+          invited: "Invited"
+          registered: "Registered"
+          declined: "Can't go"
+          removed: "Taken out"
+          no_account: "No account"
+        refused:
+          no_final: "Choose the final tournament in the circuit's settings first."
+          not_ready: "Every event of the circuit must be over first."
+          final_not_open: "Open registration on the final first."
+          registered: "That player is already registered in the final."
       ending:
         title: "How the circuit ends"
         standings: "By the standings"

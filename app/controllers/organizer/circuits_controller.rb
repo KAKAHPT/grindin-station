@@ -89,7 +89,7 @@ module Organizer
     def find_for_show
       Circuit.for_organizer(current_organizer).preload(
         { events: [:rounds, { event_organizer: :user }, { cover_attachment: :blob }] },
-        :leagues, { event_organizer: :user }, { banner_attachment: :blob },
+        :leagues, :final_event, { event_organizer: :user }, { banner_attachment: :blob },
         tournaments: [:rounds, { cover_attachment: :blob }],
         circuit_standings: { player: { user: { avatar_attachment: :blob } } }
       ).find(params[:id])
@@ -100,6 +100,7 @@ module Organizer
       @guest_events = @circuit.events.reject { |event| event.event_organizer_id == @circuit.event_organizer_id }
       @requests = @circuit.circuit_requests.pending.includes(event: { event_organizer: :user }).order(:created_at)
       @addable_events = @circuit.addable_events(current_organizer).includes(:circuit).order(start_time: :desc)
+      @final_list = Circuits::FinalList.new(@circuit) if @circuit.final? && @circuit.final_event
     end
 
     def guest_event

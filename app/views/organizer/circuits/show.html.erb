@@ -10,6 +10,8 @@
 <% sections = [["requests", t("organizer.circuits.page.nav.requests")], ["events", t("organizer.circuits.page.nav.events")],
                ["points", t("organizer.circuits.page.nav.points")], ["standings", t("organizer.circuits.page.nav.standings")],
                ["settings", t("organizer.circuits.page.nav.settings")]] %>
+<%# A circuit that ends in a final has its section after Points (owner, 2026-12-17). %>
+<% sections.insert(3, ["final", t("organizer.circuits.final.nav")]) if @final_list %>
 
 <section class="col-span-full co-hero" data-circuit-hero>
   <% if banner %>
@@ -54,6 +56,7 @@
 <%= render "organizer/circuits/requests", circuit: @circuit, requests: @requests %>
 <%= render "organizer/circuits/events", circuit: @circuit, events: own_events.sort_by { |event| event.start_time || Time.zone.at(0) }.reverse, guest_events: @guest_events %>
 <%= render "organizer/circuits/points", circuit: @circuit %>
+<%= render "organizer/circuits/final", circuit: @circuit, list: @final_list if @final_list %>
 
 <section id="circuit-standings" class="col-span-full co-sec" data-circuit-standings data-section-nav-target="section">
   <div class="co-sec-t">

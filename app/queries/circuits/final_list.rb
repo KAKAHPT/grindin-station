@@ -39,7 +39,8 @@ module Circuits
     def rows
       return [] unless @final
 
-      @circuit.standings.preload(player: :user).each_with_index.map do |standing, index|
+      standings = @circuit.standings.preload(player: { user: { avatar_attachment: :blob } })
+      standings.each_with_index.map do |standing, index|
         Row.new(place: index + 1, standing: standing, player: standing.player, state: state_of(standing.player))
       end
     end

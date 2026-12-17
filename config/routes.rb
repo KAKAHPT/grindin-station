@@ -404,6 +404,10 @@ Rails.application.routes.draw do
         # Add existing event (create) and Remove from circuit (destroy): the organizer's own events.
         resources :events, only: %i[create destroy], controller: "circuit_events"
         resources :tournaments, only: %i[new create]
+        # The circuit's final (owner, 2026-12-17): Invite N, Take out a player (player_id), Put back.
+        post "final/invitations", to: "circuit_finals#invite", as: :final_invitations
+        post "final/removals", to: "circuit_finals#remove", as: :final_removals
+        delete "final/removals/:player_id", to: "circuit_finals#put_back", as: :final_removal
       end
       # Another organizer's event asking to join a circuit open to requests: the owner approves or declines, the
       # event's organizer cancels (destroy).
