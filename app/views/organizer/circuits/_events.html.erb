@@ -18,7 +18,7 @@
         <% tier = circuit_event_tier(rules, event.event_participants_count) %>
         <article class="co-tik" data-circuit-event="<%= event.id %>"<% if event.finished? %> data-circuit-split="<%= event.id %>"<% end %>>
           <div class="co-tik-cov">
-            <%= event.cover.attached? ? ticket_cover(event) : auto_banner(event, flaps: false) %>
+            <%= event.cover.attached? ? ticket_cover(event) : auto_banner(event) %>
             <% if tier %><span class="co-tik-tier tier-word" data-tone="<%= tier[:tone] %>" data-ticket-tier><%= tier[:name] %></span><% end %>
             <span class="co-tik-kind"><%= league ? t("organizer.circuits.page.league") : t("organizer.circuits.page.tournament") %></span>
           </div>
@@ -51,7 +51,7 @@
       <% guest_events.sort_by { |event| event.start_time || Time.zone.at(0) }.each do |event| %>
         <article class="co-tik co-tik-guest" data-circuit-guest-event="<%= event.id %>">
           <div class="co-tik-cov">
-            <%= event.cover.attached? ? ticket_cover(event) : auto_banner(event, flaps: false) %>
+            <%= event.cover.attached? ? ticket_cover(event) : auto_banner(event) %>
             <span class="co-tik-kind"><%= t("organizer.circuit_requests.by", name: event.event_organizer.name) %></span>
           </div>
           <div class="co-tik-bd">

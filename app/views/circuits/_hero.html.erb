@@ -4,7 +4,7 @@
 <%# Hero: the banner (the automatic one when the organizer set none) fading down into the page, the circuit's name at the top left (no box and no trophy:
     owner, 2026-12-07). %>
 <section class="col-span-full circuit-hero cx-hero<%= " cx-hero-short" if view == :metagame %>"<% if banner %> style="background-image: url('<%= url_for(circuit.banner.variant(:wide)) %>')" data-circuit-banner<% end %> data-circuit-hero>
-  <%= auto_banner(circuit, flaps: false) unless banner %>
+  <%= auto_banner(circuit) unless banner %>
   <div class="cx-hero-in">
     <div class="cx-name">
       <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">

@@ -100,7 +100,8 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   test "a circuit without a banner gets the automatic one on its card and on its page" do
     get circuits_path
     card = "a[data-circuit='#{@circuit.id}']"
-    assert_select "#{card} .cc-cov [data-auto-banner] .lp-evr-flaps", 1, "name in tiles on the card"
+    assert_select "#{card} .cc-cov [data-auto-banner]", 1
+    assert_select "#{card} .cc-cov [data-auto-banner] .lp-evr-flaps", 0, "only the picture: the name is under it"
 
     get circuit_path(@circuit)
     assert_select "[data-circuit-hero] [data-auto-banner]", 1

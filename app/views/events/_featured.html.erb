@@ -19,7 +19,7 @@
             <% if event.cover.attached? %>
               <img src="<%= ticket_banner(event, size: 240) %>" alt="" class="size-14 shrink-0 rounded-md object-cover" loading="lazy">
             <% else %>
-              <span class="feat-thumb size-14 shrink-0 rounded-md" data-feat-thumb><%= auto_banner(event, flaps: false) %></span>
+              <span class="feat-thumb size-14 shrink-0 rounded-md" data-feat-thumb><%= auto_banner(event) %></span>
             <% end %>
             <div class="min-w-0">
               <h3 class="truncate text-[13px] font-semibold text-ink"><%= link_to event.name, ticket_href(event), class: "hover:underline" %></h3>

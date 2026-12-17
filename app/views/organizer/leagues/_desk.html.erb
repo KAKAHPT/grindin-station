@@ -16,7 +16,7 @@
 <% played = filled.joins(:pod).where(pods: { round_id: Result.where(superseded_by_id: nil).select(:round_id) }).count %>
 <% playing = filled.count - played %>
 <section class="col-span-full co-hero" data-league-desk="<%= league.state %>">
-  <div class="co-hero-art"><%= league.cover.attached? ? ticket_cover(league) : auto_banner(league, flaps: false) %></div>
+  <div class="co-hero-art"><%= league.cover.attached? ? ticket_cover(league) : auto_banner(league) %></div>
   <div class="co-hero-in">
     <%= link_to t("organizer.leagues.title"), organizer_leagues_path, class: "co-eyebrow" %>
     <h1 class="co-title"><%= league.name %></h1>

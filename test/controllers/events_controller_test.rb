@@ -264,15 +264,16 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_not_listed league
   end
 
-  test "an event without a cover gets the automatic banner: its name in tiles, cut after three lines" do
+  # Only the picture: the name is written on the ticket under it (owner, 2026-12-17: the name in tiles took room and
+  # made the ticket uglier).
+  test "an event without a cover gets the automatic banner: card arts only, no name over them" do
     event = upcoming("Campeonato Nacional de Commander Portugal 2027")
 
     get events_path
 
     assert_select "[data-next-up] [data-upcoming-event=?] [data-auto-banner]", event.slug do
-      assert_select ".lp-evr-flaps .line", count: 3
-      assert_select ".lp-evr-flaps .line", text: "CAMPEONATO"
-      assert_select ".lp-evr-flaps .line", text: /…\z/
+      assert_select ".lp-evr-flaps", count: 0
+      assert_select "*", text: /CAMPEONATO/, count: 0
       assert_select ".lp-evr-auto-art img", count: 12
       # Loaded with the page and decoded off the main thread (owner, 2026-12-13: lazy arts loaded in the middle of a
       # swipe on a phone and the row stuttered); the same 48 small files serve every banner.
