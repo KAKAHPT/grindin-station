@@ -96,9 +96,9 @@
 <div class="col-span-full cx-row">
 <div class="cx-left">
   <%# Circuit info (owner, 2026-12-08): the next event's banner faint behind the description, the organizer as a pill,
-      three raised figures that count up when the box comes into view (count_up), the season as a bar, the next event
-      with a green dot and the rules as rows with a tick. %>
-  <section class="card cx-box cx-info circuit-points" data-circuit-points data-controller="count-up">
+      three raised figures (written as they are, never counting up: owner on a phone, 2026-12-17), the season as a bar,
+      the next event with a green dot and the rules as rows with a tick. %>
+  <section class="card cx-box cx-info circuit-points" data-circuit-points>
     <h2 class="card-title"><span class="md:hidden"><%= t("lists.circuits.info.title") %></span><span class="max-md:hidden"><%= t("lists.circuits.info.title_named", name: @circuit.name) %></span></h2>
     <% art = coming.first || events.max_by { |event| event.start_time.to_i } %>
     <div class="cx-meta"<% if art %> style="--art: url('<%= ticket_banner(art) %>')"<% end %>>
@@ -124,21 +124,21 @@
     </div>
     <div class="cx-stats" data-circuit-events>
       <div class="cx-tile">
-        <div data-stat="events"><b data-count-up-target="number"><%= events.size %></b><span><%= t("lists.circuits.card.events", count: events.size) %></span></div>
+        <div data-stat="events"><b><%= events.size %></b><span><%= t("lists.circuits.card.events", count: events.size) %></span></div>
         <small><%= t("lists.circuits.info.played", played: played, left: events.size - played) %></small>
       </div>
       <% if @leagues.any? %>
         <div class="cx-tile">
-          <div data-stat="leagues"><b data-count-up-target="number"><%= @leagues.size %></b><span><%= t("lists.circuits.info.leagues", count: @leagues.size) %></span></div>
+          <div data-stat="leagues"><b><%= @leagues.size %></b><span><%= t("lists.circuits.info.leagues", count: @leagues.size) %></span></div>
         </div>
       <% end %>
       <div class="cx-tile">
-        <div data-circuit-players><b data-count-up-target="number"><%= @standings.size %></b><span><%= t("lists.circuits.info.players_ranked", count: @standings.size) %></span></div>
+        <div data-circuit-players><b><%= @standings.size %></b><span><%= t("lists.circuits.info.players_ranked", count: @standings.size) %></span></div>
         <small><%= t("lists.circuits.info.in_standings") %></small>
       </div>
       <% if leader %>
         <div class="cx-tile" data-circuit-leader>
-          <div><b data-count-up-target="number"><%= number_with_precision(leader.points, precision: 2, strip_insignificant_zeros: true) %></b><span><%= t("lists.circuits.board.leader") %></span></div>
+          <div><b><%= number_with_precision(leader.points, precision: 2, strip_insignificant_zeros: true) %></b><span><%= t("lists.circuits.board.leader") %></span></div>
           <small><%= leader.player.name %></small>
         </div>
       <% end %>

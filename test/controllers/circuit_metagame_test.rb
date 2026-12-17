@@ -38,6 +38,25 @@ class CircuitMetagameTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "Elsewhere"
   end
 
+  test "figures are written as they are here, on /metagame and on the circuit page (owner on a phone, 2026-12-17)" do
+    get metagame_circuit_path(@circuit)
+
+    assert_select "[data-meta-totals] [data-total=events] b", text: "1"
+    assert_select "[data-site-metagame] [data-controller~=count-up]", 0
+    assert_select "[data-site-metagame] [data-count-up-target]", 0
+
+    get metagame_path
+
+    assert_select "[data-controller~=count-up]", 0
+    assert_select "[data-count-up-target]", 0
+
+    get circuit_path(@circuit)
+
+    assert_select "[data-circuit-points] [data-stat=events] b", text: "1"
+    assert_select "[data-controller~=count-up]", 0
+    assert_select "[data-count-up-target]", 0
+  end
+
   test "it opens on all time, whatever the year of the circuit's tournaments" do
     @inside.update_columns(start_time: 3.years.ago) # rubocop:disable Rails/SkipsModelValidations
 

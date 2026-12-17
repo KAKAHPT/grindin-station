@@ -5,10 +5,11 @@
 <% podium = @commanders.first(SiteMetagameHelper::PODIUM) %>
 <% boxes = @commanders.drop(SiteMetagameHelper::PODIUM).first(SiteMetagameHelper::BOXES) %>
 <% totals = safe_join(%i[events decks commanders games].map do |key|
-     tag.span(data: { total: key }) { tag.b(@figures[key], data: { count_up_target: "number" }) + " " + t("site_metagame.totals.#{key}", count: @figures[key]) }
+     tag.span(data: { total: key }) { tag.b(@figures[key]) + " " + t("site_metagame.totals.#{key}", count: @figures[key]) }
    end) %>
-<%# Computers: Country and Size in the Filters drawer, the bar held under the top bar (owner, 2026-12-15). %>
-<div class="sm-tools desk-bar" data-controller="count-up stuck">
+<%# Computers: Country and Size in the Filters drawer, the bar held under the top bar (owner, 2026-12-15). The figures here
+    and on the podium are written as they are, never counting up (owner on a phone, 2026-12-17). %>
+<div class="sm-tools desk-bar" data-controller="stuck">
   <%= render "shared/filter_bar", url: url, fields: site_metagame_fields(@site), fold: :computers,
                                   count: tag.span(totals, class: "sm-totals", data: { meta_totals: true }) %>
 </div>
@@ -24,7 +25,7 @@
         <small><%= t("site_metagame.commanders.note", period: site_metagame_period(@site)) %></small>
       </h2>
 
-      <div class="sm-pod sm-pod-<%= podium.size %>" data-meta-podium data-controller="count-up">
+      <div class="sm-pod sm-pod-<%= podium.size %>" data-meta-podium>
         <% podium.each_with_index do |row, i| %>
           <article class="sm-pc sm-pc-<%= i + 1 %>" data-podium-place="<%= i + 1 %>" data-controller="tilt">
             <%= metagame_art(row.name, @arts) %>
@@ -33,7 +34,7 @@
             <div class="sm-glass">
               <b data-meta-name><%= row.name %></b>
               <p class="sm-big">
-                <strong><span data-count-up-target="number"><%= metagame_percent(row.share).delete_suffix("%") %></span>%</strong>
+                <strong><span><%= metagame_percent(row.share).delete_suffix("%") %></span>%</strong>
                 <span><%= t("site_metagame.commanders.decks", count: row.decks) %></span>
               </p>
               <p class="sm-ln">
