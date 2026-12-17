@@ -11,6 +11,9 @@
         <% if final.start_time && !final.date_tba %><span>· <%= l(final.start_time.to_date, format: :short) %></span><% end %>
         <span>· <%= t("organizer.circuits.final.top", count: circuit.final_spots) %></span>
       </p>
+      <% if (champion = circuit.final_champion) %>
+        <p class="cf-champ" data-final-champion><%= t("organizer.circuits.final.champion", name: champion.player.name) %></p>
+      <% end %>
     </div>
     <% if list.ready? && list.to_invite.any? %>
       <%= button_to t("organizer.circuits.final.invite", count: list.to_invite.size), organizer_circuit_final_invitations_path(circuit),

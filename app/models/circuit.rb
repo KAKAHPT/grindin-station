@@ -82,6 +82,14 @@ class Circuit < ApplicationRecord
 
   def final? = ending == "final"
 
+  # The circuit's champion when it ends in a final: the final's winner once it is finished (spec call 6: the player
+  # the tournament's own standings crown with the trophy).
+  def final_champion
+    return unless final? && final_event&.finished?
+
+    final_event.event_participants.where(final_position: 1).order(:id).preload(player: :user).first
+  end
+
   # The tournaments other circuits made their final.
   def self.finals_besides(circuit) = where.not(id: circuit.id).where.not(final_event_id: nil).select(:final_event_id)
 

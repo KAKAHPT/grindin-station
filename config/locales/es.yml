@@ -1638,6 +1638,7 @@ es:
         nav: "Final"
         title: "Final"
         top: "Top %{count}"
+        champion: "Campeón: %{name}"
         provisional:
           one: "Falta terminar 1 evento · lista provisional"
           other: "Faltan terminar %{count} eventos · lista provisional"
@@ -3297,6 +3298,7 @@ es:
           over: "Terminado"
         leader: "Líder"
         champion: "Campeón"
+        final: "Final"
         starts: "Empieza"
         next: "Próximo evento"
         points: "%{points} pts"
@@ -3317,6 +3319,9 @@ es:
         gap: "Diferencia"
         leader: "Líder"
       info:
+        final: "Final"
+        final_top: "Top %{count}"
+        final_champion: "Campeón: %{name}"
         played: "%{played} jugados · %{left} por jugar"
         period: "Se juega"
         in_standings: "en la clasificación"

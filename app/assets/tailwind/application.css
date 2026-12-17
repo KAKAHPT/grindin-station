@@ -14232,3 +14232,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .cf-row { grid-template-columns: 2.25rem 28px minmax(0, 1fr) auto; row-gap: 6px; }
   .cf-act { grid-column: 3 / -1; justify-self: start; }
 }
+/* The circuit final's line on the public circuit page and its champion on the organizer's Final section. */
+.cx-info .cx-final span { color: #c9cfd6; }
+.cx-info .cx-final .cx-final-champ { display: block; margin-top: 4px; color: #e9d58c; font-weight: 600; }
+.cf-champ { margin: 4px 0 0; color: #e9d58c; font-weight: 600; font-size: 13px; }

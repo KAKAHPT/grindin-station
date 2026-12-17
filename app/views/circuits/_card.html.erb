@@ -2,7 +2,9 @@
     automatic one without it) framed inside the card, with the Road to Euro mark on its corner when the circuit's
     qualifiers give tickets; the name and organizer with the state word at the right; events, different players and
     season in one row; then a gold strip with the first of the standings (the champion once over) or, without
-    standings, the next event. Locals: circuit, events_count, players_count, season, facts (Circuits::CardFacts). %>
+    standings, the next event. A circuit ending in a final (2026-12-17): its winner is the champion; once the circuit's
+    events are over and the final is still to play, the strip shows the final; before, the leader is only Leader.
+    Locals: circuit, events_count, players_count, season, facts (Circuits::CardFacts). %>
 <% banner = circuit.banner.attached? %>
 <%= link_to circuit_path(circuit, locale: params[:locale]), class: "circuit-card", data: { circuit: circuit.id, circuit_banner: banner || nil } do %>
   <div class="cc-cov">
@@ -22,9 +24,19 @@
     <div data-card-players><b><%= players_count %></b><span><%= t("lists.circuits.card.players", count: players_count) %></span></div>
     <div data-card-season><b><%= circuit.season || season || "–" %></b><span><%= t("lists.circuits.card.season") %></span></div>
   </div>
-  <% if (leader = facts.leader) %>
+  <% if (champion = facts.champion) %>
+    <p class="cc-lead" data-circuit-champion>
+      <span><%= t("lists.circuits.card.champion") %></span>
+      <i><%= champion.player.name %></i>
+    </p>
+  <% elsif facts.state == "over" && (final = facts.final_event) && !final.finished? %>
+    <p class="cc-lead" data-circuit-final>
+      <span><%= t("lists.circuits.card.final") %></span>
+      <i><%= circuit_card_final(final) %></i>
+    </p>
+  <% elsif (leader = facts.leader) %>
     <p class="cc-lead" data-circuit-leader>
-      <span><%= t(facts.state == "over" ? "lists.circuits.card.champion" : "lists.circuits.card.leader") %></span>
+      <span><%= t(facts.state == "over" && !circuit.final? ? "lists.circuits.card.champion" : "lists.circuits.card.leader") %></span>
       <i><%= leader.player.name %></i>
       <em><%= circuit_card_points(leader.points) %></em>
     </p>

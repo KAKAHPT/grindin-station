@@ -18,6 +18,14 @@ module CircuitsHelper
     "#{place} · #{l(event.start_time.to_date, format: '%-d %b')}"
   end
 
+  # The final on a card: its town (or name) and day; a final whose date is to be announced shows no day.
+  def circuit_card_final(event)
+    place = event.address.to_s.split(",").last.to_s.strip.presence || event.name
+    return place if event.date_tba || event.start_time.nil?
+
+    "#{place} · #{l(event.start_time.to_date, format: '%-d %b')}"
+  end
+
   def circuit_card_points(points)
     figure = number_with_precision(points, precision: 2, strip_insignificant_zeros: true)
     t("lists.circuits.card.points", points: figure)

@@ -24,7 +24,8 @@ class CircuitsController < ApplicationController
 
   # Standings show the top 20 unless ?all=1; events show the upcoming ones (end_time from now) unless ?filter=past.
   def show
-    @circuit = Circuit.preload(event_organizer: [{ logo_attachment: :blob }, { user: { avatar_attachment: :blob } }])
+    @circuit = Circuit.preload(:final_event, event_organizer: [{ logo_attachment: :blob },
+                                                               { user: { avatar_attachment: :blob } }])
       .find(params[:id])
     @standings = @circuit.standings.preload(player: { user: { avatar_attachment: :blob } }).to_a
     @show_all = params[:all].present?
@@ -32,6 +33,7 @@ class CircuitsController < ApplicationController
     @view = events_view
     load_events
     load_posts
+    load_final
   end
 
   # The side panel a standings name opens (a turbo frame of the circuit page): the player's place, their events
@@ -63,6 +65,15 @@ class CircuitsController < ApplicationController
   end
 
   private
+
+  # A circuit ending in a final (2026-12-17): the final while it is listed (not a draft or canceled) and its winner.
+  def load_final
+    final = @circuit.final_event if @circuit.final?
+    return if final.nil? || Event::HIDDEN_STATES.include?(final.state)
+
+    @final = final
+    @champion = @circuit.final_champion
+  end
 
   # A player's place in the circuit and their standings row; not found when they are not ranked.
   def ranked_standing(player_id)
