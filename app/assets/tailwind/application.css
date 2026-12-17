@@ -12266,7 +12266,13 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity 0.15s ease;
   }
   .lg-tabs[data-stuck]::before { opacity: 1; }
+  /* Held 18 px under the top bar, as the event pages' Menu bar (owner on a phone, 2026-12-17: it sat tight under the
+     top bar); the band still reaches up to the top bar's edge. */
+  .lg-tabs { top: 75px; }
+  .lg-tabs::before { top: -18px; }
 }
+/* A bar that arrives already held, or is redrawn by a live refresh, takes its band at once (stuck_controller). */
+[data-stuck-now]::before { transition: none !important; }
 
 /* The winner picked on an organizer's table (owner's option A, 2026-12-14): the row soft gold with a gold bar at its
    left, the trophy a full gold circle, the other rows faded, until Confirm or Cancel. A tap showed nothing before:
