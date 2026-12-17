@@ -9285,8 +9285,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 
 /* A submitted deck folds into one line "✓ Decklist submitted · deck name  +" that opens the box, the + turning into a
    - : on phones the /my-events tickets and the event's You card (owner, 2026-12-09); on computers the /my-events
-   tickets only (`[data-my-deck]`, owner 2026-12-10: the open box, deck and commanders, took too much room), the You
-   card stays open there. A running league's live card (`.me-deck-all`) also has the line without a deck, "Decklist
+   tickets (`[data-my-deck]`, owner 2026-12-10: the open box, deck and commanders, took too much room) and, once a deck
+   is submitted, the You card (`[data-you-deck=submitted]`, owner 2026-12-17). A running league's live card (`.me-deck-all`) also has the line without a deck, "Decklist
    (optional)". */
 .me-deck-sum { display: none; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px;
                background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12); cursor: pointer; }
@@ -9308,6 +9308,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 [data-my-deck] .me-deck-sum { display: flex; }
 [data-my-deck] .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
 [data-my-deck] .me-deck-body [data-my-decklist] { display: none; }
+/* The You card on a computer: a submitted deck folds as on My events (owner on staging, 2026-12-17). */
+[data-you-deck=submitted] .me-deck-sum { display: flex; }
+[data-you-deck=submitted] .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
 .me-live-deck { grid-column: 1 / -1; font-size: 12.5px; }
 .me-lives { align-items: start; } /* an open league decklist does not stretch the cards beside it */
 
