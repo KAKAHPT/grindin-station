@@ -27,7 +27,9 @@ class LeagueDeckFieldsTest < ApplicationSystemTestCase
       first("input[name='event_participant[decklist]']").fill_in(with: "https://moxfield.com/decks/abc123")
       click_on I18n.t("play.events.save")
     end
-    assert_selector "[data-bell-notice]"
+    # The deck save's own notice: the page refreshes by morph, so the sign-up's notice is still on screen and does
+    # not prove the save has landed.
+    assert_selector "[data-bell-notice]", text: I18n.t("flash.bell.decklist_saved", event: @league.name)
     assert_equal "https://moxfield.com/decks/abc123", @league.event_participants.find_by!(player: @user.player).decklist
 
     page.driver.browser.manage.window.resize_to(1400, 1000)
