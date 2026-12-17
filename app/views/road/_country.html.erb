@@ -1,7 +1,7 @@
 <%# The country filter: events by the event's country, players by the player's. Only countries with a row are offered. %>
 <% countries = tab == "qualified" ? board.player_countries : board.event_countries %>
 <% if countries.any? || board.country %>
-  <%= form_with url: road_path, method: :get, class: "rd-country", data: { road_country: true } do %>
+  <%= form_with url: road_path, method: :get, class: "rd-country", data: { road_country: true, in_place: true } do %>
     <%= hidden_field_tag :tab, tab, id: nil if tab == "qualified" %>
     <%= hidden_field_tag :show, show, id: nil if tab != "qualified" && show == "played" %>
     <label><span class="sr-only"><%= t("road.page.country") %></span>

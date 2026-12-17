@@ -7,6 +7,9 @@ module RoadHelper
 
   LOGO = "road/cedh-euro-logo.webp"
   LOGO_RATIO = 954.0 / 900
+  # The championship's own site and Discord (owner, 2026-12-16): everything about the Euro is there.
+  EURO_SITE = "https://www.cedheurope.com/"
+  EURO_DISCORD = "https://discord.gg/sjkjRVrYu4"
 
   # The championship's logo at `size` pixels wide, its height kept (900 × 954), always with both set.
   def road_logo(size, **)
@@ -102,7 +105,7 @@ module RoadHelper
     { "events" => board.events_count, "qualified" => board.qualified_count }.map do |name, count|
       path = road_path(tab: (name unless name == "events"), country: board.country)
       link_to path, class: ("on" if name == open), "aria-current": ("page" if name == open),
-                    data: { keep_scroll: true } do
+                    data: { keep_scroll: true, in_place: true } do
         safe_join([t("road.page.tabs.#{name}"), tag.span(count)], " ")
       end
     end

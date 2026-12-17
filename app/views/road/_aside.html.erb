@@ -1,4 +1,5 @@
-<%# Beside the events: the commanders that won the qualifiers, the latest players qualified and how the Road works. %>
+<%# Beside the events: the commanders that won the qualifiers, the latest players qualified and the championship's own
+    site and Discord, where everything about it is (owner on staging, 2026-12-16: in place of How it works). %>
 <% champions = board.champions %>
 <% latest = board.latest(5) %>
 <aside class="eu-stack">
@@ -30,8 +31,14 @@
       </ul>
     </section>
   <% end %>
-  <section class="eu-card" data-road-how>
-    <div class="eu-h"><h2><%= t("road.page.how.title") %></h2></div>
-    <div class="rd-how"><p><%= t("road.page.how.mark") %></p><p><%= t("road.page.how.pick") %></p><p><%= t("road.page.how.auto") %></p></div>
+  <section class="eu-card" data-road-more>
+    <div class="eu-h"><h2><%= t("road.page.more.title") %></h2></div>
+    <div class="rd-more">
+      <p><%= t("road.page.more.lead") %></p>
+      <div class="rd-more-links">
+        <a href="<%= RoadHelper::EURO_SITE %>" target="_blank" rel="noopener" data-road-site><%= icon("globe") %>cedheurope.com</a>
+        <a href="<%= RoadHelper::EURO_DISCORD %>" target="_blank" rel="noopener" data-road-discord><%= icon("discord") %>Discord</a>
+      </div>
+    </div>
   </section>
 </aside>

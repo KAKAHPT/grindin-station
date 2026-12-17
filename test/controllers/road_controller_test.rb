@@ -23,6 +23,29 @@ class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     assert_select "button[data-road-take-off]", 0
   end
 
+  test "beside the events, the championship's own site and Discord instead of How it works (owner, 2026-12-16)" do
+    qualifier(:registration_open, days: 3, tickets: 2)
+    get road_path
+
+    assert_select "[data-road-how]", 0
+    assert_no_match(/How it works/, response.body)
+    assert_select "[data-road-more]", 1 do
+      assert_select "h2", text: "More information"
+      assert_select "a[data-road-site][href='https://www.cedheurope.com/'][target=_blank][rel~=noopener]",
+                    text: /cedheurope\.com/
+      assert_select "a[data-road-discord][href='https://discord.gg/sjkjRVrYu4'][target=_blank][rel~=noopener]",
+                    text: /Discord/
+    end
+  end
+
+  test "the links card is in every language" do
+    qualifier(:registration_open, days: 3, tickets: 2)
+    { "pt" => "Mais informação", "es" => "Más información" }.each do |locale, title|
+      get road_path(locale: locale)
+      assert_select "[data-road-more] h2", text: title
+    end
+  end
+
   test "played rows: the winner's commander art, the tickets still to give and the Metagame button" do
     event = qualifier(:finished, days: -1, tickets: 2)
     winner = event.event_participants.find_by(final_position: 1)

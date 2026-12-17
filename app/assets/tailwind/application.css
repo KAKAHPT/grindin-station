@@ -13770,6 +13770,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .rd-page .eu-fig b i { color: #c3c9d0; font-weight: 500; }
 .rd-page .eu-h { padding: 15px 18px 12px; border-bottom: 1px solid var(--hair); }
 .rd-page .eu-count { background: rgb(255 255 255 / 0.12); color: #fff; }
+.rd-body { min-height: 100vh; min-height: 100lvh; }
 .rd-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .rd-page .rd-tabs { display: inline-flex; gap: 0; padding: 3px; border: 1px solid rgb(255 255 255 / 0.08); border-radius: 10px;
   background: rgb(255 255 255 / 0.05); width: max-content; }
@@ -13841,9 +13842,13 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   border: 0; box-shadow: none; outline: 0; background: none; }
 .rd-ev small .rd-flag { margin-right: 6px; font-size: 15px; vertical-align: -1px; }
 .rd-ql .rd-flag { margin-right: 0; }
-.rd-how { padding: 14px 18px 16px; font-size: 13px; line-height: 1.55; color: #e3e6ea; }
-.rd-how p { margin: 0 0 8px; }
-.rd-how p:last-child { margin-bottom: 0; }
+.rd-more { padding: 14px 18px 16px; font-size: 13px; line-height: 1.55; color: #e3e6ea; }
+.rd-more p { margin: 0 0 12px; }
+.rd-more-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.rd-more-links a { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 0.16); background: rgb(255 255 255 / 0.06); color: #fff; font: 600 13px Manrope, sans-serif; }
+.rd-more-links a:hover { background: rgb(255 255 255 / 0.12); }
+.rd-more-links a svg { width: 16px; height: 16px; color: #e9d58c; }
 .rd-page .eu-table { border-collapse: separate; border-spacing: 0 7px; padding: 4px 12px 10px; }
 .rd-page .eu-table th { padding: 8px 14px 2px; color: #c9ced4; background: none; }
 .rd-page .eu-table td { padding: 12px 14px; }

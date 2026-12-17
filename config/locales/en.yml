@@ -108,11 +108,9 @@ en:
       latest:
         title: "Latest qualified"
         won_at_html: "Ticket won at %{event}"
-      how:
-        title: "How it works"
-        mark: "Each organizer marks on their own tournament that it gives tickets, and how many."
-        pick: "When the tournament is over, the organizer chooses who got each ticket. If the winner already had one, the ticket passes to another player and this page says so."
-        auto: "If nobody chooses within 7 days, Grindin gives the tickets by the final standings."
+      more:
+        title: "More information"
+        lead: "The championship's rules, dates and news are on its official site and its Discord."
       qualified:
         title: "Qualified"
         player: "Player"

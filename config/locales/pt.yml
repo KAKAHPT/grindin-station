@@ -108,11 +108,9 @@ pt:
       latest:
         title: "Últimos qualificados"
         won_at_html: "Ticket ganho em %{event}"
-      how:
-        title: "Como funciona"
-        mark: "Cada organizador marca no seu torneio que ele dá tickets e quantos."
-        pick: "Quando o torneio acaba, o organizador escolhe quem ficou com cada ticket. Se o vencedor já tinha um, o ticket passa a outro jogador e aqui fica escrito."
-        auto: "Se ninguém escolher em 7 dias, a Grindin dá os tickets pela classificação final."
+      more:
+        title: "Mais informação"
+        lead: "As regras, as datas e as novidades do campeonato estão no site oficial e no Discord."
       qualified:
         title: "Qualificados"
         player: "Jogador"
