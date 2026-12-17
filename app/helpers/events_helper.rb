@@ -45,7 +45,7 @@ module EventsHelper
 
   # Header line: "4 Nov 2026 · Lisboa · 16 players" (the city is the last part of the address).
   def play_info_line(event, players)
-    city = event.address.to_s.split(",").last.to_s.strip.presence
+    city = event.online? ? t("leagues.online.place") : event.address.to_s.split(",").last.to_s.strip.presence
     [(event_date(event, "%-d %b %Y") if event.start_time), city, t("play.header.players", count: players)]
       .compact.join(" · ")
   end

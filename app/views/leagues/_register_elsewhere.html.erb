@@ -1,0 +1,8 @@
+<%# An online league whose players register another way (registration_mode "other", owner 2026-12-17): no Register
+    here, the description says how. Locals: league. %>
+<div data-register-elsewhere class="flex flex-wrap items-center justify-between gap-3">
+  <p class="text-ink"><%= t("leagues.registration.elsewhere") %></p>
+  <%= link_to t("leagues.registration.elsewhere_link"),
+              league_path(league, locale: params[:locale], tab: "about", anchor: "league-description"),
+              class: button_classes(:primary, size: :sm) %>
+</div>

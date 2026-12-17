@@ -778,6 +778,8 @@ en:
     models:
       tournament: "Tournament"
     errors:
+      messages:
+        says_how_to_register: "must say how to register, since registration is another way"
       models:
         event_staff:
           attributes:
@@ -980,6 +982,8 @@ en:
       player:
         wizards_email: "Wizards account e-mail"
       event:
+        online: "Online league"
+        discord_invite_url: "Discord server invite"
         play_mode: "How tables are made"
         starting_points: "Starting points"
         wager_percentage: "Points wagered per game (%)"
@@ -3741,6 +3745,9 @@ en:
       left: "No longer in %{name}."
       already_in_a_team: "Leave your current team first."
   leagues:
+    online:
+      place: "Online"
+      discord: "Discord server"
     me:
       rank: "#%{rank}"
       rank_title: "Place %{rank} of %{players} in the standings"
@@ -3874,6 +3881,10 @@ en:
       sign_in: "Sign in"
       accept_terms: "Accept the event rules to register."
       registration_closed_here: "Registration for this league is on Discord: type /register in its channel."
+      on_discord_server: "Registration for this league is on Discord: join the league's server and register there."
+      elsewhere: "Registration for this league is not on the site: the description says how."
+      elsewhere_link: "How to register"
+      not_here: "Registration for this league is not on the site: see the league page."
       on_discord: "Registration for this league is on Discord: type /register in the league's channel."
       on_discord_channel: "Registration for this league is on Discord: type /register in %{channel}."
       join_server: "Join the server"
@@ -4191,6 +4202,11 @@ en:
     registration_mode: "Registration"
     registration_site: "On the site (Register on the league page)"
     registration_discord: "Only on Discord (/register in the league's channel)"
+    online: "Online league"
+    online_help: "Played over a webcam. The league page says Online in place of the address and shows how to join."
+    registration_other: "Another way (say how in the description)"
+    discord_invite_url: "Discord server invite"
+    discord_invite_url_help: "A discord.gg link. Players see a Join the server button."
     confirmation_none: "No: the game closes at once"
     confirmation_one: "Yes: another player of the table confirms"
     start: "Start league"

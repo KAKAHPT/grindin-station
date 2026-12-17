@@ -82,7 +82,18 @@
             – <%= time_tag league.end_time, l(league.end_time, format: t("play.events.time_format")) %>
           <% end %>
         </dd>
-        <% if league.address.present? %>
+        <%# An online league says Online in place of the address, with its Discord server when it has one (owner,
+            2026-12-17). %>
+        <% if league.online? %>
+          <dt class="text-muted"><%= t("play.events.where") %></dt>
+          <dd data-league-online-where>
+            <%= t("leagues.online.place") %>
+            <% if (invite = league.discord_invite) %>
+              · <%= link_to t("leagues.online.discord"), invite, target: "_blank", rel: "noopener noreferrer",
+                            class: "text-[11px] underline-offset-2 hover:underline", data: { league_discord: true } %>
+            <% end %>
+          </dd>
+        <% elsif league.address.present? %>
           <dt class="text-muted"><%= t("play.events.where") %></dt>
           <dd>
             <%= league.address %> ·
@@ -100,12 +111,12 @@
       </dl>
 
       <% [[t("lists.league.description"), league.description], [t("play.events.schedule"), league.schedule],
-          [t("lists.league.prizes"), league.prizes], [t("play.events.rules"), league.rules]].each do |label, text| %>
+          [t("lists.league.prizes"), league.prizes], [t("play.events.rules"), league.rules]].each_with_index do |(label, text), index| %>
         <% next if text.blank? %>
-        <section class="mt-4">
+        <%= tag.section class: "mt-4", id: ("league-description" if index.zero?) do %>
           <h3 class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= label %></h3>
           <div class="markdown mt-1 text-[13px] leading-relaxed text-muted"><%= marksmithed(text) %></div>
-        </section>
+        <% end %>
       <% end %>
     </div>
   </section>

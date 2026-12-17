@@ -67,9 +67,13 @@ class LeagueRegistrationsController < ApplicationController
 
   private
 
-  # A league registered on Discord takes its players there (/register), never here.
+  # A league registered on Discord takes its players there (/register), never here; an online league registered in
+  # its Discord server or another way says so on its page (owner, 2026-12-17).
   def refuse_off_site
-    redirect_to back, alert: t("leagues.registration.registration_closed_here") unless @league.registers_on_site?
+    return if @league.registers_on_site?
+
+    reason = @league.registers_with_bot? ? "registration_closed_here" : "not_here"
+    redirect_to back, alert: t("leagues.registration.#{reason}")
   end
 
   def own_registration = current_user.player && @league.event_participants.find_by(player: current_user.player)

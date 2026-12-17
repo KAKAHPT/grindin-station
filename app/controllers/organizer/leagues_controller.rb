@@ -345,6 +345,8 @@ module Organizer
           pods_of_three
           judge_center_enabled
           registration_mode
+          online
+          discord_invite_url
         ]
       ).except(*locked_params)
     end

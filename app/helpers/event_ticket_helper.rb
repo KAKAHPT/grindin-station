@@ -33,8 +33,12 @@ module EventTicketHelper
                ticket_price(event)].compact, " · ")
   end
 
-  # The last part of the address ("Rua Augusta, Lisboa" gives "Lisboa"), or nil.
-  def ticket_city(event) = event.address.to_s.split(",").last.to_s.strip.presence
+  # The last part of the address ("Rua Augusta, Lisboa" gives "Lisboa"), or nil; an online league says Online.
+  def ticket_city(event)
+    return t("leagues.online.place") if event.online?
+
+    event.address.to_s.split(",").last.to_s.strip.presence
+  end
 
   # The swiss rounds and the top cut, when set.
   def ticket_structure(event)

@@ -778,6 +778,8 @@ es:
     models:
       tournament: "torneo"
     errors:
+      messages:
+        says_how_to_register: "debe decir cómo inscribirse, ya que la inscripción es de otra forma"
       models:
         event_staff:
           attributes:
@@ -980,6 +982,8 @@ es:
       player:
         wizards_email: "Correo electrónico de la cuenta Wizards"
       event:
+        online: "Liga online"
+        discord_invite_url: "Invitación al servidor de Discord"
         play_mode: "Cómo se forman las mesas"
         starting_points: "Puntos iniciales"
         wager_percentage: "Puntos apostados por partida (%)"
@@ -3741,6 +3745,9 @@ es:
       left: "Ya no estás en %{name}."
       already_in_a_team: "Sal primero de tu equipo actual."
   leagues:
+    online:
+      place: "Online"
+      discord: "Servidor de Discord"
     me:
       rank: "%{rank}.º"
       rank_title: "Puesto %{rank} de %{players} en la clasificación"
@@ -3874,6 +3881,10 @@ es:
       sign_in: "Entrar"
       accept_terms: "Acepta las reglas del evento para inscribirte."
       registration_closed_here: "La inscripción en esta liga es en Discord: escribe /register en su canal."
+      on_discord_server: "La inscripción en esta liga es en Discord: únete al servidor de la liga e inscríbete allí."
+      elsewhere: "La inscripción en esta liga no es en la web: la descripción dice cómo."
+      elsewhere_link: "Cómo inscribirse"
+      not_here: "La inscripción en esta liga no es en la web: mira la página de la liga."
       on_discord: "La inscripción en esta liga es en Discord: escribe /register en el canal de la liga."
       on_discord_channel: "La inscripción en esta liga es en Discord: escribe /register en %{channel}."
       join_server: "Unirse al servidor"
@@ -4191,6 +4202,11 @@ es:
     registration_mode: "Inscripción"
     registration_site: "En la web (Register en la página de la liga)"
     registration_discord: "Solo en Discord (/register en el canal de la liga)"
+    online: "Liga online"
+    online_help: "Se juega por webcam. La página de la liga dice Online en lugar de la dirección y muestra cómo entrar."
+    registration_other: "De otra forma (di cómo en la descripción)"
+    discord_invite_url: "Invitación al servidor de Discord"
+    discord_invite_url_help: "Un enlace discord.gg. Los jugadores ven el botón Unirse al servidor."
     confirmation_none: "No: la partida se cierra enseguida"
     confirmation_one: "Sí: otro jugador de la mesa confirma"
     start: "Iniciar liga"
