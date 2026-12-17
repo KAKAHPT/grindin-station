@@ -38,11 +38,19 @@ module EventsHelper
   # Header eyebrow: "Swiss round 3 · cEDH · pods of four · live" (live only while a round is running); "Sold out"
   # in place of "Registration open" once the enrolled players fill the maximum.
   def play_eyebrow(event, round, players = nil)
-    sold_out = event.registration_open? && !event.registration_waiting? && players && event.sold_out?(players)
+    sold_out = eyebrow_sold_out?(event, players)
     state = sold_out ? t("play.events.state.sold_out") : event_state_label(event, round&.number)
     parts = [state, event_format_label(event)]
     parts << t("play.header.live") if round&.started? && round.finished_at.nil?
     parts.join(" · ")
+  end
+
+  # Registration open (not waiting for its opening time) and the enrolled players fill the maximum. Only that state:
+  # a full open-tables league in play keeps its own word.
+  def eyebrow_sold_out?(event, players)
+    return false if players.nil? || !event.registration_open?
+
+    !event.registration_waiting? && event.sold_out?(players)
   end
 
   # The event's start in the given format, or "Date to be announced" while the organizer keeps it unannounced.
