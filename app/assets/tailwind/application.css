@@ -14236,3 +14236,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .cx-info .cx-final span { color: #c9cfd6; }
 .cx-info .cx-final .cx-final-champ { display: block; margin-top: 4px; color: #e9d58c; font-weight: 600; }
 .cf-champ { margin: 4px 0 0; color: #e9d58c; font-weight: 600; font-size: 13px; }
+
+/* An online league (owner, 2026-12-17): the league form's registration and invite fields show only while Online
+   league is ticked (organizer/leagues/_form); the page's Where reads Online with the Discord server's link. */
+.lo:not(:has(input[name="league[online]"]:checked)) .lo-only { display: none; }
+[data-league-online-where] a { color: #e9d58c; }

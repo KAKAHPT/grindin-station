@@ -41,6 +41,24 @@
       <% end %>
     <% end %>
   </div>
+  <%# An online league (owner, 2026-12-17): its page says Online and how to join. Its fields show only once it is
+      ticked (CSS .lo); unticked, the model keeps the site's Register and no invite. With the Discord bot the
+      registration choice shows for every league, as before. %>
+  <div class="lo" data-league-online>
+    <%= f.check_box_with_label :online, label: { text: t("league_desk.online") } %>
+    <p class="form-help -mt-3 mb-4 ms-6"><%= t("league_desk.online_help") %></p>
+    <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+      <div class="<%= "lo-only" unless Features.on?(:discord) %>">
+        <%= f.select_with_label :registration_mode, League::REGISTRATION_MODES.map { |mode| [t("league_desk.registration_#{mode}"), mode] },
+                                { selected: league.registration_mode }, label: { text: t("league_desk.registration_mode") } %>
+      </div>
+      <div class="lo-only">
+        <%= f.url_field_with_label :discord_invite_url, placeholder: "https://discord.gg/…", maxlength: 120,
+                                   label: { text: t("league_desk.discord_invite_url") } %>
+        <p class="form-help -mt-3 mb-4"><%= t("league_desk.discord_invite_url_help") %></p>
+      </div>
+    </div>
+  </div>
   <%= render layout: "shared/picture_preview", locals: { kind: "cover",
         url: (ticket_banner(league, size: 800) if league.cover.attached? && league.cover.blob.persisted?) } do %>
     <%= f.file_field_with_label :cover %>
@@ -62,10 +80,6 @@
     <%= f.select_with_label :result_confirmation, League::CONFIRMATIONS.map { |mode| [t("league_desk.confirmation_#{mode}"), mode] },
                             { selected: league.result_confirmation }, label: { text: t("league_desk.confirmation") } %>
   </div>
-  <% if Features.on?(:discord) %>
-    <%= f.select_with_label :registration_mode, League::REGISTRATION_MODES.map { |mode| [t("league_desk.registration_#{mode}"), mode] },
-                            { selected: league.registration_mode }, label: { text: t("league_desk.registration_mode") } %>
-  <% end %>
   <%= f.check_box_with_label :live_counter_enabled, label: { text: t("live_counter.setting") } %>
   <%= f.check_box_with_label :judge_center_enabled, label: { text: t("league_desk.judge_center") } %>
   <p class="form-help -mt-3 mb-4 ms-6"><%= t("live_counter.setting_help") %></p>

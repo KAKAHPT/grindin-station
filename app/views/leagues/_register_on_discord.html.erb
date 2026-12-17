@@ -1,18 +1,22 @@
 <%# A league whose players register in its Discord channel (registration_mode "discord"): no Register here, only
     where to go: the channel by name and, when the organizer gave one, the server's invite. The Discord link itself
-    is made on the account page only (owner, 2026-12-14). Locals: league. %>
+    is made on the account page only (owner, 2026-12-14). An online league without the bot sends its players to its
+    server only (owner, 2026-12-17). Locals: league. %>
 <% link = league.discord_link %>
+<% bot = league.registers_with_bot? %>
 <div data-register-discord class="grid gap-3">
-  <% if link&.channel_name.present? %>
+  <% if !bot %>
+    <p class="text-ink"><%= t("leagues.registration.on_discord_server") %></p>
+  <% elsif link&.channel_name.present? %>
     <p class="text-ink"><%= t("leagues.registration.on_discord_channel", channel: "##{link.channel_name}") %></p>
   <% else %>
     <p class="text-ink"><%= t("leagues.registration.on_discord") %></p>
   <% end %>
-  <% if link&.invite_url.present? %>
-    <%= link_to t("leagues.registration.join_server"), link.invite_url, target: "_blank", rel: "noopener noreferrer",
+  <% if (invite = league.discord_invite) %>
+    <%= link_to t("leagues.registration.join_server"), invite, target: "_blank", rel: "noopener noreferrer",
                 class: button_classes(:primary), data: { discord_invite: true } %>
   <% end %>
-  <% if authenticated? && current_user.identities.none? { |identity| identity.provider == "discord" } %>
+  <% if bot && authenticated? && current_user.identities.none? { |identity| identity.provider == "discord" } %>
     <p class="text-ink" data-discord-not-linked>
       <%= t("leagues.registration.discord_not_linked") %>
       <%= link_to t("leagues.registration.discord_account"), account_path(locale: params[:locale]), class: "underline" %>

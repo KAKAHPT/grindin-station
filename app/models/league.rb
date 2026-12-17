@@ -17,7 +17,9 @@ class League < Event # rubocop:disable Metrics/ClassLength
   DRAW_RULES = %w[split lost].freeze
   CUT_SIZES = [0, 4, 16].freeze
   # Where the players register (2026-12-14): on the league page, or with /register in the league's Discord channel.
-  REGISTRATION_MODES = %w[site discord].freeze
+  # An online league (owner, 2026-12-17) may also say Discord without the bot (its server's invite on the page) or
+  # another way, told in its description.
+  REGISTRATION_MODES = %w[site discord other].freeze
   # The organizer-run modes (pickup, scheduled): three rounds and a final of the top 3, as before.
   LEGACY_ROUNDS = { rounds: [{ swiss_round: :standard }] * 3, top: { players: 3, pods: [1] } }.freeze
 
@@ -42,6 +44,12 @@ class League < Event # rubocop:disable Metrics/ClassLength
   validates :starting_points, numericality: { only_integer: true, greater_than_or_equal_to: 1 }
   validates :draw_rule, inclusion: { in: DRAW_RULES }
   validates :registration_mode, inclusion: { in: REGISTRATION_MODES }
+  validates :discord_invite_url, format: { with: LeagueDiscordLink::INVITE }, allow_nil: true
+  validates :discord_invite_url, presence: true, if: :needs_discord_invite?
+  # Registering another way: the description says how (the league page points there).
+  validates :description, presence: { message: :says_how_to_register }, if: :registers_elsewhere?
+
+  before_validation :settle_registration
   validates :min_games_for_cut, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :max_games_per_week, :max_games_vs_same_opponent,
             numericality: { only_integer: true, greater_than_or_equal_to: 1 }, allow_nil: true
@@ -96,8 +104,20 @@ class League < Event # rubocop:disable Metrics/ClassLength
   # The league's Discord link while it is in use (nil once disconnected).
   def discord_link = league_discord_link&.then { |link| link if link.in_use? }
 
-  # A league registered on Discord has no Register on the site (an unknown value reads as the site).
-  def registers_on_site? = registration_mode != "discord"
+  # A league registered on Discord or another way has no Register on the site (an unknown value reads as the site).
+  def registers_on_site? = %w[discord other].exclude?(registration_mode)
+
+  # An online league whose players register another way, told in its description.
+  def registers_elsewhere? = online? && registration_mode == "other"
+
+  # The Discord server's invite the league page offers: the league's own (an online league), else the bot link's.
+  def discord_invite = discord_invite_url.presence || discord_link&.invite_url.presence
+
+  # Registration on Discord through the Grindin bot (/register in the league's channel): a league played in person
+  # always, an online league once the bot is in its channel; otherwise the players only join the server.
+  def registers_with_bot?
+    registration_mode == "discord" && Features.on?(:discord) && (!online? || discord_link.present?)
+  end
 
   alias pickup_play_mode? play_mode_pickup?
 
@@ -160,6 +180,20 @@ class League < Event # rubocop:disable Metrics/ClassLength
   end
 
   private
+
+  # Another way exists only for an online league, and Discord without the bot module too: a league played in person
+  # registers on the site then, and has no server invite of its own (the form's hidden field is not kept).
+  def settle_registration
+    self.discord_invite_url = (discord_invite_url.to_s.strip.presence if online?)
+    return if online?
+
+    self.registration_mode = "site" if registration_mode == "other" ||
+                                       (registration_mode == "discord" && !Features.on?(:discord))
+  end
+
+  # An online league sending its players to its Discord server needs the server's invite, unless the bot's link to
+  # the league already gives one.
+  def needs_discord_invite? = online? && registration_mode == "discord" && discord_link&.invite_url.blank?
 
   def reset_scores = Scoring::PointWager.new(self).recalculate_all!
 
