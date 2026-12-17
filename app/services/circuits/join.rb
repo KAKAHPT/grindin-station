@@ -34,7 +34,10 @@ module Circuits
       :left
     end
 
+    # The circuit's own final never joins it (Circuit#final_event).
     def join
+      return :refused if @circuit.final_event_id == @event.id
+
       @pending&.cancel!
       @event.update!(circuit: @circuit) unless @event.circuit_id == @circuit.id
       :joined

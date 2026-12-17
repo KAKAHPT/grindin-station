@@ -839,6 +839,10 @@ en:
               invalid_url: "%{label} must be a full address starting with http:// or https://"
         circuit:
           attributes:
+            final_event:
+              not_yours: "must be one of your own tournaments"
+              in_circuit: "cannot be an event of this circuit"
+              taken: "is already another circuit's final"
             ends_on:
               before_start: "cannot be before the start"
             banner:
@@ -945,6 +949,10 @@ en:
         languages: "Languages"
         accepted_conduct: "Code of conduct"
       circuit:
+        ending: "How the circuit ends"
+        final_spots: "Players invited"
+        final_event: "Final tournament"
+        final_event_id: "Final tournament"
         accepts_requests: "Accepts requests from other organizers"
         starts_on: "Starts"
         ends_on: "Ends"
@@ -1626,6 +1634,14 @@ en:
       empty: "No circuits yet."
       banner_hint: "Shown behind the circuit's card on /circuits and on its page. JPEG, PNG or WebP, up to 4 MB; about 4:1 works best."
       dates_hint: "Optional. The circuit's cards show the season from these dates; without them, the year of its latest event."
+      ending:
+        title: "How the circuit ends"
+        standings: "By the standings"
+        standings_hint: "The first of the standings is the champion."
+        final: "A final tournament"
+        final_hint: "The top players of the standings are invited to a final; its winner is the champion."
+        pick: "Pick a tournament"
+        help: "Saving turns the tournament's Invitation only on. You invite the players from the circuit's page once every event is over. Changing the final keeps the invitations already sent."
       description_placeholder: "What the circuit is, how points add up, where to find the rules"
       events:
         one: "1 event"

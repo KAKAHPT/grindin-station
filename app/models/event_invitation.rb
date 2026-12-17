@@ -8,4 +8,9 @@ class EventInvitation < ApplicationRecord
   belongs_to :invited_by, class_name: "User", optional: true
 
   validates :user_id, uniqueness: { scope: :event_id }
+
+  # Not answered "I can't go" (declined_at, 2026-12-17).
+  scope :standing, -> { where(declined_at: nil) }
+
+  def declined? = declined_at.present?
 end

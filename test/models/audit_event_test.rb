@@ -36,7 +36,9 @@ class AuditEventTest < ActiveSupport::TestCase
                   euro_article_sent_back
                   league_discord_connected league_discord_changed league_discord_disconnected discord_staff_command
                   metagame_excluded metagame_included
-                  road_tickets_saved road_tickets_auto_given road_event_excluded road_event_included]
+                  road_tickets_saved road_tickets_auto_given road_event_excluded road_event_included
+                  circuit_final_set circuit_final_invited circuit_final_removed circuit_final_put_back
+                  invitation_declined]
     assert_equal expected.sort, AuditEvent::ACTIONS.sort
   end
 

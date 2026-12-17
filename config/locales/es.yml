@@ -839,6 +839,10 @@ es:
               invalid_url: "%{label} debe ser una dirección completa que empiece por http:// o https://"
         circuit:
           attributes:
+            final_event:
+              not_yours: "debe ser uno de tus torneos"
+              in_circuit: "no puede ser un evento de este circuito"
+              taken: "ya es la final de otro circuito"
             ends_on:
               before_start: "no puede ser anterior al inicio"
             banner:
@@ -945,6 +949,10 @@ es:
         languages: "Idiomas"
         accepted_conduct: "Código de conducta"
       circuit:
+        ending: "Cómo termina el circuito"
+        final_spots: "Jugadores invitados"
+        final_event: "Torneo final"
+        final_event_id: "Torneo final"
         accepts_requests: "Acepta solicitudes de otros organizadores"
         starts_on: "Empieza"
         ends_on: "Termina"
@@ -1626,6 +1634,14 @@ es:
       empty: "Aún no hay circuitos."
       banner_hint: "Se muestra detrás de la tarjeta del circuito en /circuits y en su página. JPEG, PNG o WebP, hasta 4 MB; alrededor de 4:1 queda mejor."
       dates_hint: "Opcional. Las tarjetas del circuito muestran la temporada a partir de estas fechas; sin ellas, el año del último evento."
+      ending:
+        title: "Cómo termina el circuito"
+        standings: "Por la clasificación"
+        standings_hint: "El primero de la clasificación es el campeón."
+        final: "Un torneo final"
+        final_hint: "Los mejores de la clasificación son invitados a una final; quien la gana es el campeón."
+        pick: "Elige un torneo"
+        help: "Al guardar, el torneo pasa a Solo por invitación. Invitas a los jugadores desde la página del circuito cuando todos los eventos terminen. Cambiar la final mantiene las invitaciones ya enviadas."
       description_placeholder: "Qué es el circuito, cómo suman los puntos, dónde están las reglas"
       events:
         one: "1 evento"

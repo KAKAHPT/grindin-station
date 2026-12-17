@@ -14187,3 +14187,16 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     gap: 2px;
   }
 }
+
+/* How the circuit ends (owner, 2026-12-17): two choices in the circuit form, the final's fields only under the second. */
+.cf-ending { border: 0; padding: 0; margin: 0 0 1rem; }
+.cf-choice {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgb(255 255 255 / 0.12); background-color: rgb(255 255 255 / 0.04); color: var(--color-ink);
+}
+.cf-choice:has(input:checked) { border-color: rgb(233 213 140 / 0.55); background-color: rgb(233 213 140 / 0.07); }
+.cf-choice input { margin-top: 2px; border-radius: 9999px; flex: none; }
+.cf-choice b { display: block; font-size: 13.5px; font-weight: 600; }
+.cf-choice small { display: block; margin-top: 2px; font-size: 12px; color: var(--color-muted); }
+.cf-final-fields { margin-top: 12px; }
+.cf-ending:has(input[value="standings"]:checked) .cf-final-fields { display: none; }

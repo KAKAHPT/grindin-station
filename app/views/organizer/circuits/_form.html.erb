@@ -30,6 +30,27 @@
   <%= f.check_box_with_label :accepts_requests %>
   <p class="form-help -mt-3 mb-4 ms-6"><%= t("organizer.circuit_requests.accepts_help") %></p>
 
+  <%# How the circuit ends (owner, 2026-12-17): the first of the standings, or a final its top players are invited to.
+      The final's fields hide by CSS while By the standings is checked, no JavaScript. %>
+  <fieldset class="field cf-ending" data-circuit-ending>
+    <legend class="text-[12px] text-muted"><%= t("organizer.circuits.ending.title") %></legend>
+    <div class="mt-1 flex flex-col gap-2">
+      <% Circuit::ENDINGS.each do |ending| %>
+        <label class="cf-choice">
+          <%= f.radio_button :ending, ending, class: "field-check" %>
+          <span><b><%= t("organizer.circuits.ending.#{ending}") %></b><small><%= t("organizer.circuits.ending.#{ending}_hint") %></small></span>
+        </label>
+      <% end %>
+    </div>
+    <div class="cf-final-fields" data-circuit-final-fields>
+      <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-[9rem_1fr]">
+        <%= f.number_field_with_label :final_spots, min: Circuit::FINAL_SPOTS.min, max: Circuit::FINAL_SPOTS.max, step: 1 %>
+        <%= f.select_with_label :final_event_id, circuit_final_options(circuit), { include_blank: t("organizer.circuits.ending.pick") }, {} %>
+      </div>
+      <p class="form-help -mt-3 mb-0"><%= t("organizer.circuits.ending.help") %></p>
+    </div>
+  </fieldset>
+
   <% content_for :footer do %>
     <%= f.submit %>
     <%= link_to [:organizer, circuit], class: "ms-3 #{small_button_classes(:ghost)}" do %>

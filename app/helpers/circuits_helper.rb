@@ -3,6 +3,14 @@
 # The circuit pages: its points rules as tier cards (so a player can recompute the standings) and events
 # played / counted.
 module CircuitsHelper
+  # The circuit form's final choices (Circuit.final_choices): "name · day", the day left out when to be announced.
+  def circuit_final_options(circuit)
+    Circuit.final_choices(circuit.event_organizer || current_user.event_organizer, circuit).map do |event|
+      day = l(event.start_time.to_date, format: :short) if event.start_time && !event.date_tba
+      [[event.name, day].compact.join(" · "), event.id]
+    end
+  end
+
   # A circuit card's next event (owner's option B, 2026-12-17): the town of its address, else its name, and the day:
   # "Braga · 10 Jan".
   def circuit_card_next(event)

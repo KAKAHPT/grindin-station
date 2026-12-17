@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -114,6 +114,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_200000) do
     t.index ["player_id"], name: "index_circuit_standings_on_player_id"
   end
 
+  create_table "circuit_final_removals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "circuit_id", null: false
+    t.uuid "player_id", null: false
+    t.uuid "removed_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["circuit_id", "player_id"], name: "index_circuit_final_removals_on_circuit_id_and_player_id", unique: true
+    t.index ["player_id"], name: "index_circuit_final_removals_on_player_id"
+    t.index ["removed_by_id"], name: "index_circuit_final_removals_on_removed_by_id"
+  end
+
   create_table "circuits", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.text "description"
@@ -125,8 +136,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_200000) do
     t.boolean "accepts_requests", default: false, null: false
     t.date "starts_on"
     t.date "ends_on"
+    t.string "ending", default: "standings", null: false
+    t.uuid "final_event_id"
+    t.integer "final_spots"
     t.index ["event_organizer_id"], name: "index_circuits_on_event_organizer_id"
     t.index ["featured"], name: "index_circuits_on_featured", where: "featured"
+    t.index ["final_event_id"], name: "index_circuits_on_final_event_id", unique: true
   end
 
   create_table "commander_arts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -381,6 +396,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_200000) do
     t.uuid "invited_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "declined_at"
     t.index ["event_id", "user_id"], name: "index_event_invitations_on_event_id_and_user_id", unique: true
     t.index ["invited_by_id"], name: "index_event_invitations_on_invited_by_id"
     t.index ["user_id"], name: "index_event_invitations_on_user_id"
@@ -1001,6 +1017,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_200000) do
   add_foreign_key "audit_events", "events", on_delete: :nullify
   add_foreign_key "audit_events", "users", column: "actor_user_id", on_delete: :nullify
   add_foreign_key "cedhpt_links", "users"
+  add_foreign_key "circuit_final_removals", "circuits", on_delete: :cascade
+  add_foreign_key "circuit_final_removals", "players", on_delete: :cascade
+  add_foreign_key "circuit_final_removals", "users", column: "removed_by_id", on_delete: :nullify
   add_foreign_key "circuit_requests", "circuits"
   add_foreign_key "circuit_requests", "events"
   add_foreign_key "circuit_requests", "users", column: "decided_by_id"
@@ -1008,6 +1027,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_200000) do
   add_foreign_key "circuit_standings", "circuits"
   add_foreign_key "circuit_standings", "players"
   add_foreign_key "circuits", "event_organizers"
+  add_foreign_key "circuits", "events", column: "final_event_id", on_delete: :nullify
   add_foreign_key "deck_checks", "event_participants", on_delete: :cascade
   add_foreign_key "deck_checks", "events", on_delete: :cascade
   add_foreign_key "deck_checks", "pods", on_delete: :nullify
