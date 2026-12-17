@@ -2386,6 +2386,7 @@ en:
       decklist_saved: "%{event}: decklist saved"
       left_league: "%{event}: you left the league"
       registration_canceled: "%{event}: registration canceled"
+      invitation_declined: "%{event}: you told the organizer you can't go"
     notice:
       circuit_requested: "Request sent to %{circuit}: the event joins once its organizer approves."
       checked_in: "You are checked in. See you at the tables!"
@@ -2451,6 +2452,7 @@ en:
       check_in_closed: "Check-in is not open."
       check_in_needs_deck: "This event requires a decklist: add it before checking in."
       not_registered: "You are not registered for this event."
+      not_invited_now: "There is no invitation of yours to answer here."
       decklist_required: "This event requires a decklist."
       registration_closed: "Registration closed: the tournament has started."
       waitlist_invite_gone: "This invite is no longer available."
@@ -2671,6 +2673,10 @@ en:
     sent_again: "Invitation sent again to %{name}."
     removed: "Invitation of %{name} removed."
     no_account: "That player has no account to invite."
+    cant_go: "I can't go"
+    cant_go_confirm: "Tell the organizer you can't go? Only they can invite you again."
+    declined: "Can't go"
+    you_declined: "You said you can't go. Only the organizer can invite you again."
   invitations_mailer:
     invited:
       subject: "You are invited to %{event}"
@@ -2773,6 +2779,7 @@ en:
       saved_date_announced: "%{event} has a date now."
       decklist_public: "When %{event} ends, your decklist will be public. You can turn this off in your account.%{confirm}"
       circuit_request_received: "%{event} asks to join your circuit %{circuit}."
+      invitation_declined: "%{name} can't go to %{event}."
       circuit_request_approved: "%{event} joined the circuit %{circuit}."
       circuit_request_declined: "%{event} was not accepted into the circuit %{circuit}."
       judge_call: "A judge was called at %{event}."

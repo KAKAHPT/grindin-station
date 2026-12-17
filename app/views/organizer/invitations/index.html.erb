@@ -57,7 +57,9 @@
     <tbody>
       <% @invitations.each do |invitation| %>
         <% registered = @registered.include?(invitation.user_id) %>
-        <% status = desk_word(registered ? :registered : :invited, t(registered ? "invitations.registered" : "invitations.waiting")) %>
+        <% status = if registered then desk_word(:registered, t("invitations.registered"))
+                    elsif invitation.declined? then desk_word(:dropped, t("invitations.declined"))
+                    else desk_word(:invited, t("invitations.waiting")) end %>
         <tr data-invitation="<%= invitation.id %>">
           <td class="py-2 font-semibold sm:py-1">
             <%= invitation.user.name %>

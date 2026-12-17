@@ -76,6 +76,8 @@ Rails.application.routes.draw do
         patch "check_in"
         patch "accept_invite"
         patch "decline_invite"
+        # The invited player's "I can't go" (circuit final, 2026-12-17).
+        patch "decline_invitation"
       end
     end
   end

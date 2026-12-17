@@ -2386,6 +2386,7 @@ es:
       decklist_saved: "%{event}: decklist guardada"
       left_league: "%{event}: has dejado la liga"
       registration_canceled: "%{event}: inscripción cancelada"
+      invitation_declined: "%{event}: le dijiste al organizador que no puedes ir"
     notice:
       circuit_requested: "Solicitud enviada a %{circuit}: el evento entra cuando su organizador la apruebe."
       checked_in: "Check-in hecho. ¡Nos vemos en las mesas!"
@@ -2451,6 +2452,7 @@ es:
       check_in_closed: "El check-in no está abierto."
       check_in_needs_deck: "Este evento exige una decklist: añádela antes del check-in."
       not_registered: "No estás inscrito en este evento."
+      not_invited_now: "Aquí no hay ninguna invitación tuya que responder."
       decklist_required: "Este evento exige una decklist."
       registration_closed: "Inscripciones cerradas: el torneo ya ha empezado."
       waitlist_invite_gone: "Esta invitación ya no está disponible."
@@ -2671,6 +2673,10 @@ es:
     sent_again: "Invitación enviada otra vez a %{name}."
     removed: "Invitación de %{name} eliminada."
     no_account: "Ese jugador no tiene cuenta a la que invitar."
+    cant_go: "No puedo ir"
+    cant_go_confirm: "¿Decirle al organizador que no puedes ir? Solo el organizador puede volver a invitarte."
+    declined: "No puede ir"
+    you_declined: "Dijiste que no puedes ir. Solo el organizador puede volver a invitarte."
   invitations_mailer:
     invited:
       subject: "Tienes una invitación a %{event}"
@@ -2773,6 +2779,7 @@ es:
       saved_date_announced: "%{event} ya tiene fecha."
       decklist_public: "Cuando %{event} termine, tu lista será pública. Puedes desactivarlo en tu cuenta.%{confirm}"
       circuit_request_received: "%{event} pide unirse a tu circuito %{circuit}."
+      invitation_declined: "%{name} no puede ir a %{event}."
       circuit_request_approved: "%{event} entró en el circuito %{circuit}."
       circuit_request_declined: "%{event} no fue aceptado en el circuito %{circuit}."
       judge_call: "Se ha llamado a un juez en %{event}."
