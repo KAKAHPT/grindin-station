@@ -5,7 +5,7 @@ require "application_system_test_case"
 # On a computer the featured events on /events are a row of tilted boxes (owner, 2026-12-07). While they all fit the
 # screen they stand still, spaced out, and take turns facing the visitor; when they no longer fit they pass slowly
 # from right to left. A box under the mouse faces the visitor and the row waits. Phones keep the sideways strip.
-class FeaturedRowTest < ApplicationSystemTestCase
+class FeaturedRowTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   def feature(count)
     Array.new(count) do |index|
       starts = (index + 1).days.from_now.change(hour: 10)
@@ -82,7 +82,10 @@ class FeaturedRowTest < ApplicationSystemTestCase
     assert_current_path(/sort=/)
     assert_selector ".filter-fold-panel[data-open]"
     assert_row_kept "a filter"
+    # Close once the sort's refresh has landed, click Past once the drawer is gone (CI: its select took the click).
+    assert_selector "[data-list-filter] a[href*='sort=']"
     find("[data-filter-fold-close]").click
+    assert_no_selector "form[data-filter-bar] select", visible: :visible
 
     find("[data-list-filter] a:not(.seg-on)").click
     assert_current_path(/filter=past/)
