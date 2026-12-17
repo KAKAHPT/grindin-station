@@ -24,7 +24,7 @@ class OrganizerMenuBarHeldTest < ApplicationSystemTestCase
       if (window.__sampling) requestAnimationFrame(sample);
     })();
   JS
-  GAP = <<~JS
+  GAP = <<~JS.freeze
     document.querySelector(".lg-tabs .tabs-drawer-bar").getBoundingClientRect().top - #{TOPBAR}
   JS
 
