@@ -13,7 +13,9 @@ class BrandingTest < ActionDispatch::IntegrationTest
   test "the app is dark by default on the palette A ground" do
     get root_path
     assert_select "body.bg-ground.text-ink.font-body"
-    assert_select "link[href*='fonts.googleapis.com'][href*=Sora][href*=Manrope]"
+    # Sora and Manrope are the site's own files (2026-12-17), never Google Fonts.
+    assert_select "link[rel=stylesheet][href*='/assets/fonts']"
+    assert_no_match(/fonts\.googleapis\.com/, response.body)
     assert_no_match(/bg-(purple|orange)-/, response.body)
   end
 

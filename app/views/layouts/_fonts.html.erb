@@ -1,0 +1,7 @@
+<%# The site's own fonts (owner, 2026-12-17): fonts.css serves Sora and Manrope from this site, never from Google Fonts,
+    and the two Latin files every page draws with are asked for at once, so a first visit does not wait for the
+    stylesheet to name them. Each tag stays as written, so Turbo keeps it from page to page (Google's stylesheet, swapped
+    in on load, was a new tag on every visit and was put in the head again at every tab). Head of every layout. %>
+<link rel="preload" href="<%= asset_path("sora-latin-d2909123.digested.woff2") %>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<%= asset_path("manrope-latin-8bd97e6b.digested.woff2") %>" as="font" type="font/woff2" crossorigin>
+<%= stylesheet_link_tag "fonts", "data-turbo-track": "reload" %>
