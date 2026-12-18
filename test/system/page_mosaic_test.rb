@@ -9,6 +9,7 @@ require "application_system_test_case"
 # grew and shrank as Safari's address bar folded, and its tilt turned around a moving centre; it is now sized in lvh
 # (the screen with the bar folded away), which stays the same while the bar moves.
 # New look (owner's pick E, 2026-12-12): the page ground is #1b1e22 and the mosaic shows at 0.06 on every screen.
+# Owner, 2026-12-18: every page as under a dark glass, the mosaic at 0.04 and blurred (page_veil_test.rb).
 class PageMosaicTest < ApplicationSystemTestCase
   MOSAIC = <<~JS
     (() => {
@@ -17,19 +18,19 @@ class PageMosaicTest < ApplicationSystemTestCase
     })()
   JS
 
-  test "on a phone the card mosaic shows over the page ground at 0.06" do
+  test "on a phone the card mosaic shows over the page ground at 0.04" do
     use_phone_viewport
     visit events_path
     isolation, opacity = page.evaluate_script(MOSAIC)
     assert_equal "isolate", isolation, "the mosaic paints over the body's own grey"
-    assert_in_delta 0.06, opacity.to_f, 0.001
+    assert_in_delta 0.04, opacity.to_f, 0.001
   end
 
-  test "on a wide screen the card mosaic shows at 0.06 too" do
+  test "on a wide screen the card mosaic shows at 0.04 too" do
     visit events_path
     isolation, opacity = page.evaluate_script(MOSAIC)
     assert_equal "isolate", isolation
-    assert_in_delta 0.06, opacity.to_f, 0.001
+    assert_in_delta 0.04, opacity.to_f, 0.001
   end
 
   # Owner, 2026-12-16: the social feed had a plain ground, without the card mosaic of the other pages.
@@ -42,7 +43,7 @@ class PageMosaicTest < ApplicationSystemTestCase
              "no mosaic behind the feed at #{width} px"
       isolation, opacity = page.evaluate_script(MOSAIC)
       assert_equal "isolate", isolation
-      assert_in_delta 0.06, opacity.to_f, 0.001
+      assert_in_delta 0.04, opacity.to_f, 0.001
     end
   end
 

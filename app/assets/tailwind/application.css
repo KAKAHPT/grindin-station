@@ -11201,9 +11201,13 @@ input[data-pairings-search]::placeholder { color: #9aa3ad !important; }
 .btn-secondary:not(.lp-evr-stub *):not(.me-acts *):where(:not([data-profile-follow] *, [data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *)):hover { background: #49505a !important; }
 
 /* Page background (option E, sharp mosaic; the TV screen keeps its own) */
-html.dark,
-body.mosaic-bg:not(.h-screen) { background: #1b1e22 !important; }
-.mosaic-bg:not(.h-screen)::before { filter: none !important; opacity: 0.06 !important; }
+/* Owner, 2026-12-18 (set with sliders on the real /events, for the whole site): the page as under a dark glass, 19 %
+   darker and 5 px out of focus, cards at 5 %. Done on the mosaic and the ground themselves, never as a layer over
+   the page, so the pictures some pages draw behind their content (Euro, circuits) stay as they were: the ground is
+   0.81 × #1b1e22 + 0.19 × #0c0e10 (#181b1f), the cards 0.81 × 5 % (0.04), blurred. */
+html.dark { background: #1b1e22 !important; }
+body.mosaic-bg:not(.h-screen) { background: #181b1f !important; }
+.mosaic-bg:not(.h-screen)::before { filter: blur(5px) !important; opacity: 0.04 !important; }
 
 /* Circuit page (option D: no boxes, firmer ground) */
 section.card.cx-box { background: rgb(24 27 31 / 0.88) !important; background-image: none !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -12437,12 +12441,13 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .desk-head { display: contents; }
   .desk-row > .desk-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
   .desk-row > .desk-head > h2 { margin-bottom: 0; }
+  /* See all: the word alone, no box, a little smaller (owner, 2026-12-18). */
   :is(.desk-all, [data-events-circuits] a[data-circuits-all]) {
-    margin-left: auto; display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px;
-    color: #fff; font: 600 13px var(--font-display); text-decoration: none;
-    background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.14);
+    margin-left: auto; display: inline-flex; align-items: center; height: 28px; padding: 0 2px;
+    color: #fff; font: 600 12px var(--font-display); text-decoration: none;
+    background: none; border: 0;
   }
-  :is(.desk-all, [data-events-circuits] a[data-circuits-all]):hover { background: rgb(255 255 255 / 0.12); text-decoration: none; }
+  :is(.desk-all, [data-events-circuits] a[data-circuits-all]):hover { text-decoration: underline; text-underline-offset: 3px; }
 
   /* Organizers and Metagame: the selects in the same Filters drawer as /events (fold: :computers). */
   form[data-filter-fold-desk] { flex-wrap: nowrap; }
