@@ -42,10 +42,12 @@ class OwnFontsTest < ApplicationSystemTestCase
     visit play_event_path(@tournament.slug)
     first = page.evaluate_script(HEAD)
     assert_equal 4, first.size, "fonts.css, tailwind and the two preloaded fonts (#{first})"
+    page.execute_script("window.__sameVisit = true")
 
     [I18n.t("play.nav.pairings"), I18n.t("play.nav.standings"), I18n.t("play.nav.event")].each do |label|
       pick_from_menu_bar(label)
       assert_equal first, page.evaluate_script(HEAD), "after #{label} the head has the same tags, not new ones"
+      assert page.evaluate_script("window.__sameVisit === true"), "#{label} opened without reloading the whole page"
     end
 
     page.evaluate_async_script("document.fonts.ready.then(() => arguments[0]())")
@@ -53,5 +55,19 @@ class OwnFontsTest < ApplicationSystemTestCase
     assert fonts["sora"] && fonts["manrope"], "Sora and Manrope are loaded (#{fonts})"
     assert_not_empty fonts["files"]
     assert(fonts["files"].all? { |url| url.start_with?("#{page.server_url}/assets/") }, fonts["files"].inspect)
+  end
+
+  # The fonts' stylesheet is tracked (data-turbo-track): if it differed between layouts, every move from one to another
+  # would reload the whole page. The events list (application layout), the landing (public) and the event (play).
+  test "moving between the layouts keeps the page, the fonts' tags are the same in each" do
+    visit events_path
+    page.execute_script("window.__sameVisit = true")
+
+    [root_path, play_event_path(@tournament.slug), events_path].each do |path|
+      page.execute_script("Turbo.visit(#{path.to_json})")
+      assert_current_path path
+      assert_selector "link[rel=stylesheet][href*='/assets/fonts']", visible: :all, count: 1
+      assert page.evaluate_script("window.__sameVisit === true"), "#{path} opened without reloading the whole page"
+    end
   end
 end
