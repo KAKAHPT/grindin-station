@@ -4437,6 +4437,11 @@ html.path-open { overflow-y: hidden; }
 
 [data-player-path-dialog] { overscroll-behavior: contain; }
 
+/* In the dialog a league path scrolls as one, like a tournament's (owner on a phone, 2026-12-18): its games' own box
+   (26rem, made for My round) was taller than the room left in the dialog and kept the finger's scroll, so the last
+   games stayed under the dialog's bottom edge. My round keeps the box. */
+[data-player-path-dialog] [data-path-scroll] { max-height: none; overflow: visible; }
+
 /* The player path a step lighter, in step with the lighter standings and tables (owner, 2026-12-05). */
 [data-player-path-dialog] {
   --color-surface: #30353b;
