@@ -17,20 +17,22 @@ module Euro
 
     class << self
       # An unknown key raises, so a typo cannot read as "off".
-      def on?(key)
-        default = DEFAULTS.fetch(key.to_sym)
-        stored = SiteSetting.get(setting(key))
-        stored.nil? ? default : stored == "true"
-      end
+      def on?(key) = all.fetch(key.to_sym)
 
+      # Applies from this request on.
       def set!(key, on)
         DEFAULTS.fetch(key.to_sym)
         SiteSetting.set(setting(key), on ? "true" : "false")
+        Current.euro_permissions = nil
       end
 
+      # Every switch, read once per request (a page asks the same one on every line).
       def all
-        stored = SiteSetting.where(key: DEFAULTS.keys.map { |key| setting(key) }).pluck(:key, :value).to_h
-        DEFAULTS.to_h { |key, default| [key, stored.fetch(setting(key), default.to_s) == "true"] }
+        Current.euro_permissions ||=
+          begin
+            stored = SiteSetting.where(key: DEFAULTS.keys.map { |key| setting(key) }).pluck(:key, :value).to_h
+            DEFAULTS.to_h { |key, default| [key, stored.fetch(setting(key), default.to_s) == "true"] }.freeze
+          end
       end
 
       private

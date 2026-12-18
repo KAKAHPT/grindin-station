@@ -20,5 +20,18 @@ module Euro
       assert_raises(KeyError) { Permissions.on?(:import_events) }
       assert_raises(KeyError) { Permissions.set!(:import_events, true) }
     end
+
+    # A page asks the same switch once per line (Eurostaff Tickets: Give country TO on every country), and a
+    # repeated query the query cache did not catch failed CI with Prosopite (2026-12-18): one read per request.
+    test "the switches are read once per request, and a switch set is read back at once" do
+      assert_queries_count(1) do
+        3.times { Permissions.on?(:tos_submit_events) }
+        Permissions.on?(:final_to_edits_page)
+      end
+
+      Permissions.set!(:tos_submit_events, false)
+      assert_not Permissions.on?(:tos_submit_events)
+      assert_not Permissions.all[:tos_submit_events]
+    end
   end
 end
