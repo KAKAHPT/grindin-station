@@ -90,6 +90,16 @@ class SelfHostedFontsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # Every file kept in git under public/ is served as it is (owner, 2026-12-18: the old design mockups that still
+  # called Google were taken off). Only what git keeps: mockups on someone's own computer are not the site.
+  test "no file the site serves from public/ calls Google Fonts" do
+    served = IO.popen(%w[git ls-files -z public], chdir: Rails.root, &:read).split("\0")
+    assert_includes served, "public/404.html"
+
+    calling = served.select { |path| path.match?(/\.(html|css|js)\z/) && Rails.root.join(path).read.match?(GOOGLE) }
+    assert_empty calling
+  end
+
   test "the privacy notice no longer names Google Fonts, in any language" do
     %w[en pt es].each do |locale|
       get privacy_path(locale: locale)
