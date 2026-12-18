@@ -17,7 +17,8 @@ class NewLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLen
     assert_selector "body[data-look=list]"
     ticket = "[data-upcoming-event='#{tournament.slug}']"
     assert_equal GLASS, style_of(ticket, "backgroundColor"), "a ticket is the glass grey"
-    assert_equal "rgb(27, 30, 34)", style_of("body", "backgroundColor"), "the page ground is the sharp mosaic's dark"
+    assert_equal "rgb(24, 27, 31)", style_of("body", "backgroundColor"),
+                 "the page ground, under its dark glass (2026-12-18)"
 
     visit play_event_path(tournament.slug)
     assert_selector "body[data-look=event]"
