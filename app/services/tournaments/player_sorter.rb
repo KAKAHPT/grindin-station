@@ -9,8 +9,10 @@ module Tournaments
     end
 
     # Ranking order (points and tiebreakers). Top cut decides who advances from this order, so it never changes.
+    # A full tie (the salt has 10 000 values, so two players can share it) is drawn from the event's seed, never
+    # from the process's random state, so pairing the same round again gives the same order.
     def sorted_players
-      players_by_rank = participants.shuffle
+      players_by_rank = participants.sort_by(&:id).shuffle(random: tie_rng)
       players_by_rank.sort_by.with_index { |p, i| [-p.rank_score, i] }
     end
 
@@ -44,6 +46,8 @@ module Tournaments
     def self.needed_seat(counts) = (1..PREFERRED_POD_SIZE).min_by { |seat| [counts[seat], seat] }
 
     private
+
+    def tie_rng = Random.new(Digest::SHA256.hexdigest("#{@round.event.seed || 0}:#{@round.number}:ties")[0, 8].hex)
 
     # The round's participants, loaded through the standings (ranking and seat counts in one query).
     def participants

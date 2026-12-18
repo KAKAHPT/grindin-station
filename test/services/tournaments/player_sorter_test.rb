@@ -44,5 +44,31 @@ module Tournaments
       assert_equal expected, sorter.random_players(Random.new(3)).map(&:id)
       assert_equal expected, sorter.random_players(Random.new(3)).map(&:id)
     end
+
+    # The salt has 10 000 values, so two players can share it (about 1 in 100 for 16 players): their order must
+    # still come from the seed, not from the process's global random state.
+    test "sorted_players breaks a full tie (same salt) the same way every time" do
+      t = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+      t.update_column(:seed, seed_with_shared_salt(t)) # rubocop:disable Rails/SkipsModelValidations
+      round = t.rounds.create!(type: SwissRound, number: 1)
+
+      orders =
+        [1, 2, 3, 4].map do |global|
+          srand(global)
+          PlayerSorter.new(Round.find(round.id)).sorted_players.map(&:id)
+        end
+      assert_equal 1, orders.uniq.size
+    end
+
+    private
+
+    # A seed under which two of t's players draw the same tiebreak salt.
+    def seed_with_shared_salt(tournament)
+      ids = tournament.event_participants.ids
+      (1..).find do |seed|
+        salts = ids.map { |id| Digest::MD5.hexdigest("#{seed}-#{id}").to_i(16) % 10_000 }
+        salts.uniq.size < salts.size
+      end
+    end
   end
 end
