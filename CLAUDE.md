@@ -20,6 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `bin/brakeman` (security analysis)
 - **Asset compilation**: `bin/rails tailwindcss:build`
 - **Backups** (run on the VPS): `bin/backup` (pg_dump of the primary DB and, since 2026-12-09, a `<stamp>.storage.tar.gz` of the uploaded images (`STORAGE_DIR`, the `grindin_storage` volume); `umask 077`, keeps 14 dumps and 7 image archives (`KEEP`, `KEEP_STORAGE`), optional rclone; the server runs its own copy in `/opt/grindin-station/bin`, copied there by hand), `bin/restore <file>` (hands the tables back to `grindin_app`)
+- **Deploy retries (2026-12-19)**: since 2026-12-11 about one GitHub machine in three cannot reach the VPS on port 22 (Hostinger drops the connection silently; a new machine gets through). `deploy-staging.yml` first checks port 22 (15 s) and treats a Kamal `Net::SSH::ConnectionTimeout` before "Acquiring the deploy lock" the same way: the attempt ends green with `unreachable=true` and `deploy_2` / `deploy_3` (same env and steps through YAML anchors) try on new machines; only the third fails the run
 - **Docker/deploy**: `bin/docker-smoke` (builds the image and boots production; prints "docker not available" without Docker), `bin/kamal` (needs `GS_VPS_HOST`/`GS_DOMAIN` exported; CI normally deploys)
 
 ## Architecture Overview
