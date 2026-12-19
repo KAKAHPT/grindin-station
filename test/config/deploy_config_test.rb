@@ -97,7 +97,7 @@ class DeployConfigTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
 
   # The production branch, the five green checks and the staging workflow: test/config/staging_deploy_config_test.rb.
   test "the real site's deploy workflow checks secrets first" do
-    workflow = YAML.safe_load(Rails.root.join(".github/workflows/deploy.yml").read)
+    workflow = YAML.safe_load(Rails.root.join(".github/workflows/deploy.yml").read, aliases: true)
     trigger = workflow["on"] || workflow[true]
 
     assert_equal({ "group" => "deploy-production", "cancel-in-progress" => false }, workflow["concurrency"])
