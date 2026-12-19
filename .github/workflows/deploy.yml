@@ -75,8 +75,13 @@ jobs:
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 30
+    # Since 2026-12-11 about one GitHub machine in three cannot reach the server at all (Hostinger's network drops
+    # its connection silently; a new machine gets through). Such an attempt ends green with unreachable=true and
+    # deploy_2 / deploy_3 try again on new machines; only the third one fails the run (as deploy-staging.yml).
+    outputs: &deploy_outputs
+      unreachable: ${{ steps.reach.outputs.unreachable || steps.kamal.outputs.unreachable }}
 
-    env:
+    env: &deploy_env
       GS_VPS_HOST: ${{ secrets.GS_VPS_HOST }}
       GS_DOMAIN: ${{ secrets.GS_DOMAIN }}
       RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
@@ -104,8 +109,24 @@ jobs:
       DISCORD_PUBLIC_KEY: ${{ secrets.DISCORD_PUBLIC_KEY }}
       CONVOKE_API_KEY: ${{ secrets.CONVOKE_API_KEY }}
 
-    steps:
+    steps: &deploy_steps
+      # Fails in 15 s instead of after the 2-minute image build. Nothing has touched the server yet.
+      - name: Reach the server
+        id: reach
+        run: |
+          if timeout 15 bash -c 'exec 3<>"/dev/tcp/$GS_VPS_HOST/22"' 2>/dev/null; then
+            echo "The server answers on port 22."
+            exit 0
+          fi
+          if [ "$GITHUB_JOB" = deploy_3 ]; then
+            echo "::error::Three GitHub machines in a row could not reach the server on port 22"
+            exit 1
+          fi
+          echo "::warning::This GitHub machine cannot reach the server on port 22; trying again on another one"
+          echo "unreachable=true" >> "$GITHUB_OUTPUT"
+
       - name: Checkout the production branch
+        if: steps.reach.outputs.unreachable != 'true'
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
@@ -113,12 +134,14 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Ruby
+        if: steps.reach.outputs.unreachable != 'true'
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: .ruby-version
           bundler-cache: true
 
       - name: Refuse a commit that is not on main with five green checks
+        if: steps.reach.outputs.unreachable != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -131,6 +154,7 @@ jobs:
             --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv' | bin/production-gate
 
       - name: Set up SSH agent
+        if: steps.reach.outputs.unreachable != 'true'
         uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
@@ -138,31 +162,71 @@ jobs:
       # The host key is pinned in SSH_KNOWN_HOSTS (required by the preflight); never scanned at deploy time, which
       # would trust whatever host answered and hand it every secret Kamal uploads.
       - name: Trust the VPS host key
+        if: steps.reach.outputs.unreachable != 'true'
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
 
       - name: Set up Docker Buildx
+        if: steps.reach.outputs.unreachable != 'true'
         uses: docker/setup-buildx-action@v4
 
       - name: Log in to ghcr.io
+        if: steps.reach.outputs.unreachable != 'true'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # The same silent drop can still hit Kamal's first command on the server, before it takes the deploy lock:
+      # nothing has changed there yet, so that attempt also hands over to a new machine. Never a first setup.
       - name: Deploy with Kamal
+        id: kamal
+        if: steps.reach.outputs.unreachable != 'true'
         env:
           KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
           KAMAL_COMMAND: ${{ inputs.command || 'deploy' }}
-        run: bin/kamal "$KAMAL_COMMAND"
+        run: |
+          set -o pipefail
+          log="$RUNNER_TEMP/kamal.log"
+          if bin/kamal "$KAMAL_COMMAND" 2>&1 | tee "$log"; then exit 0; fi
+          if [ "$KAMAL_COMMAND" = deploy ] && grep -q 'Net::SSH::ConnectionTimeout' "$log" \
+             && ! grep -q 'Acquiring the deploy lock' "$log" && [ "$GITHUB_JOB" != deploy_3 ]; then
+            echo "::warning::Kamal could not reach the server before the deploy lock; trying again on another machine"
+            echo "unreachable=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          exit 1
 
       # The bot's slash commands, from the running container (it holds the keys). Skipped without the bot token;
       # a failure here never fails a deploy that went out (the commands seldom change; run it again by hand).
       - name: Register the Discord bot's commands
-        if: env.DISCORD_BOT_TOKEN != '' && (inputs.command || 'deploy') == 'deploy'
+        if: >-
+          env.DISCORD_BOT_TOKEN != '' && (inputs.command || 'deploy') == 'deploy'
+          && steps.reach.outputs.unreachable != 'true' && steps.kamal.outputs.unreachable != 'true'
         continue-on-error: true
         env:
           KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         run: bin/kamal app exec --reuse "bin/rails discord:commands"
+
+  # The same deploy on a new GitHub machine (new address) when the one before could not reach the server.
+  deploy_2:
+    needs: [preflight, deploy]
+    if: github.ref == 'refs/heads/production' && needs.deploy.outputs.unreachable == 'true'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 30
+    outputs: *deploy_outputs
+    env: *deploy_env
+    steps: *deploy_steps
+
+  deploy_3:
+    needs: [preflight, deploy_2]
+    if: github.ref == 'refs/heads/production' && needs.deploy_2.outputs.unreachable == 'true'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 30
+    outputs: *deploy_outputs
+    env: *deploy_env
+    steps: *deploy_steps
