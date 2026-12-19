@@ -1831,7 +1831,6 @@ en:
     structure_use_suggestion: "Suggested"
     no_cut: "No cut"
     top_cut_option: "Top %{size}"
-    day_of_event: "Day of the event"
     confirmation_help: "Who must confirm a reported result, and how long to wait before an unconfirmed result goes to staff for review (it is never accepted automatically)."
     result_confirmation_options:
       none: "No confirmation (winner reports)"
