@@ -1831,7 +1831,6 @@ es:
     structure_use_suggestion: "Sugerido"
     no_cut: "Sin corte"
     top_cut_option: "Top %{size}"
-    day_of_event: "Día del evento"
     confirmation_help: "Quién tiene que confirmar un resultado reportado, y cuánto esperar hasta que un resultado sin confirmar pase a revisión del staff (nunca se acepta automáticamente)."
     result_confirmation_options:
       none: "Sin confirmación (el ganador reporta)"

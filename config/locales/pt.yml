@@ -1831,7 +1831,6 @@ pt:
     structure_use_suggestion: "Sugerido"
     no_cut: "Sem corte"
     top_cut_option: "Top %{size}"
-    day_of_event: "Dia do evento"
     confirmation_help: "Quem tem de confirmar um resultado reportado, e quanto tempo esperar até um resultado por confirmar ir para revisão do staff (nunca é aceite automaticamente)."
     result_confirmation_options:
       none: "Sem confirmação (o vencedor reporta)"
