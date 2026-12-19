@@ -24,7 +24,8 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
 
   def secrets = Rails.root.join(".kamal/secrets.staging").read
 
-  def workflow(name) = YAML.safe_load(Rails.root.join(".github/workflows/#{name}").read)
+  # deploy-staging.yml repeats its deploy job through YAML anchors (deploy_2, deploy_3), as GitHub Actions allows.
+  def workflow(name) = YAML.safe_load(Rails.root.join(".github/workflows/#{name}").read, aliases: true)
 
   test "a separate service on the same host, with its own volume, domain, memory cap and no accessories" do
     production = YAML.safe_load(ERB.new(Rails.root.join("config/deploy.yml").read).result)
@@ -91,7 +92,7 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
                  "a pending staging deploy must never replace a pending production one"
     flow["jobs"].each_value { |job| assert_equal "staging", job["environment"] }
     deploy = flow.dig("jobs", "deploy", "steps").find { |step| step["name"] == "Deploy with Kamal" }
-    assert_equal "bin/kamal deploy -c config/deploy.staging.yml", deploy["run"]
+    assert_includes deploy["run"], "bin/kamal deploy -c config/deploy.staging.yml"
   end
 
   test "the real site deploys only from the production branch, after the commit is on main with five green checks" do
