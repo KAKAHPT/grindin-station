@@ -3330,7 +3330,6 @@ pt:
         final: "Final"
         starts: "Começa"
         next: "Próximo evento"
-        points: "%{points} pts"
       title: "Circuitos"
       lead: "Os circuitos somam os pontos que os jogadores ganham nos seus eventos."
       featured: "Em destaque"
