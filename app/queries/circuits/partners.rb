@@ -8,12 +8,13 @@ module Circuits
   # The events are the ones the circuit page lists; the pictures load with the organizers, in a fixed number of
   # queries.
   class Partners
-    Entry = Data.define(:organizer, :host, :events) do
-      def name = organizer.name
-      def picture = organizer.picture
-      def handle = organizer.user&.handle
-      def next_event = events.select { |event| event.start_time&.future? }.min_by(&:start_time)
-    end
+    Entry =
+      Data.define(:organizer, :host, :events) do
+        delegate :name, to: :organizer
+        delegate :picture, to: :organizer
+        def handle = organizer.user&.handle
+        def next_event = events.select { |event| event.start_time&.future? }.min_by(&:start_time)
+      end
 
     def initialize(circuit, events)
       @circuit = circuit
@@ -56,12 +57,13 @@ module Circuits
 
     # organizer id => the given events they own or staff as an organizer.
     def event_ids_by_organizer
-      @event_ids_by_organizer ||= begin
-        pairs = @events.map { |event| [event.event_organizer_id, event.id] }
-        pairs += EventStaff.where(event_id: @events.map(&:id), role: "organizer").joins(user: :event_organizer)
-          .pluck("event_organizers.id", :event_id)
-        pairs.uniq.group_by(&:first).transform_values { |rows| rows.map(&:last) }
-      end
+      @event_ids_by_organizer ||=
+        begin
+          pairs = @events.map { |event| [event.event_organizer_id, event.id] }
+          pairs += EventStaff.where(event_id: @events.map(&:id), role: "organizer").joins(user: :event_organizer)
+            .pluck("event_organizers.id", :event_id)
+          pairs.uniq.group_by(&:first).transform_values { |rows| rows.map(&:last) }
+        end
     end
   end
 end

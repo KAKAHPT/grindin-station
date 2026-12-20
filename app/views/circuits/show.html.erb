@@ -91,6 +91,9 @@
     </div>
 </div>
 
+<%# The circuit's organizers, host and partners (owner, 2026-12-20): only when it has a partner. %>
+<% if @partners.any_partner? %><div class="col-span-full"><%= render "circuits/partners", partners: @partners %></div><% end %>
+
 <%# Under the banner: Circuit info and the next five events on the left, the standings on the right. On a phone:
     info, standings, next events. %>
 <div class="col-span-full cx-row">
@@ -217,7 +220,7 @@
 <%# The standings as a broadcast board in the site's own table sizes (owner, 2026-12-08): rows slide in, the leader on a
     taller row with a gold edge, the gap to the leader; Events and Gap leave on a phone. %>
 <section class="card cx-box circuit-standings cx-board overflow-clip" data-circuit-standings>
-  <h2 class="card-title"><%= t("lists.circuits.standings") %><span class="cx-live" data-standings-live><%= t("lists.circuits.board.live") %></span></h2>
+  <h2 class="card-title"><%= t("lists.circuits.standings") %></h2>
   <% if @standings.any? %>
     <div class="overflow-x-auto">
       <table class="ctable">

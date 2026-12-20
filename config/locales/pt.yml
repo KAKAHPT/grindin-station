@@ -3341,8 +3341,18 @@ pt:
       empty: "Ainda não há circuitos."
       standings: "Classificação"
       standings_empty: "Ainda sem classificação."
+      partners:
+        title: "Organizadores"
+        summary:
+          one: "1 anfitrião · %{count} parceiro"
+          other: "1 anfitrião · %{count} parceiros"
+        host: "Anfitrião"
+        partner: "Parceiro"
+        see_all: "Ver todos"
+        close: "Fechar"
+        profile: "Ver perfil do organizador"
+        open: "Ver os organizadores do circuito"
       board:
-        live: "Atualizada após cada evento"
         gap: "Diferença"
         leader: "Líder"
       info:

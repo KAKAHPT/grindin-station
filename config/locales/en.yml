@@ -3341,8 +3341,18 @@ en:
       empty: "No circuits yet."
       standings: "Standings"
       standings_empty: "No standings yet."
+      partners:
+        title: "Organizers"
+        summary:
+          one: "1 host · %{count} partner"
+          other: "1 host · %{count} partners"
+        host: "Host"
+        partner: "Partner"
+        see_all: "See all"
+        close: "Close"
+        profile: "See organizer profile"
+        open: "See the circuit's organizers"
       board:
-        live: "Updated after every event"
         gap: "Gap"
         leader: "Leader"
       info:

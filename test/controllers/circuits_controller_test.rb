@@ -43,7 +43,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-standings] tbody tr[data-leader]", 1
     assert_select "[data-circuit-standings] tbody tr:first-child [data-standing-gap]", text: "Leader"
     assert_select "[data-circuit-standings] tbody tr:nth-child(2) [data-standing-gap]", text: "−0"
-    assert_select "[data-circuit-standings] [data-standings-live]", text: "Updated after every event"
+    assert_select "[data-circuit-standings] [data-standings-live]", 0, "no blinking dot (owner, 2026-12-20)"
     assert_select "[data-circuit-leader] small", text: players(:player_two).name
   end
 
