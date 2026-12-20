@@ -36,11 +36,6 @@ module CircuitsHelper
     "#{place} · #{l(event.start_time.to_date, format: '%-d %b')}"
   end
 
-  def circuit_card_points(points)
-    figure = number_with_precision(points, precision: 2, strip_insignificant_zeros: true)
-    t("lists.circuits.card.points", points: figure)
-  end
-
   def circuit_events(standing)
     counted = standing.events_counted
     return standing.events_count.to_s if counted.zero? || counted >= standing.events_count

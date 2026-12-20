@@ -4,10 +4,12 @@ require "application_system_test_case"
 
 # The circuit card, the owner's option B (2026-12-17), read in the browser on /circuits, /events and the organizer's
 # page, on a computer and on phones: the site's glass, the banner framed inside the card with the Road mark on its
-# top-right corner, the name under the banner, the three figures in one row, the gold strip, nothing past the card.
+# top-right corner, the name under the banner, the three figures in one row, then the foot (2026-12-20, owner): the
+# leader in white with no box and no points, the state word at its right on the same line, not bold; nothing past the
+# card.
 class CircuitCardBLookTest < ApplicationSystemTestCase
   GLASS = "rgba(30, 34, 39, 0.82)"
-  GOLD = "rgb(233, 213, 140)"
+  WHITE = "rgb(255, 255, 255)"
 
   setup do
     @organizer = event_organizers(:standard_organizer)
@@ -29,7 +31,7 @@ class CircuitCardBLookTest < ApplicationSystemTestCase
       assert_framed(look, path)
       assert_equal 1, look["figureRows"], "#{path}: the figures are not on one row"
       assert_operator look["nameTop"], :>=, look["cover"]["bottom"], "#{path}: the name is over the banner"
-      assert_equal GOLD, look["leaderColour"], "#{path}: the leader is not gold"
+      assert_foot(look, path)
       assert_operator look["scrollWidth"], :<=, look["clientWidth"], "#{path}: something runs past the card"
     end
   end
@@ -40,6 +42,7 @@ class CircuitCardBLookTest < ApplicationSystemTestCase
       visit circuits_path(locale: "pt")
       look = card_look
       assert_framed(look, width)
+      assert_foot(look, width)
       assert_operator look["scrollWidth"], :<=, look["clientWidth"], "#{width}: something runs past the card"
       assert_operator look["pageWidth"], :<=, width, "#{width}: the page scrolls sideways"
       feat = look["feat"]
@@ -58,6 +61,19 @@ class CircuitCardBLookTest < ApplicationSystemTestCase
     assert_operator cover["top"] - card["top"], :>=, 6, "#{where}: the banner touches the card's top"
     assert_operator look["coverRadius"], :>=, 8, "#{where}: the banner has square corners"
     assert_mark_on_cover(look["mark"], cover, where)
+  end
+
+  def assert_foot(look, where) # rubocop:disable Metrics/AbcSize
+    assert_equal WHITE, look["leaderColour"], "#{where}: the leader is not white"
+    assert_equal "rgba(0, 0, 0, 0)", look["leadBackground"], "#{where}: the leader sits in a box"
+    assert_nil look["points"], "#{where}: the leader's points show"
+    state = look["state"]
+    lead = look["lead"]
+    assert state, "#{where}: no state word in the foot"
+    assert_operator state["left"], :>, lead["right"], "#{where}: the state is not at the leader's right"
+    assert_operator (state["top"] + state["bottom"] - lead["top"] - lead["bottom"]).abs, :<=, 4,
+                    "#{where}: the state is not on the leader's line"
+    assert_operator look["stateWeight"], :<, 700, "#{where}: the state is bold"
   end
 
   def assert_mark_on_cover(mark, cover, where)
@@ -85,6 +101,11 @@ class CircuitCardBLookTest < ApplicationSystemTestCase
           nameTop: card.querySelector(".cc-name").getBoundingClientRect().top,
           figureRows: tops.size,
           leaderColour: getComputedStyle(card.querySelector("[data-circuit-leader] i")).color,
+          leadBackground: getComputedStyle(card.querySelector("[data-circuit-leader]")).backgroundColor,
+          lead: box(card.querySelector("[data-circuit-leader] i")),
+          points: box(card.querySelector("[data-circuit-leader] em")),
+          state: box(card.querySelector(".cc-foot [data-circuit-state]")),
+          stateWeight: parseInt(getComputedStyle(card.querySelector("[data-circuit-state]")).fontWeight, 10),
           scrollWidth: card.scrollWidth, clientWidth: card.clientWidth,
           pageWidth: document.documentElement.scrollWidth
         };
