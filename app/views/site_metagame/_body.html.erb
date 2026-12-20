@@ -1,6 +1,7 @@
 <%# The Metagame page's body, under its banner: the filters with the selection's totals, the commanders (podium,
     boxes, the whole table), the latest champions and the colours beside them, then the cards. Shared by /metagame
-    and a circuit's Metagame tab. Local: url (where the filters lead). Reads @site, @commanders, @champions, @cards,
+    and a circuit's Metagame tab. Locals: url (where the filters lead), filters (default true; false = the totals alone), period_label (what
+    the commanders' note names in place of the period; a circuit's name). Reads @site, @commanders, @champions, @cards,
     @figures, @arts. %>
 <% podium = @commanders.first(SiteMetagameHelper::PODIUM) %>
 <% boxes = @commanders.drop(SiteMetagameHelper::PODIUM).first(SiteMetagameHelper::BOXES) %>
@@ -9,10 +10,17 @@
    end) %>
 <%# Computers: Country and Size in the Filters drawer, the bar held under the top bar (owner, 2026-12-15). The figures here
     and on the podium are written as they are, never counting up (owner on a phone, 2026-12-17). %>
-<div class="sm-tools desk-bar" data-controller="stuck">
-  <%= render "shared/filter_bar", url: url, fields: site_metagame_fields(@site), fold: :computers,
-                                  count: tag.span(totals, class: "sm-totals", data: { meta_totals: true }) %>
-</div>
+<% if local_assigns.fetch(:filters, true) %>
+  <div class="sm-tools desk-bar" data-controller="stuck">
+    <%= render "shared/filter_bar", url: url, fields: site_metagame_fields(@site), fold: :computers,
+                                    count: tag.span(totals, class: "sm-totals", data: { meta_totals: true }) %>
+  </div>
+<% else %>
+  <%# A circuit's tab (owner, 2026-12-20): the circuit is already its own period, so only the totals. %>
+  <div class="sm-tools sm-tools-plain" data-meta-no-filters>
+    <%= tag.span(totals, class: "sm-totals", data: { meta_totals: true }) %>
+  </div>
+<% end %>
 
 <% if @commanders.empty? %>
   <p class="sm-empty" data-meta-empty><%= t("site_metagame.empty") %></p>
@@ -22,7 +30,7 @@
       <h2 class="sm-sec" id="sm-commanders">
         <span class="sm-sec-ic" aria-hidden="true"><%= icon("crown", class: "w-4 h-4") %></span>
         <%= t("site_metagame.commanders.title") %>
-        <small><%= t("site_metagame.commanders.note", period: site_metagame_period(@site)) %></small>
+        <small><%= t("site_metagame.commanders.note", period: local_assigns[:period_label] || site_metagame_period(@site)) %></small>
       </h2>
 
       <div class="sm-pod sm-pod-<%= podium.size %>" data-meta-podium>
