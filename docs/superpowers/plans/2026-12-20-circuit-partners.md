@@ -17,7 +17,7 @@
 - Partner = approved `EventOrganizer`, not suspended, user not anonymized, not the host; owner of a listed circuit event or its user on that event's Staff with role `organizer`. Plain staff users, judges, scorekeepers, casters never count.
 - Events = the page's own list (`@tournaments + @leagues`, already `visible.listed`).
 - Links to `/o/:handle` only while `Features.on?(:organizers)` and the user has a handle.
-- Phones (< 640 px): at most 5 logos, the "1 host · N partners" line hidden, cards one per row, no sideways scroll at 360 px.
+- At most 10 logos in the row; the open list 5 a row on computers, 1 on phones (< 640 px); no sideways scroll at 360 px.
 - The spike on branch `spike/circuit-organizers` is not carried over; write fresh.
 - Before pushing: `bin/rubocop`, `bin/brakeman -q --no-pager`, `bundle exec herb analyze app/views`, `bin/rails tailwindcss:build`.
 
@@ -26,7 +26,7 @@
 - A partner in several events (owner of one, staff on another): one entry, events counted once each.
 - A host who is also on the Staff of their own event: still one entry, the host's.
 - The circuit's owner is suspended or anonymized: the host entry still shows (the page shows the circuit), partners unaffected.
-- A partner with no event still to come: no "Next" line, ordered after those with one, by name.
+- A partner with no event still to come: ordered after those with one, by name.
 - Turbo: opening "+" then following a link and pressing Back shows the page sane (closed or open, never broken layout).
 
 ---
@@ -39,7 +39,7 @@
 
 **Interfaces:**
 - Produces: `Circuits::Partners.new(circuit, events)`; `#entries -> Array<Entry>` (host first, then partners ordered); `#partners -> Array<Entry>` (without host); `#any_partner? -> Boolean`.
-- `Entry = Data.define(:organizer, :host, :events)` with `#name` (organizer.name), `#picture` (organizer.picture), `#handle` (organizer.user&.handle), `#towns` (unique last parts of the events' addresses, `ticket_city` rule, online leagues skipped), `#next_event` (soonest event with `start_time > Time.current`, or nil).
+- `Entry = Data.define(:organizer, :host, :events)` with `#name` (organizer.name), `#picture` (organizer.picture), `#handle` (organizer.user&.handle), `#next_event` (soonest event with `start_time > Time.current`, or nil).
 
 - [ ] **Step 1: Write the failing tests** (`CircuitsPartnersTest < ActiveSupport::TestCase`; build extra organizers with `User.create!` + `EventOrganizer.create!(user:)`; events with `Tournament.create!(…, circuit:)` as in `test/controllers/circuit_final_public_test.rb`)
   - `host first even without events`: entries.first.organizer == circuit.event_organizer, `host` true, partners empty, `any_partner?` false.
@@ -67,27 +67,28 @@
 - Create: `app/views/circuits/_partners.html.erb`
 - Modify: `app/controllers/circuits_controller.rb` (`show`: `@partners = Circuits::Partners.new(@circuit, @tournaments.to_a + @leagues.to_a)` after `load_events`)
 - Modify: `app/views/circuits/show.html.erb` (render the partial just before `<div class="col-span-full cx-row">` only when `@partners.any_partner?`)
-- Modify: `app/assets/tailwind/application.css` (rules `.cxp*` at the end: line, logos 34 px with -6 px overlap and a 2 px ring, host gold ring `box-shadow: 0 0 0 2px #e9d58c`, "+" rotating 45° when open, cards grid 3 / 2 / 1 columns at ≥1024 / ≥640 / below, phone: `nth-child(n+6)` logos hidden, sub-line hidden)
-- Modify: `config/locales/{en,pt,es}.yml` under `lists.circuits.partners`: `title` (Organizers / Organizadores / Organizadores), `summary` ("1 host · %{count} partners" with one/other), `host` (Host / Anfitrião / Anfitrión), `partner` (Partner / Parceiro / Socio), `events` (one/other), `next` ("Next: %{date}" / "Próximo: %{date}" / "Próximo: %{date}"), `open` (aria-label "See the circuit's organizers" in each language)
+- Modify: `app/assets/tailwind/application.css` (rules `.cxp*` at the end, as the spec: no box, 32 px round raised logos, host gold ring, See all / Close as plain underlined words, open list 5 / 3 / 2 / 1 columns at ≥1280 / ≥900 / ≥640 / below, logo 56 px beside role, name, profile link); remove `.cx-live` and `cx-blink` (owner: no green dot)
+- Modify: `app/views/circuits/show.html.erb` also drops the standings' `[data-standings-live]` span; `lists.circuits.board.live` removed from the three locales; `test/controllers/circuits_controller_test.rb` asserts it is gone
+- Modify: `config/locales/{en,pt,es}.yml` under `lists.circuits.partners`: `title` (Organizers / Organizadores / Organizadores), `summary` ("1 host · %{count} partners" with one/other), `host` (Host / Anfitrião / Anfitrión), `partner` (Partner / Parceiro / Socio), `see_all` (See all / Ver todos / Ver todos), `close` (Close / Fechar / Cerrar), `profile` (See organizer profile / Ver perfil do organizador / Ver perfil del organizador)
 - Modify: `CLAUDE.md` (one line under Circuit System: "Circuit partners (owner, 2026-12-20)" with who counts, the partial, the query, the tests)
 - Test: `test/controllers/circuit_partners_test.rb`, `test/system/circuit_partners_test.rb`
 
 **Interfaces:**
-- Consumes: `Circuits::Partners#entries`, `#partners`, `#any_partner?`, `Entry#name/#picture/#handle/#towns/#next_event/#host/#events`.
-- Markup hooks: `details[data-circuit-partners]`, `summary` with `aria-label`, `[data-partner-logo]` per logo (`data-host` on the host), `[data-partner-card]` per card (`data-host` on the host), links `a[data-partner-card][href="/o/<handle>"]`.
+- Consumes: `Circuits::Partners#entries`, `#partners`, `#any_partner?`, `Entry#name/#picture/#handle/#host`.
+- Markup hooks: `details[data-circuit-partners]`, `summary` with `aria-label`, `[data-partner-logo]` per logo (`data-host` on the host), `[data-partner-card]` per organizer in the open list (`data-host` on the host), the profile link `a[data-partner-profile][href="/o/<handle>"]`.
 
 - [ ] **Step 1: Write the failing controller tests** (`CircuitPartnersTest < ActionDispatch::IntegrationTest`)
   - `no partner: no line` → `assert_select "[data-circuit-partners]", 0` and the info card's `[data-circuit-organizer]` still there.
-  - `a staff organizer shows as a partner` → one `[data-partner-logo]` per entry, host first with `data-host`, the summary text "1 host · 1 partner", a card linking to `/o/<handle>`.
+  - `a staff organizer shows as a partner` → one `[data-partner-logo]` per entry, host first with `data-host`, the summary text "1 host · 1 partner", a `[data-partner-profile]` link to `/o/<handle>`.
   - `the line sits before the info card` → in `response.body`, index of `data-circuit-partners` < index of `data-circuit-points`.
-  - `organizers module off: cards without links` (`Features` switch as in `test/integration/launch_phase_test.rb`) → `a[data-partner-card]` 0, `[data-partner-card]` present.
+  - `organizers module off: no profile links` (`Features` switch as in `test/integration/launch_phase_test.rb`) → `[data-partner-profile]` 0, `[data-partner-card]` present.
   - `Portuguese texts` (`?locale=pt`) → "Organizadores", "Anfitrião", "Parceiro".
 - [ ] **Step 2: Run** `bin/rails test test/controllers/circuit_partners_test.rb` — Expected: FAIL (no `[data-circuit-partners]`).
 - [ ] **Step 3: Implement** the controller line, the partial, the render, the locales, the CSS; `bin/rails tailwindcss:build`.
 - [ ] **Step 4: Run** the controller tests and `bin/rails test test/i18n_parity_test.rb test/controllers/circuit_final_public_test.rb test/integration/launch_phase_test.rb` — Expected: PASS.
 - [ ] **Step 5: Write the system tests** (`CircuitPartnersTest < ApplicationSystemTestCase`, 3 partners + host)
-  - `computer: + opens the cards and × closes them` (1280 wide): cards hidden, click `summary`, 4 `[data-partner-card]` visible in one row of 3 + 1, click again, hidden.
-  - `phone 390 and 360: at most 5 logos, no sideways scroll, cards one per row` (6 partners → 5 visible logos; `document.documentElement.scrollWidth <= innerWidth`; open → each card's width ≈ the line's width).
+  - `computer: See all opens five a row and Close shuts it` (1440 wide, host + 9 partners): list hidden, click `summary`, 10 `[data-partner-card]` in 2 rows of 5, the summary reads Close, click again, hidden.
+  - `phone 390 and 360: no sideways scroll, one a row` (`document.documentElement.scrollWidth <= innerWidth`; open → every card at the same left).
   - `Back after following a card's link shows the page whole` (open, click a card, `go_back`, `[data-circuit-partners]` present and `[data-circuit-standings]` present).
 - [ ] **Step 6: Run** `bin/rails test test/system/circuit_partners_test.rb test/system/circuit_page_phone_test.rb test/system/circuit_events_fold_test.rb` — Expected: PASS.
 - [ ] **Step 7: Run** `bin/rubocop`, `bin/brakeman -q --no-pager`, `bundle exec herb analyze app/views` — Expected: clean.
