@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** One slim line of organizer logos with a "+" on the public circuit page, opening a card per organizer (host and partners).
+**Goal:** One slim line of organizer logos and See all on the public circuit page, opening every organizer (host and partners).
 
 **Architecture:** A query `Circuits::Partners` turns the circuit and the events the page already lists into ordered entries (host first). `CircuitsController#show` builds it once; one partial `circuits/_partners` draws the line as a `<details>` (no JavaScript) and is rendered above `cx-row`.
 
@@ -27,7 +27,7 @@
 - A host who is also on the Staff of their own event: still one entry, the host's.
 - The circuit's owner is suspended or anonymized: the host entry still shows (the page shows the circuit), partners unaffected.
 - A partner with no event still to come: ordered after those with one, by name.
-- Turbo: opening "+" then following a link and pressing Back shows the page sane (closed or open, never broken layout).
+- Turbo: opening See all then following a link and pressing Back shows the page sane (closed or open, never broken layout).
 
 ---
 

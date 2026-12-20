@@ -3351,7 +3351,6 @@ pt:
         see_all: "Ver todos"
         close: "Fechar"
         profile: "Ver perfil do organizador"
-        open: "Ver os organizadores do circuito"
       board:
         gap: "Diferença"
         leader: "Líder"

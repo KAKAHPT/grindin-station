@@ -3,7 +3,7 @@
     Locals: partners (Circuits::Partners). %>
 <% entries = partners.entries %>
 <details class="cxp" data-circuit-partners>
-  <summary aria-label="<%= t("lists.circuits.partners.open") %>">
+  <summary>
     <span class="cxp-label"><%= t("lists.circuits.partners.title") %>
       <small><%= t("lists.circuits.partners.summary", count: partners.partners.size) %></small></span>
     <span class="cxp-row">
@@ -32,8 +32,8 @@
         <span class="cxp-txt">
           <span class="cxp-role"><%= t(entry.host ? "lists.circuits.partners.host" : "lists.circuits.partners.partner") %></span>
           <span class="cxp-name" title="<%= entry.name %>"><%= entry.name %></span>
-          <% if entry.handle.present? && Features.on?(:organizers) %>
-            <%= link_to t("lists.circuits.partners.profile"), organizer_profile_path(entry.handle), class: "cxp-link",
+          <% if entry.handle.present? && !entry.organizer.suspended? && Features.on?(:organizers) %>
+            <%= link_to t("lists.circuits.partners.profile"), organizer_profile_path(entry.handle, locale: params[:locale]), class: "cxp-link",
                         data: { partner_profile: true } %>
           <% end %>
         </span>

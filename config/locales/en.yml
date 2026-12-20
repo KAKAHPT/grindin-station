@@ -3351,7 +3351,6 @@ en:
         see_all: "See all"
         close: "Close"
         profile: "See organizer profile"
-        open: "See the circuit's organizers"
       board:
         gap: "Gap"
         leader: "Leader"

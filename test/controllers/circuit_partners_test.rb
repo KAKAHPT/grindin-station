@@ -48,6 +48,30 @@ class CircuitPartnersTest < ActionDispatch::IntegrationTest
     assert_operator response.body.index("data-circuit-partners"), :<, response.body.index("data-circuit-points")
   end
 
+  test "the profile link keeps the page's language and the summary hides no name from screen readers" do
+    lisboa = partner("Lisboa cEDH")
+
+    get circuit_path(@circuit, locale: "pt")
+
+    assert_select "a[data-partner-profile][href='#{organizer_profile_path(lisboa.user.handle, locale: 'pt')}']"
+    assert_select "[data-circuit-partners] summary[aria-label]", 0
+  end
+
+  test "a suspended host has no profile link" do
+    # A suspended organizer's events leave the lists, so the line stands on a partner's own event in the circuit
+    # (joined through an approved request; set straight here).
+    lisboa = partner("Lisboa cEDH")
+    open = Tournament.create!(name: "Lisboa Open", event_organizer: lisboa, state: :registration_open,
+                              start_time: 20.days.from_now, end_time: 20.days.from_now + 8.hours)
+    open.update_attribute(:circuit_id, @circuit.id) # rubocop:disable Rails/SkipsModelValidations
+    @host.update!(suspended_at: Time.current)
+
+    get circuit_path(@circuit)
+
+    assert_select "[data-partner-card][data-host] [data-partner-profile]", 0
+    assert_select "[data-partner-card]:not([data-host]) [data-partner-profile]", 1
+  end
+
   test "with the organizers module off there are no profile links" do
     partner("Lisboa cEDH")
     Features.settings = Features::NAMES.index_with { |name| name != :organizers }

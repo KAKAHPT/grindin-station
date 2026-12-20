@@ -5,7 +5,7 @@ require "test_helper"
 # Who organizes a circuit (owner, 2026-12-20): its host, then every approved organizer account that owns one of its
 # listed events or is on one's Staff as an organizer. Plain staff users, judges, scorekeepers and casters never count.
 module Circuits
-  class PartnersTest < ActiveSupport::TestCase
+  class PartnersTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
     setup do
       @host = event_organizers(:standard_organizer)
       @circuit = circuits(:standard_circuit)
@@ -74,10 +74,23 @@ module Circuits
 
     test "the host on its own Staff stays one host entry" do
       other = stage("Stage 2", @host, 30.days.from_now)
+      EventStaff.create!(event: other, user: @host.user, role: "organizer")
 
       entries = partners([@stage, other]).entries
       assert_equal [@host], entries.map(&:organizer)
       assert_equal 2, entries.first.events.size
+    end
+
+    test "an event being played counts as the partner's next event" do
+      playing = organizer("Zeta Club")
+      waiting = organizer("Alpha Club")
+      league = stage("Running", playing, 2.hours.ago)
+      league.update!(end_time: 3.days.from_now)
+      events = [@stage, league, stage("Over", waiting, 9.days.ago)]
+
+      entries = partners(events).partners
+      assert_equal [playing, waiting], entries.map(&:organizer)
+      assert_equal league, entries.first.next_event
     end
 
     test "a suspended host still heads the list" do

@@ -4,7 +4,8 @@ module Circuits
   # Who organizes a circuit (owner, 2026-12-20): its host (the circuit's organizer) first, then its partners: every
   # approved organizer account (not suspended, its person not removed) that owns one of the given events or is on
   # one's Staff with the organizer role. A person on the Staff without an organizer account, judges, scorekeepers
-  # and casters never count. Partners come by their next event still to play, soonest first, then by name.
+  # and casters never count. Partners come by their next event still to play or being played, soonest first, then
+  # by name.
   # The events are the ones the circuit page lists; the pictures load with the organizers, in a fixed number of
   # queries.
   class Partners
@@ -13,7 +14,7 @@ module Circuits
         delegate :name, to: :organizer
         delegate :picture, to: :organizer
         def handle = organizer.user&.handle
-        def next_event = events.select { |event| event.start_time&.future? }.min_by(&:start_time)
+        def next_event = events.select { |event| event.end_time&.future? && !event.finished? }.min_by(&:start_time)
       end
 
     def initialize(circuit, events)
