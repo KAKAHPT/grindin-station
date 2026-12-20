@@ -14074,3 +14074,48 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .cxp-list { grid-template-columns: minmax(0, 1fr); }
   .cxp-label small { display: block; margin: 2px 0 0; }
 }
+
+/* The circuit's calendar (owner, 2026-12-20). In the banner, the dates of the next two events set into its right
+   corner: almost clear glass, a fine edge, an inner shadow, no black; under the Circuit | Metagame switch when it
+   shows, beside the name on phones. In Next events, List · Calendar and a month grid more see-through than the list,
+   a day with an event only boxed (in its tier colour), no dots. */
+.cxd-dates { position: absolute; top: 20px; right: 20px; display: flex; gap: 8px; }
+.cx-hero-in:has(> .cx-views) > .cxd-dates { top: 70px; }
+.cxd-date { width: 58px; padding: 7px 0 8px; display: flex; flex-direction: column; align-items: center; border-radius: 12px; color: #fff;
+  background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .16);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / .35), inset 0 -1px 0 rgb(255 255 255 / .06);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); text-shadow: 0 1px 2px rgb(0 0 0 / .55); transition: background .15s, border-color .15s; }
+.cxd-date i { font: 600 9px var(--font-display); font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: rgb(255 255 255 / .7); }
+.cxd-date b { font: 700 24px/1.1 var(--font-display); }
+.cxd-date u { font: 700 10px var(--font-display); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: #e9d58c; }
+.cxd-date:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .3); }
+.cxc-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cxc-switch { display: inline-flex; flex: none; padding: 2px; border-radius: 999px; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .14); }
+.cxc-switch button { padding: 3px 10px; border-radius: 999px; font: 600 11px var(--font-display); letter-spacing: 0; text-transform: none; color: rgb(255 255 255 / .7); }
+.cxc-switch button[aria-pressed=true] { background: rgb(255 255 255 / .14); color: #fff; }
+.cxc-list { flex: 1; display: flex; flex-direction: column; }
+.cxc-list[hidden], .cxc[hidden], .cxc-grid[hidden], .cxc-head b[hidden] { display: none; }
+section.card.cx-box.cx-nextbox[data-calendar-view=calendar] { background: rgb(30 34 39 / .35) !important; }
+.cxc { padding: 10px 14px 12px; }
+.cxc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cxc-head b { font: 600 14px var(--font-display); color: #fff; }
+.cxc-nav { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .14); }
+.cxc-nav:disabled { opacity: .3; }
+.cxc-week, .cxc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cxc-week span { padding-bottom: 4px; text-align: center; font: 600 9.5px var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: rgb(255 255 255 / .5); }
+.cxc-day { position: relative; height: 40px; display: grid; place-items: center; border-radius: 8px; font: 500 12.5px var(--font-display); color: rgb(255 255 255 / .5); }
+.cxc-day[data-calendar-today] { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5); }
+.cxc-ev { font-weight: 700; color: #fff; background: rgb(255 255 255 / .07); border: 1px solid #e9d58c; }
+.cxc-ev[data-tone=silver] { border-color: #d6dbe1; }
+.cxc-ev[data-tone=bronze] { border-color: #d39a6a; }
+.cxc-ev:hover { background: rgb(255 255 255 / .16); }
+.cxc-played { opacity: .45; }
+.cxc-ev sup { position: absolute; top: 2px; right: 4px; font-size: 8.5px; }
+@media (max-width: 767px) {
+  .cx-hero-in:has(> .cxd-dates) { grid-template-columns: minmax(0, 1fr) auto; }
+  .cx-hero-in > .cxd-dates, .cx-hero-in:has(> .cx-views) > .cxd-dates { position: static; grid-column: 2; grid-row: 1; gap: 6px; }
+  .cx-hero-in:has(> .cxd-dates) > .cx-views { grid-column: 1 / -1; }
+  .cxd-date { width: 48px; padding: 5px 0 6px; }
+  .cxd-date b { font-size: 19px; }
+}
+

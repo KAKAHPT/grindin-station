@@ -1,0 +1,14 @@
+<%# The dates of the circuit's next two events, set into the banner's right corner (owner, 2026-12-20): weekday, day
+    and month, each a link to its event. Locals: calendar (Circuits::Calendar). %>
+<% dates = calendar.next_dates %>
+<% if dates.any? %>
+  <div class="cxd-dates" data-circuit-next-dates aria-label="<%= t("lists.circuits.calendar.next_dates") %>">
+    <% dates.each do |event| %>
+      <% day = event.start_time.to_date %>
+      <%= link_to ticket_href(event), class: "cxd-date", data: { next_date: true }, title: [event.name, ticket_city(event)].compact_blank.join(" · "),
+                  aria: { label: "#{event.name}, #{l(day, format: :long)}" } do %>
+        <i><%= l(day, format: "%a").delete(".") %></i><b><%= day.day %></b><u><%= l(day, format: "%b").delete(".") %></u>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

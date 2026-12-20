@@ -14,7 +14,8 @@
 <% played = events.count { |event| event.end_time && over.call(event) } %>
 <% leader = @standings.first %>
 <% rules = @circuit.rules %>
-<%= render "circuits/hero", circuit: @circuit, view: :circuit %>
+<% calendar = Circuits::Calendar.new(events) %>
+<%= render "circuits/hero", circuit: @circuit, view: :circuit, calendar: calendar %>
 
 <%# Under the banner's bottom edge (owner, 2026-12-08): on a computer the circuit's coming events pass from right to left
     as the /events featured row (feat_row), smaller, with the points tiers as a deck beside them (tier_deck: the front
@@ -187,8 +188,15 @@
     </div>
   </section>
   <% if next_events.any? %>
-    <section class="card cx-box cx-nextbox" data-circuit-next-events>
-      <h2 class="card-title"><%= t("lists.circuits.info.next_events") %></h2>
+    <%# List · Calendar (owner, 2026-12-20): the calendar is circuits/_calendar, the switch circuit_calendar_controller. %>
+    <section class="card cx-box cx-nextbox" data-circuit-next-events data-controller="circuit-calendar">
+      <h2 class="card-title cxc-title"><span><%= t("lists.circuits.info.next_events") %></span>
+        <span class="cxc-switch" data-calendar-switch>
+          <button type="button" aria-pressed="true" data-view="list" data-circuit-calendar-target="tab" data-action="circuit-calendar#show"><%= t("lists.circuits.calendar.list") %></button>
+          <button type="button" aria-pressed="false" data-view="calendar" data-circuit-calendar-target="tab" data-action="circuit-calendar#show"><%= t("lists.circuits.calendar.calendar") %></button>
+        </span></h2>
+      <%= render "circuits/calendar", calendar: calendar, rules: rules, enrolled: @enrolled %>
+      <div class="cxc-list" data-circuit-calendar-target="list">
       <% next_events.each do |event| %>
         <% tier = circuit_event_tier(rules, @enrolled.fetch(event.id, 0)) %>
         <%= link_to ticket_href(event), class: "cx-ev", style: "--art: url('#{ticket_banner(event)}')", data: { next_event: event.slug } do %>
@@ -209,6 +217,7 @@
       <% end %>
       <%# Fewer than five: each event keeps one row and the rest of the box says there are no more (owner, 2026-12-07). %>
       <% if next_events.size < 5 %><p class="cx-ev-none" data-no-more-events><%= t("lists.circuits.info.no_more_events") %></p><% end %>
+      </div>
       <%# Opens the circuit's events under the boxes (the See all events checkbox below). %>
       <label for="circuit_all_events" class="cx-ev-all" data-circuit-see-all><%= t("lists.circuits.see_all_events", count: events.size) %></label>
     </section>

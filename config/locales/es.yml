@@ -3343,6 +3343,12 @@ es:
       empty: "Aún no hay circuitos."
       standings: "Clasificación"
       standings_empty: "Aún no hay clasificación."
+      calendar:
+        next_dates: "Fechas de los próximos eventos"
+        list: "Lista"
+        calendar: "Calendario"
+        previous: "Mes anterior"
+        next: "Mes siguiente"
       partners:
         title: "Organizadores"
         summary:
