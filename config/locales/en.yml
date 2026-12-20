@@ -3330,7 +3330,6 @@ en:
         final: "Final"
         starts: "Starts"
         next: "Next event"
-        points: "%{points} pts"
       title: "Circuits"
       lead: "Circuits add up the points players earn across their events."
       featured: "Featured"

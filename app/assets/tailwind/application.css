@@ -4178,16 +4178,6 @@
   white-space: nowrap;
 }
 
-.cc-state {
-  flex: none;
-  font-family: var(--font-display);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.cc-state[data-circuit-state="running"] { color: #6fd39a; }
-.cc-state[data-circuit-state="upcoming"] { color: #8ab4f8; }
-.cc-state[data-circuit-state="over"] { color: #aeb5bd; }
 
 .cc-figs {
   display: flex;
@@ -4216,17 +4206,25 @@
   text-transform: lowercase;
 }
 
-.cc-lead {
+/* The card's foot (owner, 2026-12-20): over a hairline, the leader (or the champion, the final, the next event) in
+   plain words, no box and no points, and the state word at the right in a calm colour, not bold. */
+.cc-foot {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: auto 0 0;
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: rgb(233 213 140 / 0.08);
-  box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.22);
-  font-size: 12.5px;
-  color: #e3e6ea;
+  gap: 12px;
+  margin: auto 8px 0;
+  padding: 10px 0 4px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 13px;
+}
+
+.cc-lead {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: #aeb5bd;
 }
 
 .cc-lead span {
@@ -4237,19 +4235,21 @@
   min-width: 0;
   overflow: hidden;
   font-style: normal;
-  font-weight: 800;
-  color: #e9d58c;
+  font-weight: 700;
+  color: #fff;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.cc-lead em {
+.cc-state {
   flex: none;
   margin-left: auto;
-  font-style: normal;
-  font-weight: 800;
-  color: #e9d58c;
+  font-weight: 500;
+  color: #aeb5bd;
 }
+
+.cc-state[data-circuit-state="running"] { color: #94c9a8; }
+.cc-state[data-circuit-state="upcoming"] { color: #9fb9d8; }
 
 @media (prefers-reduced-motion: reduce) {
   .cc-ban {
