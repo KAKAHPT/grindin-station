@@ -2796,7 +2796,9 @@ pt:
     road_passed:
       one: " %{names} já tinha ticket."
       other: " %{names} já tinham ticket."
+    staff_added_gone: "Entraste na equipa de um evento e já não fazes parte dela."
     kinds:
+      staff_added: "Entraste na equipa de %{event} como %{role}."
       judge_approved: "O teu pedido de juiz foi aprovado: já tens o selo Judge."
       judge_declined: "O teu pedido de juiz não foi aprovado. Vê o motivo na tua conta."
       judge_revoked: "O teu selo Judge foi retirado."
@@ -3341,8 +3343,17 @@ pt:
       empty: "Ainda não há circuitos."
       standings: "Classificação"
       standings_empty: "Ainda sem classificação."
+      partners:
+        title: "Organizadores"
+        summary:
+          one: "1 anfitrião · %{count} parceiro"
+          other: "1 anfitrião · %{count} parceiros"
+        host: "Anfitrião"
+        partner: "Parceiro"
+        see_all: "Ver todos"
+        close: "Fechar"
+        profile: "Ver perfil do organizador"
       board:
-        live: "Atualizada após cada evento"
         gap: "Diferença"
         leader: "Líder"
       info:

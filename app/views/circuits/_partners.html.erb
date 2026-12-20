@@ -1,0 +1,43 @@
+<%# The circuit's organizers (owner, 2026-12-20): the host's and the partners' logos in one row with See all, which
+    opens every organizer as its logo beside its role, name and profile link (5 a row on computers, 1 on phones).
+    Locals: partners (Circuits::Partners). %>
+<% entries = partners.entries %>
+<details class="cxp" data-circuit-partners>
+  <summary>
+    <span class="cxp-label"><%= t("lists.circuits.partners.title") %>
+      <small><%= t("lists.circuits.partners.summary", count: partners.partners.size) %></small></span>
+    <span class="cxp-row">
+      <% entries.first(10).each do |entry| %>
+        <%= content_tag :span, class: "cxp-dot", title: entry.name, data: { partner_logo: true, host: (true if entry.host) } do %>
+          <% if entry.picture&.attached? %>
+            <%= image_tag url_for(entry.picture.variant(:thumb)), alt: entry.name, width: 32, height: 32 %>
+          <% else %>
+            <i><%= entry.organizer.initials %></i>
+          <% end %>
+        <% end %>
+      <% end %>
+      <span class="cxp-toggle"><span class="cxp-all"><%= t("lists.circuits.partners.see_all") %></span><span class="cxp-close"><%= t("lists.circuits.partners.close") %></span></span>
+    </span>
+  </summary>
+  <div class="cxp-list">
+    <% entries.each do |entry| %>
+      <%= content_tag :div, class: "cxp-org", data: { partner_card: true, host: (true if entry.host) } do %>
+        <span class="cxp-big">
+          <% if entry.picture&.attached? %>
+            <%= image_tag url_for(entry.picture.variant(:thumb)), alt: "", width: 56, height: 56 %>
+          <% else %>
+            <i><%= entry.organizer.initials %></i>
+          <% end %>
+        </span>
+        <span class="cxp-txt">
+          <span class="cxp-role"><%= t(entry.host ? "lists.circuits.partners.host" : "lists.circuits.partners.partner") %></span>
+          <span class="cxp-name" title="<%= entry.name %>"><%= entry.name %></span>
+          <% if entry.handle.present? && !entry.organizer.suspended? && Features.on?(:organizers) %>
+            <%= link_to t("lists.circuits.partners.profile"), organizer_profile_path(entry.handle, locale: params[:locale]), class: "cxp-link",
+                        data: { partner_profile: true } %>
+          <% end %>
+        </span>
+      <% end %>
+    <% end %>
+  </div>
+</details>

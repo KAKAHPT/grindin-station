@@ -18,6 +18,28 @@ class NotificationsHelperTest < ActionView::TestCase
     assert_equal I18n.t("notifications.judge_staff_revoked_gone"), notification_line(notice)
   end
 
+  test "a Staff notice names the event and the role and opens the event's organizer page" do
+    tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+    league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+    on_tournament = EventStaff.create!(event: tournament, user: users(:player_one), role: "organizer")
+    on_league = EventStaff.create!(event: league, user: users(:player_one), role: "judge")
+
+    line = notification_line(Notification.create!(user: users(:player_one), kind: "staff_added",
+                                                  subject: on_tournament))
+    assert_includes line, I18n.t("notifications.kinds.staff_added", event: tournament.name, role: "Organizer")
+    assert_includes line, organizer_tournament_path(tournament)
+    league_line = notification_line(Notification.create!(user: users(:player_one), kind: "staff_added",
+                                                         subject: on_league))
+    assert_includes league_line, organizer_league_path(league)
+    assert_equal "staff", NotificationsHelper::NOTIFICATION_GROUPS.fetch("staff_added")
+  end
+
+  test "a Staff notice reads whole once the person has left the Staff" do
+    notice = Notification.create!(user: users(:player_one), kind: "staff_added", subject: nil)
+
+    assert_equal I18n.t("notifications.staff_added_gone"), notification_line(notice)
+  end
+
   test "a Road notice reads the event, the tickets and the day, opens the holders card and shows the logo" do
     event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :finished)
     event.update!(road_ticket_count: 2)

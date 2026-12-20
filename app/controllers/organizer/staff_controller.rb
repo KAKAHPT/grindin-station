@@ -36,6 +36,7 @@ module Organizer
       return { alert: staff.errors.full_messages.to_sentence } unless staff.save
 
       audit_staff(:staff_added, staff)
+      Notify.create_for([user.id], kind: "staff_added", subject: staff)
       { notice: t("flash.notice.staff_added", name: user.name) }
     end
 

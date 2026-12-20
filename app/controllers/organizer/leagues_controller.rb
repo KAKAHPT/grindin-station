@@ -206,6 +206,7 @@ module Organizer
       return redirect_to(back, alert: staff.errors.full_messages.to_sentence) unless staff.save
 
       Audit.record(:staff_added, subject: staff, event: @league, user_id: staff.user_id, role: staff.role)
+      Notify.create_for([user.id], kind: "staff_added", subject: staff)
       redirect_to back, notice: t("flash.notice.staff_added", name: user.name)
     end
 

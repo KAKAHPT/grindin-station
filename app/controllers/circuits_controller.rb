@@ -126,6 +126,7 @@ class CircuitsController < ApplicationController
     @tournaments = circuit_events(@circuit.tournaments)
     @leagues = circuit_events(@circuit.leagues)
     @enrolled = enrolled_counts(@tournaments + @leagues)
+    @partners = Circuits::Partners.new(@circuit, @tournaments + @leagues)
   end
 
   def circuit_events(scope) = ticket_preload(scope.visible.listed.order(start_time: :desc)).to_a
