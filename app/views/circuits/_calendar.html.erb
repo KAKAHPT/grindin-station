@@ -1,0 +1,36 @@
+<%# Next events as a month calendar (owner, 2026-12-20): ‹ › between months, a day with events is a link to its
+    first event, boxed in its tier colour (a count when more), played days dimmed, today ringed; nothing listed under it.
+    Locals: calendar (Circuits::Calendar), rules, enrolled. %>
+<% months = calendar.months %>
+<% opening = calendar.opening_month %>
+<% today = Date.current %>
+<div class="cxc" data-circuit-calendar data-circuit-calendar-target="calendar" hidden>
+  <div class="cxc-head">
+    <button type="button" class="cxc-nav" data-action="circuit-calendar#previous" data-circuit-calendar-target="previous"
+            aria-label="<%= t("lists.circuits.calendar.previous") %>"><%= icon "caret-left" %></button>
+    <% months.each do |month| %>
+      <%= tag.b l(month, format: "%B %Y").capitalize, hidden: month != opening, data: { calendar_title: true, circuit_calendar_target: "title" } %>
+    <% end %>
+    <button type="button" class="cxc-nav" data-action="circuit-calendar#next" data-circuit-calendar-target="next"
+            aria-label="<%= t("lists.circuits.calendar.next") %>"><%= icon "caret-right" %></button>
+  </div>
+  <div class="cxc-week" data-calendar-weekdays aria-hidden="true">
+    <% t("date.abbr_day_names").rotate.each do |name| %><span><%= name.capitalize %></span><% end %>
+  </div>
+  <% months.each do |month| %>
+    <%= tag.div class: "cxc-grid", hidden: month != opening, data: { calendar_month: true, month: month.iso8601, circuit_calendar_target: "month" } do %>
+      <% (month.cwday - 1).times do %><span class="cxc-blank" data-calendar-blank></span><% end %>
+      <% (month..month.end_of_month).each do |day| %>
+        <% list = calendar.events_on(day) %>
+        <% if list.any? %>
+          <% tone = circuit_event_tier(rules, enrolled.fetch(list.first.id, 0))&.dig(:tone) %>
+          <%= link_to ticket_href(list.first), class: ["cxc-day", "cxc-ev", ("cxc-played" if list.all? { |event| calendar.played?(event) })],
+                      title: list.map(&:name).join("\n"), aria: { label: "#{list.map(&:name).to_sentence}, #{l(day, format: :long)}" },
+                      data: { calendar_day: day.iso8601, tone: tone, calendar_today: (true if day == today) } do %><%= day.day %><% if list.size > 1 %><sup><%= list.size %></sup><% end %><% end %>
+        <% else %>
+          <%= tag.span day.day, class: "cxc-day", data: { calendar_today: (true if day == today) } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>
