@@ -80,10 +80,14 @@ class SiteMetagameTest < ApplicationSystemTestCase
     assert_selector "[data-circuit-views] a[aria-current=page]", text: "Metagame"
     assert_selector "[data-podium-place='1'] [data-meta-name]", text: "Kinnan, Bonder Prodigy"
     assert_operator box("[data-circuit-hero]")["height"], :<, 200
+    assert_no_selector "[data-site-metagame] form[data-filter-bar]"
+    assert_selector "[data-meta-no-filters] [data-total=events]", visible: :visible
 
     use_phone_viewport
     visit metagame_circuit_path(circuit)
     assert_selector "[data-podium-place='1']"
+    assert_selector "[data-meta-no-filters] [data-total=games]", visible: :visible
+    assert_no_selector "[data-filter-fold-toggle]"
     assert_no_sideways
     visit circuit_path(circuit)
     assert_selector "[data-circuit-views]"

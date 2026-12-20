@@ -54,7 +54,7 @@ class CircuitsController < ApplicationController
     # One tournament after the other is read the same way (each kept afterwards): alike enough to read as an N+1.
     Prosopite.pause
     @circuit = Circuit.find(params[:id])
-    @site = Metagame::Site.new(params.permit(:period, :country, :size), @circuit)
+    @site = Metagame::Site.new({}, @circuit) # no filters: the circuit is its own period (owner, 2026-12-20)
     @commanders = @site.commanders
     @champions = @site.champions
     @cards = @site.cards

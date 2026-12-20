@@ -3,7 +3,7 @@
 require "test_helper"
 
 # A circuit's Metagame tab (owner, 2026-12-11): the site Metagame page's layout, from the circuit's own finished
-# tournaments; part of the `metagame` module.
+# tournaments; part of the `metagame` module. No filters there (owner, 2026-12-20): a circuit is already its own period.
 class CircuitMetagameTest < ActionDispatch::IntegrationTest
   include MetagameWorld
 
@@ -32,9 +32,7 @@ class CircuitMetagameTest < ActionDispatch::IntegrationTest
     assert_select "[data-meta-totals] [data-total=events] b", text: "1"
     assert_select "[data-meta-totals] [data-total=decks] b", text: "3"
     assert_select "[data-podium-place='1'] [data-meta-name]", text: KINNAN
-    assert_select "form[data-filter-bar][action=?]", metagame_circuit_path(@circuit)
-    assert_select "form[data-filter-bar] .seg a[href^=?]", metagame_circuit_path(@circuit)
-    assert_select "form[data-filter-bar] select[name=country] option[value=ES]", 0
+    assert_select "[data-site-metagame] form[data-filter-bar]", 0
     assert_not_includes response.body, "Elsewhere"
   end
 
@@ -57,13 +55,23 @@ class CircuitMetagameTest < ActionDispatch::IntegrationTest
     assert_select "[data-count-up-target]", 0
   end
 
-  test "it opens on all time, whatever the year of the circuit's tournaments" do
+  test "no filters: the circuit is its own period, so every tournament of it counts, whatever the address asks" do
     @inside.update_columns(start_time: 3.years.ago) # rubocop:disable Rails/SkipsModelValidations
 
-    get metagame_circuit_path(@circuit)
+    get metagame_circuit_path(@circuit, period: Metagame::Site::RECENT, country: "ES", size: 64)
 
-    assert_select "form[data-filter-bar] .seg .seg-on", text: "All time"
+    assert_select "[data-site-metagame] form[data-filter-bar]", 0
+    assert_select "[data-site-metagame] [data-filter-fold-toggle]", 0
+    assert_select "#sm-commanders small", text: "share of the decks with a commander · #{@circuit.name}"
     assert_select "[data-meta-totals] [data-total=events] b", text: "1"
+    assert_select "[data-podium-place='1'] [data-meta-name]", text: KINNAN
+  end
+
+  test "/metagame keeps its filters" do
+    get metagame_path
+
+    assert_select "form[data-filter-bar][action=?]", metagame_path
+    assert_select "[data-meta-totals]"
   end
 
   test "a circuit without a finished tournament says so" do
