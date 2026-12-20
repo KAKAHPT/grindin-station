@@ -2796,7 +2796,9 @@ pt:
     road_passed:
       one: " %{names} já tinha ticket."
       other: " %{names} já tinham ticket."
+    staff_added_gone: "Entraste na equipa de um evento e já não fazes parte dela."
     kinds:
+      staff_added: "Entraste na equipa de %{event} como %{role}."
       judge_approved: "O teu pedido de juiz foi aprovado: já tens o selo Judge."
       judge_declined: "O teu pedido de juiz não foi aprovado. Vê o motivo na tua conta."
       judge_revoked: "O teu selo Judge foi retirado."

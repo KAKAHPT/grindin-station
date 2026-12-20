@@ -62,7 +62,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "clock" => %w[league_table_stale league_cancel_requested league_cancel_approved league_cancel_refused],
     "mention" => %w[mentioned],
     "message" => %w[event_message],
-    "staff" => %w[staff_message],
+    "staff" => %w[staff_message staff_added],
     "team" => %w[team_requested team_invited team_accepted],
     "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined],
     "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked],
@@ -116,6 +116,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   def notification_line(notification)
     subject = notification.subject
     return t("notifications.judge_staff_revoked_gone") if subject.nil? && notification.kind == "judge_staff_revoked"
+    return t("notifications.staff_added_gone") if subject.nil? && notification.kind == "staff_added"
 
     text = notification_text(notification)
     path = notification_target(notification)
@@ -157,11 +158,12 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
 
   # What the texts may name: the event, the user or team behind the subject, and the round that was published; the
   # deploy-day decklist notice (decklist_public) also asks a registration with a link but no copy to confirm.
-  def notification_words(subject, event)
+  def notification_words(subject, event) # rubocop:disable Metrics/AbcSize -- one word per kind
     { event: event&.name, name: subject.try(:user).try(:display_name), team: subject.try(:team).try(:name),
       round: (subject.display_name if subject.is_a?(Round)), circuit: subject.try(:circuit).try(:name),
       position: subject.try(:waitlist_position), table: subject.try(:pod).try(:number),
       message: (subject.body if subject.is_a?(EventMessage)),
+      role: (t("organizer.staff.roles.#{subject.role}") if subject.is_a?(EventStaff)),
       confirm: (subject.try(:deck_unconfirmed?) ? " #{t('notifications.decklist_confirm')}" : "") }
   end
 
@@ -208,7 +210,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   # Judge call → the staff's Judge Center; contested result or published round → the player's table; mention → the
   # feed; team request, invitation or acceptance → the account's Team card; registration or waiting list → the event
   # page.
-  def notification_path_for(notification, event) # rubocop:disable Metrics/CyclomaticComplexity, Metrics/AbcSize, Metrics/MethodLength -- one line per kind
+  def notification_path_for(notification, event) # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity, Metrics/AbcSize, Metrics/MethodLength -- one line per kind
     locale = params[:locale]
     case notification.kind
     when "mentioned" then mention_path(locale)
@@ -217,6 +219,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Aleague_/ then league_notification_path(notification.kind, event, locale)
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
     when "judge_call", "table_contested", "staff_message" then event && judge_call_path_for(event, locale)
+    when "staff_added" then event && staff_desk_path(event, locale)
     when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
       judge_badge_notification_path(notification.kind, event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)
@@ -226,6 +229,13 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when "invitation_declined" then invitation_declined_path(event, locale, notification.user_id)
     when *EVENT_PAGE_KINDS then event && event_page_path(event, locale)
     end
+  end
+
+  # Put on the Staff → the event's page in Organizer mode, which every role opens.
+  def staff_desk_path(event, locale)
+    return organizer_league_path(event, locale: locale) if event.is_a?(League)
+
+    organizer_tournament_path(event, locale: locale)
   end
 
   # A Road notice opens the qualifier's holders card, while the module is on.

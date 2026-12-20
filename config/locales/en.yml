@@ -2796,7 +2796,9 @@ en:
     road_passed:
       one: " %{names} already had a ticket."
       other: " %{names} already had tickets."
+    staff_added_gone: "You were added to an event's staff and are no longer on it."
     kinds:
+      staff_added: "You were added to the staff of %{event} as %{role}."
       judge_approved: "Your judge request was approved: you now have the Judge badge."
       judge_declined: "Your judge request was not approved. See the reason on your account."
       judge_revoked: "Your Judge badge was removed."
