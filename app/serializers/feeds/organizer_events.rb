@@ -27,7 +27,7 @@ module Feeds
     def event_keys(event, players)
       league = event.is_a?(League)
       { slug: event.slug, kind: league ? "league" : "tournament", name: event.name,
-        url: @base_url + (league ? league_path(event) : play_event_path(event.slug)), state: event.state }
+        url: @base_url + (league ? league_path(event.slug) : play_event_path(event.slug)), state: event.state }
         .merge(date_keys(event), place_keys(event), entry_keys(event, players), format_keys(event),
                cover: cover_url(event))
     end

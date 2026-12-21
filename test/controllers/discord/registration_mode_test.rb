@@ -44,7 +44,7 @@ class DiscordRegistrationModeTest < ActionDispatch::IntegrationTest
     sign_in
     post league_registration_path(@league), params: { accepted_terms: "1" }
 
-    assert_redirected_to league_path(@league)
+    assert_redirected_to league_path(@league.slug)
     assert_equal I18n.t("leagues.registration.registration_closed_here"), flash[:alert]
     assert_nil @league.event_participants.find_by(player: @user.player)
   end

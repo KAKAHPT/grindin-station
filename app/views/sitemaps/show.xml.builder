@@ -5,7 +5,7 @@ xml.urlset xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" do
   @pages.each { |url| xml.url { xml.loc url } }
   @events.each do |event|
     xml.url do
-      xml.loc event.is_a?(League) ? league_url(event) : play_event_url(event.slug)
+      xml.loc event.is_a?(League) ? league_url(event.slug) : play_event_url(event.slug)
       xml.lastmod event.updated_at.to_date.iso8601
     end
   end

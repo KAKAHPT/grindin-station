@@ -3,6 +3,6 @@
 <div data-register-elsewhere class="flex flex-wrap items-center justify-between gap-3">
   <p class="text-ink"><%= t("leagues.registration.elsewhere") %></p>
   <%= link_to t("leagues.registration.elsewhere_link"),
-              league_path(league, locale: params[:locale], tab: "about", anchor: "league-description"),
+              league_path(league.slug, locale: params[:locale], tab: "about", anchor: "league-description"),
               class: button_classes(:primary, size: :sm) %>
 </div>

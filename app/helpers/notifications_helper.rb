@@ -277,7 +277,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
 
   # A tournament's public page, or the league's page.
   def event_page_path(event, locale)
-    event.is_a?(League) ? league_path(event, locale: locale) : play_event_path(event.slug, locale: locale)
+    event.is_a?(League) ? league_path(event.slug, locale: locale) : play_event_path(event.slug, locale: locale)
   end
 
   # A request received → the circuit's organizer page (its Requests card); a decision → the event's organizer page.
@@ -308,7 +308,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     return organizer_league_path(league, locale: locale) if kind.in?(STAFF_LEAGUE_KINDS)
 
     tab = kind.start_with?("league_correction", "league_result") ? "played" : "mine"
-    league_path(league, tab: tab, locale: locale)
+    league_path(league.slug, tab: tab, locale: locale)
   end
 
   # The feed, or nothing while it is paused (config/features.yml).

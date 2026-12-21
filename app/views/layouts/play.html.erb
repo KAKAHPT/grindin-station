@@ -10,6 +10,7 @@
     <%= yield :head %>
     <%= unlisted_robots_tag(current_event) %>
     <%= seo_links %>
+    <% event_social_card(current_event) %>
     <%= render "layouts/phone_head", description: t("play.description", event: current_event.name),
                                      title: "#{current_event.name} · #{t("app.name")}" %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>

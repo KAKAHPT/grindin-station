@@ -1,11 +1,16 @@
-<%# The card a pasted link turns into (chats, social networks): the landing's headline over the commanders. Shared by
-    the phone-first layouts (_phone_head) and the application layout (lists, organizers, leagues, circuits). %>
+<%# The card a pasted link turns into (chats, social networks). Shared by the phone-first layouts (_phone_head) and the
+    application layout (lists, organizers, leagues, circuits). A page with its own picture and line gives them through
+    SocialCardHelper (an event's banner and "date · place · format", a circuit's banner); else the landing's headline
+    over the commanders (og.jpg) and the page's description. Locals: title, description. %>
+<% picture = content_for(:og_image).presence %>
 <meta property="og:site_name" content="<%= t("app.name") %>">
 <meta property="og:type" content="website">
 <meta property="og:title" content="<%= title.presence || t("app.name") %>">
-<meta property="og:description" content="<%= description %>">
-<meta property="og:url" content="<%= request.original_url %>">
-<meta property="og:image" content="<%= "#{request.base_url}/og.jpg" %>">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:description" content="<%= content_for(:og_description).presence || description %>">
+<meta property="og:url" content="<%= request.base_url %><%= content_for(:canonical_path).presence || request.path %>">
+<meta property="og:image" content="<%= picture || "#{request.base_url}/og.jpg" %>">
+<% if picture.nil? || content_for?(:og_image_sized) %>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+<% end %>
 <meta name="twitter:card" content="summary_large_image">

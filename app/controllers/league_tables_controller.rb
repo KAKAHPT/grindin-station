@@ -46,7 +46,7 @@ class LeagueTablesController < ApplicationController
   def report
     closed = Leagues::Tables::Report.call(table: @table, participant: participant!, result: params[:result])
     # A closed game is in Completed rounds (where a correction is asked); one to confirm stays in My round.
-    redirect_to league_path(@league, tab: closed ? "played" : "mine", locale: params[:locale]),
+    redirect_to league_path(@league.slug, tab: closed ? "played" : "mine", locale: params[:locale]),
                 bell_notice: t("leagues.tables.notices.#{closed ? 'reported' : 'reported_pending'}")
   end
 
@@ -54,7 +54,7 @@ class LeagueTablesController < ApplicationController
   def confirm
     Results::Confirm.call(pod: pod!, participant: participant!)
     Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
-    redirect_to league_path(@league, tab: "played", locale: params[:locale]),
+    redirect_to league_path(@league.slug, tab: "played", locale: params[:locale]),
                 bell_notice: t("leagues.tables.notices.confirmed")
   end
 
@@ -62,7 +62,7 @@ class LeagueTablesController < ApplicationController
   def correction
     Leagues::Tables::RequestCorrection.call(table: @table, participant: participant!, reason: params[:reason])
     Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
-    redirect_to league_path(@league, tab: pod!.finished? ? "played" : "mine", locale: params[:locale]),
+    redirect_to league_path(@league.slug, tab: pod!.finished? ? "played" : "mine", locale: params[:locale]),
                 bell_notice: t("leagues.tables.notices.correction_requested")
   end
 
@@ -89,7 +89,8 @@ class LeagueTablesController < ApplicationController
     unless pod.open_judge_call?
       JudgeCalls::Open.call(event: @league, pod: pod, participant: participant, reason: t("play.judge_requested"))
     end
-    redirect_to league_path(@league, tab: "mine", locale: params[:locale]), bell_notice: t("play.notices.judge_called")
+    redirect_to league_path(@league.slug, tab: "mine", locale: params[:locale]),
+                bell_notice: t("play.notices.judge_called")
   end
 
   private
@@ -114,7 +115,7 @@ class LeagueTablesController < ApplicationController
   # "My round" while the player sits at a table, the list of tables otherwise.
   def tables_tab
     seated = participant && LeagueTableSeat.active.exists?(event_participant_id: participant.id)
-    league_path(@league, tab: seated ? "mine" : "tables", locale: params[:locale])
+    league_path(@league.slug, tab: seated ? "mine" : "tables", locale: params[:locale])
   end
 
   # Everyone looking at the league's tables sees the change.

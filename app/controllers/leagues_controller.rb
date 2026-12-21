@@ -21,7 +21,7 @@ class LeaguesController < ApplicationController
 
   def show
     scope = League.preload(:rounds, cover_attachment: :blob, event_participants: [:results, { player: :user }])
-    @league = ensure_public!(scope.find(params[:id]))
+    @league = find_public_league!(scope, params[:id])
     return unless @league.play_mode_open_tables?
 
     @tab = params[:tab].presence_in(%w[tables mine played standings feed]) || "about"

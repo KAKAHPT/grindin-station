@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
+  include EventLink
+
   belongs_to :circuit, optional: true
   belongs_to :event_organizer
   has_many :rounds, dependent: :destroy
@@ -358,7 +360,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   def populate_slug
     return if name.blank?
 
-    base = name.downcase.gsub(/[^a-z0-9]/, "-")
+    base = EventLink.tidy(name).presence || "event"
+    base = "event-#{base}" if base.match?(EventLink::CODE)
     taken = slugs_starting_with(base)
     self.slug = taken.include?(base) ? (2..).lazy.map { |n| "#{base}-#{n}" }.find { |s| taken.exclude?(s) } : base
   end
@@ -371,8 +374,13 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     SavedEvents::Notify.call(self, "saved_date_announced")
   end
 
+  # Every address in use, now or before (EventLink), by another event; this event's own old ones are free to it.
   def slugs_starting_with(base)
-    Event.where(slug: base).or(Event.where("slug LIKE ?", "#{Event.sanitize_sql_like(base)}-%")).pluck(:slug).to_set
+    (slugs_like(Event.where.not(id: id), base) + slugs_like(EventOldSlug.where.not(event_id: id), base)).to_set
+  end
+
+  def slugs_like(scope, base)
+    scope.where(slug: base).or(scope.where("slug LIKE ?", "#{Event.sanitize_sql_like(base)}-%")).pluck(:slug)
   end
 
   # A finished event that joins or leaves a circuit changes both circuits' standings.

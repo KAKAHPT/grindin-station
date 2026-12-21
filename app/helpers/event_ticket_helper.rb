@@ -6,7 +6,7 @@ module EventTicketHelper
   # A tournament opens at /t/:slug, a league at /leagues/:id.
   def ticket_href(event)
     locale = params[:locale]
-    event.is_a?(League) ? league_path(event, locale: locale) : play_event_path(event.slug, locale: locale)
+    event.is_a?(League) ? league_path(event.slug, locale: locale) : play_event_path(event.slug, locale: locale)
   end
 
   # The cover as a resized variant, or one of the landing card arts picked from the slug.

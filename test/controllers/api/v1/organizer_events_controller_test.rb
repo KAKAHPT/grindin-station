@@ -67,7 +67,7 @@ module Api
 
         event = get_events["events"].find { |e| e["slug"] == league.slug }
         assert_equal "league", event["kind"]
-        assert_equal "http://www.example.com/leagues/#{league.to_param}", event["url"]
+        assert_equal "http://www.example.com/leagues/#{league.slug}", event["url"]
       end
 
       test "an unknown or suspended organizer is not found" do

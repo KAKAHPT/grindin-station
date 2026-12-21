@@ -858,6 +858,9 @@ en:
               not_in_event: "does not play in this tournament"
         event:
           attributes:
+            slug:
+              invalid: "may use only letters, numbers and hyphens"
+              taken: "is already used by another event"
             circuit:
               other_organizer: "belongs to another organizer"
             registration_opens_at:
@@ -1040,6 +1043,7 @@ en:
         description: "Description"
         featured_requested: "Ask to be featured"
         registration_opens_at: "Registration opens"
+        slug: "Link"
         unlisted: "Unlisted"
       event_participant:
         accepted_terms: "I have read and accepted the rules for this event."
@@ -1609,6 +1613,7 @@ en:
       name_placeholder: "A short, appealing name"
       address_placeholder: "Street, city"
       country_help: "Two-letter code, used by the country filter on /events"
+      slug_help: "Letters, numbers and hyphens. Empty: made from the name. Links shared before keep working."
       price_placeholder: "Fee per player"
       no_limit: "No limit"
       prizes_placeholder: "- 1st: Black Lotus\n- 2nd~4th: Timetwister"

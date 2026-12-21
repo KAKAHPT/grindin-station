@@ -14,7 +14,7 @@ class PublicListsTest < ActionDispatch::IntegrationTest
     page = play_event_path(tournament.slug)
     # The C1 ticket (2026-12-13): the whole ticket is a link to the event, with no View event or Register.
     assert_select "[data-upcoming-event=?] a[data-ticket-hit][href=?]", tournament.slug, page
-    assert_select "[data-upcoming-event=?] a[data-ticket-hit][href=?]", league.slug, league_path(league)
+    assert_select "[data-upcoming-event=?] a[data-ticket-hit][href=?]", league.slug, league_path(league.slug)
     assert_select "[data-upcoming-event] a[data-register]", count: 0
     assert_select "[data-list-filter] a.seg-on", text: "Upcoming"
     # The banner: title, the switch inside it and the mosaic of the 48 commander arts, each one once.

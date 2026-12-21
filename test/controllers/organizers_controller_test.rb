@@ -130,7 +130,7 @@ class OrganizersControllerTest < ActionDispatch::IntegrationTest # rubocop:disab
 
     get organizers_path
 
-    assert_select "[data-organizer='porto-grinders-org'] a[href=?]", league_path(league), text: "Porto League"
+    assert_select "[data-organizer='porto-grinders-org'] a[href=?]", league_path(league.slug), text: "Porto League"
     assert_select "a[href=?]", play_event_path(league.slug), count: 0
   end
 

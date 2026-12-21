@@ -34,7 +34,7 @@ module Discord
 
       def self.answer(context, participant) # rubocop:disable Metrics/AbcSize -- one answer per registration outcome
         league = context.league
-        rules = I18n.t("discord.register.rules", url: "#{context.interaction.base_url}/leagues/#{league.to_param}")
+        rules = I18n.t("discord.register.rules", url: "#{context.interaction.base_url}/leagues/#{league.slug}")
         if participant.waitlisted?
           title = I18n.t("discord.register.waitlisted.title", position: participant.waitlist_position)
           return Reply.private("#{I18n.t('discord.register.waitlisted.text')}\n#{rules}", title: title)
