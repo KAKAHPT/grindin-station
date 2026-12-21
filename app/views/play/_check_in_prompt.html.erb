@@ -27,9 +27,9 @@
                       method: :patch, params: { from: from }.compact, form: { class: "cip-act", data: { check_in_prompt_form: true } },
                       class: button_classes(:primary, size: :sm) %>
       <% end %>
-      <button type="button" class="cip-close" data-check-in-prompt-close data-action="check-in-prompt#close"
+      <button type="button" class="cip-close close-x" data-check-in-prompt-close data-action="check-in-prompt#close"
               aria-label="<%= t("play.check_in_prompt.close") %>" title="<%= t("play.check_in_prompt.close") %>">
-        <%= icon("x", class: "w-3.5 h-3.5") %>
+        <%= icon("x") %>
       </button>
     </section>
   </div>

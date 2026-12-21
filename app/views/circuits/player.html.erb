@@ -6,7 +6,7 @@
 <%= turbo_frame_tag "circuit_player" do %>
   <div class="cp-veil" data-action="click->circuit-panel#close"></div>
   <aside class="cp-panel" data-circuit-player>
-    <button type="button" class="cp-x" aria-label="<%= t("lists.circuits.player.close") %>" data-action="circuit-panel#close">&times;</button>
+    <button type="button" class="cp-x close-x" aria-label="<%= t("lists.circuits.player.close") %>" data-action="circuit-panel#close"><%= icon("x") %></button>
     <div class="cp-top"<% if user&.banner&.attached? %> style="background-image: url('<%= url_for(user.banner.variant(:card)) %>')"<% end %>></div>
     <div class="cp-id">
       <% if user&.avatar&.attached? %>

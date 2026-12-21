@@ -30,8 +30,8 @@
     <div class="<%= desk_fold ? "fold-desk-shade" : "filter-fold-shade" %>" data-filter-fold-shade data-filter-fold-target="shade" data-action="click->filter-fold#close"></div>
     <div id="filter-fold-panel" class="<%= desk_fold ? "fold-desk-panel" : "filter-fold-panel" %>" data-filter-fold-target="panel">
       <p class="<%= desk_fold ? "fold-desk-title" : "filter-fold-title" %>"><%= t("filters.toggle") %></p>
-      <button type="button" class="<%= desk_fold ? "fold-desk-close" : "filter-fold-close" %>" aria-label="<%= t("filters.close") %>" data-filter-fold-close
-              data-action="filter-fold#close">✕</button>
+      <button type="button" class="<%= desk_fold ? "fold-desk-close" : "filter-fold-close" %> close-x" aria-label="<%= t("filters.close") %>" data-filter-fold-close
+              data-action="filter-fold#close"><%= icon("x") %></button>
       <% others.each do |field| %><%= render "shared/filter_field", field:, kept: %><% end %>
       <% unless desk_fold %><span class="ml-auto text-xs text-muted" data-filter-count><%= count %></span><% end %>
     </div>

@@ -47,9 +47,12 @@ module Organizer
       patch drop_participant_organizer_league_path(@league, participant_id: player.id)
       assert_predicate player.reload, :dropped?
 
-      get organizer_league_path(@league, tab: "players")
+      # Readmit sits on the player's sheet, opened from the Players tab's ⋯ (2026-12-21).
+      get organizer_league_path(@league, tab: "players", show: "removed")
+      assert_select "[data-roster-player='#{player.id}'] a[data-roster-more]"
+      get organizer_league_player_path(@league, player)
       readmit = readmit_participant_organizer_league_path(@league, participant_id: player.id)
-      assert_select "[data-roster-player='#{player.id}'] form[action='#{readmit}']"
+      assert_select "[data-sheet-actions] form[action='#{readmit}']"
       patch readmit
 
       assert_not player.reload.dropped?

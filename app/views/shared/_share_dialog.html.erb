@@ -7,7 +7,7 @@
   <div class="share-dialog-in">
     <div class="share-dialog-head">
       <h2 id="share-dialog-title" class="font-display text-[16px] font-semibold text-ink" data-share-dialog-target="title"></h2>
-      <button type="button" class="share-dialog-x" data-share-close data-action="share-dialog#close" aria-label="<%= t("share.close") %>">&times;</button>
+      <button type="button" class="share-dialog-x close-x" data-share-close data-action="share-dialog#close" aria-label="<%= t("share.close") %>"><%= icon("x") %></button>
     </div>
     <p class="share-dialog-lead"><%= t("share.scan") %></p>
     <div class="share-dialog-qr"><img data-share-qr data-share-dialog-target="qr" alt="<%= t("share.qr_alt") %>" width="240" height="240"></div>

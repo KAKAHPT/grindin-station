@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -436,6 +436,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
     t.index ["user_id"], name: "index_event_organizers_on_user_id"
   end
 
+  create_table "event_collaborations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "event_organizer_id", null: false
+    t.uuid "invited_by_id"
+    t.uuid "event_staff_id"
+    t.string "state", default: "pending", null: false
+    t.boolean "give_access", default: true, null: false
+    t.datetime "responded_at"
+    t.datetime "ended_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "event_organizer_id"], name: "index_event_collaborations_on_event_id_and_event_organizer_id", unique: true
+    t.index ["event_organizer_id"], name: "index_event_collaborations_on_event_organizer_id"
+    t.index ["event_staff_id"], name: "index_event_collaborations_on_event_staff_id"
+    t.index ["invited_by_id"], name: "index_event_collaborations_on_invited_by_id"
+  end
+
   create_table "event_participants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "event_id"
     t.uuid "player_id"
@@ -459,6 +476,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
     t.jsonb "deck_snapshot"
     t.datetime "deck_snapshot_at"
     t.uuid "deck_id"
+    t.datetime "suspended_until"
+    t.string "suspension_reason", limit: 300
     t.index ["deck_id"], name: "index_event_participants_on_deck_id"
     t.index ["event_id", "fixed_table"], name: "index_event_participants_on_event_id_and_fixed_table", unique: true, where: "(fixed_table IS NOT NULL)"
     t.index ["event_id", "player_id"], name: "index_event_participants_on_event_id_and_player_id", unique: true, where: "(player_id IS NOT NULL)"
@@ -1070,6 +1089,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
   add_foreign_key "euro_tickets", "users", column: "approved_by_id", on_delete: :nullify
   add_foreign_key "euro_tickets", "users", column: "given_by_id", on_delete: :nullify
   add_foreign_key "euro_tickets", "users", column: "paid_by_id", on_delete: :nullify
+  add_foreign_key "event_collaborations", "event_organizers", on_delete: :cascade
+  add_foreign_key "event_collaborations", "event_staff", on_delete: :nullify
+  add_foreign_key "event_collaborations", "events", on_delete: :cascade
+  add_foreign_key "event_collaborations", "users", column: "invited_by_id", on_delete: :nullify
   add_foreign_key "event_invitations", "events"
   add_foreign_key "event_invitations", "users"
   add_foreign_key "event_invitations", "users", column: "invited_by_id", on_delete: :nullify

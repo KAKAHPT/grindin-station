@@ -7,7 +7,7 @@
       <h2 class="font-display text-base font-semibold text-ink"><%= t("play.path.title") %></h2>
       <%# A white Close with dark text and a × (owner, 2026-12-09: the small grey × could hardly be seen), like the staff's
           decklist window; its tap area reaches 10 px past it (after:) for a finger. %>
-      <button type="button" class="path-close relative after:absolute after:-inset-2.5 after:content-[''] inline-flex shrink-0 items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-white"
+      <button type="button" class="path-close close-x relative after:absolute after:-inset-2.5 after:content-[''] inline-flex shrink-0 items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-white"
               data-action="player-path#close" data-path-close><%= icon("x", class: "text-[12px]") %><span><%= t("common.close") %></span></button>
     </div>
     <%= turbo_frame_tag "player_path", class: "block min-h-24", data: { player_path_target: "frame", action: "turbo:before-fetch-request->player-path#open" } %>

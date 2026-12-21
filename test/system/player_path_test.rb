@@ -49,8 +49,8 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
 
   # Owner, 2026-12-09: the small grey × could hardly be seen; now a white Close button with dark text and a ×, like the
   # staff's decklist window. New look (owner's pick D, 2026-12-12): a round white button with a dark ×, its word kept
-  # for screen readers only.
-  test "Close is a round white button with a dark x and opening the dialog does not ring it" do
+  # for screen readers only. Owner on a phone, 2026-12-21 (option A): only a white ×, no circle.
+  test "Close is a plain white x and opening the dialog does not ring it" do
     visit play_standings_path(@tournament.slug)
     click_link @winner.name
 
@@ -58,7 +58,7 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
       close = find("button[data-path-close]", text: I18n.t("common.close"))
       assert_selector "button[data-path-close] svg"
       colours = close.evaluate_script("[getComputedStyle(this).backgroundColor, getComputedStyle(this).color]")
-      assert_equal ["rgb(255, 255, 255)", "rgb(17, 17, 17)"], colours
+      assert_equal ["rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"], colours
     end
     # The dialog takes the focus itself, so the × shows no focus ring.
     assert_equal "DIALOG", page.evaluate_script("document.activeElement.tagName")

@@ -134,7 +134,7 @@
   </section>
 <% else %>
   <%# A profile with no events yet: say what will appear here, and point the owner at the events list. %>
-  <div class="mt-6 p-4 card text-sm text-muted" data-profile-empty>
+  <div data-empty-note class="mt-6 p-4 card text-sm text-muted" data-profile-empty>
     <p class="text-ink"><%= t("profiles.no_events") %></p>
     <p class="mt-1"><%= t("profiles.no_events_hint") %></p>
     <% if current_user == @user %>

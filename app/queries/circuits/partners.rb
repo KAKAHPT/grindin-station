@@ -2,10 +2,10 @@
 
 module Circuits
   # Who organizes a circuit (owner, 2026-12-20): its host (the circuit's organizer) first, then its partners: every
-  # approved organizer account (not suspended, its person not removed) that owns one of the given events or is on
-  # one's Staff with the organizer role. A person on the Staff without an organizer account, judges, scorekeepers
-  # and casters never count. Partners come by their next event still to play or being played, soonest first, then
-  # by name.
+  # approved organizer account (not suspended, its person not removed) that owns one of the given events, is on
+  # one's Staff with the organizer role or accepted to organize one with its owner (EventCollaboration). A person on
+  # the Staff without an organizer account, judges, scorekeepers and casters never count. Partners come by their
+  # next event still to play or being played, soonest first, then by name.
   # The events are the ones the circuit page lists; the pictures load with the organizers, in a fixed number of
   # queries.
   class Partners
@@ -56,13 +56,20 @@ module Circuits
       @events.select { |event| ids.include?(event.id) }
     end
 
+    # [organizer id, event id] for the Staff's organizers and the accepted collaborations of the given events.
+    def staff_and_collab_pairs
+      ids = @events.map(&:id)
+      EventStaff.where(event_id: ids, role: "organizer").joins(user: :event_organizer)
+        .pluck("event_organizers.id", :event_id) +
+        EventCollaboration.accepted.where(event_id: ids).pluck(:event_organizer_id, :event_id)
+    end
+
     # organizer id => the given events they own or staff as an organizer.
     def event_ids_by_organizer
       @event_ids_by_organizer ||=
         begin
           pairs = @events.map { |event| [event.event_organizer_id, event.id] }
-          pairs += EventStaff.where(event_id: @events.map(&:id), role: "organizer").joins(user: :event_organizer)
-            .pluck("event_organizers.id", :event_id)
+          pairs += staff_and_collab_pairs
           pairs.uniq.group_by(&:first).transform_values { |rows| rows.map(&:last) }
         end
     end

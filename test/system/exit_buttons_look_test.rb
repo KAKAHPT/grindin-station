@@ -5,11 +5,11 @@ require "application_system_test_case"
 # Owner on staging, 2026-12-12 (option C of four): the buttons that take a player out of an event (Drop on the You
 # card and in its dialog, Leave the league, Drop and Leave on /my-events) were out of the new look (a bordeaux block,
 # a soft orange one). They are one look now: a dark glass button with white letters and a small red dot before the word.
+# Owner on a phone, 2026-12-21: no red dot any more, only the word.
 class ExitButtonsLookTest < ApplicationSystemTestCase
   GLASS = "rgba(255, 255, 255, 0.06)"
   EDGE = "rgba(255, 255, 255, 0.16)"
   WHITE = "rgb(255, 255, 255)"
-  DOT = "rgb(248, 113, 113)"
 
   setup do
     @user = users(:player_one)
@@ -58,10 +58,9 @@ class ExitButtonsLookTest < ApplicationSystemTestCase
       (() => {
         const el = [...document.querySelectorAll(arguments[0])].find((e) => e.offsetParent);
         const s = getComputedStyle(el), dot = getComputedStyle(el, "::before");
-        return [s.backgroundColor, s.borderTopColor, s.color, dot.backgroundColor, dot.width, dot.borderRadius];
+        return [s.backgroundColor, s.borderTopColor, s.color, dot.content];
       })()
     JS
-    assert_equal [GLASS, EDGE, WHITE, DOT, "7px", "9999px"], look,
-                 "#{css} is not the dark glass with the red dot: #{look.inspect}"
+    assert_equal [GLASS, EDGE, WHITE, "none"], look, "#{css} is not the dark glass without a dot: #{look.inspect}"
   end
 end

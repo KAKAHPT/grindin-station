@@ -1,0 +1,90 @@
+<%# A league player's sheet (owner on a phone, 2026-12-21), opened from the Players tab's ⋯: joined, paid and deck,
+    the four figures, every game latest first, then what the staff can do: suspend from tables for 1, 3 or 7 days or
+    until a date with a reason the player sees (organizer, judge), lift it, mark paid (and the scorekeeper), remove or
+    readmit. @league, @player, @ranked (the same participant from the standings, its results loaded), @place, @steps. %>
+<% stats = @ranked || @player %>
+<% wins, losses, draws = stats.number_of_wins, stats.number_of_losses, stats.number_of_draws %>
+<% played = wins + losses + draws %>
+<% over = @league.finals? || @league.finished? %>
+<% content_for :title do %><span class="block max-w-[60vw] truncate"><%= @player.name %></span><% end %>
+<% content_for :close do %><%= render "organizer/judge_tools/close" %><% end %>
+<div class="lps grid gap-4" data-player-sheet>
+  <p class="text-[12.5px] text-ink/80" data-sheet-head>
+    <%= [t("league_desk.sheet.joined", date: l(@player.created_at, format: "%-d %b")),
+         (t(@player.paid? ? "organizer.roster.desk.paid" : "organizer.roster.desk.unpaid") unless @league.free?),
+         (t("league_desk.sheet.deck", deck: commander_text(@player)) if commander_text(@player).present?)].compact.join(" · ") %>
+  </p>
+
+  <dl class="lps-figs">
+    <% [[@place ? "##{@place}" : "–", t("play.path.stats.place")],
+        [number_with_precision(stats.league_score, precision: 0, delimiter: " "), t("lists.columns.score")],
+        ["#{wins}-#{losses}-#{draws}", t("play.path.stats.record")],
+        [played.positive? ? "#{(wins * 100.0 / played).round}%" : "–", t("play.path.stats.win_rate")]].each do |value, label| %>
+      <div data-sheet-figure><dt><%= label %></dt><dd class="tabular"><%= value %></dd></div>
+    <% end %>
+  </dl>
+
+  <% if @player.suspended? %>
+    <div class="lps-susp" data-sheet-suspended>
+      <p class="font-semibold"><%= t("league_desk.sheet.suspended_until", date: l(@player.suspended_until, format: "%-d %b, %H:%M")) %></p>
+      <p class="whitespace-pre-line"><%= @player.suspension_reason %></p>
+      <% if league_desk_can?(:roster) %>
+        <%= button_to t("league_desk.sheet.lift"), organizer_league_player_suspension_path(@league, @player), method: :delete,
+                      class: button_classes(:secondary, size: :sm), form: { data: { turbo_frame: "_top" } } %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <section>
+    <h3 class="lps-h"><%= t("league_desk.sheet.games") %></h3>
+    <% if @steps.any? %>
+      <ul class="lps-games" data-sheet-games>
+        <% @steps.reverse_each do |step| %>
+          <li data-sheet-game>
+            <span class="min-w-0 truncate"><%= judge_table_name(step.pod) if step.pod %> · <%= l(step.round.finished_at || step.round.created_at, format: "%-d %b") %></span>
+            <span class="lps-res lps-res-<%= PlayPlayerPath::TONES.fetch(step.result) %>"><%= t("play.path.results.#{step.result}") %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-[12.5px] text-ink" data-sheet-no-games data-empty-note><%= t("league_desk.sheet.no_games") %></p>
+    <% end %>
+  </section>
+
+  <% if league_desk_can?(:roster) && !@player.suspended? && !@player.dropped? && !over %>
+    <%= form_with url: organizer_league_player_suspension_path(@league, @player), method: :patch, class: "lps-form",
+                  data: { turbo_frame: "_top", controller: "suspend-form" } do %>
+      <h3 class="lps-h"><%= t("league_desk.sheet.suspend_title") %></h3>
+      <div class="lps-days" role="radiogroup" aria-label="<%= t("league_desk.sheet.suspend_title") %>">
+        <% %w[1 3 7].each do |days| %>
+          <label class="lps-day"><%= radio_button_tag :days, days, days == "3", data: { suspend_form_target: "preset" } %><span><%= t("league_desk.sheet.days", count: days.to_i) %></span></label>
+        <% end %>
+        <label class="lps-day"><%= radio_button_tag :days, "date", false, data: { suspend_form_target: "dateChoice" } %><span><%= t("league_desk.sheet.date") %></span></label>
+      </div>
+      <%= date_field_tag :until, nil, min: Date.tomorrow.iso8601, max: (Leagues::Suspend::MAX_DAYS - 1).days.from_now.to_date.iso8601,
+                         class: "field-input h-10 w-full", aria: { label: t("league_desk.sheet.date") },
+                         data: { suspend_form_target: "date", action: "input->suspend-form#pickDate change->suspend-form#pickDate" } %>
+      <%= text_area_tag :reason, nil, required: true, maxlength: Leagues::Suspend::REASON_MAX, rows: 2, class: "field-input w-full",
+                        placeholder: t("league_desk.sheet.reason_hint"), aria: { label: t("league_desk.sheet.reason") } %>
+      <%= submit_tag t("league_desk.sheet.suspend"), class: button_classes(:primary, "w-full"), data: { sheet_suspend: true } %>
+    <% end %>
+  <% end %>
+</div>
+<% content_for :footer do %>
+  <div class="flex w-full flex-wrap gap-2" data-sheet-actions>
+    <% if !@league.free? && !@player.waitlisted? && league_desk_can?(:score) %>
+      <%= button_to t(@player.paid? ? "league_desk.undo_paid" : "league_desk.mark_paid"),
+                    paid_participant_organizer_league_path(@league, participant_id: @player.id), method: :patch,
+                    params: { paid: @player.paid? ? "0" : "1" }, class: button_classes(:secondary, size: :sm),
+                    form: { data: { turbo_frame: "_top" } }, data: { mark_paid: @player.id } %>
+    <% end %>
+    <% if league_desk_can?(:roster) && @player.dropped? && !over %>
+      <%= button_to t("league_desk.readmit"), readmit_participant_organizer_league_path(@league, participant_id: @player.id), method: :patch,
+                    class: button_classes(:secondary, size: :sm), form: { data: { turbo_frame: "_top", turbo_confirm: t("league_desk.confirm_readmit", name: @player.name) } } %>
+    <% end %>
+    <% if league_desk_can?(:roster) && !(@player.dropped? || over) %>
+      <%= button_to t("league_desk.drop"), drop_participant_organizer_league_path(@league, participant_id: @player.id), method: :patch,
+                    class: button_classes(:secondary, size: :sm), form: { data: { turbo_frame: "_top", turbo_confirm: t("league_desk.confirm_drop", name: @player.name) } }, data: { sheet_remove: true } %>
+    <% end %>
+  </div>
+<% end %>

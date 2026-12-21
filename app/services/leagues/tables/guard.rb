@@ -13,10 +13,16 @@ module Leagues
 
       def check_can_sit!(league, participant)
         refuse("closed") unless league.tables_open?
-        refuse("not_enrolled") unless participant&.event_id == league.id && participant.enrolled?
+        check_seatable!(league, participant)
         participant.lock!
         refuse("busy") if LeagueTableSeat.active.exists?(event_participant_id: participant.id)
         refuse("limit_week") if over_week_limit?(league, participant)
+      end
+
+      # In the league and not suspended by the staff (Leagues::Suspend).
+      def check_seatable!(league, participant)
+        refuse("not_enrolled") unless participant&.event_id == league.id && participant.enrolled?
+        refuse("suspended") if participant.suspended?
       end
 
       def over_week_limit?(league, participant)

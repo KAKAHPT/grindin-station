@@ -14,8 +14,8 @@
 <nav class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col gap-1 overflow-y-auto border-r border-line bg-ground p-3 shadow-card transition-transform duration-200 peer-checked:translate-x-0 md:static md:z-auto md:w-auto md:max-w-none md:translate-x-0 md:self-start md:overflow-visible md:rounded-xl md:border md:bg-surface-raised/30 md:p-2 md:shadow-none md:transition-none" data-organizer-sidebar aria-label="<%= t("topbar.organizer_mode") %>">
   <div class="mb-1 flex items-center justify-between px-1 md:hidden">
     <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted"><%= t("topbar.organizer_mode") %></span>
-    <label for="organizer-menu-toggle" class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-muted hover:text-ink" data-organizer-menu-close>
-      <%= icon("x", class: "text-[16px]") %><span class="sr-only"><%= t("common.close") %></span>
+    <label for="organizer-menu-toggle" class="close-x cursor-pointer" data-organizer-menu-close>
+      <%= icon("x") %><span class="sr-only"><%= t("common.close") %></span>
     </label>
   </div>
   <%= link_to organizer_root_path, class: (controller_name == "dashboard" ? on : idle), "aria-current": ("page" if controller_name == "dashboard"), data: { sidebar_line: "dashboard" } do %>
@@ -39,6 +39,12 @@
     <hr class="my-1 border-line">
     <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: (controller_name == "about" ? on : idle), "aria-current": ("page" if controller_name == "about"), data: { sidebar_line: "profile" } do %>
       <%= icon("user-circle", class: "text-[17px]") %><span><%= t("organizer.dashboard.profile") %></span>
+    <% end %>
+    <%# Organize together (2026-12-21): invitations to organize others' events, with how many wait. %>
+    <% waiting = current_user.event_organizer.event_collaborations.pending.count %>
+    <%= link_to organizer_collaborations_path, class: (controller_name == "collaborations" ? on : idle), "aria-current": ("page" if controller_name == "collaborations"), data: { sidebar_line: "collaborations" } do %>
+      <%= icon("handshake", class: "text-[17px]") %><span><%= t("organizer.collaborations.page_title") %></span>
+      <% if waiting.positive? %><span class="ms-auto pe-1 text-[11px] font-semibold text-[#fbbf24]" data-sidebar-count><%= waiting %></span><% end %>
     <% end %>
   <% end %>
   <%# Settings (owner, 2026-12-10): everyone in Organizer mode, judges too (their own alerts). %>

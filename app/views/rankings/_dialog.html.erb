@@ -10,7 +10,7 @@
           aria-labelledby="how-<%= kind %>-title">
     <div class="flex items-center justify-between px-[18px] py-3.5 border-b border-line">
       <h2 id="how-<%= kind %>-title" class="font-display text-base font-semibold text-ink"><%= t("rankings.how.#{kind}.title") %></h2>
-      <button type="button" class="<%= icon_button_classes(size: :sm) %>" data-action="dialog#close" aria-label="<%= t("rankings.how.close") %>">✕</button>
+      <button type="button" class="close-x" data-action="dialog#close" aria-label="<%= t("rankings.how.close") %>"><%= icon("x") %></button>
     </div>
     <div class="rk-dialog-body">
       <div class="rk-short" data-short>

@@ -7,10 +7,12 @@ class ActivityDismissal < ApplicationRecord
 
   belongs_to :user
 
-  # Written again on a second X (the time moves on); rows older than the list's window are cleared meanwhile.
+  # Written again on a second X (the time moves on); rows older than the list's window are cleared meanwhile, except
+  # the admin Overview's lines (Admin::Waiting), which stay put away until something newer waits.
   def self.dismiss!(user, key, now: Time.current)
     transaction do
-      where(user: user, dismissed_at: ...(now - OrganizerActivity::WINDOW)).delete_all
+      where(user: user, dismissed_at: ...(now - OrganizerActivity::WINDOW))
+        .where.not("key LIKE ?", "#{Admin::Waiting::DISMISSAL_PREFIX}%").delete_all
       upsert({ user_id: user.id, key: key, dismissed_at: now, created_at: now, updated_at: now }, # rubocop:disable Rails/SkipsModelValidations
              unique_by: %i[user_id key])
     end

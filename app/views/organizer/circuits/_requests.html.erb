@@ -30,9 +30,9 @@
       <% end %>
     </div>
   <% elsif circuit.accepts_requests? %>
-    <p class="co-empty"><%= t("organizer.circuit_requests.none") %></p>
+    <p data-empty-note class="co-empty"><%= t("organizer.circuit_requests.none") %></p>
   <% else %>
-    <p class="co-empty" data-circuit-requests-closed>
+    <p data-empty-note class="co-empty" data-circuit-requests-closed>
       <%= t("organizer.circuit_requests.closed") %>
       <%= link_to t("organizer.circuit_requests.open_it"), edit_organizer_circuit_path(circuit), class: "font-semibold text-ink underline underline-offset-2" %>
     </p>

@@ -38,7 +38,9 @@ class AuditEventTest < ActiveSupport::TestCase
                   metagame_excluded metagame_included
                   road_tickets_saved road_tickets_auto_given road_event_excluded road_event_included
                   circuit_final_set circuit_final_invited circuit_final_removed circuit_final_put_back
-                  invitation_declined]
+                  invitation_declined league_player_suspended league_player_unsuspended
+                  event_collab_invited event_collab_accepted event_collab_declined event_collab_removed
+                  event_collab_left]
     assert_equal expected.sort, AuditEvent::ACTIONS.sort
   end
 

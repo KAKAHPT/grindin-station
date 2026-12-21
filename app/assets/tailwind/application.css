@@ -10338,6 +10338,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .aw-since { margin-left: 62px; }
   .aw-go { margin-left: auto; }
 }
+.aw-x-form { display: contents; }
+.aw-x { margin-right: -8px; }
 
 /* League page, About tab: no grey letters on the grey boxes (owner on staging, 2026-12-11). The labels, the texts,
    the wager's line and the registration box's notes are white on every screen. */
@@ -11357,9 +11359,11 @@ dialog[data-player-path-dialog] .path-deck a.btn-secondary[href*="moxfield.com"]
 :is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="loss"],
 :is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="eliminated"] { color: #ff9b9b !important; }
 :is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="draw"] { color: #f1cf7a !important; }
-dialog[data-player-path-dialog] .path-close { width: 34px; height: 34px; padding: 0 !important; justify-content: center; border-radius: 999px !important; background: #fff !important; color: #111 !important; }
+/* Only a white ×, no circle (owner on a phone, 2026-12-21, option A); the tap area reaches 10 px past it. */
+dialog[data-player-path-dialog] .path-close { width: 36px; height: 36px; padding: 0 !important; justify-content: center; border-radius: 999px !important; background: transparent !important; color: #fff !important; }
+dialog[data-player-path-dialog] .path-close:hover { background: rgb(255 255 255 / 0.08) !important; }
 dialog[data-player-path-dialog] .path-close span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-dialog[data-player-path-dialog] .path-close svg { font-size: 14px !important; width: 14px; height: 14px; }
+dialog[data-player-path-dialog] .path-close svg { font-size: 20px !important; width: 20px; height: 20px; }
 dialog[data-player-path-dialog] .path-head { flex-direction: column; text-align: center; padding-top: 22px !important; }
 dialog[data-player-path-dialog] .path-head img,
 dialog[data-player-path-dialog] .path-head > span { width: 64px !important; height: 64px !important; }
@@ -11405,8 +11409,8 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 }
 
 /* The ways out of an event, one look (owner on staging, 2026-12-12, option C of four): Drop on the You card and in its
-   dialog, Leave the league, Drop and Leave on /my-events. A dark glass button with white letters and a small red dot
-   before the word. `.btn.btn` outweighs the secondary grey's !important rule. */
+   dialog, Leave the league, Drop and Leave on /my-events. A dark glass button with white letters (the red dot before
+   the word was taken away by the owner on 2026-12-21). `.btn.btn` outweighs the secondary grey's !important rule. */
 :is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave]).btn.btn {
   border: 1px solid rgb(255 255 255 / 0.16) !important;
   background: rgb(255 255 255 / 0.06) !important;
@@ -11417,15 +11421,6 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 :is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave]).btn.btn:hover {
   border-color: rgb(255 255 255 / 0.26) !important;
   background: rgb(255 255 255 / 0.1) !important;
-}
-
-:is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave]).btn.btn::before {
-  content: "";
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: #f87171;
 }
 
 /* Organizer mode's menu in the new look (owner's option A, 2026-12-13, without the white bar before the open page):
@@ -14139,3 +14134,151 @@ section.card.cx-box.cx-nextbox[data-calendar-view=calendar] { background: rgb(30
   .cxd-date b { font-size: 19px; }
 }
 
+
+/* Nothing-here notes never sit in a box (owner, 2026-12-21): "No upcoming events", "No table is waiting for
+   players", "Tables show here once the league starts", the Judge Center's notes, Waiting for pairings… float on the page's background on
+   every screen. The attribute is repeated to outweigh the glass rules (`.card:not(…):not(…):not(…)`, 0-4-0, with
+   !important). */
+html body [data-empty-note][data-empty-note][data-empty-note][data-empty-note][data-empty-note] {
+  background: none !important;
+  border-color: transparent !important;
+  border-width: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Every window's and panel's close is the Player path's plain white × (owner on a phone, 2026-12-21): no circle, no
+   box, no word, 36 px to tap, a faint ring only under the mouse. Doubled class and body to outweigh each close's own
+   older rules (.share-dialog-x, .cp-x, .fold-desk-close, .filter-fold-close, .dk-close, .cip-close, .path-close).
+   Whether it shows stays with each close's own rules (the filters' one is hidden on phones), so display sits in a
+   rule of no weight. */
+:where(.close-x) { display: inline-grid; }
+html body .close-x.close-x {
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  font-size: 0 !important;
+  line-height: 1;
+  cursor: pointer;
+}
+html body .close-x.close-x:hover { background: rgb(255 255 255 / 0.08) !important; }
+html body .close-x.close-x svg {
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 20px !important;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.55));
+}
+
+/* Sign in and the pages like it (owner on a phone, 2026-12-21): the Account page's glass instead of the old light grey
+   card with almost white fields. A dark glass card with a hairline, dark glass fields with white letters
+   (background-color, so a select keeps its arrow), white labels, the provider buttons glass; the main button stays
+   white. Colours only. */
+html body .card[data-auth-card] {
+  border-color: transparent !important;
+  border-radius: 14px;
+  background: rgb(30 34 39 / 0.82) !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px rgb(0 0 0 / 0.35) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+html body [data-auth-card] label { color: #fff !important; }
+html body [data-auth-card] .field-input {
+  border: 1px solid rgb(255 255 255 / 0.16) !important;
+  background-color: rgb(255 255 255 / 0.06) !important;
+  color: #fff !important;
+  color-scheme: dark;
+  box-shadow: none !important;
+}
+html body [data-auth-card] .field-input::placeholder { color: #9aa2ab !important; opacity: 1; }
+html body [data-auth-card] .field-input:focus {
+  border-color: rgb(255 255 255 / 0.4) !important;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.12) !important;
+}
+html body [data-auth-card] .field-input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  box-shadow: 0 0 0 1000px #2c3137 inset !important;
+  caret-color: #fff;
+}
+html body [data-auth-card] .btn.btn.btn-secondary {
+  border: 1px solid rgb(255 255 255 / 0.16) !important;
+  background: rgb(255 255 255 / 0.06) !important;
+  box-shadow: none !important;
+  color: #fff !important;
+}
+html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 255 255 / 0.12) !important; }
+
+/* League Players tab and the player's sheet (owner on a phone, 2026-12-21): no boxes; one line per player, the name
+   cut with an ellipsis, so the ⋯ never drops onto a line of its own. */
+.lr-title { font-family: var(--font-display, Sora), sans-serif; font-size: 18px; font-weight: 600; color: #fff; }
+.lr-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lr-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.16); background: rgb(255 255 255 / 0.06); color: #fff;
+  font-size: 12.5px; font-weight: 600;
+}
+.lr-chip span { color: rgb(255 255 255 / 0.65); font-weight: 500; }
+.lr-chip.on { background: #e9d58c; border-color: #e9d58c; color: #1b1e22; }
+.lr-chip.on span { color: rgb(27 30 34 / 0.7); }
+.lr-list { margin-top: 8px; }
+.lr-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+.lr-row:last-child { border-bottom: 0; }
+.lr-row[hidden] { display: none; }
+.lr-pic { flex: none; width: 36px; height: 36px; border-radius: 999px; object-fit: cover; }
+.lr-ini {
+  display: inline-grid; place-items: center; background: rgb(255 255 255 / 0.1); color: #fff;
+  font-family: var(--font-display, Sora), sans-serif; font-size: 14px; font-weight: 600;
+}
+.lr-name { display: block; color: #fff; font-size: 14px; font-weight: 600; }
+.lr-name.lr-out { color: rgb(255 255 255 / 0.55); text-decoration: line-through; }
+.lr-line { display: block; margin-top: 2px; color: rgb(255 255 255 / 0.72); font-size: 12.5px; }
+.lr-warn { color: #fbbf24; }
+.lr-unpaid { color: #f2a3a3; }
+.lr-paid { color: #86efac; }
+.lr-more {
+  flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
+  color: #fff; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.14);
+}
+.lr-more:hover { background: rgb(255 255 255 / 0.12); }
+.lps { width: min(86vw, 28rem); }
+.lps-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lps-figs > div { display: flex; flex-direction: column-reverse; text-align: center; }
+.lps-figs dd { color: #fff; font-family: var(--font-display, Sora), sans-serif; font-size: 18px; font-weight: 600; }
+.lps-figs dt { color: rgb(255 255 255 / 0.65); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.lps-h { margin-bottom: 6px; color: rgb(255 255 255 / 0.65); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+.lps-games { max-height: 220px; overflow-y: auto; overscroll-behavior: contain; }
+.lps-games li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08); color: #fff; font-size: 13px;
+}
+.lps-res { flex: none; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.lps-res-ok { color: #86efac; }
+.lps-res-warn { color: #fde68a; }
+.lps-res-danger { color: #f2a3a3; }
+.lps-res-ink, .lps-res-muted { color: rgb(255 255 255 / 0.7); }
+.lps-susp {
+  display: grid; gap: 6px; justify-items: start; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid rgb(251 191 36 / 0.45); background: rgb(251 191 36 / 0.08); color: #fff; font-size: 13px;
+}
+.lps-form { display: grid; gap: 10px; }
+.lps-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.lps-day { position: relative; }
+.lps-day input { position: absolute; opacity: 0; inset: 0; }
+.lps-day span {
+  display: grid; place-items: center; height: 36px; border-radius: 10px; border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06); color: #fff; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+}
+.lps-day input:checked + span { background: #fff; border-color: #fff; color: #1b1e22; }
+.lps-day input:focus-visible + span { outline: 2px solid #e9d58c; outline-offset: 2px; }
+
+/* Collaborating organizations (owner, 2026-12-21): each invitation's state as a coloured word on the Staff. */
+.clb-accepted { color: #4ade80; font-weight: 600; }
+.clb-pending { color: #fbbf24; font-weight: 600; }
+.clb-declined { color: #f87171; font-weight: 600; }

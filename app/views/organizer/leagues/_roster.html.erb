@@ -1,0 +1,83 @@
+<%# The Players tab (owner on a phone, 2026-12-21): no boxes, one line per player. The picture, the name on one line
+    (an ellipsis when long) and under it the place · points · W-L-D · games (or why they are out), and a ⋯ at the right
+    that opens the player's sheet (organizer/league_players#show). Chips: All · Unpaid · Suspended · Removed.
+    Locals: league, roster (every participant, from EventParticipant.standings_for), places (participant id → place),
+    show (the chip). %>
+<% priced = !league.free? %>
+<% unpaid = ->(p) { p.playing? && !p.waitlisted? && !p.paid? } %>
+<% chips = { "all" => roster.size } %>
+<% chips["unpaid"] = roster.count(&unpaid) if priced %>
+<% chips["suspended"] = roster.count(&:suspended?) %>
+<% chips["removed"] = roster.count(&:dropped?) %>
+<% shown = case show
+           when "unpaid" then roster.select(&unpaid)
+           when "suspended" then roster.select(&:suspended?)
+           when "removed" then roster.select(&:dropped?)
+           else roster
+           end %>
+<section class="col-span-full min-w-0 lr" data-league-roster data-controller="pod-filter" data-pod-filter-cards-value="[data-roster-player]">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="lr-title">
+      <%= t("league_desk.players", count: roster.count(&:enrolled?)) %>
+      <% if priced %><span class="sr-only" data-unpaid-count><%= t("league_desk.unpaid_count", count: chips["unpaid"]) %></span><% end %>
+    </h2>
+    <%= render "organizer/event_messages/composer", event: league if league_desk_can?(:roster) %>
+  </div>
+  <% if roster.any? %>
+    <div class="mt-3"><%= render "organizer/leagues/player_search" %></div>
+    <nav class="lr-chips" aria-label="<%= t("league_desk.roster.filter") %>">
+      <% chips.each do |key, count| %>
+        <%= link_to organizer_league_path(league, tab: "players", show: (key unless key == "all")),
+                    class: ["lr-chip", ("on" if show == key)], aria: { current: (true if show == key) },
+                    data: { roster_chip: key, keep_scroll: true } do %>
+          <%= t("league_desk.roster.chips.#{key}") %> <span class="tabular"><%= count %></span>
+        <% end %>
+      <% end %>
+    </nav>
+    <% if shown.any? %>
+      <ul class="lr-list">
+        <% shown.each do |participant| %>
+          <% user = participant.player&.user %>
+          <% games = participant.number_of_wins + participant.number_of_losses + participant.number_of_draws %>
+          <li class="lr-row" data-roster-player="<%= participant.id %>">
+            <% if user&.avatar&.attached? %>
+              <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 36, height: 36, class: "lr-pic", loading: "lazy" %>
+            <% else %>
+              <span class="lr-pic lr-ini" aria-hidden="true"><%= participant.name.to_s.first.to_s.upcase %></span>
+            <% end %>
+            <span class="min-w-0 flex-1">
+              <span class="lr-name truncate <%= "lr-out" if participant.dropped? %>" data-roster-name data-name="<%= participant.name %>" title="<%= participant.name %>"><%= participant.name %></span>
+              <span class="lr-line truncate" data-roster-line>
+                <% if participant.dropped? %>
+                  <%= t("league_desk.roster.removed") %>
+                <% elsif participant.waitlisted? %>
+                  <%= t("league_desk.waitlisted", position: participant.waitlist_position) %>
+                <% elsif participant.suspended? %>
+                  <span class="lr-warn"><%= t("league_desk.roster.suspended_until", date: l(participant.suspended_until, format: "%-d %b")) %></span>
+                <% elsif games.positive? %>
+                  <%= [("##{places[participant.id]}" if places[participant.id]),
+                       t("league_desk.roster.points", points: number_with_precision(participant.league_score, precision: 0, delimiter: " ")),
+                       "#{participant.number_of_wins}-#{participant.number_of_losses}-#{participant.number_of_draws}",
+                       t("league_desk.roster.games", count: games)].compact.join(" · ") %>
+                <% else %>
+                  <%= t("league_desk.roster.no_games", date: l(participant.created_at, format: "%-d %b")) %>
+                <% end %>
+                <% if priced && !participant.waitlisted? && !participant.dropped? %>
+                  · <span class="<%= participant.paid? ? "lr-paid" : "lr-unpaid" %>" data-paid="<%= participant.paid? %>"><%= t(participant.paid? ? "organizer.roster.desk.paid" : "organizer.roster.desk.unpaid") %></span>
+                <% end %>
+              </span>
+            </span>
+            <%= link_to organizer_league_player_path(league, participant), class: "lr-more", title: t("league_desk.roster.open", name: participant.name),
+                        aria: { label: t("league_desk.roster.open", name: participant.name) }, data: { roster_more: true, turbo_frame: "modal" } do %>
+              <%= icon("dots-three-vertical", class: "w-5 h-5") %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="py-6 text-center text-[12.5px] text-ink" data-roster-none data-empty-note><%= t("league_desk.roster.none") %></p>
+    <% end %>
+  <% else %>
+    <p class="py-6 text-center text-[12.5px] text-ink" data-empty-note><%= t("league_desk.no_players") %></p>
+  <% end %>
+</section>

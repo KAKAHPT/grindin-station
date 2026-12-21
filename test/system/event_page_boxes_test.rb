@@ -29,13 +29,17 @@ class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_equal 765, text, "the text below is white"
   end
 
-  test "waiting for pairings is a lined glass box and the footer sits at the bottom of a short page" do
+  # Owner on a phone, 2026-12-21: "Waiting for pairings" floats on the background, no box (data-empty-note).
+  test "waiting for pairings has no box and the footer sits at the bottom of a short page" do
     tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                          state: :registration_open)
     visit play_pairings_path(tournament.slug)
     assert_text I18n.t("play.tables.waiting")
-    box = page.evaluate_script("getComputedStyle(document.querySelector('[data-waiting-pairings]')).backgroundColor")
-    assert_equal "rgba(28, 32, 37, 0.8)", box, "the waiting box is a lined glass box"
+    box = page.evaluate_script(<<~JS)
+      (() => { const s = getComputedStyle(document.querySelector("[data-waiting-pairings]"));
+               return [s.backgroundColor, s.borderTopWidth, s.boxShadow]; })()
+    JS
+    assert_equal ["rgba(0, 0, 0, 0)", "0px", "none"], box, "no box around the note"
     assert_footer_at_the_bottom
 
     visit play_standings_path(tournament.slug)

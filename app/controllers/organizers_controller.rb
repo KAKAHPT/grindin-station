@@ -100,7 +100,11 @@ class OrganizersController < ApplicationController
 
   # Tournaments and leagues in one query: the state enum lives on the subclasses, and both map the hidden states
   # (draft, canceled) to the same integers, so the base class can filter them by value.
-  def visible_events = public_events.where(event_organizer: @organizer)
+  # Its own events and those it accepted to organize with their owner (EventCollaboration, 2026-12-21).
+  def visible_events
+    together = EventCollaboration.accepted.where(event_organizer: @organizer).select(:event_id)
+    public_events.where(event_organizer: @organizer).or(public_events.where(id: together))
+  end
 
   def public_events = Event.listed.where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
 end

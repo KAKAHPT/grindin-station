@@ -3,16 +3,31 @@
 module Admin
   # What waits for a site admin's answer, for the top of the Overview (owner, 2026-12-11): one row per kind that
   # has something waiting, oldest first inside it. Never cached: an answered request must leave at once.
+  # A row the admin put away with its × (owner on a phone, 2026-12-21) is left out, with its count, until something
+  # newer than that × waits there (Row#newest); the requests themselves stay on their pages.
   class Waiting
     NAMES = 3
+    KINDS = %i[organizers judges featured posts euro euro_articles].freeze
+    DISMISSAL_PREFIX = "admin_waiting:"
 
-    # names: up to NAMES of who waits, oldest first; since: when the oldest one started waiting (nil if unknown).
-    Row = Data.define(:kind, :number, :names, :since, :path)
+    # names: up to NAMES of who waits, oldest first; since: when the oldest one started waiting (nil if unknown);
+    # newest: when the latest one started waiting or last changed, which brings a put-away row back.
+    Row = Data.define(:kind, :number, :names, :since, :path, :newest)
 
     include Rails.application.routes.url_helpers
 
+    def self.dismissal_key(kind) = "#{DISMISSAL_PREFIX}#{kind}"
+
+    # user: the admin looking (their × count); nil = every row with something waiting.
+    def initialize(user: nil)
+      @user = user
+    end
+
     def rows
-      @rows ||= [organizers, judges, featured, posts, euro, euro_articles].compact.select { |row| row.number.positive? }
+      @rows ||=
+        [organizers, judges, featured, posts, euro, euro_articles].compact
+          .select { |row| row.number.positive? }
+          .reject { |row| put_away?(row) }
     end
 
     def total = rows.sum(&:number)
@@ -34,14 +49,15 @@ module Admin
     def featured
       scope = Event.featured_waiting.order(:start_time)
       Row.new(kind: :featured, number: scope.count, names: scope.limit(NAMES).pluck(:name), since: nil,
-              path: admin_events_path(featured: "requested"))
+              path: admin_events_path(featured: "requested"), newest: scope.maximum(:updated_at))
     end
 
     def posts
       return unless Features.on?(:feed)
 
       scope = Post.where("reports_count > 0 OR hidden")
-      Row.new(kind: :posts, number: scope.count, names: [], since: scope.minimum(:created_at), path: admin_feed_path)
+      Row.new(kind: :posts, number: scope.count, names: [], since: scope.minimum(:created_at), path: admin_feed_path,
+              newest: [scope.maximum(:updated_at), PostReport.where(post: scope).maximum(:created_at)].compact.max)
     end
 
     def euro
@@ -49,7 +65,7 @@ module Admin
 
       items = ::Euro::Waiting.everything
       Row.new(kind: :euro, number: items.size, names: items.first(NAMES).filter_map(&:name).uniq,
-              since: items.first&.since, path: admin_euro_root_path)
+              since: items.first&.since, path: admin_euro_root_path, newest: items.filter_map(&:since).max)
     end
 
     # News articles a TO sent for a site admin's approval.
@@ -58,11 +74,28 @@ module Admin
 
       scope = ::Euro::Article.waiting
       Row.new(kind: :euro_articles, number: scope.count, names: scope.limit(NAMES).pluck(:title),
-              since: scope.minimum(:submitted_at), path: eurostaff_articles_path)
+              since: scope.minimum(:submitted_at), path: eurostaff_articles_path, newest: scope.maximum(:submitted_at))
     end
 
     def row(kind, scope, names, path)
-      Row.new(kind: kind, number: scope.count, names: names, since: scope.minimum(:created_at), path: path)
+      Row.new(kind: kind, number: scope.count, names: names, since: scope.minimum(:created_at), path: path,
+              newest: scope.maximum(:created_at))
+    end
+
+    # Put away by this admin and nothing newer since. A row that cannot say when it last changed stays away.
+    def put_away?(row)
+      dismissed = dismissals[self.class.dismissal_key(row.kind)]
+      dismissed.present? && (row.newest.nil? || row.newest <= dismissed)
+    end
+
+    def dismissals
+      @dismissals ||=
+        if @user
+          ActivityDismissal.where(user: @user).where("key LIKE ?", "#{DISMISSAL_PREFIX}%")
+            .pluck(:key, :dismissed_at).to_h
+        else
+          {}
+        end
     end
   end
 end

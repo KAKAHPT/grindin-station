@@ -23,7 +23,7 @@
 <% end %>
 
 <% if @commanders.empty? %>
-  <p class="sm-empty" data-meta-empty><%= t("site_metagame.empty") %></p>
+  <p data-empty-note class="sm-empty" data-meta-empty><%= t("site_metagame.empty") %></p>
 <% else %>
   <div class="sm-main">
     <section class="sm-col" aria-labelledby="sm-commanders">
@@ -148,7 +148,7 @@
       <% if @cards.any? %><small><%= t("site_metagame.cards.note", count: @site.decklists) %></small><% end %>
     </h2>
     <% if @cards.empty? %>
-      <p class="sm-empty" data-meta-no-cards><%= t("site_metagame.cards.none") %></p>
+      <p data-empty-note class="sm-empty" data-meta-no-cards><%= t("site_metagame.cards.none") %></p>
     <% else %>
       <div class="sm-cards">
         <% @cards.first(SiteMetagameHelper::CARDS).each do |card| %>

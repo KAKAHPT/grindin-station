@@ -11,7 +11,8 @@
      data-action="keydown.esc@window->menu#close turbo:before-cache@document->menu#close">
   <button type="button" class="tabs-drawer-btn" data-menu-target="button" data-tabs-drawer-target="button" data-action="menu#toggle tabs-drawer#fit"
           aria-controls="tabs-drawer" aria-expanded="false" aria-label="<%= t("topbar.tabs_menu") %>: <%= current[:label] %>" data-tabs-drawer-open>
-    <span class="tabs-drawer-tile"><%= icon("squares-four", class: "w-4 h-4") %></span>
+    <%# The open page's own symbol in the gold tile (owner, 2026-12-21, option A); four squares for a tab without one. %>
+    <span class="tabs-drawer-tile"><%= icon(current[:icon] || "squares-four", class: "w-4 h-4") %></span>
     <span class="tabs-drawer-here" data-tabs-drawer-here><%= current[:label] %></span>
     <%= icon("caret-down", class: "tabs-drawer-caret") %>
   </button>

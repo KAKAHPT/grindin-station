@@ -1,0 +1,48 @@
+<%# Organizations organizing the event together (owner, 2026-12-21), on the event's Staff (tournament page, league
+    tab; the owner only): each one asked, its answer (Accepted green, Waiting amber, Declined red) and Remove; then the
+    form: the organization's name or @handle (a list of every active organization to pick from), "also give them
+    organizer access" ticked by default, Invite. Locals: event, path (the create address). %>
+<% rows = event.event_collaborations.where(state: %w[pending accepted declined]).includes(event_organizer: [:user, { logo_attachment: :blob }]).order(:created_at) %>
+<% choices = EventOrganizer.joins(:user).where(suspended_at: nil, users: { anonymized_at: nil }).where.not(id: event.event_organizer_id).includes(:user).sort_by { |o| o.name.to_s.downcase } %>
+<section class="col-span-full card overflow-clip" data-collaborations>
+  <h2 class="card-title"><%= t("organizer.collaborations.title") %></h2>
+  <p class="px-4 pt-3 text-[12.5px] text-ink/80"><%= t("organizer.collaborations.lead") %></p>
+  <% if rows.any? %>
+    <ul class="mt-2">
+      <% rows.each do |collab| %>
+        <% org = collab.event_organizer %>
+        <li class="flex items-center gap-3 border-t border-line/60 px-4 py-2.5" data-collab-row="<%= collab.id %>" data-state="<%= collab.state %>">
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-[13.5px] font-semibold text-ink"><%= org.name %></span>
+            <span class="block text-[12px]">
+              <span class="clb-<%= collab.state %>"><%= t("organizer.collaborations.states.#{collab.state}") %></span>
+              <span class="text-ink/70">·
+                <%= collab.pending? ? t("organizer.collaborations.invited_ago", time: time_ago_in_words(collab.updated_at)) : l((collab.responded_at || collab.updated_at).to_date, format: "%-d %b") %>
+                <% if collab.give_access? %>· <%= t("organizer.collaborations.with_access") %><% end %>
+              </span>
+            </span>
+          </span>
+          <% unless collab.declined? %>
+            <%= button_to t("organizer.collaborations.remove"), polymorphic_path([:organizer, event, :collaboration], id: collab.id), method: :delete,
+                          class: button_classes(:ghost, size: :sm), form: { data: { turbo_confirm: t("organizer.collaborations.confirm_remove", name: org.name) } }, data: { collab_remove: true } %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <%= form_with scope: :collaboration, url: path, class: "grid gap-2 border-t border-line px-3.5 py-3 sm:flex sm:flex-wrap sm:items-end" do |f| %>
+    <label class="field w-full sm:w-72">
+      <%= t("organizer.collaborations.name") %>
+      <%= f.text_field :organizer, required: true, list: "collab-organizers-#{event.id}", autocomplete: "off", maxlength: 100,
+                       placeholder: t("organizer.collaborations.name_hint"), class: "field-input" %>
+    </label>
+    <datalist id="collab-organizers-<%= event.id %>">
+      <% choices.each do |org| %><option value="<%= org.name %>"><%= "@#{org.user.handle}" if org.user.handle %></option><% end %>
+    </datalist>
+    <label class="flex items-center gap-2 text-[12.5px] text-ink sm:pb-2.5">
+      <%= f.check_box :give_access, checked: true %>
+      <%= t("organizer.collaborations.give_access") %>
+    </label>
+    <%= f.submit t("organizer.collaborations.invite"), class: button_classes(:primary, "justify-self-start px-5", size: :xs), data: { collab_invite: true } %>
+  <% end %>
+</section>
