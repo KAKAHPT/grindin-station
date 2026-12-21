@@ -56,10 +56,10 @@ class RoadSoFarLookTest < ApplicationSystemTestCase
 
   def assert_table_look
     assert_selector "[data-my-games] .path-step", count: 3
-    expected = { "stepGround" => "rgba(0, 0, 0, 0)", "stepShadow" => "none", "divider" => "solid", "dots" => 0,
+    expected = { "stepGround" => "rgba(0, 0, 0, 0)", "stepShadow" => "none", "divider" => "none", "dots" => 0,
                  "list" => "rgba(40, 45, 51, 0.84)", "win" => "rgb(127, 217, 164)", "with" => "rgb(255, 255, 255)" }
-    # A game is a row (no card ground, no shadow), thin lines between the games, no timeline dots, the games in one
-    # glass box, the result as a coloured word, the texts white.
+    # A game is a row (no card ground, no shadow), no timeline dots, the games in one glass box, the result as a
+    # coloured word, the texts white; since 2026-12-21 (owner on a phone) no lines between the games here.
     assert_equal expected, page.evaluate_script(LOOK).except("steps")
   end
 end

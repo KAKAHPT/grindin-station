@@ -14,6 +14,18 @@ class LeagueTablesNoBoxesTest < ApplicationSystemTestCase
     })
   JS
 
+  ROAD_SO_FAR = <<~JS
+    (() => { const box = document.querySelector("[data-my-games]"), s = (el) => getComputedStyle(el);
+             const stats = box.querySelector(".path-stats");
+             return { title: s(box.querySelector(".card-title")).backgroundColor,
+                      lines: [s(box.querySelector(".card-title")).borderBottomWidth,
+                              s(stats).borderTopWidth, s(stats).borderBottomWidth,
+                              ...[...stats.children].map((cell) => s(cell).borderLeftWidth)],
+                      games: s(box.querySelector("[data-path-games] ol")).backgroundColor,
+                      gamesEdge: s(box.querySelector("[data-path-games] ol")).boxShadow,
+                      between: [...box.querySelectorAll(".path-step + .path-step")].map((row) => s(row).borderTopWidth) }; })()
+  JS
+
   setup do
     @organizer = users(:organizer_user)
     @league = LeagueBuilder.build(players: 4, organizer: @organizer.event_organizer)
@@ -57,33 +69,37 @@ class LeagueTablesNoBoxesTest < ApplicationSystemTestCase
   end
 
   # Owner on a phone, 2026-12-21: My round's Road so far loses its outer box and title band, and the lines between
-  # place, score, W-L-D and win rate; the games keep their own box.
+  # place, score, W-L-D and win rate; the games keep their own ground, without lines.
   test "Road so far: no outer box, no lines between the figures" do
-    @league.update!(result_confirmation: "none")
-    players = @league.event_participants.order(:created_at).to_a
-    pod = LeagueBuilder.fill_table!(@league, players.first(4))
-    Results::Report.call(pod: pod, participant: players[0], type: "Win", winner: players[0])
+    play_two_games
     [[390, 844], [1280, 900]].each_with_index do |(width, height), index|
       page.driver.browser.manage.window.resize_to(width, height)
       sign_in_as(@player) if index.zero?
       visit league_path(@league, tab: "mine")
       assert_plain_box("[data-my-games]")
-      look = page.evaluate_script(<<~JS)
-        (() => { const box = document.querySelector("[data-my-games]"), s = (el) => getComputedStyle(el);
-                 const stats = box.querySelector(".path-stats");
-                 return { title: s(box.querySelector(".card-title")).backgroundColor,
-                          lines: [s(box.querySelector(".card-title")).borderBottomWidth,
-                                  s(stats).borderTopWidth, s(stats).borderBottomWidth,
-                                  ...[...stats.children].map((cell) => s(cell).borderLeftWidth)],
-                          games: s(box.querySelector("[data-path-games] ol")).backgroundColor }; })()
-      JS
+      look = road_so_far_look
       assert_includes ["rgba(0, 0, 0, 0)", "transparent"], look["title"], width
       assert_equal ["0px"], look["lines"].uniq, width
       assert_not_includes ["rgba(0, 0, 0, 0)", "transparent"], look["games"], width
+      # Later the same evening: no lines in the games' box either, neither its edge nor between the games.
+      assert_equal "none", look["gamesEdge"], width
+      assert_operator look["between"].size, :>=, 1
+      assert_equal ["0px"], look["between"].uniq, width
     end
   end
 
   private
+
+  def play_two_games
+    @league.update!(result_confirmation: "none")
+    players = @league.event_participants.order(:created_at).to_a
+    2.times do
+      pod = LeagueBuilder.fill_table!(@league, players.first(4))
+      Results::Report.call(pod: pod, participant: players[0], type: "Win", winner: players[0])
+    end
+  end
+
+  def road_so_far_look = page.evaluate_script(ROAD_SO_FAR)
 
   def assert_plain_box(selector)
     assert_selector selector

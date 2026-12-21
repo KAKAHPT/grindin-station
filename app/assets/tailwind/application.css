@@ -14145,6 +14145,9 @@ html body [data-my-games][data-my-games][data-my-games][data-my-games][data-my-g
   text-transform: uppercase; color: #c9ced4 !important; }
 html body [data-my-games][data-my-games] .path-stats,
 html body [data-my-games][data-my-games] .path-stats > div + div { border: 0 !important; }
+/* …and the games' box keeps its ground but no lines: no edge, none between the games (owner, later that evening). */
+html body [data-my-games][data-my-games] [data-path-games] ol { box-shadow: none !important; }
+html body [data-my-games][data-my-games] .path-step + .path-step { border-top: 0 !important; }
 
 /* The profile's pronoun tag, a little larger beside the big name (owner on a phone, 2026-12-21). */
 .sx-pron.pf-pron { font-size: 12.5px; line-height: 20px; padding: 0 7px; border-radius: 6px; }
