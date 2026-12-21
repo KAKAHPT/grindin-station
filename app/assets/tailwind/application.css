@@ -13605,10 +13605,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 .rd-headtext { flex: 1 1 0; min-width: 0; }
 .rd-head h1 { margin: 0; font: 800 34px/1.12 Sora, sans-serif; color: #fff; text-shadow: 0 4px 18px rgb(0 0 0 / 0.5); }
-.rd-head p.rd-sub { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 0; padding: 7px 14px 7px 11px;
-  border-radius: 999px; background: rgb(233 213 140 / 0.1); box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.32);
-  font: 600 14px Manrope, sans-serif; color: #f3e7b8; }
-.rd-head p.rd-sub svg { color: #e9d58c; width: 18px; height: 18px; }
+/* The line under the title is the text alone, no gold box (owner, 2026-12-21). */
+.rd-head p.rd-sub { margin: 10px 0 0; font: 600 14px Manrope, sans-serif; color: #f3e7b8; }
 .rd-head .eu-figs { margin-top: 22px; }
 .rd-head .eu-fig small { display: flex; align-items: flex-end; justify-content: center; min-height: 2.7em; }
 .rd-page :is(.eu-card, .eu-fig) { background: var(--g); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);

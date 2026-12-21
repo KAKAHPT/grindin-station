@@ -23,17 +23,6 @@ class RoadPageTest < ApplicationSystemTestCase
 
   teardown { page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: []) }
 
-  # Owner on a phone, 2026-12-21: a site admin's Take off the Road had a red dot before the word; only the word now.
-  test "Take off the Road has no dot" do
-    use_phone_viewport(width: 390)
-    sign_in_as(users(:admin_user))
-    visit road_path
-    dot = page.evaluate_script(
-      "getComputedStyle(document.querySelector('[data-road-take-off]'), '::before').content"
-    )
-    assert_includes ["none", "normal"], dot
-  end
-
   test "on a computer the logo stands 290 px beside the title" do
     page.driver.browser.manage.window.resize_to(1440, 900)
     visit road_path

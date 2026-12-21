@@ -1,0 +1,40 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# Owner on a phone, 2026-12-21: the Road page's line under the title and a site admin's Take off the Road.
+class RoadPagePhoneReviewTest < ApplicationSystemTestCase
+  setup do
+    upcoming = TournamentBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
+                                       state: :registration_open)
+    upcoming.update_columns(road_ticket_count: 3, start_time: 4.days.from_now, end_time: 4.days.from_now + 8.hours, # rubocop:disable Rails/SkipsModelValidations
+                            country: "ES")
+  end
+
+  # Owner on a phone, 2026-12-21: the line under the title reads "Tickets available for the Euro", text alone, with no
+  # gold box around it.
+  test "the line under the title is plain text" do
+    use_phone_viewport(width: 390)
+    visit road_path
+    sub = page.evaluate_script(<<~JS)
+      (() => { const el = document.querySelector(".rd-sub"), s = getComputedStyle(el);
+               return { text: el.textContent.trim(), background: s.backgroundColor, shadow: s.boxShadow,
+                        icon: !!el.querySelector("svg") }; })()
+    JS
+    assert_equal "Tickets available for the Euro", sub["text"].gsub(/[[:space:]]+/, " ")
+    assert_includes ["rgba(0, 0, 0, 0)", "transparent"], sub["background"]
+    assert_equal "none", sub["shadow"]
+    assert_not sub["icon"]
+  end
+
+  # Owner on a phone, 2026-12-21: a site admin's Take off the Road had a red dot before the word; only the word now.
+  test "Take off the Road has no dot" do
+    use_phone_viewport(width: 390)
+    sign_in_as(users(:admin_user))
+    visit road_path
+    dot = page.evaluate_script(
+      "getComputedStyle(document.querySelector('[data-road-take-off]'), '::before').content"
+    )
+    assert_includes ["none", "normal"], dot
+  end
+end
