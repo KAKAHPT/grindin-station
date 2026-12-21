@@ -58,4 +58,19 @@ class RoadPagePhoneReviewTest < ApplicationSystemTestCase
     )
     assert_includes ["none", "normal"], dot
   end
+
+  # Owner on a phone, 2026-12-21: Put back (a tournament taken off the Road) loses its green dot too.
+  test "Put back has no dot" do
+    off = TournamentBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
+                                  state: :registration_open)
+    off.update_columns(road_ticket_count: 2, road_excluded: true, start_time: 5.days.from_now, # rubocop:disable Rails/SkipsModelValidations
+                       end_time: 5.days.from_now + 8.hours)
+    use_phone_viewport(width: 390)
+    sign_in_as(users(:admin_user))
+    visit road_path
+    dot = page.evaluate_script(
+      "getComputedStyle(document.querySelector('[data-road-put-back]'), '::before').content"
+    )
+    assert_includes ["none", "normal"], dot
+  end
 end
