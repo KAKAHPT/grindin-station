@@ -14214,3 +14214,66 @@ html body [data-auth-card] .btn.btn.btn-secondary {
   color: #fff !important;
 }
 html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 255 255 / 0.12) !important; }
+
+/* League Players tab and the player's sheet (owner on a phone, 2026-12-21): no boxes; one line per player, the name
+   cut with an ellipsis, so the ⋯ never drops onto a line of its own. */
+.lr-title { font-family: var(--font-display, Sora), sans-serif; font-size: 18px; font-weight: 600; color: #fff; }
+.lr-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lr-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.16); background: rgb(255 255 255 / 0.06); color: #fff;
+  font-size: 12.5px; font-weight: 600;
+}
+.lr-chip span { color: rgb(255 255 255 / 0.65); font-weight: 500; }
+.lr-chip.on { background: #e9d58c; border-color: #e9d58c; color: #1b1e22; }
+.lr-chip.on span { color: rgb(27 30 34 / 0.7); }
+.lr-list { margin-top: 8px; }
+.lr-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+.lr-row:last-child { border-bottom: 0; }
+.lr-row[hidden] { display: none; }
+.lr-pic { flex: none; width: 36px; height: 36px; border-radius: 999px; object-fit: cover; }
+.lr-ini {
+  display: inline-grid; place-items: center; background: rgb(255 255 255 / 0.1); color: #fff;
+  font-family: var(--font-display, Sora), sans-serif; font-size: 14px; font-weight: 600;
+}
+.lr-name { display: block; color: #fff; font-size: 14px; font-weight: 600; }
+.lr-name.lr-out { color: rgb(255 255 255 / 0.55); text-decoration: line-through; }
+.lr-line { display: block; margin-top: 2px; color: rgb(255 255 255 / 0.72); font-size: 12.5px; }
+.lr-warn { color: #fbbf24; }
+.lr-unpaid { color: #f2a3a3; }
+.lr-paid { color: #86efac; }
+.lr-more {
+  flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
+  color: #fff; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.14);
+}
+.lr-more:hover { background: rgb(255 255 255 / 0.12); }
+.lps { width: min(86vw, 28rem); }
+.lps-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lps-figs > div { display: flex; flex-direction: column-reverse; text-align: center; }
+.lps-figs dd { color: #fff; font-family: var(--font-display, Sora), sans-serif; font-size: 18px; font-weight: 600; }
+.lps-figs dt { color: rgb(255 255 255 / 0.65); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.lps-h { margin-bottom: 6px; color: rgb(255 255 255 / 0.65); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+.lps-games { max-height: 220px; overflow-y: auto; overscroll-behavior: contain; }
+.lps-games li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08); color: #fff; font-size: 13px;
+}
+.lps-res { flex: none; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.lps-res-ok { color: #86efac; }
+.lps-res-warn { color: #fde68a; }
+.lps-res-danger { color: #f2a3a3; }
+.lps-res-ink, .lps-res-muted { color: rgb(255 255 255 / 0.7); }
+.lps-susp {
+  display: grid; gap: 6px; justify-items: start; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid rgb(251 191 36 / 0.45); background: rgb(251 191 36 / 0.08); color: #fff; font-size: 13px;
+}
+.lps-form { display: grid; gap: 10px; }
+.lps-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.lps-day { position: relative; }
+.lps-day input { position: absolute; opacity: 0; inset: 0; }
+.lps-day span {
+  display: grid; place-items: center; height: 36px; border-radius: 10px; border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06); color: #fff; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+}
+.lps-day input:checked + span { background: #fff; border-color: #fff; color: #1b1e22; }
+.lps-day input:focus-visible + span { outline: 2px solid #e9d58c; outline-offset: 2px; }

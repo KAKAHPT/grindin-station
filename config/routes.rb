@@ -359,6 +359,11 @@ Rails.application.routes.draw do
         end
         resources :messages, only: :create, controller: "event_messages"
         resources :decklists, only: :show
+        # A player's sheet on the Players tab and their suspension from tables (owner, 2026-12-21).
+        resources :players, only: :show, controller: "league_players" do
+          patch :suspension, to: "league_players#suspend"
+          delete :suspension, to: "league_players#lift"
+        end
         # The league's Discord tab (organizer only, module discord): Add to Discord, its settings, Disconnect.
         constraints(Features.constraint(:discord)) do
           resource :discord, only: %i[update destroy], controller: "league_discord" do

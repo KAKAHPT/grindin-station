@@ -26,6 +26,21 @@ class DiscordTableCommandsTest < ActionDispatch::IntegrationTest
     assert_equal I18n.t("discord.tables.opened"), reply.dig("data", "embeds", 0, "description")
   end
 
+  test "/lfg and Join answer a suspended player with the site's own refusal" do
+    @players[0].update!(suspended_until: 2.days.from_now, suspension_reason: "Late twice")
+
+    reply = send_discord(discord_command("lfg"))
+
+    assert_equal I18n.t("leagues.tables.not_allowed.suspended"), reply.dig("data", "embeds", 0, "description")
+    assert_empty @league.league_tables
+
+    table = Leagues::Tables::Open.call(league: @league, participant: @players[1])
+    reply = send_discord(discord_button("t:#{table.id}:join", user: 1))
+
+    assert_equal I18n.t("leagues.tables.not_allowed.suspended"), reply.dig("data", "embeds", 0, "description")
+    assert_not_includes table.reload.participants, @players[0]
+  end
+
   test "/lfg without a registration says so and opens nothing" do
     @players[0].destroy!
 

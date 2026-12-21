@@ -56,7 +56,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "ticket" => %w[registered waitlist_promoted decklist_public featured_requested featured_approved
                    featured_declined invitation_declined],
     "wait" => %w[waitlisted waitlist_invited],
-    "judge" => %w[judge_call table_contested result_contested],
+    "judge" => %w[judge_call table_contested result_contested league_suspended league_suspension_lifted],
     "result" => %w[league_result_reported league_confirm_result league_correction_requested league_correction_done
                    league_correction_kept],
     "clock" => %w[league_table_stale league_cancel_requested league_cancel_approved league_cancel_refused],
@@ -307,7 +307,11 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
 
     return organizer_league_path(league, locale: locale) if kind.in?(STAFF_LEAGUE_KINDS)
 
-    tab = kind.start_with?("league_correction", "league_result") ? "played" : "mine"
+    tab =
+      if kind.start_with?("league_correction", "league_result") then "played"
+      elsif kind.start_with?("league_suspen") then "tables"
+      else "mine"
+      end
     league_path(league.slug, tab: tab, locale: locale)
   end
 

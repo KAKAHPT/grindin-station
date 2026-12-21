@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -459,6 +459,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
     t.jsonb "deck_snapshot"
     t.datetime "deck_snapshot_at"
     t.uuid "deck_id"
+    t.datetime "suspended_until"
+    t.string "suspension_reason", limit: 300
     t.index ["deck_id"], name: "index_event_participants_on_deck_id"
     t.index ["event_id", "fixed_table"], name: "index_event_participants_on_event_id_and_fixed_table", unique: true, where: "(fixed_table IS NOT NULL)"
     t.index ["event_id", "player_id"], name: "index_event_participants_on_event_id_and_player_id", unique: true, where: "(player_id IS NOT NULL)"

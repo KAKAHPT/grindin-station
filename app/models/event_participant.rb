@@ -132,6 +132,11 @@ class EventParticipant < ApplicationRecord
     playing? && !waitlisted?
   end
 
+  # Kept from opening or joining league tables until suspended_until (Leagues::Suspend, owner 2026-12-21).
+  def suspended?(at = Time.current)
+    suspended_until.present? && suspended_until > at
+  end
+
   # The event requires a decklist and this entry has none yet: check-in waits for it (owner, 2026-12-10; it was
   # asked for at registration, before the deck box moved after it).
   def check_in_needs_deck? = event.decklist_required && decklist.blank?

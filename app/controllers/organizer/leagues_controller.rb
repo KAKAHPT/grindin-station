@@ -6,6 +6,9 @@ module Organizer
     # staff they named (EventStaff). organizer: everything but the staff list; judge: results, corrections,
     # cancellations and the roster; scorekeeper: results, corrections and cancellations; caster: reads only.
     SCORERS = %i[organizer judge scorekeeper].freeze
+    # What a tab of an open-tables league loads on top of the desk's own lists (load_tab).
+    TAB_LOADERS = { "feed" => :load_feed, "standings" => :load_standings, "players" => :load_roster,
+                    "discord" => :load_discord }.freeze
 
     require_organizer only: %i[new create]
     public_actions :index
@@ -268,10 +271,9 @@ module Organizer
       @owner = @league.event_organizer_id == current_organizer&.id
       load_desk
       load_judge_center
-      load_feed if @tab == "feed"
       @staff = @league.event_staff.includes(:user).order(:created_at) if @tab == "staff" && @owner
-      load_standings if @tab == "standings"
-      load_discord if @tab == "discord"
+      loader = TAB_LOADERS[@tab]
+      send(loader) if loader
     end
 
     # The Discord tab (the owner, module discord): the link and, once the bot is in a server, what it offers.
@@ -302,6 +304,13 @@ module Organizer
         .order("rounds.finished_at DESC")
         .preload(pod: [{ round: :results }, { seatings: { event_participant: { player: :user } } }])
         .page(params[:page]).per(15)
+    end
+
+    # The Players tab: everyone by registration with their games counted, their place, and the chip picked.
+    def load_roster
+      @roster = EventParticipant.standings_for(@league, avatars: true).sort_by(&:created_at)
+      @roster_places = @league.standings_order.each_with_index.to_h { |participant, index| [participant.id, index + 1] }
+      @roster_show = params[:show].presence_in(%w[unpaid suspended removed]) || "all"
     end
 
     # The Standings tab: the same table the players see (20 places a page, the same search box).
