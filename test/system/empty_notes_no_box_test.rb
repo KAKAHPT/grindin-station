@@ -67,6 +67,18 @@ class EmptyNotesNoBoxTest < ApplicationSystemTestCase
 
   private
 
+  # Owner on a phone, 2026-12-21 (later): "Tables cannot be opened right now" still sat in a box.
+  test "phone and computer: Tables cannot be opened has no box" do
+    @league.update_column(:state, League.states.fetch("registration_closed")) # rubocop:disable Rails/SkipsModelValidations
+    [[390, 844], [1280, 900]].each_with_index do |(width, height), index|
+      page.driver.browser.manage.window.resize_to(width, height)
+      sign_in_as(@player) if index.zero?
+      visit league_path(@league, tab: "tables")
+      assert_selector "[data-tables-closed][data-empty-note]"
+      assert_no_box
+    end
+  end
+
   def assert_no_box
     notes = page.evaluate_script(LOOK)
     assert_predicate notes, :any?
