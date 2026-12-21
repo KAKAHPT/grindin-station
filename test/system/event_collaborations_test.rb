@@ -9,6 +9,7 @@ class EventCollaborationsSystemTest < ApplicationSystemTestCase
   include Collaborators
 
   NO_SIDEWAYS = "document.documentElement.scrollWidth > window.innerWidth"
+  INVITE_WIDTH = "document.querySelector('[data-collab-invite]').getBoundingClientRect().width"
 
   setup do
     @host = users(:organizer_user)
@@ -21,6 +22,8 @@ class EventCollaborationsSystemTest < ApplicationSystemTestCase
       page.driver.browser.manage.window.resize_to(width, height)
       sign_in_as(@host)
       visit organizer_tournament_staff_index_path(@event)
+      invite_width = page.evaluate_script(INVITE_WIDTH)
+      assert_operator invite_width, :<, 160, "Invite is as wide as the card (owner: too wide)"
       within("[data-collaborations]") do
         fill_in "collaboration[organizer]", with: @guest.name
         assert_checked_field "collaboration[give_access]"

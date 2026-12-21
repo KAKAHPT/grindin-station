@@ -43,6 +43,6 @@
       <%= f.check_box :give_access, checked: true %>
       <%= t("organizer.collaborations.give_access") %>
     </label>
-    <%= f.submit t("organizer.collaborations.invite"), class: button_classes(:primary, size: :xs) %>
+    <%= f.submit t("organizer.collaborations.invite"), class: button_classes(:primary, "justify-self-start px-5", size: :xs), data: { collab_invite: true } %>
   <% end %>
 </section>
