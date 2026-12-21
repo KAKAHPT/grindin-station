@@ -26,6 +26,8 @@
           <%= section_icon(icon) if local_assigns[:icon] %><%= title %>
         </h2>
         <% if row&.dig(:all) %><%= link_to t("lists.row.see_all"), row[:all], class: "desk-all", data: { row_all: true } %><% end %>
+        <%# On a phone See all sits at the title's right (owner, 2026-12-21: no dots, nothing under the row). %>
+        <% if slide && local_assigns[:heading] %><%= render "shared/slide_toggle", count: local_assigns[:paginate]&.total_count || events.size %><% end %>
       </div>
     <% end %>
     <% if local_assigns[:list] %>
@@ -66,14 +68,8 @@
         <%= render "shared/row_arrows" if row %>
       </div>
     <% end %>
-    <% if slide %>
-      <div class="ev-slide-dots" aria-hidden="true" data-slide-dots>
-        <% events.each_with_index do |_, index| %><span class="<%= "on" if index.zero? %>" data-autoslide-target="dot"></span><% end %>
-      </div>
-      <% all = local_assigns[:paginate]&.total_count || events.size %>
-      <button type="button" class="ev-slide-toggle" aria-expanded="false" data-slide-toggle data-action="autoslide#toggle"
-              data-open-label="<%= t("lists.slide.less") %>" data-closed-label="<%= t("lists.slide.see_all", count: all) %>"><%= t("lists.slide.see_all", count: all) %></button>
-    <% end %>
+    <%# A group with no title on a phone keeps See all under its row. %>
+    <% if slide && !local_assigns[:heading] %><%= render "shared/slide_toggle", count: local_assigns[:paginate]&.total_count || events.size %><% end %>
     <% if local_assigns[:paginate] %>
       <div class="mt-4 ev-slide-more"><%= paginate paginate %></div>
     <% end %>

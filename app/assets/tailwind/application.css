@@ -7265,8 +7265,7 @@ a.adm-end:hover { text-decoration: underline; }
 /* /events on a phone (owner, 2026-12-07): each group shows one ticket at a time in a row that swipes sideways;
    "See all" (.ev-slide-open) opens the whole group below. Since 2026-12-13 (owner) the row moves freely under the
    finger, stopping wherever it is let go (no snap), and never moves by itself (only the featured strip does). */
-.ev-slide-toggle,
-.ev-slide-dots {
+.ev-slide-toggle {
   display: none;
 }
 
@@ -7306,29 +7305,17 @@ a.adm-end:hover { text-decoration: underline; }
     text-align: center;
     color: #fff;
   }
+
+  /* Owner on a phone, 2026-12-21: no dots under the row, See all at the title's right, a little greyer than the
+     title (a group without a title keeps it under the row). */
+  .ev-slide > .desk-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .ev-slide > .desk-head > h2 { margin-bottom: 0; min-width: 0; }
+  .ev-slide > .desk-head > .ev-slide-toggle {
+    width: auto; margin: 0 0 0 auto; padding: 4px 2px; flex: none; color: #c3c9d0; font-size: 12.5px;
+  }
 }
 
 @media (max-width: 639.98px) {
-  .ev-slide:not(.ev-slide-open) .ev-slide-dots {
-    display: flex;
-    justify-content: center;
-    gap: 7px;
-    margin-top: 10px;
-  }
-
-  .ev-slide-dots span {
-    width: 7px;
-    height: 7px;
-    border-radius: 99px;
-    background-color: #5a626c;
-    transition: width 0.2s, background-color 0.2s;
-  }
-
-  .ev-slide-dots span.on {
-    width: 18px;
-    background-color: #fff;
-  }
-
   /* Smooth sliding (owner, 2026-12-13: the row stuttered on an iPhone): a live blur of what is behind (the list
      look's glass on every ticket and circuit card, the share button's glass) is worked out again on every frame of
      a sideways swipe. In a row nothing blurs: the cards keep their 0.82 grey over the faint mosaic, so they look the

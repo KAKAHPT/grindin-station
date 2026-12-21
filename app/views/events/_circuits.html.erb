@@ -1,5 +1,6 @@
 <%# Circuits after Leagues (owner, 2026-12-08): the circuits of the listed events as circuits/_card. On a phone one
-    card at a time in a row that swipes sideways (autoslide, the dots and See all as the event groups). Locals:
+    card at a time in a row that swipes sideways (autoslide; no dots and no See all under it since 2026-12-21, the
+    title's All circuits link is the way to the rest). Locals:
     circuits, counts (EventTickets#circuit_card_counts). %>
 <% tournaments, leagues, figures, facts = counts %>
 <% slide = circuits.size > 1 %>
@@ -22,11 +23,4 @@
     </div>
     <%= render "shared/row_arrows" %>
   </div>
-  <% if slide %>
-    <div class="ev-slide-dots" aria-hidden="true" data-slide-dots>
-      <% circuits.each_with_index do |_, index| %><span class="<%= "on" if index.zero? %>" data-autoslide-target="dot"></span><% end %>
-    </div>
-    <button type="button" class="ev-slide-toggle" aria-expanded="false" data-slide-toggle data-action="autoslide#toggle"
-            data-open-label="<%= t("lists.slide.less") %>" data-closed-label="<%= t("lists.slide.see_all", count: circuits.size) %>"><%= t("lists.slide.see_all", count: circuits.size) %></button>
-  <% end %>
 </section>
