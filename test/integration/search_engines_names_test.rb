@@ -21,6 +21,17 @@ class SearchEnginesNamesTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=robots]", count: 0
   end
 
+  test "a title with an ampersand is escaped once in the title and the share card" do
+    circuit = Circuit.first
+    circuit.update_columns(name: "Cup & Co") # rubocop:disable Rails/SkipsModelValidations
+
+    get "/circuits/#{circuit.id}"
+
+    assert_select "title", text: /\ACup & Co/
+    assert_select "meta[property='og:title'][content^=?]", "Cup & Co"
+    assert_not_includes response.body, "&amp;amp;"
+  end
+
   test "llms.txt names the product in full, its other spellings and its main pages" do
     get "/llms.txt"
 

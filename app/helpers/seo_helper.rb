@@ -37,7 +37,7 @@ module SeoHelper
                                https://discord.gg/Vb3GTrHPsW] }.freeze
   # The other names people type for the site (owner, 2026-12-21): "Grinding Station" is also a Magic card, so the
   # product's own name is tied to it here and the search engines can tell the two apart.
-  ALTERNATE_NAMES = ["Grindin", "Grinding Station", "Grindin Station cEDH tournament software"].freeze
+  ALTERNATE_NAMES = ["Grindin", "Grinding Station"].freeze
   FEATURES = ["Swiss pairings with no rematches", "Seat 1-4 balanced by each player's seat history",
               "Live pairings, tables and round clock on every phone", "Judge Center",
               "Final standings with commanders and metagame", "Leagues and points circuits"].freeze

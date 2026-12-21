@@ -2,7 +2,8 @@
 
 <html lang="<%= I18n.locale %>" class="dark">
   <head>
-    <% page_title = [(strip_tags(content_for(:title)).squish if content_for?(:title)), t("app.name")].compact_blank.join(" · ") %>
+    <%# Plain text, escaped once by ERB (strip_tags gives back escaped text: "A &amp; B" would show as "&amp;"). %>
+    <% page_title = [(CGI.unescapeHTML(strip_tags(content_for(:title))).squish if content_for?(:title)), t("app.name")].compact_blank.join(" · ") %>
     <% page_description = content_for?(:description) ? content_for(:description) : t("app.description") %>
     <title><%= page_title %></title>
     <meta name="description" content="<%= page_description %>">
