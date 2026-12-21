@@ -1,5 +1,7 @@
-<%# The card a pasted link turns into (SocialCardHelper): the page's own picture and line when it gave them, else the
-    site's picture over the page's description. Locals: title, description. %>
+<%# The card a pasted link turns into (chats, social networks). Shared by the phone-first layouts (_phone_head) and the
+    application layout (lists, organizers, leagues, circuits). A page with its own picture and line gives them through
+    SocialCardHelper (an event's banner and "date · place · format", a circuit's banner); else the landing's headline
+    over the commanders (og.jpg) and the page's description. Locals: title, description. %>
 <% picture = content_for(:og_image).presence %>
 <meta property="og:site_name" content="<%= t("app.name") %>">
 <meta property="og:type" content="website">

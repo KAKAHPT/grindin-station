@@ -3,5 +3,5 @@
 <meta name="theme-color" content="#111315">
 <% description = content_for(:description) if content_for?(:description) %>
 <meta name="description" content="<%= description %>">
-<%= render "layouts/social_card", title: local_assigns[:title], description: description %>
+<%= render "layouts/share_card", title: local_assigns[:title], description: description %>
 <%= render "layouts/fonts" %>

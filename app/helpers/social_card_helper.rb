@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The card a pasted link turns into on Discord, WhatsApp and the social networks (Open Graph; owner, 2026-12-21: a
-# league's link showed no picture). Every layout draws it (layouts/_social_card); a page with its own picture and line
+# league's link showed no picture). Every layout draws it (layouts/_share_card); a page with its own picture and line
 # gives them here, else the card shows the site's picture (public/og.jpg) and the page's description.
 module SocialCardHelper
   # The size the chats show large: an event's banner is cut to it, a circuit's wide banner only made to fit.
