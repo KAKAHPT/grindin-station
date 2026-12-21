@@ -3145,9 +3145,11 @@
 
   /* /events?view=list (shared/_event_row): banner in front, then name, organizer, count and actions, the last
      three centred in their columns. One column of blocks on phones. */
-  /* The list's box lets a little of the page background through (owner, 2026-12-06). */
+  /* No box around the list (owner on a phone, 2026-12-21): each row is its own small box, 12 px apart. */
   .ev-list {
-    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 
   .ev-row {
@@ -3159,6 +3161,7 @@
   }
 
   .ev-row-cover {
+    position: relative;
     display: block;
     aspect-ratio: 16 / 9;
     overflow: hidden;
@@ -13763,7 +13766,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
    (owner's option C, 2026-12-17, then white rather than gold; it was the logo with a gold ×N pill under it); in the
    cover's top-left corner, level with the share button (owner on a phone, 2026-12-21; it sat under the share button),
    clear of the name below (2 lines at most): the foot, its date included, is untouched. */
-:is(.lp-evr-c, .circuit-card) .rd-x-cov {
+:is(.lp-evr-c, .circuit-card, .ev-row-cover) .rd-x-cov {
   position: absolute;
   top: 10px;
   left: 10px;
@@ -13780,13 +13783,13 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   pointer-events: none;
 }
 
-:is(.lp-evr-c, .circuit-card) .rd-x-cov img {
+:is(.lp-evr-c, .circuit-card, .ev-row-cover) .rd-x-cov img {
   width: 22px;
   height: 23px;
   object-fit: contain;
 }
 
-:is(.lp-evr-c, .circuit-card) .rd-x-cov b {
+:is(.lp-evr-c, .circuit-card, .ev-row-cover) .rd-x-cov b {
   font: 800 12px/1 var(--font-display);
   color: #fff;
   white-space: nowrap;
