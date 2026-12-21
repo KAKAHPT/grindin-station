@@ -3,20 +3,25 @@
 require "application_system_test_case"
 
 # Owner on a phone, 2026-12-21: in the /events List the rows sat inside one big box. Now each row is its own small box
-# with room between them, and a Road to Euro qualifier's row shows the Euro mark in its cover's top-left corner, as
-# the ticket does.
+# with room between them, and a Road to Euro qualifier's row shows the Euro mark: in its cover's top-left corner on a
+# phone, as the ticket does, and beside the event's name on a computer.
 class EventsListBoxesTest < ApplicationSystemTestCase
   LOOK = <<~JS
     (() => { const list = document.querySelector("[data-event-list]"), s = (el) => getComputedStyle(el);
              const rows = [...list.querySelectorAll("[data-event-row]")];
              const box = (el) => el.getBoundingClientRect();
-             const mark = list.querySelector("[data-road-mark]"), cover = mark && mark.closest("[data-row-cover]");
+             const marks = [...list.querySelectorAll("[data-road-mark]")].filter((m) => m.getClientRects().length > 0);
+             const mark = marks[0], cover = mark && mark.closest("[data-row-cover]"), name = mark && mark.closest("h3");
+             const mid = (r) => r.top + r.height / 2;
              return { ground: s(list).backgroundColor, shadow: s(list).boxShadow, blur: s(list).backdropFilter || "none",
                       lines: rows.map((row) => s(row).borderTopWidth).filter((w) => w !== "0px").length,
                       rowGround: s(rows[0]).backgroundColor,
                       gap: Math.round(box(rows[1]).top - box(rows[0]).bottom),
                       markInCorner: !!cover && box(mark).left - box(cover).left <= 12 && box(mark).top - box(cover).top <= 12 &&
-                                    box(mark).right <= box(cover).right && box(mark).bottom <= box(cover).bottom }; })()
+                                    box(mark).right <= box(cover).right && box(mark).bottom <= box(cover).bottom,
+                      markByName: !!name && box(mark).left >= box(name.querySelector("a")).right &&
+                                  Math.abs(mid(box(mark)) - mid(box(name.querySelector("a")))) < 4,
+                      marksSeen: marks.length }; })()
   JS
 
   setup do
@@ -28,7 +33,7 @@ class EventsListBoxesTest < ApplicationSystemTestCase
     end
   end
 
-  [[390, 900], [1280, 900]].each do |width, height|
+  [[390, 900], [1024, 900], [1280, 900]].each do |width, height|
     test "the list's rows are small boxes apart, the qualifier with its mark, at #{width}" do
       page.driver.browser.manage.window.resize_to(width, height)
       visit events_path(view: "list")
@@ -40,7 +45,10 @@ class EventsListBoxesTest < ApplicationSystemTestCase
       assert_equal 0, look["lines"]
       assert_not_includes ["rgba(0, 0, 0, 0)", "transparent"], look["rowGround"]
       assert_operator look["gap"], :>=, 8
-      assert look["markInCorner"], look.inspect
+      assert_equal 1, look["marksSeen"], look.inspect
+      # A phone: in the cover's top-left corner; a computer: beside the name, level with it (owner, the same evening:
+      # on the small cover it could hardly be seen).
+      assert look[width < 900 ? "markInCorner" : "markByName"], look.inspect
     end
   end
 end
