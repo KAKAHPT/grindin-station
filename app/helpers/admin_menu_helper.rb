@@ -18,7 +18,7 @@ module AdminMenuHelper
 
   # What waits for the admin (the Overview's own Admin::Waiting when it has one), once per request.
   def admin_waiting
-    @admin_waiting ||= overview_waiting || Admin::Waiting.new
+    @admin_waiting ||= overview_waiting || Admin::Waiting.new(user: Current.user)
   end
 
   private
