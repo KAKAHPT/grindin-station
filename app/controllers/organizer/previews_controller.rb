@@ -58,9 +58,10 @@ module Organizer
       @tournament.id ||= SecureRandom.uuid
     end
 
-    # The cover (a file) and the state (set by its own buttons) cannot be previewed from the form.
+    # The cover (a file) and the state (set by its own buttons) cannot be previewed from the form; the link (slug) is
+    # not either: the page's links need the saved one.
     def preview_params
-      params.fetch(:tournament, {}).permit(*(Tournament::SETTINGS_ATTRIBUTES - %i[cover state format]))
+      params.fetch(:tournament, {}).permit(*(Tournament::SETTINGS_ATTRIBUTES - %i[cover state format slug]))
     end
 
     def current_event = @tournament || @league

@@ -3,7 +3,8 @@
 # What search engines need to tell the languages apart and to know a page's own address. The three languages share
 # one address and the visitor's choice lives in a cookie, so a crawler (no cookies) would only ever see English;
 # ?locale=pt / ?locale=es serve the other languages, and every page lists all three (hreflang) and names its own
-# version as canonical. Only the query parameters that change the content are kept (filters and sorting are not).
+# version as canonical. Only the query parameters that change the content are kept (filters and sorting are not). A page
+# reached at another address than its own (a league at its code) names its own with content_for :canonical_path.
 module SeoHelper
   CONTENT_PARAMS = %w[page tab round filter].freeze
 
@@ -92,7 +93,7 @@ module SeoHelper
   def localized_url(locale)
     query = request.query_parameters.slice(*CONTENT_PARAMS)
     query["locale"] = locale.to_s unless locale.to_sym == I18n.default_locale
-    page = "#{request.base_url}#{request.path}"
+    page = "#{request.base_url}#{content_for(:canonical_path).presence || request.path}"
     query.empty? ? page : "#{page}?#{query.to_query}"
   end
 end

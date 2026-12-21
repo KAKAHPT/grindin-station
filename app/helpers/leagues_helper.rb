@@ -29,7 +29,7 @@ module LeaguesHelper
   def league_tabs(league, active)
     %w[about tables mine played standings feed].map do |tab|
       { label: t("leagues.tabs.#{tab}"), active: tab == active, icon: LEAGUE_TAB_ICONS[tab],
-        path: league_path(league, tab: (tab unless tab == "about"), locale: params[:locale]) }
+        path: league_path(league.slug, tab: (tab unless tab == "about"), locale: params[:locale]) }
     end
   end
 

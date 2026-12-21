@@ -25,7 +25,7 @@ class LeagueJudgeCallTest < ActionDispatch::IntegrationTest
       post judge_league_table_path(@league, @table)
       post judge_league_table_path(@league, @table)
     end
-    assert_redirected_to league_path(@league, tab: "mine")
+    assert_redirected_to league_path(@league.slug, tab: "mine")
     call = JudgeCall.last
     assert_equal [@league.id, @pod.id, @players[0].id], [call.event_id, call.pod_id, call.event_participant_id]
     assert Notification.exists?(user: @organizer.user, kind: "judge_call", subject: call)

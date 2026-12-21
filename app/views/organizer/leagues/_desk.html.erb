@@ -57,7 +57,7 @@
       <% if can_step && (league.closing? || league.closed?) %>
         <%= step.("reopen", t("league_desk.reopen"), :secondary) %>
       <% end %>
-      <%= link_to league_path(league), target: "_blank", rel: "noopener", class: "hero-menu-item", role: "menuitem" do %>
+      <%= link_to league_path(league.slug), target: "_blank", rel: "noopener", class: "hero-menu-item", role: "menuitem" do %>
         <%= icon("globe") %><span><b><%= t("organizer.shell.view_public") %></b><small><%= t("organizer.shell.view_public_hint") %></small></span>
       <% end %>
     <% end %>

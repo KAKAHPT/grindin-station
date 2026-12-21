@@ -34,7 +34,7 @@ class TableShareTest < ActionDispatch::IntegrationTest
 
     get league_path(league, tab: "mine")
     url = URI(css_select("[data-table-share] [data-share-button]").sole["data-share-url-value"])
-    assert_equal [league_path(league), "tab=tables", ActionView::RecordIdentifier.dom_id(table)],
+    assert_equal [league_path(league.slug), "tab=tables", ActionView::RecordIdentifier.dom_id(table)],
                  [url.path, url.query, url.fragment]
 
     get league_path(league, tab: "tables")

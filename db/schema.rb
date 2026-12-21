@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_300000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -411,6 +411,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_300000) do
     t.boolean "to_staff", default: false, null: false
     t.index ["event_id"], name: "index_event_messages_on_event_id"
     t.index ["user_id"], name: "index_event_messages_on_user_id"
+  end
+
+  create_table "event_old_slugs", force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.string "slug", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_event_old_slugs_on_event_id"
+    t.index ["slug"], name: "index_event_old_slugs_on_slug", unique: true
   end
 
   create_table "event_organizers", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1066,6 +1075,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_300000) do
   add_foreign_key "event_invitations", "users", column: "invited_by_id", on_delete: :nullify
   add_foreign_key "event_messages", "events"
   add_foreign_key "event_messages", "users"
+  add_foreign_key "event_old_slugs", "events", on_delete: :cascade
   add_foreign_key "event_organizers", "users"
   add_foreign_key "event_participants", "decks", on_delete: :nullify
   add_foreign_key "event_participants", "events"

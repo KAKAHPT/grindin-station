@@ -19,7 +19,7 @@
         Create pick-up pod
       <% end %>
     <% end %>
-    <%= link_to t("organizer.shell.view_public"), league_path(@league), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm) %>
+    <%= link_to t("organizer.shell.view_public"), league_path(@league.slug), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm) %>
     <%# An open-tables league is edited in its own tab. %>
     <% if !@league.play_mode_open_tables? && league_desk_can?(:run) %>
       <%= link_to t("organizer.tournaments.edit"), edit_organizer_league_path(@league), class: button_classes(:ghost, size: :sm) %>
@@ -243,7 +243,7 @@
       <% if @league.event_participants.playing.count > 5 %>
         <p class="border-t border-line px-4 py-2.5 text-[12px] text-muted">
           Showing top 5 of <%= @league.event_participants.playing.count %> players.
-          <%= link_to "View all standings", league_path(@league), class: "text-accent hover:underline" %>
+          <%= link_to "View all standings", league_path(@league.slug), class: "text-accent hover:underline" %>
         </p>
       <% end %>
     <% else %>

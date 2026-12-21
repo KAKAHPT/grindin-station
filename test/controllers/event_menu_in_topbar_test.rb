@@ -24,7 +24,7 @@ class EventMenuInTopbarTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "[data-topbar-event]", count: 0
     assert_select "#topbar-panel .topbar-sec", count: 0
-    assert_select "[data-league-menu-bar] a[href=?]", league_path(league, tab: "standings")
+    assert_select "[data-league-menu-bar] a[href=?]", league_path(league.slug, tab: "standings")
   end
 
   test "pages outside an event keep the plain site menu" do

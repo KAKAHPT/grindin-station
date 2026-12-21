@@ -381,7 +381,7 @@ class TournamentTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLe
     )
 
     tournament.valid? # Triggers before_validation callback
-    assert_equal "my-awesome-tournament-", tournament.slug
+    assert_equal "my-awesome-tournament", tournament.slug
   end
 
   test "renaming keeps the slug" do
@@ -402,7 +402,7 @@ class TournamentTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLe
                                 start_time: 1.week.from_now, end_time: 2.weeks.from_now)
 
     assert_not tournament.valid?
-    assert_includes tournament.errors[:slug], I18n.t("errors.messages.taken")
+    assert_includes tournament.errors[:slug], I18n.t("activerecord.errors.models.event.attributes.slug.taken")
   end
 
   test "tournament requires event_organizer" do

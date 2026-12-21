@@ -82,7 +82,7 @@ class LeagueOnlineControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "[data-league-registration] [data-register-elsewhere]",
                   text: /#{I18n.t('leagues.registration.elsewhere')}/
-    description = league_path(@league, tab: "about", anchor: "league-description")
+    description = league_path(@league.slug, tab: "about", anchor: "league-description")
     assert_select "[data-register-elsewhere] a[href='#{description}']"
     assert_select "[data-league-registration] form[data-registration=open]", 0
 

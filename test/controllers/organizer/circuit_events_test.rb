@@ -47,7 +47,8 @@ module Organizer
 
       get organizer_circuit_path(@circuit)
 
-      assert_select "[data-circuit-guest-event='#{league.id}'] a[href=?]", league_path(league), text: "Circuit League"
+      assert_select "[data-circuit-guest-event='#{league.id}'] a[href=?]", league_path(league.slug),
+                    text: "Circuit League"
       assert_select "a[href=?]", play_event_path(league.slug), count: 0
     end
 

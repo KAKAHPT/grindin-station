@@ -858,6 +858,9 @@ pt:
               not_in_event: "não joga neste torneio"
         event:
           attributes:
+            slug:
+              invalid: "só pode ter letras, números e hífenes"
+              taken: "já é usado por outro evento"
             circuit:
               other_organizer: "pertence a outro organizador"
             registration_opens_at:
@@ -1040,6 +1043,7 @@ pt:
         description: "Descrição"
         featured_requested: "Pedir para ficar em destaque"
         registration_opens_at: "Inscrições abrem"
+        slug: "Link"
         unlisted: "Não listado"
       event_participant:
         accepted_terms: "Li e aceito as regras deste evento."
@@ -1609,6 +1613,7 @@ pt:
       name_placeholder: "Um nome curto e apelativo"
       address_placeholder: "Rua, cidade"
       country_help: "Código de duas letras, usado pelo filtro de país em /events"
+      slug_help: "Letras, números e hífenes. Vazio: feito a partir do nome. Links já partilhados continuam a funcionar."
       price_placeholder: "Preço por jogador"
       no_limit: "Sem limite"
       prizes_placeholder: "- 1.º: Black Lotus\n- 2.º a 4.º: Timetwister"

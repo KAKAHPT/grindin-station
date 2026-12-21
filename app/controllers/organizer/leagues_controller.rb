@@ -317,6 +317,7 @@ module Organizer
       params.expect(
         league: %i[
           name
+          slug
           state
           description
           start_time

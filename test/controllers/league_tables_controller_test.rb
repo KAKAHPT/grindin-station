@@ -60,7 +60,7 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
       assert_select "[data-start-three]", 1
 
       post start_three_league_table_path(@league, table)
-      assert_redirected_to league_path(@league, tab: "mine")
+      assert_redirected_to league_path(@league.slug, tab: "mine")
       assert_predicate table.reload, :filled?
       assert_equal 3, table.pod.seatings.count
     end
@@ -114,7 +114,7 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
       assert_difference -> { Notification.where(kind: "league_confirm_result").count }, 3 do
         post report_league_table_path(@league, table), params: { result: "win" }
       end
-      assert_redirected_to league_path(@league, tab: "mine")
+      assert_redirected_to league_path(@league.slug, tab: "mine")
     end
     assert_not table.pod.reload.finished?
     as(1) do
@@ -129,7 +129,7 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
       assert_select "form[data-confirm-result]"
       assert_select "form[data-wrong-result]"
       post confirm_league_table_path(@league, table)
-      assert_redirected_to league_path(@league, tab: "played")
+      assert_redirected_to league_path(@league.slug, tab: "played")
     end
 
     assert table.pod.reload.finished?
@@ -240,7 +240,7 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     as(2) { post join_league_table_path(@league, table) }
     as(3) do
       post join_league_table_path(@league, table)
-      assert_redirected_to league_path(@league, tab: "mine")
+      assert_redirected_to league_path(@league.slug, tab: "mine")
       follow_redirect!
       assert_select "[data-my-table=filled] [data-report-form]"
       assert_select "[data-report=win]"
@@ -248,7 +248,7 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
       post report_league_table_path(@league, table), params: { result: @players[0].id }
       assert_equal I18n.t("results.not_allowed.invalid_type"), flash[:alert]
       post report_league_table_path(@league, table), params: { result: "win" }
-      assert_redirected_to league_path(@league, tab: "played")
+      assert_redirected_to league_path(@league.slug, tab: "played")
     end
     as(1) do
       get league_path(@league, tab: "tables")
@@ -329,7 +329,7 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     LeagueBuilder.fill_table!(@league, @players.first(4))
     as(0) do
       get my_events_path
-      assert_select "[data-my-league-table] a[href=?]", league_path(@league, tab: "mine")
+      assert_select "[data-my-league-table] a[href=?]", league_path(@league.slug, tab: "mine")
     end
     as(4) do
       get my_events_path

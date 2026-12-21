@@ -25,7 +25,8 @@ module Api
       end
 
       def find_feed_event!
-        event = Tournament.find_by!(slug: params.expect(:slug))
+        # An older link of the tournament (EventLink) still answers, so a stream overlay set up before keeps working.
+        event = Tournament.at_link(params.expect(:slug)) or raise ActiveRecord::RecordNotFound
         raise ActiveRecord::RecordNotFound if event.state.in?(PublicEvent::HIDDEN_STATES)
 
         event

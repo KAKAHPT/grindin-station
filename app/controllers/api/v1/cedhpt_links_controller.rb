@@ -69,7 +69,7 @@ module Api
       end
 
       def event_url_of(event)
-        event.is_a?(League) ? league_url(event) : play_event_url(slug: event.slug)
+        event.is_a?(League) ? league_url(event.slug) : play_event_url(slug: event.slug)
       end
     end
   end

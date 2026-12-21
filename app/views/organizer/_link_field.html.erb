@@ -1,0 +1,10 @@
+<%# The event's own address (EventLink): the organizer may choose it; empty makes it from the name. Locals: f, path
+    (the address's start, "/t/" or "/leagues/"). %>
+<div data-event-link>
+  <%= f.text_field_with_label :slug, maxlength: EventLink::MAX, autocapitalize: "none", autocomplete: "off",
+                                     spellcheck: false %>
+  <p class="form-help -mt-3 mb-4">
+    <span class="font-mono break-all"><%= request.host %><%= path %><%= f.object.slug.presence || "…" %></span><br>
+    <%= t("organizer.settings.slug_help") %>
+  </p>
+</div>

@@ -13,7 +13,7 @@ class LeagueActionsKeepPlaceTest < ApplicationSystemTestCase
     player.update!(password: "password123")
     use_phone_viewport(width: 390, height: 600)
     sign_in_as(player)
-    visit league_path(league, tab: "about")
+    visit league_path(league.slug, tab: "about")
 
     scroll_to_and_mark("form[data-league-deck-form] button")
     find("[data-keep-mark]").click

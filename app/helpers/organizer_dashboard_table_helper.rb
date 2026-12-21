@@ -86,5 +86,5 @@ module OrganizerDashboardTableHelper
   end
 
   # The public page of an event, as the banner's Actions menu opens it.
-  def dashboard_public_path(event) = event.is_a?(League) ? league_path(event) : play_event_path(event.slug)
+  def dashboard_public_path(event) = event.is_a?(League) ? league_path(event.slug) : play_event_path(event.slug)
 end
