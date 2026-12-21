@@ -67,6 +67,17 @@ class EmptyNotesNoBoxTest < ApplicationSystemTestCase
 
   private
 
+  # Owner on a phone, 2026-12-21 (later): a league's "No standings yet." still sat in a box.
+  test "phone and computer: No standings yet has no box" do
+    empty = LeagueBuilder.build(players: 0, organizer: @organizer.event_organizer)
+    [[390, 844], [1280, 900]].each do |width, height|
+      page.driver.browser.manage.window.resize_to(width, height)
+      visit league_path(empty, tab: "standings")
+      assert_selector "[data-league-standings][data-empty-note]"
+      assert_no_box
+    end
+  end
+
   # Owner on a phone, 2026-12-21 (later): "Tables cannot be opened right now" still sat in a box.
   test "phone and computer: Tables cannot be opened has no box" do
     @league.update_column(:state, League.states.fetch("registration_closed")) # rubocop:disable Rails/SkipsModelValidations

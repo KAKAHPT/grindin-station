@@ -16,7 +16,9 @@
                count: (t("standings.matches", count: standings.total_count) if query.present?) %>
   </div>
 </div>
-<section class="col-span-full card overflow-clip mx-auto w-full min-w-0 max-w-6xl" data-league-standings>
+<%# With no row the box goes and only the sentence stays (owner on a phone, 2026-12-21: nothing-here notes never sit in a box). %>
+<%= tag.section class: "col-span-full card overflow-clip mx-auto w-full min-w-0 max-w-6xl",
+                data: { league_standings: true, empty_note: (true if standings.none?) } do %>
   <% if standings.any? %>
     <div class="overflow-x-auto">
       <table class="ctable league-standings" data-controller="row-expander">
@@ -100,5 +102,5 @@
   <% else %>
     <p class="px-4 py-6 text-center text-[12.5px] text-muted"><%= query.present? ? t("standings.no_match") : t("lists.league.standings_empty") %></p>
   <% end %>
-</section>
+<% end %>
 <% if standings.any? %><%= render "shared/player_path_dialog" %><% end %>
