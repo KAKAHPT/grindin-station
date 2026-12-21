@@ -8952,10 +8952,6 @@ section.co-sec .co-table .ctable tbody tr:hover { background: rgb(255 255 255 / 
 /* Organizer league desk like the circuit page (owner, 2026-12-08): banner, a glass tab bar that stays under the top
    bar, see-through boxes, light buttons with dark text. Phones (owner's proposal B): the same banner, compact, and the
    drawer button in a glass bar that stays under the top bar; the drawer itself is unchanged. */
-.lg-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #9aa2ac; vertical-align: 1px; }
-.lg-dot[data-tone="play"], .lg-dot[data-tone="finals"] { background: #6fd39a; box-shadow: 0 0 0 4px rgb(111 211 154 / 0.18); }
-.lg-dot[data-tone="registration_open"] { background: #7cb6f2; }
-.lg-dot[data-tone="closing"], .lg-dot[data-tone="closed"] { background: #e5c062; }
 .lg-hint { margin: 14px 0 0; color: #dde1e6; font-size: 12.5px; }
 /* Past the end date (owner on staging, 2026-12-13): the reason in amber, the way to Edit underlined. */
 .lg-ended { color: #fcd9a0; font-weight: 600; }
@@ -12187,6 +12183,29 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   }
 }
 
+/* Organizer page from 640 px up (owner, 2026-12-21): Events · Circuits · Followers sit on the bottom line, at the right
+   end of the row of links (YouTube, Discord…), not on the banner beside the name, where a colourful banner hid them.
+   The name's row lets go of its box so the figures can join the last row: logo and name, then the description, then
+   the links with the figures. Phones keep their row under the name. */
+@media (min-width: 640px) {
+  [data-organizer-header] .circuit-hero-in {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: end;
+    column-gap: 16px;
+  }
+  [data-organizer-header] .org-ph-row { display: contents; }
+  [data-organizer-header] .org-ph-row > .org-ph-avatar { grid-area: 1 / 1; align-self: end; }
+  [data-organizer-header] .org-ph-row > .min-w-0 { grid-area: 1 / 2 / auto / -1; align-self: end; }
+  [data-organizer-header] [data-organizer-description] { grid-area: 2 / 1 / auto / -1; max-width: 42rem; }
+  [data-organizer-header] [data-organizer-links] { grid-area: 3 / 1 / auto / 3; align-self: center; }
+  [data-organizer-header] .org-stats {
+    grid-area: 3 / 3;
+    align-self: center;
+    margin: 12px 0 -6px;
+  }
+}
+
 /* Computers, 2026-12-15 (owner's mockups): every rule from here on is for 1280 px and up only (the width where the
    top bar shows its links); phones and tablets keep their look exactly. */
 .save-at-name,
@@ -12313,7 +12332,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .desk-row .ev-circ-grid { grid-auto-columns: calc((100% - 2 * 16px) / 3); }
   .desk-row :is(.lp-evl, .ev-circ-grid)::-webkit-scrollbar { display: none; }
   .desk-row :is(.lp-evl, .ev-circ-grid) > * { min-width: 0; scroll-snap-align: start; }
-  .desk-row .lp-evl > :nth-child(n + 13),
+  .desk-row .lp-evl > .desk-dup,
+  .desk-row .lp-evl > :nth-child(n + 13 of :not(.desk-dup)),
   .desk-row .ev-slide-more { display: none; }
   .desk-edge { position: relative; }
   .desk-arrow {

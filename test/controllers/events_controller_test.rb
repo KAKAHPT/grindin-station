@@ -234,16 +234,15 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "form[data-filter-bar]", text: /#{I18n.t('lists.events_count', count: shown.uniq.size)}/
   end
 
-  # Owner on staging, 2026-12-16: the Tournaments section stood empty while every tournament was among the Upcoming
-  # events; a tournament always has its own section too, like a league.
-  test "a tournament among the Upcoming events is listed again under Tournaments, and counted once" do
+  # Owner, 2026-12-21 (again, after 2026-12-16): a tournament among the Upcoming events is not repeated under
+  # Tournaments; with every ECL and Nationals event listed, repeats make no sense.
+  test "a tournament among the Upcoming events is not listed again under Tournaments, and counted once" do
     cup = upcoming("Soon Cup", from_now: 2.minutes)
 
     get events_path
 
     assert_select "[data-next-up] [data-upcoming-event=?]", cup.slug
-    assert_select "section[data-ticket-grid]:has(h2:contains('Tournaments')) [data-upcoming-event=?]", cup.slug
-    assert_select "[data-upcoming-event].desk-dup", count: 0
+    assert_select "section[data-ticket-grid]:has(h2:contains('Tournaments')) [data-upcoming-event=?]", cup.slug, count: 0
     shown = css_select("[data-upcoming-event]").pluck("data-upcoming-event")
     assert_select "form[data-filter-bar]", text: /#{I18n.t('lists.events_count', count: shown.uniq.size)}/
   end
@@ -426,11 +425,13 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
   def upcoming_name(name, index) = upcoming("Next #{name}", from_now: (index + 1).minutes).name
 
   # A computer's extra Upcoming tickets (.desk-extra, hidden below 1280 px) repeat events listed further down.
-  # Listed once in its own section (or under running now); the Upcoming events row may show it again on top.
+  # Listed once: in the Upcoming events row, under running now or in its own section (a league in the Upcoming row is
+  # listed again under Leagues). The computer's Upcoming tickets (.desk-extra) and the Tournaments row's copies of
+  # them (.desk-dup) show on one screen size each.
   def assert_listed(*events)
     events.each do |event|
-      copies = css_select("[data-upcoming-event='#{event.slug}']:not(.desk-extra)").size
-      on_top = css_select("[data-next-up] [data-upcoming-event='#{event.slug}']:not(.desk-extra)").size
+      copies = css_select("[data-upcoming-event='#{event.slug}']:not(.desk-extra):not(.desk-dup)").size
+      on_top = event.is_a?(League) ? css_select("[data-next-up] [data-upcoming-event='#{event.slug}']:not(.desk-extra)").size : 0
       assert_equal 1, copies - on_top, event.name
     end
   end

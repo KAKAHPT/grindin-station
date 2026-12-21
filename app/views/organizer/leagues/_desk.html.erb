@@ -21,7 +21,6 @@
     <%= link_to t("organizer.leagues.title"), organizer_leagues_path, class: "co-eyebrow" %>
     <h1 class="co-title"><%= league.name %></h1>
     <p class="co-sub" data-league-state>
-      <span class="lg-dot" data-tone="<%= league.state %>" aria-hidden="true"></span>
       <% if league.state == "closing" %>
         <%= t("league_desk.state_closing", count: @pending_tables.size) %>
       <% elsif league.state.in?(%w[play closed finals finished]) %>
