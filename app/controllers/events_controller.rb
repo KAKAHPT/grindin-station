@@ -29,13 +29,14 @@ class EventsController < ApplicationController
     upcoming = next_up_tickets
     @next_up = upcoming.first(NEXT_UP)
     @next_up_more = upcoming.drop(NEXT_UP)
-    # A tournament or a league always has its own section, also while it is among the Upcoming events (owner, leagues
-    # 2026-12-15, tournaments 2026-12-16: the section stood empty); only what runs now is not listed again below it.
-    @tournaments = ticket_scope(Tournament, past: @past, except: @ongoing.grep(Tournament), filters: @filters)
-    @leagues = ticket_scope(League, past: @past, except: @ongoing.grep(League), filters: @filters)
+    # An event shown under "running now" or "Upcoming events" is not listed again in its own section (owner,
+    # 2026-12-21, tournaments and leagues alike: with every ECL and Nationals event listed, repeats make no sense).
+    shown = @ongoing + @next_up
+    @tournaments = ticket_scope(Tournament, past: @past, except: shown.grep(Tournament), filters: @filters)
+    @leagues = ticket_scope(League, past: @past, except: shown.grep(League), filters: @filters)
     @leagues = @leagues.none unless Features.on?(:leagues) && @filters[:kind] != "tournaments"
     @tournaments = @tournaments.none if @filters[:kind] == "leagues"
-    @events_count = @tournaments.total_count + @leagues.total_count
+    @events_count = @tournaments.total_count + @leagues.total_count + @next_up.size
     @enrolled = enrolled_counts(@tournaments.to_a + @leagues.to_a + @ongoing + @featured + upcoming)
     load_circuits
   end

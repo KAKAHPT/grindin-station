@@ -35,7 +35,8 @@
   <% elsif !league.accepts_registrations? %>
     <p class="text-ink" data-registration="closed"><%= t("leagues.registration.closed") %></p>
   <% elsif !authenticated? %>
-    <div class="flex flex-wrap items-center justify-between gap-3" data-registration="sign_in">
+    <%# On a computer Sign in sits under the sentence, not at the far right by the Organizer (owner, 2026-12-21). %>
+    <div class="flex flex-wrap items-center justify-between gap-3 lg:flex-col lg:items-start lg:justify-start" data-registration="sign_in">
       <p class="text-ink"><%= t("leagues.registration.sign_in_lead") %></p>
       <%= link_to t("leagues.registration.sign_in"), new_session_path(locale: locale), class: button_classes(:primary, size: :sm) %>
     </div>

@@ -34,6 +34,8 @@
 
 <% list = @view == "list" %>
 <% url_locale = params[:locale] %>
+<%# The computer's extra Upcoming tickets are hidden from the Tournaments and Leagues rows there. %>
+<% shown_more = @next_up_more.map(&:id) %>
 <%= render "shared/ticket_grid", events: @ongoing, enrolled: @enrolled, heading: t("lists.ongoing"), icon: :ongoing, dense: true, list: list, slide: true,
                                  row: {} %>
 <%# The next four events to start, before the lists of the rest (twelve on a computer, in one row). %>
@@ -41,10 +43,10 @@
                                                                     row: { all: upcoming_events_path(locale: url_locale), more: @next_up_more } %></div>
 <%= render "shared/ticket_grid", events: @tournaments, enrolled: @enrolled, paginate: @tournaments, dense: true, list: list, slide: true,
                                  heading: (t("lists.tournaments.title") if @leagues.any? || @next_up.any?), icon: :tournaments,
-                                 row: { all: tournaments_path(filter: ("past" if @past), locale: url_locale), title: t("lists.tournaments.title") } %>
+                                 row: { all: tournaments_path(filter: ("past" if @past), locale: url_locale), title: t("lists.tournaments.title"), dup: shown_more } %>
 <%= render "shared/ticket_grid", events: @leagues, enrolled: @enrolled, paginate: @leagues, dense: true, list: list, slide: true,
                                  heading: t("lists.leagues.title"), icon: :leagues,
-                                 row: { all: (leagues_path(filter: ("past" if @past), locale: url_locale) if Features.on?(:leagues)) } %>
+                                 row: { all: (leagues_path(filter: ("past" if @past), locale: url_locale) if Features.on?(:leagues)), dup: shown_more } %>
 
 <%= render "events/circuits", circuits: @circuits, counts: @circuit_counts if @circuits.any? %>
 

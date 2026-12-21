@@ -9,7 +9,8 @@
 <%# row (optional, /events grid view): on a computer (1280 px and up) the group is one sliding row of up to 12 tickets
     with round arrows over its ends (desk_row_controller) and See all at the heading's right (owner's pick A,
     2026-12-15); phones and tablets keep the slide or the grid. A hash: all (See all's address, optional), title (the
-    heading when the page shows none), more (events shown in the row on a computer only, after events). %>
+    heading when the page shows none), more (events shown in the row on a computer only, after events), dup (ids
+    hidden from the row on a computer: they are in the Upcoming events row there). %>
 <% slide = local_assigns[:slide] && !local_assigns[:list] && events.size > 1 %>
 <% row = local_assigns[:row] unless local_assigns[:list] %>
 <% controllers = [("autoslide" if slide), ("desk-row" if row)].compact %>
@@ -54,7 +55,8 @@
         <div class="<%= class_names("lp-evl", "lp-evl-dense" => local_assigns[:dense], "org-ev-grid" => local_assigns[:phone_rows]) %>"<% if slide %> data-autoslide-target="track"<% end %><% if row %> data-desk-row-target="track" data-action="scroll->desk-row#update"<% end %><% if local_assigns[:still] %> data-controller="still-row"<% end %>>
           <% events.each do |event| %>
             <% count = enrolled.fetch(event.id, 0) %>
-            <%= render "shared/event_ticket", event: event, enrolled: count, sold_out: event.sold_out?(count), participant: local_assigns[:participants]&.[](event.id), tier: local_assigns[:tiers]&.[](event.id), still: local_assigns[:still] %>
+            <%= render "shared/event_ticket", event: event, enrolled: count, sold_out: event.sold_out?(count), participant: local_assigns[:participants]&.[](event.id), tier: local_assigns[:tiers]&.[](event.id), still: local_assigns[:still],
+                                              desk_class: ("desk-dup" if row&.dig(:dup)&.include?(event.id)) %>
           <% end %>
           <% (row&.dig(:more) || []).each do |event| %>
             <% count = enrolled.fetch(event.id, 0) %>

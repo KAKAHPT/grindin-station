@@ -2,24 +2,27 @@
 
 require "test_helper"
 
-# The header eyebrow with an opening time (owner, 2026-12-17): "Opens …" while waiting, never "Sold out" then; once
-# open a full event says Sold out as before; a full open-tables league in play keeps its own word as before.
+# The header eyebrow with an opening time (owner, 2026-12-17): "Opens …" while waiting; a full event says Sold out,
+# also while it waits (owner, 2026-12-21: the Nationals, full by invitation, read "Opens 30 Jan, 08:00"); a full
+# open-tables league in play keeps its own word as before.
 class EventsHelperOpensTest < ActionView::TestCase
   tests EventsHelper
+  include EventTicketHelper
+  include TicketFootHelper
+
+  def current_user = nil
 
   setup { @organizer = event_organizers(:standard_organizer) }
 
-  test "a full tournament waiting for its opening time says Opens, then Sold out once open" do
+  test "a tournament waiting for its opening time says Opens, and Sold out once full" do
     tournament = TournamentBuilder.build(players: 3, organizer: @organizer, state: :registration_open)
-    tournament.update!(maximum_participants: 3, registration_opens_at: 2.days.from_now,
+    tournament.update!(maximum_participants: 4, registration_opens_at: 2.days.from_now,
                        start_time: 5.days.from_now, end_time: 6.days.from_now)
 
-    eyebrow = play_eyebrow(tournament, nil, 3)
-    assert eyebrow.start_with?("Opens "), eyebrow
-    assert_not_includes eyebrow, "Sold out"
-
+    assert play_eyebrow(tournament, nil, 3).start_with?("Opens "), play_eyebrow(tournament, nil, 3)
+    assert play_eyebrow(tournament, nil, 4).start_with?("Sold out"), play_eyebrow(tournament, nil, 4)
     travel_to 3.days.from_now do
-      assert play_eyebrow(tournament.reload, nil, 3).start_with?("Sold out")
+      assert play_eyebrow(tournament.reload, nil, 4).start_with?("Sold out")
     end
   end
 

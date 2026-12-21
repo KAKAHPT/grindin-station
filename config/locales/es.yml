@@ -2174,6 +2174,7 @@ es:
         draft: "Borrador"
         registration_open: "Inscripciones abiertas"
         opens: "Abre %{at}"
+        check_in_opens: "Check-in abre %{at}"
         sold_out: "Agotado"
         registration_closed: "Inscripciones cerradas"
         swiss: "Ronda suiza %{number}"

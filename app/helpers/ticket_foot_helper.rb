@@ -16,6 +16,25 @@ module TicketFootHelper
     safe_join([tag.b(enrolled), (tag.em("/#{max}") unless max.infinite?)].compact)
   end
 
+  # A player in a tournament (not on its waiting list) reads when check-in opens, never when registration opens
+  # (owner, 2026-12-21): "Check-in opens 30 Jan, 08:00", while self check-in is on and its time is still to come.
+  # The time, or nil. Also the event page's header word (EventsHelper#play_eyebrow).
+  CHECK_IN_STATES = %w[registration_open registration_closed].freeze
+
+  def ticket_check_in_at(event)
+    return unless event.is_a?(Tournament) && viewer_registrations[event.id] == false
+
+    at = event.check_in_opens_at
+    at if event.self_check_in_enabled && CHECK_IN_STATES.include?(event.state) && at&.future?
+  end
+
+  def ticket_check_in_line(event)
+    text = ticket_check_in_text(ticket_check_in_at(event))
+    tag.span(text, class: "lp-evr-state", data: { state_line: "check_in", tone: "open" })
+  end
+
+  def ticket_check_in_text(at) = t("play.events.state.check_in_opens", at: l(at, format: "%-d %b, %H:%M"))
+
   # "Registered" / "On the waiting list" when the signed-in viewer is in the event, else nil.
   def ticket_viewer_mark(event)
     mine = viewer_registrations

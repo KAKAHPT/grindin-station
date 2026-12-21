@@ -10,7 +10,6 @@
     <%= link_to t("organizer.tournaments.title"), organizer_tournaments_path, class: "co-eyebrow" %>
     <h1 class="co-title"><%= tournament.name %></h1>
     <p class="co-sub">
-      <span class="lg-dot" data-tone="<%= tournament.state.in?(%w[swiss single_elimination]) ? "play" : tournament.state %>" aria-hidden="true"></span>
       <%= tournament_eyebrow(tournament).split(" · ").drop(1).join(" · ") %>
     </p>
     <%= render "organizer/desk_marks", event: tournament %>
