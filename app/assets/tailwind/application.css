@@ -14137,6 +14137,9 @@ section.card.cx-box.cx-nextbox[data-calendar-view=calendar] { background: rgb(30
    players", "Tables show here once the league starts", the Judge Center's notes, Waiting for pairings… float on the page's background on
    every screen. The attribute is repeated to outweigh the glass rules (`.card:not(…):not(…):not(…)`, 0-4-0, with
    !important). */
+/* The profile's pronoun tag, a little larger beside the big name (owner on a phone, 2026-12-21). */
+.sx-pron.pf-pron { font-size: 12.5px; line-height: 20px; padding: 0 7px; border-radius: 6px; }
+
 /* The league Tables tab's sentence-and-button boxes (Open a table, You are at a table, the suspension, Register to open
    or join tables) float the same way (owner on a phone, 2026-12-21: "still boxes in the leagues"). */
 html body [data-empty-note][data-empty-note][data-empty-note][data-empty-note][data-empty-note],

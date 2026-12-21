@@ -46,6 +46,9 @@
             With a banner the handle is under the picture instead (the row under this one). %>
         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
           <h1 class="pf-name min-w-0 font-display font-bold [overflow-wrap:anywhere]"><%= @user.display_name %></h1>
+          <%# The pronouns the person picked on their account, as the small tag of the tables and standings (owner on a
+              phone, 2026-12-21). %>
+          <% if (pronoun = @user.pronoun_label) %><span class="sx-pron pf-pron" data-profile-pronouns><%= pronoun %></span><% end %>
           <%= render "shared/judge_badge", user: @user %>
           <%= profile_team_tag(@user) if Features.on?(:teams) %>
         </div>
@@ -102,7 +105,7 @@
   <%= render "profiles/judge_events", user: @user, record: @record, year: @year %>
 <% elsif @results_hidden %>
   <%# The player switched "Results on my profile" off: the profile stays, results and events do not show. %>
-  <div class="mt-6 p-4 card text-sm text-muted" data-profile-results-hidden><%= t("profiles.results_hidden") %></div>
+  <div class="mt-6 p-4 card text-sm text-muted" data-profile-results-hidden data-empty-note><%= t("profiles.results_hidden") %></div>
 <% elsif @history.any? %>
   <% unless @user.show_results? %>
     <p class="mt-4 text-[12.5px] text-muted" data-profile-results-own><%= t("profiles.results_only_you") %></p>

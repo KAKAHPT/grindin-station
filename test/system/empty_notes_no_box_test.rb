@@ -67,6 +67,16 @@ class EmptyNotesNoBoxTest < ApplicationSystemTestCase
 
   private
 
+  # Same rule on a profile whose results are private (owner on a phone, 2026-12-21).
+  test "phone: a private profile's note has no box" do
+    User.create!(name: "Rita Privada", handle: "rita-privada", password: "password123", show_results: false,
+                 email_address: "privada-#{SecureRandom.hex(3)}@example.com")
+    use_phone_viewport
+    visit profile_path("rita-privada")
+    assert_selector "[data-profile-results-hidden][data-empty-note]"
+    assert_no_box
+  end
+
   # Owner on a phone, 2026-12-21 (later): a league's "No standings yet." still sat in a box.
   test "phone and computer: No standings yet has no box" do
     empty = LeagueBuilder.build(players: 0, organizer: @organizer.event_organizer)
