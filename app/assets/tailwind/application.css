@@ -11357,9 +11357,11 @@ dialog[data-player-path-dialog] .path-deck a.btn-secondary[href*="moxfield.com"]
 :is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="loss"],
 :is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="eliminated"] { color: #ff9b9b !important; }
 :is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="draw"] { color: #f1cf7a !important; }
-dialog[data-player-path-dialog] .path-close { width: 34px; height: 34px; padding: 0 !important; justify-content: center; border-radius: 999px !important; background: #fff !important; color: #111 !important; }
+/* Only a white ×, no circle (owner on a phone, 2026-12-21, option A); the tap area reaches 10 px past it. */
+dialog[data-player-path-dialog] .path-close { width: 36px; height: 36px; padding: 0 !important; justify-content: center; border-radius: 999px !important; background: transparent !important; color: #fff !important; }
+dialog[data-player-path-dialog] .path-close:hover { background: rgb(255 255 255 / 0.08) !important; }
 dialog[data-player-path-dialog] .path-close span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-dialog[data-player-path-dialog] .path-close svg { font-size: 14px !important; width: 14px; height: 14px; }
+dialog[data-player-path-dialog] .path-close svg { font-size: 20px !important; width: 20px; height: 20px; }
 dialog[data-player-path-dialog] .path-head { flex-direction: column; text-align: center; padding-top: 22px !important; }
 dialog[data-player-path-dialog] .path-head img,
 dialog[data-player-path-dialog] .path-head > span { width: 64px !important; height: 64px !important; }

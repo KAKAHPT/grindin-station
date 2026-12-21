@@ -68,7 +68,8 @@ class NewLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLen
     assert_equal 360, page.evaluate_script("document.documentElement.scrollWidth"), "the page scrolls sideways"
   end
 
-  test "the player path has a round white close button, the glass switch and a white Moxfield button" do
+  # Owner on a phone, 2026-12-21 (option A): the close button is only a white ×, no circle.
+  test "the player path closes with a plain white ×, the glass switch and a white Moxfield button" do
     tournament = finished_tournament
     winner = tournament.rounds.sole.pods.find_by!(number: 1).seatings.order(:order).first.event_participant
     winner.update_columns(decklist: "https://moxfield.com/decks/jrEYWVwmNkmcu1ykoAIHBg", # rubocop:disable Rails/SkipsModelValidations
@@ -79,8 +80,10 @@ class NewLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLen
     dialog = "dialog[data-player-path-dialog][open]"
     assert_selector "#{dialog} h3", text: winner.name
     close = "#{dialog} .path-close"
-    assert_equal "rgb(255, 255, 255)", style_of(close, "backgroundColor")
-    assert_equal %w[34px 34px], [style_of(close, "width"), style_of(close, "height")]
+    assert_equal ["rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"],
+                 [style_of(close, "backgroundColor"), style_of(close, "color")]
+    assert_equal %w[36px 36px], [style_of(close, "width"), style_of(close, "height")]
+    assert_equal "20px", style_of("#{close} svg", "width"), "a larger ×"
     word = "#{close} span".to_json
     word_width = page.evaluate_script("document.querySelector(#{word}).getBoundingClientRect().width")
     assert_equal 1, word_width, "the close button's word is hidden, only the × shows"
