@@ -27,5 +27,23 @@ module Commanders
 
       assert_equal 0, CommanderCard.count
     end
+
+    test "a slow Scryfall answer is tried again a few minutes later, without an error" do
+      stub_request(:get, %r{\Ahttps://api\.scryfall\.com/cards/search}).to_raise(Net::ReadTimeout)
+
+      assert_enqueued_with(job: SyncCardsJob) { SyncCardsJob.perform_now }
+      assert_equal 0, CommanderCard.count
+      assert_in_delta 5.minutes.from_now.to_f, enqueued_jobs.last[:at].to_f, 60
+    end
+
+    test "after the third try the error is raised and recorded" do
+      stub_request(:get, %r{\Ahttps://api\.scryfall\.com/cards/search}).to_raise(Net::ReadTimeout)
+
+      SyncCardsJob.perform_now
+      (SyncCardsJob::ATTEMPTS - 2).times { perform_enqueued_jobs }
+      assert_raises(Net::ReadTimeout) { perform_enqueued_jobs }
+      assert_requested :get, %r{\Ahttps://api\.scryfall\.com/cards/search}, times: SyncCardsJob::ATTEMPTS
+      assert_equal 0, CommanderCard.count
+    end
   end
 end

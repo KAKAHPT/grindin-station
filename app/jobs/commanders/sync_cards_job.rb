@@ -7,6 +7,12 @@ module Commanders
     queue_as :default
     limits_concurrency key: ->(*) { "Commanders::SyncCardsJob" }
     MINIMUM = 500
+    ATTEMPTS = 3
+
+    # Scryfall now and then answers a page slowly (a Net::ReadTimeout at 04:15 on 2026-12-20): try again 5 minutes
+    # later, three tries in all; only the last failure is raised and recorded on Admin's errors. Nothing is written
+    # before every page has come, so a failed try changes nothing.
+    retry_on(*ArtFile::NETWORK_ERRORS, Net::HTTPFatalError, wait: 5.minutes, attempts: ATTEMPTS)
 
     def perform(minimum: MINIMUM)
       names = ScryfallList.call
