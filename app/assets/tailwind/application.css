@@ -13773,12 +13773,13 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 
 /* Road to Euro's mark elsewhere (owner, 2026-12-16; spec "Elsewhere on the site"). A listed qualifier's event ticket:
    the logo and ×N side by side in one dark glass capsule, the share button's glass, the number white on no ground
-   (owner's option C, 2026-12-17, then white rather than gold; it was the logo with a gold ×N pill under it); on the cover under the share button,
+   (owner's option C, 2026-12-17, then white rather than gold; it was the logo with a gold ×N pill under it); in the
+   cover's top-left corner, level with the share button (owner on a phone, 2026-12-21; it sat under the share button),
    clear of the name below (2 lines at most): the foot, its date included, is untouched. */
 :is(.lp-evr-c, .circuit-card) .rd-x-cov {
   position: absolute;
-  top: 52px;
-  right: 10px;
+  top: 10px;
+  left: 10px;
   z-index: 3;
   display: flex;
   align-items: center;
@@ -13808,6 +13809,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .circuit-card .rd-x-cov {
   top: 8px;
   right: 8px;
+  left: auto;
 }
 
 /* The tournament page's Road card, first in the side column (option 9). */

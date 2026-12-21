@@ -31,7 +31,7 @@ class PlayerPathNoLinesTest < ApplicationSystemTestCase
     test "the Player path has no lines at #{width}" do
       page.driver.browser.manage.window.resize_to(width, height)
       visit league_path(@league, tab: "standings")
-      all("a[data-player-path]").first.click
+      find("a[data-player-path]", match: :first).click
       assert_selector "dialog[data-player-path-dialog][open] .path-step", count: 2
       look = page.evaluate_script(LOOK)
       assert_equal ["0px"], look["lines"].uniq
