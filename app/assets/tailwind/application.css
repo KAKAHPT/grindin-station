@@ -13614,6 +13614,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   border-radius: 14px; }
 .rd-page .eu-fig small { color: #c9ced4; font-weight: 700; }
 .rd-page .eu-fig b i { color: #c3c9d0; font-weight: 500; }
+/* The Road's four figures float with no box (owner on a phone, 2026-12-21); the Euro page keeps its boxes. */
+.rd-page .rd-head .eu-fig { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .rd-page .eu-h { padding: 15px 18px 12px; border-bottom: 1px solid var(--hair); }
 .rd-page .eu-count { background: rgb(255 255 255 / 0.12); color: #fff; }
 .rd-body { min-height: 100vh; min-height: 100lvh; }

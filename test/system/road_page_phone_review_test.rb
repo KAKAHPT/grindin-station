@@ -27,6 +27,27 @@ class RoadPagePhoneReviewTest < ApplicationSystemTestCase
     assert_not sub["icon"]
   end
 
+  # Owner on a phone, 2026-12-21: the four figures (qualifier events, tickets, tickets given, players qualified) float
+  # with no box, on a phone and on a computer.
+  test "the four figures have no box" do
+    [[390, 844], [1280, 900]].each do |width, height|
+      page.driver.browser.manage.window.resize_to(width, height)
+      visit road_path
+      figures = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll("[data-road-figure]")].map((el) => {
+          const s = getComputedStyle(el);
+          return { background: s.backgroundColor, shadow: s.boxShadow, blur: s.backdropFilter };
+        })
+      JS
+      assert_equal 4, figures.size
+      figures.each do |figure|
+        assert_includes ["rgba(0, 0, 0, 0)", "transparent"], figure["background"], width
+        assert_equal "none", figure["shadow"], width
+        assert_includes ["none", nil, ""], figure["blur"], width
+      end
+    end
+  end
+
   # Owner on a phone, 2026-12-21: a site admin's Take off the Road had a red dot before the word; only the word now.
   test "Take off the Road has no dot" do
     use_phone_viewport(width: 390)
