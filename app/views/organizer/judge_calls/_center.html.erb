@@ -76,7 +76,7 @@
           <% end %>
         </div>
       <% else %>
-        <p class="jc-empty" data-judge-empty="waiting"><%= t("organizer.judge_calls.empty") %></p>
+        <p data-empty-note class="jc-empty" data-judge-empty="waiting"><%= t("organizer.judge_calls.empty") %></p>
       <% end %>
     </section>
 
@@ -90,7 +90,7 @@
             <% end %>
           </div>
         <% else %>
-          <p class="jc-empty" data-judge-empty="in_progress" data-judge-in-progress-empty><%= t("organizer.judge_calls.in_progress_empty") %></p>
+          <p data-empty-note class="jc-empty" data-judge-empty="in_progress" data-judge-in-progress-empty><%= t("organizer.judge_calls.in_progress_empty") %></p>
         <% end %>
       </section>
     <% end %>
@@ -177,7 +177,7 @@
         <% end %>
       </div>
     <% elsif on && waiting.empty? && in_progress.empty? %>
-      <p class="jc-empty" data-judge-empty="no_round"><%= t(league ? "organizer.judge_calls.no_tables_in_play" : "organizer.judge_calls.no_round") %></p>
+      <p data-empty-note class="jc-empty" data-judge-empty="no_round"><%= t(league ? "organizer.judge_calls.no_tables_in_play" : "organizer.judge_calls.no_round") %></p>
     <% end %>
   </section>
 </div>

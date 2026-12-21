@@ -14139,3 +14139,16 @@ section.card.cx-box.cx-nextbox[data-calendar-view=calendar] { background: rgb(30
   .cxd-date b { font-size: 19px; }
 }
 
+
+/* Nothing-here notes never sit in a box (owner, 2026-12-21): "No upcoming events", "No table is waiting for
+   players", "Tables show here once the league starts", the Judge Center's notes… float on the page's background on
+   every screen. The attribute is repeated to outweigh the glass rules (`.card:not(…):not(…):not(…)`, 0-4-0, with
+   !important). */
+html body [data-empty-note][data-empty-note][data-empty-note][data-empty-note][data-empty-note] {
+  background: none !important;
+  border-color: transparent !important;
+  border-width: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}

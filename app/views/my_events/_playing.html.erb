@@ -110,7 +110,7 @@
 
   <% list = @past_tab ? @past : (@saved_tab ? @saved : @upcoming) %>
   <% if list.empty? %>
-    <p class="me-none" data-my-none><%= t(@q.present? ? "my_events.none_found" : "my_events.none_#{shown || "upcoming"}") %>
+    <p data-empty-note class="me-none" data-my-none><%= t(@q.present? ? "my_events.none_found" : "my_events.none_#{shown || "upcoming"}") %>
       <% unless @past_tab || @q.present? %><%= link_to t("my_events.browse"), events_path(locale: params[:locale]) %><% end %></p>
   <% elsif @view == "grid" %>
     <%= render "shared/ticket_grid", events: list, enrolled: @enrolled, dense: true, participants: @participants, still: true %>

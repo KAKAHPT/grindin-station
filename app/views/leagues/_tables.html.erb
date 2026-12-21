@@ -42,7 +42,7 @@
         <%= render partial: "leagues/table_card", collection: @waiting, as: :table, locals: { league: league, viewer: @participant, joinable: joinable } %>
       </div>
     <% else %>
-      <p data-none-waiting class="card px-4 py-6 text-center text-[12.5px] text-ink"><%= t("leagues.tables.none_waiting") %></p>
+      <p data-empty-note data-none-waiting class="card px-4 py-6 text-center text-[12.5px] text-ink"><%= t("leagues.tables.none_waiting") %></p>
     <% end %>
   </section>
   <% end %>
