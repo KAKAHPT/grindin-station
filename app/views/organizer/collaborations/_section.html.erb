@@ -37,7 +37,7 @@
                        placeholder: t("organizer.collaborations.name_hint"), class: "field-input" %>
     </label>
     <datalist id="collab-organizers-<%= event.id %>">
-      <% choices.each do |org| %><option value="<%= org.name %>"><%= "@#{org.user.handle}" if org.user.handle %></option><% end %>
+      <% choices.each do |org| %><option value="<%= org.name.to_s.squish %>"><%= "@#{org.user.handle}" if org.user.handle %></option><% end %>
     </datalist>
     <label class="flex items-center gap-2 text-[12.5px] text-ink sm:pb-2.5">
       <%= f.check_box :give_access, checked: true %>

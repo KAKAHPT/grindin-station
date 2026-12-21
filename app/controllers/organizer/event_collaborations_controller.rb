@@ -26,17 +26,21 @@ module Organizer
 
     private
 
-    # By "@handle", else by the organization's shown name (its own, else its person's), case ignored; two with
-    # the same name ask for the handle.
+    # By "@handle", else by the organization's shown name (its own, else its person's) as the Staff's list offers
+    # it: compared with spaces squeezed (also a no-break space or a person's name saved with extra spaces) and capitals
+    # ignored, so whatever the list offers is found (owner on staging, 2026-12-21); two with the same name ask for the
+    # handle. Active organizations are few, so they are compared here rather than in SQL.
     def find_organizer(text)
-      text = text.to_s.squish
-      scope = EventOrganizer.joins(:user).where(suspended_at: nil, users: { anonymized_at: nil })
-      return scope.find_by(users: { handle: text.delete_prefix("@").downcase }) if text.start_with?("@")
+      key = match_key(text)
+      scope = EventOrganizer.joins(:user).where(suspended_at: nil, users: { anonymized_at: nil }).includes(:user)
+      return scope.find_by(users: { handle: key.delete_prefix("@") }) if key.start_with?("@")
 
-      matches = scope.where("LOWER(COALESCE(event_organizers.name, users.name)) = ?", text.downcase).limit(2).to_a
+      matches = scope.select { |organizer| match_key(organizer.name) == key }
       Collaborations.refuse!("same_name") if matches.size > 1
       matches.first
     end
+
+    def match_key(text) = text.to_s.unicode_normalize(:nfkc).squish.downcase
 
     def back(event)
       return organizer_league_path(event, tab: "staff") if event.is_a?(League)
