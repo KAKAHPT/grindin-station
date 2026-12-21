@@ -3,14 +3,5 @@
 <meta name="theme-color" content="#111315">
 <% description = content_for(:description) if content_for?(:description) %>
 <meta name="description" content="<%= description %>">
-<%# The card a pasted link turns into (chats, social networks): the landing's headline over the commanders. %>
-<meta property="og:site_name" content="<%= t("app.name") %>">
-<meta property="og:type" content="website">
-<meta property="og:title" content="<%= local_assigns[:title].presence || t("app.name") %>">
-<meta property="og:description" content="<%= description %>">
-<meta property="og:url" content="<%= request.original_url %>">
-<meta property="og:image" content="<%= "#{request.base_url}/og.jpg" %>">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<%= render "layouts/share_card", title: local_assigns[:title], description: description %>
 <%= render "layouts/fonts" %>

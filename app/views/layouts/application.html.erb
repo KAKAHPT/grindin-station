@@ -2,8 +2,10 @@
 
 <html lang="<%= I18n.locale %>" class="dark">
   <head>
-    <title><%= [(strip_tags(content_for(:title)).squish if content_for?(:title)), t("app.name")].compact_blank.join(" · ") %></title>
-    <meta name="description" content="<%= content_for?(:description) ? content_for(:description) : t("app.description") %>">
+    <% page_title = [(strip_tags(content_for(:title)).squish if content_for?(:title)), t("app.name")].compact_blank.join(" · ") %>
+    <% page_description = content_for?(:description) ? content_for(:description) : t("app.description") %>
+    <title><%= page_title %></title>
+    <meta name="description" content="<%= page_description %>">
 
     <%= viewport_meta %>
 
@@ -12,6 +14,7 @@
     <link rel="icon" type="image/svg+xml" href="<%= asset_path("mark.svg") %>">
     <%= home_screen_icon_link %>
     <%= seo_links %>
+    <%= render "layouts/share_card", title: page_title, description: page_description %>
     <%= render "layouts/fonts" %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags "organizer" %>

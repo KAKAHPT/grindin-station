@@ -19,6 +19,8 @@ class SearchEnginesTest < ActionDispatch::IntegrationTest
   test "the sitemap lists public events, organizers and profiles, never drafts or hidden profiles" do
     users(:player_one).update!(visibility: "private")
     events(:standard_tournament).event_organizer.update!(suspended_at: nil)
+    # A profile is listed once it has a finished event (owner, 2026-12-21).
+    EventParticipant.new(event: events(:finished_tournament), player: players(:player_two)).save!(validate: false)
 
     get "/sitemap.xml"
 

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 # /sitemap.xml for search engines: the public pages of the modules that are on, every visible tournament and league,
-# the circuits, the organizers' pages and the public player profiles. Drafts, canceled events, a suspended organizer's
-# unfinished events, hidden profiles and removed accounts are left out. Staging never serves it (Staging::Gate blocks
-# crawlers before this).
+# the circuits, the organizers' pages and the public player profiles that have played a finished event. Drafts,
+# canceled events, a suspended organizer's unfinished events, hidden profiles and removed accounts are left out.
+# Staging never serves it (Staging::Gate blocks crawlers before this).
 class SitemapsController < ApplicationController
   allow_unauthenticated_access
 
@@ -42,7 +42,12 @@ class SitemapsController < ApplicationController
       .where.not(users: { handle: nil }).pluck("users.handle")
   end
 
+  # Only profiles with something to show (owner, 2026-12-21): public, results shown and at least one finished event
+  # played. An empty profile is a thin page with a person's name; its page asks search engines not to list it.
   def public_profiles
-    User.where(visibility: "public", anonymized_at: nil).where.not(handle: nil).select(:handle, :updated_at).to_a
+    finished = EventParticipant.joins(:event).where(waitlisted: false, events: { state: Tournament.states[:finished] })
+    played = Player.where(id: finished.select(:player_id)).select(:user_id)
+    User.where(visibility: "public", anonymized_at: nil, show_results: true, id: played).where.not(handle: nil)
+      .select(:handle, :updated_at).to_a
   end
 end

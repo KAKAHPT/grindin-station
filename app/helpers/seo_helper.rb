@@ -28,16 +28,45 @@ module SeoHelper
     tag.meta(name: "robots", content: "noindex") if event&.unlisted
   end
 
-  # The landing: the site and who runs it.
+  # cEDH PT, who makes Grindin Station: its site and accounts, so search engines and AI answers tie the product to it.
+  PUBLISHER = { "@type" => "Organization", "@id" => "https://cedhpt.com/#organization", "name" => "cEDH PT",
+                "alternateName" => "cEDH Portugal", "url" => "https://cedhpt.com", "email" => "info@cedhpt.com",
+                "areaServed" => "PT",
+                "sameAs" => %w[https://www.instagram.com/cedhpt https://www.youtube.com/cedhpt
+                               https://www.facebook.com/cedhpt https://x.com/cedhpt https://www.patreon.com/cedhpt
+                               https://discord.gg/Vb3GTrHPsW] }.freeze
+  # The other names people type for the site (owner, 2026-12-21): "Grinding Station" is also a Magic card, so the
+  # product's own name is tied to it here and the search engines can tell the two apart.
+  ALTERNATE_NAMES = ["Grindin", "Grinding Station", "Grindin Station cEDH tournament software"].freeze
+  FEATURES = ["Swiss pairings with no rematches", "Seat 1-4 balanced by each player's seat history",
+              "Live pairings, tables and round clock on every phone", "Judge Center",
+              "Final standings with commanders and metagame", "Leagues and points circuits"].freeze
+
+  # The landing: who makes the site (cEDH PT), the site, and the software itself (free web app for cEDH events).
   def home_structured_data
-    json_ld({ "@context" => "https://schema.org", "@type" => "WebSite", "name" => t("app.name"),
-              "url" => root_url, "description" => t("app.description"), "inLanguage" => I18n.locale.to_s })
+    app_id = "#{root_url}#app"
+    website = { "@type" => "WebSite", "@id" => "#{root_url}#website", "name" => t("app.name"),
+                "alternateName" => ALTERNATE_NAMES, "url" => root_url, "description" => t("app.description"),
+                "inLanguage" => I18n.available_locales.map(&:to_s), "publisher" => { "@id" => PUBLISHER["@id"] },
+                "about" => { "@id" => app_id } }
+    json_ld({ "@context" => "https://schema.org", "@graph" => [PUBLISHER, website, home_app_data(app_id)] })
   end
 
   private
 
   def json_ld(data)
     tag.script(data.to_json.html_safe, type: "application/ld+json", nonce: content_security_policy_nonce) # rubocop:disable Rails/OutputSafety
+  end
+
+  def home_app_data(app_id)
+    { "@type" => "WebApplication", "@id" => app_id, "name" => t("app.name"), "alternateName" => ALTERNATE_NAMES,
+      "url" => root_url, "description" => t("landing.description_cedh"),
+      "applicationCategory" => "SportsApplication", "applicationSubCategory" => "Tournament management software",
+      "operatingSystem" => "Any (web browser)", "inLanguage" => I18n.available_locales.map(&:to_s),
+      "image" => "#{request.base_url}/og.jpg", "featureList" => FEATURES,
+      "offers" => { "@type" => "Offer", "price" => "0", "priceCurrency" => "EUR" },
+      "publisher" => { "@id" => PUBLISHER["@id"] },
+      "about" => { "@type" => "Game", "name" => "Magic: The Gathering Commander (cEDH)" } }
   end
 
   def event_data(event)
