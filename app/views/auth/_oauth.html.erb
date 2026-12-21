@@ -1,10 +1,13 @@
-<%# Google / Discord below the e-mail form; hidden when the provider's env vars are unset. %>
-<% providers = { google_oauth2: "auth.continue_with_google", discord: "auth.continue_with_discord" }.select { |provider, _| oauth_enabled?(provider) } %>
+<%# Google / Discord below the e-mail form; hidden when the provider's env vars are unset. Each button starts with the
+    provider's mark (owner on a phone, 2026-12-21): Google's own four-colour G, Discord's mark in white. %>
+<% providers = { google_oauth2: ["auth.continue_with_google", "google-g"], discord: ["auth.continue_with_discord", "discord"] }.select { |provider, _| oauth_enabled?(provider) } %>
 <% if providers.any? %>
   <div class="auth-or"><%= t("auth.or") %></div>
   <div class="grid gap-2" data-oauth>
-    <% providers.each do |provider, label| %>
-      <%= button_to t(label), "/auth/#{provider}", method: :post, data: { turbo: false }, class: button_classes(:secondary, "w-full"), form_class: "contents" %>
+    <% providers.each do |provider, (label, mark)| %>
+      <%= button_to "/auth/#{provider}", method: :post, data: { turbo: false }, class: button_classes(:secondary, "w-full gap-2.5"), form_class: "contents" do %>
+        <%= icon(mark, class: "auth-mark-#{mark} w-[18px] h-[18px]") %><span><%= t(label) %></span>
+      <% end %>
     <% end %>
   </div>
 <% end %>

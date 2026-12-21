@@ -48,12 +48,13 @@ class EventPageComputerTonesTest < ApplicationSystemTestCase
     assert fg.scan(/\d+/).first(3).map(&:to_i).all? { |c| c < 60 }, "Manage's text is not dark: #{fg}"
   end
 
-  # Owner, 2026-12-07: the sign-in card's fields white with black text (they were grey on grey).
-  test "the sign-in, sign-up and forgot password fields are white with black text" do
+  # Owner, 2026-12-07: the sign-in card's fields white with black text (they were grey on grey). Owner on a phone,
+  # 2026-12-21: now the Account page's dark glass fields with white letters (AuthGlassTest).
+  test "the sign-in, sign-up and forgot password fields are dark glass with white letters" do
     [new_session_path, new_registration_path, new_password_path].each do |path|
       visit path
 
-      assert_equal [["rgb(255, 255, 255)", "rgb(17, 19, 22)"]], page.evaluate_script(<<~JS).uniq, path
+      assert_equal [["rgba(255, 255, 255, 0.06)", "rgb(255, 255, 255)"]], page.evaluate_script(<<~JS).uniq, path
         [...document.querySelectorAll("[data-auth-card] .field-input")].map((f) => { const s = getComputedStyle(f); return [s.backgroundColor, s.color] })
       JS
     end
