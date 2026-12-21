@@ -11405,8 +11405,8 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 }
 
 /* The ways out of an event, one look (owner on staging, 2026-12-12, option C of four): Drop on the You card and in its
-   dialog, Leave the league, Drop and Leave on /my-events. A dark glass button with white letters and a small red dot
-   before the word. `.btn.btn` outweighs the secondary grey's !important rule. */
+   dialog, Leave the league, Drop and Leave on /my-events. A dark glass button with white letters (the red dot before
+   the word was taken away by the owner on 2026-12-21). `.btn.btn` outweighs the secondary grey's !important rule. */
 :is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave]).btn.btn {
   border: 1px solid rgb(255 255 255 / 0.16) !important;
   background: rgb(255 255 255 / 0.06) !important;
@@ -11417,15 +11417,6 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 :is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave]).btn.btn:hover {
   border-color: rgb(255 255 255 / 0.26) !important;
   background: rgb(255 255 255 / 0.1) !important;
-}
-
-:is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave]).btn.btn::before {
-  content: "";
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: #f87171;
 }
 
 /* Organizer mode's menu in the new look (owner's option A, 2026-12-13, without the white bar before the open page):
@@ -14141,7 +14132,7 @@ section.card.cx-box.cx-nextbox[data-calendar-view=calendar] { background: rgb(30
 
 
 /* Nothing-here notes never sit in a box (owner, 2026-12-21): "No upcoming events", "No table is waiting for
-   players", "Tables show here once the league starts", the Judge Center's notes… float on the page's background on
+   players", "Tables show here once the league starts", the Judge Center's notes, Waiting for pairings… float on the page's background on
    every screen. The attribute is repeated to outweigh the glass rules (`.card:not(…):not(…):not(…)`, 0-4-0, with
    !important). */
 html body [data-empty-note][data-empty-note][data-empty-note][data-empty-note][data-empty-note] {
