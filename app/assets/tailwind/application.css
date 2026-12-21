@@ -14145,3 +14145,32 @@ html body [data-empty-note][data-empty-note][data-empty-note][data-empty-note][d
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* Every window's and panel's close is the Player path's plain white × (owner on a phone, 2026-12-21): no circle, no
+   box, no word, 36 px to tap, a faint ring only under the mouse. Doubled class and body to outweigh each close's own
+   older rules (.share-dialog-x, .cp-x, .fold-desk-close, .filter-fold-close, .dk-close, .cip-close, .path-close).
+   Whether it shows stays with each close's own rules (the filters' one is hidden on phones), so display sits in a
+   rule of no weight. */
+:where(.close-x) { display: inline-grid; }
+html body .close-x.close-x {
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  font-size: 0 !important;
+  line-height: 1;
+  cursor: pointer;
+}
+html body .close-x.close-x:hover { background: rgb(255 255 255 / 0.08) !important; }
+html body .close-x.close-x svg {
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 20px !important;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.55));
+}
