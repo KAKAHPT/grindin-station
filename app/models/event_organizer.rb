@@ -4,6 +4,8 @@ class EventOrganizer < ApplicationRecord
   belongs_to :user, optional: true
 
   has_many :events, dependent: :destroy
+  # Events of others this organization was asked to organize with them (EventCollaboration).
+  has_many :event_collaborations, dependent: :destroy
   has_many :circuits, dependent: :destroy
   # European Championship roles held through this organizer account; a removed role's row outlives it.
   has_many :euro_roles, class_name: "Euro::Role", dependent: :nullify

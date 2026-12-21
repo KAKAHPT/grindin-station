@@ -14277,3 +14277,8 @@ html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 25
 }
 .lps-day input:checked + span { background: #fff; border-color: #fff; color: #1b1e22; }
 .lps-day input:focus-visible + span { outline: 2px solid #e9d58c; outline-offset: 2px; }
+
+/* Collaborating organizations (owner, 2026-12-21): each invitation's state as a coloured word on the Staff. */
+.clb-accepted { color: #4ade80; font-weight: 600; }
+.clb-pending { color: #fbbf24; font-weight: 600; }
+.clb-declined { color: #f87171; font-weight: 600; }

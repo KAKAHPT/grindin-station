@@ -40,6 +40,12 @@
     <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: (controller_name == "about" ? on : idle), "aria-current": ("page" if controller_name == "about"), data: { sidebar_line: "profile" } do %>
       <%= icon("user-circle", class: "text-[17px]") %><span><%= t("organizer.dashboard.profile") %></span>
     <% end %>
+    <%# Organize together (2026-12-21): invitations to organize others' events, with how many wait. %>
+    <% waiting = current_user.event_organizer.event_collaborations.pending.count %>
+    <%= link_to organizer_collaborations_path, class: (controller_name == "collaborations" ? on : idle), "aria-current": ("page" if controller_name == "collaborations"), data: { sidebar_line: "collaborations" } do %>
+      <%= icon("handshake", class: "text-[17px]") %><span><%= t("organizer.collaborations.page_title") %></span>
+      <% if waiting.positive? %><span class="ms-auto pe-1 text-[11px] font-semibold text-[#fbbf24]" data-sidebar-count><%= waiting %></span><% end %>
+    <% end %>
   <% end %>
   <%# Settings (owner, 2026-12-10): everyone in Organizer mode, judges too (their own alerts). %>
   <%= link_to organizer_settings_path, class: (controller_name == "settings" ? on : idle), "aria-current": ("page" if controller_name == "settings"), data: { sidebar_line: "settings" } do %>

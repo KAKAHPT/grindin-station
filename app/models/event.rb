@@ -12,6 +12,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :rooms, dependent: :destroy
   has_many :pods, through: :rounds
   has_many :event_staff, class_name: "EventStaff", dependent: :destroy
+  # Organizations organizing it with its owner (EventCollaboration, 2026-12-21).
+  has_many :event_collaborations, dependent: :destroy
   has_many :event_invitations, dependent: :destroy
   # The circuit whose final this tournament is (Circuit#final_event), if any.
   has_one :final_circuit, class_name: "Circuit", foreign_key: :final_event_id, inverse_of: :final_event,
@@ -140,6 +142,15 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # read_attribute: a record loaded against a schema without the column (or a stale schema cache) would otherwise
   # fall through to Kernel#format and raise "too few arguments".
   # No entry fee: nothing about payment is shown on the roster.
+  # The organizations that accepted to organize it with its owner, in the order they accepted, leaving out a
+  # suspended one or one whose person was removed.
+  def collaborating_organizers
+    EventOrganizer.joins(:user, :event_collaborations)
+      .where(event_collaborations: { event_id: id, state: "accepted" })
+      .where(suspended_at: nil, users: { anonymized_at: nil })
+      .order("event_collaborations.responded_at")
+  end
+
   def free? = price.to_d.zero?
 
   def one_v_one? = self[:format] == "one_v_one"

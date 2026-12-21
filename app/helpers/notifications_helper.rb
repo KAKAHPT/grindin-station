@@ -32,6 +32,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     end
     preload_road_words(subjects)
     preload_words_of(subjects.grep(EventInvitation), event: :final_circuit)
+    preload_words_of(subjects.grep(EventCollaboration), [:event_organizer, { event: :event_organizer }])
   end
 
   # A Road notice names the qualifier's holders and the players passed over: both come with the rows.
@@ -62,7 +63,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "clock" => %w[league_table_stale league_cancel_requested league_cancel_approved league_cancel_refused],
     "mention" => %w[mentioned],
     "message" => %w[event_message],
-    "staff" => %w[staff_message staff_added],
+    "staff" => %w[staff_message staff_added event_collab_invited event_collab_accepted event_collab_declined
+                  event_collab_removed event_collab_left],
     "team" => %w[team_requested team_invited team_accepted],
     "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined],
     "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked],
@@ -125,10 +127,12 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
 
   # A notice's sentence, as the bell writes it.
   def notification_text(notification)
+    event = notification_event(notification)
     t(notification_key(notification),
       default: notification.kind.humanize,
-      **notification_words(notification.subject, notification_event(notification)),
+      **notification_words(notification.subject, event),
       **road_notification_words(notification),
+      **collab_words(notification.subject, event),
       euro_role: notification.subject.try(:label),
       article: (notification.subject.title if notification.subject.is_a?(::Euro::Article)))
   end
@@ -165,6 +169,13 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
       message: (subject.body if subject.is_a?(EventMessage)),
       role: (t("organizer.staff.roles.#{subject.role}") if subject.is_a?(EventStaff)),
       confirm: (subject.try(:deck_unconfirmed?) ? " #{t('notifications.decklist_confirm')}" : "") }
+  end
+
+  # Organizing together: the host's and the invited organization's names.
+  def collab_words(subject, event)
+    return {} unless subject.is_a?(EventCollaboration)
+
+    { host: event&.event_organizer&.name, org: subject.event_organizer.name }
   end
 
   # A Road notice's words: the tickets, the deadline, and for Grindin's pick the holders and who was passed over.
@@ -220,6 +231,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
     when "judge_call", "table_contested", "staff_message" then event && judge_call_path_for(event, locale)
     when "staff_added" then event && staff_desk_path(event, locale)
+    when /\Aevent_collab_/ then event && collab_notification_path(notification.kind, event, locale)
     when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
       judge_badge_notification_path(notification.kind, event, locale)
     when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)
@@ -236,6 +248,15 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     return organizer_league_path(event, locale: locale) if event.is_a?(League)
 
     organizer_tournament_path(event, locale: locale)
+  end
+
+  # Organizing together: an invitation, or the host removing them → the organization's Organize together page; an
+  # answer or the organization leaving → the event's Staff, where the host sees the list.
+  def collab_notification_path(kind, event, locale)
+    return organizer_collaborations_path(locale: locale) if kind.in?(%w[event_collab_invited event_collab_removed])
+    return organizer_league_path(event, tab: "staff", locale: locale) if event.is_a?(League)
+
+    organizer_tournament_staff_index_path(event, locale: locale)
   end
 
   # A Road notice opens the qualifier's holders card, while the module is on.

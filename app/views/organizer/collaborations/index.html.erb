@@ -1,0 +1,52 @@
+<%= render layout: "organizer/frame" do %>
+<%# Organize together (2026-12-21): the invitations this organization received, with Accept and Decline, then the
+    events it organizes with others, with Leave. A list with nothing in it is one plain sentence, no box.
+    @invites, @current (EventCollaboration). %>
+<div class="col-span-full grid gap-5" data-collaborations-page>
+  <div>
+    <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.collaborations.page_title") %></h1>
+    <p class="mt-1 text-[13px] text-ink"><%= t("organizer.collaborations.page_lead") %></p>
+  </div>
+  <section>
+    <h2 class="lps-h"><%= t("organizer.collaborations.invites") %></h2>
+    <% if @invites.any? %>
+      <ul class="card overflow-clip">
+        <% @invites.each do |collab| %>
+          <li class="grid gap-2 border-t border-line/60 px-4 py-3 first:border-t-0 sm:flex sm:items-center" data-collab-invite="<%= collab.id %>">
+            <p class="min-w-0 flex-1 text-[13.5px] text-ink">
+              <%= t("organizer.collaborations.invite_line", host: collab.event.event_organizer&.name, event: collab.event.name) %>
+              <span class="block text-[12px] text-ink/70"><%= l(collab.event.start_time.to_date, format: "%-d %b %Y") if collab.event.start_time %><% if collab.give_access? %> · <%= t("organizer.collaborations.access_note") %><% end %></span>
+            </p>
+            <span class="flex gap-2">
+              <%= button_to t("organizer.collaborations.accept"), accept_organizer_collaboration_path(collab), method: :patch, class: button_classes(:primary, size: :sm) %>
+              <%= button_to t("organizer.collaborations.decline"), decline_organizer_collaboration_path(collab), method: :patch, class: button_classes(:secondary, size: :sm) %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-[12.5px] text-ink" data-empty-note><%= t("organizer.collaborations.no_invites") %></p>
+    <% end %>
+  </section>
+  <section>
+    <h2 class="lps-h"><%= t("organizer.collaborations.current") %></h2>
+    <% if @current.any? %>
+      <ul class="card overflow-clip">
+        <% @current.each do |collab| %>
+          <% event = collab.event %>
+          <li class="grid gap-2 border-t border-line/60 px-4 py-3 first:border-t-0 sm:flex sm:items-center" data-collab-current="<%= collab.id %>">
+            <p class="min-w-0 flex-1 text-[13.5px] text-ink">
+              <%= link_to event.name, (event.is_a?(League) ? league_path(event.slug) : play_event_path(event.slug)), class: "font-semibold hover:underline" %>
+              <span class="block text-[12px] text-ink/70"><%= t("organizer.collaborations.with_host", host: event.event_organizer&.name) %></span>
+            </p>
+            <%= button_to t("organizer.collaborations.leave"), leave_organizer_collaboration_path(collab), method: :patch,
+                          class: button_classes(:secondary, size: :sm), form: { data: { turbo_confirm: t("organizer.collaborations.confirm_leave", event: event.name) } } %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-[12.5px] text-ink" data-empty-note><%= t("organizer.collaborations.none_current") %></p>
+    <% end %>
+  </section>
+</div>
+<% end %>

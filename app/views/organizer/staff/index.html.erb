@@ -52,3 +52,5 @@
     <%= f.submit t("organizer.staff.add"), class: button_classes(:primary, size: :xs) %>
   <% end %>
 </section>
+
+<%= render "organizer/collaborations/section", event: @tournament, path: organizer_tournament_collaborations_path(@tournament) %>

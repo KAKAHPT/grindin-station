@@ -271,6 +271,14 @@ Rails.application.routes.draw do
     resource :about, only: %i[edit update], controller: "about", constraints: Features.constraint(:organizers)
     resource :settings, only: %i[show update]
     resource :subscription, only: :show
+    # Invitations to organize another's event together, as the organization answers them (2026-12-21).
+    resources :collaborations, only: :index do
+      member do
+        patch :accept
+        patch :decline
+        patch :leave
+      end
+    end
 
     resources :tournaments, except: :destroy do
       get :preview, on: :collection, to: "previews#new"
@@ -287,6 +295,7 @@ Rails.application.routes.draw do
         patch :head_judge, on: :member, constraints: Features.constraint(:judges)
       end
       resources :invitations, only: %i[index create destroy]
+      resources :collaborations, only: %i[create destroy], controller: "event_collaborations"
       resources :messages, only: :create, controller: "event_messages"
       resources :decklists, only: :show
       resources :judge_calls, only: %i[index create] do
@@ -359,6 +368,7 @@ Rails.application.routes.draw do
         end
         resources :messages, only: :create, controller: "event_messages"
         resources :decklists, only: :show
+        resources :collaborations, only: %i[create destroy], controller: "event_collaborations"
         # A player's sheet on the Players tab and their suspension from tables (owner, 2026-12-21).
         resources :players, only: :show, controller: "league_players" do
           patch :suspension, to: "league_players#suspend"

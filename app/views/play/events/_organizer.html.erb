@@ -1,7 +1,7 @@
 <%# Who runs the event, above the registration: the organizer's banner strip, logo, name and place, a quiet link to
     their page (/o/:handle, organizers module), then the circuit the event counts for with the tier it is in now (from
     enrolled, the registered players), or that it counts for none (circuits module). Their own name, logo and banner,
-    else the person's. %>
+    else the person's. Organizations organizing it with the host follow under With. %>
 <% organizer = event.event_organizer %>
 <% handle = organizer.user&.handle %>
 <% page = handle && Features.on?(:organizers) && !organizer.suspended? %>
@@ -32,6 +32,27 @@
                   data: { event_organizer_page: true } %>
     <% end %>
   </div>
+  <%# The organizations that accepted to organize it with the host (EventCollaboration, 2026-12-21), each with its
+      picture and a link to its page, under the word With. %>
+  <% partners = event.collaborating_organizers.preload(logo_attachment: :blob, user: { avatar_attachment: :blob }).to_a %>
+  <% if partners.any? %>
+    <div class="px-4 pb-3 -mt-1" data-event-collaborators>
+      <p class="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink/70"><%= t("play.events.organizer_with") %></p>
+      <ul class="flex flex-wrap gap-x-4 gap-y-2">
+        <% partners.each do |partner| %>
+          <% partner_handle = partner.user.handle if Features.on?(:organizers) %>
+          <li class="flex min-w-0 items-center gap-2" data-collaborator>
+            <% if (logo = partner.picture)&.attached? %>
+              <%= image_tag url_for(logo.variant(:thumb)), alt: "", width: 28, height: 28, class: "size-7 shrink-0 rounded-full object-cover border border-line" %>
+            <% else %>
+              <span aria-hidden="true" class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line text-[10px] font-semibold text-muted"><%= partner.initials %></span>
+            <% end %>
+            <span class="truncate text-[13px] font-semibold text-ink"><%= partner_handle ? link_to(partner.name, organizer_profile_path(partner_handle, locale: params[:locale]), class: "hover:underline") : partner.name %></span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
   <% if Features.on?(:circuits) %>
     <p class="px-4 pb-4 -mt-1 text-[12.5px] text-muted" data-event-circuit>
       <% if event.circuit %>
