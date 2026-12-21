@@ -3,18 +3,18 @@
 <%= turbo_stream_from league, :tables %>
 <div class="col-span-full grid gap-4" data-league-tables>
   <% if @my_table || @my_cut_pod %>
-    <div class="card flex flex-wrap items-center justify-between gap-3 px-4 py-4" data-go-to-mine>
+    <div class="card flex flex-wrap items-center justify-between gap-3 px-4 py-4" data-go-to-mine data-plain-box>
       <p class="text-[13px] text-ink"><%= t("leagues.tables.at_a_table") %></p>
       <%= link_to t("leagues.tabs.mine"), league_path(league.slug, tab: "mine", locale: params[:locale]), class: button_classes(:primary) %>
     </div>
   <% elsif league.tables_open? && @participant&.enrolled? && @participant.suspended? %>
     <%# Suspended by the staff (owner, 2026-12-21): until when and why, in place of Open a table. %>
-    <div class="card grid gap-1 px-4 py-4 text-[13px] text-ink" data-league-suspended>
+    <div class="card grid gap-1 px-4 py-4 text-[13px] text-ink" data-league-suspended data-plain-box>
       <p class="font-semibold"><%= t("leagues.tables.suspended_until", date: l(@participant.suspended_until, format: "%-d %b, %H:%M")) %></p>
       <p class="whitespace-pre-line"><%= @participant.suspension_reason %></p>
     </div>
   <% elsif league.tables_open? && @participant&.enrolled? %>
-    <div class="card flex flex-wrap items-center justify-between gap-3 px-4 py-4" data-open-table>
+    <div class="card flex flex-wrap items-center justify-between gap-3 px-4 py-4" data-open-table data-plain-box>
       <p class="text-[13px] text-ink"><%= t("leagues.tables.open_lead") %></p>
       <%= button_to t("leagues.tables.open"), league_tables_path(league, locale: params[:locale]), class: button_classes(:primary) %>
     </div>

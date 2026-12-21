@@ -14137,7 +14137,11 @@ section.card.cx-box.cx-nextbox[data-calendar-view=calendar] { background: rgb(30
    players", "Tables show here once the league starts", the Judge Center's notes, Waiting for pairings… float on the page's background on
    every screen. The attribute is repeated to outweigh the glass rules (`.card:not(…):not(…):not(…)`, 0-4-0, with
    !important). */
-html body [data-empty-note][data-empty-note][data-empty-note][data-empty-note][data-empty-note] {
+/* The league Tables tab's sentence-and-button boxes (Open a table, You are at a table, the suspension, Register to open
+   or join tables) float the same way (owner on a phone, 2026-12-21: "still boxes in the leagues"). */
+html body [data-empty-note][data-empty-note][data-empty-note][data-empty-note][data-empty-note],
+html body [data-plain-box][data-plain-box][data-plain-box][data-plain-box][data-plain-box],
+html body [data-tables-visitor] [data-league-registration][data-league-registration][data-league-registration][data-league-registration] {
   background: none !important;
   border-color: transparent !important;
   border-width: 0 !important;
