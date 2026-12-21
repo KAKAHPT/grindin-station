@@ -2174,6 +2174,7 @@ pt:
         draft: "Rascunho"
         registration_open: "Inscrições abertas"
         opens: "Abre %{at}"
+        check_in_opens: "Check-in abre %{at}"
         sold_out: "Esgotado"
         registration_closed: "Inscrições fechadas"
         swiss: "Swiss ronda %{number}"

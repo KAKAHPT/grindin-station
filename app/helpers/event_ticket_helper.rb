@@ -86,9 +86,11 @@ module EventTicketHelper
     safe_join([tag.b(enrolled), label])
   end
 
-  # Full while registration is open: the chip reads Sold out and Register becomes Join waiting list.
+  # Full while registration is open: the chip reads Sold out and Register becomes Join waiting list. A full event
+  # reads Sold out also while its registration waits for its opening time (owner, 2026-12-21: the Nationals, full by
+  # invitation, read "Opens 30 Jan, 08:00").
   def ticket_sold_out?(event, sold_out)
-    sold_out && event.registration_open? && !event.registration_waiting?
+    sold_out && event.registration_open?
   end
 
   # The state as a small outlined tag before the event name ("Sold out", "Registration open", "Swiss round 2");
@@ -97,6 +99,8 @@ module EventTicketHelper
   # which has no button since 2026-12-13) names it in the open tone. Sold out, closed, running and finished keep theirs.
   # Registration opening later says when ("Opens 20 Mar, 18:00", owner 2026-12-17) wherever it is shown.
   def ticket_state_line(event, sold_out, open: false)
+    return ticket_check_in_line(event) if ticket_check_in_at(event)
+
     sold = ticket_sold_out?(event, sold_out)
     key = ticket_state_key(event, sold)
     return if key == "registration_open" && !open

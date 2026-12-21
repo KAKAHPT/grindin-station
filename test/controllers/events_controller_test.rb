@@ -220,17 +220,16 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "[data-next-up] [data-upcoming-event]", count: 0
   end
 
-  # Owner, 2026-12-15: a league always has its own section, also while it is among the Upcoming events.
-  test "a league among the Upcoming events is listed again under Leagues, and counted once" do
+  # Owner, 2026-12-21 (after 2026-12-15): a league among the Upcoming events is not repeated under Leagues either.
+  test "a league among the Upcoming events is not listed again under Leagues, and counted once" do
     league = League.create!(name: "Soon league", event_organizer: @organizer, state: :registration_open,
                             start_time: 1.minute.from_now, end_time: 30.days.from_now)
 
     get events_path
 
     assert_select "[data-next-up] [data-upcoming-event=?]", league.slug
-    assert_select "section[data-ticket-grid]:has(h2:contains('Leagues')) [data-upcoming-event=?]", league.slug
+    assert_select "section[data-ticket-grid]:has(h2:contains('Leagues')) [data-upcoming-event=?]", league.slug, count: 0
     shown = css_select("[data-upcoming-event]").pluck("data-upcoming-event")
-    assert_operator shown.count(league.slug), :>, 1, "the league is not shown twice"
     assert_select "form[data-filter-bar]", text: /#{I18n.t('lists.events_count', count: shown.uniq.size)}/
   end
 
@@ -242,7 +241,8 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     get events_path
 
     assert_select "[data-next-up] [data-upcoming-event=?]", cup.slug
-    assert_select "section[data-ticket-grid]:has(h2:contains('Tournaments')) [data-upcoming-event=?]", cup.slug, count: 0
+    assert_select "section[data-ticket-grid]:has(h2:contains('Tournaments')) [data-upcoming-event=?]", cup.slug,
+                  count: 0
     shown = css_select("[data-upcoming-event]").pluck("data-upcoming-event")
     assert_select "form[data-filter-bar]", text: /#{I18n.t('lists.events_count', count: shown.uniq.size)}/
   end
@@ -425,14 +425,12 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
   def upcoming_name(name, index) = upcoming("Next #{name}", from_now: (index + 1).minutes).name
 
   # A computer's extra Upcoming tickets (.desk-extra, hidden below 1280 px) repeat events listed further down.
-  # Listed once: in the Upcoming events row, under running now or in its own section (a league in the Upcoming row is
-  # listed again under Leagues). The computer's Upcoming tickets (.desk-extra) and the Tournaments row's copies of
-  # them (.desk-dup) show on one screen size each.
+  # Listed once: in the Upcoming events row, under running now or in its own section. The computer's Upcoming tickets
+  # (.desk-extra) and the sections' copies of them (.desk-dup) show on one screen size each.
   def assert_listed(*events)
     events.each do |event|
-      copies = css_select("[data-upcoming-event='#{event.slug}']:not(.desk-extra):not(.desk-dup)").size
-      on_top = event.is_a?(League) ? css_select("[data-next-up] [data-upcoming-event='#{event.slug}']:not(.desk-extra)").size : 0
-      assert_equal 1, copies - on_top, event.name
+      assert_select "[data-upcoming-event=?]:not(.desk-extra)", event.slug, { count: 1 }, "#{event.name} on a phone"
+      assert_select "[data-upcoming-event=?]:not(.desk-dup)", event.slug, { count: 1 }, "#{event.name} on a computer"
     end
   end
 

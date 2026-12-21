@@ -2174,6 +2174,7 @@ en:
         draft: "Draft"
         registration_open: "Registration open"
         opens: "Opens %{at}"
+        check_in_opens: "Check-in opens %{at}"
         sold_out: "Sold out"
         registration_closed: "Registration closed"
         swiss: "Swiss round %{number}"

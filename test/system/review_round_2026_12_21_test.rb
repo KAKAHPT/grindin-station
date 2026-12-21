@@ -29,6 +29,21 @@ class ReviewRound20261221Test < ApplicationSystemTestCase
     assert_in_delta seen["regTop"], seen["orgTop"], 1, "both start on the same line"
   end
 
+  test "computer: Sign in sits under its sentence, not by the Organizer" do
+    visit league_path(@league.slug, tab: "about")
+    assert_selector "[data-registration=sign_in] a"
+
+    seen = page.evaluate_script(<<~JS)
+      (() => {
+        const box = (sel) => document.querySelector(sel).getBoundingClientRect();
+        const text = box("[data-registration=sign_in] p"), link = box("[data-registration=sign_in] a");
+        return { textBottom: text.bottom, textLeft: text.left, linkTop: link.top, linkLeft: link.left };
+      })()
+    JS
+    assert_operator seen["linkTop"], :>=, seen["textBottom"], "Sign in is under the sentence"
+    assert_in_delta seen["textLeft"], seen["linkLeft"], 1, "Sign in starts where the sentence starts"
+  end
+
   test "computer: a registered player's own line and decklist sit left of the Organizer" do
     user = User.create!(name: "Linha Jogadora", email_address: "linha-#{SecureRandom.hex(4)}@example.com",
                         password: "password123", confirmed_at: Time.current)
@@ -50,11 +65,13 @@ class ReviewRound20261221Test < ApplicationSystemTestCase
 
     seen = page.evaluate_script(SIDE_BY_SIDE)
     assert_operator seen["orgBottom"], :<=, seen["regTop"], "the Organizer is above the registration"
-    assert_operator page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth"), :<=, 0
+    overflow = page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    assert_operator overflow, :<=, 0
   end
 
   test "computer: the organizer's figures sit on the row of links, at its right end" do
-    @organizer.update!(links: { "youtube" => "https://youtube.com/@grindin", "discord" => "https://discord.gg/grindin" })
+    @organizer.update!(links: { "youtube" => "https://youtube.com/@grindin",
+                                "discord" => "https://discord.gg/grindin" })
     [768, 1024, 1440].each do |width|
       page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
                                       width: width, height: 900, deviceScaleFactor: 1, mobile: false)
