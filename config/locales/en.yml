@@ -3180,7 +3180,7 @@ en:
       title_html: "No one sits<br>in seat 4 all day."
       all_events: "See all events"
     description: "Tournament software with fair seats. Built for cEDH and multiplayer games, open to every format, live on every phone."
-    description_cedh: "Tournament software with fair seats. Built for cEDH, live on every phone."
+    description_cedh: "Grindin Station is cEDH tournament software by cEDH PT: fair seats, Swiss pairings and live standings on every phone."
     tagline_html: "The tournament software with <em>fair seats</em>."
     attribution: "Card art is unofficial Fan Content permitted under the Fan Content Policy. Not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC."
     waitlist:
