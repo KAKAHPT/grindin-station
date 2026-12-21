@@ -14138,16 +14138,16 @@ section.card.cx-box.cx-nextbox[data-calendar-view=calendar] { background: rgb(30
    every screen. The attribute is repeated to outweigh the glass rules (`.card:not(…):not(…):not(…)`, 0-4-0, with
    !important). */
 /* My round's Road so far (owner on a phone, 2026-12-21): no outer box (data-plain-box), the title a small grey word
-   instead of the dark band, no lines around and between place, score, W-L-D and win rate; the games keep their box.
-   The Player path dialog keeps its lines. */
+   instead of the dark band, no lines around and between place, score, W-L-D and win rate; the games keep their box. */
 html body [data-my-games][data-my-games][data-my-games][data-my-games][data-my-games] > .card-title { background: none !important; box-shadow: none !important;
   border: 0 !important; padding: 0 2px 10px !important; font: 700 11px Sora, sans-serif !important; letter-spacing: 0.14em;
   text-transform: uppercase; color: #c9ced4 !important; }
-html body [data-my-games][data-my-games] .path-stats,
-html body [data-my-games][data-my-games] .path-stats > div + div { border: 0 !important; }
-/* …and the games' box keeps its ground but no lines: no edge, none between the games (owner, later that evening). */
-html body [data-my-games][data-my-games] [data-path-games] ol { box-shadow: none !important; }
-html body [data-my-games][data-my-games] .path-step + .path-step { border-top: 0 !important; }
+html body :is(dialog[data-player-path-dialog][data-player-path-dialog], [data-my-games][data-my-games]) .path-stats,
+html body :is(dialog[data-player-path-dialog][data-player-path-dialog], [data-my-games][data-my-games]) .path-stats > div + div { border: 0 !important; }
+/* …and the games' box keeps its ground but no lines: no edge, none between the games (owner, later that evening).
+   The Player path dialog the same, and no line under its title (owner, the same evening). */
+html body :is(dialog[data-player-path-dialog][data-player-path-dialog], [data-my-games][data-my-games]) [data-path-games] ol { box-shadow: none !important; }
+html body :is(dialog[data-player-path-dialog][data-player-path-dialog], [data-my-games][data-my-games]) .path-step + .path-step { border-top: 0 !important; }
 
 /* The profile's pronoun tag, a little larger beside the big name (owner on a phone, 2026-12-21). */
 .sx-pron.pf-pron { font-size: 12.5px; line-height: 20px; padding: 0 7px; border-radius: 6px; }
