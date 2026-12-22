@@ -86,6 +86,15 @@ class EventTimeZoneTest < ActionDispatch::IntegrationTest # rubocop:disable Metr
     end
   end
 
+  test "the event's banner names the zone once, though it shows the check-in hour too" do
+    @event.update!(self_check_in_enabled: true)
+    sign_in(@event.event_participants.first.player.user)
+    get play_event_path(@event.slug, locale: :en)
+    head = css_select(".evhead").first.text
+    assert_match(/check-in opens .*07:00/i, head)
+    assert_equal 1, head.scan(/local time, Madrid/i).size, head
+  end
+
   test "a page's other hours are the event's, and the next page's are its own again" do
     entry = @event.event_participants.first
     @event.update_columns(time_zone: SAO_PAULO, state: Tournament.states[:swiss]) # rubocop:disable Rails/SkipsModelValidations
