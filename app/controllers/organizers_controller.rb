@@ -55,7 +55,7 @@ class OrganizersController < ApplicationController
     scope = EventOrganizer.joins(:user)
       .includes({ logo_attachment: :blob, banner_attachment: :blob },
                 user: { avatar_attachment: :blob, banner_attachment: :blob })
-      .where(listed: true, users: { anonymized_at: nil }).where.not(users: { handle: nil })
+      .where(listed: true, suspended_at: nil, users: { anonymized_at: nil }).where.not(users: { handle: nil })
       .order(Arel.sql("LOWER(#{SHOWN_NAME})"))
     scope = scope.where("#{SHOWN_NAME} ILIKE ?", "%#{ActiveRecord::Base.sanitize_sql_like(@q)}%") if @q.present?
     scope = scope.where(users: { country: @country }) if @country
@@ -68,7 +68,7 @@ class OrganizersController < ApplicationController
   end
 
   def organizer_countries
-    EventOrganizer.joins(:user).where(listed: true, users: { anonymized_at: nil })
+    EventOrganizer.joins(:user).where(listed: true, suspended_at: nil, users: { anonymized_at: nil })
       .where.not(users: { country: nil })
       .distinct.pluck("users.country").sort
   end
@@ -106,5 +106,5 @@ class OrganizersController < ApplicationController
     public_events.where(event_organizer: @organizer).or(public_events.where(id: together))
   end
 
-  def public_events = Event.listed.where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
+  def public_events = Event.listed.not_suspended.where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
 end

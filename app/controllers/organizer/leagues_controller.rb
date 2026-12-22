@@ -127,20 +127,27 @@ module Organizer
     end
 
     # A player who left (or was taken out) asks the organization to come back: the organizer readmits them, with the
-    # points and games they had. Not once the cut is made.
+    # points and games they had, or on the waiting list if they were on it. Not once the cut is made.
     def readmit_participant # rubocop:disable Metrics/AbcSize
       @league = League.staffed_by(current_user).find(params[:id])
       participant = @league.event_participants.where(dropped: true).find(params[:participant_id])
       over = @league.finals? || @league.finished?
       return redirect_to [:organizer, @league], alert: t("league_desk.e_transition") if over
 
-      participant.update!(dropped: false, drop_reason: nil)
+      Registrations::UndoDrop.call(participant: participant)
       Audit.record(:participant_readmitted, actor: current_user, subject: participant, event: @league,
                                             participant_id: participant.id)
       Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
       redirect_to organizer_league_path(@league, tab: "players"),
-                  notice: t("league_desk.n_readmitted", name: participant.name)
+                  notice: readmitted_notice(participant)
     end
+
+    def readmitted_notice(participant)
+      return t("league_desk.n_readmitted", name: participant.name) unless participant.waitlisted?
+
+      t("flash.notice.drop_undone_waitlist", name: participant.name, position: participant.waitlist_position)
+    end
+    private :readmitted_notice
 
     # Whether a player paid the league's entry, marked on the Players tab on the day (owner, 2026-12-09), as the
     # tournament roster does; organizer, judge and scorekeeper.

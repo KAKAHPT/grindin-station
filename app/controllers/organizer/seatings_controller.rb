@@ -29,7 +29,7 @@ module Organizer
     private
 
     def load_tournament
-      Tournament.staffed_by(current_user).find params[:tournament_id]
+      Tournament.staffed_by(current_user).find(path_tournament_id)
     end
 
     def load_round(tournament)

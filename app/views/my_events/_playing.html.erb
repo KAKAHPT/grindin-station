@@ -44,7 +44,7 @@
             <%= link_to t("landing.upcoming.view"), ticket_href(event), class: button_classes(:primary, size: :xs) %>
           <% end %>
           <%# Drop (or Leave) while the event runs: the event page offers it only before the swiss. %>
-          <%= render "shared/event_ticket_mine", event: event, participant: participant if participant %>
+          <%= render "shared/event_ticket_mine", event: event, participant: participant if participant && !@knocked_out.include?(participant.id) %>
         <% end %>
         <%# A league runs for weeks: its decklist stays open to change, folded in one line with a + (owner, 2026-12-09). %>
         <% deck = (render("shared/ticket_deck", event: event, participant: participant, always: true) if event.is_a?(League) && participant&.playing?) %>

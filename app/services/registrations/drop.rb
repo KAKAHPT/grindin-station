@@ -6,13 +6,16 @@ module Registrations
   # after publication the player keeps the seat and is left out of the next pairing.
   # `by` is the audited actor.
   class Drop
-    def self.call(participant:, by:, reason: "drop")
+    def self.call(participant:, by:, reason: "drop") # rubocop:disable Metrics/MethodLength
       event = participant.event
       event.with_lock do
-        frees_a_place = participant.enrolled?
+        # Read again under the lock: a second Drop of the same player (two tabs, the player and the desk) does nothing.
+        return participant if participant.reload.dropped?
+
         participant.update!(dropped: true, dropped_at: Time.current, drop_reason: reason,
+                            left_waitlist: participant.waitlisted?,
                             waitlisted: false, waitlist_position: nil)
-        event.fill_from_waitlist!(freed_place: frees_a_place) unless event.points_locked?
+        event.fill_from_waitlist!
       end
       Audit.record(:participant_dropped, actor: by, subject: participant, event: event,
                                          participant_id: participant.id, reason: reason)

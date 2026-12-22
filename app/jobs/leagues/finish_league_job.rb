@@ -12,13 +12,13 @@ module Leagues
     private
 
     # 1..N for everyone in the standings: the cut first (its winner, then who went furthest), then the
-    # league standings; players still in before those who dropped.
+    # league standings; players still in before those who dropped, except who reached the cut: they keep their place.
     def record_final_positions(league) # rubocop:disable Metrics/AbcSize
       cut = cut_progress(league)
       ranked =
         league.ranked_participants.each_with_index.sort_by do |participant, standing|
           advanced, reached = cut.fetch(participant.id, [0, 0])
-          [participant.playing? ? 0 : 1, -advanced, -reached, standing]
+          [participant.dropped? && !cut.key?(participant.id) ? 1 : 0, -advanced, -reached, standing]
         end
       positions = Arel::Nodes::Case.new(EventParticipant.arel_table[:id])
       ranked.each.with_index(1) { |(participant, _), position| positions.when(participant.id).then(position) }

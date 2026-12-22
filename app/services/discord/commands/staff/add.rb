@@ -11,7 +11,7 @@ module Discord
           player = Staff.picked_user(context)&.player
           return Reply.private(I18n.t("discord.staff.not_linked")) unless player
 
-          participant = Registrations::Enroll.call(event: context.league, player: player)
+          participant = Registrations::Enroll.call(event: context.league, player: player, by_organizer: true)
           Staff.done(context, "add", added(participant), subject: participant, participant_id: participant.id)
         rescue *Register::ERRORS.keys => e
           Reply.private(I18n.t(Register::ERRORS.fetch(e.class)))

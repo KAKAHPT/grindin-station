@@ -99,7 +99,8 @@ class League < Event # rubocop:disable Metrics/ClassLength
   def past_end? = end_time.present? && !end_time.future?
 
   # An open-tables league keeps taking players while it is in play: a late one starts with the starting points.
-  def accepts_registrations? = takes_players? && !opening_later?
+  # Past its end no table opens, so nobody new comes in either.
+  def accepts_registrations? = takes_players? && !opening_later? && (date_tba || !past_end?)
 
   # While its opening time is still to come, an open-tables league in play waits too (Event#registration_waiting?).
   def registration_waiting? = takes_players? && opening_later?

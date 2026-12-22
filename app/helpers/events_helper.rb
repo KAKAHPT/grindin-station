@@ -10,6 +10,7 @@ module EventsHelper
 
   def event_state_label(event, round_number)
     return event_opens_label(event) if event.registration_open? && event.registration_waiting?
+    return t("play.events.state.registration_closed") if event.registration_over?
 
     case event.state
     when "swiss" then t("play.events.state.swiss", number: round_number || 1)
@@ -51,7 +52,7 @@ module EventsHelper
   # Registration open (also while it waits for its opening time: a full event reads Sold out, owner 2026-12-21) and
   # the enrolled players fill the maximum. Only that state: a full open-tables league in play keeps its own word.
   def eyebrow_sold_out?(event, players)
-    return false if players.nil? || !event.registration_open?
+    return false if players.nil? || !event.registration_open? || event.registration_over?
 
     event.sold_out?(players)
   end

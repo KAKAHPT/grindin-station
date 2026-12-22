@@ -31,8 +31,10 @@ module Play
     # From the first round on: Swiss or the cut running, or the event over.
     def started? = current_event.swiss? || current_event.single_elimination? || current_event.finished?
 
-    # The final position once the event is over, else the player's row in the standings' order.
+    # The final position once the event is over, else the player's row in the standings' order; none while the event
+    # hides its standings.
     def place_of(player, standings)
+      return if current_event.standings_hidden?
       return player.final_position if current_event.finished? && player.final_position
 
       Feeds::Standings.ranked(current_event, standings).index { |row| row.id == player.id }&.+(1)

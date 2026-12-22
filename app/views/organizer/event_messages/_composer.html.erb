@@ -9,9 +9,9 @@
 <% k = staff ? "organizer.staff_messages" : "organizer.messages" %>
 <% recipients =
      if staff
-       User.where(id: StaffMessages::Send.reachable_ids(event) - [current_user.id]).map { |user| [user.id, user.display_name] }.sort_by { |_id, name| name.downcase }
+       User.where(id: StaffMessages::Send.reachable_ids(event) - [current_user.id]).map { |user| [user.id, user.display_name, user.display_name] }.sort_by { |_id, name, _search| name.downcase }
      else
-       EventMessages::Send.reachable(event).includes(player: :user).sort_by { |participant| participant.name.downcase }.map { |participant| [participant.id, participant.name] }
+       EventMessages::Send.reachable(event).includes(player: :user).sort_by { |participant| participant.name.downcase }.map { |participant| [participant.id, participant.name, standings_search_text(participant)] }
      end %>
 <%= tag.div data: { controller: "dialog message-presets message-recipients", message_players: (true unless staff), staff_message: (true if staff),
                     message_recipients_all_lead_value: t("#{k}.lead", count: recipients.size),
@@ -40,9 +40,10 @@
                data-message-recipients-target="search"
                data-action="input->message-recipients#filter keydown.enter->message-recipients#first">
         <div class="mt-1 grid max-h-40 gap-0.5 overflow-y-auto" data-message-options>
-          <% recipients.each do |id, name| %>
+          <%# search: also the account's own name when the event shows Discord names. %>
+          <% recipients.each do |id, name, search| %>
             <%= tag.button name, type: "button", hidden: !staff, class: "message-option rounded-md px-2.5 py-1.5 text-start text-[13px] font-semibold text-ink",
-                                 data: { message_option: true, message_recipients_target: "option", action: "message-recipients#choose", id: id, name: name } %>
+                                 data: { message_option: true, message_recipients_target: "option", action: "message-recipients#choose", id: id, name: name, search: search } %>
           <% end %>
           <p hidden class="px-1 py-1 text-[12.5px] text-muted" data-message-recipients-target="none"><%= t("#{k}.none_found") %></p>
         </div>

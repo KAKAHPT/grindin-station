@@ -21,9 +21,11 @@ module StandingsSearchHelper
   def standings_places(rows) = rows.each_with_index.to_h { |row, index| [row.id, index + 1] }
 
   # The signed-in player's own standing for the event header, from the first round on: [row, place, players], or nil
-  # for a visitor, a player not in the event, or before the start. The final position once the event is over.
-  def my_event_standing(event, participant)
-    return unless participant && !event.state.in?(%w[registration_open registration_closed])
+  # for a visitor, a player not in the event, before the start, or while the event hides its standings. The final
+  # position once the event is over.
+  def my_event_standing(event, participant) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
+    return if participant.nil? || event.standings_hidden?
+    return if event.state.in?(%w[registration_open registration_closed])
 
     rows = Feeds::Standings.ranked(event, EventParticipant.standings_for(event, avatars: true))
     me = rows.find { |row| row.id == participant.id } or return
@@ -61,7 +63,12 @@ module StandingsSearchHelper
 
   private
 
-  def standings_search_key(text) = I18n.transliterate(text.to_s).downcase.squish
+  # Without accents ("Rúben", "Ødegård"); a letter with no Latin twin (Cyrillic, Japanese) stays as it is, where
+  # transliterate alone makes every one of them the same "?".
+  def standings_search_key(text)
+    plain = text.to_s.unicode_normalize(:nfd).gsub(/\p{Mn}/, "")
+    plain.gsub(/[^[:ascii:]]/) { |letter| I18n.transliterate(letter, replacement: letter) }.downcase.squish
+  end
 
   def standings_sort_value(row, key)
     case key

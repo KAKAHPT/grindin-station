@@ -115,7 +115,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   test "an event past its end date but not finished stays on top, not in Past" do
     league = LeagueBuilder.build(players: 3, organizer: event_organizers(:standard_organizer),
                                  state: :registration_open, start_time: 10.days.ago, end_time: 2.days.ago)
-    Registrations::Enroll.call(event: league, player: @user.player)
+    travel_to(5.days.ago) { Registrations::Enroll.call(event: league, player: @user.player) }
     sign_in
     get my_events_path
     assert_select "[data-my-running] [data-my-live='#{league.slug}']"

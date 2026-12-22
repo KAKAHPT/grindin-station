@@ -37,7 +37,7 @@ module Exports
 
     def row(place, participant_id, result)
       participant = @by_id.fetch(participant_id)
-      [*place, participant.real_name, participant.player.reporting_email, result_name(result, place[1]),
+      [*place, participant.real_name, participant.reporting_email, result_name(result, place[1]),
        *(result&.games || [nil, nil, nil])]
     end
 

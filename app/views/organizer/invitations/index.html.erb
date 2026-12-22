@@ -57,16 +57,18 @@
     <tbody>
       <% @invitations.each do |invitation| %>
         <% registered = @registered.include?(invitation.user_id) %>
+        <%# The whole address only of a player who gave it; an invitation alone does not show it. %>
+        <% email = @email_known.include?(invitation.user_id) ? invitation.user.email_address : Registrations::PlayerSearch.masked(invitation.user.email_address) %>
         <% status = if registered then desk_word(:registered, t("invitations.registered"))
                     elsif invitation.declined? then desk_word(:dropped, t("invitations.declined"))
                     else desk_word(:invited, t("invitations.waiting")) end %>
         <tr data-invitation="<%= invitation.id %>">
           <td class="py-2 font-semibold sm:py-1">
             <%= invitation.user.name %>
-            <span class="block break-all text-[11.5px] font-normal text-muted sm:hidden"><%= invitation.user.email_address %></span>
+            <span class="block break-all text-[11.5px] font-normal text-muted sm:hidden"><%= email %></span>
             <span class="mt-1 block sm:hidden"><%= status %></span>
           </td>
-          <td class="hidden text-muted break-all sm:table-cell"><%= invitation.user.email_address %></td>
+          <td class="hidden text-muted break-all sm:table-cell"><%= email %></td>
           <td class="hidden whitespace-nowrap text-muted tabular sm:table-cell"><%= l(invitation.updated_at, format: :short) %></td>
           <td class="hidden sm:table-cell"><%= status %></td>
           <td class="r">

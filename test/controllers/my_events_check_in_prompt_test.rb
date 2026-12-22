@@ -14,7 +14,9 @@ class MyEventsCheckInPromptTest < ActionDispatch::IntegrationTest
     @second = open_tournament(org, "Porto Open", 13)
     @later = TournamentBuilder.build(players: 4, organizer: org, state: :registration_open)
     @later.update!(start_time: Time.zone.local(2026, 11, 20, 14, 0), end_time: Time.zone.local(2026, 11, 20, 22, 0))
-    [@first, @second, @later].each { |event| Registrations::Enroll.call(event: event, player: @user.player) }
+    travel_to(OPEN - 1.day) do
+      [@first, @second, @later].each { |event| Registrations::Enroll.call(event: event, player: @user.player) }
+    end
     post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
   end
 

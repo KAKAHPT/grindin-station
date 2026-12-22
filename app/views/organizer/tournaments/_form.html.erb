@@ -32,7 +32,8 @@
     </div>
     <%= f.text_field_with_label :address, placeholder: t("organizer.settings.address_placeholder") %>
     <div>
-      <%= f.text_field_with_label :country, maxlength: 2, placeholder: "PT", class: "uppercase" %>
+      <%# A pick, never typed: "Portugal" typed in the old two-letter box was saved as "PO" (2026-12-22). %>
+      <%= f.select_with_label :country, country_options(tournament.country), { include_blank: true }, {} %>
       <p class="form-help -mt-3 mb-4"><%= t("organizer.settings.country_help") %></p>
     </div>
     <%# The organizer's own circuits join at once; another organizer's open circuit gets a request (Circuits::Join). %>

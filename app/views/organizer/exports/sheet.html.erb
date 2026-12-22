@@ -19,7 +19,7 @@
       <% @participants.each do |participant| %>
         <tr>
           <td><%= participant.real_name %></td>
-          <td><%= participant.player.reporting_email %></td>
+          <td><%= participant.reporting_email %></td>
           <td><%= t("organizer.export.sheet.yes") if participant.dropped? %></td>
         </tr>
       <% end %>

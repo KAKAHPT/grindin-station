@@ -77,6 +77,7 @@ module Play
     # A required decklist is asked for before check-in, not at registration (owner, 2026-12-10;
     # test/controllers/deck_after_registration_test.rb).
     test "registration never asks for the decklist, even when the organizer requires one" do
+      travel_to Time.zone.local(2026, 11, 6, 12, 0)
       other = User.create!(name: "Newcomer", email_address: "newcomer-#{SecureRandom.hex(3)}@example.com",
                            password: "password123")
       @tournament.update!(maximum_participants: 8)

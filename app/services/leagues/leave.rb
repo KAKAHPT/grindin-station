@@ -35,9 +35,8 @@ module Leagues
 
     def self.remove(league, participant)
       league.with_lock do
-        freed_place = participant.enrolled?
         participant.destroy!
-        league.fill_from_waitlist!(freed_place: freed_place)
+        league.fill_from_waitlist!
       end
     end
     private_class_method :free_seat, :remove

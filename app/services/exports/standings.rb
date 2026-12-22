@@ -1,20 +1,21 @@
 # frozen_string_literal: true
 
 module Exports
-  # Final (or current) standings in the public order, dropped players after the active ones.
+  # Final (or current) standings in the public order (Feeds::Standings.ranked: players who dropped before the cut
+  # after the others).
   module Standings
     COMMON = %w[standing name email points wins draws losses byes].freeze
     MULTIPLAYER = %w[winRate opponentWinRate].freeze
     ONE_V_ONE = %w[omw gw ogw].freeze
 
     def self.call(event)
-      active, dropped = Feeds::Standings.ranked(event).partition(&:playing?)
-      rows = (active + dropped).each.with_index(1).map { |participant, standing| row(event, participant, standing) }
+      ranked = Feeds::Standings.ranked(event)
+      rows = ranked.each.with_index(1).map { |participant, standing| row(event, participant, standing) }
       CsvFile.generate(COMMON + (event.one_v_one? ? ONE_V_ONE : MULTIPLAYER) + %w[dropped], rows)
     end
 
     def self.row(event, participant, standing)
-      [standing, participant.real_name, participant.player.reporting_email, participant.match_points,
+      [standing, participant.real_name, participant.reporting_email, participant.match_points,
        participant.number_of_wins, participant.number_of_draws, participant.number_of_losses,
        participant.number_of_byes, *rates(event, participant), participant.dropped? ? "yes" : "no"]
     end

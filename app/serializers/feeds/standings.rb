@@ -10,11 +10,13 @@ module Feeds
     def self.call(event, updated: Feeds.last_change(event)) = new(event).to_h(updated)
 
     # Ranked participants (see EventParticipant#ranked?) in the order of the public standings page: final
-    # positions once the event is finished, then playing before dropped, then rank score, then name.
+    # positions once the event is finished, then playing before dropped (a player who reached the cut never counts as
+    # dropped here), then rank score, then name.
     def self.ranked(event, participants = EventParticipant.standings_for(event))
       final = event.finished?
       participants.select(&:ranked?).sort_by do |p|
-        [final && p.final_position ? 0 : 1, (p.final_position if final).to_i, p.playing? ? 0 : 1, -p.rank_score, p.name]
+        [final && p.final_position ? 0 : 1, (p.final_position if final).to_i, p.left_the_ranking? ? 1 : 0,
+         -p.rank_score, p.name]
       end
     end
 
