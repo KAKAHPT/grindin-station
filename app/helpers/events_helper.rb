@@ -41,14 +41,18 @@ module EventsHelper
   # Header eyebrow: "Swiss round 3 · cEDH · pods of four · live" (live only while a round is running); "Sold out"
   # in place of "Registration open" once the enrolled players fill the maximum.
   def play_eyebrow(event, round, players = nil)
-    state =
-      if (at = ticket_check_in_at(event)) then ticket_check_in_text(event, at)
-      elsif eyebrow_sold_out?(event, players) then t("play.events.state.sold_out")
-      else event_state_label(event, round&.number)
-      end
-    parts = [state, event_format_label(event)]
+    parts = [eyebrow_state(event, round, players), event_format_label(event)]
     parts << t("play.header.live") if round&.started? && round.finished_at.nil?
     parts.join(" · ")
+  end
+
+  def eyebrow_state(event, round, players)
+    at = ticket_check_in_at(event)
+    return t("play.events.state.sold_out") if at.nil? && eyebrow_sold_out?(event, players)
+
+    state = at ? ticket_check_in_text(event, at) : event_state_label(event, round&.number)
+    # The line under the name already gives the zone (play_info_line).
+    event_header_zone(event) ? state.delete_suffix(event_zone_note(event).to_s) : state
   end
 
   # Registration open (also while it waits for its opening time: a full event reads Sold out, owner 2026-12-21) and
