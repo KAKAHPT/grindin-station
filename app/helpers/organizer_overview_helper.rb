@@ -44,6 +44,9 @@ module OrganizerOverviewHelper
     state = tournament.state
     return if state == "canceled"
 
+    # A round ready and not published yet (the first one, right after the start) is what comes next.
+    state = "unpublished" if tournament.ongoing? && !tournament.rounds.max_by(&:number)&.published?
+
     { title: t("organizer.overview.next.#{state}.title"),
       hint: t("organizer.overview.next.#{state}.hint", **counters.slice(:enrolled, :checked_in, :no_decklist)),
       action: overview_next_action(tournament, manager) }

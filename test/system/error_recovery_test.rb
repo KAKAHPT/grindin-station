@@ -8,12 +8,12 @@ class ErrorRecoveryTest < ApplicationSystemTestCase
     tournament = events(:medium_tournament_registration_open)
     sign_in_as(organizer)
 
-    # Draft state shows Open Registrations button
+    # Draft state shows Open registration button
     visit organizer_tournament_path(tournament)
 
-    # registration_open state shows Close Registrations; Cancel event lives in Settings
-    assert_button "Close Registrations"
-    assert_no_button "Open Registrations"
+    # registration_open state shows Close registration; Cancel event lives in Settings
+    assert_button "Close registration"
+    assert_no_button "Open registration"
 
     # Cancel requires a confirm dialog
     click_link "Settings"
@@ -107,9 +107,9 @@ class ErrorRecoveryTest < ApplicationSystemTestCase
     visit organizer_tournament_path(tournament)
 
     # Should show current state, not cached state
-    # registration_closed state shows "Move to Swiss stage"
-    assert_button "Move to Swiss stage"
-    assert_no_button "Close Registrations"
+    # registration_closed state shows "Start the tournament"
+    assert_button "Start the tournament"
+    assert_no_button "Close registration"
   end
 
   test "logged out user can visit root path" do

@@ -42,7 +42,8 @@
       <% if live %>
         <%= tag.span live[:state], class: "lp-evr-state", data: { tone: "live", my_live_state: true } %>
       <% else %>
-        <%= ticket_viewer_mark(event) || ticket_state_line(event, sold_out, open: true) %>
+        <%# When check-in opens says more than Registered, until it does (owner, 2026-12-21). %>
+        <%= (ticket_check_in_line(event) if ticket_check_in_at(event)) || ticket_viewer_mark(event) || ticket_state_line(event, sold_out, open: true) %>
       <% end %>
     </div>
     <% if (city = ticket_city(event)) %><span class="lp-evr-fi lp-evr-fcity" data-ticket-city title="<%= city %>"><%= icon("map-pin") %><span class="truncate"><%= city %></span></span><% end %>

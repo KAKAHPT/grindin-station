@@ -12,6 +12,12 @@
     </div>
   <% end %>
 
+  <%# A copy (Events::Copy): what to look at first, and the event it came from, for its cover. %>
+  <% if (copied = copied_event(league)) %>
+    <%= hidden_field_tag :from, copied.id, id: nil %>
+    <p class="mb-4 rounded-md border border-line bg-white/[0.04] px-3 py-2 text-[12.5px] text-ink" data-copy-note><%= t("organizer.copy.note", name: copied.name) %></p>
+  <% end %>
+
   <h2 class="form-section"><%= t("organizer.settings.event") %></h2>
   <%= f.text_field_with_label :name, placeholder: t("organizer.settings.name_placeholder"), required: true %>
   <%= render "organizer/link_field", f: f, path: "/leagues/" %>
@@ -63,7 +69,7 @@
   </div>
   <%= render "organizer/opening_fields", f: f %>
   <%= render layout: "shared/picture_preview", locals: { kind: "cover",
-        url: (ticket_banner(league, size: 800) if league.cover.attached? && league.cover.blob.persisted?) } do %>
+        url: form_cover_url(league) } do %>
     <%= f.file_field_with_label :cover %>
   <% end %>
   <%= f.text_area_with_label :prizes, rows: 3, placeholder: t("organizer.settings.prizes_placeholder") %>
@@ -101,6 +107,7 @@
     <%= f.number_field_with_label :max_games_vs_same_opponent, min: 1, step: 1, placeholder: t("league_desk.no_limit") %>
   </div>
 
+  <% unless league.persisted? %><p class="form-help" data-public-at-once><%= t("organizer.settings.public_at_once") %></p><% end %>
   <% content_for :footer do %>
     <%= f.submit %>
     <%= link_to t("league_desk.cancel_back", default: t("leagues.tables.cancel_back")), (league.persisted? ? [:organizer, league] : %i[organizer leagues]), class: "ms-3 #{small_button_classes(:ghost)}" %>

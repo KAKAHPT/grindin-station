@@ -10,6 +10,12 @@
     </div>
   <% end %>
 
+  <%# A copy (Events::Copy): what to look at first, and the event it came from, for its cover. %>
+  <% if (copied = copied_event(tournament)) %>
+    <%= hidden_field_tag :from, copied.id, id: nil %>
+    <p class="mb-4 rounded-md border border-line bg-white/[0.04] px-3 py-2 text-[12.5px] text-ink" data-copy-note><%= t("organizer.copy.note", name: copied.name) %></p>
+  <% end %>
+
   <h2 class="form-section"><%= t("organizer.settings.event") %></h2>
   <%# One Format select: Commander / cEDH (pods) or a 1v1 game format. Pods or 1v1 is settled at creation; a 1v1
       event can still change its game format until the swiss starts. %>
@@ -56,7 +62,7 @@
     <%= f.number_field_with_label :maximum_participants, placeholder: t("organizer.settings.no_limit") %>
   </div>
   <%= render layout: "shared/picture_preview", locals: { kind: "cover",
-        url: (ticket_banner(tournament, size: 800) if tournament.cover.attached? && tournament.cover.blob.persisted?) } do %>
+        url: form_cover_url(tournament) } do %>
     <%= f.file_field_with_label :cover %>
   <% end %>
   <%= f.text_area_with_label :prizes, rows: 3, placeholder: t("organizer.settings.prizes_placeholder") %>
@@ -143,6 +149,7 @@
                                                                 label: { text: t("player_names.label") } %>
   <p class="form-help mb-4"><%= t("player_names.help") %></p>
 
+  <% unless tournament.persisted? %><p class="form-help mb-3" data-public-at-once><%= t("organizer.settings.public_at_once") %></p><% end %>
   <div class="mt-2 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
     <%= link_to t("organizer.settings.back"), (tournament.persisted? ? organizer_tournament_path(tournament) : organizer_tournaments_path), class: button_classes(:ghost, size: :sm), data: { settings_back: true } %>
     <%= f.submit %>

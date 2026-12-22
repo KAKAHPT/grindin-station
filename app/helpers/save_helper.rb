@@ -24,7 +24,7 @@ module SaveHelper
     svg = tag.svg(tag.path(d: BOOKMARK), viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
                                          "stroke-width": 1.8, "stroke-linejoin": "round", "aria-hidden": "true")
     common = { class: "save-btn", title: label, "aria-label": label }
-    return link_to(svg, new_session_path(locale: params[:locale]), **common) unless authenticated?
+    return link_to(svg, sign_in_path, **common) unless authenticated?
 
     button_to(event_save_path(event, locale: params[:locale]), method: saved ? :delete : :post,
                                                                "aria-pressed": saved.to_s, **common) { svg }

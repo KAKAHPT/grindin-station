@@ -10,7 +10,7 @@ class SessionsController < ApplicationController
   rate_limit to: 100, within: 3.minutes, only: :create, name: "ip",
              with: -> { redirect_to new_session_url, alert: t("flash.alert.try_again_later") }
 
-  def new; end
+  def new = remember_return_to(params[:return_to])
 
   def create
     credentials = params.expect(session: [:email_address, :password])
@@ -22,7 +22,7 @@ class SessionsController < ApplicationController
     elsif user
       start_new_session_for user
       Audit.record(:sign_in, actor: user, subject: user)
-      redirect_to root_path, notice: t("flash.notice.signed_in")
+      redirect_to after_authentication_url, notice: t("flash.notice.signed_in")
     else
       Audit.record(:sign_in_failed, actor: nil, email: login_email)
       redirect_to new_session_path, alert: t("flash.alert.invalid_credentials")

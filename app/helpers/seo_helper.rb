@@ -6,6 +6,7 @@
 # version as canonical. Only the query parameters that change the content are kept (filters and sorting are not). A page
 # reached at another address than its own (a league at its code) names its own with content_for :canonical_path.
 module SeoHelper
+  CURRENCY_CODES = { "euro" => "EUR", "dollar" => "USD", "real" => "BRL" }.freeze
   CONTENT_PARAMS = %w[page tab round filter].freeze
 
   def seo_links
@@ -113,7 +114,7 @@ module SeoHelper
   def event_offer(event)
     return if event.price.nil?
 
-    { "@type" => "Offer", "price" => event.price.to_s, "priceCurrency" => event.dollar? ? "USD" : "EUR",
+    { "@type" => "Offer", "price" => event.price.to_s, "priceCurrency" => CURRENCY_CODES.fetch(event.currency, "EUR"),
       "url" => play_event_url(event.slug) }
   end
 

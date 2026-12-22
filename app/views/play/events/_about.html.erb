@@ -38,12 +38,12 @@
 
     <% [[:description, event.description], [:prizes, event.prizes], [:schedule, event.schedule], [:rules, event.rules]].each do |key, text| %>
       <% next if text.blank? %>
-      <section class="mt-4">
+      <%= tag.section class: "mt-4", id: ("event-rules" if key == :rules) do %>
         <% unless key == :description %>
           <h3 class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.events.#{key}") %></h3>
         <% end %>
         <div class="markdown mt-1 text-[13px] leading-relaxed text-muted"><%= marksmithed(text) %></div>
-      </section>
+      <% end %>
     <% end %>
   </div>
 </section>

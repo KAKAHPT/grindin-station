@@ -10,6 +10,8 @@ class WaitlistSignupsController < ApplicationController
 
   def create
     signup = WaitlistSignup.new(params.expect(waitlist_signup: FIELDS))
+    # Signed in, the request is for that account: approving looks for it by its e-mail.
+    signup.email = current_user.email_address if authenticated?
     signup.save(context: :request)
     signup.errors.delete(:email, :taken)
     signup.errors.empty? ? respond(signup, :ok, state: :done) : respond(signup, :unprocessable_content)
@@ -32,6 +34,7 @@ class WaitlistSignupsController < ApplicationController
 
   def respond_without_turbo(state)
     message = t("landing.waitlist.#{state || :invalid}")
+    message = "#{message} #{t('landing.waitlist.one_more_step')}" if state == :done && !authenticated?
     redirect_to root_path(locale: params[:locale], anchor: "waitlist"),
                 (state == :done ? :notice : :alert) => message
   end

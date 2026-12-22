@@ -120,12 +120,20 @@ module EventTicketHelper # rubocop:disable Metrics/ModuleLength -- the pieces of
 
   # Register while a tournament's registration is open; Join waiting list once it is full (when the event keeps
   # one; a full event without a waiting list shows none). A viewer already in the event sees "Registered" (or
-  # "On the waiting list") instead, whatever the state.
+  # "On the waiting list") instead, whatever the state; one who dropped sees none (the event page says why), and by
+  # invitation everyone reads Invitation only (the event page tells who is invited).
   def ticket_register_button(event, sold_out)
     mine = viewer_registrations
     return ticket_registered(mine[event.id]) if mine.key?(event.id)
 
-    ticket_register_link(event, sold_out) if event.is_a?(Tournament) && event.accepts_registrations?
+    return if viewer_drops.include?(event.id) || !event.is_a?(Tournament) || !event.accepts_registrations?
+    return ticket_invitation_only if event.invitation_only
+
+    ticket_register_link(event, sold_out)
+  end
+
+  def ticket_invitation_only
+    tag.span(t("invitations.chip"), class: "text-[12px] font-semibold text-muted", data: { invitation_only: true })
   end
 
   def ticket_register_link(event, sold_out)
@@ -139,12 +147,15 @@ module EventTicketHelper # rubocop:disable Metrics/ModuleLength -- the pieces of
 
   # The signed-in viewer's own entries: { event_id => waitlisted }, dropped ones left out. One query per page.
   def viewer_registrations
-    @viewer_registrations ||=
-      if (player = current_user&.player)
-        EventParticipant.playing.where(player: player).pluck(:event_id, :waitlisted).to_h
-      else
-        {}
-      end
+    @viewer_registrations ||= viewer_entries.reject(&:last).to_h { |id, waitlisted, _| [id, waitlisted] }
+  end
+
+  # The events the viewer dropped from.
+  def viewer_drops = @viewer_drops ||= viewer_entries.select(&:last).to_set(&:first)
+
+  def viewer_entries
+    player = current_user&.player
+    @viewer_entries ||= player ? EventParticipant.where(player: player).pluck(:event_id, :waitlisted, :dropped) : []
   end
 
   def ticket_registered(waitlisted)

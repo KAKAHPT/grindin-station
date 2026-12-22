@@ -14,17 +14,14 @@ class OrganizerRoundFlowTest < ApplicationSystemTestCase # rubocop:disable Metri
     sign_in_as(users(:organizer_user))
     visit organizer_tournament_path(@tournament)
 
-    accept_confirm { within("[data-overview-next]") { click_button "Close Registrations" } }
+    accept_confirm { within("[data-overview-next]") { click_button "Close registration" } }
     assert_text I18n.t("flash.notice.tournament_updated")
     assert_predicate @tournament.reload, :registration_closed?
 
-    accept_confirm { within("[data-overview-next]") { click_button "Move to Swiss stage" } }
-    # The notice of the step before reads the same and may still be on screen: wait for the button to go.
-    assert_no_button "Move to Swiss stage"
-    assert_text I18n.t("flash.notice.tournament_updated")
+    accept_confirm { within("[data-overview-next]") { click_button "Start the tournament" } }
+    # The start opens round 1, where Publish is.
+    assert_text I18n.t("flash.notice.tournament_started")
     assert_predicate @tournament.reload, :swiss?
-
-    click_link "Rounds"
     assert_selector "[data-organizer-round-menu] summary", text: "Round 1" # the round button (option A, 2026-12-14)
     click_button "Publish"
     assert_text I18n.t("flash.notice.round_published")

@@ -36,6 +36,7 @@
   <div class="mg-panel" data-metagame-tabs-target="panel" data-panel="top" data-meta-panel="top">
   <section id="mg-top" class="mg-top" data-meta-top>
     <% if champion %>
+      <% champion_record = meta.record(champion) %>
       <%= metagame_player(champion, "mg-hero", { meta_champion: true }) do %>
         <%= metagame_art(champion.commander_text, @arts) %>
         <div class="mg-in">
@@ -43,8 +44,8 @@
           <h2><%= champion.name %></h2>
           <p class="mg-cm"><%= champion.commander_text.presence || t("play.metagame.no_commander") %></p>
           <div class="mg-rec">
-            <div><b><%= metagame_record(champion) %></b><%= t("play.metagame.record") %></div>
-            <div><b><%= metagame_win_rate(champion.number_of_wins, champion.number_of_losses, champion.number_of_draws) %></b><%= t("play.metagame.win") %></div>
+            <div><b><%= champion_record.join("-") %></b><%= t("play.metagame.record") %></div>
+            <div><b><%= metagame_win_rate(*champion_record) %></b><%= t("play.metagame.win") %></div>
           </div>
           <% if metagame_deck?(champion) %><span class="mg-deck-btn"><%= icon("cards", class: "w-4 h-4") %><%= t("play.metagame.decklist") %></span><% end %>
         </div>

@@ -11,7 +11,7 @@ class Metagame
     RECENT = "3m"
     ALL = "all"
     CHAMPIONS = 6
-    VERSION = 1
+    VERSION = 2
     SUMS = %i[decks wins losses draws cut].freeze
 
     Commander = Data.define(:name, :names, :decks, :share, :wins, :losses, :draws, :cut, :move, :colors)

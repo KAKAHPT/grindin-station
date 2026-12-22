@@ -75,7 +75,7 @@
       <% if joinable %>
         <%= button_to t("leagues.tables.join"), join_league_table_path(league, table, locale: params[:locale]), class: button_classes(:primary, size: :sm) %>
       <% elsif !authenticated? %>
-        <%= link_to t("leagues.tables.join"), new_session_path(locale: params[:locale]), class: button_classes(:primary, size: :sm), data: { join_sign_in: true } %>
+        <%= link_to t("leagues.tables.join"), sign_in_path, class: button_classes(:primary, size: :sm), data: { join_sign_in: true } %>
       <% elsif !mine %>
         <button type="button" disabled class="<%= button_classes(:secondary, "opacity-50 cursor-not-allowed", size: :sm) %>" title="<%= t("leagues.tables.join_blocked") %>" data-join-blocked><%= t("leagues.tables.join") %></button>
       <% end %>

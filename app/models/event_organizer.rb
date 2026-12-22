@@ -52,7 +52,8 @@ class EventOrganizer < ApplicationRecord
 
   CURRENCIES = {
     euro: 0,
-    dollar: 1
+    dollar: 1,
+    real: 2
   }.freeze
 
   enum :default_currency, CURRENCIES

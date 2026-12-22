@@ -19,7 +19,7 @@ class TournamentManagementTest < ApplicationSystemTestCase # rubocop:disable Met
     fill_in "End time", with: Time.zone.now.tomorrow.change(sec: 0)
 
     click_button "Create Tournament"
-    assert_text I18n.t("flash.notice.tournament_created")
+    assert_text I18n.t("flash.notice.event_created")
 
     # Verify tournament was created
     tournament = Tournament.find_by(name: "Grand Championship 2024")

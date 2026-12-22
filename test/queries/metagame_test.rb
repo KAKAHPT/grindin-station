@@ -32,6 +32,26 @@ class MetagameTest < ActiveSupport::TestCase
     assert_equal 8, meta.players.size
   end
 
+  # The cut writes Advance and Eliminated, which the standings' own record leaves out.
+  test "the record counts the games of the cut, never a walkover nor missing the cut" do
+    cut = @event.rounds.create!(type: SingleEliminationRound, number: 2)
+    seated = Seating.where(pod: cut.pods).order(:order).map(&:event_participant)
+    TournamentBuilder.play_round!(@event, winners: { 1 => 1 })
+    cut.results.delete_all
+    seated.each_with_index { |entry, i| (i == 1 ? Advance : Eliminated).create!(round: cut, event_participant: entry) }
+    out = (@event.event_participants.to_a - seated).first
+    Eliminated.create!(round: cut, event_participant: out)
+    seated[1].update_columns(final_position: 1) # rubocop:disable Rails/SkipsModelValidations
+    finish!
+
+    meta = Metagame.new(@event)
+    winner, loser, missed = [seated[1], seated[0], out].map { |entry| meta.players.find { |row| row.id == entry.id } }
+
+    assert_equal winner.number_of_wins + 1, meta.record(winner).first
+    assert_equal loser.number_of_losses + 1, meta.record(loser).second
+    assert_equal missed.number_of_losses, meta.record(missed).second
+  end
+
   test "commanders: partners in either order are one row, with players, share, W-L-D and the cut" do
     entries = @event.event_participants.order(:created_at).to_a
     entries[0].update_columns(commander: KRAUM) # rubocop:disable Rails/SkipsModelValidations

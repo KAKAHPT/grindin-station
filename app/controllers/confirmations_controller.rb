@@ -44,7 +44,7 @@ class ConfirmationsController < ApplicationController
     return redirect_to new_session_path, alert: t("flash.alert.account_blocked") if user.blocked?
 
     start_new_session_for user
-    redirect_to root_path, notice: t("flash.notice.email_confirmed")
+    redirect_to after_authentication_url, notice: t("flash.notice.email_confirmed")
   end
 
   # The link was used already: it opens no session again (a shared computer's history, a forwarded mail).

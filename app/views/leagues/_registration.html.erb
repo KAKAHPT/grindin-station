@@ -34,19 +34,19 @@
     <%= render "shared/registration_opens", event: league %>
   <% elsif !league.accepts_registrations? %>
     <p class="text-ink" data-registration="closed"><%= t("leagues.registration.closed") %></p>
+  <%# A league has no waiting list: full is full, before asking anyone to sign in. %>
+  <% elsif league.sold_out? && !league.waitlist_enabled %>
+    <p class="text-ink" data-registration="full"><%= t("play.events.full") %></p>
   <% elsif !authenticated? %>
     <%# On a computer Sign in sits under the sentence, not at the far right by the Organizer (owner, 2026-12-21). %>
     <div class="flex flex-wrap items-center justify-between gap-3 lg:flex-col lg:items-start lg:justify-start" data-registration="sign_in">
       <p class="text-ink"><%= t("leagues.registration.sign_in_lead") %></p>
-      <%= link_to t("leagues.registration.sign_in"), new_session_path(locale: locale), class: button_classes(:primary, size: :sm) %>
+      <%= link_to t("leagues.registration.sign_in"), sign_in_path, class: button_classes(:primary, size: :sm) %>
     </div>
   <% else %>
     <%= form_with url: league_registration_path(league, locale: locale, tab: back_tab), method: :post, class: "grid gap-3", data: { registration: "open" } do |form| %>
       <p class="text-ink" data-registration-lead><%= t("leagues.registration.lead") %></p>
-      <label class="flex items-start gap-2 text-ink">
-        <%= form.check_box :accepted_terms, { required: true, class: "field-check mt-0.5" }, "1", "" %>
-        <span><%= EventParticipant.human_attribute_name(:accepted_terms) %></span>
-      </label>
+      <%= render "shared/accept_rules", form: form, event: league, anchor: "league-rules", box: "text-ink" %>
       <div><%= form.submit t("leagues.registration.register"), class: button_classes(:primary) %></div>
     <% end %>
   <% end %>

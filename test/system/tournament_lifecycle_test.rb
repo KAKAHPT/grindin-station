@@ -20,7 +20,7 @@ class TournamentLifecycleTest < ApplicationSystemTestCase
     fill_in "End time", with: Time.zone.now.tomorrow.change(sec: 0)
 
     click_button "Create Tournament"
-    assert_text I18n.t("flash.notice.tournament_created")
+    assert_text I18n.t("flash.notice.event_created")
 
     # Verify tournament was created
     tournament = Tournament.find_by(name: "Test Championship")
@@ -33,7 +33,7 @@ class TournamentLifecycleTest < ApplicationSystemTestCase
     # Close registration (requires confirm dialog)
     visit organizer_tournament_path(tournament)
     # Find the button first and click it - Turbo will show confirm
-    accept_confirm { within("[data-overview-next]") { click_button "Close Registrations" } }
+    accept_confirm { within("[data-overview-next]") { click_button "Close registration" } }
     # The notice leaves after 2 s (flash_controller), so a slow run could miss it: wait for the header's state.
     assert_text "Registration closed ·"
 
@@ -50,9 +50,9 @@ class TournamentLifecycleTest < ApplicationSystemTestCase
       )
     end
 
-    # Navigate back to tournament page to click Move to Swiss stage
+    # Navigate back to tournament page to click Start the tournament
     visit organizer_tournament_path(tournament)
-    accept_confirm { within("[data-overview-next]") { click_button "Move to Swiss stage" } }
+    accept_confirm { within("[data-overview-next]") { click_button "Start the tournament" } }
     # The notice leaves after 2 s (flash_controller), so a slow run could miss it: wait for the header's state.
     assert_text "Swiss round 1 ·"
 

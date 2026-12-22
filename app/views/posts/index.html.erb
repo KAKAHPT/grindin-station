@@ -84,7 +84,7 @@
             <% end %>
           </div>
         <% elsif @posting %>
-      <p class="rounded-lg border border-line bg-surface/80 px-4 py-3 text-[13px] text-muted" data-feed-signin><%= t("feed.sign_in_html", link: link_to(t("topbar.sign_in"), new_session_path(locale: url_locale), class: "text-ink underline")) %></p>
+      <p class="rounded-lg border border-line bg-surface/80 px-4 py-3 text-[13px] text-muted" data-feed-signin><%= t("feed.sign_in_html", link: link_to(t("topbar.sign_in"), sign_in_path, class: "text-ink underline")) %></p>
         <% end %>
       </div>
       <%= render "posts/format_form", desk: false %>
