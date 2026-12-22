@@ -185,7 +185,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Every country the pickers offer (config/locales/countries.*.yml).
   def self.country_codes = I18n.t("profiles.countries", locale: :en).keys.map(&:to_s)
 
-  def free? = price.to_d.zero?
+  # payment_on_site: there is a fee, paid at the venue, and its amount is not shown.
+  def free? = !payment_on_site && price.to_d.zero?
 
   def one_v_one? = self[:format] == "one_v_one"
 

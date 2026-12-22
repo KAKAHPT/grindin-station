@@ -54,6 +54,19 @@ module Play
       assert_select "[data-you]", count: 0
     end
 
+    test "an event paid at the venue says Payment on site, not an amount nor Free entry" do
+      @tournament.update!(price: 0)
+      get play_event_path(@tournament.slug)
+
+      assert_select "[data-event-price]", text: "Free entry"
+
+      @tournament.update!(payment_on_site: true, price: 10)
+      get play_event_path(@tournament.slug)
+
+      assert_select "[data-event-price]", text: "Payment on site"
+      assert_not_predicate @tournament, :free?
+    end
+
     test "a date to be announced hides the date on the event page, the lists and check-in" do
       @tournament.update!(date_tba: true, self_check_in_enabled: true, start_time: 1.hour.from_now)
       day = I18n.l(@tournament.start_time, format: "%-d %b %Y")

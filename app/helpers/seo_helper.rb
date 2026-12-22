@@ -112,7 +112,7 @@ module SeoHelper
   end
 
   def event_offer(event)
-    return if event.price.nil?
+    return if event.price.nil? || event.payment_on_site
 
     { "@type" => "Offer", "price" => event.price.to_s, "priceCurrency" => CURRENCY_CODES.fetch(event.currency, "EUR"),
       "url" => play_event_url(event.slug) }

@@ -88,7 +88,8 @@ module OrganizerShellHelper # rubocop:disable Metrics/ModuleLength
   end
 
   def tournament_price(tournament)
-    return t("play.events.free") if tournament.price.to_d.zero?
+    return t("play.events.payment_on_site") if tournament.payment_on_site
+    return t("play.events.free") if tournament.free?
 
     number_to_currency(tournament.price, number_to_currency_options(tournament.currency))
   end
