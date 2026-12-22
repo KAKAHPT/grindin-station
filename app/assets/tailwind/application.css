@@ -13832,9 +13832,15 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.6));
 }
 
+/* One line (owner, later on 2026-12-22): the letters follow the room, 15 px at most; 4.1 % of the column fits the
+   longest text, English with three digits. */
+.rd-evcard > div {
+  container-type: inline-size;
+}
+
 .rd-evcard b.rd-big {
   display: block;
-  font: 700 16px/1.3 var(--font-display);
+  font: 700 min(15px, 4.1cqi)/1.3 var(--font-display);
   color: #e9d58c;
 }
 
@@ -13899,15 +13905,16 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   text-decoration: underline;
 }
 
-@media (max-width: 639.98px) {
+/* Below 1280 px the side column is narrow (phones, tablets, small computers): a smaller logo leaves the line room. */
+@media (max-width: 1279.98px) {
   .rd-evcard {
-    grid-template-columns: 56px minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 10px;
     padding: 4px 2px;
   }
 
   .rd-evcard > img {
-    width: 56px;
+    width: 44px;
   }
 }
 
