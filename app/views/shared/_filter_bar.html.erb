@@ -4,8 +4,8 @@
     [[label, value]], submits on change via submit-on-change). Locals:
     url:, fields:, count: (text on the right), hidden: {} (extra hidden fields, e.g. the tab), fold: true (the search,
     a Filters button and the page's Grid · List on one row; the other fields open in a drawer from the right over a
-    shade; filter_fold_controller.js; owner, 2026-12-05 and 2026-12-06, phones too 2026-12-22), phone_view: (only for
-    phones, first in the drawer: the page's Grid · List).
+    shade; filter_fold_controller.js; owner, 2026-12-05 and 2026-12-06, phones too 2026-12-22), phone_first: (only for
+    phones, first in the drawer: the page's Upcoming · Past and Grid · List).
     fold: :computers (Organizers, Metagame; owner, 2026-12-15): only from 1280 px the selects go into the Filters drawer,
     the search, the segments and the count staying on the bar; below that the bar is drawn as without fold (its own
     classes, .fold-desk-*: the panel is display: contents, the button, shade, title and ✕ hidden). %>
@@ -33,7 +33,7 @@
       <p class="<%= desk_fold ? "fold-desk-title" : "filter-fold-title" %>"><%= t("filters.toggle") %></p>
       <button type="button" class="<%= desk_fold ? "fold-desk-close" : "filter-fold-close" %> close-x" aria-label="<%= t("filters.close") %>" data-filter-fold-close
               data-action="filter-fold#close"><%= icon("x") %></button>
-      <%= local_assigns[:phone_view] %>
+      <%= local_assigns[:phone_first] %>
       <% others.each do |field| %><%= render "shared/filter_field", field:, kept: %><% end %>
       <% unless desk_fold %><span class="ml-auto text-xs text-muted" data-filter-count><%= count %></span><% end %>
       <% unless desk_fold %>

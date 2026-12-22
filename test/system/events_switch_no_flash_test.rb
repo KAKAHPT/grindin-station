@@ -14,11 +14,13 @@ class EventsSwitchNoFlashTest < ApplicationSystemTestCase
   JS
 
   setup do
+    # A featured event above the bar, so the page can be scrolled down to it.
+    events(:medium_tournament).update!(featured: true)
     use_phone_viewport(width: 390, height: 420)
     visit events_path
   end
 
-  # /tournaments, where the switch is still in a banner on a phone: on /events it is at the top of the page.
+  # /tournaments, where the switch is still in a banner on a phone: on /events it is in the Filters drawer.
   test "Upcoming · Past refreshes the page in place, without a frame at the top" do
     visit tournaments_path
     page.execute_script("window.scrollTo(0, 0); window.scrollBy(0, document.querySelector('[data-list-filter]')" \
@@ -67,7 +69,7 @@ class EventsSwitchNoFlashTest < ApplicationSystemTestCase
       window.__fold = { button: form.querySelector("[data-filter-fold-toggle]"), moved: 0, flips: [] };
       new MutationObserver((list) => list.forEach((change) => {
         if (change.type === "childList") window.__fold.moved += [...change.removedNodes].filter(marks).length;
-        else if (change.oldValue !== change.target.getAttribute(change.attributeName)) window.__fold.flips.push(change.attributeName);
+        else if (marks(change.target) && change.oldValue !== change.target.getAttribute(change.attributeName)) window.__fold.flips.push(change.attributeName);
       })).observe(form, { subtree: true, childList: true, attributes: true, attributeOldValue: true,
                           attributeFilter: ["data-open", "aria-expanded", "class", "type"] });
     })()
@@ -100,10 +102,10 @@ class EventsSwitchNoFlashTest < ApplicationSystemTestCase
   end
 
   def switch_list(label, path)
-    # The open drawer covers the switch.
-    find("[data-list-filter] a", text: I18n.t(label)).execute_script("this.click()")
+    # In the drawer, open or not.
+    find("[data-phone-when] a", text: I18n.t(label), visible: :all).execute_script("this.click()")
     assert_current_path(path)
-    assert_selector "[data-list-filter] a[aria-current='page']", text: I18n.t(label)
+    assert_selector "[data-phone-when] a[aria-current='page']", text: I18n.t(label), visible: :all
   end
 
   def assert_in_place(before)

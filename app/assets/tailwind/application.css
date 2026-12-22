@@ -14271,21 +14271,16 @@ html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 25
                line-height: 1.25; color: #c3c9d0; }
 }
 
-/* /events on a phone (owner, 2026-12-22): the banner gives way (its title stays for screen readers) and its
-   Upcoming · Past goes across the page; the search and Filters are held under the top bar on the way down, the glass
+/* /events on a phone (owner, 2026-12-22): the banner gives way (its title stays for screen readers), its
+   Upcoming · Past is with the filters; the search and Filters are held under the top bar on the way down, the glass
    band showing only while held (stuck_controller), as the event's Menu bar. */
 @media (max-width: 639.98px) {
   .evb[data-phone-bare] {
-    display: block; min-height: 0 !important; margin: 0; padding: 0; border: 0 !important; border-radius: 0;
-    background: none !important; box-shadow: none !important; overflow: visible;
+    position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important;
+    min-width: 0 !important; margin: -1px !important; padding: 0 !important; border: 0 !important;
+    overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important;
   }
-  .evb[data-phone-bare]::after,
-  .evb[data-phone-bare] .evb-art { display: none; }
-  .evb[data-phone-bare] .evb-in {
-    position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
-  .evb[data-phone-bare] .evb-seg { position: static; display: flex; margin: 0; }
-  .evb[data-phone-bare] .evb-seg a { flex: 1 1 0; padding-block: 8px; text-align: center; }
+  .evb[data-phone-bare] :is(.evb-art, [data-list-filter]) { display: none; }
 
   .phone-bar { position: sticky; top: 57px; z-index: 25; padding-block: 8px; }
   .phone-bar::before {

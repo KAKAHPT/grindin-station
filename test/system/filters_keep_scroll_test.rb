@@ -6,6 +6,8 @@ require "application_system_test_case"
 # segment, a select, the search), a chip's ✕ and Upcoming · Past reload the page, and Turbo used to jump to the top.
 class FiltersKeepScrollTest < ApplicationSystemTestCase
   setup do
+    # A featured event above the bar, so the page can be scrolled down to it.
+    events(:medium_tournament).update!(featured: true)
     use_phone_viewport(width: 390, height: 420)
     visit events_path
   end
@@ -29,7 +31,7 @@ class FiltersKeepScrollTest < ApplicationSystemTestCase
     assert_stays_near before
   end
 
-  # /tournaments: on /events the switch is at the top of a phone's page.
+  # /tournaments: on /events a phone has the switch in the Filters drawer.
   test "Upcoming · Past keeps the page where it was" do
     visit tournaments_path
     before = scroll_to("[data-list-filter]")
