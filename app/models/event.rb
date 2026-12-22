@@ -74,12 +74,25 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   }
   # Not unlisted (owner, 2026-12-17): unlisted events stay out of every public list; their page and results do not.
   scope :listed, -> { where(unlisted: false) }
-  scope :past, -> { where(end_time: ...Time.current) }
+  # The events an organizer account created or accepted to organize with their owner (EventCollaboration).
+  scope :organized_by, lambda { |organizer_ids|
+    together = EventCollaboration.accepted.where(event_organizer_id: organizer_ids).select(:event_id)
+    where(event_organizer_id: organizer_ids).or(where(id: together))
+  }
   # Asked to be featured by the organizer, still waiting for a site admin's word.
   scope :featured_waiting, -> { where(featured_requested: true, featured: false) }
   scope :upcoming, -> { where(start_time: Time.current..) }
-  # Not over yet by its dates: still to start, or started and before its end (a league runs for weeks).
-  scope :not_ended, -> { where(end_time: Time.current..) }
+  # Being played: a tournament's swiss or cut, a league from its start to its cut (both enums share the numbers).
+  BEING_PLAYED = %w[swiss single_elimination play closing closed finals].freeze
+  # Past and not (every list, see #over?): finished, or its end gone by, unless it is being played (it ran late, a
+  # league waits for its cut) or its date is still to be announced (the stored one is an estimate). Draft and
+  # canceled events are not told apart here: start from a visible scope.
+  OVER = <<~SQL.squish.freeze
+    (events.state = :finished OR
+     (events.end_time < :now AND NOT events.date_tba AND events.state NOT IN (:playing)))
+  SQL
+  scope :over, -> { where(OVER, over_values) }
+  scope :not_over, -> { where("NOT #{OVER}", over_values) }
   scope :for_player, ->(player) { joins(:event_participants).where(event_participants: { player: player }) }
   scope :with_play, lambda { |play|
     play == "multiplayer" ? where(format: "multiplayer") : where(format: "one_v_one", game_format: play)
@@ -248,6 +261,31 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # The state machine: Tournament adapts it for a 1v1 with no swiss.
   def transitions
     self.class::TRANSITIONS
+  end
+
+  def being_played? = state.in?(BEING_PLAYED)
+
+  # The scope's rule on one event.
+  def over?
+    finished? || (end_time.present? && end_time.past? && !date_tba && !being_played?)
+  end
+
+  def self.over_values
+    { finished: Tournament.states.fetch("finished"), now: Time.current,
+      playing: League.states.slice(*BEING_PLAYED).values }
+  end
+
+  # How many players the event has (EventParticipant.counted); a list loads them in one query (.load_players_counts).
+  attr_writer :players_count
+
+  def players_count
+    @players_count ||=
+      event_participants.loaded? ? event_participants.count(&:counted?) : event_participants.counted.count
+  end
+
+  def self.load_players_counts(events)
+    counts = EventParticipant.counts(events.map(&:id))
+    events.each { |event| event.players_count = counts.fetch(event.id, 0) }
   end
 
   # Registered players who have not dropped and are off the waitlist (from the loaded association when there is one).

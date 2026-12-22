@@ -439,8 +439,8 @@ class TournamentTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLe
 
   # ===== SCOPE TESTS =====
 
-  test "past scope returns tournaments that have ended" do
-    past_tournaments = Tournament.past
+  test "over scope returns tournaments that have ended" do
+    past_tournaments = Tournament.over
     assert_includes past_tournaments, events(:finished_tournament)
 
     # Upcoming tournaments should not be included

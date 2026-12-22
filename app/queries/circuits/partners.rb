@@ -14,7 +14,7 @@ module Circuits
         delegate :name, to: :organizer
         delegate :picture, to: :organizer
         def handle = organizer.user&.handle
-        def next_event = events.select { |event| event.end_time&.future? && !event.finished? }.min_by(&:start_time)
+        def next_event = events.reject(&:over?).min_by(&:start_time)
       end
 
     def initialize(circuit, events)

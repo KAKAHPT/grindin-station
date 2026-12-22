@@ -676,6 +676,10 @@ es:
       no_account_alert: "Aún no hay una cuenta con este e-mail; se puede aprobar cuando se registre."
       not_pending: "Esta inscripción ya fue revisada."
       revoke_refused: "Este organizador tiene eventos o circuitos, así que no se puede revocar el acceso."
+      revoke_refused_together: "Este organizador organiza un evento junto con otro, así que no se puede revocar el acceso. El dueño del evento puede quitarlo en la página Staff, o puede salir en Organizar juntos."
+      together:
+        one: "+ %{count} en conjunto"
+        other: "+ %{count} en conjunto"
       signups_empty: "No hay inscripciones aquí."
       kind: "Qué es"
       events_per_month: "Torneos / mes"
@@ -1339,6 +1343,7 @@ es:
       cancel: "Cancelar solicitud"
       cancel_confirm: "¿Cancelar la solicitud de adhesión a este circuito?"
       mine: "Mis circuitos"
+      of: "Circuitos de %{name}"
       open: "Abiertos a solicitudes"
       accepts_help: "Otros organizadores pueden pedir que sus eventos se unan; tú apruebas o rechazas cada solicitud."
       players:

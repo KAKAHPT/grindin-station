@@ -6,7 +6,7 @@
 <% content_for :canonical_path, league_path(@league.slug) %>
 <% event_social_card(@league) %>
 <% league = @league %>
-<% playing = league.event_participants.reject(&:dropped) %>
+<% playing = league.event_participants.select(&:counted?) %>
 <% content_for :page_width, "max-w-6xl" if @tab %>
 <%# The decklist's Save, Leave and the table actions that stay on their tab come back refreshed in place, and so does a
     live refresh (someone opened or joined a table): the page stays where it was (owner, 2026-12-13: it went back to
@@ -68,7 +68,12 @@
 <% if organizer_card || @tab %>
   <div class="col-span-full grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr] items-start" data-league-top>
     <% if organizer_card %>
-      <div class="lg:order-2" data-league-top-organizer><%= render "play/events/organizer", event: league, enrolled: playing.size %></div>
+      <div class="lg:order-2" data-league-top-organizer>
+        <%= render "play/events/organizer", event: league, enrolled: playing.size %>
+        <% if @staff_role %>
+          <%= link_to t("play.events.manage"), organizer_league_path(league, locale: params[:locale]), class: button_classes(:primary, "mt-3 w-full", size: :sm), data: { manage_event: true } %>
+        <% end %>
+      </div>
     <% end %>
     <% if @tab %>
       <%= tag.div class: ["lg:order-1", ("lg:col-span-2" unless organizer_card), ("max-sm:hidden" if @registration)],

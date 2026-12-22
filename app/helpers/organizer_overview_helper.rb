@@ -7,7 +7,7 @@ module OrganizerOverviewHelper
   # Overview counters from the loaded participants.
   def tournament_counters(tournament)
     participants = tournament.event_participants
-    { enrolled: participants.count(&:enrolled?), waitlist: participants.count { |p| p.playing? && p.waitlisted? },
+    { enrolled: participants.count(&:counted?), waitlist: participants.count { |p| p.playing? && p.waitlisted? },
       checked_in: participants.count { |p| p.enrolled? && p.checked_in? },
       unpaid: roster_unpaid_count(tournament), no_decklist: roster_no_decklist_count(tournament) }
   end

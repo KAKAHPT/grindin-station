@@ -132,7 +132,7 @@ class MyEventsController < ApplicationController
   # soonest first.
   def saved_events
     scope = visible_events.where(id: current_user.saved_events.select(:event_id)).where.not(id: playing_in)
-    ticket_preload(scope.where.not(state: FINISHED).where(end_time: Time.current..)).order(:start_time)
+    ticket_preload(scope.not_over).order(:start_time)
       .limit(LIMIT).to_a
   end
 
@@ -146,5 +146,5 @@ class MyEventsController < ApplicationController
 
   # Past its end date but never finished (owner, 2026-12-10: a league not yet played went to Past): it sits on top
   # with the events running now, since only a finished event is past.
-  def overdue?(event) = !event.finished? && event.end_time.past?
+  def overdue?(event) = !event.finished? && !event.date_tba && event.end_time.past?
 end

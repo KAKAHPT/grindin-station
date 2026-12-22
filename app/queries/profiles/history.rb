@@ -31,16 +31,14 @@ module Profiles
 
     private
 
+    # The events they played: never one they only waited for, nor one they did not show up to.
     def finished_participations
       @user.player.event_participations.where(events: { state: Tournament.states[:finished] })
         .eager_load(event: [:circuit, { event_organizer: :user }]).preload(results: :round)
-        .order("events.start_time DESC").to_a
+        .order("events.start_time DESC").select { |entry| entry.counted? || entry.ranked? }
     end
 
-    # Players who held a place (waitlisted entries never played).
-    def field_sizes(participations)
-      EventParticipant.where(event_id: participations.map(&:event_id), waitlisted: false).group(:event_id).count
-    end
+    def field_sizes(participations) = EventParticipant.counts(participations.map(&:event_id))
 
     # { participant id => { swiss round number => seat } } over the finished or published swiss rounds. Multiplayer
     # events only: 1v1 seats are random and never shown.

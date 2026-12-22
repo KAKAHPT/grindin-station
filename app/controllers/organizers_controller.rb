@@ -84,8 +84,7 @@ class OrganizersController < ApplicationController
 
   # The next public event of each listed organizer, by id: the first still to start, else the one being played.
   def next_events(events)
-    current = public_events.where(id: events.map(&:last), end_time: Time.current..).where.not(state: finished_state)
-      .index_by(&:id)
+    current = public_events.not_over.where(id: events.map(&:last)).index_by(&:id)
     events.group_by(&:first).transform_values { |theirs| next_of(current.slice(*theirs.map(&:last)).values) }
   end
 
@@ -100,26 +99,16 @@ class OrganizersController < ApplicationController
     raise ActiveRecord::RecordNotFound unless @organizer && !@user.anonymized?
   end
 
-  # A finished event is past at once, even before its end date (both state enums map finished to the same integer).
-  def current_or_upcoming
-    current = visible_events.where(end_time: Time.current..).where.not(state: finished_state)
-    ticket_preload(current.order(:start_time)).to_a
-  end
+  def current_or_upcoming = ticket_preload(visible_events.not_over.order(:start_time)).to_a
 
   def past_page
-    past = visible_events.past.or(visible_events.where(state: finished_state))
-    ticket_preload(past.order(start_time: :desc)).page(params[:page]).load
+    ticket_preload(visible_events.over.order(start_time: :desc)).page(params[:page]).load
   end
-
-  def finished_state = Tournament.states.fetch("finished")
 
   # Tournaments and leagues in one query: the state enum lives on the subclasses, and both map the hidden states
   # (draft, canceled) to the same integers, so the base class can filter them by value.
   # Its own events and those it accepted to organize with their owner (EventCollaboration, 2026-12-21).
-  def visible_events
-    together = EventCollaboration.accepted.where(event_organizer: @organizer).select(:event_id)
-    public_events.where(event_organizer: @organizer).or(public_events.where(id: together))
-  end
+  def visible_events = public_events.organized_by(@organizer.id)
 
   def public_events = Event.listed.not_suspended.where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
 end

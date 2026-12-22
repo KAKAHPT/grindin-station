@@ -13,6 +13,7 @@ module Organizer
     def show
       @circuit = find_for_show
       load_show_lists
+      Event.load_players_counts(@circuit.events + @requests.map(&:event))
     rescue ActiveRecord::RecordNotFound
       redirect_to [:organizer, :circuits], alert: t("flash.alert.not_authorized_circuit")
     end

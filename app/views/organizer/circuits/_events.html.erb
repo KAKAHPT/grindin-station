@@ -6,7 +6,7 @@
 <section id="circuit-events" class="col-span-full co-sec" data-circuit-events-list data-section-nav-target="section">
   <div class="co-sec-t">
     <div>
-      <h2><%= t("organizer.circuits.list.title", count: events.size) %></h2>
+      <h2><%= t("organizer.circuits.list.title", count: events.size + guest_events.size) %></h2>
       <p><%= t("organizer.circuits.page.events_help") %></p>
     </div>
   </div>
@@ -15,7 +15,7 @@
       <% events.each do |event| %>
         <% league = event.is_a?(League) %>
         <% page = league ? organizer_league_path(event) : organizer_tournament_path(event) %>
-        <% tier = circuit_event_tier(rules, event.event_participants_count) %>
+        <% tier = circuit_event_tier(rules, event.players_count) %>
         <article class="co-tik" data-circuit-event="<%= event.id %>"<% if event.finished? %> data-circuit-split="<%= event.id %>"<% end %>>
           <div class="co-tik-cov">
             <%= event.cover.attached? ? ticket_cover(event) : auto_banner(event) %>
@@ -25,7 +25,7 @@
           <div class="co-tik-bd">
             <%= link_to event.name, page, class: "co-tik-name" %>
             <p class="co-tik-line">
-              <%= [(event_date(event, "%-d %b %Y") if event.start_time), t("organizer.tournaments.enrolled", count: event.event_participants_count)].compact.join(" · ") %>
+              <%= [(event_date(event, "%-d %b %Y") if event.start_time), t("organizer.tournaments.enrolled", count: event.players_count)].compact.join(" · ") %>
             </p>
             <p class="co-tik-state"><%= league ? organizer_state_word(event.state, event_state_label(event, nil)) : organizer_state_chip(event) %></p>
           </div>
@@ -56,7 +56,7 @@
           </div>
           <div class="co-tik-bd">
             <%= link_to event.name, event_page_path(event, nil), class: "co-tik-name", target: "_blank", rel: "noopener" %>
-            <p class="co-tik-line"><%= [(event_date(event, "%-d %b %Y") if event.start_time), t("organizer.tournaments.enrolled", count: event.event_participants_count)].compact.join(" · ") %></p>
+            <p class="co-tik-line"><%= [(event_date(event, "%-d %b %Y") if event.start_time), t("organizer.tournaments.enrolled", count: event.players_count)].compact.join(" · ") %></p>
           </div>
           <div class="co-tik-ft">
             <span class="co-tik-when"><%= t("organizer.circuits.page.guest") %></span>

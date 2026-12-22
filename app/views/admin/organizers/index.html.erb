@@ -95,6 +95,7 @@
       <tbody>
         <% @organizers.each do |organizer| %>
           <% events_count = @events_counts.fetch(organizer.id, 0) %>
+          <% together = @together_counts.fetch(organizer.id, 0) %>
           <% detail_id = "organizer-more-#{organizer.id}" %>
           <% actions = capture do %>
             <div class="inline-flex items-center gap-1.5">
@@ -103,7 +104,7 @@
               <% else %>
                 <%= button_to t("admin.organizers.suspend"), admin_suspend_organizer_path(organizer, **back), method: :patch, class: button_classes(:danger, size: :sm), form: { data: { turbo_confirm: t("admin.organizers.suspend_confirm", email: organizer.user.email_address) } } %>
               <% end %>
-              <% if events_count.zero? && @circuits_counts.fetch(organizer.id, 0).zero? %>
+              <% if events_count.zero? && together.zero? && @circuits_counts.fetch(organizer.id, 0).zero? %>
                 <%= button_to t("admin.organizers.revoke"), admin_revoke_organizer_path(organizer, **back), method: :patch, class: button_classes(:secondary, size: :sm), form: { data: { turbo_confirm: t("admin.organizers.revoke_confirm", email: organizer.user.email_address) } } %>
               <% end %>
             </div>
@@ -116,7 +117,7 @@
               </div>
             </td>
             <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= organizer.user.email_address %></td>
-            <td class="r tabular"><%= events_count %></td>
+            <td class="r tabular"><%= events_count %><% if together.positive? %><span class="block whitespace-nowrap text-[11px] text-muted" data-together><%= t("admin.organizers.together", count: together) %></span><% end %></td>
             <td class="r hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(organizer.created_at.to_date) %></td>
             <td class="r hidden sm:table-cell"><%= actions %></td>
             <%= admin_more(detail_id) %>

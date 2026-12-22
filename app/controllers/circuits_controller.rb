@@ -85,6 +85,9 @@ class CircuitsController < ApplicationController
   # The filter bar's choices come from the events of circuits only.
   def visible_events = super.listed.where.not(circuit_id: nil)
 
+  # This filter is about the circuit's own organizer, not whoever organizes its events together.
+  def ticket_organizer_ids(events) = events.distinct.pluck(:event_organizer_id)
+
   def filter_circuits(scope, filters)
     scope = scope.where("circuits.name ILIKE ?", "%#{Circuit.sanitize_sql_like(filters[:q])}%") if filters[:q]
     scope = scope.where(event_organizer_id: filters[:organizer].first) if filters[:organizer]

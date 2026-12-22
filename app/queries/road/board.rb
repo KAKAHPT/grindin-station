@@ -35,7 +35,7 @@ module Road
     end
 
     def organizer_figures(organizer)
-      scope = listed.where(event_organizer_id: organizer.id)
+      scope = listed.where(id: Event.organized_by(organizer.id).select(:id))
       return unless scope.exists?
 
       { tickets: ticket_total(scope), given: tickets_of(scope).count, to_give: to_give(scope) }
@@ -141,7 +141,7 @@ module Road
     end
 
     def counts
-      @counts ||= EventParticipant.where(event_id: (upcoming + played).map(&:id), waitlisted: false)
+      @counts ||= EventParticipant.counted.where(event_id: (upcoming + played).map(&:id))
         .group(:event_id).count
     end
 

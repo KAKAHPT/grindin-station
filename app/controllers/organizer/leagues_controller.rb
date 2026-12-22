@@ -23,6 +23,7 @@ module Organizer
 
     def index
       @leagues = League.with_attached_cover.where.not(state: :canceled).staffed_by(current_user).preload(:rounds)
+      Event.load_players_counts(@leagues)
     end
 
     def show

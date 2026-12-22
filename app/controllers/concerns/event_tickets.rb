@@ -39,15 +39,9 @@ module EventTickets
   # except: events already shown elsewhere on the page (the viewer's running now); filters: from ticket_filters.
   def ticket_scope(klass, past:, except: [], filters: {})
     scope = filter_tickets(klass.visible.listed.where.not(id: except.map(&:id)), filters)
-    scope = past ? listed_past(scope, klass) : listed_now(scope)
+    scope = past ? scope.over : scope.not_over
     ticket_preload(sort_tickets(scope, past: past)).page(params[:page]).load
   end
-
-  # Built on the visible scope itself, never merged into it: a merge keeps only its own condition on a column, and
-  # "not finished" replaced "not draft or canceled" (drafts were listed to everyone until 2026-12-06).
-  def listed_now(scope) = scope.not_ended.or(scope.ongoing).where.not(state: :finished)
-
-  def listed_past(scope, klass) = scope.past.or(scope.where(state: :finished)).where.not(id: klass.ongoing.select(:id))
 
   def ticket_sort = params[:sort].to_s.presence_in(SORTS) || "date"
 
@@ -107,25 +101,28 @@ module EventTickets
   def listed_events = visible_events.listed
 
   def ticket_filter_organizers(events)
-    EventOrganizer.joins(:user).where(id: events.select(:event_organizer_id))
+    EventOrganizer.joins(:user).where(id: ticket_organizer_ids(events))
       .where(users: { anonymized_at: nil }).where.not(users: { handle: nil })
       .order("users.name").pluck(:id, "users.name", "users.handle")
   end
 
+  def ticket_organizer_ids(events) = EventOrganizer.ids_of(events)
+
+  def organized_tickets(scope, organizer) = scope.where(id: Event.organized_by(organizer.first).select(:id))
+
   def filter_tickets(scope, filters)
     scope = scope.where(filters.slice(:country))
     scope = scope.with_play(filters[:play]) if filters[:play]
-    scope = scope.where(event_organizer_id: filters[:organizer].first) if filters[:organizer]
+    scope = organized_tickets(scope, filters[:organizer]) if filters[:organizer]
     scope = scope.where("#{SEASON_SQL} = ?", filters[:season]) if filters[:season]
     search_tickets(sized_tickets(scope, filters[:players]), filters[:q])
   end
 
-  # Only the events with at least this many players enrolled (dropped and waiting-list entries not counted);
-  # every event without a minimum.
+  # Only the events with at least this many players (as their tickets count them); every event without a minimum.
   def sized_tickets(scope, minimum)
     return scope unless minimum
 
-    scope.where(id: EventParticipant.enrolled.group(:event_id).having("COUNT(*) >= ?", minimum).select(:event_id))
+    scope.where(id: EventParticipant.counted.group(:event_id).having("COUNT(*) >= ?", minimum).select(:event_id))
   end
 
   # The event name or address (spec M13 ruling R2: not the organizer, which has its own filter); every event
@@ -155,6 +152,6 @@ module EventTickets
 
   def enrolled_counts(events)
     Event.load_latest_published_round_numbers(events)
-    EventParticipant.enrolled.where(event_id: events.map(&:id)).group(:event_id).count
+    EventParticipant.counts(events.map(&:id))
   end
 end

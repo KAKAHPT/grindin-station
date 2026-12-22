@@ -84,7 +84,7 @@ class League < Event # rubocop:disable Metrics/ClassLength
     canceled: [:canceled]
   }.with_indifferent_access.freeze
 
-  scope :ongoing, -> { where(state: %i[play finals]) }
+  scope :ongoing, -> { where(state: %i[play closing closed finals]) }
 
   def playing?
     state.in?(%w[play closing closed finals])

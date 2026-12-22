@@ -39,6 +39,12 @@ class EventParticipant < ApplicationRecord
   scope :playing, -> { where(dropped: false) }
   # Playing and holding a place: counted against the cap and paired.
   scope :enrolled, -> { playing.where(waitlisted: false) }
+  # The players an event has, for every page that says how many (owner, 2026-12-22): never the waiting list, nor a
+  # no-show; whoever played and dropped counts again once the event is finished (they have a final place).
+  scope :counted, lambda {
+    where(waitlisted: false)
+      .where("event_participants.dropped = FALSE OR event_participants.final_position IS NOT NULL")
+  }
   scope :waitlist, -> { playing.where(waitlisted: true).order(:waitlist_position) }
   scope :not_eliminated, lambda {
     where(
@@ -138,6 +144,11 @@ class EventParticipant < ApplicationRecord
   def enrolled?
     playing? && !waitlisted?
   end
+
+  def counted? = !waitlisted? && (playing? || final_position.present?)
+
+  # { event id => its players } (#counted) for a list of events, in one query.
+  def self.counts(event_ids) = counted.where(event_id: event_ids).group(:event_id).count
 
   # Kept from opening or joining league tables until suspended_until (Leagues::Suspend, owner 2026-12-21).
   def suspended?(at = Time.current)

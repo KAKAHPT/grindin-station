@@ -106,10 +106,17 @@ module CircuitsHelper
   def circuit_choice_options(event)
     organizer = event.event_organizer || current_user.event_organizer
     mine = organizer ? organizer.circuits.order(:name).to_a : []
-    groups = [[t("organizer.circuit_requests.mine"), mine.pluck(:name, :id)]]
+    groups = [[circuit_group_title(organizer), mine.pluck(:name, :id)]]
     others = open_circuit_options(event, organizer, mine)
     groups << [t("organizer.circuit_requests.open"), others] if others.any?
     grouped_options_for_select(groups, event.circuit_id)
+  end
+
+  # A Staff organizer editing someone else's event picks among its owner's circuits, not their own.
+  def circuit_group_title(organizer)
+    return t("organizer.circuit_requests.mine") if organizer.nil? || organizer.user_id == current_user.id
+
+    t("organizer.circuit_requests.of", name: organizer.name)
   end
 
   def open_circuit_options(event, organizer, mine)

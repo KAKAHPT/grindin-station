@@ -29,6 +29,14 @@ class EventOrganizer < ApplicationRecord
 
   scope :suspended, -> { where.not(suspended_at: nil) }
 
+  # The ids of whoever created one of these events or organizes it with its owner (never a suspended account there).
+  def self.ids_of(events)
+    events.distinct.pluck(:event_organizer_id) |
+      EventCollaboration.accepted.joins(:event_organizer)
+        .where(event_id: events.select(:id), event_organizers: { suspended_at: nil })
+        .distinct.pluck(:event_organizer_id)
+  end
+
   # The organizer's own name ("Coimbra Cup"), else the person's.
   def name = self[:name] || user&.name
 

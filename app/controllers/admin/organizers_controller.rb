@@ -37,7 +37,8 @@ module Admin
       back_with(notice: t("admin.organizers.declined_notice", email: @signup.email))
     end
 
-    # Only an organizer with no events and no circuits: destroying one would destroy them too.
+    # Only an organizer with no events, no circuits and nothing organized (or asked) together with another: destroying
+    # one would destroy them too, and leave the person on that event's Staff.
     def revoke
       # Logo and banner loaded with it: destroying purges both.
       organizer = EventOrganizer.with_attached_logo.with_attached_banner.find(params.expect(:id))
@@ -70,6 +71,7 @@ module Admin
     # Why an organizer cannot be revoked (the key of the message), or nil.
     def revoke_refusal(organizer)
       return "revoke_refused" if organizer.events.exists? || organizer.circuits.exists?
+      return "revoke_refused_together" if organizer.event_collaborations.live.exists?
 
       "revoke_refused_euro" if organizer.euro_roles.active.exists? || ::Euro::Role.active.exists?(user: organizer.user)
     end
@@ -87,11 +89,14 @@ module Admin
       organizers = search(EventOrganizer.joins(:user).includes(:user), User.arel_table[:name],
                           User.arel_table[:email_address])
       @organizers = organizers.order(created_at: :desc).page(params[:organizers_page]).per(50)
-      @events_counts, @circuits_counts = counts_for(@organizers.map(&:id))
+      @events_counts, @circuits_counts, @together_counts = counts_for(@organizers.map(&:id))
     end
 
     def counts_for(ids)
-      [Event, Circuit].map { |model| model.where(event_organizer_id: ids).group(:event_organizer_id).count }
+      # The events they created, their circuits, and the events they organize (or are asked to) with another.
+      [Event, Circuit, EventCollaboration.live].map do |rows|
+        rows.where(event_organizer_id: ids).group(:event_organizer_id).count
+      end
     end
 
     # Someone who already organises keeps their EventOrganizer.

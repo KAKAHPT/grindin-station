@@ -16,6 +16,7 @@ module Admin
       @filters = params.slice(*FILTERS).permit(*FILTERS)
       @events =
         filtered(Event.includes(event_organizer: :user)).order(created_at: :desc).page(params[:page]).per(PER_PAGE)
+      Event.load_players_counts(@events)
       @featured_waiting = Event.featured_waiting.count
     end
 

@@ -35,7 +35,7 @@ module Feeds
     end
 
     def round_keys(round)
-      { players: @event.playing_participants_count, round: round && Feeds.round_label(round),
+      { players: @event.players_count, round: round && Feeds.round_label(round),
         timerEnd: Feeds.timer_end(round) }
     end
   end

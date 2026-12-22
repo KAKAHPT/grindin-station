@@ -20,6 +20,7 @@ module Organizer
         if @past then scope.where(state: PAST_STATES).order(start_time: :desc)
         else scope.where.not(state: PAST_STATES).order(:start_time)
         end
+      Event.load_players_counts(@tournaments)
     end
 
     def show
