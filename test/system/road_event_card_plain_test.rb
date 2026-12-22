@@ -22,7 +22,7 @@ class RoadEventCardPlainTest < ApplicationSystemTestCase
                       blur: s.backdropFilter || "none", border: s.borderTopWidth, line: getComputedStyle(line).color,
                       texts: card.querySelectorAll("p, .rd-eyebrow").length,
                       goUnder: go.top >= big.bottom, logoBeside: logo.right <= big.left,
-                      sideways: document.documentElement.scrollWidth - window.innerWidth }; })()
+                      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }; })()
   JS
 
   setup do
