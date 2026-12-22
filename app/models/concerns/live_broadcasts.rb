@@ -63,15 +63,15 @@ module LiveBroadcasts
     end
   end
 
-  # Morph-refreshes every open public pairings page of the event. Debounced (a job per stream), so a burst of
-  # results on many tables sends visitors one refresh, not one per table.
+  # Morph-refreshes every open public pairings page of the event. A table's change goes through
+  # Live::RefreshPublicJob, so a burst of results sends visitors one refresh, not one per table.
   def refresh_pairings(event_id, request_id: nil)
     each_locale do |locale|
       Turbo::StreamsChannel.broadcast_refresh_later_to(pairings_stream(event_id, locale), request_id: request_id)
     end
   end
 
-  # Morph-refreshes every open public standings page of the event (debounced like the pairings).
+  # Morph-refreshes every open public standings page of the event (as the pairings).
   def refresh_standings(event_id, request_id: nil)
     each_locale do |locale|
       Turbo::StreamsChannel.broadcast_refresh_later_to(standings_stream(event_id, locale), request_id: request_id)

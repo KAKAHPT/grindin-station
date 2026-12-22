@@ -31,7 +31,15 @@ module Notify
     create_for(user_ids, kind: kind, subject: round)
   end
 
+  # One insert and one bell job for everybody: a big event has hundreds of players.
   def create_for(user_ids, kind:, subject:)
-    User.where(id: user_ids.compact.uniq).map { |user| Notification.create!(user: user, kind: kind, subject: subject) }
+    ids = User.where(id: user_ids.compact.uniq).ids
+    return [] if ids.empty?
+
+    subject_type = subject.class.polymorphic_name
+    rows = ids.map { |id| { user_id: id, kind: kind, subject_type: subject_type, subject_id: subject.id } }
+    created = Notification.insert_all!(rows).pluck("id") # rubocop:disable Rails/SkipsModelValidations
+    ActiveRecord.after_all_transactions_commit { Notifications::BroadcastCountJob.perform_later(ids) }
+    Notification.where(id: created).to_a
   end
 end

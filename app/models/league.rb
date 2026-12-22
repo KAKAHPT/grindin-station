@@ -155,8 +155,8 @@ class League < Event # rubocop:disable Metrics/ClassLength
 
   # The standings as they are read: by score while it is played, in the final order (the cut's champion first)
   # once it is finished.
-  def standings_order
-    ranked = ranked_participants
+  # ranked: the ranked participants when the caller has them already.
+  def standings_order(ranked = ranked_participants)
     return ranked unless finished?
 
     ranked.sort_by.with_index { |participant, index| [participant.final_position || Float::INFINITY, index] }

@@ -8,15 +8,15 @@ module Live
   # page, for changes it does not show (judge calls).
   class BroadcastPodJob < ApplicationJob
     PRELOAD = [:event, :judge_calls, { round: :results },
-               { seatings: { event_participant: [:event, { player: :user }] } },
-               { event_participants: { player: :user } }].freeze
+               { seatings: { event_participant: [:event, WhoHelper::WHO] } },
+               { event_participants: WhoHelper::WHO }].freeze
 
     def perform(pod_id: nil, round_id: nil, event_participant_id: nil, refresh: false, pairings: true, request_id: nil) # rubocop:disable Metrics/ParameterLists
       pod = find_pod(pod_id, round_id, event_participant_id)
       return unless pod&.round&.published?
 
       broadcast_state(pod)
-      refresh_public_pages(pod, request_id) if pairings
+      refresh_public_pages(pod) if pairings
       LiveBroadcasts.refresh_round(pod.round_id, request_id: request_id) if refresh
       broadcast_tables(pod) if current_round?(pod.round)
     end
@@ -25,9 +25,9 @@ module Live
 
     # Pairings follow every pod change; standings only move when a round closes, so a pod change
     # moves them only when it corrects a closed round.
-    def refresh_public_pages(pod, request_id)
-      LiveBroadcasts.refresh_pairings(pod.round.event_id, request_id: request_id)
-      LiveBroadcasts.refresh_standings(pod.round.event_id, request_id: request_id) if pod.round.past?
+    def refresh_public_pages(pod)
+      RefreshPublicJob.schedule!(pod.round.event_id, "pairings")
+      RefreshPublicJob.schedule!(pod.round.event_id, "standings") if pod.round.past?
     end
 
     def find_pod(pod_id, round_id, event_participant_id)
