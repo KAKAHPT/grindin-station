@@ -5,6 +5,11 @@
 # Secrets come from .kamal/secrets, which only reads ENV.
 <% vps_host = ENV.fetch("GS_VPS_HOST", "203.0.113.10") %>
 <% domain = ENV.fetch("GS_DOMAIN", "grindin.example.com") %>
+<%# More addresses of the same site (GitHub variable GS_EXTRA_DOMAINS, comma separated; owner, 2026-12-22:
+    grindinstation.gg), each with its own certificate; GS_DOMAIN stays the main one. Those also in
+    GS_REDIRECT_FROM send their pages to the main address (lib/old_host_redirect.rb). %>
+<% extra_domains = ENV.fetch("GS_EXTRA_DOMAINS", "").to_s.split(",").map(&:strip).reject(&:empty?) %>
+<% redirect_from = ENV.fetch("GS_REDIRECT_FROM", "").to_s.split(",").map(&:strip).reject(&:empty?) %>
 
 service: grindin-station
 
@@ -18,7 +23,10 @@ servers:
 # TLS via Let's Encrypt; the DNS A record for the domain must point at the VPS first.
 proxy:
   ssl: true
-  host: <%= domain %>
+  hosts:
+<% ([domain] + extra_domains).each do |host| %>
+    - <%= host %>
+<% end %>
   app_port: 80
   healthcheck:
     path: /up
@@ -67,6 +75,8 @@ env:
     SOLID_QUEUE_IN_PUMA: true
     RAILS_LOG_LEVEL: info
     GS_DOMAIN: <%= domain %>
+    GS_EXTRA_DOMAINS: "<%= extra_domains.join(",") %>"
+    GS_REDIRECT_FROM: "<%= redirect_from.join(",") %>"
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
