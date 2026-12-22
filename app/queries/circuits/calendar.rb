@@ -32,7 +32,7 @@ module Circuits
 
     def events_on(day) = by_day.fetch(day, [])
 
-    def played?(event) = event.finished? || event.end_time < Time.current
+    def played?(event) = event.over?
 
     private
 

@@ -59,9 +59,10 @@ module Admin
     end
 
     def tournaments
-      Tournament.includes(event_organizer: :user).order(created_at: :desc).limit(TOURNAMENTS).map do |event|
+      latest = Tournament.includes(event_organizer: :user).order(created_at: :desc).limit(TOURNAMENTS).to_a
+      Event.load_players_counts(latest).map do |event|
         { slug: event.slug, name: event.name, state: event.state, format: event.format,
-          players: event.event_participants_count, start_time: event.start_time&.iso8601,
+          players: event.players_count, start_time: event.start_time&.iso8601,
           organizer: event.event_organizer&.user&.display_name }
       end
     end

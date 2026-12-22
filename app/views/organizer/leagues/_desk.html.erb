@@ -62,7 +62,7 @@
     <% end %>
     <div class="co-acts"><%= render "organizer/hero_menu", main: main, items: items %></div>
     <dl class="co-stats">
-      <div><dt><%= t("league_desk.hero.players") %></dt><dd><%= league.event_participants.count(&:enrolled?) %></dd></div>
+      <div><dt><%= t("league_desk.hero.players") %></dt><dd><%= league.players_count %></dd></div>
       <div><dt><%= t("league_desk.hero.playing") %></dt><dd><%= playing %></dd></div>
       <div><dt><%= t("league_desk.hero.played") %></dt><dd><%= played %></dd></div>
       <div><dt><%= t("league_desk.hero.ends") %></dt><dd><%= league.end_time ? l(league.end_time.to_date, format: :short) : "–" %></dd></div>

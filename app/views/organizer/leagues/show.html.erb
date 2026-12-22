@@ -82,18 +82,18 @@
       <tbody>
         <tr>
           <td><%= label.(:start_time) %></td>
-          <td class="r"><time data-controller="date" data-date-timestamp-value="<%= @league.start_time.iso8601 %>"></time></td>
+          <td class="r"><%= time_tag @league.start_time, l(@league.start_time, format: t("play.events.time_format")) %></td>
         </tr>
         <tr>
           <td><%= label.(:end_time) %></td>
-          <td class="r"><time data-controller="date" data-date-timestamp-value="<%= @league.end_time.iso8601 %>"></time></td>
+          <td class="r"><%= time_tag @league.end_time, l(@league.end_time, format: t("play.events.time_format")) %></td>
         </tr>
         <% if @league.address.present? %>
           <tr><td><%= label.(:address) %></td><td class="r"><%= @league.address %></td></tr>
         <% end %>
         <tr>
           <td><%= t("league_desk.registered") %></td>
-          <td class="r tabular" data-detail="registered"><%= @league.event_participants.size %><% if @league.maximum_participants&.to_f&.finite? %> / <%= @league.maximum_participants.to_i %><% end %></td>
+          <td class="r tabular" data-detail="registered"><%= @league.players_count %><% if @league.maximum_participants&.to_f&.finite? %> / <%= @league.maximum_participants.to_i %><% end %></td>
         </tr>
         <tr><td><%= label.(:starting_points) %></td><td class="r tabular"><%= @league.starting_points %></td></tr>
         <tr><td><%= label.(:wager_percentage) %></td><td class="r font-display font-semibold text-accent tabular"><%= @league.wager_percentage.to_i %>%</td></tr>
@@ -127,9 +127,9 @@
       <tr>
         <td>When</td>
         <td class="r">
-          <time data-controller="date" data-date-timestamp-value="<%= @league.start_time.iso8601 %>"></time>
+          <%= time_tag @league.start_time, l(@league.start_time, format: t("play.events.time_format")) %>
           –
-          <time data-controller="date" data-date-timestamp-value="<%= @league.end_time.iso8601 %>"></time>
+          <%= time_tag @league.end_time, l(@league.end_time, format: t("play.events.time_format")) %>
         </td>
       </tr>
       <% if @league.address.present? %>
@@ -138,7 +138,7 @@
       <tr>
         <td>Participants</td>
         <td class="r tabular">
-          <%= @league.event_participants.size %> registered · min <%= @league.minimum_participants || "–" %> · max <%= @league.maximum_participants || "–" %>
+          <%= @league.players_count %> registered · min <%= @league.minimum_participants || "–" %> · max <%= @league.maximum_participants || "–" %>
         </td>
       </tr>
       <% if @league.wager_percentage.present? %>

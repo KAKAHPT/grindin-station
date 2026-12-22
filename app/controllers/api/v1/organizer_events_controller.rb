@@ -33,15 +33,13 @@ module Api
         render json: Feeds::OrganizerEvents.call(@organizer, events: events, base_url: request.base_url)
       end
 
-      # Not draft, canceled or finished, and not over by its dates or still running (as /events lists them).
-      # Tournaments and leagues in one query: both state enums map these states to the same integers
-      # (draft 0, swiss/play 3, single_elimination/finals 4, finished 5, canceled 6), so Event filters them by value.
+      # Their own and those they organize with another organizer, not draft or canceled and not over (Event.not_over),
+      # as /events lists them. Tournaments and leagues in one query: both state enums map the hidden states to the same
+      # integers, so Event filters them by value.
       def upcoming(organizer)
-        states = Tournament.states
         types = Features.on?(:leagues) ? %w[Tournament League] : %w[Tournament]
-        base = Event.listed.where(type: types, event_organizer: organizer)
-          .where.not(state: states.values_at(*Event::HIDDEN_STATES, "finished"))
-        base.where(end_time: Time.current..).or(base.where(state: states.values_at("swiss", "single_elimination")))
+        Event.listed.not_suspended.organized_by(organizer.id).where(type: types).not_over
+          .where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
           .preload(cover_attachment: :blob).order(:start_time).limit(LIMIT).to_a
       end
     end

@@ -12,13 +12,15 @@ class PagesController < ApplicationController
 
   HOME_EVENTS = 3
 
-  # Not over yet by its dates, or running now (a live swiss or cut); finished, draft and canceled ones are left out.
-  def self.listed_tournaments
-    Tournament.visible.listed.where.not(state: :finished).merge(Tournament.not_ended.or(Tournament.ongoing))
-  end
+  # An event whose date is still to be announced and whose estimate went by comes after the ones with a date.
+  ESTIMATE_GONE = Arel.sql("(events.date_tba AND events.end_time < CURRENT_TIMESTAMP)")
+
+  # Not over (Event.not_over); draft and canceled ones are left out.
+  def self.listed_tournaments = Tournament.visible.listed.not_over
 
   def home
-    @events = self.class.listed_tournaments.order(featured: :desc, start_time: :asc).limit(HOME_EVENTS).to_a
+    @events = self.class.listed_tournaments.order(featured: :desc).order(ESTIMATE_GONE, :start_time)
+      .limit(HOME_EVENTS).to_a
     @enrolled = ticket_counts(@events)
     @waitlist_signup = WaitlistSignup.new
     @proof = seat_proof
@@ -68,6 +70,6 @@ class PagesController < ApplicationController
     ActiveRecord::Associations::Preloader.new(records: events, associations: associations).call
     Prosopite.resume
     Event.load_latest_published_round_numbers(events)
-    EventParticipant.enrolled.where(event_id: events.map(&:id)).group(:event_id).count
+    EventParticipant.counts(events.map(&:id))
   end
 end

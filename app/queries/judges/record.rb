@@ -43,7 +43,7 @@ module Judges
       staff =
         EventStaff.judges.where(user_id: @user.id, event_id: started_events.select(:id))
           .includes(event: :event_organizer).reject { |row| row.event.hidden_from_public? }
-      players = EventParticipant.where(event_id: staff.map(&:event_id), waitlisted: false).group(:event_id).count
+      players = EventParticipant.counts(staff.map(&:event_id))
       rows =
         staff.map do |row|
           Row.new(event: row.event, head_judge: row.head_judge, players: players.fetch(row.event_id, 0))

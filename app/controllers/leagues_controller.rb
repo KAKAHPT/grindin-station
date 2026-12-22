@@ -22,6 +22,7 @@ class LeaguesController < ApplicationController
   def show
     scope = League.preload(:rounds, cover_attachment: :blob, event_participants: [:results, { player: :user }])
     @league = find_public_league!(scope, params[:id])
+    @staff_role = current_user&.staff_role_for(@league)
     return unless @league.play_mode_open_tables?
 
     @tab = params[:tab].presence_in(%w[tables mine played standings feed]) || "about"
@@ -36,7 +37,7 @@ class LeaguesController < ApplicationController
   def load_me
     @me = my_record or return
 
-    @my_rank = ranked.index { |participant| participant.id == @me.id }&.succ
+    @my_rank = @league.standings_order(ranked).index { |participant| participant.id == @me.id }&.succ
     @ranked_count = ranked.size
   end
 

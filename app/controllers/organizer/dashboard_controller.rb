@@ -43,10 +43,10 @@ module Organizer
       @enrolled, @waiting = player_counts(@upcoming + @archived)
     end
 
-    # Players entered per event (waiting list and drops left out) and those waiting, one query each for the whole list.
+    # Players per event (as every page counts them) and those waiting, one query each for the whole list.
     def player_counts(list)
       ids = list.map(&:id)
-      [EventParticipant.enrolled.where(event_id: ids).group(:event_id).count,
+      [EventParticipant.counts(ids),
        EventParticipant.where(event_id: ids, waitlisted: true).group(:event_id).count]
     end
 

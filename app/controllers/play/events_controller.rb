@@ -7,9 +7,8 @@ module Play
     public_actions :show
 
     def show
-      counts = current_event.event_participants.playing.group(:waitlisted).count
-      @enrolled_count = counts.fetch(false, 0)
-      @waitlist_count = counts.fetch(true, 0)
+      @enrolled_count = current_event.players_count
+      @waitlist_count = current_event.event_participants.waitlist.count
       @decklist_locked = current_event.points_locked?
       @staff_role = current_user&.staff_role_for(current_event)
     end

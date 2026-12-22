@@ -18,7 +18,7 @@
             <%= link_to event.name, event_page_path(event, nil), class: "font-semibold text-ink hover:underline", target: "_blank", rel: "noopener" %>
             <p class="co-req-line">
               <%= t("organizer.circuit_requests.by", name: event.event_organizer.name) %> ·
-              <%= t("organizer.circuit_requests.players", count: event.event_participants_count.to_i) %>
+              <%= t("organizer.circuit_requests.players", count: event.players_count) %>
               <% if event.start_time %> · <%= l(event.start_time.to_date, format: :long) %><% end %>
             </p>
           </div>

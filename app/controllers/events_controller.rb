@@ -83,7 +83,7 @@ class EventsController < ApplicationController
 
   # Featured visible events running now or upcoming, soonest first.
   def featured_tickets
-    ticket_preload(not_finished.where(featured: true).where(end_time: Time.current..).order(:start_time))
+    ticket_preload(listed_events.not_over.where(featured: true).order(:start_time))
       .limit(FEATURED_LIMIT).to_a
   end
 

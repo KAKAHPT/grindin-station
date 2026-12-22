@@ -3,6 +3,7 @@
     form: the organization's name or @handle (a list of every active organization to pick from), "also give them
     organizer access" ticked by default, Invite. Locals: event, path (the create address). %>
 <% rows = event.event_collaborations.where(state: %w[pending accepted declined]).includes(event_organizer: [:user, { logo_attachment: :blob }]).order(:created_at) %>
+<% on_staff = event.event_staff.where(role: "organizer").pluck(:user_id) %>
 <% choices = EventOrganizer.joins(:user).where(suspended_at: nil, users: { anonymized_at: nil }).where.not(id: event.event_organizer_id).includes(:user).sort_by { |o| o.name.to_s.downcase } %>
 <section class="col-span-full card overflow-clip" data-collaborations>
   <h2 class="card-title"><%= t("organizer.collaborations.title") %></h2>
@@ -18,7 +19,7 @@
               <span class="clb-<%= collab.state %>"><%= t("organizer.collaborations.states.#{collab.state}") %></span>
               <span class="text-ink/70">·
                 <%= collab.pending? ? t("organizer.collaborations.invited_ago", time: time_ago_in_words(collab.updated_at)) : l((collab.responded_at || collab.updated_at).to_date, format: "%-d %b") %>
-                <% if collab.give_access? %>· <%= t("organizer.collaborations.with_access") %><% end %>
+                <% if collab.accepted? ? org.user_id.in?(on_staff) : collab.give_access? %>· <%= t("organizer.collaborations.with_access") %><% end %>
               </span>
             </span>
           </span>

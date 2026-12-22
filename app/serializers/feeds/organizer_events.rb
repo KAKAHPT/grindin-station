@@ -17,7 +17,7 @@ module Feeds
     end
 
     def to_h(events)
-      enrolled = EventParticipant.enrolled.where(event_id: events.map(&:id)).group(:event_id).count
+      enrolled = EventParticipant.counts(events.map(&:id))
       { organizer: { handle: @organizer.user.handle, name: @organizer.name },
         events: events.map { |event| event_keys(event, enrolled.fetch(event.id, 0)) } }
     end

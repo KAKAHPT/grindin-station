@@ -4,15 +4,13 @@
 <% social_card(picture: @circuit.banner, fit: :inside) %>
 <% url_locale = params[:locale] %>
 <% events = @tournaments.to_a + @leagues.to_a %>
-<%# Past = finished (even before its dates) or over by its dates. %>
-<% over = ->(event) { event.finished? || event.end_time < Time.current } %>
-<% listed = events.select { |event| event.end_time && over.call(event) == @past }.sort_by { |event| @past ? -event.start_time.to_i : event.start_time.to_i } %>
+<% listed = events.select { |event| event.end_time && event.over? == @past }.sort_by { |event| @past ? -event.start_time.to_i : event.start_time.to_i } %>
 <% shown = @show_all ? @standings : @standings.first(CircuitsController::STANDINGS_SHOWN) %>
 <% organizer_user = @circuit.event_organizer&.user %>
-<% upcoming = events.select { |event| event.end_time && !over.call(event) }.min_by(&:start_time) %>
-<% coming = events.select { |event| event.end_time && !over.call(event) }.sort_by { |event| event.start_time.to_i } %>
+<% upcoming = events.select { |event| event.end_time && !event.over? }.min_by(&:start_time) %>
+<% coming = events.select { |event| event.end_time && !event.over? }.sort_by { |event| event.start_time.to_i } %>
 <% next_events = coming.first(5) %>
-<% played = events.count { |event| event.end_time && over.call(event) } %>
+<% played = events.count { |event| event.end_time && event.over? } %>
 <% leader = @standings.first %>
 <% rules = @circuit.rules %>
 <% calendar = Circuits::Calendar.new(events) %>

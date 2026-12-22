@@ -101,14 +101,14 @@ module AdminOverviewHelper
   # "25 / 32", the seats in grey; without a limit the count alone.
   def admin_upcoming_players(event)
     seats = event.maximum_participants
-    return event.event_participants_count.to_s unless seats.finite?
+    return event.players_count.to_s unless seats.finite?
 
-    safe_join([event.event_participants_count, " ", tag.span("/ #{seats.to_i}", class: "text-muted")])
+    safe_join([event.players_count, " ", tag.span("/ #{seats.to_i}", class: "text-muted")])
   end
 
   # The phone block has no column head, so the players say what they are: "6 / 32 players", "6 players".
   def admin_upcoming_players_words(event)
-    count = event.event_participants_count
+    count = event.players_count
     seats = event.maximum_participants
     text =
       if seats.finite?

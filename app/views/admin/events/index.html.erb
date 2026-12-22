@@ -96,7 +96,7 @@
             <td class="hidden sm:table-cell whitespace-nowrap text-muted"><span class="block truncate sm:max-w-40" title="<%= organizer_email %>"><%= organizer_email %></span></td>
             <td><%= admin_state(event.state) %></td>
             <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= event_format_label(event) %></td>
-            <td class="r hidden sm:table-cell tabular"><%= event.event_participants_count %></td>
+            <td class="r hidden sm:table-cell tabular"><%= event.players_count %></td>
             <td class="r hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(event.start_time.to_date) %></td>
             <td class="hidden sm:table-cell"><%= tier %></td>
             <td class="r hidden sm:table-cell"><%= featured %></td>
@@ -106,7 +106,7 @@
           <%= admin_detail_row(detail_id, columns: 3) do %>
             <%= admin_detail(t("admin.events.organizer")) { organizer_email } %>
             <%= admin_detail(t("admin.events.format")) { event_format_label(event) } %>
-            <%= admin_detail(t("admin.events.players")) { event.event_participants_count.to_s } %>
+            <%= admin_detail(t("admin.events.players")) { event.players_count.to_s } %>
             <%= admin_detail(t("admin.events.start")) { l(event.start_time.to_date) } %>
             <%= admin_detail(t("admin.events.tier")) { tier } %>
             <%= admin_detail(t("admin.events.featured")) { featured } %>

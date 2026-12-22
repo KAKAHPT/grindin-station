@@ -4,7 +4,7 @@
     phones use the menu button under the header (layouts/play). %>
 <% event = current_event %>
 <% url_locale = params[:locale] %>
-<% players = local_assigns[:players] || event.event_participants.enrolled.count %>
+<% players = local_assigns[:players] || event.players_count %>
 <% label = section == :standings && event.finished? ? t("play.standings.final_title") : t("play.nav.#{section}") %>
 <% title = section.in?(%i[pairings standings metagame]) ? "#{event.name} · #{label}" : event.name %>
 <% links = { event: play_event_path(event.slug, locale: url_locale),

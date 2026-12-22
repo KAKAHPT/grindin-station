@@ -24,7 +24,7 @@ module Admin
     def call
       Result.new(now: cached(:now) { now }, people: cached(:people) { people }, events: cached(:events) { events },
                  health: cached(:health) { Health.call }, errors: cached(:errors) { errors },
-                 upcoming: cached(:upcoming) { upcoming })
+                 upcoming: Event.load_players_counts(cached(:upcoming) { upcoming }))
     end
 
     # Counts per week or month for the last `size` periods, oldest first (empty periods are 0).
@@ -70,9 +70,14 @@ module Admin
     end
 
     def events
-      finished = Tournament.finished.average(:event_participants_count)
       Events.new(by_state: Tournament.group(:state).count, by_format: Tournament.group(:format).count,
-                 per_month: buckets(Event, :start_time, :month, MONTHS), average_players: finished&.round(1))
+                 per_month: buckets(Event, :start_time, :month, MONTHS), average_players: average_players)
+    end
+
+    # Players per finished tournament, none counted for one nobody played.
+    def average_players
+      finished = Tournament.finished.pluck(:id)
+      EventParticipant.counts(finished).values.sum.fdiv(finished.size).round(1) if finished.any?
     end
 
     def errors

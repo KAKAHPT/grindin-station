@@ -4,8 +4,10 @@
 <%= render layout: "organizer/frame" do %>
 <% own_events = @circuit.events.select { |event| event.event_organizer_id == @circuit.event_organizer_id } %>
 <% events = @circuit.events.to_a %>
-<% finished = events.count(&:finished?) %>
-<% next_event = events.reject(&:finished?).select { |event| event.start_time && event.start_time > Time.current }.min_by(&:start_time) %>
+<%# A canceled event stays in the list below, to be taken out, and counts in no figure. %>
+<% on = events.reject(&:canceled?) %>
+<% finished = on.count(&:finished?) %>
+<% next_event = on.reject(&:finished?).select { |event| event.start_time && event.start_time > Time.current }.min_by(&:start_time) %>
 <% banner = @circuit.banner.attached? && @circuit.banner.blob.persisted? %>
 <% sections = [["requests", t("organizer.circuits.page.nav.requests")], ["events", t("organizer.circuits.page.nav.events")],
                ["points", t("organizer.circuits.page.nav.points")], ["standings", t("organizer.circuits.page.nav.standings")],
@@ -35,9 +37,9 @@
       <%= link_to t("organizer.shell.view_public"), circuit_path(@circuit), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm) %>
     </div>
     <dl class="co-stats">
-      <div><dt><%= t("organizer.circuits.page.stats.events") %></dt><dd><%= events.size %></dd></div>
+      <div><dt><%= t("organizer.circuits.page.stats.events") %></dt><dd><%= on.size %></dd></div>
       <div><dt><%= t("organizer.circuits.page.stats.players") %></dt><dd><%= Circuit.card_figures(@circuit.events)[:players].fetch(@circuit.id, 0) %></dd></div>
-      <div><dt><%= t("organizer.circuits.page.stats.finished") %></dt><dd><%= t("organizer.circuits.page.stats.of", done: finished, total: events.size) %></dd></div>
+      <div><dt><%= t("organizer.circuits.page.stats.finished") %></dt><dd><%= t("organizer.circuits.page.stats.of", done: finished, total: on.size) %></dd></div>
       <div><dt><%= t("organizer.circuits.page.stats.next") %></dt><dd><%= next_event ? l(next_event.start_time.to_date, format: :short) : "–" %></dd></div>
     </dl>
   </div>

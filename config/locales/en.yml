@@ -676,6 +676,10 @@ en:
       no_account_alert: "There is no account with this e-mail yet; it can be approved once they sign up."
       not_pending: "This signup was already reviewed."
       revoke_refused: "This organizer has events or circuits, so access cannot be revoked."
+      revoke_refused_together: "This organizer organizes an event together with another one, so access cannot be revoked. The event's owner can remove them on its Staff page, or they can leave under Organize together."
+      together:
+        one: "+ %{count} together"
+        other: "+ %{count} together"
       signups_empty: "No signups here."
       kind: "What they are"
       events_per_month: "Tournaments / month"
@@ -1339,6 +1343,7 @@ en:
       cancel: "Cancel request"
       cancel_confirm: "Cancel the request to join this circuit?"
       mine: "My circuits"
+      of: "Circuits by %{name}"
       open: "Open to requests"
       accepts_help: "Other organizers can ask for their events to join; you approve or decline each request."
       players:
