@@ -73,6 +73,7 @@ class SavedEventsControllerTest < ActionDispatch::IntegrationTest
 
   test "a visitor's button leads to sign in" do
     get play_event_path(@event.slug)
-    assert_select ".evhead [data-save-event='#{@event.id}'] a[href=?]", new_session_path
+    assert_select ".evhead [data-save-event='#{@event.id}'] a[href=?]",
+                  new_session_path(return_to: play_event_path(@event.slug))
   end
 end

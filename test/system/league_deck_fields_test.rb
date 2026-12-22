@@ -18,7 +18,6 @@ class LeagueDeckFieldsTest < ApplicationSystemTestCase
     visit league_path(@league)
     within(first("form[data-registration=open]")) do
       assert_no_selector "[data-league-deck]"
-      check "accepted_terms"
       click_on I18n.t("leagues.registration.register")
     end
     assert_text I18n.t("leagues.registration.notices.registered")

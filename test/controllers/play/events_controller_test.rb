@@ -118,7 +118,8 @@ module Play
     test "a visitor is asked to sign in to enrol and gets no player items" do
       get play_event_path(@tournament.slug)
 
-      assert_select "[data-registration] a[href=?]", new_session_path, text: "Sign in to register"
+      sign_in = new_session_path(return_to: play_event_path(@tournament.slug))
+      assert_select "[data-registration] a[href=?]", sign_in, text: "Sign in to register"
       assert_select "nav[data-play-nav] a", text: "My table", count: 0
       assert_select "nav[data-play-nav] a", text: "Event"
       assert_select "nav[data-play-nav] a", text: "Standings"
@@ -126,6 +127,7 @@ module Play
     end
 
     test "a signed-in player not enrolled can enrol" do
+      @tournament.update!(rules: "Be kind.")
       outsider = User.create!(name: "Outsider", email_address: "out-#{SecureRandom.hex(3)}@example.com",
                               password: "password123")
       sign_in_user(outsider)

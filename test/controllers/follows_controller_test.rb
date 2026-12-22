@@ -74,7 +74,8 @@ class FollowsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-feed-scope]", count: 0
     assert_select "[data-post='#{@by_stranger.id}']"
     get profile_path("ana-grind")
-    assert_select "[data-profile-follow] a[data-follow=sign_in][href=?]", new_session_path
+    assert_select "[data-profile-follow] a[data-follow=sign_in][href=?]",
+                  new_session_path(return_to: profile_path("ana-grind"))
   end
 
   # Owner, 2026-12-08, on staging: Follow / Unfollow on an organizer's page did nothing when the organizer's player

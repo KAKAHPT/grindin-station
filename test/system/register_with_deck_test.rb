@@ -122,7 +122,6 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
   def register_without_deck
     within "[data-registration]" do
       assert_no_selector "[data-deck-pick]"
-      check EventParticipant.human_attribute_name(:accepted_terms)
       click_button I18n.t("play.events.enrol")
     end
   end

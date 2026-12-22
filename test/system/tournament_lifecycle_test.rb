@@ -103,7 +103,7 @@ class TournamentLifecycleTest < ApplicationSystemTestCase
   test "player can register for tournament and view results" do
     # Use a tournament where player_seven is NOT already registered
     tournament = events(:medium_tournament)
-    tournament.update!(state: "registration_open")
+    tournament.update!(state: "registration_open", rules: "Be kind.")
     player_user = users(:player_seven) # Player not yet registered
     sign_in_as(player_user)
 

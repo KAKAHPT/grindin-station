@@ -69,7 +69,8 @@ class WaitlistSignupsControllerTest < ActionDispatch::IntegrationTest
     post waitlist_signups_path, params: { waitlist_signup: answers(name: "Ana", email: "ana@example.com") }
 
     assert_redirected_to root_path(anchor: "waitlist")
-    assert_equal "You're on the list", flash[:notice]
+    assert_equal "You're on the list. One more step: create an account with this same e-mail, so we can approve you.",
+                 flash[:notice]
   end
 
   test "the waiting list allows five signups per address in ten minutes" do
