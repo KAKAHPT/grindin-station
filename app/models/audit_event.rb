@@ -9,6 +9,7 @@ class AuditEvent < ApplicationRecord
     identity_linked identity_unlinked cedhpt_linked cedhpt_unlinked
     staff_added staff_removed
     result_corrected round_undone round_closed participant_dropped participant_readmitted event_state_changed
+    event_corrected
     league_player_suspended league_player_unsuspended
     event_collab_invited event_collab_accepted event_collab_declined event_collab_removed event_collab_left
     league_table_cancel_decided league_end_changed

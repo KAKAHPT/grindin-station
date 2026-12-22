@@ -216,6 +216,10 @@ Rails.application.routes.draw do
     resources :errors, only: %i[index show], param: :fingerprint do
       post :resolve, on: :member
     end
+    # An event's own page: correct a few fields; step = close, reopen, cancel or restore (Events::Control).
+    resources :events, only: %i[show update], controller: "event_control" do
+      patch :step, on: :member
+    end
     resources :events, only: %i[index] do
       patch :featured, on: :member
       patch :tier, on: :member

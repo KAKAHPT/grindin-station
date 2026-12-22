@@ -89,23 +89,11 @@ module Organizer
     # A finished tournament goes back to its last round so a result can be corrected; closing it again finishes.
     def reopen
       @tournament = Tournament.staffed_by(current_user).find params[:id]
-      last = @tournament.rounds.max_by(&:number)
-      unless @tournament.finished? && last
+      unless Tournaments::Reopen.allowed?(@tournament)
         return redirect_to [:organizer, @tournament], alert: t("flash.alert.not_allowed")
       end
 
-      state = last.is_a?(SingleEliminationRound) ? :single_elimination : :swiss
-      Tournament.transaction do
-        # Finished allows no transition back: the one step the undo of a round also takes, with no state side effects.
-        @tournament.update_columns(state: Tournament.states[state], updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
-        @tournament.event_participants.update_all(final_position: nil) # rubocop:disable Rails/SkipsModelValidations
-        last.update!(finished_at: nil)
-        ::Standings::Snapshot.discard(@tournament, last.number) if last.is_a?(SwissRound)
-      end
-      Audit.record(:event_state_changed, subject: @tournament, event: @tournament, from: "finished", to: state.to_s)
-      Rankings::RebuildJob.schedule!
-      # A reopened event is not finished: its points leave the circuit until it finishes again.
-      Circuits::UpdateStandingsJob.perform_now(@tournament.circuit) if @tournament.circuit
+      last = Tournaments::Reopen.call(@tournament, by: current_user)
       redirect_to [:organizer, @tournament, last.becomes(Round)], notice: t("flash.notice.tournament_reopened")
     end
 

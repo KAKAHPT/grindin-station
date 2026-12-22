@@ -28,7 +28,7 @@ module Leagues
           table.release_seats!
           table.update!(state: "closed")
         end
-        move(league, :closing, by)
+        move(league, :closing, by, validate: false)
         settle_closing(league)
       end
       Discord::AnnounceJob.later(league, "closed")
@@ -39,7 +39,7 @@ module Leagues
       return if league.league_tables.filled.includes(pod: [:seatings, { round: :results }]).any?(&:in_play?)
       return if league.league_tables.correction_pending.exists?
 
-      league.update!(state: :closed)
+      write(league, :closed, validate: false)
       Audit.record(:event_state_changed, subject: league, event: league, from: "closing", to: "closed")
     end
 
@@ -47,7 +47,7 @@ module Leagues
     def reopen(league, by:)
       refuse("not_closed") unless league.closing? || league.closed?
       refuse("cut_started") if league.rounds.exists?(type: "LeagueCutRound")
-      move(league, :play, by)
+      move(league, :play, by, validate: false)
     end
 
     # The top cut, of the largest size the qualified field fills; with no cut possible (or none wanted) the
@@ -65,7 +65,7 @@ module Leagues
     def finish(league, by:)
       refuse("not_closed") unless league.closed?
       refuse("corrections_pending") if league.league_tables.correction_pending.exists?
-      move(league, :finished, by)
+      move(league, :finished, by, validate: false)
     end
 
     private
@@ -74,9 +74,16 @@ module Leagues
       raise NotAllowed, key
     end
 
-    def move(league, state, by)
+    # Closing, reopening and finishing go on with an old setting that is no longer valid (the server's invite gone with
+    # the bot): the step itself was checked above.
+    def write(league, state, validate:)
+      league.state = state
+      league.save!(validate: validate)
+    end
+
+    def move(league, state, by, validate: true)
       from = league.state
-      league.update!(state: state)
+      write(league, state, validate: validate)
       Audit.record(:event_state_changed, actor: by, subject: league, event: league, from: from, to: state.to_s)
       league
     end

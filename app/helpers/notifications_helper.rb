@@ -55,7 +55,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   NOTIFICATION_GROUPS = {
     "round" => %w[round_published league_table_full],
     "ticket" => %w[registered waitlist_promoted decklist_public featured_requested featured_approved
-                   featured_declined invitation_declined],
+                   featured_declined invitation_declined event_canceled event_restored event_closed
+                   event_reopened],
     "wait" => %w[waitlisted waitlist_invited],
     "judge" => %w[judge_call table_contested result_contested league_suspended league_suspension_lifted],
     "result" => %w[league_result_reported league_confirm_result league_correction_requested league_correction_done
@@ -64,7 +65,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "mention" => %w[mentioned],
     "message" => %w[event_message],
     "staff" => %w[staff_message staff_added event_collab_invited event_collab_accepted event_collab_declined
-                  event_collab_removed event_collab_left],
+                  event_collab_removed event_collab_left event_corrected],
     "team" => %w[team_requested team_invited team_accepted],
     "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined],
     "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked],
@@ -230,6 +231,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Aleague_/ then league_notification_path(notification.kind, event, locale)
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
     when "judge_call", "table_contested", "staff_message" then event && judge_call_path_for(event, locale)
+    when "event_restored" then event && admin_notice_path(event, locale, public: true)
+    when "event_corrected", "event_closed", "event_reopened" then event && admin_notice_path(event, locale)
     when "staff_added" then event && staff_desk_path(event, locale)
     when /\Aevent_collab_/ then event && collab_notification_path(notification.kind, event, locale)
     when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
@@ -241,6 +244,15 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when "invitation_declined" then invitation_declined_path(event, locale, notification.user_id)
     when *EVENT_PAGE_KINDS then event && event_page_path(event, locale)
     end
+  end
+
+  # What a site admin did to an event (Events::Control, a correction) → for its organizer the event in Organizer mode,
+  # for whoever hears it is back its public page; nothing while that page does not exist.
+  def admin_notice_path(event, locale, public: false)
+    return if event.is_a?(League) && !Features.on?(:leagues)
+    return staff_desk_path(event, locale) unless public
+
+    event_page_path(event, locale) unless event.hidden_from_public?
   end
 
   # Put on the Staff → the event's page in Organizer mode, which every role opens.
