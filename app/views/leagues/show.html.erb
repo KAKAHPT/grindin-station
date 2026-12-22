@@ -94,6 +94,7 @@
           <% if league.end_time %>
             – <%= time_tag league.end_time, l(league.end_time, format: t("play.events.time_format")) %>
           <% end %>
+          <%= render "shared/calendar_links", event: league %>
         </dd>
         <%# An online league says Online in place of the address, with its Discord server when it has one (owner,
             2026-12-17). %>

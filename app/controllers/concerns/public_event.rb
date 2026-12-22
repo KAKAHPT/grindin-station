@@ -40,15 +40,15 @@ module PublicEvent
     return ensure_public!(scope.find(link)) if link.match?(EventLink::CODE)
 
     league = ensure_public!(scope.at_link(link) || raise(ActiveRecord::RecordNotFound))
-    unless league.own_link?(link)
-      moved!([league_path(league.slug), request.query_string.presence].compact.join("?"))
-    end
+    moved!(event_moved_path(link, league)) unless league.own_link?(link)
     league
   end
 
-  # The same page at the event's own address: /t/old/standings?q=ana gives /t/new/standings?q=ana.
+  # The same page at the event's own address: /t/old/standings?q=ana gives /t/new/standings?q=ana (a league's under
+  # /leagues).
   def event_moved_path(link, event)
-    path = request.path.sub(%r{\A/t/#{Regexp.escape(link)}(?=/|\z)}, "/t/#{event.slug}")
+    base = event.is_a?(League) ? "/leagues" : "/t"
+    path = request.path.sub(%r{\A#{base}/#{Regexp.escape(link)}(?=[/.]|\z)}, "#{base}/#{event.slug}")
     request.query_string.present? ? "#{path}?#{request.query_string}" : path
   end
 

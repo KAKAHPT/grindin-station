@@ -1,0 +1,6 @@
+<%# After an event's date in About: Add to calendar, and Google Calendar beside it on computers. %>
+<% if calendar_link?(event) %>
+  <% look = "text-[11px] text-ink underline-offset-2 hover:underline" %>
+  · <%= calendar_link(event, look) %>
+  <% unless android? %><span class="max-sm:hidden">· <%= google_calendar_link(event, t("play.events.google_calendar"), look) %></span><% end %>
+<% end %>

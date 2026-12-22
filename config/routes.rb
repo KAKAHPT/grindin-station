@@ -85,6 +85,7 @@ Rails.application.routes.draw do
 
   constraints(Features.constraint(:leagues)) do
     resources :leagues, only: %i[index show] do
+      get "calendar.ics", on: :member, to: "event_calendars#league", as: :calendar, format: false
       resources :rounds, only: :show
       get "standings/:participant_id", to: "league_players#show", as: :standing_player
       resources :tables, only: :create, controller: "league_tables" do
@@ -104,6 +105,7 @@ Rails.application.routes.draw do
   # The share dialog's QR code of a page of this site (owner, 2026-12-11).
   get "/share/qr", to: "share_qr#show", as: :share_qr
   get "/t/:slug", to: "play/events#show", as: :play_event
+  get "/t/:slug/calendar.ics", to: "event_calendars#tournament", as: :play_calendar, format: false
   scope "/t/:slug", module: :play, as: :play do
     get "me", to: "tables#show"
     get "timer", to: "timers#show"

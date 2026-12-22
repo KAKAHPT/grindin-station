@@ -2338,6 +2338,8 @@ pt:
       price: "Preço"
       free: "Entrada gratuita"
       open_map: "Abrir localização"
+      add_to_calendar: "Adicionar ao calendário"
+      google_calendar: "Google Calendar"
       time_format: "%d %b %Y, %H:%M"
       date_tba: "Data a anunciar"
       date_tba_short: "TBA"
