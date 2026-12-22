@@ -56,12 +56,8 @@ module Scoring
       line
     end
 
-    private
-
-    def starting_scores = @event.event_participants.pluck(:id).index_with { @event.starting_points.to_d }
-
     # [pod, { participant id => current result }] of every league game with a result for each seat, in the
-    # order the games ended.
+    # order the games ended. Read by the public league feed (Feeds::LeagueLive).
     def settled_pods
       rounds = @event.rounds.play_rounds.includes(:results, pods: :seatings)
         .order(Arel.sql("COALESCE(rounds.finished_at, rounds.created_at)"), :number)
@@ -73,6 +69,10 @@ module Scoring
         end
       end
     end
+
+    private
+
+    def starting_scores = @event.event_participants.pluck(:id).index_with { @event.starting_points.to_d }
 
     def play(_pod, results, scores)
       stakes = results.keys.index_with { |id| (scores.fetch(id) * @percent / 100).round }

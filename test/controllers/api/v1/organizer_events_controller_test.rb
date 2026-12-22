@@ -70,6 +70,22 @@ module Api
         assert_equal "http://www.example.com/leagues/#{league.slug}", event["url"]
       end
 
+      test "the leagues list keeps the leagues that are over, latest start first, and no draft or tournament" do
+        over = LeagueBuilder.build(players: 0, organizer: @organizer, state: :finished, start_time: 40.days.ago,
+                                   end_time: 10.days.ago)
+        running = LeagueBuilder.build(players: 0, organizer: @organizer)
+        hidden = [LeagueBuilder.build(players: 0, organizer: @organizer, state: :draft),
+                  LeagueBuilder.build(players: 0, organizer: @organizer, unlisted: true),
+                  TournamentBuilder.build(players: 0, organizer: @organizer, state: :registration_open)]
+
+        get "/api/v1/organizers/#{@handle}/leagues"
+        listed = response.parsed_body.fetch("events").pluck("slug")
+
+        assert_response :success
+        assert_operator listed.index(running.slug), :<, listed.index(over.slug)
+        assert_empty listed & hidden.map(&:slug)
+      end
+
       test "an unknown or suspended organizer is not found" do
         get_events("nobody-here")
         assert_response :not_found
