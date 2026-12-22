@@ -1,0 +1,4 @@
+<%= raw({ id: "/", start_url: "/", scope: "/", name: "Grindin Station", short_name: "Grindin", display: "standalone",
+          background_color: "#111315", theme_color: "#111315",
+          icons: [{ src: Push::Notice::ICON, sizes: "512x512", type: "image/png" },
+                  { src: "/apple-touch-icon.png?v=#{ViewportHelper::HOME_SCREEN_ICON_VERSION}", sizes: "180x180", type: "image/png" }] }.to_json) %>

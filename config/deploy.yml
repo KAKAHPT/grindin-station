@@ -70,6 +70,7 @@ env:
     - DISCORD_APPLICATION_ID
     - DISCORD_PUBLIC_KEY
     - CONVOKE_API_KEY
+    - VAPID_PRIVATE_KEY
   clear:
     # Run the Solid Queue supervisor inside Puma (single server).
     SOLID_QUEUE_IN_PUMA: true

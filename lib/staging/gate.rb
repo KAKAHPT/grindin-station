@@ -16,6 +16,8 @@ module Staging
     # through its own media loader, which sends neither Basic credentials nor the pass cookie, so behind the gate they
     # never played there.
     FILM = %r{\A/videos/[a-z0-9-]+\.(?:mp4|jpg)\z}
+    # What a phone asks for by itself to put the site on its Home Screen and show notices, without the password.
+    PHONE = %r{\A/(?:manifest\.webmanifest|service-worker\.js|icon\.png|apple-touch-icon\.png)\z}
     # Discord posts the bot's interactions without the password; the app verifies Discord's signature itself.
     DISCORD = "/discord/interactions"
 
@@ -28,7 +30,7 @@ module Staging
 
       status, headers, body =
         case env["PATH_INFO"]
-        when "/up", FILM, DISCORD then @app.call(env)
+        when "/up", FILM, PHONE, DISCORD then @app.call(env)
         when "/robots.txt" then [200, { "content-type" => "text/plain" }, [ROBOTS]]
         else enter(env)
         end

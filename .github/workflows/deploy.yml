@@ -112,6 +112,7 @@ jobs:
       DISCORD_APPLICATION_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
       DISCORD_PUBLIC_KEY: ${{ secrets.DISCORD_PUBLIC_KEY }}
       CONVOKE_API_KEY: ${{ secrets.CONVOKE_API_KEY }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
 
     steps: &deploy_steps
       # Fails in 15 s instead of after the 2-minute image build. Nothing has touched the server yet.

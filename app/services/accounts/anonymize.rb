@@ -7,7 +7,7 @@ module Accounts
     def self.call(user:)
       User.transaction do
         forget_links(user)
-        user.sessions.destroy_all
+        user.sign_out_everywhere!
         user.judge_requests.destroy_all
         purge_images(user)
         leave_teams(user)

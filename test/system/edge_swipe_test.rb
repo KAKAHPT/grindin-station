@@ -31,6 +31,14 @@ class EdgeSwipeTest < ApplicationSystemTestCase
     assert_selector "[data-organizer-sidebar] [data-sidebar-line=dashboard]"
   end
 
+  # Opened from the Home Screen (phone notices ask for it) there is no Back button: the swipe is the way back.
+  test "from the Home Screen the swipe stays" do
+    use_phone_viewport(width: 390, height: 844)
+    visit events_path
+    page.execute_script("Object.defineProperty(navigator, 'standalone', { value: true })")
+    assert_not touch_cancelled?(5)
+  end
+
   private
 
   def touch_cancelled?(left, fingers: 1, on: nil)

@@ -45,6 +45,15 @@ class StagingGateTest < ActiveSupport::TestCase
 
   # Discord posts the bot's interactions without the password; the app checks Discord's signature itself
   # (Discord::Signature), so only that one address passes (2026-12-14).
+  test "what a phone asks for by itself passes without the password; pages and other files do not" do
+    %w[/manifest.webmanifest /service-worker.js /icon.png /apple-touch-icon.png].each do |path|
+      assert_equal 200, @request.get(path).status, path
+    end
+    %w[/manifest.webmanifest/x /account /icon.svg /account/phone-notices].each do |path|
+      assert_equal 401, @request.get(path).status, path
+    end
+  end
+
   test "Discord's interactions pass without the password; nothing else under /discord does" do
     assert_equal 200, @request.post("/discord/interactions").status
     assert_equal 401, @request.get("/discord/interactions/x").status

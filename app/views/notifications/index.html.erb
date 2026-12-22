@@ -1,5 +1,8 @@
 <%# Notifications (owner's option B, 2026-12-13): one glass box, drawn by notifications/_page so the X can redraw it
     in place. %>
 <div class="col-span-full w-full py-4 text-ink">
+  <% if Push.configured? && push_device.nil? %>
+    <p class="mb-3 text-[13px]"><%= link_to t("phone_notices.bell_link"), account_path(anchor: "phone-notices", locale: params[:locale]), class: "text-ink underline underline-offset-2", data: { phone_notices_link: true } %></p>
+  <% end %>
   <%= render "page", **@page %>
 </div>

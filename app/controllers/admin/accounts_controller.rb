@@ -28,7 +28,7 @@ module Admin
     # Ends the account's sessions too, so the block takes effect at once.
     def block
       @account.update_columns(blocked_at: Time.current, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
-      @account.sessions.destroy_all
+      @account.sign_out_everywhere!
       Audit.record("account_blocked", subject: @account, email: @account.email_address)
       back_with(notice: t("admin.accounts.blocked_notice", email: @account.email_address))
     end

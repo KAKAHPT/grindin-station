@@ -6,6 +6,7 @@ class ApplicationController < ActionController::Base
   # keep the banner (notice / alert).
   add_flash_types :bell_notice
   include Authentication
+  include PushDevice
 
   # Modal-style pages render inside the modal frame when requested by it, else as a full page.
   layout -> { turbo_frame_request_id == "modal" ? "modal" : "modal_page" }, only: %i[new edit]
@@ -59,6 +60,7 @@ class ApplicationController < ActionController::Base
     return if cookies[:locale] == locale.to_s
 
     cookies[:locale] = { value: locale.to_s, expires: 1.year, httponly: true, same_site: :lax }
+    push_device&.update_columns(locale: locale.to_s) # rubocop:disable Rails/SkipsModelValidations
   end
 
   def available_locale(value)

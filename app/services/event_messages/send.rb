@@ -23,10 +23,11 @@ module EventMessages
     def self.notify(user_ids, message)
       return if user_ids.empty?
 
-      Notification.insert_all(user_ids.map do |user_id| # rubocop:disable Rails/SkipsModelValidations
-        { user_id: user_id, kind: "event_message", subject_type: "EventMessage", subject_id: message.id }
-      end)
+      about = { kind: "event_message", subject_type: "EventMessage", subject_id: message.id }
+      rows = user_ids.map { |user_id| { user_id: user_id, **about } }
+      created = Notification.insert_all(rows).pluck("id") # rubocop:disable Rails/SkipsModelValidations
       Notifications::BroadcastCountJob.perform_later(user_ids)
+      Push.later("event_message", created)
     end
 
     # The players a message can reach: enrolled, with an account.
