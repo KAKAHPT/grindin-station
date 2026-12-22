@@ -36,10 +36,12 @@ class LeaguesController < ApplicationController
   def load_me
     @me = my_record or return
 
-    @ranked = @league.ranked_participants
-    @my_rank = @ranked.index { |participant| participant.id == @me.id }&.succ
-    @ranked_count = @ranked.size
+    @my_rank = ranked.index { |participant| participant.id == @me.id }&.succ
+    @ranked_count = ranked.size
   end
+
+  # The league's ranked participants, read once for the whole page.
+  def ranked = @ranked ||= @league.ranked_participants
 
   def load_tab
     case @tab
@@ -52,7 +54,7 @@ class LeaguesController < ApplicationController
 
   # The Standings tab, 20 places a page, narrowed by the search box (?q=) with every row keeping its place.
   def load_standings
-    order = @league.standings_order
+    order = @league.standings_order(ranked)
     @standings_query = params[:q].to_s.strip.first(60)
     @standings_places = helpers.standings_places(order)
     rows = helpers.standings_matching(order, @standings_query)
@@ -88,10 +90,10 @@ class LeaguesController < ApplicationController
 
   # My round: the viewer's own games as their Player path (place, numbers, one step per game).
   def load_my_games
-    ranked = @league.standings_order
+    order = @league.standings_order(ranked)
     @my_place =
       if @league.finished? && @participant.final_position then @participant.final_position
-      else ranked.index { |participant| participant.id == @participant.id }&.+(1)
+      else order.index { |participant| participant.id == @participant.id }&.+(1)
       end
     @my_steps = PlayPlayerPath.call(@league, @participant)
   end

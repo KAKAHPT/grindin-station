@@ -65,7 +65,8 @@ class LiveTableTest < ApplicationSystemTestCase
       mark_winner(@pod, @player.name)
     end
     perform_enqueued_jobs
-    perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob) # the debounced pairings refresh
+    perform_enqueued_jobs(only: Live::RefreshPublicJob) # one pairings refresh for every table that reported
+    perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob)
 
     Capybara.using_session(:visitor) do
       within("[data-pairings] [data-pod-number='#{@pod.number}']") do

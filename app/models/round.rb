@@ -16,8 +16,9 @@ class Round < ApplicationRecord
 
   after_create :create_pods
   after_update :round_finished
-  after_update_commit :notify_players, if: -> { saved_change_to_published?(to: true) }
+  # The players' tables first, then the notices.
   after_update_commit :broadcast_live, if: -> { saved_changes.keys.intersect?(%w[published started_at finished_at]) }
+  after_update_commit :notify_players, if: -> { saved_change_to_published?(to: true) }
 
   def finished?
     pods.all?(&:finished?)

@@ -87,12 +87,8 @@ module Results
     end
 
     def call
-      closed = false
-      results =
-        Result.transaction do
-          closed = Round.finished.exists?(@round.id) # fresh: the round may have closed since it was loaded
-          assignments.map { |participant, type| closed ? supersede(participant, type) : update(participant, type) }
-        end
+      closed, results = write
+      push_live if results.any?
       corrected if closed
       ::Standings::Snapshot.refresh(@round)
       Leagues::SettlePod.call(@pod) if @round.is_a?(LeagueGameRound)
@@ -100,6 +96,23 @@ module Results
     end
 
     private
+
+    # [whether the round was closed already, the rows written].
+    def write
+      Result.transaction do
+        closed = Round.finished.exists?(@round.id) # fresh: the round may have closed since it was loaded
+        rows = assignments.map { |entry, type| closed ? supersede(entry, type) : update(entry, type) }
+        [closed, rows]
+      end
+    end
+
+    # The table goes live once for all its rows, when they are saved.
+    def push_live
+      request_id = Turbo.current_request_id
+      ActiveRecord.after_all_transactions_commit do
+        Live::BroadcastPodJob.perform_later(pod_id: @pod.id, refresh: true, request_id: request_id)
+      end
+    end
 
     # A closed round's result rewritten: audited, the final positions redone if the tournament is over, and the
     # rankings rebuilt soon.
@@ -152,6 +165,7 @@ module Results
 
     def update(participant, type)
       result = current_for(participant) || Result.new(round: @round, event_participant: participant)
+      result.live_later = true
       result.update!(type: type, recorded_by_user_id: @by&.id, **games_for(participant))
       result.becomes(type.constantize)
     end
@@ -162,7 +176,7 @@ module Results
       id = SecureRandom.uuid
       current_for(participant)&.update_columns(superseded_by_id: id, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
       Result.create!(id: id, type: type, round: @round, event_participant: participant, recorded_by_user_id: @by&.id,
-                     **games_for(participant))
+                     live_later: true, **games_for(participant))
     end
 
     # The game columns for one seat: the score as given for the winner and a draw, mirrored for the loser.

@@ -16,13 +16,16 @@ module Live
       clear_enqueued_jobs
     end
 
-    test "a pod of a published round refreshes the pairings page in every locale, through a debounced job" do
+    test "a pod of a published round refreshes the pairings page in every locale, a few seconds later" do
       @round.update!(published: true)
 
       I18n.available_locales.each do |locale|
+        assert_enqueued_with(job: RefreshPublicJob, args: [@tournament.id, "pairings"]) do
+          BroadcastPodJob.perform_now(pod_id: @pod.id)
+        end
         assert_enqueued_with(job: Turbo::Streams::BroadcastStreamJob,
                              args: [LiveBroadcasts.pairings_stream(@tournament.id, locale), { content: REFRESH }]) do
-          BroadcastPodJob.perform_now(pod_id: @pod.id)
+          RefreshPublicJob.perform_now(@tournament.id, "pairings")
         end
         assert_turbo_stream_broadcasts(LiveBroadcasts.pairings_stream(@tournament.id, locale), count: 1) do
           perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob)

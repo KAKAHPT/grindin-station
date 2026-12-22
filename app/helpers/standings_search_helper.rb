@@ -20,16 +20,16 @@ module StandingsSearchHelper
   # Each row's place in the full order, by id, so a filtered list still shows the real rank.
   def standings_places(rows) = rows.each_with_index.to_h { |row, index| [row.id, index + 1] }
 
-  # The signed-in player's own standing for the event header, from the first round on: [row, place, players], or nil
+  # The signed-in player's own standing for the event header, from the first round on: [entry, place, players], or nil
   # for a visitor, a player not in the event, before the start, or while the event hides its standings. The final
   # position once the event is over.
-  def my_event_standing(event, participant) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
+  def my_event_standing(event, participant)
     return if participant.nil? || event.standings_hidden?
     return if event.state.in?(%w[registration_open registration_closed])
 
-    rows = Feeds::Standings.ranked(event, EventParticipant.standings_for(event, avatars: true))
-    me = rows.find { |row| row.id == participant.id } or return
-    [me, (event.finished? && me.final_position) || standings_places(rows)[me.id], rows.size]
+    order = Standings::Places.call(event)
+    at = order.index(participant.id) or return
+    [participant, (event.finished? && participant.final_position) || (at + 1), order.size]
   end
 
   # Columns the tournament standings can be ordered by, with the order a first click gives.

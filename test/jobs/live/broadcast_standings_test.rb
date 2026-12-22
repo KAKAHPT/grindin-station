@@ -36,7 +36,9 @@ module Live
 
       I18n.available_locales.each do |locale|
         assert_turbo_stream_broadcasts(LiveBroadcasts.standings_stream(@tournament.id, locale), count: 1) do
-          perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob) { BroadcastPodJob.perform_now(pod_id: @pod.id) }
+          perform_enqueued_jobs(only: [RefreshPublicJob, Turbo::Streams::BroadcastStreamJob]) do
+            BroadcastPodJob.perform_now(pod_id: @pod.id)
+          end
         end
       end
     end
