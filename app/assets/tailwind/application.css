@@ -13226,7 +13226,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .odt-tools-end { display: flex; gap: 8px; margin-left: auto; }
 .odt-search { display: flex; align-items: center; gap: 8px; width: 240px; height: 34px; padding: 0 10px; border-radius: 9px;
   background: rgb(0 0 0 / 0.22); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); color: #b9c0c8; }
-.odt-search:focus-within { box-shadow: inset 0 0 0 1px #e9d58c; }
 .odt-search svg { flex: none; width: 15px; height: 15px; }
 .odt-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; box-shadow: none; outline: none;
   color: #fff; font-size: 13px; }
@@ -14303,3 +14302,23 @@ html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 25
   /* Nothing around the open drawer clips, or Safari cuts it at the footer (the tabs' menu, owner, 2026-12-09). */
   :is(.overflow-hidden, .overflow-y-auto):has(.phone-bar .filter-fold-panel[data-open]) { overflow: visible; }
 }
+
+/* A search box in use (owner, 2026-12-22): a very faint gold on its edge and its magnifying glass, on every page, on
+   phones and computers alike, in place of the fields' own focus ring. The box is either the input itself or the
+   label around it (the filter bars, the Judge Center, the dashboard). !important: it goes over each page's own
+   field colours, some of them !important too. */
+:root { --search-gold: 236 184 84; }
+form[data-filter-bar] > label, label:has(> [data-judge-search]), .odt-search,
+input[type="search"] { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+form[data-filter-bar] > label:focus-within,
+label:has(> [data-judge-search]:focus),
+input[type="search"]:is(.field-input, #query, #table-search, .eu-filters input):focus {
+  border-color: rgb(var(--search-gold) / 0.55) !important;
+  box-shadow: 0 0 0 3px rgb(var(--search-gold) / 0.06) !important;
+  outline: none !important;
+}
+.odt-search:focus-within { box-shadow: inset 0 0 0 1px rgb(var(--search-gold) / 0.55), 0 0 0 3px rgb(var(--search-gold) / 0.06); }
+form[data-filter-bar] > label:focus-within svg,
+.odt-search:focus-within svg,
+:is(label, [data-player-search], .relative):has(> input[type="search"]:focus) > svg,
+div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9) !important; opacity: 1; }
