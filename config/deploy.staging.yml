@@ -68,6 +68,7 @@ env:
     - DISCORD_APPLICATION_ID
     - DISCORD_PUBLIC_KEY
     - CONVOKE_API_KEY
+    - VAPID_PRIVATE_KEY
     # Sign in with Discord (for the account's Discord card), the test site's own application.
     - DISCORD_CLIENT_ID
     - DISCORD_CLIENT_SECRET

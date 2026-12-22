@@ -27,10 +27,11 @@ module StaffMessages
     def self.notify(user_ids, message)
       return if user_ids.empty?
 
-      Notification.insert_all(user_ids.map do |user_id| # rubocop:disable Rails/SkipsModelValidations
-        { user_id: user_id, kind: "staff_message", subject_type: "EventMessage", subject_id: message.id }
-      end)
+      about = { kind: "staff_message", subject_type: "EventMessage", subject_id: message.id }
+      rows = user_ids.map { |user_id| { user_id: user_id, **about } }
+      created = Notification.insert_all(rows).pluck("id") # rubocop:disable Rails/SkipsModelValidations
       Notifications::BroadcastCountJob.perform_later(user_ids)
+      Push.later("staff_message", created)
     end
   end
 end

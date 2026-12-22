@@ -148,6 +148,8 @@
     <%= f.button t(".save"), class: button_classes(:primary, "w-full sm:w-auto") %>
   <% end %>
 
+  <%= render "accounts/phone_notices", user: @user, hint: hint if Push.configured? %>
+
   <%= render "accounts/team", user: @user if Features.on?(:teams) %>
 
   <%# With the discord module on, Discord has its own card (accounts/_discord) and is never listed here too. %>

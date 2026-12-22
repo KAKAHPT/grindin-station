@@ -70,10 +70,12 @@ module Authentication
                                       expires: Session::LIFETIME }
       # This browser has an account: signed out, the top bar offers Sign in instead of Sign up.
       cookies.permanent[:known_account] = { value: "1", httponly: true, same_site: :lax }
+      settle_push_device
     end
   end
 
   def terminate_session
+    forget_push_device
     Current.session.destroy
     cookies.delete(:session_id)
   end

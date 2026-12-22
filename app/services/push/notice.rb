@@ -1,0 +1,87 @@
+# frozen_string_literal: true
+
+module Push
+  # What the lock screen shows for one bell notice, in the device's language: { title:, body:, tag:, url:, icon: }, or
+  # nil when what it was about is gone. A round names the person's table and seat as they are when it is sent. The tag
+  # is one per event for rounds, so a new round, or the same one drawn again, takes the place of the one before.
+  class Notice
+    NAME = 80
+    MESSAGE = 300
+    ICON = "/icon.png?v=#{Digest::SHA256.file(Rails.public_path.join('icon.png')).hexdigest.first(8)}".freeze
+
+    def self.for(notification, locale) = I18n.with_locale(locale) { new(notification, locale).to_h }
+
+    def initialize(notification, locale)
+      @kind = notification.kind
+      @user_id = notification.user_id
+      @subject = notification.subject
+      @event = @subject.is_a?(Event) ? @subject : @subject.try(:event)
+      @locale = locale
+    end
+
+    def to_h
+      return if @event.nil?
+
+      title, body = @kind == "round_published" ? round_words : [event_name, words]
+      { title: title, body: body, tag: tag, url: url, icon: ICON }
+    end
+
+    private
+
+    def event_name = @event.name.truncate(NAME)
+
+    def tag = @kind == "round_published" ? "round-#{@event.id}" : "#{@kind}-#{@subject.id}"
+
+    # "Round 3 · Table 7" and "Seat 2 · Lisbon Open"; a bye says so.
+    def round_words
+      table, seat = @subject.seatings.joins(:pod, event_participant: :player).where(players: { user_id: @user_id })
+        .pick("pods.number", "seatings.order")
+      return [@subject.display_name, "#{I18n.t('play.tables.bye')} · #{event_name}"] unless table
+
+      ["#{@subject.display_name} · #{I18n.t('play.tables.table')} #{table}",
+       "#{I18n.t('play.tables.seat')} #{seat} · #{event_name}"]
+    end
+
+    def words
+      case @kind
+      when "event_message" then @subject.body.truncate(MESSAGE)
+      when "staff_message"
+        I18n.t("phone_notices.staff_message", name: @subject.user&.name, message: @subject.body.truncate(MESSAGE))
+      when "judge_call" then judge_call_words
+      else I18n.t("notifications.kinds.#{@kind}", event: event_name, table: table_number)
+      end
+    end
+
+    def judge_call_words
+      return I18n.t("phone_notices.judge_call_table", table: table_number) if table_number
+
+      I18n.t("notifications.kinds.judge_call", event: event_name)
+    end
+
+    def table_number = @table_number ||= (@subject.is_a?(Pod) ? @subject : @subject.try(:pod))&.number
+
+    def url
+      case @kind
+      when "staff_message", "judge_call", "table_contested" then judge_center
+      when "round_published", "result_contested" then table_page
+      else event_page
+      end
+    end
+
+    def routes = Rails.application.routes.url_helpers
+
+    def league? = @event.is_a?(League)
+
+    def judge_center
+      return routes.organizer_league_path(@event, tab: "judge", locale: @locale) if league?
+
+      routes.organizer_tournament_judge_calls_path(@event, locale: @locale)
+    end
+
+    def table_page = league? ? event_page : routes.play_me_path(@event.slug, locale: @locale)
+
+    def event_page
+      league? ? routes.league_path(@event.slug, locale: @locale) : routes.play_event_path(@event.slug, locale: @locale)
+    end
+  end
+end

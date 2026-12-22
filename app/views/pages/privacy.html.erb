@@ -23,6 +23,10 @@
       <p class="mt-2" data-privacy-discord-names><%= t("player_names.privacy") %></p>
     <% end %>
   <% end %>
+  <% if Push.configured? %>
+    <h3 class="mt-4 mb-1 font-semibold text-ink" data-privacy-phone-notices><%= t("phone_notices.privacy_title") %></h3>
+    <p><%= t("phone_notices.privacy") %></p>
+  <% end %>
   <h3 class="mt-4 mb-1 font-semibold text-ink" data-privacy-judges><%= t("privacy.judges_title") %></h3>
   <p><%= t("privacy.judges") %></p>
 
@@ -39,6 +43,7 @@
     <% recipients.each do |key| %>
       <li><%= key == "oauth" ? oauth_t("privacy.recipients.oauth") : t("privacy.recipients.#{key}") %></li>
     <% end %>
+    <% if Push.configured? %><li><%= t("phone_notices.privacy_recipient") %></li><% end %>
   </ul>
   <p class="mt-2"><%= oauth_t("privacy.transfers") %></p>
 

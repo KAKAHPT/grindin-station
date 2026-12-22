@@ -1,0 +1,60 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# What the lock screen says (owner, 2026-12-22).
+class PushNoticeTest < ActiveSupport::TestCase
+  setup do
+    @event = TournamentBuilder.build(players: 5, organizer: event_organizers(:standard_organizer), state: :swiss)
+    @event.update_columns(name: "Lisbon Open", uneven_field: "byes") # rubocop:disable Rails/SkipsModelValidations
+    @round = @event.rounds.create!(type: SwissRound, number: 1)
+    @round.update!(published: true)
+  end
+
+  def notice(kind, subject, user, locale = "en")
+    Push::Notice.for(Notification.create!(user: user, kind: kind, subject: subject), locale)
+  end
+
+  test "a round names the table and the seat, in the device's language" do
+    seating = @round.seatings.first
+    user = seating.event_participant.player.user
+    words = notice("round_published", @round, user)
+    assert_equal "Round 1 · Table #{seating.pod.number}", words[:title]
+    assert_equal "Seat #{seating.order} · Lisbon Open", words[:body]
+    assert_equal "/t/#{@event.slug}/me?locale=en", words[:url]
+    assert_equal "Ronda 1 · Mesa #{seating.pod.number}", notice("round_published", @round, user, "pt")[:title]
+    assert_equal "round-#{@event.id}", words[:tag]
+  end
+
+  test "a bye says so" do
+    user = @round.byes.first.event_participant.player.user
+    assert_equal ["Round 1", "You have a bye this round · Lisbon Open"],
+                 notice("round_published", @round, user).values_at(:title, :body)
+  end
+
+  test "messages, calls and places on the list" do
+    owner = @event.event_organizer.user
+    message = @event.event_messages.create!(user: owner, body: "Lunch until 14:00")
+    assert_equal ["Lisbon Open", "Lunch until 14:00"],
+                 notice("event_message", message, owner).values_at(:title, :body)
+    assert_equal "#{owner.name} to the team: Lunch until 14:00", notice("staff_message", message, owner)[:body]
+
+    pod = @round.pods.first
+    call = @event.judge_calls.create!(pod: pod, participant: pod.event_participants.first, reason: "Rules")
+    assert_equal "A judge was called at table #{pod.number}.", notice("judge_call", call, owner)[:body]
+    assert_match(%r{\A/organizer/tournaments/.*/judge_calls}, notice("judge_call", call, owner)[:url])
+    assert_includes notice("result_contested", call, owner)[:body], "A judge is on the way."
+    assert_equal "/t/#{@event.slug}?locale=en", notice("waitlist_promoted", @event, owner)[:url]
+  end
+
+  test "every kind that is pushed has its words, and a notice about nothing left is none" do
+    subject = @round.pods.first
+    (Push::KINDS.keys - %w[round_published event_message staff_message]).each do |kind|
+      body = notice(kind, subject, users(:player_one))[:body]
+      assert_no_match(/translation missing|%\{/i, body, kind)
+    end
+    gone = Notification.create!(user: users(:player_one), kind: "round_published", subject: @round)
+    @round.destroy!
+    assert_nil Push::Notice.for(Notification.find_by(id: gone.id) || Notification.new(kind: "round_published"), "en")
+  end
+end

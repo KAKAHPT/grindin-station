@@ -16,6 +16,13 @@ Rails.application.routes.draw do
   get "robots.txt", to: "robots#show", as: :robots, format: false
   get "llms.txt", to: "robots#llms", as: :llms, format: false
   get "sitemap.xml", to: "sitemaps#show", as: :sitemap, defaults: { format: :xml }
+  # Phone notices (Push): the worker that shows them, what the site is called on a Home Screen, and the account's
+  # switch. Served here and not from public/, whose files are kept for a year.
+  constraints(->(_request) { Push.configured? }) do
+    get "service-worker.js", to: "rails/pwa#service_worker", as: :service_worker, defaults: { format: :js }
+    get "manifest.webmanifest", to: "rails/pwa#manifest", as: :web_manifest, defaults: { format: :json }
+    resources :phone_notices, only: %i[create destroy], path: "account/phone-notices"
+  end
   # Content security policy violation reports (see config/initializers/content_security_policy.rb).
   post "csp-reports", to: "csp_reports#create", as: :csp_reports
 

@@ -239,6 +239,7 @@ document.addEventListener("turbo:render", () => {
 const SWIPE_EDGE = 24;
 const EDGE_CONTROLS = "a, button, label, input, select, textarea, summary, [role=button]";
 document.addEventListener("touchstart", (event) => {
+  if (navigator.standalone) return; // opened from the Home Screen there is no Back button: the swipe is the way back
   if (event.touches.length !== 1) return;
   if (event.target.closest?.(EDGE_CONTROLS)) return;
   const x = event.touches[0].clientX;
