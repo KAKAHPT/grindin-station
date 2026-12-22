@@ -7,9 +7,11 @@
 # databases on it (config/postgres/staging.sql, created once by hand).
 <% vps_host = ENV.fetch("GS_VPS_HOST", "203.0.113.10") %>
 <% domain = ENV.fetch("GS_DOMAIN", "staging.grindin.example.com") %>
-<%# More addresses for the same site (GitHub variable GS_EXTRA_DOMAINS, comma separated; owner, 2026-12-22:
-    grindinstation.gg). Each gets its own certificate; GS_DOMAIN stays the main one. %>
+<%# More addresses of the same site (GitHub variable GS_EXTRA_DOMAINS, comma separated; owner, 2026-12-22:
+    grindinstation.gg), each with its own certificate; GS_DOMAIN stays the main one. Those also in
+    GS_REDIRECT_FROM send their pages to the main address (lib/old_host_redirect.rb). %>
 <% extra_domains = ENV.fetch("GS_EXTRA_DOMAINS", "").to_s.split(",").map(&:strip).reject(&:empty?) %>
+<% redirect_from = ENV.fetch("GS_REDIRECT_FROM", "").to_s.split(",").map(&:strip).reject(&:empty?) %>
 
 service: grindin-station-staging
 
@@ -75,6 +77,7 @@ env:
     RAILS_LOG_LEVEL: info
     GS_DOMAIN: <%= domain %>
     GS_EXTRA_DOMAINS: "<%= extra_domains.join(",") %>"
+    GS_REDIRECT_FROM: "<%= redirect_from.join(",") %>"
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"

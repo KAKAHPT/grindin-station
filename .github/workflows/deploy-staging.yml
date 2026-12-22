@@ -68,6 +68,8 @@ jobs:
       GS_DOMAIN: ${{ secrets.GS_DOMAIN }}
       # Optional: more addresses for the same site, comma separated (a repository variable, not a secret).
       GS_EXTRA_DOMAINS: ${{ vars.GS_EXTRA_DOMAINS }}
+      # Optional: the old addresses whose pages move to GS_DOMAIN (301), comma separated.
+      GS_REDIRECT_FROM: ${{ vars.GS_REDIRECT_FROM }}
       SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
       POSTGRES_STAGING_PASSWORD: ${{ secrets.POSTGRES_STAGING_PASSWORD }}
       STAGING_PASSWORD: ${{ secrets.STAGING_PASSWORD }}

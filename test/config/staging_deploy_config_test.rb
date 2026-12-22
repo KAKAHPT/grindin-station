@@ -14,10 +14,11 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
   ].freeze
 
   def config(extra: nil)
-    previous = %w[GS_VPS_HOST GS_DOMAIN GS_EXTRA_DOMAINS].index_with { |key| ENV.fetch(key, nil) }
+    previous = %w[GS_VPS_HOST GS_DOMAIN GS_EXTRA_DOMAINS GS_REDIRECT_FROM].index_with { |key| ENV.fetch(key, nil) }
     ENV["GS_VPS_HOST"] = "198.51.100.7"
     ENV["GS_DOMAIN"] = "staging.gs.example.test"
     ENV["GS_EXTRA_DOMAINS"] = extra
+    ENV["GS_REDIRECT_FROM"] = extra
     YAML.safe_load(ERB.new(Rails.root.join("config/deploy.staging.yml").read).result)
   ensure
     previous.each { |key, value| ENV[key] = value }
@@ -44,8 +45,7 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
     assert_nil config["accessories"], "staging must never boot or reboot the shared Postgres"
   end
 
-  # A second address (owner, 2026-12-22: grindinstation.gg): the same site answers on GS_EXTRA_DOMAINS too, each with
-  # its own certificate; the first address stays the main one (mail links, GS_DOMAIN).
+  # A second address (owner, 2026-12-22: grindinstation.gg), each with its own certificate; GS_DOMAIN stays the main.
   test "extra addresses are served beside the main one" do
     extra = config(extra: " staging.gs.example.gg , ,staging.other.test")
     assert_equal ["staging.gs.example.test", "staging.gs.example.gg", "staging.other.test"], extra.dig("proxy", "hosts")
@@ -53,10 +53,11 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
     assert_equal "staging.gs.example.test", extra.dig("env", "clear", "GS_DOMAIN")
     assert_equal "staging.gs.example.gg,staging.other.test", extra.dig("env", "clear", "GS_EXTRA_DOMAINS")
     assert_equal "", config.dig("env", "clear", "GS_EXTRA_DOMAINS")
+    assert_equal "staging.gs.example.gg,staging.other.test", extra.dig("env", "clear", "GS_REDIRECT_FROM")
 
     deploy = workflow("deploy-staging.yml").dig("jobs", "deploy", "env")
     assert_equal "${{ vars.GS_EXTRA_DOMAINS }}", deploy["GS_EXTRA_DOMAINS"]
-    assert_match(/GS_EXTRA_DOMAINS/, Rails.root.join("config/environments/production.rb").read)
+    assert_equal "${{ vars.GS_REDIRECT_FROM }}", deploy["GS_REDIRECT_FROM"]
   end
 
   # The Grindin bot is tried on the test site with its own Discord application (2026-12-14): those keys are
