@@ -78,21 +78,19 @@ module Results
     def dispute
       @pod.update!(disputed: true)
       JudgeCalls::Open.call(event: @pod.event, pod: @pod, participant: @participant,
-                            reason: "Conflicting result reports: #{conflict}")
+                            detail: { kind: "conflict", claims: claims })
     end
 
-    # "seat 1 says Win by Ana; seat 3 says Draw": the pending claim first, then this one.
-    def conflict
+    # Who says what: the pending claim first, then this one.
+    def claims
       first = @pod.event_participants.find_by(id: @pod.reported_by_participant_id)
-      [claim(first, @pod.pending_result), claim(@participant, payload)].join("; ")
+      [claim(first, @pod.pending_result), claim(@participant, payload)]
     end
 
     def claim(reporter, result)
-      seat = @pod.seatings.find_by(event_participant_id: reporter&.id)&.order
-      said = result["type"]
-      said += " by #{@pod.event_participants.find_by(id: result['winner_id'])&.name}" if said == "Win"
-      said += " #{result['games'].values.first.join('-')}" if result["games"]
-      "seat #{seat || '?'} says #{said}"
+      { seat: @pod.seatings.find_by(event_participant_id: reporter&.id)&.order, type: result["type"],
+        name: @pod.event_participants.find_by(id: result["winner_id"])&.name,
+        score: (result["games"].values.first.join("-") if result["games"]) }.compact
     end
   end
 end

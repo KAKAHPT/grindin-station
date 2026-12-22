@@ -29,6 +29,6 @@ class RoundPublishedNotificationTest < ActionDispatch::IntegrationTest
     post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
     get notifications_path
     assert_select "a[href=?]", play_me_path(@tournament.slug),
-                  text: "Round #1 of #{@tournament.name} is out. See your table."
+                  text: "Round 1 of #{@tournament.name} is out. See your table."
   end
 end

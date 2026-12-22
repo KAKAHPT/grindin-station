@@ -10,12 +10,12 @@
 <table class="ctable col-span-full -m-4 md:-m-5 text-left rtl:text-right">
   <thead>
     <tr>
-      <th scope="col">Kind</th>
-      <th scope="col">Category</th>
-      <th scope="col">Penalty</th>
-      <th scope="col">Round</th>
-      <th scope="col">Pod</th>
-      <th scope="col">Description</th>
+      <th scope="col"><%= Infraction.human_attribute_name(:kind) %></th>
+      <th scope="col"><%= Infraction.human_attribute_name(:category) %></th>
+      <th scope="col"><%= Infraction.human_attribute_name(:penalty) %></th>
+      <th scope="col"><%= t("organizer.infractions.round") %></th>
+      <th scope="col"><%= t("organizer.infractions.table") %></th>
+      <th scope="col"><%= Infraction.human_attribute_name(:description) %></th>
       <th scope="col">
         <span class="sr-only"><%= t("organizer.roster.actions") %></span>
       </th>

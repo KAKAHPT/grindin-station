@@ -4,13 +4,14 @@ module Leagues
   # A player leaves the league, by themselves or dropped by the organizer. Refused while they sit at a full
   # table still to finish (it must be reported or cancelled first). A table they opened and still waits is
   # closed, and their seat at someone else's is freed. Before the league starts the registration is removed
-  # and the waitlist moves up; afterwards it is a drop: the games played stay in the standings.
+  # and the waitlist moves up; afterwards it is a drop: the games played stay in the standings. A drop too while
+  # suspended: the entry keeps the suspension, and coming back is the organizer's Readmit.
   class Leave
     def self.call(league:, participant:, by:, reason: "drop")
       League.transaction do
         participant.lock!
         free_seat(participant)
-        if league.playing? || league.finished?
+        if league.playing? || league.finished? || participant.suspended?
           Registrations::Drop.call(participant: participant, by: by, reason: reason)
         else
           remove(league, participant)

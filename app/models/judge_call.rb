@@ -20,7 +20,8 @@ class JudgeCall < ApplicationRecord
   scope :over, -> { where(status: %w[closed unanswered]) }
   scope :stale, -> { where(status: "open", created_at: ..ANSWER_WINDOW.ago) }
 
-  validates :reason, presence: true, length: { maximum: REASON_MAX_LENGTH }
+  validates :reason, presence: true, unless: -> { details.any? }
+  validates :reason, length: { maximum: REASON_MAX_LENGTH }
   validates :status, inclusion: { in: STATUSES }
   validate :stays_closed, if: -> { status_in_database.in?(%w[closed unanswered]) && has_changes_to_save? }
   validate :acknowledged_from_open, if: -> { acknowledged? && will_save_change_to_acknowledged_at? }

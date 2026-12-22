@@ -20,7 +20,7 @@ class ConfirmationsControllerTest < ActionDispatch::IntegrationTest
     assert_empty @user.sessions
   end
 
-  test "the link confirms the account and signs the user in; a second visit is harmless" do
+  test "the link confirms the account and signs the user in, once" do
     token = @user.generate_token_for(:email_confirmation)
 
     get confirmation_path(token)
@@ -31,8 +31,18 @@ class ConfirmationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, @user.sessions.count
     assert_equal 1, AuditEvent.where(action: "email_confirmed", subject: @user).count
 
+    delete session_path
+    get confirmation_path(token)
+    assert_redirected_to new_session_path
+    assert_equal I18n.t("flash.notice.email_already_confirmed"), flash[:notice]
+    assert_empty @user.sessions.reload
+    assert_equal 1, AuditEvent.where(action: "email_confirmed", subject: @user).count
+
     post session_path, params: { session: { email_address: "fresh@example.com", password: "eightch8" } }
     assert_redirected_to root_path
+    get confirmation_path(token)
+    assert_redirected_to root_path
+    assert_equal I18n.t("flash.notice.email_confirmed"), flash[:notice]
   end
 
   test "a tampered, expired or e-mail-changed link is refused" do

@@ -21,7 +21,7 @@ module Results
       assert_predicate @pod, :disputed?
       assert_equal :disputed, @pod.report_status
       call = JudgeCall.find_by!(pod: @pod)
-      assert_equal "Result contested: Wrong winner", call.reason
+      assert_equal [{ "kind" => "contested", "text" => "Wrong winner" }], call.details
       assert_equal @seats[1], call.participant
       assert(Notification.where(kind: "result_contested").all? { |n| n.subject == call })
       assert_equal 4, @pod.results.size

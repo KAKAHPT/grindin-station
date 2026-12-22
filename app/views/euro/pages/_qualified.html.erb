@@ -20,7 +20,7 @@
                 <td><%= euro_qualified_player(ticket) %></td>
                 <td><span class="eu-flag" title="<%= country_name(entry.country) %>"><%= country_flag(entry.country) %></span> <span class="eu-qcountry"><%= country_name(entry.country) %></span></td>
                 <td><%= euro_event_link(entry) %></td>
-                <td><%= ticket.event_participant&.final_position&.ordinalize || "–" %></td>
+                <td><%= (my_ordinal(ticket.event_participant.final_position) if ticket.event_participant&.final_position) || "–" %></td>
                 <td class="r"><%= euro_day(ticket.approved_at.to_date) if ticket.approved_at %></td>
               </tr>
             <% end %>

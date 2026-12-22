@@ -3,6 +3,9 @@
 # The signed-in user's own account: profile, password, linked sign-ins and deletion (anonymisation).
 class AccountsController < ApplicationController
   before_action :set_user
+  # Each new e-mail sends a mail, and each try checks the password; saving the rest of the profile is not counted.
+  rate_limit to: 5, within: 10.minutes, only: :update, by: -> { current_user.id }, if: :changes_credentials?,
+             with: -> { back_to_account alert: t("flash.alert.try_again_later") }
 
   def show; end
 
@@ -74,6 +77,11 @@ class AccountsController < ApplicationController
   def email_changes?(attrs)
     attrs.key?("email_address") &&
       User.normalize_value_for(:email_address, attrs["email_address"].to_s) != @user.email_address
+  end
+
+  def changes_credentials?
+    attrs = account_params
+    attrs["password"].present? || email_changes?(attrs)
   end
 
   def current_password_needed?(attrs)

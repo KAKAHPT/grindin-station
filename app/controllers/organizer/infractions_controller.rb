@@ -44,9 +44,9 @@ module Organizer
       message =
         if @infraction.destroy
           audit_infraction(:infraction_removed, event_participant)
-          { notice: "Infraction removed!" }
+          { notice: t("organizer.infractions.removed") }
         else
-          { alert: "Error removing infraction!" }
+          { alert: t("organizer.infractions.not_removed") }
         end
 
       redirect_to [:organizer, @infraction.event, :event_participants, { layout: "application" }], **message

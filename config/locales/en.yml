@@ -774,11 +774,19 @@ en:
     description: "Pairings, standings and results of cEDH events, live on your phone."
   activerecord:
     models:
+      circuit: "Circuit"
+      league: "League"
       tournament: "Tournament"
     errors:
       messages:
         says_how_to_register: "must say how to register, since registration is another way"
       models:
+        infraction:
+          attributes:
+            category:
+              wrong_kind: "does not belong to this kind"
+            base:
+              no_event: "Needs an event or a table."
         event_staff:
           attributes:
             head_judge:
@@ -943,6 +951,12 @@ en:
               inclusion: "is not one of the championship's roles"
           too_long: "is too long (%{count} characters at most)"
     attributes:
+      infraction:
+        kind: "Kind"
+        category: "Category"
+        penalty: "Penalty"
+        description: "Description"
+        player: "Player"
       judge_request:
         kind: "Type"
         programme: "Programme"
@@ -954,6 +968,9 @@ en:
         languages: "Languages"
         accepted_conduct: "Code of conduct"
       circuit:
+        name: "Name"
+        description: "Description"
+        banner: "Banner"
         ending: "How the circuit ends"
         final_spots: "Players invited"
         final_event: "Final tournament"
@@ -1073,6 +1090,47 @@ en:
         how_to_qualify: "How to qualify"
   organizer:
     infractions:
+      about_table: "About something that happened at table %{table}, %{round}, in %{event}."
+      about_event: "About something that happened in %{event}, at no particular round or table."
+      round: "Round"
+      table: "Table"
+      delete: "Delete"
+      removed: "Infraction removed."
+      not_removed: "The infraction could not be removed."
+      kinds:
+        game_play_errors: "Game play errors"
+        tournament_errors: "Tournament errors"
+        unsporting_conduct: "Unsporting conduct"
+      categories:
+        missed_trigger: "Missed trigger"
+        looking_at_extra_cards: "Looking at extra cards"
+        hidden_card_error: "Hidden card error"
+        mulligan_procedure_error: "Mulligan procedure error"
+        game_rule_violation: "Game rule violation"
+        failure_to_maintain_game_state: "Failure to maintain game state"
+        tardiness: "Tardiness"
+        outside_assistance: "Outside assistance"
+        slow_play: "Slow play"
+        decklist_problem: "Decklist problem"
+        deck_problem: "Deck problem"
+        limited_procedure_violation: "Limited procedure violation"
+        communication_policy_violation: "Communication policy violation"
+        marked_cards: "Marked cards"
+        insufficient_shuffling: "Insufficient shuffling"
+        minor: "Minor"
+        major: "Major"
+        improperly_determining_a_winner: "Improperly determining a winner"
+        bribery_and_wagering: "Bribery and wagering"
+        aggressive_behaviour: "Aggressive behaviour"
+        theft_of_tournament_material: "Theft of tournament material"
+        stalling: "Stalling"
+        cheating: "Cheating"
+      penalties:
+        warning: "Warning"
+        game_loss: "Game loss"
+        match_loss: "Match loss"
+        disqualification: "Disqualification"
+        priority_skip: "Priority skip"
       record: "Record infraction"
       record_for: "Record infraction for %{name}"
       recorded_for: "Infractions recorded for %{name}"
@@ -1635,6 +1693,9 @@ en:
       empty: "No leagues yet."
       details: "Details"
     circuits:
+      edit_title: "Edit %{name}"
+      new_title: "New circuit"
+      name_placeholder: "A name for this circuit"
       add_existing:
         button: "Add existing event"
         hint: "Your tournaments and leagues not in this circuit. One in another circuit moves here."
@@ -1908,6 +1969,10 @@ en:
         scorekeeper: "Scorekeeper"
         caster: "Caster"
     judge_calls:
+      contested: "Result contested: %{text}"
+      conflict: "Conflicting result reports: %{claims}"
+      claim_win: "seat %{seat} says Win by %{name}"
+      claim_draw: "seat %{seat} says Draw"
       search: "Search a player or a table"
       resolve_ask_title: "%{table}: give extra time?"
       resolve_ask_running: "The stopwatch is still running: it stops now and its time, rounded up to the minute, goes to the table as extra time."
@@ -1980,6 +2045,14 @@ en:
         closed: "Resolved"
         unanswered: "No answer"
     roster:
+      print: "Print"
+      dialog_lead_html: "All %{count} players of the tournament. The button at the bottom prints the list."
+      rank_help: "The place follows the tiebreakers in this table:"
+      page_title: "Players"
+      player: "Player"
+      no_match: "No players found."
+      swap: "Swap"
+      penalty: "Penalty"
       actions: "Actions"
       legend: "Row actions"
       filter: "Filter"
@@ -2146,6 +2219,7 @@ en:
         other: "%{count} players"
       round_minutes: "%{minutes} min rounds"
     events:
+      cancel_confirm_final: "Drop from this final? Your seat goes to the next player in the standings and only the organizer can invite you again."
       organizer: "Organizer"
       organizer_with: "With"
       circuit: "Circuit"
@@ -2348,6 +2422,7 @@ en:
       impossible_score: "That score is not possible in this match."
       score_required: "Enter the game score."
   rounds:
+    byes: "Byes"
     print:
       pairings_link: "Print pairings"
       slips_link: "Print slips"
@@ -2463,6 +2538,8 @@ en:
       registration_canceled: "%{event}: registration canceled"
       invitation_declined: "%{event}: you told the organizer you can't go"
     notice:
+      email_already_confirmed: "Your e-mail is already confirmed: sign in."
+      registration_waitlisted: "You are on the waiting list, at number %{position}."
       circuit_requested: "Request sent to %{circuit}: the event joins once its organizer approves."
       checked_in: "You are checked in. See you at the tables!"
       participant_dropped: "%{name} dropped!"
@@ -2990,6 +3067,7 @@ en:
       result: "Result"
     result_body: "%{winner} won %{event} (%{count} players). Congratulations!"
   organizers:
+    running_event: "Playing now: %{name}"
     stats:
       events: "Events"
       followers: "Followers"

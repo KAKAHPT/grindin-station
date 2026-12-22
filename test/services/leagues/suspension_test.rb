@@ -30,6 +30,29 @@ module Leagues
       assert Notification.exists?(user: @player.player.user, kind: "league_suspended")
     end
 
+    test "leaving before the start does not shake a suspension off" do
+      league = LeagueBuilder.build(players: 3, organizer: event_organizers(:standard_organizer),
+                                   state: :registration_open)
+      player = league.event_participants.first
+      Suspend.call(league: league, participant: player, until_at: 3.days.from_now, reason: "x", by: @by)
+
+      Leave.call(league: league, participant: player, by: player.player.user)
+
+      assert player.reload.dropped?
+      assert player.suspended?
+      assert_raises(Registrations::AlreadyEnrolled) { Registrations::Enroll.call(event: league, player: player.player) }
+    end
+
+    test "a player suspended at their waiting table does not start it with three" do
+      @league.update!(pods_of_three: true)
+      table = Tables::Open.call(league: @league, participant: @player)
+      @players[1, 2].each { |other| Tables::Join.call(table: table, participant: other) }
+      suspend
+
+      error = assert_raises(Tables::NotAllowed) { Tables::StartWithThree.call(table: table, participant: @player.reload) }
+      assert_equal "suspended", error.message
+    end
+
     test "a suspended player can neither open nor join a table, and may again once it ends" do
       suspend
       error = assert_raises(Tables::NotAllowed) { Tables::Open.call(league: @league, participant: @player) }

@@ -10,7 +10,7 @@
                         call_clock_window_value: (waiting ? JudgeCall::ANSWER_WINDOW.to_i : 0) } do %>
   <div class="flex items-center gap-2">
     <h3 class="font-display text-[15px] font-semibold text-ink">
-      <% if position %><span class="text-danger tabular"><%= position.ordinalize %></span> · <% end %>
+      <% if position %><span class="text-danger tabular"><%= my_ordinal(position) %></span> · <% end %>
       <%= call.pod ? judge_table_name(call.pod) : t("organizer.judge_calls.no_table") %>
     </h3>
     <span class="ms-auto font-display text-[15px] font-semibold tabular <%= waiting ? "text-danger" : "text-warn" %>" data-call-clock-target="elapsed" data-judge-call-clock>0:00</span>
@@ -26,8 +26,8 @@
   <% if waiting %>
     <div class="mt-2 h-[3px] overflow-hidden rounded bg-line"><i class="block h-full bg-danger" data-call-clock-target="bar"></i></div>
   <% end %>
-  <% if call.reason.present? && I18n.available_locales.none? { |locale| call.reason == t("play.judge_requested", locale: locale) } %>
-    <p class="mt-2 whitespace-pre-line text-[12px] text-ink/85" data-judge-reason><%= call.reason %></p>
+  <% if (lines = judge_call_lines(call)).any? %>
+    <p class="mt-2 whitespace-pre-line text-[12px] text-ink/85" data-judge-reason><%= lines.join("\n") %></p>
   <% end %>
 
   <div class="mt-3 flex flex-wrap items-center gap-2">

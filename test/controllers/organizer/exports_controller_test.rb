@@ -98,9 +98,9 @@ module Organizer
       assert_select "[data-sheet-header]", text: /Generated at/
       assert_select "[data-sheet-players] tbody tr", 16
       assert_select "[data-sheet-round]", 2
-      assert_select "[data-sheet-round] [data-sheet-header]", text: /Round #1/
-      assert_select "[data-sheet-round] [data-sheet-header]", text: /Round #2/
-      assert_select "[data-sheet-round] [data-sheet-header]", text: /Round #3/, count: 0
+      assert_select "[data-sheet-round] [data-sheet-header]", text: /Round 1/
+      assert_select "[data-sheet-round] [data-sheet-header]", text: /Round 2/
+      assert_select "[data-sheet-round] [data-sheet-header]", text: /Round 3/, count: 0
       assert_select "[data-sheet-standings] tbody tr", 16
       assert_equal 1, AuditEvent.where(action: "data_exported", event: @tournament).count
     end

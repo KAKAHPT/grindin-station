@@ -193,7 +193,7 @@
                 <td class="r"><%= ep.number_of_wins %></td>
                 <td class="r"><%= ep.number_of_draws %></td>
                 <td class="r"><%= ep.number_of_losses %></td>
-                <% if league.finished? %><td class="r"><%= ep.final_position&.ordinalize %></td><% end %>
+                <% if league.finished? %><td class="r"><%= my_ordinal(ep.final_position) if ep.final_position %></td><% end %>
               </tr>
             <% end %>
           </tbody>

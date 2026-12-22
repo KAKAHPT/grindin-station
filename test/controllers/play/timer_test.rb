@@ -19,7 +19,7 @@ module Play
       assert_select "[data-big-timer-started-at-value]"
       assert_select "[data-big-timer-minutes-value='#{@tournament.round_minutes}']"
       assert_select "meta[http-equiv=refresh][content='30']"
-      assert_includes response.body, "Round #3"
+      assert_includes response.body, "Round 3"
     end
 
     test "the clock has its time in the first response" do
@@ -63,7 +63,7 @@ module Play
       get play_timer_path(@tournament.slug)
 
       assert_includes response.body, "Round closed"
-      assert_includes response.body, "Round #3"
+      assert_includes response.body, "Round 3"
       assert_select "[data-big-timer-started-at-value]", false
     end
 

@@ -73,10 +73,12 @@ class OrganizersController < ApplicationController
       .distinct.pluck("users.country").sort
   end
 
-  # The first current or upcoming public event of each listed organizer, by id.
+  # The next public event of each listed organizer, by id: the first still to start, else the one being played.
   def next_events(ids)
-    public_events.where(event_organizer_id: ids, end_time: Time.current..).order(:start_time)
-      .group_by(&:event_organizer_id).transform_values(&:first)
+    public_events.where(event_organizer_id: ids, end_time: Time.current..).where.not(state: finished_state)
+      .order(:start_time)
+      .group_by(&:event_organizer_id)
+      .transform_values { |events| events.find { |event| event.start_time.future? } || events.first }
   end
 
   def set_organizer

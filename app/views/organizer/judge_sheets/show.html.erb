@@ -45,7 +45,7 @@
       <ul class="card divide-y divide-line/60" data-sheet-penalties>
         <% penalties.each do |infraction| %>
           <li class="px-3 py-2.5 text-[12.5px]" data-sheet-penalty>
-            <p><span class="font-semibold text-warn"><%= infraction.penalty.titleize %></span> · <span class="text-ink"><%= infraction.category.titleize %></span></p>
+            <p><span class="font-semibold text-warn"><%= infraction_word(:penalties, infraction.penalty) %></span> · <span class="text-ink"><%= infraction_word(:categories, infraction.category) %></span></p>
             <% if infraction.description.present? %><p class="mt-0.5 whitespace-pre-line text-ink"><%= infraction.description %></p><% end %>
             <p class="mt-1 text-[11.5px] text-ink/75"><%= [infraction.given_by&.display_name, l(infraction.created_at, format: "%-d %b, %H:%M")].compact.join(" · ") %></p>
           </li>

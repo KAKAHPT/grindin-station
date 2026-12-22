@@ -28,7 +28,7 @@
           <li data-euro-pick="<%= participant.id %>" data-held="<%= held.present? %>">
             <label>
               <%= check_box_tag "participant_ids[]", participant.id, ticked.include?(participant.id), id: "pick_#{participant.id}", disabled: held.present?, data: { tick_limit_target: "box", action: "tick-limit#count", held: (true if held) } %>
-              <span class="es-place"><%= participant.final_position.ordinalize %></span>
+              <span class="es-place"><%= my_ordinal(participant.final_position) %></span>
               <b><%= euro_player_name(participant.player) %></b>
               <% if held %>
                 <i><%= t(held.euro_event_id == @entry.id ? "eurostaff.give.held_here.#{held.state}" : "eurostaff.give.held_elsewhere") %></i>

@@ -4,7 +4,7 @@
 <% if event.is_a?(Tournament) && participant.playing? && !event.finished? %>
   <%= button_to t("my_events.drop"), tournament_event_participant_path(event, participant, locale: params[:locale]),
                 method: :delete, params: { from: "my_events" }, form_class: "contents", class: button_classes(:secondary, size: :xs),
-                data: { my_drop: true, turbo_confirm: t(event.points_locked? ? "my_events.drop_confirm" : "play.events.cancel_confirm") } %>
+                data: { my_drop: true, turbo_confirm: event.points_locked? ? t("my_events.drop_confirm") : cancel_registration_text(event) } %>
 <% elsif event.is_a?(League) && !participant.dropped? && !event.finished? && !event.finals? %>
   <%= button_to t("leagues.registration.leave"), league_registration_path(event, locale: params[:locale]),
                 method: :delete, params: { from: "my_events" }, form_class: "contents", class: button_classes(:secondary, size: :xs),

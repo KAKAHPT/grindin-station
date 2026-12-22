@@ -6,7 +6,7 @@
     <label><%= t("eurostaff.changes.what") %>
       <%= f.select :kind, [[t("eurostaff.changes.kinds.replace"), "replace"], [t("eurostaff.changes.kinds.release"), "release"]], {}, class: "field-input" %></label>
     <label><%= t("eurostaff.changes.who") %>
-      <%= f.select :participant_id, candidates.map { |participant| ["#{participant.final_position.ordinalize} · #{euro_player_name(participant.player)}", participant.id] }, { include_blank: t("eurostaff.changes.nobody") }, class: "field-input" %></label>
+      <%= f.select :participant_id, candidates.map { |participant| ["#{my_ordinal(participant.final_position)} · #{euro_player_name(participant.player)}", participant.id] }, { include_blank: t("eurostaff.changes.nobody") }, class: "field-input" %></label>
     <label class="es-grow"><%= t("eurostaff.events.reason") %>
       <%= f.text_area :note, rows: 1, maxlength: 1000, minlength: 10, required: true, class: "field-input", placeholder: t("eurostaff.events.reason_hint") %></label>
     <%= f.submit t("eurostaff.changes.ask_button"), class: "eu-btn eu-btn-w" %>

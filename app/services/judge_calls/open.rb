@@ -7,25 +7,29 @@ module JudgeCalls
   # transaction usable after the refused insert.
   class Open
     # kind: what the staff's notice says; a contested result is "table_contested" (owner, 2026-12-10).
-    def self.call(event:, reason:, pod: nil, participant: nil, except: [], kind: "judge_call") # rubocop:disable Metrics/ParameterLists -- keywords, each with its default
+    # reason: what a person typed; detail: what the site says about the table, as data (JudgeCallsHelper).
+    def self.call(event:, reason: nil, detail: nil, pod: nil, participant: nil, except: [], kind: "judge_call") # rubocop:disable Metrics/ParameterLists -- keywords, each with its default
       JudgeCall.transaction do
-        call = create_or_add(event: event, reason: reason, pod: pod, participant: participant)
+        call = create_or_add(event: event, reason: reason, detail: detail, pod: pod, participant: participant)
         Notify.staff(event, kind: kind, subject: call, except: event.judge_call_mutes.pluck(:user_id) + except)
         call
       end
     end
 
-    def self.create_or_add(event:, reason:, pod:, participant:)
+    def self.create_or_add(event:, reason:, detail:, pod:, participant:)
       JudgeCall.transaction(requires_new: true) do
-        JudgeCall.create!(event: event, pod: pod, participant: participant, reason: limit(reason))
+        JudgeCall.create!(event: event, pod: pod, participant: participant, reason: limit(reason),
+                          details: [detail].compact)
       end
     rescue ActiveRecord::RecordNotUnique
       open = JudgeCall.find_by!(pod: pod, status: "open")
-      open.tap { open.update!(reason: limit("#{open.reason}\n#{reason}")) }
+      open.update!(reason: limit([open.reason, reason].compact_blank.join("\n")),
+                   details: open.details + [detail].compact)
+      open
     end
 
     def self.limit(reason)
-      reason.to_s.truncate(JudgeCall::REASON_MAX_LENGTH)
+      reason.to_s.truncate(JudgeCall::REASON_MAX_LENGTH).presence
     end
     private_class_method :create_or_add, :limit
   end

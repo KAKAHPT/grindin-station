@@ -18,9 +18,9 @@
   <% case @result.round %>
   <% when SwissRound %>
     <%# A table is usually reported with a winner: open on Win, not on Draw. %>
-    <%= f.select_with_label :type, Result::SELECTABLE_SUBTYPES, { selected: params.dig(:result, :type) || "Win" } %>
+    <%= f.select_with_label :type, result_type_options(Result::SELECTABLE_SUBTYPES), { selected: params.dig(:result, :type) || "Win" } %>
   <% when SingleEliminationRound %>
-    <%= f.select_with_label :type, Result::ELIMINATION_SELECTABLE_SUBYTPES %>
+    <%= f.select_with_label :type, result_type_options(Result::ELIMINATION_SELECTABLE_SUBYTPES) %>
   <% end %>
 
   <%= f.select_with_label :event_participant_id, @pod.event_participants.includes(player: :user).map { |p| [p.name, p.id] }, include_blank: true %>

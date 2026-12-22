@@ -49,12 +49,12 @@ module Exports
       result.type.downcase
     end
 
-    # Cut rounds by their cut name ("Semi-Finals"), else "Top N" like the feeds.
+    # Cut rounds by their cut name ("Semifinals"), else "Top N" like the feeds; in English whatever the page's
+    # language, like the headers: programs read this file.
     def label(round)
       return round.number.to_s unless round.is_a?(SingleEliminationRound)
 
-      (@event.single_elimination_round_name(round.number) if @event.respond_to?(:single_elimination_round_name)) ||
-        Feeds.round_label(round)
+      I18n.with_locale(:en) { @event.try(:single_elimination_round_name, round.number) } || Feeds.round_label(round)
     end
   end
 end
