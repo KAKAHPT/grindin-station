@@ -120,8 +120,8 @@ module Follows
       assert_equal %w[followed_event], told.pluck(:kind)
     end
 
-    test "with the feed off nobody is told, then or later" do
-      Features.settings = Features.settings.merge(feed: false)
+    test "with following off nobody is told, then or later" do
+      Features.settings = Features.settings.merge(feed: false, organizers: false)
       open_event
       assert_empty told
       Features.settings = nil

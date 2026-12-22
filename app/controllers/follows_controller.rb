@@ -4,6 +4,9 @@
 class FollowsController < ApplicationController
   def create
     user = visible_user
+    # With the feed off only organizers can be followed: following a player would do nothing.
+    raise ActiveRecord::RecordNotFound unless Features.on?(:feed) || public_organizer?(user)
+
     current_user.follows.find_or_create_by!(followed: user) unless user == current_user
     key = user.organizer? ? "follows.following_organizer" : "follows.following"
     redirect_back_or_to(back_page(user), bell_notice: t(key, name: user.display_name))

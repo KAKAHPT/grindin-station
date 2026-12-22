@@ -93,7 +93,7 @@ class EventStatesOnListsTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_raises(Registrations::Closed) { Registrations::Enroll.call(event: league.reload, player: players(:player_one)) }
   end
 
-  test "Follow is not offered while the feed is off" do
+  test "an organizer can be followed with the feed off too" do
     handle = @organizer.user.handle || @organizer.user.tap { |user| user.update!(handle: "orga") }.handle
     get organizer_profile_path(handle)
     assert_select "[data-organizer-actions]"
@@ -102,8 +102,8 @@ class EventStatesOnListsTest < ActionDispatch::IntegrationTest # rubocop:disable
     Features.switch!(:feed, false)
     get organizer_profile_path(handle)
     assert_response :success
-    assert_select "[data-organizer-actions]", count: 0
-    assert_select "[data-stat=followers]", count: 0
+    assert_select "[data-organizer-actions]"
+    assert_select "[data-stat=followers]"
   end
 
   test "the country is picked from the list, one that does not exist is refused" do
