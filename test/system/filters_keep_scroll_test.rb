@@ -11,15 +11,16 @@ class FiltersKeepScrollTest < ApplicationSystemTestCase
   end
 
   test "Grid · List keeps the page where it was" do
-    before = scroll_to("[data-view-switch]")
-    find("[data-view-switch] a", text: I18n.t("events.view.list")).click
+    find(".filter-fold-btn").click
+    before = scroll_to("[data-desk-bar]")
+    find("[data-phone-view] a", text: I18n.t("events.view.list")).click
     assert_current_path(/view=list/)
     assert_stays_near before
   end
 
   test "a select in the filters keeps the page where it was" do
     find(".filter-fold-btn").click
-    before = scroll_to("[data-view-switch]")
+    before = scroll_to("[data-desk-bar]")
     select_box = first("form[data-filter-bar] select")
     value = select_box.all("option").map(&:value).find(&:present?)
     select_box.execute_script("this.value = arguments[0]; this.dispatchEvent(new Event('change', { bubbles: true }))",
@@ -28,7 +29,9 @@ class FiltersKeepScrollTest < ApplicationSystemTestCase
     assert_stays_near before
   end
 
+  # /tournaments: on /events the switch is at the top of a phone's page.
   test "Upcoming · Past keeps the page where it was" do
+    visit tournaments_path
     before = scroll_to("[data-list-filter]")
     find("[data-list-filter] a", text: I18n.t("lists.past")).click
     assert_current_path(/filter=past/)

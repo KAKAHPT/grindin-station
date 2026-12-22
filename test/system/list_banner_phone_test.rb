@@ -8,7 +8,8 @@ class ListBannerPhoneTest < ApplicationSystemTestCase
   test "on a phone the banner of each public list is about half as tall, in the three languages" do
     use_phone_viewport(width: 375, height: 812)
     %w[en pt es].each do |locale|
-      [events_path(locale: locale), tournaments_path(locale: locale), leagues_path(locale: locale)].each do |path|
+      # /events has none on a phone since 2026-12-22 (events_phone_bar_test).
+      [tournaments_path(locale: locale), leagues_path(locale: locale)].each do |path|
         visit path
         assert_selector "[data-list-filter]"
         assert_operator banner_height, :<=, 96, path

@@ -3,7 +3,7 @@
 <% base = { filter: ("past" if @past), locale: params[:locale], view: (@view if EventsController::VIEWS.include?(params[:view])),
             sort: params[:sort].presence_in(EventTickets::SORTS) }.compact %>
 <% query = event_filter_query(@filters) %>
-<%= render "shared/list_header", title: t("lists.events.title"), lead: t("lists.events.lead"), past: @past, bare_on_computers: true,
+<%= render "shared/list_header", title: t("lists.events.title"), lead: t("lists.events.lead"), past: @past, bare_on_computers: true, bare_on_phones: true,
                                  path: ->(filter) { events_path(**base, filter: filter, **query) } %>
 
 <%= render "featured", events: @featured, enrolled: @enrolled %>
@@ -11,11 +11,23 @@
 <%# Computers (1280 px and up; owner's pick A, 2026-12-15): the banner gives way, a line invites people to organize,
     then the filters as a bar held under the top bar (glass only while held), above the featured strip (CSS order). %>
 <%= render "organizer_invite" %>
-<div class="col-span-full desk-bar" data-controller="stuck" data-desk-bar>
-  <%# From sm up the filters and the Grid · List switch share one row. On a phone (fold: true) the search, a Filters
-      button and Grid · List share one row and the other filters open under the button (owner, 2026-12-05). %>
-  <div class="flex flex-wrap items-center gap-x-3 [&>form]:min-w-0 [&>form]:grow [&>form]:basis-full sm:[&>form]:basis-0 max-sm:[&>form]:mb-1 max-sm:[&>[data-view-switch]]:mb-3">
-    <%= render "shared/filter_bar", url: events_path, fields: event_filter_fields(@filters, @filter_options, kinds: true), hidden: base, fold: true,
+<%# On a phone it is held there too, and Grid · List opens with the filters (owner, 2026-12-22). %>
+<div class="col-span-full desk-bar phone-bar" data-controller="stuck results-start" data-desk-bar
+     data-action="input->results-start#show:capture change->results-start#show:capture click->results-start#show:capture">
+  <%# From sm up the search, Filters and the Grid · List switch share one row; on a phone Grid · List is in the
+      Filters drawer (owner, 2026-12-22). %>
+  <% views = EventsController::VIEWS.map do |view|
+       [t("events.view.#{view}"), events_path(**base, **query, page: params[:page].presence, view: view), view == @view]
+     end %>
+  <% phone_view = capture do %>
+    <span class="seg sm:hidden" role="group" aria-label="<%= t("events.view.label") %>" data-phone-view>
+      <% views.each do |text, address, on| %>
+        <%= link_to text, address, class: ("seg-on" if on), "aria-pressed": on.to_s, data: { in_place: true } %>
+      <% end %>
+    </span>
+  <% end %>
+  <div class="flex flex-wrap items-center gap-x-3 [&>form]:min-w-0 [&>form]:grow [&>form]:basis-full sm:[&>form]:basis-0">
+    <%= render "shared/filter_bar", url: events_path, fields: event_filter_fields(@filters, @filter_options, kinds: true), hidden: base, fold: true, phone_view: phone_view,
                                     count: t("lists.events_count", count: @events_count) %>
     <%# Computers: the banner's Upcoming · Past, beside Grid · List. %>
     <span class="seg desk-uppast" data-list-filter>
@@ -23,9 +35,8 @@
       <%= link_to t("lists.past"), events_path(**base, filter: "past", **query), class: ("seg-on" if @past), "aria-current": ("page" if @past) %>
     </span>
     <span class="seg ml-auto" role="group" aria-label="<%= t("events.view.label") %>" data-view-switch>
-      <% EventsController::VIEWS.each do |view| %>
-        <%= link_to t("events.view.#{view}"), events_path(**base, **query, page: params[:page].presence, view: view),
-                    class: ("seg-on" if view == @view), "aria-pressed": (view == @view).to_s %>
+      <% views.each do |text, address, on| %>
+        <%= link_to text, address, class: ("seg-on" if on), "aria-pressed": on.to_s %>
       <% end %>
     </span>
   </div>

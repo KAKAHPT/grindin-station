@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # Owner, 2026-12-07: the circuits page has the same filters as the events page: the search and a Filters button on one
-# row; the button opens the other filters in the drawer from the right (under the button on a phone).
+# row; the button opens the other filters in the drawer from the right (on a phone too since 2026-12-22).
 class CircuitsFiltersFoldTest < ApplicationSystemTestCase
   test "on a computer the circuits filters open in the drawer from the right and stay open while filtering" do
     visit circuits_path
