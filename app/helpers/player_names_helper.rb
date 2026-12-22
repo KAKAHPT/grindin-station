@@ -21,7 +21,12 @@ module PlayerNamesHelper
     handle = participant.respond_to?(:real_name) && PlayerNames.shown_handle(participant)
     return (cut ? truncate(participant.name) : participant.name) if !handle || participant.name == handle
 
-    real = cut ? truncate(participant.real_name) : participant.real_name
+    name_and_handle(cut ? truncate(participant.real_name) : participant.real_name, handle)
+  end
+
+  private
+
+  def name_and_handle(real, handle)
     tag.span(class: "pn") do
       safe_join([tag.span(real, class: "pn-real", data: { name_real: true }),
                  tag.span(" / ", class: "pn-sep", aria: { hidden: true }),
