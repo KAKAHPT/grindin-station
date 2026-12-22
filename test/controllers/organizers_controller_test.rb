@@ -9,6 +9,24 @@ class OrganizersControllerTest < ActionDispatch::IntegrationTest # rubocop:disab
     @organizer = EventOrganizer.create!(user: @user)
   end
 
+  # Owner, 2026-12-22: an organizer added to someone else's event had it on their page and 0 events on the list.
+  test "/organizers counts the events organized with another organizer, and shows the next of them" do
+    other = User.create!(name: "Madrid Mana", email_address: "org2-#{SecureRandom.hex(3)}@example.com",
+                         password: "password123", handle: "madrid-mana-org")
+    partner = EventOrganizer.create!(user: other)
+    shared = event("Shared Cup", starts: 2.days.from_now)
+    [["accepted", shared], ["pending", event("Asked Cup", starts: 1.day.from_now)],
+     ["accepted", event("Draft Cup", starts: 1.day.from_now, state: :draft)]].each do |state, together|
+      EventCollaboration.create!(event: together, event_organizer: partner, state: state)
+    end
+
+    get organizers_path
+
+    assert_select "[data-organizer='madrid-mana-org'] [data-organizer-events]", text: "1 event"
+    assert_select "[data-organizer='madrid-mana-org'] [data-organizer-next] a[href=?]", play_event_path(shared.slug)
+    assert_select "[data-organizer='porto-grinders-org'] [data-organizer-events]", text: "2 events"
+  end
+
   test "/organizers lists every organizer A–Z with their event count and next event, and filters by name and country" do # rubocop:disable Metrics/BlockLength
     @user.update!(country: "PT")
     soon = event("Next Cup", starts: 2.days.from_now)
