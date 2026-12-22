@@ -65,10 +65,8 @@ class DeployConfigTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     env = workflow.dig("jobs", "deploy", "env")
     assert_equal "${{ vars.GS_EXTRA_DOMAINS }}", env["GS_EXTRA_DOMAINS"]
     assert_equal "${{ vars.GS_REDIRECT_FROM }}", env["GS_REDIRECT_FROM"]
-    production = Rails.root.join("config/environments/production.rb").read
-    assert_match(/OldHostRedirect/, production)
-    assert_match(/GS_EXTRA_DOMAINS/, production)
-    assert_match(/GS_REDIRECT_FROM/, production)
+    assert_match(/GS_EXTRA_DOMAINS/, Rails.root.join("config/environments/production.rb").read)
+    assert_match(/GS_REDIRECT_FROM/, Rails.root.join("config/initializers/web_address_move.rb").read)
   end
 
   test "app env, volume and the Postgres accessory are configured" do

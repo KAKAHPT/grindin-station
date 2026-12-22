@@ -99,10 +99,6 @@ Rails.application.configure do # rubocop:disable Metrics/BlockLength -- one envi
   config.hosts << ENV["GS_DOMAIN"] if ENV["GS_DOMAIN"].present?
   # More addresses of the same site (owner, 2026-12-22: grindinstation.gg), comma separated.
   config.hosts.concat(ENV.fetch("GS_EXTRA_DOMAINS", "").split(",").map(&:strip).reject(&:empty?))
-  # A page opened on an old address moves to the same page on GS_DOMAIN (lib/old_host_redirect.rb).
-  require "old_host_redirect"
-  config.middleware.insert_before ActionDispatch::HostAuthorization, OldHostRedirect,
-                                  from: ENV.fetch("GS_REDIRECT_FROM", ""), to: ENV.fetch("GS_DOMAIN", "")
   # Skip host checks for the kamal-proxy health check (it calls the container by IP).
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
   # config.hosts = [

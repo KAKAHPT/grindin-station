@@ -58,4 +58,8 @@ class OldHostRedirectTest < ActiveSupport::TestCase
   test "the main address never redirects to itself" do
     assert_equal "served", call("/events", host: "example.gg", from: "example.gg", to: "example.gg").last
   end
+
+  test "it runs first, before the test site's password and everything else" do
+    assert_equal OldHostRedirect, Rails.application.middleware.first.klass
+  end
 end
