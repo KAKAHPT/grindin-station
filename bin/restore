@@ -20,11 +20,26 @@ if [ "$answer" != "$DB_NAME" ]; then
   exit 1
 fi
 
-# One transaction, stop at the first error: a failed restore leaves the database as it was.
-# postgis: --clean drops and recreates the postgis extension (grindin is superuser); errors about spatial_ref_sys
-# rows mean the dump and the accessory run different PostGIS versions — restore into the same image tag.
-docker exec -i "$DB_CONTAINER" pg_restore -U grindin -d "$DB_NAME" \
-  --clean --if-exists --no-owner --single-transaction --exit-on-error < "$1"
+# The dump as SQL first, on its own: were it piped, one that breaks off half way would be restored half way.
+umask 077
+sql=$(mktemp)
+trap 'rm -f "$sql"' EXIT
+docker exec -i "$DB_CONTAINER" pg_restore -f - --no-owner < "$1" > "$sql"
+
+# One transaction, stop at the first error: a failed restore leaves the database as it was. COMMIT is the stream's own
+# last line (not psql's --single-transaction, which also commits a stream that breaks off half way). The whole public schema goes
+# first, not only what the dump knows: a table added since the backup that points at an older one would stop the restore
+# (pg_restore --clean drops only the dump's own tables). postgis lives there too and comes back with the dump (grindin
+# is superuser); errors about spatial_ref_sys rows mean the dump and the accessory run different PostGIS versions:
+# restore into the same image tag.
+{
+  echo 'BEGIN;'
+  echo 'DROP SCHEMA public CASCADE;'
+  echo 'CREATE SCHEMA public AUTHORIZATION pg_database_owner;'
+  echo 'GRANT USAGE ON SCHEMA public TO PUBLIC;'
+  cat "$sql"
+  echo 'COMMIT;'
+} | docker exec -i "$DB_CONTAINER" psql -q -U grindin -d "$DB_NAME" -v ON_ERROR_STOP=1 > /dev/null
 # --no-owner left the restored tables owned by grindin; hand them back to the app's role.
 docker exec -i "$DB_CONTAINER" psql -U grindin -d "$DB_NAME" -v ON_ERROR_STOP=1 <<'SQL'
 DO $$

@@ -7,7 +7,7 @@ module TicketFootHelper
   def ticket_state_tone(event, sold)
     return "sold" if sold
 
-    "open" if event.registration_open?
+    "open" if event.registration_open? && !event.registration_over?
   end
 
   # "24/32", or "24" without a player limit.

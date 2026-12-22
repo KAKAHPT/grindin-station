@@ -9,6 +9,12 @@ module Registrations
     LIMIT = 8
     MIN_LENGTH = { "name" => 2, "email" => 3 }.freeze
 
+    # "r…@example.com": enough to tell two people of one name apart, never the address.
+    def self.masked(email)
+      local, domain = email.split("@", 2)
+      "#{local.first}…@#{domain}"
+    end
+
     def initialize(event, mode:, text:)
       @event = event
       @mode = MIN_LENGTH.key?(mode) ? mode : "name"
@@ -41,11 +47,6 @@ module Registrations
         in_event: in_event.include?(user.player.id) }
     end
 
-    def shown_email(user)
-      return user.email_address if @mode == "email"
-
-      local, domain = user.email_address.split("@", 2)
-      "#{local.first}…@#{domain}"
-    end
+    def shown_email(user) = @mode == "email" ? user.email_address : self.class.masked(user.email_address)
   end
 end

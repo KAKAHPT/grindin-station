@@ -2,7 +2,7 @@
 
 # The pieces shared by the event tickets (shared/_event_ticket, 4C) and the landing's featured tickets
 # (shared/_featured_ticket, 4B): link, cover, format line, organizer, state line and the Register button.
-module EventTicketHelper
+module EventTicketHelper # rubocop:disable Metrics/ModuleLength -- the pieces of one ticket
   # A tournament opens at /t/:slug, a league at /leagues/:id.
   def ticket_href(event)
     locale = params[:locale]
@@ -90,7 +90,7 @@ module EventTicketHelper
   # reads Sold out also while its registration waits for its opening time (owner, 2026-12-21: the Nationals, full by
   # invitation, read "Opens 30 Jan, 08:00").
   def ticket_sold_out?(event, sold_out)
-    sold_out && event.registration_open?
+    sold_out && event.registration_open? && !event.registration_over?
   end
 
   # The state as a small outlined tag before the event name ("Sold out", "Registration open", "Swiss round 2");
@@ -113,6 +113,7 @@ module EventTicketHelper
   def ticket_state_key(event, sold)
     return "sold_out" if sold
     return "opens" if event.registration_open? && event.registration_waiting?
+    return "registration_closed" if event.registration_over?
 
     event.state
   end

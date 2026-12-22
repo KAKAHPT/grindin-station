@@ -69,7 +69,7 @@ class CircuitsController < ApplicationController
   # A circuit ending in a final (2026-12-17): the final while it is listed (not a draft or canceled) and its winner.
   def load_final
     final = @circuit.final_event if @circuit.final?
-    return if final.nil? || Event::HIDDEN_STATES.include?(final.state)
+    return if final.nil? || final.hidden_from_public?
 
     @final = final
     @champion = @circuit.final_champion

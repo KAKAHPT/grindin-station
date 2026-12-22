@@ -36,7 +36,10 @@ module Organizer
 
     def load_invited
       @invitations = @tournament.event_invitations.includes(:user).order(created_at: :desc)
-      @registered = @tournament.event_participants.joins(:player).pluck("players.user_id").to_set
+      entries = @tournament.event_participants.joins(:player).pluck("players.user_id", :added_by_organizer)
+      @registered = entries.to_set(&:first)
+      # Who gave this event their e-mail: signed up, or the organizer typed it.
+      @email_known = entries.reject(&:last).to_set(&:first)
     end
 
     def search(text)
@@ -53,9 +56,19 @@ module Organizer
       again
     end
 
+    # A private profile is invited only by someone who knows its e-mail (the search by e-mail that found it is sent
+    # along) or who has it in the event or among its invitations already: an id alone, read elsewhere, is refused.
     def invitable_user
       user = Player.find_by(id: params.expect(:player_id))&.user
-      user unless user&.anonymized_at
+      return if user.nil? || user.anonymized_at
+
+      user if user.visibility != "private" || known_here?(user)
+    end
+
+    def known_here?(user)
+      user.email_address.casecmp?(params[:q].to_s.strip) ||
+        load_tournament.event_invitations.exists?(user: user) ||
+        load_tournament.event_participants.exists?(player: user.player)
     end
 
     def load_tournament

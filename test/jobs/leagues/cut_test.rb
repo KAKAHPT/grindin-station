@@ -64,6 +64,22 @@ module Leagues
       assert_equal 4, final.seatings.count
     end
 
+    test "a finalist dropped during the final stays ahead of everyone who missed the cut" do
+      league, players = league_with(8, min_games_for_cut: 1)
+      players.each_slice(4) { |four| play(league, four, winner: four[0]) }
+      league.update!(top_cut_size: 4)
+      Lifecycle.close(league, by: @organizer.user)
+      Lifecycle.make_cut(league, by: @organizer.user)
+      final = league.reload.rounds.find_by!(type: "LeagueCutRound")
+      dropped = final.seatings.max_by(&:order).event_participant
+
+      Leave.call(league: league, participant: dropped, by: @organizer.user)
+      close_round(final)
+
+      assert_predicate league.reload, :finished?
+      assert_includes 2..4, dropped.reload.final_position
+    end
+
     test "with too few qualified players the league finishes by the standings" do
       league, players = league_with(6, min_games_for_cut: 2)
       play(league, players.first(4), winner: players[1])

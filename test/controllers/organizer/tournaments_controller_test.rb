@@ -190,8 +190,8 @@ module Organizer
 
       get edit_organizer_tournament_path(tournament)
       assert_operator response.body.index("tournament[address]"), :<, response.body.index("tournament[country]")
-      assert_select "input.uppercase[name='tournament[country]'][maxlength='2']"
-      assert_select ".form-help", text: "Two-letter code, used by the country filter on /events"
+      assert_select "select[name='tournament[country]'] option[value=PT]"
+      assert_select ".form-help", text: "Used by the country filter on /events"
 
       patch organizer_tournament_path(tournament), params: { tournament: { country: "pt" } }
       assert_redirected_to organizer_tournament_path(tournament)

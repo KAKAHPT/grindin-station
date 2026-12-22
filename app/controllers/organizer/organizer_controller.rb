@@ -123,6 +123,9 @@ module Organizer
       { notice: t(key, name: staff.user.name) }
     end
 
+    # The tournament the address itself names, the same one #role_event reads.
+    def path_tournament_id = request.path_parameters[:tournament_id]
+
     private
 
     # A form that failed comes back inside the dialog when the dialog's frame asked for it, as a whole page otherwise

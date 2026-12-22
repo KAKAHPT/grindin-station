@@ -20,6 +20,7 @@ class DeckAfterRegistrationTest < ActionDispatch::IntegrationTest
   end
 
   test "someone not registered sees Register and no deck box" do
+    travel_to Time.zone.local(2026, 11, 6, 12, 0)
     sign_in_as(@newcomer)
     get play_event_path(@tournament.slug)
 
@@ -28,6 +29,7 @@ class DeckAfterRegistrationTest < ActionDispatch::IntegrationTest
   end
 
   test "with the event full the waiting list button shows, without a deck box" do
+    travel_to Time.zone.local(2026, 11, 6, 12, 0)
     @tournament.update!(maximum_participants: 4, waitlist_enabled: true)
     sign_in_as(@newcomer)
     get play_event_path(@tournament.slug)
@@ -71,6 +73,7 @@ class DeckAfterRegistrationTest < ActionDispatch::IntegrationTest
   end
 
   test "a required decklist no longer stops registration" do
+    travel_to Time.zone.local(2026, 11, 6, 12, 0)
     @tournament.update!(decklist_required: true)
     sign_in_as(@newcomer)
     post tournament_event_participants_path(@tournament),

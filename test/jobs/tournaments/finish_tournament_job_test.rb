@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Tournaments
-  class FinishTournamentJobTest < ActiveJob::TestCase
+  class FinishTournamentJobTest < ActiveJob::TestCase # rubocop:disable Metrics/ClassLength
     test "job runs without errors" do
       tournament = events(:small_tournament)
 
@@ -69,6 +69,43 @@ module Tournaments
       assert_equal 16, circuit.circuit_standings.count
       assert_in_delta 1000.0, circuit.circuit_standings.find_by!(player: winner.player).points
       assert_equal 1000 + (3 * 50) + 12, circuit.circuit_standings.sum(:points).to_i
+    end
+
+    test "a player who reached the cut keeps their place and points after pressing Drop" do
+      tournament, final = top_four_played_to_the_end
+      circuit = circuits(:standard_circuit)
+      tournament.update_columns(circuit_id: circuit.id, state: Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
+      winner, loser = [2, 1].map { |seat| final.seatings.find_by!(order: seat).event_participant }
+      Tournaments::FinishTournamentJob.perform_now(tournament.reload)
+      place = loser.reload.final_position
+
+      [winner, loser].each { |player| Registrations::Drop.call(participant: player, by: users(:organizer_user)) }
+      Tournaments::FinishTournamentJob.perform_now(tournament.reload)
+
+      assert_equal 1, winner.reload.final_position
+      assert_equal place, loser.reload.final_position
+      assert_in_delta 1000.0, circuit.circuit_standings.find_by!(player: winner.player).points
+      assert_in_delta 50.0, circuit.circuit_standings.find_by!(player: loser.player).points
+      tournament.update_columns(state: Tournament.states[:single_elimination]) # rubocop:disable Rails/SkipsModelValidations
+      top = Feeds::Standings.ranked(tournament.reload).first(4).map(&:id)
+      assert_empty [winner.id, loser.id] - top
+      # The file for official reporting and the site say the same.
+      rows = CSV.parse(Exports::Standings.call(tournament).delete_prefix("\uFEFF"), headers: true)
+      names = top.map { |id| tournament.event_participants.find(id).name }
+      assert_equal names, rows.first(4).pluck("name")
+    end
+
+    test "a top seed through the cut's first round with a bye keeps their place after pressing Drop" do
+      tournament, = top_four_played_to_the_end
+      seed = EventParticipant.standings_for(tournament).reject(&:reached_cut?).max_by(&:rank_score)
+      cut = tournament.rounds.find_by!(type: "SingleEliminationRound")
+      Result.where(event_participant: seed, round: cut).delete_all
+      Advance.create!(round: cut, event_participant: seed)
+      Registrations::Drop.call(participant: seed, by: users(:organizer_user))
+
+      Tournaments::FinishTournamentJob.perform_now(tournament.reload)
+
+      assert_operator seed.reload.final_position, :<=, 5
     end
 
     private

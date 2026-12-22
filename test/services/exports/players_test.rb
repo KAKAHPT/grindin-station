@@ -28,6 +28,18 @@ module Exports
       assert_not_includes emails, "Jogador 1"
     end
 
+    test "two players of one name picked by name keep a line each" do
+      ["Jogador 5", "Jogador 6"].each do |name|
+        entry = participant_named(@t, name)
+        entry.update!(added_by_organizer: true)
+        entry.player.user.update!(name: "João Silva")
+      end
+
+      rows = parse_export(Exports::Players.call(@t.reload)).flatten
+      assert_equal 16, rows.size
+      assert_equal 2, rows.count("João Silva")
+    end
+
     test "the waitlist never played and is left out" do
       participant_named(@t, "Jogador 4").update_column(:waitlisted, true) # rubocop:disable Rails/SkipsModelValidations
 

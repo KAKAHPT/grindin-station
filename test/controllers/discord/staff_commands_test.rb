@@ -82,7 +82,8 @@ class DiscordStaffCommandsTest < ActionDispatch::IntegrationTest
     users(:player_five).identities.create!(provider: "discord", uid: discord_uid(5), name: "dc5")
     reply = staff("add", { "player" => discord_uid(5) })
     assert_equal I18n.t("discord.staff.added", name: users(:player_five).player.name), text(reply)
-    assert @league.event_participants.exists?(player: users(:player_five).player)
+    # Not signed up by the player: the exports keep their e-mail out.
+    assert_predicate @league.event_participants.find_by!(player: users(:player_five).player), :added_by_organizer?
     assert_audited "add"
 
     assert_equal I18n.t("discord.staff.not_linked"), text(staff("add", { "player" => discord_uid(7) }))

@@ -133,9 +133,8 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     return Registrations::Drop.call(participant: participant, by: current_user) if @event.points_locked?
 
     @event.with_lock do
-      freed_place = participant.enrolled?
       participant.destroy
-      @event.fill_from_waitlist!(freed_place: freed_place)
+      @event.fill_from_waitlist!
     end
     decline_final_seat
   end

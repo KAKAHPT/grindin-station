@@ -2,7 +2,10 @@
     waiting list once the event is full and keeps a waiting list; none when it is full without one) or why
     registration is not open, or when it opens (owner, 2026-12-17). The form has no deck box: the deck is given once
     registered (You card). %>
-<% full = event.sold_out?(enrolled) %>
+<%# Others already waiting take a free place before a newcomer (Registrations::Enroll). %>
+<% over = event.registration_over? %>
+<% open = event.registration_open? && !over %>
+<% full = event.sold_out?(enrolled + waitlist) %>
 <% join_waitlist = full && event.waitlist_enabled %>
 <% shut = full && !event.waitlist_enabled %>
 <% waiting = event.registration_waiting? %>
@@ -23,17 +26,17 @@
     </p>
     <% if answer && invitation.declined? %>
       <p data-invitation-declined class="text-[13px] text-muted"><%= t("invitations.you_declined") %></p>
-    <% elsif event.registration_open? && current_participant.nil? && uninvited %>
+    <% elsif open && current_participant.nil? && uninvited %>
       <p data-not-invited class="text-[13px] text-muted"><%= t(authenticated? ? "invitations.not_invited" : "invitations.sign_in_if_invited") %></p>
       <% unless authenticated? %>
         <%= link_to t("topbar.sign_in"), new_session_path(locale: params[:locale]), class: button_classes(:secondary, "w-full") %>
       <% end %>
-    <% elsif event.registration_open? && current_participant.nil? && shut %>
+    <% elsif open && current_participant.nil? && shut %>
       <p data-full class="text-[13px] text-warn/80"><%= t("play.events.full") %></p>
     <% elsif waiting && current_participant.nil? %>
       <% if event.invitation_only %><p data-invited class="text-[13px] text-accent"><%= t("invitations.you_are_invited") %></p><% end %>
       <%= render "shared/registration_opens", event: event %>
-    <% elsif event.registration_open? && current_participant.nil? %>
+    <% elsif open && current_participant.nil? %>
       <% if join_waitlist %>
         <p class="text-[13px] text-warn"><%= t("play.events.full_waitlist") %></p>
       <% end %>

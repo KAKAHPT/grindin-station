@@ -40,10 +40,8 @@ module Organizer
       @event_participants = filter_by_status(@event_participants)
 
       if params[:query].present?
-        @event_participants =
-          @event_participants.select do |p|
-            p.name.downcase.include?(params[:query].downcase)
-          end
+        # By the name shown or the account's own (an event may show Discord names), accents ignored.
+        @event_participants = helpers.standings_matching(@event_participants, params[:query])
       end
 
       @layout_mode = "modal"
@@ -75,6 +73,7 @@ module Organizer
 
       # Add player asks for no deck (owner, 2026-12-13): the player gives it on the event's You card.
       @event_participant.attributes = event_participant_params.except(:decklist, :commanders)
+      @event_participant.added_by_organizer = picked_without_email?
 
       if picked_by_name? && email_given? && @event_participant.save
         redirect_to [:organizer, @event_participant.event, :event_participants, { layout: "application" }],
@@ -87,6 +86,7 @@ module Organizer
     def update
       @event = load_tournament
       @event_participant = load_event_participant(@event)
+      return undo_drop if @event_participant.dropped? && update_params[:dropped] == "false"
 
       back = [:organizer, @event, :event_participants, { layout: "application" }]
       unless @event_participant.update(update_params)
@@ -168,6 +168,14 @@ module Organizer
 
     private
 
+    # Undo Drop: a player taken off the waiting list by mistake goes back to their place in it.
+    def undo_drop
+      Registrations::UndoDrop.call(participant: @event_participant)
+      key = @event_participant.waitlisted? ? "drop_undone_waitlist" : "drop_undone"
+      redirect_to roster_path(@event), notice: t("flash.notice.#{key}", name: @event_participant.name,
+                                                                        position: @event_participant.waitlist_position)
+    end
+
     # Adds one guest per pasted line, all or none: a refused name comes back in the dialog with its reason.
     def create_list
       event = @event_participant.event
@@ -206,12 +214,26 @@ module Organizer
       Prosopite.resume
     end
 
-    # The "by name" tab adds only a player picked from the list; a typed name alone would be a guest.
+    # The "by name" tab adds only a player picked from the list; a typed name alone would be a guest. The list never
+    # offers a private profile, so an id of one did not come from it.
     def picked_by_name?
-      return true unless @mode == "name" && @event_participant.player_id.blank?
+      return true if @event_participant.player_id.blank? ? @mode != "name" : offered_by_name?
 
       @event_participant.errors.add(:base, t("organizer.roster.add.pick_one"))
       false
+    end
+
+    def offered_by_name?
+      user = @event_participant.player&.user
+      user.present? && user.anonymized_at.nil? && (user.visibility != "private" || email_typed?)
+    end
+
+    def picked_without_email? = @event_participant.player_id.present? && !email_typed?
+
+    # The "by e-mail" tab with an account picked from its list: the organizer typed that account's whole e-mail.
+    def email_typed?
+      email = @event_participant.player&.user&.email_address
+      email.present? && email.casecmp?(@event_participant.player_email.to_s.strip)
     end
 
     # The "by e-mail" tab needs the e-mail: without one the player would be saved as a guest called "Manual player N".
@@ -271,7 +293,7 @@ module Organizer
     end
 
     def load_tournament
-      Tournament.staffed_by(current_user).with_attached_cover.find params[:tournament_id]
+      Tournament.staffed_by(current_user).with_attached_cover.find(path_tournament_id)
     end
 
     def load_event_participant(tournament)
@@ -287,8 +309,11 @@ module Organizer
       Moxfield::ImportJob.enqueue(participant, :event)
     end
 
+    # Who an entry belongs to is set when it is made, never changed afterwards.
     def update_params
-      staff_role == "scorekeeper" ? event_participant_params.slice(*SCOREKEEPER_ATTRIBUTES) : event_participant_params
+      return event_participant_params.slice(*SCOREKEEPER_ATTRIBUTES) if staff_role == "scorekeeper"
+
+      event_participant_params.except(:player_id, :player_email, :player_name)
     end
 
     def event_participant_params

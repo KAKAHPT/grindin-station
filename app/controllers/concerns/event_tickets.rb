@@ -95,9 +95,11 @@ module EventTickets
 
   # Tournaments and leagues in one query: the state enum lives on the subclasses, and both map the hidden states
   # (draft, canceled) to the same integers, so the base class can filter them by value.
-  # While leagues are paused (config/features.yml) only tournaments are listed.
+  # While leagues are paused (config/features.yml) only tournaments are listed. A suspended organizer's unfinished
+  # events are left out: their pages answer 404 (Event#hidden_from_public?).
   def visible_events
-    (Features.on?(:leagues) ? Event : Tournament).where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
+    (Features.on?(:leagues) ? Event : Tournament).not_suspended
+      .where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
   end
 
   # What the public lists show: the visible events that are not unlisted (owner, 2026-12-17). The viewer's own
@@ -135,7 +137,7 @@ module EventTickets
   end
 
   # The signed-in viewer's own events of a type running now (none for a visitor).
-  def ongoing_tickets(klass) = ticket_preload(klass.for_player(current_user&.player).ongoing).to_a
+  def ongoing_tickets(klass) = ticket_preload(klass.not_suspended.for_player(current_user&.player).ongoing).to_a
 
   # What a circuit card (circuits/_card) counts: tournaments and leagues per circuit, then its players and season,
   # then its state, leader, next event and Road tickets (Circuits::CardFacts).

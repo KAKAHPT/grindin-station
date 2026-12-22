@@ -15,7 +15,7 @@ export default class extends Controller {
     const words = this.plain(this.searchTarget.value)
     let shown = 0
     this.optionTargets.forEach((option) => {
-      const named = words === "" ? this.listAllValue : this.plain(option.dataset.name).includes(words)
+      const named = words === "" ? this.listAllValue : this.plain(option.dataset.search || option.dataset.name).includes(words)
       const match = named && !this.picked(option.dataset.id)
       option.hidden = !match
       if (match) shown += 1

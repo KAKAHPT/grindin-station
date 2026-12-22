@@ -54,6 +54,8 @@ module Organizer
 
     # The exception's text can carry SQL or internals: it goes to the log, the organiser gets a generic line.
     def result_failed(error)
+      raise error if @round.nil? # the address names no table of this event: 404, as everywhere else
+
       Rails.logger.error("Result not saved: #{error.class}: #{error.message}")
       redirect_to [:organizer, @tournament, @round.becomes(Round)], alert: t("flash.alert.result_failed")
     end
@@ -105,7 +107,7 @@ module Organizer
     end
 
     def load_tournament
-      Tournament.staffed_by(current_user).find params[:tournament_id]
+      Tournament.staffed_by(current_user).find(path_tournament_id)
     end
 
     def load_round(tournament)

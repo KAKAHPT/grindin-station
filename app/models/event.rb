@@ -67,10 +67,10 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   }
   # On Tournament or League: state is their enum (the names do not cast on Event itself).
   # A suspended organizer's events stay public only once finished (the players' history).
-  scope :visible, lambda {
-    where.not(state: HIDDEN_STATES)
-      .where("events.state = ? OR events.event_organizer_id NOT IN (?)", Tournament.states.fetch("finished"),
-             EventOrganizer.suspended.select(:id))
+  scope :visible, -> { where.not(state: HIDDEN_STATES).not_suspended }
+  scope :not_suspended, lambda {
+    where("events.state = ? OR events.event_organizer_id NOT IN (?)", Tournament.states.fetch("finished"),
+          EventOrganizer.suspended.select(:id))
   }
   # Not unlisted (owner, 2026-12-17): unlisted events stay out of every public list; their page and results do not.
   scope :listed, -> { where(unlisted: false) }
@@ -109,6 +109,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validates :uneven_field, inclusion: { in: UNEVEN_FIELDS }
   validates :tier, inclusion: { in: TIERS }
   validates :country, format: { with: /\A[A-Z]{2}\z/ }, allow_nil: true
+  # A country that exists, checked when it changes ("PO" was saved for Portugal: the /events filter missed the event).
+  validates :country, inclusion: { in: ->(_) { country_codes } }, allow_nil: true,
+                      if: :will_save_change_to_country?
   validate :format_locked_after_creation, on: :update
   validates :result_confirmation, inclusion: { in: RESULT_CONFIRMATIONS }
   validates :top_cut_timeout_rule, inclusion: { in: TOP_CUT_TIMEOUT_RULES }
@@ -132,9 +135,13 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   before_save { self.featured = false if featured_requested_changed? && !featured_requested }
   # No longer a qualifier: its deadline and Grindin's marks go, so marking it again starts afresh (final review).
   before_save :clear_road_marks, if: -> { road_ticket_count.nil? && road_ticket_count_changed? }
-  before_validation(on: :create) { self.country = event_organizer&.user&.country if country.blank? }
+  # (Not from a profile with an old code that does not exist: the organizer could not save the event.)
+  before_validation(on: :create) do
+    self.country = event_organizer&.user&.country.presence_in(self.class.country_codes) if country.blank?
+  end
 
   after_update :perform_state_based_actions, if: -> { state_previously_changed? }
+  after_update :fill_from_waitlist!, if: -> { saved_change_to_participants_range? }
   after_save :geocode_address, if: -> { address_previously_changed? }
   after_commit :rebuild_circuit_standings, if: -> { saved_change_to_circuit_id? && try(:finished?) }
   # Picking a Discord choice for Player names fetches the players' current Discord names at once (PlayerNames).
@@ -154,6 +161,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
       .where(suspended_at: nil, users: { anonymized_at: nil })
       .order("event_collaborations.responded_at")
   end
+
+  # Every country the pickers offer (config/locales/countries.*.yml).
+  def self.country_codes = I18n.t("profiles.countries", locale: :en).keys.map(&:to_s)
 
   def free? = price.to_d.zero?
 
@@ -209,8 +219,12 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     user.present? && event_invitations.standing.exists?(user_id: user.id)
   end
 
-  # Players can sign themselves up (Registrations::Enroll): registration open and its opening time, if any, reached.
-  def accepts_registrations? = registration_open? && !opening_later?
+  # Players can sign themselves up (Registrations::Enroll): registration open, its opening time, if any, reached and
+  # the event not over by its dates.
+  def accepts_registrations? = registration_open? && !opening_later? && !registration_over?
+
+  # Left in Registration open by its organizer past its end: the pages say closed and nobody signs up (2026-12-22).
+  def registration_over? = registration_open? && !date_tba && end_time.present? && end_time.past?
 
   # Registration open with an opening time still to come (owner, 2026-12-17): the pages say when it opens, nobody
   # registers before it, and from that moment the same check lets people in (no job, no change of state).
@@ -264,10 +278,30 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     end
   end
 
-  # After a place is freed (freed_place) the first on the waitlist takes it; positions are then closed up.
-  def fill_from_waitlist!(freed_place:)
-    event_participants.waitlist.first&.promote! if freed_place
+  # Whatever freed places (someone left, the limit went up or away): the first in line take every free one, in order,
+  # and the positions close up. None while the event holds as many players as its limit or more (the limit was
+  # lowered, players were added past it), nor once the swiss started. The caller holds the event's lock; inside the
+  # save that changed the limit the row is held already.
+  def fill_from_waitlist!
+    line = event_participants.waitlist.to_a
+    free = fills_places? && line.any? ? places_left.clamp(0, line.size) : 0
+    # Each promotion clears and writes that player's own notices: the work, not an N+1.
+    Prosopite.pause { line.first(free).each(&:promote!) } if free.positive?
     renumber_waitlist!
+  end
+
+  # Free places pass to the waiting list on their own until the start.
+  def fills_places? = !points_locked?
+
+  # Free places right now, counted in the database (never from a loaded list); infinite without a limit.
+  def places_left = maximum_participants - event_participants.enrolled.count
+
+  # Puts a player back on the waiting list, ahead of whoever signed up after them (the line follows the sign-ups; the
+  # number they had means nothing once others left it or came in).
+  def return_to_waitlist!(participant)
+    line = event_participants.waitlist.where.not(id: participant.id).to_a
+    line.insert(line.index { |entry| entry.created_at > participant.created_at } || line.size, participant)
+    line.each.with_index(1) { |entry, place| entry.update!(waitlisted: true, waitlist_position: place) }
   end
 
   # Closes the gaps in the waitlist positions: 1, 2, 3...

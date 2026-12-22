@@ -105,6 +105,10 @@ class EventParticipant < ApplicationRecord
   def name = PlayerNames.label(self)
   def real_name = player.name
 
+  # The e-mail the staff may read on exports and the printed sheet: of a player who signed up, or whose e-mail the
+  # organizer typed. None for one the organizer only picked by name: they never gave it to this event.
+  def reporting_email = added_by_organizer? ? nil : player.reporting_email
+
   # Names the next manual player in this event ("Manual player 1", 2, ...).
   def self.manual_name(event)
     n = event.event_participants.joins(:player).where(players: { user_id: nil }).count + 1
@@ -163,6 +167,13 @@ class EventParticipant < ApplicationRecord
   def my_table_open?
     enrolled? && !event.finished? && !eliminated?
   end
+
+  # In the top cut: seated at one of its tables, or through a cut round with a bye.
+  def reached_cut? = @standings ? @standings.reached_cut?(id) : self.class.cut_ids(event_id).include?(id)
+
+  # Dropped out of the running before the cut: placed after everyone who stayed. A player who reached the cut keeps
+  # the place they won there, also when they press Drop after losing their table.
+  def left_the_ranking? = dropped? && !reached_cut?
 
   # Left before finishing a single round (a no-show, a late withdrawal): not part of the standings.
   def withdrew_unplayed?
@@ -291,6 +302,14 @@ class EventParticipant < ApplicationRecord
     scope.group(:event_participant_id).count
   end
 
+  # Ids of the entries that played an event's cut: seated in it, or advanced through a cut round without a table (the
+  # top seeds of a cut of 10, 13 or 40). As Rankings::Contributions.
+  def self.cut_ids(event_id)
+    cut = { rounds: { event_id: event_id, type: Metagame::CUT_ROUNDS } }
+    seated = Seating.joins(pod: :round).where(cut).distinct.pluck(:event_participant_id)
+    (seated + Advance.current.joins(:round).where(cut).distinct.pluck(:event_participant_id)).to_set
+  end
+
   # The event's participants loaded for the standings: players, current results with their rounds,
   # seat counts and swiss tables come in a fixed number of queries, whatever the field size.
   # avatars: also load the players' pictures (the public standings table shows them).
@@ -314,6 +333,9 @@ class EventParticipant < ApplicationRecord
 
     # Loaded on first use, in one query for the whole field.
     def small_pod_counts(id) = (@small_pod_counts ||= EventParticipant.small_pod_counts_for(@event)).fetch(id, 0)
+
+    # Asked only for the dropped players: loaded on first use, in one query for the whole field.
+    def reached_cut?(id) = (@cut_ids ||= EventParticipant.cut_ids(@event.id)).include?(id)
 
     # Loaded on first use, in one query for the whole field.
     def movement(id) = (@movements ||= StandingsSnapshot.movements_for(@event))[id]

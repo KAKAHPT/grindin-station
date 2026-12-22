@@ -2,15 +2,18 @@
 
 module Registrations
   # Signs a player up: refused once the swiss started, or when the event is by invitation and the player has none;
-  # when the event is full the player joins the waitlist (when enabled) or is refused. The caller checks the terms
-  # were accepted.
+  # anyone already waiting takes a free place first; when the event is full the player joins the end of the waitlist
+  # (when enabled) or is refused. The caller checks the terms were accepted. by_organizer: signed up by the staff, not
+  # by the player (EventParticipant#reporting_email).
   class Enroll
-    def self.call(event:, player:, decklist: nil, commander: nil)
+    def self.call(event:, player:, decklist: nil, commander: nil, by_organizer: false) # rubocop:disable Metrics/MethodLength
       event.with_lock do
         guard!(event, player)
+        event.fill_from_waitlist!
 
-        attributes = { event: event, player: player, decklist: decklist, commander: commander, accepted_terms: true }
-        if event.playing_participants_count >= event.maximum_participants
+        attributes = { event: event, player: player, decklist: decklist, commander: commander, accepted_terms: true,
+                       added_by_organizer: by_organizer }
+        unless event.places_left.positive?
           raise Full unless event.waitlist_enabled
 
           attributes[:waitlisted] = true

@@ -10,7 +10,7 @@ module Exports
       rows =
         CsvFile.participants(event).map do |participant|
           first, last = participant.real_name.strip.split(/\s+/, 2)
-          [participant.player.reporting_email, first, last || first, participant.player.user&.handle]
+          [participant.reporting_email, first, last || first, participant.player.user&.handle]
         end
       CsvFile.generate(HEADERS, rows)
     end

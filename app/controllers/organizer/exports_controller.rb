@@ -29,8 +29,7 @@ module Organizer
       @participants = Exports::CsvFile.participants(@event)
       @names = @event.event_participants.includes(player: :user).index_by(&:id)
       @rounds = @event.rounds.finished.order(:number).includes(:results, pods: :seatings)
-      active, dropped = Feeds::Standings.ranked(@event).partition(&:playing?)
-      @standings = active + dropped
+      @standings = Feeds::Standings.ranked(@event)
       Audit.record("data_exported", event: @event, kind: "sheet")
     end
 
