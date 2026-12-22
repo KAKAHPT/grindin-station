@@ -22,7 +22,9 @@ module SavedEvents
     private
 
     def waiting(event, kind)
-      inside = event.event_participants.playing.joins(:player).select("players.user_id")
+      # Guests have no account: one NULL in the list would leave everyone out (NOT IN).
+      inside = event.event_participants.playing.joins(:player).where.not(players: { user_id: nil })
+        .select("players.user_id")
       event.saved_events.where.not("? = ANY (notified)", kind).where.not(user_id: inside).to_a
     end
   end

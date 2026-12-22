@@ -5,7 +5,8 @@ class FollowsController < ApplicationController
   def create
     user = visible_user
     current_user.follows.find_or_create_by!(followed: user) unless user == current_user
-    redirect_back_or_to(back_page(user), bell_notice: t("follows.following", name: user.display_name))
+    key = user.organizer? ? "follows.following_organizer" : "follows.following"
+    redirect_back_or_to(back_page(user), bell_notice: t(key, name: user.display_name))
   end
 
   def destroy

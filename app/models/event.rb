@@ -165,6 +165,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
                if: -> { saved_change_to_player_names? && player_names != "name" }
   # Saved events (owner, 2026-12-09): a tournament's date to be announced now set.
   after_update_commit :notify_savers
+  # The people who follow its organizer hear of it once, when it first opens to everyone (Follows::NewEvent).
+  after_save_commit -> { Follows::NewEventJob.perform_later(self) },
+                    if: -> { followers_told_at.nil? && open_to_everyone? }
 
   # read_attribute: a record loaded against a schema without the column (or a stale schema cache) would otherwise
   # fall through to Kernel#format and raise "too few arguments".
@@ -245,6 +248,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Registration open with an opening time still to come (owner, 2026-12-17): the pages say when it opens, nobody
   # registers before it, and from that moment the same check lets people in (no job, no change of state).
   def registration_waiting? = registration_open? && opening_later?
+
+  # On the public lists with registration open (or opening at its time) to anyone, not only to the invited.
+  def open_to_everyone? = registration_open? && !unlisted && !invitation_only && !over?
 
   def opening_later? = registration_opens_at.present? && registration_opens_at.future?
 

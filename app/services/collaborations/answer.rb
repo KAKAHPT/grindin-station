@@ -35,11 +35,13 @@ module Collaborations
       staff.save ? staff : nil
     end
 
+    # The event's owner, and once it is accepted the people who follow the organization.
     def tell_host
       kind = @accept ? "event_collab_accepted" : "event_collab_declined"
       Audit.record(kind, actor: @by, subject: @collab, event: @collab.event)
       to = @collab.invited_by_id || Collaborations.host_person(@collab)&.id
       Notify.create_for([to].compact, kind: kind, subject: @collab)
+      Follows::NewEventJob.perform_later(@collab) if @accept
     end
   end
 end

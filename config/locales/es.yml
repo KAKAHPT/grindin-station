@@ -3026,6 +3026,8 @@ es:
       staff_message: "%{event} · %{name} al equipo: %{message}"
       saved_few_seats: "Quedan pocas plazas en %{event}."
       saved_date_announced: "%{event} ya tiene fecha."
+      followed_event: "%{host} abrió un evento nuevo: %{event}."
+      followed_event_together: "%{org} organiza %{event} con %{host}."
       decklist_public: "Cuando %{event} termine, tu lista será pública. Puedes desactivarlo en tu cuenta.%{confirm}"
       circuit_request_received: "%{event} pide unirse a tu circuito %{circuit}."
       invitation_declined: "%{name} no puede ir a %{event}."
@@ -3090,6 +3092,8 @@ es:
         other: "%{event} terminó. Di quién se quedó con sus %{count} tickets del Euro: no se jugó en Grindin Station, así que se rellenan a mano."
       road_tickets_auto_given: "Nadie eligió a tiempo: Grindin dio los tickets del Euro de %{event} a %{holders}, por la clasificación final.%{passed} Puedes cambiarlos."
   follows:
+    organizer_hint: "Recibe un aviso cuando abra un evento nuevo"
+    following_organizer: "Ahora sigues a %{name}. Sus eventos nuevos aparecerán aquí."
     followers_count:
       one: "%{count} seguidor"
       other: "%{count} seguidores"

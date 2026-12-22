@@ -68,7 +68,7 @@ class NotificationsController < ApplicationController
     scope = current_user.notifications
     scope = scope.unread if page_filter
     rows = scope.preload(subject: :event).order(created_at: :desc).limit(PAGE_LIMIT).to_a
-    helpers.preload_notification_words(rows.filter_map(&:subject))
+    helpers.preload_notification_words(rows)
     { notifications: rows, unread: unread, filter: page_filter }
   end
 

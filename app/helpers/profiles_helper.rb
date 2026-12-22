@@ -116,4 +116,7 @@ module ProfilesHelper
     link_to url.sub(%r{\Ahttps?://}i, "").truncate(40), url, target: "_blank", rel: "noopener nofollow",
                                                              class: "text-ink underline-offset-2 hover:underline"
   end
+
+  # The Follow button's hint: an organizer's followers hear of their new events (Follows::NewEvent).
+  def follow_hint(user) = (t("follows.organizer_hint") if user.organizer?)
 end
