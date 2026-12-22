@@ -14,13 +14,15 @@ class OrganizersController < ApplicationController
   SHOWN_NAME = "COALESCE(NULLIF(event_organizers.name, ''), users.name)"
 
   # /organizers: every organizer with a public handle who did not hide from the list (Organizer mode → About),
-  # A–Z, with their public event count and next event; filtered by name (q) and country.
+  # A–Z, with their public event count and next event, those they organize with another organizer included, as on
+  # their page (owner, 2026-12-22); filtered by name (q) and country.
   def index
     read_filters
     @organizers = listed_organizers
     @countries = organizer_countries
-    @events_counts = public_events.where(event_organizer_id: @organizers.map(&:id)).group(:event_organizer_id).count
-    @next_events = next_events(@organizers.map(&:id))
+    events = organizer_events(@organizers.map(&:id))
+    @events_counts = events.map(&:first).tally
+    @next_events = next_events(events)
   end
 
   def show
@@ -73,12 +75,23 @@ class OrganizersController < ApplicationController
       .distinct.pluck("users.country").sort
   end
 
+  # [organizer id, event id] of every public event each organizer created or organizes with its owner.
+  def organizer_events(ids)
+    public_events.where(event_organizer_id: ids).pluck(:event_organizer_id, :id) +
+      EventCollaboration.accepted.where(event_organizer_id: ids, event_id: public_events.select(:id))
+        .pluck(:event_organizer_id, :event_id)
+  end
+
   # The next public event of each listed organizer, by id: the first still to start, else the one being played.
-  def next_events(ids)
-    public_events.where(event_organizer_id: ids, end_time: Time.current..).where.not(state: finished_state)
-      .order(:start_time)
-      .group_by(&:event_organizer_id)
-      .transform_values { |events| events.find { |event| event.start_time.future? } || events.first }
+  def next_events(events)
+    current = public_events.where(id: events.map(&:last), end_time: Time.current..).where.not(state: finished_state)
+      .index_by(&:id)
+    events.group_by(&:first).transform_values { |theirs| next_of(current.slice(*theirs.map(&:last)).values) }
+  end
+
+  def next_of(events)
+    events = events.sort_by(&:start_time)
+    events.find { |event| event.start_time.future? } || events.first
   end
 
   def set_organizer
