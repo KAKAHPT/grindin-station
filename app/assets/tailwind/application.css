@@ -13817,18 +13817,13 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   left: auto;
 }
 
-/* The tournament page's Road card, first in the side column (option 9). */
+/* The tournament page's Road card, first in the side column (option 9); no box since 2026-12-22 (owner). */
 .rd-evcard {
   display: grid;
   grid-template-columns: 74px minmax(0, 1fr);
   gap: 16px;
   align-items: center;
-  padding: 16px 18px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgb(233 213 140 / 0.1), rgb(30 34 39 / 0.86) 55%);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.35), 0 22px 40px -16px rgb(0 0 0 / 0.75);
+  padding: 4px 2px;
 }
 
 .rd-evcard > img {
@@ -13837,19 +13832,16 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.6));
 }
 
-.rd-evcard .rd-eyebrow {
-  display: block;
-  font: 700 10.5px var(--font-display);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #e9d58c;
+/* One line (owner, later on 2026-12-22): the letters follow the room, 15 px at most; 4.1 % of the column fits the
+   longest text, English with three digits. */
+.rd-evcard > div {
+  container-type: inline-size;
 }
 
 .rd-evcard b.rd-big {
   display: block;
-  margin-top: 3px;
-  font: 700 16px/1.3 var(--font-display);
-  color: #fff;
+  font: 700 min(15px, 4.1cqi)/1.3 var(--font-display);
+  color: #e9d58c;
 }
 
 .rd-evcard p {
@@ -13913,19 +13905,16 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   text-decoration: underline;
 }
 
-@media (max-width: 639.98px) {
+/* Below 1280 px the side column is narrow (phones, tablets, small computers): a smaller logo leaves the line room. */
+@media (max-width: 1279.98px) {
   .rd-evcard {
-    grid-template-columns: 56px minmax(0, 1fr);
-    gap: 12px;
-    padding: 14px;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 10px;
+    padding: 4px 2px;
   }
 
   .rd-evcard > img {
-    width: 56px;
-  }
-
-  .rd-evcard .rd-eyebrow {
-    font-size: 9.5px;
+    width: 44px;
   }
 }
 

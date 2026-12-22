@@ -136,11 +136,9 @@ en:
         one: "1 ticket for the cEDH European Championship"
         other: "%{count} tickets for the cEDH European Championship"
     event:
-      eyebrow: "Qualifier · cEDH European Championship"
       gives:
         one: "This tournament gives 1 ticket to the Euro"
         other: "This tournament gives %{count} tickets to the Euro"
-      how: "When the tournament ends, the organizer says who gets each ticket."
       gave:
         one: "Gave 1 ticket to the Euro"
         other: "Gave %{count} tickets to the Euro"

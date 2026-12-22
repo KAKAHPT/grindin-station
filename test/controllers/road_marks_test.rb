@@ -94,9 +94,10 @@ class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/
     get play_event_path(@qualifier.slug)
     assert_select ".md\\:order-last > section.rd-evcard[data-road-event]:first-child", count: 1 do
       assert_select "img[width='74']"
-      assert_select ".rd-eyebrow", text: "Qualifier · cEDH European Championship"
+      # Only the logo, the line and the link (owner on a phone, 2026-12-22).
+      assert_select ".rd-eyebrow", count: 0
       assert_select "b.rd-big", text: "This tournament gives 2 tickets to the Euro"
-      assert_select "p", text: "When the tournament ends, the organizer says who gets each ticket."
+      assert_select "p", count: 0
       assert_select "a.rd-go[href=?]", road_path, text: "See the Road to Euro →"
       assert_select ".rd-tk", count: 0
     end
