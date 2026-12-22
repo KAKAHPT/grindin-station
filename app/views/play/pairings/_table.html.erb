@@ -34,7 +34,7 @@
                  class: ["px-row", ("px-win" if won), ("px-pen" if penalty)] do %>
         <span class="flex-1 min-w-0">
           <%= render "shared/who", participant: seated, seat: (seating.order unless one_v_one), you: you, data_name: true,
-                                   name: profile_link(seated.player&.user, seated.name), commander: public_commander(event, seated) %>
+                                   name: profile_link(seated.player&.user, player_name_html(seated)), commander: public_commander(event, seated) %>
         </span>
         <%= pod_penalty_word(penalty) %>
         <% if won && one_v_one && status == :completed && (score = results[seated.id].score) %>

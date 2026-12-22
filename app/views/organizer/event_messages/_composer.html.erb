@@ -11,7 +11,7 @@
      if staff
        User.where(id: StaffMessages::Send.reachable_ids(event) - [current_user.id]).map { |user| [user.id, user.display_name] }.sort_by { |_id, name| name.downcase }
      else
-       EventMessages::Send.reachable(event).includes(player: :user).sort_by { |participant| participant.player.name.downcase }.map { |participant| [participant.id, participant.player.name] }
+       EventMessages::Send.reachable(event).includes(player: :user).sort_by { |participant| participant.name.downcase }.map { |participant| [participant.id, participant.name] }
      end %>
 <%= tag.div data: { controller: "dialog message-presets message-recipients", message_players: (true unless staff), staff_message: (true if staff),
                     message_recipients_all_lead_value: t("#{k}.lead", count: recipients.size),

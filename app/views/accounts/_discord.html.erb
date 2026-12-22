@@ -21,5 +21,6 @@
       <%= button_to t(".connect"), "/auth/discord", method: :post, data: { turbo: false },
                     form: { data: { link_discord: true } }, class: small_button_classes(:primary) %>
     <% end %>
+    <p class="<%= hint %>" data-discord-names-hint><%= t("player_names.account_hint") %></p>
   </div>
 </section>

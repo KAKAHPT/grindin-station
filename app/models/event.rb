@@ -101,6 +101,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validate :valid_transition, on: :update, if: :will_save_change_to_state?
   validates :format, inclusion: { in: FORMATS }
   validates :decklist_rule, inclusion: { in: DECKLIST_RULES }
+  validates :player_names, inclusion: { in: PlayerNames::MODES }
   validates :game_format, inclusion: { in: GAME_FORMATS }
   validate :one_v_one_game_format, if: :one_v_one?
   validates :match_games, inclusion: { in: MATCH_GAMES }
@@ -136,6 +137,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   after_update :perform_state_based_actions, if: -> { state_previously_changed? }
   after_save :geocode_address, if: -> { address_previously_changed? }
   after_commit :rebuild_circuit_standings, if: -> { saved_change_to_circuit_id? && try(:finished?) }
+  # Picking a Discord choice for Player names fetches the players' current Discord names at once (PlayerNames).
+  after_commit -> { Discord::RefreshNamesJob.perform_later },
+               if: -> { saved_change_to_player_names? && player_names != "name" }
   # Saved events (owner, 2026-12-09): a tournament's date to be announced now set.
   after_update_commit :notify_savers
 

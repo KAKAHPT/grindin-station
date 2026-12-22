@@ -25,6 +25,9 @@ module Discord
       call(Net::HTTP::Patch, "/channels/#{id(channel_id)}/messages/#{id(message_id)}", payload, files: files)
     end
 
+    # A Discord user's public details (username), asked with the bot's token (PlayerNames).
+    def user(user_id) = call(Net::HTTP::Get, "/users/#{id(user_id)}")
+
     def guild_roles(guild_id) = call(Net::HTTP::Get, "/guilds/#{id(guild_id)}/roles")
 
     def guild_channels(guild_id) = call(Net::HTTP::Get, "/guilds/#{id(guild_id)}/channels")

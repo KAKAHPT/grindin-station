@@ -360,6 +360,7 @@ module Organizer
           discord_invite_url
           registration_opens_at
           unlisted
+          player_names
         ]
       ).except(*locked_params)
     end

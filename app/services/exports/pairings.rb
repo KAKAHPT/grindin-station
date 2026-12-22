@@ -6,7 +6,10 @@ module Exports
     HEADERS = %w[Table Player1 Player2 Player3 Player4 Player5].freeze
 
     def self.call(event, round:)
-      names = event.event_participants.includes(player: :user).to_h { |participant| [participant.id, participant.name] }
+      names =
+        event.event_participants.includes(player: :user).to_h do |participant|
+          [participant.id, participant.real_name]
+        end
       pods = round.pods.includes(:seatings).select { |pod| pod.seatings.any? }.sort_by(&:number)
       CsvFile.generate(HEADERS, pods.map { |pod| row(pod, names) })
     end

@@ -187,6 +187,9 @@
           <% end %>
         </div>
       <% end %>
+      <% if oauth_enabled?(:discord) && !discord_card %>
+        <p class="<%= hint %>" data-discord-names-hint><%= t("player_names.account_hint") %></p>
+      <% end %>
     </div>
   </section>
 

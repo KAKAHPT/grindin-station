@@ -9,7 +9,7 @@ module Exports
     def self.call(event)
       rows =
         CsvFile.participants(event).map do |participant|
-          first, last = participant.name.strip.split(/\s+/, 2)
+          first, last = participant.real_name.strip.split(/\s+/, 2)
           [participant.player.reporting_email, first, last || first, participant.player.user&.handle]
         end
       CsvFile.generate(HEADERS, rows)

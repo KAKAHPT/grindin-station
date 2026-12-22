@@ -4381,6 +4381,15 @@ en:
     table: "Table %{n}"
   staging:
     strip: "TEST SITE · fictional data · not the real Grindin Station"
+  player_names:
+    label: "Player names"
+    help: "What every page of this event shows for each player. A player who has not linked Discord on their account always shows their name."
+    options:
+      name: "Name"
+      discord: "Discord name"
+      both: "Name / Discord name"
+    privacy: "An event's organiser can choose to show your Discord username in that event's pages, next to your name or instead of it. While such an event runs, Grindin Station asks Discord for your current username so it stays correct. A player who has not linked Discord always shows their name."
+    account_hint: "An event's organiser can choose to show your Discord username in that event's standings and pairings."
   live_counter:
     open: "Open clock"
     title: "Live counter"

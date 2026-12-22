@@ -23,7 +23,7 @@ module Tournaments
 
       players = tournament.event_participants.where.not(final_position: nil).count
       Post.create!(user: author, event: tournament, kind: "result",
-                   body: I18n.t("feed.result_body", winner: winner.name, event: tournament.name, count: players))
+                   body: I18n.t("feed.result_body", winner: winner.real_name, event: tournament.name, count: players))
     end
 
     # Every non-waitlisted participant who played gets a unique position 1..N: playing players before dropped ones, each

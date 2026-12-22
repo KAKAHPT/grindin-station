@@ -16,7 +16,7 @@ module Accounts
 
     def self.call(auth:, current_user: nil)
       identity = Identity.find_by(provider: auth.provider, uid: auth.uid.to_s)
-      return claimed(identity, current_user) if identity
+      return claimed(identity, current_user, auth) if identity
       return link(current_user, auth) if current_user
 
       raise UnverifiedEmail unless email_verified?(auth)
@@ -34,9 +34,12 @@ module Accounts
       user
     end
 
-    def self.claimed(identity, current_user)
+    # Each sign-in brings the provider's current name: an event showing Discord names reads it (PlayerNames).
+    def self.claimed(identity, current_user, auth)
       raise IdentityTaken if current_user && identity.user_id != current_user.id
 
+      name = auth.info.name.to_s.strip
+      identity.update!(name: name, name_checked_at: Time.current) if name.present?
       identity.user
     end
 
@@ -55,7 +58,7 @@ module Accounts
 
     def self.link(user, auth)
       identity = user.identities.create!(provider: auth.provider, uid: auth.uid.to_s, email: auth.info.email,
-                                         name: auth.info.name)
+                                         name: auth.info.name, name_checked_at: Time.current)
       Audit.record(:identity_linked, actor: user, subject: identity, provider: auth.provider)
       user
     end

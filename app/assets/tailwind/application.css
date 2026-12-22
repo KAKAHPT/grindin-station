@@ -14295,3 +14295,18 @@ html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 25
 .clb-accepted { color: #4ade80; font-weight: 600; }
 .clb-pending { color: #fbbf24; font-weight: 600; }
 .clb-declined { color: #f87171; font-weight: 600; }
+
+/* Player names with the Discord name (owner, 2026-12-22; PlayerNamesHelper#player_name_html): from 640 px one line
+   "Name / username" where only the name shrinks (ellipsis), the username never; on a phone the username on its own
+   smaller line under the name, breaking onto a further line rather than being cut. */
+.pn { display: flex; align-items: baseline; min-width: 0; max-width: 100%; }
+.pn-real { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-sep { flex: none; white-space: pre; }
+.pn-handle { flex: none; white-space: nowrap; }
+@media (max-width: 639.98px) {
+  .pn { flex-direction: column; align-items: stretch; }
+  .pn-sep { display: none; }
+  .pn-real { display: block; }
+  .pn-handle { display: block; white-space: normal; overflow-wrap: anywhere; font-size: 12.5px; font-weight: 500;
+               line-height: 1.25; color: #c3c9d0; }
+}
