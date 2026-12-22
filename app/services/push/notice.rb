@@ -38,8 +38,10 @@ module Push
         .pick("pods.number", "seatings.order")
       return [@subject.display_name, "#{I18n.t('play.tables.bye')} · #{event_name}"] unless table
 
+      # A 1v1 table's seats mean nothing and are shown nowhere.
+      seat_words = "#{I18n.t('play.tables.seat')} #{seat}" unless @event.one_v_one?
       ["#{@subject.display_name} · #{I18n.t('play.tables.table')} #{table}",
-       "#{I18n.t('play.tables.seat')} #{seat} · #{event_name}"]
+       [seat_words, event_name].compact.join(" · ")]
     end
 
     def words

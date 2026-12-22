@@ -91,8 +91,13 @@ module MyEventsHelper
   def my_table_and_seat(state)
     return [] unless state&.pod
 
+    [t("my_events.table", number: state.pod.number), my_seat_words(state)].compact
+  end
+
+  # Nothing for a 1v1 table, whose seats mean nothing and are shown nowhere.
+  def my_seat_words(state)
     seat = state.seatings.find { |seating| seating.event_participant_id == state.participant.id }
-    [t("my_events.table", number: state.pod.number), (t("my_events.seat", number: seat.order) if seat)].compact
+    t("my_events.seat", number: seat.order) if seat && !state.participant.event.one_v_one?
   end
 
   def my_fill(count, max) = max.positive? ? [(count * 100.0 / max).round, 100].min : 0

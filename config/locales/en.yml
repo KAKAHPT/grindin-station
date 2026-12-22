@@ -3113,6 +3113,7 @@ en:
     remove: "Remove"
     bell_link: "Get these on your phone's lock screen"
     judge_call_table: "A judge was called at table %{table}."
+    privacy_cookie: "If you turn on phone notices, one more cookie recognises this device until you turn them off or sign out on it."
     privacy_title: "Phone notices"
     privacy: "Only if you turn them on: we keep the address and keys your browser gives for this device, the kind of device, its language and when it last got a notice, and a cookie that recognises the device. They are deleted when you turn notices off, sign out on it, delete your account or the address stops working. Legal basis: your consent (art. 6(1)(a))."
     privacy_recipient: "Apple, Google, Mozilla or Microsoft, whichever runs your browser's notices, only if you turn them on. They deliver each notice encrypted and cannot read it."
@@ -3915,7 +3916,7 @@ en:
     emails_title: "E-mails"
     emails: "We only send what your account needs: the sign-up confirmation, the confirmation of a new e-mail address, the password reset and the notice that you were approved as an organiser. No newsletters and no advertising."
     cookies_title: "Cookies"
-    cookies: "Only the cookies the site needs to work: one keeps you signed in (30 days), one protects the forms (until you close the browser), one remembers your language (1 year) and two how you view the events list and My events (1 year). No analytics, advertising or tracking cookies."
+    cookies: "Only the cookies the site needs to work: one keeps you signed in (30 days), one protects the forms (until you close the browser), one remembers your language (1 year), one that you have signed in on this browser (until you delete it), to offer Sign in, and two how you view the events list and My events (1 year). No analytics, advertising or tracking cookies."
     recipients_title: "Who receives data"
     recipients:
       hosting: "Our hosting provider: the server that keeps the site, its database, the uploaded images and the backups."

@@ -26,6 +26,17 @@ class PushNoticeTest < ActiveSupport::TestCase
     assert_equal "round-#{@event.id}", words[:tag]
   end
 
+  test "a 1v1 table has no seats to name" do
+    event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :swiss,
+                                    format: "one_v_one")
+    event.update_columns(name: "Lisbon Duels") # rubocop:disable Rails/SkipsModelValidations
+    round = event.rounds.create!(type: SwissRound, number: 1)
+    round.update!(published: true)
+    seating = round.seatings.first
+    words = notice("round_published", round, seating.event_participant.player.user)
+    assert_equal ["Round 1 · Table #{seating.pod.number}", "Lisbon Duels"], words.values_at(:title, :body)
+  end
+
   test "a bye says so" do
     user = @round.byes.first.event_participant.player.user
     assert_equal ["Round 1", "You have a bye this round · Lisbon Open"],

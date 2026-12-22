@@ -56,6 +56,34 @@ class PhoneNoticesCardTest < ApplicationSystemTestCase
     assert worker.end_with?("/service-worker.js"), worker
   end
 
+  # The same address serves every round, the page may have been asleep since the last one, and a window's address, as
+  # the worker sees it, is the one it was opened at, whatever page Turbo shows in it now.
+  test "a tapped notice takes the window that is open to its page, freshly loaded" do
+    visit root_path
+    target = "#{page.current_url.chomp('/')}/account?locale=en"
+    sent = page.evaluate_async_script(<<~JS, target)
+      const [target, done] = arguments;
+      const handlers = {};
+      const home = target.split("/account")[0];
+      const shown = [];
+      const open = { url: home + "/account", focus: async () => open, postMessage: (data) => shown.push(data) };
+      const self = { location: { origin: home }, addEventListener: (name, handler) => { handlers[name] = handler; },
+                     clients: { matchAll: async () => [{ url: home + "/events" }, open],
+                                openWindow: async (url) => shown.push({ opened: url }) } };
+      #{Rails.root.join('app/views/pwa/service-worker.js').read}
+      const tap = (url) => new Promise((resolve) => handlers.notificationclick({
+        notification: { close() {}, data: { url } }, waitUntil: (work) => work.then(resolve) }));
+      tap("/account?locale=en").then(() => tap("/decks")).then(() => done(shown));
+    JS
+    assert_equal target, sent.first["visit"]
+    assert sent.second["opened"].end_with?("/decks"), sent.inspect
+
+    page.execute_script(<<~JS, target)
+      navigator.serviceWorker.dispatchEvent(new MessageEvent("message", { data: { visit: arguments[0] } }));
+    JS
+    assert_selector "[data-account-phone-notices]"
+  end
+
   test "a refused question leaves it off and stores nothing" do
     visit account_path
     assert_selector card("off")

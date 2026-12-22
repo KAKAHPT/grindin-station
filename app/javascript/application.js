@@ -246,6 +246,11 @@ document.addEventListener("touchstart", (event) => {
   if (x < SWIPE_EDGE || x > window.innerWidth - SWIPE_EDGE) event.preventDefault();
 }, { passive: false });
 
+// A tapped phone notice brings this window to its page (app/views/pwa/service-worker.js).
+navigator.serviceWorker?.addEventListener("message", (event) => {
+  if (event.data?.visit) Turbo.visit(event.data.visit);
+});
+
 // A tapped ticket shows the tap was taken (owner, 2026-12-13: on a phone nothing showed it while the event page
 // loaded). A finished tap on one of its links (a click: a press that turns into a slide sends none) marks the ticket
 // (data-tapped; CSS grows it a little and rings it in light, phones only) until the next page shows; the mark leaves

@@ -158,6 +158,22 @@ class PhoneNoticesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
     assert_select "[data-privacy-phone-notices]"
   end
 
+  test "the big-screen pages keep their own address on a Home Screen: no manifest there" do
+    event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :swiss)
+    event.rounds.create!(type: SwissRound, number: 1).update!(published: true)
+    [play_timer_path(event.slug), play_screen_path(event.slug), play_event_path(event.slug)].each do |page|
+      get page
+      assert_response :success, page
+      assert_select "link[rel=apple-touch-icon]"
+      assert_select "link[rel=manifest]", count: page == play_event_path(event.slug) ? 1 : 0
+    end
+  end
+
+  test "the privacy page counts the device's cookie" do
+    get privacy_path(locale: :en)
+    assert_select "[data-privacy-phone-cookie]", text: /recognises this device/
+  end
+
   test "without the key nothing of it exists" do
     ENV.delete("VAPID_PRIVATE_KEY")
     sign_in
@@ -170,7 +186,7 @@ class PhoneNoticesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
     [account_path, notifications_path, privacy_path].each do |page|
       get page
       assert_select "link[rel=manifest], [data-account-phone-notices], [data-phone-notices-link], " \
-                    "[data-privacy-phone-notices]", count: 0
+                    "[data-privacy-phone-notices], [data-privacy-phone-cookie]", count: 0
     end
   end
 end
