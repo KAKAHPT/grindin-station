@@ -67,10 +67,11 @@ module OrganizerShellHelper # rubocop:disable Metrics/ModuleLength
     return if tournament.start_time.nil?
 
     start = l(tournament.start_time, format: "%-d %b %Y, %H:%M")
-    return start if tournament.end_time.nil?
+    zone = event_zone_note(tournament)
+    return "#{start}#{zone}" if tournament.end_time.nil?
 
     same_day = tournament.end_time.to_date == tournament.start_time.to_date
-    dates = "#{start} – #{l(tournament.end_time, format: same_day ? '%H:%M' : '%-d %b %Y, %H:%M')}"
+    dates = "#{start} – #{l(tournament.end_time, format: same_day ? '%H:%M' : '%-d %b %Y, %H:%M')}#{zone}"
     tournament.date_tba ? "#{dates} (#{t('organizer.settings.date_tba_hidden')})" : dates
   end
 
@@ -83,7 +84,7 @@ module OrganizerShellHelper # rubocop:disable Metrics/ModuleLength
   end
 
   def tournament_short_date(tournament)
-    tournament.start_time && l(tournament.start_time, format: "%-d %b, %H:%M")
+    tournament.start_time && event_time(tournament, tournament.start_time, "%-d %b, %H:%M")
   end
 
   def tournament_price(tournament)

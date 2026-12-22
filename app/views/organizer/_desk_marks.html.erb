@@ -4,7 +4,7 @@
 <% if waiting || event.unlisted %>
   <p class="lg-hint">
     <% if waiting %>
-      <span data-desk-opens><%= t("play.events.registration_opens", day: l(event.registration_opens_at, format: "%-d %b"), time: l(event.registration_opens_at, format: "%H:%M")) %></span>
+      <span data-desk-opens><%= t("play.events.registration_opens", day: l(event.registration_opens_at, format: "%-d %b"), time: event_time(event, event.registration_opens_at, "%H:%M")) %></span>
     <% end %>
     <% if event.unlisted %>
       <span class="font-semibold" data-desk-unlisted><%= Event.human_attribute_name(:unlisted) %></span>

@@ -10,7 +10,6 @@ module EventTickets
   SIZES = [20, 50, 100].freeze
   # ?sort=: date (upcoming soonest first, past latest first), organizer (by name, then date) or name.
   SORTS = %w[date organizer name].freeze
-  SEASON_SQL = "EXTRACT(YEAR FROM events.start_time)::integer"
   # ?view=: tickets in a grid or one row per event (/events and the organizer page share the choice).
   VIEWS = %w[grid list].freeze
 
@@ -80,7 +79,7 @@ module EventTickets
       begin
         visible = listed_events
         {
-          seasons: visible.distinct.pluck(Arel.sql(SEASON_SQL)).sort.reverse,
+          seasons: visible.distinct.pluck(Arel.sql(Event::SEASON_SQL)).sort.reverse,
           countries: visible.where.not(country: nil).distinct.order(:country).pluck(:country),
           organizers: ticket_filter_organizers(visible)
         }
@@ -114,7 +113,7 @@ module EventTickets
     scope = scope.where(filters.slice(:country))
     scope = scope.with_play(filters[:play]) if filters[:play]
     scope = organized_tickets(scope, filters[:organizer]) if filters[:organizer]
-    scope = scope.where("#{SEASON_SQL} = ?", filters[:season]) if filters[:season]
+    scope = scope.where("#{Event::SEASON_SQL} = ?", filters[:season]) if filters[:season]
     search_tickets(sized_tickets(scope, filters[:players]), filters[:q])
   end
 

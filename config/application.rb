@@ -26,7 +26,7 @@ module GrindinStation
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # Phase 1 is cEDH PT only: times are entered and shown in Portuguese time.
+    # The site's own time; each event has its own zone (EventTimes).
     config.time_zone = "Lisbon"
 
     # Stored images (covers, avatars, banners) are served by Rails from lasting links the browser keeps, not through

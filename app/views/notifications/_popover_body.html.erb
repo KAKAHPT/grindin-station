@@ -20,7 +20,7 @@
           <%= notification_icon(notification) %>
           <span class="flex-1 min-w-0 text-[13.5px]">
             <%= notification_line(notification) %>
-            <%= time_tag notification.created_at, l(notification.created_at, format: :short), class: "block text-xs text-muted" %>
+            <%= time_tag notification.created_at, l(notification.created_at.in_time_zone(Time.zone_default), format: :short), class: "block text-xs text-muted" %>
           </span>
           <%= button_to dismiss_notification_path(notification, locale: params[:locale]), method: :patch,
                         params: { popover: 1 }, class: "notif-x", title: t("notifications.dismiss"),

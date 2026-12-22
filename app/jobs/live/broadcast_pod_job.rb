@@ -15,13 +15,18 @@ module Live
       pod = find_pod(pod_id, round_id, event_participant_id)
       return unless pod&.round&.published?
 
+      Time.use_zone(pod.event.local_zone) { broadcast(pod, refresh, pairings, request_id) }
+    end
+
+    private
+
+    # In the event's own hours, as its pages.
+    def broadcast(pod, refresh, pairings, request_id)
       broadcast_state(pod)
       refresh_public_pages(pod) if pairings
       LiveBroadcasts.refresh_round(pod.round_id, request_id: request_id) if refresh
       broadcast_tables(pod) if current_round?(pod.round)
     end
-
-    private
 
     # Pairings follow every pod change; standings only move when a round closes, so a pod change
     # moves them only when it corrects a closed round.

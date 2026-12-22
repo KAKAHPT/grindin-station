@@ -23,7 +23,7 @@
       <% end %>
     <% end %>
   </td>
-  <td data-col="date" class="odt-date"><%= dashboard_when(event) %></td>
+  <td data-col="date" class="odt-date"><%= dashboard_when(event) %><% unless event.site_zone? || event.date_tba %><small data-event-zone><%= event_zone_words(event) %></small><% end %></td>
   <% if leagues %>
     <td data-col="kind" class="odt-kind"><%= t("organizer.dashboard.kind_one.#{league ? 'league' : 'tournament'}") %></td>
   <% end %>

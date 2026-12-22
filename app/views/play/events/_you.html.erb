@@ -43,7 +43,7 @@
 
     <%# M16: self check-in once the window before the start opens (the button sits in the chips' row); until then, when it opens. %>
     <% if participant.enrolled? && !participant.checked_in? && event.self_check_in_enabled && !event.points_locked? && !event.check_in_open? && event.check_in_opens_at %>
-      <p data-check-in-opens class="text-[12px] text-muted"><%= t("play.events.check_in_opens_at", time: l(event.check_in_opens_at, format: :short)) %></p>
+      <p data-check-in-opens class="text-[12px] text-muted"><%= t("play.events.check_in_opens_at", time: event_time(event, event.check_in_opens_at, :short)) %></p>
     <% end %>
 
     <%# On a phone the Moxfield deck box folds into one line with a + (owner, 2026-12-10: it took most of the screen),
@@ -110,19 +110,24 @@
 
     <%# Drop (before the swiss): a red button that asks first, in a dialog; the Drop inside it leaves the event. %>
     <% unless event.points_locked? %>
-      <div data-controller="dialog" class="self-start">
-        <button type="button" data-action="dialog#open" data-drop-open class="<%= button_classes(:ghost, "you-drop", size: :sm) %>"><%= t("play.events.cancel_registration") %></button>
-        <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" data-drop-dialog class="card m-auto w-[min(24rem,92vw)] p-0 text-ink backdrop:bg-black/60">
-          <div class="p-4">
-            <h3 class="font-display text-[15px] font-semibold"><%= t("play.events.drop_title") %></h3>
-            <p class="mt-1 text-[12.5px] text-muted"><%= cancel_registration_text(event) %></p>
-            <div class="mt-4 flex justify-end gap-2">
-              <button type="button" class="<%= button_classes(:ghost, size: :sm) %>" data-action="dialog#close"><%= t("play.events.drop_keep") %></button>
-              <%= button_to t("play.events.cancel_registration"), tournament_event_participant_path(event, participant, locale: params[:locale]),
-                            method: :delete, class: button_classes(:ghost, "you-drop you-drop-confirm", size: :sm), data: { drop_confirm: true } %>
+      <div class="flex flex-wrap items-center gap-2">
+        <div data-controller="dialog" class="self-start">
+          <button type="button" data-action="dialog#open" data-drop-open class="<%= button_classes(:ghost, "you-drop", size: :sm) %>"><%= t("play.events.cancel_registration") %></button>
+          <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" data-drop-dialog class="card m-auto w-[min(24rem,92vw)] p-0 text-ink backdrop:bg-black/60">
+            <div class="p-4">
+              <h3 class="font-display text-[15px] font-semibold"><%= t("play.events.drop_title") %></h3>
+              <p class="mt-1 text-[12.5px] text-muted"><%= cancel_registration_text(event) %></p>
+              <div class="mt-4 flex justify-end gap-2">
+                <button type="button" class="<%= button_classes(:ghost, size: :sm) %>" data-action="dialog#close"><%= t("play.events.drop_keep") %></button>
+                <%= button_to t("play.events.cancel_registration"), tournament_event_participant_path(event, participant, locale: params[:locale]),
+                              method: :delete, class: button_classes(:ghost, "you-drop you-drop-confirm", size: :sm), data: { drop_confirm: true } %>
+              </div>
             </div>
-          </div>
-        </dialog>
+          </dialog>
+        </div>
+        <% if participant.enrolled? && calendar_link?(event) %>
+          <%= calendar_link(event, button_classes(:secondary, size: :sm)) %>
+        <% end %>
       </div>
     <% end %>
   </div>

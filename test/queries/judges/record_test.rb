@@ -16,6 +16,13 @@ class JudgesRecordTest < ActiveSupport::TestCase
     EventStaff.find_by!(event: @finished, user: @judge).mark_head_judge!(true)
   end
 
+  test "events of two time zones in one month are both in that month" do
+    @started.update!(time_zone: "Europe/Madrid")
+    @finished.update!(time_zone: "America/Sao_Paulo", start_time: @started.start_time, end_time: @started.end_time)
+
+    assert_equal 2, Judges::Record.call(@judge).months.last[:events]
+  end
+
   test "counts only started events where the person is judge" do
     record = Judges::Record.call(@judge)
 

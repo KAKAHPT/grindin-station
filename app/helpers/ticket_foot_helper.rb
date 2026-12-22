@@ -3,6 +3,8 @@
 # The pieces the event ticket (shared/_event_ticket, owner's option C1, 2026-12-13) adds to EventTicketHelper's: the
 # state word's tone, the foot's count and the viewer's own mark.
 module TicketFootHelper
+  include EventZoneHelper
+
   # Sold out in red, an open registration in green (named on the ticket since it lost its Register button).
   def ticket_state_tone(event, sold)
     return "sold" if sold
@@ -29,11 +31,13 @@ module TicketFootHelper
   end
 
   def ticket_check_in_line(event)
-    text = ticket_check_in_text(ticket_check_in_at(event))
+    text = ticket_check_in_text(event, ticket_check_in_at(event))
     tag.span(text, class: "lp-evr-state", data: { state_line: "check_in", tone: "open" })
   end
 
-  def ticket_check_in_text(at) = t("play.events.state.check_in_opens", at: l(at, format: "%-d %b, %H:%M"))
+  def ticket_check_in_text(event, at)
+    t("play.events.state.check_in_opens", at: event_time(event, at, "%-d %b, %H:%M"))
+  end
 
   # "Registered" / "On the waiting list" when the signed-in viewer is in the event, else nil.
   def ticket_viewer_mark(event)

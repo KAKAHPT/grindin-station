@@ -2,6 +2,8 @@
 
 # Sent when an organizer invites an account to an invitation-only event, or offers a waiting player a place.
 class InvitationsMailer < ApplicationMailer
+  helper EventZoneHelper
+
   def invited(invitation)
     @user = invitation.user
     @event = invitation.event

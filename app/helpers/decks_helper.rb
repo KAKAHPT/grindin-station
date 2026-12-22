@@ -17,9 +17,10 @@ module DecksHelper
   def deck_updated(time)
     return "" if time.blank?
 
+    time = deck_time(time)
     fresh = time >= Deck::FRESH_FOR.ago
     text =
-      if time.to_date == Time.zone.today
+      if time.to_date == Time.zone_default.today
         t("decks.updated_today", time: l(time, format: "%H:%M"))
       else
         t("decks.updated_on", date: l(time.to_date, format: "%-d %b %Y"), ago: time_ago_in_words(time))
@@ -48,10 +49,14 @@ module DecksHelper
     Moxfield::GROUPS.filter_map { |group| [group, rows[group]] if rows[group].present? }
   end
 
+  # The site's hours, also when drawn by a job started from an event's page, which runs in the event's zone.
+  def deck_time(time) = time.in_time_zone(Time.zone_default)
+
   # "Last updated from Moxfield: 9 Dec 2026, 15:42" in green (fresh) or orange.
   def deck_last_updated(time)
     return "" if time.blank?
 
+    time = deck_time(time)
     fresh = time >= Deck::FRESH_FOR.ago
     tag.span(t("decks.last_updated", date: l(time, format: "%-d %b %Y, %H:%M")),
              class: fresh ? "deck-fresh" : "deck-stale", data: { deck_updated: fresh ? "fresh" : "stale" })

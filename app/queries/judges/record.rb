@@ -75,13 +75,14 @@ module Judges
 
     # The 12 months up to the newest judged event: events that month, and whether one was as head judge.
     def months(rows) # rubocop:disable Metrics/AbcSize -- twelve buckets from the rows already loaded
-      by_month = rows.select { |row| row.event.start_time }.group_by { |row| row.event.start_time.beginning_of_month }
+      dated = rows.select { |row| row.event.start_time }
+      by_month = dated.group_by { |row| row.event.start_time.to_date.beginning_of_month }
       return [] if by_month.empty?
 
-      last = by_month.keys.max.to_date
+      last = by_month.keys.max
       (0..11).reverse_each.map do |back|
         month = last << back
-        here = by_month.fetch(month.in_time_zone, [])
+        here = by_month.fetch(month, [])
         { month: month, events: here.size, head_judge: here.any?(&:head_judge) }
       end
     end

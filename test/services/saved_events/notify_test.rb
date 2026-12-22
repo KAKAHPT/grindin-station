@@ -39,6 +39,15 @@ module SavedEvents
       assert_equal [@bob.id], kinds("saved_date_announced").pluck(:user_id)
     end
 
+    test "a guest in the event does not silence it for the others" do
+      @event.update!(date_tba: true)
+      save!(@bob)
+      @event.event_participants.create!(player: Player.create!(key: "guest-y", guest_name: "Guest"),
+                                        accepted_terms: true)
+      @event.update!(date_tba: false)
+      assert_equal [@bob.id], kinds("saved_date_announced").pluck(:user_id)
+    end
+
     test "registration opening sends nothing (owner: no such notice)" do
       @event.update_column(:state, Tournament.states.fetch("draft")) # rubocop:disable Rails/SkipsModelValidations
       save!(@alice)

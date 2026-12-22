@@ -21,18 +21,27 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     return { notifications: [], more: 0 } if unread.zero?
 
     rows = scope.preload(subject: :event).order(created_at: :desc).limit(POPOVER_LIMIT).to_a
-    preload_notification_words(rows.filter_map(&:subject))
+    preload_notification_words(rows)
     { notifications: rows, more: [unread - POPOVER_LIMIT, 0].max }
   end
 
-  def preload_notification_words(subjects)
+  def preload_notification_words(rows)
+    subjects = rows.filter_map(&:subject)
     subjects.group_by(&:class).each do |klass, list|
       names = WORD_ASSOCIATIONS.select { |name| klass.reflect_on_association(name) }
       ActiveRecord::Associations::Preloader.new(records: list, associations: names).call if names.any?
     end
     preload_road_words(subjects)
     preload_words_of(subjects.grep(EventInvitation), event: :final_circuit)
-    preload_words_of(subjects.grep(EventCollaboration), [:event_organizer, { event: :event_organizer }])
+    preload_organizer_words(rows)
+  end
+
+  # The notices naming the event's organizers: an organizer's name falls back to the person's.
+  def preload_organizer_words(rows)
+    named = { event_organizer: :user }
+    collabs, others = rows.partition { |row| row.subject.is_a?(EventCollaboration) }
+    preload_words_of(collabs.map(&:subject), [named, { event: named }])
+    preload_words_of(others.select { |row| row.kind == Follows::NewEvent::OPENED }.filter_map(&:subject), named)
   end
 
   # A Road notice names the qualifier's holders and the players passed over: both come with the rows.
@@ -63,7 +72,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
                    league_correction_kept],
     "clock" => %w[league_table_stale league_cancel_requested league_cancel_approved league_cancel_refused],
     "mention" => %w[mentioned],
-    "message" => %w[event_message],
+    "message" => %w[event_message followed_event followed_event_together],
     "staff" => %w[staff_message staff_added event_collab_invited event_collab_accepted event_collab_declined
                   event_collab_removed event_collab_left event_corrected],
     "team" => %w[team_requested team_invited team_accepted],
@@ -133,7 +142,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
       default: notification.kind.humanize,
       **notification_words(notification.subject, event),
       **road_notification_words(notification),
-      **collab_words(notification.subject, event),
+      **organizer_words(notification, event),
       euro_role: notification.subject.try(:label),
       article: (notification.subject.title if notification.subject.is_a?(::Euro::Article)))
   end
@@ -177,6 +186,13 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     return {} unless subject.is_a?(EventCollaboration)
 
     { host: event&.event_organizer&.name, org: subject.event_organizer.name }
+  end
+
+  # The event's organizer, and the organization a collaboration is with.
+  def organizer_words(notification, event)
+    return collab_words(notification.subject, event) unless notification.kind == Follows::NewEvent::OPENED
+
+    { host: event&.event_organizer&.name }
   end
 
   # A Road notice's words: the tickets, the deadline, and for Grindin's pick the holders and who was passed over.
@@ -231,7 +247,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Aleague_/ then league_notification_path(notification.kind, event, locale)
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
     when "judge_call", "table_contested", "staff_message" then event && judge_call_path_for(event, locale)
-    when "event_restored" then event && admin_notice_path(event, locale, public: true)
+    when "event_restored", *Follows::NewEvent::KINDS then event && admin_notice_path(event, locale, public: true)
     when "event_corrected", "event_closed", "event_reopened" then event && admin_notice_path(event, locale)
     when "staff_added" then event && staff_desk_path(event, locale)
     when /\Aevent_collab_/ then event && collab_notification_path(notification.kind, event, locale)
@@ -247,7 +263,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   end
 
   # What a site admin did to an event (Events::Control, a correction) → for its organizer the event in Organizer mode,
-  # for whoever hears it is back its public page; nothing while that page does not exist.
+  # for whoever hears it is back (or that a followed organizer opened it) its public page; nothing while that page does
+  # not exist.
   def admin_notice_path(event, locale, public: false)
     return if event.is_a?(League) && !Features.on?(:leagues)
     return staff_desk_path(event, locale) unless public

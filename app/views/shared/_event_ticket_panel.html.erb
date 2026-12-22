@@ -19,7 +19,7 @@
       </div>
     <% end %>
     <% if !league && !event.points_locked? %>
-      <p class="text-muted" data-my-starts><%= event.date_tba ? t("play.events.date_tba") : t("my_events.starts_at", time: l(event.start_time, format: :short)) %></p>
+      <p class="text-muted" data-my-starts><%= event.date_tba ? t("play.events.date_tba") : t("my_events.starts_at", time: event_time(event, event.start_time, :short)) %></p>
       <% if participant.enrolled? && !participant.checked_in? %>
         <% if !event.self_check_in_enabled %>
           <p class="text-muted" data-my-check-in="desk"><%= t("my_events.check_in_desk") %></p>
@@ -30,7 +30,7 @@
                         method: :patch, params: { from: "my_events" }, form: { class: "self-start", data: { my_check_in: "open" } },
                         class: button_classes(:primary, size: :sm) %>
         <% elsif event.check_in_opens_at %>
-          <p class="font-semibold text-ink" data-my-check-in="soon"><%= t("play.events.check_in_opens_at", time: l(event.check_in_opens_at, format: :short)) %></p>
+          <p class="font-semibold text-ink" data-my-check-in="soon"><%= t("play.events.check_in_opens_at", time: event_time(event, event.check_in_opens_at, :short)) %></p>
         <% end %>
       <% end %>
     <% end %>

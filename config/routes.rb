@@ -53,10 +53,13 @@ Rails.application.routes.draw do
     get "/organizers", to: "organizers#index", as: :organizers
     get "/o/:handle", to: "organizers#show", as: :organizer_profile, constraints: { handle: /[a-z0-9-]+/ }
   end
-  constraints(Features.constraint(:feed)) do
-    get "/feed", to: "posts#index", as: :feed
+  # Organizers can be followed with the feed off (their new events ring the bell); players only with it on.
+  constraints(->(_request) { Follow.on? }) do
     post "/follows/:handle", to: "follows#create", as: :follow, constraints: { handle: /[a-z0-9-]+/ }
     delete "/follows/:handle", to: "follows#destroy", constraints: { handle: /[a-z0-9-]+/ }
+  end
+  constraints(Features.constraint(:feed)) do
+    get "/feed", to: "posts#index", as: :feed
     resources :posts, only: %i[create destroy], path: "feed/posts", as: :feed_posts do
       post :like, on: :member
       post :report, on: :member
@@ -85,6 +88,7 @@ Rails.application.routes.draw do
 
   constraints(Features.constraint(:leagues)) do
     resources :leagues, only: %i[index show] do
+      get "calendar.ics", on: :member, to: "event_calendars#league", as: :calendar, format: false
       resources :rounds, only: :show
       get "standings/:participant_id", to: "league_players#show", as: :standing_player
       resources :tables, only: :create, controller: "league_tables" do
@@ -104,6 +108,7 @@ Rails.application.routes.draw do
   # The share dialog's QR code of a page of this site (owner, 2026-12-11).
   get "/share/qr", to: "share_qr#show", as: :share_qr
   get "/t/:slug", to: "play/events#show", as: :play_event
+  get "/t/:slug/calendar.ics", to: "event_calendars#tournament", as: :play_calendar, format: false
   scope "/t/:slug", module: :play, as: :play do
     get "me", to: "tables#show"
     get "timer", to: "timers#show"

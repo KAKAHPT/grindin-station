@@ -28,10 +28,12 @@ module Organizer
       assert_equal "text/csv", response.media_type
       assert_match(/attachment; filename="grindin-events-\d{4}-\d{2}-\d{2}\.csv"/,
                    response.headers["Content-Disposition"])
-      assert_equal "Name,Type,Start,End,Place,Players,Limit,Waiting,State", lines.first
+      assert_equal "Name,Type,Start,End,Place,Players,Limit,Waiting,State,Time zone", lines.first
       row = lines.find { |line| line.start_with?("Lisbon Open,") }
       stamp = '\d{4}-\d{2}-\d{2} \d{2}:\d{2}'
-      assert_match(/\ALisbon Open,Tournament,#{stamp},#{stamp},"Rua Augusta 1, Lisboa",3,32,0,registration_open\z/, row)
+      place = '"Rua Augusta 1, Lisboa"'
+      assert_match(%r{\ALisbon Open,Tournament,#{stamp},#{stamp},#{place},3,32,0,registration_open,Europe/Lisbon\z},
+                   row)
       assert_not_includes response.body, theirs.name
       assert_not_includes response.body, "@"
       assert_equal "dashboard_events", AuditEvent.where(action: "data_exported").last.data["kind"]
@@ -44,7 +46,7 @@ module Organizer
 
       get organizer_dashboard_export_path
 
-      assert_includes lines, "Soon Cup,Tournament,,,,0,,0,draft"
+      assert_includes lines, "Soon Cup,Tournament,,,,0,,0,draft,Europe/Lisbon"
     end
 
     test "staff export the events they work" do

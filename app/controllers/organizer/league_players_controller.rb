@@ -51,7 +51,7 @@ module Organizer
 
     def back(league) = organizer_league_path(league, tab: "players")
 
-    # 1, 3 or 7 days from now, or the end of the picked day in the site's time zone; nil when neither.
+    # 1, 3 or 7 days from now, or the end of the picked day in the league's time zone; nil when neither.
     def until_at(form)
       return form[:days].to_i.days.from_now if form[:days].in?(PRESET_DAYS)
       return unless form[:days] == "date"

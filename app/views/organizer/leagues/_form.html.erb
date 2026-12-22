@@ -30,6 +30,7 @@
       <%= f.select_with_label :country, country_options(league.country), { include_blank: true }, {} %>
       <p class="form-help -mt-3 mb-4"><%= t("organizer.settings.country_help") %></p>
     </div>
+    <%= render "organizer/time_zone_field", f: f, event: league %>
     <div class="grid grid-cols-[1fr_88px] gap-x-3">
       <%= f.number_field_with_label :price, placeholder: t("organizer.settings.price_placeholder"), min: 0, step: 0.01 %>
       <%= f.select_with_label :currency, currency_options, selected: league.currency %>

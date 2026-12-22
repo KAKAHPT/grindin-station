@@ -40,7 +40,7 @@ class Circuit < ApplicationRecord
   def self.card_figures(events)
     players = EventParticipant.where(waitlisted: false, event_id: events.select(:id)).joins(:event)
       .group("events.circuit_id").distinct.count(:player_id)
-    seasons = events.group(:circuit_id).maximum(:start_time).transform_values { |time| time&.year }
+    seasons = events.group(:circuit_id).maximum(Arel.sql(Event::SEASON_SQL))
     { players: players, seasons: seasons }
   end
 

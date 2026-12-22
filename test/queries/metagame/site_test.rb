@@ -34,6 +34,13 @@ class MetagameSiteTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     assert(site.commanders.all? { |row| row.move.nil? }, "all time has nothing before it to compare with")
   end
 
+  test "an event on the last evening of its year, in its own place, is of that year" do
+    @older.update!(time_zone: "America/Sao_Paulo", start_time: "2025-12-31T22:00", end_time: "2026-01-01T06:00")
+
+    assert_equal 1, Site.new(period: "2025").figures[:events]
+    assert_equal 2, Site.new(period: "2026").figures[:events]
+  end
+
   test "a commander's wins, losses and top cuts add up across tournaments" do
     kinnan = Site.new(period: "all").commanders.first
     entries = EventParticipant.where(commander: KINNAN).includes(:results).to_a

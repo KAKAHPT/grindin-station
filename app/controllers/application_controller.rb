@@ -32,6 +32,10 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # An event's pages set Time.zone to the event's (PublicEvent, OrganizerController). The thread always gets back the
+  # one it had, also after a rescue_from handler, which runs outside the callbacks.
+  def process_action(*) = Time.use_zone(Time.zone) { super }
+
   def set_request_context
     Current.ip_address = request.remote_ip
     Current.request_id = request.request_id

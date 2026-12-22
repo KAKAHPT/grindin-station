@@ -2,6 +2,8 @@
 
 # The public event pages (/t/:slug, /pairings, /standings, /me): state chip and the event header card.
 module EventsHelper
+  include EventZoneHelper
+
   # The cut round being played ("Top 16", "Finals"); "Top <cut size>" before its first round exists.
   def cut_state_label(event, round_number)
     name = event.single_elimination_round_name(round_number) if round_number.to_i > event.number_of_swiss_rounds
@@ -21,7 +23,7 @@ module EventsHelper
 
   # "Opens 20 Mar, 18:00": registration open with its opening time still to come (owner, 2026-12-17).
   def event_opens_label(event)
-    t("play.events.state.opens", at: l(event.registration_opens_at, format: "%-d %b, %H:%M"))
+    t("play.events.state.opens", at: event_time(event, event.registration_opens_at, "%-d %b, %H:%M"))
   end
 
   # "cEDH · pods of four" or "Legacy · Bo3".
@@ -39,14 +41,18 @@ module EventsHelper
   # Header eyebrow: "Swiss round 3 · cEDH · pods of four · live" (live only while a round is running); "Sold out"
   # in place of "Registration open" once the enrolled players fill the maximum.
   def play_eyebrow(event, round, players = nil)
-    state =
-      if (at = ticket_check_in_at(event)) then ticket_check_in_text(at)
-      elsif eyebrow_sold_out?(event, players) then t("play.events.state.sold_out")
-      else event_state_label(event, round&.number)
-      end
-    parts = [state, event_format_label(event)]
+    parts = [eyebrow_state(event, round, players), event_format_label(event)]
     parts << t("play.header.live") if round&.started? && round.finished_at.nil?
     parts.join(" · ")
+  end
+
+  def eyebrow_state(event, round, players)
+    at = ticket_check_in_at(event)
+    return t("play.events.state.sold_out") if at.nil? && eyebrow_sold_out?(event, players)
+
+    state = at ? ticket_check_in_text(event, at) : event_state_label(event, round&.number)
+    # The line under the name already gives the zone (play_info_line).
+    event_header_zone(event) ? state.delete_suffix(event_zone_note(event).to_s) : state
   end
 
   # Registration open (also while it waits for its opening time: a full event reads Sold out, owner 2026-12-21) and
@@ -58,16 +64,22 @@ module EventsHelper
   end
 
   # The event's start in the given format, or "Date to be announced" while the organizer keeps it unannounced.
+  # With an hour in it, the event's zone too when it is not the site's.
   def event_date(event, format)
-    event.date_tba ? t("play.events.date_tba") : l(event.start_time, format: format)
+    return t("play.events.date_tba") if event.date_tba
+
+    format.to_s.include?("%H") ? event_time(event, event.start_time, format) : l(event.start_time, format: format)
   end
 
-  # Header line: "4 Nov 2026 · Lisboa · 16 players" (the city is the last part of the address).
+  # Header line: "4 Nov 2026 · Lisboa · 16 players" (the city is the last part of the address), then the zone of every
+  # hour on the page when it is not the site's.
   def play_info_line(event, players)
     city = event.online? ? t("leagues.online.place") : event.address.to_s.split(",").last.to_s.strip.presence
-    [(event_date(event, "%-d %b %Y") if event.start_time), city, t("play.header.players", count: players)]
-      .compact.join(" · ")
+    [(event_date(event, "%-d %b %Y") if event.start_time), city, t("play.header.players", count: players),
+     event_header_zone(event)].compact.join(" · ")
   end
+
+  def event_header_zone(event) = (event_zone_words(event) unless event.site_zone? || event.date_tba)
 
   # About card format line: "cEDH · pods of four · 4 Swiss rounds · Swiss pods · Byes · Top 4 · 80 min rounds".
   def play_format_line(event)

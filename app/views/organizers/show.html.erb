@@ -44,19 +44,15 @@
       </div>
       <%# The three figures of an organizer: a row under the name on phones, a glass panel in the banner's bottom right
           corner on larger screens (Follow goes to the top right). Organizers follow nobody: no "following". %>
-      <%# Following belongs to the feed: with it off its addresses answer 404. %>
-      <% followers = @user.followers.count if Features.on?(:feed) %>
       <dl class="org-stats" data-organizer-stats>
         <%= render "organizers/road_stat", figures: @road_figures if @road_figures %>
-        <% { events: @events_count, followers: followers, circuits: @circuits.size }.compact.each do |key, figure| %>
+        <% { events: @events_count, followers: @user.followers.count, circuits: @circuits.size }.each do |key, figure| %>
           <div data-stat="<%= key %>"><dd><%= figure %></dd><dt><%= t("organizers.stats.#{key}") %></dt></div>
         <% end %>
       </dl>
-      <% if Features.on?(:feed) %>
-        <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto" data-organizer-actions>
-          <%= render "shared/follow_button", user: @user, counts: false %>
-        </div>
-      <% end %>
+      <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto" data-organizer-actions>
+        <%= render "shared/follow_button", user: @user, counts: false %>
+      </div>
     </div>
     <% if @organizer.description.present? %>
       <p class="org-desc mt-3 max-w-2xl text-[13.5px] text-ink/85" data-organizer-description><%= simple_format(@organizer.description, {}, wrapper_tag: "span") %></p>

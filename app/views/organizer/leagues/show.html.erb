@@ -82,11 +82,11 @@
       <tbody>
         <tr>
           <td><%= label.(:start_time) %></td>
-          <td class="r"><%= time_tag @league.start_time, l(@league.start_time, format: t("play.events.time_format")) %></td>
+          <td class="r"><%= time_tag @league.start_time, l(@league.start_time, format: t("play.events.time_format")) %><%= event_zone_note(@league) %></td>
         </tr>
         <tr>
           <td><%= label.(:end_time) %></td>
-          <td class="r"><%= time_tag @league.end_time, l(@league.end_time, format: t("play.events.time_format")) %></td>
+          <td class="r"><%= time_tag @league.end_time, l(@league.end_time, format: t("play.events.time_format")) %><%= event_zone_note(@league) %></td>
         </tr>
         <% if @league.address.present? %>
           <tr><td><%= label.(:address) %></td><td class="r"><%= @league.address %></td></tr>
@@ -129,7 +129,7 @@
         <td class="r">
           <%= time_tag @league.start_time, l(@league.start_time, format: t("play.events.time_format")) %>
           –
-          <%= time_tag @league.end_time, l(@league.end_time, format: t("play.events.time_format")) %>
+          <%= time_tag @league.end_time, l(@league.end_time, format: t("play.events.time_format")) %><%= event_zone_note(@league) %>
         </td>
       </tr>
       <% if @league.address.present? %>
