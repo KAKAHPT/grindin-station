@@ -80,6 +80,11 @@ class SearchEnginesTest < ActionDispatch::IntegrationTest
     assert_equal "Loja X", data.dig("location", "name")
     assert_equal "PT", data.dig("location", "address", "addressCountry")
     assert_equal %w[10.0 EUR], data["offers"].values_at("price", "priceCurrency")
+
+    event.update_columns(payment_on_site: true) # rubocop:disable Rails/SkipsModelValidations
+    get "/t/#{event.slug}"
+
+    assert_not JSON.parse(css_select("script[type='application/ld+json']").sole.text).key?("offers")
   end
 
   test "an event whose date is to be announced is not described as an event" do

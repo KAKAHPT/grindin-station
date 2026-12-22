@@ -3,7 +3,7 @@
 module Feeds
   # {organizer: {handle, name}, events: [...]}, each event
   # {slug, kind ("tournament" or "league"), name, url, state, dateTba, starts_at, ends_at, address, city, players,
-  # capacity, free, price, currency, format, gameFormat, swissRounds, topCut, cover}.
+  # capacity, free, paymentOnSite, price, currency, format, gameFormat, swissRounds, topCut, cover}.
   # A date still to be announced leaves starts_at/ends_at nil (the stored date only orders the list). capacity is nil
   # without a maximum; cover is an absolute URL (the event's own cover, else the landing card art the site shows).
   class OrganizerEvents
@@ -47,7 +47,8 @@ module Feeds
     def entry_keys(event, players)
       max = event.maximum_participants
       { players: players, capacity: (max.to_i if max.finite? && max.positive?), free: event.free?,
-        price: (event.price.to_d.to_s("F") unless event.free?), currency: event.currency }
+        paymentOnSite: event.payment_on_site,
+        price: (event.price.to_d.to_s("F") unless event.free? || event.payment_on_site), currency: event.currency }
     end
 
     def format_keys(event)

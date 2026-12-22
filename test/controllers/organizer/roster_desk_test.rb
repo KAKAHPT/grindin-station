@@ -26,6 +26,16 @@ module Organizer
       assert_select "tbody", text: /Unpaid|Paid/, count: 0
     end
 
+    test "an event paid at the venue keeps the payment marks without a price" do
+      patch organizer_tournament_path(@tournament), params: { tournament: { price: "", payment_on_site: "1" } }
+
+      assert_predicate @tournament.reload, :payment_on_site
+
+      get organizer_tournament_event_participants_path(@tournament, layout: "application")
+
+      assert_select "#roster_count_unpaid", 1
+    end
+
     test "a row action comes back to the same place: the page morphs and keeps its scroll" do
       get organizer_tournament_event_participants_path(@tournament, layout: "application")
 

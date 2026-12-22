@@ -49,7 +49,9 @@ module EventTicketHelper # rubocop:disable Metrics/ModuleLength -- the pieces of
   end
 
   def ticket_price(event)
-    tag.span(tournament_price(event), class: "whitespace-nowrap") if event.price.to_d.zero? || event.currency
+    return unless event.payment_on_site || event.free? || event.currency
+
+    tag.span(tournament_price(event), class: "whitespace-nowrap")
   end
 
   # The organizer's picture (their initials without one) and name (a link to the organizer page when the user has

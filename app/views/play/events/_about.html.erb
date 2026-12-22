@@ -32,7 +32,7 @@
       <% end %>
       <dt class="text-muted"><%= t("play.events.price") %></dt>
       <dd data-event-price>
-        <%= (event.price || 0).zero? ? t("play.events.free") : number_to_currency(event.price, number_to_currency_options(event.currency)) %>
+        <%= tournament_price(event) %>
       </dd>
       <dt class="text-muted"><%= t("play.events.format") %></dt>
       <dd data-event-format><%= play_format_line(event) %></dd>
