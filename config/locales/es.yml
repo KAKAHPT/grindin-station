@@ -3471,7 +3471,7 @@ es:
       more: "Más eventos de esta fila"
     upcoming_page:
       title: "Próximos eventos"
-      lead: "Todos los torneos y ligas que aún no han empezado, los más próximos primero."
+      lead: "Torneos y ligas que empiezan en los próximos %{days} días, los más próximos primero."
     invite:
       question: "¿Organizas torneos?"
       link: "Hazte organizador"

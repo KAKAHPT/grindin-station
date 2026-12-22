@@ -13,6 +13,8 @@ class EventsController < ApplicationController
   # Computers show each group as one sliding row of up to 12 tickets (owner, 2026-12-15); Upcoming events then lists
   # the next 12, the first four of them being NEXT_UP (phones show only those).
   ROW = 12
+  # Upcoming events reach this far ahead (owner, 2026-12-22); a later event is in the Tournaments or Leagues lists.
+  UPCOMING = 60.days
   KINDS = %w[tournaments leagues].freeze
   CIRCUITS_LIMIT = 9
 
@@ -41,11 +43,11 @@ class EventsController < ApplicationController
     load_circuits
   end
 
-  # GET /events/upcoming: every listed event still to start, tournaments and leagues together, soonest first (the
-  # Upcoming events row's See all on a computer; owner, 2026-12-15).
+  # GET /events/upcoming: every listed event starting within UPCOMING, tournaments and leagues together, soonest
+  # first (the Upcoming events row's See all on a computer; owner, 2026-12-15).
   def upcoming
     @view = events_view
-    @events = ticket_preload(not_finished.where(start_time: Time.current..).order(:start_time, :id))
+    @events = ticket_preload(starting_soon.order(:start_time, :id))
       .page(params[:page]).per(24)
     @enrolled = enrolled_counts(@events.to_a)
   end
@@ -74,9 +76,10 @@ class EventsController < ApplicationController
   def next_up_tickets
     return [] if @past || @filters.any? || ticket_sort != "date" || params[:page].to_i > 1
 
-    ticket_preload(not_finished.where(start_time: Time.current..).where.not(id: @ongoing.map(&:id))
-                               .order(:start_time)).limit(ROW).to_a
+    ticket_preload(starting_soon.where.not(id: @ongoing.map(&:id)).order(:start_time)).limit(ROW).to_a
   end
+
+  def starting_soon = not_finished.where(start_time: Time.current..UPCOMING.from_now)
 
   # Featured visible events running now or upcoming, soonest first.
   def featured_tickets

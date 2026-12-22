@@ -3471,7 +3471,7 @@ en:
       more: "More events in this row"
     upcoming_page:
       title: "Upcoming events"
-      lead: "Every tournament and league still to start, soonest first."
+      lead: "Tournaments and leagues starting in the next %{days} days, soonest first."
     invite:
       question: "Run tournaments?"
       link: "Become an organizer"

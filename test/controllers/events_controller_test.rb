@@ -220,6 +220,22 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "[data-next-up] [data-upcoming-event]", count: 0
   end
 
+  # Owner, 2026-12-22: with a whole season listed, Upcoming events took everything and Tournaments had little.
+  test "Upcoming events reach 60 days ahead; a later event is under Tournaments" do
+    near = upcoming("Near Cup", start: 59.days.from_now)
+    far = upcoming("Far Cup", start: 61.days.from_now)
+
+    get events_path
+    assert_select "[data-next-up] [data-upcoming-event=?]", near.slug, 1
+    assert_select "[data-next-up] [data-upcoming-event=?]", far.slug, 0
+    assert_select "[data-upcoming-event=?]", far.slug, 1
+
+    get upcoming_events_path(locale: :en)
+    assert_select "[data-upcoming-event=?]", near.slug, 1
+    assert_select "[data-upcoming-event=?]", far.slug, 0
+    assert_select "body", /starting in the next 60 days/
+  end
+
   # Owner, 2026-12-21 (after 2026-12-15): a league among the Upcoming events is not repeated under Leagues either.
   test "a league among the Upcoming events is not listed again under Leagues, and counted once" do
     league = League.create!(name: "Soon league", event_organizer: @organizer, state: :registration_open,
