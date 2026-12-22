@@ -3,7 +3,7 @@
 <div data-controller="player-path">
   <%# tabindex -1: the dialog takes the focus itself on open (player-path#open), so the × shows no focus ring. %>
   <dialog class="rk-dialog focus:outline-none" tabindex="-1" data-player-path-target="dialog" data-action="click->player-path#backdrop close->player-path#clear" data-player-path-dialog aria-label="<%= t("play.path.title") %>">
-    <div class="flex items-center justify-between px-[18px] py-3.5 border-b border-line">
+    <div class="flex items-center justify-between px-[18px] py-3.5">
       <h2 class="font-display text-base font-semibold text-ink"><%= t("play.path.title") %></h2>
       <%# A white Close with dark text and a × (owner, 2026-12-09: the small grey × could hardly be seen), like the staff's
           decklist window; its tap area reaches 10 px past it (after:) for a finger. %>

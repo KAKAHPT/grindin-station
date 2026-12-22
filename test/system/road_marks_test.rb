@@ -2,9 +2,9 @@
 
 require "application_system_test_case"
 
-# The Road to Euro's marks on every screen (owner, 2026-12-16): the ticket's mark sits on the cover under the share
-# button, clear of the name and the foot, so the date is never cut and the ticket keeps its height;
-# the organizer's stat never pushes the page sideways.
+# The Road to Euro's marks on every screen (owner, 2026-12-16): the ticket's mark sits in the cover's top-left corner
+# (owner on a phone, 2026-12-21; it was under the share button), clear of the name and the foot, so the date is never
+# cut and the ticket keeps its height; the organizer's stat never pushes the page sideways.
 class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   LOCALES = %w[en pt es].freeze
 
@@ -33,7 +33,7 @@ class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/
         countSeen: seen === holder.querySelector("b"),
         inCover: mark.left >= cover.left && mark.right <= cover.right && mark.top >= cover.top &&
                  mark.bottom <= cover.bottom,
-        underShare: mark.top >= share.bottom,
+        topLeft: mark.left - cover.left <= 14 && mark.top - cover.top <= 14 && mark.right <= share.left,
         clearOfName: nameText.every((line) => line.top >= mark.bottom || line.right <= mark.left),
         dateAsPlain: date.scrollWidth - date.clientWidth ===
           other.querySelector("[data-ticket-date] > span").scrollWidth -

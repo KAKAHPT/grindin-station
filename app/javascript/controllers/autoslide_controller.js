@@ -4,16 +4,14 @@ import { Controller } from "@hotwired/stimulus";
 // moves on to the next one by itself every interval (10 s), back to the first after the last. A touch restarts the
 // wait. Nothing moves where the row does not overflow (computers) or for a visitor who asked for reduced motion.
 // auto: false (the /events groups of tickets and circuits, owner 2026-12-13): the row never moves by itself; the
-// controller only keeps the dots and See all.
+// controller only keeps See all (no dots since 2026-12-21, owner).
 export default class extends Controller {
-  static targets = ["track", "dot"];
+  static targets = ["track"];
   static values = { interval: { type: Number, default: 10000 }, auto: { type: Boolean, default: true } };
 
   connect() {
     this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.restart = this.restart.bind(this);
-    this.mark = this.mark.bind(this);
-    this.trackTarget.addEventListener("scroll", this.mark, { passive: true });
     this.trackTarget.addEventListener("pointerdown", this.restart, { passive: true });
     this.trackTarget.addEventListener("touchstart", this.restart, { passive: true });
     this.restart();
@@ -21,9 +19,6 @@ export default class extends Controller {
 
   disconnect() {
     clearInterval(this.timer);
-    cancelAnimationFrame(this.marking);
-    this.marking = null;
-    this.trackTarget.removeEventListener("scroll", this.mark);
     this.trackTarget.removeEventListener("pointerdown", this.restart);
     this.trackTarget.removeEventListener("touchstart", this.restart);
   }
@@ -31,22 +26,6 @@ export default class extends Controller {
   restart() {
     clearInterval(this.timer);
     if (this.autoValue && !this.reduced) this.timer = setInterval(() => this.next(), this.intervalValue);
-  }
-
-  // The dots under a group of /events: the one of the box on screen is on. Once per frame at most, and only when the
-  // box changes (owner, 2026-12-13: the row stuttered on an iPhone; reading the boxes' places on every scroll event
-  // forced the page to lay itself out again in the middle of the swipe).
-  mark() {
-    if (!this.hasDotTarget || this.marking) return;
-    this.marking = requestAnimationFrame(() => {
-      this.marking = null;
-      const track = this.trackTarget;
-      const [first, second] = track.children;
-      const step = second ? second.offsetLeft - first.offsetLeft : track.clientWidth;
-      const current = Math.round(track.scrollLeft / (step || 1));
-      if (this.dotTargets[current]?.classList.contains("on")) return; // read from the page: a redraw resets the dots
-      this.dotTargets.forEach((dot, index) => dot.classList.toggle("on", index === current));
-    });
   }
 
   // "See all" on a group of /events (phones): the row opens into the whole list below, and closes back.

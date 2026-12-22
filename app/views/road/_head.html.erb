@@ -9,7 +9,7 @@
   </div>
   <div class="rd-headtext">
     <h1><%= t("road.page.title") %></h1>
-    <p class="rd-sub"><%= icon("ticket") %><span><%= t("road.page.pill") %></span></p>
+    <p class="rd-sub"><%= t("road.page.pill") %></p>
     <div class="eu-figs" data-road-figures>
       <% [["events", figures[:events], t("road.page.figures.to_play", count: figures[:to_play])],
           ["tickets", figures[:tickets], t("road.page.figures.in_events", count: figures[:in_events])],

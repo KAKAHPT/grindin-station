@@ -46,7 +46,8 @@ class EventsCircuitsTest < ActionDispatch::IntegrationTest
     get events_path
     assert_select "[data-events-circuits].ev-slide[data-controller~=autoslide]" do
       assert_select "[data-autoslide-target=track] a.circuit-card", count: 2
-      assert_select "[data-slide-dots] span", count: 2
+      # Owner on a phone, 2026-12-21: no dots and no See all under the row; the title's All circuits link stays.
+      assert_select "[data-slide-dots], [data-slide-toggle]", count: 0
     end
   end
 end

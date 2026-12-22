@@ -9,11 +9,13 @@
                 data: { event_row: true, upcoming_event: event.slug, sold_out: ticket_sold_out?(event, sold_out) || nil } do %>
   <%= link_to href, class: "ev-row-cover", tabindex: -1, "aria-hidden": true, data: { row_cover: true } do %>
     <img src="<%= ticket_banner(event) %>" alt="" loading="lazy">
+    <%= road_ticket_mark(event) %>
   <% end %>
   <div class="ev-row-main">
     <%= ticket_state_line(event, sold_out) %>
     <%# Computers: the bookmark follows the name (owner, 2026-12-15); phones keep it among the buttons. %>
-    <h3><%= link_to event.name, href %><span class="save-at-name"><%= save_button(event) %></span></h3>
+    <%# The Road mark: on the cover on a phone, beside the name from 900 px (owner, 2026-12-21). %>
+    <h3><%= link_to event.name, href %><% if (mark = road_ticket_mark(event)) %><span class="ev-row-mark"><%= mark %></span><% end %><span class="save-at-name"><%= save_button(event) %></span></h3>
     <p class="ev-row-line"><%= ticket_line(event) %></p>
     <p class="ev-row-when" data-row-when><%= event_date(event, "%d %b %Y · %H:%M") %></p>
   </div>

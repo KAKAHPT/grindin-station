@@ -67,6 +67,39 @@ class EmptyNotesNoBoxTest < ApplicationSystemTestCase
 
   private
 
+  # Same rule on a profile whose results are private (owner on a phone, 2026-12-21).
+  test "phone: a private profile's note has no box" do
+    User.create!(name: "Rita Privada", handle: "rita-privada", password: "password123", show_results: false,
+                 email_address: "privada-#{SecureRandom.hex(3)}@example.com")
+    use_phone_viewport
+    visit profile_path("rita-privada")
+    assert_selector "[data-profile-results-hidden][data-empty-note]"
+    assert_no_box
+  end
+
+  # Owner on a phone, 2026-12-21 (later): a league's "No standings yet." still sat in a box.
+  test "phone and computer: No standings yet has no box" do
+    empty = LeagueBuilder.build(players: 0, organizer: @organizer.event_organizer)
+    [[390, 844], [1280, 900]].each do |width, height|
+      page.driver.browser.manage.window.resize_to(width, height)
+      visit league_path(empty, tab: "standings")
+      assert_selector "[data-league-standings][data-empty-note]"
+      assert_no_box
+    end
+  end
+
+  # Owner on a phone, 2026-12-21 (later): "Tables cannot be opened right now" still sat in a box.
+  test "phone and computer: Tables cannot be opened has no box" do
+    @league.update_column(:state, League.states.fetch("registration_closed")) # rubocop:disable Rails/SkipsModelValidations
+    [[390, 844], [1280, 900]].each_with_index do |(width, height), index|
+      page.driver.browser.manage.window.resize_to(width, height)
+      sign_in_as(@player) if index.zero?
+      visit league_path(@league, tab: "tables")
+      assert_selector "[data-tables-closed][data-empty-note]"
+      assert_no_box
+    end
+  end
+
   def assert_no_box
     notes = page.evaluate_script(LOOK)
     assert_predicate notes, :any?

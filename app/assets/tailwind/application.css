@@ -3145,9 +3145,11 @@
 
   /* /events?view=list (shared/_event_row): banner in front, then name, organizer, count and actions, the last
      three centred in their columns. One column of blocks on phones. */
-  /* The list's box lets a little of the page background through (owner, 2026-12-06). */
+  /* No box around the list (owner on a phone, 2026-12-21): each row is its own small box, 12 px apart. */
   .ev-list {
-    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 
   .ev-row {
@@ -3159,6 +3161,7 @@
   }
 
   .ev-row-cover {
+    position: relative;
     display: block;
     aspect-ratio: 16 / 9;
     overflow: hidden;
@@ -7265,8 +7268,7 @@ a.adm-end:hover { text-decoration: underline; }
 /* /events on a phone (owner, 2026-12-07): each group shows one ticket at a time in a row that swipes sideways;
    "See all" (.ev-slide-open) opens the whole group below. Since 2026-12-13 (owner) the row moves freely under the
    finger, stopping wherever it is let go (no snap), and never moves by itself (only the featured strip does). */
-.ev-slide-toggle,
-.ev-slide-dots {
+.ev-slide-toggle {
   display: none;
 }
 
@@ -7306,29 +7308,17 @@ a.adm-end:hover { text-decoration: underline; }
     text-align: center;
     color: #fff;
   }
+
+  /* Owner on a phone, 2026-12-21: no dots under the row, See all at the title's right, a little greyer than the
+     title (a group without a title keeps it under the row). */
+  .ev-slide > .desk-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .ev-slide > .desk-head > h2 { margin-bottom: 0; min-width: 0; }
+  .ev-slide > .desk-head > .ev-slide-toggle {
+    width: auto; margin: 0 0 0 auto; padding: 4px 2px; flex: none; color: #c3c9d0; font-size: 12.5px;
+  }
 }
 
 @media (max-width: 639.98px) {
-  .ev-slide:not(.ev-slide-open) .ev-slide-dots {
-    display: flex;
-    justify-content: center;
-    gap: 7px;
-    margin-top: 10px;
-  }
-
-  .ev-slide-dots span {
-    width: 7px;
-    height: 7px;
-    border-radius: 99px;
-    background-color: #5a626c;
-    transition: width 0.2s, background-color 0.2s;
-  }
-
-  .ev-slide-dots span.on {
-    width: 18px;
-    background-color: #fff;
-  }
-
   /* Smooth sliding (owner, 2026-12-13: the row stuttered on an iPhone): a live blur of what is behind (the list
      look's glass on every ticket and circuit card, the share button's glass) is worked out again on every frame of
      a sideways swipe. In a row nothing blurs: the cards keep their 0.82 grey over the faint mosaic, so they look the
@@ -13605,10 +13595,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 .rd-headtext { flex: 1 1 0; min-width: 0; }
 .rd-head h1 { margin: 0; font: 800 34px/1.12 Sora, sans-serif; color: #fff; text-shadow: 0 4px 18px rgb(0 0 0 / 0.5); }
-.rd-head p.rd-sub { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 0; padding: 7px 14px 7px 11px;
-  border-radius: 999px; background: rgb(233 213 140 / 0.1); box-shadow: inset 0 0 0 1px rgb(233 213 140 / 0.32);
-  font: 600 14px Manrope, sans-serif; color: #f3e7b8; }
-.rd-head p.rd-sub svg { color: #e9d58c; width: 18px; height: 18px; }
+/* The line under the title is the text alone, no gold box (owner, 2026-12-21). */
+.rd-head p.rd-sub { margin: 10px 0 0; font: 600 14px Manrope, sans-serif; color: #f3e7b8; }
 .rd-head .eu-figs { margin-top: 22px; }
 .rd-head .eu-fig small { display: flex; align-items: flex-end; justify-content: center; min-height: 2.7em; }
 .rd-page :is(.eu-card, .eu-fig) { background: var(--g); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
@@ -13616,6 +13604,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   border-radius: 14px; }
 .rd-page .eu-fig small { color: #c9ced4; font-weight: 700; }
 .rd-page .eu-fig b i { color: #c3c9d0; font-weight: 500; }
+/* The Road's four figures float with no box (owner on a phone, 2026-12-21); the Euro page keeps its boxes. */
+.rd-page .rd-head .eu-fig { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .rd-page .eu-h { padding: 15px 18px 12px; border-bottom: 1px solid var(--hair); }
 .rd-page .eu-count { background: rgb(255 255 255 / 0.12); color: #fff; }
 .rd-body { min-height: 100vh; min-height: 100lvh; }
@@ -13666,9 +13656,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .rd-mg svg { width: 14px; height: 14px; color: #e9d58c; }
 .rd-off { padding: 4px 10px; border-radius: 8px; border: 0; font: 700 11.5px Manrope, sans-serif; color: #fff; white-space: nowrap;
   background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); cursor: pointer; }
-.rd-off::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%;
-  background: #f87171; vertical-align: 1px; }
-.rd-off.rd-on::before { background: #4ade80; }
+/* Take off the Road and Put back are the word alone, no dot (owner on a phone, 2026-12-21). */
 .rd-none { margin: 0; padding: 14px 18px 16px; font-size: 13px; color: #e3e6ea; }
 .rd-champ-lead { margin: 0; padding: 10px 18px 2px; font-size: 12.5px; color: #c3c9d0; }
 .rd-cl { list-style: none; margin: 0; padding: 6px 0 8px; }
@@ -13775,12 +13763,13 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 
 /* Road to Euro's mark elsewhere (owner, 2026-12-16; spec "Elsewhere on the site"). A listed qualifier's event ticket:
    the logo and ×N side by side in one dark glass capsule, the share button's glass, the number white on no ground
-   (owner's option C, 2026-12-17, then white rather than gold; it was the logo with a gold ×N pill under it); on the cover under the share button,
+   (owner's option C, 2026-12-17, then white rather than gold; it was the logo with a gold ×N pill under it); in the
+   cover's top-left corner, level with the share button (owner on a phone, 2026-12-21; it sat under the share button),
    clear of the name below (2 lines at most): the foot, its date included, is untouched. */
-:is(.lp-evr-c, .circuit-card) .rd-x-cov {
+:is(.lp-evr-c, .circuit-card, .ev-row-cover) .rd-x-cov {
   position: absolute;
-  top: 52px;
-  right: 10px;
+  top: 10px;
+  left: 10px;
   z-index: 3;
   display: flex;
   align-items: center;
@@ -13794,22 +13783,38 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   pointer-events: none;
 }
 
-:is(.lp-evr-c, .circuit-card) .rd-x-cov img {
+:is(.lp-evr-c, .circuit-card, .ev-row-cover) .rd-x-cov img {
   width: 22px;
   height: 23px;
   object-fit: contain;
 }
 
-:is(.lp-evr-c, .circuit-card) .rd-x-cov b {
+:is(.lp-evr-c, .circuit-card, .ev-row-cover) .rd-x-cov b {
   font: 800 12px/1 var(--font-display);
   color: #fff;
   white-space: nowrap;
+}
+
+/* The /events List row (owner on a phone, 2026-12-21): the mark on the cover's top-left corner on a phone; from
+   900 px, where the cover is small, beside the event's name instead, level with it, a light glass capsule. */
+.ev-row-mark { display: none; }
+
+@media (min-width: 900px) {
+  .ev-row-cover .rd-x-cov { display: none; }
+  .ev-row-mark { display: inline-flex; flex: none; vertical-align: middle; margin-left: 10px; }
+  .ev-row-mark .rd-x-cov {
+    display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px 0 5px; border-radius: 999px;
+    background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+  .ev-row-mark .rd-x-cov img { width: 20px; height: 21px; object-fit: contain; }
+  .ev-row-mark .rd-x-cov b { font: 800 12px/1 var(--font-display); color: #fff; white-space: nowrap; }
 }
 
 /* On a circuit card (owner, 2026-12-17) the mark sits in the banner's own top-right corner: no share button there. */
 .circuit-card .rd-x-cov {
   top: 8px;
   right: 8px;
+  left: auto;
 }
 
 /* The tournament page's Road card, first in the side column (option 9). */
@@ -14139,7 +14144,26 @@ section.card.cx-box.cx-nextbox[data-calendar-view=calendar] { background: rgb(30
    players", "Tables show here once the league starts", the Judge Center's notes, Waiting for pairings… float on the page's background on
    every screen. The attribute is repeated to outweigh the glass rules (`.card:not(…):not(…):not(…)`, 0-4-0, with
    !important). */
-html body [data-empty-note][data-empty-note][data-empty-note][data-empty-note][data-empty-note] {
+/* My round's Road so far (owner on a phone, 2026-12-21): no outer box (data-plain-box), the title a small grey word
+   instead of the dark band, no lines around and between place, score, W-L-D and win rate; the games keep their box. */
+html body [data-my-games][data-my-games][data-my-games][data-my-games][data-my-games] > .card-title { background: none !important; box-shadow: none !important;
+  border: 0 !important; padding: 0 2px 10px !important; font: 700 11px Sora, sans-serif !important; letter-spacing: 0.14em;
+  text-transform: uppercase; color: #c9ced4 !important; }
+html body :is(dialog[data-player-path-dialog][data-player-path-dialog], [data-my-games][data-my-games]) .path-stats,
+html body :is(dialog[data-player-path-dialog][data-player-path-dialog], [data-my-games][data-my-games]) .path-stats > div + div { border: 0 !important; }
+/* …and the games' box keeps its ground but no lines: no edge, none between the games (owner, later that evening).
+   The Player path dialog the same, and no line under its title (owner, the same evening). */
+html body :is(dialog[data-player-path-dialog][data-player-path-dialog], [data-my-games][data-my-games]) [data-path-games] ol { box-shadow: none !important; }
+html body :is(dialog[data-player-path-dialog][data-player-path-dialog], [data-my-games][data-my-games]) .path-step + .path-step { border-top: 0 !important; }
+
+/* The profile's pronoun tag, a little larger beside the big name (owner on a phone, 2026-12-21). */
+.sx-pron.pf-pron { font-size: 12.5px; line-height: 20px; padding: 0 7px; border-radius: 6px; }
+
+/* The league Tables tab's sentence-and-button boxes (Open a table, You are at a table, the suspension, Register to open
+   or join tables) float the same way (owner on a phone, 2026-12-21: "still boxes in the leagues"). */
+html body [data-empty-note][data-empty-note][data-empty-note][data-empty-note][data-empty-note],
+html body [data-plain-box][data-plain-box][data-plain-box][data-plain-box][data-plain-box],
+html body [data-tables-visitor] [data-league-registration][data-league-registration][data-league-registration][data-league-registration] {
   background: none !important;
   border-color: transparent !important;
   border-width: 0 !important;
