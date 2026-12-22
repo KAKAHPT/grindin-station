@@ -100,6 +100,7 @@ class AccountsController < ApplicationController
   # A new password or e-mail signs out every other device.
   def end_other_sessions
     @user.sessions.where.not(id: Current.session.id).destroy_all
+    end_other_push_devices(@user)
   end
 
   def account_params

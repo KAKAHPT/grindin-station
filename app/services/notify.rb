@@ -40,6 +40,7 @@ module Notify
     rows = ids.map { |id| { user_id: id, kind: kind, subject_type: subject_type, subject_id: subject.id } }
     created = Notification.insert_all!(rows).pluck("id") # rubocop:disable Rails/SkipsModelValidations
     ActiveRecord.after_all_transactions_commit { Notifications::BroadcastCountJob.perform_later(ids) }
+    Push.later(kind, created)
     Notification.where(id: created).to_a
   end
 end

@@ -239,11 +239,17 @@ document.addEventListener("turbo:render", () => {
 const SWIPE_EDGE = 24;
 const EDGE_CONTROLS = "a, button, label, input, select, textarea, summary, [role=button]";
 document.addEventListener("touchstart", (event) => {
+  if (navigator.standalone) return; // opened from the Home Screen there is no Back button: the swipe is the way back
   if (event.touches.length !== 1) return;
   if (event.target.closest?.(EDGE_CONTROLS)) return;
   const x = event.touches[0].clientX;
   if (x < SWIPE_EDGE || x > window.innerWidth - SWIPE_EDGE) event.preventDefault();
 }, { passive: false });
+
+// A tapped phone notice brings this window to its page (app/views/pwa/service-worker.js).
+navigator.serviceWorker?.addEventListener("message", (event) => {
+  if (event.data?.visit) Turbo.visit(event.data.visit);
+});
 
 // A tapped ticket shows the tap was taken (owner, 2026-12-13: on a phone nothing showed it while the event page
 // loaded). A finished tap on one of its links (a click: a press that turns into a slide sends none) marks the ticket

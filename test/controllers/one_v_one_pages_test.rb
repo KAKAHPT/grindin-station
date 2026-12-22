@@ -27,6 +27,14 @@ class OneVOnePagesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
     assert_select "[data-pod-number='1'] li[data-winner]", text: /#{@winner.name}.*2-1/m
   end
 
+  test "my events: the table being played, no seat" do
+    sign_in(@loser.player.user)
+    get my_events_path(locale: :en)
+
+    assert_match(/Table 1\b/, response.body)
+    assert_no_match(/Seat \d/, response.body)
+  end
+
   test "my table: the table number big, the opponent, no seat" do
     sign_in(@loser.player.user)
     get play_me_path(@t.slug)

@@ -1,0 +1,47 @@
+<%# Phone notices (Push, owner 2026-12-22): one state for this device, picked by phone_notices_controller.js from what
+    the browser allows, with one button; then the person's other devices. Locals: user, hint (the page's hint
+    classes). %>
+<% here = push_device %>
+<% others = user.push_subscriptions.where.not(id: here&.id).order(updated_at: :desc).to_a %>
+<% word = "font-display text-lg font-bold text-ink" %>
+<section class="card card-soft" id="phone-notices" data-account-phone-notices data-controller="phone-notices"
+         data-phone-notices-key-value="<%= Push::Vapid.public_key %>" data-phone-notices-on-value="<%= here.present? %>">
+  <h2 class="card-title flex items-center gap-2"><%= icon("megaphone") %><span><%= t("phone_notices.title") %></span></h2>
+  <div class="p-4 space-y-3">
+    <div class="space-y-3" data-phone-notices-target="state" data-state="on" hidden>
+      <p class="<%= word %>"><%= t("phone_notices.is_on") %></p>
+      <p class="<%= hint %>"><%= t("phone_notices.intro") %></p>
+      <% if here %>
+        <%= button_to t("phone_notices.turn_off"), phone_notice_path(here, locale: params[:locale]), method: :delete, class: button_classes(:secondary, "you-drop", size: :sm) %>
+      <% end %>
+    </div>
+    <div class="space-y-3" data-phone-notices-target="state" data-state="off" hidden>
+      <p class="<%= word %>"><%= t("phone_notices.is_off") %></p>
+      <p class="<%= hint %>"><%= t("phone_notices.intro") %></p>
+      <%= form_with url: phone_notices_path(locale: params[:locale]), scope: :push_subscription, data: { phone_notices_target: "form" } do |f| %>
+        <% %i[endpoint p256dh auth].each do |name| %><%= f.hidden_field name, value: "", data: { phone_notices_field: name } %><% end %>
+        <%= tag.button t("phone_notices.turn_on"), type: "button", class: small_button_classes(:primary), data: { action: "phone-notices#turnOn", phone_notices_target: "button" } %>
+      <% end %>
+      <p class="text-[12.5px] text-danger" role="status" data-phone-notices-target="failed" hidden><%= t("phone_notices.failed") %></p>
+    </div>
+    <% %w[install blocked unsupported].each do |state| %>
+      <div class="space-y-3" data-phone-notices-target="state" data-state="<%= state %>" hidden>
+        <p class="<%= word %>"><%= t("phone_notices.is_off") %></p>
+        <p class="<%= hint %>"><%= t("phone_notices.#{state}") %></p>
+      </div>
+    <% end %>
+    <% if others.any? %>
+      <div class="border-t border-line pt-3" data-phone-notices-others>
+        <p class="<%= hint %>"><%= t("phone_notices.also_on") %></p>
+        <ul class="mt-2 grid gap-2">
+          <% others.each do |row| %>
+            <li class="flex items-center justify-between gap-3 text-[13.5px] text-ink">
+              <span class="min-w-0 truncate"><%= row.device || t("phone_notices.other_device") %><% if row.last_used_at %> <span class="text-muted">· <%= activity_ago(row.last_used_at) %></span><% end %></span>
+              <%= button_to t("phone_notices.remove"), phone_notice_path(row, locale: params[:locale]), method: :delete, class: button_classes(:secondary, size: :sm) %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+</section>
