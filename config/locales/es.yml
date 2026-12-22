@@ -1617,7 +1617,7 @@ es:
       prizes_placeholder: "- 1.º: Black Lotus\n- 2.º a 4.º: Timetwister"
       schedule_placeholder: "- 9:00 Check-in\n- 10:00 Primera ronda"
       description_placeholder: "Cómo llegar al lugar, dónde comer, etc."
-      featured_help: "Pide un lugar en la franja Destacados en lo alto de grindin.cedhpt.com. Un administrador del sitio lo aprueba primero; después aparece mientras el evento esté por venir o en curso."
+      featured_help: "Pide un lugar en la franja Destacados en lo alto de la página de inicio. Un administrador del sitio lo aprueba primero; después aparece mientras el evento esté por venir o en curso."
       date_tba_help: 'Los jugadores ven "Fecha por anunciar" en lugar de la fecha. Deja arriba tu mejor estimación: solo sirve para ordenar las listas de eventos.'
       registration_opens_help: "Déjalo en blanco para que las inscripciones abran en cuanto las abras. Con una hora, abre ya las inscripciones: hasta entonces el evento muestra esa hora en lugar de Inscribirse y nadie se inscribe; a esa hora el botón Inscribirse aparece solo."
       unlisted_help: "Queda fuera de las listas de eventos, la página de inicio, tu página de organizador, los buscadores y el feed. Quien tenga el enlace lo ve y puede inscribirse; sus resultados cuentan como siempre."
