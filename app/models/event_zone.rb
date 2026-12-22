@@ -9,18 +9,24 @@ module EventZone
 
   extend self
 
-  def all = @all ||= TZInfo::Country.all.flat_map(&:zone_identifiers).uniq.sort.freeze
+  def all = @all ||= by_country.values.flatten.uniq.sort.freeze
 
   # A country's own zones; none for a blank or unknown country, nor for the few without any in the list (Kosovo).
-  def of(country)
-    TZInfo::Country.get(country.to_s.upcase).zone_identifiers
-  rescue TZInfo::InvalidCountryCode
-    []
-  end
+  def of(country) = by_country.fetch(country.to_s.upcase, [])
 
   # The zone an event in this country starts with.
   def main(country) = MAIN[country.to_s.upcase] || of(country).first || SITE
 
   # { zone => the countries it is the main one of }, for the form's Country field to move the zone.
   def mains = @mains ||= Event.country_codes.reject { |code| of(code).empty? }.group_by { |code| main(code) }.freeze
+
+  private
+
+  # The system's zone.tab: country, coordinates, zone. Read here because the gem prefers the newer zone1970.tab where
+  # there is one (the server), which gives several countries a neighbour's city: an event in Utrecht read "Brussels".
+  def by_country
+    @by_country ||= File.readlines(File.join(TZInfo::DataSource.get.zoneinfo_dir, "zone.tab"), chomp: true)
+      .reject { |line| line.start_with?("#") }.map { |line| line.split("\t") }
+      .group_by(&:first).transform_values { |rows| rows.map(&:third) }.freeze
+  end
 end

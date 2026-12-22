@@ -42,6 +42,29 @@ class EventTimeZoneTest < ActionDispatch::IntegrationTest # rubocop:disable Metr
     end
   end
 
+  test "a zone picked by hand stays after a refused form, whatever the country does next" do
+    sign_in
+    get new_organizer_tournament_path
+    assert_select "[data-event-zone-follow-value=true]"
+    post organizer_tournaments_path, params: { tournament: { name: "", country: "BR", time_zone: "America/Manaus" } }
+    assert_response :unprocessable_content
+    assert_select "[data-event-zone-follow-value=false] option[selected][value='America/Manaus']"
+  end
+
+  test "the season is the year of the event's own day" do
+    @event.update!(time_zone: SAO_PAULO, start_time: "2027-12-31T22:00", end_time: "2027-12-31T23:30")
+    circuit = Circuit.create!(name: "Paulista", event_organizer: @organizer)
+    @event.update_columns(circuit_id: circuit.id) # rubocop:disable Rails/SkipsModelValidations
+    assert_equal({ circuit.id => 2027 }, Circuit.card_figures(Event.where(id: @event.id))[:seasons])
+    later = TournamentBuilder.build(players: 0, organizer: @organizer, state: :registration_open)
+    later.update!(start_time: "2028-05-01T10:00", end_time: "2028-05-01T20:00")
+    { 2027 => @event, 2028 => later }.each do |season, event|
+      get events_path(season: season)
+      assert_select "a[href*='/t/#{event.slug}']"
+      assert_select "a[href*='/t/#{([@event, later] - [event]).first.slug}']", count: 0
+    end
+  end
+
   test "changing the zone in Settings keeps the hours typed; changing the country alone moves nothing" do
     sign_in
     get edit_organizer_tournament_path(@event)

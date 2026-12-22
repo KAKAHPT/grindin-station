@@ -61,6 +61,17 @@ class EventTimesTest < ActiveSupport::TestCase
     travel_to(Time.utc(2027, 1, 10, 21, 0, 1)) { assert_not @event.registration_waiting? }
   end
 
+  # The newer list files (zone1970.tab, which TZInfo prefers) give the Netherlands Brussels and Sweden Berlin.
+  test "the cities are each country's own, whichever list files the server has" do
+    { "NL" => "Europe/Amsterdam", "SE" => "Europe/Stockholm", "HR" => "Europe/Zagreb", "IS" => "Atlantic/Reykjavik",
+      "CD" => "Africa/Kinshasa" }.each { |code, zone| assert_equal zone, EventZone.main(code) }
+  end
+
+  test "the database knows every zone of the list" do
+    known = Event.connection.select_values("SELECT name FROM pg_timezone_names")
+    assert_empty EventZone.all - known
+  end
+
   test "each country starts on its main zone, and every one is in the list" do
     { "PT" => "Europe/Lisbon", "ES" => "Europe/Madrid", "BR" => SAO_PAULO, "US" => "America/New_York",
       nil => "Europe/Lisbon", "XK" => "Europe/Lisbon" }.each { |code, zone| assert_equal zone, EventZone.main(code) }

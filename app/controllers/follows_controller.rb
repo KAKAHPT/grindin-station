@@ -9,13 +9,13 @@ class FollowsController < ApplicationController
 
     current_user.follows.find_or_create_by!(followed: user) unless user == current_user
     key = user.organizer? ? "follows.following_organizer" : "follows.following"
-    redirect_back_or_to(back_page(user), bell_notice: t(key, name: user.display_name))
+    redirect_back_or_to(back_page(user), bell_notice: t(key, name: shown_name(user)))
   end
 
   def destroy
     user = visible_user
     current_user.follows.where(followed: user).destroy_all
-    redirect_back_or_to(back_page(user), bell_notice: t("follows.unfollowed", name: user.display_name))
+    redirect_back_or_to(back_page(user), bell_notice: t("follows.unfollowed", name: shown_name(user)))
   end
 
   private
@@ -33,6 +33,9 @@ class FollowsController < ApplicationController
   def back_page(user)
     user.profile_visible_to?(current_user) ? profile_path(user.handle) : organizer_profile_path(user.handle)
   end
+
+  # An organizer by the name on their page, never the account's (their profile may be private).
+  def shown_name(user) = public_organizer?(user) ? user.event_organizer.name : user.display_name
 
   def public_organizer?(user)
     user.present? && !user.anonymized? && user.event_organizer.present? && Features.on?(:organizers)

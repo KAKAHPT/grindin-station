@@ -8,6 +8,8 @@ module EventTimes
 
   TYPED = %w[start_time end_time registration_opens_at].freeze
   LOCAL = [*TYPED, "road_due_at", "road_auto_given_at"].freeze
+  # The season in SQL, as start_time.year in Ruby: the year where the event is.
+  SEASON_SQL = "EXTRACT(YEAR FROM events.start_time AT TIME ZONE 'UTC' AT TIME ZONE events.time_zone)::integer"
 
   LOCAL.each { |name| define_method(name) { super()&.in_time_zone(local_zone) } }
 
