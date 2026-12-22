@@ -31,6 +31,9 @@ production:
   discord_daily_standings:
     class: Discord::PostStandingsJob
     schedule: "0 12 * * * Europe/Lisbon"
+  discord_refresh_names:
+    class: Discord::RefreshNamesJob
+    schedule: every hour at minute 23
   commander_cards_sync:
     class: Commanders::SyncCardsJob
     schedule: every day at 4:15am

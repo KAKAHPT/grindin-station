@@ -19,6 +19,9 @@
   <% %w[account oauth events decks cedhpt social waitlist security logs venues].each do |key| %>
     <h3 class="mt-4 mb-1 font-semibold text-ink"><%= key == "oauth" ? oauth_t("privacy.data.oauth_title") : t("privacy.data.#{key}_title") %></h3>
     <p><%= t("privacy.data.#{key}") %></p>
+    <% if key == "oauth" && oauth_enabled?(:discord) %>
+      <p class="mt-2" data-privacy-discord-names><%= t("player_names.privacy") %></p>
+    <% end %>
   <% end %>
   <h3 class="mt-4 mb-1 font-semibold text-ink" data-privacy-judges><%= t("privacy.judges_title") %></h3>
   <p><%= t("privacy.judges") %></p>

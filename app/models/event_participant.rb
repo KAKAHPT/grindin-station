@@ -100,7 +100,10 @@ class EventParticipant < ApplicationRecord
   # A league's player starts with the league's starting points (the column default is 1000).
   before_create { self.league_score = event.starting_points if event.is_a?(League) && event.play_mode_open_tables? }
 
-  delegate :name, to: :player
+  # The name the event shows (its Player names setting, PlayerNames); real_name is the account's own, for exports and
+  # anything outside the event.
+  def name = PlayerNames.label(self)
+  def real_name = player.name
 
   # Names the next manual player in this event ("Manual player 1", 2, ...).
   def self.manual_name(event)
@@ -564,8 +567,8 @@ class EventParticipant < ApplicationRecord
   def guest_name_free
     return unless event && player&.guest_name.present?
 
-    names = event.event_participants.includes(player: :user).map { |p| normalized(p.name) }
-    errors.add(:base, :guest_name_taken) if names.include?(normalized(name))
+    names = event.event_participants.includes(player: :user).map { |p| normalized(p.real_name) }
+    errors.add(:base, :guest_name_taken) if names.include?(normalized(real_name))
   end
 
   def normalized(value) = value.to_s.squish.downcase

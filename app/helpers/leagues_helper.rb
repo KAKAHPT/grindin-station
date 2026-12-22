@@ -4,9 +4,9 @@ module LeaguesHelper
   # A league player's name, opening their profile when they have an account.
   def league_player(participant)
     user = participant.player&.user
-    return participant.name unless user&.handle
+    return player_name_html(participant) unless user&.handle
 
-    link_to participant.name, profile_path(user.handle, locale: params[:locale]),
+    link_to player_name_html(participant), profile_path(user.handle, locale: params[:locale]),
             class: "hover:text-accent hover:underline"
   end
 

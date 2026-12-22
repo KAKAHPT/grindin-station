@@ -8,5 +8,7 @@ class Current < ActiveSupport::CurrentAttributes
   attribute :euro_permissions
   # Whether each participant gets My table on this page, asked once (MyTableHelper).
   attribute :my_table_links
+  # Each event's player-name mode and its players' Discord names, read once (PlayerNames).
+  attribute :player_names
   delegate :user, to: :session, allow_nil: true
 end

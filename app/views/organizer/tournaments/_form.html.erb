@@ -138,6 +138,9 @@
   <% end %>
   <%= f.check_box_with_label :hide_standings_until_finished %>
   <p class="form-help mb-4"><%= t("organizer.settings.standings_help") %></p>
+  <%= f.select_with_label :player_names, player_names_options, selected: tournament.player_names,
+                                                                label: { text: t("player_names.label") } %>
+  <p class="form-help mb-4"><%= t("player_names.help") %></p>
 
   <div class="mt-2 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
     <%= link_to t("organizer.settings.back"), (tournament.persisted? ? organizer_tournament_path(tournament) : organizer_tournaments_path), class: button_classes(:ghost, size: :sm), data: { settings_back: true } %>

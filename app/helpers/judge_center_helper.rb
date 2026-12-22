@@ -33,7 +33,7 @@ module JudgeCenterHelper
 
   # Who a note or a deck check is about: the player, else the table (the numbers kept, the table may be gone).
   def judge_note_subject(item)
-    return item.event_participant.player.name if item.event_participant
+    return item.event_participant.name if item.event_participant
 
     item.pod ? judge_table_name(item.pod) : t("organizer.judge_calls.table", number: item.table_number)
   end

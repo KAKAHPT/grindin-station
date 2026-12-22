@@ -45,10 +45,10 @@
         name when the organizer shows commanders. No "You" here (owner, 2026-12-14: it only took the name's room; the
         row's lighter ground marks the viewer). %>
     <% name = if local_assigns[:path_dialog]
-                link_to(truncate(event_participant.name), play_standing_player_path(event_participant.event.slug, event_participant, locale: params[:locale]),
+                link_to(player_name_html(event_participant, cut: true), play_standing_player_path(event_participant.event.slug, event_participant, locale: params[:locale]),
                         data: { turbo_frame: "player_path", player_path: true }, class: "hover:underline underline-offset-[3px]")
               else
-                profile_link(event_participant.player.user, truncate(event_participant.name))
+                profile_link(event_participant.player.user, player_name_html(event_participant, cut: true))
               end %>
     <span class="min-w-0"><%= render "shared/who", participant: event_participant, name: name,
                                      commander: public_commander(event_participant.event, event_participant) %></span>

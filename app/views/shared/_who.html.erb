@@ -19,7 +19,7 @@
   </span>
   <span class="sx-txt">
     <span class="sx-line">
-      <%= tag.span local_assigns[:name] || participant.name, class: "sx-name", data: { name: (participant.name if local_assigns[:data_name]) } %>
+      <%= tag.span local_assigns[:name] || player_name_html(participant), class: "sx-name", data: { name: (participant.name if local_assigns[:data_name]) } %>
       <% if pronoun %><span class="sx-pron" data-pronouns><%= pronoun %></span><% end %>
       <% if local_assigns[:you] %><span class="px-mine" data-you><%= t("play.tables.you") %></span><% end %>
     </span>

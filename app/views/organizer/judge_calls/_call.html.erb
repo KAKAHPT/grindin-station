@@ -21,7 +21,7 @@
     <% else %>
       <span class="font-semibold text-warn" data-judge-on-call><%= call.acknowledged_by&.name %></span>
     <% end %>
-    <% if call.participant %> · <%= t("organizer.judge_calls.called_by", name: call.participant.player.name) %><% end %>
+    <% if call.participant %> · <%= t("organizer.judge_calls.called_by", name: call.participant.name) %><% end %>
   </p>
   <% if waiting %>
     <div class="mt-2 h-[3px] overflow-hidden rounded bg-line"><i class="block h-full bg-danger" data-call-clock-target="bar"></i></div>

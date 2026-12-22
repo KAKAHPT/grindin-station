@@ -8,7 +8,13 @@ module StandingsSearchHelper
     needle = standings_search_key(query)
     return rows if needle.empty?
 
-    rows.select { |row| standings_search_key(row.name).include?(needle) }
+    rows.select { |row| standings_search_key(standings_search_text(row)).include?(needle) }
+  end
+
+  # The shown name, plus the account's own when the event shows Discord names (PlayerNames).
+  def standings_search_text(row)
+    real = row.real_name if row.respond_to?(:real_name)
+    real && real != row.name ? "#{row.name} #{real}" : row.name
   end
 
   # Each row's place in the full order, by id, so a filtered list still shows the real rank.

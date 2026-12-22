@@ -23,6 +23,25 @@ module Accounts
       end
     end
 
+    test "entrar de novo com o Discord atualiza o nome do Discord guardado" do
+      user = users(:player_two)
+      identity = user.identities.create!(provider: "discord", uid: "d-1", name: "old_name")
+
+      ConnectIdentity.call(auth: discord_auth(verified: true))
+      assert_equal "p1", identity.reload.name
+      assert_not_nil identity.name_checked_at
+    end
+
+    test "um nome em branco do Discord não apaga o guardado" do
+      user = users(:player_two)
+      identity = user.identities.create!(provider: "discord", uid: "d-1", name: "kept")
+      blank = OmniAuth::AuthHash.new(provider: "discord", uid: "d-1", info: { email: "player1@example.com", name: "" },
+                                     extra: { raw_info: { verified: true } })
+
+      ConnectIdentity.call(auth: blank)
+      assert_equal "kept", identity.reload.name
+    end
+
     test "e-mail verificado de conta confirmada liga a identidade a essa conta e mantém a palavra-passe" do
       owner = users(:player_one)
 

@@ -117,7 +117,7 @@
               <div class="sm-win-art"><%= metagame_art(row.commander, @arts) %></div>
               <%= link_to play_metagame_path(row.event.slug, locale: params[:locale]) do %>
                 <b><%= icon("trophy", class: "w-3.5 h-3.5") %><%= row.commander %></b>
-                <span><%= t("site_metagame.champions.line", player: row.entry.name, event: row.event.name, count: row.players) %></span>
+                <span><%= t("site_metagame.champions.line", player: row.entry.real_name, event: row.event.name, count: row.players) %></span>
               <% end %>
             </div>
           <% end %>

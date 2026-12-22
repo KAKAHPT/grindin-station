@@ -25,7 +25,7 @@ module ApplicationHelper
     if result.instance_of?(Advance) && pod.present?
       tag.span(class: RESULT_CLASSES[Win], data: { result_mark: true }) do
         concat icon(pod.round.last_single_elimination_round? ? "trophy" : "medal", class: "size-4 me-2")
-        concat truncate(player.name)
+        concat short_player_name(player)
       end
     else
       result_badge(result, player)
@@ -35,11 +35,11 @@ module ApplicationHelper
   # Without a result the name stands alone: an empty slot for the mark pushed the name right of the commander under it
   # (owner, 2026-12-14). The mark is 16 px plus 8 px, which the commander line repeats (.sx-cmd after [data-result-mark]).
   def result_badge(result, player)
-    return tag.span(truncate(player.name)) if result.nil?
+    return tag.span(short_player_name(player)) if result.nil?
 
     tag.span(class: RESULT_CLASSES[result.class], data: { result_mark: true }) do
       concat icon(RESULT_ICONS[result.class], class: "size-4 me-2")
-      concat truncate(player.name)
+      concat short_player_name(player)
     end
   end
 

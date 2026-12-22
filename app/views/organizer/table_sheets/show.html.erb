@@ -7,14 +7,14 @@
   <ul class="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-ink" data-table-sheet-players>
     <% @pod.seatings.includes(event_participant: { player: :user }).each do |seating| %>
       <li><span class="tabular text-ink/70"><%= seating.order %></span>
-        <%= link_to seating.event_participant.player.name, judge_sheet_path_for(@event, seating.event_participant, pod_id: @pod.id), class: "hover:underline" %></li>
+        <%= link_to seating.event_participant.name, judge_sheet_path_for(@event, seating.event_participant, pod_id: @pod.id), class: "hover:underline" %></li>
     <% end %>
   </ul>
   <%= render "organizer/judge_tools/note_form", event: @event, note: @note, participant: nil, pod: @pod, autofocus: true %>
   <% if notes.any? %>
     <ul class="card divide-y divide-line/60" data-sheet-notes>
       <% notes.each do |note| %>
-        <%= render "organizer/judge_tools/note", note: note, who: note.event_participant&.player&.name %>
+        <%= render "organizer/judge_tools/note", note: note, who: note.event_participant&.name %>
       <% end %>
     </ul>
   <% else %>

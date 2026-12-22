@@ -8,7 +8,7 @@
       <% seated = bye.event_participant %>
       <% you = current_participant && bye.event_participant_id == current_participant.id %>
       <%= tag.li class: "px-row", data: { participant_id: bye.event_participant_id, me: (true if you) } do %>
-        <%= render "shared/who", participant: seated, you: you, name: profile_link(seated.player&.user, seated.name) %>
+        <%= render "shared/who", participant: seated, you: you, name: profile_link(seated.player&.user, player_name_html(seated)) %>
       <% end %>
     <% end %>
   </ul>

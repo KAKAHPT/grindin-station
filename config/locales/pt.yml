@@ -4383,6 +4383,15 @@ pt:
     table: "Mesa %{n}"
   staging:
     strip: "SITE DE TESTE · dados fictícios · não é o Grindin Station real"
+  player_names:
+    label: "Nomes dos jogadores"
+    help: "O que todas as páginas deste evento mostram para cada jogador. Um jogador que não ligou o Discord na conta aparece sempre com o nome."
+    options:
+      name: "Nome"
+      discord: "Nome do Discord"
+      both: "Nome / nome do Discord"
+    privacy: "O organizador de um evento pode escolher mostrar o teu nome de utilizador do Discord nas páginas desse evento, ao lado do teu nome ou em vez dele. Enquanto esse evento decorre, a Grindin Station pergunta ao Discord o teu nome de utilizador atual para que esteja sempre certo. Quem não ligou o Discord aparece sempre com o nome."
+    account_hint: "O organizador de um evento pode escolher mostrar o teu nome de utilizador do Discord nas standings e nos emparelhamentos desse evento."
   live_counter:
     open: "Open clock"
     title: "Contador de vidas"
