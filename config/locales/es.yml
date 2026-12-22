@@ -273,7 +273,7 @@ es:
         discord: "Discord"
         road: "Road to Euro"
       descriptions:
-        feed: "Publicaciones, me gusta, seguidores y la página /feed"
+        feed: "Publicaciones, me gusta, seguir jugadores y la página /feed. Los organizadores se pueden seguir con esto apagado"
         leagues: "Ligas con mesas abiertas"
         circuits: "Circuitos y sus clasificaciones"
         rankings: "/rankings y la tabla del invitational"

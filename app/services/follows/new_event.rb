@@ -37,10 +37,10 @@ module Follows
 
     def open?(event) = event.open_to_everyone? && !event.hidden_from_public?
 
-    # Nothing while following is off (module feed): nobody could unfollow.
+    # Nothing while following is off: nobody could unfollow.
     def tell(organizer, event, kind:, subject:)
       person = organizer&.user
-      return if person.nil? || person.anonymized? || organizer.suspended? || !Features.on?(:feed)
+      return if person.nil? || person.anonymized? || organizer.suspended? || !Follow.on?
 
       ids = person.followers.where(blocked_at: nil, anonymized_at: nil).where.not(id: knowing(event)).ids
       Notify.create_for(ids, kind: kind, subject: subject)

@@ -5,7 +5,7 @@
 # 2026-11-25: the seat report (/fairness) is public too.
 # 2026-11-26: leagues are on (players open their own tables of 4).
 shared:
-  feed: false          # /feed, posts, likes, Follow buttons and follower counts
+  feed: false          # /feed, posts, likes, following players (organizers: always, on their pages)
   leagues: true        # /leagues and the organizer's leagues (on since 2026-11-26, phase 2)
   circuits: false      # /circuits, the organizer's circuits, featured circuits on the landing
   rankings: false      # /rankings and the admin's invitational table
