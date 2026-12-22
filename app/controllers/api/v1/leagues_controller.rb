@@ -5,15 +5,21 @@ module Api
     # GET /api/v1/leagues/:slug/live: a league's standings, every settled game and its cut (see Feeds::LeagueLive).
     # Read by cedhpt.com's server for its ECL Live page.
     class LeaguesController < BaseController
-      def live
-        league = League.at_link(params.expect(:slug)) or raise ActiveRecord::RecordNotFound
-        raise ActiveRecord::RecordNotFound if league.state.in?(PublicEvent::HIDDEN_STATES)
+      before_action :set_league
 
-        updated = [Feeds.last_change(league), league.league_tables.maximum(:updated_at)].compact.max
-        return unless stale?(etag: [action_name, league.id, league.rounds.count, updated], last_modified: updated,
+      def live
+        updated = [Feeds.last_change(@league), @league.league_tables.maximum(:updated_at)].compact.max
+        return unless stale?(etag: [action_name, @league.id, @league.rounds.count, updated], last_modified: updated,
                              public: true)
 
-        render json: Feeds::LeagueLive.call(league, updated: updated, base_url: request.base_url)
+        render json: Feeds::LeagueLive.call(@league, updated: updated, base_url: request.base_url)
+      end
+
+      private
+
+      def set_league
+        @league = League.at_link(params.expect(:slug))
+        raise ActiveRecord::RecordNotFound if @league.nil? || @league.state.in?(PublicEvent::HIDDEN_STATES)
       end
     end
   end
