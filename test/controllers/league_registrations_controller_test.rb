@@ -12,7 +12,8 @@ class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest # rubo
 
   test "a visitor is sent to sign in, a signed-in player sees the form and registers" do
     get league_path(@league)
-    assert_select "[data-league-registration] [data-registration=sign_in] a[href=?]", new_session_path
+    assert_select "[data-league-registration] [data-registration=sign_in] a[href=?]",
+                  new_session_path(return_to: league_path(@league))
 
     sign_in
     get league_path(@league, tab: "tables")

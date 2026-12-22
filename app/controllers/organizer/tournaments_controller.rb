@@ -2,6 +2,8 @@
 
 module Organizer
   class TournamentsController < OrganizerController
+    include NewEventForm
+
     public_actions :index
     require_organizer only: %i[new create]
     allow_roles :organizer, only: :edit
@@ -36,9 +38,8 @@ module Organizer
       redirect_to url_for(action: :index), alert: t("flash.alert.not_authorized_tournament")
     end
 
-    # From a circuit page (?circuit_id=), the new tournament starts in that circuit when it is the organizer's own.
     def new
-      @tournament = Tournament.new(circuit: own_circuit(params[:circuit_id]))
+      @tournament = new_event(Tournament)
     end
 
     def edit
@@ -57,7 +58,7 @@ module Organizer
 
       if @tournament.save
         Events::FeaturedRequest.record(@tournament)
-        redirect_to [:organizer, @tournament], notice: t("flash.notice.tournament_created")
+        event_created(@tournament)
         apply_circuit_choice(@tournament, circuit_choice)
       else
         render :new, status: :unprocessable_entity
@@ -75,12 +76,7 @@ module Organizer
 
       if @tournament.save
         audit_settings(@tournament)
-        if @tournament.state_previously_changed? && @tournament.single_elimination?
-          redirect_to [:organizer, @tournament, @tournament.rounds.max_by(&:number).becomes(Round)],
-                      notice: t("flash.notice.tournament_advanced")
-        else
-          redirect_to [:organizer, @tournament], notice: t("flash.notice.tournament_updated")
-        end
+        redirect_after_update
         apply_circuit_choice(@tournament, circuit_choice)
       else
         render :edit, status: :unprocessable_entity
@@ -99,6 +95,15 @@ module Organizer
     end
 
     private
+
+    # The start and the cut open the round they made, where Publish is.
+    def redirect_after_update
+      round = @tournament.rounds.max_by(&:number) if @tournament.state_previously_changed? && @tournament.ongoing?
+      return redirect_to [:organizer, @tournament], notice: t("flash.notice.tournament_updated") unless round&.persisted?
+
+      notice = @tournament.swiss? ? "tournament_started" : "tournament_advanced"
+      redirect_to [:organizer, @tournament, round.becomes(Round)], notice: t("flash.notice.#{notice}")
+    end
 
     def audit_settings(tournament)
       if tournament.state_previously_changed?

@@ -24,12 +24,14 @@
         <%= t("play.events.counts_waitlist", count: waitlist) %>
       <% end %>
     </p>
-    <% if answer && invitation.declined? %>
+    <% if current_participant&.dropped? && !event.over? %>
+      <p data-dropped class="text-[13px] text-ink"><%= t("play.events.dropped") %></p>
+    <% elsif answer && invitation.declined? %>
       <p data-invitation-declined class="text-[13px] text-muted"><%= t("invitations.you_declined") %></p>
     <% elsif open && current_participant.nil? && uninvited %>
       <p data-not-invited class="text-[13px] text-muted"><%= t(authenticated? ? "invitations.not_invited" : "invitations.sign_in_if_invited") %></p>
       <% unless authenticated? %>
-        <%= link_to t("topbar.sign_in"), new_session_path(locale: params[:locale]), class: button_classes(:secondary, "w-full") %>
+        <%= link_to t("topbar.sign_in"), sign_in_path, class: button_classes(:secondary, "w-full") %>
       <% end %>
     <% elsif open && current_participant.nil? && shut %>
       <p data-full class="text-[13px] text-warn/80"><%= t("play.events.full") %></p>
@@ -46,17 +48,17 @@
                       class: "flex flex-col gap-3" do |f| %>
           <%# No deck box before registering (owner, 2026-12-10): it shows on the You card once the player is in. %>
           <p data-decklist-later class="text-[11.5px] text-muted"><%= t(event.decklist_required ? "play.events.decklist_after_required" : "play.events.decklist_after") %></p>
-          <label class="flex items-start gap-2 text-[13px]">
-            <%= f.check_box :accepted_terms, required: true, class: "field-check mt-0.5" %>
-            <span><%= EventParticipant.human_attribute_name(:accepted_terms) %></span>
-          </label>
+          <%= render "shared/accept_rules", form: f, event: event, anchor: "event-rules", box: "text-[13px]" %>
           <%= f.button t(join_waitlist ? "play.events.join_waitlist" : "play.events.enrol"), class: button_classes(:primary, "w-full") %>
         <% end %>
       <% else %>
-        <%= link_to t("play.events.sign_in_to_enrol"), new_session_path(locale: params[:locale]), class: button_classes(:primary, "w-full") %>
+        <%= link_to t("play.events.sign_in_to_enrol"), sign_in_path, class: button_classes(:primary, "w-full") %>
       <% end %>
     <% elsif answer %>
       <p data-invited class="text-[13px] text-accent"><%= t("invitations.you_are_invited") %></p>
+    <% elsif current_participant.nil? && !open %>
+      <%# Why there is no Register: registration closed, the round being played, finished. %>
+      <p data-registration-state class="text-[13px] text-ink"><%= event_state_label(event, current_round&.number) %></p>
     <% end %>
     <% if answer && !invitation.declined? %>
       <%= button_to t("invitations.cant_go"), decline_invitation_tournament_event_participants_path(event, locale: params[:locale]),

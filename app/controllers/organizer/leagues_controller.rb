@@ -2,6 +2,8 @@
 
 module Organizer
   class LeaguesController < OrganizerController # rubocop:disable Metrics/ClassLength -- the league and its desk
+    include NewEventForm
+
     # Creating a league takes an organizer profile; the rest goes by the role on that league: its owner and the
     # staff they named (EventStaff). organizer: everything but the staff list; judge: results, corrections,
     # cancellations and the roster; scorekeeper: results, corrections and cancellations; caster: reads only.
@@ -37,9 +39,8 @@ module Organizer
       redirect_to [:organizer, :leagues], alert: t("flash.alert.not_authorized_league")
     end
 
-    # From a circuit page (?circuit_id=), the new league starts in that circuit when it is the organizer's own.
     def new
-      @league = League.new(circuit: own_circuit(params[:circuit_id]))
+      @league = new_event(League)
     end
 
     def edit
@@ -51,7 +52,7 @@ module Organizer
       circuit_choice = take_circuit_choice(attributes)
       @league = League.create!(attributes.merge(event_organizer: current_organizer))
 
-      redirect_to [:organizer, @league], notice: t("flash.notice.league_created")
+      event_created(@league)
       apply_circuit_choice(@league, circuit_choice)
     rescue ActiveRecord::RecordInvalid => e
       @league = League.new(league_params.merge(event_organizer: current_organizer))

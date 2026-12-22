@@ -7,6 +7,11 @@
   </div>
   <% if state == :done %>
     <p class="lp-wl-done" role="status"><strong><%= t("landing.waitlist.done") %></strong> <%= t("landing.waitlist.done_text") %></p>
+    <%# Approving needs an account with that e-mail; said to every visitor, so it never tells who already has one. %>
+    <% unless authenticated? %>
+      <p class="lp-wl-done" data-waitlist-account><%= t("landing.waitlist.one_more_step") %></p>
+      <p><%= link_to t("landing.waitlist.create_account"), new_registration_path(locale: params[:locale]), class: button_classes(:light, size: :sm) %></p>
+    <% end %>
   <% else %>
     <% if state == :limited || signup.errors.any? %>
       <p class="lp-wl-error" role="alert"><%= t(state == :limited ? "landing.waitlist.limited" : "landing.waitlist.invalid") %></p>
@@ -14,12 +19,13 @@
     <%= form_with model: signup, url: waitlist_signups_path(locale: params[:locale]), class: "lp-wl-form" do |f| %>
       <div class="lp-wl-f lp-wl-half">
         <%= f.label :name, t("landing.waitlist.name"), class: "sr-only" %>
-        <%= f.text_field :name, placeholder: t("landing.waitlist.name"), required: true, maxlength: 100,
+        <%= f.text_field :name, placeholder: t("landing.waitlist.name"), required: true, value: signup.name || current_user&.name, maxlength: 100,
                                 autocomplete: "name", class: "field-input", "aria-invalid": signup.errors.include?(:name) %>
       </div>
       <div class="lp-wl-f lp-wl-half">
         <%= f.label :email, t("landing.waitlist.email"), class: "sr-only" %>
-        <%= f.email_field :email, placeholder: t("landing.waitlist.email"), required: true, maxlength: 254,
+        <%= f.email_field :email, placeholder: t("landing.waitlist.email"), required: true, value: signup.email || current_user&.email_address,
+                                  readonly: authenticated?, maxlength: 254,
                                   autocomplete: "email", class: "field-input", "aria-invalid": signup.errors.include?(:email) %>
       </div>
       <% [[:kind, WaitlistSignup::KINDS, "kinds"],

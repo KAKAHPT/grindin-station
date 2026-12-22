@@ -3,22 +3,19 @@
 module TournamentsHelper # rubocop:disable Metrics/ModuleLength
   CURRENCY_SYMBOLS = {
     euro: "€",
-    dollar: "$"
+    dollar: "$",
+    real: "R$"
   }.with_indifferent_access.freeze
 
   NUMBER_CURRENCY_OPTIONS = {
     euro: { unit: "€", separator: ",", delimiter: " ", format: "%n %u" },
-    dollar: { unit: "$", separator: ".", delimiter: ",", format: "%u%n" }
+    dollar: { unit: "$", separator: ".", delimiter: ",", format: "%u%n" },
+    real: { unit: "R$", separator: ",", delimiter: ".", format: "%u %n" }
   }.with_indifferent_access.freeze
 
-  STATE_TRANSITION_MAP = {
-    draft: { name: "Make Draft", icon: "pencil" },
-    registration_open: { name: "Open Registrations", icon: "megaphone" },
-    registration_closed: { name: "Close Registrations", icon: "lock" },
-    swiss: { name: "Move to Swiss stage", icon: "ranking" },
-    single_elimination: { name: "Move to Single Elimination Stage", icon: "tree-structure" },
-    finished: { name: "Finish", icon: "trophy" },
-    canceled: { name: "Cancel", icon: "trash" }
+  STATE_TRANSITION_ICONS = {
+    draft: "pencil", registration_open: "megaphone", registration_closed: "lock", swiss: "ranking",
+    single_elimination: "tree-structure", finished: "trophy", canceled: "trash"
   }.with_indifferent_access.freeze
 
   POD_STATUS_TONES = {
@@ -209,8 +206,8 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
 
   def transition_for(state:)
     tag.span(class: "inline-flex items-center") do
-      concat icon(STATE_TRANSITION_MAP[state][:icon], class: "me-2")
-      concat STATE_TRANSITION_MAP[state][:name]
+      concat icon(STATE_TRANSITION_ICONS[state], class: "me-2")
+      concat t("organizer.shell.move_to.#{state}")
     end
   end
 end

@@ -85,6 +85,11 @@ module OrganizerDashboardTableHelper
     dashboard_days(first.to_date, last.to_date)
   end
 
+  # The new event form filled in from this one (Events::Copy).
+  def copy_event_path(event)
+    event.is_a?(League) ? new_organizer_league_path(from: event.id) : new_organizer_tournament_path(from: event.id)
+  end
+
   # The public page of an event, as the banner's Actions menu opens it.
   def dashboard_public_path(event) = event.is_a?(League) ? league_path(event.slug) : play_event_path(event.slug)
 end

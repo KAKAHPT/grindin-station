@@ -45,6 +45,9 @@
         <% unless Event::HIDDEN_STATES.include?(event.state) %>
           <%= link_to t("organizer.shell.view_public"), dashboard_public_path(event), role: "menuitem", target: "_blank", rel: "noopener", data: { public_page: true } %>
         <% end %>
+        <% if event.event_organizer_id == current_user.event_organizer&.id && current_user.organizer? %>
+          <%= link_to t("organizer.copy.action"), copy_event_path(event), role: "menuitem", data: { copy_event: true } %>
+        <% end %>
       </div>
     </details>
   </td>

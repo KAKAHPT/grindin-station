@@ -78,7 +78,8 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     assert_response :success
     assert_select "[data-waiting-table]", 1
     assert_select "[data-waiting-table] form", 0
-    assert_select "[data-waiting-table] a[data-join-sign-in][href=?]", new_session_path
+    assert_select "[data-waiting-table] a[data-join-sign-in][href=?]",
+                  new_session_path(return_to: league_path(@league, tab: "tables"))
     assert_select "[data-tables-visitor]"
     get league_path(@league)
     assert_select "[data-league-rounds]", 0

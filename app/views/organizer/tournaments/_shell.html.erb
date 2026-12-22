@@ -34,6 +34,12 @@
       <%= icon("clock") %><span><b><%= t("organizer.shell.open_clock") %></b><small><%= t("organizer.shell.open_clock_hint") %></small></span>
     <% end %>
   <% end %>
+  <%# A new event with the same settings, on the next date (Events::Copy): the owner's only. %>
+  <% if tournament.event_organizer_id == current_user.event_organizer&.id && current_user.organizer? %>
+    <%= link_to copy_event_path(tournament), class: "hero-menu-item", role: "menuitem", data: { copy_event: true } do %>
+      <%= icon("plus-circle") %><span><b><%= t("organizer.copy.action") %></b><small><%= t("organizer.copy.hint") %></small></span>
+    <% end %>
+  <% end %>
 <% end %>
 <%# The banner and the tab bar at the top of the page, above a tab's own sub navigation (layouts/application), like the
     league desk (owner, 2026-12-08). On phones the tabs fold into the drawer button, in a glass bar under the top bar. %>

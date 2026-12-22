@@ -8,6 +8,7 @@ class RegistrationsController < ApplicationController
   }
 
   def new
+    remember_return_to(params[:return_to])
     @user = User.new
   end
 
@@ -33,7 +34,7 @@ class RegistrationsController < ApplicationController
 
   def open_at_once
     start_new_session_for @user
-    redirect_to root_path
+    redirect_to after_authentication_url
   end
 
   def user_params

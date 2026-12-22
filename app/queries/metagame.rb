@@ -34,6 +34,13 @@ class Metagame
 
   def made_cut?(entry) = cut_ids.include?(entry.id)
 
+  # [won, lost, drawn], the cut's games included (its results are Advance and Eliminated, which the standings' own
+  # record leaves out). A walkover, or missing the cut, is no game.
+  def record(entry)
+    [entry.number_of_wins + cut_games(entry, Advance), entry.number_of_losses + cut_games(entry, Eliminated),
+     entry.number_of_draws]
+  end
+
   def commanders
     @commanders ||=
       players.select { |entry| entry.commander_text.present? }
@@ -60,6 +67,16 @@ class Metagame
       end
   end
 
+  def cut_games(entry, type)
+    entry.results.count { |result| result.is_a?(type) && cut_seats.include?([entry.id, result.round_id]) }
+  end
+
+  # [participant, round] of every seat at a cut table.
+  def cut_seats
+    @cut_seats ||= Seating.joins(pod: :round).where(rounds: { event_id: event.id, type: CUT_ROUNDS })
+      .pluck(:event_participant_id, "rounds.id").to_set
+  end
+
   def final_ids
     @final_ids ||=
       begin
@@ -72,9 +89,9 @@ class Metagame
   def commander_names(entry) = entry.commander_text.split(%r{\s+/\s+}).map(&:squish).sort
 
   def commander_row(names, entries)
+    wins, losses, draws = entries.map { |entry| record(entry) }.transpose.map(&:sum)
     Commander.new(name: names.join(" / "), names: names, players: entries.size, share: entries.size.fdiv(players.size),
-                  wins: entries.sum(&:number_of_wins), losses: entries.sum(&:number_of_losses),
-                  draws: entries.sum(&:number_of_draws), cut: entries.count { |entry| made_cut?(entry) })
+                  wins: wins, losses: losses, draws: draws, cut: entries.count { |entry| made_cut?(entry) })
   end
 
   # Every list counts, private ones too: only the share is shown, never whose list it is (owner, 2026-12-10).

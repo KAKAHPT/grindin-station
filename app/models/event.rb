@@ -100,6 +100,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   enum :currency, EventOrganizer::CURRENCIES
 
+  # A new event's price is in its country's money until the organizer picks another.
+  def self.currency_for(country) = { "BR" => "real", "US" => "dollar" }.fetch(country.to_s.upcase, "euro")
+
   has_one_attached :cover
 
   normalizes :country, with: ->(country) { country.strip.upcase.presence }

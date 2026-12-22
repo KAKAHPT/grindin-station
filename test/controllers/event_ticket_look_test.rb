@@ -64,6 +64,10 @@ class EventTicketLookTest < ActionDispatch::IntegrationTest
 
     get events_path
 
+    # When check-in opens, while it is still to come (owner, 2026-12-21); Registered without a self check-in.
+    within_ticket { assert_select ".lp-evr-orgrow [data-state-line=check_in]", text: /Check-in opens/ }
+    @event.update!(self_check_in_enabled: false)
+    get events_path
     within_ticket { assert_select ".lp-evr-orgrow [data-registered]", text: /Registered/ }
   end
 

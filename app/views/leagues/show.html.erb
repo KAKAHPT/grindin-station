@@ -126,7 +126,7 @@
       <% [[t("lists.league.description"), league.description], [t("play.events.schedule"), league.schedule],
           [t("lists.league.prizes"), league.prizes], [t("play.events.rules"), league.rules]].each_with_index do |(label, text), index| %>
         <% next if text.blank? %>
-        <%= tag.section class: "mt-4", id: ("league-description" if index.zero?) do %>
+        <%= tag.section class: "mt-4", id: { 0 => "league-description", 3 => "league-rules" }[index] do %>
           <h3 class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= label %></h3>
           <div class="markdown mt-1 text-[13px] leading-relaxed text-muted"><%= marksmithed(text) %></div>
         <% end %>
