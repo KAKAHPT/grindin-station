@@ -16,7 +16,7 @@ class ListSwitchCornerTest < ApplicationSystemTestCase
 
   test "on a phone the switch sits in the banner's bottom-right corner, clear of the text" do
     use_phone_viewport(width: 390, height: 844)
-    visit events_path
+    visit tournaments_path # /events has no banner on a phone (events_phone_bar_test)
     assert_in_corner
   end
 

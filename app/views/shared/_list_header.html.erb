@@ -2,9 +2,11 @@
     when path is given, the Upcoming · Past switch in the bottom-right corner; behind them, on the right, a leaning, out-of-focus colour mosaic of
     the 48 commander arts, each one once. Locals: title, lead; optional path (a lambda taking the filter, nil or
     "past") with past (bool); bare_on_computers (from 1280 px the banner gives way to the page's bar, owner's pick,
-    2026-12-15: it stays in the page, visually hidden, so the title is still the page's heading for screen readers). %>
+    2026-12-15: it stays in the page, visually hidden, so the title is still the page's heading for screen readers);
+    bare_on_phones (/events; owner, 2026-12-22: only the switch stays, across the page). %>
 <header class="evb col-span-full" data-list-header
-        <% if local_assigns[:bare_on_computers] %>data-desk-bare="true"<% end %>>
+        <% if local_assigns[:bare_on_computers] %>data-desk-bare="true"<% end %>
+        <% if local_assigns[:bare_on_phones] %>data-phone-bare="true"<% end %>>
   <%# The same 48 pictures on every list page: Turbo keeps this one element from page to page (owner on staging,
       2026-12-11: drawn again on each page, the banner blinked on a phone between My events and Events). %>
   <div class="evb-art" id="list-banner-art" data-turbo-permanent aria-hidden="true">

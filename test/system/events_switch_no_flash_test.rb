@@ -18,14 +18,16 @@ class EventsSwitchNoFlashTest < ApplicationSystemTestCase
     visit events_path
   end
 
+  # /tournaments, where the switch is still in a banner on a phone: on /events it is at the top of the page.
   test "Upcoming · Past refreshes the page in place, without a frame at the top" do
+    visit tournaments_path
     page.execute_script("window.scrollTo(0, 0); window.scrollBy(0, document.querySelector('[data-list-filter]')" \
                         ".getBoundingClientRect().top - 64)")
     before = page.evaluate_script("window.scrollY")
     assert_operator before, :>, 40, "the page is scrolled down"
     page.execute_script(WATCH)
 
-    [["lists.past", /filter=past/], ["lists.upcoming", %r{/events\z}], ["lists.past", /filter=past/]]
+    [["lists.past", /filter=past/], ["lists.upcoming", %r{/tournaments\z}], ["lists.past", /filter=past/]]
       .each do |label, path|
       find("[data-list-filter] a", text: I18n.t(label)).click
       assert_current_path(path)
@@ -37,16 +39,17 @@ class EventsSwitchNoFlashTest < ApplicationSystemTestCase
 
   # Owner, 2026-12-06, on an iPhone: Grid · List still jumped to the top for a frame and came back.
   test "Grid · List refreshes the page in place, without a frame at the top" do
-    page.execute_script("window.scrollTo(0, 0); window.scrollBy(0, document.querySelector('[data-view-switch]')" \
-                        ".getBoundingClientRect().top - 120)")
+    find("[data-filter-fold-toggle]").click
+    page.execute_script("window.scrollTo(0, 0); window.scrollBy(0, document.querySelector('[data-desk-bar]')" \
+                        ".getBoundingClientRect().top - 60)")
     before = page.evaluate_script("window.scrollY")
     assert_operator before, :>, 40, "the page is scrolled down"
     page.execute_script(WATCH)
 
     %w[list grid list].each do |view|
-      find("[data-view-switch] a", text: I18n.t("events.view.#{view}")).click
+      find("[data-phone-view] a", text: I18n.t("events.view.#{view}")).click
       assert_current_path(/view=#{view}/)
-      assert_selector "[data-view-switch] a[aria-pressed='true']", text: I18n.t("events.view.#{view}")
+      assert_selector "[data-phone-view] a[aria-pressed='true']", text: I18n.t("events.view.#{view}")
     end
 
     assert_in_place before
@@ -97,7 +100,8 @@ class EventsSwitchNoFlashTest < ApplicationSystemTestCase
   end
 
   def switch_list(label, path)
-    find("[data-list-filter] a", text: I18n.t(label)).click
+    # The open drawer covers the switch.
+    find("[data-list-filter] a", text: I18n.t(label)).execute_script("this.click()")
     assert_current_path(path)
     assert_selector "[data-list-filter] a[aria-current='page']", text: I18n.t(label)
   end

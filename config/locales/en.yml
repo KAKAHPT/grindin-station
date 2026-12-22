@@ -3692,6 +3692,7 @@ en:
       standings_empty: "No standings yet."
   filters:
     toggle: "Filters"
+    done: "Show results"
     close: "Close the filters"
     apply: "Apply filters"
     search: "Search"

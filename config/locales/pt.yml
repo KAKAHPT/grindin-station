@@ -3692,6 +3692,7 @@ pt:
       standings_empty: "Ainda sem classificação."
   filters:
     toggle: "Filtros"
+    done: "Ver resultados"
     close: "Fechar os filtros"
     apply: "Aplicar filtros"
     search: "Pesquisar"
