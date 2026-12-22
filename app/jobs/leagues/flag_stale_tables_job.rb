@@ -6,10 +6,10 @@ module Leagues
   class FlagStaleTablesJob < ApplicationJob
     STALE_AFTER = 7.days
 
-    def perform
+    def perform # rubocop:disable Metrics/AbcSize
       LeagueTable.filled.where(stale_notified_at: nil, filled_at: ..STALE_AFTER.ago)
         .includes(:league, pod: [:seatings, { round: :results }]).find_each do |table|
-        next unless table.in_play?
+        next if table.league.canceled? || !table.in_play?
 
         Notify.staff(table.league, kind: "league_table_stale", subject: table.pod)
         table.update!(stale_notified_at: Time.current)

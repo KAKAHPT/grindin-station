@@ -1,0 +1,70 @@
+<%# One event of any organizer (owner, 2026-12-22): what it is, a few fields to correct, cancel or put back. %>
+<% start = l((@event.start_time_in_database || @event.start_time).to_date) %>
+<section class="col-span-full card overflow-clip" data-admin-event="<%= @event.id %>">
+  <h2 class="card-title"><%= @event.name_in_database %></h2>
+  <div class="flex flex-wrap items-end gap-x-6 gap-y-2.5 px-3.5 py-3">
+    <%= admin_detail(t("admin.events.state")) { admin_state(@event.state) } %>
+    <%= admin_detail(t("admin.circuits.organizer")) { [@event.event_organizer.name, @event.event_organizer.user&.email_address].compact.uniq.join(" · ") } %>
+    <%= admin_detail(t("admin.events.format")) { event_format_label(@event) } %>
+    <%= admin_detail(t("admin.events.players")) { @event.event_participants_count.to_s } %>
+    <%= admin_detail(t("admin.events.start")) { start } %>
+  </div>
+  <div class="flex flex-wrap gap-2 border-t border-line px-3.5 py-3">
+    <%= link_to t("admin.events.manage.back"), admin_events_path, class: button_classes(:ghost, size: :sm) %>
+    <% if !@event.hidden_from_public? && (@event.is_a?(Tournament) || Features.on?(:leagues)) %>
+      <%= link_to t("admin.events.manage.open_public"), (@event.is_a?(League) ? league_path(@event.slug_in_database) : play_event_path(@event.slug_in_database)), class: button_classes(:ghost, size: :sm) %>
+    <% end %>
+    <% if current_user.staff_role_for(@event) && (@event.is_a?(Tournament) || Features.on?(:leagues)) %>
+      <%= link_to t("admin.events.manage.organizer_mode"), [:organizer, @event], class: button_classes(:ghost, size: :sm) %>
+    <% end %>
+  </div>
+</section>
+
+<section class="col-span-full card overflow-clip">
+  <h2 class="card-title"><%= t("admin.events.manage.details") %></h2>
+  <%= form_with url: admin_event_path(@event), scope: :event, model: @event, method: :patch, class: "grid gap-3 px-3.5 py-3 sm:grid-cols-2", data: { admin_event_form: true } do |f| %>
+    <p class="text-[12px] text-muted sm:col-span-2"><%= t("admin.events.manage.lead") %></p>
+    <% if @event.errors.any? %>
+      <ul role="alert" class="grid gap-1 text-[13px] text-danger sm:col-span-2">
+        <% @event.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+      </ul>
+    <% end %>
+    <label class="field sm:col-span-2"><%= t("admin.events.name") %><%= f.text_field :name, required: true, class: "field-input" %></label>
+    <label class="field"><%= t("admin.events.start") %><%= f.datetime_local_field :start_time, include_seconds: false, required: true, class: "field-input" %></label>
+    <label class="field"><%= t("admin.events.manage.ends") %><%= f.datetime_local_field :end_time, include_seconds: false, required: true, class: "field-input" %></label>
+    <label class="field"><%= t("admin.events.manage.address") %><%= f.text_field :address, class: "field-input" %></label>
+    <label class="field"><%= t("admin.events.manage.country") %><%= f.select :country, country_options(@event.country), { include_blank: "—" }, class: "field-input" %></label>
+    <label class="flex items-center gap-2 text-[13px] sm:col-span-2"><%= f.check_box :date_tba %><%= t("admin.events.manage.tba") %></label>
+    <label class="flex items-center gap-2 text-[13px] sm:col-span-2"><%= f.check_box :unlisted %><%= t("admin.events.manage.unlisted") %></label>
+    <div class="sm:col-span-2"><%= button_tag t("admin.events.manage.save"), class: button_classes(:primary) %></div>
+  <% end %>
+</section>
+
+<%# One block per step the event's state allows now (Events::Control.steps). %>
+<% steps = Events::Control.steps(@event) %>
+<%# The round being played that finishing now would undo, whatever its tables hold (a contested result too). %>
+<% lost = Events::Control.unfinished_round(@event) if %w[tournament league_final].include?(Events::Control.closing(@event)) %>
+<% tables = lost&.started? ? Events::Control.results_in(lost) : [] %>
+<% lost_line = t("admin.events.manage.lost_round", number: lost.number, done: tables.count(true), total: tables.size) unless tables.empty? %>
+<% if steps.any? %>
+  <section class="col-span-full card overflow-clip divide-y divide-line" data-admin-event-steps>
+    <h2 class="card-title"><%= t("admin.events.manage.#{@event.canceled? ? "canceled_title" : "steps_title"}") %></h2>
+    <% steps.each do |step| %>
+      <% kind = { "close" => Events::Control.closing(@event), "reopen" => Events::Control.reopening(@event) }[step] %>
+      <% words = ["admin.events.manage", step, kind].compact.join(".") %>
+      <%= form_with url: step_admin_event_path(@event, step: step), method: :patch, class: "flex flex-col items-start gap-3 px-3.5 py-3.5", data: { admin_step: step, turbo_confirm: [t("admin.events.manage.confirm", action: t("#{words}.button"), name: @event.name_in_database), (lost_line if step == "close")].compact.join(" ") } do %>
+        <p class="text-[13px] text-ink"><%= t("#{words}.lead", state: (t("admin.states.#{Events::Control.state_before(@event)}") if step == "restore")) %></p>
+        <% if step == "close" && lost_line %>
+          <p class="text-[13px] font-semibold text-warn" data-lost-round><%= lost_line %></p>
+        <% end %>
+        <% if step == "reopen" && kind != "tournament" && @event.end_time&.past? && !@event.date_tba %>
+          <p class="text-[13px] text-warn" data-past-end><%= t("admin.events.manage.past_end") %></p>
+        <% end %>
+        <% if step == "cancel" %>
+          <label class="flex items-center gap-2 text-[13px]"><%= check_box_tag :tell_players, "1", true %><%= t("admin.events.manage.tell", count: Events::Control.player_user_ids(@event).size) %></label>
+        <% end %>
+        <%= button_tag t("#{words}.button"), class: button_classes({ "cancel" => :danger, "restore" => :primary }.fetch(step, :secondary)) %>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>

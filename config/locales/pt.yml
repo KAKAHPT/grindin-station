@@ -488,6 +488,61 @@ pt:
         endpoint: "Endpoint"
         empty: "Sem limites atingidos."
     events:
+      manage:
+        back: "Todos os eventos"
+        open_public: "Página pública"
+        organizer_mode: "Modo organizador"
+        lead: "As mudanças feitas aqui ficam no registo de auditoria e o organizador é avisado."
+        details: "Corrigir os dados"
+        save: "Guardar"
+        saved: "Evento guardado."
+        country: "País"
+        address: "Morada"
+        ends: "Fim"
+        tba: "Data a anunciar"
+        unlisted: "Não listado: fora de todas as listas públicas, abre pelo link"
+        tell: "Avisar também os jogadores com conta (%{count})"
+        steps_title: "Fechar ou cancelar"
+        lost_round: "A ronda %{number} não está completa (mesas com resultado, sem contestação: %{done} de %{total}). Vai ser retirada, com todos os resultados que tem."
+        past_end: "A data de fim já passou: muda-a primeiro, acima; sem isso nada muda para os jogadores."
+        canceled_title: "Este evento está cancelado"
+        confirm: "%{action}: %{name}?"
+        not_now: "O estado do evento não o permite; nada mudou."
+        euro_tickets: "Os bilhetes deste evento para o Campeonato Europeu foram entretanto dados a outros eventos, por isso não pode voltar; nada mudou."
+        done:
+          close: "Fechado."
+          reopen: "Reaberto."
+          cancel: "Evento cancelado."
+          restore: "O evento está de volta."
+        close:
+          registration:
+            lead: "Mais ninguém se pode inscrever. O evento continua no site."
+            button: "Fechar inscrições"
+          tournament:
+            lead: "O torneio termina agora com a classificação como está, e os resultados contam para os rankings. Uma ronda sem todos os resultados é retirada e não conta."
+            button: "Terminar torneio"
+          league:
+            lead: "Não se abrem mais mesas. As que estão a jogar ainda acabam."
+            button: "Fechar liga"
+          league_final:
+            lead: "A liga termina agora com a classificação como está, e os resultados contam. Uma ronda do top sem todos os vencedores é retirada e não conta. Depois de terminada, não dá para a reabrir."
+            button: "Terminar liga"
+        reopen:
+          registration:
+            lead: "Os jogadores podem voltar a inscrever-se."
+            button: "Reabrir inscrições"
+          tournament:
+            lead: "O torneio volta à última ronda, para se poder corrigir um resultado."
+            button: "Reabrir torneio"
+          league:
+            lead: "Os jogadores podem voltar a abrir mesas."
+            button: "Reabrir liga"
+        cancel:
+          lead: "O evento sai do site público e ninguém se pode inscrever. Nada é apagado, e podes repô-lo aqui."
+          button: "Cancelar evento"
+        restore:
+          lead: "Ao repor, volta a: %{state}. Quem foi avisado do cancelamento é avisado disto."
+          button: "Repor o evento"
       title: "Torneios e ligas"
       name: "Nome"
       organizer: "E-mail do organizador"
@@ -2925,6 +2980,11 @@ pt:
       other: " %{names} já tinham ticket."
     staff_added_gone: "Entraste na equipa de um evento e já não fazes parte dela."
     kinds:
+      event_canceled: "%{event} foi cancelado pela Grindin Station."
+      event_closed: "A Grindin Station fechou %{event}."
+      event_reopened: "A Grindin Station reabriu %{event}."
+      event_restored: "%{event} está de volta."
+      event_corrected: "A Grindin Station corrigiu os dados de %{event}."
       staff_added: "Entraste na equipa de %{event} como %{role}."
       event_collab_invited: "%{host} convida-te a organizar %{event} em conjunto."
       event_collab_accepted: "%{org} aceitou organizar %{event} contigo."

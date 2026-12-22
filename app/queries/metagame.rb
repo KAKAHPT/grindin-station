@@ -27,7 +27,7 @@ class Metagame
 
   def champion = top.first
 
-  # The final's other players, in final standings order; none without a cut.
+  # The final's other players, in final standings order; none without a cut, or when it ended before its final.
   def finalists = @finalists ||= top.drop(1).select { |entry| final_ids.include?(entry.id) }
 
   def rest = top.drop(1) - finalists
@@ -64,7 +64,8 @@ class Metagame
     @final_ids ||=
       begin
         final = event.rounds.where(type: CUT_ROUNDS).order(:number).last
-        final ? Seating.joins(:pod).where(pods: { round_id: final.id }).pluck(:event_participant_id).to_set : Set.new
+        played = final&.last_single_elimination_round?
+        played ? Seating.joins(:pod).where(pods: { round_id: final.id }).pluck(:event_participant_id).to_set : Set.new
       end
   end
 

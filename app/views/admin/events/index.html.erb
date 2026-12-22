@@ -92,8 +92,7 @@
             <% end %>
           <% end %>
           <tr data-event="<%= event.id %>">
-            <%# A league has no page to open while leagues are paused (config/features.yml). %>
-            <td class="admin-name font-semibold"><span class="block min-w-0 truncate sm:max-w-44 2xl:max-w-56" title="<%= event.name %>"><%= event.is_a?(League) && !Features.on?(:leagues) ? event.name : link_to(event.name, [:organizer, event], class: "hover:text-accent") %></span></td>
+            <td class="admin-name font-semibold"><span class="block min-w-0 truncate sm:max-w-44 2xl:max-w-56" title="<%= event.name %>"><%= link_to event.name, admin_event_path(event), class: "hover:text-accent" %></span></td>
             <td class="hidden sm:table-cell whitespace-nowrap text-muted"><span class="block truncate sm:max-w-40" title="<%= organizer_email %>"><%= organizer_email %></span></td>
             <td><%= admin_state(event.state) %></td>
             <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= event_format_label(event) %></td>

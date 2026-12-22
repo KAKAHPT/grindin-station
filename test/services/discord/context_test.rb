@@ -19,6 +19,14 @@ class DiscordContextTest < ActiveSupport::TestCase
     %i[run roster score].each { assert_nil context(%w[603]).refusal(it) }
   end
 
+  test "a canceled league answers nobody and posts nothing" do
+    @league.update_columns(state: League.states.fetch("canceled")) # rubocop:disable Rails/SkipsModelValidations
+
+    assert_equal :no_league, context(%w[603]).refusal(:run)
+    assert_not Discord.posting_to?(@league.reload)
+    assert_empty context(%w[603]).other_channels
+  end
+
   test "a kind the router does not know is an error, never a pass" do
     assert_raises(ArgumentError) { context(%w[603]).refusal(:staff) }
   end

@@ -7,14 +7,17 @@ module Leagues
   # and the waitlist moves up; afterwards it is a drop: the games played stay in the standings. A drop too while
   # suspended: the entry keeps the suspension, and coming back is the organizer's Readmit.
   class Leave
+    # The states with nothing played yet. Any other one keeps the entry, a canceled league too: it may come back.
+    BEFORE_THE_START = %w[draft registration_open registration_closed].freeze
+
     def self.call(league:, participant:, by:, reason: "drop")
       League.transaction do
         participant.lock!
         free_seat(participant)
-        if league.playing? || league.finished? || participant.suspended?
-          Registrations::Drop.call(participant: participant, by: by, reason: reason)
-        else
+        if league.state.in?(BEFORE_THE_START) && !participant.suspended?
           remove(league, participant)
+        else
+          Registrations::Drop.call(participant: participant, by: by, reason: reason)
         end
       end
     end

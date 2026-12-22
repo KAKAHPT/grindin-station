@@ -6,7 +6,8 @@ module AdminHelper
   def admin_tab
     return :euro if controller_path.start_with?("admin/euro/")
 
-    { "dashboard" => :overview, "audit_events" => :audit }.fetch(controller_name) { controller_name.to_sym }
+    { "dashboard" => :overview, "audit_events" => :audit, "event_control" => :events }
+      .fetch(controller_name) { controller_name.to_sym }
   end
 
   # Inline SVG bars of values (oldest first), 2 px apart, the largest the full height, a zero a 1 px stub on the

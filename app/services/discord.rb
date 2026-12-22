@@ -51,5 +51,7 @@ module Discord
   def self.configured? = [public_key, bot_token, application_id].none?(&:empty?)
 
   # Whether the bot may post in this league's channel: the module on, the bot set up, the channel ready.
-  def self.posting_to?(league) = Features.on?(:discord) && configured? && league&.discord_link&.ready? == true
+  def self.posting_to?(league)
+    Features.on?(:discord) && configured? && league.present? && !league.canceled? && league.discord_link&.ready? == true
+  end
 end

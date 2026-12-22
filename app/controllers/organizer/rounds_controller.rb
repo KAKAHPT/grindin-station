@@ -41,7 +41,8 @@ module Organizer
         @round.update(started_at: Time.zone.now)
         redirect_to [:organizer, @round.event, @round.becomes(Round)], notice: t("flash.notice.round_started")
       when "close"
-        close_round(event)
+        # Closed already (a page left open, a second click): closing again would start another round.
+        @round.past? ? redirect_to([:organizer, event, @round.becomes(Round)]) : close_round(event)
       else
         head :unprocessable_content
       end

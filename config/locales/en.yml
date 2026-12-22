@@ -488,6 +488,61 @@ en:
         endpoint: "Endpoint"
         empty: "No rate-limit hits."
     events:
+      manage:
+        back: "All events"
+        open_public: "Public page"
+        organizer_mode: "Organizer mode"
+        lead: "Changes here are saved in the audit log and the organizer is told."
+        details: "Correct the details"
+        save: "Save"
+        saved: "Event saved."
+        country: "Country"
+        address: "Address"
+        ends: "End"
+        tba: "Date to be announced"
+        unlisted: "Unlisted: out of every public list, open by its link"
+        tell: "Tell the players with an account too (%{count})"
+        steps_title: "Close or cancel"
+        lost_round: "Round %{number} is not complete (uncontested results: %{done} of %{total} tables). It will be removed, with every result it has."
+        past_end: "The end date has passed: move it forward above first, or this changes nothing for the players."
+        canceled_title: "This event is canceled"
+        confirm: "%{action}: %{name}?"
+        not_now: "The event's state does not allow this; nothing changed."
+        euro_tickets: "This event's European Championship tickets were given to other events meanwhile, so it cannot come back; nothing changed."
+        done:
+          close: "Closed."
+          reopen: "Reopened."
+          cancel: "Event canceled."
+          restore: "The event is back."
+        close:
+          registration:
+            lead: "Nobody else can register. The event stays on the site."
+            button: "Close registration"
+          tournament:
+            lead: "The tournament ends now with the standings as they are, and its results count in the rankings. A round without all its results is removed and does not count."
+            button: "Finish tournament"
+          league:
+            lead: "No new tables can be opened. The tables being played still finish."
+            button: "Close league"
+          league_final:
+            lead: "The league ends now with the standings as they are, and its results count. A cut round without all its winners is removed and does not count. A finished league cannot be reopened."
+            button: "Finish league"
+        reopen:
+          registration:
+            lead: "Players can register again."
+            button: "Reopen registration"
+          tournament:
+            lead: "The tournament goes back to its last round, so a result can be corrected."
+            button: "Reopen tournament"
+          league:
+            lead: "Players can open tables again."
+            button: "Reopen league"
+        cancel:
+          lead: "The event leaves the public site and nobody can register. Nothing is deleted, and you can put it back here."
+          button: "Cancel event"
+        restore:
+          lead: "Putting it back returns it to: %{state}. Whoever was told of the cancel is told of this."
+          button: "Put the event back"
       title: "Tournaments and leagues"
       name: "Name"
       organizer: "Organizer e-mail"
@@ -2925,6 +2980,11 @@ en:
       other: " %{names} already had tickets."
     staff_added_gone: "You were added to an event's staff and are no longer on it."
     kinds:
+      event_canceled: "%{event} was canceled by Grindin Station."
+      event_closed: "Grindin Station closed %{event}."
+      event_reopened: "Grindin Station reopened %{event}."
+      event_restored: "%{event} is on again."
+      event_corrected: "Grindin Station corrected the details of %{event}."
       staff_added: "You were added to the staff of %{event} as %{role}."
       event_collab_invited: "%{host} invites you to organize %{event} together."
       event_collab_accepted: "%{org} accepted to organize %{event} with you."

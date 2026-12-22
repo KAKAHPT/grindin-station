@@ -43,8 +43,9 @@ module Discord
       user.present? && user.staff_role_for(league).in?(LeaguesHelper::LEAGUE_DESK_ROLES.fetch(what))
     end
 
-    def refusal(kind) # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity -- one refusal per missing step, in order
+    def refusal(kind) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity -- one refusal per missing step, in order
       known!(kind)
+      return :no_league if league&.canceled? # hidden everywhere; the bot answers again if it comes back
       return (other_channels.any? ? :wrong_channel : :no_league) unless link&.ready?
       return :not_linked if user.nil?
       return :no_role if kind == :player && !player?
@@ -56,7 +57,8 @@ module Discord
     def other_channels
       return [] if interaction.guild_id.blank?
 
-      LeagueDiscordLink.in_use.where(guild_id: interaction.guild_id).where.not(channel_id: nil).pluck(:channel_id)
+      LeagueDiscordLink.in_use.joins(:league).where(guild_id: interaction.guild_id).where.not(channel_id: nil)
+        .where.not(events: { state: League.states.fetch("canceled") }).pluck(:channel_id)
     end
 
     private
