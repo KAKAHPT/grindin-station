@@ -1617,7 +1617,7 @@ en:
       prizes_placeholder: "- 1st: Black Lotus\n- 2nd~4th: Timetwister"
       schedule_placeholder: "- 9:00 Check-in\n- 10:00 First round"
       description_placeholder: "How to get to the venue, where to eat, etc."
-      featured_help: "Asks for a place in the Featured strip at the top of grindin.cedhpt.com. A site admin approves it first; then it shows while the event is upcoming or running."
+      featured_help: "Asks for a place in the Featured strip at the top of the home page. A site admin approves it first; then it shows while the event is upcoming or running."
       date_tba_help: 'Players see "Date to be announced" instead of the date. Keep your best guess above: it only orders the event lists.'
       registration_opens_help: "Leave it blank to open registration the moment you open it. With a time, open registration now: until then the event shows that time instead of Register and nobody can register; at that time Register appears by itself."
       unlisted_help: "Kept out of the event lists, the home page, your organizer page, search engines and the feed. Anyone with the link sees it and can register; its results count as usual."
