@@ -13,10 +13,11 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
     DISCORD_BOT_TOKEN DISCORD_APPLICATION_ID DISCORD_PUBLIC_KEY CONVOKE_API_KEY DISCORD_CLIENT_ID DISCORD_CLIENT_SECRET
   ].freeze
 
-  def config
-    previous = %w[GS_VPS_HOST GS_DOMAIN].index_with { |key| ENV.fetch(key, nil) }
+  def config(extra: nil)
+    previous = %w[GS_VPS_HOST GS_DOMAIN GS_EXTRA_DOMAINS].index_with { |key| ENV.fetch(key, nil) }
     ENV["GS_VPS_HOST"] = "198.51.100.7"
     ENV["GS_DOMAIN"] = "staging.gs.example.test"
+    ENV["GS_EXTRA_DOMAINS"] = extra
     YAML.safe_load(ERB.new(Rails.root.join("config/deploy.staging.yml").read).result)
   ensure
     previous.each { |key, value| ENV[key] = value }
@@ -37,10 +38,25 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
     assert_equal ["198.51.100.7"], config.dig("servers", "web", "hosts")
     assert_predicate config.dig("servers", "web", "options", "memory"), :present?
     assert_operator config.dig("servers", "web", "options", "cpus").to_f, :<=, 0.5, "the real site keeps half the CPU"
-    assert_equal "staging.gs.example.test", config.dig("proxy", "host")
+    assert_equal ["staging.gs.example.test"], config.dig("proxy", "hosts")
     assert_equal "/up", config.dig("proxy", "healthcheck", "path")
     assert_equal ["grindin_staging_storage:/rails/storage"], config["volumes"]
     assert_nil config["accessories"], "staging must never boot or reboot the shared Postgres"
+  end
+
+  # A second address (owner, 2026-12-22: grindinstation.gg): the same site answers on GS_EXTRA_DOMAINS too, each with
+  # its own certificate; the first address stays the main one (mail links, GS_DOMAIN).
+  test "extra addresses are served beside the main one" do
+    extra = config(extra: " staging.gs.example.gg , ,staging.other.test")
+    assert_equal ["staging.gs.example.test", "staging.gs.example.gg", "staging.other.test"], extra.dig("proxy", "hosts")
+    assert_equal true, extra.dig("proxy", "ssl")
+    assert_equal "staging.gs.example.test", extra.dig("env", "clear", "GS_DOMAIN")
+    assert_equal "staging.gs.example.gg,staging.other.test", extra.dig("env", "clear", "GS_EXTRA_DOMAINS")
+    assert_equal "", config.dig("env", "clear", "GS_EXTRA_DOMAINS")
+
+    deploy = workflow("deploy-staging.yml").dig("jobs", "deploy", "env")
+    assert_equal "${{ vars.GS_EXTRA_DOMAINS }}", deploy["GS_EXTRA_DOMAINS"]
+    assert_match(/GS_EXTRA_DOMAINS/, Rails.root.join("config/environments/production.rb").read)
   end
 
   # The Grindin bot is tried on the test site with its own Discord application (2026-12-14): those keys are
