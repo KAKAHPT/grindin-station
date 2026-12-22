@@ -1,6 +1,7 @@
 <%# The zone the hours above are in. On a new event it follows the Country field until one is picked by hand
     (event_zone_controller.js). Locals: f, event. %>
-<div data-controller="event-zone" data-event-zone-follow-value="<%= event.new_record? %>">
+<% follows = event.new_record? && event.time_zone == EventZone.main(event.country.presence || current_user&.country) %>
+<div data-controller="event-zone" data-event-zone-follow-value="<%= follows %>">
   <%= f.select_with_label :time_zone, time_zone_options(event), {}, data: { event_zone_target: "zone", action: "event-zone#picked" } %>
   <p class="form-help -mt-3 mb-4"><%= t("organizer.settings.time_zone_help") %></p>
 </div>

@@ -32,6 +32,15 @@ class FollowWithoutFeedTest < ActionDispatch::IntegrationTest
     assert_not @fan.reload.following?(@organizer)
   end
 
+  test "the confirmation gives the organizer's name, never the account's" do
+    @organizer.event_organizer.update!(name: "Loja Dragão")
+    @organizer.update!(name: "Ana Particular")
+    post follow_path("loja", locale: :en)
+    assert_equal "You now follow Loja Dragão. Their new events will show here.", flash[:bell_notice]
+    delete follow_path("loja", locale: :en)
+    assert_equal "You no longer follow Loja Dragão.", flash[:bell_notice]
+  end
+
   test "a new event still rings its followers" do
     @fan.follows.create!(followed: @organizer)
     event = TournamentBuilder.build(players: 0, organizer: @organizer.event_organizer, state: :registration_open)

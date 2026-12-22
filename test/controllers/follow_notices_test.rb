@@ -21,7 +21,7 @@ class FollowNoticesTest < ActionDispatch::IntegrationTest
     get organizer_profile_path(organizer.user.handle, locale: :en)
     assert_select "[data-follow=on][title=?]", "Get a notice when they open a new event"
     post follow_path(organizer.user.handle, locale: :en)
-    assert_equal "You now follow #{organizer.user.display_name}. Their new events will show here.", flash[:bell_notice]
+    assert_equal "You now follow #{organizer.name}. Their new events will show here.", flash[:bell_notice]
 
     get profile_path(player.handle)
     assert_select "[data-follow=on][title]", count: 0
