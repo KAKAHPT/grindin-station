@@ -52,6 +52,14 @@ module Api
         assert_empty slugs & (hidden + [past]).map(&:slug)
       end
 
+      test "an event paid at the venue is not free and gives no amount" do
+        event = TournamentBuilder.build(players: 0, organizer: @organizer, state: :registration_open)
+        event.update_columns(payment_on_site: true, price: 0) # rubocop:disable Rails/SkipsModelValidations
+
+        listed = get_events["events"].find { |e| e["slug"] == event.slug }
+        assert_equal [false, true, nil], listed.values_at("free", "paymentOnSite", "price")
+      end
+
       test "a date to be announced has no dates" do
         tba = TournamentBuilder.build(players: 0, organizer: @organizer, state: :registration_open)
         tba.update_columns(date_tba: true) # rubocop:disable Rails/SkipsModelValidations

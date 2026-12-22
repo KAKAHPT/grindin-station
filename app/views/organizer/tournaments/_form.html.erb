@@ -59,6 +59,10 @@
       <%= f.number_field_with_label :price, placeholder: t("organizer.settings.price_placeholder"), min: 0, step: 0.01 %>
       <%= f.select_with_label :currency, currency_options, selected: tournament.currency %>
     </div>
+    <div>
+      <%= f.check_box_with_label :payment_on_site %>
+      <p class="form-help -mt-3 mb-4 ms-6"><%= t("organizer.settings.payment_on_site_help") %></p>
+    </div>
     <%= f.number_field_with_label :minimum_participants, placeholder: "3" %>
     <%= f.number_field_with_label :maximum_participants, placeholder: t("organizer.settings.no_limit") %>
   </div>
