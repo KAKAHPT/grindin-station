@@ -97,6 +97,8 @@ Rails.application.configure do # rubocop:disable Metrics/BlockLength -- one envi
 
   # Enable DNS rebinding protection and other `Host` header attacks.
   config.hosts << ENV["GS_DOMAIN"] if ENV["GS_DOMAIN"].present?
+  # More addresses of the same site (owner, 2026-12-22: grindinstation.gg), comma separated.
+  config.hosts.concat(ENV.fetch("GS_EXTRA_DOMAINS", "").split(",").map(&:strip).reject(&:empty?))
   # Skip host checks for the kamal-proxy health check (it calls the container by IP).
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
   # config.hosts = [

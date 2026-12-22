@@ -25,12 +25,14 @@ class DeployConfigTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
   end
 
   test "deploy.yml renders the host and domain from ENV" do
-    config = with_env("GS_VPS_HOST" => "198.51.100.7", "GS_DOMAIN" => "gs.example.test") { deploy_config }
+    vars = { "GS_VPS_HOST" => "198.51.100.7", "GS_DOMAIN" => "gs.example.test", "GS_EXTRA_DOMAINS" => nil,
+             "GS_REDIRECT_FROM" => nil }
+    config = with_env(vars) { deploy_config }
 
     assert_equal "grindin-station", config["service"]
     assert_equal "ghcr.io/kakahpt/grindin-station", "#{config.dig('registry', 'server')}/#{config['image']}"
     assert_equal ["198.51.100.7"], config.dig("servers", "web")
-    assert_equal "gs.example.test", config.dig("proxy", "host")
+    assert_equal ["gs.example.test"], config.dig("proxy", "hosts")
     assert_equal "gs.example.test", config.dig("env", "clear", "GS_DOMAIN")
     assert config.dig("proxy", "ssl")
     assert_equal "/up", config.dig("proxy", "healthcheck", "path")
@@ -44,7 +46,27 @@ class DeployConfigTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     config = with_env("GS_VPS_HOST" => nil, "GS_DOMAIN" => nil) { deploy_config }
 
     assert_equal ["203.0.113.10"], config.dig("servers", "web")
-    assert_predicate config.dig("proxy", "host"), :present?
+    assert_predicate config.dig("proxy", "hosts"), :present?
+  end
+
+  # The move to grindinstation.gg (owner, 2026-12-22): the main address (GS_DOMAIN) and the others the site also
+  # answers on (GS_EXTRA_DOMAINS, each with its own certificate); those in GS_REDIRECT_FROM send their pages to the
+  # main one (OldHostRedirect). Both lists are the production environment's GitHub variables.
+  test "deploy.yml serves the extra addresses and tells the app which ones move" do
+    vars = { "GS_DOMAIN" => "gs.example.gg", "GS_EXTRA_DOMAINS" => "www.gs.example.gg, gs.example.test",
+             "GS_REDIRECT_FROM" => "www.gs.example.gg,gs.example.test" }
+    config = with_env(vars) { deploy_config }
+
+    assert_equal ["gs.example.gg", "www.gs.example.gg", "gs.example.test"], config.dig("proxy", "hosts")
+    assert_equal "www.gs.example.gg,gs.example.test", config.dig("env", "clear", "GS_EXTRA_DOMAINS")
+    assert_equal "www.gs.example.gg,gs.example.test", config.dig("env", "clear", "GS_REDIRECT_FROM")
+
+    workflow = YAML.safe_load(Rails.root.join(".github/workflows/deploy.yml").read, aliases: true)
+    env = workflow.dig("jobs", "deploy", "env")
+    assert_equal "${{ vars.GS_EXTRA_DOMAINS }}", env["GS_EXTRA_DOMAINS"]
+    assert_equal "${{ vars.GS_REDIRECT_FROM }}", env["GS_REDIRECT_FROM"]
+    assert_match(/GS_EXTRA_DOMAINS/, Rails.root.join("config/environments/production.rb").read)
+    assert_match(/GS_REDIRECT_FROM/, Rails.root.join("config/initializers/web_address_move.rb").read)
   end
 
   test "app env, volume and the Postgres accessory are configured" do
