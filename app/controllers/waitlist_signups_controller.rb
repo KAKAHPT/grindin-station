@@ -34,7 +34,7 @@ class WaitlistSignupsController < ApplicationController
 
   def respond_without_turbo(state)
     message = t("landing.waitlist.#{state || :invalid}")
-    message = "#{message} #{t('landing.waitlist.one_more_step')}" if state == :done && !authenticated?
+    message = "#{message}. #{t('landing.waitlist.one_more_step')}" if state == :done && !authenticated?
     redirect_to root_path(locale: params[:locale], anchor: "waitlist"),
                 (state == :done ? :notice : :alert) => message
   end

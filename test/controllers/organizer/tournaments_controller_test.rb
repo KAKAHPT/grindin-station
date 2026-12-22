@@ -482,6 +482,9 @@ module Organizer
       round = tournament.rounds.create!(type: SwissRound, number: 1)
 
       get organizer_tournament_path(tournament)
+      assert_select "[data-overview-next]", text: /A round is ready to publish/
+      round.update!(published: true)
+      get organizer_tournament_path(tournament)
       assert_select "[data-overview-next]", text: /The Swiss rounds are running/
       rounds = organizer_tournament_round_path(tournament, round)
       assert_select "[data-overview-next] a[href=?]", rounds, text: "Go to rounds"
