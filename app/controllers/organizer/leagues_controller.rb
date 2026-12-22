@@ -345,6 +345,7 @@ module Organizer
           prizes
           address
           country
+          time_zone
           schedule
           rules
           price

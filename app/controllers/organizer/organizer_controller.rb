@@ -7,6 +7,7 @@ module Organizer
 
     before_action :authorize_user!
     before_action :require_declared_action!
+    before_action :use_event_zone
     helper_method :staff_role
 
     class << self
@@ -139,7 +140,13 @@ module Organizer
 
       # Path parameters only: a query or body tournament_id must not pick the event checked.
       path = request.path_parameters
-      @role_event = Event.find_by(id: path[:tournament_id] || path[:league_id] || path[:id])
+      id = path[:tournament_id] || path[:league_id] || path[:id]
+      @role_event = id && Event.find_by(id: id)
+    end
+
+    # The hours of an event's organizer pages (check-ins, calls, sheets) are its own place's.
+    def use_event_zone
+      Time.zone = role_event.local_zone if role_event
     end
   end
 end

@@ -9,10 +9,11 @@ module Events
     UTC = "%Y%m%dT%H%M%SZ"
     DAY = "%Y%m%d"
 
-    # url: the event's public page.
-    def initialize(event, url:)
+    # url: the event's public page. zone_note: " (local time, Madrid)" after the hours written as text, or nil.
+    def initialize(event, url:, zone_note: nil)
       @event = event
       @url = url
+      @zone_note = zone_note
     end
 
     def ics
@@ -57,7 +58,7 @@ module Events
       return @url unless all_day?
 
       format = I18n.t("play.events.time_format")
-      "#{I18n.l(@event.start_time, format: format)} – #{I18n.l(finish, format: format)}\n#{@url}"
+      "#{I18n.l(@event.start_time, format: format)} – #{I18n.l(finish, format: format)}#{@zone_note}\n#{@url}"
     end
 
     def place = @event.online? ? I18n.t("leagues.online.place") : @event.address.to_s.squish.presence

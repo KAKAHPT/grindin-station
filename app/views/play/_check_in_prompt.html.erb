@@ -15,7 +15,7 @@
           <% if participant.check_in_needs_deck? %>
             <%= t("play.check_in_prompt.body_deck") %>
           <% else %>
-            <%= t("play.check_in_prompt.body", time: l(event.start_time, format: :short)) %>
+            <%= t("play.check_in_prompt.body", time: event_time(event, event.start_time, :short)) %>
           <% end %>
         </p>
       </div>

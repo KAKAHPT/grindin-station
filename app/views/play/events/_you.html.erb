@@ -43,7 +43,7 @@
 
     <%# M16: self check-in once the window before the start opens (the button sits in the chips' row); until then, when it opens. %>
     <% if participant.enrolled? && !participant.checked_in? && event.self_check_in_enabled && !event.points_locked? && !event.check_in_open? && event.check_in_opens_at %>
-      <p data-check-in-opens class="text-[12px] text-muted"><%= t("play.events.check_in_opens_at", time: l(event.check_in_opens_at, format: :short)) %></p>
+      <p data-check-in-opens class="text-[12px] text-muted"><%= t("play.events.check_in_opens_at", time: event_time(event, event.check_in_opens_at, :short)) %></p>
     <% end %>
 
     <%# On a phone the Moxfield deck box folds into one line with a + (owner, 2026-12-10: it took most of the screen),

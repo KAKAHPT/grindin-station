@@ -11,6 +11,7 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
     show_unique_in_standings hide_standings_until_finished top_cut_timeout_rule featured_requested invitation_only
     circuit_id
     judge_center_enabled live_counter_enabled road_ticket_count registration_opens_at unlisted slug player_names
+    time_zone
   ].freeze
 
   # The form has one Format select: Commander / cEDH is the pods, any other game format is 1v1.

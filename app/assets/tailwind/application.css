@@ -13321,6 +13321,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .odt-name a:hover > b { text-decoration: underline; text-underline-offset: 3px; }
 .odt-date, .odt-kind, .odt-num, .odt-st, .odt-step { white-space: nowrap; }
 .odt-date { color: #d5dae0; font-variant-numeric: tabular-nums; }
+.odt-date small { display: block; color: #9aa2ac; font-size: 11px; }
 .odt-kind { color: #c3c9d0; }
 .odt-fill { display: inline-flex; align-items: baseline; gap: 6px; }
 .odt-fill b { font: 700 13px var(--font-display, inherit); font-variant-numeric: tabular-nums; }

@@ -12,6 +12,7 @@
           <% if event.end_time && event.end_time.to_date != event.start_time.to_date %>
             – <%= time_tag event.end_time, l(event.end_time, format: t("play.events.time_format")) %>
           <% end %>
+          <%= event_zone_note(event) %>
           <%= render "shared/calendar_links", event: event %>
         <% end %>
       </dd>

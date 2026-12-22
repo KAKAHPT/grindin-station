@@ -2,6 +2,7 @@
 
 class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include EventLink
+  include EventTimes
 
   belongs_to :circuit, optional: true
   belongs_to :event_organizer
@@ -227,9 +228,11 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # played after midnight of its last day is not over (final review, 2026-12-16).
   def road_over? = state.to_s == "finished" || road_gone_by?
 
-  # Its last day has passed, it is not finished and nothing of it is being played on the site.
+  # Its last day has passed (the site's day, as the Road's queries count it), it is not finished and nothing of it is
+  # being played on the site.
   def road_gone_by?
-    !state.to_s.in?(ROAD_OPEN_STATES) && road_last_day.present? && road_last_day < Date.current
+    last = end_time || start_time
+    !state.to_s.in?(ROAD_OPEN_STATES) && !date_tba && last.present? && last < Time.zone_default.now.beginning_of_day
   end
 
   # By invitation: only an invited account registers itself (the organizer still adds anyone from the roster). An

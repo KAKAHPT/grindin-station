@@ -9,7 +9,7 @@ module Organizer
     allow_roles :organizer, only: :show
 
     LEAGUE_ATTRIBUTES = %i[name description start_time end_time minimum_participants maximum_participants prizes
-                           address country schedule rules price currency wager_percentage starting_points
+                           address country time_zone schedule rules price currency wager_percentage starting_points
                            draw_rule top_cut_size min_games_for_cut round_minutes].freeze
 
     layout "play"

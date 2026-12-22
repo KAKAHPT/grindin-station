@@ -73,6 +73,7 @@
       <div><dt><%= t("league_desk.hero.played") %></dt><dd><%= played %></dd></div>
       <div><dt><%= t("league_desk.hero.ends") %></dt><dd><%= league.end_time ? l(league.end_time.to_date, format: :short) : "–" %></dd></div>
     </dl>
+    <% unless league.site_zone? %><p class="lg-hint" data-event-zone><%= event_zone_words(league) %></p><% end %>
     <%# Past its end date no table opens (League#tables_open?) and the league cannot start: the reason and the way
         to Edit, instead of the plain hint (owner on staging, 2026-12-13). Closing stays in the Actions menu. %>
     <% ended = league.past_end? && (league.play? || league.registration_open? || league.registration_closed?) %>

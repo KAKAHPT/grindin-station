@@ -58,11 +58,14 @@ module Admin
         .map { |id, name, handle, created| { id: id, name: name, handle: handle, created_at: created.iso8601 } }
     end
 
+    # As the reader has always had it: the site's offset, whatever the event's zone.
+    def site_time(time) = time&.in_time_zone(Time.zone_default)&.iso8601
+
     def tournaments
       latest = Tournament.includes(event_organizer: :user).order(created_at: :desc).limit(TOURNAMENTS).to_a
       Event.load_players_counts(latest).map do |event|
         { slug: event.slug, name: event.name, state: event.state, format: event.format,
-          players: event.players_count, start_time: event.start_time&.iso8601,
+          players: event.players_count, start_time: site_time(event.start_time),
           organizer: event.event_organizer&.user&.display_name }
       end
     end

@@ -62,6 +62,7 @@ module PublicEvent
     hidden = event.hidden_from_public? && !current_user&.staff_role_for(event)
     raise ActiveRecord::RecordNotFound if hidden
 
+    Time.zone = event.local_zone # every hour on an event's pages is its own place's
     event
   end
 end

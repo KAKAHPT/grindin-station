@@ -89,7 +89,7 @@ module Profiles
 
     # The longest run of calendar months, one after the other, with at least one event.
     def longest_month_run
-      months = @rows.map { |row| row.event.start_time.in_time_zone.then { |time| (time.year * 12) + time.month } }.uniq
+      months = @rows.map { |row| row.event.start_time.then { |time| (time.year * 12) + time.month } }.uniq
       months.slice_when { |a, b| b != a + 1 }.map(&:size).max
     end
   end

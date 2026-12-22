@@ -117,17 +117,21 @@ class Metagame
     end
 
     def selected(range)
-      all_events.select do |event|
-        (range.nil? || range.cover?(event.start_time)) && (country.nil? || event.country == country) &&
-          (size.nil? || summary(event)[:players] >= size)
+      in_period(range).select do |event|
+        (country.nil? || event.country == country) && (size.nil? || summary(event)[:players] >= size)
       end
+    end
+
+    # By the event's own day (EventTimes), as the list of years.
+    def in_period(range)
+      range ? all_events.select { |event| range.cover?(event.start_time.to_date) } : all_events
     end
 
     def period_range
       case period
       when ALL then nil
-      when RECENT then 3.months.ago..
-      else Time.zone.local(period.to_i).all_year
+      when RECENT then 3.months.ago.to_date..
+      else Date.new(period.to_i).all_year
       end
     end
 
@@ -135,8 +139,8 @@ class Metagame
     def previous_range
       case period
       when ALL then nil
-      when RECENT then 6.months.ago...3.months.ago
-      else Time.zone.local(period.to_i - 1).all_year
+      when RECENT then 6.months.ago.to_date...3.months.ago.to_date
+      else Date.new(period.to_i - 1).all_year
       end
     end
 

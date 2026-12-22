@@ -19,7 +19,7 @@
           <% if event.date_tba %>
             <b><%= t("play.events.date_tba_short") %></b><span><%= t("play.events.date_tba") %></span>
           <% else %>
-            <b><%= l(event.start_time, format: "%-d %b") %></b><span><%= l(event.start_time, format: "%a · %H:%M") %></span>
+            <b><%= l(event.start_time, format: "%-d %b") %></b><span><%= l(event.start_time, format: "%a · %H:%M") %></span><% unless event.site_zone? %><span data-event-zone><%= event_zone_words(event) %></span><% end %>
           <% end %>
         </div>
         <div class="me-pl"><%= my_event_players(event, @enrolled.fetch(event.id, 0)) %></div>

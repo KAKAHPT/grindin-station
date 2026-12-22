@@ -91,6 +91,13 @@ class EventCalendarsTest < ActionDispatch::IntegrationTest
     assert_select "a[data-add-to-calendar]", count: 0
   end
 
+  test "the preview of an event with its end left blank opens, without a link" do
+    sign_in(@organizer.user)
+    get preview_organizer_tournament_path(@event), params: { tournament: { end_time: "" } }
+    assert_response :success
+    assert_select "a[data-add-to-calendar]", count: 0
+  end
+
   test "a registered player has it beside Drop, not on the waiting list" do
     entry = @event.event_participants.first
     sign_in(entry.player.user)

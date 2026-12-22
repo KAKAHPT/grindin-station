@@ -1,5 +1,5 @@
 <%# One event of any organizer (owner, 2026-12-22): what it is, a few fields to correct, cancel or put back. %>
-<% start = l((@event.start_time_in_database || @event.start_time).to_date) %>
+<% start = l((@event.start_time_in_database || @event.start_time).in_time_zone(@event.local_zone).to_date) %>
 <section class="col-span-full card overflow-clip" data-admin-event="<%= @event.id %>">
   <h2 class="card-title"><%= @event.name_in_database %></h2>
   <div class="flex flex-wrap items-end gap-x-6 gap-y-2.5 px-3.5 py-3">
@@ -32,6 +32,7 @@
     <label class="field sm:col-span-2"><%= t("admin.events.name") %><%= f.text_field :name, required: true, class: "field-input" %></label>
     <label class="field"><%= t("admin.events.start") %><%= f.datetime_local_field :start_time, include_seconds: false, required: true, class: "field-input" %></label>
     <label class="field"><%= t("admin.events.manage.ends") %><%= f.datetime_local_field :end_time, include_seconds: false, required: true, class: "field-input" %></label>
+    <p class="form-help sm:col-span-2" data-admin-event-zone><%= event_zone_words(@event) %></p>
     <label class="field"><%= t("admin.events.manage.address") %><%= f.text_field :address, class: "field-input" %></label>
     <label class="field"><%= t("admin.events.manage.country") %><%= f.select :country, country_options(@event.country), { include_blank: "—" }, class: "field-input" %></label>
     <label class="flex items-center gap-2 text-[13px] sm:col-span-2"><%= f.check_box :date_tba %><%= t("admin.events.manage.tba") %></label>

@@ -42,6 +42,7 @@
       <%= f.select_with_label :country, country_options(tournament.country), { include_blank: true }, {} %>
       <p class="form-help -mt-3 mb-4"><%= t("organizer.settings.country_help") %></p>
     </div>
+    <%= render "organizer/time_zone_field", f: f, event: tournament %>
     <%# The organizer's own circuits join at once; another organizer's open circuit gets a request (Circuits::Join). %>
     <% if Features.on?(:circuits) %>
       <% event = tournament %>
