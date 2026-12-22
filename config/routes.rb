@@ -129,6 +129,12 @@ Rails.application.routes.draw do
       get "events/:slug/info", to: "events#info", as: :event_info
       get "organizers/:handle/events", to: "organizer_events#index", as: :organizer_events,
                                        constraints: { handle: /[a-z0-9-]+/ }
+      # cedhpt.com's ECL Live page: an organizer's leagues, over ones too, and one league game by game.
+      constraints(Features.constraint(:leagues)) do
+        get "organizers/:handle/leagues", to: "organizer_events#leagues", as: :organizer_leagues,
+                                          constraints: { handle: /[a-z0-9-]+/ }
+        get "leagues/:slug/live", to: "leagues#live", as: :league_live
+      end
       get "admin/summary", to: "admin_summary#show", as: :admin_summary
       # cedhpt.com's server: claim a confirmed link, then read or end it with its token (CedhptLink).
       post "cedhpt_links/claim", to: "cedhpt_links#claim", as: :cedhpt_link_claim
