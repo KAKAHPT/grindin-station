@@ -20,7 +20,7 @@
        [t("events.view.#{view}"), events_path(**base, **query, page: params[:page].presence, view: view), view == @view]
      end %>
   <% phone_view = capture do %>
-    <span class="seg sm:hidden" role="group" aria-label="<%= t("events.view.label") %>" data-phone-view>
+    <span class="seg sm:hidden!" role="group" aria-label="<%= t("events.view.label") %>" data-phone-view>
       <% views.each do |text, address, on| %>
         <%= link_to text, address, class: ("seg-on" if on), "aria-pressed": on.to_s, data: { in_place: true } %>
       <% end %>

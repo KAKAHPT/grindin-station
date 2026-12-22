@@ -5,7 +5,10 @@ import { Controller } from "@hotwired/stimulus"
 // and not from the middle, or past the end of a short list. Before the refresh, which then keeps that place.
 export default class extends Controller {
   show(event) {
-    if (event.type === "click" && !event.target.closest("a[href]")) return
+    // The search's own change event comes when the box is left, long after its results are there.
+    if (event.type === "change" && event.target.type === "search") return
+    const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+    if (event.type === "click" && (newTab || !event.target.closest("a[href]"))) return
     if (!this.element.hasAttribute("data-stuck") || !matchMedia("(max-width: 639.98px)").matches) return
 
     const held = parseFloat(getComputedStyle(this.element).top)

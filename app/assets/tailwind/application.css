@@ -14305,4 +14305,6 @@ html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 25
   .phone-bar:has(.filter-fold-panel[data-open]) { z-index: 70; }
   .overflow-hidden:has(.phone-bar),
   .overflow-y-auto:has(.phone-bar) { overflow: clip; }
+  /* Nothing around the open drawer clips, or Safari cuts it at the footer (the tabs' menu, owner, 2026-12-09). */
+  :is(.overflow-hidden, .overflow-y-auto):has(.phone-bar .filter-fold-panel[data-open]) { overflow: visible; }
 }

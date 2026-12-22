@@ -137,12 +137,62 @@ class EventsPhoneBarTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     end
   end
 
+  test "leaving the search box, or a link opened in another tab, keeps the page where the reader is" do
+    visit events_path
+    find("form[data-filter-bar] input[type=search]").send_keys("T")
+    assert_current_path(/q=T/)
+    scroll_down
+    before = page.evaluate_script("window.scrollY")
+    page.execute_script("document.activeElement.blur()")
+    page.execute_script(<<~JS)
+      const link = document.querySelector("[data-phone-view] a");
+      link.addEventListener("click", (event) => event.preventDefault());
+      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true, metaKey: true }));
+    JS
+    assert_in_delta before, page.evaluate_script("window.scrollY"), 2
+  end
+
+  test "left with the filters open, the page does not come back covered by them" do
+    visit root_path
+    visit events_path
+    find("[data-filter-fold-toggle]").click
+    assert_selector ".filter-fold-panel[data-open]"
+    page.go_back
+    assert_current_path root_path
+    visit events_path
+    assert_selector "[data-filter-fold-toggle][aria-expanded=false]"
+    assert_no_selector ".filter-fold-panel[data-open]", visible: :all
+  end
+
+  test "open at the end of the page, the drawer is whole and over the footer" do
+    visit events_path
+    page.execute_script("window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })")
+    page.execute_script("document.querySelector('[data-filter-fold-toggle]').click()")
+    settled_panel
+    assert_equal "filter-fold-panel", on_top_at("[data-filter-fold-done]")
+    under = page.evaluate_script("document.elementFromPoint(300, 690).closest('.filter-fold-panel') !== null")
+    assert under, "the footer covers the end of the drawer"
+    # Safari cuts a fixed box inside a sticky bar at the edge of a clipping box (the event tabs' menu, 2026-12-09).
+    clips = page.evaluate_script(<<~JS)
+      (() => {
+        const found = [];
+        for (let box = document.querySelector(".phone-bar").parentElement; box !== document.body; box = box.parentElement)
+          if (getComputedStyle(box).overflow !== "visible") found.push(box.className);
+        return found.join(" | ");
+      })()
+    JS
+    assert_equal "", clips
+  end
+
   test "a tablet and a computer keep theirs" do
     page.current_window.resize_to(1024, 900)
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
     visit events_path
     assert_selector "#list-banner-art", visible: :visible
     assert_selector "[data-view-switch]", visible: :visible
+    find("[data-filter-fold-toggle]").click
+    assert_selector ".filter-fold-panel[data-open] select", visible: :visible, minimum: 3
+    assert_no_selector "[data-phone-view], [data-filter-fold-done]", visible: :visible
     assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('#{BAR}')).position")
   ensure
     page.current_window.resize_to(1280, 960)

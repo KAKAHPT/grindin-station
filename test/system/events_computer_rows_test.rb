@@ -97,14 +97,14 @@ class EventsComputerRowsTest < ApplicationSystemTestCase
     assert_in_delta page.evaluate_script("window.innerHeight"), panel_height, 2
   end
 
-  test "phone: the page keeps its banner, four upcoming events and none of the computer's pieces" do
+  # The phone's own bar, held on the way down since 2026-12-22, is in events_phone_bar_test.
+  test "phone: the page keeps its title, four upcoming events and none of the computer's pieces" do
     use_phone_viewport
     visit events_path
 
-    assert_selector "[data-list-header] h1", text: "Events"
+    assert_selector "[data-list-header] h1", text: "Events", visible: :all
     assert_equal 4, find("[data-next-up] [data-ticket-grid]").all(".lp-evr").size
     DESK_PIECES.each { |selector| assert_equal 0, shown(selector), selector }
-    assert_equal "static", find("[data-desk-bar]").evaluate_script("getComputedStyle(this).position")
     assert_selector "[data-slide-toggle]"
   end
 

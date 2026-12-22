@@ -1,12 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The Filters button of shared/_filter_bar (fold: true): on phones it opens the filters under it, on wider screens in a
-// drawer from the right over a shade (✕, the shade or Escape close it). The open state is kept for this page in
-// sessionStorage, so it stays open after a filter reloads the page or the search refreshes the list in place (morph).
+// The Filters button of shared/_filter_bar (fold: true): it opens the filters in a drawer from the right over a shade
+// (✕, the shade, Escape or a phone's Show results close it). The open state is kept for this page in sessionStorage, so it stays open after a filter reloads the page or the search refreshes the list in place (morph).
 export default class extends Controller {
   static targets = ["panel", "button", "shade"]
 
   connect() {
+    // On a phone the drawer covers the page: one left open (the Back button) does not open by itself on the next visit.
+    // Filtering refreshes the page in place, which does not connect again, so the drawer stays open meanwhile.
+    if (matchMedia("(max-width: 639.98px)").matches) sessionStorage.removeItem(this.key)
     this.restore()
   }
 
