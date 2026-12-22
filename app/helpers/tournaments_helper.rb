@@ -86,6 +86,9 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
     value == ON_TIME_SCORE ? t("rounds.score_on_time", score: label) : label
   end
 
+  # [["Win", "Win"], ...] in the reader's language for the staff's result dialog.
+  def result_type_options(types) = types.map { |type| [t("play.path.results.#{type.downcase}"), type] }
+
   def draw_score_options(event) = DRAW_SCORE_OPTIONS.fetch(event.match_games)
 
   def currency_options

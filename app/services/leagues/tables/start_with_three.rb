@@ -17,6 +17,7 @@ module Leagues
       def self.check!(table, participant)
         raise NotAllowed, "no_pods_of_three" unless table.league.pods_of_three
         raise NotAllowed, "not_waiting" if !table.waiting? || table.overdue?
+        raise NotAllowed, "suspended" if participant.suspended?
         raise NotAllowed, "not_opener" unless table.opener_id == participant.id
         raise NotAllowed, "not_three" unless table.seats.count == 3
       end

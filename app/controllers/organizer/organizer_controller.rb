@@ -61,9 +61,9 @@ module Organizer
       redirect_to organizer_root_url, alert: t("flash.alert.not_allowed")
     end
 
-    # The event's owner only (not a staff organizer).
+    # The event's owner only (not a staff organizer), while not suspended.
     def require_owner!
-      return if role_event && role_event.event_organizer_id == current_organizer&.id
+      return if role_event && current_user.organizer? && role_event.event_organizer_id == current_organizer.id
 
       redirect_to organizer_root_url, alert: t("flash.alert.not_allowed")
     end

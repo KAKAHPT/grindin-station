@@ -65,11 +65,11 @@ class Infraction < ApplicationRecord
   after_commit :broadcast_penalty_bar, on: %i[create destroy], if: -> { pod_id.present? && penalty.in?(PodPenaltyHelper::SHOWN) }
 
   def must_have_event_or_pod
-    errors.add(:base, "Must have event or pod") unless event.present? || pod.present?
+    errors.add(:base, :no_event) unless event.present? || pod.present?
   end
 
   def must_match_kind_with_category
-    errors.add(:category, "must match penalty type") unless category_for_database / 100 * 100 == kind_for_database
+    errors.add(:category, :wrong_kind) unless category_for_database / 100 * 100 == kind_for_database
   end
 
   def create_associated_penalty

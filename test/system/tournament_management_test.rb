@@ -124,7 +124,7 @@ class TournamentManagementTest < ApplicationSystemTestCase # rubocop:disable Met
     visit new_organizer_tournament_infraction_path(tournament, player_id: participant.player_id)
 
     # Select matching kind, category, and penalty
-    select "Unsporting Conduct", from: "Kind"
+    select "Unsporting conduct", from: "Kind"
     select "Minor", from: "Category"
     select "Warning", from: "Penalty"
     fill_in "Description", with: "Player was rude to opponent"

@@ -152,8 +152,8 @@ pt:
         other: "%{count} entregues"
       title: "Road to the cEDH European Championship: %{tickets}, %{given}, %{to_give}"
   pod_penalty:
-    game_loss: "Game loss"
-    match_loss: "Match loss"
+    game_loss: "Derrota de jogo"
+    match_loss: "Derrota de partida"
     disqualification: "Desqualificado"
   topbar:
     home: "Início"
@@ -774,11 +774,19 @@ pt:
     description: "Emparelhamentos, classificações e resultados de eventos de cEDH, ao vivo no telemóvel."
   activerecord:
     models:
+      circuit: "circuito"
+      league: "liga"
       tournament: "torneio"
     errors:
       messages:
         says_how_to_register: "tem de dizer como é a inscrição, já que é de outra forma"
       models:
+        infraction:
+          attributes:
+            category:
+              wrong_kind: "não pertence a este tipo"
+            base:
+              no_event: "Precisa de um evento ou de uma mesa."
         event_staff:
           attributes:
             head_judge:
@@ -943,6 +951,12 @@ pt:
               inclusion: "não é um dos papéis do campeonato"
           too_long: "é demasiado longa (no máximo %{count} caracteres)"
     attributes:
+      infraction:
+        kind: "Tipo"
+        category: "Categoria"
+        penalty: "Penalização"
+        description: "Descrição"
+        player: "Jogador"
       judge_request:
         kind: "Tipo"
         programme: "Programa"
@@ -954,6 +968,9 @@ pt:
         languages: "Línguas"
         accepted_conduct: "Código de conduta"
       circuit:
+        name: "Nome"
+        description: "Descrição"
+        banner: "Banner"
         ending: "Como o circuito acaba"
         final_spots: "Jogadores convidados"
         final_event: "Torneio final"
@@ -1073,6 +1090,47 @@ pt:
         how_to_qualify: "Como se qualificar"
   organizer:
     infractions:
+      about_table: "Sobre algo que aconteceu na mesa %{table}, %{round}, em %{event}."
+      about_event: "Sobre algo que aconteceu em %{event}, sem ronda nem mesa certa."
+      round: "Ronda"
+      table: "Mesa"
+      delete: "Apagar"
+      removed: "Infração apagada."
+      not_removed: "Não foi possível apagar a infração."
+      kinds:
+        game_play_errors: "Erros de jogo"
+        tournament_errors: "Erros de torneio"
+        unsporting_conduct: "Conduta antidesportiva"
+      categories:
+        missed_trigger: "Trigger esquecido"
+        looking_at_extra_cards: "Ver cartas a mais"
+        hidden_card_error: "Erro com cartas escondidas"
+        mulligan_procedure_error: "Erro no procedimento de mulligan"
+        game_rule_violation: "Violação das regras do jogo"
+        failure_to_maintain_game_state: "Não manter o estado do jogo"
+        tardiness: "Atraso"
+        outside_assistance: "Ajuda externa"
+        slow_play: "Jogo lento"
+        decklist_problem: "Problema na decklist"
+        deck_problem: "Problema no deck"
+        limited_procedure_violation: "Violação do procedimento de Limited"
+        communication_policy_violation: "Violação da política de comunicação"
+        marked_cards: "Cartas marcadas"
+        insufficient_shuffling: "Cartas mal baralhadas"
+        minor: "Menor"
+        major: "Grave"
+        improperly_determining_a_winner: "Decidir o vencedor de forma imprópria"
+        bribery_and_wagering: "Suborno e apostas"
+        aggressive_behaviour: "Comportamento agressivo"
+        theft_of_tournament_material: "Roubo de material do torneio"
+        stalling: "Perder tempo de propósito"
+        cheating: "Batota"
+      penalties:
+        warning: "Aviso"
+        game_loss: "Derrota de jogo"
+        match_loss: "Derrota de partida"
+        disqualification: "Desqualificação"
+        priority_skip: "Salto de prioridade"
       record: "Registar infração"
       record_for: "Registar infração de %{name}"
       recorded_for: "Infrações registadas de %{name}"
@@ -1635,6 +1693,9 @@ pt:
       empty: "Ainda não há ligas."
       details: "Detalhes"
     circuits:
+      edit_title: "Editar %{name}"
+      new_title: "Novo circuito"
+      name_placeholder: "Um nome para este circuito"
       add_existing:
         button: "Adicionar evento existente"
         hint: "Os teus torneios e ligas que não estão neste circuito. Um que esteja noutro circuito passa para este."
@@ -1908,6 +1969,10 @@ pt:
         scorekeeper: "Scorekeeper"
         caster: "Caster"
     judge_calls:
+      contested: "Resultado contestado: %{text}"
+      conflict: "Resultados diferentes: %{claims}"
+      claim_win: "o lugar %{seat} diz que ganhou %{name}"
+      claim_draw: "o lugar %{seat} diz empate"
       search: "Procurar jogador ou mesa"
       resolve_ask_title: "%{table}: dar tempo extra?"
       resolve_ask_running: "O cronómetro ainda está a contar: para agora e o tempo, arredondado ao minuto, entra como tempo extra da mesa."
@@ -1980,6 +2045,14 @@ pt:
         closed: "Resolvida"
         unanswered: "Sem resposta"
     roster:
+      print: "Imprimir"
+      dialog_lead_html: "Todos os %{count} jogadores do torneio. O botão no fundo imprime a lista."
+      rank_help: "O lugar segue os desempates desta tabela:"
+      page_title: "Jogadores"
+      player: "Jogador"
+      no_match: "Nenhum jogador encontrado."
+      swap: "Trocar"
+      penalty: "Penalização"
       actions: "Ações"
       legend: "Ações da linha"
       filter: "Filtrar"
@@ -2146,6 +2219,7 @@ pt:
         other: "%{count} jogadores"
       round_minutes: "rondas de %{minutes} min"
     events:
+      cancel_confirm_final: "Sair desta final? O teu lugar passa para o jogador seguinte da classificação e só o organizador te pode voltar a convidar."
       organizer: "Organizador"
       organizer_with: "Com"
       circuit: "Circuito"
@@ -2348,6 +2422,7 @@ pt:
       impossible_score: "Esse resultado não é possível neste encontro."
       score_required: "Indica o resultado em jogos."
   rounds:
+    byes: "Byes"
     print:
       pairings_link: "Imprimir emparelhamentos"
       slips_link: "Imprimir slips"
@@ -2463,6 +2538,8 @@ pt:
       registration_canceled: "%{event}: inscrição cancelada"
       invitation_declined: "%{event}: disseste ao organizador que não podes ir"
     notice:
+      email_already_confirmed: "O teu e-mail já está confirmado: inicia sessão."
+      registration_waitlisted: "Estás na lista de espera, no lugar %{position}."
       circuit_requested: "Pedido enviado para %{circuit}: o evento entra quando o organizador aprovar."
       checked_in: "Check-in feito. Até já nas mesas!"
       participant_dropped: "%{name} desistiu!"
@@ -2990,6 +3067,7 @@ pt:
       result: "Resultado"
     result_body: "%{winner} venceu o %{event} (%{count} jogadores). Parabéns!"
   organizers:
+    running_event: "A decorrer: %{name}"
     stats:
       events: "Eventos"
       followers: "Seguidores"
@@ -4484,7 +4562,7 @@ pt:
     registered_on: "Como inscrito a %{date}"
     registered_version: "Inscrito com a versão de %{date}"
     current_version: "Versão atual no Moxfield"
-    confirm: "Confirma que é este o deck que vais jogar. Mudaste-o no Moxfield? Carrega em Refresh e depois em Save."
+    confirm: "Confirma que é este o deck que vais jogar. Mudaste-o no Moxfield? Carrega em Atualizar e depois em Guardar."
     picker:
       label: "O teu deck"
       choose: "Escolhe um dos teus decks"

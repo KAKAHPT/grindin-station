@@ -71,8 +71,10 @@ module Results
       assert_empty @pod.results
       call = JudgeCall.find_by(pod: @pod)
       seat = ->(p) { @pod.seatings.find_by(event_participant: p).order }
-      assert_equal "Conflicting result reports: seat #{seat.call(@seats[0])} says Win by #{@seats[2].name}; " \
-                   "seat #{seat.call(@seats[3])} says Draw", call.reason
+      assert_equal [{ "kind" => "conflict", "claims" => [
+        { "seat" => seat.call(@seats[0]), "type" => "Win", "name" => @seats[2].name },
+        { "seat" => seat.call(@seats[3]), "type" => "Draw" }
+      ] }], call.details
       assert_equal @seats[3], call.participant
     end
 
@@ -86,7 +88,8 @@ module Results
       end
 
       assert_predicate @pod.reload, :disputed?
-      assert_match(/\ARules question\nConflicting result reports: /, call.reload.reason)
+      assert_equal "Rules question", call.reload.reason
+      assert_equal(["conflict"], call.details.pluck("kind"))
     end
 
     test "a report before the round has started is refused" do

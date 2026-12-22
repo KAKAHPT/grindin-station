@@ -21,7 +21,7 @@
         <div class="es-req-main">
           <h3><%= euro_player_name(ticket.player) %><% if ticket.player.user.nil? %> <span class="es-dim"><%= t("eurostaff.qualified.guest") %></span><% end %></h3>
           <p>
-            <%= euro_flag(ticket.euro_event.country) %> <%= ticket.event&.name || t("euro.removed_event") %><% if ticket.event_participant&.final_position %> · <%= ticket.event_participant.final_position.ordinalize %><% end %> ·
+            <%= euro_flag(ticket.euro_event.country) %> <%= ticket.event&.name || t("euro.removed_event") %><% if ticket.event_participant&.final_position %> · <%= my_ordinal(ticket.event_participant.final_position) %><% end %> ·
             <%= t("eurostaff.qualified.given_by", name: ticket.euro_event.role.user.name) %> <span class="es-dim"><%= euro_since(ticket.created_at) %></span>
           </p>
         </div>
@@ -61,7 +61,7 @@
         <% frozen = ticket.changes_asked.any?(&:open?) %>
         <article class="es-tk" data-euro-ticket="<%= ticket.id %>">
           <div class="es-tk-who"><b><%= euro_flag(ticket.euro_event.country) %> <%= euro_player_name(ticket.player) %></b>
-            <small><%= ticket.event&.name || t("euro.removed_event") %><% if ticket.event_participant&.final_position %> · <%= ticket.event_participant.final_position.ordinalize %><% end %></small></div>
+            <small><%= ticket.event&.name || t("euro.removed_event") %><% if ticket.event_participant&.final_position %> · <%= my_ordinal(ticket.event_participant.final_position) %><% end %></small></div>
           <div class="es-tk-cell"><small><%= t("eurostaff.qualified.approved") %></small><%= l(ticket.approved_at.to_date, format: "%-d %b %Y") %></div>
           <div class="es-tk-cell"><small><%= t("eurostaff.qualified.payment") %></small><%= euro_paid_word(ticket) %></div>
           <% if access.final? || own %>

@@ -9,7 +9,7 @@ module CircuitsHelper
     case final.state
     when "draft" then ["draft", organizer_tournament_path(final)]
     when "canceled" then ["canceled", edit_organizer_circuit_path(circuit)]
-    else ["closed", organizer_tournament_event_participants_path(final)]
+    else ["closed", organizer_tournament_event_participants_path(final, layout: "application")]
     end
   end
 

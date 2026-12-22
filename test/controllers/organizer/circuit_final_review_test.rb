@@ -41,7 +41,8 @@ module Organizer
       get organizer_circuit_path(@circuit)
 
       assert_select "[data-final-invite]", 0
-      assert_select "[data-final-closed=closed] a[href=?]", organizer_tournament_event_participants_path(@final)
+      assert_select "[data-final-closed=closed] a[href=?]",
+                    organizer_tournament_event_participants_path(@final, layout: "application")
     end
 
     test "a draft final asks to open its registration, a canceled one to choose another final" do

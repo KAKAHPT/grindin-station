@@ -19,8 +19,9 @@ module Results
         @pod.lock!
         check!
         @pod.update!(disputed: true)
-        judge_call = JudgeCalls::Open.call(event: @pod.event, pod: @pod, participant: @participant,
-                                           reason: "Result contested: #{@reason}", kind: "table_contested")
+        detail = { kind: "contested", text: @reason.truncate(JudgeCall::REASON_MAX_LENGTH) }
+        judge_call = JudgeCalls::Open.call(event: @pod.event, pod: @pod, participant: @participant, detail: detail,
+                                           kind: "table_contested")
         Notify.participants(@pod, kind: "result_contested", subject: judge_call)
         @pod
       end

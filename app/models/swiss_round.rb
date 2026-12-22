@@ -11,9 +11,7 @@ class SwissRound < Round
     }
   )
 
-  def display_name
-    "Round ##{number}"
-  end
+  def display_name = I18n.t("play.tables.round", number: number)
 
   def duration
     event.round_minutes.minutes

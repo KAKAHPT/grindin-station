@@ -3,14 +3,14 @@
 <% read_only = role == "caster" %>
 <% content_for :title do %>
   <%= @event.name %>
-  Participants
+  <%= t("organizer.roster.page_title") %>
 <% end %>
 
 <% content_for :close do %>
   <% if @event.rounds.present? %>
     <%= link_to [:organizer, @event, @event.rounds.max_by(&:number).becomes(Round)], class: "close-x ms-auto" do %>
       <%= icon("x") %>
-      <span class="sr-only">Close modal</span>
+      <span class="sr-only"><%= t("common.close") %></span>
     <% end %>
   <% end %>
 <% end %>
@@ -48,7 +48,7 @@
       <div class="ms-auto flex w-full flex-wrap items-center gap-2 sm:w-auto">
         <%= render "organizer/event_messages/composer", event: @event if role.in?(%w[organizer judge]) %>
       <div class="relative w-full sm:w-auto">
-        <label for="query" class="sr-only">Search</label>
+        <label for="query" class="sr-only"><%= t("rounds.search_players") %></label>
       <%= form_tag [:organizer, @event, :event_participants], data: { turbo_frame: "player_list" }, method: "get", remote: true do %>
         <%= hidden_field_tag :layout, "application" %>
         <%= hidden_field_tag :status, params[:status] if params[:status].present? %>
@@ -104,10 +104,10 @@
           <thead class="sticky top-0 z-10 text-[10.5px] font-semibold tracking-[0.06em] text-muted uppercase bg-surface-raised border-b border-line-strong">
             <tr>
               <th scope="col" class="px-2.5 py-2 whitespace-nowrap">#</th>
-              <th scope="col" class="px-2.5 py-2 whitespace-nowrap">Player</th>
+              <th scope="col" class="px-2.5 py-2 whitespace-nowrap"><%= t("organizer.roster.player") %></th>
               <th scope="col" class="hidden px-2.5 py-2 whitespace-nowrap text-right sm:table-cell"><%= t("standings.columns.points") %></th>
               <th scope="col" class="hidden px-2.5 py-2 whitespace-nowrap text-right sm:table-cell"><%= t(@event.one_v_one? ? "standings.columns.omw" : "standings.columns.owr") %></th>
-              <th scope="col" class="hidden px-2.5 py-2 whitespace-nowrap text-right sm:table-cell">W-L-D</th>
+              <th scope="col" class="hidden px-2.5 py-2 whitespace-nowrap text-right sm:table-cell"><%= t("standings.columns.wld") %></th>
               <th scope="col" class="hidden px-2.5 py-2 whitespace-nowrap sm:table-cell"><%= t("organizer.roster.column_desk") %></th>
               <th scope="col" class="px-1 py-2"><span class="sr-only"><%= t("organizer.roster.stats.show") %></span></th>
               <th scope="col" class="px-2.5 py-2 text-right"><%= t("organizer.roster.actions") %></th>
@@ -134,10 +134,11 @@
           <span class="inline-flex items-center gap-1"><%= icon(name) %><%= label %></span>
         <% end %>
       </p>
-    <% elsif waiting.empty? %>
-      <p class="px-4 py-6 text-center text-[12px] text-muted">No players found</p>
     <% end %>
   </div>
+  <% if listed.empty? && waiting.empty? %>
+    <p data-empty-note class="col-span-full px-4 py-6 text-center text-[12px] text-muted" data-roster-empty><%= t("organizer.roster.no_match") %></p>
+  <% end %>
   <% if waiting.any? %>
     <%= render "organizer/event_participants/waitlist", waiting: waiting, event: @event, can_act: !scorekeeper && !read_only %>
   <% end %>
@@ -153,17 +154,9 @@
           bg-surface
         "
       >
-        Tournament Participants
+        <%= t("organizer.roster.page_title") %>
         <p class="mt-1 font-body text-sm font-normal text-muted">
-          Here you can find all
-          <span
-            class="font-bold"
-            id="<%= dom_id(@event, :participants_count) %>"
-          >
-            <%= @event.event_participants_count %>
-          </span>
-          tournament participants. On the bottom of the table you will find a
-          button to export this table for printing / sharing.
+          <%= t("organizer.roster.dialog_lead_html", count: tag.span(@event.event_participants_count, class: "font-bold", id: dom_id(@event, :participants_count))) %>
         </p>
       </caption>
     <% end %>
@@ -173,17 +166,17 @@
       <tr>
         <% case @event.state %>
         <% when 'registration_open', 'registration_closed' %>
-          <th scope="col" class="px-2.5 py-3 whitespace-nowrap">Name</th>
+          <th scope="col" class="px-2.5 py-3 whitespace-nowrap"><%= t("organizer.roster.player") %></th>
         <% else %>
           <th
             scope="col"
             class="px-2.5 py-3 whitespace-nowrap text-center"
             data-tooltip-target="tooltip-rank"
           >
-            Rank
+            <%= t("standings.columns.rank") %>
           </th>
           <th scope="col" class="px-1 py-3"><span class="sr-only"><%= t("play.standings.movement") %></span></th>
-          <th scope="col" class="px-2.5 py-3 whitespace-nowrap">Player</th>
+          <th scope="col" class="px-2.5 py-3 whitespace-nowrap"><%= t("organizer.roster.player") %></th>
           <th scope="col" class="px-2.5 py-3 whitespace-nowrap text-right" data-tooltip-target="tooltip-points">
             <%= t("standings.columns.points") %>
           </th>
@@ -210,7 +203,7 @@
             </th>
           <% end %>
           <th scope="col" class="px-2.5 py-3 whitespace-nowrap text-right" data-tooltip-target="tooltip-wld">
-            W-L-D
+            <%= t("standings.columns.wld") %>
           </th>
           <div
             id="tooltip-rank"
@@ -221,8 +214,7 @@
             bg-ground border border-line rounded-lg shadow-sm opacity-0 tooltip
             "
           >
-            Player rank is calculated according to the tiebreakers you can see
-            in this table:
+            <%= t("organizer.roster.rank_help") %>
             <br>
             <%= t(@event.one_v_one? ? "standings.order_tooltip_one_v_one" : "standings.order_tooltip") %>
             <div class="tooltip-arrow" data-popper-arrow="true"></div>
@@ -301,9 +293,7 @@
             bg-ground border border-line rounded-lg shadow-sm opacity-0 tooltip
             "
           >
-            W-L-D is the tournament track record expressed in:
-            <br>
-            Wins - Losses - Draws
+            <%= t("standings.help.wld") %>
             <div class="tooltip-arrow" data-popper-arrow="true"></div>
           </div>
         <% end %>
@@ -317,18 +307,18 @@
   </div>
   </div>
 <% else %>
-  No players found
+  <p data-empty-note class="col-span-full px-4 py-6 text-center text-[12px] text-muted"><%= t("organizer.roster.no_match") %></p>
 <% end %>
 
 <% end %>
 
 <% content_for :footer do %>
   <%= link_to [:organizer, @event, :event_participants, print: true], class: "ms-3 #{small_button_classes(:secondary)}" do %>
-    Print
+    <%= t("organizer.roster.print") %>
   <% end %>
   <% if @event.rounds.present? %>
     <%= link_to [:organizer, @event, @event.rounds.max_by(&:number).becomes(Round)], class: "ms-3 #{small_button_classes(:secondary)}" do %>
-      Close
+      <%= t("common.close") %>
     <% end %>
   <% end %>
 <% end %>

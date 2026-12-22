@@ -11,7 +11,7 @@ class ConfirmationsController < ApplicationController
              by: -> { params[:email_address].to_s.strip.downcase },
              with: -> { redirect_to new_confirmation_url, alert: t("flash.alert.try_again_later") }
 
-  # The sign-up link confirms the account; the e-mail change link applies the pending address.
+  # The sign-up link confirms the account and signs it in, once; the e-mail change link applies the pending address.
   def show
     if (user = User.find_by_token_for(:email_confirmation, params[:token]))
       confirm_account(user)
@@ -37,12 +37,21 @@ class ConfirmationsController < ApplicationController
   private
 
   def confirm_account(user)
+    return already_confirmed if user.confirmed?
+
     user.confirm!
     Audit.record(:email_confirmed, actor: user, subject: user)
     return redirect_to new_session_path, alert: t("flash.alert.account_blocked") if user.blocked?
 
     start_new_session_for user
     redirect_to root_path, notice: t("flash.notice.email_confirmed")
+  end
+
+  # The link was used already: it opens no session again (a shared computer's history, a forwarded mail).
+  def already_confirmed
+    return redirect_to root_path, notice: t("flash.notice.email_confirmed") if authenticated?
+
+    redirect_to new_session_path, notice: t("flash.notice.email_already_confirmed")
   end
 
   def apply_email_change(user)

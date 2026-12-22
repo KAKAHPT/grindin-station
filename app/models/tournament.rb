@@ -164,7 +164,7 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
 
   # Pods: the last round is "Finals"; the ones before are named by the players still in ("Top 16", "Top 40").
   def multiplayer_cut_round_name(remaining)
-    return "Finals" if remaining.zero?
+    return I18n.t("rounds.cut_names.finals") if remaining.zero?
 
     cut_size = top_cut_size_or_suggested
     stages = Tournaments::TopCut.stages_for(cut_size, format) if cut_size.positive?
