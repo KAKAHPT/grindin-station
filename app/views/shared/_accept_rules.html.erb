@@ -1,13 +1,13 @@
 <%# "I have read and accepted the rules": asked only when the event has rules, with a link to them; without any the
     form sends the yes by itself, so registering is one tap (2026-12-22).
-    Locals: form, event, anchor (the rules' id on the page), box (the label's classes). %>
+    Locals: form, event, rules_link (where the rules are: their id on the page, or the page that has them), box (the label's classes). %>
 <% if event.rules.present? %>
   <div>
     <label class="flex items-start gap-2 <%= box %>">
       <%= form.check_box :accepted_terms, { required: true, class: "field-check mt-0.5" }, "1", "" %>
       <span><%= EventParticipant.human_attribute_name(:accepted_terms) %></span>
     </label>
-    <a href="#<%= anchor %>" class="ms-6 text-[12px] text-ink underline underline-offset-2" data-read-rules><%= t("play.events.read_rules") %></a>
+    <a href="<%= rules_link %>" class="ms-6 text-[12px] text-ink underline underline-offset-2" data-read-rules><%= t("play.events.read_rules") %></a>
   </div>
 <% else %>
   <%= form.hidden_field :accepted_terms, value: "1" %>

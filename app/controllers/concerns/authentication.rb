@@ -55,7 +55,7 @@ module Authentication
   # Where signing in leads back to: a page of this site, never another one (url_from), and short enough for the
   # session's cookie. The sign-in links send the page they are on (SignInLinksHelper).
   def remember_return_to(address)
-    address = url_from(address.to_s) if address.to_s.length <= RETURN_TO_MAX
+    address = (url_from(address.to_s) if address.to_s.length <= RETURN_TO_MAX)
     session[:return_to_after_authenticating] = address if address.present?
   end
 

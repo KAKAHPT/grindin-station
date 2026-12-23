@@ -48,7 +48,7 @@
                       class: "flex flex-col gap-3" do |f| %>
           <%# No deck box before registering (owner, 2026-12-10): it shows on the You card once the player is in. %>
           <p data-decklist-later class="text-[11.5px] text-muted"><%= t(event.decklist_required ? "play.events.decklist_after_required" : "play.events.decklist_after") %></p>
-          <%= render "shared/accept_rules", form: f, event: event, anchor: "event-rules", box: "text-[13px]" %>
+          <%= render "shared/accept_rules", form: f, event: event, rules_link: "#event-rules", box: "text-[13px]" %>
           <%= f.button t(join_waitlist ? "play.events.join_waitlist" : "play.events.enrol"), class: button_classes(:primary, "w-full") %>
         <% end %>
       <% else %>
