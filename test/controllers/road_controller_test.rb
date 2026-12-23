@@ -18,6 +18,7 @@ class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     assert_select "[data-road-events=upcoming] li[data-road-event='#{soon.id}']", 1 do
       assert_select "a[href=?]", play_event_path(soon.slug), text: soon.name
       assert_select "[data-road-tickets]", text: /2 tickets/
+      assert_select "time[datetime='2026-12-19']", text: "19 Dec"
     end
     assert_select "[data-road-champions]", 1
     assert_select "button[data-road-take-off]", 0
@@ -30,7 +31,6 @@ class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     assert_select "[data-road-how]", 0
     assert_no_match(/How it works/, response.body)
     assert_select "[data-road-more]", 1 do
-      assert_select "h2", text: "More information"
       assert_select "a[data-road-site][href='https://www.cedheurope.com/'][target=_blank][rel~=noopener]",
                     text: /cedheurope\.com/
       assert_select "a[data-road-discord][href='https://discord.gg/sjkjRVrYu4'][target=_blank][rel~=noopener]",
@@ -38,15 +38,47 @@ class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     end
   end
 
-  test "the links card is in every language" do
+  # Owner, 2026-12-23: lines, no boxes and no banners behind the tournaments.
+  test "the page has no boxes and no banner behind a tournament" do
     qualifier(:registration_open, days: 3, tickets: 2)
-    { "pt" => "Mais informação", "es" => "Más información" }.each do |locale, title|
-      get road_path(locale: locale)
-      assert_select "[data-road-more] h2", text: title
-    end
+    get road_path
+    assert_select "[data-road-page] .eu-card", 0
+    assert_select "[data-road-event][style]", 0
+
+    get road_path(tab: "qualified")
+    assert_select "[data-road-page] .eu-card", 0
   end
 
-  test "played rows: the winner's commander art, the tickets still to give and the Metagame button" do
+  # Owner, 2026-12-23: the name and, under it, the commander they played; the place is on the Qualified tab.
+  test "latest qualified shows the name and the commanders, never the place" do
+    event = qualifier(:finished, days: -1, tickets: 2)
+    first, second = event.event_participants.where(final_position: [1, 2]).order(:final_position).to_a
+    first.update_columns(commander: "Tymna the Weaver / Kraum, Ludevic's Opus") # rubocop:disable Rails/SkipsModelValidations
+    second.update_columns(commander: nil, decklist: nil) # rubocop:disable Rails/SkipsModelValidations
+    [first, second].each_with_index { |entry, i| event.road_tickets.create!(event_participant: entry, number: i + 1) }
+
+    get road_path
+    assert_select "[data-road-latest] li", 2
+    assert_select "[data-road-latest] li", text: /#{first.player.name}\s+Kraum, Ludevic's Opus \+ Tymna the Weaver/
+    assert_select "[data-road-latest] small", 1
+    assert_select "[data-road-latest] .rd-place", 0
+    assert_operator response.body.index("data-road-latest"), :<, response.body.index("data-road-champions")
+  end
+
+  # Owner, 2026-12-23: the win percentage and the number of wins in place of the bar.
+  test "champion commanders show the part of the qualifiers they won and the wins" do
+    names = ["Kinnan, Bonder Prodigy", "Kinnan, Bonder Prodigy", "Najeela, the Blade-Blossom"]
+    names.each_with_index do |name, i|
+      qualifier(:finished, days: -1 - i).event_participants.find_by(final_position: 1).update_columns(commander: name) # rubocop:disable Rails/SkipsModelValidations
+    end
+
+    get road_path
+    rows = css_select("[data-road-champions] li").map { |row| row.text.squish }
+    assert_equal ["Kinnan, Bonder Prodigy 67% / 2 wins", "Najeela, the Blade-Blossom 33% / 1 win"], rows
+    assert_select "[data-road-champions] li i", 0
+  end
+
+  test "played rows: the winner and their commanders, the tickets still to give and the Metagame link" do
     event = qualifier(:finished, days: -1, tickets: 2)
     winner = event.event_participants.find_by(final_position: 1)
     winner.update_columns(commander: "Tymna the Weaver / Kraum, Ludevic's Opus") # rubocop:disable Rails/SkipsModelValidations
@@ -55,19 +87,19 @@ class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     get road_path(show: "played")
     assert_select "[data-road-events=played] li[data-road-event='#{event.id}']", 1 do
       assert_select "[data-road-winner]", text: /Won by #{winner.player.name}/
-      assert_select ".rd-cart.rd-cart-2 img", 2
+      assert_select "[data-road-winner]", text: /Kraum, Ludevic's Opus \+ Tymna the Weaver/
       assert_select "[data-road-left]", text: /1 still to give/
       assert_select "a[data-road-metagame][href=?]", play_metagame_path(event.slug)
     end
   end
 
-  test "a winner with no commander shows Won by without art; a past unfinished one shows no winner" do
+  test "a winner with no commander shows Won by alone; a past unfinished one shows no winner" do
     plain = qualifier(:finished, days: -1)
     past = qualifier(:registration_closed, days: -2)
 
     get road_path(show: "played")
     assert_select "li[data-road-event='#{plain.id}'] [data-road-winner]", text: /Won by/
-    assert_select "li[data-road-event='#{plain.id}'] .rd-cart", 0
+    assert_select "li[data-road-event='#{plain.id}'] [data-road-winner] small", 0
     assert_select "li[data-road-event='#{past.id}'] [data-road-winner]", 0
     assert_select "li[data-road-event='#{past.id}'] a[data-road-metagame]", 0
   end

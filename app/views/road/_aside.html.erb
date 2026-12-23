@@ -1,44 +1,36 @@
-<%# Beside the events: the commanders that won the qualifiers, the latest players qualified and the championship's own
-    site and Discord, where everything about it is (owner on staging, 2026-12-16: in place of How it works). %>
+<%# Beside the events, no boxes (owner's option A, 2026-12-23): the latest players qualified (the name and the commander
+    they played; the place is on the Qualified tab), the commanders that won the qualifiers with the part of them they
+    won, and the championship's own site and Discord. %>
 <% champions = board.champions %>
 <% latest = board.latest(5) %>
-<aside class="eu-stack">
-  <section class="eu-card" data-road-champions>
-    <div class="eu-h"><h2><%= t("road.page.champions.title") %></h2><% if champions.any? %><span class="eu-count"><%= champions.size %></span><% end %></div>
-    <% if champions.empty? %>
-      <p class="rd-none"><%= t("road.page.champions.none") %></p>
-    <% else %>
-      <p class="rd-champ-lead"><%= t("road.page.champions.lead") %></p>
-      <ul class="rd-cl">
-        <% champions.each do |row| %>
-          <% share = number_to_percentage(row[:share] * 100, precision: 0) %>
-          <li><%= road_art(row[:names], arts) %><div><b title="<%= row[:names].join(" + ") %>"><%= row[:names].join(" + ") %></b>
-            <small><%= t("road.page.champions.wins", count: row[:wins], share: share) %></small><i style="--w: <%= (row[:share] * 100).round %>%"></i></div></li>
-        <% end %>
-      </ul>
-    <% end %>
-  </section>
+<aside class="rd-aside">
   <% if latest.any? %>
-    <section class="eu-card" data-road-latest>
-      <div class="eu-h"><h2><%= t("road.page.latest.title") %></h2></div>
-      <ul class="rd-ql">
+    <section data-road-latest>
+      <div class="rd-h"><h2><%= t("road.page.latest.title") %></h2></div>
+      <ul class="rd-lines">
         <% latest.each do |ticket| %>
-          <% entry = ticket.event_participant %>
-          <li><%= road_flag(entry.player.user&.country) || tag.span(class: "rd-flag") %>
-            <div><%= road_player(entry) %><small><%= t("road.page.latest.won_at_html", event: tag.em(ticket.event.name)) %></small></div>
-            <span class="rd-place"><%= my_ordinal(entry.final_position) if entry.final_position %></span></li>
+          <% commanders = road_commanders(ticket.event, ticket.event_participant) %>
+          <li><%= road_player(ticket.event_participant, handle: false) %>
+            <% if commanders %><small><%= commanders %></small><% end %></li>
         <% end %>
       </ul>
     </section>
   <% end %>
-  <section class="eu-card" data-road-more>
-    <div class="eu-h"><h2><%= t("road.page.more.title") %></h2></div>
-    <div class="rd-more">
-      <p><%= t("road.page.more.lead") %></p>
-      <div class="rd-more-links">
-        <a href="<%= RoadHelper::EURO_SITE %>" target="_blank" rel="noopener" data-road-site><%= icon("globe") %>cedheurope.com</a>
-        <a href="<%= RoadHelper::EURO_DISCORD %>" target="_blank" rel="noopener" data-road-discord><%= icon("discord") %>Discord</a>
-      </div>
-    </div>
+  <section data-road-champions>
+    <div class="rd-h"><h2><%= t("road.page.champions.title") %></h2></div>
+    <% if champions.empty? %>
+      <p class="rd-none"><%= t("road.page.champions.none") %></p>
+    <% else %>
+      <ul class="rd-lines">
+        <% champions.each do |row| %>
+          <% share = number_to_percentage(row[:share] * 100, precision: 0) %>
+          <li class="rd-champ"><b><%= row[:names].join(" + ") %></b>
+            <span><%= t("road.page.champions.wins_html", count: row[:wins], share: share) %></span></li>
+        <% end %>
+      </ul>
+    <% end %>
   </section>
+  <p class="rd-more" data-road-more><%= t("road.page.more.lead") %>
+    <a href="<%= RoadHelper::EURO_SITE %>" target="_blank" rel="noopener" data-road-site>cedheurope.com</a> ·
+    <a href="<%= RoadHelper::EURO_DISCORD %>" target="_blank" rel="noopener" data-road-discord>Discord</a></p>
 </aside>

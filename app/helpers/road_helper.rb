@@ -10,6 +10,8 @@ module RoadHelper
   # The championship's own site and Discord (owner, 2026-12-16): everything about the Euro is there.
   EURO_SITE = "https://www.cedheurope.com/"
   EURO_DISCORD = "https://discord.gg/sjkjRVrYu4"
+  # Days either side of today in which a day and month cannot be read as another year's.
+  ROAD_SAME_YEAR = 330
 
   # The championship's logo at `size` pixels wide, its height kept (900 × 954), always with both set.
   def road_logo(size, **)
@@ -51,19 +53,33 @@ module RoadHelper
     end
   end
 
-  # The Road to Euro page's line for a qualifier: "12 Dec 2026 · Lisboa · cEDH PT · 64 players" once played, "… · 41/64
-  # registered" while to come.
-  def road_event_line(event, players, played:)
-    count = played ? t("road.page.players", count: players) : road_registered(event, players)
-    safe_join([road_date(event), ticket_city(event), event.event_organizer&.name, count].compact_blank, " · ")
+  # A qualifier's day on its line: "6 Feb", with the year only when it is most of a year away; "Date TBA" with no day.
+  def road_day(event)
+    return tag.time(t("play.events.date_tba")) if event.date_tba || event.start_time.nil?
+
+    day = event.start_time.to_date
+    near = (day - Date.current).abs < ROAD_SAME_YEAR
+    tag.time(near ? l(day, format: "%-d %b") : road_date(event), datetime: day.iso8601)
+  end
+
+  # "64 players" once played, "41/64 registered" while to come.
+  def road_players(event, players, played:)
+    played ? t("road.page.players", count: players) : road_registered(event, players)
+  end
+
+  # The commanders a player used, "Kraum, Ludevic's Opus + Tymna the Weaver"; nil without any, or while an event not
+  # finished here keeps them to itself.
+  def road_commanders(event, entry)
+    return unless event.finished? || event.show_commanders_in_standings
+
+    Road::Board.names(entry).join(" + ").presence
   end
 
   def road_date(event)
     if event.date_tba || event.start_time.nil?
       t("play.events.date_tba")
     else
-      l(event.start_time.to_date,
-        format: "%-d %b %Y")
+      l(event.start_time.to_date, format: "%-d %b %Y")
     end
   end
 
@@ -79,25 +95,14 @@ module RoadHelper
     tag.span(country_flag(code), class: "rd-flag", title: country_name(code)) if code.present?
   end
 
-  # The commanders' art, two halves for partners; nil without a commander. Art not looked up yet comes from
-  # Scryfall's named card, as on the Metagame tab.
-  def road_art(names, arts)
-    return if names.empty?
-
-    urls = arts[names.join(" / ")]&.art_urls.presence ||
-           names.map { |name| "https://api.scryfall.com/cards/named?exact=#{CGI.escape(name)}&format=image&version=art_crop" }
-    tag.span(class: ["rd-cart", ("rd-cart-2" if urls.size > 1)], aria: { hidden: true }) do
-      safe_join(urls.first(2).map { |url| image_tag(url, alt: "", loading: "lazy", referrerpolicy: "no-referrer") })
-    end
-  end
-
-  # A holder's name; with a public profile also the link to it and the @handle.
-  def road_player(entry)
+  # A holder's name; with a public profile also the link to it and, unless told not to, the @handle.
+  def road_player(entry, handle: true)
     user = entry.player.user
-    name = tag.b(entry.player.name)
-    return name unless euro_public_profile?(user)
+    name = [tag.b(entry.player.name)]
+    return name.first unless euro_public_profile?(user)
 
-    link_to(safe_join([name, tag.small("@#{user.handle}")], " "), profile_path(user.handle), class: "rd-qname")
+    name << tag.small("@#{user.handle}") if handle
+    link_to(safe_join(name, " "), profile_path(user.handle), class: "rd-qname")
   end
 
   # The page's two tabs with their counts, keeping the country.

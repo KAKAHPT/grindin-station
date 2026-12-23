@@ -100,17 +100,15 @@ es:
       metagame: "Metagame"
       champions:
         title: "Comandantes campeones"
-        lead: "Con qué comandantes se ganaron los clasificatorios"
         none: "Aún no ha terminado ningún clasificatorio."
-        wins:
-          one: "1 victoria · %{share}"
-          other: "%{count} victorias · %{share}"
+        wins_html:
+          one: "<b>%{share}</b> / 1 victoria"
+          other: "<b>%{share}</b> / %{count} victorias"
       latest:
         title: "Últimos clasificados"
         won_at_html: "Ticket ganado en %{event}"
       more:
-        title: "Más información"
-        lead: "Las reglas, las fechas y las novedades del campeonato están en su web oficial y en su Discord."
+        lead: "Reglas, fechas y novedades:"
       qualified:
         title: "Clasificados"
         player: "Jugador"
