@@ -13,7 +13,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get root_path
 
     assert_response :success
-    assert_select "title", text: "#{I18n.t('seo.home_title')} · Grindin Station"
+    assert_select "title", text: "Grindin Station · #{I18n.t('seo.home_title')}"
     assert_select "[data-home-brand] .gsl[aria-label=?]", "Grindin Station", count: 1 do
       assert_select "svg.gsm + .gsl-name", text: "GRINDIN STATION"
     end
@@ -315,7 +315,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   test "a pasted link to the site gets a card: title, description and the landing image" do
     get root_path
 
-    assert_select "meta[property='og:title'][content=?]", "#{I18n.t('seo.home_title')} · Grindin Station"
+    assert_select "meta[property='og:title'][content=?]", "Grindin Station · #{I18n.t('seo.home_title')}"
     assert_select "meta[property='og:image'][content=?]", "http://www.example.com#{SocialCardHelper::SITE_PICTURE}"
     assert_select "meta[name='twitter:card'][content=summary_large_image]"
     assert_predicate Rails.public_path.join("og.jpg"), :exist?

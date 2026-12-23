@@ -11,7 +11,11 @@ class SearchEnginesTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "User-agent: *"
-    assert_includes response.body, "Disallow: /organizer"
+    # Whole paths: "Disallow: /organizer" also shut out the public /organizers.
+    rules = response.body.lines(chomp: true).grep(/\ADisallow:/)
+    assert_includes rules, "Disallow: /organizer/"
+    assert_includes rules, "Disallow: /organizer$"
+    assert_not_includes rules, "Disallow: /organizer"
     assert_includes response.body, "Sitemap: http://www.example.com/sitemap.xml"
     assert_not_includes response.body, "Disallow: /\n"
   end
@@ -102,7 +106,7 @@ class SearchEnginesTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=description][content=?]", I18n.t("seo.events_description")
 
     get "/"
-    assert_select "title", text: "#{I18n.t('seo.home_title')} · Grindin Station"
+    assert_select "title", text: "Grindin Station · #{I18n.t('seo.home_title')}"
     assert_select "script[type='application/ld+json']", text: /WebSite/
   end
 end
