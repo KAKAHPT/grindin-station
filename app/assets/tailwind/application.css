@@ -8204,7 +8204,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .me-zone { container-type: inline-size; margin-bottom: 34px; }
 .me-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-bottom: 14px; }
 .me-head h2 { margin: 0; font-family: var(--font-display); font-size: 19px; font-weight: 700; color: #fff; }
-.me-count { padding: 2px 9px; border-radius: 999px; background: #3a4048; color: #fff; font-family: var(--font-display); font-size: 12px; font-weight: 700; }
+.me-count { margin-left: 4px; color: #aab2bb; font-weight: 600; } /* a plain number, no bubble (owner, 2026-12-23) */
 .me-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .me-search .field-input { height: 36px; width: 220px; padding: 0 12px; border-radius: 9px; border: 1px solid #5f6771; background: #3f454d; color: #fff; font-size: 13px; }
 .me-search .field-input::placeholder { color: #fff; opacity: 1; } /* white, like the typed text (owner, 2026-12-08) */
@@ -14110,9 +14110,8 @@ html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 25
   }
   .phone-bar[data-stuck]::before { opacity: 1; }
   /* Held inside the whole list, not inside the short head they come from. */
-  .me-head, .rk-search { display: contents; }
-  .me-head h2, .me-head .me-count { display: inline-block; vertical-align: middle; }
-  .me-head h2 { margin: 0 12px 4px 0; }
+  .me-head.desk-bar, .rk-search { display: contents; }
+  .me-head.desk-bar h2 { margin-bottom: 4px; }
   .phone-bar[data-stuck-now]::before { transition: none; }
   .phone-bar > :has(> form[data-filter-fold]) { margin: 0; }
   /* Many filters chosen: one row to slide, not half a screen held. */

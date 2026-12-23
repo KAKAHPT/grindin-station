@@ -25,6 +25,9 @@ class MyEventsStaffedCardsTest < ApplicationSystemTestCase
       lefts = page.evaluate_script("[...document.querySelectorAll('.me-run')].map((c) => " \
                                    "Math.round(c.getBoundingClientRect().left))")
       assert_equal columns, lefts.uniq.size, where
+      title = box("h2")
+      assert_operator box(".me-count")["bottom"], :<=, title["bottom"] + 1, "#{where}: the count on the title's line"
+      assert_operator box(".me-run")["top"] - title["bottom"], :>=, 10, "#{where}: room under the title"
       assert page.evaluate_script(<<~JS), "#{where}: something sticks out of its card"
         [...document.querySelectorAll(".me-run")].every((card) => {
           const c = card.getBoundingClientRect();
@@ -51,7 +54,19 @@ class MyEventsStaffedCardsTest < ApplicationSystemTestCase
     assert_current_path organizer_tournament_path(@events[1])
   end
 
+  test "the counts are plain numbers, not in a bubble" do
+    visit my_events_path
+    all(".me-count").each do |count|
+      assert_equal "rgba(0, 0, 0, 0)", count.evaluate_script("getComputedStyle(this).backgroundColor")
+    end
+    assert_selector "[data-my-staffed] .me-count", text: "4", exact_text: true
+  end
+
   private
+
+  def box(css)
+    find("[data-my-staffed] #{css}", match: :first).evaluate_script("this.getBoundingClientRect().toJSON()")
+  end
 
   def staffed_event(name, start)
     event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),

@@ -6,8 +6,7 @@
 <section class="col-span-full me-zone" data-my-playing>
   <%# Computers: held under the top bar while the list scrolls (owner, 2026-12-15). %>
   <div class="me-head desk-bar" data-controller="stuck">
-    <h2><%= t("my_events.playing") %></h2>
-    <span class="me-count"><%= total %></span>
+    <h2><%= t("my_events.playing") %> <span class="me-count"><%= total %></span></h2>
     <%# On a phone the search and Grid · List are held under the top bar, without the title (owner, 2026-12-23). %>
     <div class="me-tools phone-bar" data-controller="stuck results-start"
          data-action="input->results-start#show:capture change->results-start#show:capture click->results-start#show:capture">

@@ -3,8 +3,7 @@
     players, then the state in its colour and the viewer's role. The whole card opens the event's organizer side. %>
 <section class="col-span-full me-zone" data-my-staffed>
   <div class="me-head">
-    <h2><%= t("my_events.staffed") %></h2>
-    <span class="me-count"><%= @staffed.size %></span>
+    <h2><%= t("my_events.staffed") %> <span class="me-count"><%= @staffed.size %></span></h2>
   </div>
   <div class="me-runs">
     <% @staffed.each do |event, role| %>
