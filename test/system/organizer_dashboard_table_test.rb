@@ -218,6 +218,7 @@ class OrganizerDashboardTableTest < ApplicationSystemTestCase # rubocop:disable 
 
       phone_tools_fit
       phone_blocks_fit
+      name_takes_the_line
       row_sheet_fits
       create_list_fits
     end
@@ -245,6 +246,19 @@ class OrganizerDashboardTableTest < ApplicationSystemTestCase # rubocop:disable 
     assert_operator find(row(@open)).evaluate_script("this.getBoundingClientRect().height"), :<=, 76,
                     "more than two lines"
     assert_in_delta head, views, 1, "the switch takes the head's whole width"
+  end
+
+  # The name's whole line opens the event, not only its letters, and a row still behind See all is never drawn.
+  def name_takes_the_line
+    tall, wide, line, hidden = page.evaluate_script(<<~JS)
+      (() => { const link = document.querySelector("#{row(@open)} [data-event-name]"), box = link.getBoundingClientRect();
+               const other = document.querySelector("#{row(@open)}").cloneNode(true); other.dataset.over = "true";
+               link.closest("tbody").append(other); const shown = getComputedStyle(other).display; other.remove();
+               return [box.height, box.width, link.closest("tr").getBoundingClientRect().width, shown] })()
+    JS
+    assert_operator tall, :>=, 34
+    assert_operator wide, :>=, line - 40
+    assert_equal "none", hidden
   end
 
   # A row's ⋯ opens as a sheet that sits on the screen.

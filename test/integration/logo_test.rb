@@ -23,6 +23,13 @@ class LogoTest < ActionDispatch::IntegrationTest
     assert_empty(left.map { |file| file.relative_path_from(Rails.root).to_s })
   end
 
+  # A mail app may paint a dark mail light: the picture brings its own dark ground, or the white logo would vanish.
+  test "the e-mails' logo is opaque, on the mail's own dark ground" do
+    picture = Vips::Image.new_from_file(Rails.public_path.join("logo-mail.png").to_s)
+    assert_not picture.has_alpha?
+    assert_equal [17, 19, 21], picture.getpoint(0, 0).map(&:to_i)
+  end
+
   test "an e-mail names the logo with the file's version, so a mail service does not keep the old one" do
     mail = ConfirmationsMailer.confirm(users(:player_one))
     body = mail.html_part&.decoded || mail.body.decoded

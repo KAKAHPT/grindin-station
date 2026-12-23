@@ -12996,6 +12996,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .org-id { display: flex; align-items: center; gap: 10px; padding-inline: 8px; color: #fff; font: 700 14.5px var(--font-display, inherit); }
 .org-id .odt-logo { width: 34px; height: 34px; font-size: 12px; }
 .org-id > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+[data-organizer-sidebar] a.org-id:hover .odt-logo-initials { color: #16191d; }
 .odt-create { flex: none; }
 .odt-create .odt-create-btn { height: 36px; padding: 0 12px; background: rgb(255 255 255 / 0.16); border-color: rgb(255 255 255 / 0.32); }
 .odt-create .hero-menu-panel { left: 0; right: auto; }
@@ -13105,7 +13106,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .odt-table :is(td, th):first-child { padding-left: 4px; }
 .odt-table:not(:has(+ .odt-all)) tbody tr:last-child td { border-bottom: 0; }
 /* The rows behind See all, before dashboard_table_controller takes over (without scripts the table shows whole). */
-@media (scripting: enabled) { .odt-table tr[data-over] { display: none; } }
+@media (scripting: enabled) { .odt-table tbody tr[data-over]:not([hidden]) { display: none; } }
 @media (scripting: none) { .odt-all { display: none; } }
 .odt-table tbody tr:hover td { background: rgb(255 255 255 / 0.03); }
 .odt-table th.odt-num, .odt-table td.odt-num { text-align: right; }
@@ -13162,12 +13163,14 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .odt-table thead { display: none; }
   .odt-table td { display: block; height: auto; padding: 0; border: 0; }
   .odt-table :is(td, th):first-child { padding-left: 0; }
-  .odt-table tbody tr:not([hidden]) { display: grid; grid-template-columns: minmax(0, auto) auto minmax(max-content, 1fr) 32px; gap: 3px 0;
-    align-items: baseline; padding: 11px 2px; border-bottom: 1px solid rgb(255 255 255 / 0.07); }
+  .odt-table tbody tr:not([hidden]) { display: grid; grid-template-columns: minmax(0, auto) auto minmax(max-content, 1fr) 32px; gap: 0;
+    align-items: baseline; padding: 3px 2px 11px; border-bottom: 1px solid rgb(255 255 255 / 0.07); }
   .odt-table:not(:has(+ .odt-all)) tbody tr:last-child { border-bottom: 0; }
   .odt-table tbody tr:hover td { background: none; }
   /* No width of its own, then the whole row: a long name is cut instead of widening the row. */
   .odt-name { grid-column: 1 / 4; grid-row: 1; width: 0; min-width: 100%; max-width: none; }
+  /* The name is the row's way into the event: its whole line takes the finger, not only the letters. */
+  .odt-name a { display: block; overflow: hidden; padding: 8px 0; text-overflow: ellipsis; }
   .odt-town, .odt-hour { display: none; }
   .odt-phone { display: inline; }
   .odt-events .odt-more { grid-column: 4; grid-row: 1; width: auto; }
