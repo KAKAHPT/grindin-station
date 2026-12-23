@@ -2,47 +2,62 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-16 (option A of the TopDeck-like panel): the notices are one bar with two halves. Opened, each notice
-# is a card of its own, like the Judge Center's calls; a half with nothing to tell is hidden, and the whole bar when
-# both are (no "Nothing waiting" lines).
+# The notices are one bar with two halves (owner, 2026-12-16): Needs you's count red, What happened's yellow, neither
+# in a circle, and opened, the lines stand loose on the page, with no box each (owner, 2026-12-23). A half with nothing
+# to tell is hidden, and the whole bar when both are (no "Nothing waiting" lines).
 class OrganizerDashboardNoticesTest < ApplicationSystemTestCase
-  CARDS = <<~JS
-    [...document.querySelectorAll("[data-notes-list=needs] [data-alert]")].map((card) => {
-      const s = getComputedStyle(card);
-      const r = card.getBoundingClientRect();
-      return { bg: s.backgroundColor, radius: parseFloat(s.borderTopLeftRadius), edge: s.borderTopWidth,
-               top: r.top, bottom: r.bottom };
+  LINES = <<~JS
+    [...document.querySelectorAll("[data-notes-list] :is([data-alert], .od3-li)")].filter((line) => line.offsetHeight).map((line) => {
+      const s = getComputedStyle(line);
+      return { bg: s.backgroundColor, edge: s.borderTopWidth, left: s.borderLeftWidth, shadow: s.boxShadow };
     })
   JS
+
+  # The two halves of the bar and the colour of their counts.
+  HALVES = {
+    "dashboard_need_you" => "rgb(255, 107, 98)", "dashboard_happened_half" => "rgb(243, 207, 91)"
+  }.freeze
 
   setup do
     @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
     sign_in_as users(:organizer_user)
   end
 
-  test "opened, each alert is a card of its own, on a phone and on a computer" do
+  test "opened, the lines are loose, with no box, on a phone and on a computer" do
     2.times { Notification.create!(user: users(:organizer_user), kind: "judge_call", subject: @tournament) }
 
     [[393, 852], [360, 780], [1280, 960]].each do |width, height|
       use_phone_viewport(width: width, height: height)
       visit organizer_root_path
-      find_by_id("dashboard_need_you").click
-
-      cards = page.evaluate_script(CARDS)
-      assert_equal 2, cards.size
-      cards.each do |card|
-        assert_not_equal "rgba(0, 0, 0, 0)", card["bg"], "an alert is not a card of its own at #{width} px"
-        assert_operator card["radius"], :>=, 10
-        assert_equal "1px", card["edge"]
+      HALVES.each_key do |half|
+        find_by_id(half).click
+        assert_selector "##{half}[aria-expanded=true]"
+        lines = page.evaluate_script(LINES)
+        assert_operator lines.size, :>=, 1
+        lines.each do |line|
+          assert_equal({ "bg" => "rgba(0, 0, 0, 0)", "edge" => "0px", "left" => "0px", "shadow" => "none" }, line,
+                       "a line of #{half} is in a box at #{width} px")
+        end
       end
-      assert_operator cards[1]["top"] - cards[0]["bottom"], :>=, 6, "two alerts touch at #{width} px"
       assert_equal page.evaluate_script("document.documentElement.clientWidth"),
                    page.evaluate_script("document.documentElement.scrollWidth"),
                    "the page scrolls sideways at #{width} px"
     end
   end
 
-  test "with nothing to tell the bar is gone and the events come right under the head" do
+  test "Needs you counts in red and What happened in yellow, with no circle" do
+    Notification.create!(user: users(:organizer_user), kind: "judge_call", subject: @tournament)
+    visit organizer_root_path
+
+    HALVES.each do |half, colour|
+      look = find("##{half} [data-notes-count]").evaluate_script(<<~JS)
+        (({ color, backgroundColor }) => [color, backgroundColor])(getComputedStyle(this))
+      JS
+      assert_equal [colour, "rgba(0, 0, 0, 0)"], look
+    end
+  end
+
+  test "with nothing to tell the bar is gone and the events come right under the counts" do
     ActivityDismissal.dismiss!(users(:organizer_user), "all", now: 1.second.from_now)
 
     [[393, 852], [1280, 960]].each do |width, height|
@@ -53,7 +68,7 @@ class OrganizerDashboardNoticesTest < ApplicationSystemTestCase
       assert_no_text "Nothing waiting for you"
       gap = page.evaluate_script(<<~JS)
         document.querySelector("[data-dashboard-events]").getBoundingClientRect().top -
-          document.querySelector("[data-dashboard-head]").getBoundingClientRect().bottom
+          document.querySelector("[data-dashboard-counts]").getBoundingClientRect().bottom
       JS
       assert_operator gap, :<=, 20, "an empty space stands where the notices were at #{width} px"
     end

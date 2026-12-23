@@ -34,12 +34,12 @@ module Organizer
       assert_select "[data-notes-list=needs] .odt-notes-foot a[data-alerts-see-all][href=?]", notifications_path
     end
 
-    test "panel order (owner, 2026-12-16): the head with Create, the notices bar, the events, the circuits" do
+    test "panel order (owner, 2026-12-16): the head with Create, the counts, the notices, the events, the circuits" do
       notice("judge_call", @tournament, 1.minute)
 
       get organizer_root_path
 
-      marks = %w[data-dashboard-head data-dashboard-profile data-dashboard-create data-dashboard-notes
+      marks = %w[data-dashboard-head data-dashboard-create data-dashboard-counts data-dashboard-notes
                  data-organizer-alerts data-dashboard-happened data-dashboard-events data-dashboard-circuits]
       in_page = marks.sort_by { |mark| response.body.index(mark) }
       assert_equal marks, in_page

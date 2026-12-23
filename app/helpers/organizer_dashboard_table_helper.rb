@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
 # The events table of Organizer mode's dashboard (owner's option A of the TopDeck-like panel, 2026-12-16): each row's
-# state group and words, the next step, the date on one line, the town, the players, and the circuits card's state
-# and period.
+# state group and words, the next step, the short date, the town, the players, and the circuits card's state and period.
 module OrganizerDashboardTableHelper
   # The table's columns the organizer can hide (Columns); the name always shows.
-  TABLE_COLUMNS = %i[date kind registered state next].freeze
+  TABLE_COLUMNS = %i[date kind state registered].freeze
+  # How many events show before See all (owner, 2026-12-23).
+  TABLE_SHOWN = 5
 
   # The table's state groups (State filter): in play, registration open, registration closed (and a league closed or
   # closing for the cut), draft; behind Archived, finished and canceled.
@@ -26,7 +27,8 @@ module OrganizerDashboardTableHelper
     round ? "#{text} · #{t('organizer.dashboard.table.round', number: round)}" : text
   end
 
-  # The table's next step, short (its column says Next step): "Close registration"; finished ones "See results".
+  # The event's next step, the first line of its ⋯ menu: "Close registration", "Go to rounds" while it is played;
+  # finished ones "See results".
   def dashboard_table_next(event)
     return t("organizer.dashboard.table.next.done") if %w[finished canceled].include?(event.state)
 
@@ -35,22 +37,49 @@ module OrganizerDashboardTableHelper
     t("organizer.dashboard.table.next.#{key}")
   end
 
+  # Where the next step is dealt with: a tournament in play has its rounds, anything else its organizer page.
+  def dashboard_next_path(event)
+    return organizer_tournament_rounds_path(event) if event.is_a?(Tournament) && dashboard_state_group(event) == "live"
+
+    dashboard_event_path(event)
+  end
+
   # The event's organizer page (desk).
   def dashboard_event_path(event)
     event.is_a?(League) ? organizer_league_path(event) : organizer_tournament_path(event)
   end
 
-  # The date on one line (owner, 2026-12-16): "12 Dec 2026 · 10:00", or "5 Jan – 28 Feb 2027" for days apart,
-  # "28 Dec 2026 – 3 Jan 2027" across two years; "No date yet" while it is to be announced or unset.
+  # Today where the event is played.
+  def event_today(start) = Time.current.in_time_zone(start.time_zone).to_date
+
+  # The day and the hour, short (owner, 2026-12-23): ["2 Jan", "10:00"], ["Today", "09:00"], or a span alone,
+  # ["20 – 21 Feb", nil]. The year shows only when the day is far from today; "No date yet" while it is to be
+  # announced or unset.
   def dashboard_when(event)
     start = event.start_time
-    return t("organizer.dashboard.no_date") if start.nil? || event.date_tba
+    return [t("organizer.dashboard.no_date"), nil] if start.nil? || event.date_tba
 
-    finish = event.end_time
-    return l(start, format: "%-d %b %Y · %H:%M").delete(".") if finish.nil? || finish.to_date <= start.to_date
+    first = start.to_date
+    last = event.end_time&.to_date || first
+    today = event_today(start)
+    return [dashboard_span(first, last, today), nil] if last > first
 
-    dashboard_days(start.to_date, finish.to_date)
+    [first == today ? t("organizer.dashboard.table.today") : dashboard_day(first, today), l(start, format: "%H:%M")]
   end
+
+  def dashboard_day(day, today)
+    l(day, format: dashboard_near?(day, today) ? "%-d %b" : "%-d %b %Y").delete(".")
+  end
+
+  def dashboard_span(first, last, today)
+    return dashboard_days(first, last) unless dashboard_near?(first, today) && dashboard_near?(last, today)
+
+    same_month = first.beginning_of_month == last.beginning_of_month
+    "#{l(first, format: same_month ? '%-d' : '%-d %b')} – #{l(last, format: '%-d %b')}".delete(".")
+  end
+
+  # Close enough for its day and month to mean one date only.
+  def dashboard_near?(day, today) = day.between?(today - 6.months, today + 11.months)
 
   # Two days on one line, the year once when both share it: "5 Jan – 28 Feb 2027", "28 Dec 2026 – 3 Jan 2027".
   def dashboard_days(first, last)
@@ -58,7 +87,7 @@ module OrganizerDashboardTableHelper
     "#{start} – #{l(last, format: '%-d %b %Y')}".delete(".")
   end
 
-  # The place under the name: the town of the address, or nothing (online leagues).
+  # The place beside the name: the town of the address, or nothing (online leagues).
   def dashboard_place(event) = event.address.to_s.split(",").last.to_s.strip.presence
 
   # "14/32" with a player limit, "9" without one; the waiting list beside it.

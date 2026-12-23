@@ -36,7 +36,7 @@
   </th>
   <th
     scope="row"
-    data-tooltip-target="tooltip-<%= event_participant.id %>"
+    <% if (whole = cut_name_title(event_participant.name)) %>title="<%= whole %>"<% end %>
     class="<%= pad %> ps-1 @lg:ps-1 py-0.5 font-semibold text-ink whitespace-nowrap"
   >
     <%# One line: the name shrinks (ellipsis) so the marks beside it stay in view in a narrow fixed table. %>
@@ -99,18 +99,6 @@
       <% end %>
     </td>
   <% end %>
-  <div
-    id="tooltip-<%= event_participant.id %>"
-    role="tooltip"
-    class="
-      absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium
-      text-ink transition-opacity duration-300 bg-ground border border-line rounded-lg
-    shadow-sm opacity-0 tooltip
-    "
-  >
-    <%= event_participant.name %>
-    <div class="tooltip-arrow" data-popper-arrow="true"></div>
-  </div>
 </tr>
 <% if details %>
   <% k = "text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted" %>

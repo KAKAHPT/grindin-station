@@ -2,9 +2,11 @@ import { Controller } from "@hotwired/stimulus";
 
 // The dashboard's events table (owner's option A, 2026-12-16): the search (name and town, any case, accents ignored),
 // State, Type and Date menus, sort by a column's head, Archived (the finished and canceled events in place of those to
-// come; State and Date do not apply to them and hide), and Columns (kept on this device). Everything is read from the
-// page itself (the picked buttons, the search box), so a page put back by Turbo shows what its controls say.
+// come; State and Date do not apply to them and hide), Columns (kept on this device) and See all: the first five events
+// show until it is tapped, and a search or a filter always looks at them all. Everything is read from the page itself
+// (the picked buttons, the search box), so a page put back by Turbo shows what its controls say.
 const COLUMNS_KEY = "grindin:dashboard-columns";
+const SHOWN = 5; // OrganizerDashboardTableHelper::TABLE_SHOWN
 const STATE_ORDER = ["live", "open", "closed", "draft", "finished", "canceled"];
 
 const plain = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -41,6 +43,16 @@ export default class extends Controller {
     this.apply();
   }
 
+  all(event) {
+    const button = event.currentTarget;
+    const open = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", String(open));
+    button.querySelector("[data-all-label]").textContent = open ? button.dataset.less : button.dataset.more;
+    this.apply();
+    // The rest folded away above the finger: back to the top of the events.
+    if (!open && this.element.getBoundingClientRect().top < 0) this.element.scrollIntoView({ block: "start" });
+  }
+
   get archived() {
     return this.archiveTargets.some((button) => button.getAttribute("aria-pressed") === "true");
   }
@@ -62,15 +74,20 @@ export default class extends Controller {
       label.textContent = value && picked ? picked.textContent : label.dataset.name;
     });
 
+    const narrowed = query !== "" || Object.values(picks).some((value) => value !== "");
     this.partTargets.forEach((part) => {
       part.hidden = (part.dataset.dashboardPart === "archived") !== archived;
       const rows = [...part.querySelectorAll("tr[data-event]")];
+      const all = part.querySelector("[data-dashboard-all]");
+      const limit = narrowed || !all || all.getAttribute("aria-expanded") === "true" ? Infinity : SHOWN;
+      if (all) all.hidden = narrowed;
       let shown = 0;
       rows.forEach((row) => {
         const match = (!query || plain(row.dataset.search || "").includes(query))
           && Object.entries(picks).every(([key, value]) => !value || row.dataset[key] === value);
-        row.hidden = !match;
         if (match) shown += 1;
+        row.hidden = !match || shown > limit;
+        delete row.dataset.over;
       });
       const none = part.querySelector("[data-dashboard-no-match]");
       if (none) none.hidden = rows.length === 0 || shown > 0;
@@ -101,6 +118,7 @@ export default class extends Controller {
       return (ascending ? order : -order) || Number(a.dataset.order) - Number(b.dataset.order);
     });
     rows.forEach((row) => body.appendChild(row));
+    this.apply();
   }
 
   column() {

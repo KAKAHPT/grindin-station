@@ -3,6 +3,8 @@
 # The Overview tab of the organizer tournament page: counters, format and the latest activity.
 module OrganizerOverviewHelper
   LATELY_SHOWN = 6
+  # The next steps whose hint would only repeat the figures under them.
+  NEXT_WITHOUT_HINT = %w[registration_open registration_closed].freeze
 
   # Overview counters from the loaded participants.
   def tournament_counters(tournament)
@@ -37,10 +39,56 @@ module OrganizerOverviewHelper
 
   def lately_text(kind, participant) = t("organizer.overview.lately.#{kind}", name: participant.name)
 
-  # "7 / 1 / 0 · bye 7"
-  # The band at the top of the Overview: what the organizer does next, as { title:, hint:, action: } (action only
-  # for a role that may do it); nil for a canceled event.
-  def overview_next_step(tournament, counters, manager:)
+  # The Overview's figures, as { count:, of:, label:, note: }: registered (of the seats, with those waiting), checked
+  # in, unpaid (not in a free event) and without a decklist.
+  def overview_figures(tournament, counters)
+    [overview_enrolled(tournament, counters),
+     { count: counters[:checked_in], of: counters[:enrolled], label: t("organizer.roster.counters.checked_in") },
+     ({ count: counters[:unpaid], label: t("organizer.roster.counters.unpaid") } unless tournament.free?),
+     { count: counters[:no_decklist], label: t("organizer.overview.without_decklist") }].compact
+  end
+
+  def overview_enrolled(tournament, counters)
+    seats = tournament.maximum_participants
+    waiting = counters[:waitlist]
+    { count: counters[:enrolled], of: (seats.to_i if seats.finite?), label: t("organizer.roster.counters.enrolled"),
+      note: (t("organizer.overview.waiting", count: waiting) if waiting.positive?) }
+  end
+
+  # The Overview's Format, as [label, value]: a 1v1 event says its game, a multiplayer one its pairing and uneven field.
+  def overview_format(tournament)
+    facts = overview_rounds(tournament)
+    if tournament.one_v_one?
+      facts = { game_format: play_label(tournament.play), **facts }
+    else
+      facts.merge!(overview_pairing(tournament))
+    end
+    facts.merge!(points: tournament_points_line(tournament), self_report: overview_self_report(tournament),
+                 commanders: t("organizer.overview.#{tournament.show_commanders_in_standings ? 'on' : 'off'}"))
+    facts.map { |key, value| [t("organizer.overview.#{key}"), value] }
+  end
+
+  def overview_pairing(tournament)
+    { pairing: t("organizer.pairing_modes.#{tournament.pairing_mode}"), uneven_field: uneven_field_name(tournament) }
+  end
+
+  def overview_rounds(tournament)
+    structure = tournament_structure(tournament)
+    cut = t("organizer.overview.cut_line", size: structure[:cut], minutes: tournament.top_cut_round_minutes)
+    { swiss_rounds: t("organizer.overview.swiss_line", count: structure[:swiss], minutes: tournament.round_minutes),
+      top_cut: structure[:cut].positive? ? cut : t("organizer.no_cut") }
+  end
+
+  def overview_self_report(tournament)
+    return t("organizer.overview.off") unless tournament.self_report_enabled
+
+    t("organizer.overview.self_report_on",
+      confirmation: t("organizer.overview.confirmation.#{tournament.result_confirmation}"))
+  end
+
+  # What the organizer does next, the first thing on the Overview, as { title:, hint:, action: } (action only for a
+  # role that may do it); nil for a canceled event.
+  def overview_next_step(tournament, manager:)
     state = tournament.state
     return if state == "canceled"
 
@@ -48,7 +96,7 @@ module OrganizerOverviewHelper
     state = "unpublished" if tournament.ongoing? && !tournament.rounds.max_by(&:number)&.published?
 
     { title: t("organizer.overview.next.#{state}.title"),
-      hint: t("organizer.overview.next.#{state}.hint", **counters.slice(:enrolled, :checked_in, :no_decklist)),
+      hint: (t("organizer.overview.next.#{state}.hint") unless NEXT_WITHOUT_HINT.include?(state)),
       action: overview_next_action(tournament, manager) }
   end
 
@@ -71,6 +119,7 @@ module OrganizerOverviewHelper
               class: button_classes(:primary, size: :sm))
   end
 
+  # "7 / 1 / 0 · bye 7"
   def tournament_points_line(tournament)
     t("organizer.overview.points_line", win: tournament.points_win, draw: tournament.points_draw,
                                         loss: tournament.points_loss, bye: tournament.points_bye)

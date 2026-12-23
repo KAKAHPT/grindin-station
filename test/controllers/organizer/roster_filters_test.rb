@@ -41,6 +41,20 @@ module Organizer
       assert_select "tbody tr##{ActionView::RecordIdentifier.dom_id(@participants.last)}"
     end
 
+    test "the figures, the search and the buttons stand outside the table's box" do
+      get roster
+
+      assert_select "[data-roster-tools] a[data-roster-filter]", 6
+      assert_select "[data-roster-tools] input[type=search]", 1
+      assert_select "[data-roster-box] a[data-roster-filter], [data-roster-box] input[type=search]", count: 0
+      assert_select "[data-roster-box] table", 1
+
+      get roster(query: "zzz nobody")
+
+      assert_select "[data-roster-box]", count: 0
+      assert_select "[data-roster-tools] input[type=search]", 1
+    end
+
     test "a row action comes back to the same filter and page" do
       patch check_in_organizer_tournament_event_participant_path(@tournament, @participants.last),
             headers: { "Referer" => "http://www.example.com#{roster(status: 'not_checked_in', page: 2)}" }

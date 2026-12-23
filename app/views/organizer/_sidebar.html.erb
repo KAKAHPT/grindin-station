@@ -18,6 +18,17 @@
       <%= icon("x") %><span class="sr-only"><%= t("common.close") %></span>
     </label>
   </div>
+  <%# Whose place this is (owner, 2026-12-23): the organizer's logo and name, to the profile editor. %>
+  <% if current_user.organizer? && (organizer = current_user.event_organizer) %>
+    <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: "org-id", data: { sidebar_organizer: true } do %>
+      <% if organizer.picture&.attached? %>
+        <%= image_tag url_for(organizer.picture.variant(:thumb)), alt: "", width: 34, height: 34, class: "odt-logo" %>
+      <% else %>
+        <span class="odt-logo odt-logo-initials" aria-hidden="true"><%= organizer.initials %></span>
+      <% end %>
+      <span><%= organizer.name %></span>
+    <% end %>
+  <% end %>
   <%= link_to organizer_root_path, class: (controller_name == "dashboard" ? on : idle), "aria-current": ("page" if controller_name == "dashboard"), data: { sidebar_line: "dashboard" } do %>
     <%= icon("house", class: "text-[17px]") %><span><%= t("organizer.dashboard.title") %></span>
   <% end %>

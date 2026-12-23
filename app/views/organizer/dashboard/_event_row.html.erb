@@ -1,10 +1,10 @@
-<%# One event in the dashboard's table (owner's option A, 2026-12-16): the name and its town, the date on one line, the
-    kind, registered (with the waiting list), the state with its dot (and the round in play), the next step in gold,
-    and a ⋯ menu (Manage, View public page; seat_menu_controller, a sheet from the bottom on a phone). A narrower table
-    shows the kind after the town and the next step under the state, a phone the word players (copies the CSS shows
-    there only). The data
-    attributes feed dashboard_table_controller: the search text, the State, Type and Date filters, the sort keys and
-    the first order. Locals: event, index, leagues, monday, enrolled, waiting. %>
+<%# One event in the dashboard's table (owner's option A, 2026-12-16, compact since 2026-12-23): the name with its town
+    in grey on the same line, the short date, the kind, the state in words, registered (with those waiting as "+2"),
+    and a ⋯ menu whose first line, gold, is the next step, then Manage, the public page and Copy (seat_menu_controller,
+    a sheet from the bottom on a phone). On a phone a row is two lines: the name and the ⋯, then the day, the town (or
+    the kind), registered and the state. The data attributes feed dashboard_table_controller: the search text, the
+    State, Type and Date filters, the sort keys and the first order; data-over marks the rows behind See all until the
+    script takes over. Locals: event, index, leagues, monday, enrolled, waiting. %>
 <% league = event.is_a?(League) %>
 <% path = dashboard_event_path(event) %>
 <% place = dashboard_place(event) %>
@@ -13,34 +13,30 @@
 <%= tag.tr data: { event: event.id, dashboard_table_target: "row", order: index, search: [event.name, place].compact.join(" "),
                    state: group, kind: (league ? "league" : "tournament"),
                    date: up_next_week((event.start_time.to_date if dated), monday), start: (event.start_time.to_i if dated),
-                   registered: enrolled } do %>
+                   registered: enrolled, over: (true if index >= OrganizerDashboardTableHelper::TABLE_SHOWN) } do %>
+  <% kind = t("organizer.dashboard.kind_one.#{league ? 'league' : 'tournament'}") if leagues %>
   <td class="odt-name">
-    <%= link_to path, data: { event_name: true } do %>
-      <b><%= event.name %></b>
-      <% kind = t("organizer.dashboard.kind_one.#{league ? 'league' : 'tournament'}") if leagues %>
-      <% if place || kind %>
-        <span><%= place %><% if kind %><span class="odt-name-kind"><%= " · " if place %><%= kind %></span><% end %></span>
-      <% end %>
-    <% end %>
+    <%= link_to path, data: { event_name: true } do %><b><%= event.name %></b><% end %>
+    <% if place %><span class="odt-town"><%= place %></span><% end %>
   </td>
-  <td data-col="date" class="odt-date"><%= dashboard_when(event) %><% unless event.site_zone? || event.date_tba %><small data-event-zone><%= event_zone_words(event) %></small><% end %></td>
-  <% if leagues %>
-    <td data-col="kind" class="odt-kind"><%= t("organizer.dashboard.kind_one.#{league ? 'league' : 'tournament'}") %></td>
+  <td data-col="date" class="odt-date">
+    <% day, hour = dashboard_when(event) %>
+    <span class="odt-day"><%= day %></span><% if hour %><span class="odt-hour"> · <%= hour %></span><% end %><% unless event.site_zone? || event.date_tba %><small data-event-zone><%= event_zone_words(event) %></small><% end %><% if place || kind %><span class="odt-phone"> · <%= place || kind %></span><% end %>
+  </td>
+  <% if kind %>
+    <td data-col="kind" class="odt-kind"><%= kind %></td>
   <% end %>
-  <td data-col="registered" class="odt-num">
-    <span class="odt-fill" data-players><b><%= dashboard_registered(enrolled, event) %></b><span class="odt-fill-word"><%= t("organizer.dashboard.table.players_word", count: enrolled) %></span><% if waiting.positive? %><small><%= t("organizer.dashboard.table.waiting", count: waiting) %></small><% end %></span>
-  </td>
   <td data-col="state" class="odt-st">
-    <span class="odt-state" data-tone="<%= group %>"><i aria-hidden="true"></i><%= dashboard_state_text(event) %></span>
-    <%= link_to "#{dashboard_table_next(event)} ›", path, class: "odt-next odt-st-next", tabindex: -1, aria: { hidden: true } %>
+    <span class="odt-state" data-tone="<%= group %>"><%= dashboard_state_text(event) %></span>
   </td>
-  <td data-col="next" class="odt-step">
-    <%= link_to "#{dashboard_table_next(event)} ›", path, class: "odt-next", data: { next_step: true } %>
+  <td data-col="registered" class="odt-reg">
+    <span class="odt-fill" data-players><b><%= dashboard_registered(enrolled, event) %></b><% if waiting.positive? %><small><span aria-hidden="true">+<%= waiting %></span><span class="sr-only"><%= t("organizer.dashboard.table.waiting", count: waiting) %></span></small><% end %></span>
   </td>
   <td class="odt-more">
     <details class="seat-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-dashboard-row-menu>
       <summary class="seat-more" aria-label="<%= t("organizer.dashboard.table.more_for", name: event.name) %>"><%= icon("dots-three-vertical") %></summary>
       <div class="seat-menu-panel" role="menu" data-action="click->seat-menu#picked">
+        <%= link_to dashboard_table_next(event), dashboard_next_path(event), role: "menuitem", class: "odt-next", data: { next_step: true } %>
         <%= link_to t("organizer.dashboard.manage"), path, role: "menuitem" %>
         <% unless Event::HIDDEN_STATES.include?(event.state) %>
           <%= link_to t("organizer.shell.view_public"), dashboard_public_path(event), role: "menuitem", target: "_blank", rel: "noopener", data: { public_page: true } %>

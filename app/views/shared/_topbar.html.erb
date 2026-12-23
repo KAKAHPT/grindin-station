@@ -74,8 +74,7 @@
         <% profile = current_user.handle.present? && !unsaved && current_user.profile_visible_to?(nil) %>
         <div class="topbar-me" data-user-menu data-controller="viewer-menu"
              data-action="pointerenter->viewer-menu#enter pointerleave->viewer-menu#leave focusin->viewer-menu#focus keydown.esc@window->viewer-menu#escape">
-          <span class="topbar-me-trigger" tabindex="0" data-play-player data-action="click->viewer-menu#tap"
-                title="<%= current_user.display_name %>">
+          <span class="topbar-me-trigger" tabindex="0" data-play-player data-action="click->viewer-menu#tap">
             <span class="sr-only"><%= current_user.display_name %></span>
             <%# A picture just refused by the account form is not stored: it has nothing to show. %>
             <% if current_user.avatar.attached? && current_user.avatar.blob.persisted? && !current_user.attachment_changes.key?("avatar") %>
