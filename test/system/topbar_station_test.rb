@@ -11,6 +11,8 @@ class TopbarStationTest < ApplicationSystemTestCase
       assert_selector ".topbar-brand .gsm", visible: :visible, count: 1
       assert_no_selector ".topbar-brand .gsl", visible: :all
       assert_in_delta middle_of(".topbar-in"), middle_of(".topbar-brand .gsm"), 1.5
+      assert_equal 26, find(".topbar-brand .gsm").rect.height.round, "a little smaller than the 32 px it had"
+      assert_operator find(".topbar-brand").rect.height, :>=, 32, "the tap keeps its room"
     end
   end
 
