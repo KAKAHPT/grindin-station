@@ -7,7 +7,9 @@
   <% end %>
 <% end %>
 
-<table class="ctable col-span-full -m-4 md:-m-5 text-left rtl:text-right">
+<%# On a phone the table is wider than the pop-up: it slides sideways, or Delete could not be reached. %>
+<div class="col-span-full -m-4 md:-m-5 overflow-x-auto">
+<table class="ctable text-left rtl:text-right">
   <thead>
     <tr>
       <th scope="col"><%= Infraction.human_attribute_name(:kind) %></th>
@@ -23,6 +25,7 @@
   </thead>
   <tbody><%= render @infractions %></tbody>
 </table>
+</div>
 
 <% content_for :footer do %>
   <%= link_to t("common.close"), staff_roster_path(@event_participant.event), class: "ms-3 #{small_button_classes(:ghost)}" %>

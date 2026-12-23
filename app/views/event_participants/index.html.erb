@@ -263,6 +263,8 @@
     <p class="mt-3 text-xs text-muted" data-path-hint><%= t("play.path.hint") %></p>
     <%= render "shared/player_path_dialog" %>
   <% end %>
+<% else %>
+  <p class="card p-4 text-center text-[13px] text-muted" data-standings-empty><%= t("lists.league.standings_empty") %></p>
 <% end %>
 
 <% content_for :footer do %>

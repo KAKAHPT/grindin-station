@@ -93,7 +93,7 @@ class CircuitsController < ApplicationController
   def filter_circuits(scope, filters)
     scope = scope.where("circuits.name ILIKE ?", "%#{Circuit.sanitize_sql_like(filters[:q])}%") if filters[:q]
     scope = scope.where(event_organizer_id: filters[:organizer].first) if filters[:organizer]
-    through_events = filters.slice(:season, :country, :play)
+    through_events = filters.slice(:season, :country, :play, :players)
     return scope if through_events.empty?
 
     scope.where(id: filter_tickets(visible_events, through_events).select(:circuit_id))

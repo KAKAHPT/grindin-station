@@ -72,8 +72,16 @@ module Play
       JudgeCall.open_or_acknowledged.exists?(event: current_event, participant: current_participant, pod: nil)
     end
 
+    # Back to the address the button was pressed on, with or without its language: the same address is refreshed in
+    # place, any other is a new page from its top.
     def my_table_path
-      play_me_path(current_event.slug, locale: params[:locale])
+      play_me_path(current_event.slug, locale: request.referer ? referer_locale : params[:locale])
+    end
+
+    def referer_locale
+      available_locale(Rack::Utils.parse_query(URI.parse(request.referer).query)["locale"])
+    rescue URI::InvalidURIError
+      nil
     end
 
     # A pod from the URL, only when it is the participant's own pod this round.

@@ -16,7 +16,7 @@ module Play
 
       assert_response :success
       assert_select "[data-event-header] h1", text: "#{@tournament.name} · Pairings"
-      assert_select "[data-controller=pod-filter][data-pod-filter-cards-value='[data-pairing-table]']" do
+      assert_select "[data-controller=pod-filter][data-pod-filter-cards-value^='[data-pairing-table]']" do
         # Permanent, so a live morph refresh keeps the typed text (the controller re-filters on turbo:morph).
         assert_select "input#pairings-search[type=search][data-turbo-permanent][data-pod-filter-target=input]" \
                       "[data-action='input->pod-filter#filter']"

@@ -3,7 +3,7 @@
 <% visible = ranking_visible?(user) %>
 <div class="flex items-center min-w-0">
   <div class="min-w-0">
-    <div class="flex items-center gap-1.5 min-w-0 font-display text-[13px] font-semibold text-ink">
+    <div class="flex items-center gap-x-1.5 max-sm:flex-wrap min-w-0 font-display text-[13px] font-semibold text-ink">
       <% if visible %>
         <%= link_to player.name, profile_path(user.handle, locale: params[:locale]), class: "truncate hover:underline" %>
       <% else %>

@@ -81,6 +81,15 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     assert_text I18n.t("flash.notice.signed_in")
   end
 
+  # Safari on an iPhone is the browser that knows -webkit-touch-callout; what is only for iPhones asks for it. For the
+  # page on screen: call it after the visit.
+  def as_iphone
+    page.execute_script(<<~JS)
+      const supports = CSS.supports.bind(CSS);
+      CSS.supports = (name, value) => name === "-webkit-touch-callout" || supports(name, value);
+    JS
+  end
+
   # Player pages are built for phones; organizer flows keep the default desktop window. Headless Chrome will not
   # shrink the window below 500 px, so the phone is emulated (CDP device metrics) for the current session.
   def use_phone_viewport(width: 390, height: 844)

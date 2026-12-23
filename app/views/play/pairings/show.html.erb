@@ -11,7 +11,7 @@
 <% url_locale = params[:locale] %>
 
 <% if @round %>
-  <div data-controller="pod-filter" data-pod-filter-cards-value="[data-pairing-table]">
+  <div data-controller="pod-filter" data-pod-filter-cards-value="[data-pairing-table], [data-byes] [data-participant-id]">
     <%# Back to the top lands here, the top of the pairings (owner, 2026-12-13). %>
     <div class="mb-3 flex items-center justify-between gap-3" data-to-top-anchor>
       <div class="flex min-w-0 items-center gap-2 max-sm:shrink-0 sm:flex-wrap">
@@ -58,7 +58,7 @@
         <label class="relative block min-w-0 flex-1 sm:flex-none sm:w-72">
           <span class="sr-only"><%= t("play.pairings.search") %></span>
           <svg aria-hidden="true" class="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/></svg>
-          <input type="search" id="pairings-search" autocomplete="off" data-pairings-search data-turbo-permanent placeholder="<%= t("play.pairings.search") %>"
+          <input type="search" id="pairings-search" autocomplete="off" data-pairings-search data-turbo-permanent placeholder="<%= t(clock ? "filters.search" : "play.pairings.search") %>" aria-label="<%= t("play.pairings.search") %>"
                  data-pod-filter-target="input" data-action="input->pod-filter#filter" class="field-input ps-8">
         </label>
         <%= clock %>
@@ -73,6 +73,7 @@
                    locals: { event: current_event, me: current_participant, my_pod: @my_pod } %>
       </div>
     <% end %>
+    <p data-pairings-no-match data-pod-filter-target="none" hidden class="py-6 text-center text-[13px] text-muted"><%= t("standings.no_match") %></p>
   </div>
 
   <% if @byes.any? && !@stages %>

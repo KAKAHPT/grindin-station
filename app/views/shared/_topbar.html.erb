@@ -50,7 +50,7 @@
         <% end %>
       </nav>
       <span class="topbar-sp"></span>
-      <span class="lang" title="<%= t("topbar.language") %>" data-lang-switch>
+      <span class="lang" title="<%= t("topbar.language") %>" data-lang-switch data-action="submit->menu#close">
         <%= icon("translate", class: "topbar-lang-icon w-5 h-5 min-[1280px]:hidden") %>
         <%# Each code posts to LocalesController#update, which stores the locale cookie and comes back to this page. %>
         <% I18n.available_locales.each do |code| %>

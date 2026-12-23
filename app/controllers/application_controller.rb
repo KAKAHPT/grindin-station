@@ -34,8 +34,12 @@ class ApplicationController < ActionController::Base
   private
 
   # An event's pages set Time.zone to the event's (PublicEvent, OrganizerController). The thread always gets back the
-  # one it had, also after a rescue_from handler, which runs outside the callbacks.
-  def process_action(*) = Time.use_zone(Time.zone) { super }
+  # one it had, also after a rescue_from handler, which runs outside the callbacks. The same for the language: a refusal
+  # answered by a rescue_from handler is in the page's own language (2026-12-23: it came in English).
+  def process_action(*) = I18n.with_locale(I18n.locale) { Time.use_zone(Time.zone) { super } }
+
+  # A piece made for a dialog (a player's path) asked for as a page of its own, as a new tab does: it has no layout.
+  def opened_as_page? = request.headers["Sec-Fetch-Dest"] == "document"
 
   def set_request_context
     Current.ip_address = request.remote_ip
@@ -46,14 +50,16 @@ class ApplicationController < ActionController::Base
   # Locale: ?locale= (which is also remembered), else the locale cookie, else the default (English). The browser's
   # language is not followed: everyone enters in English and picks PT or ES in the top bar (owner, 2026-11-24).
   # TODO(user locale): the user's saved preference (users.locale) takes priority here once the column exists.
-  def switch_locale(&block)
+  # process_action puts the thread's own language back.
+  def switch_locale
     locale = available_locale(params[:locale])
     if locale
       remember_locale(locale)
     else
       locale = available_locale(cookies[:locale]) || I18n.default_locale
     end
-    I18n.with_locale(locale, &block)
+    I18n.locale = locale
+    yield
   end
 
   def remember_locale(locale)

@@ -3597,7 +3597,9 @@ pt:
         final: "Final"
         final_top: "Top %{count}"
         final_champion: "Campeão: %{name}"
-        played: "%{played} jogados · %{left} por jogar"
+        played:
+          one: "%{played} jogado · %{left} por jogar"
+          other: "%{played} jogados · %{left} por jogar"
         period: "Decorre"
         in_standings: "na classificação"
         season: "Temporada"

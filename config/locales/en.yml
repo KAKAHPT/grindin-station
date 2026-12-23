@@ -3597,7 +3597,9 @@ en:
         final: "Final"
         final_top: "Top %{count}"
         final_champion: "Champion: %{name}"
-        played: "%{played} played · %{left} to play"
+        played:
+          one: "%{played} played · %{left} to play"
+          other: "%{played} played · %{left} to play"
         period: "Runs"
         in_standings: "in the standings"
         season: "Season"

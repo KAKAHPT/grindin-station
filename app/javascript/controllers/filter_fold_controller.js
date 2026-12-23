@@ -26,8 +26,12 @@ export default class extends Controller {
     if (marked && ["data-open", "aria-expanded", "data-instant"].includes(event.detail.attributeName)) event.preventDefault()
   }
 
-  toggle() {
+  // The second tap of a finger's quick double tap lands on the drawer that has just come in: it would pick a filter.
+  toggle(event) {
     this.set(!this.panelTarget.hasAttribute("data-open"))
+    if (event?.pointerType !== "touch" || !this.panelTarget.hasAttribute("data-open")) return
+    this.panelTarget.style.pointerEvents = "none"
+    setTimeout(() => { this.panelTarget.style.pointerEvents = "" }, 400)
   }
 
   close() {

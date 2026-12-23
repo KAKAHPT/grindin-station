@@ -26,7 +26,7 @@
     <%= icon(staff ? "users-three" : "megaphone", class: "me-1.5 h-4 w-4") %><%= t("#{k}.button") %>
   </button>
   <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" data-message-dialog="<%= staff ? "team" : "players" %>"
-          class="card m-auto w-[min(30rem,94vw)] overflow-clip p-0 text-ink backdrop:bg-black/60">
+          class="card m-auto w-[min(30rem,94vw)] overflow-x-clip overflow-y-auto overscroll-contain p-0 text-ink backdrop:bg-black/60">
     <h3 class="card-title"><%= t("#{k}.title") %></h3>
     <%= form_with url: [:organizer, event, staff ? :staff_messages : :messages], scope: :message, class: "grid gap-3.5 p-4",
                   data: { turbo_stream: true, action: "turbo:submit-end->message-recipients#sent" } do |f| %>

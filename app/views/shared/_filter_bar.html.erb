@@ -48,7 +48,8 @@
   <%# Last in the form: a refresh in place (morph) that adds or drops one (Past adds "filter") leaves the fields
       before it alone. As the first children they shifted every sibling by one, and the morph rebuilt the Filters
       button out of the hidden submit button, which flashed light on a phone (owner, 2026-12-06). %>
-  <% hidden.each do |name, value| %>
+  <%# A hidden value of one of the bar's own fields (the sort) would be sent after the field and win over it. %>
+  <% hidden.stringify_keys.except(*fields.map { |field| field.first.to_s }).each do |name, value| %>
     <%= hidden_field_tag name, value, id: nil %>
   <% end %>
 <% end %>

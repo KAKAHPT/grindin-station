@@ -560,7 +560,7 @@
   }
 
   .notif-list {
-    max-height: min(60vh, 420px);
+    max-height: min(60vh, 420px, calc(100dvh - 170px));
     overflow-y: auto;
   }
 
@@ -2320,6 +2320,7 @@
     gap: 4px;
     margin-top: 18px;
     overflow-x: auto;
+    overflow-y: hidden; /* a finger on the tabs still scrolls the page */
     border-bottom: 1px solid var(--color-line);
   }
 
@@ -4966,7 +4967,7 @@ button.lcx-mark:hover { transform: scale(1.05); }
 .lcx-seats-help { margin: 4px 0 10px; font-size: 12px; color: #c3c9d0; }
 .lcx-seats-table {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: 1fr 1fr;
   gap: 3px;
   width: min(220px, 100%);
@@ -9451,11 +9452,11 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .deck-pick select, .deck-pick select::picker(select) { appearance: base-select; }
   .deck-pick select { display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
   .deck-pick select selectedcontent { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .deck-pick select::picker-icon { color: #2b3036; margin-left: 6px; }
+  .deck-pick select::picker-icon { color: currentColor; margin-left: 6px; }
   .deck-pick select::picker(select) { background: #2b3036; color: #fff; border: 1px solid #5f6771; border-radius: 10px;
                                       padding: 4px; margin-top: 4px; box-shadow: 0 18px 40px -16px #000;
-                                      position-area: bottom span-right; position-try-fallbacks: none; }
-  .deck-pick select option { padding: 8px 10px; border-radius: 6px; color: #fff; font-size: 13px; }
+                                      position-area: bottom span-right; position-try-fallbacks: flip-block; max-width: calc(100vw - 16px); }
+  .deck-pick select option { white-space: normal; padding: 8px 10px; border-radius: 6px; color: #fff; font-size: 13px; }
   .deck-pick select option, .deck-pick select option:focus, .deck-pick select option:focus-visible {
     outline: none; box-shadow: none; border: 0;
   }
@@ -9537,7 +9538,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .es-me span { font-size: 12px; color: #dfe3e8; }
 .es-switch { display: block; margin-top: 6px; margin-left: auto; padding: 4px 26px 4px 8px; border: 0; border-radius: 8px; background-color: rgb(20 22 25 / 0.6); color: #fff; font: 600 12px Sora, sans-serif; }
 .es-wrap { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
-.es-main { display: grid; gap: 14px; min-width: 0; }
+.es-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.es-main > *, .es-form label, .es-inline { min-width: 0; }
+.es-form label .field-input { max-width: 100%; }
 .es-side { position: sticky; top: 76px; padding: 12px; border-radius: 14px; background: #31363c; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 20px 34px -12px rgb(0 0 0 / 0.7); }
 .es-side a { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; font: 600 13px Sora, sans-serif; color: #e3e6ea; transition: transform 0.12s; }
 .es-side a:hover { transform: translateX(3px); }
@@ -9571,7 +9574,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .eu-btn-d { background: #262b31; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); }
 .es-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 4px 16px 14px; }
 .es-form label { display: grid; gap: 4px; font: 700 10.5px Sora, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
-.es-form .field-input { background: #eef0f2; color: #2b3036; font: 500 13.5px Manrope, sans-serif; text-transform: none; letter-spacing: 0; }
+.es-form .field-input { color-scheme: light; background-color: #eef0f2; color: #2b3036; font: 500 13.5px Manrope, sans-serif; text-transform: none; letter-spacing: 0; }
 .es-help, .es-soon { margin: 0; padding: 0 16px 14px; font-size: 12.5px; color: #e3e6ea; }
 .es-soon { padding: 0 2px; }
 .es-errors { margin: 0 16px 10px; padding: 8px 12px; border-radius: 10px; background: rgb(20 22 25 / 0.45); box-shadow: inset 2px 0 0 #fca5a5; font-size: 13px; color: #fff; list-style: none; }
@@ -9592,7 +9595,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .es-edit { display: grid; gap: 14px; }
 .es-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 4px 16px 16px; }
 .es-fields label, .es-day label { display: grid; gap: 4px; align-content: start; font: 700 10.5px Sora, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
-.es-fields .field-input, .es-day .field-input { width: 100%; background: #eef0f2; color: #2b3036; font: 500 13.5px Manrope, sans-serif; text-transform: none; letter-spacing: 0; }
+.es-fields .field-input, .es-day .field-input { width: 100%; color-scheme: light; background-color: #eef0f2; color: #2b3036; font: 500 13.5px Manrope, sans-serif; text-transform: none; letter-spacing: 0; }
 .es-2 { grid-column: span 2; }
 .es-full { grid-column: 1 / -1; }
 .es-hint { margin: 0; font-size: 12.5px; color: #e3e6ea; }
@@ -9732,7 +9735,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .es-acts { display: grid; gap: 8px; flex: 1 1 320px; min-width: 0; }
 .es-step, .es-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
 .es-step label { display: grid; gap: 3px; font: 700 10px Sora, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
-.es-step .field-input, .es-inline .field-input { background: #eef0f2; color: #2b3036; font: 500 13.5px Manrope, sans-serif; text-transform: none; letter-spacing: 0; }
+.es-step .field-input, .es-inline .field-input { color-scheme: light; background-color: #eef0f2; color: #2b3036; font: 500 13.5px Manrope, sans-serif; text-transform: none; letter-spacing: 0; }
 .es-step textarea.field-input { min-height: 34px; resize: vertical; width: 100%; }
 .es-grow { flex: 1 1 200px; min-width: 0; }
 .field-input.es-num { width: 92px; }
@@ -9827,7 +9830,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .eu-filters label { display: grid; gap: 4px; min-width: 0; }
 .eu-filters label:first-of-type { flex: 1 1 220px; }
 .eu-filters span { font: 700 10px Sora, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #dfe3e8; }
-.eu-filters label input, .eu-filters label select { width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: 7px; background: #eef0f2; font-size: 14px; color: #2b3036; }
+.eu-filters label input, .eu-filters label select { width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: 7px; color-scheme: light; background-color: #eef0f2; font-size: 14px; color: #2b3036; }
+.eu-filters label select { padding-right: 32px; }
 .eu-filters .eu-btn { height: 34px; }
 .eu-scroll { overflow-x: auto; overscroll-behavior-x: none; }
 .eu-qtable a { color: #fff; }
@@ -10127,10 +10131,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .me-lives .me-live p { position: relative; line-height: 1.4; }
 .me-lives .me-live .me-live-deck { order: 2; padding: 10px 14px; background: #2f343a; }
 .me-lives .me-live .me-acts {
-  order: 3; display: flex; flex-wrap: nowrap; justify-content: stretch; gap: 10px; padding: 12px 14px;
+  order: 3; display: flex; flex-wrap: wrap; justify-content: stretch; gap: 10px; padding: 12px 14px;
   background: #4a5058 linear-gradient(180deg, #4a5058, #3c4148);
 }
-.me-lives .me-live .me-acts > * { flex: 1 1 0; min-width: 0; }
+.me-lives .me-live .me-acts > * { flex: 1 1 0; min-width: max-content; }
 
 /* The site's Metagame page (/metagame, owner's option B "Pódio", 2026-12-11): podium of three art cards with a
    smoked-glass box, boxes for the next six, champions and colours beside them, card tiles under. */
@@ -10308,6 +10312,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .share-dialog [data-share-copy][data-copied]::after { content: attr(data-copied); font-size: 14px; }
 /* A table opened from a shared link stands out. */
 [data-pairing-table]:target, .game-card:target { outline: 2px solid #86efac; outline-offset: 3px; scroll-margin-top: 90px; }
+/* On a phone the event's Menu bar is held under the top bar too. */
+@media (max-width: 639.98px) {
+  [data-pairing-table]:target, .game-card:target, #you, #event-rules { scroll-margin-top: 145px; }
+}
 /* Share table on My table (owner, 2026-12-11): a quiet pill with the share icon. */
 .table-share { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.18); color: #fff; font-size: 13px; font-weight: 600; }
 .table-share svg { width: 16px; height: 16px; }
@@ -11209,7 +11217,7 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 [data-organizer-about] .file-field,
 [data-event-form] .file-field {
   border: 1px solid rgb(255 255 255 / 0.16);
-  background: rgb(255 255 255 / 0.06);
+  background-color: rgb(255 255 255 / 0.06); /* not the shorthand: it takes a select's arrow away */
   color: #fff;
   color-scheme: dark;
   box-shadow: none;
@@ -12321,9 +12329,9 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .lp-evr-c .lp-evr-state[data-tone="live"] { font: 700 12.5px var(--font-body); letter-spacing: normal; text-transform: none; color: #4ade80; }
 .lp-evr-c .lp-evr-live-deck { position: relative; z-index: 2; padding: 0 16px 10px; font-size: 12.5px; }
 .lp-evr-c .lp-evr-live-acts {
-  position: relative; z-index: 2; display: flex; gap: 8px; margin: 0; padding: 0 16px 14px; background: none;
+  position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0 16px 14px; background: none;
 }
-.lp-evr-c .lp-evr-live-acts > :not(form), .lp-evr-c .lp-evr-live-acts form > :not([type=hidden]) { flex: 1 1 0; min-width: 0; }
+.lp-evr-c .lp-evr-live-acts > :not(form), .lp-evr-c .lp-evr-live-acts form > :not([type=hidden]) { flex: 1 1 0; min-width: max-content; }
 
 
 
@@ -14033,7 +14041,7 @@ html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 25
   color: #fff; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.14);
 }
 .lr-more:hover { background: rgb(255 255 255 / 0.12); }
-.lps { width: min(86vw, 28rem); }
+.lps { width: min(100vw - 66px, 28rem); }
 .lps-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .lps-figs > div { display: flex; flex-direction: column-reverse; text-align: center; }
 .lps-figs dd { color: #fff; font-family: var(--font-display, Sora), sans-serif; font-size: 18px; font-weight: 600; }
@@ -14346,4 +14354,105 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
 @media (min-width: 768px) {
   :where(body[data-look="event"]) .evhead:has(> .share-btn) .evhead-actions { margin-top: 28px; }
   :where(body[data-look="event"]) .evhead:has(> .share-btn) .evhead-in { align-items: center; }
+}
+
+/* Android phones, round of 2026-12-23. The owner uses an iPhone, where all was well: a rule here either changes nothing
+   where the thing already fitted, or sits in the block that iPhones skip. */
+
+/* A field the browser points at stops under the held bars, with its label in sight. */
+.field-input, .file-field { scroll-margin-top: 110px; }
+
+@media (max-width: 639.98px) {
+  .field-input, .file-field { scroll-margin-top: 140px; } /* the event's Menu bar too */
+}
+
+/* My events: the buttons keep one row and one size, a third of the card, as long as the words fit; a longer word
+   (Portuguese, Spanish) takes the room it needs instead of running over the next button. */
+@container (max-width: 640px) {
+  .me-rw .me-acts, .me-lives.me-lives-list .me-live .me-acts { flex-wrap: wrap; }
+  .me-rw .me-acts > :not(.save-at-row, form), .me-rw .me-acts form > :not([type=hidden]),
+  .me-lives.me-lives-list .me-live .me-acts > :not(form),
+  .me-lives.me-lives-list .me-live .me-acts form > :not([type=hidden]) {
+    flex: 1 1 0; min-width: max-content; max-width: calc((100% - 16px) / 3);
+  }
+}
+@container (max-width: 336px) {
+  .me-rw .me-acts > :not(.save-at-row, form), .me-rw .me-acts form > :not([type=hidden]),
+  .me-lives.me-lives-list .me-live .me-acts > :not(form),
+  .me-lives.me-lives-list .me-live .me-acts form > :not([type=hidden]) { padding-inline: 5px; font-size: 12px; }
+}
+@media (max-width: 374.98px) {
+  .lp-evr-c .lp-evr-live-acts > :not(form), .lp-evr-c .lp-evr-live-acts form > :not([type=hidden]) { padding-inline: 5px; font-size: 12px; }
+}
+
+/* The round clock tapped open fills the screen. */
+.ob-clock.ob-clock.fixed, .org-soft:not(.admin-page) .ob-clock.ob-clock.fixed, .org-soft:not(.admin-page) .ob-clock.ob-clock.fixed:hover {
+  width: 100%; height: 100dvh; border: 0; border-radius: 0; background: #000; font-size: min(28vw, 50dvh);
+}
+
+@media (max-width: 639.98px) {
+  /* One width for the three while their words fit. */
+  .ob-tools { grid-template-columns: repeat(3, minmax(max-content, 1fr)); }
+  .ob-tool { padding-inline: 5px; }
+  .ev-row-act { flex-wrap: wrap; }
+  /* The dashboard's menus open against the row of filters, never past the screen. */
+  .odt-filters { position: relative; }
+  .odt-filters .odt-menu:not(.odt-menu-end) { position: static; }
+  /* The chips are a row of their own under the search, not beside it. */
+  .phone-bar > [data-filter-chips] { flex: 0 0 100%; min-width: 0; }
+  /* Rankings: the three tabs share the row. */
+  .rk-tabs a { flex: 1 1 auto; padding-inline: 8px; text-align: center; }
+  .rk-tabs small { display: none; }
+}
+@media (max-width: 374.98px) {
+  /* The page's name beside the table pin and the player's place. */
+  .tabs-drawer-bar:has([data-viewer-chip]) .tabs-drawer-btn .tabs-drawer-here { font-size: 14.5px; }
+}
+
+/* Pairings: a search that names nobody on a bye leaves no empty Byes card. */
+[data-byes]:not(:has([data-participant-id]:not([hidden]))) { display: none; }
+
+/* Organizer's circuit: a long name ends in "…" and the figures stay in the box. */
+.co-table .ctable td:nth-child(2) { width: 100%; max-width: 0; }
+
+/* The winner's mark is part of the name's line, so a long name still ends in "…". */
+.sx-name > [data-result-mark] { display: inline; }
+
+section.card.cx-box.cx-info .cx-org i { color: #16181b !important; }
+
+.admin-page select.field-input { padding-right: 32px; }
+
+/* Every browser but Safari on an iPhone or iPad, the only one that knows -webkit-touch-callout. */
+@supports not (-webkit-touch-callout: none) {
+  /* A row that grows or shrinks while a round closes must not move the page (Chrome keeps an "anchor" row in place). */
+  [data-standings-card], [data-league-standings] { overflow-anchor: none; }
+
+  /* With Android's larger text a box's title and its switch take two lines instead of leaving the box. */
+  @media (max-width: 639.98px) {
+    .rd-h, .eu-h { flex-wrap: wrap; }
+  }
+
+  /* Before the player has a place the record stands alone under the picture. */
+  .viewer-chip:not(:has(.viewer-chip-rank)) .viewer-chip-record { left: 0; }
+
+  /* A phone sideways: the viewer's menu scrolls inside, so Log out can be reached; the page behind the filters drawer
+     stays still and Done is there too, as the ✕ slides away with the drawer. */
+  @media (max-height: 560px) and (pointer: coarse) {
+    .topbar-me-card { max-height: calc(100dvh - 66px); overflow-y: auto; overscroll-behavior: contain; }
+    html:has(.filter-fold-panel[data-open]) { overflow: hidden; }
+    .filter-fold-panel [data-filter-fold-done] { display: inline-flex !important; }
+  }
+
+  /* Fingers: the page behind an open menu or dialog stays still, and small marks take a tap around them. */
+  @media (pointer: coarse) {
+    html:has(.topbar-panel[data-open="true"]), html:has(dialog[open]) { overflow: hidden; }
+    .filter-chip a, .notif-x, [data-standing-more] { position: relative; }
+    .filter-chip a::after, .notif-x::after, [data-standing-more]::after { content: ""; position: absolute; inset: -9px; }
+    .topbar-panel .lang { gap: 8px; }
+    .topbar-panel .lang button { min-width: 40px; min-height: 40px; }
+    .lcx-name { max-width: 38vmax; overflow: hidden; text-overflow: ellipsis; }
+  }
+  @media (orientation: landscape) and (pointer: coarse) and (max-height: 540px) {
+    .lcx[data-turn] { width: 100dvh; }
+  }
 }

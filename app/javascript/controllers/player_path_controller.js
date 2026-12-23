@@ -58,13 +58,14 @@ export default class extends Controller {
     this.clear()
   }
 
-  // iPhones scroll the page behind a dialog even with overflow hidden, so the body is also pinned where the reader
-  // was and put back there on close.
+  // iPhones scroll the page behind a dialog even with overflow hidden, so there the body is also pinned where the
+  // reader was and put back there on close. Elsewhere it is not: Back from a profile would find the page at its top.
   lock() {
     if (this.scrollY !== undefined) return
 
     this.scrollY = window.scrollY
     document.documentElement.classList.add("path-open")
+    if (!CSS.supports("-webkit-touch-callout", "none")) return
     Object.assign(document.body.style, { position: "fixed", top: `-${this.scrollY}px`, left: "0", right: "0" })
   }
 

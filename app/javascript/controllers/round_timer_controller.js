@@ -16,6 +16,11 @@ export default class extends Controller {
     this.render();
   }
 
+  // The same when it goes straight to the next round: the clock counts from the new start.
+  startedAtValueChanged() {
+    this.render();
+  }
+
   render() {
     clearInterval(this.interval);
     const started_at = new Date(this.startedAtValue);

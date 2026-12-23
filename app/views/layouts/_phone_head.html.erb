@@ -1,6 +1,7 @@
 <%# Head shared by the phone-first layouts (play, public, timer, screen): meta for phones, the card of a pasted link and
     the site's own fonts (layouts/_fonts). %>
 <meta name="theme-color" content="#111315">
+<%= android_dark_meta %>
 <% description = content_for(:description) if content_for?(:description) %>
 <meta name="description" content="<%= description %>">
 <%= render "layouts/share_card", title: local_assigns[:title], description: description %>

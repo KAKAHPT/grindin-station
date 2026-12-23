@@ -10,7 +10,7 @@ export default class extends Controller {
 
   connect() {
     this.redraw = this.redraw.bind(this);
-    this.reshow = () => { this.show(this.current); this.redraw(); };
+    this.reshow = () => { this.show(this.current); this.redraw(); this.bringBack(); };
     this.show(this.openValue);
     addEventListener("resize", this.redraw);
     document.addEventListener("turbo:morph", this.reshow);
@@ -25,8 +25,21 @@ export default class extends Controller {
     document.removeEventListener("input", this.redraw);
   }
 
-  openValueChanged(number) {
+  openValueChanged(number, before) {
+    this.moved = before !== undefined && before !== number;
     this.show(number);
+  }
+
+  // A shorter stage came out while the reader was further down: with no table left on the screen, back to the top of
+  // the pairings instead of the page's footer.
+  bringBack() {
+    if (!this.moved) return;
+    this.moved = false;
+    const seen = [...this.element.querySelectorAll("[data-bracket-card]")].some((card) => {
+      const box = card.getBoundingClientRect();
+      return box.height > 0 && box.bottom > 120 && box.top < window.innerHeight;
+    });
+    if (!seen) document.querySelector("[data-to-top-anchor]")?.scrollIntoView({ block: "start" });
   }
 
   show(number) {

@@ -12,6 +12,16 @@ module ViewportHelper
     tag.meta(name: "viewport", content: content)
   end
 
+  # The site is dark. Android's own "dark pages" setting repaints a page that does not say so (the logo broke, the white
+  # buttons turned black), and Chrome there draws a light address bar over a page without a colour (bar: the layouts
+  # that have no theme-color of their own). Only Android gets them: on an iPhone nothing changes.
+  def android_dark_meta(bar: false)
+    return unless request.user_agent.to_s.include?("Android")
+
+    colour = tag.meta(name: "theme-color", content: "#111315") if bar
+    safe_join([colour, tag.meta(name: "color-scheme", content: "dark")].compact)
+  end
+
   # The icon a phone puts on its home screen. The file is served with a one-year cache, so its address carries a
   # version taken from the picture: a new picture is a new address (owner, 2026-12-11: an iPhone kept the old logo).
   # With phone notices on, the manifest too: an iPhone gives them only to a site put on the Home Screen. Not on the

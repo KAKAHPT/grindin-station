@@ -6,6 +6,9 @@ class LeaguePlayersController < ApplicationController
   include PublicEvent
 
   allow_unauthenticated_access only: :show
+  before_action(only: :show) do
+    redirect_to league_path(params.expect(:league_id), tab: "standings", locale: params[:locale]) if opened_as_page?
+  end
 
   def show
     @league = ensure_public!(League.find(params.expect(:league_id)))

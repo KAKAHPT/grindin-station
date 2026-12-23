@@ -59,7 +59,7 @@
         <%= form_with url: correction_league_table_path(league, table, locale: params[:locale]), class: "p-4" do |form| %>
           <h3 class="font-display text-[15px] font-semibold"><%= t("leagues.tables.correction_title") %></h3>
           <p class="mt-1 text-[12.5px] text-ink"><%= t("leagues.tables.correction_lead") %></p>
-          <%= form.text_area :reason, required: true, rows: 3, maxlength: 500, class: "field mt-3 w-full", "aria-label": t("leagues.tables.cancel_reason") %>
+          <%= form.text_area :reason, required: true, rows: 3, maxlength: 500, class: "field-input mt-3 h-auto w-full", "aria-label": t("leagues.tables.cancel_reason") %>
           <div class="mt-3 flex justify-end gap-2">
             <button type="button" class="<%= button_classes(:ghost, size: :sm) %>" data-action="dialog#close"><%= t("leagues.tables.cancel_back") %></button>
             <%= form.submit t("leagues.tables.correction_send"), class: button_classes(:primary, size: :sm) %>

@@ -17,7 +17,7 @@
     <%# Phones: the standing and the desk chips sit under the name, their columns are hidden. %>
     <span class="block font-normal sm:hidden" data-row-phone>
       <% if standings %>
-        <span class="block tabular text-[11px] text-muted"><%= columns[:points] %> <%= t("standings.columns.points") %> · <%= rate_label(columns[@event.one_v_one? ? :omw : :owr]) %> · <%= record %></span>
+        <span class="block tabular text-[11px] text-muted"><%= columns[:points] %> <%= t("standings.columns.points") %> · <%= rate_label(columns[@event.one_v_one? ? :omw : :owr]) %> · <span class="whitespace-nowrap"><%= record %></span></span>
       <% end %>
       <span class="mt-1 block"><%= desk_chips(participant, @event) %></span>
     </span>
