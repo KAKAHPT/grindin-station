@@ -1431,7 +1431,6 @@ pt:
       month_next: "Mês seguinte"
       month_none: "Nenhum evento este mês."
       profile: "Perfil de organizador"
-      edit_profile: "Editar perfil"
       profile_short: "Perfil"
       in_play: "A decorrer"
       players:
@@ -1520,7 +1519,6 @@ pt:
           kind: "Tipo"
           registered: "Inscritos"
           state: "Estado"
-          next: "Próximo passo"
           dates: "Datas"
           events: "Eventos"
           players: "Jogadores"
@@ -1543,16 +1541,16 @@ pt:
           registration_open: "Fechar inscrições"
           registration_closed_tournament: "Começar o suíço"
           registration_closed_league: "Começar a liga"
-          swiss: "Rondas suíças a decorrer"
-          single_elimination: "Top cut a decorrer"
-          play: "Liga a decorrer"
-          closing: "Últimas mesas a jogar"
+          swiss: "Ir para as rondas"
+          single_elimination: "Ir para as rondas"
+          play: "Ir para a liga"
+          closing: "Ir para a liga"
           closed: "Fazer o corte"
-          finals: "Finais a decorrer"
+          finals: "Ir para a liga"
           done: "Ver resultados"
-        players_word:
-          one: " jogador"
-          other: " jogadores"
+        today: "Hoje"
+        see_all: "Ver todos"
+        see_less: "Ver menos"
         no_match: "Nenhum evento corresponde."
         events_count:
           one: "1 evento"
@@ -1688,10 +1686,8 @@ pt:
           hint: "Enquanto for rascunho, os jogadores não veem o evento nem se podem inscrever."
         registration_open:
           title: "Fecha as inscrições quando estiveres pronto"
-          hint: "%{enrolled} inscritos · %{checked_in} com check-in · %{no_decklist} sem decklist."
         registration_closed:
           title: "Começa o torneio"
-          hint: "%{checked_in} de %{enrolled} jogadores fizeram check-in."
         swiss:
           title: "As rondas suíças estão a decorrer"
           hint: "Emparelhamentos, resultados e a próxima ronda estão no separador Rondas."
@@ -1705,9 +1701,9 @@ pt:
           title: "O torneio terminou"
           hint: "A classificação final está pública. Os ficheiros para reportar estão mais abaixo."
           action: "Ver classificação final"
-      enrolled:
-        one: "inscritos · 1 em lista de espera"
-        other: "inscritos · %{count} em lista de espera"
+      waiting:
+        one: "1 em lista de espera"
+        other: "%{count} em lista de espera"
       without_decklist: "sem decklist"
       format: "Formato"
       game_format: "Formato de jogo"

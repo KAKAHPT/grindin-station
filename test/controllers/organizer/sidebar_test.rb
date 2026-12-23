@@ -29,6 +29,15 @@ module Organizer
       end
     end
 
+    test "the organizer's logo and name stand on top of the menu and open the profile editor" do
+      get organizer_root_path
+
+      assert_select "[data-organizer-sidebar] a[data-sidebar-organizer][href=?]", edit_organizer_about_path do
+        assert_select "img, .odt-logo-initials", 1
+        assert_select "span", text: @organizer.event_organizer.name
+      end
+    end
+
     test "the menu offers a + for each kind the organizer can create" do
       get organizer_root_path
 

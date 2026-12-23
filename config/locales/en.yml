@@ -1431,7 +1431,6 @@ en:
       month_next: "Next month"
       month_none: "No events this month."
       profile: "Organizer profile"
-      edit_profile: "Edit profile"
       profile_short: "Profile"
       in_play: "In play"
       players:
@@ -1520,7 +1519,6 @@ en:
           kind: "Type"
           registered: "Registered"
           state: "State"
-          next: "Next step"
           dates: "Dates"
           events: "Events"
           players: "Players"
@@ -1543,16 +1541,16 @@ en:
           registration_open: "Close registration"
           registration_closed_tournament: "Start the swiss"
           registration_closed_league: "Start the league"
-          swiss: "Swiss rounds in play"
-          single_elimination: "Top cut in play"
-          play: "League in play"
-          closing: "Last tables play on"
+          swiss: "Go to rounds"
+          single_elimination: "Go to rounds"
+          play: "Go to the league"
+          closing: "Go to the league"
           closed: "Make the cut"
-          finals: "Finals in play"
+          finals: "Go to the league"
           done: "See results"
-        players_word:
-          one: " player"
-          other: " players"
+        today: "Today"
+        see_all: "See all"
+        see_less: "See fewer"
         no_match: "No event matches."
         events_count:
           one: "1 event"
@@ -1688,10 +1686,8 @@ en:
           hint: "While it is a draft, players cannot see the event or register."
         registration_open:
           title: "Close registration when you are ready"
-          hint: "%{enrolled} registered · %{checked_in} checked in · %{no_decklist} without a decklist."
         registration_closed:
           title: "Start the tournament"
-          hint: "%{checked_in} of %{enrolled} players have checked in."
         swiss:
           title: "The Swiss rounds are running"
           hint: "Pairings, results and the next round are on the Rounds tab."
@@ -1705,9 +1701,9 @@ en:
           title: "The tournament is finished"
           hint: "The final standings are public. The files for reporting are below."
           action: "View final standings"
-      enrolled:
-        one: "registered · 1 on the waitlist"
-        other: "registered · %{count} on the waitlist"
+      waiting:
+        one: "1 on the waitlist"
+        other: "%{count} on the waitlist"
       without_decklist: "without decklist"
       format: "Format"
       game_format: "Game format"

@@ -5,7 +5,8 @@
     redraws the alerts in place (#dismiss with alert=1), the next one moving up. Nothing shows without alerts. %>
 <%# Since 2026-12-13 the alerts are the dashboard's Needs you part of the activity. Since 2026-12-16 (owner) there is
     no box: each alert is a card of its own, and with none the part is empty (no line saying so) and hidden; the
-    element stays so the dismiss streams can replace it. Since then too no title and no count: the activity's one
+    element stays so the dismiss streams can replace it. On the dashboard the alerts stand loose, without their cards
+    (owner, 2026-12-23; .odt-notes-list). Since then too no title and no count: the activity's one
     Dismiss all (organizer/dashboard/show) clears them, and the Need you figure counts them. %>
 <%= tag.div id: "organizer_alerts", class: "od3-box od3-needs", data: { alerts_empty: (true if alerts.list.none?) } do %>
   <% if alerts.list.any? %>

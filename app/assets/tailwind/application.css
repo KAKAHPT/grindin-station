@@ -1403,16 +1403,6 @@
     background: #22262b;
   }
 
-  /* Roster filters: the inside of each pill a little darker than the bar around it. */
-  .org-soft [data-roster-filter] {
-    background: rgb(0 0 0 / 0.22);
-  }
-
-  .org-soft [data-roster-filter][aria-current] {
-    background: rgb(0 0 0 / 0.38);
-    border-color: var(--color-ink);
-  }
-
   /* Organizer tabs as folder tabs: the open one taller, bolder and the colour of the box under it. */
   .org-soft .tabs-pages .tab {
     background: rgb(0 0 0 / 0.2);
@@ -2064,102 +2054,6 @@
     flex-direction: column;
     gap: 8px;
     padding: 54px 16px 14px;
-  }
-
-  /* Overview counters */
-  .kpi {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .kpi > div,
-  .kpi > a {
-    padding: 14px 16px;
-  }
-
-  .kpi > a:hover {
-    border-color: var(--color-ink);
-  }
-
-  .kpi b {
-    display: block;
-    font: 700 32px/1.1 var(--font-display);
-    color: var(--color-ink);
-  }
-
-  /* "/ 40" after the count. */
-  .kpi b small {
-    font: 600 14px var(--font-display);
-    color: var(--color-muted);
-  }
-
-  .kpi span {
-    display: block;
-    margin-top: 4px;
-    font-size: 12.5px;
-    color: var(--color-muted);
-  }
-
-  /* Overview: the next step, the first thing on the page. */
-  .nextstep {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 14px 20px;
-    padding: 18px 20px;
-    border-color: var(--color-line-strong);
-  }
-
-  .nextstep-k {
-    font: 600 10px var(--font-body);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-  }
-
-  .nextstep-t {
-    margin-top: 4px;
-    font: 600 18px var(--font-display);
-    color: var(--color-ink);
-  }
-
-  .nextstep-h {
-    margin-top: 4px;
-    font-size: 13px;
-    color: var(--color-muted);
-  }
-
-  /* A table to read rather than scan: larger type, taller rows, the value in ink. */
-  .ctable-lg {
-    font-size: 14px;
-  }
-
-  .ctable-lg td {
-    height: 44px;
-    padding: 6px 16px;
-  }
-
-  .ctable-lg td:first-child {
-    color: var(--color-muted);
-  }
-
-  .ctable-lg td.r {
-    font-weight: 600;
-  }
-
-  @media (max-width: 767.98px) {
-    .kpi {
-      grid-auto-flow: row;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    /* An odd one out takes the whole row instead of leaving a hole beside it. */
-    .kpi > div:last-child:nth-child(odd) {
-      grid-column: 1 / -1;
-    }
   }
 
   /* Admin overview sparkline (AdminHelper#sparkline): fixed box, stroke from the text colour. */
@@ -13145,30 +13039,27 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 
 /* Organizer mode's dashboard, owner's option A of the TopDeck-like panel (2026-12-16; organizer/dashboard/show):
-   a slim head with no box (logo, name, place and counts; List · Calendar · Week and Create at its right, the switch on
-   its own row on a phone), one glass bar with two halves (Needs you · What happened) opening their lists under it,
-   then the events card (tools, a table; short blocks under 1024 px) and the circuits card. The cards have no blur:
+   a head with no box (Create at the left, List · Calendar · Week at the right, the switch on its own row on a phone;
+   since 2026-12-23 the logo and the name stand on top of the menu, .org-id), the counts, one glass bar with two halves
+   (Needs you · What happened) opening their lists under it, then the events card (tools, a compact table; two-line
+   rows under 1024 px) and the circuits card. The cards have no blur:
    a backdrop-filter would hold the ⋯ menus' phone sheet (position: fixed) inside the card. */
 .odt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
 .overflow-hidden:has(.odt), .overflow-y-auto:has(.odt) { overflow: visible; }
 .odt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
-.odt-head-staff { justify-content: flex-end; }
-.odt-who { display: flex; flex: 1 1 0; align-items: center; gap: 12px; min-width: 0; color: #fff; text-decoration: none; }
 .odt-logo { width: 44px; height: 44px; flex: none; border-radius: 999px; object-fit: cover; }
 .odt-logo-initials { display: grid; place-items: center; background: #fff; color: #16191d; font: 800 15px var(--font-display, inherit); }
-.odt-who-text { display: grid; gap: 1px; min-width: 0; }
-.odt-org-name { overflow: hidden; color: #fff; font: 700 18px/1.25 var(--font-display, inherit); text-overflow: ellipsis; white-space: nowrap; }
-.odt-who:hover .odt-org-name { text-decoration: underline; text-underline-offset: 3px; }
-.odt-sub { display: flex; flex-wrap: wrap; gap: 0 14px; color: #b9c0c8; font-size: 12.5px; line-height: 1.45; }
-.odt-sub > span { white-space: nowrap; }
-.odt-sub b { color: #fff; font: 700 12.5px var(--font-display, inherit); }
-.odt-head .odt-views { flex: none; margin-left: 0; }
+.odt-head .odt-views { flex: none; margin-left: auto; }
+.odt-counts { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; padding: 0 2px; color: #c3c9d0; font-size: 13.5px; }
+.odt-counts b { margin-inline-end: 3px; color: #fff; font: 700 17px var(--font-display, inherit); font-variant-numeric: tabular-nums; }
+.org-id { display: flex; align-items: center; gap: 10px; padding-inline: 8px; color: #fff; font: 700 14.5px var(--font-display, inherit); }
+.org-id .odt-logo { width: 34px; height: 34px; font-size: 12px; }
+.org-id > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .odt-create { flex: none; }
 .odt-create .odt-create-btn { height: 36px; padding: 0 12px; background: rgb(255 255 255 / 0.16); border-color: rgb(255 255 255 / 0.32); }
-.odt-create .hero-menu-panel { left: auto; right: 0; }
+.odt-create .hero-menu-panel { left: 0; right: auto; }
 @media (max-width: 639.98px) {
-  .odt-org-name { font-size: 16px; }
-  .odt-head .odt-views { order: 3; display: flex; flex-basis: 100%; }
+  .odt-head .odt-views { display: flex; flex-basis: 100%; margin: 0; }
   .odt-head .odt-views > button { flex: 1 1 0; justify-content: center; }
   .odt-create .odt-create-btn { gap: 6px; padding: 0 11px; }
   .odt-create .odt-create-btn .hero-menu-caret { display: none; }
@@ -13184,9 +13075,9 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .odt-half + .odt-half { border-left: 1px solid rgb(255 255 255 / 0.08); }
 .odt-half:hover, .odt-half[aria-expanded="true"] { background: rgb(255 255 255 / 0.05); }
 .odt-half:focus-visible { outline: 2px solid #e9d58c; outline-offset: -2px; }
-.odt-count { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: rgb(255 255 255 / 0.12);
-  font: 700 12px/22px var(--font-display, inherit); text-align: center; }
-.odt-count-red { background: #d83a34; }
+.odt-count { flex: none; font: 700 19px/1 var(--font-display, inherit); font-variant-numeric: tabular-nums; }
+.odt-half[data-notes-half="needs"] .odt-count { color: #ff6b62; }
+.odt-half[data-notes-half="happened"] .odt-count { color: #f3cf5b; }
 .odt-lab { flex: none; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
 .odt-lab-short { display: none; }
 .odt-first { flex: 1; min-width: 0; overflow: hidden; color: #b9c0c8; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
@@ -13197,13 +13088,12 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .odt-notes[data-open="happened"] [data-notes-list="happened"] { display: grid; gap: 8px; }
 .odt-notes-list > .od3-box { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none; }
-.odt-notes-list .oa { gap: 8px; }
-.odt-notes-list .od3-list { gap: 8px; }
-.odt-notes-list .oa-card, .odt-notes-list .od3-li { border: 1px solid rgb(255 255 255 / 0.12); border-radius: 12px;
-  background: rgb(30 34 39 / 0.82); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 8px 22px rgb(0 0 0 / 0.30); }
-.odt-notes-list .oa-card:hover, .odt-notes-list .od3-li:hover { background: rgb(40 45 51 / 0.88); }
-.odt-notes-list .oa-card[data-urgent] { border-left: 3px solid #d83a34; }
-.odt-notes-list .od3-li { padding: 0 6px 0 12px; }
+/* The lines stand loose on the page (owner, 2026-12-23): no box each, no edge, no lift under the mouse. */
+.odt-notes-list :is(.oa, .od3-list) { gap: 0; }
+.odt-notes-list :is(.oa-card, .od3-li), .odt-notes-list :is(.oa-card, .od3-li):hover { border: 0; border-radius: 0; background: none;
+  box-shadow: none; transform: none; }
+.odt-notes-list .oa-row, .odt-notes-list .od3-li { padding-inline: 4px; }
+.odt-notes-list .od3-ic { width: 24px; background: none; color: #c3c9d0; }
 .odt-notes-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px;
   color: #b9c0c8; font-size: 12.5px; }
 .odt-notes-foot a { color: #e9d58c; font-weight: 600; }
@@ -13259,60 +13149,60 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 
 /* The table. */
 .odt-table { width: 100%; border-collapse: collapse; color: #fff; font-size: 13px; }
-.odt-table th { padding: 8px 10px; border-bottom: 1px solid rgb(255 255 255 / 0.10); background: none; color: #9aa2ac;
-  font: 700 11px var(--font-display, inherit); letter-spacing: 0.08em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+.odt-table thead { background: none; }
+.odt-table th { padding: 6px 10px; border-bottom: 1px solid rgb(255 255 255 / 0.10); background: none; color: #9aa2ac;
+  font: 600 11.5px var(--font-body, inherit); letter-spacing: 0; text-align: left; text-transform: none; white-space: nowrap; }
 .odt-table th button { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit;
   font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .odt-table th button:hover { color: #fff; }
 .odt-table th button:focus-visible { outline: 2px solid #e9d58c; outline-offset: 2px; }
-.odt-table th[aria-sort] button::after { content: "↕"; opacity: 0.45; }
+.odt-table th[aria-sort] button::after { content: "↕"; opacity: 0; }
+.odt-table th[aria-sort] button:is(:hover, :focus-visible)::after { opacity: 0.6; }
 .odt-table th[aria-sort="ascending"] button::after { content: "↑"; opacity: 1; color: #e9d58c; }
 .odt-table th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; color: #e9d58c; }
-.odt-table td { padding: 10px; border-bottom: 1px solid rgb(255 255 255 / 0.06); vertical-align: middle; }
-.odt-table tbody tr:last-child td { border-bottom: 0; }
+.odt-table td { height: 42px; padding: 4px 10px; border-bottom: 1px solid rgb(255 255 255 / 0.06); vertical-align: middle; }
+.odt-table :is(td, th):first-child { padding-left: 4px; }
+.odt-table:not(:has(+ .odt-all)) tbody tr:last-child td { border-bottom: 0; }
+/* The rows behind See all, before dashboard_table_controller takes over (without scripts the table shows whole). */
+@media (scripting: enabled) { .odt-table tr[data-over] { display: none; } }
+@media (scripting: none) { .odt-all { display: none; } }
 .odt-table tbody tr:hover td { background: rgb(255 255 255 / 0.03); }
 .odt-table th.odt-num, .odt-table td.odt-num { text-align: right; }
 .odt-name { width: 100%; max-width: 0; }
-.odt-name a { display: grid; min-width: 0; color: #fff; }
-.odt-name a > b { overflow: hidden; font-size: 13.5px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.odt-name a > span { overflow: hidden; color: #9aa2ac; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.odt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.odt-name a { color: #fff; }
+.odt-name a > b { font-size: 14px; font-weight: 700; }
 .odt-name a:hover > b { text-decoration: underline; text-underline-offset: 3px; }
-.odt-date, .odt-kind, .odt-num, .odt-st, .odt-step { white-space: nowrap; }
+.odt-town { margin-inline-start: 8px; color: #9aa2ac; font-size: 12.5px; }
+.odt-date, .odt-kind, .odt-num, .odt-st, .odt-reg { white-space: nowrap; }
 .odt-date { color: #d5dae0; font-variant-numeric: tabular-nums; }
 .odt-date small { display: block; color: #9aa2ac; font-size: 11px; }
-.odt-kind { color: #c3c9d0; }
-.odt-fill { display: inline-flex; align-items: baseline; gap: 6px; }
-.odt-fill b { font: 700 13px var(--font-display, inherit); font-variant-numeric: tabular-nums; }
-.odt-fill small { color: #e5c062; font-size: 11.5px; font-weight: 600; }
-.odt-fill-word { display: none; color: #9aa2ac; font-weight: 500; }
-.odt-state { display: inline-flex; align-items: center; gap: 6px; color: #c3c9d0; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-.odt-state i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #9aa2ac; }
+.odt-kind { color: #d5dae0; }
+.odt-phone { display: none; }
+.odt-fill { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.odt-fill b { color: #e3e6ea; font-weight: 500; }
+.odt-fill small { margin-inline-start: 4px; color: #e5c062; font-size: 11.5px; font-weight: 600; }
+/* The state in words alone (owner, 2026-12-23: no dot, no blue). */
+.odt-state { color: #e3e6ea; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .odt-state:is([data-tone="live"], [data-tone="running"]) { color: #8ee0b0; }
-.odt-state:is([data-tone="live"], [data-tone="running"]) i { background: #6fd39a; box-shadow: 0 0 0 3px rgb(111 211 154 / 0.2); }
-.odt-state:is([data-tone="open"], [data-tone="upcoming"]) { color: #a9cdf5; }
-.odt-state:is([data-tone="open"], [data-tone="upcoming"]) i { background: #7cb6f2; }
 .odt-state[data-tone="closed"] { color: #ecd38c; }
-.odt-state[data-tone="closed"] i { background: #e5c062; }
-.odt-state:is([data-tone="finished"], [data-tone="over"]) { color: #9aa2ac; }
+.odt-state:is([data-tone="draft"], [data-tone="finished"], [data-tone="over"]) { color: #9aa2ac; }
 .odt-state[data-tone="canceled"] { color: #f0a3a0; }
-.odt-state[data-tone="canceled"] i { background: #e0605a; }
-.odt-next { color: #e9d58c; font-size: 11.5px; font-weight: 700; }
-.odt-next:hover { text-decoration: underline; text-underline-offset: 3px; }
-.odt-st-next { display: none; white-space: nowrap; }
+/* The next step, first in a row's ⋯ menu: gold, a line under it. */
+.seat-menu-panel > a.odt-next { margin-bottom: 4px; border-bottom: 1px solid rgb(255 255 255 / 0.10); border-radius: 8px 8px 0 0; color: #e9d58c; font-weight: 700; }
+/* See all, with how many there are. */
+.odt-all { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px 0 2px; border: 0; background: none;
+  color: #e9d58c; font-size: 13px; font-weight: 700; cursor: pointer; }
+.odt-all[hidden] { display: none; }
+.odt-all small { color: #9aa2ac; font-size: 12.5px; font-weight: 600; }
+.odt-all:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.odt-all:focus-visible { border-radius: 8px; outline: 2px solid #e9d58c; outline-offset: 0; }
+.odt-events { scroll-margin-top: 76px; }
 .odt-more { width: 1px; padding-right: 2px !important; padding-left: 2px !important; }
 .odt-more .seat-more { width: 30px; height: 28px; }
 .odt-more .seat-more svg { width: 18px; height: 18px; }
-.odt-name-kind { display: none; }
-/* 1024 to 1279 px: the Type after the town, the next step under the state. */
+/* 1024 to 1279 px: Export and Columns by their symbols alone. */
 @media (min-width: 1024px) and (max-width: 1279.98px) {
-  .odt-events [data-col="kind"], .odt-events [data-col="next"] { display: none; }
-  .odt-name-kind { display: inline; }
-  .odt-st { white-space: normal; }
-  .odt-st-next { display: block; margin-top: 3px; }
-  .odt-events[data-hide~="state"] [data-col="next"] { display: table-cell; }
-  /* A column hidden in Columns hides its copy here too. */
-  .odt-events[data-hide~="kind"] .odt-name-kind,
-  .odt-events[data-hide~="next"] .odt-st-next { display: none; }
   .odt-tools-end .odt-chip > span { display: none; }
   .odt-tools-end [data-dashboard-archive] > span { display: inline; }
 }
@@ -13321,31 +13211,33 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .odt-events[data-hide~="date"] [data-col="date"],
   .odt-events[data-hide~="kind"] [data-col="kind"],
   .odt-events[data-hide~="registered"] [data-col="registered"],
-  .odt-events[data-hide~="state"] [data-col="state"],
-  .odt-events[data-hide~="next"] [data-col="next"] { display: none; }
+  .odt-events[data-hide~="state"] [data-col="state"] { display: none; }
 }
-/* Under 1024 px every row is a short block: the name (with town and kind) and the ⋯, then the date · registered, then
-   the state and the next step. No sort heads; Columns hides. */
+/* Under 1024 px every row is two lines: the name and the ⋯, then the day, the town (or the kind) and registered, with
+   the state at the right. No sort heads; Columns hides. */
 @media (max-width: 1023.98px) {
   .odt-wide { display: none; }
   .odt-table, .odt-table tbody { display: block; }
   .odt-table thead { display: none; }
-  .odt-table td { display: block; padding: 0; border: 0; }
-  .odt-table tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 8px; align-items: center;
-    padding: 11px 2px; border-bottom: 1px solid rgb(255 255 255 / 0.07); }
-  .odt-table tbody tr:last-child { border-bottom: 0; }
+  .odt-table td { display: block; height: auto; padding: 0; border: 0; }
+  .odt-table :is(td, th):first-child { padding-left: 0; }
+  .odt-table tbody tr:not([hidden]) { display: grid; grid-template-columns: minmax(0, auto) auto minmax(max-content, 1fr) 32px; gap: 3px 0;
+    align-items: baseline; padding: 11px 2px; border-bottom: 1px solid rgb(255 255 255 / 0.07); }
+  .odt-table:not(:has(+ .odt-all)) tbody tr:last-child { border-bottom: 0; }
   .odt-table tbody tr:hover td { background: none; }
-  .odt-name { grid-column: 1 / 3; grid-row: 1; width: auto; max-width: none; }
-  .odt-name-kind { display: inline; }
-  .odt-events .odt-more { grid-column: 3; grid-row: 1; align-self: start; width: auto; }
-  .odt-fill-word { display: inline; }
-  .odt-events .odt-date { grid-column: 1; grid-row: 2; font-size: 12.5px; }
+  /* No width of its own, then the whole row: a long name is cut instead of widening the row. */
+  .odt-name { grid-column: 1 / 4; grid-row: 1; width: 0; min-width: 100%; max-width: none; }
+  .odt-town, .odt-hour { display: none; }
+  .odt-phone { display: inline; }
+  .odt-events .odt-more { grid-column: 4; grid-row: 1; width: auto; }
+  .odt-events .odt-date { grid-column: 1; grid-row: 2; overflow: hidden; color: #aab1ba; font-size: 12.5px; text-overflow: ellipsis; }
+  .odt-events .odt-date small { display: inline; margin-inline-start: 4px; }
   .odt-events [data-col="kind"] { display: none; }
-  .odt-events [data-col="registered"] { grid-column: 2 / 4; grid-row: 2; text-align: left !important; }
-  .odt-events [data-col="registered"]::before { content: "· "; color: #9aa2ac; }
-  .odt-events .odt-st { grid-column: 1; grid-row: 3; }
-  .odt-events .odt-step { grid-column: 2 / 4; grid-row: 3; justify-self: end; }
-  .odt-circuits tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+  .odt-events .odt-reg { grid-column: 2; grid-row: 2; }
+  .odt-events .odt-reg::before { content: "·"; margin-inline: 5px; color: #9aa2ac; }
+  .odt-events .odt-st { grid-column: 3 / 5; grid-row: 2; justify-self: end; padding-inline: 8px 6px; }
+  .odt-state { font-size: 12px; }
+  .odt-circuits tbody tr:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
   .odt-circuits .odt-name { flex-basis: 100%; }
   .odt-circuits .odt-date { font-size: 12.5px; }
   .odt-circuits .odt-num { font-size: 12.5px; text-align: left !important; }
@@ -14358,13 +14250,6 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
 
   [data-league-roster] > ul > li:nth-child(n) { background: none; }
 
-  /* Overview: the next step in gold, as in the dashboard; the labels a soft grey, the values white. */
-  .nextstep-k { color: #e9d58c; }
-  .nextstep-h, .kpi span { color: #b9c0c8; }
-  .kpi b small { color: #9aa2ac; }
-  [data-overview-format] td:first-child { color: #c3c9d0; }
-  [data-overview-lately] td.r { color: #9aa2ac; font-weight: 500; }
-
   /* Buttons: the greys are glass (!important as in .btn-secondary's own rule). */
   .btn.btn.btn:is(.btn-secondary, .btn-ghost):not([data-settings-back]) {
     border: 1px solid rgb(255 255 255 / 0.14) !important;
@@ -14374,11 +14259,7 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
   }
   .btn.btn.btn:is(.btn-secondary, .btn-ghost):not([data-settings-back]):hover { background: rgb(255 255 255 / 0.12) !important; }
 
-  /* Roster: the counters as the dashboard's chips, the one picked in gold; one height for the tools. */
-  [data-roster-filter] { height: 30px; border-color: rgb(255 255 255 / 0.12); border-radius: 9px; background: rgb(255 255 255 / 0.05); color: #e3e6ea; }
-  [data-roster-filter]:hover { background: rgb(255 255 255 / 0.10); }
-  [data-roster-filter][aria-current] { border-color: rgb(233 213 140 / 0.55); background: rgb(233 213 140 / 0.12); color: #f3e3a6; }
-  [data-roster-box] > div:first-child .btn { height: 32px; }
+  /* Roster: the figures stand on the page, the one picked gold with a line under it; one height for the tools. */
   [data-roster-rows] button[aria-controls] { border-color: rgb(255 255 255 / 0.14); border-radius: 7px; }
 
   /* Staff: a judge's two buttons side by side, the add buttons as tall as the fields. */
@@ -14389,13 +14270,72 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
   [data-collaborations] > p { padding-bottom: 12px; }
   @media (max-width: 639.98px) {
     /* A long role or file name beside the buttons pushed them past the card's edge. */
-    .ctable.ctable:not(.ctable-lg) :is(td, th):not(:first-child, :last-child) { padding-inline: 6px; }
-    .ctable.ctable:not(.ctable-lg) :is(td, th):last-child { padding-inline-start: 0; }
-    [data-overview-export] .btn { padding-inline: 10px; font-size: 12px; }
+    .ctable.ctable :is(td, th):not(:first-child, :last-child) { padding-inline: 6px; }
+    .ctable.ctable :is(td, th):last-child { padding-inline-start: 0; }
     :is([data-staff], [data-league-staff]) td.r .btn { padding-inline: 10px; font-size: 12px; }
   }
 
   /* Settings: no line over the first section. */
   [data-event-form] form > .form-section:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
   [data-live-preview-pane] iframe { border-color: var(--desk-edge); }
+}
+
+/* The Overview, with no boxes (owner's version A, 2026-12-23; organizer/tournaments/show): the next step with its
+   button, the figures in a row, the format as label over value, what happened lately beside the files to export;
+   hairlines between the parts. */
+.ov { display: grid; gap: 34px; padding: 18px 10px 0; color: #fff; font-size: 14px; }
+.ov h3 { margin: 0; color: #fff; font: 700 15px var(--font-display); }
+.ov-next { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.ov-k { color: #e9d58c; font: 600 11px var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; }
+.ov-t { margin-top: 5px; font: 700 24px/1.2 var(--font-display); letter-spacing: -0.01em; }
+.ov-h { margin-top: 6px; color: #c3c9d0; }
+.ov-next .btn { height: 40px; padding-inline: 18px; font-size: 14px; }
+.ov-figs { display: flex; flex-wrap: wrap; gap: 18px 52px; }
+.ov-figs > div { display: flex; align-items: center; gap: 11px; }
+.ov-figs b { font: 700 34px/1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ov-figs b small { color: #9aa2ac; font: 600 15px var(--font-display); }
+.ov-figs span { color: #c3c9d0; line-height: 1.3; }
+.ov-figs i { display: block; color: #9aa2ac; font-size: 12.5px; font-style: normal; }
+.ov-line { padding-top: 34px; background: linear-gradient(90deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.03)) top / 100% 1px no-repeat; }
+.ov dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 28px; margin: 16px 0 0; }
+.ov dt { color: #aab1ba; font-size: 12.5px; }
+.ov dd { margin: 3px 0 0; font-size: 16px; font-weight: 600; }
+.ov-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 72px; }
+.ov ul { margin: 10px 0 0; padding: 0; list-style: none; }
+.ov-lately li { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; }
+.ov-lately li b { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.ov-lately li span { color: #9aa2ac; white-space: nowrap; }
+.ov-export a { display: flex; align-items: center; gap: 12px; padding: 7px 0; color: #fff; }
+.ov-export a small { display: block; color: #9aa2ac; font-size: 12.5px; }
+.ov-export a svg { margin-inline-start: auto; color: #c3c9d0; font-size: 17px; }
+.ov-export a:hover svg { color: #e9d58c; }
+.ov-note { margin-top: 8px; color: #9aa2ac; font-size: 12.5px; line-height: 1.5; }
+@media (max-width: 767.98px) {
+  .ov { gap: 30px; padding: 8px 4px 0; }
+  .ov-t { font-size: 21px; }
+  .ov-act, .ov-act form, .ov-act .btn { width: 100%; }
+  .ov-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  .ov-figs > div { display: block; }
+  .ov-figs b { font-size: 28px; }
+  .ov-figs span { display: block; margin-top: 5px; font-size: 13px; }
+  .ov-line { padding-top: 26px; }
+  .ov dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; }
+  .ov dd { font-size: 15px; }
+  .ov-two { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The roster's figures, search and buttons, on the page over the table's box (owner, 2026-12-23;
+   organizer/event_participants/index): each figure a filter, the picked one gold with a line under it. */
+.rt { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 30px; padding: 14px 10px 2px; color: #c3c9d0; font-size: 14px; }
+.rt [data-roster-filter] { display: inline-flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 2px solid transparent; }
+.rt [data-roster-filter] b { font: 600 22px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.rt [data-roster-filter]:hover { color: #fff; }
+.rt [data-roster-filter][aria-current] { border-color: #e9d58c; color: #f3e3a6; }
+.rt-end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+.rt-end .btn { height: 36px; }
+.rt-search { order: -1; margin-inline-end: auto; }
+@media (max-width: 639.98px) {
+  .rt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 4px 4px 0; }
+  .rt-end { grid-column: 1 / -1; margin-top: 8px; }
+  .rt-search { width: 100%; }
 }
