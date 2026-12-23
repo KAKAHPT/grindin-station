@@ -246,6 +246,11 @@ document.addEventListener("touchstart", (event) => {
   if (x < SWIPE_EDGE || x > window.innerWidth - SWIPE_EDGE) event.preventDefault();
 }, { passive: false });
 
+// No enlarging with two fingers on an iPhone (application.css, touch-action on html): the page could then be dragged aside.
+document.addEventListener("gesturestart", (event) => {
+  if (CSS.supports("-webkit-touch-callout", "none")) event.preventDefault();
+});
+
 // A tapped phone notice brings this window to its page (app/views/pwa/service-worker.js).
 navigator.serviceWorker?.addEventListener("message", (event) => {
   if (event.data?.visit) Turbo.visit(event.data.visit);
