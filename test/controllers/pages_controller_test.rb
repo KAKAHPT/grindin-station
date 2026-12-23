@@ -7,21 +7,23 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     @organizer = event_organizers(:standard_organizer)
   end
 
-  # The landing, owner's option A order with the two films (2026-12-14): logo, events with See all events, the
-  # pairings (the wheel film beside the four rules and the two figures), the organizers' form, the tour film.
-  test "the landing renders without signing in: logo, events, pairings with the wheel, organizers, the tour" do
+  # The landing, owner's order of 2026-12-23: the logo with the name under it, one line to every event (no tickets), the
+  # tour film right under it, the organizers' form, and the pairings (the wheel film beside the four rules) last.
+  test "the landing renders without signing in: logo, the way to the events, the tour, organizers, pairings" do
     get root_path
 
     assert_response :success
     assert_select "title", text: "#{I18n.t('seo.home_title')} · Grindin Station"
-    assert_select "[data-home-brand] .gsl-full[data-controller=logo][aria-label=?]", "Grindin Station", count: 1
-    assert_select "[data-home-brand] [data-logo-target=letter]", 7
+    assert_select "[data-home-brand] .gsl[aria-label=?]", "Grindin Station", count: 1 do
+      assert_select "svg.gsm + .gsl-name", text: "GRINDIN STATION"
+    end
     assert_select "[data-home-brand] .hc-tagline", text: "The tournament software with fair seats."
     assert_select "[data-home-section]" do |sections|
-      assert_equal(%w[events pairings organizers tour], sections.pluck("data-home-section"))
+      assert_equal(%w[events tour organizers pairings], sections.pluck("data-home-section"))
     end
     assert_select "[data-home-section=events] h2", text: "Find your next tournament"
     assert_select "[data-home-section=events] a[data-see-all-events][href=?]", events_path, text: /See all events/
+    assert_select "[data-home-section=events] [data-upcoming-event]", count: 0
     assert_select "[data-home-section=pairings] h1", text: "No one sitsin seat 4 all day."
     assert_select "[data-home-section=pairings] [data-rule]", 4
     assert_select "[data-home-section=pairings] [data-rule='1']", text: /Points first/
@@ -35,7 +37,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   test "both films are silent loops that play inline, with a still before they start" do
     get root_path
 
-    { wheel: "home-wheel", tour: "home-tour" }.each do |film, file|
+    { wheel: "home-wheel", tour: "home-tour-2" }.each do |film, file|
       assert_select "video[data-home-film=#{film}][muted][playsinline][loop][preload=metadata]" \
                     "[poster='/videos/#{file}.jpg']" do
         assert_select "source[src='/videos/#{file}.mp4'][type='video/mp4']"
@@ -64,24 +66,6 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-figure=fair] b", text: "#{six['fair']['fair_rate']}%"
     assert_select "[data-figure=random] b", text: "#{six['random']['fair_rate']}%"
     assert_select ".hc-figs-note", text: /6 rounds/
-  end
-
-  test "the landing shows the next tournaments open for registration as tickets, featured first" do
-    later = Tournament.create!(name: "Later Open", event_organizer: @organizer, state: :draft,
-                               start_time: 9.days.from_now, end_time: 10.days.from_now)
-    star = Tournament.create!(name: "Star Open", event_organizer: @organizer, state: :draft,
-                              start_time: 20.days.from_now, end_time: 21.days.from_now)
-    later.update_columns(state: Tournament.states[:registration_open]) # rubocop:disable Rails/SkipsModelValidations
-    star.update_columns(state: Tournament.states[:registration_open], featured: true) # rubocop:disable Rails/SkipsModelValidations
-
-    get root_path
-
-    expected = PagesController.listed_tournaments.order(featured: :desc, start_time: :asc).limit(3).map(&:slug)
-    assert_equal star.slug, expected.first
-    assert_includes PagesController.listed_tournaments, later
-    assert_select "[data-home-section=events] [data-upcoming-event]" do |tickets|
-      assert_equal(expected, tickets.pluck("data-upcoming-event"))
-    end
   end
 
   test "the landing is translated" do
@@ -248,52 +232,25 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-upcoming-event='#{event.slug}'] .lp-evr-ban[style*='/rails/active_storage/representations/']"
   end
 
-  test "with no tournament listed the events part says so and still leads to every event" do
-    Tournament.update_all(state: Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
-
-    get root_path
-
-    assert_select "[data-home-section=events] [data-upcoming-event]", count: 0
-    assert_select "[data-home-section=events] [data-no-events]", text: /No tournament is open right now/
-    assert_select "[data-home-section=events] a[data-see-all-events][href=?]", events_path
-  end
-
-  test "three tickets at most, featured ones first by date; drafts never" do
-    featured = Array.new(4) { |index| upcoming(:registration_open, "Star #{index}", (index + 1).days) }
-    Tournament.where(id: featured.map(&:id)).update_all(featured: true) # rubocop:disable Rails/SkipsModelValidations
-    hidden = upcoming(:draft, "Hidden Star", 1.minute)
-    hidden.update_column(:featured, true) # rubocop:disable Rails/SkipsModelValidations
-    plain = upcoming(:registration_open, "Plain Cup", 30.seconds)
-
-    get root_path
-
-    assert_select "[data-home-section=events] [data-upcoming-event]" do |tickets|
-      assert_equal(featured.first(3).map(&:slug), tickets.pluck("data-upcoming-event"))
-    end
-    assert_select "[data-upcoming-event='#{featured.first.slug}'] h3 a[href=?]", play_event_path(featured.first.slug),
-                  text: "Star 0"
-    assert_select "[data-upcoming-event='#{hidden.slug}'], [data-upcoming-event='#{plain.slug}']", count: 0
-  end
-
   test "a ticket with the date to be announced says so" do
     event = upcoming(:registration_open, "Someday Cup", 1.second)
-    event.update_columns(featured: true, date_tba: true) # rubocop:disable Rails/SkipsModelValidations
+    event.update_columns(date_tba: true) # rubocop:disable Rails/SkipsModelValidations
 
-    get root_path
+    get events_path(view: "grid")
 
     assert_select "[data-upcoming-event='#{event.slug}'] [data-ticket-date]", text: /TBA|announced/i
   end
 
-  test "a sold-out tournament shows Sold out on the landing's ticket and Join waiting list on the /events row" do
+  test "a sold-out tournament shows Sold out on its ticket and Join waiting list on its row" do
     event = upcoming(:registration_open, "Full Cup", 1.minute)
     event.update!(maximum_participants: 2, waitlist_enabled: true)
     2.times { |index| enrol(event, index) }
     featured = upcoming(:registration_open, "Full Star", 2.minutes)
-    featured.update!(maximum_participants: 1, waitlist_enabled: true, featured: true)
+    featured.update!(maximum_participants: 1, waitlist_enabled: true)
     enrol(featured, 9)
 
-    get root_path
-    assert_select "[data-home-section=events] [data-upcoming-event='#{featured.slug}'][data-sold-out]" do
+    get events_path(view: "grid")
+    assert_select "[data-upcoming-event='#{featured.slug}'][data-sold-out]" do
       assert_select "[data-state-line=sold_out]", text: "Sold out"
     end
 
@@ -344,7 +301,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get root_path
 
     assert_select "footer[data-site-footer]" do
-      assert_select ".sf-brand .gsl-full[aria-label=?]", "Grindin Station"
+      assert_select ".sf-brand .gsl[aria-label=?]", "Grindin Station"
       assert_select ".sf-soc a[target=_blank][rel=noopener]", 5
       assert_select "a[href=?]", events_path
       assert_select "a[href='mailto:info@cedhpt.com']"
@@ -359,7 +316,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get root_path
 
     assert_select "meta[property='og:title'][content=?]", "#{I18n.t('seo.home_title')} · Grindin Station"
-    assert_select "meta[property='og:image'][content=?]", "http://www.example.com/og.jpg"
+    assert_select "meta[property='og:image'][content=?]", "http://www.example.com#{SocialCardHelper::SITE_PICTURE}"
     assert_select "meta[name='twitter:card'][content=summary_large_image]"
     assert_predicate Rails.public_path.join("og.jpg"), :exist?
   end

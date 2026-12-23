@@ -40,7 +40,7 @@ class SocialCardTest < ActionDispatch::IntegrationTest
   test "a league without a banner shows the site's picture" do
     get league_path(@league.slug)
 
-    assert_equal "http://www.example.com/og.jpg", og("image")
+    assert_equal "http://www.example.com#{SocialCardHelper::SITE_PICTURE}", og("image")
   end
 
   test "a tournament's pages show its banner" do
@@ -55,7 +55,7 @@ class SocialCardTest < ActionDispatch::IntegrationTest
   test "a list page shows the site's card" do
     get events_path
 
-    assert_equal "http://www.example.com/og.jpg", og("image")
+    assert_equal "http://www.example.com#{SocialCardHelper::SITE_PICTURE}", og("image")
     assert_predicate og("title"), :present?
   end
 

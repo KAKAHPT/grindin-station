@@ -15,7 +15,7 @@ class PhoneDrawerTest < ApplicationSystemTestCase
 
     burger.click
     assert_selector ".topbar-links a", text: I18n.t("topbar.events"), visible: :visible
-    assert_selector ".topbar-drawer-head .gsl-full", visible: :visible
+    assert_selector ".topbar-drawer-head .gsl", visible: :visible
     wait_for_drawer_at_rest
     assert_equal "true", burger["aria-expanded"]
     hidden = page.evaluate_script(<<~JS)

@@ -3403,10 +3403,8 @@ es:
       description: "El cEDH European Championship: la Final, cómo clasificarse y el programa de la temporada."
   landing:
     home:
-      events_eyebrow: "Jugar"
       events_title: "Encuentra tu próximo torneo"
       events_lead: "Inscríbete con un toque y encuentra tu mesa y tu asiento en el móvil."
-      events_none: "Ahora no hay ningún torneo abierto. Los eventos pasados y los circuitos están en la página de eventos."
       pairings_eyebrow: "Emparejamientos"
       wheel_label: "Dockside Extortionist gira la Wheel of Fortune, cae en el asiento 4 y se pone triste."
       fix_title: "Cómo lo resuelve Grindin"

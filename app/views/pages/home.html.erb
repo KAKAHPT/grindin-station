@@ -1,8 +1,8 @@
-<%# The landing (/), owner's option A order with two HyperFrames films (2026-12-14): the logo over the card wall;
-    the next tournaments (featured first) with See all events; the pairings: the wheel film (Dockside Extortionist
-    spins the Wheel of Fortune and lands on seat 4) beside the four rules and the seat figures from
-    config/seat_fairness.json; the organizers' waiting list, open; the tour film of a tournament day with its
-    chapters beside it (home_film controller). The films never have sound on the site: silent files, muted. %>
+<%# The landing (/), owner's order of 2026-12-23: the logo over the card wall; one line that leads to every event; the
+    tour film of a tournament day with its chapters (home_film and home_chapters controllers); the organizers' waiting
+    list, open; and last the pairings: the wheel film (Dockside Extortionist spins the Wheel of Fortune and lands on
+    seat 4) beside the four rules and the seat figures from config/seat_fairness.json. The films never have sound on
+    the site: silent files, muted. %>
 <% content_for :title, t("seo.home_title") %>
 <% content_for :head, home_structured_data %>
 <%# While 1v1 is paused (config/features.yml) the texts promise cEDH only. %>
@@ -20,7 +20,7 @@
       <% end %>
     </div>
     <div class="hc-brand-in">
-      <%= render "shared/logo", animated: true %>
+      <%= render "shared/logo" %>
       <p class="hc-tagline"><%= t("landing.tagline_html") %></p>
       <% if Features.on?(:fairness) %>
         <%= link_to fairness_path(locale: url_locale), class: "hc-brand-tests", data: { tests: true } do %>
@@ -30,26 +30,50 @@
     </div>
   </section>
 
-  <section class="hc-sec hc-events" data-home-section="events">
-    <div class="hc-sec-head">
-      <div>
-        <p class="hc-eyebrow"><%= t("landing.home.events_eyebrow") %></p>
-        <h2><%= t("landing.home.events_title") %></h2>
-        <p class="hc-sec-lead"><%= t("landing.home.events_lead") %></p>
-      </div>
-      <%= link_to events_path(locale: url_locale), class: "hc-btn hc-btn-w hc-btn-lg", data: { see_all_events: true } do %>
-        <%= t("landing.home.all_events") %> <span aria-hidden="true">&rarr;</span>
-      <% end %>
+  <section class="hc-sec hc-find" data-home-section="events">
+    <div>
+      <h2><%= t("landing.home.events_title") %></h2>
+      <p><%= t("landing.home.events_lead") %></p>
     </div>
-    <% if @events.any? %>
-      <div class="hc-tickets">
-        <% @events.each do |event| %>
-          <%= render "shared/event_ticket", event: event, enrolled: @enrolled.fetch(event.id, 0) %>
-        <% end %>
-      </div>
-    <% else %>
-      <p class="hc-none" data-no-events><%= t("landing.home.events_none") %></p>
+    <%= link_to events_path(locale: url_locale), class: "hc-btn hc-btn-w hc-btn-lg", data: { see_all_events: true } do %>
+      <%= t("landing.home.all_events") %> <span aria-hidden="true">&rarr;</span>
     <% end %>
+  </section>
+
+  <section class="hc-sec hc-tour" id="about" data-home-section="tour" data-controller="home-chapters">
+    <p class="hc-eyebrow"><%= t("landing.home.tour_eyebrow") %></p>
+    <h2><%= t("landing.home.tour_title") %></h2>
+    <div class="hc-tour-box">
+      <figure class="hc-film hc-film-tour">
+        <video data-controller="home-film" data-home-film="tour" data-home-chapters-target="video"
+               data-action="timeupdate->home-chapters#follow play->home-chapters#run pause->home-chapters#stop"
+               muted playsinline loop preload="metadata" poster="/videos/home-tour-2.jpg" aria-label="<%= t("landing.home.tour_label") %>" width="1280" height="720">
+          <source src="/videos/home-tour-2.mp4" type="video/mp4">
+        </video>
+      </figure>
+      <ol class="hc-chapters">
+        <% [["players", 0, 16.9], ["organizers", 16.9, 27.9], ["judges", 27.9, 36.2], ["results", 36.2, 43]].each do |key, from, to| %>
+          <li data-chapter="<%= key %>" data-from="<%= from %>" data-to="<%= to %>" data-home-chapters-target="chapter">
+            <button type="button" data-action="home-chapters#jump">
+              <span class="hc-ch-track" aria-hidden="true"><i data-chapter-bar></i></span>
+              <b><%= t("landing.home.chapters.#{key}.title") %></b>
+              <span class="hc-ch-text"><%= t("landing.home.chapters.#{key}.text") %></span>
+            </button>
+          </li>
+        <% end %>
+      </ol>
+    </div>
+  </section>
+
+  <section class="hc-sec hc-org" id="organizers" data-home-section="organizers" data-organizers-box>
+    <div class="hc-org-in">
+      <div class="hc-org-txt">
+        <p class="hc-eyebrow"><%= t("landing.home.org_eyebrow") %></p>
+        <h2><%= t("landing.home.org_title") %></h2>
+        <p><%= t("landing.home.org_text") %></p>
+      </div>
+      <%= render "pages/waitlist", signup: @waitlist_signup, state: nil %>
+    </div>
   </section>
 
   <section class="hc-sec hc-pair" id="proof" data-home-section="pairings">
@@ -92,42 +116,6 @@
           </p>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="hc-sec hc-org" id="organizers" data-home-section="organizers" data-organizers-box>
-    <div class="hc-org-in">
-      <div class="hc-org-txt">
-        <p class="hc-eyebrow"><%= t("landing.home.org_eyebrow") %></p>
-        <h2><%= t("landing.home.org_title") %></h2>
-        <p><%= t("landing.home.org_text") %></p>
-      </div>
-      <%= render "pages/waitlist", signup: @waitlist_signup, state: nil %>
-    </div>
-  </section>
-
-  <section class="hc-sec hc-tour" id="about" data-home-section="tour" data-controller="home-chapters">
-    <p class="hc-eyebrow"><%= t("landing.home.tour_eyebrow") %></p>
-    <h2><%= t("landing.home.tour_title") %></h2>
-    <div class="hc-tour-box">
-      <figure class="hc-film hc-film-tour">
-        <video data-controller="home-film" data-home-film="tour" data-home-chapters-target="video"
-               data-action="timeupdate->home-chapters#follow play->home-chapters#run pause->home-chapters#stop"
-               muted playsinline loop preload="metadata" poster="/videos/home-tour.jpg" aria-label="<%= t("landing.home.tour_label") %>" width="1280" height="720">
-          <source src="/videos/home-tour.mp4" type="video/mp4">
-        </video>
-      </figure>
-      <ol class="hc-chapters">
-        <% [["players", 0, 16.9], ["organizers", 16.9, 27.9], ["judges", 27.9, 36.2], ["results", 36.2, 43]].each do |key, from, to| %>
-          <li data-chapter="<%= key %>" data-from="<%= from %>" data-to="<%= to %>" data-home-chapters-target="chapter">
-            <button type="button" data-action="home-chapters#jump">
-              <span class="hc-ch-track" aria-hidden="true"><i data-chapter-bar></i></span>
-              <b><%= t("landing.home.chapters.#{key}.title") %></b>
-              <span class="hc-ch-text"><%= t("landing.home.chapters.#{key}.text") %></span>
-            </button>
-          </li>
-        <% end %>
-      </ol>
     </div>
   </section>
 </div>

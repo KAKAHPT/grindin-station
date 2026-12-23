@@ -9,7 +9,7 @@
     <div class="sf-grid">
       <div>
         <%= link_to root_path(locale: params[:locale]), class: "sf-brand" do %>
-          <%= render "shared/logo", size: 17 %>
+          <%= render "shared/logo" %>
         <% end %>
         <div class="sf-soc">
           <% socials.each do |name, url| %>

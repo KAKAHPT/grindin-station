@@ -252,65 +252,46 @@
     border-top-right-radius: inherit;
   }
 
-  /* The logo (shared/_logo) and its G tile (shared/_mark). Everything is in em of one tile's width, the font-size
-     of .gsl; the letters and the cut line take the colour behind the tiles (--gsl-paper). */
+  /* The mark (shared/_mark) and the logo with the name under it (shared/_logo), whose sizes are in em of the name's
+     letters. */
+  .gsm {
+    display: block;
+    flex-shrink: 0;
+    width: auto;
+    color: var(--color-ink);
+  }
+
   .gsl {
-    --gsl-paper: var(--color-ground);
     display: inline-grid;
     flex-shrink: 0;
-    gap: 0.34em;
-    justify-items: stretch;
+    gap: 0.9em;
+    justify-items: center;
+    font-size: 11px;
     line-height: 1;
     color: var(--color-ink);
   }
 
-  .gsl-flaps {
-    display: flex;
-    gap: 0.12em;
+  .gsl > .gsm {
+    height: 3.6em;
+    color: inherit;
   }
 
-  .gsl-flap {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 1em;
-    height: 1.3em;
-    border-radius: 0.14em;
-    background: currentColor;
+  .gsl-name {
+    display: inline-flex;
+    gap: 0.5em;
+    font: 300 1em/1 "Sora", "Sora fallback", sans-serif;
+    letter-spacing: 0.26em;
+    white-space: nowrap;
   }
 
-  .gsl-flap > span {
-    display: block;
-    font: 800 0.74em/1 "Sora", "Sora fallback", sans-serif;
-    color: var(--gsl-paper);
+  .gsl-name b {
+    font-weight: 800;
+    letter-spacing: 0.12em;
   }
 
-  .gsl-flap::after {
-    content: "";
-    position: absolute;
-    inset: 50% 0 auto;
-    height: max(1px, 0.045em);
-    transform: translateY(-50%);
-    background: var(--gsl-paper);
-  }
-
-  .gsl-station {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 0.1em;
-    font: 300 0.62em/1 "Sora", "Sora fallback", sans-serif;
-  }
-
-  .gsl-gear {
-    display: block;
-    width: 0.97em;
-    height: 0.97em;
-  }
-
-  /* The gear turns only on the landing's logo (logo controller). */
-  .gsl[data-controller~="logo"] .gsl-gear {
-    animation: gearspin 14s linear infinite;
+  /* The last letter's spacing would push the name off centre. */
+  .gsl-name span {
+    margin-inline-end: -0.26em;
   }
 
   /* Top bar */
@@ -352,6 +333,16 @@
     font: 700 15px var(--font-display);
     white-space: nowrap;
     color: var(--color-ink);
+  }
+
+  .topbar-brand .gsm {
+    height: 32px;
+  }
+
+  @media (min-width: 1280px) {
+    .topbar-brand {
+      margin-inline-end: 14px;
+    }
   }
 
   .topbar-panel {
@@ -769,7 +760,7 @@
     }
 
     .topbar-drawer-logo .gsl {
-      --gsl-paper: #1f2226;
+      justify-items: start;
     }
 
     .topbar-close {
@@ -921,17 +912,6 @@
       padding: 0 10px;
     }
 
-    .topbar-brand {
-      min-width: 0;
-      gap: 6px;
-      font-size: 13px;
-    }
-
-    .topbar-brand span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .topbar-end {
       flex-shrink: 0;
       gap: 6px;
@@ -1002,14 +982,18 @@
     background: linear-gradient(90deg, rgb(27 30 34 / 0.35), rgb(27 30 34 / 0.85) 62%);
   }
 
+  /* The mark in the banner's top-right corner, inside it since 2026-12-23: it is a line now, not a tile, and half out
+     the banner's edge crossed it. */
   .evhead-corner {
     position: absolute;
-    right: -14px;
-    top: -16px;
+    right: 18px;
+    top: 14px;
     z-index: 2;
-    width: 62px;
-    height: 62px;
-    filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.65));
+    filter: drop-shadow(0 3px 8px rgb(0 0 0 / 0.85));
+  }
+
+  .evhead-corner .gsm {
+    height: 34px;
   }
 
   .evhead-in {
@@ -1059,17 +1043,6 @@
 
     .evhead-title {
       font-size: 22px;
-    }
-
-    .evhead-corner {
-      right: -8px;
-      top: -12px;
-      width: 48px;
-      height: 48px;
-    }
-
-    .evhead-corner .gslogo {
-      font-size: 37px !important;
     }
   }
 
@@ -1737,6 +1710,10 @@
     color: var(--color-ink);
   }
 
+  .sf-brand .gsl {
+    justify-items: start;
+  }
+
   .sf-soc {
     display: flex;
     gap: 8px;
@@ -1774,10 +1751,6 @@
 
   .sf li a:hover {
     color: var(--color-ink);
-  }
-
-  .sf .gsl {
-    --gsl-paper: #2b3036;
   }
 
   .sf-legal {
@@ -2636,18 +2609,6 @@
     .rk-strip > div:nth-child(2) {
       border-right: 0;
     }
-  }
-}
-
-@keyframes gearspin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gsl[data-controller~="logo"] .gsl-gear {
-    animation: none;
   }
 }
 
@@ -5018,6 +4979,9 @@ html.lcx-open body {
   filter: drop-shadow(0 4px 14px rgb(0 0 0 / 0.6));
 }
 
+/* The mark is a line, not a tile: a dark ground under it keeps the counter's dividing lines from crossing it. */
+.lcx-mark { padding: 12px 16px; background: radial-gradient(closest-side, #1d2126 82%, transparent); }
+.lcx-mark .gsm { height: 74px; }
 button.lcx-mark { cursor: pointer; transition: transform 0.15s; }
 button.lcx-mark:hover { transform: scale(1.05); }
 
@@ -8224,33 +8188,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   }
 }
 
-/* Top bar on a computer (owner's trial, 2026-12-07): the word STATION from the logo, its O the gear, beside the
-   G tile and centred on it. */
-.topbar-station {
-  display: inline-flex;
-  align-items: center;
-  margin-inline: -3px 14px;
-}
-
-/* Phones keep the G tile alone (this rule is unlayered, so the max-sm:hidden utility alone would lose). */
-@media (max-width: 639.98px) {
-  .topbar-station {
-    display: none;
-  }
-}
-
-.topbar-station .gsl-station-only {
-  font-size: 21px;
-  /* On the same line as Home, Events, Circuits…: the letters sit on the nav's baseline. */
-  transform: translateY(1.5px);
-}
-
-.topbar-station .gsl-station {
-  gap: 0.34em;
-  padding: 0;
-  justify-content: flex-start;
-}
-
 /* The landing (pages/home): logo over the card wall (owner's option C, 2026-12-08), then option A's order with the two
    films (2026-12-14). */
 .hc { --hc-mut: #c3c9d0; --hc-dim: #8b939d; color: #eef0f2; }
@@ -8260,27 +8197,27 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-btn:hover { transform: translateY(-1px); }
 .hc-btn-w { background: #fff; color: #16181b; }
 
-.hc-brand { position: relative; height: 380px; overflow: hidden; display: grid; place-items: center; text-align: center; background: #1c1f23; }
+.hc-brand { position: relative; height: 336px; overflow: hidden; display: grid; place-items: center; text-align: center; background: #1c1f23; }
 .hc-wall { position: absolute; inset: -40px -10%; display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; opacity: 0.22; animation: hc-drift 60s linear infinite; }
 .hc-wall img { width: 100%; height: auto; aspect-ratio: 240 / 175; object-fit: cover; border-radius: 8px; }
 @keyframes hc-drift { from { transform: rotate(-8deg) translateY(0); } to { transform: rotate(-8deg) translateY(-50%); } }
 .hc-brand::after { content: ""; position: absolute; inset: 0; background: radial-gradient(560px 260px at 50% 46%, rgb(28 31 35 / 0.92), rgb(28 31 35 / 0.55) 70%), linear-gradient(transparent 70%, #1c1f23); }
 .hc-brand-in { position: relative; z-index: 1; }
-.hc-brand .gsl { --gsl-paper: #1c1f23; font-size: 64px; color: #fff; }
-.hc-tagline { margin: 26px 0 0; font: 600 18px "Sora", sans-serif; color: var(--hc-mut); }
+.hc-brand .gsl { gap: 16px; font-size: 16.5px; color: #fff; }
+.hc-brand .gsm { height: 124px; }
+.hc-tagline { margin: 16px 0 0; font: 600 18px "Sora", sans-serif; color: var(--hc-mut); }
 .hc-tagline em { font-style: normal; color: #fff; }
 
-/* Option A order (owner, 2026-12-14): events with See all events, the pairings (the wheel film beside the four rules
-   and the two figures), the organizers' form open, the tour film with its chapters. */
+/* The order since 2026-12-23 (owner): the way to the events in one line, the tour film with its chapters right under
+   it, the organizers' form, and the pairings last (the wheel film beside the four rules and the two figures). */
 .hc-sec { max-width: 1240px; margin: 0 auto; padding: 64px 28px; }
 .hc-sec h2 { margin: 8px 0 0; font-size: 36px; font-weight: 800; line-height: 1.1; }
-.hc-sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; }
-.hc-sec-lead { margin: 8px 0 0; color: var(--hc-mut); font-size: 16px; }
+.hc-find { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; padding-block: 30px 6px; }
+.hc-find h2 { margin: 0; font-size: 30px; }
+.hc-find p { margin: 4px 0 0; color: var(--hc-mut); font-size: 15px; }
 .hc-btn-lg { gap: 10px; height: 52px; padding: 0 26px; border-radius: 12px; font-size: 16px; }
-.hc-tickets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.hc-none { margin: 0; padding: 18px; border-radius: 14px; background: #31363c; color: #fff; font-size: 14px; }
 
-.hc-pair { padding-top: 24px; }
+.hc-pair { padding-block: 24px 88px; }
 .hc-pair h1 { margin: 10px 0 28px; font-size: 56px; font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; }
 .hc-pair-box { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; padding: 28px; border-radius: 20px; background: #2f343a; box-shadow: inset 0 0 0 1px #4b525b, 0 30px 60px -30px #000; }
 .hc-film { margin: 0; }
@@ -8305,7 +8242,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-tests { margin-left: 4px; font: 700 12.5px "Manrope", sans-serif; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .hc-tests:hover { color: #e9d58c; }
 /* See our tests under the logo (owner, 2026-12-14): a small glass pill. */
-.hc-brand-tests { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 9px 18px; border-radius: 999px; background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 700 13px "Sora", sans-serif; color: #fff; transition: background 0.2s; }
+.hc-brand-tests { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 9px 18px; border-radius: 999px; background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 700 13px "Sora", sans-serif; color: #fff; transition: background 0.2s; }
 .hc-brand-tests:hover { background: rgb(255 255 255 / 0.16); }
 
 .hc-org { padding-top: 24px; }
@@ -8327,8 +8264,9 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-org-in .lp-wl-done strong { color: #fff; }
 .hc-org-in .lp-wl-error { color: #fca5a5; }
 
-.hc-tour { padding-bottom: 88px; }
-.hc-tour-box { margin-top: 24px; }
+.hc-tour { padding-block: 30px 56px; }
+.hc-tour h2 { font-size: 30px; }
+.hc-tour-box { margin-top: 18px; }
 .hc-film-tour video { aspect-ratio: 16 / 9; box-shadow: 0 0 0 1px #4b525b, 0 30px 60px -30px #000; }
 /* The chapters under the film, one bar each that fills as the film plays through it (owner, 2026-12-14). */
 .hc-chapters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 18px 0 0; padding: 0; list-style: none; }
@@ -8342,14 +8280,17 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-chapters button:hover b { color: #fff; }
 
 @media (max-width: 899.98px) {
-  .hc-brand { height: 260px; }
-  .hc-brand .gsl { font-size: 38px; }
-  .hc-tagline { margin-top: 18px; font-size: 15px; padding: 0 20px; }
+  .hc-brand { height: 268px; }
+  .hc-brand .gsl { gap: 12px; font-size: 12px; }
+  .hc-brand .gsm { height: 90px; }
+  .hc-tagline { margin-top: 13px; font-size: 15px; padding: 0 20px; }
   .hc-sec { padding: 44px 18px; }
   .hc-sec h2 { font-size: 26px; }
-  .hc-sec-head { margin-bottom: 20px; }
-  .hc-sec-head .hc-btn-lg { width: 100%; }
-  .hc-tickets { grid-template-columns: minmax(0, 1fr); }
+  .hc-find { padding-block: 26px 0; }
+  .hc-find h2, .hc-tour h2 { font-size: 24px; }
+  .hc-find .hc-btn { width: 100%; }
+  .hc-tour { padding-block: 32px 40px; }
+  .hc-pair { padding-block: 20px 56px; }
   .hc-pair h1 { margin-bottom: 20px; font-size: 36px; }
   .hc-pair-box { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px; border-radius: 16px; }
   .hc-figs b { font-size: 17px; }

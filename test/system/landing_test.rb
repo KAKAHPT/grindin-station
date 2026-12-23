@@ -35,7 +35,7 @@ class LandingTest < ApplicationSystemTestCase
     assert_eventually { !film(:wheel)["paused"] }
     assert film(:wheel)["muted"]
 
-    page.execute_script("window.scrollTo(0, document.body.scrollHeight)")
+    page.execute_script("window.scrollTo(0, 0)")
     assert_eventually { film(:wheel)["paused"] }
     page.execute_script("document.querySelector('video[data-home-film=tour]').scrollIntoView({ block: 'center' })")
     assert_eventually { !film(:tour)["paused"] }

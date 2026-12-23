@@ -114,7 +114,7 @@ class AuthPagesTest < ActionDispatch::IntegrationTest
   private
 
   def assert_auth_card
-    assert_select "[data-auth-card] .auth-mark .gsl-full[aria-label=?]", "Grindin Station", count: 1
+    assert_select "[data-auth-card] .auth-mark .gsl[aria-label=?]", "Grindin Station", count: 1
     assert_select "[data-auth-card] h2", count: 1
     assert_select "[data-auth-card] [data-sign-up-copy]",
                   text: /No Google account needed\. You can link one later from your account\./

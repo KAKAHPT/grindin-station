@@ -3403,10 +3403,8 @@ en:
       description: "The cEDH European Championship: the Final, how to qualify and the season's schedule."
   landing:
     home:
-      events_eyebrow: "Play"
       events_title: "Find your next tournament"
       events_lead: "Register in a tap, then find your table and seat on your phone."
-      events_none: "No tournament is open right now. Past events and circuits are on the events page."
       pairings_eyebrow: "Pairings"
       wheel_label: "Dockside Extortionist spins the Wheel of Fortune, it lands on seat 4 and he is sad."
       fix_title: "How Grindin fixes it"
