@@ -7623,19 +7623,6 @@ form[data-filter-bar] [data-filter-count] {
   color: #fff;
 }
 
-/* Organizer mode dashboard, option C2 (owner, 2026-12-07): the organizer card in relief with the counts in sunken
-   boxes, then Up next as a timeline (the line fades downwards, the soonest event's dot glows), each event a shaded
-   card with its banner faint behind it and the next step in a sunken row (white for the soonest). */
-.od-ev { display: block; font: 700 15px var(--font-display); text-shadow: 0 1px 6px rgb(0 0 0 / 0.45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* Computers (1024 px up), option E2 (owner, 2026-12-07): the organizer card is a band across the top with the counts
-   on its right, Up next has New tournament / league / circuit beside its title, and each event is one row: name with
-   its state, kind and date under it, players with a bar in the middle, the next step on the right. */
-@media (min-width: 1024px) {
-  /* Name and state on one line (a long name is cut, leaving the state its room), kind and date on the next. */
-  .od-ev { order: 1; min-width: 0; max-width: calc(100% - 130px); font-size: 17px; }
-}
-
 /* Profile on a phone: the year buttons, the season menu and the count on one line (owner, 2026-12-07). The menu is as
    wide as its chosen season, at most what the buttons and the count leave, so a long circuit name never pushes the row
    onto two lines. */
@@ -8809,12 +8796,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 /* Organizer dashboard, Up next: the month titles and the state's dot (the cards of option B2 gave way to lines,
    option A, 2026-12-15). */
 .od2-month { margin: 18px 0 8px; color: #9aa2ac; font: 800 11px var(--font-display, inherit); letter-spacing: 0.14em; text-transform: uppercase; }
-.od2-state { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #c3c9d0; }
-.od2-state i { width: 7px; height: 7px; border-radius: 50%; background: #9aa2ac; }
-.od2-state[data-tone="live"] { color: #8ee0b0; } .od2-state[data-tone="live"] i { background: #6fd39a; box-shadow: 0 0 0 3px rgb(111 211 154 / 0.2); }
-.od2-state[data-tone="registration_open"] { color: #a9cdf5; } .od2-state[data-tone="registration_open"] i { background: #7cb6f2; }
-.od2-state[data-tone="registration_closed"] { color: #ecd38c; } .od2-state[data-tone="registration_closed"] i { background: #e5c062; }
-.od2-state { white-space: nowrap; }
 /* League Tables tab: the cards' own glass; Cancel the table at the right of its foot. */
 [data-pending-tables] [data-cancel-table] > summary { text-align: right; }
 /* Event page (owner, 2026-12-08): the About, Registration and You boxes a little see-through, not too much. */
@@ -12351,25 +12332,29 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .glass-seg > :is(button, a):focus-visible { outline: 2px solid #e9d58c; outline-offset: 1px; }
 .upn-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .upn-list > li + li { border-top: 1px solid rgb(255 255 255 / 0.07); }
-.upn-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; padding: 9px 4px;
-  border-radius: 8px; color: #fff; }
+.upn-row { position: relative; display: grid; grid-template: "day name state more" "day meta state more" / 40px minmax(0, 1fr) auto 32px;
+  gap: 2px 12px; align-items: center; padding: 9px 4px; border-radius: 8px; color: #fff; }
 .upn-row:hover { background: rgb(255 255 255 / 0.04); }
-.upn-day { text-align: center; line-height: 1.05; }
+.upn-day { grid-area: day; text-align: center; line-height: 1.05; }
 .upn-day b { display: block; font: 700 16px var(--font-display, inherit); }
 .upn-day span { color: #9aa2ac; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; }
-.upn-text { display: grid; gap: 2px; min-width: 0; }
-.upn-text .od-ev { order: 0; max-width: none; font: 700 14.5px var(--font-display, inherit); text-shadow: none; }
-.upn-meta { display: flex; align-items: center; gap: 5px; overflow: hidden; color: #aeb5be; font-size: 12px; white-space: nowrap; }
-.upn-meta .od2-state { gap: 5px; }
-.upn-next { color: #e9d58c; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.upn-next-live { color: #8ee0b0; }
+.upn-name { grid-area: name; overflow: hidden; font: 700 14.5px var(--font-display, inherit); text-overflow: ellipsis; white-space: nowrap; }
+/* The name's link covers the whole line; the ⋯, later in the line, stays above it. */
+.upn-name::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+.upn-name:focus-visible { outline: 0; }
+.upn-name:focus-visible::after { outline: 2px solid #e9d58c; outline-offset: -2px; }
+.upn-meta { grid-area: meta; overflow: hidden; color: #aeb5be; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.upn-row > .odt-state { grid-area: state; justify-self: end; }
+.upn-row > .seat-menu { grid-area: more; }
+.upn-row .seat-more { width: 32px; height: 30px; }
+.upn-row .seat-more svg { width: 18px; height: 18px; }
 .upn-none { margin: 0; padding: 12px 4px 4px; color: #d6dbe0; font-size: 13px; }
 /* On a phone the switch has its own row under the title, three equal buttons, in every language. */
 @media (max-width: 639.98px) {
   .glass-seg { display: flex; flex-basis: 100%; margin-left: 0; }
   .glass-seg > :is(button, a) { flex: 1 1 0; justify-content: center; padding: 7px 6px; }
-  .upn-row { grid-template-columns: 40px minmax(0, 1fr); }
-  .upn-next { grid-column: 2; font-size: 12px; }
+  .upn-row { grid-template: "day name name more" "day meta state state" / 40px minmax(0, 1fr) auto 32px; }
+  .upn-row > .odt-state { padding-inline-end: 6px; }
 }
 
 /* The Calendar: the month with Previous and Next, weeks from Monday, a gold dot under a day with events. */

@@ -34,7 +34,7 @@
         <ol class="upn-list upn-cal-list">
           <% in_month.each do |event| %>
             <li data-day="<%= event.start_time.day %>">
-              <%= render "organizer/dashboard/up_next_row", event: event, enrolled: enrolled.fetch(event.id, 0), copy: true, weekday: false %>
+              <%= render "organizer/dashboard/up_next_row", event: event, enrolled: enrolled.fetch(event.id, 0), weekday: false %>
             </li>
           <% end %>
         </ol>
@@ -52,7 +52,7 @@
       <h3 class="od2-month upn-week-h"><span><%= week == :no_date ? t("organizer.dashboard.no_date") : t("organizer.dashboard.weeks.#{week}") %></span><span><%= group.size %></span></h3>
       <ol class="upn-list">
         <% group.each do |event| %>
-          <li><%= render "organizer/dashboard/up_next_row", event: event, enrolled: enrolled.fetch(event.id, 0), copy: true, weekday: true %></li>
+          <li><%= render "organizer/dashboard/up_next_row", event: event, enrolled: enrolled.fetch(event.id, 0), weekday: true %></li>
         <% end %>
       </ol>
     </div>
