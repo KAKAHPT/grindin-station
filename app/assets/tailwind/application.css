@@ -6624,8 +6624,9 @@ a.adm-end:hover { text-decoration: underline; }
 
 /* A circuit without a banner: the automatic one (AutoBannerHelper) on its card and behind its page's hero. */
 .cc-cov { container-type: inline-size; }
-.cx-hero > .lp-evr-auto { z-index: 0; background: transparent; }
-.cx-hero > .lp-evr-auto .lp-evr-auto-art img { filter: blur(2px) saturate(.9) brightness(.75); }
+.cx-hero-art { position: absolute; inset: 0; z-index: 0; background: center / cover no-repeat; }
+.cx-hero-art > .lp-evr-auto { background: transparent; }
+.cx-hero-art > .lp-evr-auto .lp-evr-auto-art img { filter: blur(2px) saturate(.9) brightness(.75); }
 .cx-hero::before { z-index: 1; }
 .cx-hero-in { z-index: 2; }
 
@@ -10940,11 +10941,10 @@ html.dark { background: #1b1e22 !important; }
 body.mosaic-bg:not(.h-screen) { background: #181b1f !important; }
 .mosaic-bg:not(.h-screen)::before { filter: blur(5px) !important; opacity: 0.04 !important; }
 
-/* Circuit page (option D: no boxes, firmer ground) */
+/* Circuit page (option D: no boxes, firmer ground). The name on the banner has none either (owner, 2026-12-07). */
 section.card.cx-box { background: rgb(24 27 31 / 0.88) !important; background-image: none !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 section.card.cx-box > .card-title { background: transparent !important; color: #fff !important; font: 600 19px/1.2 var(--font-display) !important; padding: 16px 16px 8px !important; border: 0 !important; }
 .cx-board tbody tr:nth-child(odd of :not([data-standing-detail])) { background: rgb(255 255 255 / 0.04) !important; }
-.cx-name { background: rgb(24 27 31 / 0.88) !important; box-shadow: none !important; }
 .cx-tile { background: rgb(255 255 255 / 0.06) !important; background-image: none !important; box-shadow: none !important; }
 .cx-org { background: rgb(255 255 255 / 0.06) !important; }
 .cx-board tbody tr[data-leader] { background: rgb(233 213 140 / 0.07) !important; }

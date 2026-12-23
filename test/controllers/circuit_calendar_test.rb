@@ -74,14 +74,14 @@ class CircuitCalendarTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the Metagame view's banner has no dates" do
+  test "the Metagame view's banner has the same dates, so it keeps its size" do
     travel_to Time.zone.local(2026, 12, 20, 12) do
       stage("Lisboa Winter Open", Date.new(2027, 1, 16))
 
       get metagame_circuit_path(@circuit)
 
       assert_response :success
-      assert_select "[data-circuit-next-dates]", 0
+      assert_select "[data-circuit-hero] [data-circuit-next-dates] a[data-next-date]", 1
     end
   end
 

@@ -3,7 +3,8 @@
 require "application_system_test_case"
 
 # A circuit's Circuit | Metagame switch on a phone (owner, 2026-12-17): the banner stays exactly as it was, the same
-# height (so the picture is not zoomed in on one tab), the same corners, the name and the switch in the same place.
+# height (so the picture is not zoomed in on one tab), the same corners, the name, the dates and the switch in the
+# same place; the picture stays on the screen meanwhile (owner, 2026-12-23: it blinked and changed size).
 class CircuitTabsSteadyTest < ApplicationSystemTestCase
   include MetagameWorld
 
@@ -11,9 +12,12 @@ class CircuitTabsSteadyTest < ApplicationSystemTestCase
     (() => { const hero = document.querySelector("[data-circuit-hero]"); const box = hero.getBoundingClientRect();
       const name = document.querySelector("[data-circuit-hero] .cx-name").getBoundingClientRect();
       const views = document.querySelector("[data-circuit-views]").getBoundingClientRect();
-      const look = getComputedStyle(hero);
-      return { top: box.top, height: box.height, width: box.width, corners: look.borderRadius, size: look.backgroundSize,
-               name: [name.top, name.height], views: [views.top, views.left] } })()
+      const dates = document.querySelector("[data-circuit-next-dates]").getBoundingClientRect();
+      const look = getComputedStyle(hero), art = getComputedStyle(hero.querySelector(".cx-hero-art"));
+      return { top: box.top, height: box.height, width: box.width, corners: look.borderRadius, size: art.backgroundSize,
+               name: [name.top, name.height, name.width], views: [views.top, views.left], dates: [dates.top, dates.left],
+               font: getComputedStyle(hero.querySelector("h1")).fontSize,
+               box: getComputedStyle(hero.querySelector(".cx-name")).backgroundColor } })()
   JS
 
   setup do
@@ -21,7 +25,10 @@ class CircuitTabsSteadyTest < ApplicationSystemTestCase
     finished_tournament(at: 1.month.ago, country: "PT", name: "Lisbon Cup",
                         commanders: (["Kinnan, Bonder Prodigy"] * 3) + (["Tivit, Seller of Secrets"] * 5))
     @circuit = circuits(:standard_circuit)
+    @circuit.update!(name: "Circuito de Teste 2026")
     Tournament.find_by!(name: "Lisbon Cup").update_columns(circuit_id: @circuit.id) # rubocop:disable Rails/SkipsModelValidations
+    TournamentBuilder.build(players: 4, organizer: @circuit.event_organizer, state: :registration_open)
+      .update_columns(circuit_id: @circuit.id, start_time: 2.weeks.from_now, end_time: 15.days.from_now) # rubocop:disable Rails/SkipsModelValidations
   end
 
   [390, 360].each do |width|
@@ -30,12 +37,27 @@ class CircuitTabsSteadyTest < ApplicationSystemTestCase
       visit circuit_path(@circuit)
       assert_selector "[data-circuit-views] a[aria-current=page]", text: "Circuit"
       circuit_tab = page.evaluate_script(HERO)
+      assert_equal "rgba(0, 0, 0, 0)", circuit_tab["box"], "no box behind the name"
+      page.execute_script("document.querySelector('.cx-hero-art').dataset.same = 'yes'")
 
       within("[data-circuit-views]") { click_on "Metagame" }
       assert_selector "[data-circuit-views] a[aria-current=page]", text: "Metagame"
 
       assert_equal circuit_tab, page.evaluate_script(HERO)
+      assert_selector ".cx-hero-art[data-same=yes]", visible: :all # the same picture, not drawn again (it blinked)
     end
+  end
+
+  test "a name too long for one line wraps, never under the dates" do
+    @circuit.update!(name: "Circuito Nacional de cEDH 2027 de Portugal")
+    use_phone_viewport(width: 360)
+    visit circuit_path(@circuit)
+    assert_selector "[data-circuit-next-dates]"
+    clear = <<~JS
+      (() => { const name = document.createRange(); name.selectNodeContents(document.querySelector(".cx-name h1"));
+               return name.getBoundingClientRect().right <= document.querySelector("[data-circuit-next-dates]").getBoundingClientRect().left; })()
+    JS
+    assert page.evaluate_script(clear)
   end
 
   test "a computer keeps the Metagame tab's short banner" do
