@@ -13,7 +13,7 @@ module Discord
     FINISHED_COLOR = 0x4ADE80
     OVER_COLOR = 0x5B616A
 
-    def self.for(table, locale:) = I18n.with_locale(locale) { new(table).payload }
+    def self.for(table) = I18n.with_locale(LOCALE) { new(table).payload }
 
     def initialize(table)
       @table = table

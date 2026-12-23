@@ -5,7 +5,6 @@
 # disconnected (disconnected_at), so adding the bot again reuses it. Every id is a Discord snowflake as a string.
 class LeagueDiscordLink < ApplicationRecord
   STANDINGS_POSTS = %w[after_game daily never].freeze
-  LANGUAGES = %w[en pt es].freeze
   SNOWFLAKE = /\A\d{1,25}\z/
   # Shown on the public league page as "Join the server": Discord's own invite addresses only.
   INVITE = %r{\Ahttps://(discord\.gg|discord\.com/invite)/[A-Za-z0-9-]{2,64}\z}
@@ -18,7 +17,6 @@ class LeagueDiscordLink < ApplicationRecord
   validates :guild_id, format: { with: SNOWFLAKE }
   validates :channel_id, :staff_role_id, format: { with: SNOWFLAKE }, allow_nil: true
   validates :standings_post, inclusion: { in: STANDINGS_POSTS }
-  validates :language, inclusion: { in: LANGUAGES }
   validates :invite_url, format: { with: INVITE }, allow_blank: true
   validate :player_roles_given, if: :channel_id?
   validate :player_role_ids_are_ids

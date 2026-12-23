@@ -14,7 +14,7 @@ class DiscordTableMessageTest < ActiveSupport::TestCase
   test "a waiting table counts its seats and has Join and Leave" do
     table = Leagues::Tables::Open.call(league: @league, participant: @players[0])
 
-    message = Discord::TableMessage.for(table, locale: :en)
+    message = Discord::TableMessage.for(table)
 
     assert_includes message[:embeds][0][:title], "1/4"
     assert_includes message[:embeds][0][:description], "<@#{discord_uid(1)}>"
@@ -27,7 +27,7 @@ class DiscordTableMessageTest < ActiveSupport::TestCase
     pod = LeagueBuilder.fill_table!(@league, @players.first(4))
     table = pod.league_table
 
-    message = Discord::TableMessage.for(table, locale: :en)
+    message = Discord::TableMessage.for(table)
 
     order = pod.seatings.map { |seating| @players.index(seating.event_participant) + 1 }
     mentions = order.map { |n| "<@#{discord_uid(n)}>" }
@@ -45,7 +45,7 @@ class DiscordTableMessageTest < ActiveSupport::TestCase
     Results::Apply.call(pod: pod, type: "Win", winner: winner)
     pod.reload
 
-    message = Discord::TableMessage.for(pod.league_table.reload, locale: :en)
+    message = Discord::TableMessage.for(pod.league_table.reload)
 
     assert_includes message[:embeds][0][:description],
                     I18n.t("discord.table.won", name: winner.name, points: "+300")
@@ -56,13 +56,13 @@ class DiscordTableMessageTest < ActiveSupport::TestCase
     assert_equal "\x89PNG".b, message[:files].sole[:data].byteslice(0, 4)
   end
 
-  test "an expired table says so, with no buttons, in the channel's language" do
+  test "an expired table says so in English, with no buttons" do
     table = Leagues::Tables::Open.call(league: @league, participant: @players[0])
     table.update!(state: "expired")
 
-    message = Discord::TableMessage.for(table, locale: :pt)
+    message = I18n.with_locale(:pt) { Discord::TableMessage.for(table) }
 
-    assert_equal I18n.t("discord.table.expired.title", name: @players[0].name, locale: :pt), message[:embeds][0][:title]
+    assert_equal I18n.t("discord.table.expired.title", name: @players[0].name, locale: :en), message[:embeds][0][:title]
     assert_empty message[:components]
   end
 
@@ -70,7 +70,7 @@ class DiscordTableMessageTest < ActiveSupport::TestCase
     users(:player_one).update!(name: "*@everyone*")
     table = Leagues::Tables::Open.call(league: @league, participant: @players[0])
 
-    message = Discord::TableMessage.for(table, locale: :en)
+    message = Discord::TableMessage.for(table)
 
     assert_includes message[:embeds][0][:title], "\\*@everyone\\*"
     assert_equal({ parse: [] }, message[:allowed_mentions])

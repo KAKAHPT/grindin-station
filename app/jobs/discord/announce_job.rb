@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Discord
-  # Posts one of the bot's own messages (Discord::Announcement) in a league's channel, in the link's language.
+  # Posts one of the bot's own messages (Discord::Announcement) in a league's channel, in English (Discord::LOCALE).
   # Nothing when the module is off, the bot is not set up on this site, or the league has no ready channel.
   class AnnounceJob < ApplicationJob
     KINDS = %w[standings started closed cut expiring stale].freeze
@@ -25,7 +25,7 @@ module Discord
       link = league.discord_link
       announcement = Announcement.new(league)
       args = [kind, record_id].compact
-      message = I18n.with_locale(link.language) { announcement.public_send(*args) }
+      message = I18n.with_locale(LOCALE) { announcement.public_send(*args) }
       Client.new.post_message(link.channel_id, message) if message
     end
   end

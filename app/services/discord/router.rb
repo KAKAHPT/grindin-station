@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Discord
-  # Turns a signed interaction into Discord's answer (a Hash rendered as JSON), in the person's Discord language.
+  # Turns a signed interaction into Discord's answer (a Hash rendered as JSON), in Discord::LOCALE.
   # A command first passes Discord::Context's checks for its kind (player, or the desk action a staff command needs:
   # :run, :roster, :score, as on the organizer's page), then runs.
   module Router
@@ -30,7 +30,7 @@ module Discord
 
     def self.call(payload, base_url:)
       interaction = Interaction.new(payload, base_url: base_url)
-      I18n.with_locale(interaction.locale) { answer(interaction) }
+      I18n.with_locale(LOCALE) { answer(interaction) }
     end
 
     def self.answer(interaction)

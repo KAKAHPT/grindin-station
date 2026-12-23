@@ -26,7 +26,7 @@ module Discord
       link = table.league.discord_link
       return unless link&.ready? && Features.on?(:discord) && Discord.configured?
 
-      message = TableMessage.for(table, locale: link.language)
+      message = TableMessage.for(table)
       edited = edit(table, message)
       post(table, link, message) unless edited
       call_players(table, link, message, edited)
@@ -55,7 +55,7 @@ module Discord
       return if table.discord_called_at || users.blank?
 
       if edited
-        text = I18n.with_locale(link.language) { I18n.t("discord.table.playing.call") }
+        text = I18n.with_locale(LOCALE) { I18n.t("discord.table.playing.call") }
         client.post_message(link.channel_id, { content: "#{message[:content]} #{text}",
                                                allowed_mentions: { parse: [], users: users },
                                                message_reference: { message_id: table.discord_message_id,

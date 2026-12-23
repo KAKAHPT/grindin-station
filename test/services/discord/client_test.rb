@@ -8,7 +8,6 @@ class DiscordClientTest < ActiveSupport::TestCase
   include DiscordSigning
 
   API = "https://discord.com/api/v10"
-  LOCALES = %w[pt-BR es-ES es-419].freeze
 
   test "the commands are put in one request, the token only in the Authorization header" do
     stub = stub_request(:put, "#{API}/applications/100000000000000001/commands")
@@ -25,16 +24,15 @@ class DiscordClientTest < ActiveSupport::TestCase
     end
   end
 
-  test "every command is registered with its Portuguese and Spanish description" do
+  test "every command is registered in English alone" do
     list = with_discord { Discord::Commands.list }
 
     assert_equal Discord::Commands::NAMES.sort, list.pluck(:name).sort
     list.each do |command|
       assert_predicate command[:description], :present?, command[:name]
       assert_operator command[:description].length, :<=, 100, command[:name]
-      LOCALES.each do |locale|
-        assert_predicate command.dig(:description_localizations, locale), :present?, "#{command[:name]} #{locale}"
-      end
+      assert_equal I18n.t("discord.commands.#{command[:name]}.description", locale: :en), command[:description]
+      ([command] + command[:options]).each { |entry| assert_not_includes entry.keys, :description_localizations }
       assert_equal [0], command[:contexts], "server channels only"
     end
     deck = list.find { |command| command[:name] == "deck" }

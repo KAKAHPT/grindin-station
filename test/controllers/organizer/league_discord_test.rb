@@ -88,6 +88,7 @@ class OrganizerLeagueDiscordTest < ActionDispatch::IntegrationTest # rubocop:dis
       assert_select "select[name='league_discord_link[channel_id]'] option", text: "#Voz", count: 0
       assert_select "input[type=checkbox][name='league_discord_link[player_role_ids][]']", count: 4
       assert_select "input[type=checkbox][name='league_discord_link[player_role_ids][]'][value='604']", count: 0
+      assert_select "[name='league_discord_link[language]']", count: 0 # the bot speaks English
     end
 
     discord { patch organizer_league_discord_path(@league), params: { league_discord_link: settings } }
@@ -98,7 +99,6 @@ class OrganizerLeagueDiscordTest < ActionDispatch::IntegrationTest # rubocop:dis
     assert_equal "701", link.channel_id
     assert_equal "liga-cedh", link.channel_name
     assert_equal "603", link.staff_role_id
-    assert_equal "pt", link.language
     assert_equal "daily", link.standings_post
     assert_not link.convoke
     assert_equal "https://discord.gg/cedhpt", link.invite_url
@@ -182,7 +182,7 @@ class OrganizerLeagueDiscordTest < ActionDispatch::IntegrationTest # rubocop:dis
   private
 
   def settings(**overrides)
-    { channel_id: "701", player_role_ids: %w[601 602], staff_role_id: "603", language: "pt",
+    { channel_id: "701", player_role_ids: %w[601 602], staff_role_id: "603",
       standings_post: "daily", convoke: "0", invite_url: "https://discord.gg/cedhpt" }.merge(overrides)
   end
 

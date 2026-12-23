@@ -1661,7 +1661,6 @@ pt:
       active: "Ativos"
       past: "Passados"
       new: "Novo torneio"
-      create: "Criar"
       empty: "Nenhum torneio ativo."
       empty_past: "Ainda não há torneios passados."
       enrolled:
@@ -4378,8 +4377,6 @@ pt:
     staff_role: "Cargo de staff"
     none: "Nenhum"
     staff_role_hint: "Comandos de staff; mencionado no /judge."
-    language: "Língua do bot no canal"
-    language_hint: "As respostas privadas seguem o Discord de cada jogador."
     standings_post: "Top 16 no canal"
     convoke: "Link do Convoke quando um pod fecha"
     convoke_hint: "Uma mesa privada no Convoke para os quatro, com o link por baixo do pod. Os jogadores podem colar um com /link."
@@ -4400,10 +4397,6 @@ pt:
       after_game: "Depois de cada jogo"
       daily: "Uma vez por dia, 12:00"
       never: "Nunca"
-    languages:
-      en: "English"
-      pt: "Português"
-      es: "Español"
     refused:
       state: "Esse link do Discord expirou ou não era teu. Adiciona o bot outra vez."
       cancelled: "A adição do bot foi cancelada."

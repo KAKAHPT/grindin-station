@@ -2,14 +2,12 @@
 
 module Discord
   # The bot's slash commands, registered for the whole application by `bin/rails discord:commands` (each deploy).
-  # The names stay English everywhere (the site tells players to type /register); the descriptions come in the
-  # three languages of the site (Discord has pt-BR only, and two Spanish).
+  # Names and descriptions in English alone (Discord::LOCALE).
   module Commands
     STRING = 3
     INTEGER = 4
     USER = 6
     GUILD = 0
-    LOCALES = { "pt-BR" => :pt, "es-ES" => :es, "es-419" => :es }.freeze
 
     # name => its options ([name, type, required])
     OPTIONS = {
@@ -33,9 +31,6 @@ module Discord
         **described("discord.commands.#{command}.options.#{name}") }
     end
 
-    def self.described(key)
-      { description: I18n.t(key, locale: :en),
-        description_localizations: LOCALES.transform_values { |locale| I18n.t(key, locale: locale) } }
-    end
+    def self.described(key) = { description: I18n.t(key, locale: LOCALE) }
   end
 end

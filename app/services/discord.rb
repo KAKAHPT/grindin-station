@@ -4,6 +4,9 @@
 # button press to POST /discord/interactions (Discord::InteractionsController); the bot writes back through
 # Discord's REST API (Discord::Client). The keys come only from ENV and never appear in a message or a log.
 module Discord
+  # The bot speaks English to everyone (owner, 2026-12-23), whatever the language of the site or of a person's Discord.
+  LOCALE = :en
+
   def self.public_key = ENV["DISCORD_PUBLIC_KEY"].to_s.strip
 
   def self.bot_token = ENV["DISCORD_BOT_TOKEN"].to_s.strip

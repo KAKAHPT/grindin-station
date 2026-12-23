@@ -9,7 +9,7 @@ module Organizer
     require_owner only: %i[connect update destroy]
     public_actions :callback
 
-    SETTINGS = [:channel_id, :staff_role_id, :language, :standings_post, :convoke, :invite_url,
+    SETTINGS = [:channel_id, :staff_role_id, :standings_post, :convoke, :invite_url,
                 { player_role_ids: [] }].freeze
 
     def connect
@@ -103,7 +103,7 @@ module Organizer
       end && (staff.nil? || options.role?(staff))
 
       link.assign_attributes(channel_id: channel.id, channel_name: channel.name.first(100), player_role_ids: roles,
-                             staff_role_id: staff, language: given[:language], standings_post: given[:standings_post],
+                             staff_role_id: staff, standings_post: given[:standings_post],
                              convoke: given[:convoke] == "1", invite_url: given[:invite_url].to_s.strip.presence)
       return if link.save
 

@@ -1661,7 +1661,6 @@ en:
       active: "Active"
       past: "Past"
       new: "New tournament"
-      create: "Create"
       empty: "No active tournaments."
       empty_past: "No past tournaments yet."
       enrolled:
@@ -4378,8 +4377,6 @@ en:
     staff_role: "Staff role"
     none: "None"
     staff_role_hint: "Staff commands; mentioned on /judge."
-    language: "Bot language in the channel"
-    language_hint: "Private answers follow each player's Discord."
     standings_post: "Top 16 in the channel"
     convoke: "Convoke link when a pod closes"
     convoke_hint: "A private Convoke table for the four, link under the pod. Players can paste one with /link."
@@ -4400,10 +4397,6 @@ en:
       after_game: "After every game"
       daily: "Once a day, 12:00"
       never: "Never"
-    languages:
-      en: "English"
-      pt: "Português"
-      es: "Español"
     refused:
       state: "That Discord link expired or was not yours. Add the bot again."
       cancelled: "Adding the bot was cancelled."

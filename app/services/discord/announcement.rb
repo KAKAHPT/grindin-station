@@ -4,7 +4,7 @@ module Discord
   # The bot's own posts in a league's channel, as Discord message JSON (Discord::AnnounceJob,
   # Discord::PostStandingsJob): the top 16, the league started, closed or cut (with the cut tables), a table about to
   # expire, a full table without a result for days. Names escaped; only the players or the staff role named are
-  # pinged. Read in the link's language by the caller.
+  # pinged. The caller reads it in Discord::LOCALE.
   class Announcement
     def initialize(league)
       @league = league

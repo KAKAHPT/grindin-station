@@ -33,6 +33,20 @@ class DiscordAutomaticPostsTest < ActiveJob::TestCase
     assert_equal 1, posts_with("```ansi").size
   end
 
+  # Owner, 2026-12-23: the bot always speaks English, also for a league that had picked another language before.
+  test "the channel's messages are in English whatever the league had picked" do
+    @league.discord_link.update_columns(language: "pt") # rubocop:disable Rails/SkipsModelValidations
+    I18n.with_locale(:pt) do
+      pod = run_jobs { LeagueBuilder.fill_table!(@league, @players.first(4)) }
+      run_jobs { Results::Apply.call(pod: pod, type: "Win", winner: @players[1]) }
+    end
+
+    titles = posts_with("```ansi").map { it.dig("embeds", 0, "title") }
+    assert_equal [I18n.t("discord.standings.title", league: @league.name, locale: :en)], titles
+    called = posts.pluck("content").compact.join
+    assert_includes called, I18n.t("discord.table.playing.call", locale: :en)
+  end
+
   test "the daily standings post goes once to each league set to daily" do
     @league.discord_link.update!(standings_post: "daily")
     other = LeagueBuilder.build(players: 2, organizer: event_organizers(:standard_organizer))

@@ -130,10 +130,10 @@ class DiscordPlayerCommandsTest < ActionDispatch::IntegrationTest # rubocop:disa
     assert_equal "https://moxfield.com/decks/AbCdEf123", participant.reload.decklist
   end
 
-  test "the private answer follows the player's Discord language" do
+  test "the bot answers in English, whatever the language of the player's Discord" do
     reply = run_command("register", roles: ["999"], locale: "pt-BR")
 
-    assert_equal I18n.t("discord.refused.no_role.title", locale: :pt), embed(reply)["title"]
+    assert_equal I18n.t("discord.refused.no_role.title", locale: :en), embed(reply)["title"]
   end
 
   private
