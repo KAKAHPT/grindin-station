@@ -42,6 +42,22 @@ class SearchEnginesNamesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "cEDH PT"
     assert_includes response.body, "(http://www.example.com/fairness)"
     assert_includes response.body, "(http://www.example.com/privacy)"
+    assert_includes response.body, "Discord: #{SeoHelper::DISCORD}"
+  end
+
+  # Owner, 2026-12-23: the site's own Discord server; cEDH PT's stays only in cEDH PT's own data.
+  test "the footer's two Discord links open Grindin Station's server" do
+    ["/", "/events", "/session/new"].each do |page|
+      get page
+      hrefs = css_select("footer[data-site-footer] a[href*='discord.gg']").pluck("href")
+      assert_equal [SeoHelper::DISCORD] * 2, hrefs, page
+    end
+  end
+
+  test "every error page says where to ask for help, on the same server" do
+    pages = Rails.public_path.glob("*.html").reject { |file| file.basename.to_s.start_with?("zz-") }
+    assert_equal 5, pages.size
+    pages.each { |file| assert_includes file.read, "<a href=\"#{SeoHelper::DISCORD}\">", file.basename.to_s }
   end
 
   test "list pages carry the card a pasted link turns into" do
@@ -62,6 +78,7 @@ class SearchEnginesNamesTest < ActionDispatch::IntegrationTest
     assert_includes types["WebApplication"]["alternateName"], "Grinding Station"
     assert_equal "0", types["WebApplication"].dig("offers", "price")
     assert_equal types["Organization"]["@id"], types["WebSite"].dig("publisher", "@id")
+    assert_equal [SeoHelper::DISCORD], types["WebApplication"]["sameAs"]
   end
 
   private

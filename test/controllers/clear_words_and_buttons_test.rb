@@ -44,6 +44,12 @@ class ClearWordsAndButtonsTest < ActionDispatch::IntegrationTest # rubocop:disab
     sign_in
     assert_redirected_to root_url
 
+    # Too long to keep: dropped, never kept unchecked (it broke the sign-in itself).
+    delete session_path
+    get new_session_path(return_to: "https://example.org/#{'a' * 1000}")
+    sign_in
+    assert_redirected_to root_url
+
     delete session_path
     post event_save_path(@event), headers: { "Referer" => play_event_url(@event.slug) }
     assert_redirected_to new_session_path
@@ -114,6 +120,18 @@ class ClearWordsAndButtonsTest < ActionDispatch::IntegrationTest # rubocop:disab
     assert_select "[data-registration] input[type=checkbox][required]"
     assert_select "a[data-read-rules][href='#event-rules']"
     assert_select "#event-rules"
+  end
+
+  test "a league's rules are one tap away from its Tables tab too" do
+    league = LeagueBuilder.build(players: 4, organizer: @organizer, rules: "No proxies.")
+    sign_in
+    get league_path(league.slug)
+    assert_select "a[data-read-rules][href='#league-rules']"
+    assert_select "#league-rules"
+
+    get league_path(league.slug, tab: "tables")
+    assert_select "#league-rules", count: 0
+    assert_select "a[data-read-rules][href='#{league_path(league.slug, anchor: 'league-rules')}']"
   end
 
   test "the tournament's buttons speak the reader's language and the start opens round 1" do

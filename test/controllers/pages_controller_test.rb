@@ -8,7 +8,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   end
 
   # The landing, owner's order of 2026-12-23: the logo with the name under it, one line to every event (no tickets), the
-  # tour film right under it, the organizers' form, and the pairings (the wheel film beside the four rules) last.
+  # tour film right under it, the organizers' form, and the pairings (four rules and the seat figures, no film) last.
   test "the landing renders without signing in: logo, the way to the events, the tour, organizers, pairings" do
     get root_path
 
@@ -34,19 +34,16 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   end
 
   # Owner, 2026-12-14: the films play on the site without sound, ever.
-  test "both films are silent loops that play inline, with a still before they start" do
+  test "the tour is the only film: a silent loop that plays inline, with a still before it starts" do
     get root_path
 
-    { wheel: "home-wheel", tour: "home-tour-4" }.each do |film, file|
-      assert_select "video[data-home-film=#{film}][muted][playsinline][loop][preload=metadata]" \
-                    "[poster='/videos/#{file}.jpg']" do
-        assert_select "source[src='/videos/#{file}.mp4'][type='video/mp4']"
-      end
-      assert_select "video[data-home-film=#{film}][controls]", count: 0
-      assert Rails.root.join("public/videos/#{file}.mp4").file?, "#{file}.mp4 is shipped"
-      assert Rails.root.join("public/videos/#{file}.jpg").file?, "#{file}.jpg is shipped"
+    assert_select "video", 1
+    assert_select "video[data-home-film=tour][muted][playsinline][loop][preload=metadata][aria-label]" \
+                  "[poster='/videos/home-tour-4.jpg']" do
+      assert_select "source[src='/videos/home-tour-4.mp4'][type='video/mp4']"
     end
-    assert_select "video[data-home-film=wheel][aria-label]"
+    assert_select "video[controls]", count: 0
+    %w[mp4 jpg].each { |type| assert Rails.public_path.join("videos/home-tour-4.#{type}").file?, "#{type} is shipped" }
   end
 
   test "the tour's chapters follow the film: the site, players, organizers, judges, results" do
@@ -73,14 +70,6 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
 
     assert_select "h1", text: "Ninguém ficano lugar 4 o dia todo."
     assert_select "[data-home-section=events] h2", text: "Encontra o teu próximo torneio"
-  end
-
-  # Owner, 2026-12-14: no note under the wheel film.
-  test "the wheel film has no caption under it" do
-    get root_path
-
-    assert_select ".hc-film-wheel video", 1
-    assert_select ".hc-film-wheel figcaption", 0
   end
 
   # Owner, 2026-12-14: the organizers' text says the account is free and no longer says players never pay.

@@ -31,8 +31,8 @@ class MyEventsRowsLookTest < ApplicationSystemTestCase
     assert_in_delta 16.0 / 9, (capped["cover"][2] - capped["cover"][0]) / (capped["cover"][3] - capped["cover"][1]),
                     0.05
     assert_equal "20px", capped["nameSize"]
-    assert_equal ["rgb(245, 176, 76)"], capped["states"].pluck("color"), "Registered in amber, nothing else"
-    assert_equal ["rgb(245, 176, 76)", "rgb(251, 146, 60)"], open["states"].pluck("color")
+    assert_equal ["rgb(148, 201, 168)"], capped["states"].pluck("color"), "Registered in light green, nothing else"
+    assert_equal ["rgb(148, 201, 168)", "rgb(251, 146, 60)"], open["states"].pluck("color")
     assert_operator open["states"][0]["bottom"], :<=, open["name"][1] + 1, "the state sits over the name"
     assert_operator open["date"][0], :>, open["name"][2] - 1, "the date comes after the name"
     assert_operator open["players"][0], :>, open["date"][2], "then the players"

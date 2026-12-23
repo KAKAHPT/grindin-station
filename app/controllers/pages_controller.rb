@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# The landing (/): the way to the events, the tour film, the organisers' waiting list and the pairings with the wheel
-# film and the four rules. Also /fairness, the public seat-fairness report, and
+# The landing (/): the way to the events, the tour film, the organisers' waiting list and the pairings with
+# their four rules and seat figures. Also /fairness, the public seat-fairness report, and
 # /privacy, the privacy notice.
 class PagesController < ApplicationController
   allow_unauthenticated_access

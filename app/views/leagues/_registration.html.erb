@@ -51,7 +51,9 @@
   <% else %>
     <%= form_with url: league_registration_path(league, locale: locale, tab: back_tab), method: :post, class: "grid gap-3", data: { registration: "open" } do |form| %>
       <p class="text-ink" data-registration-lead><%= t("leagues.registration.lead") %></p>
-      <%= render "shared/accept_rules", form: form, event: league, anchor: "league-rules", box: "text-ink" %>
+      <%# The rules are on the About tab only: from another tab the link opens it there. %>
+      <% rules_link = back_tab.in?([nil, "about"]) ? "#league-rules" : league_path(league.slug, locale: locale, anchor: "league-rules") %>
+      <%= render "shared/accept_rules", form: form, event: league, rules_link: rules_link, box: "text-ink" %>
       <div><%= form.submit t("leagues.registration.register"), class: button_classes(:primary) %></div>
     <% end %>
   <% end %>

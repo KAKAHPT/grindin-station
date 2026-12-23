@@ -3377,7 +3377,6 @@ es:
       events_title: "Encuentra tu próximo torneo"
       events_lead: "Inscríbete con un toque y encuentra tu mesa y tu asiento en el móvil."
       pairings_eyebrow: "Emparejamientos"
-      wheel_label: "Dockside Extortionist gira la Wheel of Fortune, cae en el asiento 4 y se pone triste."
       fix_title: "Cómo lo resuelve Grindin"
       fig_grindin: "Grindin"
       fig_random_draw: "Al azar"
@@ -3895,7 +3894,7 @@ es:
     emails_title: "E-mails"
     emails: "Solo enviamos lo que tu cuenta necesita: la confirmación del registro, la confirmación de un nuevo e-mail, el restablecimiento de la contraseña y el aviso de que te aprobaron como organizador. Sin newsletters ni publicidad."
     cookies_title: "Cookies"
-    cookies: "Solo las cookies que el sitio necesita para funcionar: una mantiene tu sesión (30 días), una protege los formularios (hasta que cierres el navegador), una recuerda tu idioma (1 año), una que ya has entrado en este navegador (hasta que la borres), para mostrarte Entrar, y dos cómo ves la lista de eventos y Mis eventos (1 año). Sin cookies de analítica, publicidad ni seguimiento."
+    cookies: "Solo las cookies que el sitio necesita para funcionar: una mantiene tu sesión (30 días), una protege los formularios (hasta que cierres el navegador), una recuerda tu idioma (1 año) y dos cómo ves la lista de eventos y Mis eventos (1 año). Sin cookies de analítica, publicidad ni seguimiento."
     recipients_title: "Quién recibe datos"
     recipients:
       hosting: "Nuestro proveedor de alojamiento: el servidor que guarda el sitio, su base de datos, las imágenes subidas y las copias de seguridad."

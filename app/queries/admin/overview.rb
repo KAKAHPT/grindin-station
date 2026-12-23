@@ -37,10 +37,10 @@ module Admin
 
     private
 
-    # The blocks are Data objects: when one changes shape, bump the version, or a copy cached before a deploy is
-    # read into the new class (struct size differs) and the Overview fails for a minute.
+    # The blocks are Data objects and event records: when one changes shape (a new column of events too), bump the
+    # version, or a copy cached before a deploy is read into the new class and the Overview fails for a minute.
     def cached(block, &compute)
-      Rails.cache.fetch("admin/overview/v2/#{block}", expires_in: TTL, &compute)
+      Rails.cache.fetch("admin/overview/v3/#{block}", expires_in: TTL, &compute)
     end
 
     # The top row: what moved this week (what waits for the admin is Admin::Waiting).

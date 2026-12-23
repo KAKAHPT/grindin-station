@@ -1,8 +1,7 @@
 <%# The landing (/), owner's order of 2026-12-23: the logo over the card wall; one line that leads to every event; the
     tour film of a tournament day with its chapters (home_film and home_chapters controllers); the organizers' waiting
-    list, open; and last the pairings: the wheel film (Dockside Extortionist spins the Wheel of Fortune and lands on
-    seat 4) beside the four rules and the seat figures from config/seat_fairness.json. The films never have sound on
-    the site: silent files, muted. %>
+    list, open; and last the pairings: the four rules in a row, then the seat figures from config/seat_fairness.json (no
+    film there since 2026-12-23). The film never has sound on the site: a silent file, muted. %>
 <% content_for :whole_title, "#{t("app.name")} · #{t("seo.home_title")}" %>
 <% content_for :head, home_structured_data %>
 <%# While 1v1 is paused (config/features.yml) the texts promise cEDH only. %>
@@ -82,41 +81,33 @@
     <p class="hc-eyebrow"><%= t("landing.home.pairings_eyebrow") %></p>
     <h1><%= t("landing.home.title_html") %></h1>
     <div class="hc-pair-box">
-      <figure class="hc-film hc-film-wheel">
-        <video data-controller="home-film" data-home-film="wheel" muted playsinline loop preload="metadata"
-               poster="/videos/home-wheel.jpg" aria-label="<%= t("landing.home.wheel_label") %>" width="800" height="640">
-          <source src="/videos/home-wheel.mp4" type="video/mp4">
-        </video>
-      </figure>
-      <div class="hc-fix">
-        <p class="hc-fix-t"><%= t("landing.home.fix_title") %></p>
-        <ol class="hc-rules">
-          <% t("landing.why.steps").each_with_index do |step, index| %>
-            <li data-rule="<%= index + 1 %>">
-              <span class="hc-rule-n"><%= format("%02d", index + 1) %></span>
-              <b><%= step[:title].delete_suffix(".") %></b>
-              <span><%= step[:text] %></span>
-            </li>
-          <% end %>
-        </ol>
-        <div class="hc-figs">
-          <div data-figure="fair">
-            <span class="hc-fig-l"><%= t("landing.home.fig_grindin") %></span>
-            <span class="hc-fig-bar"><i style="width: <%= @proof[:headline][:fair] %>%"></i></span>
-            <b><%= @proof[:headline][:fair] %>%</b>
-          </div>
-          <div data-figure="random">
-            <span class="hc-fig-l"><%= t("landing.home.fig_random_draw") %></span>
-            <span class="hc-fig-bar"><i style="width: <%= @proof[:headline][:random] %>%"></i></span>
-            <b><%= @proof[:headline][:random] %>%</b>
-          </div>
-          <p class="hc-figs-note">
-            <%= t("landing.home.figs_note", rounds: @proof[:headline][:rounds], count: number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0")) %>
-            <% if Features.on?(:fairness) %>
-              <%= link_to t("landing.why.tests"), fairness_path(locale: url_locale), class: "hc-tests", data: { tests: true } %>
-            <% end %>
-          </p>
+      <p class="hc-fix-t"><%= t("landing.home.fix_title") %></p>
+      <ol class="hc-rules">
+        <% t("landing.why.steps").each_with_index do |step, index| %>
+          <li data-rule="<%= index + 1 %>">
+            <span class="hc-rule-n"><%= format("%02d", index + 1) %></span>
+            <b><%= step[:title].delete_suffix(".") %></b>
+            <span><%= step[:text] %></span>
+          </li>
+        <% end %>
+      </ol>
+      <div class="hc-figs">
+        <div class="hc-fig" data-figure="fair">
+          <span class="hc-fig-l"><%= t("landing.home.fig_grindin") %></span>
+          <span class="hc-fig-bar"><i style="width: <%= @proof[:headline][:fair] %>%"></i></span>
+          <b><%= @proof[:headline][:fair] %>%</b>
         </div>
+        <div class="hc-fig" data-figure="random">
+          <span class="hc-fig-l"><%= t("landing.home.fig_random_draw") %></span>
+          <span class="hc-fig-bar"><i style="width: <%= @proof[:headline][:random] %>%"></i></span>
+          <b><%= @proof[:headline][:random] %>%</b>
+        </div>
+        <p class="hc-figs-note">
+          <%= t("landing.home.figs_note", rounds: @proof[:headline][:rounds], count: number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0")) %>
+          <% if Features.on?(:fairness) %>
+            <%= link_to t("landing.why.tests"), fairness_path(locale: url_locale), class: "hc-tests", data: { tests: true } %>
+          <% end %>
+        </p>
       </div>
     </div>
   </section>
