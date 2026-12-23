@@ -116,14 +116,8 @@
         </div>
         <%= render "notifications/bell" %>
       <% else %>
-        <%# One button: Sign in on a browser that has signed in before (cookie known_account), Sign up on any
-            other. Each form links to the other one. %>
-        <% modal = ({ turbo_frame: "modal" } if local_assigns[:modal_sign_in]) %>
-        <% if cookies[:known_account].present? %>
-          <%= link_to t("topbar.sign_in"), sign_in_path, data: (modal || {}).merge(topbar_sign_in: true), class: small_button_classes(:secondary) %>
-        <% else %>
-          <%= link_to t("topbar.sign_up"), sign_up_path, data: (modal || {}).merge(topbar_sign_up: true), class: small_button_classes(:primary) %>
-        <% end %>
+        <%# Always Sign in, never Sign up (owner, 2026-12-23): its form leads whoever has no account to Create account. %>
+        <%= link_to t("topbar.sign_in"), sign_in_path, data: { topbar_sign_in: true, turbo_frame: ("modal" if local_assigns[:modal_sign_in]) }.compact, class: small_button_classes(:secondary) %>
       <% end %>
     </div>
   </div>

@@ -5,7 +5,7 @@ require "application_system_test_case"
 class AuthenticationTest < ApplicationSystemTestCase
   test "user can sign up successfully as player" do
     visit new_session_path
-    click_link "Create an account with any e-mail"
+    find("[data-sign-up-copy] a.btn").click
 
     assert_current_path new_registration_path
     assert_text "Sign up"
@@ -36,7 +36,7 @@ class AuthenticationTest < ApplicationSystemTestCase
 
   test "the sign-up form offers no organizer role: organizing is granted by an admin" do
     visit new_session_path
-    click_link "Create an account with any e-mail"
+    find("[data-sign-up-copy] a.btn").click
 
     assert_no_selector "#user_organizer"
     fill_in "user_name", with: "New Organizer"
@@ -139,7 +139,7 @@ class AuthenticationTest < ApplicationSystemTestCase
   end
 
   test "forgot password modal cancel button stays inline" do
-    visit_as_returning events_path
+    visit events_path
 
     find("[data-topbar] a", text: "Sign in").click
     assert_selector "turbo-frame#modal"
@@ -155,7 +155,7 @@ class AuthenticationTest < ApplicationSystemTestCase
   end
 
   test "sign in modal cancel button closes the modal" do
-    visit_as_returning events_path
+    visit events_path
 
     assert_selector "[data-topbar] a", text: "Sign in"
     find("[data-topbar] a", text: "Sign in").click
@@ -178,7 +178,7 @@ class AuthenticationTest < ApplicationSystemTestCase
   end
 
   test "successful sign in closes modal and refreshes page" do
-    visit_as_returning events_path
+    visit events_path
 
     find("[data-topbar] a", text: "Sign in").click
     fill_in "session_email_address", with: users(:player_one).email_address
@@ -190,10 +190,10 @@ class AuthenticationTest < ApplicationSystemTestCase
   end
 
   test "sign up from the events page asks for the e-mail confirmation and keeps the visitor signed out" do
-    visit_as_returning events_path
+    visit events_path
 
     find("[data-topbar] a", text: "Sign in").click
-    click_on "Create an account with any e-mail"
+    find("[data-sign-up-copy] a.btn").click
 
     fill_in "user_name", with: "New Test User"
     fill_in "user_email_address", with: "newuser@example.com"

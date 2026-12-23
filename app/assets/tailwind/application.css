@@ -2266,12 +2266,12 @@
     color: var(--color-muted);
   }
 
-  .auth-foot a {
+  .auth-foot a:not(.btn) {
     color: var(--color-accent);
     font-weight: 600;
   }
 
-  .auth-foot a:hover {
+  .auth-foot a:not(.btn):hover {
     text-decoration: underline;
   }
 }

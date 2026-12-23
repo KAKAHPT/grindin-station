@@ -36,8 +36,9 @@ class AuthPagesTest < ActionDispatch::IntegrationTest
     assert_select "[data-auth-card] h2", text: "Sign in"
     assert_select "[data-auth-card] #session_email_address"
     assert_select "[data-auth-card] #session_password"
-    assert_select "[data-sign-up-copy] a[href=?]", new_registration_path, text: "Create an account with any e-mail"
-    assert_select "[data-sign-up-copy]", text: /New here\?/
+    assert_select "[data-sign-up-copy] a.btn[href=?]", new_registration_path, text: "Sign up"
+    assert_select "[data-sign-up-copy]", text: /No account yet\?/
+    assert_select "[data-oauth-opens-account]", count: 0
     assert_select "[data-auth-card] a[href=?]", new_password_path, text: "Forgot password?"
   end
 
@@ -53,6 +54,8 @@ class AuthPagesTest < ActionDispatch::IntegrationTest
     end
 
     assert_select "[data-auth-card] #login-form ~ [data-oauth] button", text: "Continue with Google"
+    assert_select "[data-oauth] ~ [data-oauth-opens-account]", text: /With Google your account is created at once/
+    assert_select "[data-oauth] ~ [data-sign-up-copy] a.btn", text: "Sign up"
   end
 
   test "the reset request posts the e-mail the controller reads" do
@@ -97,7 +100,7 @@ class AuthPagesTest < ActionDispatch::IntegrationTest
     get new_session_path(locale: "es")
 
     assert_select "[data-auth-card] h2", text: "Iniciar sesión"
-    assert_select "[data-sign-up-copy]", text: /No necesitas cuenta de Google/
+    assert_select "[data-sign-up-copy] a.btn", text: "Crear cuenta"
     assert_select "[data-auth-card] .field span", text: "obligatorio"
     assert_select "[data-auth-card] label[for=session_email_address] span", text: "Correo electrónico"
     assert_select "[data-auth-card] label[for=session_password] span", text: "Contraseña"
@@ -116,8 +119,7 @@ class AuthPagesTest < ActionDispatch::IntegrationTest
   def assert_auth_card
     assert_select "[data-auth-card] .auth-mark .gsl[aria-label=?]", "Grindin Station", count: 1
     assert_select "[data-auth-card] h2", count: 1
-    assert_select "[data-auth-card] [data-sign-up-copy]",
-                  text: /No Google account needed\. You can link one later from your account\./
+    assert_select "[data-auth-card] [data-sign-up-copy]", count: 1
   end
 
   def with_env(values)

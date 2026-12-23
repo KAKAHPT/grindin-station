@@ -16,7 +16,7 @@ class TopbarStationTest < ApplicationSystemTestCase
 
   # Owner, 2026-12-08: on a computer too, Sign in in the top bar is white with black text.
   test "on a computer the top bar's Sign in is white with black text" do
-    visit_as_returning root_path
+    visit root_path
 
     sign = page.evaluate_script(<<~JS)
       (() => { const style = getComputedStyle(document.querySelector("a[data-topbar-sign-in]")); return [style.backgroundColor, style.color] })()

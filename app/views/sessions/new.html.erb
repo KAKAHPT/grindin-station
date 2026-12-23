@@ -10,11 +10,16 @@
   <%= f.submit t("auth.sign_in"), class: button_classes(:primary, "w-full mt-1") %>
 <% end %>
 
+<%# The top bar only says Sign in (owner, 2026-12-23), so this page also opens accounts: at once with Google or
+    Discord, or with the button at the foot. %>
 <%= render "auth/oauth" %>
+<% if oauth_enabled?(:google_oauth2) || oauth_enabled?(:discord) %>
+  <p class="mt-2.5 text-center text-[12px] text-muted" data-oauth-opens-account><%= oauth_t("auth.oauth_opens_account") %></p>
+<% end %>
 
 <div class="auth-foot" data-sign-up-copy>
-  <%= t("auth.new_here") %> <%= link_to t("auth.create_account"), new_registration_path, data: modal_nav_data %>
-  <div class="mt-1 text-[11.5px]"><%= oauth_t("auth.no_oauth_needed") %></div>
+  <p class="mb-2.5"><%= t("auth.no_account_yet") %></p>
+  <%= link_to t("auth.sign_up"), new_registration_path, data: modal_nav_data, class: button_classes(:secondary, "w-full") %>
 </div>
 <div class="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs text-muted">
   <%= link_to t("auth.forgot_password"), new_password_path, data: modal_nav_data, class: "hover:text-ink" %>
