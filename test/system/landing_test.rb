@@ -100,4 +100,22 @@ class LandingTest < ApplicationSystemTestCase
     sleep 0.1 until yield || Time.current > deadline
     assert yield, "never became true"
   end
+
+  # Owner, 2026-12-23: this part had not taken the glass look; one glass card, its rules and figures in lines, no boxes.
+  test "the pairings section is one glass card with no boxes inside, on a phone and on a computer" do
+    [[390, 844], [1280, 900]].each do |width, height|
+      use_phone_viewport(width: width, height: height)
+      visit root_path
+      card, blur, inner = page.evaluate_script(<<~JS)
+        (() => { const box = document.querySelector("[data-home-section=pairings] .hc-pair-box"), style = getComputedStyle(box);
+                 return [style.backgroundColor, style.backdropFilter,
+                         [...box.querySelectorAll("[data-rule], .hc-figs")].map((part) => {
+                           const own = getComputedStyle(part); return [own.backgroundColor, own.backgroundImage, own.boxShadow] })] })()
+      JS
+      assert_equal "rgba(30, 34, 39, 0.82)", card
+      assert_equal "blur(10px)", blur
+      assert_equal [["rgba(0, 0, 0, 0)", "none", "none"]], inner.uniq
+      assert_equal width, page.evaluate_script("document.documentElement.scrollWidth")
+    end
+  end
 end

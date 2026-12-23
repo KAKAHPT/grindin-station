@@ -8099,21 +8099,24 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 
 .hc-pair { padding-block: 24px 88px; }
 .hc-pair h1 { margin: 10px 0 28px; font-size: 56px; font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; }
-.hc-pair-box { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; padding: 28px; border-radius: 20px; background: #2f343a; box-shadow: inset 0 0 0 1px #4b525b, 0 30px 60px -30px #000; }
+.hc-pair-box { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; padding: 28px; border-radius: 20px;
+  background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .hc-film { margin: 0; }
 .hc-film video { display: block; width: 100%; height: auto; border-radius: 14px; background: #1b1e22; }
 .hc-film-wheel video { aspect-ratio: 800 / 640; }
 .hc-fix-t { margin: 0 0 12px; font: 700 13px "Sora", sans-serif; letter-spacing: 0.04em; color: #e9d58c; }
-.hc-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.hc-rules li { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; background: linear-gradient(160deg, #3c424a, #31363c); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 0 0 1px rgb(255 255 255 / 0.05); }
+.hc-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
+/* The rules and the figures are lines on the one glass card, no boxes inside it (owner, 2026-12-23). */
+.hc-rules li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 8px; align-content: start; align-items: baseline; padding: 14px 0; border-top: 1px solid rgb(255 255 255 / 0.10); }
 .hc-rule-n { font: 800 12px "Sora", sans-serif; letter-spacing: 0.12em; color: #e9d58c; }
 .hc-rules b { font: 700 16px/1.25 "Sora", sans-serif; color: #fff; }
-.hc-rules li > span:last-child { color: var(--hc-mut); font-size: 13px; line-height: 1.5; }
-/* The two figures as bars on one dark plate: Grindin white, the random draw grey. */
-.hc-figs { display: grid; gap: 10px; margin-top: 12px; padding: 16px; border-radius: 14px; background: #1f2327; }
+.hc-rules li > span:last-child { grid-column: 2; color: var(--hc-mut); font-size: 13px; line-height: 1.5; }
+/* The two figures as bars: Grindin white, the random draw grey. */
+.hc-figs { display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / 0.10); }
 .hc-figs > div { display: grid; grid-template-columns: 96px minmax(0, 1fr) 66px; align-items: center; gap: 12px; }
 .hc-fig-l { font: 700 13px "Sora", sans-serif; color: #fff; }
-.hc-fig-bar { height: 12px; border-radius: 6px; background: #2f343a; overflow: hidden; }
+.hc-fig-bar { height: 12px; border-radius: 6px; background: rgb(255 255 255 / 0.08); overflow: hidden; }
 .hc-fig-bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #cfd4da, #fff); }
 .hc-figs [data-figure="random"] .hc-fig-bar i { background: #5f6771; }
 .hc-figs b { font: 800 20px "Sora", sans-serif; color: #fff; text-align: right; }
