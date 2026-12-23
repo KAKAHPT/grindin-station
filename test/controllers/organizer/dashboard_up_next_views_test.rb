@@ -49,6 +49,21 @@ module Organizer
       assert_select "[data-view-panel=week] [data-week=this_week] [data-upn-copy]", minimum: 1
     end
 
+    test "a Calendar or Week line has the List's state in words and its ⋯ menu, with no dot and no step in sight" do
+      get organizer_root_path
+
+      %w[calendar week].each do |view|
+        assert_select "[data-view-panel=#{view}] [data-upn-copy='#{@tournament.id}']" do
+          assert_select ".odt-state[data-tone=live]", text: /In play/
+          assert_select "i", count: 0
+          assert_select "a[data-event-name][href=?]", organizer_tournament_path(@tournament), text: @tournament.name
+          assert_select "details[data-dashboard-row-menu] a:first-child[data-next-step][href=?]",
+                        organizer_tournament_rounds_path(@tournament)
+          assert_select "[data-next-step]", count: 1
+        end
+      end
+    end
+
     test "the table's Date filter puts the event under This week" do
       get organizer_root_path
 

@@ -224,7 +224,54 @@ class OrganizerDashboardTableTest < ApplicationSystemTestCase # rubocop:disable 
     end
   end
 
+  [[1280, 900], [390, 844], [360, 740]].each do |width, height|
+    test "at #{width} px the Calendar's and the Week's lines are the List's: no dot, no blue, the step behind the ⋯" do
+      @open.update!(name: "Torneio de Inverno de Commander Competitivo · Edição Especial de Lisboa 2026",
+                    start_time: Time.current.end_of_day - 1.hour, end_time: 1.day.from_now.end_of_day)
+      sign_in_as users(:organizer_user)
+      use_phone_viewport(width: width, height: height)
+      visit organizer_root_path
+
+      view_line_like_the_list("calendar")
+      view_line_like_the_list("week")
+      find("[data-view-panel=week] [data-upn-copy='#{@open.id}'] a[data-event-name]").click
+      assert_current_path organizer_tournament_path(@open)
+    end
+  end
+
   private
+
+  def view_line_like_the_list(view)
+    find("button[data-view-pick=#{view}]").click
+    line = "[data-view-panel=#{view}] [data-upn-copy='#{@open.id}']"
+    line_in_two_whole_rows(line)
+    no_sideways_scroll
+    assert_no_selector "#{line} [data-next-step]", visible: :visible
+    step_on_top(line)
+  end
+
+  def line_in_two_whole_rows(line)
+    colour, height, clipped = page.evaluate_script(<<~JS)
+      (() => { const row = document.querySelector("#{line}"), state = row.querySelector(".odt-state");
+               return [getComputedStyle(state).color, row.getBoundingClientRect().height,
+                       [state, row.querySelector(".upn-meta")].some((part) => part.scrollWidth > part.clientWidth + 1)] })()
+    JS
+    assert_equal "rgb(227, 230, 234)", colour
+    assert_operator height, :<=, 70, "more than two lines"
+    assert_not clipped, "the state or the players are cut"
+  end
+
+  # Nothing lies over the open menu: neither the next lines nor the name's own link.
+  def step_on_top(line)
+    find("#{line} [data-dashboard-row-menu] summary").click
+    step = find("#{line} [data-next-step]", text: "Close registration")
+    assert step.evaluate_script(<<~JS), "the step cannot be tapped"
+      (() => { const r = this.getBoundingClientRect();
+               return this.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) })()
+    JS
+    find("body").send_keys(:escape)
+    assert_no_selector "#{line} [data-next-step]", visible: :visible
+  end
 
   # The tools a phone has no room for are gone, and nothing scrolls sideways.
   def phone_tools_fit
