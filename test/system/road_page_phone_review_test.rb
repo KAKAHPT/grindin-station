@@ -73,4 +73,23 @@ class RoadPagePhoneReviewTest < ApplicationSystemTestCase
     )
     assert_includes ["none", "normal"], dot
   end
+
+  # A small phone held sideways, 2026-12-23: the four figures' labels printed over each other in pt and es.
+  test "the figures' labels keep clear of each other on a phone held sideways" do
+    [640, 667, 734].product(%w[pt es]).each do |width, locale|
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
+                                      width: width, height: 360, deviceScaleFactor: 1, mobile: true)
+      visit road_path(locale: locale)
+      assert_selector ".rd-head .eu-figs"
+      crossed = page.evaluate_script(<<~JS)
+        (() => { const texts = [...document.querySelectorAll(".rd-head .eu-figs *")].flatMap((el) => [...el.childNodes]).filter((n) => n.nodeType === 3 && n.data.trim())
+                   .map((n) => { const range = document.createRange(); range.selectNodeContents(n); return { word: n.data.trim(), box: range.getBoundingClientRect() }; });
+                 return texts.flatMap((a, i) => texts.slice(i + 1).filter((b) => a.box.left < b.box.right && b.box.left < a.box.right && a.box.top + 3 < b.box.bottom && b.box.top + 3 < a.box.bottom)
+                   .map((b) => `${a.word} / ${b.word}`)); })()
+      JS
+      assert_empty crossed, "#{width} (#{locale})"
+    end
+  ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
 end

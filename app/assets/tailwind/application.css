@@ -3331,7 +3331,8 @@
     }
   }
 
-  @media (max-width: 759px) {
+  /* Three in a row on a tablet cut the date off the ticket. */
+  @media (max-width: 899px) {
     .lp-evl.lp-evl-dense {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -11685,9 +11686,8 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 }
 
 /* A shorter event banner inside a tournament's and a league's pages, phones only (owner, 2026-12-13: half the height,
-   enough for the name, the players and the line, share and bookmark at the side; computers stay as they are): the
-   picture no longer stands above the text, it lies behind it, darkened towards the text so it reads, and the
-   corner's Grindin mark goes. */
+   enough for the name, the players and the line, share and bookmark in the corner; computers stay as they are): the
+   picture no longer stands above the text, it lies behind it, darkened towards the text so it reads. */
 @media (max-width: 767px) {
   :where(body[data-look="event"]) .evhead .evhead-title { margin: 2px 0 4px; }
   :where(body[data-look="event"]) .evhead { min-height: 0; padding: 12px 0 !important; }
@@ -13369,6 +13369,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 /* The line under the title is the text alone, no gold box (owner, 2026-12-21). */
 .rd-head p.rd-sub { margin: 10px 0 0; font: 600 14px Manrope, sans-serif; color: #f3e7b8; }
 .rd-head .eu-figs { margin-top: 22px; }
+/* A small phone held sideways: beside the logo four figures print over each other. */
+@media (max-width: 767px) { .rd-head .eu-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .rd-head .eu-fig small { display: flex; align-items: flex-end; justify-content: center; min-height: 2.7em; }
 .rd-page .eu-fig small { color: #c9ced4; font-weight: 700; }
 .rd-page .eu-fig b i { color: #c3c9d0; font-weight: 500; }

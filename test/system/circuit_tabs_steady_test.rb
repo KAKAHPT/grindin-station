@@ -20,6 +20,10 @@ class CircuitTabsSteadyTest < ApplicationSystemTestCase
                box: getComputedStyle(hero.querySelector(".cx-name")).backgroundColor } })()
   JS
 
+  TOO_LONG = ["Circuito Nacional de cEDH 2027 de Portugal", "Campeonatointernacional",
+              "cEDHPortugalCircuitoNacional2027"].freeze
+  PHONES = [320, 360, 390].freeze
+
   setup do
     clear_finished_tournaments
     finished_tournament(at: 1.month.ago, country: "PT", name: "Lisbon Cup",
@@ -49,15 +53,20 @@ class CircuitTabsSteadyTest < ApplicationSystemTestCase
   end
 
   test "a name too long for one line wraps, never under the dates" do
-    @circuit.update!(name: "Circuito Nacional de cEDH 2027 de Portugal")
-    use_phone_viewport(width: 360)
-    visit circuit_path(@circuit)
-    assert_selector "[data-circuit-next-dates]"
-    clear = <<~JS
-      (() => { const name = document.createRange(); name.selectNodeContents(document.querySelector(".cx-name h1"));
-               return name.getBoundingClientRect().right <= document.querySelector("[data-circuit-next-dates]").getBoundingClientRect().left; })()
-    JS
-    assert page.evaluate_script(clear)
+    TournamentBuilder.build(players: 4, organizer: @circuit.event_organizer, state: :registration_open)
+      .update_columns(circuit_id: @circuit.id, start_time: 3.weeks.from_now, end_time: 22.days.from_now) # rubocop:disable Rails/SkipsModelValidations
+    TOO_LONG.each do |name|
+      @circuit.update!(name: name)
+      PHONES.each do |width|
+        use_phone_viewport(width: width)
+        visit circuit_path(@circuit)
+        assert_selector "[data-circuit-next-dates]"
+        assert page.evaluate_script(<<~JS), "#{name} at #{width}"
+          (() => { const name = document.createRange(); name.selectNodeContents(document.querySelector(".cx-name h1"));
+                   return name.getBoundingClientRect().right <= document.querySelector("[data-circuit-next-dates]").getBoundingClientRect().left; })()
+        JS
+      end
+    end
   end
 
   test "a computer keeps the Metagame tab's short banner" do

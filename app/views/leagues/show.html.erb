@@ -66,7 +66,7 @@
     from 640 px; phones keep it beside About, below. %>
 <% organizer_card = league.event_organizer.present? %>
 <% if organizer_card || @tab %>
-  <div class="col-span-full grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr] items-start" data-league-top>
+  <div class="col-span-full grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start" data-league-top>
     <% if organizer_card %>
       <div class="lg:order-2" data-league-top-organizer>
         <%= render "play/events/organizer", event: league, enrolled: playing.size %>
@@ -83,7 +83,7 @@
     <% end %>
   </div>
 <% end %>
-<div class="col-span-full grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr] items-start <%= "pt-4" unless @tab %>">
+<div class="col-span-full grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start <%= "pt-4" unless @tab %>">
   <section data-about class="card">
     <h2 class="card-title"><%= t("play.events.about") %></h2>
     <div class="p-4">

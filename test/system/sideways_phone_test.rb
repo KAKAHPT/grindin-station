@@ -4,8 +4,8 @@ require "application_system_test_case"
 
 # Owner on a phone held sideways, 2026-12-23 (a tablet can be the same width): the league's tabs and the player's own
 # line ran off the screen, and since the page never slides sideways nobody could reach them. Every word, link and
-# button of these pages stays inside the screen, or inside a box that a finger can drag.
-class SidewaysPhoneTest < ApplicationSystemTestCase
+# button of these pages stays inside the screen, or inside a box that a finger can drag, or ends in an ellipsis there.
+class SidewaysPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   SCREENS = [[640, 360], [667, 375], [734, 343], [750, 342], [844, 390], [932, 430], [768, 1024], [820, 1180],
              [1024, 768], [1180, 820]].freeze
   LOCALES = %w[en pt es].freeze
@@ -19,6 +19,7 @@ class SidewaysPhoneTest < ApplicationSystemTestCase
       if (box.width < 2 || (box.right <= document.documentElement.clientWidth + 1 && box.left >= -1)) return false;
       for (let up = el; up && up !== document.body; up = up.parentElement) {
         const over = getComputedStyle(up).overflowX;
+        if (getComputedStyle(up).textOverflow === "ellipsis" && up.getBoundingClientRect().right <= document.documentElement.clientWidth + 1) return false;
         if (/auto|scroll/.test(over) && up.scrollWidth > up.clientWidth + 1) return false;
       }
       return true;
@@ -81,6 +82,29 @@ class SidewaysPhoneTest < ApplicationSystemTestCase
                  return [...document.querySelectorAll(".cx-board tr > :last-child")].every((cell) => cell.getBoundingClientRect().right <= box.right + 1); })()
       JS
       assert inside, "the points leave the standings' box at #{where}"
+    end
+  end
+
+  test "a long organizer name leaves the event page and the league page on the screen" do
+    @organizer.update!(name: "Associação Portuguesa de Jogadores de Commander Competitivo de Lisboa")
+    event = TournamentBuilder.build(players: 8, organizer: @organizer, state: :registration_open)
+    league = LeagueBuilder.build(players: 5, organizer: @organizer, state: :registration_open,
+                                 name: "Liga Teste Lisboa", start_time: 10.days.from_now, end_time: 40.days.from_now)
+
+    each_screen(->(locale) { play_event_path(event.slug, locale: locale) }) { assert_selector "[data-about]" }
+    each_screen(->(locale) { league_path(league.slug, locale: locale) }) { assert_selector "[data-about]" }
+  end
+
+  test "a ticket shows its whole date" do
+    event = TournamentBuilder.build(players: 12, organizer: @organizer, state: :registration_open)
+    event.update!(maximum_participants: 128, start_time: 20.days.from_now, end_time: 21.days.from_now)
+
+    each_screen(->(locale) { events_path(locale: locale, view: "grid") }) do |where|
+      assert_selector ".lp-evl-dense [data-ticket-date]"
+      cut = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll(".lp-evl-dense [data-ticket-date] .truncate")].filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.innerText)
+      JS
+      assert_empty cut, "the date is cut at #{where}"
     end
   end
 
