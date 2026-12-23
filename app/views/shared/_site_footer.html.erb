@@ -1,8 +1,8 @@
-<%# The site footer of the landing, after cedhpt.com's: brand and cEDH PT's social links (the tagline left, owner 2026-12-15), three columns
-    of links, then the fan-content notice and the copyright line. %>
+<%# The site footer of the landing, after cedhpt.com's: brand and cEDH PT's social links with Grindin Station's own Discord (the tagline left, owner 2026-12-15),
+    three columns of links, then the fan-content notice and the copyright line. %>
 <% socials = { "facebook" => "https://www.facebook.com/cedhpt", "instagram" => "https://www.instagram.com/cedhpt",
                "x-logo" => "https://x.com/cedhpt", "youtube" => "https://www.youtube.com/cedhpt",
-               "discord" => "https://discord.gg/Vb3GTrHPsW" } %>
+               "discord" => SeoHelper::DISCORD } %>
 <% names = { "facebook" => "Facebook", "instagram" => "Instagram", "x-logo" => "X", "youtube" => "YouTube", "discord" => "Discord" } %>
 <footer class="sf" data-site-footer>
   <div class="sf-in">
@@ -45,7 +45,7 @@
         <h4><%= t("footer.contact") %></h4>
         <ul>
           <li><a href="mailto:info@cedhpt.com">info@cedhpt.com</a></li>
-          <li><a href="https://discord.gg/Vb3GTrHPsW" target="_blank" rel="noopener">Discord</a></li>
+          <li><a href="<%= SeoHelper::DISCORD %>" target="_blank" rel="noopener">Discord</a></li>
           <li><%= link_to t("privacy.link"), privacy_path(locale: params[:locale]), data: { privacy_link: true } %></li>
         </ul>
       </div>

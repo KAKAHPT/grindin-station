@@ -30,6 +30,10 @@ module SeoHelper
     tag.meta(name: "robots", content: "noindex") if event&.unlisted
   end
 
+  # Grindin Station's own Discord server (owner, 2026-12-23), an invite that never expires: the footer, llms.txt, the
+  # landing's data and, written out, the error pages in public/. The one below is cEDH PT's.
+  DISCORD = "https://discord.gg/njduxCy4UY"
+
   # cEDH PT, who makes Grindin Station: its site and accounts, so search engines and AI answers tie the product to it.
   PUBLISHER = { "@type" => "Organization", "@id" => "https://cedhpt.com/#organization", "name" => "cEDH PT",
                 "alternateName" => "cEDH Portugal", "url" => "https://cedhpt.com", "email" => "info@cedhpt.com",
@@ -62,7 +66,7 @@ module SeoHelper
 
   def home_app_data(app_id)
     { "@type" => "WebApplication", "@id" => app_id, "name" => t("app.name"), "alternateName" => ALTERNATE_NAMES,
-      "url" => root_url, "description" => t("landing.description_cedh"),
+      "url" => root_url, "sameAs" => [DISCORD], "description" => t("landing.description_cedh"),
       "applicationCategory" => "SportsApplication", "applicationSubCategory" => "Tournament management software",
       "operatingSystem" => "Any (web browser)", "inLanguage" => I18n.available_locales.map(&:to_s),
       "image" => site_picture_url, "featureList" => FEATURES,

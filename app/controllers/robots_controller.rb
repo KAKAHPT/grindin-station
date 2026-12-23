@@ -43,7 +43,7 @@ class RobotsController < ApplicationController
 
       > Grindin Station is free cEDH (competitive Commander, Magic: The Gathering) tournament software made by cEDH PT, the Portuguese cEDH community. It runs registration, Swiss pairings for 4-player pods with no rematches, fair seat order (seat 1 goes to whoever has had it least), live tables and standings on every phone, a Judge Center, leagues and points circuits. In English, Portuguese and Spanish.
 
-      Also written "Grindin" or "Grinding Station" (not to be confused with the Magic card Grinding Station). Website: #{root_url} · Made by cEDH PT: https://cedhpt.com · Contact: info@cedhpt.com
+      Also written "Grindin" or "Grinding Station" (not to be confused with the Magic card Grinding Station). Website: #{root_url} · Made by cEDH PT: https://cedhpt.com · Contact: info@cedhpt.com · Discord: #{SeoHelper::DISCORD}
 
       ## Pages
 
