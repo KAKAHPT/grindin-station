@@ -2801,8 +2801,8 @@
     overflow: hidden;
   }
 
-  /* An event's share button (ShareHelper#share_button): a round glass button; on a ticket it sits on the
-     cover's top-right corner, in the event header in the bottom-right corner (owner, 2026-12-05 and 06). "Link copied" shows under it
+  /* An event's share button (ShareHelper#share_button): a round glass button; on a ticket the symbol alone on the
+     cover's top-right corner, like save (.share-btn-cov), in the event header in the bottom-right corner (owner, 2026-12-05 and 06). "Link copied" shows under it
      for a moment where the browser has no share sheet. */
   .share-btn {
     position: relative;
@@ -2847,10 +2847,19 @@
     z-index: 3;
     width: 36px;
     height: 36px;
-    /* 0.55 until 2026-12-06: the owner asked for it a little more opaque. */
-    background: rgb(20 22 25 / 0.8);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    /* No circle (owner, 2026-12-23): the symbol alone, the same size and shadow as save beside it. */
+    border: 0;
+    background: none;
+  }
+
+  .share-btn-cov:hover {
+    background: none;
+  }
+
+  .share-btn-cov svg {
+    width: 20px;
+    height: 20px;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.9));
   }
 
   /* The event header's share button: fixed in the card's bottom-right corner on every page, darker and less
@@ -7135,11 +7144,11 @@ a.adm-end:hover { text-decoration: underline; }
 
 @media (max-width: 639.98px) {
   /* Smooth sliding (owner, 2026-12-13: the row stuttered on an iPhone): a live blur of what is behind (the list
-     look's glass on every ticket and circuit card, the share button's glass) is worked out again on every frame of
+     look's glass on every ticket and circuit card) is worked out again on every frame of
      a sideways swipe. In a row nothing blurs: the cards keep their 0.82 grey over the faint mosaic, so they look the
      same (a ticket's ground is opaque there anyway). .ev-slide twice: the list look's glass rule weighs as much and
      comes later. */
-  .ev-slide.ev-slide:not(.ev-slide-open) :is(.lp-evl, .ev-circ-grid) :is(.lp-evr, .circuit-card, .share-btn-cov) {
+  .ev-slide.ev-slide:not(.ev-slide-open) :is(.lp-evl, .ev-circ-grid) :is(.lp-evr, .circuit-card) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -8089,7 +8098,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-tagline em { font-style: normal; color: #fff; }
 
 /* The order since 2026-12-23 (owner): the way to the events in one line, the tour film with its chapters right under
-   it, the organizers' form, and the pairings last (the wheel film beside the four rules and the two figures). */
+   it, the organizers' form, and the pairings last (the four rules in a row, the two figures under them; its film left the same day). */
 .hc-sec { max-width: 1240px; margin: 0 auto; padding: 64px 28px; }
 .hc-sec h2 { margin: 8px 0 0; font-size: 36px; font-weight: 800; line-height: 1.1; }
 .hc-find { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; padding-block: 30px 6px; }
@@ -8099,30 +8108,29 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 
 .hc-pair { padding-block: 24px 88px; }
 .hc-pair h1 { margin: 10px 0 28px; font-size: 56px; font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; }
-.hc-pair-box { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; padding: 28px; border-radius: 20px;
+.hc-pair-box { padding: 28px; border-radius: 20px;
   background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000;
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .hc-film { margin: 0; }
 .hc-film video { display: block; width: 100%; height: auto; border-radius: 14px; background: #1b1e22; }
-.hc-film-wheel video { aspect-ratio: 800 / 640; }
 .hc-fix-t { margin: 0 0 12px; font: 700 13px "Sora", sans-serif; letter-spacing: 0.04em; color: #e9d58c; }
-.hc-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
+.hc-rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
 /* The rules and the figures are lines on the one glass card, no boxes inside it (owner, 2026-12-23). */
 .hc-rules li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 8px; align-content: start; align-items: baseline; padding: 14px 0; border-top: 1px solid rgb(255 255 255 / 0.10); }
 .hc-rule-n { font: 800 12px "Sora", sans-serif; letter-spacing: 0.12em; color: #e9d58c; }
 .hc-rules b { font: 700 16px/1.25 "Sora", sans-serif; color: #fff; }
 .hc-rules li > span:last-child { grid-column: 2; color: var(--hc-mut); font-size: 13px; line-height: 1.5; }
-/* The two figures as bars: Grindin white, the random draw grey. */
-.hc-figs { display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / 0.10); }
-.hc-figs > div { display: grid; grid-template-columns: 96px minmax(0, 1fr) 66px; align-items: center; gap: 12px; }
+/* The two figures as bars, their note at the right: Grindin white, the random draw grey. */
+.hc-figs { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 10px 24px; align-items: center; margin-top: 14px; padding-top: 22px; border-top: 1px solid rgb(255 255 255 / 0.10); }
+.hc-fig { grid-column: 1; display: grid; grid-template-columns: 96px minmax(0, 1fr) 66px; align-items: center; gap: 12px; }
 .hc-fig-l { font: 700 13px "Sora", sans-serif; color: #fff; }
 .hc-fig-bar { height: 12px; border-radius: 6px; background: rgb(255 255 255 / 0.08); overflow: hidden; }
 .hc-fig-bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #cfd4da, #fff); }
 .hc-figs [data-figure="random"] .hc-fig-bar i { background: #5f6771; }
 .hc-figs b { font: 800 20px "Sora", sans-serif; color: #fff; text-align: right; }
 .hc-figs [data-figure="random"] b, .hc-figs [data-figure="random"] .hc-fig-l { color: #9aa2ac; }
-.hc-figs-note { margin: 2px 0 0; color: var(--hc-mut); font-size: 12.5px; line-height: 1.5; }
-.hc-tests { margin-left: 4px; font: 700 12.5px "Manrope", sans-serif; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.hc-figs-note { grid-area: 1 / 2 / span 2; margin: 0; color: var(--hc-mut); font-size: 12.5px; line-height: 1.5; }
+.hc-tests { display: block; width: fit-content; margin-top: 4px; font: 700 12.5px "Manrope", sans-serif; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .hc-tests:hover { color: #e9d58c; }
 /* See our tests under the logo (owner, 2026-12-14): a small glass pill. */
 .hc-brand-tests { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 9px 18px; border-radius: 999px; background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 700 13px "Sora", sans-serif; color: #fff; transition: background 0.2s; }
@@ -8177,12 +8185,14 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .hc-tour { padding-block: 32px 40px; }
   .hc-pair { padding-block: 20px 56px; }
   .hc-pair h1 { margin-bottom: 20px; font-size: 36px; }
-  .hc-pair-box { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px; border-radius: 16px; }
+  .hc-pair-box { padding: 16px; border-radius: 16px; }
   .hc-figs b { font-size: 17px; }
   .hc-org-in { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 22px; }
   .hc-org h2 { font-size: 24px; }
   .hc-rules { grid-template-columns: minmax(0, 1fr); }
-  .hc-figs > div { grid-template-columns: 78px minmax(0, 1fr) 56px; gap: 10px; }
+  .hc-figs { grid-template-columns: minmax(0, 1fr); }
+  .hc-figs-note { grid-area: auto; }
+  .hc-fig { grid-template-columns: 78px minmax(0, 1fr) 56px; gap: 10px; }
   .hc-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; }
   .hc-chapters li:first-child { grid-column: 1 / -1; }
   .hc-chapters b { font-size: 14px; }
@@ -11631,9 +11641,11 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 /* Only the ticket cuts the name; the list row's organizer (same helper) still wraps under its picture. */
 .lp-evr-c .lp-evr-org > .lp-evr-on { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .lp-evr-c .lp-evr-orgrow > :last-child:not(.lp-evr-org) { grid-column: 2; justify-self: end; white-space: nowrap; }
-/* An open registration in gold and the viewer's Registered in amber, on the ticket only (owner, 2026-12-13). */
+/* An open registration in gold, on the ticket only (owner, 2026-12-13). The viewer's Registered in the soft green
+   of a circuit's Running (.cc-state), on tickets, list rows and My events (owner, 2026-12-23: in amber it was one more
+   orange word). */
 .lp-evr-state[data-tone="open"] { font-weight: 700; color: #fbbf24; }
-.lp-evr-foot [data-registered]:not([data-waitlisted]) { color: #f5b04c; }
+[data-registered]:not([data-waitlisted]), .me-chip-registered { color: #94c9a8; }
 .lp-evr-fi { display: flex; align-items: center; gap: 9px; min-width: 0; white-space: nowrap; color: #fff; }
 .lp-evr-fi > svg { flex: none; width: 17px; height: 17px; color: #9aa2ab; }
 .lp-evr-fcity { grid-column: 1 / -1; font: 700 13.5px/19px var(--font-body); }
@@ -11644,8 +11656,10 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .lp-evr-cnt em { font-style: normal; font-size: 12px; font-weight: 600; color: #a8b0b9; }
 .lp-evr-cnt .count-word { color: #d5dbe1; }
 /* Save on the cover, level with share and left of it: the bookmark alone, no ring (owner, 2026-12-23), with a shadow
-   of its own so it reads on a light picture. */
-.lp-evr-cov .save-btn { position: absolute; top: 10px; right: 48px; z-index: 3; color: #fff; }
+   of its own so it reads on a light picture. Both a little see-through, white under the mouse (owner, same day). */
+.lp-evr-cov .save-btn { position: absolute; top: 10px; right: 48px; z-index: 3; }
+.lp-evr-cov :is(.save-btn, .share-btn) { color: rgb(255 255 255 / 0.72); }
+.lp-evr-cov :is(.save-btn, .share-btn):is(:hover, :focus-visible) { color: #fff; }
 .lp-evr-cov .save-btn svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.9)); }
 .lp-evr-c :is(.lp-evr-cov, .lp-evr-foot) :is(a, button, form, input, label, select, summary) { pointer-events: auto; }
 .lp-evr-c [data-my-panel], .lp-evr-c .lp-evr-mine { position: relative; z-index: 2; }
@@ -11778,7 +11792,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .me-rw .me-name small { font-size: 13.5px; color: #c9cfd6; }
 .me-sts { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .me-sts .me-chip { font-family: var(--font-body); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; }
-.me-chip-registered { color: #f5b04c; }
 .me-chip-missing { color: #fb923c; }
 .me-mid { display: contents; }
 .me-rw .me-dt b { font-size: 18px; }

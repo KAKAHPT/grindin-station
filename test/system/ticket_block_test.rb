@@ -34,8 +34,21 @@ class TicketBlockTest < ApplicationSystemTestCase
     page.driver.browser.manage.window.resize_to(1280, 960)
   end
 
-  # Owner, 2026-12-13: the open registration in gold, the viewer's Registered in amber, not green; tickets only.
-  test "an open registration reads in gold and Registered in amber on the ticket" do
+  # Owner, 2026-12-23: share lost its circle, so both are the symbol alone, the same size and a little see-through.
+  test "save and share on the cover are the same kind of bare symbol" do
+    visit events_path(view: "grid")
+    assert_selector ".lp-evr-cov .share-btn"
+    looks = page.evaluate_script(<<~JS)
+      [".save-btn", ".share-btn"].map((name) => {
+        const button = document.querySelector(`.lp-evr-cov ${name}`), own = getComputedStyle(button);
+        return [own.backgroundColor, own.borderTopWidth, own.color, button.querySelector("svg").getBoundingClientRect().width] })
+    JS
+    assert_equal [["rgba(0, 0, 0, 0)", "0px", "rgba(255, 255, 255, 0.72)", 20]], looks.uniq
+  end
+
+  # Owner, 2026-12-13: the open registration in gold; the viewer's Registered, amber then, in
+  # the green of a circuit's Running since 2026-12-23.
+  test "an open registration reads in gold and Registered in light green on the ticket" do
     open_event = events(:medium_tournament) # registration open
     mine = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                    state: :registration_open)
@@ -49,6 +62,6 @@ class TicketBlockTest < ApplicationSystemTestCase
     assert_selector registered
     colour = ->(sel) { page.evaluate_script("getComputedStyle(document.querySelector(#{sel.to_json})).color") }
     assert_equal "rgb(251, 191, 36)", colour.call(open_state)
-    assert_equal "rgb(245, 176, 76)", colour.call(registered)
+    assert_equal "rgb(148, 201, 168)", colour.call(registered)
   end
 end

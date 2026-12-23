@@ -31,15 +31,12 @@ class LandingTest < ApplicationSystemTestCase
   test "a film plays muted while it is on screen and stops when scrolled away" do
     visit root_path
 
-    page.execute_script("document.querySelector('video[data-home-film=wheel]').scrollIntoView({ block: 'center' })")
-    assert_eventually { !film(:wheel)["paused"] }
-    assert film(:wheel)["muted"]
-
-    page.execute_script("window.scrollTo(0, 0)")
-    assert_eventually { film(:wheel)["paused"] }
     page.execute_script("document.querySelector('video[data-home-film=tour]').scrollIntoView({ block: 'center' })")
     assert_eventually { !film(:tour)["paused"] }
     assert film(:tour)["muted"]
+
+    page.execute_script("document.querySelector('[data-home-section=pairings]').scrollIntoView({ block: 'end' })")
+    assert_eventually { film(:tour)["paused"] }
   end
 
   test "a tap on a tour chapter moves the film there and lights that chapter" do
