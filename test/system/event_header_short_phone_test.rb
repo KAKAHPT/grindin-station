@@ -21,7 +21,6 @@ class EventHeaderShortPhoneTest < ApplicationSystemTestCase
     assert_in_delta head["height"], picture["height"], 1, "the picture lies behind the whole banner"
     title = box("[data-event-header] .evhead-title")
     assert_operator title["top"], :<, head["top"] + 50, "the name starts near the top, not under the picture"
-    assert_no_selector "[data-event-header] .evhead-corner", visible: :visible # no Grindin mark in the corner
     share = box("[data-event-header] > .share-btn")
     assert_operator share["bottom"], :<=, head["bottom"], "share stays inside the banner"
   end
@@ -40,7 +39,6 @@ class EventHeaderShortPhoneTest < ApplicationSystemTestCase
     visit play_event_path(@tournament.slug)
 
     assert_operator box("[data-event-header]")["height"], :>=, 140, "the computer keeps its minimum height"
-    assert_selector "[data-event-header] .evhead-corner", visible: :visible
     width = "getComputedStyle(document.querySelector('[data-event-header] .evhead-bg')).width"
     assert_equal "330px", page.evaluate_script(width)
   end

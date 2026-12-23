@@ -129,13 +129,13 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
   test "on a phone the page behind stays put while the path is open, and the × is easy to hit" do
     use_phone_viewport
     visit play_standings_path(@tournament.slug)
-    page.execute_script("document.querySelector('[data-site-footer]').style.marginTop = '1500px'; scrollTo(0, 300)")
+    page.execute_script("document.querySelector('[data-site-footer]').style.marginTop = '1500px'; scrollTo(0, 200)")
     click_link @winner.name
     assert_selector "dialog[data-player-path-dialog][open] h3", text: @winner.name
 
     # The body is pinned where the reader was (iPhones scroll the page behind otherwise).
     pinned = page.evaluate_script("[getComputedStyle(document.body).position, document.body.style.top]")
-    assert_equal ["fixed", "-300px"], pinned
+    assert_equal ["fixed", "-200px"], pinned
     # A finger a little outside Close still hits it.
     hit = page.evaluate_script(<<~JS)
       (() => {
@@ -149,7 +149,7 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     find("button[data-path-close]").click
     assert_no_selector "dialog[data-player-path-dialog][open]"
     assert_no_selector "html.path-open", visible: :all
-    assert_equal ["static", 300],
+    assert_equal ["static", 200],
                  page.evaluate_script("[getComputedStyle(document.body).position, Math.round(scrollY)]")
   end
 end

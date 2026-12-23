@@ -3,8 +3,8 @@
 require "application_system_test_case"
 
 # Owner on staging, 2026-12-12 (iPhone): the event header's share button (and the bookmark beside it) sat over the
-# last line of a long name ("Torneio de Teste 80 · Pairings"). On a phone the two buttons stay on the details line,
-# never over the name or the eyebrow.
+# last line of a long name ("Torneio de Teste 80 · Pairings"). On a phone the two buttons are in the top-right
+# corner (2026-12-23), never over the name or the eyebrow.
 class EventHeaderButtonsPhoneTest < ApplicationSystemTestCase
   setup do
     @tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer),

@@ -69,8 +69,9 @@ class EventShareTest < ApplicationSystemTestCase
     end
   end
 
-  # It followed the title, so it moved with the title's length from page to page (owner, 2026-12-06).
-  test "the header's share button stays in the header's bottom-right corner on every page of the event" do
+  # It followed the title, so it moved with the title's length from page to page (owner, 2026-12-06); in the top-right
+  # corner without a circle, as on a ticket, since 2026-12-23.
+  test "the header's share button stays in the header's top-right corner on every page of the event" do
     league = League.create!(name: "A league with quite a long name to wrap", state: :registration_open,
                             event_organizer: event_organizers(:standard_organizer),
                             start_time: 1.day.from_now, end_time: 30.days.from_now)
@@ -83,13 +84,15 @@ class EventShareTest < ApplicationSystemTestCase
           (() => {
             const head = document.querySelector("[data-event-header]").getBoundingClientRect();
             const button = document.querySelector("[data-event-header] [data-share-button]").getBoundingClientRect();
-            return [Math.round(head.right - button.right), Math.round(head.bottom - button.bottom)];
+            return [Math.round(head.right - button.right), Math.round(button.top - head.top)];
           })()
         JS
       end
 
     assert_equal 1, offsets.uniq.size, "the same place on every page: #{offsets.inspect}"
     assert_operator offsets.first.max, :<=, 20
+    circle = "getComputedStyle(document.querySelector('[data-event-header] [data-share-button]')).borderTopWidth"
+    assert_equal "0px", page.evaluate_script(circle)
   end
 
   private

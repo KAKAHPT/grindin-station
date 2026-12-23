@@ -23,6 +23,7 @@
     <div class="hc-brand-in">
       <%= render "shared/logo" %>
       <p class="hc-tagline"><%= t("landing.tagline_html") %></p>
+      <p class="hc-focus" data-home-focus><%= t("landing.why.focus_html") %></p>
       <% if Features.on?(:fairness) %>
         <%= link_to fairness_path(locale: url_locale), class: "hc-brand-tests", data: { tests: true } do %>
           <%= t("landing.why.tests") %> <span aria-hidden="true">&rarr;</span>
