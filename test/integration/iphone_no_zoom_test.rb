@@ -3,7 +3,7 @@
 require "test_helper"
 
 # Safari on an iPhone zooms the page in when a field with text under 16 px is tapped. An iPhone gets
-# maximum-scale=1 in its viewport, which stops that zoom (the reader can still pinch to zoom) and leaves every field at
+# maximum-scale=1 in its viewport, which stops that zoom and leaves every field at
 # its own size; other phones and computers keep the plain viewport (owner, 2026-12-07).
 class IphoneNoZoomTest < ActionDispatch::IntegrationTest
   IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) " \
@@ -18,6 +18,12 @@ class IphoneNoZoomTest < ActionDispatch::IntegrationTest
       get path, headers: { "User-Agent" => IPHONE }
       assert_select "meta[name=viewport][content=?]", "width=device-width,initial-scale=1,maximum-scale=1"
     end
+  end
+
+  # Enlarged by a hair with two fingers, a page could be dragged aside (owner's photo, 2026-12-23).
+  test "two fingers do not enlarge a page on an iPhone, and only there" do
+    css = Rails.root.join("app/assets/tailwind/application.css").read
+    assert_match(/@supports \(-webkit-touch-callout: none\) \{\s*html \{\s*touch-action: pan-x pan-y;/, css)
   end
 
   test "other phones and computers keep the plain viewport" do
