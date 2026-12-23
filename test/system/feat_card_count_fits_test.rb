@@ -49,6 +49,9 @@ class FeatCardCountFitsTest < ApplicationSystemTestCase
       visit events_path(locale: locale)
       assert_selector "[data-feat-row] .feat-card"
       check("[data-feat-row]", locale)
+      # The number says what it is (owner, 2026-12-23).
+      assert_equal "128/256 #{locale == 'en' ? 'registered' : 'inscritos'}",
+                   find("[data-feat-card='#{@event.slug}'] [data-feat-count]", match: :first)[:textContent].squish
     end
   end
 

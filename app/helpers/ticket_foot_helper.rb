@@ -12,10 +12,15 @@ module TicketFootHelper
     "open" if event.registration_open? && !event.registration_over?
   end
 
-  # "24/32", or "24" without a player limit.
-  def ticket_count(event, enrolled)
+  # "24/32", or "24" without a player limit; with word: "24/32 registered", so the number says what it is (owner,
+  # 2026-12-23: the tickets and /events' featured boxes; a circuit's small boxes have no room for it).
+  def ticket_count(event, enrolled, word: false)
     max = event.maximum_participants
-    safe_join([tag.b(enrolled), (tag.em("/#{max}") unless max.infinite?)].compact)
+    limit = max unless max.infinite?
+    count = safe_join([tag.b(enrolled), (tag.em("/#{limit}") if limit)].compact)
+    return count unless word
+
+    safe_join([count, tag.span(t("events.registered_word", count: limit || enrolled), class: "count-word")], " ")
   end
 
   # A player in a tournament (not on its waiting list) reads when check-in opens, never when registration opens

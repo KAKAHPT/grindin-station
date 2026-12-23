@@ -5849,6 +5849,11 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
     color: #c3c9d0;
   }
 
+  .feat-card-count .count-word {
+    margin-left: 4px;
+    color: #e4e7eb;
+  }
+
   .feat-card-view {
     display: inline-flex;
     align-items: center;
@@ -9178,7 +9183,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 
 /* Saved events (owner, 2026-12-09): the save button is the bookmark alone, no circle around it (owner's option A
    of four): white at 60 % while not saved, filled and almost white once saved. The tap area stays 30-36 px.
-   On a ticket it sits at the right of the stub, beside the enrolled count (the cover's bottom-right holds the date),
+   On a ticket it sits on the cover, left of share (owner, 2026-12-23; the stub's right end before),
    in an event's header left of share, on a list row before the buttons. */
 .save-wrap, .save-wrap form { display: contents; }
 .save-btn {
@@ -10765,15 +10770,20 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 :where(body[data-look="list"]) .card-soft .markdown { color: #fff !important; }
 :where(body[data-look="list"]) [data-about] h3,
 :where(body[data-look="list"]) .card-soft h3 { color: #9aa2ab !important; letter-spacing: 0.12em !important; }
+/* A circuit's events (See all events) are the lists' tickets and rows (owner, 2026-12-23: they kept the old grey). */
 :where(body[data-look="list"]) .lp-evr,
+:where(body[data-look="circuit"]) .lp-evr,
 :where(body[data-look="list"]) .circuit-card,
 :where(body[data-look="list"]) .me-live,
 :where(body[data-look="list"]) .me-rw,
 :where(body[data-look="list"]) .feat-card,
 :where(body[data-look="circuit"]) .feat-card,
+:where(body[data-look="circuit"]) .ev-row,
 :where(body[data-look="list"]) .ev-row { background: rgb(30 34 39 / 0.82) !important; border-color: transparent !important; border-radius: 12px !important;box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important;-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-:where(body[data-look="list"]) .lp-evr { --color-surface: #1e2227; --color-surface-raised: #1e2227; background: #1e2227 !important; }
-:where(body[data-look="list"]) .lp-evr .lp-evr-shade { background: linear-gradient(180deg, rgb(30 34 39 / 0) 38%, rgb(30 34 39 / 0.6) 72%, #1e2227 97%) !important; }
+:where(body[data-look="list"], body[data-look="circuit"]) .lp-evr { --color-surface: #1e2227; --color-surface-raised: #1e2227; background: #1e2227 !important; }
+/* On the lists the .card rule above leaves the ticket as see-through glass; the same here. */
+:where(body[data-look="circuit"]) .lp-evr { background: rgb(30 34 39 / 0.82) !important; }
+:where(body[data-look="list"], body[data-look="circuit"]) .lp-evr .lp-evr-shade { background: linear-gradient(180deg, rgb(30 34 39 / 0) 38%, rgb(30 34 39 / 0.6) 72%, #1e2227 97%) !important; }
 :where(body[data-look="list"]) .feat-card,
 :where(body[data-look="circuit"]) .feat-card { background: #1e2227 !important; border-color: rgb(255 255 255 / 0.10) !important; }
 :where(body[data-look="list"]) .feat-card-art::after,
@@ -11577,7 +11587,7 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 
 /* Event ticket, owner's option C1 (2026-12-13): a taller cover with the name and format line over it, the organizer
    and the state under it, then a clean foot (no line above it, no other ground): at the left the city in large white
-   letters with the date under it, at the right the players and the save button. A long city is cut short with an
+   letters with the date under it, at the right the players. A long city is cut short with an
    ellipsis and a large count keeps its room, so nothing breaks the line (owner, same day: no date chip on the cover).
    No buttons: the whole ticket opens the event through .lp-evr-hit, laid over it; the cover, the body and the foot let
    clicks through to it (pointer-events: none) except on their own links and buttons (share, save, organizer, title). */
@@ -11598,41 +11608,45 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 /* A long name or line stops at two lines with an ellipsis, so it never climbs over the cover. */
 .lp-evr-c .lp-evr-ovl .lp-evr-t,
 .lp-evr-c .lp-evr-ovl .lp-evr-m { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-.lp-evr-c .lp-evr-ovl .lp-evr-t { font: 800 21px/1.15 var(--font-display); letter-spacing: -0.01em; color: #fff; }
-.lp-evr-c .lp-evr-ovl .lp-evr-m { margin-top: 3px; font-size: 12.5px; color: rgb(227 230 234); }
+/* The ticket's text one step smaller all over (owner's option 2, 2026-12-23: name 21 px, city 16 px before), so more names
+   keep to one line and hide less of the cover. */
+.lp-evr-c .lp-evr-ovl .lp-evr-t { font: 800 16.5px/1.2 var(--font-display); letter-spacing: -0.01em; color: #fff; }
+.lp-evr-c .lp-evr-ovl .lp-evr-m { margin-top: 3px; font-size: 11.5px; color: rgb(227 230 234); }
 /* The block under the cover (owner, 2026-12-13): the organizer, the city and the date one under the other, their
    symbols in one column of the same width so the three read as one; the state at the organizer's right; the players
-   and the bare bookmark (no ring) on the date's line, the bookmark in the bottom-right corner. Without a city the date
+   end the date's line. Without a city the date
    moves up under the organizer, so nothing leaves a hole. */
 .lp-evr-foot {
   position: relative; z-index: 2;
-  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; row-gap: 7px;
-  margin-top: auto; padding: 12px 8px 12px 16px; line-height: 22px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 6px;
+  margin-top: auto; padding: 12px 16px; line-height: 19px;
   pointer-events: none;
 }
 .lp-evr-c .lp-evr-orgrow { display: contents; }
 .lp-evr-c .lp-evr-orgrow .lp-evr-org {
   grid-column: 1; display: flex; align-items: center; gap: 9px; min-width: 0; margin: 0;
-  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 14px var(--font-body); color: #fff;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 12.5px/19px var(--font-body); color: #fff;
 }
-.lp-evr-c .lp-evr-orgrow .lp-evr-org > :is(img, i) { width: 20px; height: 20px; flex: none; }
+.lp-evr-c .lp-evr-orgrow .lp-evr-org > :is(img, i) { width: 17px; height: 17px; flex: none; }
 /* Only the ticket cuts the name; the list row's organizer (same helper) still wraps under its picture. */
 .lp-evr-c .lp-evr-org > .lp-evr-on { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.lp-evr-c .lp-evr-orgrow > :last-child:not(.lp-evr-org) { grid-column: 2 / -1; justify-self: end; padding-right: 8px; white-space: nowrap; }
+.lp-evr-c .lp-evr-orgrow > :last-child:not(.lp-evr-org) { grid-column: 2; justify-self: end; white-space: nowrap; }
 /* An open registration in gold and the viewer's Registered in amber, on the ticket only (owner, 2026-12-13). */
 .lp-evr-state[data-tone="open"] { font-weight: 700; color: #fbbf24; }
 .lp-evr-foot [data-registered]:not([data-waitlisted]) { color: #f5b04c; }
 .lp-evr-fi { display: flex; align-items: center; gap: 9px; min-width: 0; white-space: nowrap; color: #fff; }
-.lp-evr-fi > svg { flex: none; width: 20px; height: 20px; color: #9aa2ab; }
-.lp-evr-fcity { grid-column: 1 / -1; padding-right: 8px; font: 700 16px var(--font-body); }
-.lp-evr-fdate { grid-column: 1; font: 600 13.5px var(--font-body); color: #d5dbe1; }
-.lp-evr-cnt { grid-column: 2; justify-self: end; font: 600 14px var(--font-body); }
-.lp-evr-cnt b { font: 800 19px/20px var(--font-display); color: #fff; }
-.lp-evr-cnt em { font-style: normal; font-size: 14px; font-weight: 600; color: #a8b0b9; }
-/* .save-wrap is display: contents, so the button itself is the grid's item. */
-.lp-evr-foot .save-wrap, .lp-evr-foot .save-btn { grid-column: 3; justify-self: end; }
-.lp-evr-foot .save-btn { width: 34px; height: 34px; margin: -6px 0; color: rgb(255 255 255 / 0.85); }
-.lp-evr-foot .save-btn svg { width: 20px; height: 20px; }
+.lp-evr-fi > svg { flex: none; width: 17px; height: 17px; color: #9aa2ab; }
+.lp-evr-fcity { grid-column: 1 / -1; font: 700 13.5px/19px var(--font-body); }
+.lp-evr-fdate { grid-column: 1; font: 600 12px/19px var(--font-body); color: #d5dbe1; }
+/* The players: white and bold, about as large as the limit and the word after it (owner, 2026-12-23; it was 19 px). */
+.lp-evr-cnt { grid-column: 2; justify-self: end; gap: 7px; font: 600 12px/19px var(--font-body); }
+.lp-evr-cnt b { font: 800 13px/19px var(--font-display); color: #fff; }
+.lp-evr-cnt em { font-style: normal; font-size: 12px; font-weight: 600; color: #a8b0b9; }
+.lp-evr-cnt .count-word { color: #d5dbe1; }
+/* Save on the cover, level with share and left of it: the bookmark alone, no ring (owner, 2026-12-23), with a shadow
+   of its own so it reads on a light picture. */
+.lp-evr-cov .save-btn { position: absolute; top: 10px; right: 48px; z-index: 3; color: #fff; }
+.lp-evr-cov .save-btn svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.9)); }
 .lp-evr-c :is(.lp-evr-cov, .lp-evr-foot) :is(a, button, form, input, label, select, summary) { pointer-events: auto; }
 .lp-evr-c [data-my-panel], .lp-evr-c .lp-evr-mine { position: relative; z-index: 2; }
 .lp-evr-c .lp-evr-mine { justify-content: flex-end; margin: 0; padding: 0 16px 14px; }
@@ -12312,7 +12326,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 /* My events, a running event in the Grid is the event ticket itself (owner on a phone, 2026-12-15: the running card
    still had the old look beside the tickets): the state a green word at the organizer's right, then the league's
    decklist line and the buttons (My table, Pairings, Drop) in one row, one width, under the foot. */
-.lp-evr-c .lp-evr-state[data-tone="live"] { font: 700 13.5px var(--font-body); letter-spacing: normal; text-transform: none; color: #4ade80; }
+.lp-evr-c .lp-evr-state[data-tone="live"] { font: 700 12px var(--font-body); letter-spacing: normal; text-transform: none; color: #4ade80; }
 .lp-evr-c .lp-evr-live-deck { position: relative; z-index: 2; padding: 0 16px 10px; font-size: 12.5px; }
 .lp-evr-c .lp-evr-live-acts {
   position: relative; z-index: 2; display: flex; gap: 8px; margin: 0; padding: 0 16px 14px; background: none;

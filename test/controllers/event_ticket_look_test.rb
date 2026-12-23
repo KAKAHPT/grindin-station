@@ -25,8 +25,9 @@ class EventTicketLookTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # One block under the cover (owner, 2026-12-13): organizer, city, date, then the players and save on the date's line.
-  test "the foot holds the organizer, the city, the date, the players of the limit and the save button" do
+  # One block under the cover (owner, 2026-12-13): organizer, city, date, then the players on the date's line; the save
+  # mark is on the cover beside share since 2026-12-23.
+  test "the foot holds the organizer, the city, the date, the players of the limit; save is on the cover" do
     get events_path
 
     within_ticket do
@@ -34,19 +35,20 @@ class EventTicketLookTest < ActionDispatch::IntegrationTest
       assert_select "[data-ticket-foot] > [data-ticket-city][title=Lisboa]", text: "Lisboa"
       assert_select ".lp-evr-orgrow + [data-ticket-city] + [data-ticket-date] + [data-ticket-count]"
       assert_select "[data-ticket-foot] [data-ticket-date]", text: I18n.l(@event.start_time, format: "%a %-d %b")
-      assert_select "[data-ticket-foot] [data-ticket-count]", text: "#{@event.event_participants.enrolled.count}/32"
-      assert_select "[data-ticket-foot] [data-save-event='#{@event.id}']"
+      assert_select "[data-ticket-foot] [data-ticket-count]",
+                    text: "#{@event.event_participants.enrolled.count}/32 registered"
+      assert_select ".lp-evr-cov [data-save-event='#{@event.id}']"
       assert_select "[data-ticket-when], [data-ticket-excerpt]", count: 0
     end
   end
 
-  test "without a player limit the count is the number alone; a date to be announced says so" do
+  test "without a player limit the count has no slash; a date to be announced says so" do
     @event.update!(maximum_participants: nil, date_tba: true)
 
     get events_path
 
     within_ticket do
-      assert_select "[data-ticket-count]", text: @event.event_participants.enrolled.count.to_s
+      assert_select "[data-ticket-count]", text: "#{@event.event_participants.enrolled.count} registered"
       assert_select "[data-ticket-date]", text: I18n.t("play.events.date_tba")
     end
   end

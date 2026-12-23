@@ -1,7 +1,7 @@
 <%# One event ticket (owner's option C1, 2026-12-13), on the event lists and /my-events: the cover with the name and
     format line over it, the organizer with the state at the right (Registered for a viewer already in), then a clean
     foot: the city with the date under it at the left (a long city cut short with an ellipsis), the players of the
-    limit and the save button at the right. The date is only in the foot (owner, same day). No View event
+    limit at the right; save and share are on the cover. The date is only in the foot (owner, same day). No View event
     and no Register: the whole ticket opens the event (a link laid over it, [data-ticket-hit]); the share and save
     buttons and the organizer's name keep their own clicks. Register sits at the top of the event page.
     Locals: event (Tournament or League, cover and organizer preloaded), enrolled (count), sold_out (optional,
@@ -23,6 +23,8 @@
 <%= tag.article class: class_names("card lp-evr lp-evr-c", local_assigns[:desk_class]), data: { controller: ("tilt" unless local_assigns[:still]), upcoming_event: event.slug, sold_out: ticket_sold_out?(event, sold_out) || nil, **(live&.dig(:data) || {}) } do %>
   <div class="lp-evr-cov">
     <%= ticket_cover(event) %>
+    <%# The bare bookmark, left of share (owner, 2026-12-23; it ended the foot before). %>
+    <%= save_button(event) %>
     <%= share_button(event, "share-btn-cov") %>
     <%= road_ticket_mark(event) %>
     <div class="lp-evr-shade" aria-hidden="true"></div>
@@ -35,7 +37,7 @@
   </div>
   <% if participant %><%= render "shared/event_ticket_panel", event: event, participant: participant %><% end %>
   <%# One block (owner, 2026-12-13): organizer, city and date one under the other on one line of symbols; the state at
-      the organizer's right, the players and the bare save mark on the date's line. %>
+      the organizer's right, the players at the end of the date's line. %>
   <div class="lp-evr-foot" data-ticket-foot>
     <div class="lp-evr-orgrow">
       <%= ticket_organizer(event) %>
@@ -49,8 +51,7 @@
     </div>
     <% if (city = ticket_city(event)) %><span class="lp-evr-fi lp-evr-fcity" data-ticket-city title="<%= city %>"><%= icon("map-pin") %><span class="truncate"><%= city %></span></span><% end %>
     <span class="lp-evr-fi lp-evr-fdate" data-ticket-date><%= icon("calendar-blank") %><span class="truncate"><%= event_date(event, "%a %-d %b") %></span></span>
-    <span class="lp-evr-fi lp-evr-cnt" data-ticket-count><%= icon("users-three") %><span><%= ticket_count(event, enrolled) %></span></span>
-    <%= save_button(event) %>
+    <span class="lp-evr-fi lp-evr-cnt" data-ticket-count><%= icon("users-three") %><span><%= ticket_count(event, enrolled, word: true) %></span></span>
   </div>
   <% if live %>
     <% if live[:deck] %><div class="me-live-deck lp-evr-live-deck"><%= live[:deck] %></div><% end %>

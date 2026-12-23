@@ -3477,6 +3477,9 @@ en:
       organizer: "Organizer"
       name: "Name"
     featured: "Featured"
+    registered_word:
+      one: "registered"
+      other: "registered"
     view:
       label: "View"
       grid: "Grid"

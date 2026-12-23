@@ -3477,6 +3477,9 @@ pt:
       organizer: "Organizador"
       name: "Nome"
     featured: "Em destaque"
+    registered_word:
+      one: "inscrito"
+      other: "inscritos"
     view:
       label: "Vista"
       grid: "Mosaico"
