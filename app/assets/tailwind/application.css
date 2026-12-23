@@ -8082,6 +8082,9 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-brand .gsm { height: 124px; }
 .hc-tagline { margin: 16px 0 0; font: 600 18px "Sora", sans-serif; color: var(--hc-mut); }
 .hc-tagline em { font-style: normal; color: #fff; }
+/* What the site is for, smaller, under the tagline (owner, 2026-12-23). */
+.hc-focus { margin: 6px 0 0; font: 500 13.5px "Manrope", sans-serif; color: var(--hc-mut); }
+.hc-focus b { font-weight: 700; color: #fff; }
 
 /* The order since 2026-12-23 (owner): the way to the events in one line, the tour film with its chapters right under
    it, the organizers' form, and the pairings last (the four rules in a row, the two figures under them; its film left the same day). */

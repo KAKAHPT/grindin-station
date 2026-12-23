@@ -3444,6 +3444,7 @@ es:
       description_limits: "Entre %{min} y %{max} caracteres."
       limited: "Demasiados intentos. Vuelve a probar en unos minutos."
     why:
+      focus_html: "Hecho para <b>cEDH</b>, el Commander competitivo"
       tests: "Ver nuestras pruebas"
       steps:
         - title: "Primero los puntos."
