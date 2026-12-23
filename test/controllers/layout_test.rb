@@ -92,12 +92,13 @@ class LayoutTest < ActionDispatch::IntegrationTest
     assert_select "link[rel=icon][type='image/svg+xml'][href*=mark]"
   end
 
-  test "the mark is one drawing that carries no ids, so several can share a page" do
+  test "the mark is one drawing, and several can share a page: no two gradients have one name" do
     tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
     get play_standings_path(tournament.slug)
 
     assert_select "svg.gsm path", minimum: 2
-    assert_select "svg.gsm [id], svg.gsm mask", count: 0
+    ids = css_select("svg.gsm [id]").pluck("id")
+    assert_equal ids.uniq, ids
   end
 
   private

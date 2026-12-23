@@ -277,21 +277,11 @@
   }
 
   .gsl-name {
-    display: inline-flex;
-    gap: 0.5em;
+    /* The last letter's spacing would push the name off centre. */
+    margin-inline-end: -0.18em;
     font: 300 1em/1 "Sora", "Sora fallback", sans-serif;
-    letter-spacing: 0.26em;
+    letter-spacing: 0.18em;
     white-space: nowrap;
-  }
-
-  .gsl-name b {
-    font-weight: 800;
-    letter-spacing: 0.12em;
-  }
-
-  /* The last letter's spacing would push the name off centre. */
-  .gsl-name span {
-    margin-inline-end: -0.26em;
   }
 
   /* Top bar */
@@ -8077,11 +8067,14 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-btn:hover { transform: translateY(-1px); }
 .hc-btn-w { background: #fff; color: #16181b; }
 
-.hc-brand { position: relative; height: 336px; overflow: hidden; display: grid; place-items: center; text-align: center; background: #1c1f23; }
-.hc-wall { position: absolute; inset: -40px -10%; display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; opacity: 0.22; animation: hc-drift 60s linear infinite; }
+.hc-brand { position: relative; height: 336px; overflow: hidden; display: grid; place-items: center; text-align: center; }
+/* The cards are light at the top and darken downwards until nothing is left of them, so the page's own ground shows
+   where the next section starts (owner, 2026-12-23). The mask sits on a still box round the moving wall. */
+.hc-wall-fade { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000, rgb(0 0 0 / 0.72) 34%, rgb(0 0 0 / 0.28) 70%, transparent); mask-image: linear-gradient(#000, rgb(0 0 0 / 0.72) 34%, rgb(0 0 0 / 0.28) 70%, transparent); }
+.hc-wall { position: absolute; inset: -40px -10%; display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; opacity: 0.62; animation: hc-drift 60s linear infinite; }
 .hc-wall img { width: 100%; height: auto; aspect-ratio: 240 / 175; object-fit: cover; border-radius: 8px; }
 @keyframes hc-drift { from { transform: rotate(-8deg) translateY(0); } to { transform: rotate(-8deg) translateY(-50%); } }
-.hc-brand::after { content: ""; position: absolute; inset: 0; background: radial-gradient(560px 260px at 50% 46%, rgb(28 31 35 / 0.92), rgb(28 31 35 / 0.55) 70%), linear-gradient(transparent 70%, #1c1f23); }
+.hc-wall-fade::after { content: ""; position: absolute; inset: 0; background: radial-gradient(460px 230px at 50% 50%, rgb(28 31 35 / 0.94), rgb(28 31 35 / 0.72) 45%, transparent); }
 .hc-brand-in { position: relative; z-index: 1; }
 .hc-brand .gsl { gap: 16px; font-size: 16.5px; color: #fff; }
 .hc-brand .gsm { height: 124px; }
@@ -8164,6 +8157,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 
 @media (max-width: 899.98px) {
   .hc-brand { height: 268px; }
+  .hc-wall-fade::after { background: radial-gradient(250px 150px at 50% 56%, rgb(28 31 35 / 0.94), rgb(28 31 35 / 0.7) 50%, transparent); }
   .hc-brand .gsl { gap: 12px; font-size: 12px; }
   .hc-brand .gsm { height: 90px; }
   .hc-tagline { margin-top: 13px; font-size: 15px; padding: 0 20px; }
