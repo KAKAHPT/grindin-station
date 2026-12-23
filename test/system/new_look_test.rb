@@ -32,7 +32,7 @@ class NewLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLen
                                          state: :registration_open)
     visit play_event_path(tournament.slug)
     grey = page.evaluate_script(<<~JS)
-      (() => { const b = [...document.querySelectorAll(".btn-secondary")].find((el) => !el.closest(".lp-evr-stub, .me-acts"));
+      (() => { const b = [...document.querySelectorAll(".btn-secondary")].find((el) => !el.closest(".lp-evr-stub, .me-acts, [data-topbar]"));
                return b && getComputedStyle(b).backgroundColor; })()
     JS
     assert_equal FILTER_GREY, grey

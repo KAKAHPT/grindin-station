@@ -8813,12 +8813,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .od2-state[data-tone="registration_open"] { color: #a9cdf5; } .od2-state[data-tone="registration_open"] i { background: #7cb6f2; }
 .od2-state[data-tone="registration_closed"] { color: #ecd38c; } .od2-state[data-tone="registration_closed"] i { background: #e5c062; }
 .od2-state { white-space: nowrap; }
-/* League Tables tab: the table cards stand out from the section behind them (darker body, lighter header band). */
-[data-pending-tables] article[data-pending-table] { background: #3a4047; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 14px 30px -22px #000; }
-[data-pending-tables] article[data-pending-table] .band { background: #1c1f23; }
-[data-pending-tables] article[data-pending-table] li[data-seat]:nth-child(even) { background: rgb(0 0 0 / 0.18); }
-[data-pending-tables] article[data-pending-table] [data-cancel-table] { background: #1c1f23; }
-[data-pending-tables] article[data-pending-table] [data-cancel-table] > summary { text-align: right; }
+/* League Tables tab: the cards' own glass; Cancel the table at the right of its foot. */
+[data-pending-tables] [data-cancel-table] > summary { text-align: right; }
 /* Event page (owner, 2026-12-08): the About, Registration and You boxes a little see-through, not too much. */
 .card.card-soft:is([data-about], [data-registration], [data-you]) { background-color: rgb(70 75 81 / 0.5); }
 /* Tournament standings in the league standings' look, which is the organizer desk's (owner, 2026-12-09, computers and
@@ -11326,7 +11322,7 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
    step first under its label (the brighter glass .hero-act-main), then the others as rows with a symbol and a hint.
    The menu sits over the tabs below (the banner's inner box rises while it is open). */
 .co-acts:has(.hero-menu) { display: block; max-width: none; }
-.co-hero-in:has(.hero-menu[open]) { z-index: 60; }
+.co-hero-in:has(.hero-menu[open], [data-circuit-add-existing][open]) { z-index: 60; }
 .hero-menu { position: relative; display: inline-block; }
 .hero-menu > summary { list-style: none; }
 .hero-menu > summary::-webkit-details-marker { display: none; }
@@ -12984,6 +12980,9 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .odt-create { flex: none; }
 .odt-create .odt-create-btn { height: 36px; padding: 0 12px; background: rgb(255 255 255 / 0.16); border-color: rgb(255 255 255 / 0.32); }
 .odt-create .hero-menu-panel { left: 0; right: auto; }
+/* On the lists of tournaments, leagues and circuits Create stands at the right, so its menu opens towards the left. */
+.odt-create[data-create-menu] { margin-inline-start: auto; }
+.odt-create[data-create-menu] .hero-menu-panel { left: auto; right: 0; }
 @media (max-width: 639.98px) {
   .odt-head .odt-views { display: flex; flex-basis: 100%; margin: 0; }
   .odt-head .odt-views > button { flex: 1 1 0; justify-content: center; }
@@ -14144,17 +14143,15 @@ form[data-filter-bar] > label:focus-within svg,
 :is(label, [data-player-search], .relative):has(> input[type="search"]:focus) > svg,
 div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9) !important; opacity: 1; }
 
-/* Organizer mode inside an event: a tournament's Overview, Roster, Staff, Settings and Invitations and a league's
-   About, Players, Staff, Edit and Discord in the dashboard's glass (owner, 2026-12-23): dark glass cards, a white title
-   over a hairline (no band), hairlines between the rows instead of stripes, small grey heads, dark glass buttons; the
-   one white button is the step to take. Rounds, the Judge Center and a league's tables keep their own cards. The page
-   says which tab it is: data-desk-tab (organizer/tournaments/_shell), data-tab-page (organizer/leagues/show). */
-:is(main:has([data-desk-tab]:not([data-desk-tab="rounds"], [data-desk-tab="judge"])),
-    .lg-page:is([data-tab-page="details"], [data-tab-page="players"], [data-tab-page="staff"], [data-tab-page="edit"], [data-tab-page="discord"])) {
+/* Organizer mode in one glass (owner, 2026-12-23: first an event's Overview, Roster, Staff and Settings, then every
+   page): dark glass cards, a white title over a hairline (no band), hairlines between the rows instead of stripes,
+   small grey heads, dark glass buttons; the one white button is the step to take. The table cards (.px-card) keep their own
+   glass; the admin area is not part of it. */
+.org-soft:not(.admin-page) {
   --desk-edge: rgb(255 255 255 / 0.10);
   --desk-hair: rgb(255 255 255 / 0.07);
 
-  :is(.card.card:not([data-message-dialog]), [data-roster-box], [data-waitlist]) {
+  :is(.card.card:not(.px-card), [data-roster-box], [data-waitlist]) {
     border: 0;
     border-radius: 14px;
     background: rgb(30 34 39 / 0.86);
@@ -14162,6 +14159,10 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  /* A dialog and an open menu let little through: what is behind must not mix with their words. */
+  :is(dialog.card.card, .card.co-pop.co-pop) { background: rgb(28 31 35 / 0.97); }
+  /* The lists' cards: the shade over the cover hid their edge. */
+  .evc-shade { border-radius: inherit; box-shadow: inset 0 0 0 1px var(--desk-edge); }
   .card.card[data-danger-zone] { box-shadow: inset 0 0 0 1px rgb(248 113 113 / 0.4), 0 10px 30px rgb(0 0 0 / 0.28); }
 
   .card .card-title { padding: 14px 16px 11px; border-bottom: 1px solid var(--desk-hair); background: none; color: #fff; font: 700 15px var(--font-display); }
@@ -14180,16 +14181,41 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
   [data-league-roster] > ul > li:nth-child(n) { background: none; }
 
   /* Buttons: the greys are glass (!important as in .btn-secondary's own rule). */
-  .btn.btn.btn:is(.btn-secondary, .btn-ghost):not([data-settings-back]) {
+  .btn.btn.btn:is(.btn-secondary, .btn-ghost):not([data-settings-back], [data-result-cancel], [data-action="pod-result#cancel"]) {
     border: 1px solid rgb(255 255 255 / 0.14) !important;
     background: rgb(255 255 255 / 0.06) !important;
     box-shadow: none !important;
     color: #fff !important;
   }
-  .btn.btn.btn:is(.btn-secondary, .btn-ghost):not([data-settings-back]):hover { background: rgb(255 255 255 / 0.12) !important; }
+  .btn.btn.btn:is(.btn-secondary, .btn-ghost):not([data-settings-back], [data-result-cancel], [data-action="pod-result#cancel"]):hover { background: rgb(255 255 255 / 0.12) !important; }
 
   /* Roster: the figures stand on the page, the one picked gold with a line under it; one height for the tools. */
   [data-roster-rows] button[aria-controls] { border-color: rgb(255 255 255 / 0.14); border-radius: 7px; }
+
+  /* Rounds: the round's menu, clock and tools. */
+  :is(.round-menu-btn, .ob-clock, .ob-tool) { border-color: rgb(255 255 255 / 0.14); background: rgb(255 255 255 / 0.06); }
+  :is(.round-menu-btn, .ob-clock, .ob-tool):hover, .round-menu[open] > .round-menu-btn { background: rgb(255 255 255 / 0.12); }
+  .round-menu-panel { border-color: rgb(255 255 255 / 0.14); background: rgb(28 31 35 / 0.96); }
+  .round-menu-item:is(:hover, :focus-visible, [aria-current=page]) { background: rgb(255 255 255 / 0.08); }
+
+  /* A judge at a table: glass with the amber edge (waiting stays red). */
+  [data-judge-call="acknowledged"] { background: rgb(30 34 39 / 0.86); }
+  [data-judge-timer] { border-color: var(--desk-edge); background: rgb(255 255 255 / 0.05); }
+  [data-judge-table-head] { background: none; }
+  [data-judge-seats] > li:nth-child(n) { background-color: transparent; }
+  [data-judge-seats] > li + li { border-top: 1px solid var(--desk-hair); }
+  ul.divide-y > li:nth-child(n) { background: none; }
+  /* (!important as in the public standings' own search) */
+  [data-standings-search] label { border-color: rgb(255 255 255 / 0.14) !important; background: rgb(255 255 255 / 0.06) !important; box-shadow: none !important; }
+  .card[data-message-dialog] .message-preset { border-color: rgb(255 255 255 / 0.14); background: rgb(255 255 255 / 0.06); }
+  .card[data-message-dialog] .message-preset:hover { background: rgb(255 255 255 / 0.12); }
+
+  /* The circuit's page. */
+  :is(.co-tik, .co-extra) { background: rgb(30 34 39 / 0.86); box-shadow: inset 0 0 0 1px var(--desk-edge); }
+  .co-tik-cov::after { background: linear-gradient(0deg, rgb(30 34 39 / 0.9) 0%, transparent 70%); }
+  .co-tik-ft { border-top-color: var(--desk-hair); background: none; }
+  .co-points-h { border-bottom-color: var(--desk-hair); background: none; }
+  .co-seg { background: rgb(255 255 255 / 0.05); box-shadow: inset 0 0 0 1px var(--desk-edge); }
 
   /* Staff: a judge's two buttons side by side, the add buttons as tall as the fields. */
   :is([data-staff], [data-league-staff]) td.r form { display: inline-block; }

@@ -11,19 +11,7 @@
     <% organizer = current_user.event_organizer if current_user.organizer? %>
     <section class="odt-head" data-dashboard-head>
       <% if organizer %>
-        <%# Create (owner, 2026-12-13): one button that opens the kinds to pick from, as the Actions button on an
-            event's banner (organizer/_hero_menu, seat_menu_controller: a tap outside, Escape or a pick closes it). %>
-        <details class="hero-menu odt-create" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-dashboard-create>
-          <summary class="hero-menu-btn odt-create-btn"><%= icon("plus") %><span><%= t("organizer.dashboard.create") %></span><%= icon("caret-right", class: "hero-menu-caret") %></summary>
-          <div class="hero-menu-panel" role="menu" data-action="click->seat-menu#picked">
-            <% organizer_counts.each_key do |kind| %>
-              <%= link_to public_send(organizer_kind(kind)[:new]), class: "hero-menu-item", role: "menuitem", data: { create_kind: kind } do %>
-                <%= icon(organizer_kind(kind)[:icon]) %>
-                <span><b><%= t("organizer.dashboard.new.#{kind}") %></b><small><%= t("organizer.dashboard.new_hint.#{kind}") %></small></span>
-              <% end %>
-            <% end %>
-          </div>
-        </details>
+        <%= render "organizer/create_menu", data: { dashboard_create: true } %>
       <% end %>
       <div class="glass-seg odt-views" role="group" aria-label="<%= t("organizer.dashboard.views.label") %>" data-dashboard-views>
         <% OrganizerDashboardHelper::UP_NEXT_VIEWS.each do |view, icon_name| %>

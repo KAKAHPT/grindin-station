@@ -1,16 +1,17 @@
-<%# Create: the same menu on every list of Organizer mode (tournaments, leagues, circuits), so each kind of event
-    can be started wherever the organizer lands. A paused module has no line; staff who organize nothing see none. %>
+<%# Create (owner, 2026-12-13): one button that opens the kinds to pick from, as the Actions button on an event's banner
+    (organizer/_hero_menu, seat_menu_controller: a tap outside, Escape or a pick closes it). The same on the dashboard
+    and on every list of Organizer mode (tournaments, leagues, circuits; owner, 2026-12-23). A paused module has no
+    line; staff who organize nothing see none. Local: data (the place's own mark). %>
 <% if current_user.organizer? %>
-  <details class="relative" data-create-menu>
-    <summary class="<%= button_classes(:primary, size: :xs) %> cursor-pointer list-none [&::-webkit-details-marker]:hidden"><%= t("organizer.tournaments.create") %></summary>
-    <div class="card absolute end-0 z-20 mt-1.5 flex min-w-44 flex-col overflow-clip py-1 text-[13px] shadow-card">
-      <%= link_to t("organizer.tournaments.new"), new_organizer_tournament_path, class: "px-3 py-2 text-ink hover:bg-white/[0.05]" %>
-      <% if Features.on?(:leagues) %>
-        <%= link_to t("organizer.leagues.new"), new_organizer_league_path, class: "px-3 py-2 text-ink hover:bg-white/[0.05]" %>
-      <% end %>
-      <% if Features.on?(:circuits) %>
-        <%= link_to t("organizer.circuits.new"), new_organizer_circuit_path, class: "px-3 py-2 text-ink hover:bg-white/[0.05]" %>
+  <%= tag.details class: "hero-menu odt-create", data: { controller: "seat-menu", action: "toggle->seat-menu#toggled" }.merge(data) do %>
+    <summary class="hero-menu-btn odt-create-btn"><%= icon("plus") %><span><%= t("organizer.dashboard.create") %></span><%= icon("caret-right", class: "hero-menu-caret") %></summary>
+    <div class="hero-menu-panel" role="menu" data-action="click->seat-menu#picked">
+      <% organizer_counts.each_key do |kind| %>
+        <%= link_to public_send(organizer_kind(kind)[:new]), class: "hero-menu-item", role: "menuitem", data: { create_kind: kind } do %>
+          <%= icon(organizer_kind(kind)[:icon]) %>
+          <span><b><%= t("organizer.dashboard.new.#{kind}") %></b><small><%= t("organizer.dashboard.new_hint.#{kind}") %></small></span>
+        <% end %>
       <% end %>
     </div>
-  </details>
+  <% end %>
 <% end %>
