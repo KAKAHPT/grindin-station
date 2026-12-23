@@ -2,19 +2,50 @@
 
 require "test_helper"
 
-# One drawing everywhere (owner, 2026-12-23): the mark in the pages (shared/_mark), the browser tab's icon and the five
-# error pages, which are plain files no view reaches. The old G tile and departures board are gone.
+# One drawing everywhere (owner, 2026-12-23: a folded band of metal): the mark in the pages (shared/_mark), the
+# browser tab's icon and the five error pages, which are plain files no view reaches. The old G tile and
+# departures board are gone.
 class LogoTest < ActionDispatch::IntegrationTest
-  MARK = Rails.root.join("app/views/shared/_mark.html.erb").read[/<path d="[^"]+"/]
+  # The shapes and the greys of a drawing, whatever its gradients are called.
+  DRAWING = ->(text) { text.scan(/ d="([^"]+)"|stop-color="([^"]+)"/).flatten.compact }
+  MARK = DRAWING.call(Rails.root.join("app/views/shared/_mark.html.erb").read)
   ERROR_PAGES = Rails.public_path.glob("{4*,500}.html")
   OLD = /gsl-flap|gsl-gear|gsl-station|gslogo|topbar-station|gearspin/
 
   test "the icon files and the error pages carry the pages' own drawing" do
-    assert_predicate MARK, :present?
+    assert_operator MARK.size, :>, 20
     assert_operator ERROR_PAGES.size, :>=, 5
     [Rails.root.join("app/assets/images/mark.svg"), Rails.public_path.join("icon.svg"), *ERROR_PAGES].each do |file|
-      assert_equal [MARK], file.read.scan(/<path d="[^"]+"/), "#{file.basename} has another drawing"
+      assert_equal MARK, DRAWING.call(file.read), "#{file.basename} has another drawing"
     end
+  end
+
+  # A page holds several marks and one may be hidden (the phone's drawer): each paints from its own gradients, or the
+  # shown ones would lose their colour with it. The plain grey after each url() is what shows if a gradient is missing.
+  test "every mark of a page has its own gradients, and a plain grey behind each" do
+    get root_path
+    ids = css_select("svg.gsm linearGradient").pluck("id")
+    assert_operator css_select("svg.gsm").size, :>=, 3
+    assert_predicate ids, :any?
+    assert_equal ids.uniq, ids
+    css_select("svg.gsm").each do |mark|
+      own = mark.css("linearGradient").pluck("id")
+      painted = mark.css("path").pluck("fill").grep(/url/)
+      assert_equal own.sort, painted.map { |fill| fill[/url\(#(.+?)\)/, 1] }.sort
+      assert(painted.all? { |fill| fill.match?(/\) (#\h{6}|none)\z/) })
+    end
+  end
+
+  # The sign-in card opens over a page drawn before it, and a table arrives by itself when a round starts: numbered from
+  # one again, their marks would take the names of the page's own.
+  test "the marks that reach a page later have names of their own" do
+    get new_session_path, headers: { "Turbo-Frame" => "modal" }
+    ids = css_select("svg.gsm linearGradient").pluck("id")
+    assert_predicate ids, :any?
+    assert(ids.all? { |id| id.start_with?("gsm-sign-in-") }, ids.inspect)
+
+    table = ApplicationController.render(partial: "shared/live_counter", locals: { key: "pod-7", players: [] })
+    assert_equal ["gsm-pod-7"], table.scan(/linearGradient id="(gsm-pod-7|gsm\d+)-/).flatten.uniq
   end
 
   test "nothing of the old logo is left in the views, the styles or the scripts" do

@@ -1,5 +1,38 @@
-<%# The mark: G and S in one line with cut corners (owner's pick "3C, Lâmina", all white, 2026-12-23), in the text's
-    colour. Alone in the top bar, the event header's corner, the table clock and the TV screen; with the name under it
-    in shared/_logo. The same drawing is in mark.svg, public/icon.svg and the error pages (test/integration/logo_test).
-    Locals: size (its height in px; without it the place's CSS says), class. %>
-<svg class="<%= ["gsm", local_assigns[:class]].compact.join(" ") %>" viewBox="0 0 93.5 68.5" fill="currentColor" aria-hidden="true" focusable="false"<% if local_assigns[:size] %> style="height: <%= size %>px"<% end %>><path d="M49.1 0H12.66L0 12.66V55.84L12.66 68.5H77.84L90.5 55.84V40.66L77.84 28H65.84L60.5 22.66V17.84L65.84 12.5H81L93.5 0H60.66L48 12.66V28H35L22.5 40.5H72.66L78 45.84V50.66L72.66 56H17.84L12.5 50.66V17.84L17.84 12.5H36.6Z"/></svg>
+<%# The mark: G and S in one line with cut corners (owner's pick "3C, Lâmina"), drawn since 2026-12-23 as a folded band
+    of metal: each length takes its own light and the S passes over the G's bar. Alone in the top bar, the event header's
+    corner, the table clock and the TV screen; with the name under it in shared/_logo. The same drawing is in mark.svg,
+    public/icon.svg and the error pages (test/integration/logo_test). Each mark of a page names its own gradients.
+    Locals: size (its height in px; without it the place's CSS says), class, id (a name of its own for a mark that
+    reaches a page already drawn: the sign-in card, a table sent when its round starts). %>
+<% id = local_assigns[:id] || next_mark_id %>
+<svg class="<%= ["gsm", local_assigns[:class]].compact.join(" ") %>" viewBox="0 0 93.5 68.5" aria-hidden="true" focusable="false"<% if local_assigns[:size] %> style="height: <%= size %>px"<% end %>><defs>
+  <linearGradient id="<%= id %>-gtop" gradientUnits="userSpaceOnUse" x1="42.85" y1="6.25" x2="15.25" y2="6.25"><stop stop-color="#fafafb"/><stop offset="1" stop-color="#dfe1e3"/></linearGradient>
+  <linearGradient id="<%= id %>-gtl" gradientUnits="userSpaceOnUse" x1="15.25" y1="6.25" x2="6.25" y2="15.25"><stop stop-color="#dfe1e3"/><stop offset="1" stop-color="#c9cccf"/></linearGradient>
+  <linearGradient id="<%= id %>-gleft" gradientUnits="userSpaceOnUse" x1="6.25" y1="15.25" x2="6.25" y2="53.25"><stop stop-color="#cfd2d5"/><stop offset="1" stop-color="#b3b7bb"/></linearGradient>
+  <linearGradient id="<%= id %>-gbl" gradientUnits="userSpaceOnUse" x1="6.25" y1="53.25" x2="15.25" y2="62.25"><stop stop-color="#a0a4aa"/><stop offset="1" stop-color="#90959c"/></linearGradient>
+  <linearGradient id="<%= id %>-bot" gradientUnits="userSpaceOnUse" x1="15.25" y1="62.25" x2="75.25" y2="62.25"><stop stop-color="#b0b4b8"/><stop offset="1" stop-color="#e9eaeb"/></linearGradient>
+  <linearGradient id="<%= id %>-br" gradientUnits="userSpaceOnUse" x1="75.25" y1="62.25" x2="84.25" y2="53.25"><stop stop-color="#c3c6c9"/><stop offset="1" stop-color="#b0b4b8"/></linearGradient>
+  <linearGradient id="<%= id %>-right" gradientUnits="userSpaceOnUse" x1="84.25" y1="53.25" x2="84.25" y2="43.25"><stop stop-color="#d6d8da"/><stop offset="1" stop-color="#e9eaeb"/></linearGradient>
+  <linearGradient id="<%= id %>-rt" gradientUnits="userSpaceOnUse" x1="84.25" y1="43.25" x2="75.25" y2="34.25"><stop stop-color="#eff0f1"/><stop offset="1" stop-color="#fafafb"/></linearGradient>
+  <linearGradient id="<%= id %>-sch" gradientUnits="userSpaceOnUse" x1="63.25" y1="34.25" x2="54.25" y2="25.25"><stop stop-color="#dfe1e3"/><stop offset="1" stop-color="#d6d8da"/></linearGradient>
+  <linearGradient id="<%= id %>-sv" gradientUnits="userSpaceOnUse" x1="54.25" y1="25.25" x2="54.25" y2="15.25"><stop stop-color="#eff0f1"/><stop offset="1" stop-color="#fcfcfc"/></linearGradient>
+  <linearGradient id="<%= id %>-stop" gradientUnits="userSpaceOnUse" x1="63.25" y1="6.25" x2="87.25" y2="6.25"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#eff0f1"/></linearGradient>
+  <linearGradient id="<%= id %>-shade" gradientUnits="userSpaceOnUse" x1="54.3" y1="34.2" x2="43.3" y2="45.2"><stop stop-color="#0b0d10" stop-opacity=".8"/><stop offset="1" stop-color="#0b0d10" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path d="M49.1 0H12.66L0 12.66V55.84L12.66 68.5H77.84L90.5 55.84V40.66L77.84 28H65.84L60.5 22.66V17.84L65.84 12.5H81L93.5 0H60.66L48 12.66V28H35L22.5 40.5H72.66L78 45.84V50.66L72.66 56H17.84L12.5 50.66V17.84L17.84 12.5H36.6Z" fill="#cfd2d5"/>
+  <path d="M48 28L35 28L22.5 40.5L60.66 40.5Z" fill="#e2e4e6"/>
+  <path d="M48 28L35 28L22.5 40.5L60.66 40.5Z" fill="url(#<%= id %>-shade) none"/>
+  <path d="M49.1 0L12.66 0L17.84 12.5L36.6 12.5Z" fill="url(#<%= id %>-gtop) #edeeef"/>
+  <path d="M12.66 0L0 12.66L12.5 17.84L17.84 12.5Z" fill="url(#<%= id %>-gtl) #d4d6d9"/>
+  <path d="M0 12.66L0 55.84L12.5 50.66L12.5 17.84Z" fill="url(#<%= id %>-gleft) #c1c4c8"/>
+  <path d="M0 55.84L12.66 68.5L17.84 56L12.5 50.66Z" fill="url(#<%= id %>-gbl) #989da3"/>
+  <path d="M12.66 68.5L77.84 68.5L72.66 56L17.84 56Z" fill="url(#<%= id %>-bot) #cccfd2"/>
+  <path d="M77.84 68.5L90.5 55.84L78 50.66L72.66 56Z" fill="url(#<%= id %>-br) #b9bdc1"/>
+  <path d="M90.5 55.84L90.5 40.66L78 45.84L78 50.66Z" fill="url(#<%= id %>-right) #dfe1e3"/>
+  <path d="M90.5 40.66L77.84 28L72.66 40.5L78 45.84Z" fill="url(#<%= id %>-rt) #f5f5f6"/>
+  <path d="M77.84 28L65.84 28L60.66 40.5L72.66 40.5Z" fill="#ffffff"/>
+  <path d="M65.84 28L60.5 22.66L48 27.84L60.66 40.5Z" fill="url(#<%= id %>-sch) #dadcdf"/>
+  <path d="M60.5 22.66L60.5 17.84L48 12.66L48 27.84Z" fill="url(#<%= id %>-sv) #f5f6f7"/>
+  <path d="M60.5 17.84L65.84 12.5L60.66 0L48 12.66Z" fill="#ffffff"/>
+  <path d="M65.84 12.5L81 12.5L93.5 0L60.66 0Z" fill="url(#<%= id %>-stop) #f7f7f8"/>
+</svg>

@@ -74,7 +74,7 @@
       <%# Always a button (owner, 2026-12-05): with nothing to report it still opens the sheet with Close the clock. %>
       <%= tag.button type: "button", class: "lcx-mark", data: { action: "live-counter#openSheet", counter_centre: true, counter_report: (true if report) },
                      "aria-label": t(report ? "live_counter.report" : "live_counter.close_clock") do %>
-        <%= render "shared/mark" %>
+        <%= render "shared/mark", id: "gsm-#{key}" %>
       <% end %>
       <% if local_assigns[:start_url] %>
         <%# A league table whose clock is not running: no time yet, only the button that starts it. %>

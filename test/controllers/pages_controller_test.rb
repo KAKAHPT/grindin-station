@@ -15,7 +15,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_response :success
     assert_select "title", text: "Grindin Station · #{I18n.t('seo.home_title')}"
     assert_select "[data-home-brand] .gsl[aria-label=?]", "Grindin Station", count: 1 do
-      assert_select "svg.gsm + .gsl-name", text: "GRINDIN STATION"
+      assert_select "svg.gsm + .gsl-name", text: "grindinstation.gg"
     end
     assert_select "[data-home-brand] .hc-tagline", text: "The tournament software with fair seats."
     assert_select "[data-home-section]" do |sections|
@@ -37,7 +37,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   test "both films are silent loops that play inline, with a still before they start" do
     get root_path
 
-    { wheel: "home-wheel", tour: "home-tour-3" }.each do |film, file|
+    { wheel: "home-wheel", tour: "home-tour-4" }.each do |film, file|
       assert_select "video[data-home-film=#{film}][muted][playsinline][loop][preload=metadata]" \
                     "[poster='/videos/#{file}.jpg']" do
         assert_select "source[src='/videos/#{file}.mp4'][type='video/mp4']"
