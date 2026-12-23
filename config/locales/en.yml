@@ -3444,7 +3444,7 @@ en:
       description_limits: "Between %{min} and %{max} characters."
       limited: "Too many tries. Try again in a few minutes."
     why:
-      focus_html: "Built for <b>cEDH</b>, competitive Commander"
+      focus_html: "Built for multiplayer with a focus on <b>cEDH</b>"
       tests: "See our tests"
       steps:
         - title: "Points first."

@@ -18,7 +18,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
       assert_select "svg.gsm + .gsl-name", text: "grindinstation.gg"
     end
     assert_select "[data-home-brand] .hc-tagline", text: "The tournament software with fair seats."
-    assert_select "[data-home-brand] [data-home-focus]", text: "Built for cEDH, competitive Commander"
+    assert_select "[data-home-brand] [data-home-focus]", text: "Built for multiplayer with a focus on cEDH"
     assert_select "[data-home-section]" do |sections|
       assert_equal(%w[events tour organizers pairings], sections.pluck("data-home-section"))
     end
