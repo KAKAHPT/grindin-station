@@ -4,8 +4,8 @@ require "application_system_test_case"
 
 # The event ticket, owner's option C1 (2026-12-13): no View event or Register; a tap anywhere on the ticket opens the
 # event, while its share and save buttons keep their own taps. The foot has no line above it and no ground of its own:
-# the city in large white letters with the date under it, the players and the save button at the right. A long city is
-# cut short and a large count keeps its room, so nothing breaks (owner, same day).
+# the city in bold white letters with the date under it, the players at the right, the save button on the cover.
+# A long city is cut short and a large count keeps its room, so nothing breaks (owner, same day).
 class TicketButtonsTest < ApplicationSystemTestCase
   # Inside the ticket, the city cut short, the date clear of the count, the name inside the cover.
   FIT = <<~JS
@@ -37,20 +37,20 @@ class TicketButtonsTest < ApplicationSystemTestCase
     event = events(:medium_tournament)
     sign_in_as users(:player_one)
     visit events_path(view: "grid")
-    button = "[data-upcoming-event='#{event.slug}'] [data-ticket-foot] [data-save-event] button"
+    button = "[data-upcoming-event='#{event.slug}'] .lp-evr-cov [data-save-event] button"
     find(button, match: :first).click
     assert_selector "#{button}[aria-pressed=true]"
     assert_current_path events_path(view: "grid")
   end
 
-  test "the foot has no line above it and no ground of its own, the city large and white" do
+  test "the foot has no line above it and no ground of its own, the city bold and white" do
     events(:medium_tournament).update!(address: "Rua Augusta 100, Lisboa")
     visit events_path(view: "grid")
     assert_selector "[data-upcoming-event] [data-ticket-foot] [data-ticket-city]"
     look = page.evaluate_script(<<~JS)
       (() => { const f = document.querySelector("[data-ticket-city]").closest("[data-ticket-foot]"), s = getComputedStyle(f);
                const city = getComputedStyle(f.querySelector("[data-ticket-city]"));
-               return [s.borderTopWidth, s.backgroundColor, s.backgroundImage, city.color, parseFloat(city.fontSize) >= 15]; })()
+               return [s.borderTopWidth, s.backgroundColor, s.backgroundImage, city.color, parseInt(city.fontWeight) >= 700]; })()
     JS
     assert_equal ["0px", "rgba(0, 0, 0, 0)", "none", "rgb(255, 255, 255)", true], look
   end

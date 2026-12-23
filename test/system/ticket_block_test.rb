@@ -4,8 +4,9 @@ require "application_system_test_case"
 
 class TicketBlockTest < ApplicationSystemTestCase
   # Owner, 2026-12-13: the organizer, the city and the date read as one block (their symbols on one left edge, evenly
-  # spaced); the players sit on the date's line; the save mark is the bare bookmark, no ring, bottom-right.
-  test "organizer, city and date are one block; players and the bare bookmark sit on the date's line" do
+  # spaced); the players end the date's line. Since 2026-12-23 the save mark is on the cover, left of share: the bare
+  # bookmark, no ring; and the players' number is about as large as the limit after it, bold and white.
+  test "organizer, city and date are one block; the players end the date's line; the bare bookmark is beside share" do
     events(:medium_tournament).update!(address: "Rua Augusta 100, Lisboa")
     [[390, 844], [1280, 900]].each do |width, height|
       page.driver.browser.manage.window.resize_to(width, height)
@@ -18,13 +19,16 @@ class TicketBlockTest < ApplicationSystemTestCase
                  const marks = [".lp-evr-org > :first-child", "[data-ticket-city] > svg", "[data-ticket-date] > svg"]
                    .map((s) => Math.round(box(s).left));
                  const org = mid(box(".lp-evr-org")), city = mid(box("[data-ticket-city]"));
-                 const date = mid(box("[data-ticket-date]")), save = t.querySelector("[data-ticket-foot] .save-btn");
-                 const s = getComputedStyle(save), b = save.getBoundingClientRect();
+                 const date = mid(box("[data-ticket-date]")), save = t.querySelector(".lp-evr-cov .save-btn");
+                 const s = getComputedStyle(save), b = save.getBoundingClientRect(), share = box(".share-btn");
+                 const count = box("[data-ticket-count]"), number = getComputedStyle(t.querySelector("[data-ticket-count] b"));
                  return [new Set(marks).size, Math.abs((city - org) - (date - city)) <= 3,
-                         Math.abs(mid(box("[data-ticket-count]")) - date) <= 1, Math.abs(mid(b) - date) <= 1,
-                         r.right - b.right <= 16, s.backgroundColor, s.boxShadow]; })()
+                         Math.abs(mid(count) - date) <= 1, r.right - count.right <= 18,
+                         Math.abs(mid(b) - mid(share)) <= 1, b.right <= share.left && share.left - b.right <= 8,
+                         s.backgroundColor, s.borderTopWidth, number.color, parseFloat(number.fontSize) <= 16]; })()
       JS
-      assert_equal [1, true, true, true, true, "rgba(0, 0, 0, 0)", "none"], look, "at #{width} px"
+      assert_equal [1, true, true, true, true, true, "rgba(0, 0, 0, 0)", "0px", "rgb(255, 255, 255)", true], look,
+                   "at #{width} px"
     end
   ensure
     page.driver.browser.manage.window.resize_to(1280, 960)

@@ -50,7 +50,7 @@
               <span class="feat-card-name"><%= event.name %></span>
               <span class="feat-card-meta"><%= safe_join([ticket_city(event), play_label(event.play), *ticket_structure(event)].compact, " · ") %></span>
               <span class="feat-card-foot">
-                <span class="feat-card-count" data-feat-count><%= ticket_count(event, enrolled.fetch(event.id, 0)) %></span>
+                <span class="feat-card-count" data-feat-count><%= ticket_count(event, enrolled.fetch(event.id, 0), word: true) %></span>
                 <span class="feat-card-view"><%= t("landing.upcoming.view") %></span>
               </span>
             </span>

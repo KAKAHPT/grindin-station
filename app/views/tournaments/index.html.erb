@@ -4,8 +4,8 @@
 <%= render "shared/list_header", title: t("lists.tournaments.title"), lead: t("lists.tournaments.lead"), past: @past,
                                  path: ->(filter) { tournaments_path(filter: filter, locale: url_locale) } %>
 
-<%= render "shared/ticket_grid", events: @ongoing, enrolled: @enrolled, heading: t("lists.ongoing") %>
-<%= render "shared/ticket_grid", events: @tournaments, enrolled: @enrolled, paginate: @tournaments,
+<%= render "shared/ticket_grid", events: @ongoing, enrolled: @enrolled, dense: true, heading: t("lists.ongoing") %>
+<%= render "shared/ticket_grid", events: @tournaments, enrolled: @enrolled, dense: true, paginate: @tournaments,
                                  heading: (t("lists.tournaments.title") if @ongoing.any?) %>
 
 <% if @tournaments.none? %>
