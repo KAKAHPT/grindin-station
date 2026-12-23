@@ -45,6 +45,27 @@ class AndroidRoundTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
     assert_match(/season=\d{4}/, urls.last)
   end
 
+  test "Past tapped before a filter was answered keeps the filter, after an earlier one too" do
+    TournamentBuilder.build(players: 2, organizer: @organizer, state: :registration_open)
+    visit events_path(sort: "name", country: "", organizer: "")
+    urls = page.evaluate_script(<<~JS)
+      (() => {
+        const seen = [];
+        const caught = (event) => { seen.push(event.detail.url); event.preventDefault(); };
+        document.addEventListener("turbo:before-visit", caught);
+        const select = document.querySelector("form[data-filter-bar] select[name=country]");
+        select.append(new Option("Portugal", "PT")); select.value = "PT";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        document.querySelector("form[data-filter-bar] a[href*='filter=past']").click();
+        document.removeEventListener("turbo:before-visit", caught);
+        return seen;
+      })()
+    JS
+    assert_match(/filter=past/, urls.last)
+    assert_match(/country=PT/, urls.last)
+    assert_match(/sort=name/, urls.last)
+  end
+
   test "a double tap on Filters does not press what slides in under the finger" do
     visit events_path
     page.execute_script(<<~JS)
@@ -92,6 +113,57 @@ class AndroidRoundTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
       stream.removeAttribute("connected"); setTimeout(() => stream.setAttribute("connected", ""), 50);
     JS
     assert_selector "[data-pod-number='77']", wait: 8
+  end
+
+  test "the page stays when the network drops again just after coming back, and catches up later" do
+    running_event
+    visit play_pairings_path(@tournament.slug)
+    @round.pods.order(:number).first.update_columns(number: 77) # rubocop:disable Rails/SkipsModelValidations
+    page.execute_script(<<~JS)
+      const real = window.fetch; let down = 1;
+      window.fetch = (url, options) => (String(url).endsWith("/up") && down-- > 0 ? Promise.reject(new TypeError("offline")) : real(url, options));
+      const stream = document.querySelector("turbo-cable-stream-source");
+      stream.removeAttribute("connected"); setTimeout(() => stream.setAttribute("connected", ""), 50);
+    JS
+    sleep 2
+    assert_no_selector "[data-pod-number='77']"
+    assert_selector "[data-pod-number='77']", wait: 8
+  end
+
+  test "a result still being sent is not cut by a refresh of the page" do
+    running_event
+    pod = @round.pods.order(:number).first
+    user = pod.event_participants.first.player.user
+    user.update!(password: "password123")
+    sign_in_as(user)
+    visit play_me_path(@tournament.slug)
+    page.execute_script(<<~JS)
+      const real = window.fetch;
+      window.fetch = async (url, options) => {
+        if ((options?.method || "").toUpperCase() === "POST") {
+          await new Promise((done) => setTimeout(done, 1200));
+          if (options.signal?.aborted) throw new DOMException("cut", "AbortError");
+        }
+        return real(url, options);
+      };
+      setTimeout(() => Turbo.session.refresh(document.baseURI), 400);
+      document.querySelector("[data-report-buttons] button").click();
+    JS
+    assert_no_selector "[data-report-buttons] button", wait: 8
+    assert_not_equal "playing", pod.reload.report_status
+  end
+
+  test "an open pop-up and what was typed in it stay when the connection comes back" do
+    running_event
+    sign_in_as(users(:organizer_user))
+    visit organizer_tournament_event_participants_path(@tournament, layout: "application")
+    page.execute_script(<<~JS)
+      document.querySelector("turbo-frame#modal").innerHTML = '<div data-test-popup><input id="typed" type="text"></div>';
+    JS
+    find_by_id("typed").set("ana")
+    page.execute_script("Turbo.session.refresh(document.baseURI)")
+    sleep 1.5
+    assert_equal "ana", find_by_id("typed").value
   end
 
   test "My table brings the new round's banner and clock" do

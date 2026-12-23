@@ -16,7 +16,7 @@
     <% rows.each_with_index do |row, index| %>
       <tr data-player>
         <td class="r font-display text-sm font-bold <%= ranking_rank_class(index) %>"><%= index + 1 %></td>
-        <td class="max-sm:w-full max-sm:max-w-0"><%= render "rankings/player", player: row.player, user: row.user %></td>
+        <td><%= render "rankings/player", player: row.player, user: row.user %></td>
         <td class="r tabular-nums"><span class="font-display text-sm font-bold text-ink" data-points><%= ranking_points(row.points) %></span></td>
         <td class="r tabular-nums"><%= row.events %></td>
         <td class="r tabular-nums max-sm:hidden"><%= row.wins %></td>

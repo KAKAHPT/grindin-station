@@ -8,6 +8,11 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
                                                password: password, password_confirmation: password } }
   end
 
+  test "the address a refused sign-up stays on opens the form again" do
+    get "/registrations"
+    assert_redirected_to "/registrations/new"
+  end
+
   test "a blank or short password is refused on sign-up" do
     ["", "short"].each do |password|
       assert_no_difference("User.count") { sign_up(password) }

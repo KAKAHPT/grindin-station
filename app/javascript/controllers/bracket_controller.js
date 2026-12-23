@@ -39,7 +39,7 @@ export default class extends Controller {
       const box = card.getBoundingClientRect();
       return box.height > 0 && box.bottom > 120 && box.top < window.innerHeight;
     });
-    if (!seen) document.querySelector("[data-to-top-anchor]")?.scrollIntoView({ block: "start" });
+    if (!seen) document.querySelector("[data-to-top]")?.click(); // it stops under the held bars
   }
 
   show(number) {

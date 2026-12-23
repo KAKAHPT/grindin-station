@@ -12,7 +12,7 @@
 <%= tag.article id: dom_id(table), data: { league_table: table.state, waiting_table: (table.id if table.waiting?), my_table: (true if mine), controller: ("dialog" if correctable) },
                 class: ["card game-card px-card flex flex-col overflow-clip", ("px-me" if mine)] do %>
   <div class="px-head">
-    <h3 class="font-display text-[15px] font-semibold leading-none tracking-tight text-ink">
+    <h3 class="min-w-0 [overflow-wrap:anywhere] font-display text-[15px] font-semibold leading-none tracking-tight text-ink">
       <%= pod ? pod.round.display_name : t("leagues.tables.table_of", name: table.opener.name) %>
     </h3>
     <% if pod %>

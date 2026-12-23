@@ -2,7 +2,7 @@
     addable_events. %>
 <details class="relative" data-circuit-add-existing>
   <summary class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer list-none [&::-webkit-details-marker]:hidden"><%= t("organizer.circuits.add_existing.button") %></summary>
-  <div class="card co-pop absolute start-0 z-30 mt-1.5 w-80 max-w-[calc(100vw-2rem)] overflow-clip shadow-card">
+  <div class="card co-pop absolute start-0 [@media(max-height:560px)]:start-auto [@media(max-height:560px)]:end-0 z-30 mt-1.5 w-80 max-w-[calc(100vw-4rem)] overflow-clip shadow-card">
     <p class="px-3 pt-3 pb-2 text-[12.5px] text-ink"><%= t("organizer.circuits.add_existing.hint") %></p>
     <% if addable_events.any? %>
       <ul class="max-h-80 overflow-y-auto divide-y divide-line border-t border-line">

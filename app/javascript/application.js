@@ -6,17 +6,18 @@ import "controllers";
 // instead of the top: the place is noted on the click and put back once the new page is drawn.
 // The buttons themselves stay where they were under the finger (2026-12-23, as the standings do): the new page may be
 // shorter, and the same scroll then showed only the site's footer. A phone's group on /events that was open (See all)
-// opens again. Pagers and groups are found again by their order and their title.
+// opens again. Pagers and groups are found again by their group's title, or by their order where there is none.
 let keptScroll = null;
 const pagers = () => [...document.querySelectorAll("nav.pagination")];
 const slideTitle = (slide) => slide?.querySelector("h2")?.textContent.trim();
+const groupOf = (pager) => slideTitle(pager?.closest("[data-ticket-grid]"));
 document.addEventListener("turbo:click", (event) => {
   const link = event.target.closest("[data-keep-scroll]");
   if (!link) return void (keptScroll = null);
   const pager = link.closest("nav.pagination");
   const slide = link.closest(".ev-slide-open");
-  keptScroll = { y: window.scrollY, pager: pagers().indexOf(pager), top: pager?.getBoundingClientRect().top,
-                 count: pagers().length, slide: slideTitle(slide) };
+  keptScroll = { y: window.scrollY, pager: pagers().indexOf(pager), group: groupOf(pager),
+                 top: pager?.getBoundingClientRect().top, slide: slideTitle(slide) };
 });
 document.addEventListener("turbo:load", () => {
   const kept = keptScroll;
@@ -27,7 +28,7 @@ document.addEventListener("turbo:load", () => {
     slide?.querySelector("[aria-expanded=false][data-open-label]")?.click();
   }
   window.scrollTo(0, kept.y);
-  const pager = pagers()[kept.pager];
+  const pager = kept.group ? pagers().find((el) => groupOf(el) === kept.group) : pagers()[kept.pager];
   if (pager?.getClientRects().length) window.scrollBy(0, pager.getBoundingClientRect().top - kept.top);
 });
 
@@ -83,7 +84,15 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
 let liveVisit = null;
 let livePending = false;
 const startRefresh = Turbo.session.refresh.bind(Turbo.session);
+// A form on its way (a result tapped as the phone wakes, on a slow network) is never cut by a refresh: its answer brings
+// the page anyway. If it gets no answer, the page catches up then.
+let refreshMissed = false;
+const sendingForm = () => {
+  const form = Turbo.session.navigator.formSubmission;
+  return Boolean(form) && !["initialized", "stopped"].includes(form.state);
+};
 Turbo.session.refresh = (url, options = {}) => {
+  if (sendingForm()) return void (refreshMissed = true);
   const requestId = typeof options === "string" ? options : options.requestId;
   const ownRequest = requestId && Turbo.session.recentRequests.has(requestId);
   livePending = !ownRequest && !Turbo.session.navigator.currentVisit && url === document.baseURI;
@@ -105,7 +114,9 @@ const changedByPerson = (el) => {
 document.addEventListener("turbo:before-morph-element", (event) => {
   if (!inLiveRefresh()) return;
   const el = event.target;
-  if ((el instanceof HTMLDialogElement && el.open) || changedByPerson(el)) event.preventDefault();
+  // An open pop-up (turbo-frame#modal: Add player, a penalty) and the picture of a deck just chosen stay too.
+  const inUse = (el.id === "modal" && el.childElementCount > 0) || el.matches("[data-deck-picker-target=frame][src]");
+  if (inUse || (el instanceof HTMLDialogElement && el.open) || changedByPerson(el)) event.preventDefault();
 });
 document.addEventListener("turbo:before-morph-attribute", (event) => {
   if (!inLiveRefresh() || event.detail.attributeName !== "open") return;
@@ -167,19 +178,44 @@ document.addEventListener("turbo:before-stream-render", (event) => {
 // The page catches up when its live connection comes back (2026-12-23): a phone locked in a pocket, or without network,
 // missed what was sent meanwhile and kept the old round, table and clock. A stream that lost its connection and has
 // it again asks for the page once, as someone else's change does, a moment later so a whole room does not ask at once.
+// The server is asked first: a page request that fails (the network gone again, a 502) would leave the browser's error
+// page in place of the tournament.
 const lostStreams = new WeakSet();
 let catchUpTimer = null;
+let catchUpTurn = 0;
+const stopCatchUp = () => { catchUpTurn += 1; clearTimeout(catchUpTimer); };
+const catchUp = (tries = 0) => {
+  stopCatchUp();
+  const turn = catchUpTurn;
+  catchUpTimer = setTimeout(async () => {
+    const up = await fetch("/up", { cache: "no-store" }).then((answer) => answer.ok, () => false);
+    if (turn !== catchUpTurn) return;
+    if (up) Turbo.session.refresh(document.baseURI);
+    else if (tries < 10) catchUp(tries + 1);
+  }, tries ? 3000 : 200 + Math.random() * 1500);
+};
+document.addEventListener("turbo:submit-end", (event) => {
+  if (refreshMissed && !event.detail.fetchResponse) catchUp();
+  refreshMissed = false;
+});
 new MutationObserver((changes) => {
   changes.forEach(({ target }) => {
     if (!target.matches("turbo-cable-stream-source")) return;
     if (!target.hasAttribute("connected")) return void lostStreams.add(target);
     if (!lostStreams.delete(target) || !target.isConnected) return;
     if (!document.querySelector('meta[name="turbo-refresh-method"][content="morph"]')) return;
-    clearTimeout(catchUpTimer);
-    catchUpTimer = setTimeout(() => Turbo.session.refresh(document.baseURI), 200 + Math.random() * 1500);
+    catchUp();
   });
 }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["connected"] });
-document.addEventListener("turbo:visit", () => clearTimeout(catchUpTimer));
+document.addEventListener("turbo:visit", stopCatchUp);
+
+// A refused tap says why in a box at the top of the page; the page keeps its place, so the box is brought into sight
+// when it is behind the held bars.
+document.addEventListener("turbo:render", () => {
+  if (inLiveRefresh() || Turbo.session.navigator.currentVisit?.action === "restore") return;
+  const hidden = 140 - (document.querySelector("[data-flash=alert]")?.getBoundingClientRect().top ?? 140);
+  if (hidden > 0) window.scrollBy({ top: -hidden, behavior: "instant" });
+});
 
 // A form sent whole (data-turbo="false": sign-up, a new event, a penalty) goes once: on a slow network a second tap
 // sent it again, so two events were made or a penalty counted twice (2026-12-23). Turbo's own forms already do this.
@@ -202,7 +238,7 @@ document.addEventListener("turbo:before-cache", unsend);
 document.addEventListener("focusin", (event) => {
   // An iPhone brings the field into sight by itself.
   if (CSS.supports("-webkit-touch-callout", "none") || !window.matchMedia("(max-width: 639.98px) and (pointer: coarse)").matches) return;
-  const box = event.target.matches?.("input[type=search]") && event.target.closest("[data-to-top-anchor], [data-league-standings]");
+  const box = event.target.matches?.("input[type=search]") && event.target.closest("[data-to-top-anchor], [data-standings-search]");
   if (!box) return;
   setTimeout(() => {
     if (document.activeElement !== event.target) return;
@@ -231,6 +267,13 @@ document.addEventListener("turbo:before-visit", (event) => {
 // lost one of them (2026-12-23). What the link changes is written in the bar too, for a choice that follows.
 let shownParams = new URLSearchParams(location.search);
 document.addEventListener("turbo:load", () => { shownParams = new URLSearchParams(location.search); });
+const IN_PLACE = { action: "replace", refresh: { method: "morph", scroll: "preserve" } };
+// These refreshes keep their own scroll: the place keep_scroll_controller noted at the same tap would wait for the next
+// page of this address and take it there.
+const inPlace = (url) => {
+  sessionStorage.removeItem("keep-scroll");
+  Turbo.visit(url, IN_PLACE);
+};
 const filterHref = (link) => {
   const url = new URL(link.href, location.href);
   const form = link.closest("[data-filter-bar]") || document.querySelector("form[data-filter-bar]");
@@ -238,8 +281,8 @@ const filterHref = (link) => {
   const wanted = url.searchParams;
   const now = new URLSearchParams(new FormData(form));
   new Set([...shownParams.keys(), ...wanted.keys()]).forEach((name) => {
-    if (shownParams.get(name) === wanted.get(name)) return;
-    const value = wanted.get(name);
+    const value = wanted.get(name) || null; // the bar sends its empty fields too: empty is the same as not there
+    if ((shownParams.get(name) || null) === value) return;
     if (value === null) now.delete(name); else now.set(name, value);
     const field = form.elements.namedItem(name);
     if (field && "value" in field) field.value = value ?? "";
@@ -261,8 +304,7 @@ document.addEventListener("click", (event) => {
   if (!link || event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  const url = link.matches("a[data-in-place]") ? link.href : filterHref(link);
-  Turbo.visit(url, { action: "replace", refresh: { method: "morph", scroll: "preserve" } });
+  inPlace(link.matches("a[data-in-place]") && !link.closest("[data-filter-bar]") ? link.href : filterHref(link));
 });
 
 // The filters refresh in place as well (owner, 2026-12-07): a select, a season button or a chip's ✕ loaded a whole new
@@ -270,7 +312,6 @@ document.addEventListener("click", (event) => {
 // address is this page is sent as the same in-place refresh the search uses; its buttons and chips are links to this
 // page and go the same way. A bar aimed at a turbo-frame, or at another page, is left alone. A GET form marked
 // data-in-place (the Road page's country) goes the same way.
-const IN_PLACE = { action: "replace", refresh: { method: "morph", scroll: "preserve" } };
 document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement) || !form.matches("[data-filter-bar], [data-in-place]") || form.method !== "get") return;
@@ -280,7 +321,7 @@ document.addEventListener("submit", (event) => {
   if (url.pathname !== window.location.pathname) return;
   event.preventDefault();
   url.search = new URLSearchParams(new FormData(form)).toString();
-  Turbo.visit(url, IN_PLACE);
+  inPlace(url);
 });
 document.addEventListener("click", (event) => {
   const link = event.target.closest?.("[data-filter-bar] .seg a[href], [data-filter-chips] a[href]");
@@ -288,7 +329,7 @@ document.addEventListener("click", (event) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   if (link.closest("turbo-frame") || new URL(link.href).pathname !== window.location.pathname) return;
   event.preventDefault();
-  Turbo.visit(filterHref(link), IN_PLACE);
+  inPlace(filterHref(link));
 });
 
 // A standings page change (tournament and league standings, owner 2026-12-06) refreshes in place too, and so does

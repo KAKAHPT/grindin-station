@@ -26,6 +26,6 @@
   ·
   <%= link_to t("auth.resend_confirmation"), new_confirmation_path, data: modal_nav_data, class: "hover:text-ink" %>
   <% if turbo_frame_request_id == "modal" %>
-    <%= button_tag t("auth.cancel"), type: "button", data: { controller: "modal-close", action: "modal-close#close" }, class: "hover:text-ink" %>
+    <%= button_tag t("auth.cancel"), type: "button", data: { controller: "modal-close", action: "modal-close#close" }, class: "relative hover:text-ink after:absolute after:-inset-x-2 after:-inset-y-3" %>
   <% end %>
 </div>

@@ -25,6 +25,8 @@ export default class extends Controller {
   }
 
   remember(event) {
+    // Previous and Next keep the pager under the finger (application.js); an older note would move them.
+    if (event.target.closest?.("[data-keep-scroll]")) return sessionStorage.removeItem(KEY);
     const source = event.target.closest?.(SOURCES);
     if (!source) return;
     // A link or form that refreshes the page in place keeps the scroll itself (application.js).

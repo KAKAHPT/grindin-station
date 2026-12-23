@@ -63,7 +63,7 @@
         <% if decklist_title || participant.decklist.blank? %>
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <% if decklist_title %>
-              <label for="event_participant_decklist" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.events.your_decklist") %></label>
+              <label for="event_participant_decklist<%= "_locked" if locked %>" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.events.your_decklist") %></label>
             <% end %>
             <% if participant.decklist.blank? %>
               <span data-decklist-missing><%= desk_chip(:missing) { t("play.events.decklist_missing") } %></span>
@@ -74,7 +74,8 @@
           <% if participant.deck_snapshot.present? %>
             <%= render "decks/copy", participant: participant %>
           <% else %>
-            <input id="event_participant_decklist" data-decklist-locked type="text" readonly autocomplete="off" value="<%= participant.decklist %>"
+            <%# Its own id: a refresh must not take it for the field being typed in. %>
+            <input id="event_participant_decklist_locked" data-decklist-locked type="text" readonly autocomplete="off" value="<%= participant.decklist %>"
                    class="field-input opacity-80">
           <% end %>
           <% if participant.commander.present? %>

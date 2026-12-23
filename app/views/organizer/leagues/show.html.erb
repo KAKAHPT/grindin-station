@@ -55,7 +55,7 @@
 <% elsif @league.play_mode_open_tables? && @tab == "discord" %>
   <%= render "organizer/leagues/discord", league: @league, link: @discord_link, options: @discord_options %>
 <% elsif @league.play_mode_open_tables? && @tab == "edit" && league_desk_can?(:run) %>
-  <section class="card overflow-clip" data-league-edit data-event-form>
+  <section class="card min-w-0 overflow-clip" data-league-edit data-event-form>
     <%= render "form", league: @league %>
     <div class="flex items-center border-t border-line px-[18px] py-3" data-form-footer><%= content_for(:footer) %></div>
   </section>

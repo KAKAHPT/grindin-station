@@ -37,6 +37,8 @@ Rails.application.routes.draw do
   get "/auth/failure", to: "omniauth_callbacks#failure", as: :omniauth_failure
   resources :passwords, param: :token, only: %i[new create edit update]
   resources :registrations, only: %i[new create]
+  # The address a refused sign-up stays on: asked for again (reload, Back, another language) it is the form.
+  get "registrations", to: redirect("/registrations/new")
   resources :confirmations, only: %i[new create show], param: :token
   resource :account, only: %i[show update destroy]
   constraints(Features.constraint(:judges)) do

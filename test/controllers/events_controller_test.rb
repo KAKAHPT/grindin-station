@@ -220,6 +220,17 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "[data-next-up] [data-upcoming-event]", count: 0
   end
 
+  test "the second page goes on where the first one ended, repeating no event" do
+    30.times { |i| upcoming("Page #{i}", start: (i + 1).days.from_now) }
+    listed =
+      [1, 2].map do |number|
+        get events_path(page: number)
+        css_select("[data-ticket-grid] a[href*='/t/']").pluck("href").map { |href| href[%r{/t/([^/?]+)}, 1] }.uniq
+      end
+    assert_operator listed[1].size, :>, 2
+    assert_empty listed[0] & listed[1]
+  end
+
   # Owner, 2026-12-22: with a whole season listed, Upcoming events took everything and Tournaments had little.
   test "Upcoming events reach 60 days ahead; a later event is under Tournaments" do
     near = upcoming("Near Cup", start: 59.days.from_now)

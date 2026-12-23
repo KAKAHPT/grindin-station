@@ -84,9 +84,13 @@ module Play
       nil
     end
 
-    # A pod from the URL, only when it is the participant's own pod this round.
+    # A pod from the URL, only when it is the participant's own pod this round. A page left on an earlier round is told
+    # so instead of answering "not found".
     def requested_pod
       pod = current_pod
+      earlier = pod&.id != params[:pod_id] && current_participant.pods.exists?(id: params[:pod_id])
+      raise Results::NotAllowed, "round_closed" if earlier
+
       raise ActiveRecord::RecordNotFound unless pod && pod.id == params[:pod_id]
 
       pod
