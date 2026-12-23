@@ -14322,3 +14322,80 @@ form[data-filter-bar] > label:focus-within svg,
 .odt-search:focus-within svg,
 :is(label, [data-player-search], .relative):has(> input[type="search"]:focus) > svg,
 div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9) !important; opacity: 1; }
+
+/* Organizer mode inside an event: a tournament's Overview, Roster, Staff, Settings and Invitations and a league's
+   About, Players, Staff, Edit and Discord in the dashboard's glass (owner, 2026-12-23): dark glass cards, a white title
+   over a hairline (no band), hairlines between the rows instead of stripes, small grey heads, dark glass buttons; the
+   one white button is the step to take. Rounds, the Judge Center and a league's tables keep their own cards. The page
+   says which tab it is: data-desk-tab (organizer/tournaments/_shell), data-tab-page (organizer/leagues/show). */
+:is(main:has([data-desk-tab]:not([data-desk-tab="rounds"], [data-desk-tab="judge"])),
+    .lg-page:is([data-tab-page="details"], [data-tab-page="players"], [data-tab-page="staff"], [data-tab-page="edit"], [data-tab-page="discord"])) {
+  --desk-edge: rgb(255 255 255 / 0.10);
+  --desk-hair: rgb(255 255 255 / 0.07);
+
+  :is(.card.card:not([data-message-dialog]), [data-roster-box], [data-waitlist]) {
+    border: 0;
+    border-radius: 14px;
+    background: rgb(30 34 39 / 0.86);
+    box-shadow: inset 0 0 0 1px var(--desk-edge), 0 10px 30px rgb(0 0 0 / 0.28);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .card.card[data-danger-zone] { box-shadow: inset 0 0 0 1px rgb(248 113 113 / 0.4), 0 10px 30px rgb(0 0 0 / 0.28); }
+
+  .card .card-title { padding: 14px 16px 11px; border-bottom: 1px solid var(--desk-hair); background: none; color: #fff; font: 700 15px var(--font-display); }
+
+  /* Tables. */
+  :is([data-roster-box], [data-waitlist]) :is(thead, thead th),
+  .ctable.ctable :is(thead, thead th) { border-color: var(--desk-edge); background: none; color: #9aa2ac; }
+  .ctable.ctable tbody tr:nth-child(n), .ctable.ctable tbody tr:nth-child(n) td,
+  [data-roster-rows][data-roster-rows] > tr:nth-child(n), [data-waitlist-row] { border-color: var(--desk-hair); background: none; }
+  .ctable.ctable tbody tr:nth-child(n):hover td,
+  [data-roster-rows][data-roster-rows] > tr:nth-child(n):hover, [data-waitlist-row]:hover { background: rgb(255 255 255 / 0.03); }
+  .ctable.ctable :is(td, th):first-child { padding-inline-start: 16px; }
+  .ctable.ctable :is(td, th):last-child { padding-inline-end: 16px; }
+  .border-line, .divide-line\/60 > * { border-color: var(--desk-hair); }
+
+  [data-league-roster] > ul > li:nth-child(n) { background: none; }
+
+  /* Overview: the next step in gold, as in the dashboard; the labels a soft grey, the values white. */
+  .nextstep-k { color: #e9d58c; }
+  .nextstep-h, .kpi span { color: #b9c0c8; }
+  .kpi b small { color: #9aa2ac; }
+  [data-overview-format] td:first-child { color: #c3c9d0; }
+  [data-overview-lately] td.r { color: #9aa2ac; font-weight: 500; }
+
+  /* Buttons: the greys are glass (!important as in .btn-secondary's own rule). */
+  .btn.btn.btn:is(.btn-secondary, .btn-ghost):not([data-settings-back]) {
+    border: 1px solid rgb(255 255 255 / 0.14) !important;
+    background: rgb(255 255 255 / 0.06) !important;
+    box-shadow: none !important;
+    color: #fff !important;
+  }
+  .btn.btn.btn:is(.btn-secondary, .btn-ghost):not([data-settings-back]):hover { background: rgb(255 255 255 / 0.12) !important; }
+
+  /* Roster: the counters as the dashboard's chips, the one picked in gold; one height for the tools. */
+  [data-roster-filter] { height: 30px; border-color: rgb(255 255 255 / 0.12); border-radius: 9px; background: rgb(255 255 255 / 0.05); color: #e3e6ea; }
+  [data-roster-filter]:hover { background: rgb(255 255 255 / 0.10); }
+  [data-roster-filter][aria-current] { border-color: rgb(233 213 140 / 0.55); background: rgb(233 213 140 / 0.12); color: #f3e3a6; }
+  [data-roster-box] > div:first-child .btn { height: 32px; }
+  [data-roster-rows] button[aria-controls] { border-color: rgb(255 255 255 / 0.14); border-radius: 7px; }
+
+  /* Staff: a judge's two buttons side by side, the add buttons as tall as the fields. */
+  :is([data-staff], [data-league-staff]) td.r form { display: inline-block; }
+  :is([data-staff], [data-league-staff], [data-collaborations]) > form { padding: 14px 16px 16px; }
+  :is([data-staff], [data-league-staff], [data-collaborations]) > form .btn { height: 36px; }
+  :is([data-staff], [data-league-staff]) > form select { min-width: 140px; }
+  [data-collaborations] > p { padding-bottom: 12px; }
+  @media (max-width: 639.98px) {
+    /* A long role or file name beside the buttons pushed them past the card's edge. */
+    .ctable.ctable:not(.ctable-lg) :is(td, th):not(:first-child, :last-child) { padding-inline: 6px; }
+    .ctable.ctable:not(.ctable-lg) :is(td, th):last-child { padding-inline-start: 0; }
+    [data-overview-export] .btn { padding-inline: 10px; font-size: 12px; }
+    :is([data-staff], [data-league-staff]) td.r .btn { padding-inline: 10px; font-size: 12px; }
+  }
+
+  /* Settings: no line over the first section. */
+  [data-event-form] form > .form-section:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+  [data-live-preview-pane] iframe { border-color: var(--desk-edge); }
+}
