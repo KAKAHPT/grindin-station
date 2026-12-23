@@ -85,7 +85,7 @@ let liveVisit = null;
 let livePending = false;
 const startRefresh = Turbo.session.refresh.bind(Turbo.session);
 // A form on its way (a result tapped as the phone wakes, on a slow network) is never cut by a refresh: its answer brings
-// the page anyway. If it gets no answer, the page catches up then.
+// the page anyway. If it gets none, or one that leaves the page as it is, the page catches up then.
 let refreshMissed = false;
 const sendingForm = () => {
   const form = Turbo.session.navigator.formSubmission;
@@ -195,7 +195,8 @@ const catchUp = (tries = 0) => {
   }, tries ? 3000 : 200 + Math.random() * 1500);
 };
 document.addEventListener("turbo:submit-end", (event) => {
-  if (refreshMissed && !event.detail.fetchResponse) catchUp();
+  const answer = event.detail.fetchResponse; // a redirect draws the page again, a refusal shows its reason
+  if (refreshMissed && (!answer || (answer.succeeded && !answer.redirected))) catchUp();
   refreshMissed = false;
 });
 new MutationObserver((changes) => {

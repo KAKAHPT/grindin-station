@@ -14428,7 +14428,9 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
 section.card.cx-box.cx-info .cx-org i { color: #16181b !important; }
 
 /* A select keeps its words clear of its arrow. */
-:is(.admin-page, [data-event-form], [data-organizer-about], .es-main) select.field-input { padding-right: 32px; }
+:is(.admin-page, [data-event-form], [data-organizer-about], .es-main) select.field-input { padding-right: 32px; text-overflow: ellipsis; }
+
+.me-live-tx { overflow-wrap: anywhere; }
 
 @media (max-width: 359.98px) {
   .lcx-life { font-size: 76px; }
@@ -14459,12 +14461,10 @@ section.card.cx-box.cx-info .cx-org i { color: #16181b !important; }
 
   /* Fingers: the page behind an open menu or dialog stays still, and small marks take a tap around them. */
   @media (pointer: coarse) {
-    html:has(dialog[open]), html:has(turbo-frame#modal > .fixed) { overflow: hidden; }
-    .topbar-me-menu, .notif-head, .notif-foot { touch-action: none; }
-    .notif-list { overscroll-behavior: contain; }
-    .filter-chip a, .notif-x, [data-standing-more], .seg > a, .cxc-switch button { position: relative; }
+    html:has(:is(dialog[open], turbo-frame#modal > .fixed, .topbar-me[data-open], .notif-pop:not([hidden]))) { overflow: hidden; }
+    .filter-chip a, .notif-x, [data-standing-more], .notif-all, .seg > a, .cxc-switch button { position: relative; }
     .seg > a::after, .cxc-switch button::after { content: ""; position: absolute; inset: -6px 0; }
-    .filter-chip a::after, .notif-x::after, [data-standing-more]::after { content: ""; position: absolute; inset: -9px; }
+    .filter-chip a::after, .notif-x::after, .notif-all::after, [data-standing-more]::after { content: ""; position: absolute; inset: -9px; }
     .topbar-panel .lang { gap: 8px; }
     .topbar-panel .lang button { min-width: 40px; min-height: 40px; }
     .lcx-name { max-width: 38vmax; overflow: hidden; text-overflow: ellipsis; }
@@ -14476,9 +14476,6 @@ section.card.cx-box.cx-info .cx-org i { color: #16181b !important; }
   @media (pointer: coarse) and (max-width: 1279.98px) {
     html:has(.topbar-panel[data-open="true"]) { overflow: hidden; }
   }
-  @media (max-height: 560px) and (pointer: coarse) {
-    .topbar-me-menu { touch-action: auto; } /* there the menu itself scrolls */
-  }
 
   /* Next stays where it was from page to page, so a second tap goes on and not back (as in the standings). */
   @media (max-width: 639.98px) {
@@ -14487,8 +14484,8 @@ section.card.cx-box.cx-info .cx-org i { color: #16181b !important; }
 
   /* A circuit's tier cards make the box taller with larger text instead of climbing over their title. */
   @media (max-width: 767px) {
-    .cxn .cx-zone { display: grid; align-items: end; height: auto; min-height: 214px; padding-top: 28px; }
-    .cxn .cx-zone .tier-card { position: relative; grid-area: 1 / 1; }
+    .cxn .cx-zone { height: auto; min-height: 214px; padding-top: 21px; }
+    .cxn .cx-zone .tier-card[data-pos="0"] { position: relative; }
   }
 
   /* A round's Swap and Penalty show on hover, which a finger has not: there they always show, on a phone the symbol alone,
@@ -14510,7 +14507,14 @@ section.card.cx-box.cx-info .cx-org i { color: #16181b !important; }
     [data-rankings-page] tr[data-player] > td:nth-child(2) .flex.gap-1\.5 { flex-wrap: wrap; row-gap: 2px; }
     [data-rankings-page] [data-team] { flex-shrink: 1; min-width: 0; max-width: 100%; }
   }
-  @media (max-width: 359.98px) {
-    .rk-tabs a { padding-inline: 3px; font-size: 11.5px; }
+  @media (max-width: 374.98px) {
+    .rk-tabs { gap: 0; }
+    .rk-tabs a { padding-inline: 5px; font-size: 12px; }
+    .rk-tab-info { width: 22px; margin-left: -5px; }
   }
+
+  /* Larger text: the About's labels take the room they need, and the Euro page keeps the screen's width. */
+  body[data-look="event"] [data-about] dl { grid-template-columns: minmax(6.5rem, max-content) 1fr !important; }
+  body[data-look="event"] [data-about] dl > dt { padding-right: 8px; }
+  .eu-page { grid-template-columns: minmax(0, 1fr); }
 }

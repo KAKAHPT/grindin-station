@@ -181,6 +181,22 @@ class AndroidRoundTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
     assert_selector ".evhead", text: /Round 2/i
   end
 
+  test "a final that comes out while the reader is at the foot of the page shows from the top of the pairings" do
+    running_event(players: 40)
+    visit play_pairings_path(@tournament.slug)
+    page.execute_script("window.scrollTo(0, document.documentElement.scrollHeight)")
+    @tournament.rounds.where.not(id: @round.id).destroy_all
+    @round.update!(finished_at: Time.current)
+    final = @tournament.rounds.reload.find_by(number: 2) || @tournament.rounds.create!(type: SwissRound, number: 2)
+    final.pods.order(:number).offset(1).destroy_all
+    final.update!(published: true, started_at: Time.current)
+    page.execute_script("Turbo.session.refresh(document.baseURI)") # one refresh only
+    assert_selector "[data-round-number='2']", visible: :all
+    sleep 1
+    top = page.evaluate_script("document.querySelector('[data-to-top-anchor]').getBoundingClientRect().top")
+    assert_in_delta 133, top, 12
+  end
+
   test "My events: every button holds its words, in Portuguese and Spanish, in both views" do
     running_event
     user = users(:player_one)
