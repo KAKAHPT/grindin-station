@@ -12968,7 +12968,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
    rows under 1024 px) and the circuits card. The cards have no blur:
    a backdrop-filter would hold the ⋯ menus' phone sheet (position: fixed) inside the card. */
 .odt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
-.overflow-hidden:has(.odt), .overflow-y-auto:has(.odt) { overflow: visible; }
+.overflow-hidden:has(:is(.odt, [data-create-menu])), .overflow-y-auto:has(:is(.odt, [data-create-menu])) { overflow: visible; }
 .odt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
 .odt-logo { width: 44px; height: 44px; flex: none; border-radius: 999px; object-fit: cover; }
 .odt-logo-initials { display: grid; place-items: center; background: #fff; color: #16191d; font: 800 15px var(--font-display, inherit); }

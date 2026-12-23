@@ -32,6 +32,25 @@ class OrganizerOneGlassTest < ApplicationSystemTestCase
     end
   end
 
+  # The page's box clipped the menu, so on a phone an empty list, a short page, hid its last choices.
+  test "on a phone's empty list every choice of Create can be tapped" do
+    League.where(event_organizer: @organizer).update_all(state: "canceled") # rubocop:disable Rails/SkipsModelValidations
+    @organizer.circuits.destroy_all
+    use_phone_viewport(width: 390, height: 844)
+    [organizer_leagues_path, organizer_circuits_path, organizer_tournaments_path(filter: "past")].each do |list|
+      visit list
+      find("[data-create-menu] summary").click
+      hidden = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll("[data-create-menu] .hero-menu-item")].filter((item) => {
+          const r = item.getBoundingClientRect();
+          return !item.contains(document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2));
+        }).map((item) => item.textContent.trim())
+      JS
+      assert_empty hidden, list
+      assert_equal 390, page.evaluate_script("document.documentElement.scrollWidth"), list
+    end
+  end
+
   test "Settings and My Subscription have the glass card" do
     visit organizer_settings_path
     assert_equal GLASS, style("[data-organizer-settings]")

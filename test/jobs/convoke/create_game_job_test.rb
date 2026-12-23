@@ -24,13 +24,14 @@ class ConvokeCreateGameJobTest < ActiveJob::TestCase
     stub_request(:post, CONVOKE)
       .to_return(status: 200, body: { url: GAME, password: "pw1" }.to_json)
 
+    @league.discord_link.update_columns(language: "pt") # rubocop:disable Rails/SkipsModelValidations -- an older choice
     pod = fill
 
     assert_requested(:post, CONVOKE, headers: { "x-api-key" => "test-convoke-key" }) do |req|
       body = JSON.parse(req.body)
       order = pod.seatings.map { |seating| @players.index(seating.event_participant) + 1 }
       body["isPublic"] == false && body["format"] == "commander" && body["bracketLevel"] == "CEDH" &&
-        body["seatLimit"] == 4 && body["discordGuild"] == DiscordLeague::GUILD &&
+        body["seatLimit"] == 4 && body["language"] == "en" && body["discordGuild"] == DiscordLeague::GUILD &&
         body["discordPlayers"].pluck("id") == order.map { |n| discord_uid(n) } &&
         body["discordPlayers"].pluck("name") == order.map { |n| "dc#{n}" } && req.body.exclude?("@example.com")
     end
