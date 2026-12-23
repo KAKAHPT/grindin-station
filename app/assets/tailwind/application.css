@@ -14336,3 +14336,9 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .cx-hero-in:has(> .cx-views, > .cxd-dates) > .cx-name { max-width: calc(100% - 200px); }
 }
+
+/* The banner's actions (round clock, My table) stay under share and save in the corner; the text keeps to the middle. */
+@media (min-width: 768px) {
+  :where(body[data-look="event"]) .evhead:has(> .share-btn) .evhead-actions { margin-top: 28px; }
+  :where(body[data-look="event"]) .evhead:has(> .share-btn) .evhead-in { align-items: center; }
+}
