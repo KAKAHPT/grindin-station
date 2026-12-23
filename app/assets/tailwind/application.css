@@ -8161,7 +8161,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-tour-box { margin-top: 18px; }
 .hc-film-tour video { aspect-ratio: 16 / 9; box-shadow: 0 0 0 1px #4b525b, 0 30px 60px -30px #000; }
 /* The chapters under the film, one bar each that fills as the film plays through it (owner, 2026-12-14). */
-.hc-chapters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 18px 0 0; padding: 0; list-style: none; }
+.hc-chapters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin: 18px 0 0; padding: 0; list-style: none; }
 .hc-chapters button { display: block; width: 100%; padding: 0; border: 0; background: none; color: #8b939d; font: inherit; text-align: left; cursor: pointer; }
 .hc-ch-track { display: block; height: 3px; margin-bottom: 12px; border-radius: 2px; background: rgb(255 255 255 / 0.14); overflow: hidden; }
 .hc-ch-track i { display: block; height: 100%; background: #e9d58c; transform: scaleX(0); transform-origin: left; }
@@ -8191,6 +8191,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .hc-rules { grid-template-columns: minmax(0, 1fr); }
   .hc-figs > div { grid-template-columns: 78px minmax(0, 1fr) 56px; gap: 10px; }
   .hc-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; }
+  .hc-chapters li:first-child { grid-column: 1 / -1; }
   .hc-chapters b { font-size: 14px; }
   .hc-ch-text { font-size: 12px; }
 }

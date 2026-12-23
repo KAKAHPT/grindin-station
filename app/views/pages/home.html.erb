@@ -47,12 +47,12 @@
       <figure class="hc-film hc-film-tour">
         <video data-controller="home-film" data-home-film="tour" data-home-chapters-target="video"
                data-action="timeupdate->home-chapters#follow play->home-chapters#run pause->home-chapters#stop"
-               muted playsinline loop preload="metadata" poster="/videos/home-tour-2.jpg" aria-label="<%= t("landing.home.tour_label") %>" width="1280" height="720">
-          <source src="/videos/home-tour-2.mp4" type="video/mp4">
+               muted playsinline loop preload="metadata" poster="/videos/home-tour-3.jpg" aria-label="<%= t("landing.home.tour_label") %>" width="1280" height="720">
+          <source src="/videos/home-tour-3.mp4" type="video/mp4">
         </video>
       </figure>
       <ol class="hc-chapters">
-        <% [["players", 0, 16.9], ["organizers", 16.9, 27.9], ["judges", 27.9, 36.2], ["results", 36.2, 43]].each do |key, from, to| %>
+        <% [["site", 0, 31.7], ["players", 31.7, 46], ["organizers", 46, 62], ["judges", 62, 70.3], ["results", 70.3, 77]].each do |key, from, to| %>
           <li data-chapter="<%= key %>" data-from="<%= from %>" data-to="<%= to %>" data-home-chapters-target="chapter">
             <button type="button" data-action="home-chapters#jump">
               <span class="hc-ch-track" aria-hidden="true"><i data-chapter-bar></i></span>

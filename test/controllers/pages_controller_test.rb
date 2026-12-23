@@ -37,7 +37,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   test "both films are silent loops that play inline, with a still before they start" do
     get root_path
 
-    { wheel: "home-wheel", tour: "home-tour-2" }.each do |film, file|
+    { wheel: "home-wheel", tour: "home-tour-3" }.each do |film, file|
       assert_select "video[data-home-film=#{film}][muted][playsinline][loop][preload=metadata]" \
                     "[poster='/videos/#{file}.jpg']" do
         assert_select "source[src='/videos/#{file}.mp4'][type='video/mp4']"
@@ -49,13 +49,13 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "video[data-home-film=wheel][aria-label]"
   end
 
-  test "the tour's chapters follow the film: players, organizers, judges, results" do
+  test "the tour's chapters follow the film: the site, players, organizers, judges, results" do
     get root_path
 
     assert_select "[data-home-section=tour] [data-chapter]" do |chapters|
-      assert_equal(%w[0 16.9 27.9 36.2], chapters.pluck("data-from"))
+      assert_equal(%w[0 31.7 46 62 70.3], chapters.pluck("data-from"))
     end
-    assert_select "[data-home-section=tour] [data-chapter]:first-child", text: /Players/
+    assert_select "[data-home-section=tour] [data-chapter]:first-child", text: /The site/
   end
 
   test "the pairings figures read config/seat_fairness.json: Grindin and a random draw at six rounds" do
@@ -115,9 +115,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get root_path
 
     assert_select "[data-home-section=tour] [data-chapter]" do |chapters|
-      assert_equal %w[16.9 27.9 36.2 43], chapters.pluck("data-to")
+      assert_equal %w[31.7 46 62 70.3 77], chapters.pluck("data-to")
     end
-    assert_select "[data-home-section=tour] [data-chapter] [data-chapter-bar]", 4
+    assert_select "[data-home-section=tour] [data-chapter] [data-chapter-bar]", 5
   end
 
   test "the seat tests page renders config/seat_fairness.json: four round counts, both seatings, translated" do

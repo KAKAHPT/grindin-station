@@ -3412,6 +3412,9 @@ en:
       tour_title: "A tournament day, on one site"
       tour_label: "A tournament day on Grindin: standings, the player's table, the life counter, the organizer's round, the Judge Center, the final standings and the metagame."
       chapters:
+        site:
+          title: "The site"
+          text: "Every event, the organizers, the circuits and the Road to the European Championship."
         players:
           title: "Players"
           text: "Standings, your table and seat, the life counter and the round clock, on the phone."

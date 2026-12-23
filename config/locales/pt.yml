@@ -3412,6 +3412,9 @@ pt:
       tour_title: "Um dia de torneio, num só site"
       tour_label: "Um dia de torneio no Grindin: classificação, a mesa do jogador, o contador de vidas, a ronda do organizador, o Judge Center, a classificação final e o metagame."
       chapters:
+        site:
+          title: "O site"
+          text: "Todos os eventos, os organizadores, os circuitos e o caminho para o Campeonato Europeu."
         players:
           title: "Jogadores"
           text: "Classificação, a tua mesa e o teu lugar, o contador de vidas e o relógio da ronda, no telemóvel."
