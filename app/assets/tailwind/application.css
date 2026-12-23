@@ -9548,7 +9548,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .es-switch { display: block; margin-top: 6px; margin-left: auto; padding: 4px 26px 4px 8px; border: 0; border-radius: 8px; background-color: rgb(20 22 25 / 0.6); color: #fff; font: 600 12px Sora, sans-serif; }
 .es-wrap { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
 .es-main { display: grid; gap: 14px; min-width: 0; }
-@media (max-width: 639.98px), (max-width: 950px) and (max-height: 560px) and (pointer: coarse) { .es-main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 950px) { .es-main { grid-template-columns: minmax(0, 1fr); } }
 .es-main > *, .es-form label, .es-inline { min-width: 0; }
 .es-form label .field-input { max-width: 100%; }
 .es-side { position: sticky; top: 76px; padding: 12px; border-radius: 14px; background: #31363c; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 20px 34px -12px rgb(0 0 0 / 0.7); }
@@ -9604,7 +9604,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 }
 .es-edit { display: grid; gap: 14px; }
 .es-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 4px 16px 16px; }
-.es-fields label, .es-day label { display: grid; gap: 4px; align-content: start; font: 700 10.5px Sora, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
+.es-fields label, .es-day label { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 4px; align-content: start; font: 700 10.5px Sora, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
 .es-fields .field-input, .es-day .field-input { width: 100%; color-scheme: light; background-color: #eef0f2; color: #2b3036; font: 500 13.5px Manrope, sans-serif; text-transform: none; letter-spacing: 0; }
 .es-2 { grid-column: span 2; }
 .es-full { grid-column: 1 / -1; }
@@ -10065,7 +10065,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .eo-act { display: flex; flex: none; justify-content: flex-end; width: 168px; }
 .eo-btn { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: #262b31; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); font: 700 12px Sora, sans-serif; color: #fff; white-space: nowrap; cursor: pointer; }
 .eo-btn-w { background: #f0f2f5; box-shadow: none; color: #1b1e22; }
-@media (max-width: 639.98px), (max-width: 950px) and (max-height: 560px) and (pointer: coarse) {
+@media (max-width: 950px) {
   .eo-sum { flex-basis: 100%; margin-left: 0; text-align: left; }
   .eo-row { flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; }
   .eo-l2 { padding-left: 30px; }
@@ -13424,7 +13424,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .rd-lines b { color: #fff; font-weight: 700; }
 .rd-lines small { display: block; font-size: 12.5px; color: #aab1ba; }
 .rd-champ { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
-.rd-champ > b { min-width: 0; }
+.rd-champ > b { min-width: 0; overflow-wrap: anywhere; }
 .rd-champ span { flex: none; font-size: 13px; color: #c3c9d0; }
 .rd-champ span b { color: #e9d58c; font-weight: 800; }
 .rd-ev { display: grid; grid-template-columns: 50px minmax(0, 1fr) 258px 34px; gap: 0 10px; align-items: center; }
@@ -14428,13 +14428,14 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
 section.card.cx-box.cx-info .cx-org i { color: #16181b !important; }
 
 /* A select keeps its words clear of its arrow. */
-:is(.admin-page, [data-event-form], [data-organizer-about], .es-main) select.field-input { padding-right: 32px; text-overflow: ellipsis; }
+:is(.admin-page, [data-event-form], [data-organizer-about], [data-modal-card], [data-account-form], .es-main) select.field-input { padding-right: 28px; text-overflow: ellipsis; }
 
 .me-live-tx { overflow-wrap: anywhere; }
 
 @media (max-width: 359.98px) {
   .lcx-life { font-size: 76px; }
   .judge-sheet-tabs > a { padding-inline: 6px; }
+  [data-judge-band] .pf-lab { white-space: normal; }
 }
 .judge-sheet { grid-template-columns: minmax(0, 1fr); }
 
@@ -14498,6 +14499,9 @@ section.card.cx-box.cx-info .cx-org i { color: #16181b !important; }
     .staff-tap svg { margin: 0; }
     .staff-tap span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
+  @media (hover: none) and (max-width: 359.98px) {
+    .staff-tap { min-width: 24px; margin-inline: -3px; }
+  }
 
   /* Rankings: three tabs in the row; the name gives way and the rating always shows, the team under the name. */
   @media (max-width: 639.98px) {
@@ -14517,4 +14521,5 @@ section.card.cx-box.cx-info .cx-org i { color: #16181b !important; }
   body[data-look="event"] [data-about] dl { grid-template-columns: minmax(6.5rem, max-content) 1fr !important; }
   body[data-look="event"] [data-about] dl > dt { padding-right: 8px; }
   .eu-page { grid-template-columns: minmax(0, 1fr); }
+  .judge-sheet-tabs { overflow-x: auto; }
 }

@@ -153,6 +153,62 @@ class AndroidRoundTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
     assert_not_equal "playing", pod.reload.report_status
   end
 
+  test "a result tapped just after a refresh was asked for, before Turbo starts it, arrives" do
+    running_event
+    pod = @round.pods.order(:number).first
+    user = pod.event_participants.first.player.user
+    user.update!(password: "password123")
+    sign_in_as(user)
+    visit play_me_path(@tournament.slug)
+    page.execute_script(<<~JS)
+      const real = window.fetch;
+      window.fetch = async (url, options) => {
+        if ((options?.method || "").toUpperCase() === "POST") {
+          await new Promise((done) => setTimeout(done, 700));
+          if (options.signal?.aborted) throw new DOMException("cut", "AbortError");
+        }
+        return real(url, options);
+      };
+      Turbo.session.refresh(document.baseURI);
+      setTimeout(() => document.querySelector("[data-report-buttons] button").click(), 40);
+    JS
+    assert_no_selector "[data-report-buttons] button", wait: 8
+    assert_not_equal "playing", pod.reload.report_status
+  end
+
+  test "a refresh answered by an error keeps the page and is asked for again" do
+    running_event
+    visit play_pairings_path(@tournament.slug)
+    @round.pods.order(:number).first.update_columns(number: 77) # rubocop:disable Rails/SkipsModelValidations
+    page.execute_script(<<~JS)
+      const real = window.fetch; let bad = 2;
+      window.fetch = (url, options) => {
+        if (String(url).endsWith("/up") || bad === 0) return real(url, options);
+        bad -= 1;
+        return Promise.resolve(new Response("<html><body>502</body></html>", { status: 502, headers: { "Content-Type": "text/html" } }));
+      };
+      window.__same = true; Turbo.session.refresh(document.baseURI);
+    JS
+    assert_selector "[data-pod-number='77']", wait: 15
+    assert page.evaluate_script("window.__same === true"), "the page was loaded whole"
+  end
+
+  test "a form sent whole stops a refresh on its way, and no other starts meanwhile" do
+    running_event
+    visit play_pairings_path(@tournament.slug)
+    asked = page.evaluate_async_script(<<~JS)
+      const done = arguments[0]; let asked = 0;
+      document.addEventListener("turbo:visit", () => { asked += 1; });
+      const form = Object.assign(document.createElement("form"), { method: "post" });
+      form.dataset.turbo = "false"; document.body.append(form);
+      window.addEventListener("submit", (event) => event.preventDefault());
+      form.dispatchEvent(new SubmitEvent("submit", { bubbles: true, cancelable: true }));
+      Turbo.session.refresh(document.baseURI);
+      setTimeout(() => done(asked), 600);
+    JS
+    assert_equal 0, asked
+  end
+
   test "an open pop-up and what was typed in it stay when the connection comes back" do
     running_event
     sign_in_as(users(:organizer_user))

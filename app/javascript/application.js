@@ -89,7 +89,8 @@ const startRefresh = Turbo.session.refresh.bind(Turbo.session);
 let refreshMissed = false;
 const sendingForm = () => {
   const form = Turbo.session.navigator.formSubmission;
-  return Boolean(form) && !["initialized", "stopped"].includes(form.state);
+  const turboForm = Boolean(form) && !["initialized", "stopped"].includes(form.state);
+  return turboForm || document.querySelector("form[data-sent]") !== null; // or one sent whole (see SENT_FOR)
 };
 Turbo.session.refresh = (url, options = {}) => {
   if (sendingForm()) return void (refreshMissed = true);
@@ -98,6 +99,13 @@ Turbo.session.refresh = (url, options = {}) => {
   livePending = !ownRequest && !Turbo.session.navigator.currentVisit && url === document.baseURI;
   startRefresh(url, options);
 };
+// Turbo starts the refresh 150 ms after it is asked for: a form sent in between stops it too.
+document.addEventListener("turbo:before-visit", (event) => {
+  if (!livePending || event.detail.url !== document.baseURI || !sendingForm()) return;
+  event.preventDefault();
+  livePending = false;
+  refreshMissed = true;
+});
 document.addEventListener("turbo:visit", () => {
   liveVisit = livePending ? Turbo.session.navigator.currentVisit : null;
   livePending = false;
@@ -199,6 +207,19 @@ document.addEventListener("turbo:submit-end", (event) => {
   if (refreshMissed && (!answer || (answer.succeeded && !answer.redirected))) catchUp();
   refreshMissed = false;
 });
+// The refresh itself may fail too (the network gone just then, a 502 as a round comes out): the page stays and asks again.
+let refreshFailures = 0;
+const refreshFailed = (event) => {
+  if (!inLiveRefresh() || event.target !== document.documentElement) return;
+  if (event.type === "turbo:before-fetch-response" && !event.detail.fetchResponse.serverError) return;
+  event.preventDefault();
+  Turbo.session.navigator.stop();
+  refreshFailures += 1;
+  if (refreshFailures < 10) catchUp(1);
+};
+document.addEventListener("turbo:fetch-request-error", refreshFailed);
+document.addEventListener("turbo:before-fetch-response", refreshFailed);
+document.addEventListener("turbo:load", () => { refreshFailures = 0; });
 new MutationObserver((changes) => {
   changes.forEach(({ target }) => {
     if (!target.matches("turbo-cable-stream-source")) return;
@@ -228,7 +249,14 @@ document.addEventListener("submit", (event) => {
   if (form.closest("[data-turbo]")?.dataset.turbo !== "false" && event.submitter?.dataset.turbo !== "false") return;
   if (form.hasAttribute("data-sent")) return event.preventDefault();
   form.setAttribute("data-sent", "");
-  setTimeout(() => form.removeAttribute("data-sent"), SENT_FOR);
+  // A refresh on its way is stopped: Safari cuts it, Turbo then loads the page whole, and that cut the form itself.
+  stopCatchUp();
+  Turbo.session.navigator.stop();
+  setTimeout(() => {
+    form.removeAttribute("data-sent");
+    if (refreshMissed) catchUp();
+    refreshMissed = false;
+  }, SENT_FOR);
 });
 const unsend = () => document.querySelectorAll("form[data-sent]").forEach((form) => form.removeAttribute("data-sent"));
 window.addEventListener("pageshow", unsend);
