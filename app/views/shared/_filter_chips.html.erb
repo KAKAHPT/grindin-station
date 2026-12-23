@@ -1,14 +1,20 @@
-<%# Active filters as chips (M13): chips = [[label, value, url without it]], clear_url: back to no filters (nil: no Clear all). %>
-<% if chips.any? %>
-  <div class="flex flex-wrap items-center gap-1.5 mb-3" data-filter-chips>
-    <% chips.each do |label, value, without| %>
-      <span class="filter-chip" data-chip>
+<%# Active filters as chips (M13): chips = [[label, value, url without it]], clear_url: back to no filters (nil: no Clear all).
+    phone: { chip:, clear_url: } a further chip, first, for phones only, where the page has no other sign of it (/events:
+    Past), and where Clear all goes there. %>
+<% phone = local_assigns[:phone] %>
+<% if chips.any? || phone %>
+  <div class="<%= class_names("flex flex-wrap items-center gap-1.5 mb-3", "sm:hidden!": chips.none?) %>" data-filter-chips>
+    <% [phone&.fetch(:chip), *chips].compact.each_with_index do |(label, value, without), index| %>
+      <% on_phone = phone && index.zero? %>
+      <span class="<%= class_names("filter-chip", "sm:hidden!": on_phone) %>" data-chip <% if on_phone %>data-phone-chip<% end %>>
         <%= label %> <b class="font-semibold text-ink"><%= value %></b>
-        <%= link_to "✕", without, class: "opacity-70 hover:opacity-100 hover:text-ink", "aria-label": t("filters.remove", label: label) %>
+        <%= link_to "✕", without, class: "opacity-70 hover:opacity-100 hover:text-ink", "aria-label": t("filters.remove", label: on_phone ? value : label) %>
       </span>
     <% end %>
-    <% if clear_url %>
-      <%= link_to t("filters.clear_all"), clear_url, class: "filter-chip bg-transparent hover:text-ink", data: { clear_all: true } %>
+    <% if clear_url && chips.any? %>
+      <% clear = "filter-chip bg-transparent hover:text-ink" %>
+      <%= link_to t("filters.clear_all"), phone[:clear_url], class: "#{clear} sm:hidden!", data: { clear_all: true } if phone %>
+      <%= link_to t("filters.clear_all"), clear_url, class: class_names(clear, "max-sm:hidden!": phone), data: { clear_all: true } %>
     <% end %>
   </div>
 <% end %>

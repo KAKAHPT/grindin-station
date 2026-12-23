@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# /events on a phone (owner, 2026-12-22): no banner, Upcoming · Past across the top; the search takes the row with
-# Filters at its right and stays under the top bar on the way down; the filters and Grid · List come in from the right.
+# /events on a phone (owner, 2026-12-22): no banner; the search takes the row with Filters at its right and stays under
+# the top bar on the way down; Upcoming · Past, Grid · List and the filters come in from the right.
 class EventsPhoneBarTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength -- one test per thing the bar does
   BAR = "[data-desk-bar]"
 
@@ -22,7 +22,8 @@ class EventsPhoneBarTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
   def settled_panel
     page.document.synchronize(3) do
       panel = box("#filter-fold-panel")
-      raise Capybara::ExpectationNotMet, "still sliding" if (panel["right"] - 390).abs > 1
+      width = page.evaluate_script("window.innerWidth")
+      raise Capybara::ExpectationNotMet, "still sliding" if (panel["right"] - width).abs > 1
 
       panel
     end
@@ -45,20 +46,15 @@ class EventsPhoneBarTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "#{BAR}[data-stuck]"
   end
 
-  test "no banner: the switch in two halves, then the search with Filters at the right, in every language" do
+  test "no banner and no switch above: the search with Filters at the right, in every language" do
     [[390, "en"], [360, "pt"], [360, "es"]].each do |width, locale|
       use_phone_viewport(width: width, height: 700)
       visit events_path(locale: locale)
       assert_selector "[data-list-header] h1", visible: :all
-      assert_no_selector "#list-banner-art", visible: :visible
-      header = box("[data-list-header]")
-      switch = box("[data-list-header] [data-list-filter]")
-      assert_operator header["height"], :<=, 48
-      assert_in_delta header["width"], switch["width"], 1, "nothing of the banner is left around the switch"
+      assert_no_selector "#list-banner-art, [data-list-filter], [data-phone-when]", visible: :visible
+      assert_no_selector "[data-filter-chips]", visible: :visible
+      assert_operator box("[data-list-header]")["height"], :<=, 1, "the header takes no room"
 
-      halves = page.evaluate_script("[...document.querySelectorAll('[data-list-header] [data-list-filter] a')]" \
-                                    ".map((a) => a.getBoundingClientRect().width)")
-      assert_in_delta(*halves, 2)
       search = box("form[data-filter-bar] > label")
       button = box("[data-filter-fold-toggle]")
       assert_in_delta search["top"], button["top"], 3
@@ -67,6 +63,55 @@ class EventsPhoneBarTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
       assert_no_selector "[data-view-switch], [data-phone-view]", visible: :visible
       assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
     end
+  end
+
+  # Owner on staging, 2026-12-22: not above the page, chosen with the filters; Upcoming unless one picks Past.
+  test "Upcoming · Past is with the filters, starts on Upcoming, and Past shows as a chip that takes it back" do
+    [["en", 390], ["pt", 360], ["es", 360]].each do |locale, width|
+      use_phone_viewport(width: width, height: 700)
+      visit events_path(locale: locale)
+      find("[data-filter-fold-toggle]").click
+      settled_panel
+      assert_selector "[data-phone-when] a[aria-current=page]", text: I18n.t("lists.upcoming", locale: locale)
+      halves = page.evaluate_script("[...document.querySelectorAll('[data-phone-when] a')]" \
+                                    ".map((a) => a.getBoundingClientRect().width)")
+      assert_in_delta(*halves, 2)
+
+      find("[data-phone-when] a", text: I18n.t("lists.past", locale: locale)).click
+      assert_current_path(/filter=past/)
+      assert_selector ".filter-fold-panel[data-open] [data-phone-when] a[aria-current=page]",
+                      text: I18n.t("lists.past", locale: locale)
+      assert_selector "[data-upcoming-event='#{events(:finished_tournament).slug}']", visible: :all
+      find("[data-filter-fold-done]").click
+      assert_no_selector "[data-phone-when]", visible: :visible
+
+      assert_selector "[data-phone-chip]", text: I18n.t("lists.past", locale: locale)
+      find("[data-phone-chip] a").click
+      assert_no_current_path(/filter=past/)
+      assert_no_selector "[data-filter-chips]", visible: :visible
+    end
+  end
+
+  test "Past stays while the filters change, and Clear all goes back to Upcoming" do
+    visit events_path(filter: "past", q: "Tournament")
+    assert_selector "[data-chip]", count: 2
+    find("[data-filter-fold-toggle]").click
+    find("form[data-filter-bar] select[name=sort] option:last-child").select_option
+    assert_current_path(/filter=past.*sort=|sort=.*filter=past/)
+    find("[data-filter-fold-done]").click
+    find("[data-clear-all]").click
+    assert_no_current_path(/q=|filter=past/)
+    assert_no_selector "[data-filter-chips]", visible: :visible
+  end
+
+  test "a new visit after Past starts on Upcoming again" do
+    visit events_path(filter: "past")
+    assert_selector "[data-phone-chip]"
+    visit root_path
+    visit events_path
+    assert_no_selector "[data-phone-chip]"
+    find("[data-filter-fold-toggle]").click
+    assert_selector "[data-phone-when] a[aria-current=page]", text: "Upcoming"
   end
 
   test "Grid · List is with the filters and still changes the list" do
@@ -192,8 +237,17 @@ class EventsPhoneBarTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "[data-view-switch]", visible: :visible
     find("[data-filter-fold-toggle]").click
     assert_selector ".filter-fold-panel[data-open] select", visible: :visible, minimum: 3
-    assert_no_selector "[data-phone-view], [data-filter-fold-done]", visible: :visible
+    assert_no_selector "[data-phone-view], [data-phone-when], [data-filter-fold-done]", visible: :visible
     assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('#{BAR}')).position")
+    find("[data-filter-fold-close]").click
+    visit events_path(filter: "past")
+    assert_selector "[data-list-header] [data-list-filter] a.seg-on", text: "Past"
+    assert_no_selector "[data-filter-chips]", visible: :visible
+    visit events_path(filter: "past", q: "Tournament")
+    assert_selector "[data-chip]", count: 1
+    find("[data-clear-all]").click
+    assert_no_current_path(/q=/)
+    assert_current_path(/filter=past/)
   ensure
     page.current_window.resize_to(1280, 960)
   end
