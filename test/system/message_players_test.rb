@@ -25,13 +25,13 @@ class MessagePlayersTest < ApplicationSystemTestCase
                  Notification.where(kind: "event_message").map { |notification| notification.subject.body })
   end
 
-  test "the organizer writes their own words, in a dialog on the lighter greys" do
+  test "the organizer writes their own words, in a dialog in Organizer mode's glass" do
     visit organizer_tournament_event_participants_path(@tournament, layout: "application")
     find("[data-message-open]").click
     within("[data-message-dialog]") do
       box = find("textarea")
       assert_equal I18n.t("organizer.messages.write_placeholder"), box[:placeholder]
-      assert_equal "rgb(70, 75, 81)",
+      assert_equal "rgba(28, 31, 35, 0.97)",
                    evaluate_script("getComputedStyle(document.querySelector('[data-message-dialog]')).backgroundColor")
       box.fill_in with: "Parking closes at 20:00, move your cars."
       find("[data-message-send]").click

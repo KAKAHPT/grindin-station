@@ -132,7 +132,7 @@ module Road
     end
 
     def rows(scope)
-      scope.includes(:road_tickets, { event_organizer: :user }, cover_attachment: :blob).to_a
+      scope.includes(:road_tickets).to_a
     end
 
     def winners

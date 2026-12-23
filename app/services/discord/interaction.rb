@@ -2,7 +2,7 @@
 
 module Discord
   # One signed interaction from Discord (a slash command or a button press), read: which command and options, the
-  # server, channel and person, their roles and their Discord language. Everything here comes from Discord's signed
+  # server, channel and person and their roles. Everything here comes from Discord's signed
   # payload; base_url is this site's address (for links in the answers).
   class Interaction
     COMMAND = 2
@@ -27,15 +27,6 @@ module Discord
     # The command's options by name (slash commands have no nesting here).
     def option(name)
       Array(payload.dig("data", "options")).find { |opt| opt["name"] == name.to_s }&.dig("value")
-    end
-
-    # The person's Discord language as one of the site's (pt-BR → pt, es-ES / es-419 → es), else English.
-    def locale
-      code = payload["locale"].to_s
-      return :pt if code.start_with?("pt")
-      return :es if code.start_with?("es")
-
-      :en
     end
 
     private

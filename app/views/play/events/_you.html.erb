@@ -55,16 +55,7 @@
     <% fold = "you_deck_fold_#{participant.id}" if Moxfield.enabled? %>
     <%= tag.div class: "flex flex-col gap-2.5", data: { you_deck: (participant.decklist.present? ? "submitted" : "none") } do %>
       <% if fold %>
-        <input type="checkbox" id="<%= fold %>" class="me-deck-check sr-only">
-        <label for="<%= fold %>" class="me-deck-sum" data-you-deck-summary>
-          <% if participant.decklist.present? %>
-            <span class="me-deck-ok"><%= icon("check") %><%= t("play.events.decklist_submitted") %></span>
-            <% if (deck_name = participant.deck_snapshot&.dig("name")).present? %><span class="me-deck-name"><%= deck_name %></span><% end %>
-          <% else %>
-            <span class="me-deck-none"><%= t("decks.picker.label") %></span>
-          <% end %>
-          <span class="me-deck-plus" aria-hidden="true"></span>
-        </label>
+        <%= render "shared/deck_line", id: fold, participant: participant, none: t("decks.picker.label"), data: { you_deck_summary: true } %>
       <% end %>
       <div class="<%= "me-deck-body" if fold %>">
         <%# With the Moxfield import the deck box has its own "Your deck" title, so this one goes (owner, 2026-12-09). %>

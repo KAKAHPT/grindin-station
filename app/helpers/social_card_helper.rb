@@ -6,6 +6,11 @@
 module SocialCardHelper
   # The size the chats show large: an event's banner is cut to it, a circuit's wide banner only made to fit.
   CARD = [1200, 630].freeze
+  # The site's own picture. Its address carries a version, as the home screen icon's (ViewportHelper): the chats keep a
+  # picture by its address, so a new one under the old name would never show.
+  SITE_PICTURE = "/og.jpg?v=#{Digest::SHA256.file(Rails.public_path.join('og.jpg')).hexdigest.first(8)}".freeze
+
+  def site_picture_url = "#{request.base_url}#{SITE_PICTURE}"
 
   # Called by a page (or its layout) before the head is drawn. fit: :fill cuts the picture to 1200 × 630, :inside keeps
   # its shape (a circuit's 4:1 banner).

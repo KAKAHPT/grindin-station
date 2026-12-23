@@ -46,7 +46,7 @@
               <span class="lr-pic lr-ini" aria-hidden="true"><%= participant.name.to_s.first.to_s.upcase %></span>
             <% end %>
             <span class="min-w-0 flex-1">
-              <span class="lr-name truncate <%= "lr-out" if participant.dropped? %>" data-roster-name data-name="<%= participant.name %>" title="<%= participant.name %>"><%= participant.name %></span>
+              <span class="lr-name truncate <%= "lr-out" if participant.dropped? %>" data-roster-name data-name="<%= participant.name %>"<% if (whole = cut_name_title(participant.name)) %> title="<%= whole %>"<% end %>><%= participant.name %></span>
               <span class="lr-line truncate" data-roster-line>
                 <% if participant.dropped? %>
                   <%= t("league_desk.roster.removed") %>

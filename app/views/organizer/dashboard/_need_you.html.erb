@@ -6,7 +6,7 @@
                data: { notes_half: "needs", empty: (true if alerts.count.zero?), dashboard_notes_target: "half",
                        action: "dashboard-notes#toggle" },
                aria: { expanded: false } do %>
-  <span class="odt-count odt-count-red" data-notes-count><%= alerts.count %></span>
+  <span class="odt-count" data-notes-count><%= alerts.count %></span>
   <span class="odt-lab"><%= t("organizer.activity.needs_you") %></span>
   <% if first %>
     <% text = notification_text(first) %>

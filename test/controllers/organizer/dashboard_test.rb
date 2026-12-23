@@ -3,9 +3,9 @@
 require "test_helper"
 
 module Organizer
-  # Organizer mode's entrance, owner's option A of the TopDeck-like panel (2026-12-16): the head (logo, name, place and
-  # counts to the profile editor; the view switch and Create), the notices bar, every event still to come in one table
-  # (each row to its own organizer page), the finished ones behind Archived, and the circuits.
+  # Organizer mode's entrance (owner, 2026-12-16 and 2026-12-23): Create and the view switch, the counts, the notices
+  # bar, the events still to come in one compact table (the next five, then See all; each row to its own organizer
+  # page, the next step in its ⋯ menu), the finished ones behind Archived, and the circuits.
   class DashboardTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
     teardown { Features.settings = nil }
 
@@ -34,7 +34,7 @@ module Organizer
       assert_select "[data-organizer-dashboard]"
     end
 
-    test "the head's name and counts lead to the profile editor, with no pencil and no figures" do
+    test "the head has no logo or name (the menu has them) and the counts stand over the notices" do
       organizer = users(:organizer_user)
       sign_in organizer
 
@@ -42,13 +42,23 @@ module Organizer
 
       tournaments = Tournament.staffed_by(organizer).where.not(state: :canceled).count
       circuits = Circuit.for_organizer(organizer.event_organizer).count
-      assert_select "[data-dashboard-head] a[data-dashboard-profile][href=?]", edit_organizer_about_path do
-        assert_select ".odt-org-name", text: organizer.event_organizer.name
+      assert_select "[data-dashboard-head] .odt-logo, [data-dashboard-head] [data-dashboard-pill]", count: 0
+      assert_select "[data-dashboard-counts]" do
         assert_select "[data-dashboard-pill=tournaments] b", text: tournaments.to_s
         assert_select "[data-dashboard-pill=circuits] b", text: circuits.to_s
       end
+      assert_operator response.body.index("data-dashboard-counts"), :<, response.body.index("data-dashboard-notes")
       assert_select "[data-dashboard-counters]", count: 0
-      assert_select ".od3-edit", count: 0
+    end
+
+    test "Create comes first in the head, then List · Calendar · Week" do
+      sign_in users(:organizer_user)
+
+      get organizer_root_path
+
+      parts = css_select("[data-dashboard-head] > *")
+      assert parts.first["data-dashboard-create"], "Create is not at the left"
+      assert parts.last["data-dashboard-views"], "the view switch is not at the right"
     end
 
     test "the head holds List · Calendar · Week and Create, which opens the three kinds" do
@@ -85,8 +95,9 @@ module Organizer
       assert_select "tr[data-event=?] a[data-event-name][href=?]", soon.id, organizer_tournament_path(soon)
     end
 
-    test "a row shows the date on one line, registered with the waiting list, the state and the next step" do
-      event = tournament(:registration_open, start: Time.zone.local(2027, 3, 12, 10), players: 14)
+    test "a row shows the date without its year, the state in words, registered with those waiting, and its menu" do
+      start = 40.days.from_now.change(hour: 10)
+      event = tournament(:registration_open, start: start, players: 14)
       event.update!(maximum_participants: 32, address: "Rua Augusta 1, Lisboa")
       waiting = event.event_participants.create!(player_name: "Wait", player_email: "wait@example.com",
                                                  accepted_terms: true)
@@ -97,14 +108,17 @@ module Organizer
 
       assert_select "tr[data-event=?]", event.id do
         assert_select "a[data-event-name] b", text: event.name
-        assert_select "a[data-event-name] span", text: /Lisboa/
-        assert_select "td[data-col=date]", text: "12 Mar 2027 · 10:00"
+        assert_select "td.odt-name .odt-town", text: "Lisboa"
+        assert_select "td[data-col=date] .odt-day", text: start.strftime("%-d %b")
+        assert_select "td[data-col=date] .odt-hour", text: "· 10:00"
         assert_select "td[data-col=registered] [data-players] b", text: "14/32"
-        assert_select "td[data-col=registered] small", text: "+1 waiting"
+        assert_select "td[data-col=registered] small [aria-hidden]", text: "+1"
+        assert_select "td[data-col=registered] small .sr-only", text: "+1 waiting"
         assert_select "td[data-col=state] .odt-state[data-tone=open]", text: "Registration open"
-        assert_select "td[data-col=next] a[data-next-step][href=?]", organizer_tournament_path(event),
-                      text: "Close registration ›"
+        assert_select ".odt-state i, [data-col=next]", count: 0
         assert_select "details[data-dashboard-row-menu] .seat-menu-panel" do
+          assert_select "a:first-child[data-next-step][href=?]", organizer_tournament_path(event),
+                        text: "Close registration"
           assert_select "a[href=?]", organizer_tournament_path(event), text: "Manage"
           assert_select "a[data-public-page][href=?]", play_event_path(event.slug)
         end
@@ -124,6 +138,39 @@ module Organizer
       assert_select "tr[data-event=?][data-state=draft]", draft.id
     end
 
+    test "an event in play leads to its rounds, a league to its page" do
+      live = tournament(:swiss, start: 1.hour.ago)
+      league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+      sign_in users(:organizer_user)
+
+      get organizer_root_path
+
+      assert_select "tr[data-event=?] a[data-next-step][href=?]", live.id, organizer_tournament_rounds_path(live),
+                    text: "Go to rounds"
+      assert_select "tr[data-event=?] a[data-next-step][href=?]", league.id, organizer_league_path(league),
+                    text: "Go to the league"
+    end
+
+    test "the next five events show and See all, with how many there are, opens the rest" do
+      Event.staffed_by(users(:organizer_user)).destroy_all
+      events = (1..7).map { |day| tournament(:registration_open, start: day.days.from_now) }
+      sign_in users(:organizer_user)
+
+      get organizer_root_path
+
+      assert_equal events.map(&:id), rows.pluck("data-event")
+      assert_equal events.last(2).map(&:id), rows.select { |row| row["data-over"] }.pluck("data-event")
+      assert_select "[data-dashboard-part=upcoming] button[data-dashboard-all][aria-expanded=false]", 1 do
+        assert_select "[data-all-label]", text: "See all"
+        assert_select "small", text: "7"
+      end
+
+      events.last(2).each(&:destroy)
+      get organizer_root_path
+
+      assert_select "button[data-dashboard-all]", count: 0
+    end
+
     test "the tools: search, State, Type and Date menus, Archived, Export and Columns" do
       tournament(:finished, start: 2.days.ago)
       sign_in users(:organizer_user)
@@ -138,7 +185,7 @@ module Organizer
         assert_select "details[data-dashboard-filter=date] button[data-filter-value]", 6
         assert_select "button[data-dashboard-archive][aria-pressed=false] small", text: /\A\d+\z/
         assert_select "a[data-dashboard-export][href=?]", organizer_dashboard_export_path
-        assert_select "details[data-dashboard-columns] input[type=checkbox][data-column]", 5
+        assert_select "details[data-dashboard-columns] input[type=checkbox][data-column]", 4
       end
       assert_select "[data-dashboard-events] .odt-segment, [data-dashboard-events] [data-dashboard-past]", count: 0
     end
@@ -217,7 +264,7 @@ module Organizer
       assert_response :success
       assert_select "tr[data-event] a[data-event-name][href=?]", organizer_tournament_path(events(:small_tournament))
       assert_select "[data-dashboard-pill]", count: 0
-      assert_select "[data-dashboard-profile]", count: 0
+      assert_select "[data-sidebar-organizer]", count: 0
       assert_select "[data-dashboard-create]", count: 0
       assert_select "[data-dashboard-head] [data-dashboard-views]"
     end

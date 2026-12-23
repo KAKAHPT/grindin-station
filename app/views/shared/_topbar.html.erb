@@ -26,16 +26,14 @@
       <%= icon("list", class: "w-5 h-5") %>
     </button>
     <%= link_to root_path(locale: params[:locale]), class: "topbar-brand" do %>
-      <%= render "shared/mark", size: 28 %>
-      <%# Computers: STATION beside the G tile, centred on it (owner's trial, 2026-12-07). %>
-      <span class="topbar-station max-sm:hidden" aria-hidden="true"><%= render "shared/logo", station_only: true %></span>
+      <%= render "shared/mark" %>
       <span class="sr-only"><%= t("app.name") %></span>
     <% end %>
 
     <div id="topbar-panel" class="topbar-panel" data-menu-target="panel" data-open="false">
       <%# Below 1280 px only: the whole logo and the button that closes the drawer. %>
       <div class="topbar-drawer-head">
-        <%= link_to root_path(locale: params[:locale]), class: "topbar-drawer-logo" do %><%= render "shared/logo", size: 17 %><% end %>
+        <%= link_to root_path(locale: params[:locale]), class: "topbar-drawer-logo" do %><%= render "shared/logo" %><% end %>
         <button type="button" class="topbar-close" data-action="menu#close">
           <span class="sr-only"><%= t("topbar.close_menu") %></span>
           <%= icon("caret-double-left", class: "w-[18px] h-[18px]") %>
@@ -76,8 +74,7 @@
         <% profile = current_user.handle.present? && !unsaved && current_user.profile_visible_to?(nil) %>
         <div class="topbar-me" data-user-menu data-controller="viewer-menu"
              data-action="pointerenter->viewer-menu#enter pointerleave->viewer-menu#leave focusin->viewer-menu#focus keydown.esc@window->viewer-menu#escape">
-          <span class="topbar-me-trigger" tabindex="0" data-play-player data-action="click->viewer-menu#tap"
-                title="<%= current_user.display_name %>">
+          <span class="topbar-me-trigger" tabindex="0" data-play-player data-action="click->viewer-menu#tap">
             <span class="sr-only"><%= current_user.display_name %></span>
             <%# A picture just refused by the account form is not stored: it has nothing to show. %>
             <% if current_user.avatar.attached? && current_user.avatar.blob.persisted? && !current_user.attachment_changes.key?("avatar") %>
@@ -119,14 +116,8 @@
         </div>
         <%= render "notifications/bell" %>
       <% else %>
-        <%# One button: Sign in on a browser that has signed in before (cookie known_account), Sign up on any
-            other. Each form links to the other one. %>
-        <% modal = ({ turbo_frame: "modal" } if local_assigns[:modal_sign_in]) %>
-        <% if cookies[:known_account].present? %>
-          <%= link_to t("topbar.sign_in"), sign_in_path, data: (modal || {}).merge(topbar_sign_in: true), class: small_button_classes(:secondary) %>
-        <% else %>
-          <%= link_to t("topbar.sign_up"), sign_up_path, data: (modal || {}).merge(topbar_sign_up: true), class: small_button_classes(:primary) %>
-        <% end %>
+        <%# Always Sign in, never Sign up (owner, 2026-12-23): its form leads whoever has no account to Create account. %>
+        <%= link_to t("topbar.sign_in"), sign_in_path, data: { topbar_sign_in: true, turbo_frame: ("modal" if local_assigns[:modal_sign_in]) }.compact, class: small_button_classes(:secondary) %>
       <% end %>
     </div>
   </div>

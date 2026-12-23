@@ -46,12 +46,12 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
       assert(wait_until { bar.evaluate_script("getComputedStyle(this, '::before').opacity") == "1" }, "the glass shows")
     end
 
-    test "phone: #{name} keeps its banner and a bar that scrolls away" do
+    # The bar has been held on phones too since 2026-12-23 (PhoneBarsHeldTest).
+    test "phone: #{name} keeps its banner" do
       use_phone_viewport
       visit instance_exec(&path)
 
       assert_operator banner_height, :>, 40
-      assert_equal "static", bar.evaluate_script("getComputedStyle(this).position")
       assert_equal 390, page.evaluate_script("document.documentElement.scrollWidth")
     end
   end

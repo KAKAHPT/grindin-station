@@ -21,7 +21,7 @@
           <td class="odt-date"><%= dashboard_circuit_dates(circuit) %></td>
           <td class="odt-num" data-circuit-events><%= t("organizer.dashboard.table.events_count", count: circuit.events.reject(&:canceled?).size) %></td>
           <td class="odt-num" data-circuit-players><%= t("organizer.dashboard.table.players_count", count: players.fetch(circuit.id, 0)) %></td>
-          <td class="odt-st"><% if state %><span class="odt-state" data-tone="<%= state %>"><i aria-hidden="true"></i><%= t("organizer.dashboard.table.circuit_states.#{state}") %></span><% end %></td>
+          <td class="odt-st"><% if state %><span class="odt-state" data-tone="<%= state %>"><%= t("organizer.dashboard.table.circuit_states.#{state}") %></span><% end %></td>
         </tr>
       <% end %>
     </tbody>

@@ -13,9 +13,9 @@
     <% if @tab == "qualified" %>
       <%= render "road/qualified", rows: @qualified[:rows], total: @qualified[:total] %>
     <% else %>
-      <div class="eu-cols eu-ov">
-        <div class="eu-stack"><%= render "road/events", board: @board, show: @show, arts: @arts %></div>
-        <%= render "road/aside", board: @board, arts: @arts %>
+      <div class="rd-cols">
+        <%= render "road/events", board: @board, show: @show %>
+        <%= render "road/aside", board: @board %>
       </div>
     <% end %>
   </div>

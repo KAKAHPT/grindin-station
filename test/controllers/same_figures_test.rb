@@ -111,14 +111,11 @@ class SameFiguresTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
 
   test "an event whose date is to be announced never goes to Past by its estimate" do
     event = upcoming_event("Some Day", start_time: 3.days.ago, end_time: 2.days.ago, date_tba: true)
-    dated = upcoming_event("Dated")
 
     get events_path(locale: :en)
     assert listed?(event)
     get events_path(filter: "past", locale: :en)
     assert_not listed?(event)
-    home = PagesController.listed_tournaments.order(PagesController::ESTIMATE_GONE, :start_time).to_a
-    assert_operator home.index(dated), :<, home.index(event)
   end
 
   test "Event.over and Event#over? agree" do

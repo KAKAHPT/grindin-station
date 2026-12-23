@@ -100,17 +100,15 @@ pt:
       metagame: "Metagame"
       champions:
         title: "Comandantes campeões"
-        lead: "Com que comandantes se ganharam os qualificadores"
         none: "Ainda nenhum qualificador acabou."
-        wins:
-          one: "1 vitória · %{share}"
-          other: "%{count} vitórias · %{share}"
+        wins_html:
+          one: "<b>%{share}</b> / 1 vitória"
+          other: "<b>%{share}</b> / %{count} vitórias"
       latest:
         title: "Últimos qualificados"
         won_at_html: "Ticket ganho em %{event}"
       more:
-        title: "Mais informação"
-        lead: "As regras, as datas e as novidades do campeonato estão no site oficial e no Discord."
+        lead: "Regras, datas e novidades:"
       qualified:
         title: "Qualificados"
         player: "Jogador"
@@ -1431,7 +1429,6 @@ pt:
       month_next: "Mês seguinte"
       month_none: "Nenhum evento este mês."
       profile: "Perfil de organizador"
-      edit_profile: "Editar perfil"
       profile_short: "Perfil"
       in_play: "A decorrer"
       players:
@@ -1520,7 +1517,6 @@ pt:
           kind: "Tipo"
           registered: "Inscritos"
           state: "Estado"
-          next: "Próximo passo"
           dates: "Datas"
           events: "Eventos"
           players: "Jogadores"
@@ -1543,16 +1539,16 @@ pt:
           registration_open: "Fechar inscrições"
           registration_closed_tournament: "Começar o suíço"
           registration_closed_league: "Começar a liga"
-          swiss: "Rondas suíças a decorrer"
-          single_elimination: "Top cut a decorrer"
-          play: "Liga a decorrer"
-          closing: "Últimas mesas a jogar"
+          swiss: "Ir para as rondas"
+          single_elimination: "Ir para as rondas"
+          play: "Ir para a liga"
+          closing: "Ir para a liga"
           closed: "Fazer o corte"
-          finals: "Finais a decorrer"
+          finals: "Ir para a liga"
           done: "Ver resultados"
-        players_word:
-          one: " jogador"
-          other: " jogadores"
+        today: "Hoje"
+        see_all: "Ver todos"
+        see_less: "Ver menos"
         no_match: "Nenhum evento corresponde."
         events_count:
           one: "1 evento"
@@ -1665,7 +1661,6 @@ pt:
       active: "Ativos"
       past: "Passados"
       new: "Novo torneio"
-      create: "Criar"
       empty: "Nenhum torneio ativo."
       empty_past: "Ainda não há torneios passados."
       enrolled:
@@ -1688,10 +1683,8 @@ pt:
           hint: "Enquanto for rascunho, os jogadores não veem o evento nem se podem inscrever."
         registration_open:
           title: "Fecha as inscrições quando estiveres pronto"
-          hint: "%{enrolled} inscritos · %{checked_in} com check-in · %{no_decklist} sem decklist."
         registration_closed:
           title: "Começa o torneio"
-          hint: "%{checked_in} de %{enrolled} jogadores fizeram check-in."
         swiss:
           title: "As rondas suíças estão a decorrer"
           hint: "Emparelhamentos, resultados e a próxima ronda estão no separador Rondas."
@@ -1705,9 +1698,9 @@ pt:
           title: "O torneio terminou"
           hint: "A classificação final está pública. Os ficheiros para reportar estão mais abaixo."
           action: "Ver classificação final"
-      enrolled:
-        one: "inscritos · 1 em lista de espera"
-        other: "inscritos · %{count} em lista de espera"
+      waiting:
+        one: "1 em lista de espera"
+        other: "%{count} em lista de espera"
       without_decklist: "sem decklist"
       format: "Formato"
       game_format: "Formato de jogo"
@@ -2826,6 +2819,9 @@ pt:
     create_account: "Cria uma conta com qualquer e-mail"
     no_oauth_needed: "Não precisas de Google nem de Discord. Podes ligá-los mais tarde na tua conta."
     no_oauth_needed_google: "Não precisas de conta Google. Podes ligar uma mais tarde na tua conta."
+    no_account_yet: "Ainda não tens conta?"
+    oauth_opens_account: "És novo aqui? Com Google ou Discord a tua conta fica criada na hora."
+    oauth_opens_account_google: "És novo aqui? Com Google a tua conta fica criada na hora."
     have_account: "Já tens conta?"
     forgot_password: "Esqueceste a palavra-passe?"
     forgot_title: "Esqueceste a palavra-passe?"
@@ -2844,7 +2840,6 @@ pt:
       repeat_password: "Repete a palavra-passe"
   my_events:
     lists: "As minhas listas"
-    your_role: "O teu papel:"
     playing: "Eventos onde jogo"
     playing_now: "A jogar agora"
     league_in_play: "Liga a decorrer"
@@ -2887,7 +2882,6 @@ pt:
     starts_at: "Começa em %{time}."
     check_in_desk: "O check-in é feito na mesa do organizador."
     staffed: "Eventos que organizo ou onde sou staff"
-    manage: "Gerir evento"
   invitations:
     chip: "Só por convite"
     setting_help: "Só as contas que convidares se podem inscrever sozinhas; convidas no separador Convites. Podes sempre adicionar qualquer pessoa na lista de jogadores."
@@ -3403,10 +3397,8 @@ pt:
       description: "O cEDH European Championship: a Final, como se qualificar e o programa da época."
   landing:
     home:
-      events_eyebrow: "Jogar"
       events_title: "Encontra o teu próximo torneio"
       events_lead: "Inscreve-te num toque e encontra a tua mesa e o teu lugar no telemóvel."
-      events_none: "Não há nenhum torneio aberto agora. Os eventos passados e os circuitos estão na página dos eventos."
       pairings_eyebrow: "Emparelhamentos"
       wheel_label: "O Dockside Extortionist gira a Wheel of Fortune, calha no lugar 4 e fica triste."
       fix_title: "Como o Grindin resolve isso"
@@ -3420,6 +3412,9 @@ pt:
       tour_title: "Um dia de torneio, num só site"
       tour_label: "Um dia de torneio no Grindin: classificação, a mesa do jogador, o contador de vidas, a ronda do organizador, o Judge Center, a classificação final e o metagame."
       chapters:
+        site:
+          title: "O site"
+          text: "Todos os eventos, os organizadores, os circuitos e o caminho para o Campeonato Europeu."
         players:
           title: "Jogadores"
           text: "Classificação, a tua mesa e o teu lugar, o contador de vidas e o relógio da ronda, no telemóvel."
@@ -4385,8 +4380,6 @@ pt:
     staff_role: "Cargo de staff"
     none: "Nenhum"
     staff_role_hint: "Comandos de staff; mencionado no /judge."
-    language: "Língua do bot no canal"
-    language_hint: "As respostas privadas seguem o Discord de cada jogador."
     standings_post: "Top 16 no canal"
     convoke: "Link do Convoke quando um pod fecha"
     convoke_hint: "Uma mesa privada no Convoke para os quatro, com o link por baixo do pod. Os jogadores podem colar um com /link."
@@ -4407,10 +4400,6 @@ pt:
       after_game: "Depois de cada jogo"
       daily: "Uma vez por dia, 12:00"
       never: "Nunca"
-    languages:
-      en: "English"
-      pt: "Português"
-      es: "Español"
     refused:
       state: "Esse link do Discord expirou ou não era teu. Adiciona o bot outra vez."
       cancelled: "A adição do bot foi cancelada."

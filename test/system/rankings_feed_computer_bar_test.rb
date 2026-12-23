@@ -7,13 +7,13 @@ require "application_system_test_case"
 class RankingsFeedComputerBarTest < ApplicationSystemTestCase
   test "computer: Rankings puts its search above the tabs; a phone keeps it under them" do
     visit rankings_path
-    above = page.evaluate_script("document.querySelector('.rk-search').getBoundingClientRect().top < " \
+    above = page.evaluate_script("document.querySelector('.rk-search [type=search]').getBoundingClientRect().top < " \
                                  "document.querySelector('[data-rankings-tabs]').getBoundingClientRect().top")
     assert above
 
     use_phone_viewport
     visit rankings_path
-    below = page.evaluate_script("document.querySelector('.rk-search').getBoundingClientRect().top > " \
+    below = page.evaluate_script("document.querySelector('.rk-search [type=search]').getBoundingClientRect().top > " \
                                  "document.querySelector('[data-rankings-tabs]').getBoundingClientRect().top")
     assert below
   end

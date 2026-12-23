@@ -24,7 +24,7 @@ class OrganizerAboutLookTest < ApplicationSystemTestCase
                  view_text: s("a[data-about-view-page]").color };
       })()
     JS
-    assert_equal "rgba(30, 34, 39, 0.82)", look[:card], look.inspect
+    assert_equal "rgba(30, 34, 39, 0.86)", look[:card], look.inspect
     assert_equal "rgba(255, 255, 255, 0.06)", look[:field], look.inspect
     assert_equal "rgb(255, 255, 255)", look[:field_text], look.inspect
     assert_equal "rgba(255, 255, 255, 0.06)", look[:file], look.inspect

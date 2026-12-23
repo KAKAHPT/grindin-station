@@ -35,7 +35,7 @@ class LandingTest < ApplicationSystemTestCase
     assert_eventually { !film(:wheel)["paused"] }
     assert film(:wheel)["muted"]
 
-    page.execute_script("window.scrollTo(0, document.body.scrollHeight)")
+    page.execute_script("window.scrollTo(0, 0)")
     assert_eventually { film(:wheel)["paused"] }
     page.execute_script("document.querySelector('video[data-home-film=tour]').scrollIntoView({ block: 'center' })")
     assert_eventually { !film(:tour)["paused"] }
@@ -47,12 +47,12 @@ class LandingTest < ApplicationSystemTestCase
     page.execute_script("document.querySelector('[data-home-section=tour]').scrollIntoView({ block: 'center' })")
 
     within("[data-home-section=tour]") do
-      assert_selector "[data-chapter=players].on"
+      assert_selector "[data-chapter=site].on"
       find("[data-chapter=judges] button").click
       assert_selector "[data-chapter=judges].on"
       assert_selector "[data-chapter].on", count: 1
     end
-    assert_operator page.evaluate_script("document.querySelector('video[data-home-film=tour]').currentTime"), :>=, 27.9
+    assert_operator page.evaluate_script("document.querySelector('video[data-home-film=tour]').currentTime"), :>=, 62
   end
 
   # Owner, 2026-12-14: the organizers' part was too white; dark, with the title and the button in orange.

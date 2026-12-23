@@ -64,7 +64,7 @@ class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/
     post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
   end
 
-  test "a listed qualifier's ticket has the mark on /events, the landing and /my-events; others are as today" do
+  test "a listed qualifier's ticket has the mark on /events and /my-events; others are as today" do
     @excluded = tournament("Excluded Cup", days: 7, tickets: 3)
     @excluded.update_columns(road_excluded: true) # rubocop:disable Rails/SkipsModelValidations
 
@@ -72,9 +72,6 @@ class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/
     assert_marked(@qualifier, 2)
     assert_plain(@plain)
     assert_plain(@excluded)
-
-    get root_path
-    assert_marked(@qualifier, 2)
 
     user = User.create!(name: "Road Player", email_address: "road-player@example.com", password: "password123")
     Registrations::Enroll.call(event: @qualifier, player: user.player)

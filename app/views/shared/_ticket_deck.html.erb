@@ -9,17 +9,7 @@
 <% folded = always || (Moxfield.enabled? && submitted) %>
 <%= tag.div class: ["flex flex-col gap-2.5", ("me-deck-all" if always)], data: { my_deck: event.slug } do %>
   <% if folded %>
-    <% fold = "my_deck_fold_#{participant.id}" %>
-    <input type="checkbox" id="<%= fold %>" class="me-deck-check sr-only">
-    <label for="<%= fold %>" class="me-deck-sum" data-my-deck-summary>
-      <% if submitted %>
-        <span class="me-deck-ok"><%= icon("check") %><%= t("play.events.decklist_submitted") %></span>
-        <% if (deck_name = participant.deck_snapshot&.dig("name")).present? %><span class="me-deck-name"><%= deck_name %></span><% end %>
-      <% else %>
-        <span class="me-deck-none"><%= t("my_events.decklist_optional") %></span>
-      <% end %>
-      <span class="me-deck-plus" aria-hidden="true"></span>
-    </label>
+    <%= render "shared/deck_line", id: "my_deck_fold_#{participant.id}", participant: participant, none: t("my_events.decklist_optional"), data: { my_deck_summary: true } %>
   <% end %>
   <% deck_url = event.is_a?(League) ? league_registration_path(event, locale: params[:locale]) : tournament_event_participant_path(event, participant, locale: params[:locale]) %>
   <%= form_with model: participant, url: deck_url,

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Unlisted events (owner, 2026-12-17, "Contam"): kept out of every list (Events, the home page, the organizer's page,
+# Unlisted events (owner, 2026-12-17, "Contam"): kept out of every list (Events, the organizer's page,
 # circuits, the Road, search engines, the feed); anyone with the link sees the event and registers; its results count.
 class UnlistedEventsTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- one test per list
   setup do
@@ -14,7 +14,7 @@ class UnlistedEventsTest < ActionDispatch::IntegrationTest # rubocop:disable Met
   teardown { Features.settings = nil }
 
   test "the event lists leave it out" do
-    [events_path, events_path(view: "list"), upcoming_events_path, tournaments_path, root_path,
+    [events_path, events_path(view: "list"), upcoming_events_path, tournaments_path,
      organizer_profile_path(@organizer.user.handle)].each do |path|
       get path
       assert_response :success

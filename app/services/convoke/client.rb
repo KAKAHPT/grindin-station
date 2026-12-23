@@ -27,7 +27,8 @@ module Convoke
       players = discord_players(table)
       { isPublic: false, name: "Grindin #{table.league.name}".first(60), seatLimit: table.pod.seatings.size,
         format: "commander", bracketLevel: "CEDH", competitiveMode: true,
-        discordGuild: link.guild_id, discordChannel: link.channel_id, discordPlayers: players, language: link.language }
+        discordGuild: link.guild_id, discordChannel: link.channel_id, discordPlayers: players,
+        language: Discord::LOCALE }
     end
 
     def discord_players(table) # rubocop:disable Metrics/AbcSize -- seat order, identities and names in one pass

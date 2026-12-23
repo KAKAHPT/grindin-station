@@ -6,7 +6,7 @@
   <% when 'registration_open', 'registration_closed' %>
     <th
       scope="row"
-      data-tooltip-target="tooltip-<%= event_participant.id %>"
+      <% if (whole = cut_name_title(event_participant.name, over: 22)) %>title="<%= whole %>"<% end %>
       class="px-2.5 py-1 font-semibold text-ink whitespace-nowrap"
     >
       <%= truncate(event_participant.name, length: 22) %>
@@ -21,7 +21,7 @@
     <td class="px-1 py-1 text-nowrap"><%= render "shared/movement", participant: event_participant %></td>
     <th
       scope="row"
-      data-tooltip-target="tooltip-<%= event_participant.id %>"
+      <% if (whole = cut_name_title(event_participant.name, over: 22)) %>title="<%= whole %>"<% end %>
       class="px-2.5 py-1 font-semibold text-ink whitespace-nowrap"
     >
       <%= truncate(event_participant.name, length: 22) %>
@@ -52,19 +52,4 @@
       <%= event_participant.number_of_draws -%>
     </td>
   <% end %>
-  <div
-    id="tooltip-<%= event_participant.id %>"
-    role="tooltip"
-    class="
-      absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium
-      text-ink transition-opacity duration-300 bg-ground border border-line rounded-lg
-    shadow-sm opacity-0 tooltip
-    "
-  >
-    <%= event_participant.name %>
-    <br>
-
-    <%= event_participant.obfuscated_key %>
-    <div class="tooltip-arrow" data-popper-arrow="true"></div>
-  </div>
 </tr>

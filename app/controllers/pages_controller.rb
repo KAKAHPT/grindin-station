@@ -1,27 +1,13 @@
 # frozen_string_literal: true
 
-# The landing (/), owner's option A order (2026-12-14): the next tournaments (featured first, See all events leading
-# to /events), the pairings with the wheel film and the four rules, the organisers' waiting list and the tour film.
-# Also /fairness, the public seat-fairness report, and
+# The landing (/): the way to the events, the tour film, the organisers' waiting list and the pairings with the wheel
+# film and the four rules. Also /fairness, the public seat-fairness report, and
 # /privacy, the privacy notice.
 class PagesController < ApplicationController
-  include EventTickets
-
   allow_unauthenticated_access
   layout "public"
 
-  HOME_EVENTS = 3
-
-  # An event whose date is still to be announced and whose estimate went by comes after the ones with a date.
-  ESTIMATE_GONE = Arel.sql("(events.date_tba AND events.end_time < CURRENT_TIMESTAMP)")
-
-  # Not over (Event.not_over); draft and canceled ones are left out.
-  def self.listed_tournaments = Tournament.visible.listed.not_over
-
   def home
-    @events = self.class.listed_tournaments.order(featured: :desc).order(ESTIMATE_GONE, :start_time)
-      .limit(HOME_EVENTS).to_a
-    @enrolled = ticket_counts(@events)
     @waitlist_signup = WaitlistSignup.new
     @proof = seat_proof
   end
@@ -60,16 +46,5 @@ class PagesController < ApplicationController
 
   def average_fair_rate(seating)
     (@rounds.values.sum { |block| block[seating]["fair_rate"] } / @rounds.size).round(1)
-  end
-
-  # One preload, the latest published rounds and one count for the landing's tickets.
-  def ticket_counts(events)
-    associations = [{ cover_attachment: :blob }, { event_organizer: { user: { avatar_attachment: :blob } } }]
-    # The covers and the organizers' pictures are one attachments query each: alike enough to read as an N+1.
-    Prosopite.pause
-    ActiveRecord::Associations::Preloader.new(records: events, associations: associations).call
-    Prosopite.resume
-    Event.load_latest_published_round_numbers(events)
-    EventParticipant.counts(events.map(&:id))
   end
 end

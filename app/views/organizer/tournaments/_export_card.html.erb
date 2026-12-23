@@ -1,3 +1,5 @@
+<%# The files to export, at the end of the Overview, a line each: what it is for, the file's name in grey and a small
+    symbol (a download, or an arrow for the results sheet, which opens in a new tab). Local: tournament. %>
 <% has_rounds = tournament.rounds.exists? %>
 <% rows = [
      ["players.csv", t("organizer.export.purposes.players"), export_players_organizer_tournament_path(tournament)],
@@ -9,26 +11,25 @@
   <% rows << ["rounds.csv", t("organizer.export.purposes.rounds"), export_rounds_organizer_tournament_path(tournament)] %>
 <% end %>
 
-<section class="col-span-full card overflow-clip" data-overview-export>
-  <h2 class="card-title"><%= t("organizer.export.title") %></h2>
-  <table class="ctable">
-    <tbody>
-      <% rows.each do |name, purpose, path| %>
-        <tr>
-          <td class="tabular"><%= name %></td>
-          <td><%= purpose %></td>
-          <td class="r"><%= link_to t("organizer.export.download"), path, class: button_classes(:secondary, size: :sm) %></td>
-        </tr>
-      <% end %>
-      <% if has_rounds %>
-        <tr>
-          <td><%= t("organizer.export.sheet_name") %></td>
-          <td><%= t("organizer.export.purposes.sheet") %></td>
-          <td class="r"><%= link_to t("organizer.export.open"), export_sheet_organizer_tournament_path(tournament),
-                                    target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm) %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-  <p class="form-help px-4 py-3"><%= t("organizer.export.note_html") %></p>
+<section class="ov-export" data-overview-export>
+  <h3><%= t("organizer.export.title") %></h3>
+  <ul>
+    <% rows.each do |name, purpose, path| %>
+      <li>
+        <%= link_to path do %>
+          <span><%= purpose %> <small><%= name %></small></span>
+          <%= icon("download-simple") %><span class="sr-only"><%= t("organizer.export.download") %></span>
+        <% end %>
+      </li>
+    <% end %>
+    <% if has_rounds %>
+      <li>
+        <%= link_to export_sheet_organizer_tournament_path(tournament), target: "_blank", rel: "noopener" do %>
+          <span><%= t("organizer.export.sheet_name") %> <small><%= t("organizer.export.purposes.sheet") %></small></span>
+          <%= icon("arrow-right") %><span class="sr-only"><%= t("organizer.export.open") %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+  <p class="ov-note"><%= t("organizer.export.note_html") %></p>
 </section>

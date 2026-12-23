@@ -1,7 +1,7 @@
 <%# Qualified players: one row per ticket, newest event first, fifty a page. The name always; the @handle and the link
     only for a public profile. On a phone a list, on a computer a table. %>
-<section class="eu-card" data-road-qualified>
-  <div class="eu-h"><h2><%= t("road.page.qualified.title") %></h2><span class="eu-count"><%= total %></span></div>
+<section data-road-qualified>
+  <div class="rd-h"><h2><%= t("road.page.qualified.title") %></h2><span class="rd-count"><%= total %></span></div>
   <% if rows.empty? %>
     <p class="rd-none"><%= t("road.page.qualified.none") %></p>
   <% else %>

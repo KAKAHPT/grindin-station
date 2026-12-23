@@ -1,5 +1,5 @@
 <%# The league's Discord tab (the owner, module discord): Add to Discord until the bot is in a server, then the
-    server's settings (channel, player roles, staff role, language, Top 16 posts, Convoke, invite link) and
+    server's settings (channel, player roles, staff role, Top 16 posts, Convoke, invite link) and
     Disconnect. Locals: league, link (LeagueDiscordLink or nil), options (Discord::GuildOptions or nil). %>
 <section class="card overflow-clip" data-league-discord>
   <h2 class="card-title flex items-center gap-2"><%= icon("discord", class: "size-4") %><%= t("league_discord.title") %></h2>
@@ -43,11 +43,6 @@
             <%= f.label :staff_role_id, t("league_discord.staff_role"), class: "text-[12px] text-muted" %>
             <%= f.select :staff_role_id, options.roles.map { |r| [r.name.start_with?("@") ? r.name : "@#{r.name}", r.id] }, { include_blank: t("league_discord.none") }, class: "field-input" %>
             <small class="text-[12px] text-muted"><%= t("league_discord.staff_role_hint") %></small>
-          </div>
-          <div class="field">
-            <%= f.label :language, t("league_discord.language"), class: "text-[12px] text-muted" %>
-            <%= f.select :language, LeagueDiscordLink::LANGUAGES.map { |code| [t("league_discord.languages.#{code}"), code] }, {}, class: "field-input" %>
-            <small class="text-[12px] text-muted"><%= t("league_discord.language_hint") %></small>
           </div>
           <fieldset class="field">
             <legend class="text-[12px] text-muted"><%= t("league_discord.standings_post") %></legend>

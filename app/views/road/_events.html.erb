@@ -1,18 +1,19 @@
-<%# The qualifiers: to come (soonest first, TBA last) or played (newest first), each over its banner, faint. %>
+<%# The qualifiers: to come (soonest first, TBA last) or played (newest first), one line each, no box and no banner
+    behind (owner's option A, 2026-12-23). %>
 <% played = show == "played" %>
 <% rows = played ? board.played : board.upcoming %>
-<section class="eu-card" data-road-events="<%= played ? "played" : "upcoming" %>">
-  <div class="eu-h"><h2><%= t("road.page.#{played ? "played" : "upcoming"}") %></h2><span class="eu-count"><%= rows.size %></span>
-    <span class="seg es-h-end" data-road-show>
-      <%= link_to t("road.page.upcoming"), road_path(country: board.country), class: ("seg-on" unless played), data: { keep_scroll: true, in_place: true } %>
-      <%= link_to t("road.page.played"), road_path(show: "played", country: board.country), class: ("seg-on" if played), data: { keep_scroll: true, in_place: true } %>
+<section data-road-events="<%= played ? "played" : "upcoming" %>">
+  <div class="rd-h"><h2><%= t("road.page.#{played ? "played" : "upcoming"}") %></h2><span class="rd-count"><%= rows.size %></span>
+    <span class="rd-seg" data-road-show>
+      <%= link_to t("road.page.upcoming"), road_path(country: board.country), class: ("on" unless played), data: { keep_scroll: true, in_place: true } %>
+      <%= link_to t("road.page.played"), road_path(show: "played", country: board.country), class: ("on" if played), data: { keep_scroll: true, in_place: true } %>
     </span></div>
   <% if rows.empty? %>
     <p class="rd-none" data-road-none><%= t("road.page.none_#{played ? "played" : "upcoming"}") %></p>
   <% else %>
-    <ul class="eu-evs">
+    <ul class="rd-lines">
       <% rows.each do |event| %>
-        <%= render (played ? "road/played_row" : "road/upcoming_row"), event: event, board: board, arts: arts %>
+        <%= render "road/event_row", event: event, board: board, played: played %>
       <% end %>
     </ul>
   <% end %>

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Every page layout (public, play, organizer) opens with the same top bar: the rotating mark, the nav and the
+# Every page layout (public, play, organizer) opens with the same top bar: the mark, the nav and the
 # language switch.
 class LayoutTest < ActionDispatch::IntegrationTest
   test "a public page has the top bar" do
@@ -10,11 +10,6 @@ class LayoutTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_top_bar
-    assert_select "[data-topbar] a", text: "Sign up"
-    assert_select "[data-topbar] a", text: "Sign in", count: 0
-
-    cookies[:known_account] = "1"
-    get profile_path(users(:player_one).handle)
     assert_select "[data-topbar] a", text: "Sign in"
     assert_select "[data-topbar] a", text: "Sign up", count: 0
   end
@@ -97,19 +92,19 @@ class LayoutTest < ActionDispatch::IntegrationTest
     assert_select "link[rel=icon][type='image/svg+xml'][href*=mark]"
   end
 
-  test "the mark is the G tile and carries no ids, so several can share a page" do
+  test "the mark is one drawing that carries no ids, so several can share a page" do
     tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
     get play_standings_path(tournament.slug)
 
-    assert_select ".gslogo .gsl-flap", text: "G", minimum: 2
-    assert_select ".gslogo [id]", count: 0
+    assert_select "svg.gsm path", minimum: 2
+    assert_select "svg.gsm [id], svg.gsm mask", count: 0
   end
 
   private
 
   def assert_top_bar # rubocop:disable Metrics/MethodLength -- one assertion per link
     assert_select "[data-topbar]", count: 1
-    assert_select "[data-topbar] .gslogo", count: 1
+    assert_select "[data-topbar] .topbar-brand svg.gsm", count: 1
     assert_select "[data-topbar] nav a[href^=?]", events_path, text: "Events"
     assert_select "[data-topbar] nav a[href^=?]", rankings_path, text: "Rankings"
     assert_select "[data-topbar] nav a[href^=?]", circuits_path, text: "Circuits"

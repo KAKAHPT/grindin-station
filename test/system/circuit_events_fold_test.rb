@@ -21,7 +21,7 @@ class CircuitEventsFoldTest < ApplicationSystemTestCase
 
   test "on a phone the deck's cards stay under How points are given and Sign in is white" do
     use_phone_viewport
-    visit_as_returning circuit_path(@circuit)
+    visit circuit_path(@circuit)
 
     seen = page.evaluate_script(<<~JS)
       (() => {

@@ -1,4 +1,5 @@
-<%# The dashboard's events (owner's option A, 2026-12-16, TopDeck-like): every event still to come in one card. Its
+<%# The dashboard's events (owner's option A, 2026-12-16, compact since 2026-12-23): the events still to come in one
+    card, the next five and See all with how many there are (it opens the rest in place). Its
     tools: the search (name and place), State, Type (leagues on) and Date menus, at the right Archived (the finished and
     canceled ones in place of those to come), Export (a CSV of every event) and Columns (kept on this device). The List
     view is one table, sortable by name, date, registered and state; a narrow card (a phone) shows each event as a
@@ -72,9 +73,8 @@
                 <th scope="col" aria-sort="none" data-sort="name"><button type="button" data-action="dashboard-table#sort"><%= t("organizer.dashboard.table.head.name") %></button></th>
                 <th scope="col" aria-sort="<%= part == :archived ? "descending" : "ascending" %>" data-sort="date" data-col="date"><button type="button" data-action="dashboard-table#sort"><%= t("organizer.dashboard.table.head.date") %></button></th>
                 <% if leagues %><th scope="col" data-col="kind"><%= t("organizer.dashboard.table.head.kind") %></th><% end %>
-                <th scope="col" aria-sort="none" data-sort="registered" data-col="registered" class="odt-num"><button type="button" data-action="dashboard-table#sort"><%= t("organizer.dashboard.table.head.registered") %></button></th>
                 <th scope="col" aria-sort="none" data-sort="state" data-col="state"><button type="button" data-action="dashboard-table#sort"><%= t("organizer.dashboard.table.head.state") %></button></th>
-                <th scope="col" data-col="next"><%= t("organizer.dashboard.table.head.next") %></th>
+                <th scope="col" aria-sort="none" data-sort="registered" data-col="registered"><button type="button" data-action="dashboard-table#sort"><%= t("organizer.dashboard.table.head.registered") %></button></th>
                 <th scope="col"><span class="sr-only"><%= t("organizer.dashboard.table.more") %></span></th>
               </tr>
             </thead>
@@ -85,6 +85,12 @@
               <% end %>
             </tbody>
           </table>
+          <% if events.size > OrganizerDashboardTableHelper::TABLE_SHOWN %>
+            <button type="button" class="odt-all" aria-expanded="false" data-dashboard-all data-action="dashboard-table#all"
+                    data-more="<%= t("organizer.dashboard.table.see_all") %>" data-less="<%= t("organizer.dashboard.table.see_less") %>">
+              <span data-all-label><%= t("organizer.dashboard.table.see_all") %></span> <small><%= events.size %></small>
+            </button>
+          <% end %>
           <p class="odt-none" data-dashboard-no-match hidden><%= t("organizer.dashboard.table.no_match") %></p>
         <% else %>
           <p class="odt-none" data-dashboard-nothing><%= t("organizer.dashboard.nothing_next") %></p>

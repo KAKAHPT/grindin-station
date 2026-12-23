@@ -1,101 +1,56 @@
 <%= render "organizer/tournaments/shell", tournament: @tournament %>
-<% counters = tournament_counters(@tournament) %>
-<% structure = tournament_structure(@tournament) %>
-<% yes_no = ->(on) { on ? t("organizer.overview.on") : t("organizer.overview.off") } %>
-
-<%# What to do next, then the counters, then the format and the latest activity in larger type. %>
-<% next_step = overview_next_step(@tournament, counters, manager: %w[organizer judge].include?(staff_role(@tournament))) %>
-<% if next_step %>
-  <section class="col-span-full card nextstep" data-overview-next>
-    <div class="min-w-0">
-      <p class="nextstep-k"><%= t("organizer.overview.next.label") %></p>
-      <h2 class="nextstep-t"><%= next_step[:title] %></h2>
-      <p class="nextstep-h"><%= next_step[:hint] %></p>
-    </div>
-    <% if next_step[:action] %><div class="shrink-0"><%= next_step[:action] %></div><% end %>
-  </section>
-<% end %>
-
-<% seats = @tournament.maximum_participants %>
-<div class="col-span-full kpi" data-overview-counters>
-  <div class="card"><b class="tabular"><%= counters[:enrolled] %><% if seats.finite? %> <small>/ <%= seats.to_i %></small><% end %></b><span><%= t("organizer.overview.enrolled", count: counters[:waitlist]) %></span></div>
-  <div class="card"><b class="tabular"><%= counters[:checked_in] %> <small>/ <%= counters[:enrolled] %></small></b><span><%= t("organizer.roster.counters.checked_in") %></span></div>
-  <% unless @tournament.free? %>
-    <div class="card"><b class="tabular"><%= counters[:unpaid] %></b><span><%= t("organizer.roster.counters.unpaid") %></span></div>
+<%# The Overview, with no boxes (owner's version A, 2026-12-23): the next step with its button, the figures in a row, the
+    format as label over value, then what happened lately and the files to export side by side (one under the other on
+    a phone). Figures and format come from OrganizerOverviewHelper. %>
+<div class="col-span-full ov" data-overview>
+  <% next_step = overview_next_step(@tournament, manager: %w[organizer judge].include?(staff_role(@tournament))) %>
+  <% if next_step %>
+    <section class="ov-next" data-overview-next>
+      <div class="min-w-0">
+        <p class="ov-k"><%= t("organizer.overview.next.label") %></p>
+        <h2 class="ov-t"><%= next_step[:title] %></h2>
+        <% if next_step[:hint] %><p class="ov-h"><%= next_step[:hint] %></p><% end %>
+      </div>
+      <% if next_step[:action] %><div class="ov-act"><%= next_step[:action] %></div><% end %>
+    </section>
   <% end %>
-  <div class="card"><b class="tabular"><%= counters[:no_decklist] %></b><span><%= t("organizer.overview.without_decklist") %></span></div>
-</div>
 
-<div class="col-span-full grid grid-cols-1 gap-3.5 lg:grid-cols-2">
-  <section class="card overflow-clip" data-overview-format>
-    <h2 class="card-title"><%= t("organizer.overview.format") %></h2>
-    <table class="ctable ctable-lg">
-      <tbody>
-        <% if @tournament.one_v_one? %>
-          <tr>
-            <td><%= t("organizer.overview.game_format") %></td>
-            <td class="r"><%= play_label(@tournament.play) %></td>
-          </tr>
-        <% end %>
-        <tr>
-          <td><%= t("organizer.overview.swiss_rounds") %></td>
-          <td class="r tabular"><%= t("organizer.overview.swiss_line", count: structure[:swiss], minutes: @tournament.round_minutes) %></td>
-        </tr>
-        <tr>
-          <td><%= t("organizer.overview.top_cut") %></td>
-          <td class="r tabular">
-            <%= structure[:cut].positive? ? t("organizer.overview.cut_line", size: structure[:cut], minutes: @tournament.top_cut_round_minutes) : t("organizer.no_cut") %>
-          </td>
-        </tr>
-        <% unless @tournament.one_v_one? %>
-          <tr>
-            <td><%= t("organizer.overview.pairing") %></td>
-            <td class="r"><%= t("organizer.pairing_modes.#{@tournament.pairing_mode}") %></td>
-          </tr>
-          <tr>
-            <td><%= t("organizer.overview.uneven_field") %></td>
-            <td class="r"><%= uneven_field_name(@tournament) %></td>
-          </tr>
-        <% end %>
-        <tr>
-          <td><%= t("organizer.overview.points") %></td>
-          <td class="r tabular"><%= tournament_points_line(@tournament) %></td>
-        </tr>
-        <tr>
-          <td><%= t("organizer.overview.self_report") %></td>
-          <td class="r">
-            <%= @tournament.self_report_enabled ? t("organizer.overview.self_report_on", confirmation: t("organizer.overview.confirmation.#{@tournament.result_confirmation}")) : yes_no.(false) %>
-          </td>
-        </tr>
-        <tr>
-          <td><%= t("organizer.overview.commanders") %></td>
-          <td class="r"><%= yes_no.(@tournament.show_commanders_in_standings) %></td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section class="card overflow-clip" data-overview-lately>
-    <h2 class="card-title"><%= t("organizer.overview.lately.title") %></h2>
-    <% lately = tournament_lately(@tournament) %>
-    <% if lately.any? %>
-      <table class="ctable ctable-lg">
-        <tbody>
-          <% lately.each do |text, time| %>
-            <tr>
-              <td><%= text %></td>
-              <td class="r whitespace-nowrap text-muted"><%= t("organizer.judge_calls.ago", time: time_ago_in_words(time)) %></td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    <% else %>
-      <p class="px-4 py-6 text-center text-[12px] text-muted"><%= t("organizer.overview.lately.empty") %></p>
+  <div class="ov-figs" data-overview-counters>
+    <% overview_figures(@tournament, tournament_counters(@tournament)).each do |figure| %>
+      <div>
+        <b><%= figure[:count] %><% if figure[:of] %> <small>/ <%= figure[:of] %></small><% end %></b>
+        <span><%= figure[:label] %><% if figure[:note] %> <i><%= figure[:note] %></i><% end %></span>
+      </div>
     <% end %>
-  </section>
-</div>
+  </div>
 
-<%# The downloads are for the roles allowed to export (Organizer::ExportsController). %>
-<% if %w[organizer judge scorekeeper].include?(staff_role(@tournament)) %>
-  <%= render "organizer/tournaments/export_card", tournament: @tournament %>
-<% end %>
+  <section class="ov-line" data-overview-format>
+    <h3><%= t("organizer.overview.format") %></h3>
+    <dl>
+      <% overview_format(@tournament).each do |label, value| %>
+        <div><dt><%= label %></dt> <dd><%= value %></dd></div>
+      <% end %>
+    </dl>
+  </section>
+
+  <div class="ov-line ov-two">
+    <section class="ov-lately" data-overview-lately>
+      <h3><%= t("organizer.overview.lately.title") %></h3>
+      <% lately = tournament_lately(@tournament) %>
+      <% if lately.any? %>
+        <ul>
+          <% lately.each do |text, time| %>
+            <li><b><%= text %></b> <span><%= t("organizer.judge_calls.ago", time: time_ago_in_words(time)) %></span></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="ov-note"><%= t("organizer.overview.lately.empty") %></p>
+      <% end %>
+    </section>
+
+    <%# The downloads are for the roles allowed to export (Organizer::ExportsController). %>
+    <% if %w[organizer judge scorekeeper].include?(staff_role(@tournament)) %>
+      <%= render "organizer/tournaments/export_card", tournament: @tournament %>
+    <% end %>
+  </div>
+</div>

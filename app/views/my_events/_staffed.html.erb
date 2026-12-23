@@ -1,36 +1,27 @@
-<%# The events the viewer runs or works at (option C): a month agenda, soonest first, the day in a box on the left
-    (today's in white), the event's picture fading in on the right; under the name its state in its colour and the
-    viewer's role and Manage event; the state's colour bar on the left edge was removed (owner, 2026-12-08). %>
+<%# The events the viewer runs or works at: small cards, three a row on a computer (owner's option B, 2026-12-23, in
+    place of the full-width agenda by month): the picture at the left, the name, the date in gold with the town and the
+    players, then the state in its colour and the viewer's role. The whole card opens the event's organizer side. %>
 <section class="col-span-full me-zone" data-my-staffed>
   <div class="me-head">
-    <h2><%= t("my_events.staffed") %></h2>
-    <span class="me-count"><%= @staffed.size %></span>
+    <h2><%= t("my_events.staffed") %> <span class="me-count"><%= @staffed.size %></span></h2>
   </div>
-  <% my_staffed_months(@staffed).each do |month, entries| %>
-    <h3 class="me-month" data-my-month><%= my_month_title(month) %></h3>
-    <% entries.each do |event, role| %>
-      <% manage = event.is_a?(League) ? organizer_league_path(event) : organizer_tournament_path(event) %>
-      <% today = !event.date_tba && event.start_time.to_date == Time.current.in_time_zone(event.local_zone).to_date %>
-      <%= tag.div class: class_names("me-ag", "me-ag-today" => today), data: { staffed_event: event.id } do %>
-        <div class="me-ag-d">
-          <% if event.date_tba %>
-            <b>?</b><span><%= t("play.events.date_tba_short") %></span>
-          <% else %>
-            <b><%= event.start_time.day %></b><span><%= l(event.start_time, format: "%a") %></span>
-          <% end %>
-        </div>
-        <%= tag.div class: "me-ag-c", data: { tone: my_state_tone(event) }, style: "--art: url('#{ticket_banner(event, size: 480)}')" do %>
-          <div class="me-ag-tx">
-            <h4><%= link_to event.name, manage %></h4>
-            <p><%= [t("my_events.kind.#{event.is_a?(League) ? "league" : "tournament"}"), my_city(event), t("my_events.players", count: @staff_enrolled.fetch(event.id, 0))].compact.join(" · ") %></p>
-            <div class="me-ag-ln">
-              <%= tag.b event_state_label(event, event.latest_published_round_number), data: { my_state: event.state } %>
-              <span><%= t("my_events.your_role") %> <%= tag.i t("organizer.staff.roles.#{role}"), data: { my_role: role } %></span>
-            </div>
-          </div>
-          <%= link_to t("my_events.manage"), manage, class: button_classes(:primary, size: :xs) %>
-        <% end %>
+  <div class="me-runs">
+    <% @staffed.each do |event, role| %>
+      <%= link_to event.is_a?(League) ? organizer_league_path(event) : organizer_tournament_path(event), class: "me-run",
+                  data: { staffed_event: event.id, tone: my_state_tone(event) } do %>
+        <span class="me-run-pic" style="<%= my_cover_style(event, size: 480) %>"></span>
+        <span class="me-run-tx">
+          <b class="me-run-name"><%= event.name %></b>
+          <span class="me-run-line">
+            <b data-my-day><%= event.date_tba ? t("play.events.date_tba") : l(event.start_time, format: "%a %-d %b") %></b>
+            · <%= [my_city(event), t("my_events.players", count: @staff_enrolled.fetch(event.id, 0))].compact.join(" · ") %>
+          </span>
+          <span class="me-run-line">
+            <%= tag.b event_state_label(event, event.latest_published_round_number), class: "me-run-state", data: { my_state: event.state } %>
+            · <%= tag.span t("organizer.staff.roles.#{role}"), data: { my_role: role } %>
+          </span>
+        </span>
       <% end %>
     <% end %>
-  <% end %>
+  </div>
 </section>

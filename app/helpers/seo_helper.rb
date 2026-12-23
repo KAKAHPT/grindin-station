@@ -65,7 +65,7 @@ module SeoHelper
       "url" => root_url, "description" => t("landing.description_cedh"),
       "applicationCategory" => "SportsApplication", "applicationSubCategory" => "Tournament management software",
       "operatingSystem" => "Any (web browser)", "inLanguage" => I18n.available_locales.map(&:to_s),
-      "image" => "#{request.base_url}/og.jpg", "featureList" => FEATURES,
+      "image" => site_picture_url, "featureList" => FEATURES,
       "offers" => { "@type" => "Offer", "price" => "0", "priceCurrency" => "EUR" },
       "publisher" => { "@id" => PUBLISHER["@id"] },
       "about" => { "@type" => "Game", "name" => "Magic: The Gathering Commander (cEDH)" } }
@@ -91,7 +91,7 @@ module SeoHelper
   end
 
   def event_image_url(event)
-    event.cover.attached? ? url_for(event.cover) : "#{request.base_url}/og.jpg"
+    event.cover.attached? ? url_for(event.cover) : site_picture_url
   end
 
   def event_location(event)

@@ -1,0 +1,22 @@
+<%# One qualifier on one line: day, name, town, players, tickets. Played: under it the winner with their commanders, the
+    tickets still to give and the Metagame (a past one not finished has no winner yet). %>
+<% winner = board.winner(event) if played %>
+<% metagame = played && metagame_tab?(event) %>
+<% to_give = played && event.finished? ? event.road_tickets_left : 0 %>
+<li class="rd-ev" data-road-event="<%= event.id %>">
+  <%= road_day(event) %>
+  <%= link_to event.name, play_event_path(event.slug), class: "rd-ev-link" %>
+  <span class="rd-facts"><%= tag.span(safe_join([road_flag(event.country), ticket_city(event)].compact)) %><%= tag.span(road_players(event, board.players(event), played: played)) %></span>
+  <b class="rd-n" data-road-tickets><%= icon("ticket") %><span aria-hidden="true"><%= event.road_ticket_count %></span><span class="sr-only"><%= t("road.page.tickets", count: event.road_ticket_count) %></span></b>
+  <% if winner || metagame || current_user&.admin? %>
+    <div class="rd-under">
+      <% if winner %>
+        <% commanders = road_commanders(event, winner) %>
+        <span data-road-winner><%= t("road.page.won_by_html", name: tag.b(winner.player.name)) %><% if commanders %> <small><%= commanders %></small><% end %></span>
+      <% end %>
+      <% if to_give.positive? %><span class="rd-wait" data-road-left><%= t("road.page.to_give", count: to_give) %></span><% end %>
+      <% if metagame %><%= link_to t("road.page.metagame"), play_metagame_path(event.slug), class: "rd-meta", data: { road_metagame: true } %><% end %>
+      <%= render "road/take_off", event: event if current_user&.admin? %>
+    </div>
+  <% end %>
+</li>

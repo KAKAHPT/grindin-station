@@ -7,13 +7,13 @@ require "application_system_test_case"
 class BrandNameTest < ApplicationSystemTestCase
   test "the mark leads home, Home is the first link and the bar fits a phone" do
     visit events_path
-    assert_selector ".topbar-brand .gslogo", visible: :visible
+    assert_selector ".topbar-brand .gsm", visible: :visible
     assert_equal "Home", first(".topbar-links a").text
 
     window = page.driver.browser.manage.window
     size = window.size
     window.resize_to(375, 800)
-    assert_selector ".topbar-brand .gslogo", visible: :visible
+    assert_selector ".topbar-brand .gsm", visible: :visible
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
 
     find(".topbar-brand").click

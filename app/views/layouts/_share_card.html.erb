@@ -8,7 +8,7 @@
 <meta property="og:title" content="<%= title.presence || t("app.name") %>">
 <meta property="og:description" content="<%= content_for(:og_description).presence || description %>">
 <meta property="og:url" content="<%= localized_url(I18n.locale) %>">
-<meta property="og:image" content="<%= picture || "#{request.base_url}/og.jpg" %>">
+<meta property="og:image" content="<%= picture || site_picture_url %>">
 <% if picture.nil? || content_for?(:og_image_sized) %>
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">

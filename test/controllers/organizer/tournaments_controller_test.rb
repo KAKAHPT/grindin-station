@@ -175,13 +175,13 @@ module Organizer
       duel.update!(game_format: "legacy")
 
       get organizer_tournament_path(duel)
-      assert_select "[data-overview-format] tr", text: /Legacy/
+      assert_select "[data-overview-format] dl > div", text: /Legacy/
       assert_select "[data-tournament-hero] .co-sub", text: /· Legacy · Bo3\s*\z/
 
       pods = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                      state: :registration_open)
       get organizer_tournament_path(pods)
-      assert_select "[data-overview-format] tr", text: /Game format/, count: 0
+      assert_select "[data-overview-format] dl > div", text: /Game format/, count: 0
     end
 
     test "Settings shows the country after the address and saves it" do
@@ -402,12 +402,12 @@ module Organizer
       tournament.update!(uneven_field: "byes")
 
       get organizer_tournament_path(tournament)
-      assert_select "[data-overview-format] tr", text: /Uneven field\s*Byes/
+      assert_select "[data-overview-format] dl > div", text: /Uneven field\s*Byes/
 
       duel = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                      state: :registration_open, format: "one_v_one")
       get organizer_tournament_path(duel)
-      assert_select "[data-overview-format] tr", text: /Uneven field/, count: 0
+      assert_select "[data-overview-format] dl > div", text: /Uneven field/, count: 0
     end
 
     test "the Overview names the pairing mode, multiplayer only" do
@@ -416,12 +416,12 @@ module Organizer
       tournament.update!(pairing_mode: "power")
 
       get organizer_tournament_path(tournament)
-      assert_select "[data-overview-format] tr", text: /Pairing\s*Power pods/
+      assert_select "[data-overview-format] dl > div", text: /Pairing\s*Power pods/
 
       duel = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                      state: :registration_open, format: "one_v_one")
       get organizer_tournament_path(duel)
-      assert_select "[data-overview-format] tr", text: /Pairing/, count: 0
+      assert_select "[data-overview-format] dl > div", text: /Pairing/, count: 0
     end
 
     test "the index shows the active tournaments as cards with state chips and the Active/Past switch" do
@@ -470,10 +470,12 @@ module Organizer
                     play_screen_path(tournament.slug), text: /Open clock/
       assert_select "[data-overview-next]", text: /Next step\s*Close registration when you are ready/
       assert_select "[data-overview-next] form input[name='tournament[state]'][value=registration_closed]"
-      assert_select "[data-overview-counters] .card", 4
+      assert_select "[data-overview-counters] > div", 4
       assert_select "[data-overview-format]", text: /Swiss rounds/
       assert_select "[data-overview-lately]", text: /Judge called/
       assert_select "[data-overview-counters]", text: /unpaid/i
+      assert_select "[data-overview] .card, [data-overview] table", count: 0
+      assert_select "[data-overview-next]", text: /without a decklist/, count: 0
       assert_no_legacy_classes
     end
 
@@ -499,6 +501,18 @@ module Organizer
       assert_select "[data-overview-next]", count: 0
     end
 
+    test "the Overview says how many wait only when someone does" do
+      tournament = TournamentBuilder.build(players: 5, organizer: event_organizers(:standard_organizer),
+                                           state: :registration_open)
+
+      get organizer_tournament_path(tournament)
+      assert_select "[data-overview-counters]", text: /waitlist/, count: 0
+
+      tournament.event_participants.last.update_columns(waitlisted: true) # rubocop:disable Rails/SkipsModelValidations
+      get organizer_tournament_path(tournament)
+      assert_select "[data-overview-counters] > div:first-child", text: /4.*registered\s*1 on the waitlist/m
+    end
+
     test "a free tournament's Overview has no unpaid counter, and a drop shows under Lately" do
       tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                            state: :registration_open)
@@ -506,7 +520,7 @@ module Organizer
 
       get organizer_tournament_path(tournament)
 
-      assert_select "[data-overview-counters] .card", 3
+      assert_select "[data-overview-counters] > div", 3
       assert_select "[data-overview-counters]", text: /unpaid/i, count: 0
       assert_select "[data-overview-lately]", text: /dropped/
     end
@@ -515,22 +529,22 @@ module Organizer
       tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
 
       get organizer_tournament_path(tournament)
-      assert_select "[data-overview-export] tbody tr", 2
+      assert_select "[data-overview-export] li", 2
       assert_select "[data-overview-export] a[href=?]", export_players_organizer_tournament_path(tournament),
-                    text: "Download"
+                    text: /Download/
       assert_select "[data-overview-export] a[href=?]", export_melee_organizer_tournament_path(tournament)
       assert_select "[data-overview-export] p", text: /EventLink has no results import/
 
       round = tournament.rounds.create!(type: SwissRound, number: 1)
       get organizer_tournament_path(tournament)
-      assert_select "[data-overview-export] tbody tr", 5
+      assert_select "[data-overview-export] li", 5
       assert_select "[data-overview-export] a[href=?]", export_pairings_organizer_tournament_path(tournament), 0
       sheet = export_sheet_organizer_tournament_path(tournament)
-      assert_select "[data-overview-export] a[href=?][target=_blank]", sheet, text: "Open"
+      assert_select "[data-overview-export] a[href=?][target=_blank]", sheet, text: /Open/
 
       round.update!(published: true)
       get organizer_tournament_path(tournament)
-      assert_select "[data-overview-export] tbody tr", 6
+      assert_select "[data-overview-export] li", 6
       assert_select "[data-overview-export]", text: /TopDeck pairings import/
       assert_select "[data-overview-export] a[href=?]", export_pairings_organizer_tournament_path(tournament)
       assert_no_legacy_classes
