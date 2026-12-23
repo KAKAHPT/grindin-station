@@ -6,7 +6,8 @@
 class RobotsController < ApplicationController
   allow_unauthenticated_access
 
-  PRIVATE_PATHS = %w[/organizer /admin /account /session /passwords /rails/].freeze
+  # A rule covers every address that starts with it: a bare /organizer would shut out the public /organizers too.
+  PRIVATE_PATHS = %w[/organizer$ /organizer/ /admin /account /session /passwords /rails/].freeze
 
   def show
     expires_in 1.day, public: true

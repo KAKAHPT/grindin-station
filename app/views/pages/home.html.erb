@@ -3,7 +3,7 @@
     list, open; and last the pairings: the wheel film (Dockside Extortionist spins the Wheel of Fortune and lands on
     seat 4) beside the four rules and the seat figures from config/seat_fairness.json. The films never have sound on
     the site: silent files, muted. %>
-<% content_for :title, t("seo.home_title") %>
+<% content_for :whole_title, "#{t("app.name")} · #{t("seo.home_title")}" %>
 <% content_for :head, home_structured_data %>
 <%# While 1v1 is paused (config/features.yml) the texts promise cEDH only. %>
 <% cedh_only = !Features.on?(:one_v_one) %>

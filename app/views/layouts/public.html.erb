@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>" class="dark">
   <head>
-    <title><%= safe_join([content_for(:title), t("app.name")].compact_blank, " · ") %></title>
+    <%# Home gives its whole title, the name first: people search for the name (owner, 2026-12-23). %>
+    <% page_title = content_for(:whole_title) || safe_join([content_for(:title), t("app.name")].compact_blank, " · ") %>
+    <title><%= page_title %></title>
     <%= viewport_meta %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -9,7 +11,7 @@
     <%= home_screen_icon_link %>
     <%= seo_links %>
     <%= yield :head %>
-    <%= render "layouts/phone_head", description: t("app.description"), title: safe_join([content_for(:title), t("app.name")].compact_blank, " · ") %>
+    <%= render "layouts/phone_head", description: t("app.description"), title: page_title %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
