@@ -268,11 +268,6 @@ class EventParticipant < ApplicationRecord
     nil
   end
 
-  # A short handle for staff tooltips: the player id, never the key (an unsalted hash of e-mail and name).
-  def obfuscated_key
-    "##{player.id.to_s.first(5)}"
-  end
-
   # Times this participant sat at each position 1..5 in swiss rounds that are finished or published.
   # Byes have no seating, so they never count.
   def seat_counts

@@ -36,7 +36,7 @@
   </th>
   <th
     scope="row"
-    <% if event_participant.name.length > 30 %>title="<%= event_participant.name %>"<% end %>
+    <% if (whole = cut_name_title(event_participant.name)) %>title="<%= whole %>"<% end %>
     class="<%= pad %> ps-1 @lg:ps-1 py-0.5 font-semibold text-ink whitespace-nowrap"
   >
     <%# One line: the name shrinks (ellipsis) so the marks beside it stay in view in a narrow fixed table. %>
