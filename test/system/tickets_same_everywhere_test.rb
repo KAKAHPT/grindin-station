@@ -13,7 +13,7 @@ class TicketsSameEverywhereTest < ApplicationSystemTestCase
                       text: [".lp-evr-t", ".lp-evr-m", ".lp-evr-org", "[data-ticket-city]", "[data-ticket-date]",
                              "[data-ticket-count]", "[data-ticket-count] b"].map((sel) => of(sel, "fontSize")) }; })()
   JS
-  TEXT = %w[16.5px 11.5px 12.5px 13.5px 12px 12px 13px].freeze
+  TEXT = %w[18.5px 12px 13px 14.5px 12.5px 12.5px 14px].freeze
   ROW = <<~JS
     (() => { const s = getComputedStyle([...document.querySelectorAll(".ev-row")].find((row) => row.offsetWidth));
              return [s.backgroundColor, s.borderRadius, s.boxShadow]; })()

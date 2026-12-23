@@ -948,7 +948,7 @@
     box-shadow: var(--shadow-card);
   }
 
-  /* Clips the blurred cover to the card; the corner mark stays outside it. */
+  /* Clips the blurred cover to the card. */
   .evhead-bg {
     position: absolute;
     inset: 0;
@@ -971,20 +971,6 @@
     position: absolute;
     inset: 0;
     background: linear-gradient(90deg, rgb(27 30 34 / 0.35), rgb(27 30 34 / 0.85) 62%);
-  }
-
-  /* The mark in the banner's top-right corner, inside it since 2026-12-23: it is a line now, not a tile, and half out
-     the banner's edge crossed it. */
-  .evhead-corner {
-    position: absolute;
-    right: 18px;
-    top: 14px;
-    z-index: 2;
-    filter: drop-shadow(0 3px 8px rgb(0 0 0 / 0.85));
-  }
-
-  .evhead-corner .gsm {
-    height: 34px;
   }
 
   .evhead-in {
@@ -2802,7 +2788,7 @@
   }
 
   /* An event's share button (ShareHelper#share_button): a round glass button; on a ticket the symbol alone on the
-     cover's top-right corner, like save (.share-btn-cov), in the event header in the bottom-right corner (owner, 2026-12-05 and 06). "Link copied" shows under it
+     cover's top-right corner, like save (.share-btn-cov), in the event header too (.evhead, the same corner). "Link copied" shows under it
      for a moment where the browser has no share sheet. */
   .share-btn {
     position: relative;
@@ -2862,27 +2848,26 @@
     filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.9));
   }
 
-  /* The event header's share button: fixed in the card's bottom-right corner on every page, darker and less
-     see-through than the glass one; the text and the actions keep clear of it (owner, 2026-12-06). */
+  /* The event header's share and save: the bare symbols in the banner's top-right corner, as on a ticket (owner,
+     2026-12-23; a round dark button in the bottom-right corner before). The text keeps clear of them; the actions sit
+     under them. */
   .evhead > .share-btn {
     position: absolute;
-    right: 14px;
-    bottom: 14px;
+    top: 10px;
+    right: 10px;
     z-index: 2;
     width: 36px;
     height: 36px;
-    background: rgb(20 22 25 / 0.8);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    border: 0;
+    background: none;
   }
 
-  .evhead > .share-btn[data-copied]::after {
-    top: auto;
-    bottom: calc(100% + 6px);
+  .evhead > .share-btn:hover {
+    background: none;
   }
 
-  .evhead:has(> .share-btn) .evhead-in {
-    padding-right: 46px;
+  .evhead-in > .min-w-0:last-child {
+    padding-right: 78px;
   }
 
   .lp-evr-ban {
@@ -6673,7 +6658,7 @@ a.adm-end:hover { text-decoration: underline; }
   display: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   [data-standings-search]:has(.standings-me) {
     display: flex;
     align-items: center;
@@ -8694,7 +8679,7 @@ section.co-sec .co-table .ctable tbody tr { background: transparent; }
 section.co-sec .co-table .ctable tbody tr:nth-child(odd) { background: rgb(255 255 255 / 0.05); }
 section.co-sec .co-table .ctable tbody tr:hover { background: rgb(255 255 255 / 0.09); }
 @media (max-width: 639.98px) {
-  .co-savebar { flex-wrap: nowrap; padding: 10px 12px; }
+  .co-savebar { padding: 10px 12px; }
   .co-savebar p { display: none; }
   .co-savebar > * { flex: 1; justify-content: center; text-align: center; }
 }
@@ -8832,7 +8817,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 [data-standings-card] tbody > tr + tr { border-top-color: transparent; }
 /* The player's own line at the right end of the event's tab row (owner, 2026-12-08), on a computer only: the picture,
    beside it the name and the place, and under them the record (no W-L-D label) and the win rate. */
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .event-tabs .standings-me { display: grid; grid-template-columns: auto minmax(0, auto) auto; grid-template-rows: auto auto;
     column-gap: 10px; row-gap: 2px; align-items: baseline; align-self: center; margin: 0 4px 6px auto; }
   .event-tabs .standings-me-pic { grid-row: 1 / span 2; align-self: center; width: 40px; height: 40px; }
@@ -9204,8 +9189,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .save-btn:hover, .save-btn:focus-visible { color: rgb(255 255 255 / 0.85); }
 .save-btn[aria-pressed="true"] { color: rgb(255 255 255 / 0.9); }
 .save-btn[aria-pressed="true"] svg path { fill: currentColor; }
-.save-at-head { position: absolute; right: 58px; bottom: 14px; z-index: 2; }
-.evhead:has(> .save-at-head) .evhead-in { padding-right: 92px; }
+.save-at-head { position: absolute; top: 10px; right: 48px; z-index: 2; }
+.evhead :is(.save-btn, .share-btn) { color: rgb(255 255 255 / 0.72); }
+.evhead :is(.save-btn, .share-btn):is(:hover, :focus-visible) { color: #fff; }
+.evhead :is(.save-btn, .share-btn) svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.9)); }
 .save-at-row { display: flex; align-items: center; }
 /* On a /my-events Saved row the bookmark keeps its own size; the row's buttons fill the line on a phone. */
 .me-acts > .save-at-row { flex: 0 0 auto; width: auto; align-self: center; }
@@ -9590,7 +9577,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .es-hero-logo { height: 64px; }
   .es-hero h1 { font-size: 20px; }
   .es-me { margin-left: 0; width: 100%; text-align: left; }
-  .es-switch { margin-left: 0; }
+  .es-switch { margin-left: 0; max-width: 100%; }
   .es-wrap { grid-template-columns: minmax(0, 1fr); }
   .es-side { display: none; }
   .es-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -9717,17 +9704,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .feat-thumb > .lp-evr-auto .lp-evr-auto-art img { filter: saturate(0.95) brightness(0.85); border-radius: 2px; }
 
 /* Event header on phones (owner, 2026-12-11): a long name was squeezed into a narrow column, because the whole
-   text kept clear of the share and save buttons. Now the name takes the full width (only the first line keeps
-   clear of the corner mark) and just the last line of details leaves room for the two buttons. */
+   text kept clear of the share and save buttons. Now the name takes the full width and only the first
+   line leaves room for the two buttons. */
 @media (max-width: 639.98px) {
-  .evhead:has(> .share-btn) .evhead-in,
-  .evhead:has(> .save-at-head) .evhead-in { padding-right: 0; }
-  .evhead .evhead-eyebrow { padding-right: 34px; }
   .evhead .evhead-title { padding-right: 0; font-size: 21px; line-height: 1.18; text-wrap: balance; }
-  .evhead:has(> .share-btn) .evhead-line,
-  .evhead:has(> .share-btn) .evhead-actions { padding-right: 50px; }
-  .evhead:has(> .save-at-head) .evhead-line,
-  .evhead:has(> .save-at-head) .evhead-actions { padding-right: 94px; }
 }
 
 /* Eurostaff, phase 2: requests with their thread, the steps' small forms, the waiting list. */
@@ -10872,12 +10852,6 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
   :where(body[data-look="event"]) .evhead-bg { width: 100%; height: 130px; bottom: auto !important; -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent); mask-image: linear-gradient(180deg, #000 45%, transparent); }
   :where(body[data-look="event"]) .evhead .evhead-in { padding: 110px 16px 0 !important; }
   :where(body[data-look="event"]) .evb-in { margin-left: 0; }
-  /* Owner on staging (iPhone), 2026-12-12: share and bookmark rose over the name's last line. The header's last line
-     (the details) is as tall as the buttons and they sit on it, level with the header's bottom padding. */
-  :where(body[data-look="event"]) .evhead > .share-btn,
-  :where(body[data-look="event"]) .evhead > .save-at-head { bottom: 16px; }
-  :where(body[data-look="event"]) .evhead:has(> .share-btn) .evhead-in > .min-w-0 > :last-child { min-height: 36px; display: flex; flex-wrap: wrap; align-items: center; padding-right: 50px; }
-  :where(body[data-look="event"]) .evhead:has(> .save-at-head) .evhead-in > .min-w-0 > :last-child { padding-right: 94px; }
 }
 
 /* About labels and section titles white and bold */
@@ -11618,10 +11592,10 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 /* A long name or line stops at two lines with an ellipsis, so it never climbs over the cover. */
 .lp-evr-c .lp-evr-ovl .lp-evr-t,
 .lp-evr-c .lp-evr-ovl .lp-evr-m { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-/* The ticket's text one step smaller all over (owner's option 2, 2026-12-23: name 21 px, city 16 px before), so more names
-   keep to one line and hide less of the cover. */
-.lp-evr-c .lp-evr-ovl .lp-evr-t { font: 800 16.5px/1.2 var(--font-display); letter-spacing: -0.01em; color: #fff; }
-.lp-evr-c .lp-evr-ovl .lp-evr-m { margin-top: 3px; font-size: 11.5px; color: rgb(227 230 234); }
+/* The ticket's text: the middle one of the three sizes shown to the owner (2026-12-23: name 21 px and city 16 px at
+   first, 16.5 and 13.5 for a day, which read too small). */
+.lp-evr-c .lp-evr-ovl .lp-evr-t { font: 800 18.5px/1.2 var(--font-display); letter-spacing: -0.01em; color: #fff; }
+.lp-evr-c .lp-evr-ovl .lp-evr-m { margin-top: 3px; font-size: 12px; color: rgb(227 230 234); }
 /* The block under the cover (owner, 2026-12-13): the organizer, the city and the date one under the other, their
    symbols in one column of the same width so the three read as one; the state at the organizer's right; the players
    end the date's line. Without a city the date
@@ -11629,15 +11603,15 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .lp-evr-foot {
   position: relative; z-index: 2;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 6px;
-  margin-top: auto; padding: 12px 16px; line-height: 19px;
+  margin-top: auto; padding: 12px 16px; line-height: 20px;
   pointer-events: none;
 }
 .lp-evr-c .lp-evr-orgrow { display: contents; }
 .lp-evr-c .lp-evr-orgrow .lp-evr-org {
   grid-column: 1; display: flex; align-items: center; gap: 9px; min-width: 0; margin: 0;
-  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 12.5px/19px var(--font-body); color: #fff;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 13px/20px var(--font-body); color: #fff;
 }
-.lp-evr-c .lp-evr-orgrow .lp-evr-org > :is(img, i) { width: 17px; height: 17px; flex: none; }
+.lp-evr-c .lp-evr-orgrow .lp-evr-org > :is(img, i) { width: 18px; height: 18px; flex: none; }
 /* Only the ticket cuts the name; the list row's organizer (same helper) still wraps under its picture. */
 .lp-evr-c .lp-evr-org > .lp-evr-on { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .lp-evr-c .lp-evr-orgrow > :last-child:not(.lp-evr-org) { grid-column: 2; justify-self: end; white-space: nowrap; }
@@ -11647,13 +11621,13 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .lp-evr-state[data-tone="open"] { font-weight: 700; color: #fbbf24; }
 [data-registered]:not([data-waitlisted]), .me-chip-registered { color: #94c9a8; }
 .lp-evr-fi { display: flex; align-items: center; gap: 9px; min-width: 0; white-space: nowrap; color: #fff; }
-.lp-evr-fi > svg { flex: none; width: 17px; height: 17px; color: #9aa2ab; }
-.lp-evr-fcity { grid-column: 1 / -1; font: 700 13.5px/19px var(--font-body); }
-.lp-evr-fdate { grid-column: 1; font: 600 12px/19px var(--font-body); color: #d5dbe1; }
+.lp-evr-fi > svg { flex: none; width: 18px; height: 18px; color: #9aa2ab; }
+.lp-evr-fcity { grid-column: 1 / -1; font: 700 14.5px/20px var(--font-body); }
+.lp-evr-fdate { grid-column: 1; font: 600 12.5px/20px var(--font-body); color: #d5dbe1; }
 /* The players: white and bold, about as large as the limit and the word after it (owner, 2026-12-23; it was 19 px). */
-.lp-evr-cnt { grid-column: 2; justify-self: end; gap: 7px; font: 600 12px/19px var(--font-body); }
-.lp-evr-cnt b { font: 800 13px/19px var(--font-display); color: #fff; }
-.lp-evr-cnt em { font-style: normal; font-size: 12px; font-weight: 600; color: #a8b0b9; }
+.lp-evr-cnt { grid-column: 2; justify-self: end; gap: 7px; font: 600 12.5px/20px var(--font-body); }
+.lp-evr-cnt b { font: 800 14px/20px var(--font-display); color: #fff; }
+.lp-evr-cnt em { font-style: normal; font-size: 12.5px; font-weight: 600; color: #a8b0b9; }
 .lp-evr-cnt .count-word { color: #d5dbe1; }
 /* Save on the cover, level with share and left of it: the bookmark alone, no ring (owner, 2026-12-23), with a shadow
    of its own so it reads on a light picture. Both a little see-through, white under the mouse (owner, same day). */
@@ -11717,10 +11691,12 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
   :where(body[data-look="event"]) .evhead .evhead-bg { inset: 0 !important; width: auto; height: auto; -webkit-mask-image: none; mask-image: none; }
   :where(body[data-look="event"]) .evhead .evhead-shade { display: block; background: linear-gradient(90deg, rgb(24 27 31 / 0.9), rgb(24 27 31 / 0.72) 65%, rgb(24 27 31 / 0.55)); }
   :where(body[data-look="event"]) .evhead .evhead-in { padding: 0 16px !important; }
-  :where(body[data-look="event"]) .evhead > .share-btn,
-  :where(body[data-look="event"]) .evhead > .save-at-head { bottom: 12px; }
-  /* No Grindin mark on the banner's corner on a phone (owner, same day: it only took room). */
-  :where(body[data-look="event"]) .evhead > .evhead-corner { display: none; }
+  /* Share and save on the first line (the state), which is as tall as they are; the name under them is free. */
+  .evhead > .share-btn, .evhead > .save-at-head { top: 6px; }
+  .evhead > .share-btn, .evhead > .save-at-head .save-btn { height: 32px; }
+  .evhead-in > .min-w-0:last-child { padding-right: 0; }
+  .evhead .evhead-in > .min-w-0 > :first-child { padding-right: 78px; }
+  .evhead .evhead-in > .min-w-0 > .evhead-eyebrow:first-child { display: flex; align-items: center; min-height: 26px; }
 }
 
 /* Metagame tabs on a phone (owner, 2026-12-13): the row gives way to the pairings' round button (.round-menu), its
@@ -12339,7 +12315,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 /* My events, a running event in the Grid is the event ticket itself (owner on a phone, 2026-12-15: the running card
    still had the old look beside the tickets): the state a green word at the organizer's right, then the league's
    decklist line and the buttons (My table, Pairings, Drop) in one row, one width, under the foot. */
-.lp-evr-c .lp-evr-state[data-tone="live"] { font: 700 12px var(--font-body); letter-spacing: normal; text-transform: none; color: #4ade80; }
+.lp-evr-c .lp-evr-state[data-tone="live"] { font: 700 12.5px var(--font-body); letter-spacing: normal; text-transform: none; color: #4ade80; }
 .lp-evr-c .lp-evr-live-deck { position: relative; z-index: 2; padding: 0 16px 10px; font-size: 12.5px; }
 .lp-evr-c .lp-evr-live-acts {
   position: relative; z-index: 2; display: flex; gap: 8px; margin: 0; padding: 0 16px 14px; background: none;
@@ -14311,4 +14287,52 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
   .rt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 4px 4px 0; }
   .rt-end { grid-column: 1 / -1; margin-top: 8px; }
   .rt-search { width: 100%; }
+}
+
+/* Between a phone held upright and a computer (owner, 2026-12-23, a phone held sideways; tablets are the same): the
+   page never slides sideways, so whatever is wider than the screen cannot be reached. From 640 to 1023 px the rows of
+   tabs stay on one line with less room around each word (the symbols leave below 900 px), the player's own line is
+   the picture, the place and the record, and a row still too long is dragged with a finger, never cut. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .event-tabs { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .event-tabs::-webkit-scrollbar { display: none; }
+  .event-tabs a { flex: none; gap: 6px; margin-bottom: 0; padding-inline: 12px; white-space: nowrap; }
+  .eu-tabs { flex-wrap: wrap; }
+  .eu-tabs a { padding-inline: 12px; white-space: nowrap; }
+  .event-tabs [data-league-me] :is([data-league-name], [data-league-win-label]) { display: none; }
+  .event-tabs [data-league-me] { font-size: 12px; white-space: nowrap; }
+  .event-tabs .standings-me { max-width: none; flex: none; }
+  .event-tabs .standings-me :is(.standings-me-name, .standings-me-place small, .standings-me-stats > span:first-child) { display: none; }
+  .event-tabs .standings-me-place { grid-column: 2; }
+}
+@media (min-width: 1024px) and (max-width: 1149.98px) {
+  .event-tabs a { padding-inline: 15px; white-space: nowrap; }
+}
+@media (min-width: 640px) and (max-width: 899.98px) {
+  .event-tabs a { padding-inline: 9px; }
+  .event-tabs a > svg { display: none; }
+}
+/* The event's name in letters that keep a long word whole beside the picture. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  :where(body[data-look="event"]) .evhead .evhead-in { padding-left: 230px !important; }
+  :where(body[data-look="event"]) .evhead-bg { width: 260px; }
+  .evhead .evhead-title { font-size: 22px; line-height: 1.2; overflow-wrap: break-word; }
+}
+
+/* The circuit's standings: a long name ends in "…" and the points are always in sight; Events and Gap leave when the
+   box is narrow, whatever the screen. Its figures go two by two in a narrow box. */
+.cx-board { container-type: inline-size; }
+.cx-board .ctable td:nth-child(2) { width: 100%; max-width: 0; }
+.cx-board .ctable :is(th, td) { white-space: nowrap; }
+@container (max-width: 480px) {
+  .cx-board .cx-hide-phone { display: none; }
+}
+@media (min-width: 640px) and (max-width: 1099.98px) {
+  section.card.cx-box.cx-info .cx-stats { grid-auto-flow: row !important; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px !important; }
+}
+
+/* The circuit's name stops before the Circuit | Metagame switch and the dates at its right (between 768 and 1023 px
+   its last word touched them). */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .cx-hero-in:has(> .cx-views, > .cxd-dates) > .cx-name { max-width: calc(100% - 200px); }
 }

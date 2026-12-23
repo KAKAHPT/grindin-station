@@ -1,8 +1,8 @@
 <%# The My round tab: the viewer's own table, where the result is reported, and beside it the games they
     already played, as their Player path. Locals: league. Uses @participant, @my_table, @my_place and @my_steps. %>
 <%= turbo_stream_from league, :tables %>
-<div class="col-span-full grid items-start gap-4 lg:grid-cols-[minmax(0,28rem)_1fr]" data-league-mine>
-  <div class="grid gap-4">
+<div class="col-span-full grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]" data-league-mine>
+  <div class="grid grid-cols-1 gap-4">
     <% if @my_table %>
       <%= render "leagues/my_table", league: league, table: @my_table, participant: @participant %>
     <% elsif @my_cut_pod %>

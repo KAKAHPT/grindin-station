@@ -1,14 +1,13 @@
 <%# Event header card (evhead): the event cover blurred behind (the automatic banner without one, so the page
     matches its ticket on the landing and the lists), the eyebrow
-    (state · format · live), the title, one info line, the actions on the right (stacked on phones) and the
-    mark in the top-right corner. A share button sits in the bottom-right corner.
+    (state · format · live), the title, one info line, the actions on the right (stacked on phones). A
+    share button sits in the top-right corner. No Grindin mark: the top bar has it (owner, 2026-12-23).
     render "shared/event_header", event:, eyebrow:, title:, line:, actions: capture { ... }
     Only event is required; title defaults to the event name. The cover is the 960 px variant like the tickets'
     (the original upload when it cannot be resized; EventTicketHelper#ticket_banner picks the fallback art), blurred
     by CSS. %>
 <% title = local_assigns[:title].presence || event.name %>
 <section class="evhead" data-event-header>
-  <div class="evhead-corner"><%= render "shared/mark" %></div>
   <div class="evhead-bg" aria-hidden="true">
     <% if event.cover.attached? %>
       <div class="evhead-ban" style="background-image: url('<%= event.cover.representable? ? ticket_banner(event, size: 960) : rails_blob_path(event.cover, only_path: true) %>')"></div>
@@ -33,8 +32,8 @@
       <div class="evhead-actions"><%= actions %></div>
     <% end %>
   </div>
-  <%# In the card's bottom-right corner, the same place on every page of the event (it followed the title and moved
-      with its length; owner, 2026-12-06). %>
+  <%# In the banner's top-right corner, the bare symbols as on a ticket (owner, 2026-12-23), the same place on every
+      page of the event. %>
   <%= share_button(event) %>
   <%# Saved events (owner, 2026-12-09): beside share, not in Organizer mode. %>
   <% unless organizer_pages? %><div class="save-at-head"><%= save_button(event) %></div><% end %>
