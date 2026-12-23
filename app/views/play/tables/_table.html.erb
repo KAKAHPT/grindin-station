@@ -121,7 +121,7 @@
         <summary class="<%= button_classes(:ghost, "w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden") %>"><%= t("play.contest_open") %></summary>
         <%= form_with url: play_pod_contest_path(event.slug, pod, locale: url_locale), class: "mt-3 flex gap-2" do |f| %>
           <%= f.text_field :reason, required: true, placeholder: t("play.contest_reason"), "aria-label": t("play.contest_reason"),
-                           class: "flex-1 h-12 rounded-md bg-surface border-line text-ink placeholder:text-muted text-sm focus:ring-ink focus:border-ink" %>
+                           class: "min-w-0 flex-1 h-12 rounded-md bg-surface border-line text-ink placeholder:text-muted text-sm focus:ring-ink focus:border-ink" %>
           <%= f.button t("play.contest"), class: button_classes(:secondary) %>
         <% end %>
       </details>

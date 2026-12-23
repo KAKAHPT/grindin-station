@@ -29,16 +29,18 @@ class EventsController < ApplicationController
     ongoing_leagues = Features.on?(:leagues) ? ongoing_tickets(League) : []
     @ongoing = ongoing_tournaments + ongoing_leagues
     upcoming = next_up_tickets
-    @next_up = upcoming.first(NEXT_UP)
-    @next_up_more = upcoming.drop(NEXT_UP)
+    next_up = upcoming.first(NEXT_UP)
+    # Drawn on the first page only, but left out of the lists on every page: each page starts where the last one ended.
+    @next_up = first_page? ? next_up : []
+    @next_up_more = first_page? ? upcoming.drop(NEXT_UP) : []
     # An event shown under "running now" or "Upcoming events" is not listed again in its own section (owner,
     # 2026-12-21, tournaments and leagues alike: with every ECL and Nationals event listed, repeats make no sense).
-    shown = @ongoing + @next_up
+    shown = @ongoing + next_up
     @tournaments = ticket_scope(Tournament, past: @past, except: shown.grep(Tournament), filters: @filters)
     @leagues = ticket_scope(League, past: @past, except: shown.grep(League), filters: @filters)
     @leagues = @leagues.none unless Features.on?(:leagues) && @filters[:kind] != "tournaments"
     @tournaments = @tournaments.none if @filters[:kind] == "leagues"
-    @events_count = @tournaments.total_count + @leagues.total_count + @next_up.size
+    @events_count = @tournaments.total_count + @leagues.total_count + next_up.size
     @enrolled = enrolled_counts(@tournaments.to_a + @leagues.to_a + @ongoing + @featured + upcoming)
     load_circuits
   end
@@ -70,11 +72,12 @@ class EventsController < ApplicationController
 
   def kind_filter = (params.permit(:kind)[:kind].presence_in(KINDS) if Features.on?(:leagues))
 
-  # The next events still to start, soonest first, shown above the lists of the rest ("Upcoming events"): only on
-  # the first page of the upcoming view, by date and with no filter set, so a search, another order or a later page
-  # lists what was asked for.
+  def first_page? = params[:page].to_i <= 1
+
+  # The next events still to start, soonest first, shown above the lists of the rest ("Upcoming events"): only in the
+  # upcoming view, by date and with no filter set, so a search or another order lists what was asked for.
   def next_up_tickets
-    return [] if @past || @filters.any? || ticket_sort != "date" || params[:page].to_i > 1
+    return [] if @past || @filters.any? || ticket_sort != "date"
 
     ticket_preload(starting_soon.where.not(id: @ongoing.map(&:id)).order(:start_time)).limit(ROW).to_a
   end

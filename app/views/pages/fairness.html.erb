@@ -33,7 +33,7 @@
 
   <% @rounds.each do |rounds, block| %>
     <section class="card fr-block" data-rounds="<%= rounds %>">
-      <h2><%= t("fairness.rounds.title", count: rounds.to_i) %><small>· <%= t("fairness.rounds.meta", tournaments: block["fair"]["tournaments"], players: block["fair"]["players"], min: min, max: max) %></small></h2>
+      <h2><%= t("fairness.rounds.title", count: rounds.to_i) %><small><span class="max-sm:hidden">· </span><%= t("fairness.rounds.meta", tournaments: block["fair"]["tournaments"], players: block["fair"]["players"], min: min, max: max) %></small></h2>
       <p class="fr-note"><%= t("fairness.rounds.note_#{rounds}") %></p>
       <table class="fr-table">
         <thead>

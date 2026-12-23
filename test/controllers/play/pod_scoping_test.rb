@@ -28,14 +28,15 @@ module Play
       assert_equal 1, other_pod.confirmations.size
     end
 
-    test "a table from an earlier round is not found" do
+    test "a report from a page left on an earlier round changes nothing and says why" do
       @round.update_column(:finished_at, Time.current) # rubocop:disable Rails/SkipsModelValidations
       @tournament.rounds.create!(type: SwissRound, number: 2).update!(published: true)
       sign_in(@seats[0])
 
       post play_pod_report_path(@tournament.slug, @pod), params: { type: "Draw" }
 
-      assert_response :not_found
+      assert_redirected_to play_me_path(@tournament.slug)
+      assert_equal I18n.t("results.not_allowed.round_closed"), flash[:alert]
       assert_equal :playing, @pod.reload.report_status
     end
 

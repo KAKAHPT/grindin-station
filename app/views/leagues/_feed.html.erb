@@ -10,7 +10,7 @@
         <% winner = players.find { |player| results[player.id].is_a?(Win) } %>
         <li class="flex items-start gap-3 px-4 py-3" data-feed-game="<%= winner ? "win" : "draw" %>">
           <span class="mt-0.5 text-[16px] <%= winner ? "text-accent" : "text-muted" %>"><%= icon(winner ? "trophy" : "handshake") %></span>
-          <span class="min-w-0 flex-1">
+          <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
             <% if winner %>
               <span class="text-ink"><%= t("leagues.feed.win_html", name: tag.strong(league_player(winner)), game: pod.round.display_name) %></span>
               <span class="block text-[12.5px] text-ink"><%= t("leagues.feed.against", names: (players - [winner]).map(&:name).to_sentence) %></span>

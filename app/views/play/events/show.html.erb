@@ -4,6 +4,7 @@
 <%# Check in, the decklist's Save and Drop come back to this page refreshed in place, the page where it was (owner, 2026-12-13: they showed it
     from the top). %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from LiveBroadcasts.rounds_stream(event.id) if event.registration_closed? || event.swiss? || event.single_elimination? %>
 <% content_for :head, event_structured_data(event) %>
 <%= render "play/shared/header", section: :event, players: @enrolled_count %>
 

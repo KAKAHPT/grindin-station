@@ -24,11 +24,15 @@ export default class extends Controller {
       if (event.target === this.element && ["data-shut", "data-open", "data-hover"].includes(name)) event.preventDefault();
     };
     this.element.addEventListener("turbo:before-morph-attribute", this.keepShut);
+    // The page goes to the Back button's store with the menu closed.
+    this.forStore = () => this.shut(true);
+    document.addEventListener("turbo:before-cache", this.forStore);
   }
 
   disconnect() {
     document.removeEventListener("pointerdown", this.onDown, true);
     this.element.removeEventListener("turbo:before-morph-attribute", this.keepShut);
+    document.removeEventListener("turbo:before-cache", this.forStore);
   }
 
   down(event) {

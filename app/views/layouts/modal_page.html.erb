@@ -6,7 +6,7 @@
     <%= tag.div class: "bg-surface border border-line rounded-2xl shadow-card overflow-hidden",
                 data: { modal_card: true, event_form: content_for?(:event_form) || nil } do %>
       <div class="flex items-center justify-between p-4 md:p-5 border-b border-line">
-        <h3 class="font-display text-xl font-semibold text-ink"><%= yield :title %></h3>
+        <h3 class="font-display text-xl font-semibold text-ink [overflow-wrap:anywhere]"><%= yield :title %></h3>
         <%= yield :close %>
       </div>
       <div class="p-4 md:p-5 bg-ground" data-modal-body><%= yield %></div>

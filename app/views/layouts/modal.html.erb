@@ -14,7 +14,7 @@
                   data: { modal_card: true, event_form: content_for?(:event_form) || nil } do %>
         <!-- Modal header -->
         <div class="flex items-center justify-between p-4 md:p-5 border-b border-line">
-          <h3 class="font-display text-xl font-semibold text-ink">
+          <h3 class="font-display text-xl font-semibold text-ink [overflow-wrap:anywhere]">
             <%= yield :title %>
           </h3>
           <%= yield :close %>

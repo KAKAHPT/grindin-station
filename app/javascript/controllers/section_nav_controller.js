@@ -23,6 +23,12 @@ export default class extends Controller {
       if (section && section.getBoundingClientRect().top <= line) current = index
     })
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = this.sections.length - 1
+    if (current !== this.current) {
+      this.current = current
+      const link = this.linkTargets[current]
+      const left = link.getBoundingClientRect().left - this.element.getBoundingClientRect().left + this.element.scrollLeft
+      this.element.scrollTo({ left: left - 40, behavior: "smooth" })
+    }
     this.linkTargets.forEach((link, index) => {
       link.classList.toggle("on", index === current)
       if (index === current) link.setAttribute("aria-current", "true")

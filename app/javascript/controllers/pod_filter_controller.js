@@ -6,7 +6,7 @@ import { Controller } from "@hotwired/stimulus";
 // A live morph refresh puts the cards back as the server sent them: the filter runs again on turbo:morph
 // (the public search input is data-turbo-permanent, so its text survives the morph).
 export default class extends Controller {
-  static targets = ["input"];
+  static targets = ["input", "none"];
   static values = { cards: { type: String, default: "[id^='pod_']" } };
 
   connect() {
@@ -23,10 +23,13 @@ export default class extends Controller {
     if (!this.hasInputTarget) return;
 
     const q = this.inputTarget.value.trim().toLowerCase();
+    let shown = 0;
     document.querySelectorAll(this.cardsValue).forEach((card) => {
       const names = [...card.querySelectorAll("[data-name]")].map((el) => el.dataset.name.toLowerCase());
       const table = card.dataset.tableNumber === q;
       card.hidden = q !== "" && !table && !names.some((n) => n.includes(q));
+      if (!card.hidden) shown += 1;
     });
+    if (this.hasNoneTarget) this.noneTarget.hidden = q === "" || shown > 0;
   }
 }

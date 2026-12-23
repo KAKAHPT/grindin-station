@@ -36,7 +36,7 @@ module Organizer
     rescue ActiveRecord::RecordInvalid => e
       @circuit = Circuit.new(circuit_params.merge(event_organizer: current_organizer))
       @circuit.errors.add(:base, e.message)
-      render :new, status: :unprocessable_entity
+      refuse :new
     end
 
     def update
@@ -47,7 +47,7 @@ module Organizer
         Circuits::Final::Linked.call(@circuit, by: current_user)
         redirect_to [:organizer, @circuit], notice: t("flash.notice.circuit_updated")
       else
-        render :edit, status: :unprocessable_entity
+        refuse :edit
       end
     end
 
@@ -79,6 +79,9 @@ module Organizer
     end
 
     private
+
+    # The form's buttons are in the modal layouts' footer.
+    def refuse(form) = render(form, status: :unprocessable_entity, layout: modal_layout)
 
     def circuit_params
       fields = params.expect(circuit: %i[name description banner accepts_requests starts_on ends_on

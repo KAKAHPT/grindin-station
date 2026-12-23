@@ -21,6 +21,12 @@ module LiveBroadcasts
     "pairings:#{event_id}:#{locale}"
   end
 
+  # My table and the Event page while the event runs: a round came out, started or closed (the banner's round and clock,
+  # the player's place). Never a table's result, so a whole room does not reload at each one.
+  def rounds_stream(event_id, locale = I18n.locale)
+    "rounds:#{event_id}:#{locale}"
+  end
+
   # Public standings page (/t/:slug/standings): changes when a round closes or a closed result is corrected.
   def standings_stream(event_id, locale = I18n.locale)
     "standings:#{event_id}:#{locale}"
@@ -68,6 +74,13 @@ module LiveBroadcasts
   def refresh_pairings(event_id, request_id: nil)
     each_locale do |locale|
       Turbo::StreamsChannel.broadcast_refresh_later_to(pairings_stream(event_id, locale), request_id: request_id)
+    end
+  end
+
+  # Morph-refreshes every open My table and Event page of the event.
+  def refresh_rounds(event_id, request_id: nil)
+    each_locale do |locale|
+      Turbo::StreamsChannel.broadcast_refresh_later_to(rounds_stream(event_id, locale), request_id: request_id)
     end
   end
 

@@ -9,6 +9,10 @@ import { Controller } from "@hotwired/stimulus";
 export default class extends Controller {
   connect() {
     this.update = this.update.bind(this);
+    this.noteRound = () => { this.round = this.shownRound(); };
+    this.bringBack = this.bringBack.bind(this);
+    document.addEventListener("turbo:before-render", this.noteRound);
+    document.addEventListener("turbo:morph", this.bringBack);
     window.addEventListener("scroll", this.update, { passive: true });
     window.addEventListener("resize", this.update);
     document.addEventListener("turbo:morph", this.update);
@@ -17,6 +21,8 @@ export default class extends Controller {
   }
 
   disconnect() {
+    document.removeEventListener("turbo:before-render", this.noteRound);
+    document.removeEventListener("turbo:morph", this.bringBack);
     window.removeEventListener("scroll", this.update);
     window.removeEventListener("resize", this.update);
     document.removeEventListener("turbo:morph", this.update);
@@ -27,6 +33,23 @@ export default class extends Controller {
     const shown = window.scrollY > this.target() + window.innerHeight / 2;
     this.element.toggleAttribute("data-shown", shown);
     this.element.tabIndex = shown ? 0 : -1;
+  }
+
+  shownRound() {
+    return document.querySelector("[data-round-number]")?.dataset.roundNumber;
+  }
+
+  // A shorter round (the Top 16, the final) came out by itself while the reader was further down: with no table left on
+  // the screen, back to the top of the pairings instead of the page's footer (2026-12-23).
+  bringBack() {
+    if (!window.grindinLiveRefresh?.() || this.shownRound() === this.round) return;
+    requestAnimationFrame(() => {
+      const seen = [...document.querySelectorAll("[data-pairing-table]")].some((table) => {
+        const box = table.getBoundingClientRect();
+        return box.height > 0 && box.bottom > 130 && box.top < window.innerHeight;
+      });
+      if (!seen) this.go();
+    });
   }
 
   go() {

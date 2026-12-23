@@ -35,6 +35,11 @@ module Play
       assert_select "[data-path-stats]", text: /##{place}/
     end
 
+    test "opened in a tab of its own, the path is the standings page" do
+      get play_standing_player_path(@tournament.slug, @winner), headers: { "Sec-Fetch-Dest" => "document" }
+      assert_redirected_to play_standings_path(@tournament.slug)
+    end
+
     test "before the first round, names keep their profile link and a path answers 404" do
       @tournament.update_columns(state: Tournament.states[:registration_open]) # rubocop:disable Rails/SkipsModelValidations
 

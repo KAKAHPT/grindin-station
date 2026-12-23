@@ -72,13 +72,25 @@ module Play
       JudgeCall.open_or_acknowledged.exists?(event: current_event, participant: current_participant, pod: nil)
     end
 
+    # Back to the address the button was pressed on, with or without its language: the same address is refreshed in
+    # place, any other is a new page from its top.
     def my_table_path
-      play_me_path(current_event.slug, locale: params[:locale])
+      play_me_path(current_event.slug, locale: request.referer ? referer_locale : params[:locale])
     end
 
-    # A pod from the URL, only when it is the participant's own pod this round.
+    def referer_locale
+      available_locale(Rack::Utils.parse_query(URI.parse(request.referer).query)["locale"])
+    rescue URI::InvalidURIError
+      nil
+    end
+
+    # A pod from the URL, only when it is the participant's own pod this round. A page left on an earlier round is told
+    # so instead of answering "not found".
     def requested_pod
       pod = current_pod
+      earlier = pod&.id != params[:pod_id] && current_participant.pods.exists?(id: params[:pod_id])
+      raise Results::NotAllowed, "round_closed" if earlier
+
       raise ActiveRecord::RecordNotFound unless pod && pod.id == params[:pod_id]
 
       pod

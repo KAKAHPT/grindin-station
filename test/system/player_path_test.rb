@@ -129,6 +129,7 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
   test "on a phone the page behind stays put while the path is open, and the × is easy to hit" do
     use_phone_viewport
     visit play_standings_path(@tournament.slug)
+    as_iphone
     page.execute_script("document.querySelector('[data-site-footer]').style.marginTop = '1500px'; scrollTo(0, 200)")
     click_link @winner.name
     assert_selector "dialog[data-player-path-dialog][open] h3", text: @winner.name
@@ -151,5 +152,22 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     assert_no_selector "html.path-open", visible: :all
     assert_equal ["static", 200],
                  page.evaluate_script("[getComputedStyle(document.body).position, Math.round(scrollY)]")
+  end
+
+  # Elsewhere the page is held without pinning it: pinned, its scroll reads 0 and Back from a profile opened out of the
+  # path came to the top of the standings (Android, 2026-12-23).
+  test "on Android the page behind keeps its own scroll while the path is open" do
+    use_phone_viewport
+    visit play_standings_path(@tournament.slug)
+    page.execute_script("document.querySelector('[data-site-footer]').style.marginTop = '1500px'; scrollTo(0, 200)")
+    click_link @winner.name
+    assert_selector "dialog[data-player-path-dialog][open] h3", text: @winner.name
+
+    state = "[getComputedStyle(document.body).position, Math.round(scrollY)]"
+    assert_equal ["static", 200], page.evaluate_script(state)
+    assert_equal "hidden", page.evaluate_script("getComputedStyle(document.documentElement).overflowY")
+    find("button[data-path-close]").click
+    assert_no_selector "html.path-open", visible: :all
+    assert_equal ["static", 200], page.evaluate_script(state)
   end
 end

@@ -19,6 +19,17 @@ module Organizer
       patch organizer_circuit_path(@circuit), params: { circuit: { name: @circuit.name, **fields } }
     end
 
+    test "a refused circuit comes back with the button that sends it again" do
+      wrong = { ending: "final", final_spots: "40", final_event_id: "" }
+      post organizer_circuits_path, params: { circuit: { name: "New circuit", **wrong } }
+      assert_response :unprocessable_entity
+      assert_select "[data-form-footer] [type=submit]"
+
+      save(**wrong)
+      assert_response :unprocessable_entity
+      assert_select "[data-form-footer] [type=submit]"
+    end
+
     test "the form asks how the circuit ends, the final's fields under the second choice" do
       get edit_organizer_circuit_path(@circuit)
 

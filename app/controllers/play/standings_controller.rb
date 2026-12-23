@@ -4,6 +4,7 @@ module Play
   # Public standings of one event (/t/:slug/standings), in the play layout.
   class StandingsController < BaseController
     public_actions :show, :player
+    before_action(only: :player) { redirect_to action: :show, locale: params[:locale] if opened_as_page? }
 
     def show
       @tournament = current_event

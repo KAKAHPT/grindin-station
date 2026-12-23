@@ -12,13 +12,14 @@
   <% if cover&.attached? %>
     <%= image_tag url_for(cover.variant(:wide)), alt: "", class: "block w-full h-16 object-cover border-b border-line" %>
   <% end %>
-  <div class="p-4 flex items-center gap-3">
+  <%# On the narrowest phones the link goes under a name that does not fit beside it. %>
+  <div class="p-4 flex max-[374.98px]:flex-wrap items-center gap-3">
     <% if picture&.attached? %>
       <%= image_tag url_for(picture.variant(:thumb)), alt: "", width: 48, height: 48, class: "size-12 shrink-0 rounded-full object-cover border border-line" %>
     <% else %>
       <span aria-hidden="true" class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-base font-semibold text-muted"><%= organizer.initials %></span>
     <% end %>
-    <div class="min-w-0 flex-1">
+    <div class="min-w-0 flex-1 max-[374.98px]:basis-auto max-[374.98px]:max-w-[calc(100%-60px)]">
       <p class="font-display text-[15px] font-semibold truncate" data-event-organizer-name>
         <%= page ? link_to(organizer.name, organizer_profile_path(handle, locale: params[:locale]), class: "hover:underline") : organizer.name %>
       </p>

@@ -4,6 +4,7 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= render "play/shared/header", section: :my_table %>
 <%= turbo_stream_from(*LiveBroadcasts.table_stream(current_event, current_participant)) %>
+<%= turbo_stream_from LiveBroadcasts.rounds_stream(current_event.id) %>
 <div class="max-w-md mx-auto">
   <%= render "play/tables/table", **@table.locals, locale: I18n.locale %>
 </div>

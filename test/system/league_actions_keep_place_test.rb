@@ -45,6 +45,7 @@ class LeagueActionsKeepPlaceTest < ApplicationSystemTestCase
     parts = league.event_participants.order(:id).to_a
     use_phone_viewport(width: 390, height: 520)
     visit league_path(league, tab: "standings")
+    as_iphone
     all("a[data-player-path]").last.click
     assert_selector "dialog[data-player-path-dialog][open]"
     y = -page.evaluate_script("parseInt(document.body.style.top, 10)")

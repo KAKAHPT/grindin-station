@@ -16,7 +16,7 @@
         <% if post.kind == "note" %><%= desk_chip(:info) { t("feed.kinds.note") } %><% elsif post.result? %><%= desk_chip(:ok) { t("feed.kinds.result") } %><% end %>
         <span class="text-muted"><% if post.event %> · <%= link_to post.event.name, event_page_path(post.event, url_locale), class: "hover:text-ink hover:underline" %><% end %> · <%= time_ago_in_words(post.created_at) %></span>
       </p>
-      <p class="mt-1 whitespace-pre-line <%= compact ? "text-[12.5px]" : "text-[13.5px] leading-relaxed" %> text-ink/90" data-post-body><%= post_body_html(post, local_assigns[:mentioned]) %></p>
+      <p class="mt-1 whitespace-pre-line [overflow-wrap:anywhere] <%= compact ? "text-[12.5px]" : "text-[13.5px] leading-relaxed" %> text-ink/90" data-post-body><%= post_body_html(post, local_assigns[:mentioned]) %></p>
       <% unless compact %>
         <div class="mt-2 flex items-center gap-2">
           <% if authenticated? %>

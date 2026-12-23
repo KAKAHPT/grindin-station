@@ -13,6 +13,14 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
                                 state: :draft, start_time: 1.week.from_now, end_time: 2.weeks.from_now)
   end
 
+  test "the size filter counts the circuit's events" do
+    get circuits_path(players: 100)
+    assert_not_includes css_select("main").to_s, circuit_path(@circuit)
+
+    get circuits_path
+    assert_includes response.body, circuit_path(@circuit)
+  end
+
   test "show lists only the open tournament and counts it alone" do
     get circuit_path(@circuit)
 

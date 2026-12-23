@@ -84,6 +84,29 @@ module Play
       assert_includes response.body, "Judge called"
     end
 
+    # In Portuguese or Spanish without the language in the address, the answer must be that same address, or the page is
+    # not refreshed in place and jumps to its top (2026-12-23).
+    test "an action comes back to the address it was sent from" do
+      sign_in(@seats[0])
+      cookies[:locale] = "pt"
+      report_draw(from: play_me_url(@tournament.slug))
+      assert_redirected_to play_me_path(@tournament.slug)
+
+      report_draw(from: play_me_url(@tournament.slug, locale: "pt"))
+      assert_redirected_to play_me_path(@tournament.slug, locale: "pt")
+    end
+
+    test "a refusal speaks the page's language" do
+      @tournament.update!(self_report_enabled: false)
+      sign_in(@seats[0])
+      cookies[:locale] = "pt"
+
+      post play_pod_report_path(@tournament.slug, @pod), params: { type: "Draw" }
+
+      assert_equal I18n.t("results.not_allowed.self_report_disabled", locale: :pt), flash[:alert]
+      assert_equal :en, I18n.locale
+    end
+
     test "a refused action redirects with the reason" do
       @tournament.update!(self_report_enabled: false)
       sign_in(@seats[0])
@@ -178,6 +201,11 @@ module Play
     end
 
     private
+
+    def report_draw(from:)
+      post play_pod_report_path(@tournament.slug, @pod, locale: "pt"), params: { type: "Draw" },
+                                                                       headers: { "Referer" => from }
+    end
 
     # A published 1v1 swiss round's first pod and its players in seat order.
     def one_v_one_pod(match_games: 3)

@@ -128,7 +128,7 @@
     <div class="cx-stats" data-circuit-events>
       <div class="cx-tile">
         <div data-stat="events"><b><%= events.size %></b><span><%= t("lists.circuits.card.events", count: events.size) %></span></div>
-        <small><%= t("lists.circuits.info.played", played: played, left: events.size - played) %></small>
+        <small><%= t("lists.circuits.info.played", count: played, played: played, left: events.size - played) %></small>
       </div>
       <% if @leagues.any? %>
         <div class="cx-tile">

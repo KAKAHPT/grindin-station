@@ -22,6 +22,16 @@ module Live
       end
     end
 
+    test "a round job refreshes My table and the Event page, a table's change does not" do
+      stream = LiveBroadcasts.rounds_stream(@tournament.id, :en)
+      assert_no_turbo_stream_broadcasts(stream) do
+        perform_enqueued_jobs { BroadcastPodJob.perform_now(pod_id: @pod.id) }
+      end
+      assert_turbo_stream_broadcasts(stream, count: 1) do
+        perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob) { BroadcastRoundJob.perform_now(@round) }
+      end
+    end
+
     test "a pod of an open round leaves the standings page alone" do
       I18n.available_locales.each do |locale|
         assert_no_turbo_stream_broadcasts(LiveBroadcasts.standings_stream(@tournament.id, locale)) do

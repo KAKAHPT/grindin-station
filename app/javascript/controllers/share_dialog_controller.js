@@ -8,7 +8,12 @@ export default class extends Controller {
   static values = { copied: String, qrUrl: String };
 
   connect() {
-    this.closeForSwap = () => { if (this.element.open) this.element.close(); };
+    // Someone else's change (a player joins the shared table) leaves the QR on the screen, as in dialog_controller.
+    this.closeForSwap = (event) => {
+      const kept = event.type === "turbo:before-render" && event.detail?.renderMethod === "morph" &&
+        window.grindinLiveRefresh?.();
+      if (!kept && this.element.open) this.element.close();
+    };
     document.addEventListener("turbo:before-render", this.closeForSwap);
     document.addEventListener("turbo:before-cache", this.closeForSwap);
   }

@@ -4,15 +4,27 @@ export default class extends Controller {
   static values = { startedAt: String, finishedAt: String, roundTime: Number, finishedLabel: String };
   connect() {
     this.fullscreen = false;
+    // Someone else's change refreshes the page in place: a clock filling the screen stays so.
+    this.keepFull = (event) => {
+      if (this.fullscreen && event.target === this.element && event.detail.attributeName === "class") event.preventDefault();
+    };
+    this.element.addEventListener("turbo:before-morph-attribute", this.keepFull);
     this.render();
   }
 
   disconnect() {
+    this.element.removeEventListener("turbo:before-morph-attribute", this.keepFull);
     clearInterval(this.interval);
   }
 
   // A live refresh morphs the attribute in place without reconnecting: closing the round must stop the clock.
   finishedAtValueChanged() {
+    if (this.finishedAtValue !== "" && this.fullscreen) this.setFullscreen(false);
+    this.render();
+  }
+
+  // The same when it goes straight to the next round: the clock counts from the new start.
+  startedAtValueChanged() {
     this.render();
   }
 
@@ -58,7 +70,11 @@ export default class extends Controller {
     if (this.finishedAtValue !== "") {
       return;
     }
-    this.fullscreen = !this.fullscreen;
+    this.setFullscreen(!this.fullscreen);
+  }
+
+  setFullscreen(on) {
+    this.fullscreen = on;
     if (this.fullscreen) {
       this.element.classList.remove("cursor-zoom-in", "inline-flex");
       this.element.classList.add(
