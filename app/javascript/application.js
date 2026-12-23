@@ -288,7 +288,12 @@ const filterHref = (link) => {
     if (field && "value" in field) field.value = value ?? "";
     else if (value !== null) form.append(Object.assign(document.createElement("input"), { type: "hidden", name, value }));
   });
-  [...now].forEach(([name, value]) => { if (value === "") now.delete(name); });
+  // Left out: empty fields, and a select still on its first choice that the address never named (sort by date).
+  const untouched = (name) => {
+    const field = form.elements.namedItem(name);
+    return !shownParams.has(name) && !wanted.has(name) && field instanceof HTMLSelectElement && !changedByPerson(field);
+  };
+  [...now].forEach(([name, value]) => { if (value === "" || untouched(name)) now.delete(name); });
   url.search = now.toString();
   return url.href;
 };
@@ -383,6 +388,11 @@ document.addEventListener("touchstart", (event) => {
   const x = event.touches[0].clientX;
   if (x < SWIPE_EDGE || x > window.innerWidth - SWIPE_EDGE) event.preventDefault();
 }, { passive: false });
+
+// No enlarging with two fingers on an iPhone (application.css, touch-action on html): the page could then be dragged aside.
+document.addEventListener("gesturestart", (event) => {
+  if (CSS.supports("-webkit-touch-callout", "none")) event.preventDefault();
+});
 
 // A tapped phone notice brings this window to its page (app/views/pwa/service-worker.js).
 navigator.serviceWorker?.addEventListener("message", (event) => {

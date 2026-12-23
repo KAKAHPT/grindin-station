@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The page's viewport. Safari on an iPhone zooms in when a field with text under 16 px is tapped; maximum-scale=1 stops
-# that zoom there (an iPhone still lets the reader pinch to zoom), so fields keep their own size. Other browsers would
+# that zoom there (two fingers are stopped in application.css, touch-action on html), so fields keep their own size. Other browsers would
 # take maximum-scale=1 as "no pinch zoom", so only an iPhone gets it.
 module ViewportHelper
   IPHONE = /\b(iPhone|iPod)\b/
