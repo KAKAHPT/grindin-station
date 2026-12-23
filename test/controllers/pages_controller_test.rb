@@ -15,7 +15,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_response :success
     assert_select "title", text: "Grindin Station · #{I18n.t('seo.home_title')}"
     assert_select "[data-home-brand] .gsl[aria-label=?]", "Grindin Station", count: 1 do
-      assert_select "svg.gsm + .gsl-name", text: "GRINDINSTATION.GG"
+      assert_select "svg.gsm + .gsl-name", text: "grindinstation.gg"
     end
     assert_select "[data-home-brand] .hc-tagline", text: "The tournament software with fair seats."
     assert_select "[data-home-section]" do |sections|

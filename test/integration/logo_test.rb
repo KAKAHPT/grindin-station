@@ -36,6 +36,18 @@ class LogoTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # The sign-in card opens over a page drawn before it, and a table arrives by itself when a round starts: numbered from
+  # one again, their marks would take the names of the page's own.
+  test "the marks that reach a page later have names of their own" do
+    get new_session_path, headers: { "Turbo-Frame" => "modal" }
+    ids = css_select("svg.gsm linearGradient").pluck("id")
+    assert_predicate ids, :any?
+    assert(ids.all? { |id| id.start_with?("gsm-sign-in-") }, ids.inspect)
+
+    table = ApplicationController.render(partial: "shared/live_counter", locals: { key: "pod-7", players: [] })
+    assert_equal ["gsm-pod-7"], table.scan(/linearGradient id="(gsm-pod-7|gsm\d+)-/).flatten.uniq
+  end
+
   test "nothing of the old logo is left in the views, the styles or the scripts" do
     files = Rails.root.glob("app/{views,javascript,helpers,assets/tailwind}/**/*").select(&:file?)
     left = files.select { |file| file.read.match?(OLD) }

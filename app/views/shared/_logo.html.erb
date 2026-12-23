@@ -1,7 +1,7 @@
-<%# The Grindin Station logo: the mark (shared/_mark) with GRINDINSTATION.GG under it, one word in thin letters (owner, 2026-12-23), a little wider than
+<%# The Grindin Station logo: the mark (shared/_mark) with grindinstation.gg under it, one word in thin small letters (owner, 2026-12-23), a little wider than
     the mark on the landing (owner, 2026-12-23; the departures board of seven tiles is gone). One colour (the text's).
-    Locals: size (the name's letters in px; without it the place's CSS says). %>
+    Locals: size (the name's letters in px; without it the place's CSS says), id (see shared/_mark). %>
 <span class="gsl" role="img" aria-label="<%= t("app.name") %>"<% if local_assigns[:size] %> style="font-size: <%= size %>px"<% end %>>
-  <%= render "shared/mark" %>
-  <span class="gsl-name" aria-hidden="true">GRINDINSTATION.GG</span>
+  <%= render "shared/mark", id: local_assigns[:id] %>
+  <span class="gsl-name" aria-hidden="true">grindinstation.gg</span>
 </span>

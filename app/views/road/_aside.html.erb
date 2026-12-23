@@ -1,4 +1,4 @@
-<%# Beside the events, no boxes (owner's option A, 2026-12-23): the latest players qualified (the name and the commander
+<%# Beside the events, in one faint box (owner's option B, 2026-12-23): the latest players qualified (the name and the commander
     they played; the place is on the Qualified tab), the commanders that won the qualifiers with the part of them they
     won, and the championship's own site and Discord. %>
 <% champions = board.champions %>
@@ -16,20 +16,22 @@
       </ul>
     </section>
   <% end %>
-  <section data-road-champions>
-    <div class="rd-h"><h2><%= t("road.page.champions.title") %></h2></div>
-    <% if champions.empty? %>
-      <p class="rd-none"><%= t("road.page.champions.none") %></p>
-    <% else %>
-      <ul class="rd-lines">
-        <% champions.each do |row| %>
-          <% share = number_to_percentage(row[:share] * 100, precision: 0) %>
-          <li class="rd-champ"><b><%= row[:names].join(" + ") %></b>
-            <span><%= t("road.page.champions.wins_html", count: row[:wins], share: share) %></span></li>
-        <% end %>
-      </ul>
-    <% end %>
-  </section>
+  <% if champions.any? || latest.empty? %>
+    <section data-road-champions>
+      <div class="rd-h"><h2><%= t("road.page.champions.title") %></h2></div>
+      <% if champions.empty? %>
+        <p class="rd-none"><%= t("road.page.champions.none") %></p>
+      <% else %>
+        <ul class="rd-lines">
+          <% champions.each do |row| %>
+            <% share = number_to_percentage(row[:share] * 100, precision: 0) %>
+            <li class="rd-champ"><b><%= row[:names].join(" + ") %></b>
+              <span><%= t("road.page.champions.wins_html", count: row[:wins], share: share) %></span></li>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  <% end %>
   <p class="rd-more" data-road-more><%= t("road.page.more.lead") %>
     <a href="<%= RoadHelper::EURO_SITE %>" target="_blank" rel="noopener" data-road-site>cedheurope.com</a> ·
     <a href="<%= RoadHelper::EURO_DISCORD %>" target="_blank" rel="noopener" data-road-discord>Discord</a></p>

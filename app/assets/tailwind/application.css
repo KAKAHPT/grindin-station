@@ -278,9 +278,9 @@
 
   .gsl-name {
     /* The last letter's spacing would push the name off centre. */
-    margin-inline-end: -0.18em;
-    font: 300 1em/1 "Sora", "Sora fallback", sans-serif;
-    letter-spacing: 0.18em;
+    margin-inline-end: -0.14em;
+    font: 300 1.15em/1.15 "Sora", "Sora fallback", sans-serif;
+    letter-spacing: 0.14em;
     white-space: nowrap;
   }
 
@@ -8071,9 +8071,11 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 /* The cards are light at the top and darken downwards until nothing is left of them, so the page's own ground shows
    where the next section starts (owner, 2026-12-23). The mask sits on a still box round the moving wall. */
 .hc-wall-fade { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000, rgb(0 0 0 / 0.72) 34%, rgb(0 0 0 / 0.28) 70%, transparent); mask-image: linear-gradient(#000, rgb(0 0 0 / 0.72) 34%, rgb(0 0 0 / 0.28) 70%, transparent); }
-.hc-wall { position: absolute; inset: -40px -10%; display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; opacity: 0.62; animation: hc-drift 60s linear infinite; }
+/* Tilted from its top edge and hung high enough (8vw) that the lower corner still reaches the band's top. The pictures
+   come three times and the drift is one of them, so it starts over without a jump. */
+.hc-wall { position: absolute; inset: calc(-8vw - 24px) -10% auto; display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; opacity: 0.62; transform: rotate(-8deg); transform-origin: 50% 0; animation: hc-drift 240s linear infinite; }
 .hc-wall img { width: 100%; height: auto; aspect-ratio: 240 / 175; object-fit: cover; border-radius: 8px; }
-@keyframes hc-drift { from { transform: rotate(-8deg) translateY(0); } to { transform: rotate(-8deg) translateY(-50%); } }
+@keyframes hc-drift { from { transform: rotate(-8deg) translateY(0); } to { transform: rotate(-8deg) translateY(calc((100% + 10px) / -3)); } }
 .hc-wall-fade::after { content: ""; position: absolute; inset: 0; background: radial-gradient(460px 230px at 50% 50%, rgb(28 31 35 / 0.94), rgb(28 31 35 / 0.72) 45%, transparent); }
 .hc-brand-in { position: relative; z-index: 1; }
 .hc-brand .gsl { gap: 16px; font-size: 16.5px; color: #fff; }
@@ -8157,6 +8159,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 
 @media (max-width: 899.98px) {
   .hc-brand { height: 268px; }
+  .hc-wall { animation-duration: 100s; }
   .hc-wall-fade::after { background: radial-gradient(250px 150px at 50% 56%, rgb(28 31 35 / 0.94), rgb(28 31 35 / 0.7) 50%, transparent); }
   .hc-brand .gsl { gap: 12px; font-size: 12px; }
   .hc-brand .gsm { height: 90px; }
@@ -13375,9 +13378,13 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .rd-country select { height: 36px; max-width: 100%; padding: 0 32px 0 12px; border-radius: 10px; border: 1px solid rgb(255 255 255 / 0.08);
   background-color: rgb(255 255 255 / 0.05); color: #fff; font: 600 13px Manrope, sans-serif; }
 .rd-country option { color: #1b1e22; }
-/* Lines, no boxes and no banners behind the tournaments (owner's option A, 2026-12-23). */
-.rd-cols { display: grid; grid-template-columns: minmax(0, 1fr) 284px; gap: 34px 40px; align-items: start; }
-.rd-aside { display: grid; gap: 34px; min-width: 0; }
+/* Lines and no banners behind the tournaments. The list sits in one large, hardly seen box, and what stands beside it
+   in a fainter one (owner's option B, 2026-12-23); a sentence that says there is nothing never sits inside a box. */
+.rd-cols { display: grid; grid-template-columns: minmax(0, 1fr) 276px; gap: 16px; align-items: start; }
+:is([data-road-events], [data-road-qualified], .rd-aside):not(:has(.rd-none)) { padding: 12px 16px 10px; border-radius: 16px;
+  background: rgb(30 34 39 / 0.5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07); }
+.rd-aside:not(:has(.rd-none)) { padding-bottom: 16px; background: rgb(30 34 39 / 0.28); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.045); }
+.rd-aside { display: grid; gap: 20px; min-width: 0; }
 .rd-h { display: flex; align-items: center; gap: 12px; min-height: 38px; margin-bottom: 4px; }
 .rd-h h2 { margin: 0; font: 700 17px Sora, sans-serif; color: #fff; }
 .rd-count { font-size: 13px; color: #aab1ba; }
@@ -13394,11 +13401,11 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .rd-champ > b { min-width: 0; }
 .rd-champ span { flex: none; font-size: 13px; color: #c3c9d0; }
 .rd-champ span b { color: #e9d58c; font-weight: 800; }
-.rd-ev { display: grid; grid-template-columns: 54px minmax(0, 1fr) 242px 40px; gap: 0 12px; align-items: center; }
+.rd-ev { display: grid; grid-template-columns: 50px minmax(0, 1fr) 258px 34px; gap: 0 10px; align-items: center; }
 .rd-ev time { font-size: 13.5px; font-weight: 700; color: #e9d58c; }
 .rd-ev-link { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 700; color: #fff; }
 .rd-ev-link:hover { text-decoration: underline; }
-.rd-facts { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 10px; font-size: 13.5px; color: #c3c9d0; }
+.rd-facts { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 8px; font-size: 13.5px; color: #c3c9d0; }
 .rd-facts span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rd-under { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 16px; grid-column: 2 / -1; margin-top: 3px; font-size: 13px; color: #c3c9d0; }
 .rd-under small { display: inline; }

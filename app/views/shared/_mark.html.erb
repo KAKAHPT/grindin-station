@@ -2,8 +2,9 @@
     of metal: each length takes its own light and the S passes over the G's bar. Alone in the top bar, the event header's
     corner, the table clock and the TV screen; with the name under it in shared/_logo. The same drawing is in mark.svg,
     public/icon.svg and the error pages (test/integration/logo_test). Each mark of a page names its own gradients.
-    Locals: size (its height in px; without it the place's CSS says), class. %>
-<% id = next_mark_id %>
+    Locals: size (its height in px; without it the place's CSS says), class, id (a name of its own for a mark that
+    reaches a page already drawn: the sign-in card, a table sent when its round starts). %>
+<% id = local_assigns[:id] || next_mark_id %>
 <svg class="<%= ["gsm", local_assigns[:class]].compact.join(" ") %>" viewBox="0 0 93.5 68.5" aria-hidden="true" focusable="false"<% if local_assigns[:size] %> style="height: <%= size %>px"<% end %>><defs>
   <linearGradient id="<%= id %>-gtop" gradientUnits="userSpaceOnUse" x1="42.85" y1="6.25" x2="15.25" y2="6.25"><stop stop-color="#fafafb"/><stop offset="1" stop-color="#dfe1e3"/></linearGradient>
   <linearGradient id="<%= id %>-gtl" gradientUnits="userSpaceOnUse" x1="15.25" y1="6.25" x2="6.25" y2="15.25"><stop stop-color="#dfe1e3"/><stop offset="1" stop-color="#c9cccf"/></linearGradient>

@@ -4,7 +4,7 @@
 <% card = capture do %>
   <div class="auth-card card" data-auth-card>
     <div class="auth-mark">
-      <%= render "shared/logo", size: 14 %>
+      <%= render "shared/logo", size: 14, id: "gsm-sign-in" %>
     </div>
     <h2><%= yield :title %></h2>
     <% flash.each do |key, message| %>
