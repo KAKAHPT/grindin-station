@@ -15,7 +15,7 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     build_staffed
   end
 
-  test "on a computer the player's events come first, as rows, then the staffed agenda" do
+  test "on a computer the player's events come first, as rows, then the staffed cards" do
     page.driver.browser.manage.window.resize_to(1440, 900)
     sign_in_as(@user)
     visit my_events_path
@@ -25,7 +25,7 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "[data-my-status=wait]", text: /Waiting list #3/i
     assert_no_selector "[data-my-rows] [data-my-status=warn]"
     assert_no_selector "[data-my-rows] [data-my-status=ok]", text: I18n.t("play.events.registered")
-    assert_selector "[data-my-staffed] [data-my-month]", minimum: 2
+    assert_selector "[data-my-staffed] .me-run[data-staffed-event]", minimum: 2
     playing, staffed =
       %w[[data-my-playing] [data-my-staffed]].map do |css|
       find(css).evaluate_script("this.getBoundingClientRect().top")
@@ -121,11 +121,6 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
         .map((el) => Math.round(el.getBoundingClientRect().width))
     JS
     assert_equal 1, widths.uniq.size, "button widths differ: #{widths.inspect}"
-    # Owner, 2026-12-08: no coloured bar between the day and the agenda card (phones and computers).
-    assert_selector "[data-my-staffed] .me-ag-c", minimum: 1
-    assert_equal "none", page.evaluate_script(
-      "getComputedStyle(document.querySelector('[data-my-staffed] .me-ag-c'), '::after').content"
-    )
   end
 
   test "the search box's text and its Search hint are white, on a phone and a computer" do
@@ -139,16 +134,13 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     end
   end
 
-  test "Add decklist is white, Drop is dark glass, the agenda days are glass" do
+  test "Add decklist is white, Drop is dark glass, the staffed cards are glass" do
     page.driver.browser.manage.window.resize_to(1440, 900)
     sign_in_as(@user)
     style = ->(el, prop) { el.evaluate_script("getComputedStyle(this).#{prop}") }
     visit my_events_path
     assert_equal "rgb(255, 255, 255)", style.call(find("[data-my-add-decklist]"), "backgroundColor")
-    # New look (owner's pick A for lists, 2026-12-12): the agenda's day boxes take the lists' glass grey.
-    assert_equal "rgb(30, 34, 39)",
-                 style.call(find("[data-my-staffed] .me-ag:not(.me-ag-today) .me-ag-d", match: :first),
-                            "backgroundColor")
+    assert_equal "rgb(30, 34, 39)", style.call(find("[data-my-staffed] .me-run", match: :first), "backgroundColor")
     # Drop is the dark glass of the ways out (owner, 2026-12-12; was a dark red).
     assert_equal "rgba(255, 255, 255, 0.06)",
                  style.call(find("[data-my-rows=upcoming] [data-my-drop]", match: :first), "backgroundColor")

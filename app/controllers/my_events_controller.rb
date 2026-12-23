@@ -37,7 +37,8 @@ class MyEventsController < ApplicationController
   end
 
   def load_staffed
-    @staffed = staffed_events
+    # Soonest first, the ones without an announced date last.
+    @staffed = staffed_events.partition { |event, _| !event.date_tba }.flatten(1)
     @staff_enrolled = enrolled_counts(@staffed.map(&:first))
   end
 

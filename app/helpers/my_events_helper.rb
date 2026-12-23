@@ -66,13 +66,7 @@ module MyEventsHelper
     end])
   end
 
-  # The staffed events grouped by month (soonest first), the ones without an announced date last.
-  def my_staffed_months(staffed)
-    staffed.group_by { |event, _| event.date_tba ? nil : event.start_time.beginning_of_month.to_date }
-      .sort_by { |month, _| month || Date.new(9999) }
-  end
-
-  # The colour of an event's state on the staffed agenda: live, open, closed or draft.
+  # The colour of an event's state on the staffed cards: live, open, closed or draft.
   def my_state_tone(event)
     case event.state
     when "draft" then "draft"
@@ -81,8 +75,6 @@ module MyEventsHelper
     else "live"
     end
   end
-
-  def my_month_title(month) = month ? l(month, format: "%B %Y") : t("play.events.date_tba")
 
   def my_cover_style(event, size: 320) = "background-image: url('#{ticket_banner(event, size: size)}')"
 

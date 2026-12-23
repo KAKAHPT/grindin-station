@@ -20,10 +20,15 @@
     </div>
     <%# The deck only once in the league: not on the waiting list (owner, 2026-12-10). %>
     <% if registration.enrolled? && !league.finished? %>
-      <%= form_with model: registration, url: league_registration_path(league, locale: locale, tab: back_tab), method: :patch,
-                    class: "mt-4 grid max-w-2xl gap-3 border-t border-line pt-4", data: { league_deck_form: true } do |form| %>
-        <%= render "leagues/deck_fields", form: form, participant: registration, league: league %>
-        <div><%= form.button t("play.events.save"), class: button_classes(:primary, size: :sm) %></div>
+      <%# A deck already given folds behind its line, as on the You card and My events (owner, 2026-12-23). %>
+      <% given = registration.decklist.present? %>
+      <%= tag.div class: "mt-4 max-w-2xl border-t border-line pt-4", data: { league_deck_box: given ? "submitted" : "none" } do %>
+        <%= render "shared/deck_line", id: "league_deck_fold_#{SecureRandom.hex(4)}", participant: registration, none: nil, data: { league_deck_summary: true } if given %>
+        <%= form_with model: registration, url: league_registration_path(league, locale: locale, tab: back_tab), method: :patch,
+                      class: ["grid gap-3", ("me-deck-body pt-3" if given)], data: { league_deck_form: true } do |form| %>
+          <%= render "leagues/deck_fields", form: form, participant: registration, league: league %>
+          <div><%= form.button t("play.events.save"), class: button_classes(:primary, size: :sm) %></div>
+        <% end %>
       <% end %>
     <% end %>
   <% elsif league.registers_elsewhere? %>

@@ -76,11 +76,9 @@ module RoadHelper
   end
 
   def road_date(event)
-    if event.date_tba || event.start_time.nil?
-      t("play.events.date_tba")
-    else
-      l(event.start_time.to_date, format: "%-d %b %Y")
-    end
+    return t("play.events.date_tba") if event.date_tba || event.start_time.nil?
+
+    l(event.start_time.to_date, format: "%-d %b %Y")
   end
 
   def road_registered(event, players)

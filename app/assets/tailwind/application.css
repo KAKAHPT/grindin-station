@@ -7289,7 +7289,7 @@ a.adm-end:hover { text-decoration: underline; }
 }
 
 /* /organizers on a phone: the search and the country filter share one line, like the search and Filters on
-   /circuits; the count goes under them (owner, 2026-12-07). */
+   /circuits; the count goes under them (owner, 2026-12-07), outside the bar, which is held on the way down. */
 @media (max-width: 639.98px) {
   [data-organizer-filters] form > label:has(input[type="search"]) {
     flex: 1 1 0;
@@ -7302,10 +7302,8 @@ a.adm-end:hover { text-decoration: underline; }
     width: auto;
   }
 
-  [data-organizer-filters] form > [data-filter-count] {
-    flex-basis: 100%;
-    text-align: right;
-  }
+  [data-organizer-filters] form { margin: 0; }
+  [data-organizer-filters] form > [data-filter-count] { display: none; }
 }
 
 /* Circuit player panel, every screen (owner, 2026-12-07, option 3 of 3): no event banners behind the rows; plain dark
@@ -8250,29 +8248,21 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .me-bar i { display: block; height: 100%; background: #fff; }
 .me-wld { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: #fff; }
 
-/* Staffed events: month agenda */
-.me-month { margin: 22px 0 8px; display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-size: 12px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #aab2bb; }
-.me-month::after { content: ""; flex: 1; height: 1px; background: #3a4048; }
-.me-ag { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; margin-bottom: 8px; }
-.me-ag-d { border-radius: 12px; background: #484e56; text-align: center; padding: 10px 0; box-shadow: inset 0 0 0 1px #5d646c; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
-.me-ag-d b { display: block; font-family: var(--font-display); font-size: 24px; font-weight: 800; line-height: 1; color: #fff; }
-.me-ag-d span { margin-top: 3px; font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #dde1e6; }
-.me-ag-today .me-ag-d { background: #fff; box-shadow: none; }
-.me-ag-today .me-ag-d b { color: #16181b; }
-.me-ag-today .me-ag-d span { color: #3a4048; }
-.me-ag-c { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 16px; border-radius: 12px; overflow: hidden; background: #31363c; }
-.me-ag-c::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #31363c 45%, rgb(49 54 60 / 0.8) 70%, rgb(49 54 60 / 0.4)), var(--art) right / 45% auto no-repeat; }
-.me-ag-c > * { position: relative; }
-.me-ag-tx { flex: 1; min-width: 180px; }
-.me-ag-tx h4 { margin: 0 0 3px; font-family: var(--font-display); font-size: 16px; font-weight: 700; color: #fff; }
-.me-ag-tx p { margin: 0; color: #e3e6ea; font-size: 13px; }
-.me-ag-c { --tone: #4ade80; }
-.me-ag-c[data-tone="open"] { --tone: #93c5fd; }
-.me-ag-c[data-tone="closed"] { --tone: #fcd34d; }
-.me-ag-c[data-tone="draft"] { --tone: #aab2bb; }
-.me-ag-ln { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: #aab2bb; }
-.me-ag-ln b { color: var(--tone); font-weight: 700; }
-.me-ag-ln i { font-style: normal; font-weight: 700; color: #fff; }
+/* The events one runs or works at: small cards, three a row (owner's option B, 2026-12-23). The whole card is the link. */
+.me-runs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.me-run { --tone: #4ade80; display: grid; grid-template-columns: 104px minmax(0, 1fr); min-height: 104px; overflow: hidden; border-radius: 14px; background: #1e2227; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 16px 28px -20px #000; color: #c3c9d0; font-size: 13px; line-height: 1.4; }
+.me-run[data-tone="open"] { --tone: #93c5fd; }
+.me-run[data-tone="closed"] { --tone: #fcd34d; }
+.me-run[data-tone="draft"] { --tone: #aab2bb; }
+.me-run:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.me-run-pic { background: center / cover no-repeat; }
+.me-run-tx { display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; padding: 12px 14px; }
+.me-run-name { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: 700 14.5px/1.3 var(--font-display); color: #fff; overflow-wrap: anywhere; }
+.me-run-line b { font-weight: 700; color: #e9d58c; }
+.me-run-line .me-run-state { color: var(--tone); }
+@media (hover: hover) { .me-run:hover { background: #262b31; } }
+@media (max-width: 1099.98px) { .me-runs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 699.98px) { .me-runs { grid-template-columns: minmax(0, 1fr); gap: 10px; } .me-run { grid-template-columns: 88px minmax(0, 1fr); min-height: 92px; } }
 
 @media (max-width: 639.98px) {
   .me-tools { margin-left: 0; width: 100%; }
@@ -8283,10 +8273,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .me-live .me-th { width: 52px; height: 52px; }
   .me-live .me-acts { grid-column: 1 / -1; justify-content: stretch; }
   .me-live .me-acts > * { flex: 1; }
-  .me-ag { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; }
-  .me-ag-d b { font-size: 20px; }
-  .me-ag-c { padding: 10px 12px; }
-  .me-ag-c::before { background: linear-gradient(90deg, #31363c 55%, rgb(49 54 60 / 0.7)), var(--art) right / 60% auto no-repeat; }
 }
 
 /* Organizers' request (2026-12-08): name and e-mail, three questions with their labels, then "Tell us about you"
@@ -9086,9 +9072,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 [data-my-deck] .me-deck-sum { display: flex; }
 [data-my-deck] .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
 [data-my-deck] .me-deck-body [data-my-decklist] { display: none; }
-/* The You card on a computer: a submitted deck folds as on My events (owner on staging, 2026-12-17). */
-[data-you-deck=submitted] .me-deck-sum { display: flex; }
-[data-you-deck=submitted] .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
+/* The You card on a computer: a submitted deck folds as on My events (owner on staging, 2026-12-17);
+   on a league's page it does on every screen (2026-12-23). */
+:is([data-you-deck=submitted], [data-league-deck-box=submitted]) .me-deck-sum { display: flex; }
+:is([data-you-deck=submitted], [data-league-deck-box=submitted]) .me-deck-check:not(:checked) ~ .me-deck-body { display: none; }
 .me-live-deck { grid-column: 1 / -1; font-size: 12.5px; }
 .me-lives { align-items: start; } /* an open league decklist does not stretch the cards beside it */
 
@@ -9281,7 +9268,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   column-gap: 16px;
 }
 
-.rk-search > form {
+.rk-search form {
   flex: 1 1 320px;
   min-width: 0;
 }
@@ -10818,9 +10805,6 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 :where(body[data-look="list"]) .me-lives .me-live .me-th::after { background: linear-gradient(180deg, rgb(30 34 39 / 0.2), #1e2227 96%) !important; }
 :where(body[data-look="list"]) .me-rw { background: rgb(30 34 39 / 0.82) !important; }
 :where(body[data-look="list"]) .me-none { background: rgb(30 34 39 / 0.82) !important; border-color: transparent !important; border-radius: 12px !important;box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important;-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-:where(body[data-look="list"]) .me-ag-c { background: #1e2227 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; }
-:where(body[data-look="list"]) .me-ag-c::before { background: linear-gradient(90deg, #1e2227 56%, rgb(30 34 39 / 0.85) 66%, rgb(30 34 39 / 0.3)), var(--art) right / 45% auto no-repeat !important; }
-:where(body[data-look="list"]) .me-ag:not(.me-ag-today) .me-ag-d { background: #1e2227 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10) !important; }
 :where(body[data-look="list"]) [data-waiting-pairings] { background: rgb(30 34 39 / 0.82) !important; border-color: transparent !important; border-radius: 12px !important;box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important;-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 :where(body[data-look="list"]) .seg { background: rgb(30 34 39 / 0.82) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important; border-color: transparent !important; }
 
@@ -14104,7 +14088,9 @@ html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 25
 
 /* /events on a phone (owner, 2026-12-22): the banner gives way (its title stays for screen readers), its
    Upcoming · Past is with the filters; the search and Filters are held under the top bar on the way down, the glass
-   band showing only while held (stuck_controller), as the event's Menu bar. */
+   band showing only while held (stuck_controller), as the event's Menu bar. My events, Rankings, Circuits and
+   Organizers do the same (owner, 2026-12-23). */
+@media (min-width: 640px) { .phone-bar-in { display: contents; } }
 @media (max-width: 639.98px) {
   .evb[data-phone-bare] {
     position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important;
@@ -14123,6 +14109,10 @@ html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 25
     transition: opacity 0.15s ease;
   }
   .phone-bar[data-stuck]::before { opacity: 1; }
+  /* Held inside the whole list, not inside the short head they come from. */
+  .me-head, .rk-search { display: contents; }
+  .me-head h2, .me-head .me-count { display: inline-block; vertical-align: middle; }
+  .me-head h2 { margin: 0 12px 4px 0; }
   .phone-bar[data-stuck-now]::before { transition: none; }
   .phone-bar > :has(> form[data-filter-fold]) { margin: 0; }
   /* Many filters chosen: one row to slide, not half a screen held. */

@@ -1,0 +1,13 @@
+<%# The line a deck box folds behind ("✓ Decklist submitted · deck name  +", the + a - when open); CSS only, the
+    checkbox (.me-deck-*). Right before the box itself, a .me-deck-body. Locals: id (the checkbox's, one per page),
+    participant, none (the words without a deck), data (the line's own mark). %>
+<input type="checkbox" id="<%= id %>" class="me-deck-check sr-only">
+<%= tag.label for: id, class: "me-deck-sum", data: data do %>
+  <% if participant.decklist.present? %>
+    <span class="me-deck-ok"><%= icon("check") %><%= t("play.events.decklist_submitted") %></span>
+    <% if (deck_name = participant.deck_snapshot&.dig("name")).present? %><span class="me-deck-name"><%= deck_name %></span><% end %>
+  <% else %>
+    <span class="me-deck-none"><%= none %></span>
+  <% end %>
+  <span class="me-deck-plus" aria-hidden="true"></span>
+<% end %>

@@ -33,9 +33,33 @@ class LeagueDeckFieldsTest < ApplicationSystemTestCase
 
     page.driver.browser.manage.window.resize_to(1400, 1000)
     visit league_path(@league)
+    find("[data-league-deck-summary]", match: :first).click
     field = first("form[data-league-deck-form] input[name='event_participant[decklist]']")
     assert_equal "https://moxfield.com/decks/abc123", field.value
     assert_light field
+  end
+
+  # Owner, 2026-12-23: a deck already given can be put away, on every screen; without one the box is simply there.
+  test "a deck already given folds behind a line with a +, on a phone and a computer" do
+    Registrations::Enroll.call(event: @league, player: @user.player)
+    entry = @league.event_participants.find_by!(player: @user.player)
+    field = "[data-league-deck-form] input[name='event_participant[decklist]']"
+    visit league_path(@league)
+    assert_no_selector "[data-league-deck-summary]"
+    assert_selector field
+
+    entry.update!(decklist: "https://moxfield.com/decks/abc123", deck_snapshot: { "name" => "Blue Farm" })
+    [[390, 844], [1400, 1000]].each do |width, height|
+      page.driver.browser.manage.window.resize_to(width, height)
+      visit league_path(@league)
+      line = find("[data-league-deck-summary]", match: :first)
+      assert_equal ["#{I18n.t('play.events.decklist_submitted')} Blue Farm"], [line.text.squish]
+      assert_no_selector field
+      line.click
+      assert_selector field
+      line.click
+      assert_no_selector field
+    end
   end
 
   private

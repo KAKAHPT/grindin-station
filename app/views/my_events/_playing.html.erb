@@ -8,7 +8,9 @@
   <div class="me-head desk-bar" data-controller="stuck">
     <h2><%= t("my_events.playing") %></h2>
     <span class="me-count"><%= total %></span>
-    <div class="me-tools">
+    <%# On a phone the search and Grid · List are held under the top bar, without the title (owner, 2026-12-23). %>
+    <div class="me-tools phone-bar" data-controller="stuck results-start"
+         data-action="input->results-start#show:capture change->results-start#show:capture click->results-start#show:capture">
       <%= form_with url: my_events_path, method: :get, data: { filter_bar: true }, class: "me-search" do %>
         <%= hidden_field_tag :show, shown, id: nil if shown %>
         <%= hidden_field_tag :locale, params[:locale], id: nil if params[:locale].present? %>

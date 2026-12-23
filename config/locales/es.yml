@@ -2838,7 +2838,6 @@ es:
       repeat_password: "Repite la contraseña"
   my_events:
     lists: "Mis listas"
-    your_role: "Tu rol:"
     playing: "Eventos en los que juego"
     playing_now: "Jugando ahora"
     league_in_play: "Liga en juego"
@@ -2881,7 +2880,6 @@ es:
     starts_at: "Empieza el %{time}."
     check_in_desk: "El check-in se hace en la mesa del organizador."
     staffed: "Eventos que organizo o donde soy staff"
-    manage: "Gestionar evento"
   invitations:
     chip: "Solo por invitación"
     setting_help: "Solo las cuentas que invites pueden inscribirse por su cuenta; las invitas en la pestaña Invitaciones. Siempre puedes añadir a cualquiera desde la lista de jugadores."

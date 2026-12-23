@@ -8,13 +8,16 @@
 <%= render "shared/list_header", title: t("organizers.index_title"), lead: t("organizers.index_lead"), bare_on_computers: true %>
 
 <%# On a computer the search takes only a short box on the left, the country filter beside it (owner, 2026-12-07); from
-    1280 px the country is in the Filters drawer and the bar is held under the top bar (owner, 2026-12-15). %>
-<div class="col-span-full desk-bar" data-controller="stuck" data-organizer-filters>
+    1280 px the country is in the Filters drawer and the bar is held under the top bar (owner, 2026-12-15); on a phone the search and
+    the country are too (2026-12-23). %>
+<div class="col-span-full desk-bar phone-bar" data-controller="stuck results-start" data-organizer-filters
+     data-action="input->results-start#show:capture change->results-start#show:capture click->results-start#show:capture">
   <%= render "shared/filter_bar", url: organizers_path, hidden: { locale: url_locale }.compact, fold: :computers,
              fields: [[:q, :search, t("organizers.search"), @q, nil],
                       [:country, :select, [[t("organizers.all_countries"), ""]] + @countries.map { |c| [country_name(c), c] }, @country, t("organizers.country")]],
              count: t("organizers.count", count: @organizers.size) %>
 </div>
+<p class="col-span-full text-right text-xs text-muted sm:hidden" data-phone-count><%= t("organizers.count", count: @organizers.size) %></p>
 
 <% if @organizers.any? %>
   <ul class="col-span-full grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-organizers>
