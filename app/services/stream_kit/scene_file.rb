@@ -6,6 +6,7 @@ module StreamKit
   # importing keeps it (checked in OBS 33). It carries the kit's read-only link, so the file is the organizer's own.
   class SceneFile
     CAMERAS = { "mac" => "macos-avcapture", "windows" => "dshow_input" }.freeze
+    MICROPHONES = { "mac" => "coreaudio_input_capture", "windows" => "wasapi_input_capture" }.freeze
     SYSTEMS = CAMERAS.keys.freeze
     NAME = "Grindin Station"
     OVERLAY = "Grindin Station"
@@ -21,6 +22,7 @@ module StreamKit
     def initialize(kit, system:, live_url:, caster_url:)
       @kit = kit
       @camera = CAMERAS.fetch(system)
+      @microphone = MICROPHONES.fetch(system)
       @live_url = live_url
       @caster_url = caster_url
     end
@@ -32,6 +34,7 @@ module StreamKit
       { name: NAME, groups: [], scene_order: scenes.map { |scene| { name: scene[:name] } },
         current_scene: "Starting", current_program_scene: "Starting", current_transition: "Fade",
         transition_duration: 300, transitions: [], quick_transitions: [], saved_projectors: [], modules: {},
+        AuxAudioDevice1: microphone,
         sources: [*cameras.values, *remotes.values, overlay, sound, *scenes], version: 2 }
     end
 
@@ -41,6 +44,9 @@ module StreamKit
     def cameras
       @cameras ||= Scenes::ALL.flat_map { |scene| scene.cameras.keys }.uniq.index_with { |name| source(name, @camera, {}) }
     end
+
+    # OBS keeps the microphone in the collection, not in its settings: without this an imported one has no voice.
+    def microphone = source("Mic/Aux", @microphone, { device_id: "default" })
 
     def overlay
       @overlay ||= browser(OVERLAY, @live_url, Scenes::WIDTH, Scenes::HEIGHT, webpage_control_level: ADVANCED_ACCESS)

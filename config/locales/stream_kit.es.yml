@@ -361,6 +361,7 @@ es:
       copied: "Copiado"
       disconnected: "Desconectado"
       new_link_done: "Hecho. Descarga otra vez el archivo de escenas e impórtalo en OBS."
+      guide: "Guía (PDF)"
       obs:
         title: "Ponerlo en OBS, una vez"
         scenes: "Importa las escenas"

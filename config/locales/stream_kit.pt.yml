@@ -361,6 +361,7 @@ pt:
       copied: "Copiado"
       disconnected: "Desligado"
       new_link_done: "Feito. Descarrega outra vez o ficheiro de cenas e importa-o no OBS."
+      guide: "Guia (PDF)"
       obs:
         title: "Pôr no OBS, uma vez"
         scenes: "Importa as cenas"
