@@ -14,7 +14,7 @@ pt:
       table_seat: "Mesa %{table}, lugar %{seat}"
       table_draw: "acabou empatada"
       wins: "%{name} ganha"
-      winner: "Vencedor"
+      winner: "Venceu"
       draw: "Empate"
       finished: "Terminada"
       playing: "A jogar"

@@ -57,7 +57,8 @@ module StreamKit
 
     def event(kit, role) # rubocop:disable Metrics/AbcSize
       live = LiveState.new(kit)
-      { kit: kit_facts(kit), event_id: kit.event_id || OpenEvent::PRACTICE, own: @access.own_kit.present?,
+      { kit: kit_facts(kit), event_id: kit.event_id || OpenEvent::PRACTICE,
+        event_name: (kit.event.name unless kit.practice?), own: @access.own_kit.present?,
         practice: kit.practice?, can_brand: role == "organizer",
         mine: mine?(kit), ticket: kit.ticket,
         live: live.to_h, look: look(live.look), state: live.state, can_undo: kit.history.any?,

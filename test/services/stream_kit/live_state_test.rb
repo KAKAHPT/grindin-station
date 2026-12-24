@@ -3,7 +3,7 @@
 require "test_helper"
 
 module StreamKit
-  class LiveStateTest < ActiveSupport::TestCase
+  class LiveStateTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
     include StreamKitTestHelper
 
     setup do

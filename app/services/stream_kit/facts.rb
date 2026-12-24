@@ -14,7 +14,7 @@ module StreamKit
   #  order: [id, …] in the order of the standings}
   # A round has no name here: the overlay and the dock write it, each in its own language. Times are milliseconds.
   # With the standings hidden, rank, points, the record and the order stay empty.
-  class Facts
+  class Facts # rubocop:disable Metrics/ClassLength -- one short method per fact
     VERSION = 1
     KEPT = 5.minutes
     COLOURS = %w[W U B R G].freeze

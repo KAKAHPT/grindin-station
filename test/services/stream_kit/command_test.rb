@@ -97,6 +97,15 @@ module StreamKit
       end
     end
 
+    test "a caster more or less, while they are on stream, changes the scene; a name does not" do
+      command(@kit, "show", screen: "casters")
+      seq = Stage.of(@kit)["seq"]
+      command(@kit, "casters", casters: [{ name: "Ana" }])
+      assert_equal seq, Stage.of(@kit)["seq"]
+      command(@kit, "casters", casters: [{ name: "Ana" }, { name: "Rui" }])
+      assert_equal seq + 1, Stage.of(@kit)["seq"]
+    end
+
     test "hiding the graphics and showing them again comes back to the same screen" do
       command(@kit, "take", number: 1)
       command(@kit, "hide", on: true)

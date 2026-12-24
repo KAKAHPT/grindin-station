@@ -54,7 +54,7 @@ const when = (event) => {
 const eventLine = (event) => {
   if (event.role === "caster" && !event.round) return w.events.caster
   if (event.state === "finished") return w.events.states.finished
-  return event.round ? fill(w.events.running, { number: event.round }) : w.events.states[event.state] || ""
+  return event.round && event.state === "swiss" ? fill(w.events.running, { number: event.round }) : w.events.states[event.state] || ""
 }
 const eventRow = (event, now) => html`<button type="button" class="ev ${event.round && event.state !== "finished" ? "on" : ""}" data-do="open" data-id="${event.id}" data-key="ev${event.id}">
   <span class="pic">${picture(event.logo, event.name)}</span><span class="t"><b>${event.name}</b><span>${[when(event), count(w.events.players, event.players)].join(", ")}</span>
@@ -106,7 +106,7 @@ const TABS = ["table", "players", "casters", "settings"]
 const head = (s) => {
   const round = s.round
   const line = round ? (round.kind === "swiss" ? fill(k.live.round_of, { number: round.number, total: Math.max(s.live.event.swiss_rounds, round.number) }) : roundName(round, k.live)) : w.no_round
-  return html`<header class="hd"><span class="pic sm">${picture(s.live.brand.logo, s.live.brand.name)}</span><div><b>${s.live.brand.name}</b><p>${line} <span class="wh num" data-clock></span></p></div>${button("lnk", "events", w.change_event)}</header>
+  return html`<header class="hd"><span class="pic sm">${picture(s.live.brand.logo, s.live.brand.name)}</span><div><b>${s.event_name || w.events.practice}</b><p>${line} <span class="wh num" data-clock></span></p></div>${button("lnk", "events", w.change_event)}</header>
     ${ui.panel === "report" ? "" : html`<nav class="tabs">${TABS.map((name) => button(!ui.panel && ui.tab === name ? "on" : "", "tab", w.tabs[name], { name }))}</nav>`}`
 }
 

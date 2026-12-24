@@ -163,7 +163,10 @@ module StreamKit
           { "name" => row[:name].to_s.squish.first(40), "handle" => row[:handle].to_s.squish.first(40),
             "source" => row[:source] == "remote" ? "remote" : "camera" }
         end
-      @state["casters"] = rows.presence || Stage::CASTERS
+      rows = rows.presence || Stage::CASTERS
+      # One, two and three casters are different scenes in OBS.
+      go("casters") if @state["screen"] == "casters" && rows.size != @state["casters"].size
+      @state["casters"] = rows
     end
 
     def names = @state["names_until"] = now + NAMES_FOR.in_milliseconds
