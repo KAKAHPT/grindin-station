@@ -123,7 +123,7 @@
         </tr>
       </thead>
       <tbody>
-        <%= render partial: "profiles/event_row", collection: @history, as: :row, locals: { kind: @kind } %>
+        <%= render partial: "profiles/event_row", collection: @history, as: :row, locals: { kind: @kind, late: @shown.drop(6) } %>
         <tr data-no-match hidden data-profile-events-target="noMatch"><td colspan="4" class="py-7 text-center text-[13px] text-ink"><%= t("profiles.no_match") %></td></tr>
       </tbody>
     </table>

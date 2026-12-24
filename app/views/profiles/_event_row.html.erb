@@ -1,4 +1,5 @@
-<%# One finished event: the table row, then its hidden detail row opened by the "+". %>
+<%# One finished event: the table row, then its hidden detail row opened by the "+". late: past the six rows shown first
+    (data-late: hidden by the styles until the script takes over). %>
 <% event = row.event %>
 <% date = event.start_time.to_date %>
 <% detail_id = dom_id(event, :profile_detail) %>
@@ -6,7 +7,7 @@
 <%= tag.tr hidden: row.kind != kind,
            data: { event: "", date: date.iso8601, name: event.name, organizer: row.organizer_name,
                    commander: row.commander.to_s, format: row.format_line, year: date.year, season: row.season.to_s,
-                   position: row.position.to_s, participants: row.participants, wins: row.wins,
+                   position: row.position.to_s, late: (true if late.include?(row)), participants: row.participants, wins: row.wins,
                    losses: row.losses, draws: row.draws, cut: row.made_cut ? 1 : 0,
                    achievement: profile_achievement_kind(row).to_s, kind: row.kind } do %>
   <%# Phones: no date or commander column; the date goes under the name, so the result and + stay in view. %>

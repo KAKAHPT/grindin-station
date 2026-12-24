@@ -259,6 +259,21 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-more] button, button[data-more]", text: "Show all 7 events"
   end
 
+  # The page came whole and then shrank to six rows (owner, 2026-12-24): the rows past the first six of the kind on
+  # show carry data-late, which the styles hide until profile_events_controller takes over.
+  test "the seventh event of the kind on show is marked late, a league is not counted among them" do
+    6.times { |i| played_event([@owner], position: i + 1, start_time: (i + 1).weeks.ago) }
+    LeagueBuilder.build(players: 3, organizer: event_organizers(:standard_organizer), state: :finished)
+      .event_participants.create!(player: @owner.player, accepted_terms: true)
+      .update_columns(final_position: 1) # rubocop:disable Rails/SkipsModelValidations
+
+    get profile_path("rita")
+
+    assert_select "tr[data-event]", 8
+    assert_select "tr[data-event][data-late]", 1
+    assert_select "tr[data-event][data-kind=tournament]:not([data-late])", 6
+  end
+
   test "the team tag shows after the name only when set" do
     get profile_path("rita")
     assert_select "[data-team]", 0

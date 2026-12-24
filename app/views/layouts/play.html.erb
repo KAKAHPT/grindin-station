@@ -36,7 +36,8 @@
     <%# Pages give their own event header (play/shared/header, with the segmented nav from 640 px up); a page
         without one gets the plain card with the name and keeps the tab row under it on every width. %>
     <% own_header = content_for?(:event_header) %>
-    <% main_width = { "1" => "max-w-6xl", "full" => "max-w-[2000px]" }.fetch(content_for(:wide_main).to_s, "max-w-md") %>
+    <% wide = content_for(:wide_main).to_s %>
+    <% main_width = wide.present? ? "max-w-6xl" : "max-w-md" %>
     <%# Check-in is open and the player has not checked in: asked at the top, first thing (owner, 2026-12-13). %>
     <%= render "play/check_in_prompt", event: current_event, participant: current_participant,
                                          wrapper: "#{main_width} mx-auto w-full px-4 pt-4" %>
@@ -82,8 +83,8 @@
     <% end %>
 
     <%# A page with a card grid (pairings) asks for a wider column with content_for(:wide_main, "1"); the top-cut
-        bracket asks for the full width with "full". %>
-    <main class="<%= main_width %> mx-auto w-full flex-1 px-4 pt-4 pb-6">
+        bracket asks for the full width with "full", for itself alone: the header and the tabs do not move. %>
+    <main class="<%= wide == "full" ? "max-w-[2000px]" : main_width %> mx-auto w-full flex-1 px-4 pt-4 pb-6">
       <%= yield %>
     </main>
 
