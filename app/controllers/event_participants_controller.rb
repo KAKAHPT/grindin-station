@@ -117,8 +117,8 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     cancel_registration(@destroyed_participant)
     @event_participant = EventParticipant.new
 
-    # Dropped from a /my-events ticket: back to that list, where the ticket now reads Dropped. Told under the bell for
-    # a few seconds, not in a banner (owner, 2026-12-08).
+    # Dropped from a /my-events ticket: back to that list, where the ticket now reads Dropped. Told for a few
+    # seconds, never stored (owner, 2026-12-08).
     canceled = t("flash.bell.registration_canceled", event: @event.name)
     redirect_to back_to(@event), flash: { bell_notice: canceled }
   end
@@ -198,7 +198,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
 
   def save_entry
     saved = @event_participant.save
-    # Told for a few seconds under the bell, not in a banner over the page (owner, 2026-12-08).
+    # Told for a few seconds, never stored (owner, 2026-12-08).
     notice = t("flash.bell.decklist_saved", event: @event.name)
     return redirect_to(back_to(@event), flash: { bell_notice: notice }) if saved
 

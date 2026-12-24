@@ -33,7 +33,7 @@ module Play
     end
 
     # A player of the event who is out of it (knocked out, dropped, or the event over) is told so and sent to the
-    # standings, where their results are; anyone else is told only players get in. Both under the bell (owner).
+    # standings, where their results are; anyone else is told only players get in.
     def load_participant
       find_participant
       return if @current_participant&.my_table_open?

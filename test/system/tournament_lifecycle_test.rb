@@ -34,7 +34,7 @@ class TournamentLifecycleTest < ApplicationSystemTestCase
     visit organizer_tournament_path(tournament)
     # Find the button first and click it - Turbo will show confirm
     accept_confirm { within("[data-overview-next]") { click_button "Close registration" } }
-    # The notice leaves after 2 s (flash_controller), so a slow run could miss it: wait for the header's state.
+    # The notice leaves after 4 s (flash_controller), so a slow run could miss it: wait for the header's state.
     assert_text "Registration closed ·"
 
     tournament.reload
@@ -53,7 +53,7 @@ class TournamentLifecycleTest < ApplicationSystemTestCase
     # Navigate back to tournament page to click Start the tournament
     visit organizer_tournament_path(tournament)
     accept_confirm { within("[data-overview-next]") { click_button "Start the tournament" } }
-    # The notice leaves after 2 s (flash_controller), so a slow run could miss it: wait for the header's state.
+    # The notice leaves after 4 s (flash_controller), so a slow run could miss it: wait for the header's state.
     assert_text "Swiss round 1 ·"
 
     tournament.reload
@@ -138,7 +138,7 @@ class TournamentLifecycleTest < ApplicationSystemTestCase
     visit edit_organizer_tournament_path(tournament)
 
     accept_confirm { click_button "Cancel event" }
-    # The notice leaves after 2 s (flash_controller), so a slow run could miss it: wait for the header's state.
+    # The notice leaves after 4 s (flash_controller), so a slow run could miss it: wait for the header's state.
     assert_text "Canceled ·"
 
     tournament.reload

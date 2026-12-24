@@ -46,7 +46,7 @@ class PhoneNoticesCardTest < ApplicationSystemTestCase
     browser_answers("granted")
     within(card("off")) { click_button "Ligar" }
 
-    assert_selector "[data-bell-notice]", text: "Avisos ligados neste dispositivo."
+    assert_selector "[data-flash=bell_notice]", text: "Avisos ligados neste dispositivo."
     row = @user.push_subscriptions.sole
     assert_equal ["https://fcm.googleapis.com/fcm/send/browser", "pt"], [row.endpoint, row.locale]
     worker = page.evaluate_async_script(<<~JS)

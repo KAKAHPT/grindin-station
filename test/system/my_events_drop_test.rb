@@ -22,8 +22,7 @@ class MyEventsDropTest < ApplicationSystemTestCase
     assert_not @seat.reload.dropped?
 
     accept_confirm { within(ticket) { click_button I18n.t("my_events.drop") } }
-    assert_selector "[data-bell-notice]", text: I18n.t("flash.bell.registration_canceled", event: @tournament.name)
-    assert_no_selector "[data-flash]"
+    assert_selector "[data-flash]", text: I18n.t("flash.bell.registration_canceled", event: @tournament.name)
     assert_current_path my_events_path
     assert_selector "#{ticket} [data-my-dropped]"
     assert_predicate @seat.reload, :dropped?

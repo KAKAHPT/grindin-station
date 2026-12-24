@@ -18,7 +18,33 @@ class NotificationsPopoverControllerTest < ActionDispatch::IntegrationTest
     assert_select "##{ActionView::RecordIdentifier.dom_id(unread, :popover)} form[action=?]",
                   dismiss_notification_path(unread)
     assert_select "##{ActionView::RecordIdentifier.dom_id(read, :popover)}", count: 0
-    assert_select "a[href=?]", notifications_path, text: "See all notifications"
+    assert_select "a[href=?]", notifications_path, text: "See all"
+  end
+
+  test "each card says how long ago, as the page does, and the rest are counted after the eighth" do
+    user = users(:player_one)
+    10.times { |i| Notification.create!(user: user, kind: "result_contested", created_at: (i + 4).minutes.ago) }
+    sign_in(user)
+
+    get popover_notifications_path
+
+    assert_select "[data-popover-notification]", count: 8
+    assert_select "[data-popover-notification]:first-child time", text: "4 min"
+    assert_select "[data-notifications-more]", text: "2 more unread"
+    assert_select "[data-notifications-dismiss-all]", text: "Clear"
+  end
+
+  test "with nothing new there is one card saying so and See all, in the three languages" do
+    sign_in(users(:player_one))
+
+    { en: ["No new notifications.", "See all"], pt: ["Sem notificações novas.", "Ver todas"],
+      es: ["No hay notificaciones nuevas.", "Ver todas"] }.each do |locale, (none, all)|
+      get popover_notifications_path(locale: locale)
+
+      assert_select "[data-notifications-none]", text: none
+      assert_select "a[href=?]", notifications_path(locale: locale), text: all
+      assert_select "form", count: 0
+    end
   end
 
   test "dismissing marks one notification read and refreshes the pop-up and the bell's count" do

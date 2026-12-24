@@ -32,8 +32,8 @@ module Organizer
 
     def streams(kind, text)
       unread = current_user.unread_notifications_count
-      [turbo_stream.remove("flash-#{kind}"),
-       turbo_stream.append_all("body", partial: "application/#{kind}", object: text),
+      [turbo_stream.remove_all("#notices [data-flash=#{kind}]"),
+       turbo_stream.append("notices", partial: "shared/notices", locals: { messages: { kind => text } }),
        turbo_stream.replace("notifications_unread_count", partial: "notifications/unread_count",
                                                           locals: { unread: unread })]
     end

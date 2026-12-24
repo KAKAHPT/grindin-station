@@ -74,13 +74,6 @@
       <% end %>
     <% end %>
 
-    <% flash.each do |key, message| %>
-      <p role="alert" data-flash="<%= key %>"
-         class="mx-4 mt-4 p-3 rounded-xl border text-sm <%= key.to_s == "alert" ? "bg-danger/10 text-danger border-danger/40" : "bg-accent/10 text-accent border-accent/40" %>">
-        <%= message %>
-      </p>
-    <% end %>
-
     <%# A page with a card grid (pairings) asks for a wider column with content_for(:wide_main, "1"); the top-cut
         bracket asks for the full width with "full". %>
     <main class="<%= main_width %> mx-auto w-full flex-1 px-4 pt-4 pb-6">

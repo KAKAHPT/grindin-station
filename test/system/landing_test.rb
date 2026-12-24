@@ -81,8 +81,8 @@ class LandingTest < ApplicationSystemTestCase
   test "the signed-in notice beside the account menu leaves on its own" do
     sign_in_as users(:organizer_user)
 
-    assert_selector "[data-toasts] [data-flash=notice][data-controller=flash][data-flash-after-value='2000']"
-    assert_no_selector "[data-flash=notice]", wait: 5
+    assert_selector "#notices [data-flash=notice][data-controller=flash][data-flash-after-value='4000']"
+    assert_no_selector "[data-flash=notice]", wait: 7
   end
 
   private
