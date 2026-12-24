@@ -7,7 +7,7 @@
 <% event_social_card(@league) %>
 <% league = @league %>
 <% playing = league.event_participants.select(&:counted?) %>
-<% content_for :page_width, "max-w-6xl" if @tab %>
+<% content_for :page_width, "max-w-[1168px]" if @tab %>
 <%# The decklist's Save, Leave and the table actions that stay on their tab come back refreshed in place, and so does a
     live refresh (someone opened or joined a table): the page stays where it was (owner, 2026-12-13: it went back to
     its top, for everyone watching). %>

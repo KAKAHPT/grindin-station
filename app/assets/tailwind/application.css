@@ -1667,8 +1667,8 @@
     font-size: 13.5px;
   }
 
-  /* Edge to edge like the top bar (24 px in): in a 1040 px column it stayed in the middle of a wide window (owner,
-     2026-12-06). */
+  /* Edge to edge like the top bar (24 px in, 16 on phones): in a 1040 px column it stayed in the middle of a wide
+     window (owner, 2026-12-06). */
   .sf-in {
     padding: 56px 24px 28px;
   }
@@ -1741,6 +1741,12 @@
 
   .sf-legal p + p {
     margin-top: 8px;
+  }
+
+  @media (max-width: 767.98px) {
+    .sf-in {
+      padding-inline: 16px;
+    }
   }
 
   @media (max-width: 760px) {
@@ -12074,7 +12080,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   [data-rankings-page] > .rk-search { order: -1; }
   .me-search .field-input { background-color: rgb(30 34 39 / 0.82) !important; border: 1px solid rgb(255 255 255 / 0.12) !important; color: #fff; }
   .desk-bar::before {
-    content: ""; position: absolute; inset: 0 -16px; z-index: -1; opacity: 0; pointer-events: none;
+    content: ""; position: absolute; inset: 0 -24px; z-index: -1; opacity: 0; pointer-events: none;
     transition: opacity 0.2s;
     background: rgb(37 41 46 / 0.62);
     -webkit-backdrop-filter: blur(16px) saturate(1.2);
