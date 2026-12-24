@@ -97,7 +97,7 @@ module Play
 
     test "a small cut keeps the width of the other rounds; a large one takes the full width" do
       get play_pairings_path(@tournament.slug)
-      assert_select "main.max-w-6xl, .max-w-6xl [data-bracket]"
+      assert_select "main.max-w-\\[1168px\\]"
       assert_select ".max-w-\\[2000px\\]", count: 0
 
       @tournament.update_columns(top_cut_size: 40) # rubocop:disable Rails/SkipsModelValidations

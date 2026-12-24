@@ -5,7 +5,7 @@
     Locals: event, participant. %>
 <% league = event.is_a?(League) %>
 <% if (league || event.is_a?(Tournament)) && participant.playing? && !event.finished? %>
-  <div class="flex flex-col gap-2.5 border-t border-line px-3.5 py-3 text-[12.5px]" data-my-panel>
+  <div class="flex flex-col gap-2.5 border-t border-line px-4 py-3 text-[12.5px]" data-my-panel>
     <%# Where the viewer stands, at the right, as plain words behind a tick: the waiting-list place, Checked in green.
         Registered is not repeated here: the ticket's foot says it in amber (owner, 2026-12-14). %>
     <% if participant.waitlisted? || participant.checked_in? %>

@@ -21,7 +21,7 @@
 <p class="col-span-full text-right text-xs text-muted sm:hidden" data-phone-count><%= t("organizers.count", count: @organizers.size) %></p>
 
 <% if @organizers.any? %>
-  <ul class="col-span-full grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-organizers>
+  <ul class="col-span-full grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-organizers>
     <% @organizers.each do |organizer| %>
       <% user = organizer.user %>
       <% next_event = @next_events[organizer.id] %>

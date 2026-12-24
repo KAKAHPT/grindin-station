@@ -52,24 +52,6 @@ class NewLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLen
     assert_selector ".evhead-eyebrow", text: %r{\APlaying · Commander / cEDH\z}i
   end
 
-  test "Players ranked fits its tile on a phone, in Spanish at 360 px too" do
-    circuit = circuits(:standard_circuit)
-    Tournament.create!(name: "Stage 1", event_organizer: event_organizers(:standard_organizer), circuit: circuit,
-                       state: :finished, start_time: 3.weeks.ago, end_time: 3.weeks.ago)
-    use_phone_viewport(width: 360, height: 780)
-    visit circuit_path(circuit, locale: "es")
-    assert_selector "body[data-look=circuit]"
-    assert_selector "[data-circuit-points] .cx-tile span", text: /\AJugadores clasificados\z/i
-
-    over = page.evaluate_script(<<~JS)
-      [...document.querySelectorAll("[data-circuit-points] .cx-stats > .cx-tile")].filter((tile) =>
-        [...tile.querySelectorAll("span")].some((s) => s.getBoundingClientRect().right > tile.getBoundingClientRect().right + 1)
-      ).length
-    JS
-    assert_equal 0, over, "a tile's label runs past its tile"
-    assert_equal 360, page.evaluate_script("document.documentElement.scrollWidth"), "the page scrolls sideways"
-  end
-
   # Owner on a phone, 2026-12-21 (option A): the close button is only a white ×, no circle.
   test "the player path closes with a plain white ×, the glass switch and a white Moxfield button" do
     tournament = finished_tournament

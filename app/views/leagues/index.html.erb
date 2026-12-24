@@ -1,6 +1,6 @@
 <% content_for :title, t("seo.leagues_title") %>
 <% url_locale = params[:locale] %>
-<%= render "shared/list_header", title: t("lists.leagues.title"), lead: t("lists.leagues.lead"), past: @past,
+<%= render "shared/list_header", title: t("lists.leagues.title"), lead: t("lists.leagues.lead"), past: @past, line_on_computers: true,
                                  path: ->(filter) { leagues_path(filter: filter, locale: url_locale) } %>
 
 <%= render "shared/ticket_grid", events: @ongoing, enrolled: @enrolled, dense: true, heading: t("lists.ongoing") %>

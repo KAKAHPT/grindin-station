@@ -43,6 +43,21 @@ class TicketsSameEverywhereTest < ApplicationSystemTestCase
     end
   end
 
+  test "the name, its line, the organizer, the city and the date start on one line (owner, 2026-12-24)" do
+    use_phone_viewport
+    sign_in_as @player
+    lines = [".lp-evr-t", ".lp-evr-m", ".lp-evr-org", "[data-ticket-city]", "[data-ticket-date]"]
+    [[events_path, lines], [my_events_path(view: "grid"), [*lines, "[data-my-starts]"]]].each do |place, selectors|
+      visit place
+      assert_selector ".lp-evr-c"
+      lefts = page.evaluate_script(<<~JS)
+        (() => { const t = [...document.querySelectorAll(".lp-evr-c")].find((ticket) => ticket.offsetWidth);
+                 return #{selectors.to_json}.map((sel) => t.querySelector(sel).getBoundingClientRect().left); })()
+      JS
+      assert_equal 1, lefts.uniq.size, "#{place}: #{lefts.inspect}"
+    end
+  end
+
   test "a list row looks the same on the events page and in a circuit" do
     use_phone_viewport(width: 1440, height: 900)
     rows =

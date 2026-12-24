@@ -2,13 +2,32 @@
 
 require "application_system_test_case"
 
-# The Upcoming · Past switch sits in the bottom-right corner of the list banner (Events, Tournaments, Leagues), on a
-# computer and on a phone, clear of the title and the lead (owner, 2026-12-06).
+# The Upcoming · Past switch sits in the bottom-right corner of the list banner (Tournaments, Leagues), on a tablet and
+# on a phone, clear of the title and the lead (owner, 2026-12-06). From 1280 px there is no banner: the title and the
+# switch are on one line (owner, 2026-12-24).
 class ListSwitchCornerTest < ApplicationSystemTestCase
-  # From 1280 px /events has no banner (owner, 2026-12-15; the switch is on the filter bar there), so a tablet.
+  test "on a computer Tournaments, Leagues and Upcoming events open with one line, no banner" do
+    page.current_window.resize_to(1440, 900)
+    [tournaments_path, leagues_path, upcoming_events_path].each do |path|
+      visit path
+      assert_selector "[data-list-header] h1", count: 1
+      assert_no_selector ".evb-lead"
+      assert_no_selector ".evb-art"
+      assert_operator find("[data-list-header]").evaluate_script("this.getBoundingClientRect().height"), :<=, 40, path
+    end
+    visit tournaments_path
+    title, seg =
+      ["h1", "[data-list-filter]"].map do |selector|
+      page.evaluate_script("document.querySelector('[data-list-header] #{selector}').getBoundingClientRect().toJSON()")
+    end
+    assert_in_delta title["top"] + (title["height"] / 2), seg["top"] + (seg["height"] / 2), 1, "on one line"
+    assert_in_delta 24, title["left"], 1
+    assert_in_delta 24, page.evaluate_script("document.documentElement.clientWidth") - seg["right"], 1
+  end
+
   test "on a tablet the switch sits in the banner's bottom-right corner" do
     page.current_window.resize_to(1024, 900)
-    visit events_path
+    visit tournaments_path
     assert_in_corner
   ensure
     page.current_window.resize_to(1280, 960)
