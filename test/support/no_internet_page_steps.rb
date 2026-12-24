@@ -123,9 +123,9 @@ module NoInternetPageSteps # rubocop:disable Metrics/ModuleLength -- everything 
   # The job queue's turn.
   def site_works = perform_enqueued_jobs(only: NoInternet::UpdateJob)
 
-  # Nothing the page needs was missing: only the question whether the site is there may fail.
+  # Nothing the page needs was missing: only the questions whether the site is there, and has a newer page, may fail.
   def assert_no_errors(moment)
-    asked = %r{/no-internet/(events/\h[\h-]+|worker\.js)\b}
+    asked = %r{/no-internet/((events/\h[\h-]+|worker\.js)\b| - Failed to load resource: net::ERR_)}
     assert_empty page.driver.browser.logs.get(:browser).map(&:message).grep_v(asked), moment
   end
 
