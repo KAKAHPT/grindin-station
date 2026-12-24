@@ -1,13 +1,14 @@
 <%= render "organizer/tournaments/shell", tournament: @tournament %>
-<%# The Overview, with no boxes (owner's version A, 2026-12-23): the next step with its button, the figures in a row, the
+<%# The Overview, with no boxes (owner's version A, 2026-12-23): where the event stands with the next step's button, the figures in a row, the
     format as label over value, then what happened lately and the files to export side by side (one under the other on
     a phone). Figures and format come from OrganizerOverviewHelper. %>
 <div class="col-span-full ov" data-overview>
-  <% next_step = overview_next_step(@tournament, manager: %w[organizer judge].include?(staff_role(@tournament))) %>
+  <%# The downloads are for the roles allowed to export (Organizer::ExportsController). %>
+  <% files = %w[organizer judge scorekeeper].include?(staff_role(@tournament)) %>
+  <% next_step = overview_next_step(@tournament, manager: %w[organizer judge].include?(staff_role(@tournament)), files: files) %>
   <% if next_step %>
     <section class="ov-next" data-overview-next>
       <div class="min-w-0">
-        <p class="ov-k"><%= t("organizer.overview.next.label") %></p>
         <h2 class="ov-t"><%= next_step[:title] %></h2>
         <% if next_step[:hint] %><p class="ov-h"><%= next_step[:hint] %></p><% end %>
       </div>
@@ -48,8 +49,7 @@
       <% end %>
     </section>
 
-    <%# The downloads are for the roles allowed to export (Organizer::ExportsController). %>
-    <% if %w[organizer judge scorekeeper].include?(staff_role(@tournament)) %>
+    <% if files %>
       <%= render "organizer/tournaments/export_card", tournament: @tournament %>
     <% end %>
   </div>

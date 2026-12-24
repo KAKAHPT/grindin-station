@@ -1674,27 +1674,24 @@ pt:
       "on": "Sim"
       "off": "Não"
       next:
-        label: "Próximo passo"
         rounds: "Ir para as rondas"
         draft:
-          title: "Abre as inscrições quando o evento estiver pronto"
-          hint: "Enquanto for rascunho, os jogadores não veem o evento nem se podem inscrever."
+          title: "O evento é um rascunho"
+          hint: "Os jogadores não o veem nem se podem inscrever."
         registration_open:
-          title: "Fecha as inscrições quando estiveres pronto"
+          title: "As inscrições estão abertas"
         registration_closed:
-          title: "Começa o torneio"
+          title: "As inscrições estão fechadas"
         swiss:
           title: "As rondas suíças estão a decorrer"
-          hint: "Emparelhamentos, resultados e a próxima ronda estão no separador Rondas."
         unpublished:
           title: "Há uma ronda pronta a publicar"
-          hint: "Os jogadores veem as mesas quando carregares em Publicar, no separador Rondas."
+          hint: "Os jogadores veem as mesas quando carregares em Publicar."
         single_elimination:
           title: "O top cut está a decorrer"
-          hint: "Emparelhamentos, resultados e a próxima ronda estão no separador Rondas."
         finished:
           title: "O torneio terminou"
-          hint: "A classificação final está pública. Os ficheiros para reportar estão mais abaixo."
+          hint: "Os ficheiros para reportar estão mais abaixo."
           action: "Ver classificação final"
       waiting:
         one: "1 em lista de espera"
@@ -1704,6 +1701,7 @@ pt:
       game_format: "Formato de jogo"
       swiss_rounds: "Rondas suíças"
       swiss_line: "%{count} × %{minutes} min"
+      swiss_played: "%{played} de %{count} jogadas · %{minutes} min"
       top_cut: "Top cut"
       cut_line: "Top %{size} · %{minutes} min"
       pairing: "Emparelhamento"
@@ -4625,11 +4623,6 @@ pt:
     native: "Partilhar…"
     copy: "Copiar link"
     table: "Partilhar mesa"
-  tournament_hero:
-    checked_in: "Check-in"
-    rounds: "Rondas suíças"
-    cut: "Top cut"
-    no_cut: "Sem corte"
   decks:
     title: "Os meus decks"
     cards_view:

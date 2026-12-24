@@ -8513,7 +8513,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .co-hero-art { position: absolute; inset: 0; background: center / cover no-repeat; opacity: .55; }
 .co-hero-art .lp-evr-auto { position: absolute; inset: 0; }
 .co-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #16181bf0 0%, #16181bb8 45%, #16181b66 100%), linear-gradient(0deg, #16181be6, transparent 70%); }
-.co-hero-in { position: relative; z-index: 1; padding: 24px 26px; }
+.co-hero-in { position: relative; z-index: 1; padding: 24px 16px; }
 .co-eyebrow { font: 700 11px var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: #dde1e6; }
 .co-eyebrow:hover { color: #fff; text-decoration: underline; }
 .co-title { margin: 6px 0 2px; font: 700 30px/1.15 var(--font-display); color: #fff; }
@@ -11321,9 +11321,6 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 @media (max-width: 639.98px) {
   .hero-act { gap: 6px; padding: 0 8px; font-size: 13px; }
   .hero-act svg { font-size: 16px; }
-  /* The tournament banner's three figures in one row (the player count left it, owner 2026-12-13). */
-  [data-tournament-hero] .co-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  [data-tournament-hero] .co-stats > div:nth-child(3) { padding-left: 14px; border-left: 1px solid #ffffff2e; }
 }
 
 /* The banner's Actions button (owner, 2026-12-13): one dark glass button that opens the options under it, the next
@@ -14261,14 +14258,14 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
   [data-live-preview-pane] iframe { border-color: var(--desk-edge); }
 }
 
-/* The Overview, with no boxes (owner's version A, 2026-12-23; organizer/tournaments/show): the next step with its
+/* The Overview, with no boxes (owner's version A, 2026-12-23; organizer/tournaments/show), its text on the banner's
+   left edge (2026-12-24): where the event stands with the next step's
    button, the figures in a row, the format as label over value, what happened lately beside the files to export;
    hairlines between the parts. */
-.ov { display: grid; gap: 34px; padding: 18px 10px 0; color: #fff; font-size: 14px; }
+.ov { display: grid; gap: 34px; padding: 18px 16px 0; color: #fff; font-size: 14px; }
 .ov h3 { margin: 0; color: #fff; font: 700 15px var(--font-display); }
 .ov-next { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
-.ov-k { color: #e9d58c; font: 600 11px var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; }
-.ov-t { margin-top: 5px; font: 700 24px/1.2 var(--font-display); letter-spacing: -0.01em; }
+.ov-t { font: 700 24px/1.2 var(--font-display); letter-spacing: -0.01em; }
 .ov-h { margin-top: 6px; color: #c3c9d0; }
 .ov-next .btn { height: 40px; padding-inline: 18px; font-size: 14px; }
 .ov-figs { display: flex; flex-wrap: wrap; gap: 18px 52px; }

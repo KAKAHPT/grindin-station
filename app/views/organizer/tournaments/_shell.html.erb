@@ -1,7 +1,6 @@
 <%# The tournament page shell: banner + route tabs (Overview, Roster, Rounds, Judge Center, Staff,
     Settings), rendered at the top of each tab's view. Local tournament:. %>
 <% role = staff_role(tournament) %>
-<% structure = tournament_structure(tournament) %>
 <% open_calls = tournament.judge_calls.where(status: "open").count %>
 <% manager = %w[organizer judge].include?(role) %>
 <% next_state = tournament_next_state(tournament) if manager %>
@@ -44,7 +43,7 @@
 <%# The banner and the tab bar at the top of the page, above a tab's own sub navigation (layouts/application), like the
     league desk (owner, 2026-12-08). On phones the tabs fold into the drawer button, in a glass bar under the top bar. %>
 <% content_for :page_top do %>
-  <%= render "organizer/tournaments/hero", tournament: tournament, structure: structure, actions: render("organizer/hero_menu", main: main, items: items) %>
+  <%= render "organizer/tournaments/hero", tournament: tournament, actions: render("organizer/hero_menu", main: main, items: items) %>
   <%# A page picked from the phone's Menu bar opens at the held bar, the Overview at its top (owner, 2026-12-15). %>
   <%= tag.div class: "col-span-full lg-tabs", data: { controller: "stuck", menu_jump: ("off" if tournament_active_tab == :overview),
                                                             desk_tab: tournament_active_tab } do %>

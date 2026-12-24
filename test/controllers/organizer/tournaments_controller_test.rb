@@ -468,10 +468,11 @@ module Organizer
       assert_tabs active: "Overview", open_calls: 1
       assert_select "[data-tournament-hero] a[data-open-clock][data-controller=popup][href=?]",
                     play_screen_path(tournament.slug), text: /Open clock/
-      assert_select "[data-overview-next]", text: /Next step\s*Close registration when you are ready/
+      assert_select "[data-overview-next]", text: /\A\s*Registration is open\s*Close registration\s*\z/
       assert_select "[data-overview-next] form input[name='tournament[state]'][value=registration_closed]"
       assert_select "[data-overview-counters] > div", 4
-      assert_select "[data-overview-format]", text: /Swiss rounds/
+      assert_select "[data-overview-format]", text: /Swiss rounds\s*\d+ × 75 min/
+      assert_select "[data-tournament-hero] dl", 0
       assert_select "[data-overview-lately]", text: /Judge called/
       assert_select "[data-overview-counters]", text: /unpaid/i
       assert_select "[data-overview] .card, [data-overview] table", count: 0
@@ -487,18 +488,46 @@ module Organizer
       assert_select "[data-overview-next]", text: /A round is ready to publish/
       round.update!(published: true)
       get organizer_tournament_path(tournament)
-      assert_select "[data-overview-next]", text: /The Swiss rounds are running/
+      assert_select "[data-overview-next]", text: /\A\s*The Swiss rounds are running\s*Go to rounds\s*\z/
+      assert_select "[data-overview-format]", text: /Swiss rounds\s*0 of \d+ played · 75 min/
       rounds = organizer_tournament_round_path(tournament, round)
       assert_select "[data-overview-next] a[href=?]", rounds, text: "Go to rounds"
 
+      round.update_columns(finished_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
       tournament.update!(state: :finished)
       get organizer_tournament_path(tournament)
-      assert_select "[data-overview-next]", text: /The tournament is finished/
+      assert_select "[data-overview-next]", text: /The tournament is finished\s*The files for reporting are below\./
+      assert_select "[data-overview-format]", text: /Swiss rounds\s*1 of \d+ played · 75 min/
       assert_select "[data-overview-next] a[href=?]", play_standings_path(tournament.slug), text: "View final standings"
 
       tournament.update_columns(state: Tournament.states[:canceled]) # rubocop:disable Rails/SkipsModelValidations
       get organizer_tournament_path(tournament)
       assert_select "[data-overview-next]", count: 0
+    end
+
+    test "the Overview says when registration opens while its time is still to come, and what a draft means" do
+      tournament = TournamentBuilder.build(players: 0, organizer: event_organizers(:standard_organizer),
+                                           state: :registration_open)
+      tournament.update!(registration_opens_at: 1.day.from_now, start_time: 2.days.from_now, end_time: 3.days.from_now)
+      get organizer_tournament_path(tournament)
+      assert_select "[data-overview-next] h2", text: /\AOpens \d+ \w+, \d\d:\d\d\z/
+
+      tournament.update_columns(state: Tournament.states[:draft]) # rubocop:disable Rails/SkipsModelValidations
+      get organizer_tournament_path(tournament)
+      assert_select "[data-overview-next]", text: /The event is a draft\s*Players cannot see it or register\./
+    end
+
+    test "a caster, who sees no files, is not told about them once the tournament is finished" do
+      tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+      tournament.update!(state: :finished)
+      caster = User.create!(name: "Caster", email_address: "caster-#{SecureRandom.hex(3)}@example.com",
+                            password: "password123")
+      EventStaff.create!(event: tournament, user: caster, role: "caster")
+      post session_path, params: { session: { email_address: caster.email_address, password: "password123" } }
+
+      get organizer_tournament_path(tournament)
+      assert_select "[data-overview-next]", text: /\A\s*The tournament is finished\s*View final standings\s*\z/
+      assert_select "[data-overview-export]", 0
     end
 
     test "the Overview says how many wait only when someone does" do

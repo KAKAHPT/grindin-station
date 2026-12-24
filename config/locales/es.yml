@@ -1674,27 +1674,24 @@ es:
       "on": "Sí"
       "off": "No"
       next:
-        label: "Siguiente paso"
         rounds: "Ir a las rondas"
         draft:
-          title: "Abre las inscripciones cuando el evento esté listo"
-          hint: "Mientras sea un borrador, los jugadores no ven el evento ni pueden inscribirse."
+          title: "El evento es un borrador"
+          hint: "Los jugadores no lo ven ni pueden inscribirse."
         registration_open:
-          title: "Cierra las inscripciones cuando estés listo"
+          title: "Las inscripciones están abiertas"
         registration_closed:
-          title: "Empieza el torneo"
+          title: "Las inscripciones están cerradas"
         swiss:
           title: "Las rondas suizas están en curso"
-          hint: "Emparejamientos, resultados y la siguiente ronda están en la pestaña Rondas."
         unpublished:
           title: "Hay una ronda lista para publicar"
-          hint: "Los jugadores ven sus mesas cuando pulses Publicar en la pestaña Rondas."
+          hint: "Los jugadores ven sus mesas cuando pulses Publicar."
         single_elimination:
           title: "El top cut está en curso"
-          hint: "Emparejamientos, resultados y la siguiente ronda están en la pestaña Rondas."
         finished:
           title: "El torneo ha terminado"
-          hint: "La clasificación final es pública. Los archivos para reportar están más abajo."
+          hint: "Los archivos para reportar están más abajo."
           action: "Ver clasificación final"
       waiting:
         one: "1 en lista de espera"
@@ -1704,6 +1701,7 @@ es:
       game_format: "Formato de juego"
       swiss_rounds: "Rondas suizas"
       swiss_line: "%{count} × %{minutes} min"
+      swiss_played: "%{played} de %{count} jugadas · %{minutes} min"
       top_cut: "Top cut"
       cut_line: "Top %{size} · %{minutes} min"
       pairing: "Emparejamiento"
@@ -4625,11 +4623,6 @@ es:
     native: "Compartir…"
     copy: "Copiar enlace"
     table: "Compartir mesa"
-  tournament_hero:
-    checked_in: "Check-in"
-    rounds: "Rondas suizas"
-    cut: "Top cut"
-    no_cut: "Sin corte"
   decks:
     title: "Mis mazos"
     cards_view:

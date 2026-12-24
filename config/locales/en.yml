@@ -1674,27 +1674,24 @@ en:
       "on": "On"
       "off": "Off"
       next:
-        label: "Next step"
         rounds: "Go to rounds"
         draft:
-          title: "Open registration when the event is ready"
-          hint: "While it is a draft, players cannot see the event or register."
+          title: "The event is a draft"
+          hint: "Players cannot see it or register."
         registration_open:
-          title: "Close registration when you are ready"
+          title: "Registration is open"
         registration_closed:
-          title: "Start the tournament"
+          title: "Registration is closed"
         swiss:
           title: "The Swiss rounds are running"
-          hint: "Pairings, results and the next round are on the Rounds tab."
         unpublished:
           title: "A round is ready to publish"
-          hint: "Players see their tables once you press Publish on the Rounds tab."
+          hint: "Players see their tables once you press Publish."
         single_elimination:
           title: "The top cut is running"
-          hint: "Pairings, results and the next round are on the Rounds tab."
         finished:
           title: "The tournament is finished"
-          hint: "The final standings are public. The files for reporting are below."
+          hint: "The files for reporting are below."
           action: "View final standings"
       waiting:
         one: "1 on the waitlist"
@@ -1704,6 +1701,7 @@ en:
       game_format: "Game format"
       swiss_rounds: "Swiss rounds"
       swiss_line: "%{count} × %{minutes} min"
+      swiss_played: "%{played} of %{count} played · %{minutes} min"
       top_cut: "Top cut"
       cut_line: "Top %{size} · %{minutes} min"
       pairing: "Pairing"
@@ -4625,11 +4623,6 @@ en:
     native: "Share…"
     copy: "Copy link"
     table: "Share table"
-  tournament_hero:
-    checked_in: "Checked in"
-    rounds: "Swiss rounds"
-    cut: "Top cut"
-    no_cut: "None"
   decks:
     title: "My decks"
     cards_view:
