@@ -1,4 +1,4 @@
-<%= t("confirmations_mailer.confirm.intro", name: @user.name) %>
+<%= t("confirmations_mailer.confirm.intro") %>
 
 <%= confirmation_url(@user.generate_token_for(:email_confirmation)) %>
 

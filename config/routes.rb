@@ -33,7 +33,8 @@ Rails.application.routes.draw do
 
   resource :session, only: %i[new create destroy]
   post "locale", to: "locales#update", as: :locale
-  get "/auth/:provider/callback", to: "omniauth_callbacks#create", as: :omniauth_callback
+  get "/auth/:provider/callback", to: "omniauth_callbacks#create", as: :omniauth_callback,
+                                  constraints: { provider: /google_oauth2|discord/ }
   get "/auth/failure", to: "omniauth_callbacks#failure", as: :omniauth_failure
   resources :passwords, param: :token, only: %i[new create edit update]
   resources :registrations, only: %i[new create]

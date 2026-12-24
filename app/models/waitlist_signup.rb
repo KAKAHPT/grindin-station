@@ -35,6 +35,7 @@ class WaitlistSignup < ApplicationRecord
 
   def pending? = approved_at.nil? && declined_at.nil?
 
-  # The list passes the account it already loaded, so the rows cost no query each.
-  def approvable?(account = user) = pending? && account.present?
+  # Only an account whose e-mail was confirmed. The list passes the account it already loaded, so the rows cost no
+  # query each.
+  def approvable?(account = user) = pending? && account.present? && account.confirmed?
 end

@@ -7,7 +7,7 @@
     </div>
   <% end %>
 
-  <%= f.text_field_with_label :name, required: true, autofocus: true, autocomplete: "name", placeholder: t("auth.placeholders.name") %>
+  <%= f.text_field_with_label :name, required: true, maxlength: User::NAME_MAX, autofocus: true, autocomplete: "name", placeholder: t("auth.placeholders.name") %>
   <%= f.email_field_with_label :email_address, required: true, autocomplete: "username", placeholder: t("auth.placeholders.email") %>
   <%= f.password_field_with_label :password, required: true, autocomplete: "new-password", placeholder: t("auth.placeholders.new_password"), minlength: 8, maxlength: 72 %>
   <%= f.password_field_with_label :password_confirmation, required: true, autocomplete: "new-password", placeholder: t("auth.placeholders.repeat_password"), minlength: 8, maxlength: 72 %>

@@ -1,4 +1,4 @@
-<%= t("confirmations_mailer.change.intro", name: @user.name, email: @user.unconfirmed_email) %>
+<%= t("confirmations_mailer.change.intro", email: @user.unconfirmed_email) %>
 
 <%= confirmation_url(@user.generate_token_for(:email_change)) %>
 

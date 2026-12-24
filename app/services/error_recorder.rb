@@ -4,10 +4,15 @@
 # The insert joins any open transaction, so an error reported inside one that rolls back leaves no row.
 class ErrorRecorder
   MAX_MESSAGE_LENGTH = 4000
+  # Rows of one error kept in an hour: enough to see it, never enough to fill the disk.
+  MAX_AN_HOUR = 50
 
   def report(error, handled:, severity:, context:, source: nil) # rubocop:disable Lint/UnusedMethodArgument
+    fingerprint = ErrorEvent.fingerprint_for(error)
+    return if often_enough?(fingerprint)
+
     ErrorEvent.create!(
-      fingerprint: ErrorEvent.fingerprint_for(error), error_class: error.class.name, **details(error),
+      fingerprint: fingerprint, error_class: error.class.name, **details(error),
       request_id: Current.request_id, source: source_for(context, source), **who_and_where(context)
     )
   rescue StandardError => e
@@ -16,6 +21,10 @@ class ErrorRecorder
   end
 
   private
+
+  def often_enough?(fingerprint)
+    ErrorEvent.where(fingerprint: fingerprint, created_at: 1.hour.ago..).limit(MAX_AN_HOUR).count >= MAX_AN_HOUR
+  end
 
   def details(error)
     { message: error.message.to_s.sub(/\n\s*DETAIL:.*/m, "").first(MAX_MESSAGE_LENGTH),

@@ -19,7 +19,7 @@ module Api
 
       def set_league
         @league = League.at_link(params.expect(:slug))
-        raise ActiveRecord::RecordNotFound if @league.nil? || @league.state.in?(PublicEvent::HIDDEN_STATES)
+        raise ActiveRecord::RecordNotFound if @league.nil? || @league.hidden_from_public?
       end
     end
   end

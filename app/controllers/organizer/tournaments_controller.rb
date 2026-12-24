@@ -73,6 +73,7 @@ module Organizer
       attributes = attributes.slice(:state) if staff_role(@tournament) != "organizer"
       circuit_choice = take_circuit_choice(attributes)
       @tournament.attributes = attributes
+      return redirect_to [:organizer, @tournament], alert: t("flash.alert.not_allowed") if canceled_by_a_judge?
 
       if @tournament.save
         audit_settings(@tournament)
@@ -95,6 +96,11 @@ module Organizer
     end
 
     private
+
+    # Canceling takes the event off the site for good (only an admin restores it): the organizer's alone.
+    def canceled_by_a_judge?
+      @tournament.state_changed? && @tournament.canceled? && staff_role(@tournament) != "organizer"
+    end
 
     # The start and the cut open the round they made, where Publish is.
     def redirect_after_update

@@ -5,6 +5,8 @@
 # A filled table can be cancelled by the organizer on a player's request (the cancel_* columns).
 class LeagueTable < ApplicationRecord
   STATES = %w[waiting filled closed expired cancelled].freeze
+  # What a player writes when asking to cancel or correct a game.
+  REASON_MAX = 500
   CANCEL_STATES = %w[pending approved refused].freeze
   # void: the game was cancelled while the request waited, so nobody answered it.
   CORRECTION_STATES = %w[pending corrected kept void].freeze

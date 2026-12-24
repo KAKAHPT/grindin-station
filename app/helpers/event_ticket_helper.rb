@@ -11,7 +11,7 @@ module EventTicketHelper # rubocop:disable Metrics/ModuleLength -- the pieces of
 
   # The cover as a resized variant, or one of the landing card arts picked from the slug.
   def ticket_banner(event, size: 480)
-    if event.cover.attached? && event.cover.representable?
+    if stored_cover?(event) && event.cover.representable?
       rails_representation_path(event.cover.representation(resize_to_limit: [size, size]), only_path: true)
     else
       image_path("landing/c#{(Zlib.crc32(event.slug) % 48) + 1}.jpg")
@@ -20,10 +20,13 @@ module EventTicketHelper # rubocop:disable Metrics/ModuleLength -- the pieces of
 
   # A ticket's cover: the organizer's image, or, without one, the automatic banner (AutoBannerHelper).
   def ticket_cover(event)
-    return auto_banner(event) unless event.cover.attached?
+    return auto_banner(event) unless stored_cover?(event)
 
     tag.div(class: "lp-evr-ban", style: "background-image: url('#{ticket_banner(event)}')", "aria-hidden": true)
   end
+
+  # A cover just refused by the form is attached but not stored: it has no versions to show.
+  def stored_cover?(event) = event.cover.attached? && event.cover.blob.persisted?
 
   # "Lisboa · cEDH · pods of four · 5 Swiss rounds · Top 10 · 10,00 €"
   # structure: false on the player's own tickets (/my-events): the rounds and the cut are on the event page.

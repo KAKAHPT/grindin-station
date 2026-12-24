@@ -8,6 +8,10 @@ class LeagueTablesController < ApplicationController
   before_action :load_league
   before_action :load_table, except: :create
 
+  # Each of these reloads the tables for everyone looking at the league.
+  rate_limit to: 30, within: 10.minutes, only: %i[create join leave close], by: -> { current_user.id },
+             with: -> { redirect_to league_path(params[:league_id]), alert: t("flash.alert.try_again_later") }
+
   rescue_from Leagues::Tables::NotAllowed do |error|
     redirect_back_or_to tables_tab, alert: t("leagues.tables.not_allowed.#{error.message}")
   end
@@ -73,8 +77,10 @@ class LeagueTablesController < ApplicationController
 
   def clock
     raise Leagues::Tables::NotAllowed, "not_member" unless pod!.seated?(participant!)
+    # Already running: the same answer, without reloading everyone's page again.
+    return redirect_to(tables_tab, bell_notice: t("leagues.tables.notices.clock_started")) if pod!.clock_started_at
 
-    pod!.update!(clock_started_at: Time.current) if pod!.clock_started_at.nil?
+    pod!.update!(clock_started_at: Time.current)
     done("clock_started")
   end
 

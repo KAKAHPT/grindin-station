@@ -19,14 +19,24 @@ class SignInHardeningTest < ActionDispatch::IntegrationTest
                                                password_confirmation: "password123" } }
   end
 
-  test "ten failed sign-ins for one e-mail lock that e-mail, not the address" do
+  test "ten failed sign-ins for one e-mail from one address lock that pair only" do
     with_memory_rate_limit_store do
-      10.times { |i| sign_in_as("player1@example.com", ip: "10.0.0.#{i + 1}") }
-      sign_in_as("player1@example.com", "password123", ip: "10.0.1.1")
+      10.times { sign_in_as("player1@example.com") }
+      sign_in_as("player1@example.com", "password123")
       assert_equal I18n.t("flash.alert.try_again_later"), flash[:alert]
 
       sign_in_as("player2@example.com", "password123")
       assert_equal I18n.t("flash.notice.signed_in"), flash[:notice]
+      sign_in_as("player1@example.com", "password123", ip: "10.0.1.1")
+      assert_equal I18n.t("flash.notice.signed_in"), flash[:notice]
+    end
+  end
+
+  test "a hundred failed sign-ins for one e-mail in an hour lock it, however many addresses they come from" do
+    with_memory_rate_limit_store do
+      100.times { |i| sign_in_as("player1@example.com", ip: "10.0.#{i / 50}.#{i + 1}") }
+      sign_in_as("player1@example.com", "password123", ip: "10.0.9.1")
+      assert_equal I18n.t("flash.alert.try_again_later"), flash[:alert]
     end
   end
 

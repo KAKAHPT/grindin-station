@@ -11,6 +11,7 @@ class ApplicationController < ActionController::Base
   # Modal-style pages render inside the modal frame when requested by it, else as a full page.
   layout -> { turbo_frame_request_id == "modal" ? "modal" : "modal_page" }, only: %i[new edit]
 
+  before_action :refuse_zero_bytes, :forget_malformed_page
   before_action :set_request_context
   around_action :switch_locale
 
@@ -40,6 +41,27 @@ class ApplicationController < ActionController::Base
 
   # A piece made for a dialog (a player's path) asked for as a page of its own, as a new tab does: it has no layout.
   def opened_as_page? = request.headers["Sec-Fetch-Dest"] == "document"
+
+  # The database cannot hold a zero byte: a bad address or form, answered as one.
+  def refuse_zero_bytes
+    raise ActionController::BadRequest, "Zero byte in a parameter" if zero_byte?(request.parameters)
+  end
+
+  # ?page[]=1, ?locale[a]=x or a page number no list can have: as if it was not there.
+  def forget_malformed_page
+    %i[page locale].each do |name|
+      value = params[name]
+      params.delete(name) if value.is_a?(Array) || value.is_a?(ActionController::Parameters) || value.to_s.length > 9
+    end
+  end
+
+  def zero_byte?(value)
+    case value
+    when String then value.include?("\0")
+    when Array then value.any? { |item| zero_byte?(item) }
+    when Hash then value.any? { |key, item| zero_byte?(key.to_s) || zero_byte?(item) }
+    end
+  end
 
   def set_request_context
     Current.ip_address = request.remote_ip

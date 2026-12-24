@@ -70,6 +70,8 @@ class AccountsController < ApplicationController
   def pend_email_change(attrs)
     return attrs unless email_changes?(attrs)
 
+    # Asked for in this save, even when it is the address already waiting: the link is sent again.
+    @user.unconfirmed_email_will_change!
     attrs.except("email_address").merge("unconfirmed_email" => User.normalize_value_for(:email_address,
                                                                                         attrs["email_address"].to_s))
   end

@@ -8,7 +8,7 @@ class PasswordsController < ApplicationController
   rate_limit to: 20, within: 10.minutes, only: :create, name: "ip",
              with: -> { redirect_to new_password_url, alert: t("flash.alert.try_again_later") }
   rate_limit to: 5, within: 10.minutes, only: :create, name: "email",
-             by: -> { params[:email_address].to_s.strip.downcase },
+             by: -> { reset_email },
              with: -> { redirect_to new_password_url, alert: t("flash.alert.try_again_later") }
 
   def new; end
@@ -16,12 +16,11 @@ class PasswordsController < ApplicationController
   def edit; end
 
   def create
-    user = User.find_by(email_address: params[:email_address])
+    user = User.find_by(email_address: reset_email)
     return staging_reset(user) if Staging.on?
 
     PasswordsMailer.reset(user).deliver_later if user
-    Audit.record(:password_reset_requested, actor: nil, subject: user,
-                                            email: params[:email_address].to_s.strip.downcase)
+    Audit.record(:password_reset_requested, actor: nil, subject: user, email: reset_email)
 
     redirect_to new_session_path, notice: t("flash.notice.password_reset_sent")
   end
@@ -41,6 +40,9 @@ class PasswordsController < ApplicationController
   end
 
   private
+
+  # One value for the limit, the search and the audit: a list sent in its place is a text that matches nobody.
+  def reset_email = params[:email_address].to_s.strip.downcase.first(User::EMAIL_MAX)
 
   # The test site sends no mail (lib/staging.rb), so a reset there could never arrive: behind the site's entry
   # password, the new password page opens at once. Never on the real site.

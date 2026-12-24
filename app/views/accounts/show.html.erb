@@ -51,7 +51,7 @@
 
         <div class="<%= field %>">
           <%= f.label :name %>
-          <%= f.text_field :name, required: true, class: input %>
+          <%= f.text_field :name, required: true, maxlength: User::NAME_MAX, class: input %>
         </div>
         <div class="<%= field %>">
           <%= f.label :email_address %>

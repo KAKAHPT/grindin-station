@@ -67,8 +67,9 @@ class EventParticipant < ApplicationRecord
   validates :player_id, uniqueness: { scope: :event_id, message: :taken_in_event }, allow_nil: true
   validates :drop_reason, inclusion: { in: DROP_REASONS }, allow_nil: true
   # A decklist is a Moxfield deck link, nothing else (owner, 2026-12-06); checked only when it changes, so entries
-  # from before the rule (other sites, commander names) keep working. Stored with https://.
-  MOXFIELD_DECK = %r{\A(?:https?://)?((?:www\.)?moxfield\.com/decks/[A-Za-z0-9_-]+/?(?:\?\S*)?)\z}i
+  # from before the rule (other sites, commander names) keep working. Stored as https:// and the deck's own
+  # address, without what a shared link carries after it.
+  MOXFIELD_DECK = %r{\A(?:https?://)?((?:www\.)?moxfield\.com/decks/[A-Za-z0-9_-]{1,64})/?(?:\?\S*)?\z}i
   normalizes :decklist, with: ->(text) { (deck = text.strip[MOXFIELD_DECK, 1]) ? "https://#{deck}" : text.strip.presence }
   validates :decklist, format: { with: MOXFIELD_DECK, message: :moxfield }, allow_blank: true,
                        if: :will_save_change_to_decklist?
@@ -85,7 +86,7 @@ class EventParticipant < ApplicationRecord
     if player_email.present? && player.blank?
       user =
         User.find_or_create_by(email_address: player_email) do |u|
-          u.name = player_name
+          u.name = player_name.to_s.first(User::NAME_MAX)
           u.password = SecureRandom.hex(8)
         end
 
@@ -588,7 +589,7 @@ class EventParticipant < ApplicationRecord
   end
 
   def guest_name_or_default
-    player_name.to_s.squish.presence || self.class.manual_name(event)
+    player_name.to_s.squish.first(User::NAME_MAX).presence || self.class.manual_name(event)
   end
 
   # Players without an account can only be told apart by name, so it must be unique in the event.

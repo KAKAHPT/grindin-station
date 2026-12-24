@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class EventOrganizer < ApplicationRecord
+  include PictureLimits
+
   belongs_to :user, optional: true
 
   has_many :events, dependent: :destroy
@@ -26,6 +28,7 @@ class EventOrganizer < ApplicationRecord
   normalizes :name, with: ->(name) { name.strip.presence }
   validates :name, length: { maximum: NAME_MAX }
   validate :images_type_and_size
+  limits_pixels_of :logo, :banner
 
   scope :suspended, -> { where.not(suspended_at: nil) }
 

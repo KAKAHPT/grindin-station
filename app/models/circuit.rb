@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Circuit < ApplicationRecord
+  include PictureLimits
+
   scope :for_organizer, ->(organizer) { where(event_organizer: organizer) }
   scope :featured, -> { where(featured: true) }
   # What an organizer list card shows: the banner and the events (count and period).
@@ -25,6 +27,7 @@ class Circuit < ApplicationRecord
     attachable.variant :wide, resize_to_fill: [1600, 400]
   end
   validate :banner_type_and_size
+  limits_pixels_of :banner
   validate :points_rules_valid
   validate :ends_after_start
   validates :ending, inclusion: { in: ENDINGS }

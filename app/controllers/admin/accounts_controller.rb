@@ -25,9 +25,9 @@ module Admin
       back_with(notice: t("admin.accounts.confirmation_sent", email: @account.email_address))
     end
 
-    # Ends the account's sessions too, so the block takes effect at once.
+    # Ends the account's sessions too, so the block takes effect at once, and drops an e-mail change still waiting.
     def block
-      @account.update_columns(blocked_at: Time.current, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+      @account.update_columns(blocked_at: Time.current, unconfirmed_email: nil, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
       @account.sign_out_everywhere!
       Audit.record("account_blocked", subject: @account, email: @account.email_address)
       back_with(notice: t("admin.accounts.blocked_notice", email: @account.email_address))

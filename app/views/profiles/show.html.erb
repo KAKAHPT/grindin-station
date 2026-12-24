@@ -81,7 +81,7 @@
       </div>
     <% end %>
     <% if @user.bio.present? %>
-      <div data-profile-bio class="mt-4 text-sm text-ink/90 space-y-2 break-words"><%= simple_format(@user.bio) %></div>
+      <div data-profile-bio class="mt-4 text-sm text-ink/90 space-y-2 break-words"><%= simple_format(h(@user.bio), {}, sanitize: false) %></div>
     <% end %>
   </div>
   <%# The figures show from day one, with zeros and dashes, so a new player sees what will fill in. %>

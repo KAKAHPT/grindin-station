@@ -23,6 +23,12 @@ module Accounts
       end
     end
 
+    test "um nome muito comprido vindo do fornecedor é cortado, e a conta é criada na mesma" do
+      user = ConnectIdentity.call(auth: auth(email: "long-name@example.com", name: "n" * 300))
+
+      assert_equal User::NAME_MAX, user.name.length
+    end
+
     test "e-mail verificado de conta confirmada liga a identidade a essa conta e mantém a palavra-passe" do
       owner = users(:player_one)
 

@@ -9,8 +9,9 @@ module Leagues
         LeagueTable.transaction do
           table.lock!
           check!(table, participant, reason)
-          table.update!(cancel_state: "pending", cancel_reason: reason.to_s.strip, cancel_requested_by: participant,
-                        cancel_requested_at: Time.current, cancel_decided_by: nil, cancel_decided_at: nil)
+          table.update!(cancel_state: "pending", cancel_reason: reason.to_s.strip.first(LeagueTable::REASON_MAX),
+                        cancel_requested_by: participant, cancel_requested_at: Time.current,
+                        cancel_decided_by: nil, cancel_decided_at: nil)
           Notify.staff(table.league, kind: "league_cancel_requested", subject: table.pod)
           table
         end

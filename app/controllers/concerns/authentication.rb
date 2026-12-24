@@ -4,6 +4,7 @@ module Authentication
   extend ActiveSupport::Concern
 
   RETURN_TO_MAX = 1000
+  USER_AGENT_MAX = 500
 
   included do
     before_action :require_authentication
@@ -64,12 +65,17 @@ module Authentication
   end
 
   def start_new_session_for(user)
-    user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
+    user.sessions.create!(user_agent: short_user_agent, ip_address: request.remote_ip).tap do |session|
       Current.session = session
       cookies.signed[:session_id] = { value: session.id, httponly: true, same_site: :lax,
                                       expires: Session::LIFETIME }
       settle_push_device
     end
+  end
+
+  # The header arrives as bytes: cut as text, so an accented letter is never left in half.
+  def short_user_agent
+    request.user_agent.to_s.dup.force_encoding(Encoding::UTF_8).scrub("").first(USER_AGENT_MAX).presence
   end
 
   def terminate_session

@@ -6,6 +6,8 @@ module Euro
   # A TO's article goes draft → pending (sent for approval) → published by a site admin, or back to draft
   # (owner, 2026-12-11); a site admin publishes their own at once.
   class Article < ApplicationRecord
+    include PictureLimits
+
     self.table_name = "euro_articles"
 
     STATES = %w[draft pending published].freeze
@@ -24,6 +26,7 @@ module Euro
     LIMITS.each { |field, limit| validates field, length: { maximum: limit } }
     validates :slug, presence: true, uniqueness: true
     validate :cover_type_and_size
+    limits_pixels_of :cover
 
     scope :latest, -> { published.order(published_at: :desc, id: :asc) }
     scope :waiting, -> { pending.order(:submitted_at, :id) }
