@@ -193,6 +193,15 @@ class StreamKitTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassL
     assert_equal "Almost there", @kit.main_brand.reload.starting_text
   end
 
+  test "a new colour reaches the stream at once, also when nothing else on it changes" do
+    command(@kit.tap { |kit| kit.update!(event: @tournament) }, "take", number: 1)
+    visit @overlay
+    assert_selector ".plate", count: 4
+
+    StreamKit::SaveBrand.call(kit: @kit, attributes: { colour: "#7fa6ff" })
+    assert_selector ".plate .seat", style: { color: "rgb(127, 166, 255)" }, minimum: 1
+  end
+
   test "a name with a script in it is only a name, in the dock and on stream" do
     command(@kit.tap { |kit| kit.update!(event: @tournament) }, "take", number: 1)
     seat = live(@kit)[:table][:seats].first

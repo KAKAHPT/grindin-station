@@ -47,11 +47,12 @@ const paint = () => {
     ${boot.sample ? on.holes.map(([x, y, w, h, r]) => html`<div class="sample" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${r}px"></div>`) : ""}
     <div class="screen ${on.screen} ${on.layout || ""}">${screenOf(state, words, on)}</div>`
   const text = page.toString()
+  // The colour is not in the text: alone, it must change the picture too.
+  stage.style.setProperty("--brand", state.brand.colour)
   if (text === shown) return
   const change = stage.dataset.scene !== on.name && shown !== ""
   shown = text
   stage.dataset.scene = on.name
-  stage.style.setProperty("--brand", state.brand.colour)
   waiting = { page, words }
   // News that comes during the fade is what the fade ends on, never what was there when it began.
   if (fading) return
