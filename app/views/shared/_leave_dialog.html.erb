@@ -13,7 +13,7 @@
         <%# Not a p: a ticket's own p rule (.me-live p) would change it. %>
         <div class="mt-1 text-[12.5px] text-white" data-drop-text><%= text %></div>
         <div class="mt-4 flex justify-end gap-2">
-          <button type="button" class="<%= button_classes(:ghost, size: :sm) %>" data-action="dialog#close"><%= stay %></button>
+          <button type="button" class="<%= button_classes(:secondary, size: :sm) %>" data-action="dialog#close"><%= stay %></button>
           <button type="submit" class="<%= button_classes(:ghost, "you-drop", size: :sm) %>" data-drop-confirm><%= leave %></button>
         </div>
       </div>
