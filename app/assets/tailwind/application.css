@@ -5806,8 +5806,13 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
     white-space: nowrap;
   }
 
+  /* Two lines at most (owner, 2026-12-24: long names were cut); a circuit's smaller boxes keep one. */
   .feat-card-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     font: 700 16px/1.2 var(--font-display);
+    white-space: normal;
   }
 
   .feat-card-meta {
@@ -5821,7 +5826,7 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-top: 12px;
+    margin-top: 9px;
   }
 
   .feat-card-count {
@@ -8346,7 +8351,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .cxn .feat-card-date span { font-size: 8.5px; }
 .cxn .feat-card-chip { top: 9px; left: 10px; font-size: 9px; }
 .cxn .feat-card-body { padding: 0 12px 11px; }
-.cxn .feat-card-name { font-size: 13.5px; }
+.cxn .feat-card-name { display: block; font-size: 13.5px; white-space: nowrap; }
 .cxn .feat-card-meta { font-size: 11.5px; }
 .cxn .feat-card-foot { margin-top: 8px; }
 .cxn .feat-card-count { font-size: 11px; }
