@@ -9,6 +9,7 @@ class EventOrganizer < ApplicationRecord
   # Events of others this organization was asked to organize with them (EventCollaboration).
   has_many :event_collaborations, dependent: :destroy
   has_many :circuits, dependent: :destroy
+  has_one :stream_kit, class_name: "StreamKit::Kit", dependent: :destroy
   # European Championship roles held through this organizer account; a removed role's row outlives it.
   has_many :euro_roles, class_name: "Euro::Role", dependent: :nullify
 

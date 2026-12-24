@@ -241,6 +241,7 @@ en:
       invitational: "Invitational"
       organizers: "Organizers"
       modules: "Modules"
+      stream_kit: "Stream Kit"
       euro: "Euro"
     modules:
       title: "Modules"
@@ -270,6 +271,7 @@ en:
         metagame: "Metagame"
         discord: "Discord"
         road: "Road to Euro"
+        stream_kit: "Stream Kit"
       descriptions:
         feed: "Posts, likes, following players and the /feed page. Organizers can be followed with it off"
         leagues: "Leagues with open tables"
@@ -284,6 +286,7 @@ en:
         metagame: "/metagame, the metagame of every finished cEDH tournament"
         discord: "The Grindin bot in a league's Discord channel, the league's Discord tab and the account's Discord card"
         road: "Road to the cEDH European Championship: /road-to-euro, qualifiers and their tickets"
+        stream_kit: "The OBS kit: the dock, the screens on stream, Organizer mode → Stream Kit and Admin → Stream Kit"
     accounts:
       title: "Accounts"
       actions: 'Actions'
@@ -438,6 +441,12 @@ en:
           euro:
             one: "step waiting in the European Championship"
             other: "steps waiting in the European Championship"
+          stream_kit_requests:
+            one: "Stream Kit request"
+            other: "Stream Kit requests"
+          stream_kit:
+            one: "problem reported from a stream"
+            other: "problems reported from streams"
           euro_articles:
             one: "news article to approve"
             other: "news articles to approve"
@@ -1159,6 +1168,7 @@ en:
         about: "About the championship"
         how_to_qualify: "How to qualify"
   organizer:
+    stream_kit: "Stream Kit"
     infractions:
       about_table: "About something that happened at table %{table}, %{round}, in %{event}."
       about_event: "About something that happened in %{event}, at no particular round or table."
@@ -2988,6 +2998,8 @@ en:
       other: "%{count} more unread"
     empty: "No notifications yet."
     decklist_confirm: "Confirm your deck on the event page to freeze the list the judges see."
+    stream_kit_asked_gone: "An organizer whose account has ended asked for the Stream Kit."
+    stream_kit_given_until: "You have the Stream Kit now, until %{until}: prepare OBS and put your logo on your stream."
     road_auto_given_none: "Nobody picked in time: Grindin went through the final standings of %{event} for its Euro tickets.%{passed} See who holds them on its Settings."
     road_passed:
       one: " %{names} already had a ticket."
@@ -2999,6 +3011,10 @@ en:
       event_reopened: "Grindin Station reopened %{event}."
       event_restored: "%{event} is on again."
       event_corrected: "Grindin Station corrected the details of %{event}."
+      stream_kit_asked: "%{org} asks for the Stream Kit."
+      stream_kit_declined: "We cannot give you the Stream Kit for now. See when you can ask again."
+      stream_kit_given: "You have the Stream Kit now: prepare OBS and put your logo on your stream."
+      stream_kit_report: "A problem was reported from the stream of %{name}."
       staff_added: "You were added to the staff of %{event} as %{role}."
       event_collab_invited: "%{host} invites you to organize %{event} together."
       event_collab_accepted: "%{org} accepted to organize %{event} with you."

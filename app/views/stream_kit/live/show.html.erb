@@ -1,0 +1,2 @@
+<% content_for :stream_style, "live" %><% content_for :stream_page, "live" %>
+<%= tag.main class: "stage", data: { stage: true, boot: stream_live_boot(state: @preview) } %>

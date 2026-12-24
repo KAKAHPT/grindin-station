@@ -1,0 +1,167 @@
+<%= render layout: "organizer/frame" do %>
+<%# Organizer mode → Stream Kit (2026-12-24): put it in OBS once, the brand on the stream with its preview, the docks
+    signed in. @kit, @event (nil: all events), @brand (the row edited), @look (what the stream shows), @sponsors, @docks. %>
+<% dock_address = stream_dock_url %>
+<div class="col-span-full" data-stream-kit>
+  <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.stream_kit") %></h1>
+  <p class="mt-1 text-[13px] text-ink"><%= t("stream_kit.site.lead") %>
+    <% if @kit.ends_on %><span data-kit-ends><%= t("stream_kit.site.until", date: l(@kit.ends_on, format: "%-d %b %Y")) %></span><% end %></p>
+</div>
+
+<section class="col-span-full card overflow-clip" data-stream-kit-obs>
+  <h2 class="card-title"><%= t("stream_kit.site.obs.title") %></h2>
+  <ol class="sk-steps">
+    <li>
+      <b><%= t("stream_kit.site.obs.scenes") %></b>
+      <p><%= t("stream_kit.site.obs.scenes_how") %></p>
+      <div class="flex flex-wrap gap-2">
+        <% { "windows" => "Windows", "mac" => "Mac" }.each do |system, name| %>
+          <%= link_to scenes_organizer_stream_kit_path(system), class: button_classes(:primary, size: :sm), data: { turbo: false, scene_file: system } do %>
+            <%= icon("download-simple") %><span><%= t("stream_kit.site.obs.file_for", system: name) %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </li>
+    <li>
+      <b><%= t("stream_kit.site.obs.dock") %></b>
+      <p><%= t("stream_kit.site.obs.dock_how") %></p>
+      <div class="flex flex-wrap items-center gap-2" data-controller="copy" data-copy-text-value="<%= dock_address %>" data-copy-done-value="<%= t("stream_kit.site.copied") %>">
+        <code class="sk-address"><%= dock_address %></code>
+        <button type="button" class="<%= button_classes(:secondary, size: :sm) %>" data-action="copy#copy" data-copy-target="button"><%= t("stream_kit.site.copy") %></button>
+      </div>
+    </li>
+    <li>
+      <b><%= t("stream_kit.site.obs.cameras") %></b>
+      <p><%= t("stream_kit.site.obs.cameras_how") %></p>
+    </li>
+  </ol>
+  <details class="sk-more">
+    <summary><%= t("stream_kit.site.obs.new_link") %></summary>
+    <p><%= t("stream_kit.site.obs.new_link_how") %></p>
+    <%= button_to t("stream_kit.site.obs.new_link_go"), new_link_organizer_stream_kit_path, class: button_classes(:secondary, size: :sm),
+                  form: { data: { turbo_confirm: t("stream_kit.site.obs.new_link_confirm") } }, data: { new_link: true } %>
+  </details>
+</section>
+
+<section class="col-span-full card overflow-clip" data-stream-kit-brand data-event-form
+         data-controller="stream-kit-page" data-stream-kit-page-leave-value="<%= t("stream_kit.site.brand.leave") %>">
+  <h2 class="card-title"><%= t("stream_kit.site.brand.title") %></h2>
+  <div class="sk-brand">
+    <div class="min-w-0">
+      <%= form_with url: organizer_stream_kit_path, method: :get, class: "field" do |f| %>
+        <%= f.label :event, t("stream_kit.site.brand.for") %>
+        <%= f.select :event, options_for_select([[t("stream_kit.site.brand.all"), ""], *@events.map { |event| [t("stream_kit.site.brand.only", event: event.name), event.id] }], @event&.id),
+                     {}, class: "field-input", data: { controller: "submit-on-change", action: "stream-kit-page#ask submit-on-change#submit" } %>
+        <% if @event %><p class="form-help"><%= t("stream_kit.site.brand.only_help") %></p><% end %>
+      <% end %>
+
+      <%= form_with url: organizer_stream_kit_path(event: @event&.id), method: :patch, scope: :brand, multipart: true, data: { turbo: false, action: "input->stream-kit-page#typed change->stream-kit-page#typed" }, class: "mt-4" do |f| %>
+        <% if @brand.errors.any? %>
+          <div class="mb-4 rounded-md border border-danger/40 bg-danger/[0.07] px-3 py-2 text-[12.5px] text-danger" role="alert"><%= safe_join(@brand.errors.full_messages, tag.br) %></div>
+        <% end %>
+        <% stored = ->(picture) { rails_representation_path(picture) if picture && (@brand.errors.none? || picture.blob.persisted?) } %>
+        <h3 class="form-section"><%= t("stream_kit.site.brand.logo") %></h3>
+        <div class="sk-logo">
+          <%= render layout: "shared/picture_preview", locals: { kind: "logo", url: stored.(@look.logo) } do %>
+            <div class="field">
+              <%= f.label :logo, t("stream_kit.site.brand.logo_file") %>
+              <%= render "shared/file_field", input: f.file_field(:logo, accept: StreamKit::Brand::LOGO_TYPES.join(","), class: "file-field-input") %>
+              <p class="form-help"><%= t("stream_kit.dock.brand.logo_hint") %></p>
+            </div>
+          <% end %>
+          <% if @brand.logo.attached? && @brand.persisted? && @brand.errors.none? %>
+            <label class="sk-check"><%= check_box_tag "remove[]", "logo", false, id: nil, class: "size-4" %><%= t(@event ? "stream_kit.site.brand.use_general" : "stream_kit.site.brand.remove_logo") %></label>
+          <% end %>
+        </div>
+        <div class="grid gap-x-3 sm:grid-cols-2">
+          <div class="field"><%= f.label :name, t("stream_kit.dock.brand.name") %><%= f.text_field :name, value: @brand.name, placeholder: @look.name, maxlength: 80, class: "field-input" %></div>
+          <div class="field"><%= f.label :link, t("stream_kit.dock.brand.link") %><%= f.text_field :link, value: @brand.link, placeholder: @look.link || t("stream_kit.dock.brand.link_hint"), maxlength: 60, class: "field-input" %></div>
+        </div>
+        <div class="field">
+          <%= f.label :colour, t("stream_kit.site.brand.colour") %>
+          <div class="flex items-center gap-3">
+            <%= f.color_field :colour, value: @look.colour, list: "sk-colours", class: "sk-colour", data: { action: "input->stream-kit-page#colour" } %>
+            <datalist id="sk-colours"><% %w[#f07a4a #7fa8ff #94c9a8 #e9d58c #d58ae0 #eef0f2].each do |colour| %><option value="<%= colour %>"></option><% end %></datalist>
+            <% { "readable" => "text-[#94c9a8]", "unreadable" => "text-[#e9c46a]" }.each do |word, tone| %>
+              <%= tag.span t("stream_kit.site.brand.#{word}"), class: "text-[12.5px] font-semibold #{tone}",
+                           hidden: @look.readable? != (word == "readable"),
+                           data: { readable: word, stream_kit_page_target: word } %>
+            <% end %>
+          </div>
+        </div>
+
+        <h3 class="form-section"><%= t("stream_kit.site.brand.texts") %></h3>
+        <div class="grid gap-x-3 sm:grid-cols-2">
+          <% %w[starting break end].each do |name| %>
+            <div class="field"><%= f.label "#{name}_text", t("stream_kit.site.brand.screens.#{name}") %><%= f.text_field "#{name}_text", value: @brand["#{name}_text"], placeholder: @look.public_send("#{name}_text"), maxlength: 40, class: "field-input" %></div>
+          <% end %>
+          <div class="field"><%= f.label :language, t("stream_kit.site.brand.language") %><%= f.select :language, options_for_select([%w[English en], %w[Português pt], %w[Español es]], @look.language), {}, class: "field-input" %></div>
+        </div>
+        <%= render layout: "shared/picture_preview", locals: { kind: "banner", url: stored.(@look.background) } do %>
+          <div class="field">
+            <%= f.label :background, t("stream_kit.site.brand.background") %>
+            <%= render "shared/file_field", input: f.file_field(:background, accept: StreamKit::Brand::LOGO_TYPES.join(","), class: "file-field-input") %>
+            <p class="form-help"><%= t("stream_kit.site.brand.background_help") %></p>
+          </div>
+        <% end %>
+        <% if @brand.background.attached? && @brand.persisted? && @brand.errors.none? %>
+          <label class="sk-check"><%= check_box_tag "remove[]", "background", false, id: nil, class: "size-4" %><%= t(@event ? "stream_kit.site.brand.use_general" : "stream_kit.site.brand.remove_background") %></label>
+        <% end %>
+
+        <h3 class="form-section"><%= t("stream_kit.dock.brand.appears") %></h3>
+        <div class="grid grid-cols-2 gap-3">
+          <% StreamKit::Brand::SWITCHES.each do |name| %>
+            <% word = name.to_s.delete_prefix("show_") %>
+            <label class="sk-check"><%= f.check_box name, { checked: @look.show?(word), class: "size-4" }, "1", "0" %><%= t("stream_kit.dock.brand.#{word}") %></label>
+          <% end %>
+        </div>
+        <div class="mt-5"><%= f.submit t("stream_kit.dock.save"), name: nil, class: button_classes(:primary) %></div>
+      <% end %>
+
+      <%= turbo_frame_tag "stream_kit_sponsors", data: { action: "turbo:frame-load->stream-kit-page#drawAgain" } do %>
+      <h3 class="form-section"><%= t("stream_kit.dock.brand.sponsors", count: @sponsors.size, max: StreamKit::Sponsor::MAX) %></h3>
+      <% if turbo_frame_request? && flash[:alert] %><p class="mb-3 text-[12.5px] text-danger" role="alert"><%= flash[:alert] %></p><% end %>
+      <% if @sponsors.any? %>
+        <ul class="sk-sponsors" data-sponsors>
+          <% @sponsors.each do |sponsor| %>
+            <li><%= sponsor.logo.attached? ? image_tag(rails_representation_path(sponsor.logo.variant(:bar)), alt: sponsor.name) : tag.b(sponsor.name) %>
+              <%= button_to sponsor_organizer_stream_kit_path(sponsor, event: @event&.id), method: :delete, class: "close-x", aria: { label: "#{t("stream_kit.dock.brand.remove")}: #{sponsor.name}" } do %><%= icon("x") %><% end %></li>
+          <% end %>
+        </ul>
+      <% end %>
+      <% if @sponsors.size < StreamKit::Sponsor::MAX %>
+        <%= form_with url: sponsors_organizer_stream_kit_path(event: @event&.id), scope: :sponsor, multipart: true, class: "mt-3 grid gap-x-3 sm:grid-cols-2" do |f| %>
+          <div class="field"><%= f.label :name, t("stream_kit.dock.brand.sponsor_name") %><%= f.text_field :name, required: true, maxlength: StreamKit::Sponsor::NAME_MAX, class: "field-input" %></div>
+          <div class="field"><%= f.label :logo, t("stream_kit.site.brand.sponsor_logo") %><%= render "shared/file_field", input: f.file_field(:logo, accept: StreamKit::Brand::LOGO_TYPES.join(","), class: "file-field-input") %></div>
+          <div><%= f.submit t("stream_kit.site.brand.add_sponsor"), name: nil, class: button_classes(:secondary, size: :sm) %></div>
+        <% end %>
+      <% end %>
+      <% end %>
+    </div>
+
+    <div class="sk-previews" data-stream-kit-previews>
+      <p class="text-[13px] font-semibold text-ink"><%= t("stream_kit.site.brand.preview") %></p>
+      <% %w[table starting player].each do |screen| %>
+        <iframe src="<%= preview_organizer_stream_kit_path(screen, event: @event&.id, v: @kit.version) %>" title="<%= t("stream_kit.site.brand.preview") %>" loading="lazy" tabindex="-1" data-stream-kit-page-target="preview"></iframe>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<section class="col-span-full card overflow-clip" data-stream-kit-docks>
+  <h2 class="card-title"><%= t("stream_kit.site.docks.title") %></h2>
+  <% if @docks.any? %>
+    <ul>
+      <% @docks.each do |dock| %>
+        <li class="flex items-center gap-3 border-t border-line/60 px-4 py-3 first:border-t-0" data-dock="<%= dock.id %>">
+          <span class="min-w-0 flex-1"><b class="block truncate text-[13.5px] text-ink"><%= dock.name || t("stream_kit.site.docks.unknown") %></b>
+            <span class="block text-[12.5px] text-ink/75"><%= dock.user.display_name %> · <%= t("stream_kit.site.docks.seen", time: time_ago_in_words(dock.last_seen_at)) %></span></span>
+          <%= button_to t("stream_kit.site.docks.disconnect"), dock_organizer_stream_kit_path(dock), method: :delete, class: button_classes(:secondary, size: :sm) %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="px-4 py-3 text-[13px] text-ink"><%= t("stream_kit.site.docks.none") %></p>
+  <% end %>
+</section>
+<% end %>

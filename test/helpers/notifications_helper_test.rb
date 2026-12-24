@@ -40,6 +40,22 @@ class NotificationsHelperTest < ActionView::TestCase
     assert_equal I18n.t("notifications.staff_added_gone"), notification_line(notice)
   end
 
+  test "Stream Kit notices: who asks, and the last day only when there is one" do
+    organizer = event_organizers(:standard_organizer)
+    asked = notification_line(Notification.create!(user: users(:admin_user), kind: "stream_kit_asked",
+                                                   subject: organizer))
+    assert_includes asked, "#{organizer.name} asks for the Stream Kit"
+    assert_includes asked, admin_stream_kits_path
+    gone = Notification.create!(user: users(:admin_user), kind: "stream_kit_asked", subject: nil)
+    assert_equal I18n.t("notifications.stream_kit_asked_gone"), notification_line(gone)
+
+    kit = StreamKit::Kit.create!(event_organizer: organizer)
+    given = Notification.create!(user: organizer.user, kind: "stream_kit_given", subject: kit)
+    assert_no_match(/until/, notification_line(given))
+    kit.update!(ends_on: Date.new(2027, 3, 31))
+    I18n.with_locale(:pt) { assert_includes notification_line(given.reload), "até 31 mar 2027" }
+  end
+
   test "a Road notice reads the event, the tickets and the day, opens the holders card and shows the logo" do
     event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :finished)
     event.update!(road_ticket_count: 2)

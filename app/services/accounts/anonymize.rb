@@ -4,11 +4,12 @@ module Accounts
   # Account deletion: strips the user's personal data but keeps the row, so its player, event
   # participations and results stay intact (and keep their key) under the name "Removed player".
   class Anonymize
-    def self.call(user:)
+    def self.call(user:) # rubocop:disable Metrics/MethodLength
       User.transaction do
         forget_links(user)
         user.sign_out_everywhere!
         user.judge_requests.destroy_all
+        end_stream_kit(user.event_organizer) if user.event_organizer
         purge_images(user)
         leave_teams(user)
         user.update!(removed_attributes)
@@ -17,6 +18,12 @@ module Accounts
       end
       user
     end
+
+    def self.end_stream_kit(organizer)
+      organizer.stream_kit&.destroy!
+      organizer.update!(stream_kit_asked_at: nil, stream_kit_declined_at: nil)
+    end
+    private_class_method :end_stream_kit
 
     # Sign-in identities go, and cedhpt.com loses its key to the removed player's results.
     def self.forget_links(user)
