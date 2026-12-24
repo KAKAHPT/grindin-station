@@ -176,6 +176,32 @@ class AndroidRoundTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
     assert_not_equal "playing", pod.reload.report_status
   end
 
+  # Two results in a row (2026-12-24): the second refresh, asked for while the first was on its way, cut the form sent
+  # between them: the round was closed, the page stayed on it with no word.
+  test "a result tapped between two refreshes arrives" do
+    running_event
+    pod = @round.pods.order(:number).first
+    user = pod.event_participants.first.player.user
+    user.update!(password: "password123")
+    sign_in_as(user)
+    visit play_me_path(@tournament.slug)
+    page.execute_script(<<~JS)
+      const real = window.fetch;
+      window.fetch = async (url, options) => {
+        await new Promise((done) => setTimeout(done, 700));
+        if (options?.signal?.aborted) throw new DOMException("cut", "AbortError");
+        return real(url, options);
+      };
+      document.addEventListener("turbo:visit", () => {
+        Turbo.session.refresh(document.baseURI);
+        setTimeout(() => document.querySelector("[data-report-buttons] button").click(), 40);
+      }, { once: true });
+      Turbo.session.refresh(document.baseURI);
+    JS
+    assert_no_selector "[data-report-buttons] button", wait: 8
+    assert_not_equal "playing", pod.reload.report_status
+  end
+
   test "a refresh answered by an error keeps the page and is asked for again" do
     running_event
     visit play_pairings_path(@tournament.slug)

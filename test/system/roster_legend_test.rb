@@ -15,7 +15,8 @@ class RosterLegendTest < ApplicationSystemTestCase
   test "a computer has no legend, a phone has it" do
     visit organizer_tournament_event_participants_path(@tournament, layout: "application")
     assert_selector "[data-roster-rows] [data-tip]", minimum: 4
-    assert_no_selector "[data-roster-legend]"
+    # CI's headless Chrome on Linux has no mouse: nothing hovers there, so the names show.
+    assert_selector "[data-roster-legend]", count: page.evaluate_script("matchMedia('(hover: hover)').matches") ? 0 : 1
 
     use_phone_viewport(width: 390, height: 844)
     page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 5)

@@ -85,11 +85,10 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
 // another table) never takes away what this person is doing (owner, 2026-12-12: "each judge has their own control"):
 // an open dialog stays open as it is (its text, its chosen names), an open menu (<details>) stays open, and a field
 // they typed in or picked keeps it. Only that visit: the person's own actions redraw the page as the server sends it.
-// Turbo starts that visit a moment later, so the refresh is marked here (only when Turbo will make it: the same
-// tests as Session#refresh) and the mark is taken by the next visit.
+// The refresh is marked as Turbo starts it (only when Turbo will make it: the same tests as Session#refresh) and the
+// mark is taken by the next visit.
 let liveVisit = null;
 let livePending = false;
-const startRefresh = Turbo.session.refresh.bind(Turbo.session);
 // A form on its way (a result tapped as the phone wakes, on a slow network) is never cut by a refresh: its answer brings
 // the page anyway. If it gets none, or one that leaves the page as it is, the page catches up then.
 let refreshMissed = false;
@@ -98,20 +97,23 @@ const sendingForm = () => {
   const turboForm = Boolean(form) && !["initialized", "stopped"].includes(form.state);
   return turboForm || document.querySelector("form[data-sent]") !== null; // or one sent whole (see SENT_FOR)
 };
-Turbo.session.refresh = (url, options = {}) => {
+// Turbo starts the refresh 150 ms after it is asked for (debouncedRefresh; setting the wait makes the delayed one
+// again, with this in it). What goes on is looked at then: a form may have been sent in between, or the refresh before
+// this one stopped by it.
+const startRefresh = Turbo.session.debouncedRefresh.bind(Turbo.session);
+Turbo.session.debouncedRefresh = (url, options = {}) => {
   if (sendingForm()) return void (refreshMissed = true);
   const requestId = typeof options === "string" ? options : options.requestId;
   const ownRequest = requestId && Turbo.session.recentRequests.has(requestId);
   livePending = !ownRequest && !Turbo.session.navigator.currentVisit && url === document.baseURI;
   startRefresh(url, options);
 };
-// Turbo starts the refresh 150 ms after it is asked for: a form sent in between stops it too.
-document.addEventListener("turbo:before-visit", (event) => {
-  if (!livePending || event.detail.url !== document.baseURI || !sendingForm()) return;
-  event.preventDefault();
-  livePending = false;
-  refreshMissed = true;
-});
+Turbo.session.pageRefreshDebouncePeriod = Turbo.session.pageRefreshDebouncePeriod;
+const askRefresh = Turbo.session.refresh;
+Turbo.session.refresh = (url, options) => {
+  if (sendingForm()) refreshMissed = true;
+  else askRefresh(url, options);
+};
 document.addEventListener("turbo:visit", () => {
   liveVisit = livePending ? Turbo.session.navigator.currentVisit : null;
   livePending = false;
