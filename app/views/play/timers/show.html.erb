@@ -1,5 +1,8 @@
 <p class="event"><%= @event.name %></p>
-<% if @round&.started_at && @round.finished_at.nil? %>
+<% if @event.no_internet_held? %>
+  <%# The round here is from before: the tournament goes on in a computer without internet (NoInternet::Hold). %>
+  <p style="font-size: min(6vh, 7vw)" data-no-internet-held><%= t("no_internet.held.player") %></p>
+<% elsif @round&.started_at && @round.finished_at.nil? %>
   <h1 class="round"><%= @round.display_name %></h1>
   <p class="clock" data-controller="big-timer"
      data-big-timer-started-at-value="<%= @round.started_at.iso8601(3) %>"

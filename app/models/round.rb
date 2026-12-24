@@ -52,7 +52,7 @@ class Round < ApplicationRecord
   # event's row, finds the round closed and gets false. So does whoever closes it while a penalty is taken back
   # (Infraction holds the round), when that left a seat without a result.
   def close!
-    event.with_lock(STEP_LOCK) do
+    in_turn do
       next false if reload(lock: STEP_LOCK).past? || !blocking_pods.all?(&:finished?)
 
       update!(finished_at: Time.current)
@@ -62,13 +62,20 @@ class Round < ApplicationRecord
   # Takes the latest round back and opens the one before it again. In turn with close!: false when the round is not the
   # latest any more (undone already, or closed and followed by another).
   def undo!
-    event.with_lock(STEP_LOCK) do
+    in_turn do
       next false unless event.rounds.exists?(id: id, number: event.rounds.maximum(:number))
 
       remove_with_tables
       open_again(event.rounds.reload.max_by(&:number))
       true
     end
+  end
+
+  # The round goes, with its tables and results, and nothing else changes: what undo! starts with, and for whoever
+  # settles the rest of the event itself (Events::Control, NoInternet::KeepAsPlayed). The caller holds the event.
+  def remove_with_tables
+    ActiveRecord::Associations::Preloader.new(records: [self], associations: { pods: :seatings }).call
+    destroy!
   end
 
   def advance_tournament!
@@ -98,9 +105,12 @@ class Round < ApplicationRecord
 
   private
 
-  def remove_with_tables
-    ActiveRecord::Associations::Preloader.new(records: [self], associations: { pods: :seatings }).call
-    destroy!
+  # Holds the event's row, read again. Raises NoInternet::Held when a computer runs the event without internet.
+  def in_turn
+    event.with_lock(STEP_LOCK) do
+      NoInternet.refuse_held!(event)
+      yield
+    end
   end
 
   # The round before this one, which was undone.

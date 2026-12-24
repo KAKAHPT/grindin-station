@@ -19,6 +19,8 @@ module PublicEvent
 
   included do
     rescue_from(Moved) { |moved| redirect_to moved.location, status: :moved_permanently }
+    # Not over a page: the player stays where the button was.
+    rescue_from(NoInternet::Held) { redirect_back_or_to(root_path, alert: t("no_internet.held.player")) }
   end
 
   private
@@ -61,6 +63,8 @@ module PublicEvent
   def ensure_public!(event)
     hidden = event.hidden_from_public? && !current_user&.staff_role_for(event)
     raise ActiveRecord::RecordNotFound if hidden
+    # A computer is running it without internet: its pages open, nothing on them changes it.
+    raise NoInternet::Held if event.no_internet_held? && !(request.get? || request.head?)
 
     Time.zone = event.local_zone # every hour on an event's pages is its own place's
     event

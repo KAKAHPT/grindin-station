@@ -61,6 +61,25 @@ module Admin
       assert @event.reload.registration_open?
     end
 
+    test "an event a computer is running without internet: said before the buttons, and held no more once it is over" do
+      %w[close cancel].each do |step|
+        event = TournamentBuilder.build(players: 8, organizer: @organizer)
+        event.rounds.create!(type: SwissRound, number: 1)
+        TournamentBuilder.play_round!(event, winners: { 1 => 0, 2 => 0 })
+        get admin_event_path(event)
+        assert_select "[data-no-internet-held]", count: 0
+        hold = NoInternet::Hold.take(event, by: @organizer.user, laptop: SecureRandom.uuid)
+        get admin_event_path(event)
+        assert_select "[data-no-internet-held]", text: I18n.t("no_internet.held.admin")
+        patch step_admin_event_path(event, step: step)
+
+        assert_not_predicate event.reload, :no_internet_held?, step
+        hold.reload
+        assert_equal ["event_over", @admin], [hold.release_reason, hold.released_by]
+        assert_equal @admin, AuditEvent.find_by!(action: "emergency_hold_taken_back", event: event).actor_user
+      end
+    end
+
     test "the list leads to the event's page, a league too" do
       league = LeagueBuilder.build(players: 2, organizer: @organizer)
       get admin_events_path

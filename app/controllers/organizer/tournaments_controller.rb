@@ -103,7 +103,8 @@ module Organizer
       return @tournament.save unless @tournament.state_changed?
 
       Tournament.transaction do
-        @tournament.reload(lock: true).update(attributes) || raise(ActiveRecord::Rollback)
+        NoInternet.refuse_held!(@tournament.reload(lock: true))
+        @tournament.update(attributes) || raise(ActiveRecord::Rollback)
       end
     end
 

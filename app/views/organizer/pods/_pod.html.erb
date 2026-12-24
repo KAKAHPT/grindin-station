@@ -1,5 +1,6 @@
-<% staff_can_act = pod.round.started? && !pod.round.past? && %w[organizer judge scorekeeper].include?(staff_role) %>
-<% show_results = pod.round.started? && !pod.round.past? && pod.report_status != :completed %>
+<% playing = pod.round.started? && !pod.round.past? && !pod.event.no_internet_held? %>
+<% staff_can_act = playing && %w[organizer judge scorekeeper].include?(staff_role) %>
+<% show_results = playing && pod.report_status != :completed %>
 <%# 1v1: the pick is confirmed by its score ("2-1" sets the hidden result[games] = "2-1-0"); Draw opens its scores. %>
 <% one_v_one = pod.event.one_v_one? %>
 <%= tag.div id: "pod_#{pod.id}",

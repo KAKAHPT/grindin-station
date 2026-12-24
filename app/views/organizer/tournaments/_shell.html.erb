@@ -40,6 +40,13 @@
       <%= icon("plus-circle") %><span><b><%= t("organizer.copy.action") %></b><small><%= t("organizer.copy.hint") %></small></span>
     <% end %>
   <% end %>
+  <% if no_internet_offered?(tournament, role) %>
+    <%# Set from a phone: the internet went at the venue and a computer goes on with the event (NoInternet::Hold). %>
+    <%= button_to no_internet_event_hold_path(tournament), class: "hero-menu-item text-start", form_class: "contents #{NoInternetHelper::PHONE_ONLY}", role: "menuitem",
+                  form: { data: { no_internet_hold: true, turbo_confirm: t("no_internet.site.hold.confirm") } } do %>
+      <%= icon("shield-check") %><span><b><%= t("no_internet.site.hold.action") %></b><small><%= t("no_internet.site.hold.hint") %></small></span>
+    <% end %>
+  <% end %>
 <% end %>
 <%# The banner and the tab bar at the top of the page, above a tab's own sub navigation (layouts/application), like the
     league desk (owner, 2026-12-08). On phones the tabs fold into the drawer button, in a glass bar under the top bar. %>
@@ -50,5 +57,8 @@
                                                             desk_tab: tournament_active_tab } do %>
     <%= render "shared/tabs", pages: true, drawer: true, drawer_title: tournament.name,
                tabs: tournament_tabs(tournament, role: role, active: tournament_active_tab, open_calls: open_calls) %>
+  <% end %>
+  <% if tournament.no_internet_held? %>
+    <%= render "organizer/tournaments/no_internet_held", tournament: tournament, role: role %>
   <% end %>
 <% end %>

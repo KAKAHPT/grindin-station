@@ -2,6 +2,14 @@
     Live: any change to the event's pods morph-refreshes it (same stream as the public pairings). %>
 <% content_for :head do %><% turbo_refreshes_with method: :morph, scroll: :preserve %><%= yield :head %><% end %>
 <%= turbo_stream_from LiveBroadcasts.pairings_stream(@event.id) %>
+<% if @event.no_internet_held? %>
+  <%# The tables and the clock here are from before: the tournament goes on in a computer without internet. %>
+  <main class="flex h-screen flex-col items-center justify-center gap-[3vh] px-[8vw] text-center">
+    <%= render "shared/mark", size: 72 %>
+    <h1 class="font-display text-[4vmin] font-semibold tracking-tight text-muted"><%= @event.name %></h1>
+    <p class="font-display text-[6vmin]/[1.3] font-semibold text-balance text-ink" data-no-internet-held><%= t("no_internet.held.player") %></p>
+  </main>
+<% else %>
 <% total = @pods.size %>
 <% finished = @pods.select(&:finished?).sort_by { |pod| pod.current_results.filter_map(&:created_at).max || Time.zone.at(0) }.reverse %>
 <% running = @round&.started_at && @round.finished_at.nil? %>
@@ -102,3 +110,4 @@
   </section>
 </div>
 </div>
+<% end %>

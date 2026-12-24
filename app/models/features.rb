@@ -6,7 +6,7 @@
 # per site (the real site and staging each have their own database). The switches are read once per request.
 module Features
   NAMES = %i[feed leagues circuits rankings teams one_v_one fairness organizers judges euro metagame discord
-             road stream_kit].freeze
+             road no_internet stream_kit].freeze
 
   class << self
     # Tests assign a set (Features.launch) and nil to go back to the file.
@@ -24,6 +24,9 @@ module Features
       SiteSetting.set(key(name), on ? "true" : "false")
       Current.feature_switches = nil
     end
+
+    # Whether an admin ever set its switch: not what it says. Asks nothing more than on? does.
+    def switched?(name) = switches.key?(name)
 
     def settings = @settings ||= read(Staging.on? ? "staging" : Rails.env)
 

@@ -107,7 +107,7 @@
                  players: seatings.map { |seating| { seat: seating.order, name: seating.event_participant.name,
                                                      commander: (commander_text(seating.event_participant) if event.show_commanders_in_standings),
                                                      me: seating.event_participant_id == participant.id } },
-                 judge: ({ url: play_judge_calls_path(event.slug, locale: url_locale), called: judge_called } if event.judge_center_enabled && round.started?) %>
+                 judge: ({ url: play_judge_calls_path(event.slug, locale: url_locale), called: judge_called } if event.judge_center_enabled && !event.no_internet_held? && round.started?) %>
     <% end %>
     <% if pod && can_contest %>
       <details data-contest class="group">

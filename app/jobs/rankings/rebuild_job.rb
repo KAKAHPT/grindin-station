@@ -12,6 +12,7 @@ module Rankings
     # Enqueues a rebuild in five minutes unless one is already pending (the key outlives the wait). Adapters that
     # cannot delay (the inline one in development) run it right away instead of failing the caller.
     def self.schedule!
+      return if NoInternet::Quiet.on? # the mark below would outlive a job that is not queued
       return unless Rails.cache.write(PENDING_KEY, true, unless_exist: true, expires_in: DELAY + 5.minutes)
 
       set(wait: DELAY).perform_later

@@ -83,6 +83,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
     t.index ["user_id"], name: "index_cedhpt_links_on_user_id", unique: true
   end
 
+  create_table "circuit_final_removals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "circuit_id", null: false
+    t.uuid "player_id", null: false
+    t.uuid "removed_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["circuit_id", "player_id"], name: "index_circuit_final_removals_on_circuit_id_and_player_id", unique: true
+    t.index ["player_id"], name: "index_circuit_final_removals_on_player_id"
+    t.index ["removed_by_id"], name: "index_circuit_final_removals_on_removed_by_id"
+  end
+
   create_table "circuit_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "circuit_id", null: false
     t.uuid "event_id", null: false
@@ -112,17 +123,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
     t.index ["circuit_id", "player_id"], name: "index_circuit_standings_on_circuit_id_and_player_id", unique: true
     t.index ["circuit_id"], name: "index_circuit_standings_on_circuit_id"
     t.index ["player_id"], name: "index_circuit_standings_on_player_id"
-  end
-
-  create_table "circuit_final_removals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "circuit_id", null: false
-    t.uuid "player_id", null: false
-    t.uuid "removed_by_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["circuit_id", "player_id"], name: "index_circuit_final_removals_on_circuit_id_and_player_id", unique: true
-    t.index ["player_id"], name: "index_circuit_final_removals_on_player_id"
-    t.index ["removed_by_id"], name: "index_circuit_final_removals_on_removed_by_id"
   end
 
   create_table "circuits", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -390,6 +390,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
     t.index ["state", "approved_at"], name: "index_euro_tickets_on_state_and_approved_at"
   end
 
+  create_table "event_collaborations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "event_organizer_id", null: false
+    t.uuid "invited_by_id"
+    t.uuid "event_staff_id"
+    t.string "state", default: "pending", null: false
+    t.boolean "give_access", default: true, null: false
+    t.datetime "responded_at"
+    t.datetime "ended_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "event_organizer_id"], name: "index_event_collaborations_on_event_id_and_event_organizer_id", unique: true
+    t.index ["event_organizer_id"], name: "index_event_collaborations_on_event_organizer_id"
+    t.index ["event_staff_id"], name: "index_event_collaborations_on_event_staff_id"
+    t.index ["invited_by_id"], name: "index_event_collaborations_on_invited_by_id"
+  end
+
   create_table "event_invitations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "event_id", null: false
     t.uuid "user_id", null: false
@@ -436,23 +453,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
     t.datetime "stream_kit_asked_at"
     t.datetime "stream_kit_declined_at"
     t.index ["user_id"], name: "index_event_organizers_on_user_id"
-  end
-
-  create_table "event_collaborations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "event_id", null: false
-    t.uuid "event_organizer_id", null: false
-    t.uuid "invited_by_id"
-    t.uuid "event_staff_id"
-    t.string "state", default: "pending", null: false
-    t.boolean "give_access", default: true, null: false
-    t.datetime "responded_at"
-    t.datetime "ended_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["event_id", "event_organizer_id"], name: "index_event_collaborations_on_event_id_and_event_organizer_id", unique: true
-    t.index ["event_organizer_id"], name: "index_event_collaborations_on_event_organizer_id"
-    t.index ["event_staff_id"], name: "index_event_collaborations_on_event_staff_id"
-    t.index ["invited_by_id"], name: "index_event_collaborations_on_invited_by_id"
   end
 
   create_table "event_participants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -585,6 +585,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
     t.datetime "followers_told_at"
     t.string "time_zone", default: "Europe/Lisbon", null: false
     t.boolean "payment_on_site", default: false, null: false
+    t.boolean "no_internet_held", default: false, null: false
     t.index ["circuit_id"], name: "index_events_on_circuit_id"
     t.index ["event_organizer_id"], name: "index_events_on_event_organizer_id"
     t.index ["featured"], name: "index_events_on_featured"
@@ -768,6 +769,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
     t.index ["event_id", "state"], name: "index_league_tables_on_event_id_and_state"
     t.index ["opener_id"], name: "index_league_tables_on_opener_id"
     t.index ["pod_id"], name: "index_league_tables_on_pod_id"
+  end
+
+  create_table "no_internet_holds", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "user_id"
+    t.uuid "released_by_id"
+    t.uuid "laptop"
+    t.integer "number", null: false
+    t.datetime "taken_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.datetime "released_at"
+    t.string "release_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "number"], name: "index_no_internet_holds_on_event_id_and_number", unique: true
+    t.index ["event_id"], name: "index_no_internet_holds_one_open_per_event", unique: true, where: "(released_at IS NULL)"
+    t.index ["released_by_id"], name: "index_no_internet_holds_on_released_by_id"
+    t.index ["user_id"], name: "index_no_internet_holds_on_user_id"
+  end
+
+  create_table "no_internet_updates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "user_id"
+    t.uuid "log_id", null: false
+    t.integer "actions_count", null: false
+    t.string "digest", null: false
+    t.string "state", null: false
+    t.datetime "queued_at"
+    t.datetime "applied_at"
+    t.string "site_fingerprint"
+    t.json "log", null: false
+    t.json "played", null: false
+    t.json "report", default: {}, null: false
+    t.json "site_before"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "log_id", "actions_count", "digest"], name: "index_no_internet_updates_on_event_and_log", unique: true
+    t.index ["updated_at"], name: "index_no_internet_updates_on_updated_at"
+    t.index ["user_id"], name: "index_no_internet_updates_on_user_id"
   end
 
   create_table "notifications", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1255,6 +1295,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
   add_foreign_key "league_tables", "pods", on_delete: :nullify
   add_foreign_key "league_tables", "users", column: "cancel_decided_by_id", on_delete: :nullify
   add_foreign_key "league_tables", "users", column: "correction_decided_by_id", on_delete: :nullify
+  add_foreign_key "no_internet_holds", "events", on_delete: :cascade
+  add_foreign_key "no_internet_holds", "users", column: "released_by_id", on_delete: :nullify
+  add_foreign_key "no_internet_holds", "users", on_delete: :nullify
+  add_foreign_key "no_internet_updates", "events", on_delete: :cascade
+  add_foreign_key "no_internet_updates", "users", on_delete: :nullify
   add_foreign_key "notifications", "users"
   add_foreign_key "players", "users"
   add_foreign_key "pods", "event_participants", column: "reported_by_participant_id", on_delete: :nullify

@@ -6,6 +6,9 @@ module Play
     before_action :load_pod
 
     def new
+      # A computer runs the event without internet: nothing to send from here, and My table says so.
+      return redirect_to(my_table_path) if current_event.no_internet_held?
+
       @seatings = @pod.seatings.includes(event_participant: { player: :user })
     end
 

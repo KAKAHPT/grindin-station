@@ -1,0 +1,14 @@
+<%# Filled by app/javascript/no_internet/main.js. The sentence is for a browser that cannot run it: it shows by itself
+    after some seconds, unless the page has started (.ni-old in no_internet.css). %>
+<%= tag.script json_escape(@page.to_h.to_json).html_safe, type: "application/json", id: "ni_page" %>
+<%= render "shared/staging_strip" if Staging.on? %>
+<div id="ni_strip"></div>
+<header class="ni-top">
+  <%= render "shared/mark", size: 26 %>
+  <p id="ni_event"><%= t("no_internet.page.title") %></p>
+</header>
+<main id="ni_main" class="org-soft ni-main" tabindex="-1">
+  <p class="ni-old"><%= t("no_internet.page.trouble.not_started") %></p>
+</main>
+<p id="ni_said" class="sr-only" role="status"></p>
+<div id="ni_paper" aria-hidden="true"></div>

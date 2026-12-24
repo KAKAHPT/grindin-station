@@ -11,6 +11,7 @@ module Events
     NOTICES = { "close" => "event_closed", "reopen" => "event_reopened", "cancel" => "event_canceled",
                 "restore" => "event_restored" }.freeze
     HIDING = %w[cancel restore].freeze
+    ENDING = %w[close cancel].freeze
     # The step would break a rule elsewhere: nothing is changed.
     class Refused < StandardError; end
 
@@ -47,6 +48,7 @@ module Events
           raise Refused, "not_now" unless steps(event).include?(step)
 
           send(step, event, by)
+          end_hold(event, by) if step.in?(ENDING)
           tell(event, step, tell_players)
         end
       end
@@ -136,8 +138,7 @@ module Events
     end
 
     def undo_round(event, round, by)
-      ActiveRecord::Associations::Preloader.new(records: [round], associations: { pods: :seatings }).call
-      round.destroy!
+      round.remove_with_tables
       Audit.record(:round_undone, actor: by, event: event, round_number: round.number)
     end
 
@@ -155,6 +156,15 @@ module Events
       when "tournament" then Tournaments::Reopen.call(event, by: by)
       when "league" then Leagues::Lifecycle.reopen(event, by: by)
       end
+    end
+
+    # A computer was running it without internet: an event that is over is held by nobody. What that computer sends
+    # later is compared as ever.
+    def end_hold(event, by)
+      return unless event.no_internet_held?
+
+      hold = NoInternet::Hold.release(event, reason: "event_over", by: by)
+      Audit.record(:emergency_hold_taken_back, actor: by, subject: hold, event: event, number: hold&.number)
     end
 
     def cancel(event, by) = move(event, "canceled", by)

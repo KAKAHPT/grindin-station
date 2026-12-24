@@ -1,0 +1,172 @@
+/* The emergency page (/no-internet/): what tailwind.css, the round page's own classes included, does not have already.
+   Only that page asks for this file. */
+
+/* A browser that cannot run the page keeps the sentence written into it: it shows by itself after some seconds. */
+.ni-old { margin: 18vh auto 0; max-width: 34rem; text-align: center; opacity: 0; animation: ni-show 0.2s 8s forwards; }
+@keyframes ni-show { to { opacity: 1; } }
+
+.ni-top { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 1536px; margin: 0 auto; padding: 14px 16px 10px; }
+.ni-top p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 17px/1.3 var(--font-display); }
+.ni-main { flex: 1; width: 100%; max-width: 1536px; margin: 0 auto; padding: 4px 16px 64px; }
+.ni-main:focus { outline: none; }
+
+/* The strip: amber without internet, green when the site answers again. */
+#ni_strip { position: sticky; top: 0; z-index: 45; }
+.ni-strip { background: var(--color-warn); color: #17130a; }
+.ni-strip-back { background: #7fd9a4; }
+.ni-strip-in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; max-width: 1536px; margin: 0 auto; padding: 8px 16px; }
+.ni-strip-words { margin-inline-end: auto; font-size: 14px; }
+.ni-strip-words strong { font-family: var(--font-display); letter-spacing: 0.02em; }
+.ni-strip-saved { font-size: 13px; font-weight: 600; }
+.ni-strip-more { max-width: 1536px; margin: 0 auto; padding: 0 16px 8px; font-size: 13.5px; font-weight: 700; overflow-wrap: anywhere; }
+.ni-strip .btn:focus-visible { outline-color: #17191c; }
+
+/* One sentence and one button. */
+.ni-one { max-width: 40rem; margin: 9vh auto 0; text-align: center; }
+.ni-one h1 { font: 600 26px/1.3 var(--font-display); text-wrap: balance; }
+.ni-one p { margin-top: 12px; color: #c3c9d0; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+.ni-one .ni-note { color: var(--color-ink); font-weight: 600; }
+.ni-one-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
+.ni-one-acts:empty { display: none; }
+/* Two of one width: when the site's answer changes the words of one, the other does not move under the finger. */
+.ni-pair .btn { min-width: 13.5rem; }
+.ni-one .ni-address { margin-top: 18px; color: #fff; font: 700 22px/1.3 var(--font-display); overflow-wrap: anywhere; }
+.ni-leftover { margin-top: 26px; padding: 16px; border-radius: 12px; background: rgb(255 255 255 / 0.05); }
+.ni-leftover p { margin-top: 0; font-size: 14px; }
+.ni-leftover .ni-one-acts { margin-top: 14px; }
+.ni-small, .ni-one .ni-small { color: #aab1b9; font-size: 13px; }
+.ni-file { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; margin-top: 34px; }
+.ni-file label { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ni-file label:hover { color: var(--color-ink); }
+.ni-file input:focus-visible + label { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+.ni-bar { display: block; width: min(24rem, 100%); height: 8px; margin: 26px auto 0; appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: rgb(255 255 255 / 0.12); }
+.ni-bar::-webkit-progress-bar { background: rgb(255 255 255 / 0.12); }
+.ni-bar::-webkit-progress-value { background: var(--color-ink); }
+.ni-bar::-moz-progress-bar { background: var(--color-ink); }
+.ni-events { display: grid; gap: 8px; margin-top: 22px; text-align: start; }
+.ni-events a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 16px; border-radius: 10px; background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+.ni-events a:hover { background: rgb(255 255 255 / 0.1); }
+.ni-events span { color: #c3c9d0; font-size: 13px; }
+
+/* The round. */
+.ni-round-bar { margin-top: 4px; }
+.ni-round-bar .round-menu-panel { background: #1e2227 !important; } /* over buttons and white paper: nothing shows through */
+.ni-round-bar .ob-tool { cursor: pointer; }
+.ni-round-bar button.round-menu-item { width: 100%; cursor: pointer; }
+.ob-tool:is([aria-current=page], [aria-pressed=true]) { border-color: var(--color-ink) !important; }
+.ob-clock.ni-over { color: var(--color-danger); font-weight: 800; }
+.ni-clock-close { position: absolute; top: 20px; right: 24px; display: inline-flex; align-items: center; gap: 8px; color: #c3c9d0; font: 600 15px/1.3 var(--font-body); }
+.ni-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-height: 32px; margin-top: 18px; }
+.ni-line h1 { font: 600 22px/1.3 var(--font-display); }
+.ni-find { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 40px; margin: 14px 0; }
+.ni-answer { display: flex; flex: 1 1 24rem; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: #c3c9d0; font-size: 14px; }
+.ni-refused { color: var(--color-danger); font-weight: 600; }
+.ni-none { margin-top: 24px; color: #c3c9d0; }
+.ni-search-box { position: relative; width: 20rem; }
+.ni-search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #aab1b9; pointer-events: none; }
+.ni-search { width: 100%; height: 40px; padding: 0 12px 0 36px; border: 1px solid rgb(255 255 255 / 0.14); border-radius: 8px; background: rgb(255 255 255 / 0.06); color: var(--color-ink); font-size: 14px; }
+.ni-search::placeholder { color: #aab1b9; opacity: 1; }
+.ni-search:focus { border-color: rgb(255 255 255 / 0.45); outline: none; box-shadow: none; }
+.ni-card { display: flex; flex-direction: column; }
+.ni-card h2 { color: #fff; font: 600 15px/1 var(--font-display); }
+.ni-card-title { display: grid; gap: 6px; min-height: 34px; align-content: center; }
+.ni-states { display: flex; gap: 12px; }
+.ni-state { font: 600 11px/1.3 var(--font-body); letter-spacing: 0.025em; text-transform: uppercase; }
+.px-row > .sx-who { flex: 1; }
+/* The whole row is the button. */
+.ni-pick { padding: 0; }
+.ni-press { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 54px; padding: 0 16px 0 18px; text-align: start; cursor: pointer; }
+.ni-press > .sx-who { flex: 1; min-width: 0; }
+/* With a winner picked the others step back, and can still be read. */
+.ni-card.ni-card:has(.px-row[data-selected]) .px-row:not([data-selected]) { opacity: 0.6; }
+.ni-pick:hover { background: rgb(255 255 255 / 0.04) !important; }
+.ni-pick[data-selected] { background: rgb(213 218 224 / 0.1) !important; box-shadow: inset 0 0 0 1px rgb(213 218 224 / 0.45) !important; }
+.ni-press:focus-visible { outline: 2px solid var(--color-ink); outline-offset: -2px; }
+.ox-foot > .ni-fit { flex: 0 0 auto; }
+.ni-tap { color: #aab1b9; font-size: 13px; line-height: 32px; }
+/* The next step again, at the foot of the window while the bar that has it is out of sight. */
+.ni-low { display: none; }
+[data-deep] .ni-low { position: fixed; inset: auto 0 0; z-index: 44; display: block; border-top: 1px solid rgb(255 255 255 / 0.14); background: #1e2227; }
+.ni-low-in { display: flex; align-items: center; justify-content: flex-end; gap: 16px; max-width: 1536px; min-height: 52px; margin: 0 auto; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); font-size: 14px; }
+.ni-low p { min-width: 0; }
+.ni-low .btn { flex: none; }
+.ni-list { max-width: 46rem; }
+.ni-list .px-row .btn { min-width: 92px; }
+
+.ni-table-box { overflow-x: auto; }
+.ni-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ni-table th, .ni-table td { padding: 11px 12px; text-align: end; font-weight: 500; }
+.ni-table td { white-space: nowrap; }
+.ni-table thead th { background: transparent; border-bottom: 1px solid rgb(255 255 255 / 0.16); color: #aab1b9; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ni-table tbody tr + tr { border-top: 1px solid rgb(255 255 255 / 0.08); }
+.ni-table :is(th, td):first-child { width: 3.5rem; text-align: center; }
+.ni-table .ni-left { text-align: start; }
+.ni-table tbody th { color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+.ni-table .ni-strong { font: 600 14px/1.3 var(--font-display); }
+.ni-table .ni-dropped th { color: #8b949e; text-decoration: line-through; }
+@media (max-width: 639.98px) {
+  .ni-wide { display: none; }
+  .ni-table th, .ni-table td { padding-inline: 7px; }
+  .ni-strip-words span { display: none; }
+  /* The strip in as few lines as fit: the sentence with its button, or the two buttons side by side. */
+  .ni-strip-in { gap: 6px 8px; }
+  .ni-strip-saved { order: 1; width: 100%; }
+  .ni-strip-two .ni-strip-words { width: 100%; }
+  .ni-strip-two .btn { flex: 1 1 auto; padding-inline: 8px; }
+  .ni-clock-close { top: 14px; right: 16px; }
+  .ni-low-in { justify-content: space-between; }
+  .ni-search-box { width: 100%; }
+  .ni-answer { flex-basis: 100%; min-height: 21px; }
+}
+
+.ni-ask { width: min(30rem, 92vw); margin: auto; padding: 22px; border: 0; border-radius: 14px; background: #1e2227; color: var(--color-ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 30px 60px -20px #000; }
+.ni-ask::backdrop { background: rgb(0 0 0 / 0.6); }
+.ni-ask h2 { font: 600 18px/1.35 var(--font-display); }
+.ni-ask p { margin-top: 10px; color: #c3c9d0; font-size: 14px; line-height: 1.5; }
+.ni-ask-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+/* Paper: on the screen a preview, on the printer the only thing there is. As print.css, the site's own sheets. */
+.ni-sheets { display: flex; flex-wrap: wrap; gap: 8px; }
+.ni-sheets .ob-tool { padding: 0 16px; cursor: pointer; }
+.ni-line + .ni-small { margin-top: 12px; }
+#ni_paper { display: none; }
+.ni-preview { max-width: 210mm; margin-top: 16px; padding: 12mm; border-radius: 6px; background: #fff; }
+.ni-sheet { color: #000; font-family: system-ui, sans-serif; font-size: 10pt; }
+.ni-sheet-head h1 { font-size: 20pt; font-weight: 700; line-height: 1.2; }
+.ni-sheet-head p { margin: 2pt 0; }
+.ni-sheet-head .ni-sheet-time { color: #444; font-size: 9pt; }
+.ni-page + .ni-page { margin-top: 10mm; } /* on the screen; paper has its own pages */
+.ni-page-tables { columns: 2; column-gap: 10mm; margin-top: 6mm; }
+/* A block of its own on the line: Safari would start the second column with what is left of the margin above. */
+.ni-paper-table { display: inline-block; width: 100%; vertical-align: top; break-inside: avoid; margin-bottom: 3mm; padding: 1.5mm 3mm; border: 1px solid #000; }
+.ni-sheet h2 { margin-bottom: 1mm; font-size: 12pt; font-weight: 700; line-height: 6mm; }
+.ni-seats li { display: flex; gap: 2mm; line-height: 5mm; }
+.ni-seats b { width: 5mm; }
+.ni-names { columns: 2; column-gap: 10mm; margin-top: 6mm; }
+.ni-names p { display: flex; justify-content: space-between; gap: 4mm; break-inside: avoid; padding: 1mm 0; border-bottom: 1px solid #ccc; }
+.ni-names b { white-space: nowrap; }
+.ni-page-slips { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 86mm; gap: 4mm; }
+.ni-slip { display: flex; flex-direction: column; break-inside: avoid; padding: 4mm; border: 1px dashed #000; }
+.ni-slip-round { margin-bottom: 2mm; color: #333; font-size: 8pt; }
+.ni-ticks { margin-top: 1mm; }
+.ni-ticks li { align-items: center; line-height: 7mm; }
+.ni-ticks span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ni-box { flex: none; width: 4.5mm; height: 4.5mm; margin-inline-end: 1mm; border: 1px solid #000; }
+.ni-tick-draw { margin-top: 1mm; border-top: 1px solid #ccc; }
+.ni-write { margin-top: auto; border-bottom: 1px solid #000; font-size: 9pt; }
+@media (max-width: 639.98px) {
+  .ni-preview { padding: 5mm; }
+  .ni-preview :is(.ni-page-tables, .ni-names) { columns: 1; }
+  .ni-preview .ni-page-slips { grid-template-columns: 1fr; }
+}
+
+@page { size: A4; margin: 12mm; }
+@media print {
+  html, .ni-body.ni-body { display: block; min-height: 0; overflow: visible; background: #fff !important; }
+  .ni-body::before { display: none !important; }
+  .ni-body > :not(#ni_paper) { display: none !important; }
+  .ni-body > #ni_paper { display: block; padding: 0 1px; } /* a border on the very edge is cut */
+  .ni-page { break-after: page; }
+  .ni-page + .ni-page { margin-top: 0; }
+  .ni-page:last-of-type { break-after: auto; }
+}
