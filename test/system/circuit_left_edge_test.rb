@@ -53,4 +53,16 @@ class CircuitLeftEdgeTest < ApplicationSystemTestCase
     assert_equal [32], found["lines"].values.uniq, found["lines"].inspect
     assert_equal 32, found["boardLeft"]
   end
+
+  test "computer: the Metagame tab is as wide as the banner over it" do
+    page.current_window.resize_to(1440, 960)
+    visit metagame_circuit_path(@circuit)
+    sides = page.evaluate_script(<<~JS)
+      ["[data-circuit-hero]", "[data-site-metagame]"].map((selector) => {
+        const box = document.querySelector(selector).getBoundingClientRect();
+        return [box.left, box.right];
+      })
+    JS
+    assert_equal(*sides)
+  end
 end
