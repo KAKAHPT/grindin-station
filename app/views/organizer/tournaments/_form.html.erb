@@ -37,11 +37,8 @@
       <p class="form-help -mt-3 mb-4 ms-6"><%= t("organizer.settings.date_tba_help") %></p>
     </div>
     <%= f.text_field_with_label :address, placeholder: t("organizer.settings.address_placeholder") %>
-    <div>
-      <%# A pick, never typed: "Portugal" typed in the old two-letter box was saved as "PO" (2026-12-22). %>
-      <%= f.select_with_label :country, country_options(tournament.country), { include_blank: true }, {} %>
-      <p class="form-help -mt-3 mb-4"><%= t("organizer.settings.country_help") %></p>
-    </div>
+    <%# A pick, never typed: "Portugal" typed in the old two-letter box was saved as "PO" (2026-12-22). %>
+    <%= f.select_with_label :country, country_options(tournament.country), { include_blank: true }, {} %>
     <%= render "organizer/time_zone_field", f: f, event: tournament %>
     <%# The organizer's own circuits join at once; another organizer's open circuit gets a request (Circuits::Join). %>
     <% if Features.on?(:circuits) %>
@@ -85,6 +82,7 @@
   </p>
 
   <h2 class="form-section"><%= t("organizer.settings.structure") %></h2>
+  <p class="form-help mb-3"><%= t("organizer.structure_locks") %></p>
   <% if (suggestion = structure_suggestion(tournament)) %>
     <p class="form-help mb-3"><%= suggestion %></p>
   <% end %>
@@ -95,22 +93,28 @@
     <%= f.number_field_with_label :top_cut_round_minutes, min: 1, step: 1, disabled: locked %>
   </div>
   <%= tag.div hidden: tournament.one_v_one?, data: { format_fields_target: "pairing" } do %>
-    <%= f.select_with_label :pairing_mode, pairing_mode_options, { selected: tournament.pairing_mode }, disabled: locked %>
-    <p class="form-help -mt-3 mb-3">
-      <%= safe_join(Event::PAIRING_MODES.map { |mode| "#{t("organizer.pairing_modes.#{mode}")}: #{t("organizer.pairing_help.#{mode}")}" }, tag.br) %>
-    </p>
-    <%= f.select_with_label :uneven_field, uneven_field_options, { selected: tournament.uneven_field }, disabled: locked %>
-    <p class="form-help -mt-3 mb-3">
-      <%= safe_join(Event::UNEVEN_FIELDS.map { |mode| "#{t("organizer.uneven_fields.#{mode}")}: #{t("organizer.uneven_help.#{mode}")}" }, tag.br) %>
-    </p>
+    <%# Under each of the two, only what the option picked does (owner, 2026-12-24; format-fields#explain). %>
+    <%= f.select_with_label :pairing_mode, pairing_mode_options, { selected: tournament.pairing_mode }, disabled: locked,
+                            data: { format_fields_target: "rule", action: "format-fields#explain" } %>
+    <% Event::PAIRING_MODES.each do |mode| %>
+      <%= tag.p t("organizer.pairing_help.#{mode}"), class: "form-help -mt-3 mb-3", hidden: mode != tournament.pairing_mode, data: { format_fields_target: "help", option: mode } %>
+    <% end %>
+    <%= f.select_with_label :uneven_field, uneven_field_options, { selected: tournament.uneven_field }, disabled: locked,
+                            data: { format_fields_target: "rule", action: "format-fields#explain" } %>
+    <% Event::UNEVEN_FIELDS.each do |mode| %>
+      <%= tag.p t("organizer.uneven_help.#{mode}"), class: "form-help -mt-3 mb-3", hidden: mode != tournament.uneven_field, data: { format_fields_target: "help", option: mode } %>
+    <% end %>
   <% end %>
-  <p class="form-help mb-3"><%= t("organizer.points_help") %></p>
   <div class="grid grid-cols-2 gap-x-3 sm:grid-cols-4">
     <% Event::POINT_ATTRIBUTES.each do |attribute| %>
-      <%= f.number_field_with_label attribute, min: (attribute == :points_win ? 1 : 0), step: 1, disabled: locked, data: { format_fields_target: "points", attribute: attribute, action: "input->format-fields#touch" } %>
+      <div>
+        <%= f.number_field_with_label attribute, min: (attribute == :points_win ? 1 : 0), step: 1, disabled: locked, data: { format_fields_target: "points", attribute: attribute, action: "input->format-fields#touch" } %>
+        <% if attribute == :points_bye %>
+          <%= tag.p t("organizer.points_bye_help"), class: "form-help -mt-3 mb-3", hidden: tournament.one_v_one? || tournament.uneven_field != "pods_of_three", data: { format_fields_target: "byeHelp" } %>
+        <% end %>
+      </div>
     <% end %>
   </div>
-  <p class="form-help mb-3"><%= t("organizer.points_bye_help") %></p>
 
   <h2 class="form-section"><%= t("organizer.settings.results") %></h2>
   <%= f.check_box_with_label :self_report_enabled %>
@@ -124,7 +128,6 @@
   <%# Only events finished before Moxfield decks follow this switch; later ones follow each player's choice. %>
   <% if tournament.decklist_rule == "organizer" %><%= f.check_box_with_label :show_decklists %><% end %>
   <%= f.check_box_with_label :judge_center_enabled %>
-  <p class="form-help mb-4"><%= t("organizer.judge_center_help") %></p>
   <%= f.check_box_with_label :live_counter_enabled, label: { text: t("live_counter.setting") } %>
   <p class="form-help -mt-3 mb-4 ms-6"><%= t("live_counter.setting_help") %></p>
 
@@ -137,7 +140,6 @@
   <p class="form-help -mt-3 mb-4 ms-6"><%= t("invitations.setting_help") %></p>
   <%= f.check_box_with_label :waitlist_enabled %>
   <%= f.check_box_with_label :decklist_required %>
-  <p class="form-help -mt-3 mb-4 ms-6"><%= t("organizer.settings.decklist_help") %></p>
   <%= f.check_box_with_label :self_check_in_enabled %>
   <%= f.number_field_with_label :check_in_opens_hours_before, min: 0, step: 1 %>
   <p class="form-help -mt-3 mb-4"><%= t("organizer.settings.check_in_help") %></p>

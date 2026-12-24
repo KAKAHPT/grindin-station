@@ -14,7 +14,6 @@ module Organizer
 
       get edit_organizer_league_path(league)
       assert_select "select[name='league[country]'] option[value=PT]"
-      assert_select ".form-help", text: "Used by the country filter on /events"
 
       patch organizer_league_path(league), params: { league: { country: "es" } }
       assert_redirected_to organizer_league_path(league)

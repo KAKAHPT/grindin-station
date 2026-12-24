@@ -191,7 +191,6 @@ module Organizer
       get edit_organizer_tournament_path(tournament)
       assert_operator response.body.index("tournament[address]"), :<, response.body.index("tournament[country]")
       assert_select "select[name='tournament[country]'] option[value=PT]"
-      assert_select ".form-help", text: "Used by the country filter on /events"
 
       patch organizer_tournament_path(tournament), params: { tournament: { country: "pt" } }
       assert_redirected_to organizer_tournament_path(tournament)
@@ -250,7 +249,7 @@ module Organizer
         assert_select "input[type=checkbox][name='tournament[#{attribute}]']:not([checked])"
         assert_select "label[for=tournament_#{attribute}]", text: label
       end
-      assert_select ".form-help", text: "What the public standings show. Organizer mode always shows everything."
+      assert_select ".form-help", text: "Organizer mode always shows everything."
       assert_operator response.body.index("tournament[show_decklists]"), :<,
                       response.body.index("tournament[show_beaten_in_standings]")
 
@@ -339,8 +338,9 @@ module Organizer
           assert_select "option[value=power]", text: "Power pods"
           assert_select "option[value=random]", text: "Random pods"
         end
-        assert_select ".form-help", text: /Strict top-down by standings every round, like a final round\./
-        assert_select ".form-help", text: /Records are ignored; every round is a random draw\./
+        assert_select ".form-help[data-option=swiss]:not([hidden])", text: /\APods by record/
+        assert_select ".form-help[data-option=power][hidden]", text: /\AStrict top-down by standings every round/
+        assert_select ".form-help[data-option=random][hidden]", text: /\ARecords are ignored/
       end
 
       running = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
@@ -379,10 +379,10 @@ module Organizer
           assert_select "option[value=pods_of_three][selected]", text: "Pods of 3"
           assert_select "option[value=byes]", text: "Byes"
         end
-        assert_select ".form-help", text: /When the field is not a multiple of four, the last tables seat three/
-        assert_select ".form-help", text: /Only pods of four; one or two players left over get a bye/
+        assert_select ".form-help[data-option=pods_of_three]:not([hidden])", text: /\AWhen the field is not a multiple/
+        assert_select ".form-help[data-option=byes][hidden]", text: /\AOnly pods of four; one or two players left over/
       end
-      assert_select ".form-help", text: "Used for 1v1 byes and when the uneven field is set to byes."
+      assert_select "[data-format-fields-target=byeHelp]:not([hidden])", text: "Only used with byes."
 
       running = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
       get edit_organizer_tournament_path(running)
@@ -394,6 +394,19 @@ module Organizer
       assert_select "[data-format-fields-target=pairing]:not([hidden]) select[name='tournament[uneven_field]']",
                     count: 0
       assert_select "[data-format-fields-target=pairing][hidden] select[name='tournament[uneven_field]']"
+      assert_select "[data-format-fields-target=byeHelp][hidden]"
+    end
+
+    # Owner, 2026-12-24: a new event says only what nobody could guess; the rest shows once there is something to lose.
+    test "the link's and the time zone's help differ between a new and a saved event" do
+      get new_organizer_tournament_path
+      assert_select "[data-event-link] .form-help", text: /Empty: made from the name\.\z/
+      assert_select "[data-controller=event-zone] .form-help", 0
+
+      get edit_organizer_tournament_path(TournamentBuilder.build(players: 0, state: :registration_open,
+                                                                 organizer: event_organizers(:standard_organizer)))
+      assert_select "[data-event-link] .form-help", text: /Links already shared keep working\.\z/
+      assert_select "[data-controller=event-zone] .form-help", text: "Changing it keeps the hours as typed."
     end
 
     test "the Overview names the uneven field, multiplayer only" do
