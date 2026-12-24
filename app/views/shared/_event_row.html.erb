@@ -1,7 +1,10 @@
 <%# One event as a list row (/events?view=list), the same data as shared/_event_ticket: a wide banner in front, the
     name (the state as a tag over it), format line and date, the organizer with the picture over the name, the
-    enrolled count with a capacity bar, and the actions always in sight (Register / Join waiting list, View event).
-    Stacks on phones. Styles: .ev-row in application.css. Locals: event (cover and organizer preloaded), enrolled (count). %>
+    enrolled count with a capacity bar, Register / Join waiting list always in sight, and a white arrow at the end. The
+    whole row opens the event (owner, 2026-12-24: a link laid over it, [data-row-hit], as on the tickets; View event
+    gave way to the arrow); the organizer's name, the bookmark and Register keep their own clicks. Stacks on phones,
+    where the bookmark and the arrow sit at the end of the name's line. Styles: .ev-row in application.css.
+    Locals: event (cover and organizer preloaded), enrolled (count). %>
 <% sold_out = event.sold_out?(enrolled) %>
 <% href = ticket_href(event) %>
 <% max = event.maximum_participants %>
@@ -13,7 +16,7 @@
   <% end %>
   <div class="ev-row-main">
     <%= ticket_state_line(event, sold_out) %>
-    <%# Computers: the bookmark follows the name (owner, 2026-12-15); phones keep it among the buttons. %>
+    <%# Computers: the bookmark follows the name (owner, 2026-12-15); below 1280 px it is with the actions. %>
     <%# The Road mark: on the cover on a phone, beside the name from 900 px (owner, 2026-12-21). %>
     <h3><%= link_to event.name, href %><% if (mark = road_ticket_mark(event)) %><span class="ev-row-mark"><%= mark %></span><% end %><span class="save-at-name"><%= save_button(event) %></span></h3>
     <p class="ev-row-line"><%= ticket_line(event) %></p>
@@ -29,6 +32,7 @@
   <div class="ev-row-act" data-row-actions>
     <div class="save-at-row"><%= save_button(event) %></div>
     <%= ticket_register_button(event, sold_out) %>
-    <%= link_to t("landing.upcoming.view"), href, class: button_classes(:secondary, size: :xs) %>
   </div>
+  <%= icon("caret-right", class: "row-go") %>
+  <%= link_to "", href, class: "row-hit", tabindex: "-1", "aria-hidden": "true", data: { row_hit: true } %>
 <% end %>

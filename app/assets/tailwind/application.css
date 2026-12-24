@@ -2991,11 +2991,25 @@
   }
 
   .ev-row {
+    position: relative;
     display: grid;
     grid-template-columns: 176px minmax(0, 2fr) minmax(0, 1fr) 120px 150px;
     align-items: center;
     gap: 20px;
-    padding: 14px 18px;
+    padding: 14px 46px 14px 18px;
+  }
+
+  /* The arrow at the row's end; the organizer, the bookmark and Register stay above the link over the row. */
+  .ev-row > .row-go {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+  }
+
+  .ev-row :is(.ev-row-org a, .save-btn, [data-register]) {
+    position: relative;
+    z-index: 2;
   }
 
   .ev-row-cover {
@@ -3030,7 +3044,7 @@
     color: var(--color-ink);
   }
 
-  .ev-row-main h3 a:hover {
+  .ev-row:has(> .row-hit:hover) .ev-row-main h3 a {
     text-decoration: underline;
   }
 
@@ -3117,8 +3131,7 @@
     font-size: 12px;
   }
 
-  .ev-row-act [data-register],
-  .ev-row-act > :only-child {
+  .ev-row-act [data-register] {
     height: 40px;
     font-size: 13px;
   }
@@ -3146,20 +3159,42 @@
 
     .ev-row-cover,
     .ev-row-main,
-    .ev-row-act {
+    .ev-row-act > :not(.save-at-row) {
       grid-column: 1 / -1;
+    }
+
+    .ev-row-cover {
+      grid-row: 1;
+    }
+
+    .ev-row-main {
+      grid-row: 2;
+      padding-right: 76px;
     }
 
     .ev-row-main h3 {
       white-space: normal;
     }
 
+    /* The bookmark and the arrow end the name's line, so an event without Register leaves no empty last line. */
     .ev-row-act {
-      flex-direction: row;
+      display: contents;
     }
 
-    .ev-row-act > * {
-      flex: 1;
+    .ev-row-act > .save-at-row,
+    .ev-row > .row-go {
+      position: static;
+      grid-row: 2;
+      grid-column: 2;
+      justify-self: end;
+      transform: none;
+    }
+
+    .ev-row-act > .save-at-row {
+      margin-right: 26px;
+    }
+
+    .ev-row-act > :not(.save-at-row) {
       height: 42px;
       font-size: 13px;
     }
@@ -11635,7 +11670,9 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .lp-evr-c :is(.lp-evr-cov, .lp-evr-foot) :is(a, button, form, input, label, select, summary) { pointer-events: auto; }
 .lp-evr-c [data-my-panel], .lp-evr-c .lp-evr-mine { position: relative; z-index: 2; }
 .lp-evr-c .lp-evr-mine { justify-content: flex-end; margin: 0; padding: 0 16px 14px; }
-.lp-evr-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.lp-evr-hit, .row-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+/* The white arrow at the end of a row or card that opens as a whole (owner, 2026-12-24). */
+.row-go { flex: none; font-size: 20px; color: #fff; }
 /* On the event look the ticket is #1c2025: the cover fades into that. */
 :where(body[data-look="event"]) .lp-evr-c { --color-surface: #1c2025; }
 
