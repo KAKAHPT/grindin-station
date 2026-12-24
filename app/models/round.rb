@@ -2,6 +2,10 @@
 
 # Model representing a round in the tournament
 class Round < ApplicationRecord
+  # Locks a row for a step taken one at a time. Results and audit lines, which only point at the row, do not wait for it
+  # as they would with Rails' own lock: a correction made meanwhile and this step could then block each other.
+  STEP_LOCK = "FOR NO KEY UPDATE"
+
   belongs_to :event, counter_cache: true
   has_many :event_participants, -> { enrolled.not_eliminated }, through: :event
   has_many :pods, dependent: :destroy
@@ -44,6 +48,29 @@ class Round < ApplicationRecord
     blocking_pods.empty?
   end
 
+  # Closes the round, which moves the event on. One at a time: with two staff pressing at once the second waits for the
+  # event's row, finds the round closed and gets false. So does whoever closes it while a penalty is taken back
+  # (Infraction holds the round), when that left a seat without a result.
+  def close!
+    event.with_lock(STEP_LOCK) do
+      next false if reload(lock: STEP_LOCK).past? || !blocking_pods.all?(&:finished?)
+
+      update!(finished_at: Time.current)
+    end
+  end
+
+  # Takes the latest round back and opens the one before it again. In turn with close!: false when the round is not the
+  # latest any more (undone already, or closed and followed by another).
+  def undo!
+    event.with_lock(STEP_LOCK) do
+      next false unless event.rounds.exists?(id: id, number: event.rounds.maximum(:number))
+
+      remove_with_tables
+      open_again(event.rounds.reload.max_by(&:number))
+      true
+    end
+  end
+
   def advance_tournament!
     # No-op default. Override in subclasses (SwissRound, SingleEliminationRound).
   end
@@ -70,6 +97,21 @@ class Round < ApplicationRecord
   end
 
   private
+
+  def remove_with_tables
+    ActiveRecord::Associations::Preloader.new(records: [self], associations: { pods: :seatings }).call
+    destroy!
+  end
+
+  # The round before this one, which was undone.
+  def open_again(previous)
+    previous.update!(finished_at: nil)
+    ::Standings::Snapshot.discard(event, previous.number)
+    return unless event.single_elimination? && event.rounds.none?(SingleEliminationRound)
+
+    # The one step back the state machine allows: undoing the first cut round. No state side effects apply.
+    event.update_columns(state: Tournament.states[:swiss], updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+  end
 
   # Publishing, starting or closing reloads the staff round pages. Publishing, starting the clock (the report
   # buttons and the clock appear on the players' tables) or reopening after the next round was undone also pushes

@@ -84,6 +84,8 @@ module Organizer
 
       assert_predicate league.reload, :finished?
       assert_equal 1, players[2].reload.final_position
+      patch close_cut_round_organizer_league_path(league, round_id: final.id)
+      assert_redirected_to organizer_league_path(league), "pressed again on a page left open"
       get organizer_league_path(league)
       assert_select "[data-league-desk=finished]"
     end
