@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  class StreamKitsControllerTest < ActionDispatch::IntegrationTest
+  class StreamKitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
     include StreamKitTestHelper
 
     setup do
@@ -33,6 +33,23 @@ module Organizer
       end
       get scenes_organizer_stream_kit_path("linux")
       assert_response :not_found
+    end
+
+    test "on the test site the scene file and the dock's address carry the entry OBS needs, before the kit's key" do
+      kit = stream_kit
+      env = { "GS_STAGING" => "1", "STAGING_PASSWORD" => "correct-horse-staple" }
+      before = env.keys.index_with { |key| ENV.fetch(key, nil) }
+      env.each { |key, value| ENV[key] = value }
+      cookies["staging_pass"] = Staging.pass
+      entry = "?entry_token=#{Staging.stream_entry}"
+
+      get scenes_organizer_stream_kit_path("mac")
+      assert_includes response.body, "/stream/live#{entry}#t=#{kit.overlay_token}"
+      assert_includes response.body, "/stream/live/caster#{entry}#t=#{kit.overlay_token}&n=1"
+      get organizer_stream_kit_path
+      assert_select "code.sk-address", text: %r{/stream/dock\?entry_token=\h{64}\z}
+    ensure
+      before&.each { |key, value| ENV[key] = value }
     end
 
     test "the brand for all events, then one event keeps only what it changes" do

@@ -1,7 +1,7 @@
 <%= render layout: "organizer/frame" do %>
 <%# Organizer mode → Stream Kit (2026-12-24): put it in OBS once, the brand on the stream with its preview, the docks
     signed in. @kit, @event (nil: all events), @brand (the row edited), @look (what the stream shows), @sponsors, @docks. %>
-<% dock_address = stream_dock_url %>
+<% dock_address = Staging.stream_address(stream_dock_url) %>
 <div class="col-span-full" data-stream-kit>
   <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.stream_kit") %></h1>
   <p class="mt-1 text-[13px] text-ink"><%= t("stream_kit.site.lead") %>
