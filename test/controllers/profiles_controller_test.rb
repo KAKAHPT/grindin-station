@@ -239,6 +239,12 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "*", text: /Win rate/
       assert_select "*", text: /Seats taken/
       assert_select "*", text: /of 1 round\b/
+      # Bare figures (owner, 2026-12-24): each seat's number over how many times they had it, no boxes.
+      assert_select "[data-seat-count]", 4 do |seats|
+        assert_equal ["Seat 1", "Seat 2", "Seat 3", "Seat 4"], seats.pluck("title")
+        assert_equal(1, seats.sum { |seat| seat.text.split.last.to_i })
+      end
+      assert_select ".bg-surface-raised", 0
       assert_select "[data-round-seat]", 1
       assert_select "[data-round-seat]", text: /\AR1 · seat \d\z/
     end

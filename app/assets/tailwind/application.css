@@ -587,23 +587,21 @@
     color: #e3e6ea;
   }
 
-  /* A notice's symbol (notification_icon): a small tile in its group's colour, like the Events section symbols. */
+  /* A notice's symbol (notification_icon): bare, in its group's colour, 20 px in a 24 px column (owner, 2026-12-24:
+     no tile), in the bell's window and on the notifications page. */
   .notif-ic {
     --c: #a8b0b9;
     flex: none;
     display: grid;
     place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    border: 1px solid color-mix(in srgb, var(--c) 45%, #2f343b);
-    background: color-mix(in srgb, var(--c) 18%, transparent);
+    width: 24px;
+    height: 24px;
     color: var(--c);
   }
 
   .notif-ic svg {
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
   }
 
   .notif-ic-round { --c: #f2894e; }
@@ -619,7 +617,7 @@
   .notif-ic-euro { --c: #7fa8ff; }
   .notif-ic-stream { --c: #c084fc; }
   .notif-ic-road { --c: #e9d58c; }
-  .notif-ic-road img { width: 18px; height: auto; object-fit: contain; }
+  .notif-ic-road img { width: 20px; height: auto; object-fit: contain; }
   .notif-ic-saved { --c: #7fd4a0; }
 
   /* The notifications page: a read notice's symbol dimmed. */
@@ -3564,7 +3562,7 @@
 }
 
 /* The "+" detail under an event: a lighter card with rounded corners and a soft shadow, set in a slightly darker
-   strip; its seat boxes and round chips are outlined. */
+   strip; its figures stand bare, no boxes (owner, 2026-12-24). */
 .pf-events tbody tr[data-event-detail] td {
   padding: 8px 12px;
   background-color: rgb(0 0 0 / 0.18);
@@ -3575,12 +3573,6 @@
   border: 1px solid rgb(255 255 255 / 0.14);
   border-radius: 10px;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 4px 14px rgb(0 0 0 / 0.35);
-}
-
-.pf-events .pf-detail .bg-surface-raised {
-  background-color: transparent;
-  border: 1px solid rgb(255 255 255 / 0.28);
-  color: #d5dbe1;
 }
 
 /* Profile "Most played commanders": the top one as a band with its card art on the right fading into the band,
@@ -8485,10 +8477,8 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .cx-board a.cx-white:hover { background: #e9ecef; }
 
 /* Player panel: a green tick on the results that count, a red cross on the others (the word stays for screen readers). */
-#circuit_player .cp-tag[data-counts-mark] { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; }
-#circuit_player .cp-tag[data-counts-mark] svg { width: 14px; height: 14px; }
-#circuit_player .cp-in[data-counts-mark] { background: rgb(134 239 172 / .16); color: #86efac; box-shadow: inset 0 0 0 1px rgb(134 239 172 / .45); }
-#circuit_player .cp-out[data-counts-mark] { background: rgb(248 113 113 / .14); color: #f87171; box-shadow: inset 0 0 0 1px rgb(248 113 113 / .45); }
+#circuit_player .cp-tag[data-counts-mark] { display: inline-grid; place-items: center; width: 16px; height: 16px; padding: 0; border: 0; }
+#circuit_player .cp-tag[data-counts-mark] svg { width: 16px; height: 16px; }
 
 @media (max-width: 767.98px) {
   .cxn { margin: 12px 0 0; padding-right: 0; }
@@ -11038,12 +11028,12 @@ section.card.cx-board > .card-title { padding: 0 2px 12px !important; }
 .cp-av { border: 0 !important; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85), 0 10px 24px -10px #000; }
 .cp-x { background: rgb(30 34 39 / 0.8) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
 .cp-cap { color: #9aa2ab !important; font: 700 10.5px var(--font-body) !important; letter-spacing: 0.14em !important; }
-.cp-in { background: rgb(127 217 164 / 0.14) !important; color: #7fd9a4 !important; border: 0 !important; }
-.cp-out { background: rgb(255 140 140 / 0.12) !important; color: #ff9b9b !important; border: 0 !important; }
+.cp-in { background: none !important; color: #7fd9a4 !important; }
+.cp-out { background: none !important; color: #ff9b9b !important; }
 .cp-foot { background: transparent !important; border-top: 1px solid rgb(255 255 255 / 0.10) !important; }
 .cp-btn { background: #fff !important; color: #16181b !important; }
 .cp-stats { background: transparent !important; border: 0 !important; gap: 8px; padding: 2px 16px 10px; }
-.cp-stats div { border: 0 !important; border-radius: 10px; background: rgb(255 255 255 / 0.05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); }
+.cp-stats div { border: 0 !important; }
 .cp-stats b { text-shadow: none !important; }
 .cp-stats span { color: #9aa2ab !important; }
 .cp-ev { background: transparent !important; border-left: 0 !important; padding: 13px 16px !important; border-top: 1px solid rgb(255 255 255 / 0.08) !important; }
@@ -11561,7 +11551,6 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
   font-size: 14px;
 }
 .nb-row.nb-unread { color: #fff; font-weight: 700; }
-.nb-row .notif-ic { flex: none; width: 40px; height: 40px; border-radius: 10px; }
 .nb-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .nb-text a { color: inherit; }
 .nb-ago { flex: none; color: #9aa3ad; font-size: 12px; font-weight: 500; white-space: nowrap; }

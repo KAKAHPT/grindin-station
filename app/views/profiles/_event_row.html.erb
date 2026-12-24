@@ -48,11 +48,13 @@
       <% if row.round_seats %>
         <div>
           <div class="<%= k %>"><%= t("profiles.detail.seats") %></div>
-          <div class="mt-1 flex gap-2">
+          <%# Bare figures, no boxes: the seat's number small over how many times they had it (owner, 2026-12-24). %>
+          <div class="mt-0.5 flex gap-4">
             <% (1..(row.seats[5].positive? ? 5 : 4)).each do |seat| %>
-              <% count = row.seats[seat].to_i %>
-              <i title="<%= t("profiles.detail.seat", seat: seat) %>"
-                 class="inline-flex h-[22px] w-[26px] items-center justify-center rounded-[4px] font-display text-[11px] font-semibold not-italic <%= seat == 1 && count.positive? ? "bg-accent/10 text-accent" : "bg-surface-raised text-muted" %>"><%= count %></i>
+              <span class="grid justify-items-center" title="<%= t("profiles.detail.seat", seat: seat) %>" data-seat-count="<%= seat %>">
+                <span class="text-[10px] leading-tight text-[#9aa2ab]" aria-hidden="true"><%= seat %></span><span class="sr-only"><%= t("profiles.detail.seat", seat: seat) %>:</span>
+                <span class="font-display text-base font-bold leading-tight text-ink tabular"><%= row.seats[seat].to_i %></span>
+              </span>
             <% end %>
           </div>
         </div>
@@ -61,9 +63,9 @@
           <div class="<%= val %>"><%= profile_percent(profile_share(row.seats[1].to_i, row.round_seats.size)) %><small class="ml-1 font-body text-xs font-normal text-muted"><%= t("profiles.detail.of_rounds", count: row.round_seats.size) %></small></div>
         </div>
         <% if row.round_seats.any? %>
-          <div class="col-span-full flex flex-wrap gap-1.5 text-[11.5px] text-muted">
+          <div class="col-span-full flex flex-wrap gap-x-3.5 gap-y-1 text-[12.5px] text-ink [&_i]:not-italic [&_i]:text-[#9aa2ab]">
             <% row.round_seats.each.with_index(1) do |seat, round| %>
-              <span data-round-seat class="px-2 py-0.5 rounded-[4px] bg-surface-raised"><%= t("profiles.detail.round_seat", round: round, seat: seat) %></span>
+              <span data-round-seat><%= t("profiles.detail.round_seat_html", round: round, seat: seat) %></span>
             <% end %>
           </div>
         <% end %>

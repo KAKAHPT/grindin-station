@@ -27,5 +27,11 @@ class NotificationsIconsTest < ApplicationSystemTestCase
 
     visit notifications_path
     assert_selector "[data-notification] [data-notification-icon='round'] svg"
+    # The symbol alone in its colour, no tile (owner, 2026-12-24).
+    icon = page.evaluate_script(<<~JS)
+      (() => { const s = getComputedStyle(document.querySelector("[data-notification] .notif-ic"));
+               return [s.backgroundColor, s.borderTopWidth, s.width]; })()
+    JS
+    assert_equal ["rgba(0, 0, 0, 0)", "0px", "24px"], icon
   end
 end
