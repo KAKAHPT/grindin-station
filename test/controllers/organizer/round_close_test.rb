@@ -33,6 +33,13 @@ module Organizer
       assert_nil @round.reload.finished_at
     end
 
+    test "the tables stay in order after one of them changes" do
+      @pod1.update!(updated_at: 1.minute.from_now) # Postgres then gives its row after the others
+      get organizer_tournament_round_path(@t, @round)
+
+      assert_equal [@pod1, @pod2].map { |pod| "pod_#{pod.id}" }, css_select("[id^=pod_]:not([id$=_state])").pluck("id")
+    end
+
     test "the old finish action no longer closes a round, here or on the public round page" do
       patch organizer_tournament_round_path(@t, @round), params: { round: { action: "finish" } }
       assert_response :unprocessable_content

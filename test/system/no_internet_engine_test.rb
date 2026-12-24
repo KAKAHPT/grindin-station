@@ -64,9 +64,9 @@ class NoInternetEngineTest < ApplicationSystemTestCase
       add("script", { type: "importmap", textContent: arguments[0] })
       add("meta", { httpEquiv: "Content-Security-Policy", content: arguments[1] })
     JS
-    page.driver.browser.manage.timeouts.script_timeout = 60
     program = [asset("no_internet/engine.js"), asset("no_internet/ruby.wasm"), bundle]
-    seen = page.evaluate_async_script(LOAD, *program, @copy, actions)
+    # Capybara gives a script the time it gives any wait, whatever the browser was told: too short on a busy machine.
+    seen = using_wait_time(60) { page.evaluate_async_script(LOAD, *program, @copy, actions) }
     assert_nil seen["failed"]
     seen
   end

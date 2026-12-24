@@ -207,7 +207,7 @@ class NoInternetSiteTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
   def browser_log = page.driver.browser.logs.get(:browser).map(&:message)
 
   def prepare(**facts)
-    assert_equal "ready", page.evaluate_async_script(PREPARE, @event.id, facts)
+    assert_equal "ready", using_wait_time(30) { page.evaluate_async_script(PREPARE, @event.id, facts) }
   end
 
   def kept = page.evaluate_async_script(KEPT, @event.id)
