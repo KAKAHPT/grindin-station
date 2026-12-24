@@ -12,7 +12,7 @@ module PageScriptsHelper
     ], "\n"
   end
 
-  # /euro: its map is allowed by this page's own policy, which counts only when the browser loads the page whole. Come to
+  # /euro: its map is allowed by this page's own policy, which counts only when the browser loads it whole. Come to
   # from another page, Turbo is told to do that; between the page's own tabs it is not.
   def euro_opens_whole
     return if URI.parse(request.referer.to_s).path.to_s.end_with?("/euro")
