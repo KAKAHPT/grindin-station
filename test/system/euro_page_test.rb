@@ -29,6 +29,19 @@ class EuroPageTest < ApplicationSystemTestCase
     assert_empty messages.grep(/Content Security Policy|Content-Security-Policy/i)
   end
 
+  test "come to from another page the map is let in too, and the page's tabs do not load it whole" do
+    visit privacy_path
+    page.execute_script("Turbo.visit(arguments[0])", euro_path)
+    assert_selector "[data-euro-hero]"
+    page.execute_script("window.sameDocument = true")
+    click_on "About the event"
+    assert_selector "[data-euro-final] iframe"
+
+    assert page.evaluate_script("window.sameDocument === true")
+    messages = page.driver.browser.logs.get(:browser).map(&:message)
+    assert_empty messages.grep(/Content Security Policy|Content-Security-Policy/i)
+  end
+
   test "on a phone nothing scrolls sideways, on either tab" do
     use_phone_viewport
 

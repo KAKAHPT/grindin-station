@@ -19,7 +19,7 @@
     <%= render "layouts/share_card", title: page_title, description: page_description %>
     <%= render "layouts/fonts" %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags "organizer" %>
+    <%= page_scripts "organizer" %>
     <%= yield :head %>
   </head>
   <%# The grey card mosaic, still and very faint, behind the page (.mosaic-bg). %>
