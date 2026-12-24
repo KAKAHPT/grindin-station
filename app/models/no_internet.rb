@@ -1,0 +1,28 @@
+# frozen_string_literal: true
+
+# Emergency mode (module `no_internet`, 2026-12-24): a tournament goes on without internet on the organizer's
+# computer, which afterwards sends the site the list of what was done. Its tables are `no_internet_*`.
+module NoInternet
+  # An event a computer is running (events.no_internet_held) takes no other change: raised where one is asked for.
+  class Held < StandardError; end
+
+  # Who may run an event without internet: the roles that may undo a round and drop a player today.
+  ROLES = %w[organizer judge].freeze
+  STATES = %w[swiss single_elimination].freeze
+
+  def self.table_name_prefix = "no_internet_"
+
+  def self.on? = Features.on?(:no_internet)
+
+  # A multiplayer tournament being played. Leagues and 1v1 have no emergency mode.
+  def self.fits?(event) = event.is_a?(Tournament) && event.multiplayer? && event.state.in?(STATES)
+
+  # The emergency page's own scripts: javascript_importmap_tags "no_internet", importmap: NoInternet.importmap
+  def self.importmap = @importmap ||= Importmap::Map.new.draw(Rails.root.join("config/importmap_no_internet.rb"))
+
+  # Whether the event's addresses exist. With the module off only an event a computer still holds, or one whose
+  # update is being followed, so that nobody loses a tournament already played.
+  def self.reachable?(event_id)
+    on? || Tournament.exists?(id: event_id, no_internet_held: true) || Update.exists?(event_id: event_id)
+  end
+end

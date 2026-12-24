@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -583,6 +583,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
     t.datetime "followers_told_at"
     t.string "time_zone", default: "Europe/Lisbon", null: false
     t.boolean "payment_on_site", default: false, null: false
+    t.boolean "no_internet_held", default: false, null: false
     t.index ["circuit_id"], name: "index_events_on_circuit_id"
     t.index ["event_organizer_id"], name: "index_events_on_event_organizer_id"
     t.index ["featured"], name: "index_events_on_featured"
@@ -766,6 +767,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
     t.index ["event_id", "state"], name: "index_league_tables_on_event_id_and_state"
     t.index ["opener_id"], name: "index_league_tables_on_opener_id"
     t.index ["pod_id"], name: "index_league_tables_on_pod_id"
+  end
+
+  create_table "no_internet_holds", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "user_id"
+    t.uuid "released_by_id"
+    t.uuid "laptop"
+    t.integer "number", null: false
+    t.datetime "taken_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.datetime "released_at"
+    t.string "release_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "number"], name: "index_no_internet_holds_on_event_id_and_number", unique: true
+    t.index ["event_id"], name: "index_no_internet_holds_one_open_per_event", unique: true, where: "(released_at IS NULL)"
+    t.index ["released_by_id"], name: "index_no_internet_holds_on_released_by_id"
+    t.index ["user_id"], name: "index_no_internet_holds_on_user_id"
+  end
+
+  create_table "no_internet_updates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "user_id"
+    t.uuid "log_id", null: false
+    t.integer "actions_count", null: false
+    t.string "digest", null: false
+    t.string "state", null: false
+    t.datetime "queued_at"
+    t.datetime "applied_at"
+    t.string "site_fingerprint"
+    t.json "log", null: false
+    t.json "played", null: false
+    t.json "report", default: {}, null: false
+    t.json "site_before"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "log_id", "actions_count", "digest"], name: "index_no_internet_updates_on_event_and_log", unique: true
+    t.index ["updated_at"], name: "index_no_internet_updates_on_updated_at"
+    t.index ["user_id"], name: "index_no_internet_updates_on_user_id"
   end
 
   create_table "notifications", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1158,6 +1198,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
   add_foreign_key "league_tables", "pods", on_delete: :nullify
   add_foreign_key "league_tables", "users", column: "cancel_decided_by_id", on_delete: :nullify
   add_foreign_key "league_tables", "users", column: "correction_decided_by_id", on_delete: :nullify
+  add_foreign_key "no_internet_holds", "events", on_delete: :cascade
+  add_foreign_key "no_internet_holds", "users", column: "released_by_id", on_delete: :nullify
+  add_foreign_key "no_internet_holds", "users", on_delete: :nullify
+  add_foreign_key "no_internet_updates", "events", on_delete: :cascade
+  add_foreign_key "no_internet_updates", "users", on_delete: :nullify
   add_foreign_key "notifications", "users"
   add_foreign_key "players", "users"
   add_foreign_key "pods", "event_participants", column: "reported_by_participant_id", on_delete: :nullify

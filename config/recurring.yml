@@ -40,6 +40,9 @@ production:
   admin_trim:
     class: Admin::TrimJob
     schedule: every day at 4:30am
+  no_internet_trim:
+    class: NoInternet::TrimJob
+    schedule: every day at 4:35am
   purge_unattached_blobs:
     class: Admin::PurgeUnattachedBlobsJob
     schedule: every day at 4:45am

@@ -5390,3 +5390,23 @@ en:
       rome: "Rome"
       berlin: "Berlin"
       brussels: "Brussels"
+  # Emergency mode: a tournament goes on without internet on the organizer's computer (2026-12-24).
+  no_internet:
+    held:
+      player: "This event is running without internet. Pairings are on the wall. Give your result to the organizer."
+      staff: "A computer is running this event without internet. To change it here, take the event back first."
+      admin: "A computer is running this event without internet. If you close or cancel it, what is played there can no longer come to the site."
+    notices:
+      held: "Players now see that a computer is running this event."
+      taken_back: "The event is back on the site."
+    errors:
+      sign_in: "Sign in again. Nothing on this computer is lost."
+      not_found: "This event was not found, or you are not one of its organizers or judges."
+      not_running: "Emergency mode is for a tournament that has started and is not over."
+      taken: "Another computer is running this event."
+      taken_back: "An organizer took the event back from this computer."
+      form_token: "The page was open for too long. Try again."
+      invalid: "The site could not read this file."
+      too_large: "This file is too large."
+      not_now: "This has changed meanwhile. Look at it again."
+      try_later: "Too many tries. Wait a moment and try again."

@@ -137,6 +137,23 @@ Rails.application.routes.draw do
     resources :judge_calls, only: :create
   end
 
+  # Emergency mode (module no_internet): the data of its page. While the module is off only an event that a computer
+  # already holds can still be updated or taken back (NoInternet.reachable?).
+  scope "no-internet", module: :no_internet, as: :no_internet do
+    constraints(Features.constraint(:no_internet)) do
+      get "bundle", to: "bundles#show", as: :bundle
+      get "events/:event_id/copy", to: "events#copy", as: :event_copy
+    end
+    constraints(->(request) { NoInternet.reachable?(request.path_parameters[:event_id]) }) do
+      get "events/:event_id", to: "events#show", as: :event
+      post "events/:event_id/hold", to: "holds#create", as: :event_hold
+      delete "events/:event_id/hold", to: "holds#destroy"
+      post "events/:event_id/updates", to: "updates#create", as: :event_updates
+      get "events/:event_id/updates/:id", to: "updates#show", as: :event_update
+      patch "events/:event_id/updates/:id", to: "updates#update"
+    end
+  end
+
   namespace :api, defaults: { format: :json } do
     namespace :v1 do
       get "events/:slug/standings", to: "events#standings", as: :event_standings

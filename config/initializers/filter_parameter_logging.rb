@@ -8,3 +8,5 @@
 Rails.application.config.filter_parameters += %i[
   passw email secret token _key crypt salt certificate otp ssn cvv cvc push_subscription
 ]
+# Emergency mode: a tournament of hundreds of actions in one request (NoInternet::UpdatesController).
+Rails.application.config.filter_parameters += [/\A(actions|played)\z/]

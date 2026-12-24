@@ -8,6 +8,7 @@ module Organizer
     before_action :authorize_user!
     before_action :require_declared_action!
     before_action :use_event_zone
+    before_action :refuse_while_held
     helper_method :staff_role
 
     class << self
@@ -142,6 +143,14 @@ module Organizer
       path = request.path_parameters
       id = path[:tournament_id] || path[:league_id] || path[:id]
       @role_event = id && Event.find_by(id: id)
+    end
+
+    # A computer is running the event without internet: its pages open, nothing on them changes it (NoInternet::Hold).
+    # Somebody who is not of its staff is refused by the role checks that follow.
+    def refuse_while_held
+      return if request.get? || request.head? || !role_event&.no_internet_held? || staff_role.nil?
+
+      redirect_back_or_to organizer_root_path, alert: t("no_internet.held.staff")
     end
 
     # The hours of an event's organizer pages (check-ins, calls, sheets) are its own place's.

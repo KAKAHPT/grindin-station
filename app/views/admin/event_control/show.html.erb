@@ -50,6 +50,9 @@
 <% if steps.any? %>
   <section class="col-span-full card overflow-clip divide-y divide-line" data-admin-event-steps>
     <h2 class="card-title"><%= t("admin.events.manage.#{@event.canceled? ? "canceled_title" : "steps_title"}") %></h2>
+    <% if @event.no_internet_held? %>
+      <p class="px-3.5 py-3 text-[13px] font-semibold text-warn" data-no-internet-held><%= t("no_internet.held.admin") %></p>
+    <% end %>
     <% steps.each do |step| %>
       <% kind = { "close" => Events::Control.closing(@event), "reopen" => Events::Control.reopening(@event) }[step] %>
       <% words = ["admin.events.manage", step, kind].compact.join(".") %>

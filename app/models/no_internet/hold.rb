@@ -1,0 +1,88 @@
+# frozen_string_literal: true
+
+module NoInternet
+  # A computer is running the event: from here until it is released the site refuses every other change to it. Set by
+  # the computer itself or from a phone (no laptop), one at a time per event, and never released by time: a silent
+  # computer is exactly what emergency mode looks like. The number goes up with each new hold, so a computer whose
+  # event was taken back finds out.
+  class Hold < ApplicationRecord
+    # Another computer has the event.
+    class Taken < StandardError; end
+    # The organizer took the event back from this computer.
+    class TakenBack < StandardError; end
+    class NotAllowed < StandardError; end
+
+    # updated: the site has everything; taken_back: by a person; kept_site: the site's version was chosen;
+    # event_over: a site admin closed or canceled the event.
+    REASONS = %w[updated taken_back kept_site event_over].freeze
+
+    belongs_to :event
+    belongs_to :user, optional: true
+    belongs_to :released_by, class_name: "User", optional: true
+
+    scope :standing, -> { where(released_at: nil) }
+
+    validates :release_reason, inclusion: { in: REASONS }, allow_nil: true
+
+    # The event's hold, made now, or kept alive when the same computer (or a phone) asks again. number: of the hold
+    # this computer had, when it asks by itself: refused if somebody took the event back meanwhile.
+    def self.take(event, by:, laptop: nil, number: nil)
+      hold = event.with_lock { find_standing(event, by, laptop, number) || create_for(event, by, laptop, number) }
+      hold.tell(:emergency_hold_taken) if hold.previously_new_record?
+      hold
+    end
+
+    # Ends the event's hold, if there is one. The caller holds the event's lock.
+    def self.release(event, reason:, by: nil)
+      hold = standing.find_by(event: event)
+      hold&.update!(released_at: Time.current, released_by: by, release_reason: reason)
+      event.update_columns(no_internet_held: false) # rubocop:disable Rails/SkipsModelValidations -- no change to the event itself
+      hold
+    end
+
+    # The event's hold when another computer than this one has it. One set from a phone is nobody's yet.
+    def self.of_another(event, laptop)
+      standing.where(event: event).where.not(laptop: [nil, laptop]).first
+    end
+
+    # "Take the event back", from any device.
+    def self.take_back(event, by:)
+      hold = event.with_lock { release(event, reason: "taken_back", by: by) }
+      hold&.tell(:emergency_hold_taken_back)
+      hold
+    end
+
+    def self.find_standing(event, by, laptop, number)
+      hold = standing.find_by(event: event)
+      return hold if hold.nil? || laptop.nil?
+      raise Taken if hold.laptop && hold.laptop != laptop
+
+      # A hold set from a phone passes to the computer when it shows up, but not to one that had lost the event.
+      refuse_taken_back(event, number) if hold.laptop.nil?
+      hold.update!(last_seen_at: Time.current, laptop: laptop, user: by)
+      hold
+    end
+
+    def self.create_for(event, by, laptop, number)
+      raise NotAllowed unless NoInternet.on? && NoInternet.fits?(event)
+
+      refuse_taken_back(event, number)
+      event.update_columns(no_internet_held: true) # rubocop:disable Rails/SkipsModelValidations -- no change to the event itself
+      now = Time.current
+      create!(event: event, user: by, laptop: laptop, taken_at: now, last_seen_at: now,
+              number: where(event: event).maximum(:number).to_i + 1)
+    end
+
+    def self.refuse_taken_back(event, number)
+      raise TakenBack if number && find_by(event: event, number: number)&.release_reason == "taken_back"
+    end
+    private_class_method :find_standing, :create_for, :refuse_taken_back
+
+    # The audit line, and one refresh of the pages open on the event: they say who is running it.
+    def tell(action)
+      Audit.record(action, subject: self, event: event, number: number)
+      round = event.rounds.order(:number).last
+      Live::BroadcastRoundJob.perform_later(round, tables: true) if round
+    end
+  end
+end

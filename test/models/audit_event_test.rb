@@ -40,7 +40,8 @@ class AuditEventTest < ActiveSupport::TestCase
                   circuit_final_set circuit_final_invited circuit_final_removed circuit_final_put_back
                   invitation_declined league_player_suspended league_player_unsuspended
                   event_collab_invited event_collab_accepted event_collab_declined event_collab_removed
-                  event_collab_left]
+                  event_collab_left
+                  emergency_hold_taken emergency_hold_taken_back updated_from_emergency emergency_site_kept]
     assert_equal expected.sort, AuditEvent::ACTIONS.sort
   end
 

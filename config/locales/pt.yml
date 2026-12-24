@@ -5390,3 +5390,23 @@ pt:
       rome: "Roma"
       berlin: "Berlim"
       brussels: "Bruxelas"
+  # Emergency mode: a tournament goes on without internet on the organizer's computer (2026-12-24).
+  no_internet:
+    held:
+      player: "Este evento está a decorrer sem internet. Os emparelhamentos estão na parede. Entrega o teu resultado ao organizador."
+      staff: "Um computador está a gerir este evento sem internet. Para o mudar aqui, recupera primeiro o evento."
+      admin: "Um computador está a gerir este evento sem internet. Se o fechares ou cancelares, o que for jogado lá já não poderá vir para o site."
+    notices:
+      held: "Os jogadores já veem que um computador está a gerir este evento."
+      taken_back: "O evento voltou ao site."
+    errors:
+      sign_in: "Inicia sessão outra vez. Nada se perde neste computador."
+      not_found: "Este evento não foi encontrado, ou não és um dos seus organizadores ou juízes."
+      not_running: "O modo de emergência é para um torneio que já começou e ainda não acabou."
+      taken: "Outro computador está a gerir este evento."
+      taken_back: "Um organizador recuperou o evento deste computador."
+      form_token: "A página esteve aberta demasiado tempo. Tenta outra vez."
+      invalid: "O site não conseguiu ler este ficheiro."
+      too_large: "Este ficheiro é demasiado grande."
+      not_now: "Isto mudou entretanto. Vê outra vez."
+      try_later: "Demasiadas tentativas. Espera um momento e tenta outra vez."

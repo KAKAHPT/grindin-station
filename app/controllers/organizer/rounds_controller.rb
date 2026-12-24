@@ -59,25 +59,13 @@ module Organizer
         return redirect_to [:organizer, event, round.becomes(Round)], alert: t("rounds.cannot_undo_first")
       end
 
-      Round.transaction { roll_back(event, round) }
+      Round.transaction { Rounds::Undo.call(event, round) }
       Audit.record(:round_undone, event: event, round_number: round.number)
       redirect_to [:organizer, event, event.rounds.max_by(&:number).becomes(Round)],
                   notice: t("flash.notice.round_rollback")
     end
 
     private
-
-    def roll_back(event, round)
-      ActiveRecord::Associations::Preloader.new(records: [round], associations: { pods: :seatings }).call
-      round.destroy!
-      reopened = event.rounds.reload.max_by(&:number)
-      reopened.update!(finished_at: nil)
-      ::Standings::Snapshot.discard(event, reopened.number)
-      return unless event.single_elimination? && event.rounds.none?(SingleEliminationRound)
-
-      # The one step back the state machine allows: undoing the first cut round. No state side effects apply.
-      event.update_columns(state: Tournament.states[:swiss], updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
-    end
 
     def load_printable
       @event = load_tournament

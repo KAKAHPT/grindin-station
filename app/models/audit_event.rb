@@ -35,6 +35,7 @@ class AuditEvent < ApplicationRecord
     circuit_final_set circuit_final_invited circuit_final_removed circuit_final_put_back invitation_declined
     event_message_sent staff_message_sent judge_note_added deck_check_recorded
     league_discord_connected league_discord_changed league_discord_disconnected discord_staff_command
+    emergency_hold_taken emergency_hold_taken_back updated_from_emergency emergency_site_kept
   ].freeze
 
   belongs_to :actor_user, class_name: "User", optional: true
