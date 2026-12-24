@@ -14,10 +14,16 @@ module Staging
 
   def self.password = ENV["STAGING_PASSWORD"].to_s
 
-  # The keyed hash that stands in for the password; a new password voids every one of them.
-  def self.key_for(what) = OpenSSL::HMAC.hexdigest("SHA256", password, "grindin-staging-#{what}")
+  # What stands in for the password in the 30-day pass cookie; a new password voids it.
+  def self.pass = OpenSSL::HMAC.hexdigest("SHA256", password, "grindin-staging-pass")
 
-  # An address OBS opens by itself, where nobody can type the password: on the test site it carries an entry that
-  # opens the Stream Kit's pages and nothing else (Staging::Gate::STREAM). "token" in the name keeps it out of the log.
-  def self.stream_address(url) = on? ? "#{url}?#{STREAM_ENTRY}=#{key_for('stream')}" : url
+  # What opens the Stream Kit's pages in OBS and nothing else (Staging::Gate::STREAM); a new password voids it too.
+  # It is handed around in a file, so it is made with the server's own key: the password cannot be guessed from it.
+  def self.stream_entry
+    OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, "grindin-staging-stream:#{password}")
+  end
+
+  # An address OBS opens by itself, where nobody can type the password: on the test site it carries the entry
+  # ("token" in its name keeps it out of Rails' log).
+  def self.stream_address(url) = on? ? "#{url}?#{STREAM_ENTRY}=#{stream_entry}" : url
 end

@@ -47,17 +47,17 @@ module Staging
     private
 
     def enter(env)
-      return kept_private(@app.call(env)) if cookie?(env, PASS_COOKIE, "pass")
-      return admit(env, PASS_COOKIE, "pass") if allowed?(env)
-      return admit(env, STREAM_COOKIE, "stream") if stream_entry?(env)
-      return kept_private(@app.call(env)) if STREAM.match?(env["PATH_INFO"]) && cookie?(env, STREAM_COOKIE, "stream")
+      return kept_private(@app.call(env)) if cookie?(env, PASS_COOKIE, Staging.pass)
+      return admit(env, PASS_COOKIE, Staging.pass) if allowed?(env)
+      # Renewed as the page asks for its news: an OBS left open for more than 30 days keeps its pictures.
+      return admit(env, STREAM_COOKIE, Staging.stream_entry) if stream_entry?(env) || stream_pass?(env)
 
       refuse
     end
 
-    def admit(env, cookie, what)
+    def admit(env, cookie, key)
       status, headers, body = kept_private(@app.call(env))
-      Rack::Utils.set_cookie_header!(headers, cookie, value: Staging.key_for(what), max_age: PASS_AGE, path: "/",
+      Rack::Utils.set_cookie_header!(headers, cookie, value: key, max_age: PASS_AGE, path: "/",
                                                       secure: true, httponly: true, same_site: :lax)
       [status, headers, body]
     end
@@ -69,17 +69,21 @@ module Staging
       answer
     end
 
-    def cookie?(env, name, what) = key?(Rack::Request.new(env).cookies[name], what)
+    def cookie?(env, name, key) = same?(Rack::Request.new(env).cookies[name], key)
+
+    def stream_pass?(env)
+      STREAM.match?(env["PATH_INFO"]) && cookie?(env, STREAM_COOKIE, Staging.stream_entry)
+    end
 
     # One of the pages OBS opens, with the entry in its address.
     def stream_entry?(env)
       return false unless env["REQUEST_METHOD"] == "GET" && STREAM_PAGE.match?(env["PATH_INFO"])
 
-      key?(env["QUERY_STRING"].to_s.delete_prefix("#{Staging::STREAM_ENTRY}="), "stream")
+      same?(env["QUERY_STRING"], "#{Staging::STREAM_ENTRY}=#{Staging.stream_entry}")
     end
 
-    def key?(given, what)
-      Staging.password.present? && ActiveSupport::SecurityUtils.secure_compare(given.to_s, Staging.key_for(what))
+    def same?(given, key)
+      Staging.password.present? && ActiveSupport::SecurityUtils.secure_compare(given.to_s, key)
     end
 
     def allowed?(env)

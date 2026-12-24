@@ -34,7 +34,7 @@ class StagingStreamEntryTest < ActiveSupport::TestCase
 
   test "the entry is worth nothing on another page, wrong, as the other cookie, or with an old password" do
     entry = Staging.stream_address("")
-    key = Staging.key_for("stream")
+    key = Staging.stream_entry
     ["/#{entry}", "/admin#{entry}", "/stream/dock/state#{entry}", "/stream/dock?entry_token=", "/stream/dock?%",
      "/stream/dock?entry_token=#{'0' * 64}"].each { |path| assert_equal 401, @request.get(path).status, path }
     assert_equal 401, @request.get("/", "HTTP_COOKIE" => "staging_pass=#{key}").status
@@ -42,6 +42,11 @@ class StagingStreamEntryTest < ActiveSupport::TestCase
     ENV["STAGING_PASSWORD"] = "another-long-password"
     assert_equal 401, @request.get("/stream/dock#{entry}").status
     assert_equal 401, @request.get("/stream/dock", "HTTP_COOKIE" => "staging_stream=#{key}").status
+  end
+
+  test "an OBS left open keeps its entry: each question for news renews it" do
+    answer = @request.get("/stream/live/state", "HTTP_COOKIE" => "staging_stream=#{Staging.stream_entry}")
+    assert_match(/\Astaging_stream=#{Staging.stream_entry}; .*max-age=#{30.days.to_i}/i, answer.headers["set-cookie"])
   end
 
   test "off staging an address for OBS is the address alone" do
