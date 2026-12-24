@@ -14,7 +14,7 @@
     <%= render "layouts/phone_head", description: t("play.description", event: current_event.name),
                                      title: "#{current_event.name} · #{t("app.name")}" %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags %>
+    <%= page_scripts %>
   </head>
   <%# The grey card mosaic, still and very faint, behind the page (.mosaic-bg). A column at least as tall as the screen
       whose main grows, so on a short page (Waiting for pairings) the footer still sits at the bottom (owner, 2026-12-05). %>

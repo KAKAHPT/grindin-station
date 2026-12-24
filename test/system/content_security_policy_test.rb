@@ -34,7 +34,38 @@ class ContentSecurityPolicyTest < ApplicationSystemTestCase
     end
   end
 
+  # Public pages and Organizer mode start from two scripts. Going from one to the other without a reload, the second
+  # one has to load too (written in the page, the first page's policy refused it), or the hints of a table's headings
+  # stay dead until the page is opened again.
+  test "from a public page to Organizer mode the page's own script loads and its hints work" do
+    sign_in_as(users(:organizer_user))
+    visit play_event_path(@tournament.slug)
+    page.driver.browser.logs.get(:browser)
+    page.execute_script("Turbo.visit(arguments[0])", organizer_tournament_event_participants_path(@tournament))
+
+    assert_selector "th[data-tooltip-target=tooltip-rank]"
+    assert_hint "rank"
+
+    page.execute_script("Turbo.visit(arguments[0])", play_event_path(@tournament.slug))
+    assert_current_path play_event_path(@tournament.slug)
+    page.execute_script("Turbo.visit(arguments[0])", organizer_tournament_event_participants_path(@tournament))
+    assert_selector "th[data-tooltip-target=tooltip-rank]"
+    assert_hint "rank"
+    assert_no_csp_violations "way there and back"
+  end
+
   private
+
+  # Off the heading first: the script may arrive after the mouse.
+  def assert_hint(column)
+    shown =
+      (1..10).any? do
+        find("th[data-tooltip-target=tooltip-wld]").hover
+        find("th[data-tooltip-target=tooltip-#{column}]").hover
+        page.has_css?("#tooltip-#{column}.opacity-100", wait: 0.5)
+      end
+    assert shown, "the hint of the #{column} heading does not open"
+  end
 
   def assert_no_csp_violations(page_name)
     messages = page.driver.browser.logs.get(:browser).map(&:message)

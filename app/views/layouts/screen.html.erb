@@ -9,7 +9,7 @@
     <%= home_screen_icon_link(app: false) %>
     <%= render "layouts/phone_head", description: t("play.description", event: @event.name) %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags %>
+    <%= page_scripts %>
   </head>
   <%# The site's card mosaic behind the TV screen too (owner, 2026-12-12). %>
   <%= tag.body class: "mosaic-bg h-screen overflow-hidden bg-ground text-ink font-body antialiased", style: mosaic_style do %>
