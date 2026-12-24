@@ -18,13 +18,25 @@ module NoInternet
 
     # fingerprint: the site's own, asked apart, so the laptop's self test compares two separate readings.
     def build(event)
-      event = Tournament.find(event.id)
-      copy = { version: VERSION, taken_at: Time.current, fingerprint: Fingerprint.of(event),
-               event: event.attributes.slice(*EVENT), participants: participants(event), rounds: rounds(event) }
+      copy =
+        in_one_view do
+          event = Tournament.find(event.id)
+          { version: VERSION, taken_at: Time.current, fingerprint: Fingerprint.of(event),
+            event: event.attributes.slice(*EVENT), participants: participants(event), rounds: rounds(event) }
+        end
       JSON.parse(copy.to_json)
     end
 
     private
+
+    # The tournament as it was at one moment: a result written between two of the questions would give a copy whose code
+    # does not fit it, which no computer can open. Inside a transaction already open (KeepAsPlayed, a test) it is that
+    # one's view.
+    def in_one_view(&block)
+      return yield if ActiveRecord::Base.lease_connection.transaction_open?
+
+      ActiveRecord::Base.transaction(isolation: :repeatable_read, &block)
+    end
 
     def participants(event)
       event.event_participants.where(waitlisted: false, left_waitlist: false).includes(:event, player: :user)

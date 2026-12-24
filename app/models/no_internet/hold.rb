@@ -10,11 +10,14 @@ module NoInternet
     class Taken < StandardError; end
     # The organizer took the event back from this computer.
     class TakenBack < StandardError; end
+    # The tournament came back to the site from another computer, or the site's version was chosen: it goes on there.
+    class GoneOn < StandardError; end
     class NotAllowed < StandardError; end
 
     # updated: the site has everything; taken_back: by a person; kept_site: the site's version was chosen;
-    # event_over: a site admin closed or canceled the event.
-    REASONS = %w[updated taken_back kept_site event_over].freeze
+    # event_over: a site admin closed or canceled the event; left: nothing was done on the computer.
+    REASONS = %w[updated taken_back kept_site event_over left].freeze
+    BACK_ON_THE_SITE = %w[updated kept_site].freeze
 
     belongs_to :event
     belongs_to :user, optional: true
@@ -25,9 +28,14 @@ module NoInternet
     validates :release_reason, inclusion: { in: REASONS }, allow_nil: true
 
     # The event's hold, made now, or kept alive when the same computer (or a phone) asks again. number: of the hold
-    # this computer had, when it asks by itself: refused if somebody took the event back meanwhile.
-    def self.take(event, by:, laptop: nil, number: nil)
-      hold = event.with_lock { find_standing(event, by, laptop, number) || create_for(event, by, laptop, number) }
+    # this computer had, when it asks by itself: refused if somebody took the event back meanwhile. since: when its copy
+    # was made: refused if the tournament has come back to the site after that without this computer.
+    def self.take(event, by:, laptop: nil, number: nil, since: nil)
+      hold =
+        event.with_lock do
+          refuse_gone_on(event, number, since) if laptop
+          find_standing(event, by, laptop, number) || create_for(event, by, laptop, number)
+        end
       hold.tell(:emergency_hold_taken) if hold.previously_new_record?
       hold
     end
@@ -48,6 +56,16 @@ module NoInternet
     # "Take the event back", from any device.
     def self.take_back(event, by:)
       hold = event.with_lock { release(event, reason: "taken_back", by: by) }
+      hold&.tell(:emergency_hold_taken_back)
+      hold
+    end
+
+    # The computer that has the event gives it back, having done nothing with it. Anything else is not its to end.
+    def self.leave(event, laptop:, number:, by:)
+      hold =
+        event.with_lock do
+          release(event, reason: "left", by: by) if standing.exists?(event: event, laptop: laptop, number: number)
+        end
       hold&.tell(:emergency_hold_taken_back)
       hold
     end
@@ -76,13 +94,22 @@ module NoInternet
     def self.refuse_taken_back(event, number)
       raise TakenBack if number && find_by(event: event, number: number)&.release_reason == "taken_back"
     end
-    private_class_method :find_standing, :create_for, :refuse_taken_back
+
+    # A computer switched on again late must not lock a tournament that is being played on the site. Its own update
+    # brought it back: it asks again only when it did more after that.
+    def self.refuse_gone_on(event, number, since)
+      last = where(event: event).where.not(released_at: nil).order(:number).last
+      return unless last&.release_reason.in?(BACK_ON_THE_SITE)
+      return if [last.number, last.release_reason] == [number, "updated"]
+
+      raise GoneOn if number ? last.number >= number : since && last.released_at > since
+    end
+    private_class_method :find_standing, :create_for, :refuse_taken_back, :refuse_gone_on
 
     # The audit line, and one refresh of the pages open on the event: they say who is running it.
     def tell(action)
       Audit.record(action, subject: self, event: event, number: number)
-      round = event.rounds.order(:number).last
-      Live::BroadcastRoundJob.perform_later(round, tables: true) if round
+      NoInternet.refresh_pages(event_id)
     end
   end
 end

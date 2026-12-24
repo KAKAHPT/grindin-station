@@ -63,7 +63,7 @@ module Play
     private
 
     def self_report?
-      pod.present? && event.self_report_enabled
+      pod.present? && event.self_report_enabled && !event.no_internet_held?
     end
   end
 end

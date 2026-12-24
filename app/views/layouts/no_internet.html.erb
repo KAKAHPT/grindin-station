@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<%# The emergency page (/no-internet/): kept by the computer and opened without internet, so it carries nothing of the
+    person or the event, no form token, and asks for no file that is not in NoInternet::Page#files. %>
+<html lang="<%= I18n.locale %>" class="dark">
+  <head>
+    <title><%= t("no_internet.page.title") %> · <%= t("app.name") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#111315">
+    <link rel="icon" type="image/svg+xml" href="<%= asset_path("mark.svg") %>">
+    <%= stylesheet_link_tag "fonts", "tailwind", "no_internet" %>
+    <%= javascript_importmap_tags "no_internet", importmap: NoInternet.importmap %>
+  </head>
+  <%= tag.body class: "ni-body mosaic-bg bg-ground text-ink font-body antialiased flex min-h-dvh flex-col", style: mosaic_style do %>
+    <%= yield %>
+  <% end %>
+</html>

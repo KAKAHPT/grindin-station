@@ -3,7 +3,7 @@
 require "test_helper"
 require_relative "../../support/no_internet_event"
 
-class NoInternetHoldTest < ActiveSupport::TestCase
+class NoInternetHoldTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
   include ActiveJob::TestHelper
   include NoInternetEvent
 
@@ -64,6 +64,57 @@ class NoInternetHoldTest < ActiveSupport::TestCase
 
     assert_equal phone, Hold.take(@event, by: @by, laptop: other)
     assert_equal phone, Hold.take(@event, by: @by, laptop: other, number: 2)
+  end
+
+  test "given back by the computer that did nothing with it, and by no other" do
+    Hold.take(@event, by: @by, laptop: @laptop)
+    [[SecureRandom.uuid, 1], [@laptop, 2], [nil, 1]].each do |laptop, number|
+      assert_nil Hold.leave(@event, laptop: laptop, number: number, by: @by)
+    end
+    assert_predicate @event.reload, :no_internet_held?
+    hold = assert_enqueued_with(job: Live::BroadcastRoundJob) { Hold.leave(@event, laptop: @laptop, number: 1, by: @by) }.then { Hold.sole }
+
+    assert_equal ["left", @by], [hold.release_reason, hold.released_by]
+    assert_not_predicate @event.reload, :no_internet_held?
+    assert_equal 2, Hold.take(@event, by: @by, laptop: @laptop, number: 1, since: 1.hour.ago).number, "started again"
+  end
+
+  test "a computer switched on again late does not take a tournament that came back without it" do
+    copied = Time.current
+    other = SecureRandom.uuid
+    %w[updated kept_site].each_with_index do |reason, index|
+      Hold.take(@event, by: @by, laptop: other)
+      @event.with_lock { Hold.release(@event, reason: reason) }
+
+      assert_raises(Hold::GoneOn) { Hold.take(@event, by: @by, laptop: @laptop, since: copied) }
+      next if index.zero?
+
+      assert_raises(Hold::GoneOn) { Hold.take(@event, by: @by, laptop: @laptop, number: index, since: copied) }
+      assert_not_predicate @event.reload, :no_internet_held?
+    end
+    phone = Hold.take(@event, by: @by)
+
+    assert_raises(Hold::GoneOn) { Hold.take(@event, by: @by, laptop: @laptop, since: copied) }
+    assert_nil phone.reload.laptop, "set from a phone for the computer that has the event now"
+    assert_equal phone, Hold.take(@event, by: @by, laptop: @laptop, since: Time.current), "prepared again since"
+  end
+
+  test "a computer whose own update came in asks again only for what it did after" do
+    Hold.take(@event, by: @by, laptop: @laptop)
+    @event.with_lock { Hold.release(@event, reason: "updated") }
+
+    assert_equal 2, Hold.take(@event, by: @by, laptop: @laptop, number: 1, since: 1.hour.ago).number
+    @event.with_lock { Hold.release(@event, reason: "kept_site") }
+
+    assert_raises(Hold::GoneOn) { Hold.take(@event, by: @by, laptop: @laptop, number: 2, since: 1.hour.ago) }
+  end
+
+  test "taken back from a dead computer: the spare one that goes on takes the event" do
+    copied = Time.current
+    Hold.take(@event, by: @by, laptop: SecureRandom.uuid)
+    Hold.take_back(@event, by: @by)
+
+    assert_equal 2, Hold.take(@event, by: @by, laptop: @laptop, since: copied).number
   end
 
   test "only a multiplayer tournament being played, and only while the module is on" do

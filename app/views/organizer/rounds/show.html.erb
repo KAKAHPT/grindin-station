@@ -4,8 +4,10 @@
 <%= turbo_stream_from LiveBroadcasts.round_stream(@round.id) %>
 <%= render "organizer/tournaments/shell", tournament: @round.event %>
 <% role = staff_role(@round.event) %>
-<% manager = %w[organizer judge].include?(role) %>
-<% keeper = manager || role == "scorekeeper" %>
+<%# Nothing to press while a computer runs the event without internet (NoInternet::Hold): the banner says so. %>
+<% held = @round.event.no_internet_held? %>
+<% manager = %w[organizer judge].include?(role) && !held %>
+<% keeper = manager || (role == "scorekeeper" && !held) %>
 <%= content_for :sub_navigation do %>
   <%# Owner's option A (2026-12-14): the rounds are one button like the public pairings' ("Round 1 ⌄", every stage
       in its list, the ones still to come greyed), the clock beside it, then Standings, Pairings and Slips side by side
@@ -85,6 +87,9 @@
       <% end %>
     </div>
   </div>
+  <% if no_internet_offered?(@round.event, role) %>
+    <%= render "no_internet", event: @round.event %>
+  <% end %>
 <% end %>
 
 <div class="col-span-full">

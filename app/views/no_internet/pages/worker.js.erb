@@ -1,0 +1,84 @@
+// Emergency mode's own service worker: with it /no-internet/ opens without internet. It reaches that page and nothing
+// else of the site, and gives only what the computer was prepared with (app/javascript/no_internet/ready.js puts it
+// there): the empty page, its styles, scripts and pictures. What the page asks about an event always goes to the site.
+const SHELF = "no-internet"
+const CURRENT = "/no-internet/current"
+// Here from the moment the page is asked for until it has started (ready.js, begun).
+const OPENING = "/no-internet/opening"
+const PAGE = "/no-internet/"
+// The module is off: this computer forgets the page, unless a tournament is being run on it.
+const OVER = <%= !NoInternet.page? %>
+const PATIENCE = 5000
+
+self.addEventListener("install", () => self.skipWaiting())
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim().then(forget)))
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event
+  const url = new URL(request.url)
+  if (request.method !== "GET" || url.origin !== self.location.origin) return
+
+  if (request.mode === "navigate") {
+    if (url.pathname === PAGE) event.respondWith(page(request))
+    else if (url.pathname === PAGE.slice(0, -1)) event.respondWith(Response.redirect(PAGE)) // as people type it
+  } else if (!url.pathname.startsWith(PAGE)) event.respondWith(stored(url.pathname, request))
+})
+
+async function page(request) {
+  if (await forget() || !await caches.has(SHELF)) return fetch(request) // opened, it would be there again
+
+  const shelf = await caches.open(SHELF)
+  const failed = await shelf.match(OPENING)
+  await shelf.put(OPENING, new Response(""))
+  // The one kept here did not start last time: the site's, if it is there. Its own files come with it.
+  return (failed && !await running() && await fromTheSite()) || stored(PAGE, request)
+}
+
+// The version the computer was prepared with; from the site when there is none, or the file is not in it.
+async function stored(path, request) {
+  if (!await caches.has(SHELF)) return fetch(request)
+
+  const version = await (await (await caches.open(SHELF)).match(CURRENT))?.text()
+  const kept = version && await (await caches.open(`${SHELF}-${version}`)).match(path)
+  return kept || fetch(request)
+}
+
+// Null without internet, or when a venue's sign-in page answers in the site's place.
+async function fromTheSite() {
+  try {
+    const answer = await fetch(PAGE, { cache: "no-store", signal: AbortSignal.timeout(PATIENCE) })
+    return answer.ok && (await answer.clone().text()).includes('id="ni_page"') ? answer : null
+  } catch {
+    return null
+  }
+}
+
+async function forget() {
+  if (!OVER || await running()) return false
+
+  const names = await caches.keys()
+  await Promise.all(names.filter((name) => name === SHELF || name.startsWith(`${SHELF}-`)).map((name) => caches.delete(name)))
+  indexedDB.deleteDatabase("no_internet")
+  await self.registration.unregister()
+  return true
+}
+
+// Whether a tournament is being run on this computer (store.js). When it cannot be read: yes, nothing may be lost.
+function running() {
+  return new Promise((resolve) => {
+    const request = indexedDB.open("no_internet")
+    request.onupgradeneeded = () => request.transaction.abort() // nothing was ever kept, and nothing is made now
+    request.onerror = () => resolve(request.error?.name !== "AbortError")
+    request.onsuccess = () => {
+      const database = request.result
+      const answer = (value) => { database.close(); resolve(value) }
+      try {
+        const events = database.transaction("events").objectStore("events").getAll()
+        events.onsuccess = () => answer(events.result.some((event) => event.running))
+        events.onerror = () => answer(true)
+      } catch {
+        answer(true)
+      }
+    }
+  })
+}

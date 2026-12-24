@@ -1,7 +1,7 @@
 <%# The viewer's own way out on a /my-events ticket: Drop cancels a tournament registration before the swiss and
     drops the player afterwards; Leave takes them out of a league. While the player is still in and the event has
-    not finished. The rest (check-in, decklist) is in shared/_event_ticket_panel. %>
-<% if event.is_a?(Tournament) && participant.playing? && !event.finished? %>
+    not finished (nor a computer runs it without internet). The rest (check-in, decklist) is in shared/_event_ticket_panel. %>
+<% if event.is_a?(Tournament) && participant.playing? && !event.finished? && !event.no_internet_held? %>
   <%= button_to t("my_events.drop"), tournament_event_participant_path(event, participant, locale: params[:locale]),
                 method: :delete, params: { from: "my_events" }, form_class: "contents", class: button_classes(:secondary, size: :xs),
                 data: { my_drop: true, turbo_confirm: event.points_locked? ? t("my_events.drop_confirm") : cancel_registration_text(event) } %>

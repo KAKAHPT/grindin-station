@@ -1,0 +1,43 @@
+<%# Under the round's bar, on a computer: whether this computer could go on with the event without internet, and the way
+    to its page. What it says is known only in this browser (app/javascript/no_internet/round_line.js): empty, at its full
+    height, until then, so nothing on the page moves. The element stays through the page's refreshes, hence the event and
+    the language in its id. Local: event. %>
+<%= tag.div id: "no_internet_line_#{event.id}_#{I18n.locale}",
+            class: "mt-3 flex min-h-8 items-center gap-3 text-[13px] text-[#c3c9d0] data-[shown=alone]:rounded-xl data-[shown=alone]:border data-[shown=alone]:border-warn/40 data-[shown=alone]:bg-warn/10 data-[shown=alone]:px-4 data-[shown=alone]:py-3 data-[shown=alone]:font-semibold data-[shown=alone]:text-warn #{NoInternetHelper::COMPUTER_ONLY}",
+            data: { turbo_permanent: true, controller: "no-internet-line", no_internet_line_event_value: event.id,
+                    no_internet_line_copy_value: no_internet_event_copy_path(event), no_internet_line_store_value: asset_path("no_internet/store.js"),
+                    no_internet_line_zone_value: event.local_zone.tzinfo.name } do %>
+  <% %w[prepare again ready playing alone].each do |state| %>
+    <p hidden data-no-internet-line-target="state" data-state="<%= state %>">
+      <% if state == "ready" %>
+        <%= t("no_internet.site.line.ready") %> · <span data-no-internet-line-target="time" data-words="<%= t("no_internet.site.line.copy", time: "%{time}") %>"></span>
+      <% else %>
+        <%= t("no_internet.site.line.#{state}") %>
+      <% end %>
+    </p>
+  <% end %>
+  <%= link_to t("no_internet.site.line.prepare_button"), emergency_page_path(event), hidden: true, class: button_classes(:secondary, size: :sm),
+              data: { turbo: false, no_internet_line_target: "link", states: "prepare again" } %>
+  <%= link_to t("no_internet.site.open"), emergency_page_path(event), hidden: true, class: button_classes(:secondary, size: :sm),
+              data: { turbo: false, no_internet_line_target: "link", states: "ready playing" } %>
+  <%= link_to t("no_internet.site.open"), emergency_page_path(event), hidden: true, class: button_classes(:primary, size: :sm),
+              data: { turbo: false, no_internet_line_target: "link", states: "alone" } %>
+  <div data-controller="dialog">
+    <button type="button" class="underline underline-offset-2 hover:text-ink" data-action="dialog#open"><%= t("no_internet.site.help.open") %></button>
+    <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" data-no-internet-help class="card m-auto w-[min(30rem,92vw)] p-0 text-ink backdrop:bg-black/60">
+      <div class="p-5">
+        <h2 class="font-display text-[17px] font-semibold"><%= t("no_internet.site.help.title") %></h2>
+        <ol class="mt-3 grid list-decimal gap-2 ps-5 text-[13.5px]">
+          <% %w[before during after].each do |part| %><li><%= t("no_internet.site.help.#{part}", address: no_internet_address) %></li><% end %>
+        </ol>
+        <p class="mt-3 text-[13px] text-muted"><%= t("no_internet.site.help.hotspot") %></p>
+        <div class="mt-4 flex justify-end">
+          <button type="button" class="<%= button_classes(:secondary, size: :sm) %>" data-action="dialog#close"><%= t("no_internet.site.help.close") %></button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+<% end %>
+<%# Not in the import map, which every page carries: only this page has the line. Not announced in the answer's headers
+    either: the browser would then read it before the import map, and not know what its imports are. %>
+<%= javascript_include_tag "no_internet/round_line", type: "module", preload_links_header: false %>

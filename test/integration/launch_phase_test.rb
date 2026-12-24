@@ -12,6 +12,9 @@ class LaunchPhaseTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
   PAUSED = %r{\A/(feed|follows|rankings|circuits|organizers|o/|teams|team_memberships|euro|eurostaff|metagame|
                   road-to-euro|no-internet|organizer/(circuits|about)|
                   admin/(feed|circuits|invitational|euro|road))(/|\z|\(|\.)}x
+  # Answers with its module off too, with nothing about any event: the computers that kept the emergency page ask for
+  # it, and off it is what takes the page and the copies away from them (NoInternet.page?).
+  ALWAYS_THERE = ["/no-internet/worker.js"].freeze
   PAUSED_WITHOUT_RANKINGS = %r{\A/(feed|follows|circuits|organizers|o/|teams|team_memberships|euro|eurostaff|metagame|
                                road-to-euro)
                                (/|\z|\?|\.)}x
@@ -56,7 +59,8 @@ class LaunchPhaseTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
     [nil, @owner].each do |user|
       reset!
       sign_in(user) if user
-      found = routes.reject { |route| process(route.verb.downcase.to_sym, path_for(route)) && response.not_found? }
+      found = routes.reject { |route| ALWAYS_THERE.include?(route.path.spec.to_s) }
+      found = found.reject { |route| process(route.verb.downcase.to_sym, path_for(route)) && response.not_found? }
 
       assert_empty found.map { |route| "#{route.verb} #{route.path.spec}" }, "answered for #{user&.name || 'a visitor'}"
     end

@@ -74,6 +74,12 @@
       <% end %>
     <% end %>
 
+    <% if current_event.no_internet_held? && flash[:alert] != t("no_internet.held.player") %>
+      <%# A computer runs the event without internet: said on every page of it (not twice, when a refused button did). %>
+      <div class="<%= main_width %> mx-auto w-full px-4 pt-4">
+        <p role="status" data-no-internet-held class="rounded-xl border border-warn/40 bg-warn/10 p-3 text-center text-sm font-semibold text-warn"><%= t("no_internet.held.player") %></p>
+      </div>
+    <% end %>
     <% flash.each do |key, message| %>
       <p role="alert" data-flash="<%= key %>"
          class="mx-4 mt-4 p-3 rounded-xl border text-sm <%= key.to_s == "alert" ? "bg-danger/10 text-danger border-danger/40" : "bg-accent/10 text-accent border-accent/40" %>">

@@ -140,6 +140,9 @@ Rails.application.routes.draw do
   # Emergency mode (module no_internet): the data of its page. While the module is off only an event that a computer
   # already holds can still be updated or taken back (NoInternet.reachable?).
   scope "no-internet", module: :no_internet, as: :no_internet do
+    get "/", to: "pages#show", as: :page, constraints: ->(_request) { NoInternet.page? }
+    # Always there: with the module off it is the script that takes the page out of the computers that kept it.
+    get "worker.js", to: "pages#worker", as: :worker, format: false
     constraints(Features.constraint(:no_internet)) do
       get "bundle", to: "bundles#show", as: :bundle
       get "events/:event_id/copy", to: "events#copy", as: :event_copy

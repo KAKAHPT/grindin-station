@@ -27,8 +27,17 @@ class NoInternetEventsAndHoldsControllerTest < ActionDispatch::IntegrationTest #
     assert_equal 8, answer["copy"]["participants"].size
     assert_predicate answer["token"], :present?
     assert_nil answer["hold"]
+    assert_nil answer["brought"]
     assert_in_delta Time.current, Time.iso8601(answer["time"]), 5
     assert_not_includes response.body, "@example.com"
+  end
+
+  test "the copy says which version of the page the site has" do
+    get no_internet_event_copy_path(@event), as: :json
+    page = answer["page"]
+    get "/no-internet/"
+
+    assert_equal JSON.parse(css_select("#ni_page").text)["version"], page
   end
 
   test "the rules are sent once and then only when they change" do
@@ -124,6 +133,37 @@ class NoInternetEventsAndHoldsControllerTest < ActionDispatch::IntegrationTest #
 
     assert_response :conflict
     assert_equal "taken_back", answer["error"]
+  end
+
+  test "a computer that did nothing gives the event back, a judge's too; nobody else's is ended so" do
+    sign_in(staff_member(@event, "judge"))
+    hold(laptop: @laptop)
+    delete no_internet_event_hold_path(@event), params: { laptop: SecureRandom.uuid, number: 1 }, as: :json
+
+    assert_equal @laptop, answer.dig("hold", "laptop")
+    delete no_internet_event_hold_path(@event), params: { laptop: @laptop, number: 1 }, as: :json
+
+    assert_response :success
+    assert_nil answer["hold"]
+    assert_not_predicate @event.reload, :no_internet_held?
+    sign_in(staff_member(@event, "scorekeeper"))
+    delete no_internet_event_hold_path(@event), params: { laptop: @laptop, number: 1 }, as: :json
+
+    assert_response :not_found
+  end
+
+  test "a computer that comes back late is told that the tournament went on without it" do
+    since = Time.current.iso8601(3)
+    travel 1.minute do
+      hold(laptop: SecureRandom.uuid)
+      @event.with_lock { NoInternet::Hold.release(@event, reason: "updated") }
+      hold(laptop: @laptop, since: since)
+
+      assert_response :conflict
+      assert_equal ["gone_on", I18n.t("no_internet.errors.gone_on")], answer.values_at("error", "message")
+      ["not a time", nil].each_with_index { |bad, index| hold(laptop: @laptop, number: index, since: bad) }
+    end
+    assert_response :success
   end
 
   test "with the module off nothing answers, but for an event a computer holds" do

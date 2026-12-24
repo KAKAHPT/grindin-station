@@ -20,9 +20,26 @@ module NoInternet
   # The emergency page's own scripts: javascript_importmap_tags "no_internet", importmap: NoInternet.importmap
   def self.importmap = @importmap ||= Importmap::Map.new.draw(Rails.root.join("config/importmap_no_internet.rb"))
 
+  # Whether the emergency page itself exists: also with the module off while a computer still holds an event, because
+  # another one may have to open its file.
+  # The way to stop it everywhere: Admin → Modules. The computers that kept the page ask for its worker again when they
+  # open it with internet; the worker then deletes the page, the rules and the copies there and removes itself, unless
+  # a tournament is still being run on that computer (pages/worker.js.erb). A page that is there but does not start is
+  # replaced by the site's at the next opening.
+  def self.page? = on? || Tournament.exists?(no_internet_held: true)
+
   # Whether the event's addresses exist. With the module off only an event a computer still holds, or one whose
   # update is being followed, so that nobody loses a tournament already played.
   def self.reachable?(event_id)
     on? || Tournament.exists?(id: event_id, no_internet_held: true) || Update.exists?(event_id: event_id)
+  end
+
+  # Everybody's open pages once, on the round the site is at now: a computer took the event or gave it back. The staff's
+  # Judge Center too: its buttons are refused meanwhile.
+  def self.refresh_pages(event_id)
+    round = Round.where(event_id: event_id).order(:number).last or return
+
+    Live::BroadcastRoundJob.perform_later(round, tables: true)
+    LiveBroadcasts.refresh_judge_center(event_id)
   end
 end

@@ -1,0 +1,30 @@
+<%# On every tab of an event a computer is running without internet: since when and who, that nothing can be changed
+    here meanwhile, and the way back. Stays with the module off. Locals: tournament, role. %>
+<% hold = NoInternet::Hold.standing.includes(:user).find_by(event: tournament) %>
+<section role="status" data-no-internet-held class="col-span-full flex flex-col gap-3 rounded-xl border border-warn/40 bg-warn/10 p-4 md:flex-row md:items-center md:gap-6">
+  <div class="min-w-0 flex-1">
+    <p class="font-display text-[15px] font-semibold text-warn"><%= t("no_internet.site.held.title") %></p>
+    <p class="mt-1 text-[13px] text-ink">
+      <% if hold %>
+        <span data-no-internet-since><%= t("no_internet.site.held.#{hold.user ? "since_by" : "since"}", time: no_internet_time(tournament, hold.taken_at), name: hold.user&.name) %></span>
+      <% end %>
+      <%= t("no_internet.site.held.body") %>
+      <% unless no_internet_take_back?(role) %>
+        <%= t("no_internet.site.held.organizer_only") %>
+      <% end %>
+    </p>
+  </div>
+  <% if role.in?(NoInternet::ROLES) || no_internet_take_back?(role) %>
+    <div class="flex flex-col gap-2 md:flex-row">
+      <% if no_internet_take_back?(role) %>
+        <%= button_to t("no_internet.site.held.take_back"), no_internet_event_hold_path(tournament), method: :delete, form_class: "contents",
+                      form: { data: { no_internet_take_back: true, turbo_confirm: no_internet_take_back_text(tournament, hold) } },
+                      class: button_classes(:secondary, "max-md:w-full", size: :sm) %>
+      <% end %>
+      <% if role.in?(NoInternet::ROLES) %>
+        <%= link_to t("no_internet.site.open"), emergency_page_path(tournament), class: button_classes(:primary, NoInternetHelper::COMPUTER_ONLY, size: :sm),
+                    data: { turbo: false, no_internet_open: true } %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

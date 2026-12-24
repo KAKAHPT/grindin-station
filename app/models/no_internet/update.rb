@@ -8,6 +8,7 @@ module NoInternet
   #   checking   looking whether it fits, writing nothing
   #   ready      it fits: the person says "update now"            -> updating
   #   up_to_date the site has all of it already
+  #   further    the site was brought all of it before and the tournament went on there: nothing here is newer
   #   changed    the site is not as the computer left it          -> writing (this computer) or kept_site
   #   different  the site would make other tables                 -> writing (this computer) or kept_site
   #   updating, writing   being written, whole or not at all
@@ -23,7 +24,7 @@ module NoInternet
 
     WORKING = %w[checking updating writing].freeze
     CONFLICTS = %w[changed different].freeze
-    OVER = %w[up_to_date done kept_site].freeze
+    OVER = %w[up_to_date further done kept_site].freeze
     STATES = [*WORKING, "ready", *CONFLICTS, *OVER, "failed"].freeze
     # A job with no answer for this long is taken for lost.
     LOST_AFTER = 20.seconds
@@ -44,6 +45,13 @@ module NoInternet
       update
     rescue ActiveRecord::RecordNotUnique # sent twice at the same moment
       retry
+    end
+
+    # The list the site took last: its id, how many actions and the code after them. nil without one.
+    def self.last_brought(event)
+      row = where(event: event).where.not(applied_at: nil).order(:applied_at)
+      log_id, actions, code = row.reverse_order.pick(:log_id, :actions_count, Arel.sql("log ->> 'end'"))
+      log_id && { log_id: log_id, actions: actions, end: code }
     end
 
     def self.purge = where(updated_at: ..KEPT_FOR.ago).delete_all
@@ -183,7 +191,7 @@ module NoInternet
       freed =
         event.with_lock do
           with_lock { record(outcome) if state == "checking" }
-          let_go(user) if state == "up_to_date"
+          let_go(user) if state.in?(%w[up_to_date further])
         end
       refresh_pages if freed
     end
@@ -191,9 +199,25 @@ module NoInternet
     # Whether the site is as this list, or a longer one that brought it too, left it.
     def there?
       now = Fingerprint.of(event)
-      brought = self.class.where(event_id: event_id, log_id: log_id).where.not(applied_at: nil)
-      brought = brought.where(actions_count: actions_count..)
-      brought.any? { |other| other.log["end"] == now && other.goes_on_from?(self) }
+      brought.any? { |other| other.log["end"] == now }
+    end
+
+    # The updates that put all of this list on the site.
+    def brought
+      rows = self.class.where(event_id: event_id, log_id: log_id, actions_count: actions_count..)
+      rows.where.not(applied_at: nil).select { |other| other.goes_on_from?(self) }
+    end
+
+    # Brought before, and every round that was out here is still there with the same people at the same tables: what
+    # differs was done on the site afterwards. When a round was undone there, a person looks at both.
+    def gone_on?
+      there = Fingerprint.data(event)["rounds"].index_by { |round| round["number"] }
+      out = parsed_played.rounds.select { |round| round["published"] }
+      out.all? { |round| same_or_later?(round, there[round["number"]]) }
+    end
+
+    def same_or_later?(round, now)
+      now && now["tables"] == round["tables"] && (now["closed"] || !round["closed"])
     end
 
     # The site has all of it without anything being written: the computer that sent it holds the event no more. The
@@ -206,11 +230,19 @@ module NoInternet
       true
     end
 
-    # A tried one that fits is "ready"; the report keeps what the page says.
+    # A tried one that fits is "ready"; the report keeps what the page says ("brought": the site had all of it once).
     def record(outcome, state: outcome.state)
+      had = state.in?(["ready", *CONFLICTS]) && brought.any?
+      state = "further" if had && state == "changed" && gone_on?
+      # The site has all of it, whoever put it there: from here on it can only go further.
+      self.applied_at ||= Time.current if state == "up_to_date"
+      update!(state: state, site_fingerprint: outcome.fingerprint, report: report_of(outcome, state, had))
+    end
+
+    def report_of(outcome, state, had)
       problem = blocked if state.in?(CONFLICTS)
-      update!(state: state, site_fingerprint: outcome.fingerprint,
-              report: Report.of(outcome, log: parsed_log, blocked: problem))
+      report = Report.of(outcome, log: parsed_log, blocked: problem)
+      had ? { **report, "brought" => true } : report
     end
 
     # Why the computer's version cannot take the site's place, or nil.
@@ -267,11 +299,6 @@ module NoInternet
     end
 
     def note_down(by, **what) = Audit.record(:updated_from_emergency, actor: by, subject: self, event: event, **what)
-
-    # Everybody's pages once, on the round the site is at now.
-    def refresh_pages
-      round = Round.where(event_id: event_id).order(:number).last
-      Live::BroadcastRoundJob.perform_later(round, tables: true) if round
-    end
+    def refresh_pages = NoInternet.refresh_pages(event_id)
   end
 end

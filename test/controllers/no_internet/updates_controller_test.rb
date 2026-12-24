@@ -55,9 +55,13 @@ class NoInternetUpdatesControllerTest < ActionDispatch::IntegrationTest # ruboco
       NoInternet::UpdateJob.perform_now(Update.sole)
     end
 
-    assert_equal ["Live::BroadcastRoundJob"], enqueued_jobs.pluck("job_class")
+    # The others are the Judge Center's, one for each language.
+    pages, rest = enqueued_jobs.partition { |job| job["job_class"].start_with?("Live::") }
+
+    assert_equal ["Live::BroadcastRoundJob"], pages.pluck("job_class")
     assert_equal @event.rounds.order(:number).last.to_global_id.to_s,
-                 enqueued_jobs.sole["arguments"].first["_aj_globalid"]
+                 pages.sole["arguments"].first["_aj_globalid"]
+    assert_equal ["Turbo::Streams::BroadcastStreamJob"] * I18n.available_locales.size, rest.pluck("job_class")
   end
 
   test "the same thing sent twice, and a longer version later, double nothing" do
@@ -225,13 +229,52 @@ class NoInternetUpdatesControllerTest < ActionDispatch::IntegrationTest # ruboco
     end
   end
 
-  test "brought once and then changed on the site: looked at again, not called done" do
+  test "brought once and played on there: nothing is offered that would take the site back, and the event is free" do
+    body = played_without_internet(@event, limit: 5)
+    done(body)
+    get no_internet_event_path(@event), as: :json
+
+    assert_equal({ "log_id" => body["log"]["log_id"], "actions" => 5, "end" => body["log"]["end"] }, answer["brought"])
+    play_on_the_site
+    before = fingerprint(@event)
+    NoInternet::Hold.take(@event.reload, by: @owner, laptop: body["log"]["laptop"])
+    send_and_check(body)
+
+    assert_equal ["further", [], true], [*answer.values_at("state", "choices"), answer["report"]["brought"]]
+    assert_equal before, fingerprint(@event)
+    assert_not_predicate @event.reload, :no_internet_held?
+    %w[use_this_computer apply].each do |choice|
+      press(choice)
+      assert_response :conflict
+    end
+    @event.update_columns(state: Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
+    send_and_check(body)
+
+    assert_equal "further", answer["state"]
+  end
+
+  test "had already without an update, and played on there: the same" do
+    body = played_without_internet(@event, limit: 5, seed: 2)
+    done(body)
+    again = body.deep_dup.tap { |copy| copy["log"]["log_id"] = SecureRandom.uuid }
+    send_and_check(again)
+
+    assert_equal "up_to_date", answer["state"]
+    play_on_the_site
+    send_and_check(again)
+
+    assert_equal "further", answer["state"]
+  end
+
+  test "brought once, and a round undone on the site: both are shown, and that the site is the newer one" do
     body = played_without_internet(@event)
     done(body)
+    Rounds::Undo.call(@event, @event.rounds.order(:number).last)
     Registrations::Drop.call(participant: @event.event_participants.enrolled.order(:id).first, by: @owner)
     send_and_check(body)
 
     assert_equal ["changed", %w[use_this_computer keep_site]], answer.values_at("state", "choices")
+    assert answer["report"]["brought"]
     press("use_this_computer")
     work
 
@@ -537,6 +580,22 @@ class NoInternetUpdatesControllerTest < ActionDispatch::IntegrationTest # ruboco
     send_body(body)
     work
     follow
+  end
+
+  # The round there is finished and closed by its own buttons, and the next one is published.
+  def play_on_the_site # rubocop:disable Metrics/AbcSize
+    round = @event.rounds.order(:number).last
+    press_round(round, "publish") unless round.published
+    press_round(round, "start") unless round.reload.started_at
+    round.pods.each { |pod| Results::Apply.call(pod: pod, type: "Win", winner: pod.event_participants.first, by: @owner) }
+    press_round(round, "close")
+    press_round(@event.rounds.order(:number).last, "publish")
+
+    assert_operator @event.rounds.maximum(:number), :>, round.number
+  end
+
+  def press_round(round, action)
+    patch organizer_tournament_round_path(@event, round), params: { round: { action: action } }
   end
 
   def done(body)

@@ -1,6 +1,8 @@
 <%# Role-free state of a pod card (chips, report lines, seats with the winner): broadcast live to the round page. %>
 <% seats = pod_seats(pod) %>
-<% show_results = pod.round.started? && !pod.round.past? && pod.report_status != :completed %>
+<%# held: a computer runs the event without internet, and nothing is changed from here (NoInternet::Hold). %>
+<% held = pod.event.no_internet_held? %>
+<% show_results = pod.round.started? && !pod.round.past? && !held && pod.report_status != :completed %>
 <%= tag.div id: "pod_#{pod.id}_state", class: "grow flex flex-col scroll-mt-24" do %>
   <div class="px-head">
     <div class="flex flex-col gap-1.5 min-w-0 pt-0.5">
@@ -17,7 +19,7 @@
         <% end %>
       </div>
     </div>
-    <% if pod.round.started? %>
+    <% if pod.round.started? && !held %>
       <% result_label = pod.finished? ? t("rounds.change_result") : t("rounds.insert_result") %>
       <%= link_to [:new, :organizer, pod.event, pod.round.becomes(Round), pod, :result], data: {turbo_frame: "modal"}, title: result_label, class: icon_button_classes(size: :sm) do %>
         <%= icon("hand-deposit") %><span class="sr-only"><%= result_label %></span>
