@@ -41,15 +41,12 @@ const take = (news) => {
   ui.leaving = false
   // A new round: the table chosen in the old one means nothing.
   if (before?.round?.id !== news.round?.id) ui.table = null
-  news.live?.table?.seats.forEach((seat) => { if (life[seat.id]) seat.life += life[seat.id].by + life[seat.id].sent })
   render()
 }
 
 // Another event, or none: nothing typed or chosen in the last one goes with it.
 const startAgain = () => {
   forgetBrand()
-  Object.values(life).forEach((one) => clearTimeout(one.timer))
-  Object.keys(life).forEach((id) => delete life[id])
   Object.assign(ui, { tab: "table", panel: null, table: null, editing: null, drafts: {}, search: "", scope: "event", byHand: null })
 }
 
@@ -60,8 +57,7 @@ const toast = (text, kind = "bad") => {
   render()
 }
 
-// answered: called with any answer, before the page takes the new state.
-const send = async (path, body = {}, method = "POST", answered = () => {}) => {
+const send = async (path, body = {}, method = "POST") => {
   send.error = null
   const form = body instanceof FormData
   const sentAt = Date.now()
@@ -71,13 +67,11 @@ const send = async (path, body = {}, method = "POST", answered = () => {}) => {
       body: method === "DELETE" ? undefined : form ? body : JSON.stringify(body), signal: AbortSignal.timeout(form ? 60_000 : 12_000) })
     data = await answer.json().catch(() => ({}))
   } catch {
-    answered()
     send.error = "offline"
     errors.push(`${new Date().toISOString().slice(11, 19)} ${path}: no answer`)
     toast(words.errors.offline)
     return null
   }
-  answered()
   if (answer.ok) {
     if (data.phase) sync.take(data, sentAt)
     return data
@@ -114,31 +108,6 @@ const act = (name, params = {}) => {
   })
   line = done.catch(() => {})
   return done
-}
-
-// Life: shown at once, and quick presses go as one. by: not sent yet; sent: on its way.
-const life = {}
-const changeLife = (id, by) => {
-  const one = (life[id] ||= { by: 0, sent: 0 })
-  one.by += by
-  const seat = state.live.table?.seats.find((row) => row.id === id)
-  if (seat) seat.life += by
-  render()
-  clearTimeout(one.timer)
-  one.timer = setTimeout(() => {
-    const change = one.by
-    one.by = 0
-    one.sent += change
-    if (change) send("/act", { do: "life", id, by: change }, "POST", () => { one.sent -= change }).then((answer) => { if (!answer) sync.ask() })
-  }, 350)
-}
-// A number typed: whole numbers only, anything else goes back to what it was.
-const typeLife = (input) => {
-  const seat = state.live.table?.seats.find((row) => row.id === input.dataset.id)
-  if (!seat) return
-  if (!/^-?\d{1,4}$/.test(input.value.trim())) { input.value = seat.life; return }
-  seat.life = Number(input.value)
-  send("/act", { do: "life", id: seat.id, to: seat.life }).then((answer) => { if (!answer) sync.ask() })
 }
 
 // ---- what each button does ---------------------------------------------------------------------------------------
@@ -225,8 +194,6 @@ const ACTIONS = {
   updateSeats: () => act("take", { number: state.state.table.number, round_id: state.round?.id }),
   layout: ({ layout }) => act("layout", { layout }),
   rotate: () => act("rotate"),
-  lifeOn: () => act("life_on", () => ({ on: !state.state.life_on })),
-  life: ({ id, by }) => changeLife(id, Number(by)),
 
   edit({ id }) { ui.editing = id; forgetEdit(); render(); field("edit.name")?.focus() },
   async saveEdit() {
@@ -381,7 +348,7 @@ const write = (element, text) => { if (element.textContent !== text) element.tex
 
 // ---- the person --------------------------------------------------------------------------------------------------
 
-const REPEATS = ["life", "rotate", "countdown", "undo", "removeSponsor", "tab"]
+const REPEATS = ["rotate", "countdown", "undo", "removeSponsor", "tab"]
 const pressed = new Set()
 root.addEventListener("click", (event) => {
   const button = event.target.closest("[data-do]")
@@ -403,14 +370,13 @@ root.addEventListener("input", (event) => {
   if (!name || type === "file") return
   if (name === "login.password") return // never kept
   if (name === "search") { ui.search = value; return render() }
-  if (event.target.dataset.life || name === "link") return
+  if (name === "link") return
   ui.drafts[name] = value
   if (name === "brand.colour" || name === "brand.name") render()
 })
 root.addEventListener("change", (event) => {
   const { name, files } = event.target
   if (name?.startsWith("caster.")) return saveCasters()
-  if (event.target.dataset.life) return typeLife(event.target)
   if (event.target.type !== "file" || !files[0]) return
   const which = name === "sponsor.logo" ? "sponsor" : "logo"
   if (files[0].size > 4 * 1024 * 1024) { event.target.value = ""; return toast(words.errors.file_big) }
@@ -422,8 +388,6 @@ root.addEventListener("change", (event) => {
   event.target.value = "" // the same file, corrected, can be chosen again
   render()
 })
-// A life total is typed over the old one, never after it.
-root.addEventListener("focusin", (event) => { if (event.target.dataset.life) setTimeout(() => event.target.select()) })
 root.addEventListener("keydown", (event) => { if (event.key === "Escape" && (ui.panel || ui.editing || ui.sure)) ACTIONS.close() })
 addEventListener("error", (event) => errors.push(`${event.message} ${event.filename?.split("/").pop()}:${event.lineno}`))
 addEventListener("unhandledrejection", (event) => errors.push(String(event.reason).slice(0, 200)))

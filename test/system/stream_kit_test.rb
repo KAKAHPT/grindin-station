@@ -15,7 +15,7 @@ class StreamKitTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassL
     @overlay = "/stream/live#t=#{@kit.overlay_token}"
   end
 
-  test "sign in, open the event, put a table on stream, change a life and hide the graphics" do
+  test "sign in, open the event, put a table on stream and hide the graphics" do
     sign_in_to_the_dock
     click_on "Streamed Open"
     assert_selector ".hd b", text: "Streamed Open"
@@ -27,12 +27,7 @@ class StreamKitTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassL
       visit @overlay
       assert_selector ".plate", count: 4
       assert_selector ".gsmid"
-      assert_no_selector ".plate .life"
     end
-
-    find("[role=switch]", text: "Life on stream").click
-    3.times { first(".life button", text: "−").click }
-    within_window(stream) { assert_selector ".plate .life", text: "37" }
 
     click_on "Hide graphics"
     within_window(stream) { assert_no_selector ".plate" }
@@ -50,23 +45,6 @@ class StreamKitTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassL
 
     assert_field "caster.0.name", with: "Ana Cas"
     assert_equal "caster.0.name", evaluate_script("document.activeElement.name")
-  end
-
-  test "a life total being typed stays with its player when another one changes" do
-    sign_in_to_the_dock
-    click_on "Streamed Open"
-    click_on "Put table 1 on stream"
-    find("[role=switch]", text: "Life on stream").click
-    fields = -> { all("[data-life]", count: 4) }
-    fields.call[2].click
-    sleep 0.1
-    fields.call[2].send_keys("2")
-    StreamKit::Command.call(@kit.reload, "life", { id: StreamKit::Stage.of(@kit)["table"]["seats"].first, by: 8 })
-    assert_field nil, with: "48"
-    page.driver.browser.switch_to.active_element.send_keys("7", :tab)
-
-    assert_equal(%w[48 40 27 40], fields.call.map(&:value))
-    assert_text "Table 1 is on stream"
   end
 
   test "what was typed in one event does not come up in another" do

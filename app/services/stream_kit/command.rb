@@ -3,17 +3,15 @@
 module StreamKit
   # One press in the dock. Under the kit's lock it checks the command, changes the state, keeps the one before for Undo
   # and tells everyone looking. A dock that did not see the last change sends an old `rev` and gets Stale: the first
-  # press stays, the second person looks again. Life changes are small and frequent: they never collide nor undo.
+  # press stays, the second person looks again.
   class Command # rubocop:disable Metrics/ClassLength -- one short method per button
     class Refused < StandardError; end
     class Stale < StandardError; end
 
     HISTORY = 10
-    LIFE_RANGE = (-99..999)
     COUNTDOWN_MAX = 180
     NAMES_FOR = 8.seconds
-    FREE = %w[life].freeze
-    KINDS = %w[show take layout life life_on rotate player countdown casters names edit hide undo].freeze
+    KINDS = %w[show take layout rotate player countdown casters names edit hide undo].freeze
     EDIT_LIMITS = { "name" => 60, "country" => 2, "commander" => 80 }.freeze
 
     def self.call(...) = new(...).call
@@ -33,7 +31,7 @@ module StreamKit
         raise Refused, "closed" unless @kit.open?
 
         @state = Stage.of(@kit)
-        raise Stale unless FREE.include?(@name) || Integer(@params[:rev], exception: false) == @state["rev"]
+        raise Stale unless Integer(@params[:rev], exception: false) == @state["rev"]
 
         before = @state.deep_dup
         send(@name)
@@ -46,12 +44,8 @@ module StreamKit
     private
 
     def save(before)
-      history = @kit.history
-      unless FREE.include?(@name)
-        history = [before, *history].first(HISTORY) unless @name == "undo"
-        history = history.drop(1) if @name == "undo"
-        @state.merge!("rev" => before["rev"] + 1, "by" => @by&.name, "at" => now)
-      end
+      history = @name == "undo" ? @kit.history.drop(1) : [before, *@kit.history].first(HISTORY)
+      @state.merge!("rev" => before["rev"] + 1, "by" => @by&.name, "at" => now)
       @kit.update!(state: @state, history: history, version: @kit.version + 1)
     end
 
@@ -91,8 +85,8 @@ module StreamKit
 
     def first_player = @state.dig("table", "seats")&.first
 
-    # A table of the round being played goes on stream. The same table again keeps its life totals; another one starts
-    # with life off and everyone at 40.
+    # A table of the round being played goes on stream. The same table again keeps the player chosen; another one
+    # starts with its first.
     def take # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
       round = facts[:rounds].last or raise Refused, "no_round"
       # Table 2 of the round the dock was showing, never the same number of one that came out meanwhile.
@@ -103,13 +97,8 @@ module StreamKit
       same = @state["table"] && @state["table"]["round_id"] == round[:id] && @state["table"]["number"] == number &&
              @state["table"]["seats"].sort == table[:seats].sort
       @state["table"] = { "round_id" => round[:id], "number" => number, "seats" => table[:seats] }
-      new_table(table) unless same
+      @state["player_id"] = table[:seats].first unless same
       go("table")
-    end
-
-    def new_table(table)
-      @state.merge!("life" => table[:seats].index_with { Stage::LIFE }, "life_on" => false,
-                    "player_id" => table[:seats].first)
     end
 
     def layout
@@ -119,20 +108,6 @@ module StreamKit
       @state["layout"] = layout
       go("table") if @state["screen"] == "table"
     end
-
-    # by: a step, or to: a number typed. Only for who sits at the table on stream.
-    def life
-      id = @params[:id].to_s
-      raise Refused, "life" unless @state["life"].key?(id)
-
-      step = Integer(@params[:by], exception: false)
-      total = step ? @state["life"][id] + step : Integer(@params[:to], exception: false)
-      raise Refused, "life" unless total
-
-      @state["life"][id] = total.clamp(LIFE_RANGE)
-    end
-
-    def life_on = @state["life_on"] = on?
 
     def rotate = @state["rotate"] = (@state["rotate"] + 1) % 4
 
@@ -205,12 +180,10 @@ module StreamKit
       end
     end
 
-    # As it was before the last press. The life totals of the same table stay as they are now.
+    # As it was before the last press.
     def undo
       last = @kit.history.first or raise Refused, "nothing"
-      kept = @state.slice("rev", "seq")
-      kept["life"] = @state["life"] if last["table"] == @state["table"]
-      @state = Stage::DEFAULTS.merge(last).merge(kept)
+      @state = Stage::DEFAULTS.merge(last).merge(@state.slice("rev", "seq"))
       go(@state["screen"])
     end
 

@@ -85,19 +85,15 @@ const foot = (s, k, said = ticker(s, k)) => html`
 
 // ---- the table -------------------------------------------------------------------------------------------------
 
-const lifeOf = (s, seat, k) => (s.table.life_on && !k.stale ? seat.life : null)
 const standing = (row, k) => [place(row.rank, k.words), row.points === undefined ? "" : points(row.points, k.words)].filter(Boolean).join(", ")
 
 const CORNERS = ["tl", "tr", "br", "bl"] // clockwise, as the seats go round a table
 
-const plate = (s, seat, corner, k) => {
-  const life = lifeOf(s, seat, k)
-  return html`<div class="plate ${corner} ${s.table.done && !seat.winner && !s.table.draw ? "out" : ""}">
+const plate = (s, seat, corner, k) => html`<div class="plate ${corner} ${s.table.done && !seat.winner && !s.table.draw ? "out" : ""}">
     <span class="seat">${seat.seat}</span>
     <div class="txt">${named(seat)}${seat.commander ? html`<div class="cmd" data-fit="15">${commander(seat.commander)}</div>` : ""}</div>
-    ${seat.winner ? html`<b class="won">${k.words.winner}</b>` : life === null || life === undefined ? "" : html`<b class="num life">${life}</b>`}
+    ${seat.winner ? html`<b class="won">${k.words.winner}</b>` : ""}
   </div>`
-}
 
 // "Marta Reis wins", the name apart: a long one is shortened there (fitTexts), never the word.
 const wins = (name, k) => {
@@ -123,12 +119,9 @@ const tableFull = (s, k) => html`
   <div class="gsmid">${mark(k)}</div>${casterNames(s)}`
 
 const sideCard = (s, seat, y, h, tall, k) => {
-  const life = lifeOf(s, seat, k)
   const right = seat.winner
     ? html`<b class="won">${k.words.winner}</b>`
-    : life !== null && life !== undefined
-      ? html`<b class="num" style="font-size:${tall ? 72 : 46}px">${life}</b>`
-      : seat.rank ? html`<div class="rk"><b class="num">${place(seat.rank, k.words)}</b><p>${points(seat.points, k.words)}</p></div>` : ""
+    : seat.rank ? html`<div class="rk"><b class="num">${place(seat.rank, k.words)}</b><p>${points(seat.points, k.words)}</p></div>` : ""
   return html`<div class="g card ${s.table.done && !seat.winner && !s.table.draw ? "out" : ""}" style="top:${y}px;height:${h}px">
     <span class="seat">${seat.seat}</span>
     <div class="txt">${named(seat)}${seat.commander ? html`<div class="cmd ${tall ? "two" : ""}" data-fit="16">${commander(seat.commander)}</div>` : ""}

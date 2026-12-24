@@ -50,11 +50,9 @@ p { font-weight: 600 }
 .plate { position: absolute; height: 84px; max-width: 760px; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: var(--plate) }
 .plate .txt { flex: 0 1 auto; max-width: 560px }
 .plate .cmd { font-size: 21px; margin-top: 2px }
-.plate .life { font-size: 54px; margin-left: 8px }
 .plate.tl { top: 0; left: 0; border-radius: 0 0 14px 0 } .plate.bl { bottom: 0; left: 0; border-radius: 0 14px 0 0 }
 .plate.tr { top: 0; right: 0; border-radius: 0 0 0 14px } .plate.br { bottom: 0; right: 0; border-radius: 14px 0 0 0 }
 .plate.tr, .plate.br { flex-direction: row-reverse; text-align: right } .plate.tr .nm, .plate.br .nm { justify-content: flex-end }
-.plate.tr .life, .plate.br .life { margin: 0 8px 0 0 }
 .plate.out .txt, .plate.out .seat, .card.out > * { opacity: .5 }
 .mid { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 76px; max-width: 540px; display: flex; align-items: center; gap: 18px; padding: 0 24px 0 16px; background: var(--plate); border-radius: 0 0 14px 14px }
 .mid .logo { width: 54px; height: 54px; flex: none } .mid .num { font-size: 48px } .mid .num.over { color: #ff9d9d } .mid.quiet { padding: 0 16px }

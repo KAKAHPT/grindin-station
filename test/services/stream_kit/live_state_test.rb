@@ -22,8 +22,7 @@ module StreamKit
       assert_not state[:table][:done]
     end
 
-    test "players changed at the table: the new ones show at once, without the old life totals" do
-      command(@kit, "life_on", on: true)
+    test "players changed at the table: the new ones show at once" do
       first, second = @tournament.rounds.first.pods.order(:number).map { |pod| pod.seatings.order(:order).first }
       a, b = [first, second].map(&:event_participant_id)
       Seating.transaction do
@@ -32,7 +31,6 @@ module StreamKit
       end
 
       assert_equal b, live(@kit)[:table][:seats].first[:id]
-      assert_not live(@kit)[:table][:life_on]
     end
 
     test "the clock counts the table's extra time, stands still before the start and ends with the table" do
@@ -79,7 +77,7 @@ module StreamKit
       assert_nil state[:road]
       row = state[:standings][:rows].find { |one| one[:id] == id }
       assert_empty row.compact.keys - [*shown, :on_table]
-      assert_empty state[:table][:seats].first.compact.keys - [*shown, :seat, :life, :winner]
+      assert_empty state[:table][:seats].first.compact.keys - [*shown, :seat, :winner]
       assert_raises(Command::Refused) { command(@kit, "show", screen: "road") }
       assert_raises(Command::Refused) { command(@kit, "player", id: id, screen: "road") }
       command(@kit, "player", id: @seats.second, screen: "road")

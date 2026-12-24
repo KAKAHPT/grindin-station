@@ -13,27 +13,23 @@ module StreamKit
       @seats = @table.seatings.order(:order).pluck(:event_participant_id)
     end
 
-    test "a table goes on stream with its players, life hidden and at 40" do
+    test "a table goes on stream with its players" do
       command(@kit, "take", number: @table.number)
       state = live(@kit)
 
       assert_equal ["table", "full"], state.values_at(:screen, :layout)
       assert_equal @seats, state[:table][:seats].pluck(:id)
-      assert_equal [40], state[:table][:seats].pluck(:life).uniq
-      assert_not state[:table][:life_on]
     end
 
-    test "life goes up and down without an order number, and the same table keeps it" do
+    test "the same table again keeps the player chosen, another one starts with its first" do
       command(@kit, "take", number: @table.number)
-      command(@kit, "life_on", on: true)
-      2.times { Command.call(@kit.reload, "life", { id: @seats.first, by: -3 }) }
+      command(@kit, "player", id: @seats.second)
       command(@kit, "take", number: @table.number)
 
-      assert_equal 34, live(@kit)[:table][:seats].first[:life]
-      assert live(@kit)[:table][:life_on]
+      assert_equal @seats.second, Stage.of(@kit.reload)["player_id"]
       command(@kit, "take", number: @table.number + 1)
 
-      assert_not live(@kit)[:table][:life_on]
+      assert_equal live(@kit)[:table][:seats].first[:id], Stage.of(@kit.reload)["player_id"]
     end
 
     test "the second of two presses made at the same time is refused, and nothing is lost" do
@@ -44,13 +40,12 @@ module StreamKit
       assert_equal "table", live(@kit)[:screen]
     end
 
-    test "undo goes back one press at a time, life of the same table kept" do
+    test "undo goes back one press at a time" do
       command(@kit, "take", number: 1)
       command(@kit, "show", screen: "end")
-      Command.call(@kit.reload, "life", { id: @seats.first, by: -5 })
       command(@kit, "undo")
 
-      assert_equal ["table", 35], [live(@kit)[:screen], live(@kit)[:table][:seats].first[:life]]
+      assert_equal "table", live(@kit)[:screen]
       command(@kit, "undo")
       assert_equal "starting", live(@kit)[:screen]
       assert_raises(Command::Refused) { command(@kit, "undo") }
@@ -65,11 +60,7 @@ module StreamKit
       }.message
     end
 
-    test "someone who is not at the table has no life there, and an unknown command does nothing" do
-      command(@kit, "take", number: 1)
-      stranger = @tournament.event_participants.where.not(id: @seats).first
-
-      assert_raises(Command::Refused) { Command.call(@kit.reload, "life", { id: stranger.id, by: 1 }) }
+    test "an unknown command does nothing" do
       assert_raises(Command::Refused) { command(@kit, "save", number: 1) }
     end
 

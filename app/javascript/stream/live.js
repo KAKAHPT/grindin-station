@@ -9,20 +9,17 @@ const stage = document.querySelector("[data-stage]")
 const boot = JSON.parse(stage.dataset.boot)
 const obs = window.obsstudio
 const FADE = 180
-const LIFE_WITHOUT_NEWS = 60_000
 const PING = 30_000
 
 let state = boot.state || null
 let scene = null // the scene OBS is on, one of ours
 let seq = null
 let shown = ""
-let lostSince = null
 let level = null
 let waiting = null // the picture to draw next
 let fading = null
 
-const kit = () => ({ words: boot.words[state.lang] || boot.words.en, lang: state.lang, mana: boot.mana, mark: boot.mark,
-  stale: lostSince !== null && Date.now() - lostSince > LIFE_WITHOUT_NEWS })
+const kit = () => ({ words: boot.words[state.lang] || boot.words.en, lang: state.lang, mana: boot.mana, mark: boot.mark })
 
 const sceneFor = ({ screen, layout, casters }) =>
   boot.scenes.find((one) => one.screen === screen && (screen === "table" ? one.layout === layout : screen !== "casters" || one.layout === String(casters.length))) || boot.scenes[0]
@@ -107,8 +104,7 @@ const token = boot.urls && (new URLSearchParams(location.hash.slice(1)).get("t")
 const start = () => new Sync({
   url: boot.urls.state,
   headers: () => ({ Authorization: `Bearer ${token}` }),
-  onState: (news) => { state = news; lostSince = null; order(); repaint() },
-  onLost: (since) => { lostSince = since; repaint() },
+  onState: (news) => { state = news; order(); repaint() },
   // A replaced link, or the kit taken away: nothing of ours stays on the picture.
   onRefused: () => { clearTimeout(fading); fading = null; state = null; shown = ""; draw(stage, html``) },
 }).start()

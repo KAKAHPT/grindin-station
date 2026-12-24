@@ -177,7 +177,6 @@ en:
         none: "The tables show here when the first round is published."
         over: "The tournament is over."
         no_commander: "Commander not set"
-        life: "Life on stream"
         layout: "Layout"
         layouts:
           full: "Full"
@@ -286,7 +285,7 @@ en:
         no_obs: "OBS not connected"
       lost:
         title: "No connection to Grindin Station"
-        lead: "Your stream keeps the last picture and the clock keeps running. Life is hidden after 60 seconds."
+        lead: "Your stream keeps the last picture and the clock keeps running."
         hide: "To hide the graphics now, choose this scene in OBS:"
         again: "Trying again. Last update %{seconds} seconds ago"
       report:
@@ -297,7 +296,7 @@ en:
         kinds:
           players: "Wrong players"
           graphics: "No graphics"
-          clock: "Clock or life"
+          clock: "Clock"
           casters: "Casters"
           sign_in: "Sign-in"
           other: "Something else"

@@ -161,17 +161,13 @@ const table = (s) => {
   return html`<div class="bd" data-scroll="table">${obsNote(s)}${alerts(s)}
     <div class="row"><p class="lb">${w.table.feature}</p>${s.state.table ? html`<span class="air"><i></i>${fill(w.table.on_air, { number: s.state.table.number })}</span>` : ""}</div>
     <div class="tb" data-scroll="grid">${tables.map((t) => html`<button type="button" class="${t.number === number ? "on" : ""} ${t.status === "completed" ? "fin" : ""}" data-do="choose" data-number="${t.number}" data-key="t${t.number}" aria-pressed="${t.number === number}" aria-label="${fill(k.live.table, { number: t.number })}">${t.number}${t.number === live ? html`<em></em>` : ""}</button>`)}</div>
-    <div class="box">${one.seats.map((id, i) => seat(s, people.get(id) || { id, name: "?" }, i + 1, onStream, one))}</div>
-    ${onStream ? html`${toggle(w.table.life, s.state.life_on, "lifeOn")}${layouts(s)}` : ""}
+    <div class="box">${one.seats.map((id, i) => seat(people.get(id) || { id, name: "?" }, i + 1, one))}</div>
+    ${onStream ? layouts(s) : ""}
     <div class="end">${onStream ? (s.state.screen === "table" ? html`<p class="b0">${fill(w.table.on_air, { number })}</p>` : button("b1", "show", fill(w.table.back, { number }), { screen: "table" })) : button("b1", "take", fill(w.table.put, { number }))}</div></div>`
 }
 
-const seat = (s, row, number, onStream, table) => {
-  const life = onStream && s.state.life_on ? s.live.table?.seats.find((one) => one.id === row.id)?.life : undefined
-  return html`<div class="rw"><span class="num no">${number}</span><button type="button" class="who" data-do="edit" data-id="${row.id}" data-key="e${row.id}">${person(row)}<small class="${row.commander ? "" : "warn"}">${row.commander || w.table.no_commander}</small></button>
-    ${life !== undefined ? html`<span class="life">${button("", "life", "−", { id: row.id, by: -1 })}<input class="num" data-life="1" data-key="life${row.id}" data-id="${row.id}" value="${life}" inputmode="numeric" aria-label="${w.table.life}: ${row.name}">${button("", "life", "+", { id: row.id, by: 1 })}</span>`
-      : table.winner === row.id ? html`<span class="gold">${k.live.winner}</span>` : button("txt", "edit", row.edited ? w.edited : w.edit, { id: row.id }, { key: `ed${row.id}` })}</div>`
-}
+const seat = (row, number, table) => html`<div class="rw"><span class="num no">${number}</span><button type="button" class="who" data-do="edit" data-id="${row.id}" data-key="e${row.id}">${person(row)}<small class="${row.commander ? "" : "warn"}">${row.commander || w.table.no_commander}</small></button>
+    ${table.winner === row.id ? html`<span class="gold">${k.live.winner}</span>` : button("txt", "edit", row.edited ? w.edited : w.edit, { id: row.id }, { key: `ed${row.id}` })}</div>`
 
 const layouts = (s) => html`<div class="row"><b>${w.table.layout}</b><div class="sc lay">${["full", "side", "side_cam"].map((layout) => option(s.state.layout === layout, "layout", w.table.layouts[layout], { layout }))}</div></div>
   ${s.state.layout === "full" ? html`<div class="row"><span><b>${w.table.corners}</b><small>${w.table.corners_hint}</small></span>${button("b2 sm", "rotate", w.table.rotate)}</div>` : ""}`

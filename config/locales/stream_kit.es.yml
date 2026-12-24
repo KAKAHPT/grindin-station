@@ -177,7 +177,6 @@ es:
         none: "Las mesas salen aquí cuando se publique la primera ronda."
         over: "El torneo ha terminado."
         no_commander: "Sin comandante"
-        life: "Vidas en el stream"
         layout: "Diseño"
         layouts:
           full: "Entera"
@@ -286,7 +285,7 @@ es:
         no_obs: "OBS sin conectar"
       lost:
         title: "Sin conexión con Grindin Station"
-        lead: "Tu stream mantiene la última imagen y el reloj sigue. Las vidas se ocultan a los 60 segundos."
+        lead: "Tu stream mantiene la última imagen y el reloj sigue."
         hide: "Para ocultar los gráficos ya, elige esta escena en OBS:"
         again: "Reintentando. Última actualización hace %{seconds} segundos"
       report:
@@ -297,7 +296,7 @@ es:
         kinds:
           players: "Jugadores equivocados"
           graphics: "Sin gráficos"
-          clock: "Reloj o vidas"
+          clock: "Reloj"
           casters: "Casters"
           sign_in: "Acceso"
           other: "Otra cosa"

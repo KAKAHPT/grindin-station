@@ -87,20 +87,19 @@ module StreamKit
     end
 
     # Who sits there now. A round undone, or paired again, keeps the names that were on stream until the dock puts the
-    # table back; life shows only while the same people sit there.
+    # table back.
     def table # rubocop:disable Metrics/AbcSize
       return unless state["table"]
 
       now = site_table
       ids = now ? now[:seats] : state["table"]["seats"]
-      steady = ids.sort == state["table"]["seats"].sort
-      { number: state["table"]["number"], rotate: state["rotate"], life_on: state["life_on"] && steady,
+      { number: state["table"]["number"], rotate: state["rotate"],
         done: now&.dig(:status) == "completed", draw: now&.dig(:draw) || false,
         seats: ids.each.with_index(1).map { |id, seat| seat(id, seat, now) } }
     end
 
     def seat(id, number, now)
-      person(id).merge(seat: number, life: state["life"][id], winner: now.present? && now[:winner] == id)
+      person(id).merge(seat: number, winner: now.present? && now[:winner] == id)
     end
 
     # A person as the stream shows them: the site's data, what the dock corrected, less what the settings hide.
