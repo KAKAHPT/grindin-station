@@ -73,7 +73,7 @@
                    locals: { event: current_event, me: current_participant, my_pod: @my_pod } %>
       </div>
     <% end %>
-    <p data-pairings-no-match data-pod-filter-target="none" hidden class="py-6 text-center text-[13px] text-muted"><%= t("standings.no_match") %></p>
+    <p data-pairings-no-match data-pod-filter-target="none" hidden class="py-6 text-center text-[13px] text-ink"><%= t("standings.no_match") %></p>
   </div>
 
   <% if @byes.any? && !@stages %>

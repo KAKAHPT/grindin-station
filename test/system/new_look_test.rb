@@ -25,6 +25,8 @@ class NewLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLen
     assert_equal "rgba(28, 32, 37, 0.8)", style_of("[data-about]", "backgroundColor")
     assert_equal "rgb(255, 255, 255)", style_of("[data-about] dl dt", "color"), "About labels are white"
     assert_equal "700", style_of("[data-about] dl dt", "fontWeight"), "and bold"
+    assert_equal "rgb(255, 255, 255)", style_of("[data-about] .card-title, [data-about].card > .card-title", "color"),
+                 "the boxes' small titles are white too (owner, 2026-12-24)"
   end
 
   test "a secondary button is dark glass" do

@@ -39,7 +39,7 @@
   </table>
   </div>
   <% if @staff.empty? %>
-    <p class="border-t border-line px-4 py-3 text-[12px] text-muted"><%= t("organizer.staff.empty") %></p>
+    <p class="border-t border-line px-4 py-3 text-[12px] text-ink"><%= t("organizer.staff.empty") %></p>
   <% end %>
 
   <%= form_with scope: :event_staff, url: organizer_tournament_staff_index_path(@tournament), class: "flex flex-wrap items-end gap-2 border-t border-line px-3.5 py-3" do |f| %>

@@ -4,27 +4,27 @@
 <%= render "play/shared/header", section: :my_table %>
 <section class="card max-w-md mx-auto p-5">
   <h2 class="font-display text-xl font-semibold"><%= t("play.report_result") %></h2>
-  <p class="text-[11px] font-semibold uppercase tracking-wide text-muted"><%= t("play.tables.table") %> <%= @pod.number %></p>
+  <p class="text-[11px] font-semibold uppercase tracking-wide text-ink"><%= t("play.tables.table") %> <%= @pod.number %></p>
 
   <%= form_with url: play_pod_report_path(current_event.slug, @pod, locale: params[:locale]), class: "mt-4" do |f| %>
     <%= hidden_field_tag :type, "Win" %>
     <fieldset class="space-y-2">
-      <legend class="text-sm text-muted mb-2"><%= t("play.reports.who_won") %></legend>
+      <legend class="text-sm text-ink mb-2"><%= t("play.reports.who_won") %></legend>
       <% @seatings.each do |seating| %>
         <% participant = seating.event_participant %>
         <label class="flex items-center gap-3 min-h-12 px-4 rounded-md bg-white/[0.06] border border-white/[0.16] has-[:checked]:border-accent/60 has-[:checked]:bg-accent/[0.08]">
           <%= radio_button_tag :winner_id, participant.id, participant.id == current_participant.id, class: "text-accent bg-surface border-line focus:ring-ink" %>
-          <span><% unless @pod.event.one_v_one? %><span class="font-display font-semibold text-muted"><%= seating.order %></span> <% end %><%= participant.name %></span>
+          <span><% unless @pod.event.one_v_one? %><span class="font-display font-semibold text-ink"><%= seating.order %></span> <% end %><%= participant.name %></span>
         </label>
       <% end %>
     </fieldset>
     <% if @pod.event.one_v_one? %>
       <fieldset class="mt-4 grid grid-flow-col auto-cols-fr gap-2">
-        <legend class="text-sm text-muted mb-2"><%= t("play.score") %></legend>
+        <legend class="text-sm text-ink mb-2"><%= t("play.score") %></legend>
         <% winner_score_options(@pod.event).each_with_index do |(label, value), i| %>
           <label title="<%= score_option_title(label, value) %>" class="flex items-center justify-center gap-2 min-h-12 px-4 rounded-md bg-white/[0.06] border border-white/[0.16] has-[:checked]:border-accent/60 has-[:checked]:bg-accent/[0.08]">
             <%= radio_button_tag :games, value, i.zero?, "aria-label": score_option_title(label, value), class: "text-accent bg-surface border-line focus:ring-ink" %>
-            <span class="font-display font-semibold"><span class="whitespace-nowrap"><%= label %></span><% if value == TournamentsHelper::ON_TIME_SCORE %> <span class="text-[10px] font-normal text-muted"><%= t("rounds.on_time_hint") %></span><% end %></span>
+            <span class="font-display font-semibold"><span class="whitespace-nowrap"><%= label %></span><% if value == TournamentsHelper::ON_TIME_SCORE %> <span class="text-[10px] font-normal text-ink"><%= t("rounds.on_time_hint") %></span><% end %></span>
           </label>
         <% end %>
       </fieldset>

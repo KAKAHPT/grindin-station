@@ -250,7 +250,7 @@
   </table>
   </div>
   <% if rows.empty? %>
-    <p class="px-4 py-6 text-center text-[12.5px] text-muted" data-standings-no-match><%= t("standings.no_match") %></p>
+    <p class="px-4 py-6 text-center text-[12.5px] text-ink" data-standings-no-match><%= t("standings.no_match") %></p>
   <% end %>
   </div>
   <% unless @standings_in_modal || rows.total_pages < 2 %>
@@ -264,7 +264,7 @@
     <%= render "shared/player_path_dialog" %>
   <% end %>
 <% else %>
-  <p class="card p-4 text-center text-[13px] text-muted" data-standings-empty><%= t("lists.league.standings_empty") %></p>
+  <p class="card p-4 text-center text-[13px] text-ink" data-standings-empty><%= t("lists.league.standings_empty") %></p>
 <% end %>
 
 <% content_for :footer do %>
