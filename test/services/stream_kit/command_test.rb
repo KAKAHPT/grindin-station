@@ -46,7 +46,7 @@ module StreamKit
 
     test "undo goes back one press at a time, life of the same table kept" do
       command(@kit, "take", number: 1)
-      command(@kit, "show", screen: "standings")
+      command(@kit, "show", screen: "end")
       Command.call(@kit.reload, "life", { id: @seats.first, by: -5 })
       command(@kit, "undo")
 

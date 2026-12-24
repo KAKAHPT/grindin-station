@@ -185,7 +185,7 @@ module StreamKit
 
     # Sitting at the table on stream now.
     def on_table?(id)
-      table_round == latest && !latest[:finished] && site_table.to_h[:seats].to_a.include?(id)
+      table_round.present? && table_round == latest && !latest[:finished] && site_table.to_h[:seats].to_a.include?(id)
     end
 
     # {stages: [{size, final, tables: [{number, status, seats: [{…, seed, winner}]}], byes,
