@@ -105,7 +105,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   test "the organizers' text offers a free account and leaves out players never pay" do
     get root_path
 
-    assert_select "[data-home-section=organizers] .hc-org-txt p", text: /we open your organizer account for free\./
+    assert_select "[data-home-section=organizers] .hc-org-txt p", 1
+    assert_select "[data-home-section=organizers] .hc-org-txt p",
+                  text: "Free. Tell us about your events and we open your organizer account."
     assert_select "[data-home-section=organizers]", text: /never pay/, count: 0
   end
 

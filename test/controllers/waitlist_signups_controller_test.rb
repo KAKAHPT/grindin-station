@@ -15,7 +15,7 @@ class WaitlistSignupsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, %(target="waitlist")
-    assert_includes response.body, "You&#39;re on the list"
+    assert_includes response.body, "<strong>You&#39;re on the list.</strong> We will get in touch."
     signup = WaitlistSignup.last
     assert_equal "ana@example.com", signup.email
     assert_equal %w[store 3_5 16_32], [signup.kind, signup.events_per_month, signup.players_per_event]
@@ -35,8 +35,12 @@ class WaitlistSignupsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # Owner, 2026-12-24: one title over the form, the shortest description allowed named in its label.
   test "the form asks the three questions and for a description" do
     get root_path
+    assert_select "#waitlist .lp-wl-t", text: "Waiting list for organizers"
+    assert_select "#waitlist label[for='waitlist_signup_description']", text: "Tell us about you (30 characters or more)"
+    assert_select "#waitlist .lp-wl-m", 1
     assert_select "#waitlist select[name='waitlist_signup[kind]'] option[value='independent_to']"
     assert_select "#waitlist select[name='waitlist_signup[events_per_month]'] option[value='6_10']"
     assert_select "#waitlist select[name='waitlist_signup[players_per_event]'] option[value='up_to_16']"
