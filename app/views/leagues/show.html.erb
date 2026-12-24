@@ -83,10 +83,10 @@
     <% if league.event_organizer %>
       <div class="order-4 lg:order-none" data-league-top-organizer>
         <%= render "play/events/organizer", event: league, enrolled: playing.size %>
-        <% if @staff_role %>
-          <%= link_to t("play.events.manage"), organizer_league_path(league, locale: params[:locale]), class: button_classes(:primary, "mt-3 w-full", size: :sm), data: { manage_event: true } %>
-        <% end %>
       </div>
+    <% end %>
+    <% if @staff_role %>
+      <%= link_to t("play.events.manage"), organizer_league_path(league, locale: params[:locale]), class: button_classes(:primary, "w-full", size: :sm), data: { manage_event: true } %>
     <% end %>
     <%# An open-tables league has one "round" per game: they live in the Completed rounds tab, not here. %>
     <% if league.rounds.any? && !league.play_mode_open_tables? %>
@@ -160,46 +160,45 @@
       <% end %>
     </div>
   </section>
+  <% if @tab.nil? && (league.finished? || league.playing?) %>
+    <section class="card order-3 overflow-clip lg:order-last lg:col-span-full lg:mt-1" data-league-standings>
+      <h2 class="card-title"><%= t("lists.league.standings") %></h2>
+      <% standings = playing.sort_by { |ep| -(ep.league_score || 0) } %>
+      <% if standings.any? %>
+        <div class="overflow-x-auto">
+          <table class="ctable">
+            <thead>
+              <tr>
+                <th class="r w-12"><%= t("lists.columns.rank") %></th>
+                <th><%= t("lists.columns.player") %></th>
+                <th class="r"><%= t("lists.columns.score") %></th>
+                <th class="r"><%= t("lists.columns.wins") %></th>
+                <th class="r"><%= t("lists.columns.draws") %></th>
+                <th class="r"><%= t("lists.columns.losses") %></th>
+                <% if league.finished? %><th class="r"><%= t("lists.columns.position") %></th><% end %>
+              </tr>
+            </thead>
+            <tbody>
+              <% standings.each.with_index(1) do |ep, rank| %>
+                <tr>
+                  <td class="r font-display font-semibold text-muted"><%= rank %></td>
+                  <td class="text-ink"><%= ep.name %></td>
+                  <td class="r font-mono"><%= number_with_precision(ep.league_score, precision: 2) %></td>
+                  <td class="r"><%= ep.number_of_wins %></td>
+                  <td class="r"><%= ep.number_of_draws %></td>
+                  <td class="r"><%= ep.number_of_losses %></td>
+                  <% if league.finished? %><td class="r"><%= my_ordinal(ep.final_position) if ep.final_position %></td><% end %>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="px-4 py-6 text-center text-[12.5px] text-ink"><%= t("lists.league.standings_empty") %></p>
+      <% end %>
+    </section>
+  <% end %>
 </div>
 
 <% end %>
 <% if @tab %></div><% end %>
-
-<% if @tab.nil? && (league.finished? || league.playing?) %>
-  <section class="col-span-full card overflow-clip" data-league-standings>
-    <h2 class="card-title"><%= t("lists.league.standings") %></h2>
-    <% standings = playing.sort_by { |ep| -(ep.league_score || 0) } %>
-    <% if standings.any? %>
-      <div class="overflow-x-auto">
-        <table class="ctable">
-          <thead>
-            <tr>
-              <th class="r w-12"><%= t("lists.columns.rank") %></th>
-              <th><%= t("lists.columns.player") %></th>
-              <th class="r"><%= t("lists.columns.score") %></th>
-              <th class="r"><%= t("lists.columns.wins") %></th>
-              <th class="r"><%= t("lists.columns.draws") %></th>
-              <th class="r"><%= t("lists.columns.losses") %></th>
-              <% if league.finished? %><th class="r"><%= t("lists.columns.position") %></th><% end %>
-            </tr>
-          </thead>
-          <tbody>
-            <% standings.each.with_index(1) do |ep, rank| %>
-              <tr>
-                <td class="r font-display font-semibold text-muted"><%= rank %></td>
-                <td class="text-ink"><%= ep.name %></td>
-                <td class="r font-mono"><%= number_with_precision(ep.league_score, precision: 2) %></td>
-                <td class="r"><%= ep.number_of_wins %></td>
-                <td class="r"><%= ep.number_of_draws %></td>
-                <td class="r"><%= ep.number_of_losses %></td>
-                <% if league.finished? %><td class="r"><%= my_ordinal(ep.final_position) if ep.final_position %></td><% end %>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    <% else %>
-      <p class="px-4 py-6 text-center text-[12.5px] text-ink"><%= t("lists.league.standings_empty") %></p>
-    <% end %>
-  </section>
-<% end %>

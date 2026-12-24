@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 # Owner's review of 2026-12-21, on a computer: the organizer page's figures on the row of links, not on the banner
 # beside the name. The league page's registration was put on the left that day; since 2026-12-24 it is at the right of
-# About, over the Organizer, as on a tournament's page (phones keep the Organizer first, then the registration).
+# About, over the Organizer, as on a tournament's page (phones: the registration first, the Organizer last).
 class ReviewRound20261221Test < ApplicationSystemTestCase
   SIDE_BY_SIDE = <<~JS
     (() => {
