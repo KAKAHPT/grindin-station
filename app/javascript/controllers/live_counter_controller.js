@@ -1,15 +1,35 @@
 import { Controller } from "@hotwired/stimulus";
+import LiveCounterMenu from "controllers/live_counter_menu";
 
 // How this page was loaded, read once per document: only a refresh brings an open counter back by itself.
 const RELOADED = performance.getEntriesByType?.("navigation")?.[0]?.type === "reload";
 let loadChecked = false;
+// The counter whose menu was open when its part of the page was replaced (someone else's change), and when.
+let menuLeftOpen = {};
+// The counter whose own form (judge, start the clock) is being answered: the visit that follows keeps it open. Kept
+// here because the broadcast of that same change may replace the counter before the answer comes.
+let keepOpen = null;
 // Lives of tables older than this are dropped from the phone's storage.
 const KEEP_MS = 3 * 24 * 60 * 60 * 1000;
 
-// The live counter of a table (shared/_live_counter): four life totals in seat order, the round clock and the
-// report and judge buttons. The lives stay on this device (localStorage, per pod: every tab of the phone sees the
-// same lives, and a refresh never loses them, owner 2026-12-11), so a live refresh of the table (a result, extra
-// time) redraws the counter with the same lives and, if it was open, opens it again.
+// A counter that goes away under the finger (a result sent, a tablemate's result) leaves the page deaf for a moment: one
+// more touch on the same spot would press what lies underneath, such as the logo, and leave the page.
+const DEAF_MS = 700;
+const deafen = () => {
+  const stop = (event) => {
+    if (document.querySelector("dialog.lcx[open]")) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  window.addEventListener("click", stop, true);
+  setTimeout(() => window.removeEventListener("click", stop, true), DEAF_MS);
+};
+
+// The live counter of a table (shared/_live_counter): four life totals in seat order, the round clocks and, from the
+// mark in the centre, the menu that turns the table and holds the actions (live_counter_menu.js). The lives stay on
+// this device (localStorage, per pod: every tab of the phone sees the same lives, and a refresh never loses them,
+// owner 2026-12-11), so a live refresh of the table (a result, extra time) redraws the counter with the same lives
+// and, if it was open, opens it again.
 //
 // The counter opens only from its button (owner, 2026-12-05): leaving the page (a link, the back gesture) closes
 // it, so coming back to My table never brings it up again on its own. A refresh keeps it open (owner, 2026-12-11);
@@ -19,24 +39,29 @@ const KEEP_MS = 3 * 24 * 60 * 60 * 1000;
 // The clock: the round time from its start; once it is over, the table's extra time counts down on its own; then
 // "Time's up". Without a start (a league table whose clock is not running) it shows the full time, stopped.
 export default class extends Controller {
-  static targets = ["dialog", "life", "delta", "clockLabel", "clockTime", "extra", "sheet", "quadrant", "corner", "seats",
-    "seatsToggle"];
+  static targets = ["dialog", "life", "delta", "clockLabel", "clockTime", "extra", "quadrant"];
   static values = {
     key: String, startedAt: String, seconds: Number, extraMinutes: Number,
-    roundLabel: String, extraLabel: String, upLabel: String, startLife: { type: Number, default: 40 },
-    seats: { type: Array, default: [] }
+    roundLabel: String, extraLabel: String, upLabel: String, judgeLabel: String, startLife: { type: Number, default: 40 }
   };
 
   connect() {
     this.state = this.load();
-    this.lifeTargets.forEach((el, i) => { el.textContent = this.state.lives[i]; this.mark(el, i); });
+    this.showLives();
     this.arrange();
     this.tick();
+    const counter = this;
+    this.menu = new LiveCounterMenu(this.dialogTarget, {
+      get start() { return counter.state.start || 0; },
+      place: (corner) => this.placeSeatOne(corner)
+    });
     this.interval = setInterval(() => this.tick(), 1000);
     this.forget = this.forget.bind(this);
     this.closeForCache = this.closeForCache.bind(this);
+    this.answered = this.answered.bind(this);
     document.addEventListener("turbo:visit", this.forget);
     document.addEventListener("turbo:before-cache", this.closeForCache);
+    document.addEventListener("turbo:submit-end", this.answered);
     // My table, the event page and the league page refresh in place after an action (owner, 2026-12-13): the morph
     // keeps this controller but redraws the counter as the server sends it, closed and with its starting lives.
     // The morph never takes the dialog's open mark away itself (a modal dialog losing it that way leaves the page
@@ -62,12 +87,21 @@ export default class extends Controller {
     this.dialogTarget.addEventListener("touchmove", this.hold, { passive: false });
     this.dialogTarget.addEventListener("gesturestart", this.hold);
     if (this.state.open) this.show();
+    // Redrawn under the finger (a judge called, a tablemate's result): the menu that was open goes on.
+    if (this.state.open && menuLeftOpen.key === this.keyValue && Date.now() - menuLeftOpen.at < 1000) {
+      this.menu.open();
+      this.menu.refresh();
+    }
   }
 
   disconnect() {
+    menuLeftOpen = this.menu.isOpen ? { key: this.keyValue, at: Date.now() } : {};
+    this.menu.destroy();
+    if (this.dialogTarget.open) deafen();
     clearInterval(this.interval);
     document.removeEventListener("turbo:visit", this.forget);
     document.removeEventListener("turbo:before-cache", this.closeForCache);
+    document.removeEventListener("turbo:submit-end", this.answered);
     document.removeEventListener("turbo:morph", this.resync);
     this.element.removeEventListener("turbo:before-morph-attribute", this.keepOpenMark);
     window.removeEventListener("storage", this.synced);
@@ -89,34 +123,46 @@ export default class extends Controller {
 
   // A form of the counter is being sent (judge, start the clock): the visit it leads to keeps the counter open.
   submitting() {
-    this.keepOpen = true;
+    keepOpen = this.keyValue;
+  }
+
+  // An answer that draws no page (the network gone, an error): the counter is still here, and so is its result to send.
+  answered(event) {
+    if (event.detail.fetchResponse?.redirected) return;
+    keepOpen = null;
+    this.menu.unsend();
+    if (this.dialogTarget.open) { this.state.open = true; this.save(); }
   }
 
   // The page is being left by a link or the back gesture: the counter will not open on its own when the player
   // comes back.
-  forget() {
-    // Someone else's change refreshing the page (another table on the league page) is not leaving it.
-    if (window.grindinLiveRefresh?.()) return;
-    if (this.keepOpen) { this.keepOpen = false; return; }
+  forget(event) {
+    const own = keepOpen === this.keyValue;
+    if (own) keepOpen = null;
+    // The same page again is not leaving it: someone else's change (another table on the league page) refreshes it.
+    if (own || event.detail.url === document.baseURI) return;
     if (this.state.open) { this.state.open = false; this.save(); }
   }
 
   // After a page refreshed in place: the lives, the seats' corners and, if it was open (the counter's own judge or
   // clock button), the counter itself come back as they were.
   resync() {
+    if (!this.element.isConnected) return; // the table is gone from the page, and the counter with it
     this.state = this.load();
-    this.lifeTargets.forEach((el, i) => { el.textContent = this.state.lives[i]; this.mark(el, i); });
+    this.showLives();
     this.arrange();
     this.tick();
-    if (this.state.open) { this.show(); return; }
-    // Closed (a result sent from the sheet): nothing of the open counter stays on the page.
+    if (this.state.open) { this.show(); this.menu.refresh(); return; }
+    // Closed (a result sent from the menu): nothing of the open counter stays on the page.
     document.documentElement.classList.remove("lcx-open");
-    if (this.dialogTarget.open) this.dialogTarget.close();
+    this.menu.reset();
+    if (this.dialogTarget.open) { this.dialogTarget.close(); deafen(); }
     this.letSleep();
   }
 
   // The page Turbo keeps for the back button is saved with the counter closed.
   closeForCache() {
+    this.menu.reset();
     if (this.dialogTarget.open) this.dialogTarget.close();
     this.letSleep();
   }
@@ -131,13 +177,14 @@ export default class extends Controller {
     this.state.open = false;
     this.save();
     document.documentElement.classList.remove("lcx-open");
-    this.closeSheet();
+    this.menu.reset();
     if (this.dialogTarget.open) this.dialogTarget.close();
     this.letSleep();
   }
 
   // Escape closes the dialog natively: remember it.
   closed() {
+    this.menu.reset();
     document.documentElement.classList.remove("lcx-open");
     this.letSleep();
     if (this.state.open) { this.state.open = false; this.save(); }
@@ -147,27 +194,14 @@ export default class extends Controller {
   minus(event) { this.change(event, -1); }
   plus(event) { this.change(event, 1); }
 
-  // Once seat 1's place is chosen, the sheet shows only Change seats above the result (owner, 2026-12-09).
-  openSheet() {
-    this.foldSeats(Boolean(this.state.placed));
-    this.sheetTarget.hidden = false;
-  }
+  toggleMenu() { this.menu.toggle(); }
 
-  changeSeats() { this.foldSeats(false); }
-
-  foldSeats(folded) {
-    this.seatsTarget.hidden = folded;
-    this.seatsToggleTarget.hidden = !folded;
-  }
-
-  // A corner of the sheet's little table puts seat 1 there; the others follow to its left, and the sheet goes back
-  // to the counter (owner, 2026-12-09).
-  placeSeatOne(event) {
-    this.state.start = Number(event.currentTarget.dataset.corner);
+  // The table turned in the menu: seat 1 sits at this corner now, the others follow to its left.
+  placeSeatOne(corner) {
+    this.state.start = corner;
     this.state.placed = true;
     this.save();
     this.arrange();
-    this.closeSheet();
   }
 
   // Corners are counted clockwise on the screen from the top left (0 top left, 1 top right, 2 bottom right,
@@ -179,16 +213,9 @@ export default class extends Controller {
       quadrant.classList.remove("lcx-pos-1", "lcx-pos-2", "lcx-pos-3", "lcx-pos-4", "lcx-l", "lcx-r");
       quadrant.classList.add(`lcx-pos-${corner + 1}`, corner === 0 || corner === 3 ? "lcx-l" : "lcx-r");
     });
-    this.cornerTargets.forEach((button) => {
-      const k = (Number(button.dataset.corner) - start + 4) % 4, seat = this.seatsValue[k];
-      button.querySelector("[data-corner-seat]").textContent = seat ? seat.label : "";
-      button.querySelector("[data-corner-name]").textContent = seat ? seat.name : "";
-      button.setAttribute("aria-pressed", String(k === 0));
-    });
   }
-  closeSheet() { this.sheetTarget.hidden = true; }
 
-  // A result was sent from the sheet: the counter closes (the page then shows the reported table).
+  // A result was sent from the menu: the counter closes (the page then shows the reported table).
   reported() {
     this.state.open = false;
     this.save();
@@ -230,9 +257,8 @@ export default class extends Controller {
     const index = Number(event.currentTarget.dataset.seatIndex);
     this.state.lives[index] += step;
     this.save();
-    const life = this.lifeTargets[index];
-    life.textContent = this.state.lives[index];
-    this.mark(life, index);
+    this.showLife(this.lifeTargets[index], index);
+    this.press(event.currentTarget);
     const delta = this.deltaTargets[index];
     this.pending ??= {};
     this.pending[index] = (this.pending[index] || 0) + step;
@@ -243,8 +269,19 @@ export default class extends Controller {
     this.deltaTimers[index] = setTimeout(() => { delete this.pending[index]; delta.hidden = true; }, 1400);
   }
 
-  mark(life, index) {
-    life.closest("[data-quadrant]").toggleAttribute("data-out", this.state.lives[index] <= 0);
+  // The half that was pressed lights up softly and goes back.
+  press(half) {
+    half.animate({ opacity: [1, 0] }, { duration: 420, easing: "ease-out", pseudoElement: "::after" });
+  }
+
+  showLives() { this.lifeTargets.forEach((el, i) => this.showLife(el, i)); }
+
+  // The number of digits goes to the CSS, which keeps the number clear of the − and the +.
+  showLife(el, index) {
+    const life = this.state.lives[index];
+    el.textContent = life;
+    el.style.setProperty("--digits", Math.max(2, String(life).length));
+    el.closest("[data-quadrant]").toggleAttribute("data-out", life <= 0);
   }
 
   tick() {
@@ -255,10 +292,11 @@ export default class extends Controller {
     let label = this.roundLabelValue, shown = left, phase = "round";
     if (left <= 0 && left + extra > 0) { label = this.extraLabelValue; shown = left + extra; phase = "extra"; }
     else if (left <= 0) { label = this.upLabelValue; shown = 0; phase = "up"; }
-    this.clockLabelTarget.textContent = label;
-    this.clockTimeTarget.textContent = this.format(shown);
+    // A judge on the way comes first, on both clocks.
+    this.clockLabelTargets.forEach((el) => { el.textContent = this.judgeLabelValue || label; });
+    this.clockTimeTargets.forEach((el) => { el.textContent = this.format(shown); });
     this.element.dataset.clockPhase = phase;
-    if (this.hasExtraTarget) this.extraTarget.hidden = !(extra > 0 && phase === "round");
+    this.extraTargets.forEach((el) => { el.hidden = !(extra > 0 && phase === "round"); });
   }
 
   format(seconds) {
@@ -280,7 +318,9 @@ export default class extends Controller {
   takeLives() {
     const open = this.state.open;
     this.state = { ...this.load(), open };
-    this.lifeTargets.forEach((el, i) => { el.textContent = this.state.lives[i]; this.mark(el, i); });
+    this.showLives();
+    this.arrange();
+    this.menu.refresh();
   }
 
   // Open in this tab before? Only after a refresh, or a redraw of the same page; a page loaded any other way (the

@@ -1,0 +1,92 @@
+<%# The menu of the live counter (owner's pick A, "the table turns", 2026-12-24): the table itself. The mark opens it:
+    the four quadrants become cards round a metal ring, and the ring, or any card, turned with a finger turns the
+    players together (live_counter_menu.js places and moves everything). The actions lie on the two rims the smaller
+    table uncovers, turned to the viewer: the result on the top one (a second touch confirms it), Call a judge, Back and
+    Close the clock on the other. With no result to send the top says it was reported, or has Back: never something
+    that is sent, because a tablemate's result may take the buttons away under a finger already on its way.
+    Locals: key, quadrants (four players, nil = empty), judge, report and reported as in shared/live_counter. %>
+<% drawings = {
+     won: '<path d="M7.5 4h9v5.2a4.5 4.5 0 0 1-9 0V4Z"/><path d="M7.5 5.6H4.3c0 3 1.2 4.9 3.6 5.3M16.5 5.6h3.2c0 3-1.2 4.9-3.6 5.3M12 13.7V17M8.4 20h7.2M9.6 20c0-2 .9-3 2.4-3s2.4 1 2.4 3"/>',
+     draw: '<path d="M5 9.2h14M5 14.8h14"/>',
+     judge: '<path d="m13.6 4.2 6.2 6.2M11.9 5.9l6.2 6.2M15.3 4.6l-5 5 4.1 4.1 5-5M11.9 11.9l-7 7M4.5 20.5h8"/>',
+     back: '<path d="M9.2 6 4.4 10.8l4.8 4.8"/><path d="M4.8 10.8h9.4a5 5 0 0 1 5 5v2.4"/>',
+     close: '<path d="M13.5 4H6.8A1.8 1.8 0 0 0 5 5.8v12.4A1.8 1.8 0 0 0 6.8 20h6.7M10.5 12H20M16.4 8.4 20 12l-3.6 3.6"/>',
+     yes: '<path d="m5 12.6 4.6 4.6L19 7.4"/>',
+     no: '<path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/>'
+   } %>
+<% word = lambda do |drawing, text, state = nil|
+     tag.span(class: ["lcx-word", state]) do
+       tag.svg(drawings[drawing].html_safe, viewBox: "0 0 24 24", "aria-hidden": true) + tag.span(text)
+     end
+   end %>
+<% results = Array(report).map do |result|
+     button_to(result[:url], params: result[:params], form_class: "contents", class: "lcx-act", data: { report: result[:kind] }) do
+       tag.span(class: "lcx-look") do
+         word.call(result[:kind], result[:label], "lcx-ask") +
+           word.call(:yes, t("live_counter.yes_#{result[:kind]}"), "lcx-yes") + word.call(:no, t("live_counter.cancel"), "lcx-no")
+       end
+     end
+   end %>
+<% back = tag.button(tag.span(word.call(:back, t("live_counter.back")), class: "lcx-look"),
+                     type: "button", class: "lcx-act lcx-act-quiet", data: { counter_back: true }) %>
+<% said = tag.p(tag.span(word.call(:yes, t("live_counter.reported")), class: "lcx-look"), class: "lcx-act lcx-act-quiet") if reported %>
+<% others = [
+     (if judge&.dig(:called)
+        tag.p(tag.span(word.call(:judge, t("play.judge_called")), class: "lcx-look"), class: "lcx-act lcx-act-called")
+      elsif judge
+        button_to(judge[:url], form_class: "contents", class: "lcx-act", data: { call_judge: true }) do
+          tag.span(word.call(:judge, t("play.call_judge")), class: "lcx-look")
+        end
+      end),
+     (back if results.any? || said),
+     tag.button(tag.span(word.call(:close, t("live_counter.close_clock")), class: "lcx-look"),
+                type: "button", class: "lcx-act lcx-act-quiet", data: { counter_close: true, action: "live-counter#close" })
+   ].compact %>
+<% top = results.presence || [said || back] %>
+<div class="lcx-menu" role="group" aria-label="<%= t("live_counter.menu") %>" data-places="<%= t("live_counter.places").to_json %>" hidden>
+  <div class="lcx-mid">
+    <% 4.times do %><div class="lcx-slot"></div><% end %>
+    <% quadrants.each do |player| %>
+      <%= tag.div class: "lcx-plate", data: { empty: (true unless player), me: (true if player&.dig(:me)) } %>
+    <% end %>
+    <div class="lcx-dial" role="slider" tabindex="0" aria-label="<%= t("live_counter.turn") %>" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
+      <div class="lcx-well"></div><div class="lcx-metal"></div><div class="lcx-knurl"></div>
+      <% quadrants.compact.each do |player| %>
+        <%= tag.div tag.b(player[:seat]), class: "lcx-notch", data: { me: (true if player[:me]) } %>
+      <% end %>
+      <div class="lcx-face"></div>
+      <%# Each side of the table reads its own arc; on a computer only the one over the mark. %>
+      <svg class="lcx-arcs" viewBox="-150 -150 300 300" aria-hidden="true">
+        <defs>
+          <path id="lcx-l-<%= key %>" d="M0-112.5A112.5 112.5 0 0 0 0 112.5"/>
+          <path id="lcx-r-<%= key %>" d="M0 112.5A112.5 112.5 0 0 0 0-112.5"/>
+          <path id="lcx-t-<%= key %>" d="M-103 0A103 103 0 0 1 103 0"/>
+        </defs>
+        <% %w[l r t].each do |side| %>
+          <text class="lcx-arc-<%= side %>"><textPath href="#lcx-<%= side %>-<%= key %>" startOffset="50%"><%= t("live_counter.turn") %></textPath></text>
+        <% end %>
+      </svg>
+    </div>
+    <%# The arrows, milled along the ring. Up the screen is clockwise on the left side and the other way on the right. %>
+    <% [[-1, -1], [-1, 1], [1, -1], [1, 1]].each do |x, y| %>
+      <% clockwise = x == y %>
+      <button type="button" class="lcx-turn" data-x="<%= x %>" data-y="<%= y %>" data-turn-table="<%= clockwise ? 1 : -1 %>" tabindex="-1"
+              aria-label="<%= t(clockwise ? "live_counter.turn_clockwise" : "live_counter.turn_back") %>">
+        <svg viewBox="-13 -26 26 52" aria-hidden="true"><path class="lcx-turn-lip" d="M-1.1 17Q1.1 0-1.1-17"/><path class="lcx-turn-slit" d="M-1.1 17Q1.1 0-1.1-17"/><path d="M-1 15Q1 0-1.2-15M-5.4-9.6-1.2-15.4 4-10.8"/></svg>
+      </button>
+    <% end %>
+    <%# The words of the four players, over the ring: they never turn upside down for their player. %>
+    <% quadrants.compact.each do |player| %>
+      <div class="lcx-card-life" aria-hidden="true"></div>
+      <div class="lcx-card-who" aria-hidden="true">
+        <span class="lcx-card-seat"><%= t("live_counter.seat", number: player[:seat]) %><% if player[:me] %><span class="lcx-you"><%= t("play.tables.you") %></span><% end %></span>
+        <%= tag.span player[:seat], class: "lcx-seat", data: { me: (true if player[:me]) } %>
+        <span class="lcx-name"><%= player[:name] %></span>
+        <% if player[:me] %><span class="lcx-you lcx-card-you"><%= t("play.tables.you") %></span><% end %>
+        <span class="lcx-cmd"><%= player[:commander] %></span>
+      </div>
+    <% end %>
+  </div>
+  <div class="lcx-rim lcx-rim-top" <% if results.any? %>data-action="turbo:submit-start->live-counter#reported"<% end %>><%= safe_join(top) %></div>
+  <div class="lcx-rim lcx-rim-bottom"><%= safe_join(others) %></div>
+</div>
