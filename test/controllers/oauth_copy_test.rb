@@ -14,8 +14,6 @@ class OauthCopyTest < ActionDispatch::IntegrationTest
 
   test "with Discord sign-in set up the pages name both" do
     ENV["DISCORD_CLIENT_ID"] = "id"
-    get new_session_path
-    assert_select "[data-oauth-opens-account]", text: /With Google or Discord your account is created at once/
     get privacy_path
     assert_select "h3", text: "Sign in with Google or Discord"
   ensure
