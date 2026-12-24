@@ -121,8 +121,10 @@ module Organizer
     end
 
     def load_pods(round)
-      round.pods.preload(:event, :judge_calls, { round: :results },
-                         seatings: { event_participant: WhoHelper::WHO }, event_participants: WhoHelper::WHO)
+      # In order: without it the database gives a table that changed (a judge called, a result) after the others.
+      round.pods.order(:number)
+        .preload(:event, :judge_calls, { round: :results },
+                 seatings: { event_participant: WhoHelper::WHO }, event_participants: WhoHelper::WHO)
     end
   end
 end
