@@ -19,8 +19,8 @@ module Admin
       assert_equal [nil, @admin], [kit.ends_on, kit.granted_by]
       assert_equal ["stream_kit_given"], Notification.where(user: @organizer.user).pluck(:kind)
 
-      patch admin_stream_kit_path(kit), params: { ends_on: "2027-03-31" }
-      assert_equal Date.new(2027, 3, 31), kit.reload.ends_on
+      patch admin_stream_kit_path(kit), params: { ends_on: "2099-03-31" }
+      assert_equal Date.new(2099, 3, 31), kit.reload.ends_on
       patch admin_stream_kit_path(kit), params: { off: "true" }
       assert_not kit.reload.usable?
       patch admin_stream_kit_path(kit), params: { off: "false" }
