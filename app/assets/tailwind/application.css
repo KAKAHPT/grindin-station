@@ -9592,7 +9592,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .es-form .field-input { color-scheme: light; background-color: #eef0f2; color: #2b3036; font: 500 13.5px Manrope, sans-serif; text-transform: none; letter-spacing: 0; }
 .es-help, .es-soon { margin: 0; padding: 0 16px 14px; font-size: 12.5px; color: #e3e6ea; }
 .es-soon { padding: 0 2px; }
-.es-errors { margin: 0 16px 10px; padding: 8px 12px; border-radius: 10px; background: rgb(20 22 25 / 0.45); box-shadow: inset 2px 0 0 #fca5a5; font-size: 13px; color: #fff; list-style: none; }
+.es-errors { margin: 0 0 10px; padding: 0; font-size: 13px; color: #fca5a5; list-style: none; }
+.eu-card > .es-errors { margin-inline: 2px; }
 .es-dim { color: #dfe3e8; font-size: 12px; }
 .es-page > .tabs-drawer-bar { margin-bottom: 0; }
 @media (max-width: 639.98px) {
@@ -9741,12 +9742,14 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .es-req h3 a:hover { text-decoration: underline; }
 .es-req p { margin: 3px 0 0; font-size: 13px; color: #fff; }
 .eu-flag { filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.5)); }
-.thr { display: grid; gap: 6px; margin-top: 8px; max-width: 640px; }
-.thr p { margin: 0; padding: 7px 11px; border-radius: 10px; background: rgb(20 22 25 / 0.45); font-size: 13px; color: #fff; box-shadow: inset 2px 0 0 #8b949e; overflow-wrap: anywhere; white-space: pre-line; }
+/* A request's history: plain lines with a hairline between, the colour on the first words (owner, 2026-12-24). */
+.thr { display: grid; gap: 0; margin-top: 8px; max-width: 640px; }
+.thr p { margin: 0; padding: 7px 0; font-size: 13px; color: #fff; overflow-wrap: anywhere; white-space: pre-line; }
+.thr p + p { border-top: 1px solid rgb(255 255 255 / 0.08); }
 .thr p b { display: block; font: 700 11px Sora, sans-serif; color: #dfe3e8; margin-bottom: 1px; white-space: normal; }
 .thr p b i { font-style: normal; font-weight: 500; color: #c4cad2; margin-left: 6px; }
-.thr p.no { box-shadow: inset 2px 0 0 #fca5a5; }
-.thr p.ok { box-shadow: inset 2px 0 0 #86efac; }
+.thr p.no b { color: #fca5a5; }
+.thr p.ok b { color: #86efac; }
 .es-acts { display: grid; gap: 8px; flex: 1 1 320px; min-width: 0; }
 .es-step, .es-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
 .es-step label { display: grid; gap: 3px; font: 700 10px Sora, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
@@ -10087,7 +10090,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .eu-h:has(.eo-sum) { flex-wrap: wrap; }
 
 /* Admin Overview: what waits for a site admin (owner's option B, 2026-12-11), one line per kind. */
-.aw-total { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; margin-left: 8px; padding: 0 7px; border-radius: 999px; background: #f0f2f5; font: 800 12px Sora, sans-serif; color: #1b1e22; vertical-align: middle; }
 .aw-list { margin: 0; padding: 0; list-style: none; }
 .aw-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid rgb(255 255 255 / 0.08); color: #fff; }
 .aw-row:first-child { border-top: 0; }

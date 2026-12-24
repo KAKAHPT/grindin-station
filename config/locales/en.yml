@@ -242,7 +242,7 @@ en:
       euro: "Euro"
     modules:
       title: "Modules"
-      lead: "Turn each module on or off on this site. The change is immediate, needs no new version and is recorded in Audit. Turning a module off hides its menus and pages; its data stay. Tournaments are not a module and are always on."
+      lead: "Changes apply at once. Turning a module off hides its pages; its data stay."
       module: "Module"
       state: "Now"
       default: "Default"
@@ -271,8 +271,6 @@ en:
         stream_kit: "Stream Kit"
       descriptions:
         feed: "Posts, likes, following players and the /feed page. Organizers can be followed with it off"
-        leagues: "Leagues with open tables"
-        circuits: "Circuits and their standings"
         rankings: "/rankings and the invitational table"
         teams: "Teams on accounts and profiles"
         one_v_one: "Standard, Modern and other 1v1 formats"
@@ -380,7 +378,6 @@ en:
         empty: "Nothing running"
       errors:
         title: "Errors"
-        unresolved: "Unresolved groups"
         last_day: "Errors, last 24 h"
         csp_week: "CSP reports, last 7 days"
         rate_limited_week: "Rate-limit hits, last 7 days"
@@ -698,7 +695,7 @@ en:
       title: "Admin Euro"
       nav:
         overview: "Admin overview"
-        permissions: "Module and permissions"
+        permissions: "Permissions"
         roles: "Roles"
         public_page: "Public page"
         activity: "Activity"
@@ -773,9 +770,6 @@ en:
         euro_article_unpublished: "took an article back to draft"
         euro_article_deleted: "deleted an article"
       permissions:
-        module: "Module"
-        module_on: "The European Championship module is on: its tab and pages are shown."
-        module_link: "Turn it off on Admin → Modules"
         title: "What the staff may do"
         lead: "Site admins are never limited by these switches."
         switched_on: "On: %{permission}."

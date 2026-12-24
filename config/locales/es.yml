@@ -242,7 +242,7 @@ es:
       euro: "Euro"
     modules:
       title: "Módulos"
-      lead: "Activa o desactiva cada módulo en este sitio. El cambio es inmediato, no necesita una nueva versión y queda registrado en Auditoría. Desactivar un módulo oculta sus menús y páginas; sus datos se conservan. Los torneos no son un módulo y siempre están activos."
+      lead: "Los cambios son inmediatos. Desactivar un módulo oculta sus páginas; sus datos se conservan."
       module: "Módulo"
       state: "Ahora"
       default: "Predeterminado"
@@ -271,8 +271,6 @@ es:
         stream_kit: "Stream Kit"
       descriptions:
         feed: "Publicaciones, me gusta, seguir jugadores y la página /feed. Los organizadores se pueden seguir con esto apagado"
-        leagues: "Ligas con mesas abiertas"
-        circuits: "Circuitos y sus clasificaciones"
         rankings: "/rankings y la tabla del invitational"
         teams: "Equipos en cuentas y perfiles"
         one_v_one: "Standard, Modern y otros formatos 1v1"
@@ -380,7 +378,6 @@ es:
         empty: "Nada en curso"
       errors:
         title: "Errores"
-        unresolved: "Grupos sin resolver"
         last_day: "Errores, últimas 24 h"
         csp_week: "Informes CSP, últimos 7 días"
         rate_limited_week: "Peticiones limitadas, últimos 7 días"
@@ -698,7 +695,7 @@ es:
       title: "Admin Euro"
       nav:
         overview: "Resumen"
-        permissions: "Módulo y permisos"
+        permissions: "Permisos"
         roles: "Roles"
         public_page: "Página pública"
         activity: "Actividad"
@@ -773,9 +770,6 @@ es:
         euro_article_unpublished: "devolvió un artículo a borrador"
         euro_article_deleted: "eliminó un artículo"
       permissions:
-        module: "Módulo"
-        module_on: "El módulo del Campeonato Europeo está activado: su pestaña y sus páginas se muestran."
-        module_link: "Desactivarlo en Admin → Módulos"
         title: "Lo que el staff puede hacer"
         lead: "Los admins del sitio nunca están limitados por estos interruptores."
         switched_on: "Activado: %{permission}."

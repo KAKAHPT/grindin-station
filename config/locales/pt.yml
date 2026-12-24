@@ -242,7 +242,7 @@ pt:
       euro: "Euro"
     modules:
       title: "Módulos"
-      lead: "Liga ou desliga cada módulo neste site. A mudança é imediata, não precisa de nova versão e fica registada na Auditoria. Desligar um módulo esconde os menus e as páginas dele; os dados ficam. Os torneios não são um módulo e estão sempre ligados."
+      lead: "As mudanças são imediatas. Desligar um módulo esconde as páginas dele; os dados ficam."
       module: "Módulo"
       state: "Agora"
       default: "Predefinição"
@@ -271,8 +271,6 @@ pt:
         stream_kit: "Stream Kit"
       descriptions:
         feed: "Publicações, gostos, seguir jogadores e a página /feed. Os organizadores podem ser seguidos com isto desligado"
-        leagues: "Ligas com mesas abertas"
-        circuits: "Circuitos e as suas classificações"
         rankings: "/rankings e a tabela do invitational"
         teams: "Equipas nas contas e nos perfis"
         one_v_one: "Standard, Modern e outros formatos 1v1"
@@ -380,7 +378,6 @@ pt:
         empty: "Nada a decorrer"
       errors:
         title: "Erros"
-        unresolved: "Grupos por resolver"
         last_day: "Erros, últimas 24 h"
         csp_week: "Relatórios CSP, últimos 7 dias"
         rate_limited_week: "Pedidos limitados, últimos 7 dias"
@@ -698,7 +695,7 @@ pt:
       title: "Admin Euro"
       nav:
         overview: "Resumo"
-        permissions: "Módulo e permissões"
+        permissions: "Permissões"
         roles: "Papéis"
         public_page: "Página pública"
         activity: "Atividade"
@@ -773,9 +770,6 @@ pt:
         euro_article_unpublished: "voltou um artigo a rascunho"
         euro_article_deleted: "apagou um artigo"
       permissions:
-        module: "Módulo"
-        module_on: "O módulo do Campeonato Europeu está ligado: o separador e as páginas estão visíveis."
-        module_link: "Desligar em Admin → Módulos"
         title: "O que o staff pode fazer"
         lead: "Os admins do site nunca são limitados por estes interruptores."
         switched_on: "Ligado: %{permission}."

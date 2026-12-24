@@ -21,7 +21,7 @@
             <td class="hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(group.last_seen_at, format: :short) %></td>
             <td class="admin-name font-semibold text-danger sm:whitespace-nowrap" data-col="error_class"><%= link_to group.latest&.error_class, admin_error_path(group.fingerprint), class: "block min-w-0 truncate hover:underline sm:max-w-none", title: group.latest&.error_class %></td>
             <td class="hidden sm:table-cell text-muted break-all"><%= truncate(group.latest&.message, length: 140) %></td>
-            <td class="hidden sm:table-cell"><%= status_chip(:muted) { group.latest&.source.to_s } %></td>
+            <td class="hidden sm:table-cell"><%= status_chip(:muted, dot: false) { group.latest&.source.to_s } %></td>
             <td class="r hidden sm:table-cell">
               <%= button_to t("admin.errors.resolve"), resolve_admin_error_path(group.fingerprint), class: button_classes(:ghost, size: :sm) %>
             </td>
