@@ -28,8 +28,12 @@ module StreamKit
     def active? = revoked_at.nil? && (ends_on.nil? || ends_on >= Time.zone.today)
 
     # An event already open goes on to its end when the access runs out in the middle of it; taken away by an admin, it
-    # stops at once.
-    def usable? = active? || (revoked_at.nil? && event.present? && !event.over?)
+    # stops at once. So does everything of a suspended organizer, and a canceled event.
+    def usable?
+      return false if event_organizer.suspended? || event&.canceled?
+
+      active? || (revoked_at.nil? && event.present? && !event.over?)
+    end
 
     delegate :name, to: :event_organizer
 
@@ -42,6 +46,11 @@ module StreamKit
 
     # Everyone looking at this stream (docks and OBS) asks for the news. It carries nothing else.
     def announce = StreamKit::Channel.broadcast_to(self, { v: version })
+
+    def changed!
+      update!(version: version + 1)
+      announce
+    end
 
     def open? = event_id.present? || practice?
 

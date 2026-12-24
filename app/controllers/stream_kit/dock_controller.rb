@@ -20,8 +20,14 @@ module StreamKit
     rate_limit to: 20, within: 10.minutes, only: :pair, name: "pair", with: lambda {
       refuse("try_later", :too_many_requests)
     }
-    rate_limit to: 600, within: 1.minute, only: %i[state act], name: "act", by: -> { request.remote_ip },
-               with: -> { refuse("too_fast", :too_many_requests) }
+    rate_limit to: 600, within: 1.minute, only: %i[state act open leave collect], name: "act",
+               by: -> { request.remote_ip }, with: -> { refuse("too_fast", :too_many_requests) }
+    rate_limit to: 20, within: 10.minutes, only: :continue, name: "continue", with: lambda {
+      refuse("try_later", :too_many_requests)
+    }
+    rate_limit to: 30, within: 10.minutes, only: %i[brand add_sponsor], name: "uploads", with: lambda {
+      refuse("try_later", :too_many_requests)
+    }
     rate_limit to: 5, within: 10.minutes, only: :report, name: "report", with: lambda {
       refuse("try_later", :too_many_requests)
     }
@@ -141,8 +147,7 @@ module StreamKit
     end
 
     def changed
-      kit.update!(version: kit.version + 1)
-      kit.announce
+      kit.changed!
       render json: current_state
     end
 

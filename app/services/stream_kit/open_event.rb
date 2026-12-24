@@ -40,6 +40,7 @@ module StreamKit
     end
 
     # Opens the event on its organizer's kit. Another event starts from an empty stage; the same one goes on as it was.
+    # @raise [StreamKit::Command::Refused] "busy": the kit is streaming another event, which is not this person's
     # @return [StreamKit::Kit, nil]
     def open!(id)
       return open_practice! if id == PRACTICE
@@ -56,12 +57,20 @@ module StreamKit
       kit.with_lock do
         same = kit.event_id == event&.id && kit.practice? == practice
         unless same
+          raise Command::Refused, "busy" if busy?(kit)
+
           kit.update!(event: event, practice: practice, history: [], version: kit.version + 1,
                       state: fresh(kit))
         end
       end
       kit.announce
       kit
+    end
+
+    # An organizer has one kit: a Caster of next month's event must not take today's off the air.
+    def busy?(kit)
+      kit.obs_on? && kit.event.present? && !kit.event.over? && kit.event_organizer.user_id != @user.id &&
+        role_in(kit).nil?
     end
 
     # seq and rev go on growing, so a dock or OBS still looking at the other event follows.

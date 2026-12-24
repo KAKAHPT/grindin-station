@@ -4,11 +4,12 @@ module Accounts
   # Account deletion: strips the user's personal data but keeps the row, so its player, event
   # participations and results stay intact (and keep their key) under the name "Removed player".
   class Anonymize
-    def self.call(user:)
+    def self.call(user:) # rubocop:disable Metrics/MethodLength
       User.transaction do
         forget_links(user)
         user.sign_out_everywhere!
         user.judge_requests.destroy_all
+        user.event_organizer&.stream_kit&.destroy!
         purge_images(user)
         leave_teams(user)
         user.update!(removed_attributes)

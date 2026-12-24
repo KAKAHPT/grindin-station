@@ -2,7 +2,8 @@
 
 module StreamKit
   # The page inside OBS (/stream/live) and its data. It has no account and no cookie: the kit's token comes after the #
-  # of its address, which browsers never send, and then in a header. The token only reads what the stream shows.
+  # of its address, which browsers never send, and then in a header. The token reads what the stream shows and says
+  # which scene OBS is on (ping); it gives no orders.
   class LiveController < ApplicationController
     allow_unauthenticated_access
     skip_forgery_protection # no cookie is read here, so there is nothing to forge

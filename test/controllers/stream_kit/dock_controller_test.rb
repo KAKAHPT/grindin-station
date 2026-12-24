@@ -76,6 +76,76 @@ module StreamKit
       end
     end
 
+    test "a Caster of another event cannot take the one on stream off the air" do
+      other = streamed_tournament
+      caster = person("Other Caster").tap { |user| EventStaff.create!(event: other, user: user, role: "caster") }
+      @kit.update!(event: @tournament)
+      command(@kit, "take", number: 1)
+      @kit.update!(obs_seen_at: Time.current)
+      dock_sign_in(caster)
+
+      dock_send("event", id: other.id)
+      assert_equal [409, "busy"], [response.status, json["error"]]
+      assert_equal [@tournament.id, "table"], [@kit.reload.event_id, Stage.of(@kit)["screen"]]
+
+      @kit.update!(obs_seen_at: 5.minutes.ago)
+      dock_send("event", id: other.id)
+      assert_response :success
+      assert_equal other.id, @kit.reload.event_id
+    end
+
+    test "a new password ends the docks, and a phone's yes not collected yet" do
+      dock_sign_in(@owner)
+      row, _, secret = Pairing.start!
+      row.answer!(@owner)
+      @owner.sign_out_everywhere!
+
+      dock_send("event", id: @tournament.id)
+      assert_response :unauthorized
+      dock_send("pairing/collect", secret: secret)
+      assert_response :gone
+    end
+
+    test "a suspended organizer's stream and a canceled event stop at once, for the Staff too" do
+      dock_sign_in(staff("Caster Two", "caster"))
+      dock_send("event", id: @tournament.id)
+      overlay = { headers: { "Authorization" => "Bearer #{@kit.overlay_token}" } }
+      stops =
+        lambda do
+          dock_act("take", number: 1)
+          assert_response :forbidden
+          get stream_live_state_path, **overlay
+          assert_response :gone
+        end
+
+      @kit.event_organizer.update!(suspended_at: Time.current)
+      stops.call
+      @kit.event_organizer.update!(suspended_at: nil)
+      get stream_live_state_path, **overlay
+      assert_response :success
+      @tournament.update_columns(state: Tournament.states[:canceled]) # rubocop:disable Rails/SkipsModelValidations
+      stops.call
+    end
+
+    test "signing in again on the same browser leaves one dock" do
+      3.times { dock_sign_in(@owner) }
+      assert_equal 1, Dock.where(user: @owner).count
+    end
+
+    test "a deleted account takes its kit with it" do
+      Accounts::Anonymize.call(user: @owner)
+      assert_not Kit.exists?(@kit.id)
+    end
+
+    test "a caster's link from home is good for one event" do
+      link = -> { CasterLink.new(@kit.reload, 1).send_url }
+      @kit.update!(event: @tournament)
+      first = link.call
+      assert_equal first, link.call
+      @kit.update!(event: streamed_tournament)
+      assert_not_equal first, link.call
+    end
+
     test "a Caster runs the stream but does not change the brand" do
       dock_sign_in(staff("Caster One", "caster"))
       dock_send("event", id: @tournament.id)

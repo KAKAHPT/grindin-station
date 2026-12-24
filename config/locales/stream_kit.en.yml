@@ -301,6 +301,7 @@ en:
         try_later: "Too many tries. Wait a few minutes."
         too_fast: "Too fast. Try again in a moment."
         pair_gone: "The phone said no, or the code ended"
+        busy: "Another event of this organizer is on stream now. Ask them to change it, or wait until it ends."
         not_allowed: "You cannot use the kit with this event"
         stale: "Someone else changed the stream just now. Look and press again."
         closed: "No event is open"
@@ -318,7 +319,7 @@ en:
     streamed_notice: "This event may be streamed. Your name, country and commander can appear."
     privacy:
       title: "Events on stream"
-      body: "An organizer can put an event on stream. The stream can show what the event pages already show: name, country, commander, profile picture, table, results and place. A private profile gives only the name. The organizer runs the stream on their own channel. A caster who joins from home connects through VDO.Ninja, straight to the organizer."
+      body: "An organizer can put an event on stream. The stream can show name, country, profile picture, table, results and place, and the commander you registered, even in an event whose pages do not show commanders. A private profile gives only the name. The organizer runs the stream on their own channel. A caster who joins from home connects through VDO.Ninja, straight to the organizer."
     connect:
       title: "Connect a stream"
       lead: "Type the code you see in the Grindin Station dock, inside OBS."

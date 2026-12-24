@@ -301,6 +301,7 @@ es:
         try_later: "Demasiados intentos. Espera unos minutos."
         too_fast: "Demasiado rápido. Prueba en un momento."
         pair_gone: "El móvil dijo que no, o el código caducó"
+        busy: "Otro evento de este organizador está ahora en el stream. Pídele que lo cambie o espera a que termine."
         not_allowed: "No puedes usar el kit en este evento"
         stale: "Otra persona acaba de cambiar el stream. Mira y pulsa otra vez."
         closed: "Ningún evento abierto"
@@ -318,7 +319,7 @@ es:
     streamed_notice: "Este evento puede emitirse. Tu nombre, país y comandante pueden aparecer."
     privacy:
       title: "Eventos emitidos"
-      body: "Un organizador puede emitir un evento. El stream puede mostrar lo que ya muestran las páginas del evento: nombre, país, comandante, foto de perfil, mesa, resultados y puesto. De un perfil privado solo sale el nombre. El organizador emite en su propio canal. Un caster que entra desde casa se conecta por VDO.Ninja, directamente con el organizador."
+      body: "Un organizador puede emitir un evento. El stream puede mostrar nombre, país, foto de perfil, mesa, resultados y puesto, y el comandante que registraste, incluso en un evento cuyas páginas no muestran comandantes. De un perfil privado solo sale el nombre. El organizador emite en su propio canal. Un caster que entra desde casa se conecta por VDO.Ninja, directamente con el organizador."
     connect:
       title: "Conectar un stream"
       lead: "Escribe el código que ves en el dock de Grindin Station, dentro de OBS."

@@ -102,8 +102,7 @@ module Organizer
     end
 
     def changed!
-      @kit.update!(version: @kit.version + 1)
-      @kit.announce
+      @kit.changed!
       redirect_to here, notice: t("stream_kit.site.saved")
     end
 

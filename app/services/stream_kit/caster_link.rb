@@ -2,7 +2,8 @@
 
 module StreamKit
   # A caster at home sends camera and voice through VDO.Ninja (peer to peer, no account). The room's name and password
-  # come from the kit's key, so nothing is stored and "New link for OBS" ends these links too. OBS never holds the
+  # come from the kit's key and the open event, so nothing is stored, a link is good for one event only and "New link
+  # for OBS" ends them too. OBS never holds the
   # address: its sources open StreamKit::LiveController#caster, which asks for the one in use now.
   class CasterLink
     HOST = "https://vdo.ninja"
@@ -25,7 +26,7 @@ module StreamKit
 
     def secret(part)
       key = Rails.application.key_generator.generate_key("stream kit caster", 32)
-      OpenSSL::HMAC.hexdigest("SHA256", key, [@kit.id, @kit.overlay_key, @number, part].join(":"))
+      OpenSSL::HMAC.hexdigest("SHA256", key, [@kit.id, @kit.overlay_key, @kit.event_id, @number, part].join(":"))
     end
 
     # A parameter with no value is written alone, as VDO.Ninja reads it.

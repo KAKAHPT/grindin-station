@@ -30,7 +30,9 @@ module StreamKit
       render json: { phase: "signed_out" }, status: :unauthorized unless dock
     end
 
+    # Signing in again on the same browser takes the old one's place.
     def open_dock!(user)
+      dock&.destroy
       @dock, token = Dock.open!(user: user, device: Dock.device_name(request.user_agent))
       cookies.signed[COOKIE] = { value: token, httponly: true, same_site: :lax, path: "/stream/dock",
                                  expires: Dock::LIFETIME }
