@@ -30,4 +30,18 @@ class LandingPhoneTest < ApplicationSystemTestCase
     JS
     assert above
   end
+
+  # A plain jump: a Turbo visit would load the page again and empty the form.
+  test "the Stream Kit's button goes to the organizers' form and keeps what was typed there" do
+    use_phone_viewport
+    visit root_path
+    fill_in "waitlist_signup_name", with: "Ana"
+    find("a[data-kit-link]").click
+
+    assert_equal "#organizers", page.evaluate_script("location.hash")
+    assert_field "waitlist_signup_name", with: "Ana"
+    card = page.evaluate_script("document.querySelector('.hc-org-in').getBoundingClientRect().top")
+    bar = page.evaluate_script("document.querySelector('.topbar').getBoundingClientRect().bottom")
+    assert_includes bar..(bar + 60), card, "the form starts under the bar"
+  end
 end

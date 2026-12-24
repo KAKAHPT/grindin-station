@@ -63,6 +63,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get root_path(locale: "en")
     assert_select "[data-home-section=stream_kit] a[data-kit-link][href=?]", organizer_stream_kit_path(locale: "en")
 
+    user.event_organizer.update!(suspended_at: Time.current)
+    get root_path
+    assert_select "[data-home-section=stream_kit]", 1
+    assert_select "a[data-kit-link]", count: 0
+
     Features.settings = Features.settings.merge(stream_kit: false)
     get root_path
     assert_select "[data-home-section=stream_kit], video[data-home-film=stream_kit]", count: 0
