@@ -2990,9 +2990,9 @@ pt:
     filter_unread: "Por ler"
     filter_unread_count: "Por ler · %{count}"
     dismiss: "Dispensar"
-    dismiss_all: "Dispensar todas"
+    dismiss_all: "Limpar"
     none_new: "Sem notificações novas."
-    see_all: "Ver todas as notificações"
+    see_all: "Ver todas"
     more_unread:
       one: "Mais 1 por ler"
       other: "Mais %{count} por ler"

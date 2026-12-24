@@ -2990,9 +2990,9 @@ en:
     filter_unread: "Unread"
     filter_unread_count: "Unread · %{count}"
     dismiss: "Dismiss"
-    dismiss_all: "Dismiss all"
+    dismiss_all: "Clear"
     none_new: "No new notifications."
-    see_all: "See all notifications"
+    see_all: "See all"
     more_unread:
       one: "1 more unread"
       other: "%{count} more unread"

@@ -4,12 +4,12 @@
 <%# New notices change the count below live, on every page (Notifications::BroadcastCountJob). %>
 <%= turbo_stream_from current_user, :notifications %>
 <div class="notif" data-controller="notifications" data-notifications-bell-wrap
-     data-action="click@window->notifications#outside focusin@window->notifications#userMenu mouseover@window->notifications#userMenu keydown.esc@window->notifications#close turbo:before-cache@document->notifications#close turbo:before-morph-attribute->notifications#keepAttribute turbo:before-morph-element->notifications#keepFrame">
+     data-action="click@window->notifications#outside focusin@window->notifications#userMenu mouseover@window->notifications#userMenu keydown.esc@window->notifications#close resize@window->notifications#scrolled turbo:before-cache@document->notifications#close turbo:before-morph-attribute->notifications#keepAttribute turbo:before-morph-element->notifications#keepFrame">
   <%= link_to notifications_path(locale: params[:locale]), data: { notifications_bell: true, notifications_target: "bell", action: "notifications#toggle" },
               title: t("notifications.title"), "aria-expanded": "false", "aria-controls": "notifications-popover",
               class: ["relative inline-flex items-center gap-1 rounded-md p-1.5 text-muted hover:text-ink", local_assigns[:class]] do %>
-    <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+    <svg aria-hidden="true" class="size-[25px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 8.5a6 6 0 0 1 12 0c0 6.5 2.6 8.5 2.6 8.5H3.4S6 15 6 8.5"/><path d="M10.3 20.6a1.94 1.94 0 0 0 3.4 0"/>
     </svg>
     <span class="sr-only"><%= t("notifications.title") %></span>
     <%= render "notifications/unread_count", unread: unread %>
@@ -17,7 +17,7 @@
   <%# The rows come with the page, so the first tap opens the pop-up whole at once (owner on a phone, 2026-12-15: it
       opened as an empty sliver until the server answered); the frame still asks for fresh rows when it first shows,
       and on every later opening (notifications_controller). %>
-  <div id="notifications-popover" class="notif-pop" data-notifications-target="panel" tabindex="-1" hidden>
+  <div id="notifications-popover" class="notif-pop" data-notifications-target="panel" role="region" aria-label="<%= t("notifications.title") %>" tabindex="-1" hidden>
     <%= turbo_frame_tag "notifications_popover", src: popover_notifications_path(locale: params[:locale]), loading: :lazy, target: "_top",
                                                  data: { notifications_target: "frame" } do %>
       <%= render "notifications/popover_body", **notifications_popover_locals(current_user, unread) %>
