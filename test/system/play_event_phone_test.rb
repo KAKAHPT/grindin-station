@@ -30,10 +30,9 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
       click_button "Save"
     end
 
-    # Told for a few seconds under the bell, not in a banner over the page (owner, 2026-12-08).
-    assert_selector "[data-bell-notice]", text: "#{@tournament.name}: decklist saved"
-    assert_no_selector "[data-flash]"
-    assert_no_selector "[data-bell-notice]", wait: 6 # it leaves after 4 s
+    # Told for a few seconds in the corner under the top bar, not in a box over the page (owner, 2026-12-24).
+    assert_selector "#notices [data-flash]", text: "#{@tournament.name}: decklist saved"
+    assert_no_selector "[data-flash]", wait: 6 # it leaves after 4 s
     assert_field "Your decklist", with: "https://moxfield.com/decks/phone"
     assert_equal "https://moxfield.com/decks/phone", @me.reload.decklist
     assert_equal 375, page.evaluate_script("window.innerWidth")

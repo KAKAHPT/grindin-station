@@ -1,6 +1,6 @@
 <%# Sign in / sign up / forgot / reset (spec §5): one centred card with the logo above the
     title. In the modal frame when the page asked for it (the application layout's Sign in), else a full page in the
-    application layout. The card shows the flash itself, so the layout's toasts are skipped. %>
+    application layout. The card shows the flash itself, so the top bar's notices (shared/_notices) stay empty. %>
 <% card = capture do %>
   <div class="auth-card card" data-auth-card>
     <div class="auth-mark">

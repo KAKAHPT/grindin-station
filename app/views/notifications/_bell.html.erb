@@ -14,16 +14,6 @@
     <span class="sr-only"><%= t("notifications.title") %></span>
     <%= render "notifications/unread_count", unread: unread %>
   <% end %>
-  <%# A short notice under the bell (flash bell_notice, e.g. a saved decklist): leaves after 4 s, never stored. Taken out
-      of the flash here, so the layouts' own banners (drawn after the top bar) do not show it again. %>
-  <% bell_notice = flash[:bell_notice] %>
-  <% flash.delete(:bell_notice) %>
-  <% if bell_notice.present? %>
-    <div class="notif-toast" role="status" data-bell-notice data-controller="flash" data-flash-after-value="4000">
-      <span class="notif-ic notif-ic-ticket"><%= icon("check", class: "w-4 h-4") %></span>
-      <span class="min-w-0 text-[13.5px] font-semibold"><%= bell_notice %></span>
-    </div>
-  <% end %>
   <%# The rows come with the page, so the first tap opens the pop-up whole at once (owner on a phone, 2026-12-15: it
       opened as an empty sliver until the server answered); the frame still asks for fresh rows when it first shows,
       and on every later opening (notifications_controller). %>

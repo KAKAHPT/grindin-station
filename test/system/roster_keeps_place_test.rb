@@ -19,10 +19,10 @@ class RosterKeepsPlaceTest < ApplicationSystemTestCase
 
     last_check_in.click
 
-    assert_selector "#flash-notice"
+    assert_selector "[data-flash=notice]"
     assert_selector "[data-roster-pages]", text: "Page 2 of 2"
     assert_equal 19, all("form[action$='/check_in']").size
     assert_in_delta before, page.evaluate_script("window.scrollY"), 60
-    assert_no_selector "#flash-notice", wait: 8
+    assert_no_selector "[data-flash=notice]", wait: 8
   end
 end

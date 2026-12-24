@@ -46,7 +46,7 @@ class AccountsController < ApplicationController
     @user = current_user
   end
 
-  # A pending e-mail change keeps its banner (what to do next); a plain save is told under the bell.
+  # A pending e-mail change says what to do next; a plain save only that it was saved.
   def saved_notice
     flash[:notice] ? { notice: flash[:notice] } : { bell_notice: t("accounts.flash.updated") }
   end
