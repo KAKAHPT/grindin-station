@@ -84,6 +84,11 @@ module StreamKit
       assert_not_equal "New name", live(@kit)[:table][:seats].first[:name]
     end
 
+    test "a minute less with no countdown set changes nothing" do
+      command(@kit, "countdown", which: "break", add: -1)
+      assert_empty Stage.of(@kit)["break"]
+    end
+
     test "countdowns start, move, stop and go on" do
       freeze_time do
         command(@kit, "countdown", which: "break", minutes: 10)

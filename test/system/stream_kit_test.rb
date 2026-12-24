@@ -51,6 +51,55 @@ class StreamKitTest < ApplicationSystemTestCase
     assert_equal "caster.0.name", evaluate_script("document.activeElement.name")
   end
 
+  test "a life total being typed stays with its player when another one changes" do
+    sign_in_to_the_dock
+    click_on "Streamed Open"
+    click_on "Put table 1 on stream"
+    find("[role=switch]", text: "Life on stream").click
+    fields = -> { all("[data-life]", count: 4) }
+    fields.call[2].click
+    sleep 0.1
+    fields.call[2].send_keys("2")
+    StreamKit::Command.call(@kit.reload, "life", { id: StreamKit::Stage.of(@kit)["table"]["seats"].first, by: 8 })
+    assert_field nil, with: "48"
+    page.driver.browser.switch_to.active_element.send_keys("7", :tab)
+
+    assert_equal(%w[48 40 27 40], fields.call.map(&:value))
+    assert_text "Table 1 is on stream"
+  end
+
+  test "what was typed in one event does not come up in another" do
+    other = streamed_tournament
+    other.update!(name: "Second Open")
+    sign_in_to_the_dock
+    click_on "Streamed Open"
+    click_on "Settings"
+    fill_in "brand.name", with: "Not saved"
+    within(".tabs") { click_on "Table" }
+    first(".rw .who").click
+    click_on "Change event"
+    click_on "Second Open"
+
+    assert_selector ".hd b", text: "Second Open"
+    assert_text "Put table 1 on stream"
+    click_on "Settings"
+    assert_field "brand.name", with: "Our Brand"
+  end
+
+  test "Organizer mode: a sponsor added does not take away what is typed in the brand" do
+    sign_in_as(@owner)
+    visit organizer_stream_kit_path
+    fill_in "brand[starting_text]", with: "Almost there"
+    fill_in "sponsor[name]", with: "Carta Rara"
+    click_on I18n.t("stream_kit.site.brand.add_sponsor")
+
+    assert_selector "[data-sponsors]", text: "Carta Rara"
+    assert_field "brand[starting_text]", with: "Almost there"
+    click_on I18n.t("stream_kit.dock.save")
+    assert_field "brand[starting_text]", with: "Almost there"
+    assert_equal "Almost there", @kit.main_brand.reload.starting_text
+  end
+
   test "a name with a script in it is only a name, in the dock and on stream" do
     command(@kit.tap { |kit| kit.update!(event: @tournament) }, "take", number: 1)
     seat = live(@kit)[:table][:seats].first

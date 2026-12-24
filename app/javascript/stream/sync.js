@@ -3,9 +3,10 @@ import { setServerTime } from "stream/clock"
 
 // Keeps a page in step with the server. A cable message only says "something changed"; the page then asks for the whole
 // state with its own key. Without the cable it asks every few seconds, and every half a minute in any case, so a lost
-// message is never a frozen stream. onState(state), onLost(since) while nothing answers, onRefused(status) for good.
+// message is never a frozen stream. onState(state), onLost(last answer, first failure) while nothing answers, onRefused(status) for good.
 const SAFETY = 30_000
 const ALONE = 5_000
+const SOON = 2_000 // after a question nobody answered
 const TOO_LONG = 10_000
 
 export class Sync {
@@ -33,19 +34,19 @@ export class Sync {
     if (this.asking) return (this.again = true)
     this.asking = true
     clearTimeout(this.timer)
-    let failed = false
+    const askedAt = Date.now()
     try {
       await this.fetchState()
     } catch {
-      failed = true
-      this.onLost(this.lastAnswer)
+      this.failing ||= askedAt
+      this.onLost(this.lastAnswer, this.failing)
     }
     this.asking = false
     if (this.again) {
       this.again = false
       return this.ask()
     }
-    this.timer = setTimeout(() => this.ask(), (this.listening && !failed ? SAFETY : ALONE) * (0.85 + Math.random() * 0.3))
+    this.timer = setTimeout(() => this.ask(), (this.failing ? SOON : this.listening ? SAFETY : ALONE) * (0.85 + Math.random() * 0.3))
   }
 
   async fetchState() {
@@ -54,6 +55,7 @@ export class Sync {
                                            signal: AbortSignal.timeout(TOO_LONG) })
     if ([401, 404, 410].includes(answer.status)) {
       this.lastAnswer = Date.now()
+      this.failing = null
       return this.onRefused(answer.status)
     }
     if (!answer.ok) throw new Error(`state ${answer.status}`)
@@ -63,6 +65,7 @@ export class Sync {
   // A state that came with another answer (a command's) counts as an answer too.
   take(state, sentAt = Date.now()) {
     this.lastAnswer = Date.now()
+    this.failing = null
     if (state.now) setServerTime(state.now, sentAt)
     this.ticket = state.ticket
     this.listen()

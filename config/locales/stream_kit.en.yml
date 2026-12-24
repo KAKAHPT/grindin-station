@@ -96,6 +96,9 @@ en:
     dock:
       signed_in: "Signed in as %{name}"
       sign_out: "Sign out"
+      close: "Close"
+      saving: "Saving…"
+      wait: "One moment…"
       back: "Back"
       cancel: "Cancel"
       save: "Save"
@@ -104,7 +107,7 @@ en:
       edited: "Edited"
       undo: "Undo"
       copied: "Link copied"
-      copy_failed: "Select the link and copy it by hand"
+      copy_failed: "OBS does not let us copy. Copy the link shown here by hand."
       change_event: "Change event"
       no_round: "No round yet"
       on_stream: "On stream"
@@ -213,11 +216,12 @@ en:
         one: "Caster %{number}"
         name: "Name"
         handle: "@name"
+        link: "Link for this caster"
         sources:
           camera: "Camera here"
           remote: "At home"
         copy: "Copy the link for this caster"
-        copy_hint: "They open it on their computer and allow camera and microphone."
+        copy_hint: "The caster opens it on their own computer and allows camera and microphone. It is good for this event only."
         add: "Add a caster"
         remove: "Remove"
         show_names: "Show names over the table"
@@ -241,6 +245,7 @@ en:
         change_logo: "Change logo"
         name: "Name on stream"
         colour: "Your colour"
+        dark: "Too dark: it is hardly seen on stream"
         link: "Link in the bar"
         link_hint: "twitch.tv/yourname"
         sponsors: "Sponsors, %{count} of %{max}"
@@ -295,6 +300,7 @@ en:
         send: "Send report"
         sent: "Sent. Thank you."
       errors:
+        ended: "Your session ended. Sign in again."
         wrong: "Wrong e-mail or password"
         blocked: "This account is blocked"
         unconfirmed: "Confirm your e-mail first, with the link we sent you"
@@ -380,6 +386,7 @@ en:
         remove_background: "Take this background away"
         sponsor_logo: "Its logo, transparent background"
         add_sponsor: "Add sponsor"
+        leave: "What you typed is not saved. Leave it?"
         preview: "Preview"
       docks:
         title: "Computers signed in"
@@ -419,3 +426,17 @@ en:
         screen: "screen: %{value}"
         obs: "OBS %{value}"
         obs_off: "OBS not connected"
+  activerecord:
+    attributes:
+      stream_kit/brand:
+        name: "Name"
+        logo: "Logo"
+        colour: "Colour"
+        link: "Link"
+        background: "Background"
+        starting_text: "Starting text"
+        break_text: "Break text"
+        end_text: "End text"
+      stream_kit/sponsor:
+        name: "Name"
+        logo: "Logo"

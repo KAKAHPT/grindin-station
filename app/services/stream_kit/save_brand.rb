@@ -9,6 +9,19 @@ module StreamKit
     # What the dock and the settings page may send.
     PERMITTED = [*FIELDS, *Brand::SWITCHES, *PICTURES].map(&:to_sym).freeze
 
+    # In the dock, "all my events" said while looking at one means that one too: what it had of its own gives way.
+    def self.everywhere(kit:, attributes:, event: nil)
+      row = call(kit: kit, attributes: attributes)
+      own = kit.brands.find_by(event: event) if event && row.errors.none?
+      return row unless own
+
+      names = attributes.to_h.stringify_keys.keys
+      names.include?("logo") && own.logo.purge_later
+      own.update!((names - PICTURES).index_with(nil))
+      kit.changed!
+      row
+    end
+
     # remove: the pictures to take away. @return [StreamKit::Brand], with its errors when it was refused
     def self.call(kit:, attributes:, event: nil, remove: []) # rubocop:disable Metrics/AbcSize
       main = kit.main_brand

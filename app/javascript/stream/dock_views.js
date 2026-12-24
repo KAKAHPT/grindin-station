@@ -7,8 +7,10 @@ import { fill, roundName } from "stream/screens"
 // is never touched by news in another.
 let w, k, ui
 
-const button = (kind, name, label, data = {}, { off = false, key = "" } = {}) =>
-  html`<button type="button" class="${kind}" data-do="${name}" data-key="${key || name + Object.values(data).join()}" ${raw(Object.entries(data).map(([n, v]) => `data-${n}="${String(v).replace(/[&"<]/g, (c) => `&#${c.charCodeAt(0)};`)}"`).join(" "))} ${off ? raw("disabled") : ""}>${label}</button>`
+const button = (kind, name, label, data = {}, { off = false, key = "", on = null, label: aria = "" } = {}) =>
+  html`<button type="button" class="${kind}" ${on === null ? "" : raw(`aria-pressed="${Boolean(on)}"`)} ${aria ? html`aria-label="${aria}"` : ""} data-do="${name}" data-key="${key || name + Object.values(data).join()}" ${raw(Object.entries(data).map(([n, v]) => `data-${n}="${String(v).replace(/[&"<]/g, (c) => `&#${c.charCodeAt(0)};`)}"`).join(" "))} ${off ? raw("disabled") : ""}>${label}</button>`
+// One of several, the chosen one white.
+const option = (on, name, label, data, { off = false } = {}) => button(on ? "on" : "", name, label, data, { on, off })
 const draft = (name, saved) => ui.drafts[name] ?? saved ?? ""
 const input = (name, saved, attributes = {}) =>
   html`<input class="fd" name="${name}" value="${draft(name, saved)}" ${raw(Object.entries({ type: "text", autocomplete: "off", ...attributes }).map(([n, v]) => `${n}="${String(v).replace(/[&"<]/g, (c) => `&#${c.charCodeAt(0)};`)}"`).join(" "))}>`
@@ -34,7 +36,7 @@ const login = (s) => html`<div class="center"><span class="mk">${mark()}</span><
   <form class="stack" data-do="signIn">
     ${labelled(w.login.email, input("login.email", "", { type: "email", required: "", autocomplete: "username", inputmode: "email" }))}
     ${labelled(w.login.password, html`<input class="fd" type="password" name="login.password" required autocomplete="current-password" maxlength="72">`)}
-    <button class="${s.site_user ? "b2" : "b1"}" type="submit">${w.login.go}</button></form><hr>
+    <button class="${s.site_user ? "b2" : "b1"}" type="submit">${ui.busy ? w.wait : w.login.go}</button></form><hr>
   <p class="say">${w.login.other}</p><div class="stack">${button("b2", "pair", w.login.phone)}</div></div>`
 
 const pairing = () => html`<div class="center"><span class="mk">${mark()}</span><h1>${w.pair.title}</h1>
@@ -72,16 +74,25 @@ const choice = (s) => html`<div class="bd" data-scroll="events"><h1 class="left"
 const COLOURS = ["#f07a4a", "#7fa8ff", "#94c9a8", "#e9d58c", "#d58ae0", "#eef0f2"]
 const logoField = (brand) => html`<div class="logo"><span class="pic big">${picture(ui.previews.logo || brand?.logo, brand?.name)}</span><div><p class="dim">${w.brand.logo_hint}</p>
   <label class="b2 sm file">${brand?.logo || ui.previews.logo ? w.brand.change_logo : w.brand.add_logo}<input type="file" name="logo" accept="image/png,image/webp,image/jpeg"></label></div></div>`
-const colourField = (brand) => {
-  const now = draft("brand.colour", brand?.colour).toLowerCase()
-  return html`<div class="lbd"><span class="lb">${w.brand.colour}</span><div class="colours">${COLOURS.map((c) => html`<button type="button" class="${c === now ? "on" : ""}" style="background:${c}" data-do="colour" data-colour="${c}" data-key="c${c}" aria-label="${c}"></button>`)}${input("brand.colour", brand?.colour, { maxlength: 7, spellcheck: "false", "aria-label": w.brand.colour })}</div></div>`
+// "f07a4a" and "#F07A4A" are the same colour; anything else is none yet.
+const hex = (text) => (/^#?[0-9a-f]{6}$/i.test(String(text).trim()) ? `#${String(text).trim().replace("#", "").toLowerCase()}` : "")
+// Seat numbers and bars in this colour would not be seen on the dark screens: as StreamKit::Look#readable?.
+const light = (colour) => {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16) / 255).map((part) => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
-const sample = (brand) => html`<div class="sample" style="--c:${/^#[0-9a-f]{6}$/i.test(draft("brand.colour", brand?.colour)) ? draft("brand.colour", brand?.colour) : "#eef0f2"}">
+const dark = (colour) => (light(colour) + 0.05) / (light("#111315") + 0.05) < 3
+
+const colourField = (brand) => {
+  const now = hex(draft("brand.colour", brand?.colour))
+  return html`<div class="lbd"><span class="lb">${w.brand.colour}</span><div class="colours">${COLOURS.map((c) => html`<button type="button" class="${c === now ? "on" : ""}" style="background:${c}" data-do="colour" data-colour="${c}" data-key="c${c}" aria-pressed="${c === now}" aria-label="${c}"></button>`)}${input("brand.colour", brand?.colour, { maxlength: 7, spellcheck: "false", "aria-label": w.brand.colour })}</div>${now && dark(now) ? html`<p class="say left warn">${w.brand.dark}</p>` : ""}</div>`
+}
+const sample = (brand) => html`<div class="sample" style="--c:${hex(draft("brand.colour", brand?.colour)) || "#eef0f2"}">
   <span class="pic">${picture(ui.previews.logo || brand?.logo, brand?.name)}</span><div><small>${draft("brand.name", brand?.name)}</small><b>${k.live.starting_text}</b><i></i></div></div>`
 
 const firstBrand = (s) => html`<div class="bd" data-scroll="first"><div><h1 class="left">${w.brand.first}</h1><p class="say left">${w.brand.first_lead}</p></div>${logoField(s.brand)}
   ${labelled(w.brand.name, input("brand.name", s.brand?.name, { maxlength: 80 }))}${colourField(s.brand)}${sample(s.brand)}
-  <div class="end">${button("b1", "saveBrand", w.brand.save_first, { all: "true" })}</div></div>`
+  <div class="end ${s.first ? "" : "pair"}">${s.first ? "" : button("b2", "notBrand", w.cancel)}${button("b1", "saveBrand", ui.busy === "brand" ? w.saving : s.first ? w.brand.save_first : w.save, { all: "true" })}</div></div>`
 
 const SWITCHES = [["show_commanders", "commanders"], ["show_flags", "flags"], ["show_photos", "photos"], ["show_standing", "standing"]]
 const settings = (s) => {
@@ -89,13 +100,13 @@ const settings = (s) => {
   const brand = s.live.brand
   return html`<div class="bd" data-scroll="settings">${logoField(brand)}${labelled(w.brand.name, input("brand.name", brand.name, { maxlength: 80 }))}${colourField(brand)}
     ${labelled(w.brand.link, input("brand.link", brand.link, { maxlength: 60, placeholder: w.brand.link_hint }))}
-    <div class="lbd"><span class="lb">${fill(w.brand.sponsors, { count: brand.sponsors.length, max: k.sponsorsMax })}</span><div class="spons">${brand.sponsors.map((one) => html`<span>${one.logo ? html`<img src="${one.logo}" alt="${one.name}">` : html`<b>${one.name}</b>`}${s.mine ? html`<button type="button" data-do="removeSponsor" data-id="${one.id}" data-key="rs${one.id}" aria-label="${w.brand.remove}: ${one.name}">×</button>` : ""}</span>`)}
+    <div class="lbd"><span class="lb">${fill(w.brand.sponsors, { count: brand.sponsors.length, max: k.sponsorsMax })}</span><div class="spons">${brand.sponsors.map((one) => html`<span>${one.logo ? html`<img src="${one.logo}" alt="${one.name}">` : html`<b>${one.name}</b>`}${s.mine ? html`<button type="button" class="${ui.removing === one.id ? "ask" : ""}" data-do="removeSponsor" data-id="${one.id}" data-key="rs${one.id}" aria-label="${w.brand.remove}: ${one.name}">${ui.removing === one.id ? `${w.brand.remove}?` : "×"}</button>` : ""}</span>`)}
       ${s.mine && brand.sponsors.length < k.sponsorsMax ? button("add", "sponsor", w.brand.add) : ""}</div>
-      ${ui.sponsor ? html`<form class="box pad stack" data-do="addSponsor">${input("sponsor.name", "", { maxlength: 40, required: "", placeholder: w.brand.sponsor_name })}<div class="pair"><label class="b2 sm file">${ui.previews.sponsor ? w.brand.logo_ready : w.brand.sponsor_logo}<input type="file" name="sponsor.logo" accept="image/png,image/webp,image/jpeg"></label><button class="b1 sm" type="submit">${w.brand.add}</button></div></form>` : ""}</div>
+      ${ui.sponsor ? html`<form class="box pad stack" data-do="addSponsor">${input("sponsor.name", "", { maxlength: 40, required: "", placeholder: w.brand.sponsor_name })}<div class="pair"><label class="b2 sm file">${ui.previews.sponsor ? w.brand.logo_ready : w.brand.sponsor_logo}<input type="file" name="sponsor.logo" accept="image/png,image/webp,image/jpeg"></label><button class="b1 sm" type="submit">${ui.busy === "sponsor" ? w.saving : w.brand.add}</button></div></form>` : ""}</div>
     <div class="lbd"><span class="lb">${w.brand.appears}</span><div class="box two">${SWITCHES.map(([name, word]) => toggle(w.brand[word], draft(`brand.${name}`, s.look[name]), "flip", { name }))}</div></div>
     ${s.mine ? html`<p class="say left">${w.brand.more} <a href="/organizer/stream-kit" target="_blank" rel="noopener">${k.site}/organizer/stream-kit</a></p>` : ""}
-    ${s.practice || !s.mine ? "" : html`<div class="seg">${["event", "all"].map((scope) => button(ui.scope === scope ? "on" : "", "scope", w.brand.scopes[scope], { scope }))}</div>`}
-    <div class="end">${button("b1", "saveBrand", (ui.scope === "all" && s.mine) || s.practice ? w.brand.save_all : w.brand.save_event)}</div></div>`
+    ${s.practice || !s.mine ? "" : html`<div class="seg">${["event", "all"].map((scope) => option(ui.scope === scope, "scope", w.brand.scopes[scope], { scope }))}</div>`}
+    <div class="end">${button("b1", "saveBrand", ui.busy === "brand" ? w.saving : (ui.scope === "all" && s.mine) || s.practice ? w.brand.save_all : w.brand.save_event, {}, { key: "saveBrand" })}</div></div>`
 }
 
 const toggle = (label, on, name, data = {}, hint = "") => html`<button type="button" class="tg" role="switch" aria-checked="${on === true || on === "true" ? "true" : "false"}" data-do="${name}" ${data.name ? raw(`data-name="${data.name}"`) : ""} data-on="${on === true || on === "true" ? "true" : "false"}" data-key="tg${label}"><span><b>${label}</b>${hint ? html`<small>${hint}</small>` : ""}</span><i></i></button>`
@@ -107,13 +118,13 @@ const head = (s) => {
   const round = s.round
   const line = round ? (round.kind === "swiss" ? fill(k.live.round_of, { number: round.number, total: Math.max(s.live.event.swiss_rounds, round.number) }) : roundName(round, k.live)) : w.no_round
   return html`<header class="hd"><span class="pic sm">${picture(s.live.brand.logo, s.live.brand.name)}</span><div><b>${s.event_name || w.events.practice}</b><p>${line} <span class="wh num" data-clock></span></p></div>${button("lnk", "events", w.change_event)}</header>
-    ${ui.panel === "report" ? "" : html`<nav class="tabs">${TABS.map((name) => button(!ui.panel && ui.tab === name ? "on" : "", "tab", w.tabs[name], { name }))}</nav>`}`
+    ${ui.panel === "report" ? "" : html`<nav class="tabs">${TABS.map((name) => option(!ui.panel && ui.tab === name, "tab", w.tabs[name], { name }))}</nav>`}`
 }
 
 const SCREENS = ["starting", "table", "casters", "player", "road", "standings", "cut", "champion", "break", "end"]
 const NEEDS = { player: "player", road: "player", standings: "standings", cut: "cut", champion: "champion" }
 const screens = (s) => html`<section class="scs ${ui.lostSince ? "faded" : ""}"><p class="lb">${s.state.screen === "cameras" ? w.hidden_now : w.on_stream}</p><div class="sc five">${SCREENS.map((screen) =>
-  button(s.state.screen === screen ? "on" : "", "show", w.screens[screen], { screen }, { off: Boolean(ui.lostSince) || (NEEDS[screen] && !s.ready[NEEDS[screen]]) }))}</div></section>`
+  option(s.state.screen === screen, "show", w.screens[screen], { screen }, { off: Boolean(ui.lostSince) || (NEEDS[screen] && !s.ready[NEEDS[screen]]) }))}</div></section>`
 
 const body = (s) => {
   if (ui.panel === "report") return report()
@@ -143,7 +154,7 @@ const table = (s) => {
   const people = new Map(s.players.map((row) => [row.id, row]))
   return html`<div class="bd" data-scroll="table">${obsNote(s)}${alerts(s)}
     <div class="row"><p class="lb">${w.table.feature}</p>${s.state.table ? html`<span class="air"><i></i>${fill(w.table.on_air, { number: s.state.table.number })}</span>` : ""}</div>
-    <div class="tb" data-scroll="grid">${tables.map((t) => html`<button type="button" class="${t.number === number ? "on" : ""} ${t.status === "completed" ? "fin" : ""}" data-do="choose" data-number="${t.number}" data-key="t${t.number}" aria-label="${fill(k.live.table, { number: t.number })}">${t.number}${t.number === live ? html`<em></em>` : ""}</button>`)}</div>
+    <div class="tb" data-scroll="grid">${tables.map((t) => html`<button type="button" class="${t.number === number ? "on" : ""} ${t.status === "completed" ? "fin" : ""}" data-do="choose" data-number="${t.number}" data-key="t${t.number}" aria-pressed="${t.number === number}" aria-label="${fill(k.live.table, { number: t.number })}">${t.number}${t.number === live ? html`<em></em>` : ""}</button>`)}</div>
     <div class="box">${one.seats.map((id, i) => seat(s, people.get(id) || { id, name: "?" }, i + 1, onStream, one))}</div>
     ${onStream ? html`${toggle(w.table.life, s.state.life_on, "lifeOn")}${layouts(s)}` : ""}
     <div class="end">${onStream ? (s.state.screen === "table" ? html`<p class="b0">${fill(w.table.on_air, { number })}</p>` : button("b1", "show", fill(w.table.back, { number }), { screen: "table" })) : button("b1", "take", fill(w.table.put, { number }))}</div></div>`
@@ -152,11 +163,11 @@ const table = (s) => {
 const seat = (s, row, number, onStream, table) => {
   const life = onStream && s.state.life_on ? s.live.table?.seats.find((one) => one.id === row.id)?.life : undefined
   return html`<div class="rw"><span class="num no">${number}</span><button type="button" class="who" data-do="edit" data-id="${row.id}" data-key="e${row.id}">${person(row)}<small class="${row.commander ? "" : "warn"}">${row.commander || w.table.no_commander}</small></button>
-    ${life !== undefined ? html`<span class="life">${button("", "life", "−", { id: row.id, by: -1 })}<input class="num" name="life" data-id="${row.id}" value="${life}" inputmode="numeric" aria-label="${w.table.life}: ${row.name}">${button("", "life", "+", { id: row.id, by: 1 })}</span>`
+    ${life !== undefined ? html`<span class="life">${button("", "life", "−", { id: row.id, by: -1 })}<input class="num" data-life="1" data-key="life${row.id}" data-id="${row.id}" value="${life}" inputmode="numeric" aria-label="${w.table.life}: ${row.name}">${button("", "life", "+", { id: row.id, by: 1 })}</span>`
       : table.winner === row.id ? html`<span class="gold">${k.live.winner}</span>` : button("txt", "edit", row.edited ? w.edited : w.edit, { id: row.id }, { key: `ed${row.id}` })}</div>`
 }
 
-const layouts = (s) => html`<div class="row"><b>${w.table.layout}</b><div class="sc lay">${["full", "side", "side_cam"].map((layout) => button(s.state.layout === layout ? "on" : "", "layout", w.table.layouts[layout], { layout }))}</div></div>
+const layouts = (s) => html`<div class="row"><b>${w.table.layout}</b><div class="sc lay">${["full", "side", "side_cam"].map((layout) => option(s.state.layout === layout, "layout", w.table.layouts[layout], { layout }))}</div></div>
   ${s.state.layout === "full" ? html`<div class="row"><span><b>${w.table.corners}</b><small>${w.table.corners_hint}</small></span>${button("b2 sm", "rotate", w.table.rotate)}</div>` : ""}`
 
 const edit = (s) => {
@@ -184,16 +195,16 @@ const players = (s) => {
   const line = (row) => html`<button type="button" class="rw pk ${row.id === now ? "on" : ""}" data-do="pick" data-id="${row.id}" data-key="p${row.id}" aria-pressed="${row.id === now}"><span class="who">${person(row)}<small>${row.rank ? fill(w.players.line, { place: row.rank, points: row.points }) : row.commander || ""}</small></span><span class="${row.id === now ? "run" : ""}">${row.id === now ? w.players.selected : w.players.select}</span></button>`
   const name = s.live.player?.name?.split(" ")[0]
   if (!s.players.length) return html`<div class="bd"><p class="say left">${w.players.none}</p></div>`
-  return html`<div class="bd fixed"><input class="fd" type="search" name="search" value="${ui.search}" placeholder="${count(w.players.search, s.players.length)}" autocomplete="off">
+  return html`<div class="bd fixed"><input class="fd" type="search" name="search" value="${ui.search}" placeholder="${count(w.players.search, s.players.length)}" aria-label="${count(w.players.search, s.players.length)}" autocomplete="off">
     <div class="grow" data-scroll="players">${top.length ? html`<p class="lb">${w.players.feature}</p><div class="box">${top.map(line)}</div><p class="lb">${w.players.all}</p>` : ""}
       ${rest.length ? html`<div class="box">${rest.slice(0, MOST).map(line)}</div>` : asked ? html`<p class="say left">${w.players.nobody}</p>` : ""}${rest.length > MOST ? html`<p class="dim c">${fill(w.players.more, { count: rest.length - MOST })}</p>` : ""}</div>
-    <div class="stack">${button("b1", "showPlayer", name ? fill(w.players.profile, { name }) : w.players.profile_any, { screen: "player" })}${button("b2", "showPlayer", name ? fill(w.players.road, { name }) : w.players.road_any, { screen: "road" })}</div></div>`
+    <div class="stack">${button("b1", "showPlayer", name ? fill(w.players.profile, { name }) : w.players.profile_any, { screen: "player" }, { off: !name })}${button("b2", "showPlayer", name ? fill(w.players.road, { name }) : w.players.road_any, { screen: "road" }, { off: !name })}</div></div>`
 }
 
 const casters = (s) => html`<div class="bd" data-scroll="casters">${s.state.casters.map((caster, i) => html`<div class="box pad stack"><div class="row"><b>${fill(w.casters.one, { number: i + 1 })}</b>${s.state.casters.length > 1 ? button("txt", "removeCaster", w.casters.remove, { index: i }) : ""}</div>
     <div class="pair">${input(`caster.${i}.name`, caster.name, { maxlength: 40, placeholder: w.casters.name, "aria-label": w.casters.name })}${input(`caster.${i}.handle`, caster.handle, { maxlength: 40, placeholder: w.casters.handle, "aria-label": w.casters.handle })}</div>
-    <div class="seg">${["camera", "remote"].map((source) => button(caster.source === source ? "on" : "", "source", w.casters.sources[source], { index: i, source }))}</div>
-    ${caster.source === "remote" ? html`${button("b2 sm", "copy", w.casters.copy, { text: s.caster_links[i] }, { key: `copy${i}` })}<p class="dim">${w.casters.copy_hint}</p>` : ""}</div>`)}
+    <div class="seg">${["camera", "remote"].map((source) => option(caster.source === source, "source", w.casters.sources[source], { index: i, source }))}</div>
+    ${caster.source === "remote" ? html`${button("b2 sm", "copy", w.casters.copy, { text: s.caster_links[i] }, { key: `copy${i}` })}${ui.byHand === s.caster_links[i] ? html`<input class="fd" name="link" readonly value="${s.caster_links[i]}" aria-label="${w.casters.link}">` : ""}<p class="dim">${w.casters.copy_hint}</p>` : ""}</div>`)}
   ${s.state.casters.length < 3 ? button("b2", "addCaster", w.casters.add) : ""}
   <div class="stack">${button("b1", "names", w.casters.show_names, {}, { off: !s.state.casters.some((caster) => caster.name) || s.state.screen !== "table" })}<p class="dim c">${w.casters.names_hint}</p></div></div>`
 
@@ -204,14 +215,14 @@ const countdown = (s) => {
   const clock = s.state[which]
   const running = Boolean(clock.ends_at)
   return html`<div class="bd"><div class="box pad c"><p class="lb">${w.countdown[which]}</p><b class="num cd" data-countdown="${which}"></b>
-      <div class="three">${button("b2 sm", "countdown", w.countdown.less, { which, add: -1 })}${button("b2 sm", "countdown", w.countdown.more, { which, add: 1 })}${running ? button("b2 sm", "countdown", w.countdown.stop, { which, stop: true }) : button("b2 sm", "countdown", w.countdown.start, { which, start: true }, { off: !clock.left })}</div></div>
+      <div class="three">${button("b2 sm", "countdown", w.countdown.less, { which, add: -1 }, { off: !running && !clock.left })}${button("b2 sm", "countdown", w.countdown.more, { which, add: 1 })}${running ? button("b2 sm", "countdown", w.countdown.stop, { which, stop: true }) : button("b2 sm", "countdown", w.countdown.start, { which, start: true }, { off: !clock.left })}</div></div>
     <div><p class="lb">${w.countdown.set}</p><div class="sc five">${[5, 10, 15, 20, 60].map((minutes) => button("", "countdown", fill(w.countdown.minutes, { count: minutes }), { which, minutes }))}</div></div>
     <p class="dim">${fill(w.countdown.zero, { text: k.live.starting_now })}</p></div>`
 }
 
 const KINDS = ["players", "graphics", "clock", "casters", "sign_in", "other"]
 const report = () => html`<div class="bd"><div><h1 class="left">${w.report.title}</h1><p class="say left">${w.report.lead}</p></div>
-  <div><p class="lb">${w.report.what}</p><div class="sc two">${KINDS.map((kind) => button(ui.report === kind ? "on" : "", "kind", w.report.kinds[kind], { kind }))}</div></div>
+  <div><p class="lb">${w.report.what}</p><div class="sc two">${KINDS.map((kind) => option(ui.report === kind, "kind", w.report.kinds[kind], { kind }))}</div></div>
   ${labelled(w.report.more, html`<textarea class="fd" name="report.body" maxlength="1000" rows="5">${draft("report.body")}</textarea>`)}
   <p class="box pad say left"><b>${w.report.with}</b> ${w.report.with_what}</p><div class="end pair">${button("b2", "close", w.cancel)}${button("b1", "sendReport", w.report.send)}</div></div>`
 
@@ -233,4 +244,4 @@ const toast = () => (ui.toast ? html`<p class="toast ${ui.toast.kind}" role="sta
 // "Lisbon Open is on stream now": the other event only opens after a yes.
 const sure = () => (ui.sure ? html`<div class="ov"><div class="sheet" role="dialog" aria-label="${w.events.sure}"><h1 class="left">${w.events.sure}</h1><p class="say left">${fill(w.events.sure_lead, ui.sure)}</p><div class="pair">${button("b2", "notSure", w.cancel)}${button("b1", "open", w.events.sure_go, { id: ui.sure.id, sure: true })}</div></div></div>` : "")
 
-const over = (s) => ui.sure ? html`${sure()}${toast()}` : html`${ui.panel === "events" ? html`<div class="ov"><div class="sheet" role="dialog" aria-label="${w.events.title}"><div class="row"><h1 class="left">${w.events.title}</h1>${button("x", "close", "×")}</div><div class="grow" data-scroll="sheet">${events({ ...s, own: s.own }, s.event_id)}</div>${button("txt c", "signOut", w.sign_out)}</div></div>` : ""}${toast()}`
+const over = (s) => ui.sure ? html`${sure()}${toast()}` : html`${ui.panel === "events" ? html`<div class="ov"><div class="sheet" role="dialog" aria-label="${w.events.title}"><div class="row"><h1 class="left">${w.events.title}</h1>${button("x", "close", "×", {}, { label: w.close })}</div><div class="grow" data-scroll="sheet">${events({ ...s, own: s.own }, s.event_id)}</div>${button("txt c", "signOut", w.sign_out)}</div></div>` : ""}${toast()}`

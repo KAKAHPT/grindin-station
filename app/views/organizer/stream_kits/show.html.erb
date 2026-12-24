@@ -1,7 +1,7 @@
 <%= render layout: "organizer/frame" do %>
 <%# Organizer mode → Stream Kit (2026-12-24): put it in OBS once, the brand on the stream with its preview, the docks
     signed in. @kit, @event (nil: all events), @brand (the row edited), @look (what the stream shows), @sponsors, @docks. %>
-<% dock_address = stream_dock_url %>
+<% dock_address = stream_dock_url(locale: I18n.locale) %>
 <div class="col-span-full" data-stream-kit>
   <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.stream_kit") %></h1>
   <p class="mt-1 text-[13px] text-ink"><%= t("stream_kit.site.lead") %>
@@ -43,18 +43,19 @@
   </details>
 </section>
 
-<section class="col-span-full card overflow-clip" data-stream-kit-brand data-event-form>
+<section class="col-span-full card overflow-clip" data-stream-kit-brand data-event-form
+         data-controller="stream-kit-page" data-stream-kit-page-leave-value="<%= t("stream_kit.site.brand.leave") %>">
   <h2 class="card-title"><%= t("stream_kit.site.brand.title") %></h2>
   <div class="sk-brand">
     <div class="min-w-0">
       <%= form_with url: organizer_stream_kit_path, method: :get, class: "field" do |f| %>
         <%= f.label :event, t("stream_kit.site.brand.for") %>
         <%= f.select :event, options_for_select([[t("stream_kit.site.brand.all"), ""], *@events.map { |event| [t("stream_kit.site.brand.only", event: event.name), event.id] }], @event&.id),
-                     {}, class: "field-input", data: { controller: "submit-on-change", action: "submit-on-change#submit" } %>
+                     {}, class: "field-input", data: { controller: "submit-on-change", action: "stream-kit-page#ask submit-on-change#submit" } %>
         <% if @event %><p class="form-help"><%= t("stream_kit.site.brand.only_help") %></p><% end %>
       <% end %>
 
-      <%= form_with url: organizer_stream_kit_path(event: @event&.id), method: :patch, scope: :brand, multipart: true, data: { turbo: false }, class: "mt-4" do |f| %>
+      <%= form_with url: organizer_stream_kit_path(event: @event&.id), method: :patch, scope: :brand, multipart: true, data: { turbo: false, action: "input->stream-kit-page#typed change->stream-kit-page#typed" }, class: "mt-4" do |f| %>
         <% if @brand.errors.any? %>
           <div class="mb-4 rounded-md border border-danger/40 bg-danger/[0.07] px-3 py-2 text-[12.5px] text-danger" role="alert"><%= safe_join(@brand.errors.full_messages, tag.br) %></div>
         <% end %>
@@ -113,7 +114,9 @@
         <div class="mt-5"><%= f.submit t("stream_kit.dock.save"), name: nil, class: button_classes(:primary) %></div>
       <% end %>
 
+      <%= turbo_frame_tag "stream_kit_sponsors", data: { action: "turbo:frame-load->stream-kit-page#drawAgain" } do %>
       <h3 class="form-section"><%= t("stream_kit.dock.brand.sponsors", count: @sponsors.size, max: StreamKit::Sponsor::MAX) %></h3>
+      <% if turbo_frame_request? && flash[:alert] %><p class="mb-3 text-[12.5px] text-danger" role="alert"><%= flash[:alert] %></p><% end %>
       <% if @sponsors.any? %>
         <ul class="sk-sponsors" data-sponsors>
           <% @sponsors.each do |sponsor| %>
@@ -123,18 +126,19 @@
         </ul>
       <% end %>
       <% if @sponsors.size < StreamKit::Sponsor::MAX %>
-        <%= form_with url: sponsors_organizer_stream_kit_path(event: @event&.id), scope: :sponsor, multipart: true, data: { turbo: false }, class: "mt-3 grid gap-x-3 sm:grid-cols-2" do |f| %>
+        <%= form_with url: sponsors_organizer_stream_kit_path(event: @event&.id), scope: :sponsor, multipart: true, class: "mt-3 grid gap-x-3 sm:grid-cols-2" do |f| %>
           <div class="field"><%= f.label :name, t("stream_kit.dock.brand.sponsor_name") %><%= f.text_field :name, required: true, maxlength: StreamKit::Sponsor::NAME_MAX, class: "field-input" %></div>
           <div class="field"><%= f.label :logo, t("stream_kit.site.brand.sponsor_logo") %><%= render "shared/file_field", input: f.file_field(:logo, accept: StreamKit::Brand::LOGO_TYPES.join(","), class: "file-field-input") %></div>
           <div><%= f.submit t("stream_kit.site.brand.add_sponsor"), name: nil, class: button_classes(:secondary, size: :sm) %></div>
         <% end %>
+      <% end %>
       <% end %>
     </div>
 
     <div class="sk-previews" data-stream-kit-previews>
       <p class="text-[13px] font-semibold text-ink"><%= t("stream_kit.site.brand.preview") %></p>
       <% %w[table starting player].each do |screen| %>
-        <iframe src="<%= preview_organizer_stream_kit_path(screen, event: @event&.id, v: @kit.version) %>" title="<%= t("stream_kit.site.brand.preview") %>" loading="lazy" tabindex="-1"></iframe>
+        <iframe src="<%= preview_organizer_stream_kit_path(screen, event: @event&.id, v: @kit.version) %>" title="<%= t("stream_kit.site.brand.preview") %>" loading="lazy" tabindex="-1" data-stream-kit-page-target="preview"></iframe>
       <% end %>
     </div>
   </div>

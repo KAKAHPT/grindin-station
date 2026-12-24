@@ -148,6 +148,8 @@ module StreamKit
       if (minutes = Integer(@params[:minutes], exception: false))
         @state[which] = { "ends_at" => now + (minutes.clamp(1, COUNTDOWN_MAX) * 60_000) }
       elsif (add = Integer(@params[:add], exception: false))
+        return if left.nil? && add.negative? # nothing set yet to take from
+
         moved = (left.to_i + (add * 60_000)).clamp(0, COUNTDOWN_MAX * 60_000)
         @state[which] = @state[which]["left"] ? { "left" => moved } : { "ends_at" => now + moved }
       elsif @params[:stop]

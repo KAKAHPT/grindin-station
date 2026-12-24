@@ -95,7 +95,10 @@ pt:
       name: "Evento de treino"
     dock:
       signed_in: "Sessão de %{name}"
-      sign_out: "Sair"
+      sign_out: "Terminar sessão"
+      close: "Fechar"
+      saving: "A guardar…"
+      wait: "Um momento…"
       back: "Voltar"
       cancel: "Cancelar"
       save: "Guardar"
@@ -104,7 +107,7 @@ pt:
       edited: "Editado"
       undo: "Desfazer"
       copied: "Link copiado"
-      copy_failed: "Seleciona o link e copia à mão"
+      copy_failed: "O OBS não deixa copiar. Copia à mão o link que aparece aqui."
       change_event: "Mudar evento"
       no_round: "Ainda sem ronda"
       on_stream: "No stream"
@@ -212,12 +215,13 @@ pt:
       casters:
         one: "Caster %{number}"
         name: "Nome"
-        handle: "@name"
+        handle: "@nome"
+        link: "Link para este caster"
         sources:
           camera: "Câmara no local"
           remote: "Em casa"
         copy: "Copiar o link para este caster"
-        copy_hint: "Abre-o no computador e autoriza a câmara e o microfone."
+        copy_hint: "O caster abre-o no computador dele e autoriza a câmara e o microfone. Só serve para este evento."
         add: "Juntar um caster"
         remove: "Tirar"
         show_names: "Mostrar os nomes sobre a mesa"
@@ -241,6 +245,7 @@ pt:
         change_logo: "Mudar logótipo"
         name: "Nome no stream"
         colour: "A tua cor"
+        dark: "Demasiado escura: quase não se vê no stream"
         link: "Link na barra"
         link_hint: "twitch.tv/oteunome"
         sponsors: "Patrocinadores, %{count} de %{max}"
@@ -268,7 +273,7 @@ pt:
         closed: "O OBS não responde"
         closed_lead: "Abre o OBS com as cenas Grindin Station. O que carregares aqui aparece lá assim que ele voltar."
         permission: "O OBS não deixa o kit mudar de cena"
-        permission_lead: "No OBS, abre as propriedades da fonte “Grindin Station” e põe Page permissions em “Advanced access to OBS”."
+        permission_lead: "No OBS, abre as propriedades da fonte “Grindin Station” e põe Permissões da página (Page permissions) em “Acesso avançado ao OBS” (Advanced access to OBS)."
       status:
         "on": "Ligado"
         no_obs: "OBS não ligado"
@@ -295,6 +300,7 @@ pt:
         send: "Enviar"
         sent: "Enviado. Obrigado."
       errors:
+        ended: "A tua sessão acabou. Entra outra vez."
         wrong: "E-mail ou palavra-passe errados"
         blocked: "Esta conta está bloqueada"
         unconfirmed: "Confirma primeiro o teu e-mail, no link que te enviámos"
@@ -346,10 +352,10 @@ pt:
       obs:
         title: "Pôr no OBS, uma vez"
         scenes: "Importa as cenas"
-        scenes_how: "Descarrega o ficheiro. No OBS: Scene Collection, Import, escolhe o ficheiro, Import. Depois escolhe “Grindin Station” no menu Scene Collection."
+        scenes_how: "Descarrega o ficheiro. No OBS, menu Coleção de cenas (Scene Collection), Importar coleção de cenas (Import): escolhe o ficheiro e carrega em Importar. Depois escolhe “Grindin Station” no mesmo menu."
         file_for: "Cenas para %{system}"
         dock: "Junta o dock"
-        dock_how: "No OBS: Docks, Custom Browser Docks. Escreve “Grindin Station”, cola este endereço e carrega em Apply. Entra lá com esta conta."
+        dock_how: "No OBS, menu Docas (Docks), Docas de navegador personalizadas (Custom Browser Docks): escreve “Grindin Station”, cola este endereço e carrega em Aplicar (Apply). Entra lá com esta conta."
         cameras: "Escolhe as câmaras"
         cameras_how: "Faz duplo clique em “Table camera” nas fontes e escolhe a tua. Faz o mesmo com “Player camera” e com os casters. Só escolhes cada uma uma vez."
         new_link: "Alguém ficou com o teu ficheiro de cenas?"
@@ -380,6 +386,7 @@ pt:
         remove_background: "Tirar este fundo"
         sponsor_logo: "O logótipo, com fundo transparente"
         add_sponsor: "Juntar patrocinador"
+        leave: "O que escreveste não está guardado. Sair assim mesmo?"
         preview: "Antevisão"
       docks:
         title: "Computadores ligados"
@@ -419,3 +426,17 @@ pt:
         screen: "ecrã: %{value}"
         obs: "OBS %{value}"
         obs_off: "OBS não ligado"
+  activerecord:
+    attributes:
+      stream_kit/brand:
+        name: "Nome"
+        logo: "Logótipo"
+        colour: "Cor"
+        link: "Link"
+        background: "Fundo"
+        starting_text: "Texto do início"
+        break_text: "Texto da pausa"
+        end_text: "Texto do fim"
+      stream_kit/sponsor:
+        name: "Nome"
+        logo: "Logótipo"

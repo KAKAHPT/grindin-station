@@ -95,7 +95,10 @@ es:
       name: "Evento de práctica"
     dock:
       signed_in: "Sesión de %{name}"
-      sign_out: "Salir"
+      sign_out: "Cerrar sesión"
+      close: "Cerrar"
+      saving: "Guardando…"
+      wait: "Un momento…"
       back: "Volver"
       cancel: "Cancelar"
       save: "Guardar"
@@ -104,7 +107,7 @@ es:
       edited: "Editado"
       undo: "Deshacer"
       copied: "Enlace copiado"
-      copy_failed: "Selecciona el enlace y cópialo a mano"
+      copy_failed: "OBS no deja copiar. Copia a mano el enlace que sale aquí."
       change_event: "Cambiar evento"
       no_round: "Aún sin ronda"
       on_stream: "En el stream"
@@ -212,12 +215,13 @@ es:
       casters:
         one: "Caster %{number}"
         name: "Nombre"
-        handle: "@name"
+        handle: "@nombre"
+        link: "Enlace para este caster"
         sources:
           camera: "Cámara aquí"
           remote: "En casa"
         copy: "Copiar el enlace para este caster"
-        copy_hint: "Lo abre en su ordenador y permite cámara y micrófono."
+        copy_hint: "El caster lo abre en su ordenador y permite cámara y micrófono. Solo sirve para este evento."
         add: "Añadir un caster"
         remove: "Quitar"
         show_names: "Mostrar los nombres sobre la mesa"
@@ -241,6 +245,7 @@ es:
         change_logo: "Cambiar logo"
         name: "Nombre en el stream"
         colour: "Tu color"
+        dark: "Demasiado oscuro: casi no se ve en el stream"
         link: "Enlace en la barra"
         link_hint: "twitch.tv/tunombre"
         sponsors: "Patrocinadores, %{count} de %{max}"
@@ -268,7 +273,7 @@ es:
         closed: "OBS no responde"
         closed_lead: "Abre OBS con las escenas Grindin Station. Lo que pulses aquí saldrá allí en cuanto vuelva."
         permission: "OBS no deja que el kit cambie de escena"
-        permission_lead: "En OBS, abre las propiedades de la fuente “Grindin Station” y pon Page permissions en “Advanced access to OBS”."
+        permission_lead: "En OBS, abre las propiedades de la fuente “Grindin Station” y pon Permisos de página (Page permissions) en “Acceso avanzado a OBS” (Advanced access to OBS)."
       status:
         "on": "Conectado"
         no_obs: "OBS sin conectar"
@@ -283,7 +288,7 @@ es:
         lead: "Va directo al equipo de Grindin Station."
         what: "¿Qué pasa?"
         kinds:
-          players: "Jugadores mal"
+          players: "Jugadores equivocados"
           graphics: "Sin gráficos"
           clock: "Reloj o vidas"
           casters: "Casters"
@@ -295,6 +300,7 @@ es:
         send: "Enviar"
         sent: "Enviado. Gracias."
       errors:
+        ended: "Tu sesión ha terminado. Entra otra vez."
         wrong: "E-mail o contraseña incorrectos"
         blocked: "Esta cuenta está bloqueada"
         unconfirmed: "Confirma antes tu e-mail, con el enlace que te enviamos"
@@ -346,10 +352,10 @@ es:
       obs:
         title: "Ponerlo en OBS, una vez"
         scenes: "Importa las escenas"
-        scenes_how: "Descarga el archivo. En OBS: Scene Collection, Import, elige el archivo, Import. Después elige “Grindin Station” en el menú Scene Collection."
+        scenes_how: "Descarga el archivo. En OBS, menú Colección de Escenas (Scene Collection), Importar colección de escenas (Import): elige el archivo y pulsa Importar. Después elige “Grindin Station” en el mismo menú."
         file_for: "Escenas para %{system}"
         dock: "Añade el dock"
-        dock_how: "En OBS: Docks, Custom Browser Docks. Escribe “Grindin Station”, pega esta dirección y pulsa Apply. Entra ahí con esta cuenta."
+        dock_how: "En OBS, menú Paneles (Docks), Paneles de navegador personalizados (Custom Browser Docks): escribe “Grindin Station”, pega esta dirección y pulsa Aplicar (Apply). Entra ahí con esta cuenta."
         cameras: "Elige tus cámaras"
         cameras_how: "Haz doble clic en “Table camera” en las fuentes y elige la tuya. Haz lo mismo con “Player camera” y los casters. Eliges cada una solo una vez."
         new_link: "¿Alguien tiene tu archivo de escenas?"
@@ -380,6 +386,7 @@ es:
         remove_background: "Quitar este fondo"
         sponsor_logo: "Su logo, con fondo transparente"
         add_sponsor: "Añadir patrocinador"
+        leave: "Lo que has escrito no está guardado. ¿Salir de todos modos?"
         preview: "Vista previa"
       docks:
         title: "Ordenadores conectados"
@@ -419,3 +426,17 @@ es:
         screen: "pantalla: %{value}"
         obs: "OBS %{value}"
         obs_off: "OBS sin conectar"
+  activerecord:
+    attributes:
+      stream_kit/brand:
+        name: "Nombre"
+        logo: "Logo"
+        colour: "Color"
+        link: "Enlace"
+        background: "Fondo"
+        starting_text: "Texto del inicio"
+        break_text: "Texto de la pausa"
+        end_text: "Texto del fin"
+      stream_kit/sponsor:
+        name: "Nombre"
+        logo: "Logo"

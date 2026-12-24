@@ -21,7 +21,7 @@ module StreamKit
     has_one_attached(:background) { |file| file.variant :screen, resize_to_fill: [1920, 1080], format: :jpg }
 
     normalizes(*LIMITS.keys, with: ->(text) { text.squish.presence })
-    normalizes :colour, with: ->(code) { code.strip.downcase.presence }
+    normalizes :colour, with: ->(code) { code.strip.downcase.sub(/\A(?=\h{6}\z)/, "#").presence }
     normalizes :language, with: ->(code) { code.presence }
 
     LIMITS.each { |field, max| validates field, length: { maximum: max } }

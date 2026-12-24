@@ -76,6 +76,21 @@ module StreamKit
       end
     end
 
+    test "saving for all my events reaches the one being looked at; a colour needs no #" do
+      dock_sign_in(@owner)
+      dock_send("event", id: @tournament.id)
+      dock_send("brand", for: "event", link: "only.here", colour: "#ff0000")
+      dock_send("brand", for: "all", link: "every.where", colour: "7FA8FF")
+      assert_response :success
+
+      brand = json.dig("live", "brand")
+      assert_equal ["every.where", "#7fa8ff"], brand.values_at("link", "colour")
+      dock_send("brand", for: "event", colour: "blue")
+      assert_match(/\AColour /, json["say"])
+      post "/stream/dock/brand?locale=pt", params: { for: "event", colour: "azul" }, headers: HEADERS, as: :json
+      assert_match(/\ACor /, json["say"])
+    end
+
     test "a Caster of another event cannot take the one on stream off the air" do
       other = streamed_tournament
       caster = person("Other Caster").tap { |user| EventStaff.create!(event: other, user: user, role: "caster") }

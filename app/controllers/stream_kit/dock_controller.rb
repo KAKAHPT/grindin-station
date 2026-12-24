@@ -98,10 +98,13 @@ module StreamKit
     end
 
     # for: "event" (this event only) or anything else, all of them: only the kit's own person changes all of them. The
-    # very first time there is no event open.
+    # very first time there is no event open. "All of them" is also the one being looked at, whatever it had of its own.
     def brand # rubocop:disable Metrics/AbcSize
-      row = SaveBrand.call(kit: kit, event: (kit.event if params[:for] == "event" || !own_kit?),
-                           attributes: params.permit(*SaveBrand::PERMITTED))
+      values = params.permit(*SaveBrand::PERMITTED)
+      row =
+        if params[:for] == "event" || !own_kit? then SaveBrand.call(kit: kit, event: kit.event, attributes: values)
+        else SaveBrand.everywhere(kit: kit, event: kit.event, attributes: values)
+        end
       return refuse(row.errors.full_messages.to_sentence, :unprocessable_content, said: true) if row.errors.any?
 
       render json: current_state
