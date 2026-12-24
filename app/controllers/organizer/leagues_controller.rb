@@ -198,13 +198,13 @@ module Organizer
     end
 
     # Every table of the cut round has its winner: the round is closed and the next one (or the end) follows.
-    def close_cut_round # rubocop:disable Metrics/AbcSize
+    def close_cut_round
       @league = League.staffed_by(current_user).find(params[:id])
-      round = @league.rounds.where(type: "LeagueCutRound", finished_at: nil).find(params[:round_id])
-      return redirect_to [:organizer, @league], alert: t("league_desk.e_transition") unless round.finished?
+      round = @league.rounds.where(type: "LeagueCutRound").find(params[:round_id])
+      return redirect_to [:organizer, @league], notice: t("league_desk.n_round_closed") if round.close!
 
-      round.update!(finished_at: Time.current)
-      redirect_to [:organizer, @league], notice: t("league_desk.n_round_closed")
+      # Closed already (a second click, two staff at once): back to the league, nothing more to do.
+      redirect_to [:organizer, @league], alert: (t("league_desk.e_transition") unless round.past?)
     end
 
     # The owner names who works the league and in which role (by the e-mail of their account).

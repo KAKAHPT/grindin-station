@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Organizer
-  class TournamentsController < OrganizerController
+  class TournamentsController < OrganizerController # rubocop:disable Metrics/ClassLength
     include NewEventForm
 
     public_actions :index
@@ -75,7 +75,7 @@ module Organizer
       @tournament.attributes = attributes
       return redirect_to [:organizer, @tournament], alert: t("flash.alert.not_allowed") if canceled_by_a_judge?
 
-      if @tournament.save
+      if save_in_turn(attributes)
         audit_settings(@tournament)
         redirect_after_update
         apply_circuit_choice(@tournament, circuit_choice)
@@ -96,6 +96,16 @@ module Organizer
     end
 
     private
+
+    # A step (start, cut, finish) is taken one at a time: with two staff pressing at once the second waits for the row
+    # and reads it again, finds the step taken and changes nothing. Settings alone are saved as they are.
+    def save_in_turn(attributes)
+      return @tournament.save unless @tournament.state_changed?
+
+      Tournament.transaction do
+        @tournament.reload(lock: true).update(attributes) || raise(ActiveRecord::Rollback)
+      end
+    end
 
     # Canceling takes the event off the site for good (only an admin restores it): the organizer's alone.
     def canceled_by_a_judge?
