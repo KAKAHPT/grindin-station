@@ -2499,6 +2499,9 @@ en:
       pairings_title: "Pairings"
     close: "Close round"
     closed: "Round closed."
+    tables_left:
+      one: "1 table still to finish"
+      other: "%{count} tables still to finish"
     cannot_close: "The round cannot be closed yet: tables %{tables} have no result, a dispute or an open judge call."
     next_round_created: "Next round created — review pairings and publish."
     tournament_finished: "Tournament finished — final standings are published."

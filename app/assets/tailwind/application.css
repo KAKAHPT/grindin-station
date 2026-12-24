@@ -11924,6 +11924,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .ob-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .ob-acts { display: flex; flex-direction: column; gap: 8px; }
 .ob-acts:empty { display: none; }
+.ob-close { display: grid; gap: 8px; color: #fff; font-size: 13px; }
 .round-menu-item[aria-disabled=true] { color: #8e97a1; cursor: default; }
 .round-menu-item[aria-disabled=true]:hover { background: none; }
 @media (min-width: 640px) {
@@ -11933,6 +11934,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .ob-bar { display: flex; flex-wrap: wrap; align-items: center; }
   .ob-tools { grid-template-columns: repeat(3, 120px); }
   .ob-acts { flex-direction: row; margin-inline-start: auto; }
+  .ob-close { display: flex; align-items: center; gap: 14px; }
 }
 
 /* Seat swaps and penalties on the round page are for organizers and judges: the pod cards are broadcast alike to

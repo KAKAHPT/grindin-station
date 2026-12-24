@@ -2499,6 +2499,9 @@ pt:
       pairings_title: "Emparelhamentos"
     close: "Fechar ronda"
     closed: "Ronda fechada."
+    tables_left:
+      one: "1 mesa por terminar"
+      other: "%{count} mesas por terminar"
     cannot_close: "A ronda ainda não pode ser fechada: as mesas %{tables} não têm resultado, estão em disputa ou têm um juiz chamado."
     next_round_created: "Ronda seguinte criada — revê os emparelhamentos e publica."
     tournament_finished: "Torneio terminado — a classificação final está publicada."

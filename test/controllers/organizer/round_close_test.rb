@@ -33,6 +33,38 @@ module Organizer
       assert_nil @round.reload.finished_at
     end
 
+    # Owner, 2026-12-24: beside Close round, how many tables are missing and which; grey until none is.
+    test "Close round names the tables still to finish, a judge call included, and turns white once none is left" do
+      get organizer_tournament_round_path(@t, @round)
+      assert_select "#round_#{@round.id}_close [data-tables-left=?]", "2",
+                    text: "2 tables still to finish: #{@pod1.number}, #{@pod2.number}"
+
+      complete!(@pod1)
+      complete!(@pod2)
+      call = JudgeCalls::Open.call(event: @t, pod: @pod2, reason: "Rules question")
+      get organizer_tournament_round_path(@t, @round)
+      assert_select "[data-tables-left]", text: "1 table still to finish: #{@pod2.number}"
+      assert_select "[data-round-close] button.btn-secondary", text: "Close round"
+
+      call.update!(status: "closed", closed_at: Time.current)
+      get organizer_tournament_round_path(@t, @round)
+      assert_select "[data-tables-left]", 0
+      assert_select "[data-round-close] button.btn-primary", text: "Close round"
+
+      sign_in_as(staff_user("caster"))
+      get organizer_tournament_round_path(@t, @round)
+      assert_select "#round_#{@round.id}_close", 0
+    end
+
+    test "with more than six tables to finish only their number shows" do
+      big = TournamentBuilder.build(players: 28, organizer: event_organizers(:standard_organizer))
+      round = big.rounds.create!(type: SwissRound, number: 1)
+      round.update_columns(published: true, started_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+
+      get organizer_tournament_round_path(big, round)
+      assert_select "[data-tables-left]", text: /\A7 tables still to finish\z/
+    end
+
     test "the old finish action no longer closes a round, here or on the public round page" do
       patch organizer_tournament_round_path(@t, @round), params: { round: { action: "finish" } }
       assert_response :unprocessable_content
