@@ -12,10 +12,10 @@
     <p class="rd-sub"><%= t("road.page.pill") %></p>
     <div class="eu-figs" data-road-figures>
       <% [["events", figures[:events], t("road.page.figures.to_play", count: figures[:to_play])],
-          ["tickets", figures[:tickets], t("road.page.figures.in_events", count: figures[:in_events])],
+          ["tickets", figures[:tickets]],
           ["given", figures[:given], t("road.page.figures.to_give", count: figures[:to_give])],
           ["qualified", figures[:qualified], t("road.page.figures.different")]].each do |name, value, note| %>
-        <div class="eu-fig" data-road-figure="<%= name %>"><small><%= t("road.page.figures.#{name}") %></small><b><%= value %><i><%= note %></i></b></div>
+        <div class="eu-fig" data-road-figure="<%= name %>"><small><%= t("road.page.figures.#{name}") %></small><b><%= value %><% if note %><i><%= note %></i><% end %></b></div>
       <% end %>
     </div>
   </div>

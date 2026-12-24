@@ -24,6 +24,26 @@ class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     assert_select "button[data-road-take-off]", 0
   end
 
+  # Owner, 2026-12-24: each number once. The switch is the lists' title and has both counts, whichever is open.
+  test "the switch says how many are upcoming and played, and no figure or heading says it again" do
+    2.times { |i| qualifier(:registration_open, days: 3 + i) }
+    qualifier(:finished, days: -1)
+
+    { {} => "Upcoming 2", { show: "played" } => "Played 1", { country: "ES" } => "Upcoming 0" }.each do |params, open|
+      get road_path(**params)
+      others = params[:country] ? ["Upcoming 0", "Played 0"] : ["Upcoming 2", "Played 1"]
+      assert_equal(others, css_select("[data-road-show] a").map { |link| link.text.squish })
+      assert_select "[data-road-show] a.on[aria-current=page]", text: /#{open}/
+      assert_select "[data-road-events] h2.sr-only", 1
+    end
+    assert_select "[data-road-figure=tickets] i", 0
+    assert_select "[data-road-figure] i", 3
+
+    get road_path(tab: "qualified")
+    assert_select "[data-road-qualified] h2.sr-only", text: "Qualified"
+    assert_select "[data-road-qualified] .rd-h", 0
+  end
+
   test "beside the events, the championship's own site and Discord instead of How it works (owner, 2026-12-16)" do
     qualifier(:registration_open, days: 3, tickets: 2)
     get road_path

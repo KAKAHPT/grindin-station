@@ -13424,9 +13424,10 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .rd-h { display: flex; align-items: center; gap: 12px; min-height: 38px; margin-bottom: 4px; }
 .rd-h h2 { margin: 0; font: 700 17px Sora, sans-serif; color: #fff; }
 .rd-count { font-size: 13px; color: #aab1ba; }
-.rd-seg { display: inline-flex; gap: 18px; margin-left: auto; font: 600 13.5px Manrope, sans-serif; }
+.rd-seg { display: inline-flex; gap: 18px; font: 600 13.5px Manrope, sans-serif; }
 .rd-seg a { padding: 9px 0 6px; border-bottom: 2px solid transparent; color: #aab1ba; }
 .rd-seg a:hover { color: #fff; }
+.rd-seg a span { opacity: 0.75; }
 .rd-seg a.on { border-color: #e9d58c; color: #f3e3a6; font-weight: 700; }
 .rd-lines { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.45; color: #e3e6ea; }
 .rd-lines li { padding: 9px 0; }

@@ -66,9 +66,6 @@ pt:
           one: "%{count} ainda por jogar"
           other: "%{count} ainda por jogar"
         tickets: "Tickets"
-        in_events:
-          one: "em 1 torneio"
-          other: "em %{count} torneios"
         given: "Tickets entregues"
         to_give:
           one: "%{count} por entregar"

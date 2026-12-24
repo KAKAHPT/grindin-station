@@ -66,9 +66,6 @@ en:
           one: "%{count} still to play"
           other: "%{count} still to play"
         tickets: "Tickets"
-        in_events:
-          one: "in 1 tournament"
-          other: "in %{count} tournaments"
         given: "Tickets given"
         to_give:
           one: "%{count} still to give"

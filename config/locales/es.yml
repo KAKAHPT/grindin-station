@@ -66,9 +66,6 @@ es:
           one: "%{count} por jugar"
           other: "%{count} por jugar"
         tickets: "Tickets"
-        in_events:
-          one: "en 1 torneo"
-          other: "en %{count} torneos"
         given: "Tickets entregados"
         to_give:
           one: "%{count} por entregar"

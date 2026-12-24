@@ -11,7 +11,7 @@
   <%# At least a screen tall, so the footer is never in sight when a tab is clicked (owner, 2026-12-16). %>
   <div class="rd-body" data-road-body>
     <% if @tab == "qualified" %>
-      <%= render "road/qualified", rows: @qualified[:rows], total: @qualified[:total] %>
+      <%= render "road/qualified", rows: @qualified[:rows] %>
     <% else %>
       <div class="rd-cols">
         <%= render "road/events", board: @board, show: @show %>

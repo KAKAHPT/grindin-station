@@ -44,7 +44,7 @@ module Road
       board = Board.new
       assert_equal [counted.id], board.played.map(&:id)
       assert_empty board.upcoming
-      assert_equal({ events: 1, to_play: 0, tickets: 2, in_events: 1, given: 1, to_give: 1, qualified: 1 },
+      assert_equal({ events: 1, to_play: 0, tickets: 2, given: 1, to_give: 1, qualified: 1 },
                    board.figures)
     end
 
@@ -58,7 +58,7 @@ module Road
                                                 accepted_terms: true)
       second.road_tickets.create!(event_participant: again, number: 1)
 
-      assert_equal({ events: 3, to_play: 1, tickets: 9, in_events: 3, given: 3, to_give: 2, qualified: 2 },
+      assert_equal({ events: 3, to_play: 1, tickets: 9, given: 3, to_give: 2, qualified: 2 },
                    Board.new.figures)
     end
 
@@ -70,6 +70,7 @@ module Road
 
       board = Board.new(country: "pt")
       assert_equal [pt.id], board.played.map(&:id)
+      assert_equal [0, 1, 1], [board.upcoming_count, board.played_count, board.events_count]
       assert_equal 0, board.qualified(page: 1)[:total]
       assert_equal 2, board.figures[:events]
       assert_equal 1, Board.new(country: "FR").qualified(page: 1)[:total]
