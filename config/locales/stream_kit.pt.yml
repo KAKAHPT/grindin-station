@@ -348,7 +348,12 @@ pt:
         "yes": "Ligado. Continua no OBS."
         "no": "Recusado. Esse dock não entrou. Se não foste tu a pedir, não é preciso mais nada."
     site:
-      none: "O Stream Kit põe o teu evento no stream, dentro do OBS: mesas, nomes, países, commanders, relógio e classificação preenchem-se sozinhos. A equipa do Grindin Station dá-o a cada organizador. Pede-nos."
+      none: "O Stream Kit põe o teu evento no stream, dentro do OBS: mesas, nomes, países, commanders, relógio e classificação preenchem-se sozinhos. A equipa do Grindin Station dá-o a cada organizador."
+      ask:
+        button: "Pedir acesso"
+        done: "Pedido enviado. A resposta chega no sino."
+        waiting: "Pedido enviado a %{date}. A resposta chega no sino."
+        declined: "Por agora não to podemos dar. Podes voltar a pedir a partir de %{date}."
       lead: "O teu evento no stream, dentro do OBS."
       until: "É teu até %{date}."
       saved: "Guardado. O teu stream já o tem."
@@ -402,6 +407,10 @@ pt:
         seen: "há %{time}"
         disconnect: "Desligar"
     admin:
+      requests: "Pedidos"
+      asked: "pediu há %{time}"
+      not_now: "Agora não"
+      declined: "%{name} já sabe: agora não"
       reports: "Problemas reportados"
       no_reports: "Nenhum problema reportado."
       errors: "Últimos erros"
@@ -423,7 +432,7 @@ pt:
       take: "Retirar"
       take_confirm: "%{name} fica já sem o kit, mesmo a meio de um stream. Continuar?"
       give_back: "Devolver"
-      bad_date: "Essa data não existe"
+      bad_date: "Essa data não existe ou já passou"
       on_now: "No stream agora"
       last: "Usado há %{time}"
       never: "Ainda não usado"

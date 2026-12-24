@@ -284,6 +284,7 @@ Rails.application.routes.draw do
     constraints(Features.constraint(:stream_kit)) do
       resources :stream_kits, only: %i[index create update], path: "stream-kit"
       patch "stream-kit/reports/:id", to: "stream_kits#solve", as: :stream_kit_report
+      patch "stream-kit/requests/:id/decline", to: "stream_kits#decline", as: :decline_stream_kit_request
     end
     # Take a tournament off the Road to Euro (to=out) or put it back (to=in).
     patch "road/events/:id", to: "road_events#update", as: :road_event, constraints: Features.constraint(:road)
@@ -326,6 +327,7 @@ Rails.application.routes.draw do
       resource :stream_kit, only: %i[show update], path: "stream-kit" do
         get "scenes/:system", action: :scenes, as: :scenes
         get "preview/:screen", action: :preview, as: :preview
+        post :ask
         post :new_link
         post :sponsors, action: :create_sponsor
         delete "sponsors/:id", action: :destroy_sponsor, as: :sponsor

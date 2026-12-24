@@ -12,13 +12,18 @@ module Organizer
     rate_limit to: 30, within: 10.minutes, only: %i[update create_sponsor], name: "uploads",
                with: -> { redirect_to organizer_stream_kit_path, alert: t("flash.alert.try_again_later") }
 
-    # Without a kit the page says how to ask for one.
+    # Without a kit the page is where to ask for one.
     def show
-      return render(:none) unless @kit
+      return render(:none, locals: { kit_request: StreamKit::Request.new(current_organizer) }) unless @kit
 
       @event = chosen_event
       @brand = (@event ? @kit.brands.find_or_initialize_by(event: @event) : @kit.main_brand)
       load_page
+    end
+
+    def ask
+      sent = StreamKit::Request.new(current_organizer).ask!
+      redirect_to organizer_stream_kit_path, notice: (t("stream_kit.site.ask.done") if sent)
     end
 
     def update
@@ -79,7 +84,7 @@ module Organizer
 
     def find_kit
       @kit = StreamKit::Kit.active.find_by(event_organizer: current_organizer)
-      raise ActiveRecord::RecordNotFound if @kit.nil? && action_name != "show"
+      raise ActiveRecord::RecordNotFound if @kit.nil? && %w[show ask].exclude?(action_name)
     end
 
     # ?event=: the look of one event only; anything else: all events.

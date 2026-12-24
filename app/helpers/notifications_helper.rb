@@ -85,7 +85,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
                  euro_ticket_sent_back euro_ticket_paid euro_ticket_unpaid euro_change_waiting euro_change_sent_back
                  euro_change_accepted euro_change_declined euro_article_waiting euro_article_approved
                  euro_article_sent_back],
-    "stream" => %w[stream_kit_given stream_kit_report],
+    "stream" => %w[stream_kit_asked stream_kit_given stream_kit_declined stream_kit_report],
     "road" => %w[road_tickets_due road_tickets_by_hand road_tickets_auto_given]
   }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
 
@@ -129,8 +129,9 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   # The line for one notification, linked to where it is dealt with when there is such a page.
   def notification_line(notification)
     subject = notification.subject
-    return t("notifications.judge_staff_revoked_gone") if subject.nil? && notification.kind == "judge_staff_revoked"
-    return t("notifications.staff_added_gone") if subject.nil? && notification.kind == "staff_added"
+    if subject.nil? && %w[judge_staff_revoked staff_added stream_kit_asked].include?(notification.kind)
+      return t("notifications.#{notification.kind}_gone")
+    end
 
     text = notification_text(notification)
     path = notification_target(notification)
@@ -146,6 +147,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
       **road_notification_words(notification),
       **organizer_words(notification, event),
       euro_role: notification.subject.try(:label),
+      until: kit_end(notification),
       article: (notification.subject.title if notification.subject.is_a?(::Euro::Article)))
   end
 
@@ -156,6 +158,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
        road_holders(notification.subject).empty?
       return "notifications.road_auto_given_none"
     end
+    return "notifications.stream_kit_given_until" if notification.kind == "stream_kit_given" && kit_end(notification)
 
     "notifications.kinds.#{notification.kind}"
   end
@@ -179,6 +182,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
       round: (subject.display_name if subject.is_a?(Round)), circuit: subject.try(:circuit).try(:name),
       position: subject.try(:waitlist_position), table: subject.try(:pod).try(:number),
       message: (subject.body if subject.is_a?(EventMessage)),
+      org: (subject.name if subject.is_a?(EventOrganizer)),
       role: (t("organizer.staff.roles.#{subject.role}") if subject.is_a?(EventStaff)),
       confirm: (subject.try(:deck_unconfirmed?) ? " #{t('notifications.decklist_confirm')}" : "") }
   end
@@ -306,11 +310,19 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     public_send(page, locale: locale)
   end
 
-  # A problem sent from a dock → Admin → Stream Kit; the kit given → its page in Organizer mode.
+  # The last day of a Stream Kit that has one.
+  def kit_end(notification)
+    kit = notification.subject
+    l(kit.ends_on, format: "%-d %b %Y") if kit.is_a?(StreamKit::Kit) && kit.ends_on
+  end
+
+  # A request or a problem sent from a dock → Admin → Stream Kit; the answer → its page in Organizer mode.
   def stream_kit_notification_path(kind, locale)
     return unless Features.on?(:stream_kit)
 
-    kind == "stream_kit_report" ? admin_stream_kits_path(locale: locale) : organizer_stream_kit_path(locale: locale)
+    return admin_stream_kits_path(locale: locale) if %w[stream_kit_asked stream_kit_report].include?(kind)
+
+    organizer_stream_kit_path(locale: locale)
   end
 
   # Judge badge notices → the account's Judge card; a revoked judge on an organizer's staff → that event's Staff tab.

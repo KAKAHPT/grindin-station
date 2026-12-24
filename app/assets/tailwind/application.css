@@ -6309,6 +6309,7 @@ body:has(.fr-wrap) {
 .admin-badge-featured { background: #e9d58c; }
 .admin-badge-posts { background: #f87171; }
 .admin-badge-euro { background: #4ade80; }
+.admin-badge-stream_kit { background: #c084fc; }
 .admin-badge-errors { min-width: 0; padding: 0; background: none; color: var(--adm-red); }
 .tabs-drawer-bar .admin-badge-total { background: #fb923c; }
 .tabs-drawer-links .admin-badge { margin-left: auto; }
@@ -10305,7 +10306,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 /* Eurostaff: "Give country TO" beside a country that has none (Tickets, Overview). */
 .eo-btn-s { height: 24px; margin-left: 8px; padding: 0 9px; font-size: 11px; vertical-align: middle; }
 .aw-dot-euro_articles { background: #a3e635; }
-.aw-dot-stream_kit { background: #c084fc; }
+.aw-dot-stream_kit, .aw-dot-stream_kit_requests { background: #c084fc; }
 .eu-state[data-tone="off"] { color: #dfe3e8; }
 .es-art-wait { margin: 0 0 12px; color: #fcd34d; font-weight: 600; }
 

@@ -1,5 +1,26 @@
-<%# Admin → Stream Kit (2026-12-24): the problems reported from the docks (what a person wrote is only text), then who
-    has the kit, until when, and giving it. @reports, @kits, @choices. %>
+<%# Admin → Stream Kit (2026-12-24): who asks for the kit (only while someone does), the problems reported from the docks (what a person wrote is only text), then who
+    has the kit, until when, and giving it. @requests, @reports, @kits, @choices. %>
+<% if @requests.any? %>
+  <section class="col-span-full card overflow-clip" data-stream-requests>
+    <h2 class="card-title"><%= t("stream_kit.admin.requests") %></h2>
+    <ul>
+      <% @requests.each do |organizer| %>
+        <li class="grid gap-3 border-t border-line px-4 py-3.5 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end" data-stream-request="<%= organizer.id %>">
+          <div class="min-w-0 self-center"><b class="block truncate text-[14px] text-ink"><%= organizer.name %></b>
+            <span class="text-[12.5px] text-muted"><%= [("@#{organizer.user.handle}" if organizer.user.handle), t("stream_kit.admin.asked", time: time_ago_in_words(organizer.stream_kit_asked_at))].compact.join(" · ") %></span></div>
+          <div class="flex flex-wrap items-end gap-2">
+            <%= form_with url: admin_stream_kits_path, class: "flex flex-wrap items-end gap-2" do |f| %>
+              <%= f.hidden_field :event_organizer_id, value: organizer.id, id: nil %>
+              <label class="field"><%= t("stream_kit.admin.until") %><%= f.date_field :ends_on, id: nil, min: Time.zone.today, class: "field-input" %></label>
+              <%= f.submit t("stream_kit.admin.give"), name: nil, class: button_classes(:primary, size: :sm) %>
+            <% end %>
+            <%= button_to t("stream_kit.admin.not_now"), admin_decline_stream_kit_request_path(organizer), method: :patch, class: button_classes(:secondary, size: :sm) %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
 <section class="col-span-full card overflow-clip" data-stream-reports>
   <h2 class="card-title"><%= t("stream_kit.admin.reports") %></h2>
   <% if @reports.empty? %>
@@ -37,7 +58,7 @@
   <%= form_with url: admin_stream_kits_path, class: "flex flex-wrap items-end gap-2 border-b border-line px-3.5 py-3", data: { give_kit: true } do |f| %>
     <label class="field w-full sm:w-72"><%= t("stream_kit.admin.organizer") %>
       <%= f.select :event_organizer_id, @choices.map { |one| [[one.name, ("@#{one.user.handle}" if one.user.handle)].compact.join(" · "), one.id] }, { prompt: t("stream_kit.admin.choose") }, required: true, class: "field-input" %></label>
-    <label class="field"><%= t("stream_kit.admin.until") %><%= f.date_field :ends_on, class: "field-input" %></label>
+    <label class="field"><%= t("stream_kit.admin.until") %><%= f.date_field :ends_on, min: Time.zone.today, class: "field-input" %></label>
     <%= f.submit t("stream_kit.admin.give"), name: nil, class: button_classes(:primary, size: :sm) %>
   <% end %>
   <% if @kits.empty? %><p class="px-4 py-3 text-[13px]"><%= t("stream_kit.admin.nobody") %></p><% end %>

@@ -441,6 +441,9 @@ es:
           euro:
             one: "paso en espera en el Campeonato Europeo"
             other: "pasos en espera en el Campeonato Europeo"
+          stream_kit_requests:
+            one: "solicitud de Stream Kit"
+            other: "solicitudes de Stream Kit"
           stream_kit:
             one: "problema avisado desde un stream"
             other: "problemas avisados desde streams"
@@ -2995,6 +2998,8 @@ es:
       other: "%{count} más sin leer"
     empty: "Aún no hay notificaciones."
     decklist_confirm: "Confirma tu mazo en la página del evento para fijar la lista que ven los jueces."
+    stream_kit_asked_gone: "Un organizador que ya no tiene cuenta pidió el Stream Kit."
+    stream_kit_given_until: "Ya tienes el Stream Kit, hasta el %{until}: prepara OBS y pon tu logo en tu stream."
     road_auto_given_none: "Nadie eligió a tiempo: Grindin recorrió la clasificación final de %{event} para sus tickets del Euro.%{passed} Mira quién los tiene en sus Ajustes."
     road_passed:
       one: " %{names} ya tenía ticket."
@@ -3006,6 +3011,8 @@ es:
       event_reopened: "Grindin Station reabrió %{event}."
       event_restored: "%{event} vuelve a estar en marcha."
       event_corrected: "Grindin Station corrigió los datos de %{event}."
+      stream_kit_asked: "%{org} pide el Stream Kit."
+      stream_kit_declined: "Por ahora no podemos darte el Stream Kit. Mira cuándo puedes volver a pedirlo."
       stream_kit_given: "Ya tienes el Stream Kit: prepara OBS y pon tu logo en tu stream."
       stream_kit_report: "Han avisado de un problema en el stream de %{name}."
       staff_added: "Te añadieron al staff de %{event} como %{role}."

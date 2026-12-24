@@ -348,7 +348,12 @@ en:
         "yes": "Connected. Go on in OBS."
         "no": "Refused. That dock did not get in. If you did not ask for it, nothing else is needed."
     site:
-      none: "The Stream Kit puts your event on stream inside OBS: the tables, names, countries, commanders, clock and standings fill themselves. The Grindin Station team gives it to each organizer. Ask us for it."
+      none: "The Stream Kit puts your event on stream inside OBS: the tables, names, countries, commanders, clock and standings fill themselves. The Grindin Station team gives it to each organizer."
+      ask:
+        button: "Ask for access"
+        done: "Request sent. The answer comes under the bell."
+        waiting: "Request sent on %{date}. The answer comes under the bell."
+        declined: "We cannot give it to you for now. You can ask again from %{date}."
       lead: "Your event on stream, inside OBS."
       until: "Yours until %{date}."
       saved: "Saved. Your stream has it already."
@@ -402,6 +407,10 @@ en:
         seen: "%{time} ago"
         disconnect: "Disconnect"
     admin:
+      requests: "Requests"
+      asked: "asked %{time} ago"
+      not_now: "Not now"
+      declined: "%{name} was told: not now"
       reports: "Reports"
       no_reports: "No problems reported."
       errors: "Last errors"
@@ -423,7 +432,7 @@ en:
       take: "Take away"
       take_confirm: "%{name} loses the kit now, also in the middle of a stream. Go on?"
       give_back: "Give back"
-      bad_date: "That date does not exist"
+      bad_date: "That date does not exist or has passed"
       on_now: "On stream now"
       last: "Last used %{time} ago"
       never: "Not used yet"
