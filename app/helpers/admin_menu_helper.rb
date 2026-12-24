@@ -4,7 +4,8 @@
 # (admin/_sidebar), the tabs and the phone menu (admin/_nav).
 module AdminMenuHelper
   # Which waiting kind each page answers (the Overview's rows), so its count and colour show beside it.
-  ADMIN_MENU_WAITING = { organizers: :organizers, judges: :judges, events: :featured, feed: :posts, euro: :euro }.freeze
+  ADMIN_MENU_WAITING = { organizers: :organizers, judges: :judges, events: :featured, feed: :posts, euro: :euro,
+                         stream_kit: :stream_kit }.freeze
 
   # [[group, [page, …]], …], the first group (Overview) without a name. A page is
   # { key:, label:, path:, icon:, active:, badge:, badge_kind: }; badge is what waits there (nil when nothing),
@@ -29,14 +30,15 @@ module AdminMenuHelper
     waiting if waiting.is_a?(Admin::Waiting)
   end
 
-  def admin_menu_groups
+  def admin_menu_groups # rubocop:disable Metrics/AbcSize
     [[nil, [[:overview, admin_root_path, "house"]]],
      [:requests, [[:organizers, admin_organizers_path, "briefcase"], [:judges, admin_judges_path, "gavel"]]],
      [:site, [[:events, admin_events_path, "calendar"], [:accounts, admin_accounts_path, "user-list"],
               ([:circuits, admin_circuits_path, "tree-structure"] if Features.on?(:circuits)),
               ([:feed, admin_feed_path, "newspaper"] if Features.on?(:feed)),
               ([:invitational, admin_invitational_path, "ranking"] if Features.on?(:rankings)),
-              ([:euro, admin_euro_root_path, "trophy"] if Features.on?(:euro))]],
+              ([:euro, admin_euro_root_path, "trophy"] if Features.on?(:euro)),
+              ([:stream_kit, admin_stream_kits_path, "broadcast"] if Features.on?(:stream_kit))]],
      [:system, [[:audit, admin_audit_path, "shield-check"], [:errors, admin_errors_path, "x-circle"],
                 [:modules, admin_modules_path, "gear"]]]]
   end

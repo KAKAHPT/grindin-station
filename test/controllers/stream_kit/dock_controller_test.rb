@@ -1,0 +1,177 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+module StreamKit
+  class DockControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
+    include StreamKitTestHelper
+
+    setup do
+      @owner = users(:organizer_user).tap { |user| user.update!(password: "password123") }
+      @tournament = streamed_tournament
+      @kit = stream_kit
+    end
+
+    def person(name)
+      User.create!(name: name, email_address: "#{name.parameterize}@example.com", password: "password123")
+    end
+
+    def staff(name, role) = person(name).tap { |user| EventStaff.create!(event: @tournament, user: user, role: role) }
+
+    test "sign in, open the event, put a table on stream, and the page in OBS has it" do
+      dock_sign_in(@owner)
+      assert_equal ["events", true, @tournament.id], [json["phase"], json["first"], json["events"].first["id"]]
+
+      dock_send("event", id: @tournament.id)
+      assert_equal ["event", true, true], json.values_at("phase", "can_brand", "mine")
+      dock_act("take", number: 1)
+      assert_response :success
+
+      get stream_live_state_path, headers: { "Authorization" => "Bearer #{@kit.overlay_token}" }
+      assert_equal ["table", 4], [json["screen"], json.dig("table", "seats").size]
+    end
+
+    test "the cookie opens the dock and nothing else of the site" do
+      dock_sign_in(@owner)
+      cookie = response.headers["Set-Cookie"].to_s
+
+      assert_match(%r{gs_dock=.*path=/stream/dock}i, cookie)
+      assert_match(/httponly/i, cookie)
+      get organizer_root_path
+      assert_redirected_to new_session_path
+    end
+
+    test "a wrong password, a blocked and an unconfirmed account stay out" do
+      dock_sign_in(@owner, password: "nope")
+      assert_equal "wrong", json["error"]
+
+      blocked = person("Blocked One").tap { |user| user.update!(blocked_at: Time.current) }
+      dock_sign_in(blocked)
+      assert_equal "blocked", json["error"]
+
+      person("New One").tap { |user| user.update_columns(confirmed_at: nil); dock_sign_in(user) } # rubocop:disable Rails/SkipsModelValidations, Style/Semicolon
+      assert_equal "unconfirmed", json["error"]
+    end
+
+    test "another site's page cannot send anything" do
+      dock_sign_in(@owner)
+      post stream_dock_event_path, params: { id: @tournament.id }, as: :json
+      assert_response :not_found
+
+      post stream_dock_event_path, params: { id: @tournament.id }, as: :json, headers: HEADERS.merge("Origin" => "https://evil.test")
+      assert_response :not_found
+      assert_nil @kit.reload.event_id
+    end
+
+    test "judges, scorekeepers, players and strangers have no event to open" do
+      people = [staff("Judge One", "judge"), staff("Score One", "scorekeeper"), person("Nobody One"),
+                @tournament.event_participants.first.player.user.tap { |user| user.update!(password: "password123") }]
+      people.each do |user|
+        dock_sign_in(user)
+        assert_equal [[], true, false], json.values_at("events", "none", "own"), user.name
+        dock_send("event", id: @tournament.id)
+        assert_response :forbidden
+        dock_send("event", id: "practice")
+        assert_response :forbidden
+      end
+    end
+
+    test "a Caster runs the stream but does not change the brand" do
+      dock_sign_in(staff("Caster One", "caster"))
+      dock_send("event", id: @tournament.id)
+      dock_act("take", number: 1)
+      assert_response :success
+      assert_not json["can_brand"]
+
+      dock_send("brand", name: "Mine")
+      assert_response :forbidden
+      dock_send("sponsors", name: "Mine")
+      assert_response :forbidden
+    end
+
+    test "an Organizer of the Staff changes the look of that event only, never the kit's own nor its sponsors" do
+      dock_sign_in(staff("Helper One", "organizer"))
+      dock_send("event", id: @tournament.id)
+      dock_send("brand", for: "all", name: "Another name")
+
+      assert_response :success
+      assert_equal "Another name", @kit.brand_for(@tournament).name
+      assert_not_equal "Another name", @kit.brand_for(nil).name
+      dock_send("sponsors", name: "Mine")
+      assert_response :forbidden
+    end
+
+    test "taken off the Staff, or the kit taken away: the next press is refused" do
+      helper = staff("Caster Two", "caster")
+      dock_sign_in(helper)
+      dock_send("event", id: @tournament.id)
+      EventStaff.where(user: helper).delete_all
+      dock_send("act", do: "show", rev: 0, screen: "end")
+      assert_response :forbidden
+
+      dock_sign_in(@owner)
+      dock_send("event", id: @tournament.id)
+      @kit.update!(revoked_at: Time.current)
+      dock_send("act", do: "show", rev: 0, screen: "end")
+      assert_response :forbidden
+      get stream_dock_state_path
+      assert_equal ["events", true], json.values_at("phase", "none")
+    end
+
+    test "a new password, a blocked account and signing out end the dock" do
+      dock_sign_in(@owner)
+      @owner.sign_out_everywhere!
+      get stream_dock_state_path
+      assert_equal "signed_out", json["phase"]
+
+      dock_sign_in(@owner)
+      @owner.update!(blocked_at: Time.current)
+      dock_send("event", id: @tournament.id)
+      assert_response :unauthorized
+    end
+
+    test "the phone's yes signs the dock in once; its no does not" do
+      dock_send("pairing")
+      code, secret = json.values_at("code", "secret")
+      dock_send("pairing/collect", secret: secret)
+      assert json["waiting"]
+
+      Pairing.waiting_for(code).answer!(@owner)
+      dock_send("pairing/collect", secret: secret)
+      assert_equal "events", json["phase"]
+      dock_send("pairing/collect", secret: secret)
+      assert_response :gone
+
+      dock_send("pairing")
+      Pairing.waiting_for(json["code"].downcase).answer!(nil)
+      dock_send("pairing/collect", secret: json["secret"])
+      assert_response :gone
+    end
+
+    test "a report reaches the admins with what was on stream, and no player's name" do
+      admin = person("Admin One").tap { |user| user.update_columns(admin: true) } # rubocop:disable Rails/SkipsModelValidations
+      dock_sign_in(@owner)
+      dock_send("event", id: @tournament.id)
+      dock_act("take", number: 1)
+      dock_send("report", kind: "graphics", body: "<script>x</script>", errors: ["12:00 /act: 500", "x" * 900])
+
+      report = Report.sole
+      assert_equal [@tournament.id, 1, "table"], [report.event_id, *report.context.values_at("table", "screen")]
+      assert_equal 200, report.context["errors"].last.size
+      assert_not_includes report.context.to_json, @tournament.event_participants.first.name
+      assert_equal ["stream_kit_report"], Notification.where(user: admin).pluck(:kind)
+      dock_send("report", kind: "nonsense")
+      assert_response :unprocessable_content
+    end
+
+    test "with the module off nothing answers" do
+      Features.settings = Features.launch
+      [stream_dock_path, stream_live_path, stream_connect_path].each do |path|
+        get path
+        assert_response :not_found, path
+      end
+    ensure
+      Features.settings = nil
+    end
+  end
+end

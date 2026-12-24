@@ -7,7 +7,7 @@ module Admin
   # newer than that × waits there (Row#newest); the requests themselves stay on their pages.
   class Waiting
     NAMES = 3
-    KINDS = %i[organizers judges featured posts euro euro_articles].freeze
+    KINDS = %i[organizers judges featured posts euro euro_articles stream_kit].freeze
     DISMISSAL_PREFIX = "admin_waiting:"
 
     # names: up to NAMES of who waits, oldest first; since: when the oldest one started waiting (nil if unknown);
@@ -25,7 +25,7 @@ module Admin
 
     def rows
       @rows ||=
-        [organizers, judges, featured, posts, euro, euro_articles].compact
+        [organizers, judges, featured, posts, euro, euro_articles, stream_kit].compact
           .select { |row| row.number.positive? }
           .reject { |row| put_away?(row) }
     end
@@ -75,6 +75,15 @@ module Admin
       scope = ::Euro::Article.waiting
       Row.new(kind: :euro_articles, number: scope.count, names: scope.limit(NAMES).pluck(:title),
               since: scope.minimum(:submitted_at), path: eurostaff_articles_path, newest: scope.maximum(:submitted_at))
+    end
+
+    # Problems reported from the Stream Kit's docks.
+    def stream_kit
+      return unless Features.on?(:stream_kit)
+
+      scope = StreamKit::Report.open.order(:created_at)
+      names = scope.limit(NAMES).includes(kit: { event_organizer: :user }).map { |report| report.kit.name }
+      row(:stream_kit, scope, names.uniq, admin_stream_kits_path)
     end
 
     def row(kind, scope, names, path)

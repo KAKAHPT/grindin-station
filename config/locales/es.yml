@@ -241,6 +241,7 @@ es:
       invitational: "Invitaciones"
       organizers: "Organizadores"
       modules: "Módulos"
+      stream_kit: "Stream Kit"
       euro: "Euro"
     modules:
       title: "Módulos"
@@ -270,6 +271,7 @@ es:
         metagame: "Metagame"
         discord: "Discord"
         road: "Road to Euro"
+        stream_kit: "Stream Kit"
       descriptions:
         feed: "Publicaciones, me gusta, seguir jugadores y la página /feed. Los organizadores se pueden seguir con esto apagado"
         leagues: "Ligas con mesas abiertas"
@@ -284,6 +286,7 @@ es:
         metagame: "/metagame, el metagame de todos los torneos de cEDH terminados"
         discord: "El bot de Grindin en el canal de Discord de una liga, la pestaña Discord de la liga y la caja Discord de la cuenta"
         road: "Road to the cEDH European Championship: /road-to-euro, los torneos clasificatorios y sus tickets"
+        stream_kit: "El kit de OBS: el dock, las pantallas del stream, Modo organizador → Stream Kit y Admin → Stream Kit"
     accounts:
       title: "Cuentas"
       actions: 'Acciones'
@@ -438,6 +441,9 @@ es:
           euro:
             one: "paso en espera en el Campeonato Europeo"
             other: "pasos en espera en el Campeonato Europeo"
+          stream_kit:
+            one: "problema avisado desde un stream"
+            other: "problemas avisados desde streams"
           euro_articles:
             one: "artículo por aprobar"
             other: "artículos por aprobar"
@@ -1159,6 +1165,7 @@ es:
         about: "Sobre el campeonato"
         how_to_qualify: "Cómo clasificarse"
   organizer:
+    stream_kit: "Stream Kit"
     infractions:
       about_table: "Sobre algo que pasó en la mesa %{table}, %{round}, en %{event}."
       about_event: "Sobre algo que pasó en %{event}, sin ronda ni mesa concreta."
@@ -2999,6 +3006,8 @@ es:
       event_reopened: "Grindin Station reabrió %{event}."
       event_restored: "%{event} vuelve a estar en marcha."
       event_corrected: "Grindin Station corrigió los datos de %{event}."
+      stream_kit_given: "Ya tienes el Stream Kit: prepara OBS y pon tu logo en tu stream."
+      stream_kit_report: "Han avisado de un problema en el stream de %{name}."
       staff_added: "Te añadieron al staff de %{event} como %{role}."
       event_collab_invited: "%{host} te invita a organizar %{event} juntos."
       event_collab_accepted: "%{org} aceptó organizar %{event} contigo."

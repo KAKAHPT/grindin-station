@@ -1,0 +1,151 @@
+# frozen_string_literal: true
+
+module StreamKit
+  # A tournament as plain data for the stream: only what a visitor without an account may see, plus the commanders the
+  # players filled in (the kit's settings say if they show). Never a decklist, an e-mail, a note, or pairings not yet
+  # published. A private profile gives its name and nothing else.
+  #
+  # {name, slug, city, players, over, hidden (standings), swiss_rounds, cut_size, next_event, started,
+  #  rounds: [{id, number, kind ("swiss" or "cut"), size (of a cut round), final, started_at, minutes, finished,
+  #            byes: [id],
+  #            tables: [{number, status, extra, seats: [id], results: {id => word}, winner, draw, ended}]}],
+  #  cut: [{number, size, final, tables (how many)}], seeds: {id => place after the swiss},
+  #  people: {id => {name, country, photo, commander, colors, account, rank, points, won, lost, drawn, rate, gone}},
+  #  order: [id, …] in the order of the standings}
+  # A round has no name here: the overlay and the dock write it, each in its own language. Times are milliseconds.
+  # With the standings hidden, rank, points, the record and the order stay empty.
+  class Facts
+    VERSION = 1
+    KEPT = 5.minutes
+    COLOURS = %w[W U B R G].freeze
+    STATUS = { completed: "completed", disputed: "disputed", review: "reported", pending: "reported" }.freeze
+
+    def self.for(event)
+      Rails.cache.fetch(["stream_kit/facts", VERSION, event.id, *stamp(event)], expires_in: KEPT) { new(event).to_h }
+    end
+
+    # Changes with anything shown: the feeds' own mark, and the rounds there are (one undone leaves no trace else).
+    def self.stamp(event)
+      rounds = Round.where(event_id: event.id)
+      [event.state, Feeds.last_change(event).utc.iso8601(6), rounds.count, rounds.published.maximum(:number)]
+    end
+
+    def initialize(event)
+      @event = event
+    end
+
+    def to_h # rubocop:disable Metrics/AbcSize
+      { name: @event.name, slug: @event.slug, city: city, players: @event.players_count, over: @event.over?,
+        started: @event.points_locked?, hidden: hidden?, swiss_rounds: @event.number_of_swiss_rounds,
+        cut_size: cut_size, next_event: next_event, rounds: rounds.map { |round| round_facts(round) },
+        cut: cut_stages, seeds: seeds, people: people, order: order }
+    end
+
+    private
+
+    def hidden? = @event.standings_hidden?
+
+    def city = @event.address.to_s.split(",").last.to_s.strip.presence
+
+    def cut_size = @event.rounds_info.dig(:top, :players).to_i
+
+    # The organizer's next one, for the last screen.
+    def next_event
+      Tournament.visible.listed.where(event_organizer_id: @event.event_organizer_id, date_tba: false)
+        .where.not(id: @event.id).where(start_time: Time.current..).order(:start_time).pick(:start_time)
+        &.to_date&.iso8601
+    end
+
+    def rounds
+      @rounds ||= @event.rounds.published.order(:number)
+        .preload(:results, pods: :seatings).each { |round| round.association(:event).target = @event }.to_a
+    end
+
+    def round_facts(round) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
+      tables = round.pods.sort_by(&:number).select { |pod| pod.seatings.any? }.map { |pod| table_facts(round, pod) }
+      seated = tables.flat_map { |table| table[:seats] }
+      byes = round.results.grep(Advance).map(&:event_participant_id) - seated
+      { id: round.id, number: round.number, kind: round.is_a?(SwissRound) ? "swiss" : "cut",
+        size: cut_stage(round.number)&.dig(:size), final: round.duration.nil?,
+        started_at: StreamKit.ms(round.started_at), minutes: round.duration&.in_minutes&.to_i,
+        finished: round.finished_at.present?, byes: byes, tables: tables }
+    end
+
+    def table_facts(round, pod)
+      pod.association(:round).target = round
+      results = pod.current_results
+      done = pod.report_status == :completed
+      { number: pod.number, status: STATUS.fetch(pod.report_status, round.started? ? "playing" : "waiting"),
+        extra: pod.extra_time.to_i, seats: pod.seatings.sort_by(&:order).map(&:event_participant_id),
+        **(done ? result_facts(results) : { results: {}, winner: nil, draw: false, ended: nil }) }
+    end
+
+    # Only once the table is closed: a reported or disputed result is nobody's business yet.
+    def result_facts(results)
+      winner = results.find { |result| result.is_a?(Win) || result.is_a?(Advance) }
+      { results: results.to_h { |result| [result.event_participant_id, result.type.underscore] },
+        winner: winner&.event_participant_id, draw: winner.nil? && results.any?(Draw),
+        ended: StreamKit.ms(results.map(&:created_at).max) }
+    end
+
+    # The whole cut's size on its first round, then the players still in it: "Top 40", "Top 16", the final.
+    def cut_stages
+      @cut_stages ||=
+        begin
+          pods = @event.rounds_info.dig(:top, :pods) || []
+          pods.each.with_index.map do |tables, index|
+            { number: @event.number_of_swiss_rounds + 1 + index, tables: tables, final: index == pods.size - 1,
+              size: index.zero? ? cut_size : tables * Event::PREFERRED_POD_SIZE }
+          end
+        end
+    end
+
+    def cut_stage(number) = cut_stages.find { |stage| stage[:number] == number }
+
+    # The places after the last swiss round, which are the seeds of the cut.
+    def seeds
+      return {} if hidden?
+
+      StandingsSnapshot.where(event_id: @event.id, round_number: @event.number_of_swiss_rounds)
+        .pluck(:event_participant_id, :rank).to_h
+    end
+
+    def participants = @participants ||= EventParticipant.standings_for(@event, avatars: true)
+
+    def ranked = @ranked ||= hidden? ? [] : Feeds::Standings.ranked(@event, participants)
+
+    def order = ranked.map(&:id)
+
+    def people # rubocop:disable Metrics/AbcSize
+      places = ranked.each.with_index(1).to_h { |participant, place| [participant.id, place] }
+      colours = colours_of(participants.filter_map(&:commander_text))
+      participants.reject(&:waitlisted?).to_h do |entry|
+        [entry.id, person(entry, colours).merge(places[entry.id] ? record(entry, places[entry.id]) : {})]
+      end
+    end
+
+    def person(entry, colours)
+      user = entry.player&.user
+      open = user.present? && user.profile_visible_to?(nil)
+      { name: entry.name, country: (user.country if open), photo: (photo(user) if open),
+        account: (user.id if open && user.show_results?), commander: entry.commander_text,
+        colors: colours[entry.commander_text], gone: entry.dropped? }
+    end
+
+    def record(entry, place)
+      { rank: place, points: entry.match_points, won: entry.number_of_wins, lost: entry.number_of_losses,
+        drawn: entry.number_of_draws, rate: entry.win_rate && (entry.win_rate * 100).round }
+    end
+
+    def photo(user)
+      return unless user.avatar.attached?
+
+      Rails.application.routes.url_helpers.rails_representation_path(user.avatar.variant(:profile), only_path: true)
+    end
+
+    # { commander => "WUB" }, in the order the colours are written; from the art looked up once per name.
+    def colours_of(names)
+      CommanderArt.for(names).transform_values { |art| (COLOURS & Array(art&.colors)).join.presence }
+    end
+  end
+end

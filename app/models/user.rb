@@ -62,6 +62,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :event_invitations, dependent: :destroy
   has_many :notifications, dependent: :destroy
   has_many :push_subscriptions, dependent: :delete_all
+  has_many :stream_kit_docks, class_name: "StreamKit::Dock", dependent: :delete_all
   has_many :saved_events, dependent: :delete_all
   has_many :posts, dependent: :destroy
   has_many :post_likes, dependent: :destroy
@@ -77,9 +78,10 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   FEED_SCOPES = %w[everyone following].freeze
   validates :feed_scope, inclusion: { in: FEED_SCOPES }
 
-  # Every session, and the phone notices of every device.
+  # Every session, the docks in OBS, and the phone notices of every device.
   def sign_out_everywhere!
     sessions.destroy_all
+    stream_kit_docks.delete_all
     push_subscriptions.delete_all
   end
 

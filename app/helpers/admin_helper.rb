@@ -6,7 +6,8 @@ module AdminHelper
   def admin_tab
     return :euro if controller_path.start_with?("admin/euro/")
 
-    { "dashboard" => :overview, "audit_events" => :audit, "event_control" => :events }
+    { "dashboard" => :overview, "audit_events" => :audit, "event_control" => :events,
+      "stream_kits" => :stream_kit }
       .fetch(controller_name) { controller_name.to_sym }
   end
 

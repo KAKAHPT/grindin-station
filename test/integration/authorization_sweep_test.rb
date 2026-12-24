@@ -13,7 +13,7 @@ class AuthorizationSweepTest < ActionDispatch::IntegrationTest # rubocop:disable
   PUBLIC_WRITES = %w[sessions registrations passwords confirmations csp_reports omniauth_callbacks locales
                      waitlist].freeze
   WATCHED = [Event, Round, Pod, Seating, Result, EventParticipant, Infraction, JudgeCall, EventStaff, Circuit,
-             Post, User, EventOrganizer, SiteSetting].freeze
+             Post, User, EventOrganizer, SiteSetting, StreamKit::Kit, StreamKit::Brand].freeze
   VERBS = %w[GET POST PATCH PUT DELETE].freeze
 
   setup do
@@ -27,6 +27,7 @@ class AuthorizationSweepTest < ActionDispatch::IntegrationTest # rubocop:disable
     @result = Win.create!(round: @round, event_participant: @participant)
     @circuit = Circuit.create!(name: "Sweep circuit", event_organizer: event_organizers(:standard_organizer))
     @player = @participant.player.user.tap { |user| user.update!(password: "password123") }
+    StreamKit::Kit.create!(event_organizer: event_organizers(:standard_organizer))
     @rival = new_user("Rival Organizer")
     EventOrganizer.create!(user: @rival)
   end
