@@ -37,7 +37,7 @@
       <div class="field mb-4">
         <%= f.label :banner, t("organizer.about.banner") %>
         <%= render "shared/file_field", input: f.file_field(:banner, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
-        <p class="form-help"><%= t("accounts.show.banner_hint") %></p>
+        <p class="form-help"><%= t("organizer.about.banner_help") %></p>
       </div>
     <% end %>
 

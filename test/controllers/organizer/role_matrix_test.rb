@@ -134,7 +134,16 @@ module Organizer
       get organizer_tournament_event_participants_path(@tournament, layout: "application")
       assert_select "[data-roster-box] th[scope=col]", 8
       assert_select "[data-roster-rows] td[colspan='7']", 8
-      assert_select "[data-roster-legend]", 1
+      assert_equal roster_actions, legend
+    end
+
+    # Owner, 2026-12-24: the legend named actions a scorekeeper does not have.
+    test "a scorekeeper's roster legend names only their actions" do
+      sign_in_as("scorekeeper")
+      get organizer_tournament_event_participants_path(@tournament, layout: "application")
+      assert_equal roster_actions - ["Record infraction", "Drop", "No-show", "Undo Drop"], legend
+      row = css_select("[data-roster-rows] > tr:first-child [data-tip]").pluck("data-tip")
+      assert_empty row - legend
     end
 
     # The pod cards are broadcast to every staff member alike, so the round page says who is looking and the
@@ -160,6 +169,13 @@ module Organizer
     end
 
     private
+
+    def roster_actions
+      ["Record infraction", "Drop", "No-show", "Undo Drop", "Check-in", "Undo Check-in"] +
+        (@tournament.free? ? [] : ["Paid", "Undo Paid"])
+    end
+
+    def legend = css_select("[data-roster-legend] span.inline-flex").map { |action| action.text.strip }
 
     def assert_refused
       assert_redirected_to organizer_root_path

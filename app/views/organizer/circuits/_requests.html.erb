@@ -5,7 +5,7 @@
   <div class="co-sec-t">
     <div>
       <h2><%= t("organizer.circuit_requests.title") %></h2>
-      <p><%= t("organizer.circuit_requests.accepts_help") %></p>
+      <% if circuit.accepts_requests? %><p><%= t("organizer.circuit_requests.accepts_help") %></p><% end %>
     </div>
   </div>
   <% if requests.any? %>

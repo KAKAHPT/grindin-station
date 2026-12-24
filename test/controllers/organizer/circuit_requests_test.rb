@@ -36,6 +36,8 @@ module Organizer
       get edit_organizer_circuit_path(@circuit)
       assert_select "input[type=checkbox][name='circuit[accepts_requests]']"
       open_circuit
+      get organizer_circuit_path(@circuit)
+      assert_select "#circuit-requests h2 + p", text: "You approve or decline each request."
     end
 
     test "the event form offers open circuits apart from the organizer's own, and asking leaves the event out" do
