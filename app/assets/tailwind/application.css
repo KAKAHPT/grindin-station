@@ -5984,7 +5984,7 @@ body:has(.fr-wrap) {
 }
 
 .fr-wrap {
-  max-width: 1040px;
+  max-width: 1168px;
   padding: 40px 24px 56px;
 }
 
@@ -8107,7 +8107,10 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 
 /* The order since 2026-12-23 (owner): the way to the events in one line, the tour film with its chapters right under
    it, the organizers' form, and the pairings last (the four rules in a row, the two figures under them; its film left the same day). */
-.hc-sec { max-width: 1240px; margin: 0 auto; padding: 64px 28px; }
+/* Home, the Road, a tournament, a league and Fair seats share one column, 1120 px of content inside the page's side
+   margin, so the page does not jump from one to another (owner, 2026-12-24). */
+.hc-sec { max-width: 1168px; margin: 0 auto; padding: 64px 16px; }
+@media (min-width: 768px) { .hc-sec { padding-inline: 24px; } }
 .hc-sec h2 { margin: 8px 0 0; font-size: 36px; font-weight: 800; line-height: 1.1; }
 .hc-find { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; padding-block: 30px 6px; }
 .hc-find h2 { margin: 0; font-size: 30px; }
@@ -8191,7 +8194,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .hc-brand .gsl { gap: 12px; font-size: 12px; }
   .hc-brand .gsm { height: 90px; }
   .hc-tagline { margin-top: 13px; font-size: 15px; padding: 0 20px; }
-  .hc-sec { padding: 44px 18px; }
+  .hc-sec { padding-block: 44px; }
   .hc-sec h2 { font-size: 26px; }
   .hc-find { padding-block: 26px 0; }
   .hc-find h2, .hc-tour h2 { font-size: 24px; }
@@ -9642,7 +9645,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 }
 
 /* /euro, the championship's public page. The blue hero and the gold accents are the championship's own colours. */
-.eu-page { display: grid; gap: 16px; width: 100%; max-width: 1180px; margin: 0 auto; padding: 16px 16px 0; }
+.eu-page { display: grid; gap: 16px; width: 100%; max-width: 1168px; margin: 0 auto; padding: 16px 16px 0; }
+@media (min-width: 768px) { .eu-page { padding-inline: 24px; } }
 .eu-bg { position: fixed; inset: -6lvh -4vw; z-index: -1; pointer-events: none; overflow: hidden; }
 .eu-bg i { position: absolute; aspect-ratio: 3 / 2; background-size: cover; background-position: center; border-radius: 10px; border: 6px solid rgb(255 255 255 / 0.5); opacity: 0.11; filter: grayscale(0.85) blur(1.5px) contrast(1.1); transform: rotate(var(--r)); box-shadow: 0 30px 60px rgb(0 0 0 / 0.8); animation: eu-drift 26s ease-in-out infinite alternate; }
 .eu-bg i:nth-child(even) { animation-duration: 34s; animation-direction: alternate-reverse; }
@@ -9710,7 +9714,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .ab-cols { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 639.98px) {
-  .eu-page { padding: 12px 12px 0; }
+  .eu-page { padding-top: 12px; }
   .eu-hero, .eu-hero-logo { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px 18px 24px; text-align: center; }
   .eu-hero h1 { font-size: 26px; }
   .eu-hero p { margin: 0 auto; }
