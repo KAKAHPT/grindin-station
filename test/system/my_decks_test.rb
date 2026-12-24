@@ -74,13 +74,13 @@ class MyDecksTest < ApplicationSystemTestCase
     assert(room.all? { |gap| gap >= 10 }, "at least 10 px between the words and each edge: #{room.inspect}")
   end
 
-  # Owner, 2026-12-09: the link box is the events' search field (short, raised grey), not a full-width box.
+  # Owner, 2026-12-09: the link box is the events' search field (short, dark glass), not a full-width box.
   test "the link box is the events' search field with a white Add deck" do
     previous = ENV.fetch("MOXFIELD_USER_AGENT", nil)
     ENV["MOXFIELD_USER_AGENT"] = "MoxKey; test"
     sign_in_as users(:player_one)
     visit decks_path
-    assert_equal "rgb(63, 69, 77)", style_of("[data-deck-add] label", "backgroundColor")
+    assert_equal "rgba(30, 34, 39, 0.82)", style_of("[data-deck-add] label", "backgroundColor")
     assert_operator page.evaluate_script("document.querySelector('[data-deck-add] label').offsetWidth"), :<=, 440
     assert_equal "rgb(240, 242, 245)", style_of("[data-deck-add] [type=submit]", "backgroundColor")
   ensure

@@ -35,8 +35,8 @@ class PairingsRoundMenuTest < ApplicationSystemTestCase
     end
     panel = rect("[data-round-menu] nav")
     assert_operator panel["top"], :>=, button["bottom"], "the list opens under the button"
-    assert_equal "rgb(43, 48, 54)", style("[data-round-menu] nav", "backgroundColor")
-    assert_equal "rgb(58, 64, 71)", style("[data-round-menu] a[aria-current=page]", "backgroundColor")
+    assert_equal "rgba(30, 34, 39, 0.97)", style("[data-round-menu] nav", "backgroundColor")
+    assert_equal "rgba(255, 255, 255, 0.08)", style("[data-round-menu] a[aria-current=page]", "backgroundColor")
   end
 
   # Owner on an iPhone, 2026-12-13: with the list open the top bar went away and the page would not scroll. The list
