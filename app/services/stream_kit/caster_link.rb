@@ -3,8 +3,8 @@
 module StreamKit
   # A caster at home sends camera and voice through VDO.Ninja (peer to peer, no account). The room's name and password
   # come from the kit's key and the open event, so nothing is stored, a link is good for one event only and "New link
-  # for OBS" ends them too. OBS never holds the
-  # address: its sources open StreamKit::LiveController#caster, which asks for the one in use now.
+  # for OBS" ends them too. OBS never holds the address: its sources open StreamKit::LiveController#caster, which asks
+  # for the one in use now.
   class CasterLink
     HOST = "https://vdo.ninja"
 
