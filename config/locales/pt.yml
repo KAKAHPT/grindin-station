@@ -270,6 +270,7 @@ pt:
         metagame: "Metagame"
         discord: "Discord"
         road: "Road to Euro"
+        no_internet: "Modo de emergência"
       descriptions:
         feed: "Publicações, gostos, seguir jogadores e a página /feed. Os organizadores podem ser seguidos com isto desligado"
         leagues: "Ligas com mesas abertas"
@@ -284,6 +285,7 @@ pt:
         metagame: "/metagame, o metagame de todos os torneios de cEDH terminados"
         discord: "O bot do Grindin no canal Discord de uma liga, o separador Discord da liga e a caixa Discord da conta"
         road: "Road to the cEDH European Championship: /road-to-euro, os torneios qualificadores e os seus tickets"
+        no_internet: "Sem internet: o torneio continua no computador do organizador e depois é atualizado online"
     accounts:
       title: "Contas"
       actions: 'Ações'
