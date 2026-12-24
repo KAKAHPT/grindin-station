@@ -41,7 +41,9 @@ module Play
         assert_select "[data-bracket-stage]", count: 2
         assert_select "[data-bracket-stage='2']" do
           assert_select "h2", text: "Top 13"
-          assert_select "[data-stage-status=upcoming]", count: 1
+          # Its tables are up but its round has not started: said here, not on each table (owner, 2026-12-24).
+          assert_select "[data-stage-status=waiting]", text: "Waiting to start", count: 1
+          assert_select "[data-pod-status]", count: 0
           assert_select "[data-byes][data-bracket-card] li[data-participant-id=?]", @cut.byes.sole.event_participant_id
           assert_select "article[data-pairing-table][data-bracket-card]", count: 3
           assert_select "[data-placeholder-table]", count: 0

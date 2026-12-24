@@ -13,8 +13,10 @@
           <%= status_chip(:ink, data: { stage_status: "running" }) { t("play.bracket.running") } %>
         <% elsif stage.finished? %>
           <%= status_chip(:accent, data: { stage_status: "finished" }) { t("play.bracket.finished") } %>
-        <% else %>
+        <% elsif stage.upcoming? %>
           <%= status_chip(:muted, data: { stage_status: "upcoming" }) { t("play.bracket.upcoming") } %>
+        <% else %>
+          <%= status_chip(:muted, data: { stage_status: "waiting" }) { t("rounds.status.waiting") } %>
         <% end %>
         <span aria-hidden="true" class="h-px flex-1 bg-line"></span>
       </div>

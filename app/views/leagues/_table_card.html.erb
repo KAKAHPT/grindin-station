@@ -1,6 +1,8 @@
 <%# One league table as a pod card, the same look as a table on a tournament's pairings page: title band with the
-    status, the players, and (waiting tables) the Join button. A waiting table lists who is in so far and grows as
-    players join; it has no seat order yet, so its seats show a dot. A finished game keeps only a faint trace of the accent. Locals: league, table, viewer (participant or nil), joinable. %>
+    name (and Draw, or a result still to confirm; owner, 2026-12-24), the players, and (waiting tables) the Join
+    button. A waiting table lists who is in so far and grows as players join; it has no seat order yet, so its seats
+    show a dot. A finished game keeps only a faint trace of the accent. Locals: league, table, viewer (participant or
+    nil), joinable. %>
 <% pod = table.pod %>
 <% seats = pod ? pod.seatings.map { |seating| [seating.order, seating.event_participant] } : table.participants.map { |seated| [nil, seated] } %>
 <% free = League::TABLE_SIZE - seats.size %>
@@ -11,14 +13,14 @@
 <% correctable = done && mine && league.state.in?(Leagues::Tables::RequestCorrection::OPEN_STATES) %>
 <%= tag.article id: dom_id(table), data: { league_table: table.state, waiting_table: (table.id if table.waiting?), my_table: (true if mine), controller: ("dialog" if correctable) },
                 class: ["card game-card px-card flex flex-col overflow-clip", ("px-me" if mine)] do %>
-  <div class="px-head">
+  <div class="px-head min-h-[39.5px]">
     <h3 class="min-w-0 [overflow-wrap:anywhere] font-display text-[15px] font-semibold leading-none tracking-tight text-ink">
       <%= pod ? pod.round.display_name : t("leagues.tables.table_of", name: table.opener.name) %>
     </h3>
     <% if pod %>
       <span class="flex flex-wrap items-center justify-end gap-x-3 gap-y-0.5">
         <% if drawn %><%= status_chip(:muted, data: { draw: true }, dot: false) { t("leagues.tables.draw") } %><% end %>
-        <%= pod_status_chip(pod) %>
+        <%= pod_status_chip(pod) if unusual_pod?(pod) %>
       </span>
     <% else %>
       <%= status_chip(:warn, data: { seats_left: free }, dot: false) { t("leagues.tables.seats_left", count: free) } %>

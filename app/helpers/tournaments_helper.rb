@@ -37,6 +37,12 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
     status_chip(pod_status_tone(status), dot: false) { t("rounds.status.#{status}") }
   end
 
+  # Among many tables only what is out of the ordinary has a word: a result to confirm, in review or disputed (owner,
+  # 2026-12-24; every table said Playing, Waiting to start or Finished).
+  def unusual_pod?(pod)
+    pod.report_status.in?(%i[pending review disputed])
+  end
+
   # Seat (seating order) of each participant at the pod, by participant id.
   def pod_seats(pod)
     pod.seatings.to_h { |seating| [seating.event_participant_id, seating.order] }

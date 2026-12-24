@@ -1,16 +1,20 @@
-<%# Role-free public card of one table (owner's option 4, 2026-12-12): number, state as a word, each seat as the player
+<%# Role-free public card of one table (owner's option 4, 2026-12-12): number, a word only when the table is out of the
+    ordinary (Draw, or its result still to confirm, in review or disputed; owner, 2026-12-24), each seat as the player
     block (picture with the seat badge, name, pronoun, commander with the organizer's setting), the winner's trophy. No
     staff links or buttons. 1v1: two names, no seat badges, the winner's score. Locals me (the viewer's participant or nil)
     and my_pod: the viewer's own table gets "Your table", a light grey border and the "You" row. bracket: true marks the
-    card for the top-cut bracket's wires. %>
+    card for the top-cut bracket's wires; states: true says every table's state (the TV screen). The
+    head's least height is the one it has with a word, so cards side by side keep their rows level. %>
 <% one_v_one = event.one_v_one? %>
 <% mine = local_assigns[:my_pod] && pod.id == my_pod.id %>
 <% results = pod.current_results.index_by(&:event_participant_id) %>
 <% status = pod_display_status(pod) %>
-<% drawn = status == :completed && results.values.all? { |result| result.is_a?(Draw) } %>
+<% decided = results.values.any? { |result| result.is_a?(Win) || result.is_a?(Advance) } %>
+<% drawn = status == :completed && !decided && results.values.any?(Draw) %>
+<% say_state = local_assigns[:states] || unusual_pod?(pod) || (status == :completed && !decided && !drawn) %>
 <%= tag.article id: dom_id(pod), data: { pod_number: pod.number, pairing_table: true, my_table: (true if mine), bracket_card: (true if local_assigns[:bracket]) },
                 class: ["card px-card flex flex-col overflow-clip", ("px-me" if mine)] do %>
-  <div class="px-head">
+  <div class="px-head min-h-[39.5px]">
     <h3 class="flex items-center gap-2 font-display text-[15px] font-semibold leading-none tracking-tight text-ink">
       <span><%= t("play.tables.table") %> <%= pod.number %></span>
       <% if mine %>
@@ -21,7 +25,7 @@
       <% if drawn %>
         <%= status_chip(:muted, data: { draw: true }, dot: false) { t("play.draw") } %>
       <% end %>
-      <%= status_chip(pod_status_tone(status), data: { pod_status: true }, dot: false) { t("rounds.status.#{status}") } %>
+      <%= status_chip(pod_status_tone(status), data: { pod_status: true }, dot: false) { t("rounds.status.#{status}") } if say_state %>
     </div>
   </div>
   <ol class="pod-rows flex flex-col">
