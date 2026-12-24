@@ -69,5 +69,5 @@
   <% end %>
 
   <p class="fr-note fr-method"><%= t("fairness.method", date: l(Date.parse(@report["generated_on"]), format: :long)) %></p>
-  <p class="mt-4"><%= link_to t("fairness.back"), root_path(locale: params[:locale], anchor: "about"), class: button_classes(:secondary, size: :sm) %></p>
+  <p class="mt-4"><%= link_to t("fairness.back"), root_path(locale: params[:locale], anchor: "proof"), class: button_classes(:secondary, size: :sm) %></p>
 </div>

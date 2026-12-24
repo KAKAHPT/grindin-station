@@ -39,7 +39,8 @@ class WaitlistSignupsControllerTest < ActionDispatch::IntegrationTest
   test "the form asks the three questions and for a description" do
     get root_path
     assert_select "#waitlist .lp-wl-t", text: "Waiting list for organizers"
-    assert_select "#waitlist label[for='waitlist_signup_description']", text: "Tell us about you (30 characters or more)"
+    assert_select "#waitlist label[for='waitlist_signup_description']",
+                  text: "Tell us about you (30 characters or more)"
     assert_select "#waitlist .lp-wl-m", 1
     assert_select "#waitlist select[name='waitlist_signup[kind]'] option[value='independent_to']"
     assert_select "#waitlist select[name='waitlist_signup[events_per_month]'] option[value='6_10']"

@@ -92,6 +92,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-figure=fair] b", text: "#{six['fair']['fair_rate']}%"
     assert_select "[data-figure=random] b", text: "#{six['random']['fair_rate']}%"
     assert_select ".hc-figs-note", text: /6 rounds/
+    assert_equal 500, six["fair"]["tournaments"]
+    assert_select ".hc-figs-note", text: /\b500 test tournaments/
   end
 
   test "the landing is translated" do
@@ -157,7 +159,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
                   text: format("%.2f %%", value.call("7", "random", "never_first"))
     assert_select "[data-rounds='5'] .fr-mono",
                   text: value.call("5", "fair", "seat_share").map { |share| format("%.1f", share) }.join(" / ")
-    assert_select "a[href=?]", root_path(anchor: "about"), text: "Back to the fair seats"
+    assert_select "a[href=?]", root_path(anchor: "proof"), text: "Back to the fair seats"
 
     get fairness_path(locale: "pt")
 
