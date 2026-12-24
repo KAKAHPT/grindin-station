@@ -32,8 +32,7 @@ const SVG_GROUND = (holes, background) => html`<svg class="ground" viewBox="0 0 
   <radialGradient id="light2" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 1190) scale(900 600)"><stop stop-color="#d5dae0" stop-opacity=".06"/><stop offset=".65" stop-color="#d5dae0" stop-opacity="0"/></radialGradient></defs>
   <g mask="url(#holes)"><rect width="1920" height="1080" fill="#121417"/>${background
     ? html`<image href="${background}" width="1920" height="1080" preserveAspectRatio="xMidYMid slice"/><rect width="1920" height="1080" fill="#0c0e10" opacity=".62"/>`
-    : html`<rect width="1920" height="1080" fill="url(#light)"/><rect width="1920" height="1080" fill="url(#light2)"/>`}</g>
-  ${holes.map(([x, y, w, h, r]) => html`<rect class="edge" x="${x - 0.5}" y="${y - 0.5}" width="${w + 1}" height="${h + 1}" rx="${r}"/>`)}</svg>`
+    : html`<rect width="1920" height="1080" fill="url(#light)"/><rect width="1920" height="1080" fill="url(#light2)"/>`}</g></svg>`
 
 const WAITING = ["starting", "break", "end"]
 
