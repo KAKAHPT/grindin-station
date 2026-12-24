@@ -21,7 +21,8 @@ class ContentSecurityPolicyTest < ActionDispatch::IntegrationTest
     nonce = policy[/'nonce-([^']+)'/, 1]
     assert nonce
     assert_select "script[type=importmap][nonce=?]", nonce
-    assert_select "script[type=module][nonce=?]", nonce
+    assert_select "script[type=module][src^='/assets/application']", 1
+    assert_select "script[type=module]:not([src])", 0
   end
 
   test "each response gets its own nonce" do

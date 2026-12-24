@@ -13,7 +13,7 @@
     <%= yield :head %>
     <%= render "layouts/phone_head", description: t("app.description"), title: page_title %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags %>
+    <%= page_scripts %>
   </head>
   <%# The grey card mosaic, still and very faint, behind every page but the landing, which brings its own hero. A
       full-width page that wants it says content_for(:mosaic) (the feed, owner 2026-12-16). %>

@@ -26,7 +26,7 @@ class PlayLayoutTest < ActionDispatch::IntegrationTest
   test "the organizer layout keeps Flowbite through the organizer entry point" do
     get events_path
 
-    assert_includes response.body, %(import "organizer")
+    assert_select "script[type=module][src^='/assets/organizer-']", 1
     assert_not_includes response.body, "@phosphor-icons/web"
   end
 end
