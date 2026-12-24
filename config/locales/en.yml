@@ -4049,7 +4049,6 @@ en:
       cancel_back: "Back"
       cancel_send: "Ask to cancel"
       start_three: "Start with 3"
-      start_three_help: "Three players are here: you can start now without waiting for a fourth."
       seats_left:
         one: "%{count} seat left"
         other: "%{count} seats left"
