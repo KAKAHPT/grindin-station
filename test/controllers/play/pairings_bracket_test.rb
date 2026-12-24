@@ -50,6 +50,9 @@ module Play
         end
         assert_select "[data-bracket-stage='3']" do
           assert_select "h2", text: "Finals"
+          # Upcoming once, beside the stage's name (owner, 2026-12-24; every empty table said it again).
+          assert_select "[data-stage-status=upcoming]", text: "Upcoming", count: 1
+          assert_select "[data-placeholder-table]", text: /Upcoming/, count: 0
           assert_select "[data-placeholder-table][data-bracket-card]", count: 1 do
             assert_select "h3", text: "Table 1"
             assert_select "li", count: 4
