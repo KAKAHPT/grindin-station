@@ -130,7 +130,9 @@ document.addEventListener("turbo:before-morph-element", (event) => {
   const el = event.target;
   // An open pop-up (turbo-frame#modal: Add player, a penalty) and the picture of a deck just chosen stay too.
   const inUse = (el.id === "modal" && el.childElementCount > 0) || el.matches("[data-deck-picker-target=frame][src]");
-  if (inUse || (el instanceof HTMLDialogElement && el.open) || changedByPerson(el)) event.preventDefault();
+  // The live counter puts itself back after a redraw (its resync): it must show the judge called, the round started.
+  const openDialog = el instanceof HTMLDialogElement && el.open && !el.matches(".lcx");
+  if (inUse || openDialog || changedByPerson(el)) event.preventDefault();
 });
 document.addEventListener("turbo:before-morph-attribute", (event) => {
   if (!inLiveRefresh() || event.detail.attributeName !== "open") return;

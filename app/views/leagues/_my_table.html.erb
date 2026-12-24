@@ -94,16 +94,11 @@
         round time (it also runs at the top right of the page). %>
     <% if league.live_counter_enabled %>
     <div class="border-t border-line px-4 py-3" data-league-counter>
-      <% how = league.result_confirmation == "none" ? "" : "_pending" %>
-      <% report = (capture do %>
-        <div class="mt-4 flex flex-col gap-3">
-          <%= button_to t("leagues.tables.i_won"), report_league_table_path(league, table, locale: locale), params: { result: "win" },
-                        class: button_classes(:primary, "w-full h-14 text-base"), form: { data: { turbo_confirm: t("leagues.tables.confirm_win#{how}") } } %>
-          <%= button_to t("leagues.tables.was_draw"), report_league_table_path(league, table, locale: locale), params: { result: "draw" },
-                        class: button_classes(:secondary, "w-full h-14 text-base"), form: { data: { turbo_confirm: t("leagues.tables.confirm_draw#{how}") } } %>
-        </div>
-      <% end unless pod.pending_result) %>
-      <%= render "shared/live_counter", key: pod.id, report: report,
+      <% report = ([
+           { kind: :won, label: t("leagues.tables.i_won"), params: { result: "win" } },
+           { kind: :draw, label: t("leagues.tables.was_draw"), params: { result: "draw" } }
+         ].map { |result| result.merge(url: report_league_table_path(league, table, locale: locale)) } unless pod.pending_result) %>
+      <%= render "shared/live_counter", key: pod.id, report: report, reported: pod.pending_result.present?,
                  clock: { label: t("live_counter.league_game"), started_at: pod.clock_started_at, seconds: league.round_minutes * 60, extra_minutes: pod.extra_time },
                  start_url: (clock_league_table_path(league, table, locale: locale) unless pod.clock_started_at),
                  judge: ({ url: judge_league_table_path(league, table, locale: locale), called: pod.open_judge_call? } if league.judge_center_enabled),
