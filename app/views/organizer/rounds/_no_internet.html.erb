@@ -28,7 +28,7 @@
       <div class="p-5">
         <h2 class="font-display text-[17px] font-semibold"><%= t("no_internet.site.help.title") %></h2>
         <ol class="mt-3 grid list-decimal gap-2 ps-5 text-[13.5px]">
-          <% %w[before during after].each do |part| %><li><%= t("no_internet.site.help.#{part}", address: no_internet_address) %></li><% end %>
+          <% %w[site.help.before site.help.during page.start.phones site.help.after].each do |part| %><li><%= t("no_internet.#{part}", address: no_internet_address) %></li><% end %>
         </ol>
         <p class="mt-3 text-[13px] text-muted"><%= t("no_internet.site.help.hotspot") %></p>
         <div class="mt-4 flex justify-end">

@@ -25,6 +25,9 @@ module Features
       Current.feature_switches = nil
     end
 
+    # Whether an admin ever set its switch: not what it says. Asks nothing more than on? does.
+    def switched?(name) = switches.key?(name)
+
     def settings = @settings ||= read(Staging.on? ? "staging" : Rails.env)
 
     # What production runs with.

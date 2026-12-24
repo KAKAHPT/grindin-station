@@ -8,6 +8,8 @@ module NoInternet
     LIMIT = -> { refuse(:try_later, :too_many_requests) }
 
     before_action :never_stored
+    before_action(if: -> { request.get? }) { @token_kept = session.key?(:_csrf_token) }
+    after_action :leave_session, if: -> { request.get? }
 
     rescue_from(ActiveRecord::RecordNotFound) { json? ? refuse(:not_found, :not_found) : raise(it) }
     # The page was kept from another day: it asks for a new token (EventsController#show) and sends again.
@@ -25,6 +27,10 @@ module NoInternet
     def refuse(error, status, **details)
       render json: { error: error, message: t("no_internet.errors.#{error}"), **details }, status: status
     end
+
+    # Asked in the background, beside what the person presses on the site in another tab: the session it came with would
+    # take the place of the one that has the sentence of that press (flash). Sent back only with a new form token.
+    def leave_session = request.session_options[:skip] = @token_kept
 
     def never_stored = response.headers["Cache-Control"] = "no-store"
 

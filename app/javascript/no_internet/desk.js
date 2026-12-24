@@ -45,10 +45,13 @@ export class Desk {
     return this.#actions
   }
 
+  // Written with the site's hour, by the clock this computer has at that moment: the list may be sent by another one, or
+  // after this one's clock was put right.
   // { ok: true }, or { ok: false, error, … } with everything as it was. Throws StoreError when it could not be saved,
   // also with everything as it was.
   async act(what) {
-    const action = { ...what, at: new Date().toISOString() }
+    const ahead = (await this.#kept.kept())?.clock ?? 0
+    const action = { ...what, at: new Date(Date.now() + ahead).toISOString() }
     const answer = await this.#engine.act(action)
     if (!answer.ok) return answer
 
@@ -69,14 +72,9 @@ export class Desk {
     return this.state.rounds.at(-1)
   }
 
-  // When the round's clock started, by this computer's clock. A round started here has this computer's hour already;
-  // one from the copy has the site's. ahead: the site's clock minus this one.
+  // When the round's clock started, by this computer's clock. ahead: the site's clock minus this one.
   startedAt(round, ahead = 0) {
-    if (!round.started_at) return null
-
-    const time = Date.parse(round.started_at)
-    const here = this.#actions.some((action) => action.do === "clock" && action.round === round.number && Date.parse(action.at) === time)
-    return here ? time : time - ahead
+    return round.started_at ? Date.parse(round.started_at) - ahead : null
   }
 }
 

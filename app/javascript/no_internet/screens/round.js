@@ -207,7 +207,7 @@ function card(app, shown, table) {
     choosing && h("div", { class: "ox-foot" }, foot()))
 
   function foot() {
-    const sent = busy === "result"
+    const sent = busy !== null
     const send = () => confirm(app, shown, table, editing.winner)
     if (editing?.winner) {
       const winner = editing.winner === "draw" ? words("round.confirm_draw") : words("round.confirm", { name: table.seats.find((seat) => seat.player === editing.winner).name })

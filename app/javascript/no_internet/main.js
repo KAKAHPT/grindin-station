@@ -3,7 +3,7 @@
 import { ask, draw, h, useIcons } from "no_internet/dom"
 import { BadFile, readFile, saveFile } from "no_internet/backup"
 import { Desk } from "no_internet/desk"
-import { begun, hindrance, keepPage, NotReady, outdated, prepare, startEngine } from "no_internet/ready"
+import { begun, hindrance, keepPage, NotReady, outdated, prepare, startEngine, tryOut } from "no_internet/ready"
 import { hour, sentences, updateTexts } from "no_internet/words"
 import { NoAnswer, Site } from "no_internet/site"
 import { keptVersion, Store, StoreError } from "no_internet/store"
@@ -85,8 +85,8 @@ class App {
     this.trouble("other_tab", null, { yes: "trouble.use_here", press: () => this.takeTab({ steal: true }) })
   }
 
-  // The event of the address, or the last one.
-  async open() {
+  // The event of the address, or the last one. said: a sentence for the round it opens on.
+  async open(said = null) {
     if (!this.taken) return
 
     this.watch?.stop()
@@ -109,13 +109,13 @@ class App {
     this.file = null
     const { state } = history
     if (state?.prepared) history.replaceState({ ...state, prepared: false }, "") // said once, after the page changed itself
-    if (this.facts?.running) await this.goOn(place)
+    if (this.facts?.running) await this.goOn(place, said)
     else this.go("start", { prepared: state?.prepared && this.facts?.ready })
     this.watch.start()
   }
 
   // An event already being run here, where it was left.
-  async goOn(place) {
+  async goOn(place, said) {
     this.desk = null
     if (this.facts.only_to_send) return this.trouble("only_to_send") // the strip has the way to the site
     if (history.state?.clock) history.replaceState({ ...history.state, clock: false }, "")
@@ -128,7 +128,8 @@ class App {
       return this.trouble("cannot_open", error)
     }
     this.view = { round: place?.event === this.kept.id ? place.round : null }
-    this.go(place?.event === this.kept.id && PLACES.includes(place.screen) ? place.screen : "round")
+    this.go(place?.event === this.kept.id && PLACES.includes(place.screen) ? place.screen : "round", { said })
+    if (said) this.say(said)
   }
 
   async engine() {
@@ -276,6 +277,8 @@ class App {
       if (error.code === "other_tab") { this.busy = null; this.otherTab(); return false }
     }
     this.busy = null
+    // A list that came from a file is this computer's from its first action on: the site hears it now, not in a while.
+    if (this.watch.site === "here" && !this.watch.lost && !this.facts.hold) this.watch.check()
     // Another table's winner may have been pressed meanwhile: that one stays.
     this.view = { ...this.view, pick: this.view.pick === pick ? null : this.view.pick, refused, said: refused ? null : said }
     this.draw()
@@ -351,6 +354,17 @@ class App {
     }
   }
 
+  // From here on the site refuses the players' phones: with the internet working, as it is this very moment, that is
+  // asked first.
+  async toStart() {
+    if (this.watch.site === "here") {
+      const { view } = this
+      this.wait("opening")
+      if (await this.watch.check() === "here" && !await this.ask("start_online")) return this.go("start", view)
+    }
+    this.startHere()
+  }
+
   async startHere({ older = false } = {}) {
     this.wait("opening")
     try {
@@ -392,9 +406,14 @@ class App {
     await this.open()
   }
 
+  // The site ends it only for the person who took it. Another account signed in here meanwhile is told to it by the next
+  // question (watch.js), and then it can be given back.
   async #giveBack(kept) {
     const { hold } = await kept.kept()
-    if (hold) await new Site(kept.id).giveBack(this.store.laptop, hold.number)
+    if (!hold) return
+
+    const left = await new Site(kept.id).giveBack(this.store.laptop, hold.number)
+    if (left.hold?.laptop === this.store.laptop) throw new Error("not given back")
   }
 
   // Not needed on this computer any more. In the middle of a failure it may be all there is: asked first.
@@ -423,8 +442,7 @@ class App {
 
   // The page as somebody opens it for the first time.
   async #nothing() {
-    history.replaceState(null, "", location.pathname)
-    await this.store.remember(null)
+    await this.#forgetPlace()
     await this.open()
   }
 
@@ -454,9 +472,9 @@ class App {
       await this.store.event(found.event_id).restore(found)
       await this.store.remember({ event: found.event_id, screen: "round", round: null })
       history.replaceState(null, "", `#${found.event_id}`)
-      await this.open()
+      await this.open(this.words("said.file", { time: hour(found.saved_at, this.locale) }))
     } catch (error) {
-      const why = error instanceof BadFile ? `file_${error.why}` : error instanceof NotReady && this.words.has(`trouble.prepare_${error.why}`) ? `prepare_${error.why}` : "cannot_open"
+      const why = error instanceof BadFile ? `file_${error.why}` : error.why === "sign_in" ? "file_sign_in" : error instanceof NotReady && this.words.has(`trouble.prepare_${error.why}`) ? `prepare_${error.why}` : "cannot_open"
       this.trouble(why, error, { yes: "trouble.back", press: () => this.open(), sign_in: error.why === "sign_in" })
     }
   }
@@ -474,24 +492,54 @@ class App {
     this.go("update")
   }
 
-  // The site has everything and nothing of the event is here any more (the update screen removed it): no strip, no copy
-  // to save, and the page opened again starts from nothing.
+  // The site has everything and nothing of what was played is here any more (the update screen removed it): no strip, no
+  // copy to save. While the tournament goes on, the internet may go again: this computer takes a new copy at once.
+  // Answers whether it is ready with it (true or false), or null when nothing is left to play.
   async gone() {
+    const over = this.desk?.state.step === "close_online"
+    this.desk = null
     this.facts = null
     this.drawStrip()
-    history.replaceState(null, "", location.pathname)
-    await this.store.remember(null)
+    const ready = over ? null : await this.#readyAgain()
+    this.facts = await this.kept.kept()
+    if (ready) await this.store.remember({ event: this.kept.id, screen: "start" })
+    else await this.#forgetPlace()
+    return ready
   }
 
-  // The site has answered for good ("updated", "kept_site"): the players' names do not stay on this computer.
+  async #readyAgain() {
+    try {
+      const site = new Site(this.kept.id)
+      const answer = await site.copy()
+      await this.engine()
+      await tryOut(this.kept, site, await this.#engine, answer)
+      return true
+    } catch (error) {
+      console.warn("emergency mode:", error)
+      return ["not_running", "not_found"].includes(error.word) ? null : false
+    }
+  }
+
+  // The site has answered for good ("updated", "kept_site"). Without a new copy the players' names do not stay on this
+  // computer, and the page opened again starts from nothing.
   async done(how) {
     if (!how) return this.desk ? this.go("round") : this.open()
 
     this.watch.stop()
-    await this.kept.remove()
-    await this.gone()
+    if (how === "updated" && this.facts?.ready && !this.facts.running) {
+      history.replaceState({ prepared: true }, "", `#${this.kept.id}`)
+      return this.open()
+    }
     this.desk = null
+    this.facts = null
+    await this.kept.remove()
+    await this.#forgetPlace()
     this.trouble(how, null, { good: true, href: this.back, yes: "trouble.to_event" })
+  }
+
+  async #forgetPlace() {
+    history.replaceState(null, "", location.pathname)
+    await this.store.remember(null)
   }
 
   // ---- Paper -----------------------------------------------------------------------------------------------------

@@ -68,8 +68,9 @@ class NoInternetHoldTest < ActiveSupport::TestCase # rubocop:disable Metrics/Cla
 
   test "given back by the computer that did nothing with it, and by no other" do
     Hold.take(@event, by: @by, laptop: @laptop)
-    [[SecureRandom.uuid, 1], [@laptop, 2], [nil, 1]].each do |laptop, number|
-      assert_nil Hold.leave(@event, laptop: laptop, number: number, by: @by)
+    [[SecureRandom.uuid, 1, @by], [@laptop, 2, @by], [nil, 1, @by],
+     [@laptop, 1, staff_member(@event, "judge")]].each do |laptop, number, by|
+      assert_nil Hold.leave(@event, laptop: laptop, number: number, by: by)
     end
     assert_predicate @event.reload, :no_internet_held?
     hold = assert_enqueued_with(job: Live::BroadcastRoundJob) { Hold.leave(@event, laptop: @laptop, number: 1, by: @by) }.then { Hold.sole }

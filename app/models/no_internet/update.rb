@@ -120,11 +120,14 @@ module NoInternet
     def work
       alone do
         reload # another job may have done it between this one's start and now
+        held = report["held"]
         { "checking" => :look, "updating" => :bring, "writing" => :write_as_played }[state]&.then { |name| send(name) }
       rescue StandardError
         # Nothing was written.
         rows_of_this.where(state: WORKING).update_all(state: "failed", updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
         raise
+      ensure
+        stop_holding(held) if held
       end
     end
 
@@ -154,14 +157,29 @@ module NoInternet
       end
     end
 
-    # An answer that writes on the site: for the job, once more, inside the transaction.
+    # An answer that writes on the site: for the job, once more, inside the transaction. From here until the job is over
+    # nobody else changes the event: what is pressed meanwhile would wait for the writing and land on top of it.
+    # report["held"]: the number of the hold made only for that.
     def answer!(to, from:, by:)
-      not_taken!
-      step!(to, from: from, by: by)
+      event.with_lock do
+        not_taken!
+        next unless step!(to, from: from, by: by)
+
+        held = Hold.take_to_write(event, by: by, laptop: log["laptop"])
+        update!(report: report.merge("held" => held.number)) if held
+      end
+    end
+
+    # Written, it was given back with the rest; otherwise the event is as it was before the answer.
+    def stop_holding(number)
+      mine = { event: event, number: number }
+      hold = event.with_lock { Hold.release(event, reason: "left", by: user) if Hold.standing.exists?(mine) }
+      refresh_pages if hold
     end
 
     def not_taken! = taken_by && raise(Hold::Taken)
 
+    # Whether it was a step: not when pressed twice.
     def step!(to, from:, by:, busy: false)
       started =
         with_lock do
@@ -171,7 +189,8 @@ module NoInternet
 
           update!(state: to, user: by, queued_at: Time.current)
         end
-      UpdateJob.perform_later(self) if started
+      ActiveRecord.after_all_transactions_commit { UpdateJob.perform_later(self) } if started
+      started
     end
 
     # The log and the end of it as they were accepted, read again as strictly.
@@ -220,10 +239,16 @@ module NoInternet
       now && now["tables"] == round["tables"] && (now["closed"] || !round["closed"])
     end
 
+    # Set from a phone after the site had all of this: the internet went once more, and that is not about this list.
+    def held_since?
+      hold = Hold.standing.find_by(event: event, laptop: nil)
+      hold && brought.filter_map(&:applied_at).max&.before?(hold.taken_at)
+    end
+
     # The site has all of it without anything being written: the computer that sent it holds the event no more. The
     # event is locked. True when there was a hold to end.
     def let_go(by)
-      return if !event.no_internet_held? || taken_by
+      return if !event.no_internet_held? || taken_by || held_since?
 
       Hold.release(event, reason: "updated", by: by)
       note_down(by, actions: 0, as_played: false)

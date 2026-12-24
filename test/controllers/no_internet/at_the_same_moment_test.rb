@@ -70,6 +70,22 @@ class NoInternetAtTheSameMomentTest < ActionDispatch::IntegrationTest # rubocop:
     assert_equal I18n.t("flash.notice.round_rollback"), @staff.flash[:notice]
   end
 
+  # Nobody holds the event: the list came from a file. From the answer to the end of the writing it is held.
+  test "a result pressed while the update is written, nobody holding the event: refused, and all of it is there" do
+    start
+    update, body = ready_update(held: true) { nil }
+    pod = @round.pods.order(:number).first
+    held(Round, @round.id) do
+      [-> { update.work }, -> { report(pod, pod.event_participants.last) }].each_with_object([]) do |act, all|
+        settle(all << request(&act))
+      end
+    end
+
+    assert_equal I18n.t("no_internet.held.staff"), @staff.flash[:alert]
+    assert_brought(update, body)
+    assert_not_predicate @event.reload, :no_internet_held?
+  end
+
   # The penalty has its table and waits for the round; the update has the event and waits for the table. The penalty
   # then writes its line of the audit, which points at the event: it may not wait for the update there.
   test "a match loss taken back while the update begins: neither blocks the other" do
@@ -130,6 +146,11 @@ class NoInternetAtTheSameMomentTest < ActionDispatch::IntegrationTest # rubocop:
   def cut = @staff.patch(organizer_tournament_path(@event), params: { tournament: { state: "single_elimination" } })
   def undo(round) = @staff.delete(organizer_tournament_round_path(@event, round))
 
+  def report(pod, winner)
+    @staff.post organizer_tournament_round_pod_results_path(@event, pod.round, pod),
+                params: { result: { type: "Win", event_participant_id: winner.id } }
+  end
+
   def remove(penalty)
     entry = @event.event_participants.find_by!(player: penalty.player)
     @staff.delete organizer_tournament_event_participant_infraction_path(@event, entry, penalty)
@@ -158,8 +179,9 @@ class NoInternetAtTheSameMomentTest < ActionDispatch::IntegrationTest # rubocop:
                        penalty: :match_loss)
   end
 
-  # What a computer played on from here (the block goes before its copy), checked and waiting to be written.
-  def ready_update
+  # What a computer played on from here (the block goes before its copy), checked and waiting to be written. held:
+  # the event is, from the answer on; without that, as for a button pressed just before it.
+  def ready_update(held: false) # rubocop:disable Metrics/AbcSize
     yield
     body = played_without_internet(@event)
     log = NoInternet::Log.new(body["log"], event_id: @event.id)
@@ -168,6 +190,7 @@ class NoInternetAtTheSameMomentTest < ActionDispatch::IntegrationTest # rubocop:
     update.work
     assert_equal "ready", update.reload.state
     update.apply!(by: @owner)
+    @event.with_lock { NoInternet::Hold.release(@event, reason: "left") } unless held
     [NoInternet::Update.find(update.id), body]
   end
 

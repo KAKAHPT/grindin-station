@@ -5,7 +5,7 @@ require_relative "../../support/no_internet_event"
 
 # Penalties are given and taken back on the site only. One a player has when the internet goes stays on their seat, and
 # can be taken back once the rounds played without internet are on the site.
-class NoInternetPenaltiesTest < ActiveSupport::TestCase
+class NoInternetPenaltiesTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
   include NoInternetEvent
 
   setup do
@@ -56,7 +56,62 @@ class NoInternetPenaltiesTest < ActiveSupport::TestCase
     assert_equal body["log"]["end"], fingerprint(@event)
   end
 
+  # What a judge did on the site meanwhile is not in the computer's version: said before it is chosen, and afterwards as
+  # what has to be put right on the site, where doing it does put it right.
+  test "given on the site meanwhile: the computer's version leaves it out, and says so until it is given again" do
+    body = played(winner: 1)
+    penalty = penalise(1)
+    update = use_this_computer(body)
+
+    assert_equal ["done", %w[Loss Win Loss Loss]], [update.state, results]
+    assert_equal [{ "kind" => "penalty", "round" => 1, "player" => @seats[1].name, "site" => true,
+                    "computer" => false }], penalties(update), "the page says it after the update too"
+    Infraction.find(penalty.id).destroy!
+    penalise(1)
+
+    assert_equal %w[Loss Penalty Loss Loss], results
+  end
+
+  test "taken back on the site meanwhile: it comes back with the computer's version, and it says so" do
+    penalty = penalise(1)
+    body = played(winner: 2)
+    Infraction.find(penalty.id).destroy!
+    update = use_this_computer(body)
+
+    assert_equal [{ "kind" => "penalty", "round" => 1, "player" => @seats[1].name, "site" => false,
+                    "computer" => true }], penalties(update)
+    assert_equal %w[Loss Penalty Win Loss], results
+    penalise(1).destroy!
+
+    assert_equal %w[Loss Loss Win Loss], results
+  end
+
+  test "a penalty both sides have, or one the site itself no longer counts, is not a difference" do
+    penalise(1)
+    body = played(winner: 2)
+    Registrations::Drop.call(participant: @event.event_participants.order(:id).last, by: @by)
+
+    assert_empty penalties(checked(body))
+    Results::Apply.call(pod: Pod.find(@pod.id), type: "Win", winner: @seats[1], by: @by)
+
+    assert_empty penalties(checked(body))
+  end
+
   private
+
+  def penalties(update) = update.report["differences"].select { |one| one["kind"] == "penalty" }
+
+  def checked(body)
+    update = NoInternet::Update.receive(@event, log: log(body), played: last(body), by: @by)
+    NoInternet::Update.find(update.id).work
+    NoInternet::Update.find(update.id).tap { |seen| assert_equal "changed", seen.state }
+  end
+
+  def use_this_computer(body)
+    update = checked(body)
+    update.use_this_computer!(by: @by)
+    NoInternet::Update.find(update.id).tap(&:work).reload
+  end
 
   def penalise(seat)
     Infraction.create!(player: @seats[seat].player, event: @event, pod: @pod, description: "Late", penalty: :match_loss)

@@ -140,6 +140,64 @@ class NoInternetUpdatesControllerTest < ActionDispatch::IntegrationTest # ruboco
     assert_equal before, fingerprint(@event)
   end
 
+  # With the first press and until it is over, not a moment longer: nobody asked for the event.
+  test "nobody has the event: it is held while it is written, and free again when nothing was" do
+    body = played_without_internet(@event, seed: 2)
+    first, second = @event.event_participants.order(:id).first(2)
+    send_and_check(body)
+    assert_not_predicate @event.reload, :no_internet_held?
+    press("apply")
+
+    assert_equal body["log"]["laptop"], NoInternet::Hold.standing.sole.laptop
+    Registrations::Drop.call(participant: first, by: @owner)
+    work
+
+    assert_equal "changed", follow["state"]
+    assert_not_predicate @event.reload, :no_internet_held?
+    press("use_this_computer")
+    Registrations::Drop.call(participant: second, by: @owner)
+    work
+
+    assert_equal "changed", follow["state"]
+    assert_not_predicate @event.reload, :no_internet_held?
+    press("use_this_computer")
+    Update.sole.tap { |update| update.log["base"] = "damaged" }.save!
+    assert_error_reported(NoInternet::Shape::Invalid) { work }
+
+    assert_equal "failed", follow["state"]
+    assert_not_predicate @event.reload, :no_internet_held?
+  end
+
+  test "a hold the computer or a phone had is not let go when nothing could be written" do
+    body = played_without_internet(@event, seed: 2)
+    first, second = @event.event_participants.order(:id).first(2)
+    [body["log"]["laptop"], nil].zip([first, second]).each do |laptop, dropped|
+      hold = NoInternet::Hold.take(@event.reload, by: @owner, laptop: laptop)
+      choice = send_and_check(body)["choices"].first
+      press(choice)
+      Registrations::Drop.call(participant: dropped, by: @owner)
+      work
+
+      assert_equal "changed", follow["state"]
+      assert_equal hold, NoInternet::Hold.standing.sole
+      NoInternet::Hold.take_back(@event, by: @owner)
+    end
+  end
+
+  test "the internet goes a second time and a phone says so: the old list, sent once more, does not end that" do
+    body = played_without_internet(@event)
+    done(body)
+    again = body.deep_dup.tap { |copy| copy["log"]["log_id"] = SecureRandom.uuid }
+    send_and_check(again)
+    phone = NoInternet::Hold.take(@event.reload, by: @owner)
+    send_body(body)
+
+    assert_equal ["done", phone], [answer["state"], NoInternet::Hold.standing.sole]
+    send_and_check(again)
+
+    assert_equal ["up_to_date", phone], [answer["state"], NoInternet::Hold.standing.sole]
+  end
+
   test "over on the site: only the site's version can be kept" do
     body = played_without_internet(@event, seed: 2)
     @event.update_columns(state: Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
@@ -332,7 +390,7 @@ class NoInternetUpdatesControllerTest < ActionDispatch::IntegrationTest # ruboco
     other = SecureRandom.uuid
     send_and_check(body)
     press("apply")
-    NoInternet::Hold.take(@event, by: @owner, laptop: other)
+    taken_by(other)
     before = fingerprint(@event)
     work
 
@@ -341,7 +399,7 @@ class NoInternetUpdatesControllerTest < ActionDispatch::IntegrationTest # ruboco
     Registrations::Drop.call(participant: @event.event_participants.order(:id).first, by: @owner)
     send_and_check(body)
     press("use_this_computer")
-    NoInternet::Hold.take(@event, by: @owner, laptop: other)
+    taken_by(other)
     changed = fingerprint(@event)
     work
 
@@ -574,6 +632,13 @@ class NoInternetUpdatesControllerTest < ActionDispatch::IntegrationTest # ruboco
 
   def press(name)
     patch(no_internet_event_update_path(@event, Update.order(:created_at).last), params: { answer: name }, as: :json)
+  end
+
+  # An organizer takes the event back while it is held for the writing, and another computer takes it.
+  def taken_by(laptop)
+    assert_raises(NoInternet::Hold::Taken) { NoInternet::Hold.take(@event, by: @owner, laptop: laptop) }
+    NoInternet::Hold.take_back(@event, by: @owner)
+    NoInternet::Hold.take(@event, by: @owner, laptop: laptop)
   end
 
   def send_and_check(body)

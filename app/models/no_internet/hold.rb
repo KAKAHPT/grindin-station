@@ -48,6 +48,14 @@ module NoInternet
       hold
     end
 
+    # While an update is written the site refuses every other change, also when nobody has the event: its list came from
+    # a file, or the event was taken back. nil when somebody has it already. The caller holds the event's lock.
+    def self.take_to_write(event, by:, laptop:)
+      return if !NoInternet.on? || !NoInternet.fits?(event) || standing.exists?(event: event)
+
+      create_for(event, by, laptop, nil)
+    end
+
     # The event's hold when another computer than this one has it. One set from a phone is nobody's yet.
     def self.of_another(event, laptop)
       standing.where(event: event).where.not(laptop: [nil, laptop]).first
@@ -60,12 +68,11 @@ module NoInternet
       hold
     end
 
-    # The computer that has the event gives it back, having done nothing with it. Anything else is not its to end.
+    # The computer that has the event gives it back, having done nothing with it. Anything else is not its to end: the
+    # laptop's id and the number are known to all the staff, so it is also the person who took it, or was there last.
     def self.leave(event, laptop:, number:, by:)
-      hold =
-        event.with_lock do
-          release(event, reason: "left", by: by) if standing.exists?(event: event, laptop: laptop, number: number)
-        end
+      mine = { event: event, laptop: laptop, number: number, user: by }
+      hold = event.with_lock { release(event, reason: "left", by: by) if standing.exists?(mine) }
       hold&.tell(:emergency_hold_taken_back)
       hold
     end

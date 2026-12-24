@@ -153,6 +153,47 @@ class NoInternetUpdateTest < ApplicationSystemTestCase # rubocop:disable Metrics
     assert_equal computer[:body]["log"]["end"], fingerprint(@event)
   end
 
+  # One result came in on a phone before the site went, and was entered here again.
+  test "nothing on the site is missing here: said so, and this computer comes first" do
+    computer = played_here(@event, limit: 3)
+    result = computer[:body]["log"]["actions"].second
+    table = @event.rounds.sole.pods.find_by!(number: result["table"])
+    Results::Apply.call(pod: table, type: "Win", winner: EventParticipant.find(result["winner"]), by: nil)
+    open_update(computer)
+    see_after_work("changed")
+
+    assert_text "The site does not have what was played here"
+    assert_text "Everything on the site is on this computer too. Nothing is lost."
+    assert_selector "button.btn-primary", text: "Use this computer"
+    assert_selector "button.btn-secondary", text: "Keep the site"
+    click_button "Use this computer"
+    within("dialog") do
+      assert_text "Nothing that is on the site now is lost."
+      click_button "Use this computer"
+    end
+    see_after_work("done")
+  end
+
+  test "a penalty given on the site meanwhile: said before this computer is used, and what to do about it after" do
+    computer = played_here(@event)
+    table = @event.rounds.sole.pods.order(:number).first
+    player = table.event_participants.last
+    Infraction.create!(player: player.player, event: @event, pod: table, description: "x", penalty: :disqualification)
+    open_update(computer)
+    see_after_work("changed")
+
+    assert_text "The site and this computer are not the same"
+    click_button "Use this computer"
+    within("dialog") do
+      assert_text "Round 1. #{player.name}: the penalty given on the site no longer counts in the result"
+      click_button "Use this computer"
+    end
+    see_after_work("done")
+
+    assert_text "Still to put right on the site"
+    assert_text "Round 1, #{player.name}: delete the penalty and give it again."
+  end
+
   test "keeping the site says what is left out, and saves a file with it first" do
     computer = played_here(@event, seed: 2)
     change_the_site(computer)
@@ -371,6 +412,8 @@ class NoInternetUpdateTest < ApplicationSystemTestCase # rubocop:disable Metrics
     { kind: "result", round: 1, table: 1, site: { type: "Win", winner: "Ana", penalties: %w[Rui] }, computer: nil },
     { kind: "result", round: 1, table: 2, site: { type: "Advance", winner: "Ana" }, computer: { type: "Draw" } },
     { kind: "result", round: 1, table: 3, site: { type: "Penalty" }, computer: { type: "Win", winner: "Rui" } },
+    { kind: "penalty", round: 1, player: "Ana", site: true, computer: false },
+    { kind: "penalty", round: 2, player: "Rui", site: false, computer: true },
     { kind: "more", count: 7 }
   ].freeze
   REFUSED = [*NoInternet::Actions::FIELDS.keys.map { |what| { kind: "refused", do: what, round: 1, table: 2 } },
@@ -387,7 +430,9 @@ class NoInternetUpdateTest < ApplicationSystemTestCase # rubocop:disable Metrics
          *BLOCKED.map { |why| report("changed", differences: DIFFERENCES.last(1), blocked: why) },
          report("ready", overruled: [{ round: 1, table: 2 }, { round: 1, table: 3 }], position: 1),
          report("ready", position: 0, brought: true), report("further"),
-         report("up_to_date"), report("failed"), *ERRORS.map { |error| { error: error } }]
+         report("up_to_date"), report("done", differences: DIFFERENCES),
+         report("changed", differences: DIFFERENCES.select { |one| one[:kind] == "only_computer" }),
+         report("failed"), *ERRORS.map { |error| { error: error } }]
       answers.each do |answer|
         said = said_about(answer)
 

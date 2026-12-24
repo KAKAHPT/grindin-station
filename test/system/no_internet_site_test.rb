@@ -167,7 +167,7 @@ class NoInternetSiteTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     end
     send_all
     Capybara.using_session(:player) do
-      assert_selector "[data-no-internet-held]", text: "Give your result to the organizer."
+      assert_selector "[data-no-internet-held]", text: "give your result to the organizer."
       assert_no_button "I won"
       assert_no_button "Call a judge"
     end

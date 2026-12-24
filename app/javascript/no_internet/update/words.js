@@ -57,6 +57,7 @@ export class Words {
       const both = { computer: this.#side(one, "computer"), site: this.#side(one, "site") }
       switch (one.kind) {
         case "more": break
+        case "penalty": break // the table's result says it; what it means is said with the choice (losses) and after it
         case "state": add(this.t("group.tournament"), { label: this.t("label.state"), ...both }); break
         case "player":
         case "fixed_table": add(this.t("group.players"), { label: one.player, ...both }); break
@@ -85,6 +86,7 @@ export class Words {
     for (const one of differences) {
       const turns = (what) => add(one.round, "turns", { what, from: this.#side(one, side), to: this.#side(one, other) })
       if (one.kind === `only_${side}`) add(one.round, "round")
+      else if (one.kind === "penalty") side === "site" && add(one.round, one.site ? "penalty_given" : "penalty_taken_back", { name: one.player })
       else if (tables[one.kind]) one[side] && tables[one.kind].push(one)
       else if (one.kind === "byes" && one[side].length) add(one.round, "byes", { names: one[side].join(", ") })
       else if (one.kind === "state" && !behind(STATES, one[side], one[other])) turns(this.t("label.state"))
@@ -96,6 +98,13 @@ export class Words {
     }
     const texts = lost.sort((a, b) => a.round - b.round).map((one) => one.text)
     return [...texts, this.more(differences)].filter(Boolean)
+  }
+
+  // What a judge has to put right on the site once this computer's version is there: penalties are given and taken back
+  // only there.
+  penalties(differences = []) {
+    return differences.filter((one) => one.kind === "penalty")
+      .map((one) => this.t(one.site ? "done.given" : "done.taken_back", { round: this.round(one.round), name: one.player }))
   }
 
   #label(one) {

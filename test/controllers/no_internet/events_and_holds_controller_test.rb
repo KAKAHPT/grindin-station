@@ -32,6 +32,29 @@ class NoInternetEventsAndHoldsControllerTest < ActionDispatch::IntegrationTest #
     assert_not_includes response.body, "@example.com"
   end
 
+  test "a question in the background does not take the place of the session of another tab" do
+    ActionController::Base.allow_forgery_protection = true
+    get root_path
+    [no_internet_event_path(@event), no_internet_event_copy_path(@event)].each do |path|
+      get path, as: :json
+
+      assert_nil response.headers["Set-Cookie"], path
+    end
+    hold_with(answer["token"])
+
+    assert_response :success
+    reset!
+    ActionController::Base.allow_forgery_protection = false
+    sign_in(@owner)
+    ActionController::Base.allow_forgery_protection = true
+    get no_internet_event_path(@event), as: :json
+    hold_with(answer["token"])
+
+    assert_response :success, "the first token there is goes with the session"
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
+
   test "the copy says which version of the page the site has" do
     get no_internet_event_copy_path(@event), as: :json
     page = answer["page"]
@@ -136,11 +159,18 @@ class NoInternetEventsAndHoldsControllerTest < ActionDispatch::IntegrationTest #
   end
 
   test "a computer that did nothing gives the event back, a judge's too; nobody else's is ended so" do
-    sign_in(staff_member(@event, "judge"))
+    judge = staff_member(@event, "judge")
+    sign_in(judge)
     hold(laptop: @laptop)
     delete no_internet_event_hold_path(@event), params: { laptop: SecureRandom.uuid, number: 1 }, as: :json
 
     assert_equal @laptop, answer.dig("hold", "laptop")
+    # The site tells every judge which computer it is: that does not make it theirs.
+    sign_in(staff_member(@event, "judge"))
+    delete no_internet_event_hold_path(@event), params: { laptop: @laptop, number: 1 }, as: :json
+
+    assert_equal @laptop, answer.dig("hold", "laptop")
+    sign_in(judge)
     delete no_internet_event_hold_path(@event), params: { laptop: @laptop, number: 1 }, as: :json
 
     assert_response :success
@@ -194,5 +224,11 @@ class NoInternetEventsAndHoldsControllerTest < ActionDispatch::IntegrationTest #
   private
 
   def answer = response.parsed_body
+
+  def hold_with(token)
+    post no_internet_event_hold_path(@event), params: { laptop: @laptop }, as: :json,
+                                              headers: { "X-CSRF-Token" => token }
+  end
+
   def hold(**params) = post(no_internet_event_hold_path(@event), params: params, as: :json)
 end

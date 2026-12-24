@@ -42,7 +42,7 @@ export function hindrance() {
 export async function begun() {
   try {
     if (await caches.has(SHELF)) await (await caches.open(SHELF)).delete(OPENING)
-    if (await keptVersion() && !await navigator.serviceWorker.getRegistration(PAGE)) await startWorker()
+    if (await keptVersion() && !await ownWorker()) await startWorker()
   } catch { /* a private window, or no internet */ }
 }
 
@@ -90,12 +90,18 @@ export async function startEngine() {
 // "tournament", "files" or "test"; share goes from 0 to 1. Answers { engine, digest }.
 export async function prepare(kept, site, { renew, progress }) {
   progress({ step: "tournament", share: 0 })
-  let answer = await site.copy()
+  const answer = await site.copy()
   progress({ step: "files", share: 0 })
   await keepPage({ renew, progress: (share) => progress({ step: "files", share }) })
   progress({ step: "test", share: 1 })
-  const { engine, digest } = await startEngine()
+  const rules = await startEngine()
+  await tryOut(kept, site, rules, answer)
+  return rules
+}
 
+// The copy the site has just given, opened by the rules kept here ({ engine, digest }): it stays, and with it the event
+// can go on without internet.
+export async function tryOut(kept, site, { engine, digest }, answer) {
   // A result that came in while the copy was being made gives a copy that is neither before nor after it: once more.
   for (let left = TRIES; left > 0; left--) {
     const opened = await engine.open(answer.copy)
@@ -104,7 +110,7 @@ export async function prepare(kept, site, { renew, progress }) {
       await kept.tested(answer.copy, digest)
       // Browsers mostly say no: it is asked for and not counted on.
       navigator.storage?.persist?.().catch(() => {})
-      return { engine, digest }
+      return
     }
     answer = await site.copy()
   }
@@ -117,8 +123,14 @@ async function startWorker() {
     await navigator.serviceWorker.ready
   } catch (error) {
     // Without internet the one that is there already is enough.
-    if (!await navigator.serviceWorker.getRegistration(PAGE)) throw new NotReady("worker", error)
+    if (!await ownWorker()) throw new NotReady("worker", error)
   }
+}
+
+// Not the one of the site's phone notices, which the browser answers with where this page has none.
+async function ownWorker() {
+  const found = await navigator.serviceWorker.getRegistration(PAGE)
+  return Boolean(found) && new URL(found.scope).pathname === SCOPE
 }
 
 // The page as the site gives it now: not a navigation, so the worker lets the question through.

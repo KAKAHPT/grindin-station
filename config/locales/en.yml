@@ -5409,8 +5409,8 @@ en:
   # Emergency mode: a tournament goes on without internet on the organizer's computer (2026-12-24).
   no_internet:
     held:
-      player: "This event is running without internet. Pairings are on the wall. Give your result to the organizer."
-      staff: "A computer is running this event without internet. To change it here, take the event back first."
+      player: "This event is running without internet. See the tables in the room and give your result to the organizer."
+      staff: "A computer is running this event without internet. Nothing can be changed here until that computer updates the tournament."
       admin: "A computer is running this event without internet. If you close or cancel it, what is played there can no longer come to the site."
     # The emergency page itself (/no-internet/), read by app/javascript/no_internet/words.js.
     page:
@@ -5444,12 +5444,14 @@ en:
         prepared: "This computer is ready."
         prepared_note: "If the internet goes, come back to this tab and go on here. Until then nothing changes: keep using the site."
         address_note: "This address opens without internet. Keep this tab open, or add the address to your bookmarks, and do not clear the browser's data."
+        second_note: "If you can, prepare a second computer too: if this one fails, open the saved copy there."
         stands:
           one: "Round %{round}. %{done} of 1 table has a result."
           other: "Round %{round}. %{done} of %{tables} tables have a result."
         copy_note: "Copy from %{time}. Results given on the site after that are not here: enter them again."
         internet_works: "The internet is working. You probably do not need this."
         no_internet: "There is no internet."
+        phones: "Players with mobile data can still give results on the site. On your phone, open the round, press Actions and then “The internet went: tell the players”."
         looking: "Seeing whether the internet works"
         clock_slow:
           one: "This computer's clock is 1 minute slow. The round clock takes that into account."
@@ -5473,7 +5475,7 @@ en:
         saved: "Last file: %{time}, in Downloads"
         not_saved: "No file saved yet"
         save_now: "Round over: save a copy to a USB stick"
-        file: "%{file} is in this computer's downloads. Now copy it to a USB stick, or send it to your phone."
+        file: "%{file} is in this computer's downloads. Now copy it to a USB stick, or send it to your phone. It opens on another prepared computer, or on any computer with internet."
         taken: "Another computer is running this event. Only one can: agree on which."
         taken_back: "An organizer took the event back on the site. Speak to them before going on here."
         gone_on: "This tournament came back to the site from another computer. Look at it there before going on here."
@@ -5542,8 +5544,13 @@ en:
         drop: "%{name} was dropped."
         undo_drop: "%{name} is back in the tournament."
         remade: "The tables of %{round} were made again."
+        file: "Copy saved: %{time}. What was done after that is not here: enter it again."
       ask:
         "no": "Cancel"
+        start_online:
+          title: "The internet is working. Go on here anyway?"
+          text: "Players can no longer give results on their phones until you update the tournament online."
+          "yes": "Go on without internet"
         remade: "%{round} is not published yet: its tables will be made again."
         next_round: "It counts from the round after %{round}."
         drop:
@@ -5643,6 +5650,7 @@ en:
         not_saved_refused: "The browser could not save. The last change was not kept: do it again, or reload the page."
         prepare_sign_in: "Sign in to prepare this computer."
         prepare_not_allowed: "Only the organizers and judges of a tournament can prepare a computer."
+        file_sign_in: "Sign in and open the saved copy again."
         prepare_not_found: "This tournament was not found, or you are not one of its organizers or judges."
         prepare_not_running: "Prepare this computer after the tournament starts."
         prepare_away: "The internet failed before this computer was ready."
@@ -5730,9 +5738,17 @@ en:
         further: "The site already has everything played here, and has moved on."
         close_last: "Close the last round on the site to finish the tournament."
         free: "Players and staff can use the site again."
+        ready: "This computer is still ready, in case the internet goes again."
+        unprepared: "This computer is no longer prepared. Prepare it again, in case the internet goes again."
+        penalties: "Still to put right on the site: the penalties a judge gave or took back there meanwhile."
+        given: "%{round}, %{name}: delete the penalty and give it again."
+        taken_back: "%{round}, %{name}: give the penalty again and delete it."
       changed:
         title: "The site and this computer are not the same"
         text: "Somebody changed the tournament on the site while it went on here. Choose one version, whole."
+      behind:
+        title: "The site does not have what was played here"
+        text: "Everything on the site is on this computer too. Nothing is lost."
       different:
         title: "The site would make other tables"
         text: "People already played at the tables of this computer. Nothing has changed on the site yet."
@@ -5749,7 +5765,7 @@ en:
         site_makes: "The site would make"
       blocked:
         finished: "The tournament is already over on the site. To use this computer, reopen it there and check again."
-        canceled: "The tournament was canceled on the site. To use this computer, bring it back there and check again."
+        canceled: "The tournament was canceled on the site. To use this computer, undo the cancel there and check again."
         settings: "The tournament's settings are not the same any more, so this version cannot go to the site."
         players: "The list of players is not the same any more, so this version cannot go to the site."
         rounds: "The rounds of this computer do not fit this tournament on the site."
@@ -5760,7 +5776,7 @@ en:
         text: "Nothing has changed there and nothing is lost here. Try again in a moment."
       taken:
         title: "Another computer is running this event"
-        by: "%{name} started it there: %{time}."
+        by: "%{name} started it there (%{time})."
         by_nobody: "It started there: %{time}."
         how: "Nothing is lost here. If that computer is not in use, an organizer takes the event back on the site and this page goes on."
       note:
@@ -5831,7 +5847,7 @@ en:
           text: "What was played here does not go to the site:"
           after: "A copy is saved in this computer's downloads first; open it here if you change your mind. Then players and staff can use the site again."
           button: "Keep the site"
-      what_differs: "What is not the same"
+      what_differs: "Differences"
       overruled: "On the site a player had contested the result or called a judge at these tables. The result given here counts. %{where}"
       counts:
         rounds:
@@ -5909,3 +5925,5 @@ en:
         result: "%{round}. %{tables}: the results"
         byes: "%{round}, byes: %{names}"
         turns: "%{what}: from “%{from}” to “%{to}”"
+        penalty_given: "%{round}. %{name}: the penalty given on the site no longer counts in the result"
+        penalty_taken_back: "%{round}. %{name}: the penalty taken back on the site counts in the result again"

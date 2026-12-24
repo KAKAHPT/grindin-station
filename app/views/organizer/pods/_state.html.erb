@@ -71,12 +71,12 @@
         <span class="min-w-0 flex-1"><%= render "shared/who", participant: player, seat: (seats[player.id] unless pod.event.one_v_one?), name: name, commander: commander_text(player) %></span>
         <%= pod_penalty_word(penalty) %>
         <%# The name takes the room (the row's middle is its tap target); staff chips and the winner pick sit at the right. %>
-        <% unless pod.round.published? %>
+        <% if !held && !pod.round.published? %>
           <%= link_to [:swap, :organizer, pod.event, pod.round.becomes(Round), :seatings], data: {action: 'click->swap#selectPlayer', 'swap-player-param' => player.id, 'swap-pod-param' => pod.id, 'turbo-method': 'patch', staff_only: true}, class: "staff-tap hidden group-hover:inline-flex shrink-0 items-center text-muted border border-line hover:text-ink hover:border-muted rounded-[4px] text-xs px-1 py-0.5" do %>
             <%= icon("swap", class: "me-1") %>
             <span class="text-[0.5rem] leading-[0.5rem] uppercase"><%= t("organizer.roster.swap") %></span>
           <% end %>
-        <% else %>
+        <% elsif !held %>
           <%= link_to [:new, :organizer, pod.event, pod.round.becomes(Round), pod, :infraction, { player_id: player.player_id }], data: {turbo_frame: "modal", staff_only: true}, class: "staff-tap hidden group-hover:inline-flex shrink-0 items-center text-danger border border-danger/40 hover:bg-danger/10 rounded-[4px] text-xs px-1 py-0.5" do %>
             <%= icon("gavel", class: "me-1") %>
             <span class="text-[0.5rem] leading-[0.5rem] uppercase"><%= t("organizer.roster.penalty") %></span>

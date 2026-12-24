@@ -10,7 +10,8 @@ export function update(app) {
   app.stopUpdate = () => { gone = true; app.watch.quiet = false; stop?.() }
   import("no_internet/update/update").then(({ mountUpdate }) => {
     if (gone) return
-    stop = mountUpdate(place, { store: app.kept, engine: app.desk?.engine ?? null, texts: app.updateTexts, onGone: () => app.gone(), onDone: (how) => app.done(how) })
+    stop = mountUpdate(place, { store: app.kept, engine: app.desk?.engine ?? null, texts: app.updateTexts,
+      onLine: () => app.watch.check(), onGone: () => app.gone(), onDone: (how) => app.done(how) })
   }).catch((error) => app.trouble("cannot_open", error))
   return place
 }

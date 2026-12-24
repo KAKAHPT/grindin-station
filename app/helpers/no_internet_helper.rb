@@ -20,9 +20,11 @@ module NoInternetHelper
   # The emergency page, on this event. After the "#" so that the page kept in the browser is the same for every event.
   def emergency_page_path(event) = "/no-internet/##{event.id}"
 
-  # On the page a person lands on after signing out: what this computer was prepared with does not stay for the next.
+  # On the page a person lands on after signing out or deleting the account: what this computer was prepared with does
+  # not stay for the next. Also once the module has been switched off: computers may have been prepared before.
   def no_internet_forget_tag
-    return unless NoInternet.on? && flash[:notice] == t("flash.notice.signed_out")
+    return unless flash[:notice].in?([t("flash.notice.signed_out"), t("accounts.flash.deleted")])
+    return unless NoInternet.on? || Features.switched?(:no_internet)
 
     javascript_include_tag "no_internet/forget", type: "module", preload_links_header: false,
                                                  data: { no_internet_store: asset_path("no_internet/store.js") }

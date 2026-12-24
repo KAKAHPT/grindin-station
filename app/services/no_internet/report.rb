@@ -6,6 +6,7 @@ module NoInternet
   #   left         how many it had not, and in them: rounds (closed), tables (with a result), drops
   #   differences  Compare's list, or [{"kind"=>"refused", "do"=>…, "round"=>…}] for an action the site did not take
   #   overruled    [{"round"=>4, "table"=>2}], tables a phone had contested or called a judge to when they were closed
+  #   held         (Update#answer!) the number of the hold made while it is written, when nobody had the event
   #   blocked      why this computer's version cannot be chosen (Played#problem): finished, canceled, players, …
   module Report
     def self.of(outcome, log:, blocked: nil) # rubocop:disable Metrics/AbcSize -- one value per line

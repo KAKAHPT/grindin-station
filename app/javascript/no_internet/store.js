@@ -32,14 +32,16 @@
 //   only_to_send   from a file made by other rules: the site can have it, this computer cannot go on with it
 // HOLD   { number } of the hold this computer has or had: the number goes with every POST …/hold, it is how a computer
 //        finds out that the event was taken back (watch.js).
-// CLOCK  the site's time minus this computer's, in ms: change({ clock: siteTime(answer.time, askedAt) }).
+// CLOCK  the site's time minus this computer's, in ms: change({ clock: siteTime(answer.time, askedAt) }). The actions
+//        are written with the site's hour already (desk.js), so nothing is left to correct in what is sent.
 //
 // The emergency page opens the update screen (update/update.js) like this, over an empty element:
-//   const stop = mountUpdate(element, { store: event, engine, texts, onGone, onDone })
+//   const stop = mountUpdate(element, { store: event, engine, texts, onLine, onGone, onDone })
 //   store   the event above (body(), change(), kept(), read(), remove()); store.id is its id
 //   engine  the Engine with the event open, or null when it could not start (body() does not need it)
 //   texts   texts("ready.title", { count: 3 }): a sentence of no_internet.update.* with its %{…}, and one/other by count;
 //           texts.error("sign_in"): one of no_internet.errors.*
+//   onLine  optional: the site has just stopped answering there, or answers again.
 //   onGone  optional: the screen has removed the event from this computer, because the site has all of it.
 //   onDone  onDone("updated") or onDone("kept_site") when the site has answered for good: the page removes the event from
 //           this computer and says goodbye. onDone(null): the person goes back to the round; nothing is touched.
@@ -274,7 +276,7 @@ class KeptEvent {
     if (!kept?.running) throw new StoreError("not_running")
 
     const { log_id, laptop, engine, base, end, actions, played } = kept
-    const log = { version: LOG_VERSION, log_id, event_id: this.id, laptop, engine, base, clock: kept.clock ?? 0, actions, end }
+    const log = { version: LOG_VERSION, log_id, event_id: this.id, laptop, engine, base, clock: 0, actions, end }
     return { log, played }
   }
 
@@ -287,7 +289,7 @@ class KeptEvent {
       await result(parts.put(copy, [this.id, "tested"]))
       await result(parts.put(played, [this.id, "played"]))
       return {
-        id: this.id, name, running: true, ready: true, engine: log.engine, taken_at: copy.taken_at, clock: log.clock,
+        id: this.id, name, running: true, ready: true, engine: log.engine, taken_at: copy.taken_at, clock: kept?.clock ?? 0,
         count: log.actions.length, base: log.base, end: log.end, log_id: log.log_id, laptop: log.laptop,
         last_at: log.actions.at(-1)?.at ?? null, hold: null, saved_at: null, saved_count: log.actions.length, only_to_send, ...now,
       }

@@ -57,7 +57,7 @@ function ready(app) {
   const here = ["here", "sign_in"].includes(watch.site)
   const internet = here ? "internet_works" : watch.site === "unknown" ? "looking" : "no_internet"
   const time = hour(facts.taken_at, app.locale)
-  const go = button(here ? "secondary" : "primary", words("start.go"), () => app.startHere(), { key: "go" })
+  const go = button(here ? "secondary" : "primary", words("start.go"), () => app.toStart(), { key: "go" })
   // Just prepared, the site opens beside this tab, which stays: when the internet goes a page of the site cannot even
   // be loaded again. Without internet there is no site to go to.
   const back = watch.site === "away" ? button("secondary", words("start.try_again"), () => app.watch.check(), { key: "again" })
@@ -66,8 +66,10 @@ function ready(app) {
   return h("section", { class: "ni-one" },
     h("h1", {}, view.prepared ? words("start.prepared") : words("start.stands", { done: facts.tables - facts.open, tables: facts.tables, count: facts.tables, round: facts.round })),
     h("p", {}, words(view.prepared ? "start.prepared_note" : "start.copy_note", { time })),
-    view.prepared && [h("p", { class: "ni-address" }, `${location.host}/no-internet`), h("p", {}, words("start.address_note"))],
+    view.prepared && [h("p", { class: "ni-address" }, `${location.host}/no-internet`), h("p", {}, words("start.address_note")),
+      h("p", {}, words("start.second_note"))],
     !view.prepared && h("p", { class: "ni-note" }, words(`start.${internet}`)),
+    watch.site === "away" && h("p", {}, words("start.phones")),
     here && elsewhere(app) && h("p", { class: "ni-note" }, words("strip.taken")),
     clock(app),
     // Always in this order: the site's answer may come while somebody is about to press.

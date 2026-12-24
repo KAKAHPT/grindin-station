@@ -72,6 +72,20 @@ class NoInternetSitePagesTest < ActionDispatch::IntegrationTest # rubocop:disabl
     delete session_path
     follow_redirect!
     assert_nothing_of_it
+    # Switched off by an admin, after computers may have been prepared.
+    Features.switch!(:no_internet, false)
+    as(@owner)
+    delete session_path
+    follow_redirect!
+    assert_select script, count: 1
+  end
+
+  test "deleting the account removes it too" do
+    as(@player.player.user)
+    delete account_path, params: { confirmation: I18n.t("accounts.show.delete_word") }
+    follow_redirect!
+
+    assert_select "script[type=module][src*='no_internet/forget']", count: 1
   end
 
   test "the help says the address that opens without internet" do
@@ -130,7 +144,7 @@ class NoInternetSitePagesTest < ActionDispatch::IntegrationTest # rubocop:disabl
 
   test "the round page has nothing to press while held, and everything again afterwards" do
     buttons = ["[data-round-close]", "[data-pod-result-target=row]", "[data-action='pod-result#pickDraw']",
-               "a[href*='/result'][data-turbo-frame=modal]"]
+               "a[href*='/result'][data-turbo-frame=modal]", "a[href*='/infractions/new']"]
     as(@owner)
     get round_page
 
@@ -145,6 +159,19 @@ class NoInternetSitePagesTest < ActionDispatch::IntegrationTest # rubocop:disabl
     get round_page
 
     buttons.each { |button| assert_select button, minimum: 1 }
+  end
+
+  test "nor are two players of a round not published yet swapped while held" do
+    @round.update_columns(published: false, started_at: nil) # rubocop:disable Rails/SkipsModelValidations
+    as(@owner)
+    get round_page
+
+    assert_select "a[href*='/swap']", count: 8
+    NoInternet::Hold.take(@event, by: @owner)
+    get round_page
+
+    assert_select "[data-name='#{@player.name}']", count: 1
+    assert_select "a[href*='/swap']", count: 0
   end
 
   test "a judge reads who may take it back; a scorekeeper has no button" do
@@ -212,6 +239,39 @@ class NoInternetSitePagesTest < ActionDispatch::IntegrationTest # rubocop:disabl
     get play_event_path(@event.slug, locale: :pt)
 
     assert_select BANNER, text: I18n.t("no_internet.held.player", locale: :pt)
+  end
+
+  test "the room's screen and its clock say it in the place of the tables and the time" do
+    pages = { play_screen_path(@event.slug) => ["[data-screen-clock]", ".screen-tables", "[data-screen-progress]"],
+              play_timer_path(@event.slug) => [".clock[data-controller=big-timer]"] }
+    pages.each do |path, parts|
+      get path
+
+      parts.each { |part| assert_select part, count: 1 }
+      assert_select BANNER, count: 0
+      NoInternet::Hold.take(@event, by: @owner)
+      get path
+
+      assert_select BANNER, count: 1, text: I18n.t("no_internet.held.player")
+      parts.each { |part| assert_select part, count: 0 }
+      assert_select "body", text: /#{Regexp.escape(@event.name)}/
+      NoInternet::Hold.take_back(@event, by: @owner)
+    end
+  end
+
+  test "where it is said how to stop the phones, the two buttons are called what they are called" do
+    I18n.available_locales.each do |locale|
+      I18n.with_locale(locale) do
+        text = I18n.t("no_internet.page.start.phones")
+
+        assert_includes text, I18n.t("organizer.shell.actions")
+        assert_includes text, I18n.t("no_internet.site.hold.action")
+      end
+    end
+    as(@owner)
+    get round_page
+
+    assert_select "#{LINE} dialog li", text: I18n.t("no_internet.page.start.phones")
   end
 
   test "My table has nothing to press while held, and everything again afterwards" do

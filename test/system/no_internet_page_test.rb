@@ -211,6 +211,7 @@ class NoInternetPageTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     reload
     assert_text "Round 1. 0 of 4 tables have a result.", wait: 20
     assert_text(/Copy from \d\d:\d\d\. Results given on the site after that are not here/)
+    assert_text "Players with mobile data can still give results on the site."
     assert_no_text "The internet is working."
 
     @line.join
@@ -244,6 +245,7 @@ class NoInternetPageTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     visit round
     page.execute_script("location.href = '#{page_address}'")
     assert_text "This computer is ready.", wait: 40
+    assert_text "If you can, prepare a second computer too"
     assert_link "Back to the site", href: round
     assert_text %r{127\.0\.0\.1:\d+/no-internet$}
   end
@@ -266,7 +268,7 @@ class NoInternetPageTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_not @event.reload.no_internet_held
   end
 
-  test "the tournament goes back to the site and leaves this computer" do
+  test "the tournament goes back to the site, leaves this computer, and may go on here when the internet goes again" do
     prepare
     without_internet
     play_round(1)
@@ -280,6 +282,7 @@ class NoInternetPageTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_eventually { NoInternet::Update.last.state == "updating" }
     site_works
     assert_text "Done. On the site: Round 2", wait: 20
+    assert_text "This computer is still ready, in case the internet goes again."
     page.execute_script("dispatchEvent(new Event('online'))")
     sleep 1
     assert_not @event.reload.no_internet_held, "this computer took the event again"
@@ -287,9 +290,37 @@ class NoInternetPageTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
 
     first("#ni_main .btn-primary").click
     page.driver.browser.switch_to.window(page.driver.browser.window_handles.first)
-    assert_text "The site has everything."
+    assert_text "This computer is ready."
     assert_nil kept
     assert_no_selector ".ni-strip"
+
+    @line.cut
+    click_button "Go on without internet"
+    assert_text "Round 2 is ready.", wait: 30
+    publish_and_play(2)
+    assert_site_takes(kept, rounds: 3)
+  end
+
+  test "the internet goes again as soon as the site has it: the computer says it is not ready any more" do
+    prepare
+    without_internet
+    play_round(1)
+    internet_back
+    click_button "Update the tournament online"
+    assert_eventually { NoInternet::Update.exists?(event_id: @event.id) }
+    site_works
+    page.execute_script(<<~JS)
+      const asking = window.fetch
+      window.fetch = (address, ...rest) => address.endsWith?.("/copy") ? Promise.reject(new TypeError("gone")) : asking(address, ...rest)
+    JS
+    click_button "Update now", wait: 20
+    assert_eventually { NoInternet::Update.last.state == "updating" }
+    site_works
+    assert_text "This computer is no longer prepared.", wait: 20
+    first("#ni_main .btn-primary").click
+    page.driver.browser.switch_to.window(page.driver.browser.window_handles.first)
+    assert_text "The site has everything."
+    assert_text "The tournament was removed from this computer."
   end
 
   test "another version of the page is offered, and takes the place of the one kept" do
@@ -321,6 +352,26 @@ class NoInternetPageTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
   end
 
   # rubocop:enable Metrics/BlockLength
+
+  test "a winner cannot be confirmed while something else is being written: the press would go nowhere" do
+    prepare
+    without_internet
+    play_round(1, close: false)
+    within("[data-table='1']") do
+      click_button "Change result"
+      click_button "Draw"
+      assert_button "Confirm: draw"
+    end
+    grey = page.evaluate_script(<<~JS)
+      (() => {
+        document.querySelector("[data-key=step]").click()
+        return document.querySelector("[data-key^=ok_]").disabled
+      })()
+    JS
+
+    assert grey, "while the round is being closed"
+    assert_text "Round 2 is ready"
+  end
 
   private
 

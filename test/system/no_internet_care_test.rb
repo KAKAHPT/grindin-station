@@ -2,20 +2,34 @@
 
 require "application_system_test_case"
 require_relative "../support/no_internet_page_steps"
+require_relative "../support/push_devices"
 
 # Around the emergency page: what a computer keeps and for how long, how the page is renewed or taken away, the ways out
 # of it, and the moments when what is on the screen could be taken for something else.
 class NoInternetCareTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   # rubocop:disable Metrics/BlockLength -- each story reads from top to bottom
   include NoInternetPageSteps
+  include PushDevices
 
   LINE = "[data-controller=no-internet-line]"
 
-  setup { @event = running_event(players: 16, rounds: 3, cut: 4) }
+  setup do
+    @event = running_event(players: 16, rounds: 3, cut: 4)
+    ENV["VAPID_PRIVATE_KEY"] = VAPID # the site's phone notices have a worker of their own (/service-worker.js)
+  end
+
+  teardown { ENV.delete("VAPID_PRIVATE_KEY") }
 
   test "opened by mistake with the internet working: leaving gives the event back to everybody" do
     prepare
     click_button "Go on without internet"
+    within("dialog") do
+      assert_text "Players can no longer give results on their phones"
+      click_button "Cancel"
+    end
+    assert_text "This computer is ready."
+    assert_equal 0, NoInternet::Hold.count
+    go_on_with_internet
     assert_eventually { @event.reload.no_internet_held }
     click_button "Leave emergency mode"
     assert_button "Go on without internet"
@@ -23,7 +37,7 @@ class NoInternetCareTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_equal "left", NoInternet::Hold.sole.release_reason
 
     # Without the site nothing is left behind its back.
-    click_button "Go on without internet"
+    go_on_with_internet
     assert_eventually { @event.reload.no_internet_held }
     @line.cut
     click_button "Leave emergency mode"
@@ -114,9 +128,93 @@ class NoInternetCareTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_text "The site already has everything played here, and has moved on.", wait: 20
     assert_no_button "Use this computer"
     assert_no_selector ".ni-strip"
+    assert_text "This computer is still ready, in case the internet goes again."
     assert_nil kept
     assert_equal code, fingerprint(@event)
     assert_not @event.reload.no_internet_held
+  end
+
+  test "each thing done has the site's hour, whatever this computer's clock is put to afterwards" do
+    prepare
+    without_internet
+    change(clock: 3.hours.in_milliseconds) # it was three hours slow when the copy was made
+    play_round(1)
+    click_button "Publish"
+    click_button "Start"
+    begun = find("[data-clock]")["data-clock"].to_i
+    assert_in_delta page.evaluate_script("Date.now()"), begun, 60_000
+    change(clock: 0)
+    log = kept["log"]
+
+    assert_equal 0, log["clock"]
+    log["actions"].each { |action| assert_in_delta 3.hours.from_now, Time.iso8601(action["at"]), 120 }
+  end
+
+  test "a file opened on another computer says from when it is, and its first result tells the site who has it" do
+    prepare
+    without_internet
+    win(1)
+    click_button "Save a copy"
+    file = downloaded
+    forget_all
+    page.evaluate_async_script(<<~JS)
+      const [done] = arguments
+      const request = indexedDB.open("no_internet")
+      request.onsuccess = () => {
+        const change = request.result.transaction("settings", "readwrite")
+        change.objectStore("settings").delete("laptop")
+        change.oncomplete = () => { request.result.close(); done() }
+      }
+    JS
+    @line.join
+    visit "/no-internet/"
+    reload
+    attach_file "ni_file", file, visible: :all
+    assert_text(/Copy saved: \d\d:\d\d\. What was done after that is not here: enter it again\./, wait: 30)
+    assert_text "The internet is back.", wait: 20
+    sleep 1
+    assert_equal 0, NoInternet::Hold.count, "opened, and nothing more"
+    win(2)
+    assert_eventually { NoInternet::Hold.standing.exists?(event: @event) }
+    assert_equal kept["log"]["laptop"], NoInternet::Hold.standing.sole.laptop
+  end
+
+  test "a file opened by somebody signed out: sign in and open it again" do
+    prepare
+    without_internet
+    click_button "Save a copy"
+    file = downloaded
+    @line.join
+    forget_all
+    page.evaluate_async_script(<<~JS)
+      const [done] = arguments
+      caches.keys().then((all) => Promise.all(all.map((one) => caches.delete(one)))).then(() => done())
+    JS
+    page.driver.browser.manage.delete_all_cookies
+    visit "/no-internet/"
+    reload
+    attach_file "ni_file", file, visible: :all
+    assert_text "Sign in and open the saved copy again.", wait: 30
+    assert_selector "a.btn-primary", text: "Sign in"
+    assert_selector "button.btn-secondary", text: "Back"
+  end
+
+  test "the line cut on the update screen: the strip says so at once" do
+    prepare
+    without_internet
+    win(1)
+    internet_back
+    click_button "Update the tournament online"
+    assert_eventually { NoInternet::Update.exists?(event_id: @event.id) }
+    site_works
+    assert_button "Update now", wait: 20
+    @line.cut
+    click_button "Update now"
+    assert_text "No connection to the site", wait: 20
+    assert_text "WITHOUT INTERNET", wait: 5
+    @line.join
+    click_button "Try now"
+    assert_text "The internet is back.", wait: 20
   end
 
   test "a computer left open does not take a tournament that another one brought back" do
@@ -380,19 +478,52 @@ class NoInternetCareTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_text "Round 1. 0 of 4 tables have a result.", wait: 20
   end
 
+  # The site's phone notices have a worker for the whole site: it is not this page's.
   test "the browser put only the worker away: opened once with internet, the page opens without it again" do
     prepare
     page.evaluate_async_script(<<~JS)
       const [done] = arguments
-      navigator.serviceWorker.getRegistration("/no-internet/").then((worker) => worker.unregister()).then(done)
+      const work = async () => {
+        const { serviceWorker } = navigator
+        const ours = await serviceWorker.getRegistration("/no-internet/")
+        const notices = await serviceWorker.register("/service-worker.js")
+        while (!notices.active) await new Promise((next) => setTimeout(next, 50))
+        await ours.unregister()
+      }
+      work().then(done)
     JS
     reload
     assert_text "Round 1. 0 of 4 tables have a result."
-    script = "navigator.serviceWorker.getRegistration('/no-internet/').then((one) => arguments[0](one?.active?.state))"
+    script = <<~JS
+      navigator.serviceWorker.getRegistrations().then((all) => arguments[0](all.find((one) => one.scope.endsWith("/no-internet"))?.active?.state))
+    JS
     assert_eventually { page.evaluate_async_script(script) == "activated" }
     @line.cut
     reload
     assert_text "There is no internet.", wait: 20
+  end
+
+  test "with the worker of the phone notices there, a page whose own could not be put in place is not called ready" do
+    sign_in_as(users(:organizer_user))
+    visit page_address
+    assert_button "Prepare"
+    page.evaluate_async_script(<<~JS)
+      const [done] = arguments
+      const { serviceWorker } = navigator
+      const register = serviceWorker.register.bind(serviceWorker)
+      serviceWorker.register = async (address, ...rest) => {
+        if (address === "/no-internet/worker.js") throw new TypeError("503")
+        return register(address, ...rest)
+      }
+      register("/service-worker.js").then(() => done())
+    JS
+    click_button "Prepare"
+    assert_text "This browser does not let the page work without internet.", wait: 30
+  ensure
+    page.evaluate_async_script(<<~JS)
+      const [done] = arguments
+      navigator.serviceWorker.getRegistrations().then((all) => Promise.all(all.map((one) => one.unregister()))).then(() => done())
+    JS
   end
 
   test "the address without its last bar opens without internet too" do
@@ -459,6 +590,18 @@ class NoInternetCareTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
   # rubocop:enable Metrics/BlockLength
 
   private
+
+  def go_on_with_internet
+    click_button "Go on without internet"
+    within("dialog") { click_button "Go on without internet" }
+  end
+
+  def change(**facts)
+    page.evaluate_async_script(<<~JS, @event.id, facts)
+      const [id, facts, done] = arguments
+      import("no_internet/store").then(async ({ Store }) => (await Store.open()).event(id).change(facts)).then(done)
+    JS
+  end
 
   def facts
     page.evaluate_async_script(<<~JS, @event.id)

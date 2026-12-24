@@ -48,7 +48,8 @@ export class Screens {
     this.#shown = `${state}/${slow}`
   }
 
-  // facts: log, here (the engine's state), takenBack, note
+  // facts: log, here (the engine's state), takenBack, note, ready (whether this computer could go on again: true, false
+  // or nothing to say)
   show(update, facts) {
     this.#words.here = facts.here
     const notes = [update.report.brought && update.state !== "further" && "brought", facts.note, facts.takenBack && [...CONFLICTS, "ready", "failed"].includes(update.state) && "taken_back"]
@@ -108,7 +109,7 @@ export class Screens {
     this.#draw(update.state, title, [...notes, ...lines, this.#overruled(update), this.#actions(...actions)])
   }
 
-  #parts(update, { log, here }) {
+  #parts(update, { log, here, ready }) {
     const { position = 0 } = update.report
     const round = this.#words.round(here.rounds.at(-1).number)
     switch (update.state) {
@@ -124,10 +125,13 @@ export class Screens {
       case "up_to_date":
       case "further": {
         const last = update.state !== "further" && here.step === "close_online"
+        const penalties = this.#words.penalties(update.report.differences)
         return {
           title: this.#t(`done.${update.state}`, { round }),
           lines: [last && h("p", NOTE, this.#t("done.close_last")),
-                  !update.taken_by && this.#line("done.free")],
+                  penalties.length > 0 && [h("p", NOTE, this.#t("done.penalties")), this.#list(penalties, "mx-auto w-fit max-w-2xl text-start")],
+                  !update.taken_by && this.#line("done.free"),
+                  ready === true && this.#line("done.ready"), ready === false && this.#line("done.unprepared")].flat(),
           actions: [this.#open("primary", "open_round", () => this.#press.leave("updated"))]
         }
       }
@@ -148,11 +152,15 @@ export class Screens {
     const results = last.tables.filter((table) => !table.open).length
     const here = this.#t("choice.here", { round: this.#words.round(last.number), done: results, count: last.tables.length })
     const site = state === "different" ? this.#t("choice.site_other") : this.#siteAt(facts.here, report.differences)
-    // Nothing on the site is lost when it only made other tables; when somebody changed it, no choice is the usual one.
-    const usual = state === "different" ? "primary" : "secondary"
     const blocked = report.blocked && (this.#words.has(`blocked.${report.blocked}`) ? report.blocked : "other")
-    this.#draw(state, this.#t(`${state}.title`), [
-      this.#line(`${state}.text`), ...notes,
+    // Results given on both sides, or some of them only here: nobody has to choose what to lose. Not after the site had
+    // all of this once: there somebody took it back.
+    const behind = state === "changed" && !blocked && !report.brought && this.#words.losses(report.differences, "site").length === 0
+    // Nor when the site only made other tables. When somebody changed it, no choice is the usual one.
+    const usual = behind || state === "different" ? "primary" : "secondary"
+    const words = behind ? "behind" : state
+    this.#draw(state, this.#t(`${words}.title`), [
+      this.#line(`${words}.text`), ...notes,
       h("div", "mt-6 grid gap-3 sm:grid-cols-2 text-start",
         this.#choice("this_computer", here, blocked ? h("p", "text-[13.5px] text-ink", this.#t(`blocked.${blocked}`))
           : choices.includes("use_this_computer") && this.#button(usual, "use_this_computer", () => this.#use(update))),
@@ -241,13 +249,17 @@ export class Screens {
   // Says what is thrown away, one by one, before it is.
   async #sure(key, text, lost, kind = "danger") {
     this.#asking = true
-    const list = lost.length > 0 && h("ul", "mt-2 list-disc ps-5 text-[14px] leading-relaxed text-ink", lost.map((one) => h("li", "", one)))
+    const list = lost.length > 0 && this.#list(lost, "mt-2")
     const yes = await ask({
       title: this.#t(`confirm.${key}.title`), text: [this.#t(`confirm.${key}.${text}`), list, this.#t(`confirm.${key}.after`)],
       yes: this.#t(`confirm.${key}.button`), no: this.#t("button.cancel"), kind
     })
     this.#asking = false
     return yes
+  }
+
+  #list(texts, look) {
+    return h("ul", `list-disc ps-5 text-[14px] leading-relaxed text-ink ${look}`, texts.map((one) => h("li", "", one)))
   }
 
   #overruled({ report }) {

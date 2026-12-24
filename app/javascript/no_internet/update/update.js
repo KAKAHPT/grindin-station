@@ -2,14 +2,16 @@
 // only a person can decide. Nothing is kept here: the site knows a list it has seen, so after a closed page or a lost
 // connection it simply goes on from the start and nothing is done twice.
 //
-//   const stop = mountUpdate(element, { store, engine, texts, onGone, onDone })   // what each one is: no_internet/store.js
+//   const stop = mountUpdate(element, { store, engine, texts, onLine, onGone, onDone })   // what each one is: no_internet/store.js
 //
 // onDone:
 //   "updated"    the person goes on to the round on the site, in another tab. What was played here is removed
 //                (store.remove) as soon as the site has it, not only then: the tab may simply be closed.
 //   "kept_site"  the person kept the site's version; a file with what was played here was saved first
 //   null         back to the round
-// onGone (optional): what was played here has just been removed, because the site has it. The screen stays.
+// onGone (optional): what was played here has just been removed, because the site has it. The screen stays, and says what
+// this answers: true, this computer could go on without internet again; false, it could not; null, there is no need.
+// onLine (optional): the site has just stopped answering here, or answers again.
 //
 // The event's own actions must wait while this is open. The service worker leaves /no-internet/events/ alone.
 import { saveFile } from "no_internet/backup"
@@ -38,8 +40,9 @@ class Update {
   #store
   #engine
   #screens
-  #leave
+  #done
   #gone
+  #line
   #site = null
   #parcel = null
   #status = null
@@ -49,18 +52,21 @@ class Update {
   #tries = 0
   #wake = null
   #signingIn = false
+  #cleared = null // what was played here is being removed
+  #ready = null
 
-  constructor(element, { store, engine, texts, onGone, onDone }) {
+  constructor(element, { store, engine, texts, onLine, onGone, onDone }) {
     this.#store = store
     this.#engine = engine
     this.#screens = new Screens(element, store.id, new Words(texts), {
       again: () => this.start(),
       resume: () => this.#resume(),
       choose: (choice) => this.#choose(choice),
-      leave: onDone
+      leave: (how) => this.#leave(how)
     })
-    this.#leave = onDone
+    this.#done = onDone
     this.#gone = onGone
+    this.#line = onLine
     window.addEventListener("online", this.#back)
     document.addEventListener("visibilitychange", this.#back)
   }
@@ -75,6 +81,11 @@ class Update {
 
   start() {
     return this.#begin()
+  }
+
+  async #leave(how) {
+    if (how === "updated") await this.#cleared?.catch(() => {})
+    this.#done(how)
   }
 
   // quiet: tried again by itself, so the screen changes only when the site answers.
@@ -149,6 +160,7 @@ class Update {
 
   #heard(update) {
     this.#id = update.id
+    if (this.#tries > 0) this.#line?.()
     this.#tries = 0
   }
 
@@ -161,17 +173,18 @@ class Update {
     if (update.state === "kept_site") return this.#leave("kept_site")
 
     this.#screens.show(update, { ...this.#facts(), note })
-    if (HAS_ALL.includes(update.state)) this.#finish()
+    if (HAS_ALL.includes(update.state)) this.#finish(update)
   }
 
   // The site has it: what was played here goes away, players' names too, and with it the reason to hold the event. The
   // page may have asked for the event once more in the very second it was given back: the same list sent again frees it.
-  async #finish() {
+  async #finish(update) {
     const turn = this.#turn
     const { log, played } = this.#parcel
     try {
-      await this.#store.remove()
-      await this.#gone?.()
+      this.#cleared = this.#store.remove().then(() => this.#gone?.())
+      this.#ready = await this.#cleared
+      if (turn === this.#turn && this.#ready != null) this.#screens.show(update, this.#facts())
       await new Promise((resolve) => setTimeout(resolve, PACE))
       const status = await this.#site.status()
       if (status.hold?.laptop === log.laptop) await this.#site.send({ log, played })
@@ -185,7 +198,7 @@ class Update {
   #facts() {
     const { log, here, held } = this.#parcel
     const { hold, ended } = this.#status
-    return { log, here, takenBack: held && hold?.laptop !== log.laptop && ended?.release_reason === "taken_back" }
+    return { log, here, ready: this.#ready, takenBack: held && hold?.laptop !== log.laptop && ended?.release_reason === "taken_back" }
   }
 
   async #refused(error) {
@@ -196,6 +209,7 @@ class Update {
     }
     this.#signingIn = error.word === "sign_in"
     this.#screens.refused(error.word, this.#outdated(error), { sent: Boolean(this.#id) })
+    if (["lost", "trouble"].includes(error.word)) this.#line?.()
     if (!PASSING.includes(error.word)) return
 
     const turn = this.#turn

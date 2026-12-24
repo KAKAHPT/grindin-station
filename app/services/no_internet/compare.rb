@@ -10,6 +10,7 @@ module NoInternet
   #   {"kind"=>"seats", "round"=>5, "table"=>2}           the names in seat order, nil without that table
   #   {"kind"=>"byes", "round"=>5}                        the names with no table
   #   {"kind"=>"result", "round"=>5, "table"=>2}          {"type"=>"Win"|"Draw"|"Advance"|…, "winner"=>name}, or nil
+  #   {"kind"=>"penalty", "round"=>5, "player"=>name}     a match loss or a disqualification: true / false
   #   {"kind"=>"player", "player"=>name}                  playing / dropped
   #   {"kind"=>"fixed_table", "player"=>name}             a table number or nil
   class Compare
@@ -24,7 +25,7 @@ module NoInternet
     # Everything that differs.
     def all
       both = in_both { |*round| stage(*round) + tables(*round) + results(*round) }
-      shown(state + players + only_one_has + both)
+      shown(state + penalties + players + only_one_has + both)
     end
 
     # Only who sits where, in the rounds both have.
@@ -43,6 +44,32 @@ module NoInternet
     end
 
     def state = difference("state", @site.dig("event", "state"), @computer.dig("event", "state"))
+
+    # What judges did on the site meanwhile, which the computer's version undoes: a penalty given there no longer counts
+    # in the results, or one taken back counts again with nothing behind it (Infraction).
+    def penalties
+      site, computer = [@site, @computer].map { |version| penalised(version) }
+      standing = standing_penalties
+      given = (standing & site) - computer
+      taken_back = computer - standing - site
+      (given + taken_back).sort.map do |round, id|
+        there = given.include?([round, id])
+        { "kind" => "penalty", "round" => round, "player" => name(id), "site" => there, "computer" => !there }
+      end
+    end
+
+    # [[round, player id], ...], as the two under it.
+    def penalised(version)
+      version["rounds"].flat_map do |round|
+        round["results"].filter_map { |id, type| [round["number"], id] if type == "Penalty" }
+      end
+    end
+
+    def standing_penalties
+      entries = @event.event_participants.pluck(:player_id, :id).to_h
+      given = Infraction.where(event_id: @event.id, penalty: %i[match_loss disqualification])
+      given.joins(pod: :round).pluck("rounds.number", :player_id).map { |round, id| [round, entries[id]] }
+    end
 
     def players # rubocop:disable Metrics/AbcSize
       (@site["players"].keys | @computer["players"].keys).flat_map do |id|

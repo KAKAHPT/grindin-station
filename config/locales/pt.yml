@@ -5409,8 +5409,8 @@ pt:
   # Emergency mode: a tournament goes on without internet on the organizer's computer (2026-12-24).
   no_internet:
     held:
-      player: "Este evento está a decorrer sem internet. Os emparelhamentos estão na parede. Entrega o teu resultado ao organizador."
-      staff: "Um computador está a gerir este evento sem internet. Para o mudar aqui, recupera primeiro o evento."
+      player: "Este evento está a decorrer sem internet. Vê as mesas na sala e entrega o teu resultado ao organizador."
+      staff: "Um computador está a gerir este evento sem internet. Aqui nada pode ser mudado até esse computador atualizar o torneio."
       admin: "Um computador está a gerir este evento sem internet. Se o fechares ou cancelares, o que for jogado lá já não poderá vir para o site."
     # The emergency page itself (/no-internet/), read by app/javascript/no_internet/words.js.
     page:
@@ -5444,19 +5444,21 @@ pt:
         prepared: "Este computador está pronto."
         prepared_note: "Se a internet falhar, volta a este separador e continua aqui. Até lá nada muda: continua a usar o site."
         address_note: "Este endereço abre sem internet. Deixa este separador aberto, ou guarda o endereço nos favoritos, e não apagues os dados do navegador."
+        second_note: "Se puderes, prepara também um segundo computador: se este falhar, abre lá a cópia guardada."
         stands:
           one: "Ronda %{round}. %{done} de 1 mesa tem resultado."
           other: "Ronda %{round}. %{done} de %{tables} mesas têm resultado."
-        copy_note: "Última cópia: %{time}. Os resultados dados no site depois disso não estão aqui: volta a pô-los."
+        copy_note: "Última cópia: %{time}. Os resultados dados no site depois disso não estão aqui: volta a inseri-los."
         internet_works: "A internet está a funcionar. Provavelmente não precisas disto."
         no_internet: "Não há internet."
+        phones: "Os jogadores com dados móveis ainda podem dar resultados no site. No teu telemóvel, abre a ronda, carrega em Ações e depois em “A internet falhou: avisar os jogadores”."
         looking: "A ver se há internet"
         clock_slow:
-          one: "O relógio deste computador está 1 minuto atrasado. O relógio da ronda conta com isso."
-          other: "O relógio deste computador está %{count} minutos atrasado. O relógio da ronda conta com isso."
+          one: "O relógio deste computador está 1 minuto atrasado. O relógio da ronda já tem isso em conta."
+          other: "O relógio deste computador está %{count} minutos atrasado. O relógio da ronda já tem isso em conta."
         clock_fast:
-          one: "O relógio deste computador está 1 minuto adiantado. O relógio da ronda conta com isso."
-          other: "O relógio deste computador está %{count} minutos adiantado. O relógio da ronda conta com isso."
+          one: "O relógio deste computador está 1 minuto adiantado. O relógio da ronda já tem isso em conta."
+          other: "O relógio deste computador está %{count} minutos adiantado. O relógio da ronda já tem isso em conta."
         go: "Continuar sem internet"
         back: "Voltar ao site"
         try_again: "Ver se já há internet"
@@ -5473,7 +5475,7 @@ pt:
         saved: "Último ficheiro: %{time}, nas Transferências"
         not_saved: "Ainda sem ficheiro guardado"
         save_now: "Ronda acabada: guarda uma cópia numa pen USB"
-        file: "%{file} está nas transferências deste computador. Agora copia-o para uma pen USB, ou envia-o para o teu telemóvel."
+        file: "%{file} está nas transferências deste computador. Agora copia-o para uma pen USB, ou envia-o para o teu telemóvel. Abre-se noutro computador já preparado, ou em qualquer um com internet."
         taken: "Outro computador está a gerir este evento. Só um pode: combinem qual."
         taken_back: "Um organizador recuperou o evento no site. Fala com ele antes de continuares aqui."
         gone_on: "Este torneio voltou ao site a partir de outro computador. Vê como está lá antes de continuares aqui."
@@ -5495,15 +5497,15 @@ pt:
         close: "A fazer as mesas"
         cut: "A fazer o corte"
       status:
-        publish: "%{round}: pronta. Publica-a e avisa a sala."
+        publish: "%{round}: mesas prontas. Publica e avisa a sala."
         clock: "%{round}: publicada. Põe o relógio a contar quando todos estiverem sentados."
         results:
           one: "A mesa ainda não tem resultado"
           other: "%{done} de %{tables} mesas têm resultado"
         close: "Todas as mesas têm resultado. Fecha a ronda."
         cut: "As rondas suíças acabaram. Faz o corte."
-        close_online: "Está tudo jogado. Quando a internet voltar, atualiza o torneio e fecha esta última ronda no site."
-        close_online_now: "Está tudo jogado. Atualiza o torneio online e depois fecha esta última ronda no site."
+        close_online: "Todos os jogos acabaram. Quando a internet voltar, atualiza o torneio e fecha esta última ronda no site."
+        close_online_now: "Todos os jogos acabaram. Atualiza o torneio online e depois fecha esta última ronda no site."
       round:
         name: "Ronda %{number}"
         finals: "Final"
@@ -5511,7 +5513,7 @@ pt:
         clock_close: "Voltar à ronda"
         old: "%{round}: fechada"
         to_latest: "Ir para: %{round}"
-        back_to: "Voltar à %{round}"
+        back_to: "Voltar: %{round}"
         leave: "Sair do modo de emergência"
         search: "Jogador ou mesa"
         nobody: "Ninguém com esse nome."
@@ -5542,10 +5544,15 @@ pt:
         drop: "%{name} já não joga."
         undo_drop: "%{name} está de volta ao torneio."
         remade: "As mesas foram feitas de novo (%{round})."
+        file: "Cópia guardada: %{time}. O que foi feito depois disso não está aqui: volta a inseri-lo."
       ask:
         "no": "Cancelar"
+        start_online:
+          title: "A internet está a funcionar. Continuar aqui mesmo assim?"
+          text: "Os jogadores deixam de poder dar resultados no telemóvel até atualizares o torneio online."
+          "yes": "Continuar sem internet"
         remade: "%{round} ainda não está publicada: as mesas serão feitas de novo."
-        next_round: "Só conta depois da %{round}."
+        next_round: "%{round} fica como está: só conta a partir da ronda seguinte."
         drop:
           title: "Retirar %{name}?"
           "yes": "Retirar"
@@ -5566,7 +5573,7 @@ pt:
           "yes": "Usar o ficheiro"
         older_copy:
           title: "Não foi possível abrir a última cópia"
-          text: "Este computador pode continuar a partir de uma mais antiga: Ronda %{round}, %{time}. O que aconteceu depois não está lá, e é preciso voltar a pô-lo."
+          text: "Este computador pode continuar a partir de uma mais antiga: Ronda %{round}, %{time}. O que aconteceu depois não está lá, e é preciso inseri-lo outra vez."
           "yes": "Continuar a partir da mais antiga"
         remove:
           title: "Apagar este torneio deste computador?"
@@ -5606,7 +5613,7 @@ pt:
         title: "O que imprimir"
         tables: "Mesas"
         names: "Nomes, de A a Z"
-        slips: "Folhas de resultado"
+        slips: "Slips"
         button: "Imprimir"
         note: "Uma impressora na rede do local também pode falhar. Usa um cabo USB ou guarda em PDF."
         time: "Impresso: %{time}"
@@ -5643,6 +5650,7 @@ pt:
         not_saved_refused: "O navegador não conseguiu guardar. A última alteração não ficou guardada: repete-a, ou recarrega a página."
         prepare_sign_in: "Inicia sessão para preparares este computador."
         prepare_not_allowed: "Só os organizadores e juízes de um torneio podem preparar um computador."
+        file_sign_in: "Inicia sessão e volta a abrir a cópia guardada."
         prepare_not_found: "Este torneio não foi encontrado, ou não és um dos seus organizadores ou juízes."
         prepare_not_running: "Prepara este computador depois de o torneio começar."
         prepare_away: "A internet falhou antes de este computador estar pronto."
@@ -5657,7 +5665,7 @@ pt:
         prepare_test: "O teste falhou: este computador não está pronto."
         prepare_test_note: "Tenta outra vez. Se voltar a falhar, prepara outro computador."
         file_not_ours: "Este ficheiro não é a cópia de um torneio."
-        file_damaged: "Este ficheiro está estragado. Tenta uma cópia anterior."
+        file_damaged: "Este ficheiro está danificado. Tenta uma cópia anterior."
         to_event: "Ir para o torneio no site"
         updated: "O site já tem tudo."
         updated_note: "Todos voltam a usar o site. O torneio foi apagado deste computador."
@@ -5730,9 +5738,17 @@ pt:
         further: "O site já tem tudo o que foi jogado aqui, e já avançou."
         close_last: "Fecha a última ronda no site para terminar o torneio."
         free: "Os jogadores e o staff já podem usar o site outra vez."
+        ready: "Este computador continua pronto, para o caso de a internet voltar a falhar."
+        unprepared: "Este computador já não está preparado. Prepara-o outra vez, para o caso de a internet voltar a falhar."
+        penalties: "Falta acertar no site as penalizações que um juiz deu ou retirou lá entretanto:"
+        given: "%{round}, %{name}: apaga a penalização e dá-a outra vez."
+        taken_back: "%{round}, %{name}: dá a penalização outra vez e apaga-a."
       changed:
-        title: "O site e este computador não estão iguais"
+        title: "O site e este computador não coincidem"
         text: "Alguém mudou o torneio no site enquanto ele continuava aqui. Escolhe uma das versões, inteira."
+      behind:
+        title: "Falta ao site o que foi jogado aqui"
+        text: "Tudo o que está no site também está neste computador. Nada se perde."
       different:
         title: "O site faria outras mesas"
         text: "As pessoas já jogaram nas mesas deste computador. Ainda nada mudou no site."
@@ -5749,7 +5765,7 @@ pt:
         site_makes: "O site faria"
       blocked:
         finished: "O torneio já terminou no site. Para usar este computador, reabre-o lá e compara outra vez."
-        canceled: "O torneio foi cancelado no site. Para usar este computador, recupera-o lá e compara outra vez."
+        canceled: "O torneio foi cancelado no site. Para usar este computador, anula lá o cancelamento e compara outra vez."
         settings: "As definições do torneio já não são as mesmas, por isso esta versão não pode ir para o site."
         players: "A lista de jogadores já não é a mesma, por isso esta versão não pode ir para o site."
         rounds: "As rondas deste computador não servem para este torneio no site."
@@ -5760,7 +5776,7 @@ pt:
         text: "Nada mudou lá e nada se perdeu aqui. Tenta outra vez daqui a pouco."
       taken:
         title: "Outro computador está a gerir este evento"
-        by: "%{name} começou lá: %{time}."
+        by: "%{name} começou lá (%{time})."
         by_nobody: "Começou lá: %{time}."
         how: "Aqui nada se perde. Se esse computador não está a ser usado, um organizador recupera o evento no site e esta página continua."
       note:
@@ -5831,7 +5847,7 @@ pt:
           text: "O que foi jogado aqui não vai para o site:"
           after: "Primeiro é guardada uma cópia nas transferências deste computador; abre-a aqui se mudares de ideias. Depois, os jogadores e o staff podem voltar a usar o site."
           button: "Manter o site"
-      what_differs: "O que não está igual"
+      what_differs: "Diferenças"
       overruled: "No site, um jogador tinha contestado o resultado ou chamado um juiz nestas mesas. Conta o resultado dado aqui. %{where}"
       counts:
         rounds:
@@ -5909,3 +5925,5 @@ pt:
         result: "%{round}. %{tables}: os resultados"
         byes: "%{round}, byes: %{names}"
         turns: "%{what}: de “%{from}” para “%{to}”"
+        penalty_given: "%{round}. %{name}: a penalização dada no site deixa de contar no resultado"
+        penalty_taken_back: "%{round}. %{name}: a penalização retirada no site volta a contar no resultado"
