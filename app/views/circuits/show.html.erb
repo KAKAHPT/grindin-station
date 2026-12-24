@@ -7,7 +7,6 @@
 <% listed = events.select { |event| event.end_time && event.over? == @past }.sort_by { |event| @past ? -event.start_time.to_i : event.start_time.to_i } %>
 <% shown = @show_all ? @standings : @standings.first(CircuitsController::STANDINGS_SHOWN) %>
 <% organizer_user = @circuit.event_organizer&.user %>
-<% upcoming = events.select { |event| event.end_time && !event.over? }.min_by(&:start_time) %>
 <% coming = events.select { |event| event.end_time && !event.over? }.sort_by { |event| event.start_time.to_i } %>
 <% next_events = coming.first(5) %>
 <% played = events.count { |event| event.end_time && event.over? } %>
@@ -94,21 +93,22 @@
 <%# The circuit's organizers, host and partners (owner, 2026-12-20): only when it has a partner. %>
 <% if @partners.any_partner? %><div class="col-span-full"><%= render "circuits/partners", partners: @partners %></div><% end %>
 
-<%# Under the banner: Circuit info and the next five events on the left, the standings on the right. On a phone:
+<%# Under the banner: About and the next five events on the left, the standings on the right. On a phone:
     info, standings, next events. %>
 <div class="col-span-full cx-row">
 <div class="cx-left">
-  <%# Circuit info (owner, 2026-12-08): the next event's banner faint behind the description, the organizer as a pill,
-      three raised figures (written as they are, never counting up: owner on a phone, 2026-12-17), the season as a bar,
-      the next event with a green dot and the rules as rows with a tick. %>
+  <%# About (owner, 2026-12-24: one left edge for every line, and only what the page does not say elsewhere): the
+      description, the organizer while there is no Organizers row above, the dates, the season as a line of dots and
+      what counts. No figures here: the season line counts the events, the standings have the leader and the players. %>
   <section class="card cx-box cx-info circuit-points" data-circuit-points>
-    <h2 class="card-title"><span class="md:hidden"><%= t("lists.circuits.info.title") %></span><span class="max-md:hidden"><%= t("lists.circuits.info.title_named", name: @circuit.name) %></span></h2>
-    <% art = coming.first || events.max_by { |event| event.start_time.to_i } %>
-    <div class="cx-meta"<% if art %> style="--art: url('<%= ticket_banner(art) %>')"<% end %>>
+    <h2 class="card-title"><%= t("lists.circuits.info.title") %></h2>
+    <% organizer_line = @circuit.event_organizer && !@partners.any_partner? %>
+    <% if @circuit.description.present? || organizer_line %>
+    <div class="cx-meta">
       <% if @circuit.description.present? %>
         <p data-circuit-description><%= simple_format(h(@circuit.description), {}, wrapper_tag: "span", sanitize: false) %></p>
       <% end %>
-      <% if @circuit.event_organizer %>
+      <% if organizer_line %>
         <span class="cx-org" data-circuit-organizer>
           <%# The organizer's logo (else the person's picture); initials only without one (owner, 2026-12-11). %>
           <% organizer_picture = @circuit.event_organizer.picture %>
@@ -125,27 +125,7 @@
         </span>
       <% end %>
     </div>
-    <div class="cx-stats" data-circuit-events>
-      <div class="cx-tile">
-        <div data-stat="events"><b><%= events.size %></b><span><%= t("lists.circuits.card.events", count: events.size) %></span></div>
-        <small><%= t("lists.circuits.info.played", count: played, played: played, left: events.size - played) %></small>
-      </div>
-      <% if @leagues.any? %>
-        <div class="cx-tile">
-          <div data-stat="leagues"><b><%= @leagues.size %></b><span><%= t("lists.circuits.info.leagues", count: @leagues.size) %></span></div>
-        </div>
-      <% end %>
-      <div class="cx-tile">
-        <div data-circuit-players><b><%= @standings.size %></b><span><%= t("lists.circuits.info.players_ranked", count: @standings.size) %></span></div>
-        <small><%= t("lists.circuits.info.in_standings") %></small>
-      </div>
-      <% if leader %>
-        <div class="cx-tile" data-circuit-leader>
-          <div><b><%= number_with_precision(leader.points, precision: 2, strip_insignificant_zeros: true) %></b><span><%= t("lists.circuits.board.leader") %></span></div>
-          <small><%= leader.player.name %></small>
-        </div>
-      <% end %>
-    </div>
+    <% end %>
     <%# When the circuit runs, as the organizer set it (owner, 2026-12-11). %>
     <% if @circuit.starts_on && @circuit.ends_on %>
       <p class="cx-period" data-circuit-period><span><%= t("lists.circuits.info.period") %></span> <b><%= l(@circuit.starts_on, format: "%-d %b %Y") %> – <%= l(@circuit.ends_on, format: "%-d %b %Y") %></b></p>
@@ -169,14 +149,8 @@
         <% end %>
       </p>
     <% end %>
-    <p class="cx-next" data-circuit-next>
-      <% if upcoming %>
-        <%= t("lists.circuits.next_event", name: link_to(upcoming.name, ticket_href(upcoming), class: "hover:underline"), date: event_date(upcoming, "%d %b %Y")).html_safe %>
-      <% else %>
-        <%= t("lists.circuits.no_upcoming") %>
-      <% end %>
-    </p>
-    <p class="cx-sub"><%= t("lists.circuits.rules.title") %></p>
+    <% if coming.empty? %><p class="cx-next" data-circuit-next><%= t("lists.circuits.no_upcoming") %></p><% end %>
+    <p class="cx-sub"><%= t("lists.circuits.rules.counts_title") %></p>
     <div class="cx-rules" data-circuit-rules>
       <ul>
         <% circuit_rules_pills(rules).each do |pill| %>
@@ -277,7 +251,7 @@
       </div>
     <% end %>
   <% else %>
-    <p class="px-4 py-6 text-center text-[12.5px] text-muted"><%= t("lists.circuits.standings_empty") %></p>
+    <p class="px-4 py-6 text-[12.5px] text-muted md:px-0.5 md:pt-5"><%= t("lists.circuits.standings_empty") %></p>
   <% end %>
 </section>
 <% end %>

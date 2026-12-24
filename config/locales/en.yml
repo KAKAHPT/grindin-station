@@ -3598,7 +3598,6 @@ en:
       lead: "Circuits add up the points players earn across their events."
       featured: "Featured"
       one: "Circuit"
-      next_event: "Next: %{name} · %{date}"
       no_upcoming: "No upcoming event yet."
       show_top: "Show the top %{count}"
       no_upcoming_events: "No upcoming events in this circuit."
@@ -3629,24 +3628,13 @@ en:
         final: "Final"
         final_top: "Top %{count}"
         final_champion: "Champion: %{name}"
-        played:
-          one: "%{played} played · %{left} to play"
-          other: "%{played} played · %{left} to play"
         period: "Runs"
-        in_standings: "in the standings"
         season: "Season"
         season_played_html: "<b>%{played}</b> of %{total} events played"
-        title: "Circuit info"
-        title_named: "Circuit %{name}"
+        title: "About"
         next_events: "Next events"
         no_more_events: "No more events"
         tba: "TBA"
-        leagues:
-          one: "League"
-          other: "Leagues"
-        players_ranked:
-          one: "Player ranked"
-          other: "Players ranked"
       player:
         heading: "Events in %{circuit}"
         best: "best %{count} count"
@@ -3659,6 +3647,7 @@ en:
         place: "Place"
       rules:
         title: "How points are given"
+        counts_title: "What counts"
         every_event: "Every event"
         tier: "Tier"
         participation:

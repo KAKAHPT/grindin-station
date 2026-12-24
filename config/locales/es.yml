@@ -3598,7 +3598,6 @@ es:
       lead: "Los circuitos suman los puntos que los jugadores ganan en sus eventos."
       featured: "Destacado"
       one: "Circuito"
-      next_event: "Próximo: %{name} · %{date}"
       no_upcoming: "Aún sin próximo evento."
       show_top: "Mostrar los %{count} primeros"
       no_upcoming_events: "Sin próximos eventos en este circuito."
@@ -3629,24 +3628,13 @@ es:
         final: "Final"
         final_top: "Top %{count}"
         final_champion: "Campeón: %{name}"
-        played:
-          one: "%{played} jugado · %{left} por jugar"
-          other: "%{played} jugados · %{left} por jugar"
         period: "Se juega"
-        in_standings: "en la clasificación"
         season: "Temporada"
         season_played_html: "<b>%{played}</b> de %{total} eventos jugados"
-        title: "Información del circuito"
-        title_named: "Circuito %{name}"
+        title: "Acerca de"
         next_events: "Próximos eventos"
         no_more_events: "No hay más eventos"
         tba: "Por anunciar"
-        leagues:
-          one: "Liga"
-          other: "Ligas"
-        players_ranked:
-          one: "Jugador clasificado"
-          other: "Jugadores clasificados"
       player:
         heading: "Eventos en %{circuit}"
         best: "cuentan los %{count} mejores"
@@ -3659,6 +3647,7 @@ es:
         place: "Puesto"
       rules:
         title: "Cómo se ganan puntos"
+        counts_title: "Qué cuenta"
         every_event: "Todos los eventos"
         tier: "Nivel"
         participation:

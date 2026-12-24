@@ -50,7 +50,7 @@ class CircuitMetagameTest < ActionDispatch::IntegrationTest
 
     get circuit_path(@circuit)
 
-    assert_select "[data-circuit-points] [data-stat=events] b", text: "1"
+    assert_select "[data-circuit-points] [data-circuit-season]", text: /of 1 events played/
     assert_select "[data-controller~=count-up]", 0
     assert_select "[data-count-up-target]", 0
   end
