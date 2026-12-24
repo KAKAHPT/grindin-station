@@ -86,7 +86,7 @@ module NoInternet
     # The rounds the computer does not have, or has as another kind (a cut round where a swiss one was played).
     def gone(later, first)
       kinds = @played.rounds.drop(first).to_h { |round| [round["number"], round["type"]] }
-      later.reverse_each { |round| Rounds::Undo.remove(round) unless kinds[round.number] == round.type }
+      later.reverse_each { |round| round.remove_with_tables unless kinds[round.number] == round.type }
     end
   end
 end

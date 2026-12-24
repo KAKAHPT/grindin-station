@@ -95,7 +95,7 @@ class NoInternetUpdateTest < ApplicationSystemTestCase # rubocop:disable Metrics
   test "a round undone on the site after the update: both are shown, and which one is newer" do
     computer = played_here(@event)
     updated(computer)
-    Rounds::Undo.call(@event, @event.rounds.order(:number).last)
+    @event.rounds.order(:number).last.undo!
     Registrations::Drop.call(participant: @event.event_participants.enrolled.order(:id).first, by: @owner)
     again
     see_after_work("changed")

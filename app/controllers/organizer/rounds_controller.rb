@@ -42,7 +42,7 @@ module Organizer
         redirect_to [:organizer, @round.event, @round.becomes(Round)], notice: t("flash.notice.round_started")
       when "close"
         # Closed already (a page left open, a second click): closing again would start another round.
-        @round.past? ? redirect_to([:organizer, event, @round.becomes(Round)]) : close_round(event)
+        @round.past? ? back_to_closed_round(event) : close_round(event)
       else
         head :unprocessable_content
       end
@@ -59,13 +59,21 @@ module Organizer
         return redirect_to [:organizer, event, round.becomes(Round)], alert: t("rounds.cannot_undo_first")
       end
 
-      Round.transaction { Rounds::Undo.call(event, round) }
+      return not_undone(event, round) unless round.undo!
+
       Audit.record(:round_undone, event: event, round_number: round.number)
-      redirect_to [:organizer, event, event.rounds.max_by(&:number).becomes(Round)],
+      redirect_to [:organizer, event, event.rounds.reload.max_by(&:number).becomes(Round)],
                   notice: t("flash.notice.round_rollback")
     end
 
     private
+
+    # Two staff at once: it was undone already, or closed and another one followed.
+    def not_undone(event, round)
+      latest = event.rounds.reload.max_by(&:number)
+      redirect_to [:organizer, event, latest.becomes(Round)],
+                  alert: (t("rounds.cannot_undo_older") if latest.number > round.number)
+    end
 
     def load_printable
       @event = load_tournament
@@ -79,13 +87,9 @@ module Organizer
 
     # Closing sets finished_at, which advances a swiss round to the next (unpublished) one.
     def close_round(event)
-      unless @round.closable?
-        flash.now[:alert] = t("rounds.cannot_close", tables: @round.blocking_pods.map(&:number).join(", "))
-        load_pairings
-        return render :show, status: :unprocessable_content
-      end
+      return refuse_close unless @round.closable?
+      return @round.past? ? back_to_closed_round(event) : refuse_close unless @round.close!
 
-      @round.update!(finished_at: Time.zone.now)
       Audit.record(:round_closed, subject: @round, event: event, round_number: @round.number)
       latest = event.rounds.reload.max_by(&:number)
       notice =
@@ -95,6 +99,14 @@ module Organizer
         end
       redirect_to [:organizer, event, latest.becomes(Round)], notice: notice
     end
+
+    def refuse_close
+      flash.now[:alert] = t("rounds.cannot_close", tables: @round.blocking_pods.map(&:number).join(", "))
+      load_pairings
+      render :show, status: :unprocessable_content
+    end
+
+    def back_to_closed_round(event) = redirect_to([:organizer, event, @round.becomes(Round)])
 
     def round_params
       params.expect(round: [:action])

@@ -7,6 +7,7 @@ require_relative "../../support/no_internet_event"
 # one is tried too.
 class NoInternetRefusalsWhileHeldTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   include NoInternetEvent
+  include StreamKitTestHelper
 
   ROWS = [Event, Round, Pod, Seating, Result, EventParticipant, Infraction, JudgeCall, JudgeCallMute, JudgeNote,
           DeckCheck, EventStaff, EventInvitation, EventMessage, Notification].freeze
@@ -73,6 +74,19 @@ class NoInternetRefusalsWhileHeldTest < ActionDispatch::IntegrationTest # ruboco
       get path
       assert_response :success
     end
+  end
+
+  # The dock runs the stream and never the tournament.
+  test "whoever streams the event goes on, and changes nothing of it" do
+    stream_kit
+    dock_sign_in(users(:organizer_user))
+    dock_send("event", id: @event.id)
+    before = [fingerprint(@event), rows]
+    dock_act("take", number: @pod.number)
+
+    assert_response :success
+    assert_equal "table", StreamKit::Stage.of(StreamKit::Kit.sole)["screen"]
+    assert_equal before, [fingerprint(@event), rows]
   end
 
   test "another event of the same organizer is as ever" do

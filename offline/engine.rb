@@ -13,7 +13,8 @@
 #   associations and scopes: Round#event_participants (enrolled.not_eliminated), EventParticipant#results
 #     (publishable.current), Round#results (current), Round.finished, Result.current, #pods, #seatings, #rounds
 #   which callbacks run on a save, and what the organizer's controllers check before an action (Offline::Rules)
-# LEFT OUT: 1v1 events, leagues, starting and finishing an event, notices, circuits, rankings, feed, audit.
+# LEFT OUT: 1v1 events, leagues, starting and finishing an event, notices, circuits, rankings, feed, audit, judge calls,
+#   and giving or taking back a penalty (Results::LiftPenalty): one a seat has in the copy stays on it.
 
 # No Rails here and one file on purpose: Rails' and the size rules do not fit it.
 # rubocop:disable Rails, Metrics, Style/OneClassPerFile, Style/SuperArguments, Naming/PredicateMethod
@@ -118,6 +119,7 @@ module Offline
     def reload = self
     def preload(*) = self
     def ids = map(&:id)
+    def maximum(key) = map(&key).max
     def pluck(key) = map(&key)
 
     def where(conditions, *values)
@@ -158,10 +160,11 @@ module Offline
       def enum(name, values, **)
         return unless name == :state
 
-        states = values.transform_keys(&:to_s)
+        states = values.with_indifferent_access
         define_singleton_method(:states) { states }
         states.each_key { |state| define_method("#{state}?") { self.state == state } }
-        define_method(:state=) { |value| write(:state, value.to_s) }
+        # By name, or by its number in the database (states[:swiss]).
+        define_method(:state=) { |value| write(:state, states.key(value) || value.to_s) }
       end
 
       # Columns, with the dirty tracking the files ask about.
@@ -217,8 +220,8 @@ module Offline
     def event = world.event
     def association(_name) = Associated.new
     def transaction = yield
-    def with_lock = yield
-    def lock! = self
+    def with_lock(*) = yield
+    def lock!(*) = self
     def reload(*) = self
     def persisted? = !@saved.empty?
 
@@ -263,7 +266,20 @@ module DeckCopy; end
 module EventOrganizer; CURRENCIES = {}.freeze; end
 module Metagame; CUT_ROUNDS = %w[SingleEliminationRound LeagueCutRound].freeze; end
 module Turbo; def self.current_request_id = nil; end
-module ActiveRecord; def self.after_all_transactions_commit = nil; end
+
+module ActiveRecord
+  def self.after_all_transactions_commit = nil
+
+  module Associations
+    class Preloader
+      def initialize(**) = nil
+      def call = nil
+    end
+  end
+end
+
+# Here it is this computer that has the event.
+module NoInternet; def self.refuse_held!(_event) = nil; end
 module Audit; def self.record(*, **) = nil; end
 module Rankings; class RebuildJob; def self.schedule! = nil; end; end
 
@@ -271,6 +287,7 @@ module Standings
   class Snapshot
     def self.call(*) = nil
     def self.refresh(*) = nil
+    def self.discard(*) = nil
   end
 end
 
@@ -603,6 +620,8 @@ module Offline
       event = copy["event"]
       raise Refused, "not_multiplayer" unless event.values_at("type", "format") == %w[Tournament multiplayer]
       raise Refused, "not_running" unless %w[swiss single_elimination].include?(event["state"]) && copy["rounds"].any?
+      # 1, 2, 3…: the next one takes the number after them. An event from before the site saw to it may have two alike.
+      raise Refused, "round_numbers" unless copy["rounds"].map { |row| row["number"] }.sort == [*1..copy["rounds"].size]
       raise Refused, "no_seed" if event.values_at("seed", "swiss_rounds_count", "top_cut_size").any?(&:nil?)
     end
 
@@ -681,7 +700,7 @@ module Offline
 
     def do_close(action)
       rules.close(round = round(action))
-      round.update!(finished_at: Time.current)
+      round.close! || raise(Refused, "round_closed")
     end
 
     def do_cut(_action)
@@ -724,12 +743,9 @@ module Offline
       Registrations::UndoDrop.call(participant: player)
     end
 
-    # RoundsController#roll_back
     def do_undo_round(action)
       rules.undo_round(round = round(action))
-      round.destroy!
-      rules.latest.update!(finished_at: nil)
-      event.update_columns(state: "swiss") if event.single_elimination? && event.rounds.none?(SingleEliminationRound)
+      round.undo! || raise(Refused, "not_the_latest_round")
     end
 
     # ---- LATER

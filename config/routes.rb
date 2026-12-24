@@ -31,6 +31,35 @@ Rails.application.routes.draw do
     post "discord/interactions", to: "discord/interactions#create", as: :discord_interactions
   end
 
+  # Stream Kit: the page inside OBS (live), the dock that controls it, and /stream, where a phone connects a dock.
+  constraints(Features.constraint(:stream_kit)) do
+    get "stream", to: "stream_kit/connections#show", as: :stream_connect
+    post "stream", to: "stream_kit/connections#create"
+    scope "stream/live", controller: "stream_kit/live", as: :stream_live do
+      get "/", action: :show
+      get "state", action: :state
+      post "ping", action: :ping
+      get "caster", action: :caster
+      get "caster_link", action: :caster_link
+    end
+    scope "stream/dock", controller: "stream_kit/dock", as: :stream_dock do
+      get "/", action: :show
+      get "state", action: :state
+      post "session", action: :sign_in
+      delete "session", action: :sign_out
+      post "continue", action: :continue
+      post "pairing", action: :pair
+      post "pairing/collect", action: :collect
+      post "event", action: :open
+      delete "event", action: :leave
+      post "act", action: :act
+      post "brand", action: :brand
+      post "sponsors", action: :add_sponsor
+      delete "sponsors/:id", action: :remove_sponsor, as: :sponsor
+      post "report", action: :report
+    end
+  end
+
   resource :session, only: %i[new create destroy]
   post "locale", to: "locales#update", as: :locale
   get "/auth/:provider/callback", to: "omniauth_callbacks#create", as: :omniauth_callback,
@@ -272,6 +301,11 @@ Rails.application.routes.draw do
       patch "feed/:id/keep", to: "feed#keep", as: :keep_feed
       delete "feed/:id/remove", to: "feed#remove", as: :remove_feed
     end
+    constraints(Features.constraint(:stream_kit)) do
+      resources :stream_kits, only: %i[index create update], path: "stream-kit"
+      patch "stream-kit/reports/:id", to: "stream_kits#solve", as: :stream_kit_report
+      patch "stream-kit/requests/:id/decline", to: "stream_kits#decline", as: :decline_stream_kit_request
+    end
     # Take a tournament off the Road to Euro (to=out) or put it back (to=in).
     patch "road/events/:id", to: "road_events#update", as: :road_event, constraints: Features.constraint(:road)
     constraints(Features.constraint(:euro)) do
@@ -309,6 +343,17 @@ Rails.application.routes.draw do
 
   namespace :organizer do
     root "dashboard#show"
+    constraints(Features.constraint(:stream_kit)) do
+      resource :stream_kit, only: %i[show update], path: "stream-kit" do
+        get "scenes/:system", action: :scenes, as: :scenes
+        get "preview/:screen", action: :preview, as: :preview
+        post :ask
+        post :new_link
+        post :sponsors, action: :create_sponsor
+        delete "sponsors/:id", action: :destroy_sponsor, as: :sponsor
+        delete "docks/:id", action: :disconnect, as: :dock
+      end
+    end
     get "dashboard/export", to: "dashboard#export", as: :dashboard_export, defaults: { format: :csv }
     resources :activity_dismissals, only: :create do
       post :dismiss_all, on: :collection

@@ -83,7 +83,9 @@ module NoInternet
 
       # The old row points at the new one first: the database checks that at the end (Results::Apply#supersede).
       rows = changed.map { |player, type| new_result(player, type) }
-      rows.each { |row| here[row[:event_participant_id]]&.update_columns(superseded_by_id: row[:id]) } # rubocop:disable Rails/SkipsModelValidations
+      # Its updated_at is when it was replaced (Results::LiftPenalty reads it).
+      replaced = { updated_at: Time.current }
+      rows.each { |row| here[row[:event_participant_id]]&.update_columns(superseded_by_id: row[:id], **replaced) } # rubocop:disable Rails/SkipsModelValidations
       insert(Result, rows)
     end
 

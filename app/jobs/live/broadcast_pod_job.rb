@@ -15,6 +15,7 @@ module Live
       pod = find_pod(pod_id, round_id, event_participant_id)
       return unless pod&.round&.published?
 
+      StreamKit.event_changed(pod.round.event_id)
       Time.use_zone(pod.event.local_zone) { broadcast(pod, refresh, pairings, request_id) }
     end
 

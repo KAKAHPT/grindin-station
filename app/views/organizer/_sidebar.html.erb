@@ -58,6 +58,12 @@
       <% if waiting.positive? %><span class="ms-auto pe-1 text-[11px] font-semibold text-[#fbbf24]" data-sidebar-count><%= waiting %></span><% end %>
     <% end %>
   <% end %>
+  <%# Stream Kit: organizers, while the module is on. %>
+  <% if current_user.organizer? && Features.on?(:stream_kit) %>
+    <%= link_to organizer_stream_kit_path, class: (controller_name == "stream_kits" ? on : idle), "aria-current": ("page" if controller_name == "stream_kits"), data: { sidebar_line: "stream_kit" } do %>
+      <%= icon("broadcast", class: "text-[17px]") %><span><%= t("organizer.stream_kit") %></span>
+    <% end %>
+  <% end %>
   <%# Settings (owner, 2026-12-10): everyone in Organizer mode, judges too (their own alerts). %>
   <%= link_to organizer_settings_path, class: (controller_name == "settings" ? on : idle), "aria-current": ("page" if controller_name == "settings"), data: { sidebar_line: "settings" } do %>
     <%= icon("gear", class: "text-[17px]") %><span><%= t("organizer.mode_settings.title") %></span>

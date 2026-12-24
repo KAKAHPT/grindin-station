@@ -11,6 +11,9 @@ module Organizer
     before_action :refuse_while_held
     helper_method :staff_role
 
+    # Here (#refuse_while_held), or once the step waited for the event (NoInternet.refuse_held!): it was not taken.
+    rescue_from(NoInternet::Held) { redirect_back_or_to organizer_root_path, alert: t("no_internet.held.staff") }
+
     class << self
       # Lets only these event roles through, e.g. `allow_roles :organizer, :judge, only: :show`.
       def allow_roles(*roles, **)
@@ -148,9 +151,7 @@ module Organizer
     # A computer is running the event without internet: its pages open, nothing on them changes it (NoInternet::Hold).
     # Somebody who is not of its staff is refused by the role checks that follow.
     def refuse_while_held
-      return if request.get? || request.head? || !role_event&.no_internet_held? || staff_role.nil?
-
-      redirect_back_or_to organizer_root_path, alert: t("no_internet.held.staff")
+      raise NoInternet::Held if role_event&.no_internet_held? && staff_role && !(request.get? || request.head?)
     end
 
     # The hours of an event's organizer pages (check-ins, calls, sheets) are its own place's.

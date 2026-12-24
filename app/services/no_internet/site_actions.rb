@@ -78,9 +78,9 @@ module NoInternet
       raise Refused, "would_finish" if last?(round)
 
       settle(round)
-      raise Refused, "open_tables" unless round.closable?
+      raise Refused, "open_tables" unless round.closable? && round.close!
 
-      round.update!(finished_at: @at)
+      write(round, finished_at: @at)
       Audit.record(:round_closed, actor: @by, subject: round, event: @event, round_number: round.number)
     end
 
@@ -130,7 +130,8 @@ module NoInternet
       last = open_round
       raise Refused, "first_round" if last.number == 1
 
-      Rounds::Undo.call(@event, last)
+      raise Refused, "not_the_open_round" unless last.undo!
+
       Audit.record(:round_undone, actor: @by, event: @event, round_number: last.number)
     end
   end

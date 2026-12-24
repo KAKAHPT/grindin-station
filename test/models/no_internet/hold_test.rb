@@ -131,6 +131,21 @@ class NoInternetHoldTest < ActiveSupport::TestCase # rubocop:disable Metrics/Cla
     assert_raises(Hold::NotAllowed) { Hold.take(@event, by: @by, laptop: @laptop) }
   end
 
+  # Leagues and events nobody holds go on as ever: round_undo_test.rb and pressed_twice_at_once_test.rb.
+  test "a round of a held event is neither closed nor undone, but by the update itself" do
+    round = @event.rounds.first
+    round.pods.each { |pod| Results::Apply.call(pod: pod, type: "Draw") }
+    stale = Round.find(round.id)
+    Hold.take(@event, by: @by, laptop: @laptop)
+
+    [round, stale].each { |one| assert_raises(NoInternet::Held) { one.close! } }
+    assert(NoInternet::Quiet.keep { round.close! })
+    second = @event.rounds.find_by!(number: 2)
+    assert_raises(NoInternet::Held) { second.undo! }
+    assert(NoInternet::Quiet.keep { second.undo! })
+    assert_equal [[1, nil]], @event.rounds.reload.pluck(:number, :finished_at)
+  end
+
   test "never released by time" do
     Hold.take(@event, by: @by, laptop: @laptop)
     travel(3.days) { [Results::ExpirePendingJob, NoInternet::TrimJob, Admin::TrimJob].each(&:perform_now) }

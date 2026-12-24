@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<%# The Stream Kit's own pages (the dock, the page inside OBS): not the site's layout, no Turbo, only their stylesheet
+    and their one module, each named by the page (content_for :stream_page). %>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title>Stream Kit · <%= t("app.name") %></title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="same-origin">
+    <%= csp_meta_tag %>
+    <%= action_cable_meta_tag %>
+    <link rel="icon" type="image/svg+xml" href="<%= asset_path("mark.svg") %>">
+    <%= render "layouts/fonts" %>
+    <%= stylesheet_link_tag "stream_fonts" %>
+    <%= stylesheet_link_tag "stream_#{content_for(:stream_style)}" %>
+    <%= javascript_inline_importmap_tag %>
+    <%= javascript_import_module_tag "stream/#{content_for(:stream_page)}" %>
+  </head>
+  <body><%= yield %></body>
+</html>

@@ -17,7 +17,13 @@ module NoInternet
   # A multiplayer tournament being played. Leagues and 1v1 have no emergency mode.
   def self.fits?(event) = event.is_a?(Tournament) && event.multiplayer? && event.state.in?(STATES)
 
-  # The emergency page's own scripts: javascript_importmap_tags "no_internet", importmap: NoInternet.importmap
+  # For a step that waited for the event's row, which is read again under its lock: a computer may have taken the event
+  # meanwhile. The update itself (SiteWrite) is what the event is held for. Raises Held.
+  def self.refuse_held!(event)
+    raise Held if event.no_internet_held? && !Quiet.on?
+  end
+
+  # The emergency page's own scripts, in a map of their own (layouts/no_internet).
   def self.importmap = @importmap ||= Importmap::Map.new.draw(Rails.root.join("config/importmap_no_internet.rb"))
 
   # Whether the emergency page itself exists: also with the module off while a computer still holds an event, because

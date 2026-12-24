@@ -158,6 +158,8 @@ class EngineTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
       copy = @copy.merge("event" => @copy["event"].merge(change))
       assert_equal [false, error], alone(open: { copy: copy }).values_at("ok", "error")
     end
+    twice = @copy["rounds"] + [@copy["rounds"].last]
+    assert_equal "round_numbers", alone(open: { copy: @copy.merge("rounds" => twice) })["error"]
     assert_equal "other_version", alone(open: { copy: @copy.merge("version" => 0) })["error"]
     assert_equal "nothing_open", alone(act: { do: "cut" })["error"]
   end

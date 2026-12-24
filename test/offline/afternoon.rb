@@ -288,14 +288,14 @@ module Offline
       def do_cut = @event.update!(state: "single_elimination")
       def do_drop = Registrations::Drop.call(participant: player, by: nil, reason: @action["reason"])
       def do_undo_drop = Registrations::UndoDrop.call(participant: player)
-      def do_undo_round = Round.transaction { Rounds::Undo.call(@event, round) }
+      def do_undo_round = round.undo!
       def do_fix_table = player.update!(fixed_table: @action["table"])
 
       def do_close
         round = self.round
         raise Results::NotAllowed, "closed, or tables open" if round.past? || !round.closable?
 
-        round.update!(finished_at: Time.zone.now)
+        round.close!
       end
 
       def do_result

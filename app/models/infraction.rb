@@ -86,13 +86,42 @@ class Infraction < ApplicationRecord
     LiveBroadcasts.refresh_judge_center(pod.round.event_id)
   end
 
+  # The seat is free again while the round is open; once the round has closed it takes what the table says.
   def remove_associated_penalty
     return if pod.blank? || event.blank?
 
-    Penalty.current.destroy_by(round: pod.round,
-                               event_participant: EventParticipant.find_by(
-                                 event: event, player: player
-                               ))
+    hold_the_table
+    return if another_penalty_stands?
+
+    penalty = Penalty.current.find_by(round: pod.round,
+                                      event_participant: EventParticipant.find_by(event: event, player: player))
+    lift(penalty) if penalty
+  end
+
+  private
+
+  # The table: of two removed at once the second one sees the first gone. The round: not while it is being closed, which
+  # would leave the seat without a result.
+  def hold_the_table
+    pod.lock!
+    pod.round.lock!(Round::STEP_LOCK)
+  end
+
+  def lift(penalty)
+    return Results::LiftPenalty.call(pod: pod, participant: penalty.event_participant) if closed_since?(penalty)
+
+    penalty.destroy!
     ::Standings::Snapshot.refresh(pod.round)
+  end
+
+  def another_penalty_stands?
+    Infraction.exists?(event: event, player: player, pod: pod, penalty: %i[match_loss disqualification])
+  end
+
+  # Closed now, or closed when the penalty was written and open again since (it stands on the row it replaced).
+  def closed_since?(penalty)
+    return false unless pod.seated?(penalty.event_participant)
+
+    pod.round.past? || Result.exists?(superseded_by_id: penalty.id)
   end
 end

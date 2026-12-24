@@ -10,8 +10,8 @@ class LaunchPhaseTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
   # Where the paused modules live. Kept apart from config/routes.rb on purpose: a route added to one of these
   # modules without its switch fails here.
   PAUSED = %r{\A/(feed|follows|rankings|circuits|organizers|o/|teams|team_memberships|euro|eurostaff|metagame|
-                  road-to-euro|no-internet|organizer/(circuits|about)|
-                  admin/(feed|circuits|invitational|euro|road))(/|\z|\(|\.)}x
+                  road-to-euro|no-internet|stream|organizer/(circuits|about|stream-kit)|
+                  admin/(feed|circuits|invitational|euro|road|stream-kit))(/|\z|\(|\.)}x
   # Answers with its module off too, with nothing about any event: the computers that kept the emergency page ask for
   # it, and off it is what takes the page and the copies away from them (NoInternet.page?).
   ALWAYS_THERE = ["/no-internet/worker.js"].freeze

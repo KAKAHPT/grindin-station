@@ -114,6 +114,26 @@ class NoInternetSiteTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_equal before, kept
   end
 
+  # Turbo changes the page and keeps the rule for scripts of the first one.
+  test "come to from a public page without a reload, the line works, and the emergency page after it" do
+    sign_in_as(users(:organizer_user))
+    visit play_event_path(@event.slug)
+    forget_the_page
+    browser_log
+    2.times do
+      page.execute_script("Turbo.visit(arguments[0])", organizer_tournament_round_path(@event, @round))
+      assert_selector "#{LINE}[data-shown=prepare]"
+      page.execute_script("Turbo.visit(arguments[0])", play_event_path(@event.slug))
+      assert_no_selector LINE, visible: :all
+    end
+    page.execute_script("Turbo.visit(arguments[0])", organizer_tournament_round_path(@event, @round))
+    within(LINE) { click_link "Prepare" }
+
+    assert_text "This computer is ready.", wait: 40
+    assert_empty browser_log.grep(/no.internet.*Content.Security.Policy/i)
+    forget_the_page
+  end
+
   test "with the browser's storage closed the round page works as ever" do
     open_round_page
     prepare
@@ -174,6 +194,17 @@ class NoInternetSiteTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     visit organizer_tournament_round_path(@event, @round)
     assert_selector "#{LINE}[data-shown]"
   end
+
+  # What the emergency page, or a test that says it was there, left in the browser, which every test shares.
+  def forget_the_page
+    page.evaluate_async_script(<<~JS)
+      const done = arguments[0]
+      navigator.serviceWorker.getRegistrations().then((all) => Promise.all(all.map((one) => one.unregister())))
+        .then(() => caches.keys()).then((names) => Promise.all(names.map((name) => caches.delete(name)))).then(() => done(true))
+    JS
+  end
+
+  def browser_log = page.driver.browser.logs.get(:browser).map(&:message)
 
   def prepare(**facts)
     assert_equal "ready", page.evaluate_async_script(PREPARE, @event.id, facts)

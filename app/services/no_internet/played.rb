@@ -143,13 +143,20 @@ module NoInternet
         round["tables"].all? { |table| table_legal?(round, round["results"].slice(*table["seats"]).values, table) }
     end
 
-    # A whole result, or none while the round is open (a penalty may already stand alone).
+    # A whole result, or a part of one while the round is open: a penalty may stand alone already, and one taken back
+    # leaves its seat free beside the others' results (Infraction).
     def table_legal?(round, results, table)
       return false if results.any? && !round["published"]
-      return !round["closed"] && (results - ["Penalty"]).empty? if results.size < table["seats"].size
+      return !round["closed"] && part_of_a_result?(round, results) if results.size < table["seats"].size
       return true if table["seats"].empty?
 
       cut?(round) ? cut_result?(results) : swiss_result?(results)
+    end
+
+    def part_of_a_result?(round, results)
+      kinds = cut?(round) ? [%w[Advance Eliminated]] : [%w[Win Loss], %w[Draw]]
+      results.count { |type| type.in?(%w[Win Advance]) } <= 1 &&
+        kinds.any? { |types| (results - types - ["Penalty"]).empty? }
     end
 
     def cut_result?(results)

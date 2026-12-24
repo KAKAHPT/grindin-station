@@ -269,7 +269,7 @@ class NoInternetUpdatesControllerTest < ActionDispatch::IntegrationTest # ruboco
   test "brought once, and a round undone on the site: both are shown, and that the site is the newer one" do
     body = played_without_internet(@event)
     done(body)
-    Rounds::Undo.call(@event, @event.rounds.order(:number).last)
+    @event.rounds.order(:number).last.undo!
     Registrations::Drop.call(participant: @event.event_participants.enrolled.order(:id).first, by: @owner)
     send_and_check(body)
 

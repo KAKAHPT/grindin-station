@@ -138,7 +138,7 @@ module Events
     end
 
     def undo_round(event, round, by)
-      Rounds::Undo.remove(round)
+      round.remove_with_tables
       Audit.record(:round_undone, actor: by, event: event, round_number: round.number)
     end
 

@@ -51,24 +51,33 @@ module Leagues
     end
 
     # The top cut, of the largest size the qualified field fills; with no cut possible (or none wanted) the
-    # league finishes by the standings.
+    # league finishes by the standings. Locked, as finish: of two staff pressing at once the second is refused.
     def make_cut(league, by:)
-      refuse("not_closed") unless league.closed?
-      refuse("corrections_pending") if league.league_tables.correction_pending.exists?
-      size = league.cut_size_for_field
-      return finish(league, by: by) if size.zero?
+      league.with_lock do
+        check_closed(league)
+        size = league.cut_size_for_field
+        next finish(league, by: by) if size.zero?
 
-      league.update_column(:top_cut_size, size) # rubocop:disable Rails/SkipsModelValidations
-      move(league, :finals, by).tap { Discord::AnnounceJob.later(league, "cut") }
+        league.update_column(:top_cut_size, size) # rubocop:disable Rails/SkipsModelValidations
+        move(league, :finals, by)
+      end
+      Discord::AnnounceJob.later(league, "cut") if league.finals?
+      league
     end
 
     def finish(league, by:)
-      refuse("not_closed") unless league.closed?
-      refuse("corrections_pending") if league.league_tables.correction_pending.exists?
-      move(league, :finished, by, validate: false)
+      league.with_lock do
+        check_closed(league)
+        move(league, :finished, by, validate: false)
+      end
     end
 
     private
+
+    def check_closed(league)
+      refuse("not_closed") unless league.closed?
+      refuse("corrections_pending") if league.league_tables.correction_pending.exists?
+    end
 
     def refuse(key)
       raise NotAllowed, key
