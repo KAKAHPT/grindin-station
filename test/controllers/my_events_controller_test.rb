@@ -50,7 +50,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     @mine.update!(address: "Rua dos Missionarios Combonianos LOT 8 1DT")
     sign_in
     get my_events_path
-    assert_select "[data-my-row='#{@mine.slug}'] .me-name small", text: /· Rua dos Missionarios…\z/
+    assert_select "[data-my-row='#{@mine.slug}'] .me-name small", text: "Rua dos Missionarios…"
   end
 
   test "the ticket shows the check-in, takes the decklist and comes back to the list" do

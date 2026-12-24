@@ -1,22 +1,24 @@
 <%# The viewer's past events, latest first, one row each in the upcoming rows' look (owner's pick A, 2026-12-14):
     the final place over the name (gold for a win, outlined for a top cut), the date and the W-L-D
-    (Profiles::History). Locals: events. %>
+    (Profiles::History). The whole row opens the event, with a white arrow and no button (owner, 2026-12-24).
+    Locals: events. %>
 <div class="me-rows" data-my-rows="past">
   <% events.each do |event| %>
     <% row = @results[event.id] %>
     <% href = ticket_href(event) %>
-    <%= tag.div class: "me-rw me-rw-p", data: { my_row: event.slug } do %>
+    <%= tag.div class: "me-rw me-rw-bare", data: { my_row: event.slug } do %>
       <%= tag.span class: "me-th", style: my_cover_style(event, size: 480), "aria-hidden": true %>
       <div class="me-name">
         <div class="me-sts"><%= my_event_place(row) %></div>
         <h3><%= link_to event.name, href %></h3>
-        <small><%= [t("my_events.kind.#{event.is_a?(League) ? "league" : "tournament"}"), my_city(event)].compact.join(" · ") %></small>
+        <%= my_row_place(event) %>
       </div>
       <div class="me-mid">
         <div class="me-dt"><b><%= l(event.start_time, format: "%-d %b") %></b><span><%= event.start_time.year %></span></div>
         <div class="me-pl me-wld" data-my-record><b><%= my_event_record(row) %></b><span>W-L-D</span></div>
       </div>
-      <div class="me-acts"><%= link_to t("landing.upcoming.view"), href, class: button_classes(:secondary, size: :xs) %></div>
+      <span class="me-go"><%= icon("caret-right", class: "row-go") %></span>
+      <%= link_to "", href, class: "row-hit", tabindex: "-1", "aria-hidden": "true", data: { row_hit: true } %>
     <% end %>
   <% end %>
 </div>

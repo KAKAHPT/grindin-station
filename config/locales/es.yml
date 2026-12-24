@@ -2862,7 +2862,6 @@ es:
       other: "jugadores"
     decklist_missing: "Falta la decklist"
     kind:
-      tournament: "Torneo"
       league: "Liga"
     league_table_waiting: "esperando jugadores"
     league_table_filled: "en juego"

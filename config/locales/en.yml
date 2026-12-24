@@ -2862,7 +2862,6 @@ en:
       other: "players"
     decklist_missing: "Decklist missing"
     kind:
-      tournament: "Tournament"
       league: "League"
     league_table_waiting: "waiting for players"
     league_table_filled: "being played"
