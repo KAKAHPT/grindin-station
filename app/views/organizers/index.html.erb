@@ -48,7 +48,7 @@
             </p>
           <% end %>
           <% if next_event %>
-            <p class="mt-1 text-[12px] text-ink truncate" data-organizer-next>
+            <p class="mt-1 text-[12px] text-ink max-sm:line-clamp-2 sm:truncate" data-organizer-next>
               <%= t(next_event.start_time.past? && !next_event.date_tba ? "organizers.running_event" : "organizers.next_event", name: link_to(next_event.name, event_page_path(next_event, url_locale), class: "hover:text-accent hover:underline"), date: event_date(next_event, :short)).html_safe %>
             </p>
           <% end %>

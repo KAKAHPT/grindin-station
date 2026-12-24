@@ -302,11 +302,11 @@
 
 <% if @posts.any? %>
   <section class="col-span-full" data-circuit-feed>
-    <div class="flex items-center justify-between gap-3 px-1">
-      <h2 class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted"><%= t("feed.title") %></h2>
+    <div class="flex items-center justify-between gap-3 px-1 md:pl-0 md:pr-4">
+      <h2 class="card-title"><%= t("feed.title") %></h2>
       <%= link_to t("feed.see_all", count: @posts_count), feed_path(circuit: @circuit.id, locale: url_locale), class: "text-[12px] text-muted hover:text-ink hover:underline", data: { circuit_feed_all: true } %>
     </div>
-    <div class="divide-y divide-line px-1">
+    <div class="divide-y divide-line px-1 md:px-4">
       <% @posts.each do |post| %>
         <%= render "posts/post", post: post, liked: @liked_ids.include?(post.id), url_locale: url_locale, flat: true, compact: true %>
       <% end %>

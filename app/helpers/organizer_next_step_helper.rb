@@ -23,9 +23,11 @@ module OrganizerNextStepHelper
     unpublished ? "unpublished" : tournament.state
   end
 
-  # "Opens 20 Mar, 18:00" while the registration's opening time is still to come.
+  # "Opens 20 Mar, 18:00" while the registration's opening time is still to come; left open past the event's end, it
+  # takes nobody any more (Event#registration_over?), so it does not say open.
   def overview_next_title(tournament, state)
     return event_opens_label(tournament) if state == "registration_open" && tournament.registration_waiting?
+    return t("organizer.overview.next.registration_over") if tournament.registration_over?
 
     t("organizer.overview.next.#{state}.title")
   end

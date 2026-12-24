@@ -2637,6 +2637,7 @@
   src: local("Arial"), local("Helvetica"), local("Liberation Sans");
   font-weight: 700;
   size-adjust: 108%;
+  unicode-range: U+0000-024F, U+2010-2026, U+20AC; /* arrows and signs stay the device's own */
   ascent-override: 90%;
   descent-override: 27%;
   line-gap-override: 0%;
@@ -2646,6 +2647,7 @@
   font-family: "Manrope fallback";
   src: local("Arial"), local("Helvetica"), local("Liberation Sans");
   size-adjust: 104.6%;
+  unicode-range: U+0000-024F, U+2010-2026, U+20AC; /* arrows and signs stay the device's own */
   ascent-override: 102%;
   descent-override: 29%;
   line-gap-override: 0%;
@@ -3314,6 +3316,9 @@
 
     .ev-row-main {
       grid-row: 2;
+    }
+
+    .ev-row-main :is(.lp-evr-state, h3) {
       padding-right: 76px;
     }
 
@@ -3331,7 +3336,7 @@
       position: static;
       grid-row: 2;
       grid-column: 2;
-      justify-self: end;
+      place-self: start end;
       transform: none;
     }
 
@@ -3339,9 +3344,20 @@
       margin-right: 26px;
     }
 
+    .ev-row > .row-go {
+      margin-top: 8px;
+    }
+
     .ev-row-act > :not(.save-at-row) {
       height: 42px;
       font-size: 13px;
+    }
+  }
+
+  /* Tablets: the price ends this line, so it wraps rather than being cut. */
+  @media (min-width: 900px) and (max-width: 1279.98px) {
+    .ev-row-line {
+      white-space: normal;
     }
   }
 
@@ -4630,7 +4646,7 @@ body:has(.league-page) .evhead {
 }
 
 /* Empty states inside a card section ("No table is waiting") read on the lighter card. */
-.league-page .card .text-muted { color: #aab2bb; }
+.league-page .card .text-muted:not([data-event-organizer-card] *) { color: #aab2bb; }
 
 /* League folder tabs with relief: no outlines; each tab a raised grey tab with a light top edge, the open one lighter
    and joined seamlessly to the page under it, which has the same relief and a shadow instead of a frame. */
@@ -6818,7 +6834,7 @@ a.adm-end:hover { text-decoration: underline; }
   background: linear-gradient(135deg, #4a515b, #2a2e34) center / cover; }
 .cx-hero::before { content: ""; position: absolute; inset: 0;
   background: linear-gradient(to bottom, rgb(37 41 46 / 0) 30%, rgb(37 41 46 / .45) 58%, rgb(37 41 46 / .85) 82%, var(--color-canvas, #25292e)); }
-.cx-hero-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; padding: 20px; }
+.cx-hero-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; padding: 20px 16px; }
 .cx-name { justify-self: start; max-width: 560px; padding: 14px 20px; border-radius: 14px; background: rgb(24 27 31 / .72);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / .12);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 14px 30px -14px rgb(0 0 0 / .9); }
@@ -8566,7 +8582,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .cxn > * { pointer-events: auto; }
 .cxn.cxn-none { height: 150px; }
 .cxn-mini { display: none; }
-.cxn-label { margin: 0 0 0 20px; font: 700 11px var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / .9); }
+.cxn-label { margin: 0 0 0 16px; font: 700 11px var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / .9); }
 .cxn .feat-row { position: relative; height: 236px; margin: 0; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 92%, transparent); }
 .cxn .feat-row-track { top: 18px; }
@@ -9179,7 +9195,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .deck-legend { color: #dde1e6; font-size: 12.5px; }
 
 /* The deck box on registration forms (Moxfield decks, 2026-12-09). */
-.deck-box { display: grid; gap: 10px; }
+.deck-box { display: grid; gap: 10px; container-type: inline-size; }
 .deck-box-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #fff; }
 .deck-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
 .deck-paste { display: flex; gap: 8px; min-width: 0; }
@@ -9188,6 +9204,10 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 }
 .deck-or { font: 700 11px var(--font-display); color: #c3c9d0; letter-spacing: 0.1em; }
 @media (max-width: 639.98px) {
+  .deck-pick { grid-template-columns: minmax(0, 1fr); }
+  .deck-or { justify-self: center; }
+}
+@container (max-width: 420px) {
   .deck-pick { grid-template-columns: minmax(0, 1fr); }
   .deck-or { justify-self: center; }
 }
@@ -9893,7 +9913,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .eu-page { padding-top: 12px; }
   .eu-hero, .eu-hero-logo { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px 18px 24px; text-align: center; }
   .eu-hero h1 { font-size: 26px; }
-  .eu-hero p { margin: 0 auto; }
+  .eu-hero p { margin: 0 auto; text-wrap: balance; }
   .eu-finalrow { justify-content: center; }
   .eu-finalrow b { font-size: 17px; }
   .lg-in, .lg-in img { width: 150px; height: 150px; }
@@ -12046,6 +12066,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .me-lives.me-lives-list .me-live .me-acts > :not(form), .me-lives.me-lives-list .me-live .me-acts form > :not([type=hidden]) {
     flex: 0 0 calc((100% - 16px) / 3); width: auto; padding-inline: 6px;
   }
+  .me-lives.me-lives-list .me-live .me-acts > [data-my-dropped] { flex: none; height: auto; padding: 0; }
 }
 
 /* A commander starts where its player's name starts (owner, 2026-12-14): beside a result mark (16 px + 8 px, the
@@ -14474,6 +14495,8 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
 .rt-search { order: -1; margin-inline-end: auto; }
 /* The symbols' names under the table only where nothing hovers: a mouse reads them on each button (owner, 2026-12-24). */
 @media (hover: hover) { [data-roster-legend] { display: none; } }
+/* An upright tablet keeps a player's words on one line. */
+@media (min-width: 640px) and (max-width: 799.98px) { [data-roster-box] :is(th, td) { padding-inline: 8px; } }
 @media (max-width: 639.98px) {
   .rt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 4px 4px 0; }
   .rt-end { grid-column: 1 / -1; margin-top: 8px; }
@@ -14515,7 +14538,7 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
 .cx-board { container-type: inline-size; }
 .cx-board .ctable td:nth-child(2) { width: 100%; max-width: 0; }
 .cx-board .ctable :is(th, td) { white-space: nowrap; }
-@container (max-width: 480px) {
+@container (max-width: 470px) {
   .cx-board .cx-hide-phone { display: none; }
 }
 

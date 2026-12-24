@@ -1556,7 +1556,7 @@ es:
       title: "Acerca de"
       view_page: "Ver tu página"
       banner: "Banner"
-      banner_help: "Se muestra en tu página, en la lista de organizadores y en las páginas de tus eventos. JPEG, PNG o WebP, hasta 4 MB; alrededor de 4:1 queda mejor. En blanco: el banner de tu cuenta."
+      banner_help: "Se muestra en tu página y en la lista de organizadores. JPEG, PNG o WebP, hasta 4 MB; alrededor de 4:1 queda mejor. En blanco: el banner de tu cuenta."
       about: "Sobre ti"
       location: "Dónde"
       location_placeholder: "Madrid, España"
@@ -1656,6 +1656,7 @@ es:
       "off": "No"
       next:
         rounds: "Ir a las rondas"
+        registration_over: "El día del evento ya pasó"
         draft:
           title: "El evento es un borrador"
           hint: "Los jugadores no lo ven ni pueden inscribirse."
@@ -4096,7 +4097,6 @@ es:
       waitlisted: "Estás en la lista de espera (posición %{position})."
       leave: "Salir de la liga"
       confirm_leave: "Las partidas que ya jugaste siguen contando, pero ya no podrás jugar."
-      stay: "Volver"
       dropped: "Has salido de esta liga. Para volver, pídeselo a la organización."
       closed: "Las inscripciones de esta liga están cerradas."
       accept_terms: "Acepta las reglas del evento para inscribirte."

@@ -1556,7 +1556,7 @@ pt:
       title: "Sobre"
       view_page: "Ver a tua página"
       banner: "Banner"
-      banner_help: "Aparece na tua página, na lista de organizadores e nas páginas dos teus eventos. JPEG, PNG ou WebP, até 4 MB; cerca de 4:1 fica melhor. Em branco: o banner da tua conta."
+      banner_help: "Aparece na tua página e na lista de organizadores. JPEG, PNG ou WebP, até 4 MB; cerca de 4:1 fica melhor. Em branco: o banner da tua conta."
       about: "Sobre ti"
       location: "Onde"
       location_placeholder: "Lisboa, Portugal"
@@ -1656,6 +1656,7 @@ pt:
       "off": "Não"
       next:
         rounds: "Ir para as rondas"
+        registration_over: "O dia do evento já passou"
         draft:
           title: "O evento é um rascunho"
           hint: "Os jogadores não o veem nem se podem inscrever."
@@ -4096,7 +4097,6 @@ pt:
       waitlisted: "Estás na lista de espera (posição %{position})."
       leave: "Sair da liga"
       confirm_leave: "Os jogos que já fizeste continuam a contar, mas deixas de poder jogar."
-      stay: "Voltar"
       dropped: "Saíste desta liga. Para voltar, pede à organização."
       closed: "As inscrições nesta liga estão fechadas."
       accept_terms: "Aceita as regras do evento para te inscreveres."
@@ -4623,7 +4623,7 @@ pt:
       label: "O teu deck"
       choose: "Escolhe um dos teus decks"
       or: "OU"
-      paste: "Link do Moxfield"
+      paste: "Link Moxfield"
       import: "Importar"
     note:
       public: "Durante o evento só os juízes a veem; no fim fica pública."

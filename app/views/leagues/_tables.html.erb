@@ -41,7 +41,7 @@
 
   <% if league.tables_open? || @waiting.any? %>
   <section data-waiting-tables>
-    <h2 data-waiting-title class="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted"><%= t("leagues.tables.waiting_title") %></h2>
+    <h2 data-waiting-title class="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink"><%= t("leagues.tables.waiting_title") %></h2>
     <% if @waiting.any? %>
       <div class="grid grid-cols-1 gap-3 content-start sm:grid-cols-2 lg:grid-cols-3">
         <% joinable = @participant&.enrolled? && !@participant.suspended? && @my_table.nil? && league.tables_open? %>
@@ -55,7 +55,7 @@
 
   <% if @in_play.any? %>
     <section data-tables-in-play>
-      <h2 class="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted"><%= t("leagues.tables.in_play_title") %></h2>
+      <h2 class="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink"><%= t("leagues.tables.in_play_title") %></h2>
       <div class="grid grid-cols-1 gap-3 content-start sm:grid-cols-2 lg:grid-cols-3">
         <%= render partial: "leagues/table_card", collection: @in_play, as: :table, locals: { league: league, viewer: @participant, joinable: false } %>
       </div>

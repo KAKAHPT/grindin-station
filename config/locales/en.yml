@@ -1556,7 +1556,7 @@ en:
       title: "About"
       view_page: "View your page"
       banner: "Banner"
-      banner_help: "Shown on your page, in the Organizers list and on your events' pages. JPEG, PNG or WebP, up to 4 MB; about 4:1 works best. Blank: your account's banner."
+      banner_help: "Shown on your page and in the Organizers list. JPEG, PNG or WebP, up to 4 MB; about 4:1 works best. Blank: your account's banner."
       about: "About you"
       location: "Where"
       location_placeholder: "Lisboa, Portugal"
@@ -1656,6 +1656,7 @@ en:
       "off": "Off"
       next:
         rounds: "Go to rounds"
+        registration_over: "The day of the event has passed"
         draft:
           title: "The event is a draft"
           hint: "Players cannot see it or register."
@@ -4096,7 +4097,6 @@ en:
       waitlisted: "You are on the waitlist (position %{position})."
       leave: "Leave the league"
       confirm_leave: "The games you played still count, but you can no longer play."
-      stay: "Back"
       dropped: "You left this league. To come back, ask the organizers."
       closed: "Registration for this league is closed."
       accept_terms: "Accept the event rules to register."

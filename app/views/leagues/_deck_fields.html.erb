@@ -10,6 +10,6 @@
       <%= form.text_field :decklist, id: nil, class: "field-input", placeholder: t("play.events.decklist_placeholder") %>
     </label>
     <%= render "shared/commander_fields", participant: participant %>
+    <p class="text-[11.5px] text-muted"><%= t("leagues.registration.deck_help") %></p>
   <% end %>
-  <p class="text-[11.5px] text-muted"><%= t("leagues.registration.deck_help") %></p>
 </div>
