@@ -29,7 +29,7 @@ class DecklistFieldTest < ApplicationSystemTestCase
     sign_in_as(users(:organizer_user))
     visit play_event_path(@tournament.slug)
 
-    assert_selector "[data-registration] [data-decklist-later]"
+    assert_selector "[data-registration] form button", text: "Register"
     assert_no_selector "[data-registration] input[name='event_participant[decklist]']"
   end
 

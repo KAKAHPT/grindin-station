@@ -1,26 +1,20 @@
-<%# The tournament is a Road to Euro qualifier (owner's option 9, 2026-12-16): first in the side column. Before the end
-    how many tickets it gives; after it who won, one chip per holder and what is still to give. No box and no other
-    text, the line in gold (owner on a phone, 2026-12-22). %>
+<%# The tournament is a Road to Euro qualifier: one line in the registration card (and in You), how many tickets it gives
+    and the way to the Road to Euro page (owner, 2026-12-24; a card of its own with the logo before). After the end, who
+    won, one chip per holder and what is still to give. %>
 <% count = event.road_ticket_count %>
-<section class="rd-evcard" data-road-event>
-  <%= road_logo(74) %>
-  <div class="min-w-0">
-    <% if road_ended?(event) %>
-      <% holders = event.road_tickets.includes(event_participant: { player: :user }).order(:number).map(&:event_participant) %>
-      <% winner = event.event_participants.includes(player: :user).find_by(final_position: 1) %>
-      <b class="rd-big"><%= t("road.event.gave", count: count) %></b>
-      <% went_to = t("road.event.went_to", count: count) if holders.any? %>
-      <% if winner || went_to %>
-        <p><%= safe_join([winner && t("road.line.won_by_html", name: tag.b(winner.player.name)), winner ? went_to : went_to&.upcase_first].compact, " · ") %></p>
-      <% end %>
-      <% if holders.any? %>
-        <div class="rd-tks"><% holders.each do |entry| %><%= road_holder_chip(entry) %><% end %></div>
-      <% end %>
-      <% left = [count - holders.size, 0].max %>
-      <% if left.positive? %><span class="rd-wait"><%= t("road.page.to_give", count: left) %></span><% end %>
-    <% else %>
-      <b class="rd-big"><%= t("road.event.gives", count: count) %></b>
+<div class="rd-evline" data-road-event>
+  <p><b><%= t("road.event.tickets", count: count) %></b> · <%= link_to t("road.event.see"), road_path, class: "rd-go" %></p>
+  <% if road_ended?(event) %>
+    <% holders = event.road_tickets.includes(event_participant: { player: :user }).order(:number).map(&:event_participant) %>
+    <% winner = event.event_participants.includes(player: :user).find_by(final_position: 1) %>
+    <% went_to = t("road.event.went_to", count: count) if holders.any? %>
+    <% if winner || went_to %>
+      <p class="rd-won"><%= safe_join([winner && t("road.line.won_by_html", name: tag.b(winner.player.name)), winner ? went_to : went_to&.upcase_first].compact, " · ") %></p>
     <% end %>
-    <%= link_to t("road.event.see"), road_path, class: "rd-go" %>
-  </div>
-</section>
+    <% if holders.any? %>
+      <div class="rd-tks"><% holders.each do |entry| %><%= road_holder_chip(entry) %><% end %></div>
+    <% end %>
+    <% left = [count - holders.size, 0].max %>
+    <% if left.positive? %><span class="rd-wait"><%= t("road.page.to_give", count: left) %></span><% end %>
+  <% end %>
+</div>

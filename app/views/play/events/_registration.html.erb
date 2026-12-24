@@ -1,7 +1,7 @@
-<%# Registration card for anyone not in the event: the counts only (no names), then sign in, the enrol form (Join
-    waiting list once the event is full and keeps a waiting list; none when it is full without one) or why
-    registration is not open, or when it opens (owner, 2026-12-17). The form has no deck box: the deck is given once
-    registered (You card). %>
+<%# Registration card for anyone not in the event: the count and the price in one line (owner, 2026-12-24; no names),
+    the Euro tickets it gives, then sign in, the enrol form (Join waiting list once the event is full and keeps a
+    waiting list; none when it is full without one) or why registration is not open, or when it opens (owner,
+    2026-12-17). The form has no deck box: the deck is given once registered (You card). %>
 <%# Others already waiting take a free place before a newcomer (Registrations::Enroll). %>
 <% over = event.registration_over? %>
 <% open = event.registration_open? && !over %>
@@ -18,12 +18,13 @@
   <% answer = current_participant.nil? && invitation && Invitations::Decline.open?(event) %>
   <h2 class="card-title flex items-center justify-between gap-3"><%= t("play.events.registration") %><% if event.invitation_only %><span data-invitation-only><%= desk_chip(:info) { t("invitations.chip") } %></span><% end %></h2>
   <div class="p-4 flex flex-col gap-3">
-    <p data-counters class="text-[13px] text-muted">
-      <%= t(event.accepts_registrations? && !shut ? "play.events.counts_open" : "play.events.counts", count: enrolled) %>
-      <% if event.waitlist_enabled || waitlist.positive? %>
-        <%= t("play.events.counts_waitlist", count: waitlist) %>
-      <% end %>
-    </p>
+    <%# The price here while one can register; About says it the rest of the time (:price_beside). %>
+    <% price = event.accepts_registrations? && !shut && current_participant.nil? && !uninvited %>
+    <% content_for :price_beside, "1" if price %>
+    <p data-counters class="text-[14px] text-muted"><%= registration_line(event, enrolled, waitlist: waitlist, price: price) %></p>
+    <%# Over, the winner and the holders come last, after the word Finished. %>
+    <% road = render("play/events/road", event: event) if road_card?(event) %>
+    <%= road unless road_ended?(event) %>
     <% if current_participant&.dropped? && !event.over? %>
       <p data-dropped class="text-[13px] text-ink"><%= t("play.events.dropped") %></p>
     <% elsif answer && invitation.declined? %>
@@ -47,7 +48,7 @@
         <%= form_with model: EventParticipant.new, url: tournament_event_participants_path(event, locale: params[:locale]),
                       class: "flex flex-col gap-3" do |f| %>
           <%# No deck box before registering (owner, 2026-12-10): it shows on the You card once the player is in. %>
-          <p data-decklist-later class="text-[11.5px] text-muted"><%= t(event.decklist_required ? "play.events.decklist_after_required" : "play.events.decklist_after") %></p>
+          <% if event.decklist_required %><p data-decklist-later class="text-[11.5px] text-muted"><%= t("play.events.decklist_after_required") %></p><% end %>
           <%= render "shared/accept_rules", form: f, event: event, rules_link: "#event-rules", box: "text-[13px]" %>
           <% if may_be_streamed?(event) %><p data-may-be-streamed class="text-[12px] text-muted"><%= t("stream_kit.streamed_notice") %></p><% end %>
           <%= f.button t(join_waitlist ? "play.events.join_waitlist" : "play.events.enrol"), class: button_classes(:primary, "w-full") %>
@@ -66,5 +67,6 @@
             method: :patch, class: button_classes(:secondary, "w-full"), data: { invitation_decline: "" },
             form: { data: { turbo_confirm: t("invitations.cant_go_confirm") } } %>
     <% end %>
+    <%= road if road_ended?(event) %>
   </div>
 </section>

@@ -2,8 +2,9 @@
 
 require "test_helper"
 
-# Owner, 2026-12-13 (later): inside an event and a league the page first says who runs it (the Organizer card), then
-# the part where one registers and gives a decklist (Registration, You, the league's registration box).
+# Owner, 2026-12-13 (later): the page first says who runs it (the Organizer card), then the player's own part (You, the
+# league's registration box). Since 2026-12-24 a tournament's Registration card comes before the Organizer
+# (event_ticket_look_test).
 class EventOrganizerFirstTest < ActionDispatch::IntegrationTest
   setup do
     @organizer = event_organizers(:standard_organizer)

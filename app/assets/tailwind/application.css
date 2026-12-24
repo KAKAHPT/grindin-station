@@ -242,6 +242,11 @@
   }
 }
 
+/* In About a list starts on the texts' own left edge (owner, 2026-12-24). */
+[data-about] .markdown li {
+  margin-left: 0;
+}
+
 /* ---- M7 design foundation (mock F) ---- */
 
 /* Table header rows are a dark band by default (utilities still override). Row headers in the body
@@ -6795,7 +6800,7 @@ a.adm-end:hover { text-decoration: underline; }
 /* Phones only (owner, 2026-12-07: "leave the computer page as it is for now"). Readable texts: the standings' place
    number is white; in the organizer card and in the player's own cards the small grey texts (place, circuit line,
    field labels, help lines) are white, the circuit's name bold, the fields light, almost white, with dark text like
-   the organizer pages' fields (a dark field disappeared in the grey card, owner 2026-12-05), and the link to the organizer's page has a clear light ring; Drop is a red button with white
+   the organizer pages' fields (a dark field disappeared in the grey card, owner 2026-12-05); Drop is a red button with white
    letters. */
 @media (max-width: 639.98px) {
   .standings-place.text-muted,
@@ -6836,13 +6841,6 @@ a.adm-end:hover { text-decoration: underline; }
   [data-registration] .field-input::placeholder {
     color: #5b636c;
     opacity: 1;
-  }
-
-  .organizer-page-link.text-muted {
-    padding: 5px 13px;
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.45), 0 0 14px rgb(255 255 255 / 0.22);
-    color: #eef0f2;
-    font-weight: 600;
   }
 }
 
@@ -7798,8 +7796,8 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .cx-rules, .cx-meta [data-circuit-description] { max-height: none; overflow: visible; }
 
 /* Event page on a computer (owner, 2026-12-07; phones already had it): the You box's fields (decklist, commander,
-   partner) light, almost white, with dark text, like the organizer pages' fields; the Organizer box dark under its
-   banner, its place, circuit line and Organizer page link in white. */
+   partner) light, almost white, with dark text, like the organizer pages' fields; the Organizer box dark, its place and
+   circuit line in white. */
 @media (min-width: 640px) {
   .card-soft[data-you] .field-input,
   .card-soft[data-you] .field-input:focus {
@@ -7827,16 +7825,10 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   [data-event-organizer-card] [data-event-circuit] {
     color: #fff;
   }
-
-  [data-event-organizer-card] .organizer-page-link {
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.45), 0 0 14px rgb(255 255 255 / 0.18);
-    color: #fff;
-    font-weight: 600;
-  }
 }
 
 /* Event page on a computer (owner, 2026-12-07): every text in the About and Registration boxes white; About's labels
-   (When, Where, Organizer, Price, Format) and the registered count bold. */
+   (When, Where, Price, Format) and the registered count bold. */
 @media (min-width: 640px) {
   .card.card-soft:is([data-about], [data-registration]) .text-muted,
   .card.card-soft[data-about] .markdown,
@@ -11184,16 +11176,16 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 }
 
 /* The ways out of an event, one look (owner on staging, 2026-12-12, option C of four): Drop on the You card and in its
-   dialog, Leave the league, Drop and Leave on /my-events. A dark glass button with white letters (the red dot before
-   the word was taken away by the owner on 2026-12-21). `.btn.btn` outweighs the secondary grey's !important rule. */
-:is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave]).btn.btn {
+   dialog, Leave the league, Drop and Leave on /my-events; and Add to calendar beside Drop (2026-12-24). A dark glass
+   button with white letters (the red dot before the word was taken away by the owner on 2026-12-21). `.btn.btn` outweighs the secondary grey's !important rule. */
+:is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave], [data-you] [data-add-to-calendar]).btn.btn {
   border: 1px solid rgb(255 255 255 / 0.16) !important;
   background: rgb(255 255 255 / 0.06) !important;
   box-shadow: none !important;
   color: #fff !important;
 }
 
-:is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave]).btn.btn:hover {
+:is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave], [data-you] [data-add-to-calendar]).btn.btn:hover {
   border-color: rgb(255 255 255 / 0.26) !important;
   background: rgb(255 255 255 / 0.1) !important;
 }
@@ -13620,51 +13612,43 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   left: auto;
 }
 
-/* The tournament page's Road card, first in the side column (option 9); no box since 2026-12-22 (owner). */
-.rd-evcard {
-  display: grid;
-  grid-template-columns: 74px minmax(0, 1fr);
-  gap: 16px;
-  align-items: center;
-  padding: 4px 2px;
+/* A Road to Euro qualifier's line in the registration card and in You (owner, 2026-12-24); once over, the winner and the
+   holders under it. */
+.rd-evline {
+  font-size: 13px;
+  color: #aab2bb;
 }
 
-.rd-evcard > img {
-  width: 74px;
-  height: auto;
-  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.6));
-}
-
-/* One line (owner, later on 2026-12-22): the letters follow the room, 15 px at most; 4.1 % of the column fits the
-   longest text, English with three digits. */
-.rd-evcard > div {
-  container-type: inline-size;
-}
-
-.rd-evcard b.rd-big {
-  display: block;
-  font: 700 min(15px, 4.1cqi)/1.3 var(--font-display);
+.rd-evline > p > b {
   color: #e9d58c;
 }
 
-.rd-evcard p {
-  margin: 5px 0 0;
-  font-size: 13px;
+.rd-evline .rd-go {
+  color: #fff;
+  text-underline-offset: 2px;
+}
+
+.rd-evline .rd-go:hover {
+  text-decoration: underline;
+}
+
+.rd-evline .rd-won {
+  margin-top: 5px;
   color: #d5d9de;
 }
 
-.rd-evcard p b {
+.rd-evline .rd-won b {
   color: #fff;
 }
 
-.rd-evcard .rd-tks {
+.rd-evline .rd-tks {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 9px;
 }
 
-.rd-evcard .rd-tk {
+.rd-evline .rd-tk {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -13677,7 +13661,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   color: #f3e7b8;
 }
 
-.rd-evcard .rd-tk b {
+.rd-evline .rd-tk b {
   overflow: hidden;
   min-width: 0;
   font-weight: 700;
@@ -13686,39 +13670,12 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   white-space: nowrap;
 }
 
-.rd-evcard .rd-tk svg {
+.rd-evline .rd-tk svg {
   color: #e9d58c;
 }
 
-.rd-evcard .rd-wait {
+.rd-evline .rd-wait {
   margin-top: 9px;
-}
-
-.rd-evcard a.rd-go {
-  display: flex;
-  width: fit-content;
-  margin-top: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #e9d58c;
-  text-decoration: none;
-}
-
-.rd-evcard a.rd-go:hover {
-  text-decoration: underline;
-}
-
-/* Below 1280 px the side column is narrow (phones, tablets, small computers): a smaller logo leaves the line room. */
-@media (max-width: 1279.98px) {
-  .rd-evcard {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 10px;
-    padding: 4px 2px;
-  }
-
-  .rd-evcard > img {
-    width: 44px;
-  }
 }
 
 /* The organizer page's Road stat, first among the figures (option B): logo and ×N, given · still to give. From 1280

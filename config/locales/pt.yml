@@ -134,16 +134,13 @@ pt:
         one: "1 ticket para o cEDH European Championship"
         other: "%{count} tickets para o cEDH European Championship"
     event:
-      gives:
-        one: "Este torneio dá 1 ticket para o Euro"
-        other: "Este torneio dá %{count} tickets para o Euro"
-      gave:
-        one: "Deu 1 ticket para o Euro"
-        other: "Deu %{count} tickets para o Euro"
+      tickets:
+        one: "1 ticket para o Euro"
+        other: "%{count} tickets para o Euro"
       went_to:
         one: "o ticket foi para:"
         other: "os tickets foram para:"
-      see: "Ver a Road to Euro →"
+      see: "Road to Euro"
     organizer:
       given:
         one: "%{count} entregue"
@@ -2294,23 +2291,16 @@ pt:
       organizer: "Organizador"
       organizer_with: "Com"
       circuit: "Circuito"
-      no_circuit: "Não faz parte de nenhum circuito"
       format_badge: "%{game_format} · Bo%{games}"
       about: "Sobre"
       format: "Formato"
       registration: "Inscrição"
       registration_opens: "As inscrições abrem a %{day} às %{time}."
-      counts_open:
-        one: "Inscrições abertas. 1 jogador inscrito."
-        other: "Inscrições abertas. %{count} jogadores inscritos."
-      counts:
-        one: "1 jogador inscrito."
-        other: "%{count} jogadores inscritos."
       counts_waitlist:
-        one: "1 em lista de espera."
-        other: "%{count} em lista de espera."
+        one: "1 em lista de espera"
+        other: "%{count} em lista de espera"
       full: "As inscrições estão completas."
-      full_waitlist: "O evento está cheio: ao inscrever-te ficas em lista de espera."
+      full_waitlist: "O evento está cheio."
       join_waitlist: "Entrar na lista de espera"
       you: "Tu"
       checked_in: "Check-in feito"
@@ -2349,8 +2339,7 @@ pt:
       read_rules: "Ler as regras"
       decklist_placeholder: "Link do Moxfield"
       decklist_placeholder_required: "Link do Moxfield (obrigatório)"
-      decklist_after: "Depois de inscrito, inseres aqui a tua decklist, até o torneio começar."
-      decklist_after_required: "Este evento exige uma decklist: depois de inscrito, insere-a aqui antes do check-in."
+      decklist_after_required: "Decklist obrigatória antes do check-in."
       check_in_needs_deck: "Insere a decklist para fazer check-in"
       cancel_registration: "Drop"
       cancel_confirm: "Sair deste evento? O teu lugar fica livre para outra pessoa; podes voltar a inscrever-te enquanto as inscrições estiverem abertas."

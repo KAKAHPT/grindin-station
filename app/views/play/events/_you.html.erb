@@ -28,6 +28,8 @@
       <% end %>
     </div>
 
+    <%= render "play/events/road", event: event if road_card?(event) %>
+
     <%# The organizer offered a place off the waiting list: the answer is the player's. %>
     <% if participant.place_offered? && !event.points_locked? %>
       <div data-place-offered class="rounded-lg border border-line-strong bg-surface-raised p-3">

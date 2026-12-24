@@ -107,7 +107,7 @@ class OrganizersControllerTest < ActionDispatch::IntegrationTest # rubocop:disab
     assert_select "[data-upcoming-event='hidden-cup']", count: 0
   end
 
-  test "the ticket's organizer name and the About card link to the organizer page" do
+  test "the ticket's organizer name and the event page's Organizer card link to the organizer page" do
     soon = event("Link Cup", starts: 2.days.from_now)
 
     get events_path
@@ -115,7 +115,8 @@ class OrganizersControllerTest < ActionDispatch::IntegrationTest # rubocop:disab
     assert_select "[data-upcoming-event='#{soon.slug}'] .lp-evr-org a[href=?]", organizer_href, text: @user.name
 
     get play_event_path(soon.slug)
-    assert_select "[data-event-organizer] a[href=?]", organizer_href, text: @user.name
+    assert_select "[data-event-organizer-name] a[href=?]", organizer_href, text: @user.name
+    assert_select "[data-about]", text: /#{I18n.t('play.events.organizer')}/, count: 0
   end
 
   test "an organizer without events shows the empty card" do

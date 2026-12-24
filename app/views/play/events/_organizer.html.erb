@@ -1,17 +1,13 @@
-<%# Who runs the event, above the registration: the organizer's banner strip, logo, name and place, a quiet link to
-    their page (/o/:handle, organizers module), then the circuit the event counts for with the tier it is in now (from
-    enrolled, the registered players), or that it counts for none (circuits module). Their own name, logo and banner,
-    else the person's. Organizations organizing it with the host follow under With. %>
+<%# Who runs the event: the organizer's logo, name and place, a plain link to their page (/o/:handle, organizers
+    module), then the circuit the event counts for, if any, with the tier it is in now (from enrolled, the registered
+    players; circuits module). Their own name and logo, else the person's. Organizations organizing it with the host
+    follow under With. %>
 <% organizer = event.event_organizer %>
 <% handle = organizer.user&.handle %>
 <% page = handle && Features.on?(:organizers) && !organizer.suspended? %>
-<% cover = organizer.cover %>
 <% picture = organizer.picture %>
 <section data-event-organizer-card class="card card-soft overflow-clip">
   <h2 class="card-title"><%= t("play.events.organizer") %></h2>
-  <% if cover&.attached? %>
-    <%= image_tag url_for(cover.variant(:wide)), alt: "", class: "block w-full h-16 object-cover border-b border-line" %>
-  <% end %>
   <%# On the narrowest phones the link goes under a name that does not fit beside it. %>
   <div class="p-4 flex max-[374.98px]:flex-wrap items-center gap-3">
     <% if picture&.attached? %>
@@ -29,7 +25,7 @@
     </div>
     <% if page %>
       <%= link_to t("profiles.organizer_page"), organizer_profile_path(handle, locale: params[:locale]),
-                  class: "organizer-page-link shrink-0 rounded-full px-3 py-1 text-xs text-muted hover:text-ink shadow-[0_0_14px_rgba(255,255,255,0.10)] hover:shadow-[0_0_16px_rgba(255,255,255,0.18)] transition-[color,box-shadow]",
+                  class: "organizer-page-link shrink-0 py-2 text-xs font-semibold text-ink underline-offset-2 hover:underline",
                   data: { event_organizer_page: true } %>
     <% end %>
   </div>
@@ -54,16 +50,12 @@
       </ul>
     </div>
   <% end %>
-  <% if Features.on?(:circuits) %>
+  <% if event.circuit && Features.on?(:circuits) %>
     <p class="px-4 pb-4 -mt-1 text-[12.5px] text-muted" data-event-circuit>
-      <% if event.circuit %>
-        <%= icon("trophy", class: "me-1") %><%= t("play.events.circuit") %>:
-        <%= link_to event.circuit.name, circuit_path(event.circuit, locale: params[:locale]), class: "event-circuit-name text-ink hover:underline" %>
-        <% if (tier = circuit_event_tier(event.circuit.rules, enrolled)) %>
-          <span class="tier-word ms-1.5" data-tone="<%= tier[:tone] %>" data-ticket-tier><%= tier[:name] %></span>
-        <% end %>
-      <% else %>
-        <%= t("play.events.no_circuit") %>
+      <%= icon("trophy", class: "me-1") %><%= t("play.events.circuit") %>:
+      <%= link_to event.circuit.name, circuit_path(event.circuit, locale: params[:locale]), class: "event-circuit-name text-ink hover:underline" %>
+      <% if (tier = circuit_event_tier(event.circuit.rules, enrolled)) %>
+        <span class="tier-word ms-1.5" data-tone="<%= tier[:tone] %>" data-ticket-tier><%= tier[:name] %></span>
       <% end %>
     </p>
   <% end %>

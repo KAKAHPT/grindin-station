@@ -134,16 +134,13 @@ en:
         one: "1 ticket for the cEDH European Championship"
         other: "%{count} tickets for the cEDH European Championship"
     event:
-      gives:
-        one: "This tournament gives 1 ticket to the Euro"
-        other: "This tournament gives %{count} tickets to the Euro"
-      gave:
-        one: "Gave 1 ticket to the Euro"
-        other: "Gave %{count} tickets to the Euro"
+      tickets:
+        one: "1 Euro ticket"
+        other: "%{count} Euro tickets"
       went_to:
         one: "the ticket went to:"
         other: "the tickets went to:"
-      see: "See the Road to Euro →"
+      see: "Road to Euro"
     organizer:
       given:
         one: "%{count} given"
@@ -2294,23 +2291,16 @@ en:
       organizer: "Organizer"
       organizer_with: "With"
       circuit: "Circuit"
-      no_circuit: "Not part of a circuit"
       format_badge: "%{game_format} · Bo%{games}"
       about: "About"
       format: "Format"
       registration: "Registration"
       registration_opens: "Registration opens on %{day} at %{time}."
-      counts_open:
-        one: "Registration is open. 1 player registered."
-        other: "Registration is open. %{count} players registered."
-      counts:
-        one: "1 player registered."
-        other: "%{count} players registered."
       counts_waitlist:
-        one: "1 on the waiting list."
-        other: "%{count} on the waiting list."
+        one: "1 on the waiting list"
+        other: "%{count} on the waiting list"
       full: "Registration is full."
-      full_waitlist: "The event is full: registering puts you on the waiting list."
+      full_waitlist: "The event is full."
       join_waitlist: "Join waiting list"
       you: "You"
       checked_in: "Checked in"
@@ -2349,8 +2339,7 @@ en:
       read_rules: "Read the rules"
       decklist_placeholder: "Moxfield link"
       decklist_placeholder_required: "Moxfield link (required)"
-      decklist_after: "Once you are registered you add your decklist here, until the tournament starts."
-      decklist_after_required: "This event requires a decklist: once you are registered you add it here, before check-in."
+      decklist_after_required: "Decklist required before check-in."
       check_in_needs_deck: "Add your decklist to check in"
       cancel_registration: "Drop"
       cancel_confirm: "Drop from this event? Your place is freed for someone else; you can register again while registration is open."
