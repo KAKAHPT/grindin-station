@@ -64,11 +64,8 @@ module NoInternetUpdatePage
     files = NoInternet.importmap.to_json(resolver: helpers)
     styles = %w[tailwind.css fonts.css no_internet.css].map { |file| helpers.asset_path(file) }
     texts = I18n.t("no_internet.update", locale: locale).to_json
-    failed =
-      using_wait_time(30) do
-        page.evaluate_async_script(MOUNT, files, styles, texts, locale, computer[:body], (computer[:state] if engine),
-                                   held)
-      end
+    given = [files, styles, texts, locale, computer[:body], (computer[:state] if engine), held]
+    failed = using_wait_time(30) { page.evaluate_async_script(MOUNT, *given) }
     assert_nil failed
   end
 
