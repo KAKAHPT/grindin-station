@@ -4,8 +4,8 @@ module StreamKit
   # The practice event: an organizer tries the whole kit, on any day, with invented players. The same shape as
   # StreamKit::Facts. Round 4 of 6 is being played; its clock starts again when it runs out.
   module Practice
-    NOTHING = { name: nil, slug: nil, city: nil, players: 0, over: false, started: false, hidden: false,
-                swiss_rounds: 0, cut_size: 0, next_event: nil,
+    NOTHING = { name: nil, slug: nil, city: nil, players: 0, over: false, finished: false, started: false,
+                hidden: false, swiss_rounds: 0, cut_size: 0, next_event: nil,
                 rounds: [], cut: [], seeds: {}, people: {}, order: [] }.freeze
     MINUTES = 75
     PLAYERS = [
@@ -40,6 +40,7 @@ module StreamKit
 
     def facts(now: Time.current)
       { name: I18n.t("stream_kit.practice.name"), slug: nil, city: "Lisbon", players: PLAYERS.size, over: false,
+        finished: false,
         started: true, hidden: false, swiss_rounds: 6, cut_size: 4, next_event: nil, rounds: rounds(now), cut: [],
         seeds: {}, people: people, order: order }
     end

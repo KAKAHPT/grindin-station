@@ -5,7 +5,7 @@ module StreamKit
   # players filled in (the kit's settings say if they show). Never a decklist, an e-mail, a note, or pairings not yet
   # published. A private profile gives its name and nothing else.
   #
-  # {name, slug, city, players, over, hidden (standings), swiss_rounds, cut_size, next_event, started,
+  # {name, slug, city, players, over, finished, hidden (standings), swiss_rounds, cut_size, next_event, started,
   #  rounds: [{id, number, kind ("swiss" or "cut"), size (of a cut round), final, started_at, minutes, finished,
   #            byes: [id],
   #            tables: [{number, status, extra, seats: [id], results: {id => word}, winner, draw, ended}]}],
@@ -15,19 +15,30 @@ module StreamKit
   # A round has no name here: the overlay and the dock write it, each in its own language. Times are milliseconds.
   # With the standings hidden, rank, points, the record and the order stay empty.
   class Facts # rubocop:disable Metrics/ClassLength -- one short method per fact
-    VERSION = 1
-    KEPT = 5.minutes
+    VERSION = 2
+    KEPT = 1.minute
     COLOURS = %w[W U B R G].freeze
     STATUS = { completed: "completed", disputed: "disputed", review: "reported", pending: "reported" }.freeze
 
+    # Read again after the stamp is taken, or a setting changed in between (hidden standings) would be kept as it was.
     def self.for(event)
-      Rails.cache.fetch(["stream_kit/facts", VERSION, event.id, *stamp(event)], expires_in: KEPT) { new(event).to_h }
+      Rails.cache.fetch(["stream_kit/facts", VERSION, event.id, *stamp(event)], expires_in: KEPT) do
+        new(event.class.find(event.id)).to_h
+      end
     end
 
-    # Changes with anything shown: the feeds' own mark, and the rounds there are (one undone leaves no trace else).
+    # Changes with anything shown: the feeds' own mark, and what leaves no date behind: a round undone, a player
+    # removed, the final places, a Discord name.
     def self.stamp(event)
       rounds = Round.where(event_id: event.id)
-      [event.state, Feeds.last_change(event).utc.iso8601(6), rounds.count, rounds.published.maximum(:number)]
+      [event.state, Feeds.last_change(event).utc.iso8601(6), rounds.count, rounds.published.maximum(:number),
+       StreamKit.digest(EventParticipant.where(event_id: event.id).order(:id).pluck(:id, :final_position)),
+       (discord_names(event) unless event.player_names == "name")]
+    end
+
+    def self.discord_names(event)
+      people = Player.where(id: EventParticipant.where(event_id: event.id).select(:player_id)).select(:user_id)
+      StreamKit.digest(Identity.where(provider: "discord", user_id: people).order(:id).pluck(:id, :name))
     end
 
     def initialize(event)
@@ -36,6 +47,7 @@ module StreamKit
 
     def to_h # rubocop:disable Metrics/AbcSize
       { name: @event.name, slug: @event.slug, city: city, players: @event.players_count, over: @event.over?,
+        finished: @event.finished?,
         started: @event.points_locked?, hidden: hidden?, swiss_rounds: @event.number_of_swiss_rounds,
         cut_size: cut_size, next_event: next_event, rounds: rounds.map { |round| round_facts(round) },
         cut: cut_stages, seeds: seeds, people: people, order: order }
@@ -49,11 +61,11 @@ module StreamKit
 
     def cut_size = @event.rounds_info.dig(:top, :players).to_i
 
-    # The organizer's next one, for the last screen.
+    # The organizer's next one, for the last screen: the day it is there, in its own time zone.
     def next_event
-      Tournament.visible.listed.where(event_organizer_id: @event.event_organizer_id, date_tba: false)
-        .where.not(id: @event.id).where(start_time: Time.current..).order(:start_time).pick(:start_time)
-        &.to_date&.iso8601
+      coming = Tournament.visible.listed.where(event_organizer_id: @event.event_organizer_id, date_tba: false)
+        .where.not(id: @event.id).where(start_time: Time.current..).order(:start_time).first
+      coming && coming.start_time.to_date.iso8601
     end
 
     def rounds

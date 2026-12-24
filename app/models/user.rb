@@ -79,6 +79,10 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   FEED_SCOPES = %w[everyone following].freeze
   validates :feed_scope, inclusion: { in: FEED_SCOPES }
 
+  # A name or a profile made private changes on a stream at once.
+  after_update_commit -> { StreamKit.event_changed(player&.event_participations&.select(:event_id)) },
+                      if: -> { saved_change_to_visibility? || saved_change_to_name? || saved_change_to_country? }
+
   # Every session, the docks in OBS, and the phone notices of every device.
   def sign_out_everywhere!
     sessions.destroy_all

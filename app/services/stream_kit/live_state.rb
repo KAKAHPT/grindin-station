@@ -37,8 +37,8 @@ module StreamKit
       end
     end
 
-    # The table's round (it stays when the next round comes out), else the latest.
-    def round = @round ||= table_round || latest
+    # The table's round (it stays when the next round comes out; nil once undone), else the latest.
+    def round = state["table"] ? table_round : latest
 
     def latest = facts[:rounds].last
 
@@ -65,6 +65,9 @@ module StreamKit
     end
 
     def rounds_done = facts[:rounds].count { |row| row[:kind] == "swiss" && row[:finished] }
+
+    # "After round 4": only while the places are the swiss ones.
+    def after_round = (rounds_done unless facts[:finished] || latest&.dig(:kind) == "cut")
 
     # down (ends_at), up (started_at, the final has no limit), still (left: not started yet) or none. table: the one on
     # stream, whose extra time counts and whose end stops it.
@@ -116,10 +119,13 @@ module StreamKit
     # The latest table closed in the round being played, for the bar.
     def ticker # rubocop:disable Metrics/AbcSize
       latest = facts[:rounds].last or return
-      ended = latest[:tables].select { |row| row[:status] == "completed" && row[:number] != live_number(latest) }
+      ended = latest[:tables].select { |row| told?(row) && row[:number] != live_number(latest) }
       table = ended.max_by { |row| row[:ended].to_i } or return
       { table: table[:number], winner: (person(table[:winner])[:name] if table[:winner]), draw: table[:draw] }
     end
+
+    # A closed table with something to say: a winner who got a penalty afterwards leaves neither.
+    def told?(row) = row[:status] == "completed" && (row[:winner] || row[:draw])
 
     def live_number(latest) = (state.dig("table", "number") if state.dig("table", "round_id") == latest[:id])
 
@@ -128,14 +134,25 @@ module StreamKit
       return unless id && facts[:people].key?(id)
 
       row = facts[:people][id]
-      person(id).merge(record(row), after_round: rounds_done, players: facts[:players], career: career(row),
-                                    now: playing_now(id))
+      person(id).merge(record(row, id), after_round: after_round, players: facts[:players], career: career(row),
+                                        now: playing_now(id))
     end
 
-    def record(row)
-      return {} unless look.show?(:standing)
+    # The standings count the swiss; in the cut its tables count too, as on the site's Metagame.
+    def record(row, id) # rubocop:disable Metrics/AbcSize
+      return {} unless look.show?(:standing) && row[:won]
 
-      row.slice(:won, :lost, :drawn, :rate)
+      won, lost = cut_tables(id).partition { |table| table[:winner] == id }.map(&:size)
+      return row.slice(:won, :lost, :drawn, :rate) if (won + lost).zero?
+
+      figures = { won: row[:won] + won, lost: row[:lost] + lost, drawn: row[:drawn] }
+      figures.merge(rate: (100.0 * figures[:won] / figures.values.sum).round)
+    end
+
+    # The closed tables of the cut this player sat at.
+    def cut_tables(id)
+      facts[:rounds].select { |row| row[:kind] == "cut" }.flat_map { |row| row[:tables] }
+        .select { |table| table[:winner] && table[:seats].include?(id) }
     end
 
     def career(row) = row[:career] || Career.for(row[:account])
@@ -180,7 +197,7 @@ module StreamKit
         facts[:order].first(STANDINGS).map do |id|
           person(id).merge(facts[:people][id].slice(:rank, :points, :rate), on_table: on_table?(id))
         end
-      { rows: rows, after_round: rounds_done, cut_size: facts[:cut_size] }
+      { rows: rows, after_round: after_round, cut_size: (facts[:cut_size] if after_round) }
     end
 
     # Sitting at the table on stream now.
@@ -213,7 +230,7 @@ module StreamKit
     def champion
       id = Champion.of(facts) or return
       row = facts[:people][id]
-      person(id).merge(record(row), seed: facts[:seeds][id], players: facts[:players])
+      person(id).merge(record(row, id), seed: facts[:seeds][id], players: facts[:players])
     end
 
     private

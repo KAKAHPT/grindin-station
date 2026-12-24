@@ -6,6 +6,8 @@ module StreamKit
   class Kit < ApplicationRecord
     # OBS says it is there every PING seconds (stream/live.js); quiet for longer, the dock says it is closed.
     OBS_QUIET = 75.seconds
+    # How long the open event keeps its last screens (champion, standings, end) when the access ran out during it.
+    LAST_SCREENS = 12.hours
 
     belongs_to :event_organizer
     belongs_to :granted_by, class_name: "User", optional: true
@@ -27,13 +29,15 @@ module StreamKit
 
     def active? = revoked_at.nil? && (ends_on.nil? || ends_on >= Time.zone.today)
 
-    # An event already open goes on to its end when the access runs out in the middle of it; taken away by an admin, it
-    # stops at once. So does everything of a suspended organizer, and a canceled event.
-    def usable?
+    # An event already open goes on to its end, last screens too, when the access runs out in the middle of it; taken
+    # away by an admin, it stops at once. So does everything of a suspended organizer, and a canceled event.
+    def usable? # rubocop:disable Metrics/CyclomaticComplexity
       return false if event_organizer.suspended? || event&.canceled?
 
-      active? || (revoked_at.nil? && event.present? && !event.over?)
+      active? || (revoked_at.nil? && event.present? && (!event.over? || just_over?))
     end
+
+    def just_over? = (event.rounds.maximum(:finished_at) || event.end_time) > LAST_SCREENS.ago
 
     delegate :name, to: :event_organizer
 

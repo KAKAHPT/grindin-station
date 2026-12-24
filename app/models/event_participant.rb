@@ -128,6 +128,8 @@ class EventParticipant < ApplicationRecord
   after_update :rebuild_round, if: -> { dropped_previously_changed? }
   # Saved events: a registration that counts may leave few places (SavedEvents::FewSeatsJob).
   after_commit :check_few_seats, on: %i[create update]
+  after_update_commit -> { StreamKit.event_changed(event_id) },
+                      if: -> { saved_change_to_dropped? || saved_change_to_commander? }
 
   def initialize(attributes = nil)
     clear_standings_cache

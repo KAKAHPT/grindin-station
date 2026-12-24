@@ -233,7 +233,9 @@ const cut = (s, k) => {
   const at = stages.findLastIndex((stage) => stage.tables.length)
   const stage = stages[Math.max(at, 0)]
   const next = stages[at + 1]
-  const title = html`<div class="ttl"><h2>${stage.final ? k.words.final : fill(k.words.top, { count: stage.size })}</h2></div>`
+  // With two rows of tables there is no room for the next step's box: the byes stand beside the title.
+  const byes = stage.tables.length > 4 && stage.byes.length ? `${k.words.bye}: ${stage.byes.map((row) => row.name).join(", ")}` : ""
+  const title = html`<div class="ttl"><h2>${stage.final ? k.words.final : fill(k.words.top, { count: stage.size })}</h2>${byes ? html`<p class="byes" data-fit="16">${byes}</p>` : ""}</div>`
   if (stage.final) return html`${top(s, k, { line: k.words.top_cut })}${title}<div class="pods one">${stage.tables.map((table) => cutTable(table, k, true))}</div>${foot(s, k)}`
 
   // Who is already in the next one: the byes and the winners so far; the tables still going fill the rest.
@@ -268,24 +270,32 @@ const wide = (s, k, title, middle, facts, said) => html`
 
 const countdown = (which, label) => html`<div class="cd" data-countdown="${which}"><b class="num"></b><span>${label}</span></div>`
 
-// The Swiss round to wait for: the one after the round being played, or the one that has not started yet.
-const comingRound = ({ round, rounds_done: done }) => (round?.kind === "swiss" && round.started && !round.finished ? round.number + 1 : done + 1)
-
-const starting = (s, k) => {
-  const next = comingRound(s.event)
-  return wide(s, k, s.brand.starting, countdown("starting", fill(k.words.until, { what: roundName({ kind: "swiss", number: next }, k.words).toLowerCase() })),
-    [plural(k.words.players, s.event.players), s.event.swiss_rounds ? plural(k.words.swiss_rounds, s.event.swiss_rounds) : "", s.event.cut_size ? fill(k.words.top, { count: s.event.cut_size }) : "", s.event.city],
-    html`<span>${k.words.pairings}</span>`)
+// What comes next: the Swiss round after the one being played (or the one drawn and not started yet), then each step
+// of the cut. Nothing after the final, and once the event is over. {name, left: Swiss rounds still to play}
+const coming = (s, words) => {
+  const { latest, swiss_rounds: total, cut_size: size, over } = s.event
+  const waiting = latest && !latest.started && !latest.finished
+  if (over) return {}
+  if (latest?.kind === "cut") {
+    const stages = s.cut?.stages || []
+    const next = waiting ? latest : stages[stages.findLastIndex((stage) => stage.tables.length) + 1]
+    return { name: next && roundName({ ...next, kind: "cut" }, words) }
+  }
+  const number = latest ? latest.number + (waiting ? 0 : 1) : 1
+  if (!total || number <= total) return { name: roundName({ kind: "swiss", number }, words), left: total ? total - number + 1 : 0 }
+  return { name: size ? roundName({ kind: "cut", size, final: size <= 4 }, words) : "" }
 }
+const until = (name, words) => (name ? fill(words.until, { what: name.startsWith("Top") ? name : name.toLowerCase() }) : "")
 
-// What comes after the break: the next Swiss round, or the cut.
+const starting = (s, k) => wide(s, k, s.brand.starting, countdown("starting", until(coming(s, k.words).name, k.words)),
+  [plural(k.words.players, s.event.players), s.event.swiss_rounds ? plural(k.words.swiss_rounds, s.event.swiss_rounds) : "", s.event.cut_size ? fill(k.words.top, { count: s.event.cut_size }) : "", s.event.city],
+  html`<span>${k.words.pairings}</span>`)
+
 const pause = (s, k) => {
   const done = s.event.rounds_done
-  const coming = comingRound(s.event)
-  const left = Math.max(0, s.event.swiss_rounds - coming + 1)
-  const next = left ? roundName({ kind: "swiss", number: coming }, k.words) : s.event.cut_size ? k.words.top_cut : ""
-  return wide(s, k, s.brand.break, countdown("break", next ? fill(k.words.until, { what: next.toLowerCase() }) : ""),
-    [done ? fill(k.words.after_round, { round: done }) : plural(k.words.players, s.event.players), left && done ? plural(k.words.rounds_to_go, left) : "", s.event.cut_size ? fill(k.words.top, { count: s.event.cut_size }) : ""],
+  const { name: next, left } = coming(s, k.words)
+  return wide(s, k, s.brand.break, countdown("break", until(next, k.words)),
+    [done && s.event.latest?.kind !== "cut" ? fill(k.words.after_round, { round: done }) : plural(k.words.players, s.event.players), left && done ? plural(k.words.rounds_to_go, left) : "", s.event.cut_size ? fill(k.words.top, { count: s.event.cut_size }) : ""],
     next ? html`<em>${k.words.next}</em><span>${next}</span>` : "")
 }
 

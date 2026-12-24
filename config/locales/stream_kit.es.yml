@@ -305,6 +305,7 @@ es:
         not_allowed: "No puedes usar el kit en este evento"
         stale: "Otra persona acaba de cambiar el stream. Mira y pulsa otra vez."
         closed: "Ningún evento abierto"
+        round_out: "Acaba de salir una ronda nueva. Elige la mesa otra vez."
         no_table: "Elige primero una mesa"
         no_player: "Elige primero un jugador"
         no_round: "Aún no hay ronda"

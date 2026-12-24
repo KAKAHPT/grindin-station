@@ -33,9 +33,11 @@ export class Sync {
     if (this.asking) return (this.again = true)
     this.asking = true
     clearTimeout(this.timer)
+    let failed = false
     try {
       await this.fetchState()
     } catch {
+      failed = true
       this.onLost(this.lastAnswer)
     }
     this.asking = false
@@ -43,7 +45,7 @@ export class Sync {
       this.again = false
       return this.ask()
     }
-    this.timer = setTimeout(() => this.ask(), (this.listening ? SAFETY : ALONE) * (0.85 + Math.random() * 0.3))
+    this.timer = setTimeout(() => this.ask(), (this.listening && !failed ? SAFETY : ALONE) * (0.85 + Math.random() * 0.3))
   }
 
   async fetchState() {

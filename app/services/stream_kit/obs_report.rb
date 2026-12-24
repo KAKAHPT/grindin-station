@@ -34,8 +34,16 @@ module StreamKit
         state["before"] = state["screen"] if scene.screen == "cameras"
         state["screen"] = scene.screen
         state["layout"] = scene.layout if scene.screen == "table"
-        @kit.update!(state: state, version: @kit.version + 1)
+        @kit.update!(state: state, history: followed(state), version: @kit.version + 1)
       end
+    end
+
+    # Undo of a press that had nothing to do with the screen stays on the scene chosen by hand.
+    def followed(state)
+      last, *older = @kit.history
+      return @kit.history if last.nil? || (state["screen"] == "table" && last["table"].nil?)
+
+      [last.merge(state.slice("screen", "layout", "before")), *older]
     end
 
     def on?(state, scene)

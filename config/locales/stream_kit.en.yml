@@ -305,6 +305,7 @@ en:
         not_allowed: "You cannot use the kit with this event"
         stale: "Someone else changed the stream just now. Look and press again."
         closed: "No event is open"
+        round_out: "A new round came out just now. Choose the table again."
         no_table: "Choose a table first"
         no_player: "Choose a player first"
         no_round: "There is no round yet"

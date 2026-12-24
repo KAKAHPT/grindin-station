@@ -157,8 +157,8 @@ const ACTIONS = {
     }
   },
   choose({ number }) { ui.table = Number(number); ui.editing = null; render() },
-  async take() { if (await act("take", { number: view.chosenTable(state, ui) })) { ui.table = null; ui.panel = null; render() } },
-  updateSeats: () => act("take", { number: state.state.table.number }),
+  async take() { if (await act("take", { number: view.chosenTable(state, ui), round_id: state.round?.id })) { ui.table = null; ui.panel = null; render() } },
+  updateSeats: () => act("take", { number: state.state.table.number, round_id: state.round?.id }),
   layout: ({ layout }) => act("layout", { layout }),
   rotate: () => act("rotate"),
   lifeOn: () => act("life_on", { on: !state.state.life_on }),
@@ -292,7 +292,7 @@ const render = () => {
 }
 
 const tick = () => {
-  root.querySelectorAll("[data-clock]").forEach((one) => write(one, reading(state?.live?.clock)))
+  root.querySelectorAll("[data-clock]").forEach((one) => write(one, reading(state?.live?.latest_clock)))
   root.querySelectorAll("[data-countdown]").forEach((one) => {
     const left = leftOf(state?.live?.countdown?.[one.dataset.countdown])
     write(one, left === null ? "–" : left > 0 ? minutes(left) : words.countdown.now)

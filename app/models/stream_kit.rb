@@ -20,7 +20,8 @@ module StreamKit
   def self.ms(time) = time && (time.to_f * 1000).round
 
   # Something of this event changed (a table, a round, the seats): whoever streams it asks for the news. Called by the
-  # live jobs; without the module, or with nobody streaming it, it costs one small query at most.
+  # live jobs and by the changes people make; without the module, or with nobody streaming it, it costs one small query
+  # at most.
   def self.event_changed(event_id)
     return unless Features.on?(:stream_kit)
 

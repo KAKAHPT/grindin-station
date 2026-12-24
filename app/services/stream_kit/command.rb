@@ -88,8 +88,11 @@ module StreamKit
 
     # A table of the round being played goes on stream. The same table again keeps its life totals; another one starts
     # with life off and everyone at 40.
-    def take # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
+    def take # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
       round = facts[:rounds].last or raise Refused, "no_round"
+      # Table 2 of the round the dock was showing, never the same number of one that came out meanwhile.
+      raise Refused, "round_out" if @params[:round_id].present? && @params[:round_id] != round[:id]
+
       number = Integer(@params[:number], exception: false)
       table = round[:tables].find { |candidate| candidate[:number] == number } or raise Refused, "no_table"
       same = @state["table"] && @state["table"]["round_id"] == round[:id] && @state["table"]["number"] == number &&

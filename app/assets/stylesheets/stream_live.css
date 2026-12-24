@@ -101,7 +101,7 @@ p { font-weight: 600 }
 .ftable { position: absolute; left: 96px; right: 96px; padding: 32px 38px } .ftable h3 { font-size: 31px } .ftable > div { display: grid; margin-top: 30px } .ftable > div > div { min-width: 0; padding-right: 20px } .ftable > div > div + div { border-left: 1px solid var(--line); padding-left: 26px }
 .ftable .cmd { margin-top: 12px } .ftable .st { display: flex; align-items: center; gap: 14px; margin-top: 18px; font-size: 22px; color: #c3cad2; font-weight: 600; white-space: nowrap }
 .casters.\31 .ftable { padding-top: 24px } .casters.\31 .ftable > div { margin-top: 20px } .casters.\31 .ftable .st { margin-top: 12px }
-.ttl { position: absolute; left: 96px; top: 128px; display: flex; align-items: baseline; gap: 24px } .ttl h2 { font-size: 64px; font-weight: 700; letter-spacing: -.035em; line-height: 1.1 } .ttl p { font-size: 25px; color: #c3cad2 }
+.ttl { position: absolute; left: 96px; top: 128px; display: flex; align-items: baseline; gap: 24px } .ttl h2 { font-size: 64px; font-weight: 700; letter-spacing: -.035em; line-height: 1.1 } .ttl p { font-size: 25px; color: #c3cad2 } .ttl .byes { width: 1400px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .list { position: absolute; top: 232px; width: 852px; height: 718px; padding: 0 32px; display: grid; grid-template-rows: 48px repeat(8, 1fr) }
 .list > div { display: grid; grid-template-columns: 62px minmax(0, 1fr) 130px 100px; align-items: center } .list > div + div { border-top: 1px solid var(--line) }
 .list .hd { font-size: 20px; color: var(--mut); font-weight: 600; align-items: end; padding-bottom: 6px } .list .hd span:nth-child(n + 3), .list > div > span.num, .list .pts { text-align: right }
