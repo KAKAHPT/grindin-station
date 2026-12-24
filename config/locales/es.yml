@@ -3859,7 +3859,7 @@ es:
       lead_named_html: "cedhpt.com pide mostrar tus resultados de Grindin Station en el perfil de jugador de cedhpt.com de <strong>%{name}</strong>."
       account_html: "Aquí has iniciado sesión como <strong>%{name}</strong> (%{email})."
       shares:
-        results: "Tus eventos terminados: puesto, jugadores, victorias, derrotas y empates, top cuts y comandante."
+        results: "Tus eventos terminados: puesto, jugadores, victorias, derrotas y empates, top cuts y comandante. También tus partidas de liga, mientras la liga está en juego."
         profile: "Tu nombre y la dirección de tu perfil."
         never: "Nunca tu correo, tu contraseña ni tus decklists."
       unlink_any_time: "Puedes desvincular cuando quieras, aquí en tu cuenta o en cedhpt.com."

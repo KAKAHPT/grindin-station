@@ -52,8 +52,9 @@ module Api
         render json: { error: "unauthorized" }, status: :unauthorized unless @link
       end
 
+      # id: who they are in a league's live feed (Feeds::LeagueLive players), so cedhpt.com adds their ECL games.
       def player_json(user)
-        { name: user.name, handle: user.handle.presence,
+        { id: user.player&.id, name: user.name, handle: user.handle.presence,
           profile_url: (profile_url(handle: user.handle) if user.handle.present?) }
       end
 

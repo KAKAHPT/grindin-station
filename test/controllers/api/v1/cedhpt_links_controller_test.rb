@@ -24,7 +24,7 @@ module Api
         assert_equal "no-store", response.headers["Cache-Control"]
         body = response.parsed_body
         assert_match CedhptLink::SECRET, body["token"]
-        assert_equal({ "name" => @user.name, "handle" => "player-one",
+        assert_equal({ "id" => @user.player.id, "name" => @user.name, "handle" => "player-one",
                        "profile_url" => "http://www.example.com/p/player-one" }, body["player"])
         assert_nil response.headers["Set-Cookie"]
 
@@ -46,7 +46,7 @@ module Api
         get "/api/v1/cedhpt_links/me", headers: { "Authorization" => "Bearer #{token}" }
         assert_response :success
         body = response.parsed_body
-        assert_equal "Player One", body.dig("player", "name")
+        assert_equal ["Player One", @user.player.id], body["player"].values_at("name", "id")
         assert_equal %w[conversion_rate events record top4 top_cuts win_rate wins], body["summary"].keys.sort
         assert_kind_of Array, body["events"]
 
