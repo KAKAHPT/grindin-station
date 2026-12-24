@@ -1,0 +1,138 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# May this commit go to the real site? deploy.yml asks before every deploy: bin/deploy-gate SHA
+# (needs the whole history, origin/main, GH_TOKEN, GITHUB_REPOSITORY and, on a push, PUSHED_FROM).
+#
+# It runs from the commit that was pushed, so it stops mistakes, not somebody who rewrites it: what keeps others out is
+# that only the owner can move production. That is why the note has the owner run production's own copy first.
+#
+# First, always: nothing on the real site is lost. What is there is the commit of the last Deploy run that finished
+# green: unlike the push event it is also known on a re-run or a run by hand, and a commit that was pushed but
+# refused, or whose deploy failed, never counts as approved. After "Go back" it stays the newer commit: deploying
+# that one again and moving on from it both pass. Only a first deploy (command setup) goes without such a run.
+#
+# Then one of two ways:
+#   main:   main itself was at this commit (so it went by the test site) and its five checks are green;
+#   urgent: a branch urgent/<name> cut from production, with only the fix (docs/superpowers/notes/
+#           2026-12-24-urgent-fixes.md).
+#
+# bin/deploy-gate --early SHA checks the urgent way without its test run: CI runs it on a push to urgent/**, so a
+# mistake is told in the first minute.
+require "json"
+require "open3"
+
+$stdout.sync = true # in the log, in order with the errors
+
+MAX_COMMITS = 5
+# A migration, a dependency, the way of deploying or testing, or the guard itself never goes by the urgent way.
+NEVER_URGENT = %r{
+  \A(?:db/|bin/|vendor/|\.github/|\.kamal/|config/postgres/|config/deploy|config/credentials|
+  config/(?:features|database)\.yml\z|config/importmap\.rb\z|Dockerfile\z|\.dockerignore\z|Gemfile|
+  \.ruby-version\z|package[^/]*\.json\z)
+}x
+# In full: a tag called "origin/main" would win over the short name, and anyone who can write can push a tag.
+MAIN = "refs/remotes/origin/main"
+DEPLOYS = %w[push workflow_dispatch].freeze
+NO_COMMIT = /\A0*\z/ # GitHub's "before" for a new branch; empty on a run by hand
+
+def refuse(reason) = abort("::error::Not deploying: #{reason}")
+
+def git(*command)
+  output, status = Open3.capture2("git", *command, binmode: true)
+  status.success? ? output : refuse("git #{command.first} failed")
+end
+
+def ancestor?(older, newer)
+  system("git", "merge-base", "--is-ancestor", older, newer, err: File::NULL)
+end
+
+def api(path)
+  output, status = Open3.capture2("gh", "api", "repos/#{ENV.fetch('GITHUB_REPOSITORY')}/#{path}", binmode: true)
+  status.success? ? JSON.parse(output) : refuse("GitHub did not answer (#{path}); run this again")
+end
+
+# "branch=production" also finds a tag of that name and a pull request from a fork's branch of that name, each with a
+# deploy.yml of its own. So only pushes and runs by hand, and only the owner's (the one admin, bin/admin-gate).
+def commit_on_the_site
+  owner = ENV.fetch("GITHUB_REPOSITORY").split("/").first
+  api("actions/workflows/deploy.yml/runs?branch=production&status=success&actor=#{owner}&per_page=50")["workflow_runs"]
+    .find { |run| DEPLOYS.include?(run["event"]) }&.fetch("head_sha")
+end
+
+def green!(checks)
+  lines = checks.map { |check| check.values_at("name", "status", "conclusion").join("\t") }
+  output, status = Open3.capture2e(RbConfig.ruby, File.join(__dir__, "production-gate"), stdin_data: lines.join("\n"))
+  puts output
+  refuse("the five checks are not all green on this commit") unless status.success?
+end
+
+def nothing_lost!(live, sha)
+  if live && !ancestor?(live, sha)
+    refuse("#{sha} is older than what the real site has (#{live}): use Go back") if ancestor?(sha, live)
+    refuse("the real site has #{live}, which this commit does not contain. If that is an urgent fix, it is not on " \
+           "main yet: bring it there first, with a pull request merged by a merge commit (not squash)")
+  end
+
+  before = ENV["PUSHED_FROM"].to_s
+  return if before.match?(NO_COMMIT) || ancestor?(before, sha)
+
+  refuse("this push moved production by force and drops #{before}, which may be on the real site")
+end
+
+def urgent_rules!(live, sha)
+  refuse("the real site has no deploy yet to fix") unless live
+
+  commits = commits_between(live, sha)
+  nothing_from_main!(live, commits)
+  refuse("an urgent fix has no merge commits") if commits_between(live, sha, "--merges").any?
+  refuse("an urgent fix is at most #{MAX_COMMITS} commits, this is #{commits.size}") if commits.size > MAX_COMMITS
+
+  forbidden = never_urgent(live, sha)
+  refuse("an urgent fix cannot change #{forbidden.join(', ')}: send it by main") if forbidden.any?
+end
+
+def nothing_from_main!(live, commits)
+  return unless commits.intersect?(versions_of_main)
+
+  refuse("this carries commits of main that are not on the real site (last green deploy: #{live}): cut the urgent " \
+         "branch from origin/production. If it was, the last release did not finish its deploy: " \
+         "see \"The last release did not go out\" in docs/superpowers/notes/2026-12-24-urgent-fixes.md")
+end
+
+# What main itself was at, one after the other: not the commits inside a pull request that a merge commit brought.
+def versions_of_main = git("rev-list", "--first-parent", MAIN).split
+
+def commits_between(live, sha, *) = git("rev-list", *, "#{live}..#{sha}").split
+
+def never_urgent(live, sha)
+  # Without --no-renames a file moved out of a forbidden folder would show only its new name.
+  git("diff", "--name-only", "--no-renames", "-z", live, sha).split("\0").grep(NEVER_URGENT)
+end
+
+# The tests of a pull request run on its merge with main, not on this commit, so only a push run counts.
+def tested_as_it_is!(sha)
+  runs = api("actions/workflows/ci.yml/runs?event=push&head_sha=#{sha}")["workflow_runs"]
+  run = runs.find { |candidate| candidate["conclusion"] == "success" }
+  refuse("CI has not finished green on a push of #{sha} (branch urgent/<name>)") unless run
+
+  green!(api("actions/runs/#{run['id']}/jobs?per_page=100")["jobs"])
+end
+
+early = ARGV.delete("--early")
+sha = ARGV.first || abort("Usage: bin/deploy-gate [--early] SHA")
+live = commit_on_the_site
+unless live || ENV["KAMAL_COMMAND"] == "setup"
+  refuse("GitHub shows no green Deploy run, so what is on the real site is not known (only a first setup goes without)")
+end
+nothing_lost!(live, sha)
+
+if early
+  urgent_rules!(live, sha)
+elsif versions_of_main.include?(sha)
+  green!(api("commits/#{sha}/check-runs?per_page=100")["check_runs"])
+else
+  urgent_rules!(live, sha)
+  tested_as_it_is!(sha)
+end
+puts "#{sha} follows the last version deployed (#{live || 'none yet'}) and keeps the rules."

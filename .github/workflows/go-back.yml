@@ -1,0 +1,194 @@
+name: Go back
+
+# Puts the version before (or another one still on the server) back on a site, in about two minutes: no build, no
+# tests, the version was already there (bin/go-back). Run workflow, always: from the branch production for the real
+# site (repository admins only), from main for the test site. The production branch does not move: the next deploy, or
+# Run workflow on Deploy, puts the newer version on again. docs/superpowers/notes/2026-12-24-urgent-fixes.md
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: "Site"
+        type: choice
+        options: [staging, real]
+        default: staging
+      version:
+        description: "Version (commit) to go back to; empty = the one before the version now running"
+        type: string
+        required: false
+      database_changed_ok:
+        description: "Go back even if the database changed between the two versions"
+        type: boolean
+        default: false
+
+# In line with that site's deploys. GitHub keeps one waiting run per group, so a run with the wrong branch for its site,
+# refused below, stays out of the line: it would take the place of a waiting deploy.
+concurrency:
+  group: >-
+    ${{ inputs.site == 'real' && github.ref == 'refs/heads/production' && 'deploy-production'
+    || inputs.site == 'staging' && github.ref == 'refs/heads/main' && 'deploy-staging' || github.run_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  # Without an environment, so without any of its secrets.
+  allowed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SITE: ${{ inputs.site }}
+      BRANCH: ${{ inputs.site == 'real' && 'production' || 'main' }}
+    steps:
+      - name: The branch of that site
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/$BRANCH" ]; then
+            echo "::error::For the $SITE site choose the branch $BRANCH in Run workflow (this was $GITHUB_REF_NAME)"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      - name: Only a repository admin on the real site
+        if: inputs.site == 'real'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bin/admin-gate
+
+  go_back:
+    needs: allowed
+    runs-on: ubuntu-24.04
+    environment: &environment ${{ inputs.site == 'real' && 'production' || 'staging' }}
+    timeout-minutes: 15
+    # Three machines, as deploy.yml: about one in three cannot reach the server.
+    outputs: &outputs
+      unreachable: ${{ steps.reach.outputs.unreachable || steps.back.outputs.unreachable }}
+
+    # Kamal starts a new container, so it needs everything a deploy gives: the env of deploy.yml and of
+    # deploy-staging.yml together (test/config/go_back_test.rb). A name the site does not have is empty and unused.
+    env: &env
+      GS_VPS_HOST: ${{ secrets.GS_VPS_HOST }}
+      GS_DOMAIN: ${{ secrets.GS_DOMAIN }}
+      GS_EXTRA_DOMAINS: ${{ vars.GS_EXTRA_DOMAINS }}
+      GS_REDIRECT_FROM: ${{ vars.GS_REDIRECT_FROM }}
+      RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      POSTGRES_APP_PASSWORD: ${{ secrets.POSTGRES_APP_PASSWORD }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
+      DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
+      SMTP_ADDRESS: ${{ secrets.SMTP_ADDRESS }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_DOMAIN: ${{ secrets.SMTP_DOMAIN }}
+      SMTP_USER_NAME: ${{ secrets.SMTP_USER_NAME }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      MAIL_FROM: ${{ secrets.MAIL_FROM }}
+      JARVIS_API_TOKEN: ${{ secrets.JARVIS_API_TOKEN }}
+      MOXFIELD_USER_AGENT: ${{ secrets.MOXFIELD_USER_AGENT }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_APPLICATION_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
+      DISCORD_PUBLIC_KEY: ${{ secrets.DISCORD_PUBLIC_KEY }}
+      CONVOKE_API_KEY: ${{ secrets.CONVOKE_API_KEY }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
+      POSTGRES_STAGING_PASSWORD: ${{ secrets.POSTGRES_STAGING_PASSWORD }}
+      STAGING_PASSWORD: ${{ secrets.STAGING_PASSWORD }}
+
+    steps: &steps
+      - uses: actions/checkout@v7
+        with:
+          # The whole history, to order the versions and compare their database.
+          fetch-depth: 0
+
+      # Again here, before any secret is used: this job alone can be re-run by someone else, without the job above.
+      - name: Only a repository admin on the real site
+        if: inputs.site == 'real'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bin/admin-gate
+
+      - name: Reach the server
+        id: reach
+        run: |
+          if timeout 15 bash -c 'exec 3<>"/dev/tcp/$GS_VPS_HOST/22"' 2>/dev/null; then
+            echo "The server answers on port 22."
+            exit 0
+          fi
+          if [ "$GITHUB_JOB" = go_back_3 ]; then
+            echo "::error::Three GitHub machines in a row could not reach the server on port 22"
+            exit 1
+          fi
+          echo "::warning::This GitHub machine cannot reach the server on port 22; trying again on another one"
+          echo "unreachable=true" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Ruby
+        if: steps.reach.outputs.unreachable != 'true'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Set up SSH agent
+        if: steps.reach.outputs.unreachable != 'true'
+        uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      # The host key is pinned in SSH_KNOWN_HOSTS, never scanned.
+      - name: Trust the VPS host key
+        if: steps.reach.outputs.unreachable != 'true'
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+
+      - name: Go back with Kamal
+        id: back
+        if: steps.reach.outputs.unreachable != 'true'
+        env:
+          CONFIG: ${{ inputs.site == 'real' && 'config/deploy.yml' || 'config/deploy.staging.yml' }}
+          VERSION: ${{ inputs.version }}
+          DATABASE_CHANGED_OK: ${{ inputs.database_changed_ok }}
+          KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          status=0
+          bin/go-back "$CONFIG" "$VERSION" || status=$?
+          if [ "$status" = 75 ] && [ "$GITHUB_JOB" != go_back_3 ]; then
+            echo "::warning::Kamal could not reach the server and changed nothing; trying again on another machine"
+            echo "unreachable=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          exit "$status"
+
+      # The bot's slash commands of the version now running, as after a deploy; a failure here changes nothing.
+      - name: Register the Discord bot's commands
+        if: >-
+          env.DISCORD_BOT_TOKEN != ''
+          && steps.reach.outputs.unreachable != 'true' && steps.back.outputs.unreachable != 'true'
+        continue-on-error: true
+        env:
+          CONFIG: ${{ inputs.site == 'real' && 'config/deploy.yml' || 'config/deploy.staging.yml' }}
+          KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: bin/kamal app exec -c "$CONFIG" --reuse "bin/rails discord:commands"
+
+  go_back_2:
+    needs: go_back
+    if: needs.go_back.outputs.unreachable == 'true'
+    runs-on: ubuntu-24.04
+    environment: *environment
+    timeout-minutes: 15
+    outputs: *outputs
+    env: *env
+    steps: *steps
+
+  go_back_3:
+    needs: go_back_2
+    if: needs.go_back_2.outputs.unreachable == 'true'
+    runs-on: ubuntu-24.04
+    environment: *environment
+    timeout-minutes: 15
+    outputs: *outputs
+    env: *env
+    steps: *steps
