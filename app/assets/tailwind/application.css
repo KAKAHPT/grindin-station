@@ -243,7 +243,7 @@
 }
 
 /* In About a list starts on the texts' own left edge (owner, 2026-12-24). */
-[data-about] .markdown li {
+[data-about] .markdown li:not(li li) {
   margin-left: 0;
 }
 
