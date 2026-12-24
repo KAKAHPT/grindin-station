@@ -23,6 +23,7 @@ module Organizer
         from_seating.save!
       end
       Push.seats_changed(round, [to_seating, from_seating].map(&:event_participant_id))
+      StreamKit.event_changed(tournament.id)
 
       redirect_to [:organizer, tournament, round.becomes(Round)], notice: t("flash.notice.players_swapped")
     end

@@ -56,6 +56,7 @@ module Admin
     def suspend
       organizer = EventOrganizer.find(params.expect(:id))
       organizer.update!(suspended_at: Time.current)
+      organizer.stream_kit&.changed!
       Audit.record("organizer_suspended", subject: organizer.user, email: organizer.user&.email_address)
       back_with(notice: t("admin.organizers.suspended_notice"))
     end

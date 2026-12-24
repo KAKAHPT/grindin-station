@@ -11,6 +11,7 @@ module Live
       LiveBroadcasts.refresh_standings(round.event_id, request_id: request_id)
       push_tables(round) if tables && round.published?
       LiveBroadcasts.refresh_rounds(round.event_id, request_id: request_id)
+      StreamKit.event_changed(round.event_id)
     end
 
     private

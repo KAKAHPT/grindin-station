@@ -59,6 +59,7 @@ class ConfirmationsController < ApplicationController
     user.apply_email_change!
     Audit.record(:email_changed, actor: user, subject: user, from: from, to: user.email_address)
     user.sessions.destroy_all
+    user.end_stream_docks!
     end_other_push_devices(user)
     start_new_session_for user
     redirect_to account_path, notice: t("flash.notice.email_changed")

@@ -62,6 +62,8 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :event_invitations, dependent: :destroy
   has_many :notifications, dependent: :destroy
   has_many :push_subscriptions, dependent: :delete_all
+  has_many :stream_kit_docks, class_name: "StreamKit::Dock", dependent: :delete_all
+  has_many :stream_kit_pairings, class_name: "StreamKit::Pairing", dependent: :delete_all
   has_many :saved_events, dependent: :delete_all
   has_many :posts, dependent: :destroy
   has_many :post_likes, dependent: :destroy
@@ -77,10 +79,21 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   FEED_SCOPES = %w[everyone following].freeze
   validates :feed_scope, inclusion: { in: FEED_SCOPES }
 
-  # Every session, and the phone notices of every device.
+  # A name or a profile made private changes on a stream at once.
+  after_update_commit -> { StreamKit.event_changed(player&.event_participations&.select(:event_id)) },
+                      if: -> { saved_change_to_visibility? || saved_change_to_name? || saved_change_to_country? }
+
+  # Every session, the docks in OBS, and the phone notices of every device.
   def sign_out_everywhere!
     sessions.destroy_all
+    end_stream_docks!
     push_subscriptions.delete_all
+  end
+
+  # The docks signed in, and a phone's yes that no dock has collected yet.
+  def end_stream_docks!
+    stream_kit_docks.delete_all
+    stream_kit_pairings.delete_all
   end
 
   def following?(user) = follows.exists?(followed_id: user.id)

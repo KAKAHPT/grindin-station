@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -433,6 +433,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
     t.datetime "suspended_at"
     t.string "name"
     t.boolean "listed", default: true, null: false
+    t.datetime "stream_kit_asked_at"
+    t.datetime "stream_kit_declined_at"
     t.index ["user_id"], name: "index_event_organizers_on_user_id"
   end
 
@@ -992,6 +994,101 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
     t.index ["event_participant_id"], name: "index_standings_snapshots_on_event_participant_id"
   end
 
+  create_table "stream_kit_brands", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "kit_id", null: false
+    t.uuid "event_id"
+    t.string "name"
+    t.string "colour"
+    t.string "link"
+    t.string "starting_text"
+    t.string "break_text"
+    t.string "end_text"
+    t.string "language"
+    t.boolean "show_commanders"
+    t.boolean "show_flags"
+    t.boolean "show_photos"
+    t.boolean "show_standing"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_stream_kit_brands_on_event_id"
+    t.index ["kit_id", "event_id"], name: "index_stream_kit_brands_on_kit_id_and_event_id", unique: true, nulls_not_distinct: true
+    t.index ["kit_id"], name: "index_stream_kit_brands_on_kit_id"
+  end
+
+  create_table "stream_kit_docks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "kit_id"
+    t.string "token_digest", null: false
+    t.string "name"
+    t.datetime "last_seen_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kit_id"], name: "index_stream_kit_docks_on_kit_id"
+    t.index ["token_digest"], name: "index_stream_kit_docks_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_stream_kit_docks_on_user_id"
+  end
+
+  create_table "stream_kit_kits", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_organizer_id", null: false
+    t.uuid "granted_by_id"
+    t.date "ends_on"
+    t.datetime "revoked_at"
+    t.string "overlay_key", null: false
+    t.uuid "event_id"
+    t.boolean "practice", default: false, null: false
+    t.jsonb "state", default: {}, null: false
+    t.jsonb "history", default: [], null: false
+    t.integer "version", default: 0, null: false
+    t.jsonb "obs", default: {}, null: false
+    t.datetime "obs_seen_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_stream_kit_kits_on_event_id"
+    t.index ["event_organizer_id"], name: "index_stream_kit_kits_on_event_organizer_id", unique: true
+    t.index ["granted_by_id"], name: "index_stream_kit_kits_on_granted_by_id"
+  end
+
+  create_table "stream_kit_pairings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "secret_digest", null: false
+    t.string "code_digest", null: false
+    t.string "device"
+    t.uuid "user_id"
+    t.datetime "answered_at"
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code_digest"], name: "index_stream_kit_pairings_on_code_digest", unique: true
+    t.index ["secret_digest"], name: "index_stream_kit_pairings_on_secret_digest", unique: true
+    t.index ["user_id"], name: "index_stream_kit_pairings_on_user_id"
+  end
+
+  create_table "stream_kit_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "kit_id", null: false
+    t.uuid "user_id"
+    t.uuid "event_id"
+    t.string "kind", null: false
+    t.text "body"
+    t.jsonb "context", default: {}, null: false
+    t.datetime "solved_at"
+    t.uuid "solved_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_stream_kit_reports_open", where: "(solved_at IS NULL)"
+    t.index ["event_id"], name: "index_stream_kit_reports_on_event_id"
+    t.index ["kit_id"], name: "index_stream_kit_reports_on_kit_id"
+    t.index ["solved_by_id"], name: "index_stream_kit_reports_on_solved_by_id"
+    t.index ["user_id"], name: "index_stream_kit_reports_on_user_id"
+  end
+
+  create_table "stream_kit_sponsors", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "kit_id", null: false
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kit_id"], name: "index_stream_kit_sponsors_on_kit_id"
+  end
+
   create_table "team_memberships", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "team_id", null: false
     t.uuid "user_id", null: false
@@ -1188,6 +1285,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
   add_foreign_key "sessions", "users"
   add_foreign_key "standings_snapshots", "event_participants", on_delete: :cascade
   add_foreign_key "standings_snapshots", "events", on_delete: :cascade
+  add_foreign_key "stream_kit_brands", "events", on_delete: :cascade
+  add_foreign_key "stream_kit_brands", "stream_kit_kits", column: "kit_id", on_delete: :cascade
+  add_foreign_key "stream_kit_docks", "stream_kit_kits", column: "kit_id", on_delete: :nullify
+  add_foreign_key "stream_kit_docks", "users", on_delete: :cascade
+  add_foreign_key "stream_kit_kits", "event_organizers", on_delete: :cascade
+  add_foreign_key "stream_kit_kits", "events", on_delete: :nullify
+  add_foreign_key "stream_kit_kits", "users", column: "granted_by_id", on_delete: :nullify
+  add_foreign_key "stream_kit_pairings", "users", on_delete: :cascade
+  add_foreign_key "stream_kit_reports", "events", on_delete: :nullify
+  add_foreign_key "stream_kit_reports", "stream_kit_kits", column: "kit_id", on_delete: :cascade
+  add_foreign_key "stream_kit_reports", "users", column: "solved_by_id", on_delete: :nullify
+  add_foreign_key "stream_kit_reports", "users", on_delete: :nullify
+  add_foreign_key "stream_kit_sponsors", "stream_kit_kits", column: "kit_id", on_delete: :cascade
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
   add_foreign_key "teams", "users", column: "owner_id"

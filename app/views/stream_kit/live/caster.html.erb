@@ -1,0 +1,2 @@
+<% content_for :stream_style, "live" %><% content_for :stream_page, "caster" %>
+<%= tag.main class: "caster", data: { caster: true, boot: { url: stream_live_caster_link_path }.to_json } %>

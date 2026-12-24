@@ -10,6 +10,7 @@ module Tournaments
       end
       Rankings::RebuildJob.schedule!
       Road::Due.start(tournament)
+      StreamKit.event_changed(tournament.id)
     end
 
     private

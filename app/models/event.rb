@@ -168,6 +168,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
                if: -> { saved_change_to_player_names? && player_names != "name" }
   # Saved events (owner, 2026-12-09): a tournament's date to be announced now set.
   after_update_commit :notify_savers
+  after_update_commit -> { StreamKit.event_changed(id) },
+                      if: -> { saved_change_to_state? || saved_change_to_hide_standings_until_finished? }
   # The people who follow its organizer hear of it once, when it first opens to everyone (Follows::NewEvent).
   after_save_commit -> { Follows::NewEventJob.perform_later(self) },
                     if: -> { followers_told_at.nil? && open_to_everyone? }
