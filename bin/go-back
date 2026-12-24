@@ -1,0 +1,107 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Puts a version that is still on the server back on the site (.github/workflows/go-back.yml):
+#   bin/go-back CONFIG [VERSION]
+# Without VERSION (a commit, 7 characters or more), the version before the one running. The server is asked which
+# versions it still has: Kamal keeps the last containers of each site (retain_containers, 5 by default). Kamal starts
+# a new container of that version's image with today's settings and secrets, not the old container's.
+#
+# `kamal rollback` ends green even when it did nothing, so the version running and /up are checked afterwards.
+# Exit 75: this machine cannot reach the server and nothing was changed, so another one may try.
+require "open3"
+
+$stdout.sync = true # in the log, in order with the errors
+
+UNREACHABLE = 75
+CONFIG, asked = ARGV
+abort "Usage: bin/go-back CONFIG [VERSION]" unless CONFIG
+
+def refuse(reason) = abort("::error::#{reason}")
+
+def kamal(*command)
+  log = +""
+  IO.popen(["bin/kamal", *command, "-c", CONFIG], err: %i[child out], external_encoding: "BINARY") do |output|
+    output.each do |line|
+      print line
+      log << line
+    end
+  end
+  [log, Process.last_status.success?]
+end
+
+def unreachable?(log) = log.include?("Net::SSH::ConnectionTimeout")
+
+def ask_server(*command)
+  log, success = kamal(*command, "--quiet")
+  return log if success
+
+  exit UNREACHABLE if unreachable?(log)
+  refuse("Nothing was changed: `kamal #{command.join(' ')}` failed")
+end
+
+def ancestor?(older, newer)
+  system("git", "merge-base", "--is-ancestor", older, newer, err: File::NULL)
+end
+
+# By history, not by the order of the containers: after going back once, the newest other container is the version
+# just left.
+def version_before(running, kept)
+  older = kept.select { |version| ancestor?(version, running) }
+  refuse("Nothing was changed: the server has no version older than #{running}") if older.empty?
+
+  older.min_by { |version| `git rev-list --count #{version}..#{running}`.to_i }
+end
+
+def find_version(asked, running, kept)
+  refuse("Nothing was changed: write the version as 7 to 40 of 0-9 and a-f") unless asked.match?(/\A\h{7,40}\z/)
+  refuse("Nothing was changed: #{running} is already the version running") if running.start_with?(asked)
+
+  found = kept.select { |version| version.start_with?(asked) }
+  return found.first if found.one?
+
+  refuse("Nothing was changed: #{asked} was not deployed here or is no longer on the server, which has: " \
+         "#{kept.join(', ')}")
+end
+
+running = ask_server("app", "version")[/^\h{40}$/] ||
+          refuse("Nothing was changed: the server does not say which version is running")
+# "..._replaced_..." is the older container of a version that was deployed twice.
+kept = ask_server("app", "containers").scan(/-web-(\h{40})\s*$/).flatten.uniq - [running]
+target = asked.to_s.empty? ? version_before(running, kept) : find_version(asked.downcase, running, kept)
+
+changed, compared = Open3.capture2("git", "diff", "--name-only", running, target, "--", "db/migrate", "db/*schema*")
+refuse("Nothing was changed: cannot compare the database of #{running} and #{target}") unless compared.success?
+if !changed.empty? && ENV["DATABASE_CHANGED_OK"] != "true"
+  refuse("Nothing was changed: the database is not the same in #{running} and #{target} " \
+         "(#{changed.split.join(', ')}). Tick the box about the database only if the older code works with it")
+end
+
+puts "Going from #{running} to #{target}"
+# The image has the same name for both sites, so the other site's clean-up may have removed it: docker then fetches it
+# again and needs the login. If this fails the image is most likely still there.
+kamal("registry", "login", "--skip-local")
+log, done = kamal("rollback", target)
+unless done
+  if log.include?("Deploy lock found")
+    refuse("Nothing was changed: another deploy is running or was cut half way. See \"The lock\" in " \
+           "docs/superpowers/notes/2026-12-24-urgent-fixes.md")
+  end
+  exit UNREACHABLE if unreachable?(log) && !log.match?("Acquiring the deploy lock")
+  refuse("Kamal could not start #{target}; it stops the version before only once the new one answers. Look at the site")
+end
+
+# From here on never exit 75: another machine would go back once more.
+now, answered = kamal("app", "version", "--quiet")
+unless answered
+  refuse("Kamal ended going to #{target}, but the server did not answer the check afterwards. Look at the site, and " \
+         "do not run this again without writing the version: it would go back one more")
+end
+refuse("The site does not run #{target}: the server says #{now.strip.inspect}") unless now[/^\h{40}$/] == target
+
+code, = Open3.capture2("curl", "--silent", "--output", File::NULL, "--max-time", "10",
+                       "--write-out", "%{http_code}", # rubocop:disable Style/FormatStringToken
+                       "--retry", "5", "--retry-delay", "3", "--retry-all-errors",
+                       "https://#{ENV.fetch('GS_DOMAIN')}/up")
+refuse("The server runs #{target}, but the site's /up answers #{code}, not 200") unless code == "200"
+puts "The site runs #{target} and answers."

@@ -2,8 +2,9 @@ name: Deploy
 
 # The REAL site. A merge to main goes to the test site first (deploy-staging.yml); the real site deploys when the
 # owner moves the production branch forward (only a repository admin can: a ruleset guards it, and the production
-# environment accepts only that branch). The deploy refuses a commit that is not on main or whose five CI checks
-# (lint, scan_ruby, scan_js, test, docker) did not pass. Run it by hand (Actions → Deploy → Run workflow, branch
+# environment accepts only that branch). The deploy refuses a commit whose five CI checks (lint, scan_ruby, scan_js,
+# test, docker) did not pass, or that is neither on main nor an urgent fix within its rules (bin/deploy-gate). Going
+# back to the version before: go-back.yml. Run it by hand (Actions → Deploy → Run workflow, branch
 # production) with command "setup" for a first deploy.
 on:
   push:
@@ -26,10 +27,12 @@ permissions:
   contents: read
   packages: write
   checks: read
+  # The guard reads the last green deploy and an urgent fix's CI run.
+  actions: read
 
 jobs:
-  # Until the VPS secrets exist, a push to main must not fail this workflow: the preflight says whether a deploy is
-  # possible and the deploy job is skipped (not failed) when it is not.
+  # Without its secrets there is no deploy, and the run must fail: a green run says that its commit is on the real site
+  # (bin/deploy-gate).
   preflight:
     # Only the production branch (Run workflow included); the production environment accepts no other branch either.
     if: github.ref == 'refs/heads/production'
@@ -57,8 +60,8 @@ jobs:
             if [ -z "${!name}" ]; then missing+=("$name"); fi
           done
           if [ ${#missing[@]} -gt 0 ]; then
-            echo "::warning::No deploy: missing secrets ${missing[*]} (see docs/superpowers/notes/2026-11-04-m4-vps-checklist.md)"
-            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::error::No deploy: missing secrets ${missing[*]} (see docs/superpowers/notes/2026-11-04-m4-vps-checklist.md)"
+            exit 1
           else
             echo "All required secrets are set."
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -135,7 +138,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
-          # The whole history, to prove the commit is on main.
+          # The whole history, to prove what the commit contains.
           fetch-depth: 0
 
       - name: Set up Ruby
@@ -145,18 +148,16 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
-      - name: Refuse a commit that is not on main with five green checks
+      - name: Refuse a commit that is not on main, nor an urgent fix, with five green checks
         if: steps.reach.outputs.unreachable != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          PUSHED_FROM: ${{ github.event.before }}
+          KAMAL_COMMAND: ${{ inputs.command || 'deploy' }}
         run: |
+          bin/admin-gate
           git fetch --no-tags origin main
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::$GITHUB_SHA is not on main: merge it there (and test it on staging) first"
-            exit 1
-          fi
-          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" --paginate \
-            --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv' | bin/production-gate
+          bin/deploy-gate "$GITHUB_SHA"
 
       - name: Set up SSH agent
         if: steps.reach.outputs.unreachable != 'true'
