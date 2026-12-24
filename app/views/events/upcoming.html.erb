@@ -2,7 +2,7 @@
 <% content_for :description, t("seo.events_description") %>
 <%# Every listed event starting within EventsController::UPCOMING, soonest first: the Upcoming events row's See all on a computer (owner,
     2026-12-15). Tickets in the grid, or rows in the list view, 24 a page. %>
-<%= render "shared/list_header", title: t("lists.upcoming_page.title"), lead: t("lists.upcoming_page.lead", days: EventsController::UPCOMING.in_days.to_i) %>
+<%= render "shared/list_header", title: t("lists.upcoming_page.title"), lead: t("lists.upcoming_page.lead", days: EventsController::UPCOMING.in_days.to_i), line_on_computers: true %>
 
 <%= render "shared/ticket_grid", events: @events, enrolled: @enrolled, paginate: @events, dense: true, list: @view == "list" %>
 

@@ -12034,6 +12034,17 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     white-space: nowrap !important;
   }
   .evb[data-desk-bare] :is(.evb-art, [data-list-filter]) { display: none; }
+  /* Tournaments, Leagues and Upcoming events (owner, 2026-12-24): no banner either, the title and Upcoming · Past on
+     one line. */
+  .evb[data-desk-line] {
+    justify-content: space-between; min-height: 36px; margin-top: 8px; overflow: visible; border-radius: 0;
+    background: none !important; box-shadow: none !important;
+  }
+  .evb[data-desk-line] :is(.evb-art, .evb-lead) { display: none; }
+  .evb[data-desk-line]::after { content: none; }
+  .evb[data-desk-line] .evb-in { padding: 0; }
+  .evb[data-desk-line] h1 { font: 600 19px/1.2 var(--font-display); letter-spacing: normal; color: #fff; text-shadow: none; }
+  .evb[data-desk-line] .evb-seg { position: static; }
 
   /* The page's bar (search, Filters, the switches) is held right under the top bar while the page scrolls. It is
      clear at the top of the page; a glass band shows only while it is held (data-stuck, stuck_controller). The

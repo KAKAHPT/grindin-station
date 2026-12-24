@@ -3557,7 +3557,6 @@ en:
     next_up: "Upcoming events"
     events:
       title: "Events"
-      lead: "Tournaments and leagues on Grindin Station."
     tournaments:
       title: "Tournaments"
       lead: "Every public tournament, upcoming or past."
