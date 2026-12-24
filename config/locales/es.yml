@@ -2990,9 +2990,9 @@ es:
     filter_unread: "Sin leer"
     filter_unread_count: "Sin leer · %{count}"
     dismiss: "Descartar"
-    dismiss_all: "Descartar todas"
+    dismiss_all: "Limpiar"
     none_new: "No hay notificaciones nuevas."
-    see_all: "Ver todas las notificaciones"
+    see_all: "Ver todas"
     more_unread:
       one: "1 más sin leer"
       other: "%{count} más sin leer"

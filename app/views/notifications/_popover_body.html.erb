@@ -1,37 +1,36 @@
-<%# The inside of the bell's pop-up frame (notifications/_bell): the unread notifications, newest first, each with a
-    button that dismisses it (marks it read, it stays on the notifications page); "Dismiss all" in the title band and
-    "See all" at the foot. The forms send popover=1 so the answer is turbo streams that update this frame's inside
-    (the frame itself, with its src and Stimulus target, stays). Locals: notifications (the unread ones shown), more
-    (unread ones beyond those). %>
-  <div class="notif-head">
-    <span class="font-display text-[14px] font-semibold"><%= t("notifications.title") %></span>
-    <% if notifications.any? %>
-      <%= button_to t("notifications.dismiss_all"), mark_all_read_notifications_path(locale: params[:locale]),
-                    params: { popover: 1 }, class: "notif-all",
-                    data: { notifications_dismiss_all: true, action: "notifications#keepFocus" } %>
-    <% end %>
-  </div>
-  <% if notifications.empty? %>
-    <p class="px-4 py-5 text-sm text-muted" data-notifications-none><%= t("notifications.none_new") %></p>
-  <% else %>
-    <ol class="notif-list">
-      <% notifications.each do |notification| %>
-        <%= tag.li id: dom_id(notification, :popover), class: "notif-item", data: { popover_notification: true } do %>
-          <%= notification_icon(notification) %>
-          <span class="flex-1 min-w-0 text-[13.5px]">
-            <%= notification_line(notification) %>
-            <%= time_tag notification.created_at, l(notification.created_at.in_time_zone(Time.zone_default), format: :short), class: "block text-xs text-muted" %>
-          </span>
-          <%= button_to dismiss_notification_path(notification, locale: params[:locale]), method: :patch,
-                        params: { popover: 1 }, class: "notif-x", title: t("notifications.dismiss"),
-                        data: { notification_dismiss: true, action: "notifications#keepFocus" } do %>
-            <span class="sr-only"><%= t("notifications.dismiss") %></span><%= icon("x", class: "w-4 h-4") %>
-          <% end %>
+<%# The inside of the bell's pop-up frame (notifications/_bell; owner's window B, 2026-12-24): each unread notification,
+    newest first, is a loose card with an X that dismisses it (marks it read, it stays on the notifications page); under
+    them Clear (dismisses them all) and See all. The forms send popover=1 so the answer is turbo streams that update this
+    frame's inside (the frame itself, with its src and Stimulus target, stays). Locals: notifications (the unread ones
+    shown), more (unread ones beyond those). %>
+<% if notifications.empty? %>
+  <p class="notif-item notif-note" data-notifications-none><%= t("notifications.none_new") %></p>
+<% else %>
+  <ol class="notif-list" data-notifications-target="list" data-action="scroll->notifications#scrolled">
+    <% notifications.each do |notification| %>
+      <%= tag.li id: dom_id(notification, :popover), class: "notif-item", data: { popover_notification: true } do %>
+        <%= notification_icon(notification) %>
+        <span class="notif-text">
+          <%= notification_line(notification) %>
+          <%= time_tag notification.created_at, activity_ago(notification.created_at), title: l(notification.created_at.in_time_zone(Time.zone_default), format: :short) %>
+        </span>
+        <%= button_to dismiss_notification_path(notification, locale: params[:locale]), method: :patch,
+                      params: { popover: 1 }, id: dom_id(notification, :dismiss), class: "notif-x", title: t("notifications.dismiss"),
+                      data: { notification_dismiss: true, action: "notifications#keepFocus" } do %>
+          <span class="sr-only"><%= t("notifications.dismiss") %></span><%= icon("x", class: "w-4 h-4") %>
         <% end %>
       <% end %>
-    </ol>
-    <% if more.positive? %>
-      <p class="px-4 pb-2 text-xs text-muted"><%= t("notifications.more_unread", count: more) %></p>
     <% end %>
+    <% if more.positive? %>
+      <li class="notif-item notif-note" data-notifications-more><%= t("notifications.more_unread", count: more) %></li>
+    <% end %>
+  </ol>
+<% end %>
+<div class="notif-foot">
+  <% if notifications.any? %>
+    <%= button_to t("notifications.dismiss_all"), mark_all_read_notifications_path(locale: params[:locale]),
+                  params: { popover: 1 }, class: "notif-btn", title: t("notifications.mark_all_read"),
+                  data: { notifications_dismiss_all: true, action: "notifications#keepFocus" } %>
   <% end %>
-  <%= link_to t("notifications.see_all"), notifications_path(locale: params[:locale]), class: "notif-foot" %>
+  <%= link_to t("notifications.see_all"), notifications_path(locale: params[:locale]), class: "notif-btn" %>
+</div>
