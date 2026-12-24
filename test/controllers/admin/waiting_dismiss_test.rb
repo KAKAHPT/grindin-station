@@ -29,7 +29,7 @@ module Admin
       get admin_root_path
 
       assert_select "[data-waiting-row='organizers']", count: 0
-      assert_select "[data-admin-waiting] [data-waiting-total]", count: 0
+      assert_select "[data-admin-head] [data-head-waiting]", count: 0
       assert_select "[data-admin-waiting-badge]", count: 0
       get admin_organizers_path
 

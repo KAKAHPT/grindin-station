@@ -1,13 +1,5 @@
 <%= render "admin/euro/nav", active: :permissions %>
 
-<section class="col-span-full card overflow-clip" data-euro-module>
-  <h2 class="card-title"><%= t("admin.euro.permissions.module") %></h2>
-  <p class="px-4 py-3 text-[13px]">
-    <%= t("admin.euro.permissions.module_on") %>
-    <%= link_to t("admin.euro.permissions.module_link"), admin_modules_path, class: "underline" %>
-  </p>
-</section>
-
 <section class="col-span-full card overflow-clip" data-euro-permissions>
   <h2 class="card-title"><%= t("admin.euro.permissions.title") %></h2>
   <p class="border-b border-line px-4 py-2.5 text-[12px] text-muted"><%= t("admin.euro.permissions.lead") %></p>

@@ -95,7 +95,6 @@ module Admin
       assert_select "[data-people] [data-stat=admins]", text: User.where(admin: true).count.to_s
       assert_select "[data-people] svg.sparkline"
       assert_select "[data-events] svg.sparkline"
-      assert_select "[data-errors] [data-stat=unresolved]", text: "1"
       assert_select "[data-now] [data-stat=accounts]", text: User.count.to_s
       assert_select "[data-now] [data-stat=errors_open].text-danger", text: "1"
       assert_select "[data-now] [data-stat=requests]", count: 0

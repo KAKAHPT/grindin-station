@@ -40,7 +40,7 @@
                 <%= button_to t("admin.organizers.decline"), decline_admin_organizer_path(signup, **back), method: :patch, class: button_classes(:secondary, size: :sm) %>
               </div>
             <% elsif signup.approved_at %>
-              <%= desk_chip(:ok) { t("admin.organizers.approved_on", date: l(signup.approved_at.to_date)) } %>
+              <%= tag.span t("admin.organizers.approved_on", date: l(signup.approved_at.to_date)), class: "whitespace-nowrap text-muted tabular" %>
             <% else %>
               <%= desk_chip(:bad) { t("admin.organizers.declined_on", date: l(signup.declined_at.to_date)) } %>
             <% end %>

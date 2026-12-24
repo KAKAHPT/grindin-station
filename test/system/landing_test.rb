@@ -52,7 +52,8 @@ class LandingTest < ApplicationSystemTestCase
     assert_operator page.evaluate_script("document.querySelector('video[data-home-film=tour]').currentTime"), :>=, 62
   end
 
-  # Owner, 2026-12-14: the organizers' part was too white; dark, with the title and the button in orange.
+  # Owner, 2026-12-14: the organizers' part was too white; dark, with the title and the button in orange. Since
+  # 2026-12-24 the form has no box of its own and its fields are glass on the card.
   test "the organizers' part is dark with an orange title, dark fields with white letters, also on a phone" do
     [nil, :phone].each do |screen|
       use_phone_viewport if screen
@@ -64,15 +65,18 @@ class LandingTest < ApplicationSystemTestCase
           const title = document.querySelector("[data-organizers-box] h2")
           const field = card.querySelector("input[type=email]")
           const button = card.querySelector("input[type=submit]")
+          const box = getComputedStyle(card.querySelector("#waitlist"))
           const lum = (c) => { const [r, g, b] = c.match(/\\d+/g).map(Number); return (r + g + b) / 3 }
           return { card: lum(getComputedStyle(card).backgroundColor), title: getComputedStyle(title).color,
-                   field: lum(getComputedStyle(field).backgroundColor), text: getComputedStyle(field).color,
+                   field: getComputedStyle(field).backgroundColor, text: getComputedStyle(field).color,
+                   box: [box.backgroundColor, box.borderTopWidth, box.paddingLeft],
                    button: getComputedStyle(button).backgroundColor }
         })()
       JS
       assert_operator colours["card"], :<, 70, screen.inspect
       assert_equal "rgb(251, 146, 60)", colours["title"], screen.inspect
-      assert_operator colours["field"], :<, 90, screen.inspect
+      assert_equal "rgba(255, 255, 255, 0.06)", colours["field"], screen.inspect
+      assert_equal ["rgba(0, 0, 0, 0)", "0px", "0px"], colours["box"], screen.inspect
       assert_equal "rgb(255, 255, 255)", colours["text"], screen.inspect
       assert_equal "rgb(251, 146, 60)", colours["button"], screen.inspect
     end

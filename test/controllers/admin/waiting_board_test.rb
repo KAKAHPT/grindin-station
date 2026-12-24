@@ -35,7 +35,9 @@ module Admin
         assert_select "[data-waiting-since]", text: /4 days/
         assert_select "a[data-waiting-review][href='#{admin_organizers_path}']"
       end
-      assert_select "[data-admin-waiting] [data-waiting-total]", text: /2/
+      # The total is in the head of the page, once (owner, 2026-12-24).
+      assert_select "[data-admin-head] [data-head-waiting]", text: "2 requests waiting for you"
+      assert_select "[data-admin-waiting] h2", text: "Waiting for you"
     end
 
     test "judge requests name the people; past three names the rest is counted" do
