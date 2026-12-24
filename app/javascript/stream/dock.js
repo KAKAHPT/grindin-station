@@ -129,7 +129,7 @@ const changeLife = (id, by) => {
     const change = one.by
     one.by = 0
     one.sent += change
-    if (change) send("/act", { do: "life", id, by: change }, "POST", () => { one.sent -= change })
+    if (change) send("/act", { do: "life", id, by: change }, "POST", () => { one.sent -= change }).then((answer) => { if (!answer) sync.ask() })
   }, 350)
 }
 // A number typed: whole numbers only, anything else goes back to what it was.
@@ -138,7 +138,7 @@ const typeLife = (input) => {
   if (!seat) return
   if (!/^-?\d{1,4}$/.test(input.value.trim())) { input.value = seat.life; return }
   seat.life = Number(input.value)
-  send("/act", { do: "life", id: seat.id, to: seat.life })
+  send("/act", { do: "life", id: seat.id, to: seat.life }).then((answer) => { if (!answer) sync.ask() })
 }
 
 // ---- what each button does ---------------------------------------------------------------------------------------
@@ -154,10 +154,18 @@ const brandForm = (all) => {
   return form
 }
 
+const brandDrafts = () => Object.fromEntries(Object.entries(ui.drafts).filter(([name]) => name.startsWith("brand.")))
+const dropPreview = (which) => { if (ui.previews[which]) URL.revokeObjectURL(ui.previews[which]); delete ui.previews[which] }
+
 const forgetBrand = () => {
   Object.keys(ui.drafts).forEach((name) => { if (name.startsWith("brand.") || name.startsWith("sponsor.")) delete ui.drafts[name] })
-  Object.values(ui.previews).forEach((address) => URL.revokeObjectURL(address))
-  Object.assign(ui, { logo: null, sponsorLogo: null, sponsor: false, previews: {} })
+  Object.keys(ui.previews).forEach(dropPreview)
+  Object.assign(ui, { logo: null, sponsorLogo: null, sponsor: false })
+}
+// Saved: only what was sent stops being a draft, more may have been typed or chosen meanwhile.
+const brandSaved = (sent, logo) => {
+  Object.entries(sent).forEach(([name, value]) => { if (ui.drafts[name] === value) delete ui.drafts[name] })
+  if (logo && ui.logo === logo) { ui.logo = null; dropPreview("logo") }
 }
 
 const casterRows = () => state.state.casters.map((caster, i) => ({
@@ -230,7 +238,7 @@ const ACTIONS = {
   async resetEdit() { if (await act("edit", { id: ui.editing })) ACTIONS.close() },
 
   pick: ({ id }) => act("player", { id }),
-  showPlayer: ({ screen }) => act("player", { id: state.state.player_id, screen }),
+  showPlayer: ({ screen }) => act("player", () => ({ id: state.state.player_id, screen })),
 
   addCaster: () => saveCasters((rows) => [...rows, { name: "", handle: "", source: "camera" }]),
   removeCaster: ({ index }) => saveCasters((rows) => rows.filter((_, i) => i !== Number(index))),
@@ -265,7 +273,12 @@ const ACTIONS = {
   notBrand() { ui.panel = null; forgetBrand(); render() },
   async saveBrand({ all }) {
     const everywhere = all === "true" || (ui.scope === "all" && state.mine) || state.practice || !state.kit
-    if (await once(() => send("/brand", brandForm(everywhere)), "brand")) { forgetBrand(); if (!state.kit) ui.panel = null; toast(words.saved, "good") }
+    const sent = brandDrafts()
+    const logo = ui.logo
+    if (!(await once(() => send("/brand", brandForm(everywhere)), "brand"))) return
+    brandSaved(sent, logo)
+    if (!state.kit) ui.panel = null
+    toast(words.saved, "good")
   },
   sponsor() { ui.sponsor = !ui.sponsor; render(); field("sponsor.name")?.focus() },
   async addSponsor() {
@@ -275,7 +288,7 @@ const ACTIONS = {
     if (!(await once(() => send("/sponsors", form), "sponsor"))) return
     delete ui.drafts["sponsor.name"]
     Object.assign(ui, { sponsor: false, sponsorLogo: null })
-    delete ui.previews.sponsor
+    dropPreview("sponsor")
     render()
   },
   // The first press asks, the second takes it out of every event.
@@ -336,7 +349,7 @@ root.replaceChildren(...REGIONS.map((name) => Object.assign(document.createEleme
 const region = (name) => root.children[REGIONS.indexOf(name)]
 
 const render = () => {
-  const page = view.page(state, ui, { words, live: boot.live, mark: boot.mark, countries: boot.countries, site: boot.site, sponsorsMax: boot.sponsors_max })
+  const page = view.page(state, ui, { words, live: boot.live, mark: boot.mark, countries: boot.countries, site: boot.site, sponsorsMax: boot.sponsors_max, now: boot.now })
   REGIONS.forEach((name) => morph(region(name), page[name] || html``))
   root.dataset.phase = state?.phase || "loading"
   tick()
@@ -355,12 +368,18 @@ const write = (element, text) => { if (element.textContent !== text) element.tex
 
 // ---- the person --------------------------------------------------------------------------------------------------
 
+const REPEATS = ["life", "rotate", "countdown", "undo", "removeSponsor", "tab"]
+const pressed = new Set()
 root.addEventListener("click", (event) => {
   const button = event.target.closest("[data-do]")
   if (!button || button.disabled || button.type === "submit") return
   if (ui.removing && button.dataset.do !== "removeSponsor") { ui.removing = null; render() }
-  const { do: name, key: _key, ...params } = button.dataset
-  ACTIONS[name]?.(params)
+  const { do: name, key, ...params } = button.dataset
+  if (REPEATS.includes(name)) return ACTIONS[name](params)
+  // A double click is one press.
+  if (pressed.has(key)) return
+  pressed.add(key)
+  Promise.all([ACTIONS[name]?.(params), new Promise((done) => setTimeout(done, 400))]).finally(() => pressed.delete(key))
 })
 root.addEventListener("submit", (event) => {
   event.preventDefault()
@@ -382,10 +401,12 @@ root.addEventListener("change", (event) => {
   if (event.target.type !== "file" || !files[0]) return
   const which = name === "sponsor.logo" ? "sponsor" : "logo"
   if (files[0].size > 4 * 1024 * 1024) { event.target.value = ""; return toast(words.errors.file_big) }
-  if (which === "sponsor") ui.sponsorLogo = files[0]
-  else ui.logo = files[0]
-  if (ui.previews[which]) URL.revokeObjectURL(ui.previews[which])
-  ui.previews[which] = URL.createObjectURL(files[0])
+  const [file] = files
+  if (which === "sponsor") ui.sponsorLogo = file
+  else ui.logo = file
+  dropPreview(which)
+  ui.previews[which] = URL.createObjectURL(file)
+  event.target.value = "" // the same file, corrected, can be chosen again
   render()
 })
 // A life total is typed over the old one, never after it.

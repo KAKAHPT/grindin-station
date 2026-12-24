@@ -54,11 +54,13 @@ module Organizer
       patch organizer_stream_kit_path, params: { brand: { colour: "red" } }
       assert_response :unprocessable_content
       assert_select "[role=alert]"
+      assert_no_match(/translation missing/i, response.body)
 
       file = Rack::Test::UploadedFile.new(StringIO.new("<svg onload=alert(1)>"), "image/svg+xml",
                                           original_filename: "x.svg")
       patch organizer_stream_kit_path, params: { brand: { logo: file } }
       assert_response :unprocessable_content
+      assert_no_match(/translation missing/i, response.body)
       assert_not ActiveStorage::Attachment.exists?(record_type: "StreamKit::Brand")
     end
 
@@ -66,6 +68,7 @@ module Organizer
       kit = stream_kit
       7.times { |number| post sponsors_organizer_stream_kit_path, params: { sponsor: { name: "Shop #{number}" } } }
       assert_equal 6, kit.sponsors.count
+      assert_equal "There is room for 6 sponsors", flash[:alert]
       delete sponsor_organizer_stream_kit_path(kit.sponsors.first)
       assert_equal 5, kit.sponsors.count
     end

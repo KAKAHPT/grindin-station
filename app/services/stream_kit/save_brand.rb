@@ -23,7 +23,7 @@ module StreamKit
     end
 
     # remove: the pictures to take away. @return [StreamKit::Brand], with its errors when it was refused
-    def self.call(kit:, attributes:, event: nil, remove: []) # rubocop:disable Metrics/AbcSize
+    def self.call(kit:, attributes:, event: nil, remove: [])
       main = kit.main_brand
       row = event ? kit.brands.find_or_initialize_by(event: event) : main
       values = attributes.to_h.stringify_keys
@@ -31,8 +31,7 @@ module StreamKit
       return row unless row.update(values)
 
       (PICTURES & remove.map(&:to_s)).each { |name| row.public_send(name).purge_later }
-      kit.update!(version: kit.version + 1)
-      kit.announce
+      kit.changed!
       row
     end
 

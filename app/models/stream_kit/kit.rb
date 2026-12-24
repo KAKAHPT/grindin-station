@@ -51,8 +51,9 @@ module StreamKit
     # Everyone looking at this stream (docks and OBS) asks for the news. It carries nothing else.
     def announce = StreamKit::Channel.broadcast_to(self, { v: version })
 
+    # Under the row's lock: the number never goes back, or a dock would take the news for old ones.
     def changed!
-      update!(version: version + 1)
+      with_lock { update!(version: version + 1) }
       announce
     end
 

@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # The Stream Kit as a person uses it: the dock in one window, the page that OBS shows in another.
-class StreamKitTest < ApplicationSystemTestCase
+class StreamKitTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   include StreamKitTestHelper
 
   setup do
@@ -36,6 +36,7 @@ class StreamKitTest < ApplicationSystemTestCase
 
     click_on "Hide graphics"
     within_window(stream) { assert_no_selector ".plate" }
+    sleep 0.5 # sooner, it is a double click
     click_on "Show graphics"
     within_window(stream) { assert_selector ".plate", count: 4 }
   end
@@ -86,6 +87,61 @@ class StreamKitTest < ApplicationSystemTestCase
     assert_field "brand.name", with: "Our Brand"
   end
 
+  test "a double click is one press, and a tab opens at its top" do
+    open_the_event
+    command(@kit, "casters", casters: %w[Ana Bruno Carla].map { |name| { name: name, source: "camera" } })
+    within(".tabs") { click_on "Casters" }
+    assert_field "caster.2.name", with: "Carla"
+    all("[data-do=removeCaster]")[1].double_click
+    assert_no_field "caster.2.name"
+    sleep 0.6
+    assert_equal %w[Ana Carla], StreamKit::Stage.of(@kit.reload)["casters"].pluck("name")
+
+    find("[data-do=hide]").double_click
+    sleep 0.8
+    assert_equal "cameras", StreamKit::Stage.of(@kit.reload)["screen"]
+  end
+
+  test "a player chosen and shown at once is that player" do
+    open_the_event
+    click_on "Players"
+    first("[data-do=pick]").click
+    assert_selector ".b1:enabled", text: "profile"
+    id = all("[data-do=pick]")[1]["data-id"]
+    page.execute_script("document.querySelectorAll('[data-do=pick]')[1].click();" \
+                        "document.querySelector('[data-do=showPlayer]').click()")
+    sleep 1
+    stage = StreamKit::Stage.of(@kit.reload)
+    assert_equal ["player", id], [stage["screen"], stage["player_id"].to_s]
+  end
+
+  test "what is typed while a brand is being saved is not lost, and a corrected logo can be chosen again" do
+    open_the_event
+    click_on "Settings"
+    page.execute_script(<<~JS)
+      const real = window.fetch
+      window.fetch = async (...sent) => {
+        const answer = await real(...sent)
+        if (String(sent[0]).includes("/brand")) await new Promise((done) => setTimeout(done, 1200))
+        return answer
+      }
+    JS
+    fill_in "brand.name", with: "First"
+    find("[data-do=saveBrand]").click
+    fill_in "brand.link", with: "second.example"
+    assert_text "Saved"
+    assert_field "brand.link", with: "second.example"
+    find("[data-do=saveBrand]").click
+    assert_selector "[data-do=saveBrand]", text: "Saving"
+    assert_no_selector "[data-do=saveBrand]", text: "Saving"
+    assert_equal "second.example", live(@kit)[:brand][:link]
+
+    logo = first(".file input", visible: :all)
+    logo.attach_file(file_fixture("cover1.jpg"))
+    assert_selector "img[src^=blob]"
+    assert_equal "", logo.value
+  end
+
   test "Organizer mode: a sponsor added does not take away what is typed in the brand" do
     sign_in_as(@owner)
     visit organizer_stream_kit_path
@@ -119,6 +175,12 @@ class StreamKitTest < ApplicationSystemTestCase
       2.times { kit.reload.update!(version: kit.version + 1) && kit.announce }
       sleep 0.5
     end
+  end
+
+  def open_the_event
+    sign_in_to_the_dock
+    click_on "Streamed Open"
+    assert_selector ".hd b", text: "Streamed Open"
   end
 
   def sign_in_to_the_dock

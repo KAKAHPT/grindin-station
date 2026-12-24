@@ -151,7 +151,7 @@ pt:
         practice_hint: "Experimenta tudo com jogadores inventados"
         brand: "A tua marca"
         empty: "Não tens nenhum evento para transmitir agora. Os teus aparecem aqui quando as inscrições abrem."
-        no_kit: "Esta conta não tem o Stream Kit. Pede-o à equipa do Grindin Station, ou pede ao organizador que te ponha no Staff como Organizer ou Caster."
+        no_kit: "Esta conta não tem o Stream Kit. Pede-o à equipa do Grindin Station, ou pede ao organizador que te ponha no Staff como Organizador ou Caster."
       tabs:
         table: "Mesa"
         players: "Jogadores"
@@ -270,6 +270,7 @@ pt:
       obs:
         never: "O OBS ainda não está preparado"
         never_lead: "Importa o ficheiro de cenas uma vez. Está em"
+        never_staff: "Pede o ficheiro de cenas ao organizador deste evento e importa-o uma vez."
         closed: "O OBS não responde"
         closed_lead: "Abre o OBS com as cenas Grindin Station. O que carregares aqui aparece lá assim que ele voltar."
         permission: "O OBS não deixa o kit mudar de cena"
@@ -326,7 +327,7 @@ pt:
     streamed_notice: "Este evento pode ser transmitido. O teu nome, país e commander podem aparecer."
     privacy:
       title: "Eventos transmitidos"
-      body: "Um organizador pode transmitir um evento. O stream pode mostrar nome, país, fotografia do perfil, mesa, resultados e lugar, e o commander que registaste, mesmo num evento cujas páginas não mostram commanders. De um perfil privado só sai o nome. É o organizador que transmite, no canal dele. Um caster que entra de casa liga-se por VDO.Ninja, diretamente ao organizador."
+      body: "Um organizador pode transmitir um evento. O stream pode mostrar nome, país, fotografia do perfil, mesa, resultados e lugar, e o commander que registaste, mesmo num evento cujas páginas não mostram commanders. De um perfil público, também os eventos, as vitórias e a percentagem de vitórias no Grindin Station. De um perfil privado, não aparecem o país, a fotografia nem esses números. É o organizador que transmite, no canal dele. Um caster que entra de casa liga-se por VDO.Ninja, diretamente ao organizador."
     connect:
       title: "Ligar um stream"
       lead: "Escreve o código que vês no dock do Grindin Station, dentro do OBS."
@@ -357,9 +358,9 @@ pt:
         dock: "Junta o dock"
         dock_how: "No OBS, menu Docas (Docks), Docas de navegador personalizadas (Custom Browser Docks): escreve “Grindin Station”, cola este endereço e carrega em Aplicar (Apply). Entra lá com esta conta."
         cameras: "Escolhe as câmaras"
-        cameras_how: "Faz duplo clique em “Table camera” nas fontes e escolhe a tua. Faz o mesmo com “Player camera” e com os casters. Só escolhes cada uma uma vez."
+        cameras_how: "Carrega na cena “Table side + cam”. Nas fontes, faz duplo clique em “Table camera” e escolhe a tua, depois em “Player camera”. Para os casters, a cena “Casters 3”. Cada uma escolhe-se uma vez, para todas as cenas."
         new_link: "Alguém ficou com o teu ficheiro de cenas?"
-        new_link_how: "Um link novo acaba com o ficheiro antigo e com os links dos casters em casa. O ficheiro não muda nada, só mostra os teus gráficos."
+        new_link_how: "Um link novo acaba com o ficheiro antigo e com os links dos casters em casa. O ficheiro não dá ordens ao teu OBS, só mostra os teus gráficos. Usa-o num OBS de cada vez."
         new_link_go: "Fazer um link novo"
         new_link_confirm: "O OBS fica sem gráficos até importares o ficheiro novo. Continuar?"
       brand:
@@ -386,7 +387,7 @@ pt:
         remove_background: "Tirar este fundo"
         sponsor_logo: "O logótipo, com fundo transparente"
         add_sponsor: "Juntar patrocinador"
-        leave: "O que escreveste não está guardado. Sair assim mesmo?"
+        leave: "O que escreveste não está guardado. Sair mesmo assim?"
         preview: "Antevisão"
       docks:
         title: "Computadores ligados"
@@ -440,3 +441,20 @@ pt:
       stream_kit/sponsor:
         name: "Nome"
         logo: "Logótipo"
+    errors:
+      models:
+        stream_kit/brand:
+          attributes:
+            logo:
+              content_type: "tem de ser uma imagem JPEG, PNG ou WebP"
+              too_big: "tem de ter 4 MB ou menos"
+            background:
+              content_type: "tem de ser uma imagem JPEG, PNG ou WebP"
+              too_big: "tem de ter 6 MB ou menos"
+        stream_kit/sponsor:
+          attributes:
+            logo:
+              content_type: "tem de ser uma imagem JPEG, PNG ou WebP"
+              too_big: "tem de ter 4 MB ou menos"
+            base:
+              too_many: "Só cabem %{max} patrocinadores"

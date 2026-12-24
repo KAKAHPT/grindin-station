@@ -109,6 +109,61 @@ module StreamKit
       assert_equal other.id, @kit.reload.event_id
     end
 
+    test "nor in the hours after it finishes, with the champion on stream" do
+      other = streamed_tournament
+      caster = person("Late Caster").tap { |user| EventStaff.create!(event: other, user: user, role: "caster") }
+      @kit.update!(event: @tournament, obs_seen_at: Time.current)
+      @tournament.rounds.last.update_columns(finished_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+      @tournament.update_columns(state: Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
+      dock_sign_in(caster)
+
+      dock_send("event", id: other.id)
+      assert_equal [409, "busy"], [response.status, json["error"]]
+    end
+
+    test "the brand edited from the list of events is the general one; the last event keeps its own look" do
+      dock_sign_in(@owner)
+      dock_send("event", id: @tournament.id)
+      dock_send("brand", for: "event", name: "Special Final", colour: "#ff0000")
+      dock_sign_in(@owner)
+      assert_equal "events", json["phase"]
+      assert_not_equal "Special Final", json.dig("brand", "name")
+
+      dock_send("brand", for: "all", name: "Everyday")
+      assert_response :success
+      assert_equal "Everyday", json.dig("brand", "name")
+      assert_equal "Special Final", @kit.brands.find_by(event: @tournament).name
+    end
+
+    test "with the open event canceled the kit's own person still edits the brand" do
+      dock_sign_in(@owner)
+      dock_send("event", id: @tournament.id)
+      @tournament.update_columns(state: Tournament.states[:canceled]) # rubocop:disable Rails/SkipsModelValidations
+      dock_send("brand", for: "all", name: "After it")
+      assert_response :success
+      assert_equal "After it", @kit.main_brand.reload.name
+    end
+
+    test "a refused picture is answered in words, in the three languages" do
+      dock_sign_in(@owner)
+      dock_send("event", id: @tournament.id)
+      said = { en: "must be a JPEG", pt: "tem de ser uma imagem", es: "debe ser una imagen" }
+      said.keys.product(%w[brand sponsors]).each do |locale, path|
+        gif = Rack::Test::UploadedFile.new(StringIO.new("GIF89a#{"\0" * 40}"), "image/png",
+                                           original_filename: "logo.png")
+        post "/stream/dock/#{path}?locale=#{locale}", params: { name: "Shop", logo: gif }, headers: HEADERS
+        assert_response :unprocessable_content
+        assert_includes json["say"], said[locale], "#{locale} #{path}"
+      end
+    end
+
+    test "the number of the news never goes back, whatever was read before" do
+      old = Kit.find(@kit.id)
+      3.times { Kit.find(@kit.id).changed! }
+      SaveBrand.call(kit: old, attributes: { name: "Late" })
+      assert_equal @kit.version + 4, @kit.reload.version
+    end
+
     test "a new password ends the docks, and a phone's yes not collected yet" do
       dock_sign_in(@owner)
       row, _, secret = Pairing.start!

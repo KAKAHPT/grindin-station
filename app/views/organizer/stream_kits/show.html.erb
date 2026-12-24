@@ -80,9 +80,13 @@
         <div class="field">
           <%= f.label :colour, t("stream_kit.site.brand.colour") %>
           <div class="flex items-center gap-3">
-            <%= f.color_field :colour, value: @look.colour, list: "sk-colours", class: "sk-colour" %>
+            <%= f.color_field :colour, value: @look.colour, list: "sk-colours", class: "sk-colour", data: { action: "input->stream-kit-page#colour" } %>
             <datalist id="sk-colours"><% %w[#f07a4a #7fa8ff #94c9a8 #e9d58c #d58ae0 #eef0f2].each do |colour| %><option value="<%= colour %>"></option><% end %></datalist>
-            <span class="text-[12.5px] font-semibold <%= @look.readable? ? "text-[#94c9a8]" : "text-[#e9c46a]" %>" data-readable><%= t(@look.readable? ? "stream_kit.site.brand.readable" : "stream_kit.site.brand.unreadable") %></span>
+            <% { "readable" => "text-[#94c9a8]", "unreadable" => "text-[#e9c46a]" }.each do |word, tone| %>
+              <%= tag.span t("stream_kit.site.brand.#{word}"), class: "text-[12.5px] font-semibold #{tone}",
+                           hidden: @look.readable? != (word == "readable"),
+                           data: { readable: word, stream_kit_page_target: word } %>
+            <% end %>
           </div>
         </div>
 

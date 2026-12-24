@@ -69,8 +69,9 @@ module StreamKit
 
     # An organizer has one kit: a Caster of next month's event must not take today's off the air.
     def busy?(kit)
-      kit.obs_on? && kit.event.present? && !kit.event.over? && kit.event_organizer.user_id != @user.id &&
-        role_in(kit).nil?
+      return false if kit.event.nil? || (kit.event.over? && !kit.just_over?)
+
+      kit.obs_on? && kit.event_organizer.user_id != @user.id && role_in(kit).nil?
     end
 
     # seq and rev go on growing, so a dock or OBS still looking at the other event follows.
@@ -88,10 +89,12 @@ module StreamKit
 
     def playing = Tournament.states.values_at(*Event::BEING_PLAYED & Tournament.states.keys)
 
+    def opens?(kit, event) = kit.active? || (kit.event_id == event.id && kit.usable?)
+
     def row(event)
       kit = kits[event.event_organizer_id]
       role = event.event_organizer.user_id == @user.id ? "organizer" : staff_roles[event.id]
-      return unless kit && ROLES.include?(role) && (kit.active? || kit.event_id == event.id)
+      return unless kit && ROLES.include?(role) && opens?(kit, event)
 
       Row.new(event: event, kit: kit, role: role)
     end

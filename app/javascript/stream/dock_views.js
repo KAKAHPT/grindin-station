@@ -88,7 +88,7 @@ const colourField = (brand) => {
   return html`<div class="lbd"><span class="lb">${w.brand.colour}</span><div class="colours">${COLOURS.map((c) => html`<button type="button" class="${c === now ? "on" : ""}" style="background:${c}" data-do="colour" data-colour="${c}" data-key="c${c}" aria-pressed="${c === now}" aria-label="${c}"></button>`)}${input("brand.colour", brand?.colour, { maxlength: 7, spellcheck: "false", "aria-label": w.brand.colour })}</div>${now && dark(now) ? html`<p class="say left warn">${w.brand.dark}</p>` : ""}</div>`
 }
 const sample = (brand) => html`<div class="sample" style="--c:${hex(draft("brand.colour", brand?.colour)) || "#eef0f2"}">
-  <span class="pic">${picture(ui.previews.logo || brand?.logo, brand?.name)}</span><div><small>${draft("brand.name", brand?.name)}</small><b>${k.live.starting_text}</b><i></i></div></div>`
+  <span class="pic">${picture(ui.previews.logo || brand?.logo, brand?.name)}</span><div><small>${draft("brand.name", brand?.name)}</small><b>${brand?.starting || k.live.starting_text}</b><i></i></div></div>`
 
 const firstBrand = (s) => html`<div class="bd" data-scroll="first"><div><h1 class="left">${w.brand.first}</h1><p class="say left">${w.brand.first_lead}</p></div>${logoField(s.brand)}
   ${labelled(w.brand.name, input("brand.name", s.brand?.name, { maxlength: 80 }))}${colourField(s.brand)}${sample(s.brand)}
@@ -217,7 +217,7 @@ const countdown = (s) => {
   return html`<div class="bd"><div class="box pad c"><p class="lb">${w.countdown[which]}</p><b class="num cd" data-countdown="${which}"></b>
       <div class="three">${button("b2 sm", "countdown", w.countdown.less, { which, add: -1 }, { off: !running && !clock.left })}${button("b2 sm", "countdown", w.countdown.more, { which, add: 1 })}${running ? button("b2 sm", "countdown", w.countdown.stop, { which, stop: true }) : button("b2 sm", "countdown", w.countdown.start, { which, start: true }, { off: !clock.left })}</div></div>
     <div><p class="lb">${w.countdown.set}</p><div class="sc five">${[5, 10, 15, 20, 60].map((minutes) => button("", "countdown", fill(w.countdown.minutes, { count: minutes }), { which, minutes }))}</div></div>
-    <p class="dim">${fill(w.countdown.zero, { text: k.live.starting_now })}</p></div>`
+    <p class="dim">${fill(w.countdown.zero, { text: k.now[s.live.lang] })}</p></div>`
 }
 
 const KINDS = ["players", "graphics", "clock", "casters", "sign_in", "other"]
@@ -231,7 +231,7 @@ const lostBox = () => html`<div class="note tall"><b>${w.lost.title}</b><p>${w.l
 // OBS never opened the kit, closed, or does not let the page change scenes.
 const obsNote = (s) => {
   const obs = s.kit.obs
-  if (!obs.on) return html`<div class="note tall"><b>${obs.ever ? w.obs.closed : w.obs.never}</b><p>${obs.ever ? w.obs.closed_lead : w.obs.never_lead} ${obs.ever ? "" : html`<a href="/organizer/stream-kit" target="_blank" rel="noopener">${k.site}/organizer/stream-kit</a>`}</p></div>`
+  if (!obs.on) return html`<div class="note tall"><b>${obs.ever ? w.obs.closed : w.obs.never}</b><p>${obs.ever ? w.obs.closed_lead : s.mine ? w.obs.never_lead : w.obs.never_staff} ${obs.ever || !s.mine ? "" : html`<a href="/organizer/stream-kit" target="_blank" rel="noopener">${k.site}/organizer/stream-kit</a>`}</p></div>`
   return obs.level !== undefined && obs.level !== null && obs.level < 4 ? html`<div class="note tall"><b>${w.obs.permission}</b><p>${w.obs.permission_lead}</p></div>` : ""
 }
 

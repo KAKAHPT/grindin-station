@@ -103,7 +103,7 @@ module StreamKit
       values = params.permit(*SaveBrand::PERMITTED)
       row =
         if params[:for] == "event" || !own_kit? then SaveBrand.call(kit: kit, event: kit.event, attributes: values)
-        else SaveBrand.everywhere(kit: kit, event: kit.event, attributes: values)
+        else SaveBrand.everywhere(kit: kit, event: dock.kit&.event, attributes: values)
         end
       return refuse(row.errors.full_messages.to_sentence, :unprocessable_content, said: true) if row.errors.any?
 
@@ -160,9 +160,14 @@ module StreamKit
 
     def require_event = role || refuse("not_allowed", :forbidden)
 
-    # The organizers of the open event, or the kit's own person before one is open.
+    # The organizers of the open event, or the kit's own person while none is (or the one that was is no longer there).
     def require_brand
-      refuse("not_allowed", :forbidden) unless role == "organizer" || (dock.kit.nil? && kit.present?)
+      return if role == "organizer"
+
+      @kit = OpenEvent.new(dock.user).own_kit
+      return refuse("not_allowed", :forbidden) if role || @kit.nil?
+
+      dock.update!(kit: nil)
     end
 
     # The sponsors are of the whole kit, in every event.

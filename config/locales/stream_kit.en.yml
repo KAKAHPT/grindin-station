@@ -270,6 +270,7 @@ en:
       obs:
         never: "OBS is not set up yet"
         never_lead: "Import the scene file once. It is on"
+        never_staff: "Ask the organizer of this event for the scene file and import it once."
         closed: "OBS is not answering"
         closed_lead: "Open OBS with the Grindin Station scenes. What you press here shows there as soon as it is back."
         permission: "OBS does not let the kit change scenes"
@@ -326,7 +327,7 @@ en:
     streamed_notice: "This event may be streamed. Your name, country and commander can appear."
     privacy:
       title: "Events on stream"
-      body: "An organizer can put an event on stream. The stream can show name, country, profile picture, table, results and place, and the commander you registered, even in an event whose pages do not show commanders. A private profile gives only the name. The organizer runs the stream on their own channel. A caster who joins from home connects through VDO.Ninja, straight to the organizer."
+      body: "An organizer can put an event on stream. The stream can show name, country, profile picture, table, results and place, and the commander you registered, even in an event whose pages do not show commanders. For a public profile, also its events, wins and win rate on Grindin Station. For a private profile, the country, the picture and those numbers do not appear. The organizer runs the stream on their own channel. A caster who joins from home connects through VDO.Ninja, straight to the organizer."
     connect:
       title: "Connect a stream"
       lead: "Type the code you see in the Grindin Station dock, inside OBS."
@@ -357,9 +358,9 @@ en:
         dock: "Add the dock"
         dock_how: "In OBS: Docks, Custom Browser Docks. Write “Grindin Station”, paste this address and press Apply. Sign in there with this account."
         cameras: "Choose your cameras"
-        cameras_how: "Double-click “Table camera” in the sources and pick yours. Do the same for “Player camera” and the casters. You choose each one only once."
+        cameras_how: "Click the scene “Table side + cam”. In the sources, double-click “Table camera” and pick yours, then “Player camera”. For the casters, the scene “Casters 3”. Each one is chosen once, for all the scenes."
         new_link: "Somebody else has your scene file?"
-        new_link_how: "A new link ends the old file and the links of casters at home. The file cannot change anything, only show your graphics."
+        new_link_how: "A new link ends the old file and the links of casters at home. The file gives no orders to your OBS, it only shows your graphics. Use it in one OBS at a time."
         new_link_go: "Make a new link"
         new_link_confirm: "OBS loses its graphics until you import the new file. Go on?"
       brand:
@@ -440,3 +441,20 @@ en:
       stream_kit/sponsor:
         name: "Name"
         logo: "Logo"
+    errors:
+      models:
+        stream_kit/brand:
+          attributes:
+            logo:
+              content_type: "must be a JPEG, PNG or WebP image"
+              too_big: "must be 4 MB or smaller"
+            background:
+              content_type: "must be a JPEG, PNG or WebP image"
+              too_big: "must be 6 MB or smaller"
+        stream_kit/sponsor:
+          attributes:
+            logo:
+              content_type: "must be a JPEG, PNG or WebP image"
+              too_big: "must be 4 MB or smaller"
+            base:
+              too_many: "There is room for %{max} sponsors"

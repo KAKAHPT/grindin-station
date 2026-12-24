@@ -13,7 +13,7 @@ module StreamKitHelper
   def stream_dock_boot
     { words: t("stream_kit.dock"), live: t("stream_kit.live"), mark: render("shared/mark"), base: stream_dock_path,
       site: request.host_with_port, countries: Event.country_codes.index_with { |code| country_name(code) },
-      sponsors_max: StreamKit::Sponsor::MAX }.to_json
+      sponsors_max: StreamKit::Sponsor::MAX, now: stream_kit_words("live.starting_now") }.to_json
   end
 
   # { en: {…}, pt: {…}, es: {…} }: the stream speaks the language of its settings, whatever the page's.

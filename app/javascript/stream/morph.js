@@ -1,15 +1,18 @@
 // Turns what is on the page into the new page by changing only what is different. A field someone is typing in, the
 // button under a finger and a scrolled list stay the same elements, so news from the server never disturbs them.
-// data-key (or a field's name) says which element is which when the ones around it come and go.
+// data-key (or data-scroll, or a field's name) says which element is which when the ones around it come and go.
 const FIELDS = ["INPUT", "SELECT", "TEXTAREA"]
 const UNTOUCHED = ["password", "file"] // never written by the page
 
-const keyOf = (node) => (node.nodeType === 1 ? node.dataset.key || node.getAttribute("name") || "" : "")
+const keyOf = (node) => (node.nodeType === 1 ? node.dataset.key || node.dataset.scroll || node.getAttribute("name") || "" : "")
 const kindOf = (node) => `${node.nodeName}.${node.nodeType === 1 ? (node.getAttribute("class") || "").split(" ")[0] : ""}`
 
 const attributes = (from, to) => {
   [...from.attributes].forEach(({ name }) => { if (!to.hasAttribute(name)) from.removeAttribute(name) })
-  ;[...to.attributes].forEach(({ name, value }) => { if (from.getAttribute(name) !== value) from.setAttribute(name, value) })
+  ;[...to.attributes].forEach(({ name, value }) => {
+    if (name === "value" && from === document.activeElement) return // it would change the text and drop the selection
+    if (from.getAttribute(name) !== value) from.setAttribute(name, value)
+  })
 }
 
 const change = (from, to) => {

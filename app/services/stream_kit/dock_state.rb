@@ -27,8 +27,10 @@ module StreamKit
     def choice
       own = @access.own_kit
       { own: own.present?, first: own.present? && !own.brands.exists?(event_id: nil),
-        none: own.nil? && events.empty?, brand: (LiveState.new(own, facts: Practice::NOTHING).brand if own) }
+        none: own.nil? && events.empty?, brand: (general_brand(own) if own) }
     end
+
+    def general_brand(kit) = LiveState.new(kit, facts: Practice::NOTHING, look: kit.brand_for(nil)).brand
 
     def events
       @events ||=
