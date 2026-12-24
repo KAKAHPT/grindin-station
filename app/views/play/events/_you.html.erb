@@ -67,7 +67,7 @@
         <% if decklist_title || participant.decklist.blank? %>
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <% if decklist_title %>
-              <label for="event_participant_decklist<%= "_locked" if locked %>" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink"><%= t("play.events.your_decklist") %></label>
+              <label for="event_participant_decklist<%= "_locked" if locked %>" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.events.your_decklist") %></label>
             <% end %>
             <% if participant.decklist.blank? %>
               <span data-decklist-missing class="text-[13px] font-semibold text-[#fdba74]"><%= t("my_events.decklist_missing") %></span>
@@ -94,7 +94,7 @@
             <% else %>
               <%= f.text_field :decklist, placeholder: t("play.events.decklist_placeholder"), class: "field-input min-w-0" %>
               <%= render "shared/commander_fields", participant: participant, input_class: "field-input min-w-0 font-normal normal-case tracking-normal",
-                         label_class: "grid gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink" %>
+                         label_class: "grid gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted" %>
             <% end %>
             <%= f.button t("play.events.save"), class: button_classes(:primary, "justify-self-start", size: :sm) %>
           <% end %>

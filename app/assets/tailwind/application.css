@@ -4646,7 +4646,7 @@ body:has(.league-page) .evhead {
 }
 
 /* Empty states inside a card section ("No table is waiting") read on the lighter card. */
-.league-page .card .text-muted:not([data-event-organizer-card] *) { color: #aab2bb; }
+.league-page .card .text-muted:where(:not([data-event-organizer-card] *)) { color: #aab2bb; }
 
 /* League folder tabs with relief: no outlines; each tab a raised grey tab with a light top edge, the open one lighter
    and joined seamlessly to the page under it, which has the same relief and a shadow instead of a frame. */
@@ -8130,8 +8130,8 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 /* League Tables on a computer (owner, 2026-12-07): the Waiting for players title and its "No table is waiting" note in
    white bold. */
 @media (min-width: 640px) {
-  .league-page [data-waiting-title].text-muted,
-  .league-page[data-tab-page="tables"] h2.text-muted {
+  .league-page [data-waiting-title],
+  .league-page[data-tab-page="tables"] :is(h2.text-muted, [data-tables-in-play] h2) {
     color: #fff;
     font-weight: 700;
   }
