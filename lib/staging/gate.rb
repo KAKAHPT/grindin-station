@@ -20,6 +20,12 @@ module Staging
     PHONE = %r{\A/(?:manifest\.webmanifest|service-worker\.js|icon\.png|apple-touch-icon\.png)\z}
     # Discord posts the bot's interactions without the password; the app verifies Discord's signature itself.
     DISCORD = "/discord/interactions"
+    # OBS has nowhere to type the password (owner, 2026-12-24). The addresses the site gives it carry an entry
+    # (Staging.stream_address) that opens these pages with their files, pictures and cable, not the rest of the site.
+    STREAM_COOKIE = "staging_stream"
+    STREAM_PAGE = %r{\A/stream/(?:dock|live|live/caster)\z}
+    STREAM = %r{\A/(?:cable|stream/(?:dock|live)(?:/[\w/-]+)?|assets/.+|
+                      rails/active_storage/(?:blobs|representations|disk)/.+)\z}x
 
     def initialize(app)
       @app = app
@@ -41,12 +47,18 @@ module Staging
     private
 
     def enter(env)
-      return kept_private(@app.call(env)) if pass?(env)
-      return refuse unless allowed?(env)
+      return kept_private(@app.call(env)) if cookie?(env, PASS_COOKIE, "pass")
+      return admit(env, PASS_COOKIE, "pass") if allowed?(env)
+      return admit(env, STREAM_COOKIE, "stream") if stream_entry?(env)
+      return kept_private(@app.call(env)) if STREAM.match?(env["PATH_INFO"]) && cookie?(env, STREAM_COOKIE, "stream")
 
+      refuse
+    end
+
+    def admit(env, cookie, what)
       status, headers, body = kept_private(@app.call(env))
-      Rack::Utils.set_cookie_header!(headers, PASS_COOKIE, value: pass, max_age: PASS_AGE, path: "/",
-                                                           secure: true, httponly: true, same_site: :lax)
+      Rack::Utils.set_cookie_header!(headers, cookie, value: Staging.key_for(what), max_age: PASS_AGE, path: "/",
+                                                      secure: true, httponly: true, same_site: :lax)
       [status, headers, body]
     end
 
@@ -57,11 +69,17 @@ module Staging
       answer
     end
 
-    def pass = OpenSSL::HMAC.hexdigest("SHA256", Staging.password, "grindin-staging-pass")
+    def cookie?(env, name, what) = key?(Rack::Request.new(env).cookies[name], what)
 
-    def pass?(env)
-      given = Rack::Request.new(env).cookies[PASS_COOKIE].to_s
-      Staging.password.present? && ActiveSupport::SecurityUtils.secure_compare(given, pass)
+    # One of the pages OBS opens, with the entry in its address.
+    def stream_entry?(env)
+      return false unless env["REQUEST_METHOD"] == "GET" && STREAM_PAGE.match?(env["PATH_INFO"])
+
+      key?(env["QUERY_STRING"].to_s.delete_prefix("#{Staging::STREAM_ENTRY}="), "stream")
+    end
+
+    def key?(given, what)
+      Staging.password.present? && ActiveSupport::SecurityUtils.secure_compare(given.to_s, Staging.key_for(what))
     end
 
     def allowed?(env)
