@@ -96,8 +96,8 @@ const firstBrand = (s) => html`<div class="bd" data-scroll="first"><div><h1 clas
 
 // The dock's own language, and the one people see: they are not the same thing.
 const LANGUAGES = [["en", "English"], ["pt", "Português"], ["es", "Español"]]
-const dockLanguage = () => html`<div class="lbd"><span class="lb">${w.language.dock}</span><div class="seg">${LANGUAGES.map(([code, name]) => option(document.documentElement.lang === code, "language", name, { code }))}</div></div>`
-const streamLanguage = (s) => html`<div class="lbd"><span class="lb">${w.language.stream}</span><div class="seg">${LANGUAGES.map(([code, name]) => option(draft("brand.language", s.live.lang) === code, "streamLanguage", name, { code }))}</div></div>`
+const dockLanguage = () => html`<div class="lbd"><span class="lb">${w.language.dock}</span><div class="seg langs">${LANGUAGES.map(([code, name]) => option(document.documentElement.lang === code, "language", name, { code }))}</div></div>`
+const streamLanguage = (s) => html`<div class="lbd"><span class="lb">${w.language.stream}</span><div class="seg langs">${LANGUAGES.map(([code, name]) => option(draft("brand.language", s.live.lang) === code, "streamLanguage", name, { code }))}</div></div>`
 
 const SWITCHES = [["show_commanders", "commanders"], ["show_flags", "flags"], ["show_photos", "photos"], ["show_standing", "standing"]]
 const settings = (s) => {

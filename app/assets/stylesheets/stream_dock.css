@@ -67,3 +67,4 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; width: 100% }
 .spons > span button.ask { width: auto; border-radius: 12px; padding: 0 9px; background: #a8413f; font-size: 12px }
 /* A low dock: the screens take less, so the tables stay in sight above the main button. */
 @media (max-height: 700px) { .scs { padding: 7px 14px 9px } .scs .lb { margin-bottom: 4px } .scs .sc button { min-height: 32px } .scs .sc { gap: 4px } .hd { padding-block: 6px } .bd { gap: 10px } }
+.seg.langs { grid-template-columns: repeat(3, minmax(0, 1fr)) }

@@ -80,9 +80,9 @@ module StreamKit
       cookies[:locale] = "pt"
       get stream_dock_path
       assert_select "html[lang=en]"
-      get stream_dock_path(locale: "es")
+      get stream_dock_path(language: "es")
       assert_select "html[lang=es]"
-      get stream_dock_path
+      get stream_dock_path(locale: "pt") # an address saved in OBS before
       assert_select "html[lang=es]"
       assert_equal "pt", cookies[:locale]
       dock_send("session", email: @owner.email_address, password: "password123")
@@ -110,7 +110,7 @@ module StreamKit
       assert_equal ["every.where", "#7fa8ff"], brand.values_at("link", "colour")
       dock_send("brand", for: "event", colour: "blue")
       assert_match(/\AColour /, json["say"])
-      post "/stream/dock/brand?locale=pt", params: { for: "event", colour: "azul" }, headers: HEADERS, as: :json
+      post "/stream/dock/brand?language=pt", params: { for: "event", colour: "azul" }, headers: HEADERS, as: :json
       assert_match(/\ACor /, json["say"])
     end
 
@@ -174,7 +174,7 @@ module StreamKit
       said.keys.product(%w[brand sponsors]).each do |locale, path|
         gif = Rack::Test::UploadedFile.new(StringIO.new("GIF89a#{"\0" * 40}"), "image/png",
                                            original_filename: "logo.png")
-        post "/stream/dock/#{path}?locale=#{locale}", params: { name: "Shop", logo: gif }, headers: HEADERS
+        post "/stream/dock/#{path}?language=#{locale}", params: { name: "Shop", logo: gif }, headers: HEADERS
         assert_response :unprocessable_content
         assert_includes json["say"], said[locale], "#{locale} #{path}"
       end

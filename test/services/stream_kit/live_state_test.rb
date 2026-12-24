@@ -85,6 +85,11 @@ module StreamKit
       command(@kit, "player", id: @seats.second, screen: "road")
       others = live(@kit)[:road].first[:others]
       assert_empty others.find { |one| one[:id] == id }.compact.keys - shown
+
+      command(@kit, "take", number: 2)
+      command(@kit, "player", id: @seats.second, screen: "road")
+      hidden = live(@kit)[:road].first[:others].select { |one| one[:private] }
+      assert_equal [{ private: true }], hidden
     end
 
     test "the bar does not tell the result of a private profile's table" do

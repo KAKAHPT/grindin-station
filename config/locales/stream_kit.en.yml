@@ -75,6 +75,7 @@ en:
       in_swiss: "in the Swiss"
       congratulations: "Congratulations, %{name}"
       until: "until %{what}"
+      private: "Private profile"
       starting_now: "Starting now"
       swiss_rounds:
         one: "%{count} Swiss round"
@@ -330,10 +331,10 @@ en:
         file_big: "That picture is over 4 MB"
         report: "Write a shorter text"
         other: "That did not work. Try again."
-    streamed_notice: "This event may be streamed. Your name, country and commander can appear."
+    streamed_notice: "This event may be streamed, with your name, picture, country, commander and results. With a private profile, only your name, country and commander."
     privacy:
       title: "Events on stream"
-      body: "An organizer can put an event on stream. The stream can show name, country, profile picture, table, results and place, and the commander you registered, even in an event whose pages do not show commanders. For a public profile, also its events, wins and win rate on Grindin Station. For a profile that is not public, only the name, the country and the commander appear: no picture, place, points or record. The stream still shows who sits at the table on stream, and who wins that table or the event. The organizer runs the stream on their own channel. A caster who joins from home connects through VDO.Ninja, straight to the organizer."
+      body: "An organizer can put an event on stream. The stream can show name, country, profile picture, table, results and place, and the commander you registered, even in an event whose pages do not show commanders. For a public profile, also its events, wins and win rate on Grindin Station. For a profile that is not public, only the name, the country and the commander appear: no picture, points or record. It still shows who sits at the table on stream and who wins it, the order of the standings, the tables and winners of the top cut, and the champion. The organizer runs the stream on their own channel. A caster who joins from home connects through VDO.Ninja, straight to the organizer."
     connect:
       title: "Connect a stream"
       lead: "Type the code you see in the Grindin Station dock, inside OBS."

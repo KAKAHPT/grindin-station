@@ -93,7 +93,6 @@ class StreamKitTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassL
     click_on "Português"
     assert_field "login.email"
     assert_text "Entra com a tua conta"
-    assert_no_match(/locale/, page.current_url)
     visit "/stream/dock"
     assert_text "Entra com a tua conta"
     click_on "English"
@@ -109,6 +108,20 @@ class StreamKitTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassL
     visit @overlay
     assert_selector ".only .huge"
     assert_no_selector ".prank, .figs"
+  end
+
+  test "another language in Settings keeps what was typed" do
+    open_the_event
+    click_on "Settings"
+    fill_in "brand.name", with: "Half written"
+    find("[data-do=streamLanguage]", text: "Español").click
+    find("[data-do=language]", text: "Português").click
+    assert_text "Língua deste dock"
+    assert_field "brand.name", with: "Half written"
+    assert_selector "[data-do=streamLanguage].on", text: "Español"
+    find("[data-do=saveBrand]").click
+    assert_text "Guardado"
+    assert_equal ["es", "Half written"], [live(@kit)[:lang], live(@kit)[:brand][:name]]
   end
 
   test "a double click is one press, and a tab opens at its top" do

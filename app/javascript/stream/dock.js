@@ -9,15 +9,14 @@ import * as view from "stream/dock_views"
 // a person is typing (drafts) is kept here until it is saved, and the page is changed in place (morph), so news from the
 // server never wipes a field.
 const root = document.querySelector("[data-dock]")
-const boot = JSON.parse(root.dataset.boot)
-const words = boot.words
+let boot = JSON.parse(root.dataset.boot)
+let words = boot.words
 const errors = []
 
 const ui = { tab: "table", panel: null, table: null, player: null, editing: null, search: "", drafts: {}, toast: null, pairing: null,
   lostSince: null, busy: false, sure: null, report: "graphics", scope: "event", sponsor: false, previews: {}, removing: null, byHand: null }
 let state = null
 const LOST_AFTER = 6000
-if (location.search) history.replaceState(null, "", boot.base)
 
 // ---- talking to the server ---------------------------------------------------------------------------------------
 
@@ -270,8 +269,18 @@ const ACTIONS = {
   colour({ colour }) { ui.drafts["brand.colour"] = colour; render() },
   flip({ name, on }) { ui.drafts[`brand.${name}`] = on !== "true"; render() },
   streamLanguage({ code }) { ui.drafts["brand.language"] = code; render() },
-  // Kept by the server for this dock; the page comes back in it.
-  language({ code }) { location.assign(`${boot.base}?locale=${code}`) },
+  // Kept by the server for this dock. Only the words change: nothing typed or chosen is lost.
+  async language({ code }) {
+    const page = await fetch(`${boot.base}?language=${code}`).then((answer) => (answer.ok ? answer.text() : null)).catch(() => null)
+    const fresh = page && new DOMParser().parseFromString(page, "text/html")
+    const next = fresh?.querySelector("[data-dock]")?.dataset.boot
+    if (!next) return toast(words.errors.offline)
+    boot = JSON.parse(next)
+    words = boot.words
+    document.documentElement.lang = fresh.documentElement.lang
+    render()
+    sync.ask()
+  },
   scope({ scope }) { ui.scope = scope; render() },
   brand() { ui.panel = "brand"; render() },
   notBrand() { ui.panel = null; forgetBrand(); render() },

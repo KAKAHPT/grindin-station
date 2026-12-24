@@ -41,6 +41,8 @@ const percent = (rate) => (rate === null || rate === undefined ? "–" : `${rate
 
 const pips = (colours, k) => (colours ? html`<span class="pips">${[...colours].map((c) => html`<img src="${k.mana[c]}" alt="">`)}</span>` : "")
 const named = (row, extra = "") => html`<div class="nm ${extra}">${flag(row.country)}<span data-fit="20" data-name>${row.name}</span></div>`
+// An opponent whose profile is private comes without a name (LiveState#others).
+const known = (row, k) => (row.private && !row.name ? { ...row, name: k.words.private } : row)
 const face = (row, size) =>
   row.photo
     ? html`<img class="face" style="width:${size}px;height:${size}px" src="${row.photo}" alt="">`
@@ -154,7 +156,7 @@ const playerHead = (p, k) => html`
   </div>`
 
 const playing = (p, k) => html`<div class="sec"><p class="cap">${fill(k.words.playing_now, { table: p.now.number })}</p>
-  <div class="ops">${p.now.others.map((o) => html`<div>${named(o, "mid2")}<span>${standing(o, k)}</span></div>`)}</div></div>`
+  <div class="ops">${p.now.others.map((o) => html`<div>${named(known(o, k), "mid2")}<span>${standing(o, k)}</span></div>`)}</div></div>`
 
 // Between rounds: how the latest ones went, in place of who is at the table.
 const lately = (s, k) => {
@@ -202,7 +204,7 @@ const road = (s, k) => {
       <div class="figs flat">${figure(place(p.rank, k.words), k.words.standing)}${figure(p.points, plural(k.words.points_word, p.points))}${figure(record(p), k.words.record)}</div></div>
     ${steps.length ? html`<section class="g steps ${steps.length > 5 ? "tight" : ""}" style="--others:${others};grid-template-rows:repeat(${Math.max(steps.length, 4)},1fr)">${steps.map((step) => html`
       <div><div><b>${roundName(step, k.words)}</b>${step.table ? html`<p>${fill(k.words.table_seat, { table: step.table, seat: step.seat })}</p>` : ""}</div>
-        ${step.others.length ? Array.from({ length: others }, (_, i) => step.others[i]).map((o) => o ? html`<div>${named(o)}${o.rank ? html`<p class="in">${fill(k.words.place_now, { place: place(o.rank, k.words) })}</p>` : ""}</div>` : html`<div></div>`)
+        ${step.others.length ? Array.from({ length: others }, (_, i) => step.others[i]).map((o) => o ? html`<div>${named(known(o, k))}${o.rank ? html`<p class="in">${fill(k.words.place_now, { place: place(o.rank, k.words) })}</p>` : ""}</div>` : html`<div></div>`)
           : html`<div class="wide">${k.words.bye_line}</div>`}
         <span class="res ${RESULTS[step.result] || ""}">${outcome(step, k)}</span></div>`)}</section>`
       : html`<section class="g empty">${k.words.not_started}</section>`}${foot(s, k)}`

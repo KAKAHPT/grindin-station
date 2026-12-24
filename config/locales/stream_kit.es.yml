@@ -75,6 +75,7 @@ es:
       in_swiss: "en el suizo"
       congratulations: "Enhorabuena, %{name}"
       until: "para: %{what}"
+      private: "Perfil privado"
       starting_now: "Empezamos ya"
       swiss_rounds:
         one: "%{count} ronda suiza"
@@ -330,10 +331,10 @@ es:
         file_big: "Esa imagen pasa de 4 MB"
         report: "Escribe un texto más corto"
         other: "No ha funcionado. Prueba otra vez."
-    streamed_notice: "Este evento puede emitirse. Tu nombre, país y comandante pueden aparecer."
+    streamed_notice: "Este evento puede emitirse, con tu nombre, foto, país, comandante y resultados. Con un perfil privado, solo el nombre, el país y el comandante."
     privacy:
       title: "Eventos emitidos"
-      body: "Un organizador puede emitir un evento. El stream puede mostrar nombre, país, foto de perfil, mesa, resultados y puesto, y el comandante que registraste, incluso en un evento cuyas páginas no muestran comandantes. De un perfil público, también sus eventos, victorias y porcentaje de victorias en Grindin Station. De un perfil que no es público solo salen el nombre, el país y el comandante: sin foto, puesto, puntos ni resultados. El stream sigue mostrando quién está sentado en la mesa destacada y quién gana esa mesa o el evento. El organizador emite en su propio canal. Un caster que entra desde casa se conecta por VDO.Ninja, directamente con el organizador."
+      body: "Un organizador puede emitir un evento. El stream puede mostrar nombre, país, foto de perfil, mesa, resultados y puesto, y el comandante que registraste, incluso en un evento cuyas páginas no muestran comandantes. De un perfil público, también sus eventos, victorias y porcentaje de victorias en Grindin Station. De un perfil que no es público solo salen el nombre, el país y el comandante: sin foto, puntos ni resultados. Se sigue viendo quién está sentado en la mesa destacada y quién la gana, el orden de la clasificación, las mesas y los ganadores del top cut, y el campeón. El organizador emite en su propio canal. Un caster que entra desde casa se conecta por VDO.Ninja, directamente con el organizador."
     connect:
       title: "Conectar un stream"
       lead: "Escribe el código que ves en el dock de Grindin Station, dentro de OBS."

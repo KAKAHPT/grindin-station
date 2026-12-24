@@ -168,7 +168,7 @@ module StreamKit
       return if latest.nil? || latest[:finished]
 
       table = latest[:tables].find { |row| row[:seats].include?(id) } or return
-      { number: table[:number], others: (table[:seats] - [id]).map { |other| person(other) } }
+      { number: table[:number], others: others(latest, table, id) }
     end
 
     # Each published round of the player on screen: {name, table, seat, others, result, points}.
@@ -179,13 +179,20 @@ module StreamKit
       facts[:rounds].filter_map { |row| step(row, id) }
     end
 
-    def step(row, id) # rubocop:disable Metrics/AbcSize
+    def step(row, id)
       heading = row.slice(:number, :kind, :size, :final)
       table = row[:tables].find { |candidate| candidate[:seats].include?(id) }
       return (heading.merge(result: "bye", others: []) if row[:byes].include?(id)) unless table
 
       heading.merge(table: table[:number], seat: table[:seats].index(id) + 1,
-                    others: (table[:seats] - [id]).map { |other| person(other) }, result: outcome(table, id, row))
+                    others: others(row, table, id), result: outcome(table, id, row))
+    end
+
+    # Who else sat there. Beside a table and a result, the name of a private profile would tell how it went for that
+    # player: it is left out, unless the table is the one on stream.
+    def others(round, table, id)
+      on_stream = round == table_round && table[:number] == state.dig("table", "number")
+      (table[:seats] - [id]).map { |other| private?(other) && !on_stream ? { private: true } : person(other) }
     end
 
     def outcome(table, id, row)
