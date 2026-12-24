@@ -56,16 +56,21 @@ module StreamKit
       assert_not_includes text, "secret-deck"
     end
 
-    test "a private profile gives its name and nothing else" do
-      @user.update!(country: "PT", visibility: "private")
-      person = facts[:people][@entry.id]
+    test "a profile that is not public gives its name, country and commander, and nothing else" do
+      @entry.update!(commander: "Kinnan, Bonder Prodigy")
+      TournamentBuilder.play_round!(@tournament, winners: { @pod.number => 0 })
+      @tournament.rounds.first.update!(finished_at: Time.current)
+      @user.update!(country: "PT", visibility: "public")
+      assert_equal 1, facts[:people][@entry.id][:won]
 
-      assert_equal @entry.name, person[:name]
-      assert_nil person[:country]
-      assert_nil person[:account]
-      @user.update!(visibility: "public")
-      @entry.touch # rubocop:disable Rails/SkipsModelValidations
-      assert_equal "PT", facts[:people][@entry.id][:country]
+      %w[private participants].each do |visibility|
+        @user.update!(visibility: visibility)
+        person = facts[:people][@entry.id].compact_blank
+
+        assert_equal [@entry.name, "PT", "Kinnan, Bonder Prodigy", true],
+                     person.values_at(:name, :country, :commander, :private)
+        assert_empty person.keys - %i[name country commander colors private]
+      end
     end
 
     test "hidden standings give no place, points or order" do

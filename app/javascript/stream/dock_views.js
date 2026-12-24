@@ -37,7 +37,7 @@ const login = (s) => html`<div class="center"><span class="mk">${mark()}</span><
     ${labelled(w.login.email, input("login.email", "", { type: "email", required: "", autocomplete: "username", inputmode: "email" }))}
     ${labelled(w.login.password, html`<input class="fd" type="password" name="login.password" required autocomplete="current-password" maxlength="72">`)}
     <button class="${s.site_user ? "b2" : "b1"}" type="submit">${ui.busy ? w.wait : w.login.go}</button></form><hr>
-  <p class="say">${w.login.other}</p><div class="stack">${button("b2", "pair", w.login.phone)}</div></div>`
+  <p class="say">${w.login.other}</p><div class="stack">${button("b2", "pair", w.login.phone)}</div><hr>${dockLanguage()}</div>`
 
 const pairing = () => html`<div class="center"><span class="mk">${mark()}</span><h1>${w.pair.title}</h1>
   <p class="say">${w.pair.lead} <b>${ui.pairing.short}</b> ${w.pair.and_type}</p><div class="qr">${raw(ui.pairing.qr)}</div>
@@ -67,7 +67,7 @@ const events = (s, now) => html`${s.events.length ? html`<div class="evs">${s.ev
   ${s.own ? html`<button type="button" class="ev quiet" data-do="open" data-id="practice" data-key="evpractice"><span class="pic"><span class="mk xs">${mark()}</span></span><span class="t"><b>${w.events.practice}</b><span>${w.events.practice_hint}</span></span><i class="go"></i></button>` : ""}`
 
 const choice = (s) => html`<div class="bd" data-scroll="events"><h1 class="left">${w.events.title}</h1>${events(s)}
-  ${s.own ? html`<div class="line"><span class="pic sm">${picture(s.brand?.logo, s.brand?.name)}</span><b>${w.events.brand}</b>${button("b2 sm", "brand", w.edit)}</div>` : ""}</div>`
+  ${s.own ? html`<div class="line"><span class="pic sm">${picture(s.brand?.logo, s.brand?.name)}</span><b>${w.events.brand}</b>${button("b2 sm", "brand", w.edit)}</div>` : ""}${dockLanguage()}</div>`
 
 // ---- the brand ---------------------------------------------------------------------------------------------------
 
@@ -94,9 +94,14 @@ const firstBrand = (s) => html`<div class="bd" data-scroll="first"><div><h1 clas
   ${labelled(w.brand.name, input("brand.name", s.brand?.name, { maxlength: 80 }))}${colourField(s.brand)}${sample(s.brand)}
   <div class="end ${s.first ? "" : "pair"}">${s.first ? "" : button("b2", "notBrand", w.cancel)}${button("b1", "saveBrand", ui.busy === "brand" ? w.saving : s.first ? w.brand.save_first : w.save, { all: "true" })}</div></div>`
 
+// The dock's own language, and the one people see: they are not the same thing.
+const LANGUAGES = [["en", "English"], ["pt", "Português"], ["es", "Español"]]
+const dockLanguage = () => html`<div class="lbd"><span class="lb">${w.language.dock}</span><div class="seg">${LANGUAGES.map(([code, name]) => option(document.documentElement.lang === code, "language", name, { code }))}</div></div>`
+const streamLanguage = (s) => html`<div class="lbd"><span class="lb">${w.language.stream}</span><div class="seg">${LANGUAGES.map(([code, name]) => option(draft("brand.language", s.live.lang) === code, "streamLanguage", name, { code }))}</div></div>`
+
 const SWITCHES = [["show_commanders", "commanders"], ["show_flags", "flags"], ["show_photos", "photos"], ["show_standing", "standing"]]
 const settings = (s) => {
-  if (!s.can_brand) return html`<div class="bd"><p class="say left">${w.brand.only_organizers}</p></div>`
+  if (!s.can_brand) return html`<div class="bd">${dockLanguage()}<p class="say left">${w.brand.only_organizers}</p></div>`
   const brand = s.live.brand
   return html`<div class="bd" data-scroll="settings">${logoField(brand)}${labelled(w.brand.name, input("brand.name", brand.name, { maxlength: 80 }))}${colourField(brand)}
     ${labelled(w.brand.link, input("brand.link", brand.link, { maxlength: 60, placeholder: w.brand.link_hint }))}
@@ -104,6 +109,7 @@ const settings = (s) => {
       ${s.mine && brand.sponsors.length < k.sponsorsMax ? button("add", "sponsor", w.brand.add) : ""}</div>
       ${ui.sponsor ? html`<form class="box pad stack" data-do="addSponsor">${input("sponsor.name", "", { maxlength: 40, required: "", placeholder: w.brand.sponsor_name })}<div class="pair"><label class="b2 sm file">${ui.previews.sponsor ? w.brand.logo_ready : w.brand.sponsor_logo}<input type="file" name="sponsor.logo" accept="image/png,image/webp,image/jpeg"></label><button class="b1 sm" type="submit">${ui.busy === "sponsor" ? w.saving : w.brand.add}</button></div></form>` : ""}</div>
     <div class="lbd"><span class="lb">${w.brand.appears}</span><div class="box two">${SWITCHES.map(([name, word]) => toggle(w.brand[word], draft(`brand.${name}`, s.look[name]), "flip", { name }))}</div></div>
+    ${streamLanguage(s)}${dockLanguage()}
     ${s.mine ? html`<p class="say left">${w.brand.more} <a href="/organizer/stream-kit" target="_blank" rel="noopener">${k.site}/organizer/stream-kit</a></p>` : ""}
     ${s.practice || !s.mine ? "" : html`<div class="seg">${["event", "all"].map((scope) => option(ui.scope === scope, "scope", w.brand.scopes[scope], { scope }))}</div>`}
     <div class="end">${button("b1", "saveBrand", ui.busy === "brand" ? w.saving : (ui.scope === "all" && s.mine) || s.practice ? w.brand.save_all : w.brand.save_event, {}, { key: "saveBrand" })}</div></div>`
@@ -122,7 +128,7 @@ const head = (s) => {
 }
 
 const SCREENS = ["starting", "table", "casters", "player", "road", "standings", "cut", "champion", "break", "end"]
-const NEEDS = { player: "player", road: "player", standings: "standings", cut: "cut", champion: "champion" }
+const NEEDS = { player: "player", road: "road", standings: "standings", cut: "cut", champion: "champion" }
 const screens = (s) => html`<section class="scs ${ui.lostSince ? "faded" : ""}"><p class="lb">${s.state.screen === "cameras" ? w.hidden_now : w.on_stream}</p><div class="sc five">${SCREENS.map((screen) =>
   option(s.state.screen === screen, "show", w.screens[screen], { screen }, { off: Boolean(ui.lostSince) || (NEEDS[screen] && !s.ready[NEEDS[screen]]) }))}</div></section>`
 
@@ -192,13 +198,14 @@ const players = (s) => {
   const found = asked ? s.players.filter((row) => plain(`${row.name} ${row.commander}`).includes(asked)) : s.players
   const top = asked ? [] : seated.map((id) => s.players.find((row) => row.id === id)).filter(Boolean)
   const rest = found.filter((row) => !top.includes(row))
-  const line = (row) => html`<button type="button" class="rw pk ${row.id === now ? "on" : ""}" data-do="pick" data-id="${row.id}" data-key="p${row.id}" aria-pressed="${row.id === now}"><span class="who">${person(row)}<small>${row.rank ? fill(w.players.line, { place: row.rank, points: row.points }) : row.commander || ""}</small></span><span class="${row.id === now ? "run" : ""}">${row.id === now ? w.players.selected : w.players.select}</span></button>`
+  const line = (row) => html`<button type="button" class="rw pk ${row.id === now ? "on" : ""}" data-do="pick" data-id="${row.id}" data-key="p${row.id}" aria-pressed="${row.id === now}"><span class="who">${person(row)}<small>${row.private ? w.players.private : row.rank ? fill(w.players.line, { place: row.rank, points: row.points }) : row.commander || ""}</small></span><span class="${row.id === now ? "run" : ""}">${row.id === now ? w.players.selected : w.players.select}</span></button>`
   const name = s.live.player?.name?.split(" ")[0]
+  const hidden = Boolean(s.live.player?.private)
   if (!s.players.length) return html`<div class="bd"><p class="say left">${w.players.none}</p></div>`
   return html`<div class="bd fixed"><input class="fd" type="search" name="search" value="${ui.search}" placeholder="${count(w.players.search, s.players.length)}" aria-label="${count(w.players.search, s.players.length)}" autocomplete="off">
     <div class="grow" data-scroll="players">${top.length ? html`<p class="lb">${w.players.feature}</p><div class="box">${top.map(line)}</div><p class="lb">${w.players.all}</p>` : ""}
       ${rest.length ? html`<div class="box">${rest.slice(0, MOST).map(line)}</div>` : asked ? html`<p class="say left">${w.players.nobody}</p>` : ""}${rest.length > MOST ? html`<p class="dim c">${fill(w.players.more, { count: rest.length - MOST })}</p>` : ""}</div>
-    <div class="stack">${button("b1", "showPlayer", name ? fill(w.players.profile, { name }) : w.players.profile_any, { screen: "player" }, { off: !name })}${button("b2", "showPlayer", name ? fill(w.players.road, { name }) : w.players.road_any, { screen: "road" }, { off: !name })}</div></div>`
+    <div class="stack">${button("b1", "showPlayer", name ? fill(w.players.profile, { name }) : w.players.profile_any, { screen: "player" }, { off: !name })}${button("b2", "showPlayer", name ? fill(w.players.road, { name }) : w.players.road_any, { screen: "road" }, { off: !name || hidden })}${hidden ? html`<p class="dim c">${w.players.private_hint}</p>` : ""}</div></div>`
 }
 
 const casters = (s) => html`<div class="bd" data-scroll="casters">${s.state.casters.map((caster, i) => html`<div class="box pad stack"><div class="row"><b>${fill(w.casters.one, { number: i + 1 })}</b>${s.state.casters.length > 1 ? button("txt", "removeCaster", w.casters.remove, { index: i }) : ""}</div>

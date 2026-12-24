@@ -105,13 +105,16 @@ module StreamKit
         edit = live.state["edits"][id].to_h
         { id: id, name: edit["name"] || row[:name], country: edit["country"] || row[:country],
           commander: edit["commander"] || row[:commander], rank: row[:rank], points: row[:points],
+          private: row[:private] || false,
           edited: edit.any?, site: row.slice(:name, :country, :commander) }
       end
     end
 
     # Screens that have something to show.
-    def ready(live)
-      { table: live.state["table"].present?, player: live.facts[:people].any?, standings: live.facts[:order].any?,
+    def ready(live) # rubocop:disable Metrics/AbcSize
+      chosen = live.state["player_id"]
+      { table: live.state["table"].present?, player: live.facts[:people].any?,
+        road: live.facts[:people].any? && !live.private?(chosen), standings: live.facts[:order].any?,
         cut: live.facts[:rounds].any? { |row| row[:kind] == "cut" }, champion: Champion.of(live.facts).present? }
     end
   end

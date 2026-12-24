@@ -76,6 +76,29 @@ module StreamKit
       end
     end
 
+    test "the dock is in English until another language is picked in it, whatever the site's" do
+      cookies[:locale] = "pt"
+      get stream_dock_path
+      assert_select "html[lang=en]"
+      get stream_dock_path(locale: "es")
+      assert_select "html[lang=es]"
+      get stream_dock_path
+      assert_select "html[lang=es]"
+      assert_equal "pt", cookies[:locale]
+      dock_send("session", email: @owner.email_address, password: "password123")
+      dock_send("event", id: @tournament.id)
+      dock_send("brand", for: "event", colour: "azul")
+      assert_match(/\AColor /, json["say"])
+    end
+
+    test "the language on stream is saved with the brand" do
+      dock_sign_in(@owner)
+      dock_send("event", id: @tournament.id)
+      assert_equal "en", json.dig("live", "lang")
+      dock_send("brand", for: "all", language: "es")
+      assert_equal "es", json.dig("live", "lang")
+    end
+
     test "saving for all my events reaches the one being looked at; a colour needs no #" do
       dock_sign_in(@owner)
       dock_send("event", id: @tournament.id)

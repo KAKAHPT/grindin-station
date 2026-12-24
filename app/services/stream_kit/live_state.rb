@@ -124,16 +124,21 @@ module StreamKit
       { table: table[:number], winner: (person(table[:winner])[:name] if table[:winner]), draw: table[:draw] }
     end
 
-    # A closed table with something to say: a winner who got a penalty afterwards leaves neither.
-    def told?(row) = row[:status] == "completed" && (row[:winner] || row[:draw])
+    # A closed table with something to say: a winner who got a penalty afterwards leaves neither, and the result of a
+    # private profile is not told.
+    def told?(row) = row[:status] == "completed" && (row[:draw] || (row[:winner] && !private?(row[:winner])))
+
+    def private?(id) = facts[:people].dig(id, :private) || false
 
     def live_number(latest) = (state.dig("table", "number") if state.dig("table", "round_id") == latest[:id])
 
-    def player
+    def player # rubocop:disable Metrics/AbcSize
       id = state["player_id"]
       return unless id && facts[:people].key?(id)
 
       row = facts[:people][id]
+      return person(id).merge(private: true) if row[:private]
+
       person(id).merge(record(row, id), after_round: after_round, players: facts[:players], career: career(row),
                                         now: playing_now(id))
     end
@@ -169,7 +174,7 @@ module StreamKit
     # Each published round of the player on screen: {name, table, seat, others, result, points}.
     def road
       id = state["player_id"]
-      return unless id && facts[:people].key?(id)
+      return unless id && facts[:people].key?(id) && !private?(id)
 
       facts[:rounds].filter_map { |row| step(row, id) }
     end
@@ -225,12 +230,14 @@ module StreamKit
                    end }
     end
 
-    def seeded(id) = person(id).slice(:id, :name, :country).merge(seed: facts[:seeds][id])
+    def seeded(id) = person(id).slice(:id, :name, :country).merge(seed: seed(id))
+
+    def seed(id) = (facts[:seeds][id] unless private?(id))
 
     def champion
       id = Champion.of(facts) or return
       row = facts[:people][id]
-      person(id).merge(record(row, id), seed: facts[:seeds][id], players: facts[:players])
+      person(id).merge(record(row, id), seed: seed(id), players: facts[:players])
     end
 
     private

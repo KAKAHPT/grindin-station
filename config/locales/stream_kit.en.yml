@@ -203,6 +203,8 @@ en:
         feature: "On the feature table"
         all: "Everyone"
         line: "Place %{place}, %{points} pts"
+        private: "Private profile"
+        private_hint: "Private profile: only the name, country and commander show."
         select: "Select"
         selected: "Selected"
         nobody: "Nobody with that name"
@@ -212,6 +214,9 @@ en:
         profile_any: "Show the profile"
         road: "Show %{name}'s road so far"
         road_any: "Show the road so far"
+      language:
+        dock: "Language of this dock"
+        stream: "Language on stream"
       casters:
         one: "Caster %{number}"
         name: "Name"
@@ -259,7 +264,7 @@ en:
         flags: "Flags"
         photos: "Photos"
         standing: "Standing"
-        more: "Texts, background and language are on the website:"
+        more: "Texts and background are on the website:"
         scopes:
           event: "Only this event"
           all: "All my events"
@@ -314,6 +319,7 @@ en:
         closed: "No event is open"
         round_out: "A new round came out just now. Choose the table again."
         no_table: "Choose a table first"
+        private: "Private profile: its road does not show"
         no_player: "Choose a player first"
         no_round: "There is no round yet"
         no_standings: "There are no standings to show yet"
@@ -327,7 +333,7 @@ en:
     streamed_notice: "This event may be streamed. Your name, country and commander can appear."
     privacy:
       title: "Events on stream"
-      body: "An organizer can put an event on stream. The stream can show name, country, profile picture, table, results and place, and the commander you registered, even in an event whose pages do not show commanders. For a public profile, also its events, wins and win rate on Grindin Station. For a private profile, the country, the picture and those numbers do not appear. The organizer runs the stream on their own channel. A caster who joins from home connects through VDO.Ninja, straight to the organizer."
+      body: "An organizer can put an event on stream. The stream can show name, country, profile picture, table, results and place, and the commander you registered, even in an event whose pages do not show commanders. For a public profile, also its events, wins and win rate on Grindin Station. For a profile that is not public, only the name, the country and the commander appear: no picture, place, points or record. The stream still shows who sits at the table on stream, and who wins that table or the event. The organizer runs the stream on their own channel. A caster who joins from home connects through VDO.Ninja, straight to the organizer."
     connect:
       title: "Connect a stream"
       lead: "Type the code you see in the Grindin Station dock, inside OBS."

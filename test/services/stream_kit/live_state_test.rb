@@ -64,6 +64,38 @@ module StreamKit
       assert_nil state[:player][:won]
     end
 
+    test "a profile that is not public: name, country and commander on every screen, nothing about how it goes" do
+      id = @seats.first
+      TournamentBuilder.play_round!(@tournament, winners: { 1 => 0, 2 => 0 })
+      @tournament.rounds.first.update!(finished_at: Time.current)
+      command(@kit, "player", id: id, screen: "player")
+      assert_equal [1, 1], [live(@kit)[:player][:won], live(@kit)[:road].size]
+      EventParticipant.find(id).player.user.update!(country: "PT", visibility: "private")
+
+      state = live(@kit)
+      shown = %i[id name country photo commander colors private]
+      assert_empty state[:player].compact.keys - shown
+      assert_equal "PT", state[:player][:country]
+      assert_nil state[:road]
+      row = state[:standings][:rows].find { |one| one[:id] == id }
+      assert_empty row.compact.keys - [*shown, :on_table]
+      assert_empty state[:table][:seats].first.compact.keys - [*shown, :seat, :life, :winner]
+      assert_raises(Command::Refused) { command(@kit, "show", screen: "road") }
+      assert_raises(Command::Refused) { command(@kit, "player", id: id, screen: "road") }
+      command(@kit, "player", id: @seats.second, screen: "road")
+      others = live(@kit)[:road].first[:others]
+      assert_empty others.find { |one| one[:id] == id }.compact.keys - shown
+    end
+
+    test "the bar does not tell the result of a private profile's table" do
+      TournamentBuilder.play_round!(@tournament, winners: { 2 => 0 })
+      winner = live(@kit)[:ticker]
+      assert_equal 2, winner[:table]
+      seat = @tournament.rounds.first.pods.find_by(number: 2).seatings.order(:order).first
+      seat.event_participant.player.user.update!(visibility: "private")
+      assert_not_equal winner[:winner], live(@kit)[:ticker]&.dig(:winner)
+    end
+
     test "a table of three" do
       tournament = streamed_tournament(players: 7)
       kit = @kit.tap { |row| row.update!(event: tournament, state: {}, history: []) }

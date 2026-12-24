@@ -87,6 +87,30 @@ class StreamKitTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassL
     assert_field "brand.name", with: "Our Brand"
   end
 
+  test "the dock's language is picked in the dock and stays; a private profile has no road to show" do
+    @tournament.event_participants.each { |entry| entry.player.user&.update!(visibility: "private") }
+    visit "/stream/dock"
+    click_on "Português"
+    assert_field "login.email"
+    assert_text "Entra com a tua conta"
+    assert_no_match(/locale/, page.current_url)
+    visit "/stream/dock"
+    assert_text "Entra com a tua conta"
+    click_on "English"
+    assert_text "Sign in with your Grindin Station account"
+
+    open_the_event
+    click_on "Players"
+    first("[data-do=pick]").click
+    assert_text "Private profile: only the name, country and commander show."
+    assert_selector "[data-do=showPlayer][data-screen=road]:disabled"
+    find("[data-do=showPlayer][data-screen=player]").click
+    assert_selector ".sc .on", text: "Player"
+    visit @overlay
+    assert_selector ".only .huge"
+    assert_no_selector ".prank, .figs"
+  end
+
   test "a double click is one press, and a tab opens at its top" do
     open_the_event
     command(@kit, "casters", casters: %w[Ana Bruno Carla].map { |name| { name: name, source: "camera" } })

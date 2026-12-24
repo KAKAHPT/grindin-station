@@ -203,6 +203,8 @@ pt:
         feature: "Na mesa em destaque"
         all: "Todos"
         line: "%{place}.º lugar, %{points} pts"
+        private: "Perfil privado"
+        private_hint: "Perfil privado: só aparecem o nome, o país e o commander."
         select: "Escolher"
         selected: "Escolhido"
         nobody: "Ninguém com esse nome"
@@ -212,6 +214,9 @@ pt:
         profile_any: "Mostrar o perfil"
         road: "Mostrar o caminho de %{name}"
         road_any: "Mostrar o caminho"
+      language:
+        dock: "Língua deste dock"
+        stream: "Língua no stream"
       casters:
         one: "Caster %{number}"
         name: "Nome"
@@ -259,7 +264,7 @@ pt:
         flags: "Bandeiras"
         photos: "Fotografias"
         standing: "Classificação"
-        more: "Os textos, o fundo e a língua estão no site:"
+        more: "Os textos e o fundo estão no site:"
         scopes:
           event: "Só este evento"
           all: "Todos os meus eventos"
@@ -314,6 +319,7 @@ pt:
         closed: "Nenhum evento aberto"
         round_out: "Saiu agora mesmo uma ronda nova. Escolhe a mesa outra vez."
         no_table: "Escolhe primeiro uma mesa"
+        private: "Perfil privado: o caminho não aparece"
         no_player: "Escolhe primeiro um jogador"
         no_round: "Ainda não há ronda"
         no_standings: "Ainda não há classificação para mostrar"
@@ -327,7 +333,7 @@ pt:
     streamed_notice: "Este evento pode ser transmitido. O teu nome, país e commander podem aparecer."
     privacy:
       title: "Eventos transmitidos"
-      body: "Um organizador pode transmitir um evento. O stream pode mostrar nome, país, fotografia do perfil, mesa, resultados e lugar, e o commander que registaste, mesmo num evento cujas páginas não mostram commanders. De um perfil público, também os eventos, as vitórias e a percentagem de vitórias no Grindin Station. De um perfil privado, não aparecem o país, a fotografia nem esses números. É o organizador que transmite, no canal dele. Um caster que entra de casa liga-se por VDO.Ninja, diretamente ao organizador."
+      body: "Um organizador pode transmitir um evento. O stream pode mostrar nome, país, fotografia do perfil, mesa, resultados e lugar, e o commander que registaste, mesmo num evento cujas páginas não mostram commanders. De um perfil público, também os eventos, as vitórias e a percentagem de vitórias no Grindin Station. De um perfil que não é público, só aparecem o nome, o país e o commander: sem fotografia, lugar, pontos nem resultados. O stream continua a mostrar quem está sentado na mesa em destaque, e quem ganha essa mesa ou o evento. É o organizador que transmite, no canal dele. Um caster que entra de casa liga-se por VDO.Ninja, diretamente ao organizador."
     connect:
       title: "Ligar um stream"
       lead: "Escreve o código que vês no dock do Grindin Station, dentro do OBS."

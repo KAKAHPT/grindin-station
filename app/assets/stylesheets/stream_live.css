@@ -79,6 +79,7 @@ p { font-weight: 600 }
 .phead { position: absolute; left: 96px; right: 96px; top: 158px; display: flex; align-items: center; gap: 36px }
 .nm.huge { font-size: 74px; font-weight: 700; gap: 24px; letter-spacing: -.035em; line-height: 1.15 } .nm.huge .flag { width: 66px; height: 44px; border-radius: 5px } .nm.huge .flag-letters { font-size: 25px }
 .pcmd { display: flex; align-items: center; gap: 16px; margin-top: 14px; font-size: 30px; color: #d5dae0; font-weight: 500; white-space: nowrap } .pcmd span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis }
+.only { position: absolute; inset: 130px 96px 134px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center } .only .nm.huge { font-size: 104px; margin-top: 44px; max-width: 100% } .only .nm.huge .flag { width: 84px; height: 56px } .only .pcmd { font-size: 38px; margin-top: 26px; max-width: 100% }
 .prank { text-align: right; flex: none } .prank b { font-size: 112px; font-weight: 700 } .prank p { font-size: 24px; color: var(--mut); margin-top: 14px }
 .box { position: absolute; top: 396px; height: 550px; padding: 34px 38px } .box h3 { font-size: 29px }
 .sec { border-top: 1px solid var(--line); margin-top: 34px; padding-top: 26px } .cap { font-size: 22px; color: var(--mut) }

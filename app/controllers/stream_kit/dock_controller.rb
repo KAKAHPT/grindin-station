@@ -132,6 +132,17 @@ module StreamKit
 
     private
 
+    # The dock speaks English until another language is picked in it (owner, 2026-12-24): never the site's cookie.
+    def switch_locale
+      picked = available_locale(params[:locale])
+      if picked
+        cookies[:gs_dock_language] = { value: picked.to_s, expires: 1.year, path: stream_dock_path, httponly: true,
+                                       same_site: :lax }
+      end
+      I18n.locale = picked || available_locale(cookies[:gs_dock_language]) || I18n.default_locale
+      yield
+    end
+
     def current_state
       return DockState.new(dock).to_h if dock
 

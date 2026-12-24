@@ -3,19 +3,21 @@
 module StreamKit
   # A tournament as plain data for the stream: only what a visitor without an account may see, plus the commanders the
   # players filled in (the kit's settings say if they show). Never a decklist, an e-mail, a note, or pairings not yet
-  # published. A private profile gives its name and nothing else.
+  # published. A profile that is not public gives its name, its country and its commander, and nothing else (owner,
+  # 2026-12-24): no picture, no place, no points, no record. A guest has no profile: the event's own figures show.
   #
   # {name, slug, city, players, over, finished, hidden (standings), swiss_rounds, cut_size, next_event, started,
   #  rounds: [{id, number, kind ("swiss" or "cut"), size (of a cut round), final, started_at, minutes, finished,
   #            byes: [id],
   #            tables: [{number, status, extra, seats: [id], results: {id => word}, winner, draw, ended}]}],
   #  cut: [{number, size, final, tables (how many)}], seeds: {id => place after the swiss},
-  #  people: {id => {name, country, photo, commander, colors, account, rank, points, won, lost, drawn, rate, gone}},
+  #  people: {id => {name, country, photo, commander, colors, account, private, rank, points, won, lost, drawn, rate,
+  #                  gone}},
   #  order: [id, …] in the order of the standings}
   # A round has no name here: the overlay and the dock write it, each in its own language. Times are milliseconds.
   # With the standings hidden, rank, points, the record and the order stay empty.
   class Facts # rubocop:disable Metrics/ClassLength -- one short method per fact
-    VERSION = 2
+    VERSION = 3
     KEPT = 1.minute
     COLOURS = %w[W U B R G].freeze
     STATUS = { completed: "completed", disputed: "disputed", review: "reported", pending: "reported" }.freeze
@@ -29,11 +31,17 @@ module StreamKit
 
     # Changes with anything shown: the feeds' own mark, and what leaves no date behind: a round undone, a player
     # removed, the final places, a Discord name.
-    def self.stamp(event)
+    def self.stamp(event) # rubocop:disable Metrics/AbcSize
       rounds = Round.where(event_id: event.id)
       [event.state, Feeds.last_change(event).utc.iso8601(6), rounds.count, rounds.published.maximum(:number),
        StreamKit.digest(EventParticipant.where(event_id: event.id).order(:id).pluck(:id, :final_position)),
-       (discord_names(event) unless event.player_names == "name")]
+       private_profiles(event), (discord_names(event) unless event.player_names == "name")]
+    end
+
+    # A profile closed while its player is on stream leaves it with the next answer, not a minute later.
+    def self.private_profiles(event)
+      people = Player.where(id: EventParticipant.where(event_id: event.id).select(:player_id)).select(:user_id)
+      StreamKit.digest(User.where(id: people).where.not(visibility: "public").order(:id).pluck(:id))
     end
 
     def self.discord_names(event)
@@ -135,14 +143,16 @@ module StreamKit
       places = ranked.each.with_index(1).to_h { |participant, place| [participant.id, place] }
       colours = colours_of(participants.filter_map(&:commander_text))
       participants.reject(&:waitlisted?).to_h do |entry|
-        [entry.id, person(entry, colours).merge(places[entry.id] ? record(entry, places[entry.id]) : {})]
+        row = person(entry, colours)
+        row.merge!(record(entry, places[entry.id])) if places[entry.id] && !row[:private]
+        [entry.id, row]
       end
     end
 
-    def person(entry, colours)
+    def person(entry, colours) # rubocop:disable Metrics/CyclomaticComplexity
       user = entry.player&.user
       open = user.present? && user.profile_visible_to?(nil)
-      { name: entry.name, country: (user.country if open), photo: (photo(user) if open),
+      { name: entry.name, country: user&.country, private: user.present? && !open, photo: (photo(user) if open),
         account: (user.id if open && user.show_results?), commander: entry.commander_text,
         colors: colours[entry.commander_text], gone: entry.dropped? }
     end

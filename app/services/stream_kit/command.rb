@@ -77,12 +77,17 @@ module StreamKit
     def ready!(screen) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
       case screen
       when "table" then @state["table"] || raise(Refused, "no_table")
-      when "player", "road" then @state["player_id"] ||= first_player || raise(Refused, "no_player")
+      when "player", "road"
+        @state["player_id"] ||= first_player || raise(Refused, "no_player")
+        raise Refused, "private" if screen == "road" && private?(@state["player_id"])
       when "standings" then raise Refused, "no_standings" if facts[:order].empty?
       when "cut" then raise Refused, "no_cut" if facts[:rounds].none? { |round| round[:kind] == "cut" }
       when "champion" then raise Refused, "no_champion" unless Champion.of(facts)
       end
     end
+
+    # Its rounds and results never go on stream.
+    def private?(id) = facts[:people].dig(id, :private)
 
     def first_player = @state.dig("table", "seats")&.first
 
@@ -134,6 +139,7 @@ module StreamKit
     def player
       id = @params[:id].to_s
       raise Refused, "no_player" unless facts[:people].key?(id)
+      raise Refused, "private" if @params[:screen] == "road" && private?(id)
 
       @state["player_id"] = id
       go(@params[:screen] == "road" ? "road" : "player") if @params[:screen].present?

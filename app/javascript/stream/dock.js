@@ -17,6 +17,7 @@ const ui = { tab: "table", panel: null, table: null, player: null, editing: null
   lostSince: null, busy: false, sure: null, report: "graphics", scope: "event", sponsor: false, previews: {}, removing: null, byHand: null }
 let state = null
 const LOST_AFTER = 6000
+if (location.search) history.replaceState(null, "", boot.base)
 
 // ---- talking to the server ---------------------------------------------------------------------------------------
 
@@ -143,7 +144,7 @@ const typeLife = (input) => {
 
 // ---- what each button does ---------------------------------------------------------------------------------------
 
-const DRAFT_BRAND = ["name", "colour", "link"]
+const DRAFT_BRAND = ["name", "colour", "link", "language"]
 const SWITCHES = ["show_commanders", "show_flags", "show_photos", "show_standing"]
 
 const brandForm = (all) => {
@@ -268,6 +269,9 @@ const ACTIONS = {
 
   colour({ colour }) { ui.drafts["brand.colour"] = colour; render() },
   flip({ name, on }) { ui.drafts[`brand.${name}`] = on !== "true"; render() },
+  streamLanguage({ code }) { ui.drafts["brand.language"] = code; render() },
+  // Kept by the server for this dock; the page comes back in it.
+  language({ code }) { location.assign(`${boot.base}?locale=${code}`) },
   scope({ scope }) { ui.scope = scope; render() },
   brand() { ui.panel = "brand"; render() },
   notBrand() { ui.panel = null; forgetBrand(); render() },

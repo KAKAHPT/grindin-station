@@ -175,9 +175,14 @@ const career = (c, k) => html`<section class="g box" style="right:96px;width:852
   ${c.games ? html`<div class="sec"><p class="cap">${plural(k.words.by_seat, c.games)}</p><div class="bars">${c.seats.map(([seat, rate]) => html`
     <div><span>${fill(k.words.seat, { number: seat })}</span><span class="bar"><i style="width:${rate || 0}%"></i></span><b class="num">${percent(rate)}</b></div>`)}</div></div>` : ""}</section>`
 
+// A profile that is not public: who it is, and nothing about how the event goes.
+const only = (s, k) => html`${top(s, k)}<div class="only">${face(s.player, 230)}<div class="nm huge">${flag(s.player.country)}<span data-fit="44" data-name>${s.player.name}</span></div>
+  ${s.player.commander ? html`<div class="pcmd">${pips(s.player.colors, k)}<span data-fit="20">${s.player.commander}</span></div>` : ""}</div>${foot(s, k)}`
+
 const player = (s, k) => {
   const p = s.player
   if (!p) return holding(s, k)
+  if (p.private) return only(s, k)
   return html`${top(s, k)}${playerHead(p, k)}${thisEvent(p, k, !p.career, s)}${p.career ? career(p.career, k) : ""}${foot(s, k)}`
 }
 
@@ -189,6 +194,7 @@ const ROAD_ROWS = 9
 const road = (s, k) => {
   const p = s.player
   if (!p) return holding(s, k)
+  if (p.private) return only(s, k)
   const steps = (s.road || []).slice(-ROAD_ROWS)
   const others = Math.max(3, ...steps.map((step) => step.others.length))
   return html`${top(s, k)}
@@ -224,7 +230,7 @@ const standings = (s, k) => {
   const column = (list, from) => html`<section class="g list" style="left:${from ? 972 : 96}px"><div class="hd"><span></span><span>${k.words.player}</span><span>${k.words.win_rate}</span><span>${k.words.points}</span></div>
     ${Array.from({ length: half }, (_, i) => list[i]).map((row, i) => row ? html`<div><b class="num">${from + i + 1}</b>
       <div class="nm">${flag(row.country)}<span data-fit="22" data-name>${row.name}</span>${row.on_table ? html`<em>${fill(k.words.table, { number: s.table?.number })}</em>` : ""}</div>
-      <span class="num">${percent(row.rate)}</span><b class="num pts">${row.points}</b></div>` : html`<div></div>`)}</section>`
+      <span class="num">${percent(row.rate)}</span><b class="num pts">${row.points ?? "–"}</b></div>` : html`<div></div>`)}</section>`
   return html`${top(s, k)}<div class="ttl"><h2>${s.event.over ? k.words.final_standings : k.words.standings}</h2><p>${lead}</p></div>
     ${column(rows.slice(0, half), 0)}${rows.length > half ? column(rows.slice(half, half * 2), half) : ""}${foot(s, k)}`
 }
