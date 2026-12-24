@@ -27,6 +27,29 @@ module Organizer
       assert_not @t.standings_snapshots.exists?
     end
 
+    test "undoing a closed round whose table was corrected twice removes it with every correction" do
+      TournamentBuilder.play_round!(@t, winners: { 1 => 0, 2 => 0 })
+      @t.rounds.create!(type: SwissRound, number: 2)
+      round2 = TournamentBuilder.play_round!(@t, winners: { 1 => 0, 2 => 0 })
+      pod = round2.pods.first
+      first_ids = round2.all_results.pluck(:id)
+      pod.event_participants.first(2).each { |winner| Results::Apply.call(pod: pod.reload, type: "Win", winner: winner) }
+      # The first rows are written again, so the database hands them over last: the order in which removing them one by
+      # one failed.
+      first_rows = Result.where(id: first_ids).map(&:attributes)
+      Result.where(id: first_ids).delete_all
+      Result.insert_all!(first_rows) # rubocop:disable Rails/SkipsModelValidations
+
+      assert_difference -> { AuditEvent.where(action: "round_undone").count } do
+        delete organizer_tournament_round_path(@t, round2)
+      end
+
+      assert_redirected_to organizer_tournament_round_path(@t, @round)
+      assert_not Result.exists?(round_id: round2.id)
+      assert_equal 1, @t.reload.rounds_count
+      assert_nil @round.reload.finished_at
+    end
+
     test "undoing the first cut round goes back to the swiss and reopens its last round" do
       TournamentBuilder.play_round!(@t, winners: { 1 => 0, 2 => 0 })
       @t.rounds.create!(type: SwissRound, number: 2)
