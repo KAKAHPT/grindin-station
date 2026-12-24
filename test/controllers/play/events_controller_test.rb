@@ -21,8 +21,7 @@ module Play
 
       assert_select "[data-event-organizer-card] [data-event-organizer-name]", text: @tournament.event_organizer.name
       assert_select "[data-event-circuit]", count: 0
-      assert_select "[data-registration] ~ [data-event-organizer-card]"
-      assert_select "[data-event-organizer-card] ~ [data-registration]", count: 0
+      assert_select "[data-registration] ~ div [data-event-organizer-card]"
 
       circuit = Circuit.create!(name: "National", event_organizer: @tournament.event_organizer)
       @tournament.update!(circuit: circuit)

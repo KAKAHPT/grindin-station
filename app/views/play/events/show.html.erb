@@ -9,14 +9,16 @@
 <%= render "play/shared/header", section: :event, players: @enrolled_count %>
 
 <%# From md up About on the left and, on the right, the registration first, then the Organizer (owner, 2026-12-24: the
-    organizer was first since 2026-12-13); once registered the You card stays under the Organizer. A phone reads the side
-    column first. %>
+    organizer was first since 2026-12-13); once registered the You card stays under the Organizer. On a phone
+    the side column is no box of its own (`contents`): the registration, then About, the Organizer last. %>
 <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1.3fr)_minmax(345px,1fr)] gap-3 items-start">
-  <div class="flex flex-col gap-3 md:order-last">
+  <div class="contents md:order-last md:flex md:flex-col md:gap-3">
     <% unless participant %>
       <%= render "play/events/registration", event: event, enrolled: @enrolled_count, waitlist: @waitlist_count %>
     <% end %>
-    <%= render "play/events/organizer", event: event, enrolled: @enrolled_count if event.event_organizer %>
+    <% if event.event_organizer %>
+      <div class="<%= "max-md:order-last" unless participant %>"><%= render "play/events/organizer", event: event, enrolled: @enrolled_count %></div>
+    <% end %>
     <% if participant %>
       <%= render "play/events/you", event: event, participant: participant, locked: @decklist_locked %>
     <% end %>
