@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module Live
-  # Pushes a pod's state to the round page and, while its round is the current one, every seated
-  # participant's table. The pod comes by id, or (for a result, which belongs to a participant and
-  # a round, not a pod) by the round and the seated participant. refresh: also morph-refresh the
+  # Pushes a pod's state to the round page (and the tables still to finish, beside its Close round) and, while its
+  # round is the current one, every seated participant's table. The pod comes by id, or (for a result, which belongs
+  # to a participant and a round, not a pod) by the round and the seated participant. refresh: also morph-refresh the
   # round page, for changes that move the pod card's staff buttons. pairings: false skips the public pairings
   # page, for changes it does not show (judge calls).
   class BroadcastPodJob < ApplicationJob
@@ -24,6 +24,7 @@ module Live
     # In the event's own hours, as its pages.
     def broadcast(pod, refresh, pairings, request_id)
       broadcast_state(pod)
+      broadcast_close(pod.round)
       refresh_public_pages(pod) if pairings
       LiveBroadcasts.refresh_round(pod.round_id, request_id: request_id) if refresh
       broadcast_tables(pod) if current_round?(pod.round)
@@ -48,6 +49,19 @@ module Live
         Turbo::StreamsChannel.broadcast_replace_to(
           LiveBroadcasts.round_stream(pod.round_id, locale),
           target: "pod_#{pod.id}_state", partial: "organizer/pods/state", locals: { pod: pod }
+        )
+      end
+    end
+
+    # Only a tournament's round in play has a Close round.
+    def broadcast_close(round)
+      return unless round.event.is_a?(Tournament) && round.started? && !round.past?
+
+      tables = round.blocking_pods.map(&:number)
+      LiveBroadcasts.each_locale do |locale|
+        Turbo::StreamsChannel.broadcast_replace_to(
+          LiveBroadcasts.round_stream(round.id, locale),
+          target: "round_#{round.id}_close", partial: "organizer/rounds/close", locals: { round: round, tables: tables }
         )
       end
     end

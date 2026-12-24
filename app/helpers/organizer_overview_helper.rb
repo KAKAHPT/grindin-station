@@ -3,8 +3,6 @@
 # The Overview tab of the organizer tournament page: counters, format and the latest activity.
 module OrganizerOverviewHelper
   LATELY_SHOWN = 6
-  # The next steps whose hint would only repeat the figures under them.
-  NEXT_WITHOUT_HINT = %w[registration_open registration_closed].freeze
 
   # Overview counters from the loaded participants.
   def tournament_counters(tournament)
@@ -75,8 +73,16 @@ module OrganizerOverviewHelper
   def overview_rounds(tournament)
     structure = tournament_structure(tournament)
     cut = t("organizer.overview.cut_line", size: structure[:cut], minutes: tournament.top_cut_round_minutes)
-    { swiss_rounds: t("organizer.overview.swiss_line", count: structure[:swiss], minutes: tournament.round_minutes),
+    { swiss_rounds: overview_swiss(tournament, structure[:swiss]),
       top_cut: structure[:cut].positive? ? cut : t("organizer.no_cut") }
+  end
+
+  # "5 × 75 min" before the first round, then "2 of 5 played · 75 min" (it stood on the banner until 2026-12-24).
+  def overview_swiss(tournament, count)
+    rounds = tournament.rounds
+    played = rounds.count { |round| round.is_a?(SwissRound) && round.finished_at.present? } if rounds.any?
+    t("organizer.overview.#{played ? 'swiss_played' : 'swiss_line'}", played: played, count: count,
+                                                                      minutes: tournament.round_minutes)
   end
 
   def overview_self_report(tournament)
@@ -84,39 +90,6 @@ module OrganizerOverviewHelper
 
     t("organizer.overview.self_report_on",
       confirmation: t("organizer.overview.confirmation.#{tournament.result_confirmation}"))
-  end
-
-  # What the organizer does next, the first thing on the Overview, as { title:, hint:, action: } (action only for a
-  # role that may do it); nil for a canceled event.
-  def overview_next_step(tournament, manager:)
-    state = tournament.state
-    return if state == "canceled"
-
-    # A round ready and not published yet (the first one, right after the start) is what comes next.
-    state = "unpublished" if tournament.ongoing? && !tournament.rounds.max_by(&:number)&.published?
-
-    { title: t("organizer.overview.next.#{state}.title"),
-      hint: (t("organizer.overview.next.#{state}.hint") unless NEXT_WITHOUT_HINT.include?(state)),
-      action: overview_next_action(tournament, manager) }
-  end
-
-  def overview_next_action(tournament, manager)
-    if tournament.finished?
-      return link_to(t("organizer.overview.next.finished.action"), play_standings_path(tournament.slug),
-                     target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm))
-    end
-    next_state = tournament_next_state(tournament)
-    return overview_state_button(tournament, next_state) if next_state && manager
-
-    rounds = rounds_tab_path(tournament)
-    link_to(t("organizer.overview.next.rounds"), rounds, class: button_classes(:primary, size: :sm)) if rounds
-  end
-
-  def overview_state_button(tournament, next_state)
-    button_to(transition_for(state: next_state), organizer_tournament_path(tournament),
-              method: :patch, params: { tournament: { state: next_state } },
-              data: { turbo_confirm: state_confirm(tournament, next_state) },
-              class: button_classes(:primary, size: :sm))
   end
 
   # "7 / 1 / 0 · bye 7"

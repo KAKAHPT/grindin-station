@@ -64,7 +64,7 @@
   <div class="co-sec-t">
     <div>
       <h2><%= t("organizer.circuits.standings") %></h2>
-      <p><%= t("organizer.circuits.page.standings_help", count: @circuit.circuit_standings.size) %></p>
+      <% if @circuit.circuit_standings.any? %><p><%= t("organizer.circuits.page.standings_help", count: @circuit.circuit_standings.size) %></p><% end %>
     </div>
   </div>
   <% standings = @circuit.circuit_standings.sort_by(&:rank_key).reverse %>
@@ -126,10 +126,7 @@
 
 <section id="circuit-settings" class="col-span-full co-sec" data-circuit-settings data-section-nav-target="section">
   <div class="co-sec-t">
-    <div>
-      <h2><%= t("organizer.circuits.page.nav.settings") %></h2>
-      <p><%= t("organizer.circuits.page.settings_help") %></p>
-    </div>
+    <h2><%= t("organizer.circuits.page.nav.settings") %></h2>
     <%= link_to t("organizer.circuits.page.edit"), edit_organizer_circuit_path(@circuit), class: button_classes(:primary, size: :sm) %>
   </div>
   <div class="card co-settings">

@@ -1,0 +1,13 @@
+<%# Close round (owner, 2026-12-24): beside it, the tables that still hold the round open (no result, a dispute or an
+    open judge call), by number up to six; grey until none is left, then the white next step. Pressed before that it
+    still answers why. Drawn on the staff's round page and again by Live::BroadcastPodJob at each table's change.
+    Locals: round, tables (their numbers). %>
+<%= tag.div id: "round_#{round.id}_close", class: "ob-close" do %>
+  <% if tables.any? %>
+    <p data-tables-left="<%= tables.size %>"><%= [t("rounds.tables_left", count: tables.size), (tables.join(", ") if tables.size <= 6)].compact.join(": ") %></p>
+  <% end %>
+  <%= button_to [:organizer, round.event, round.becomes(Round)], method: :patch, params: {round: {action: :close}}, form_class: "w-full lg:w-auto", form: { data: { round_close: true } }, class: button_classes(tables.any? ? :secondary : :primary, "w-full lg:w-auto", size: :sm) do %>
+    <%= t("rounds.close") %>
+    <%= icon("arrow-right", class: "ms-2") %>
+  <% end %>
+<% end %>

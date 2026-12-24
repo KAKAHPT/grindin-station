@@ -5,6 +5,6 @@
                                      spellcheck: false %>
   <p class="form-help -mt-3 mb-4">
     <span class="font-mono break-all"><%= request.host %><%= path %><%= f.object.slug.presence || "…" %></span><br>
-    <%= t("organizer.settings.slug_help") %>
+    <%= t(f.object.persisted? ? "organizer.settings.slug_help_saved" : "organizer.settings.slug_help") %>
   </p>
 </div>

@@ -2,9 +2,10 @@ import { Controller } from "@hotwired/stimulus";
 
 // Tournament form: one Format select (Commander / cEDH = pods, any other game format = 1v1). The match length shows only for 1v1, the pairing
 // mode only for multiplayer; switching the format resets the points to that side's defaults (unless the organiser already typed some) and
-// swaps the top cut sizes it allows.
+// swaps the top cut sizes it allows. Under Pairing and Uneven field only the line of the option picked shows, and under
+// Points for a bye the word that they count only with byes, while the field has none.
 export default class extends Controller {
-  static targets = ["format", "matchGames", "pairing", "standingsExtras", "points", "topCut"];
+  static targets = ["format", "matchGames", "pairing", "standingsExtras", "points", "topCut", "rule", "help", "byeHelp"];
   static values = { points: Object, cutOptions: Object };
 
   // Points that came back from the server off the format's defaults (a failed create) count as typed.
@@ -14,6 +15,7 @@ export default class extends Controller {
       const value = defaults[input.dataset.attribute];
       if (value !== undefined && input.value !== String(value)) input.dataset.touched = "true";
     });
+    this.explain(); // a browser going back to the page puts back the options picked, not the lines
   }
 
   touch(event) {
@@ -38,6 +40,13 @@ export default class extends Controller {
     }
 
     if (this.hasTopCutTarget) this.swapCutOptions(this.cutOptionsValue[format] || []);
+    this.explain();
+  }
+
+  explain() {
+    const picked = this.ruleTargets.map((select) => select.value);
+    this.helpTargets.forEach((line) => { line.hidden = !picked.includes(line.dataset.option); });
+    this.byeHelpTarget.hidden = this.format === "one_v_one" || picked.includes("byes");
   }
 
   // Keeps the blank "Suggested" option and the current pick when the new format allows it.

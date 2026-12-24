@@ -73,7 +73,7 @@
                         form_class: "ms-auto", class: button_classes(:secondary, size: :sm), data: { judge_give_time: true } %>
         <% end %>
       <% else %>
-        <span class="min-w-[8rem] flex-1 text-[12px] text-muted"><%= t("organizer.judge_calls.timer_hint") %></span>
+        <span class="min-w-[8rem] flex-1 text-[12px] text-muted"><%= t("organizer.judge_calls.timer_measured") %></span>
         <%= button_to t("organizer.judge_calls.timer_start"), timer_path, method: :patch, class: button_classes(:secondary, size: :sm), data: { judge_timer_start: true } %>
       <% end %>
     </div>
@@ -86,15 +86,9 @@
     <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" class="card m-auto w-[min(26rem,92vw)] p-0 text-ink backdrop:bg-black/60" data-judge-resolve-dialog>
       <div class="p-4">
         <h3 class="font-display text-[15px] font-semibold"><%= t("organizer.judge_calls.resolve_ask_title", table: judge_table_name(call.pod)) %></h3>
-        <p class="mt-1 text-[12.5px] text-muted">
-          <% if call.timer_running? %>
-            <%= t("organizer.judge_calls.resolve_ask_running") %>
-          <% elsif call.time_to_give? %>
-            <%= t("organizer.judge_calls.resolve_ask_stopped", minutes: call.timer_minutes) %>
-          <% else %>
-            <%= t("organizer.judge_calls.resolve_ask_pick") %>
-          <% end %>
-        </p>
+        <% if call.time_to_give? %>
+          <p class="mt-1 text-[12.5px] text-muted"><%= call.timer_running? ? t("organizer.judge_calls.resolve_ask_running") : t("organizer.judge_calls.resolve_ask_stopped", minutes: call.timer_minutes) %></p>
+        <% end %>
         <div class="mt-4 grid gap-2">
           <% if call.time_to_give? %>
             <%= button_to (call.timer_running? ? t("organizer.judge_calls.resolve_give") : t("organizer.judge_calls.resolve_give_minutes", minutes: call.timer_minutes)),

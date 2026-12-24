@@ -6,7 +6,7 @@ require "application_system_test_case"
 # open tab could not be read), the bell switch over the judges, each table's foot with Call on the left and +5 min at
 # the right end, and no wide empty middle (the waiting calls and the calls a judge is at side by side, the tables
 # filling the row).
-class JudgeCenterReviewTest < ApplicationSystemTestCase
+class JudgeCenterReviewTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   setup do
     @tournament = TournamentBuilder.build(players: 16, organizer: event_organizers(:standard_organizer))
     @round = @tournament.rounds.create!(type: SwissRound, number: 1)
@@ -81,6 +81,36 @@ class JudgeCenterReviewTest < ApplicationSystemTestCase
     cards.each { |width| assert width > tables * 0.4, "table #{width} of #{tables}" }
   end
 
+  # Owner, 2026-12-24: the three titles at one height (also with a table whose extra time is up), the buttons together
+  # at the left, the search at the right end of their line.
+  test "the three titles are level, the buttons at the left and the search on their line" do
+    @round.update!(started_at: (@round.duration + 1.hour).ago)
+    @round.pods.order(:number).last.update!(extra_time: 5)
+    visit organizer_tournament_judge_calls_path(@tournament)
+    assert_selector "[data-judge-time-up]"
+
+    tops = ["[data-judge-waiting] h2", "[data-judge-in-progress] h2", "aside h2"].map { |title| box(title)["top"] }
+    tops.each { |top| assert_in_delta tops.first, top, 0.5, tops.inspect }
+
+    call = box("[data-judge-add-call] summary")
+    team, players = %w[team players].map { |kind| box("[data-message-open=#{kind}]") }
+    assert_in_delta box("[data-judge-waiting]")["left"], call["left"], 0.5
+    assert_in_delta 8, team["left"] - call["right"], 0.5
+    assert_in_delta 8, players["left"] - team["right"], 0.5
+    search = box("label:has(> [data-judge-search])")
+    assert_in_delta call["top"], search["top"], 0.5
+    assert_in_delta box("[data-judge-tables]")["right"], search["right"], 0.5
+  end
+
+  test "Add call opens over the page and closes once the call is made" do
+    tables = box("[data-judge-tables]")["top"]
+    find("[data-judge-add-call] summary").click
+    assert_in_delta tables, box("[data-judge-tables]")["top"], 0.5
+    within("[data-judge-add-call]") { click_button I18n.t("organizer.judge_calls.add_call") }
+    assert_selector "[data-judge-waiting-count]", text: "2"
+    assert_no_selector "[data-judge-add-call][open]"
+  end
+
   test "the bell switch sits over Judges of the event, level with the message buttons" do
     bell = find("aside [data-judge-bell-button]").evaluate_script("this.getBoundingClientRect().toJSON()")
     heading = find("aside h2", text: I18n.t("organizer.judge_calls.judges").upcase)
@@ -91,6 +121,8 @@ class JudgeCenterReviewTest < ApplicationSystemTestCase
   end
 
   private
+
+  def box(selector) = first(selector).evaluate_script("this.getBoundingClientRect().toJSON()")
 
   def assert_page_whole
     assert_operator page.evaluate_script("document.querySelector('main').getBoundingClientRect().height"), :>, 400

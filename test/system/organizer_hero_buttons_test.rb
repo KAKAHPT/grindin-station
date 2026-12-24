@@ -5,8 +5,7 @@ require "application_system_test_case"
 # The buttons on an Organizer mode tournament's and league's banner (owner, 2026-12-13): one Actions button that opens
 # the options (his pick of "the step and the three dots", but with a button that says Actions): the next step first,
 # then View public page and Open clock, each with its symbol, nothing white. The menu closes on a tap outside,
-# Escape or a pick. The tournament's banner keeps three figures: the player count was a stray number beside the
-# Overview's own (owner).
+# Escape or a pick. The tournament's banner has no figures (owner, 2026-12-24): they stand under it, on the Overview.
 class OrganizerHeroButtonsTest < ApplicationSystemTestCase
   MENU_LOOK = <<~JS
     ((hero) => {
@@ -45,8 +44,7 @@ class OrganizerHeroButtonsTest < ApplicationSystemTestCase
 
       look = menu_look("[data-tournament-hero]")
       assert_menu look, "tournament #{width}"
-      assert_equal 3, look[:figures], "tournament #{width}: #{look.inspect}"
-      assert_no_selector "[data-tournament-hero] dt", text: "Players"
+      assert_equal 0, look[:figures], "tournament #{width}: #{look.inspect}"
 
       find("body").send_keys(:escape)
       assert_no_selector "[data-tournament-hero] [role=menu]", visible: :visible

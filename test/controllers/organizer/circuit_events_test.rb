@@ -81,6 +81,7 @@ module Organizer
     test "the requests card always shows: closed, with the way to open it" do
       get organizer_circuit_path(@circuit)
 
+      assert_select "#circuit-requests h2 + p", 0 # nobody can ask, so nothing says they can (owner, 2026-12-24)
       assert_select "[data-circuit-requests] [data-circuit-requests-closed] a[href=?]",
                     edit_organizer_circuit_path(@circuit)
     end
