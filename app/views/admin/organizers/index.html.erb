@@ -29,6 +29,7 @@
       <tbody>
         <% @signups.each do |signup| %>
           <% account = @accounts[signup.email] %>
+          <% account_state = account ? (account.confirmed? ? "has_account" : "unconfirmed") : "no_account" %>
           <% detail_id = "signup-more-#{signup.id}" %>
           <% actions = capture do %>
             <% if signup.pending? %>
@@ -50,7 +51,7 @@
             <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= signup.email %></td>
             <td class="r hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(signup.created_at.to_date) %></td>
             <td class="whitespace-nowrap">
-              <span class="text-[12px] font-semibold <%= account ? "text-ok" : "text-danger" %>" data-account="<%= account ? "yes" : "no" %>"><%= t("admin.organizers.#{account ? "has_account" : "no_account"}") %></span>
+              <span class="text-[12px] font-semibold <%= account_state == "has_account" ? "text-ok" : "text-danger" %>" data-account="<%= account ? "yes" : "no" %>"><%= t("admin.organizers.#{account_state}") %></span>
             </td>
             <td class="r hidden sm:table-cell"><%= actions %></td>
             <%= admin_more(detail_id) %>

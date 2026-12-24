@@ -656,6 +656,7 @@ pt:
       since: "Desde"
       has_account: "Tem conta"
       no_account: "Ainda sem conta"
+      unconfirmed: "E-mail por confirmar"
       approve: "Aprovar"
       decline: "Recusar"
       revoke: "Revogar"
@@ -672,6 +673,7 @@ pt:
       declined_notice: "%{email} recusado."
       revoked_notice: "Acesso de organizador revogado."
       no_account_alert: "Ainda não há conta com este e-mail; podes aprovar quando a pessoa se registar."
+      unconfirmed_alert: "Esta conta ainda não confirmou o e-mail; pode ser aprovada quando o fizer."
       not_pending: "Esta inscrição já foi revista."
       revoke_refused: "Este organizador tem eventos ou circuitos, por isso não podes revogar o acesso."
       revoke_refused_together: "Este organizador organiza um evento em conjunto com outro, por isso não podes revogar o acesso. O dono do evento pode removê-lo na página Staff, ou ele sai em Organizar em conjunto."
@@ -836,6 +838,7 @@ pt:
       tournament: "torneio"
     errors:
       messages:
+        too_many_pixels: "tem píxeis a mais: escolhe uma imagem mais pequena"
         says_how_to_register: "tem de dizer como é a inscrição, já que é de outra forma"
       models:
         infraction:
@@ -965,6 +968,11 @@ pt:
             top_cut_size:
               locked: "não pode mudar depois de o torneio começar"
               too_big: "é maior do que o número de jogadores"
+        euro/article:
+          attributes:
+            cover:
+              content_type: "tem de ser JPEG, PNG ou WebP"
+              too_big: "tem de ter 4 MB no máximo"
         euro/championship:
           attributes:
             ends_on:
@@ -973,6 +981,7 @@ pt:
               too_many: "são %{count} no máximo"
               content_type: "têm de ser JPEG, PNG ou WebP"
               too_big: "têm de ter 4 MB no máximo cada"
+              too_many_pixels: "têm píxeis a mais: escolhe imagens mais pequenas"
             banner:
               content_type: "tem de ser JPEG, PNG ou WebP"
               too_big: "tem de ter 4 MB no máximo"
@@ -1131,6 +1140,8 @@ pt:
         country: "País"
         role: "Papel"
         region: "Região"
+      euro/article:
+        cover: "Capa"
       euro/championship:
         ends_on: "Último dia"
         photos: "Fotos de fundo"
@@ -2941,13 +2952,13 @@ pt:
       subject: "Confirma a tua conta Grindin Station"
       heading: "Confirma o teu e-mail"
       expires: "O link vale dois dias."
-      intro: "Olá %{name}, falta um passo: confirma o teu e-mail para abrir a conta."
+      intro: "Falta um passo: confirma o teu e-mail para abrir a conta."
       link: "Confirmar o meu e-mail"
       ignore: "Se não te registaste, ignora este e-mail e nada acontece."
     change:
       subject: "Confirma o teu novo e-mail"
       heading: "Confirma o teu novo e-mail"
-      intro: "Olá %{name}, pediste para mudar o e-mail da Grindin Station para %{email}. Confirma-o para aplicar a mudança."
+      intro: "Pediste para mudar o e-mail da Grindin Station para %{email}. Confirma-o para aplicar a mudança."
       link: "Confirmar o meu novo e-mail"
       ignore: "Se não pediste isto, ignora este e-mail e o teu e-mail fica igual."
   mailer:

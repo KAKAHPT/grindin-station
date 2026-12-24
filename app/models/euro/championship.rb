@@ -3,6 +3,8 @@
 module Euro
   # The one championship: the Final (where, when, how many seats) and what its public page shows.
   class Championship < ApplicationRecord
+    include PictureLimits
+
     MAX_PHOTOS = 9
     # The longest each typed text may be (the form's fields say the same).
     # Only an invite to a Discord server is ever linked from the public page.
@@ -36,6 +38,7 @@ module Euro
     validate :coordinates_together
     validate :schedule_days_dated
     validate :pictures_type_and_size
+    limits_pixels_of :logo, :banner, :photos
 
     # There is one; the first call creates it empty.
     def self.current

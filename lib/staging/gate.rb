@@ -41,13 +41,20 @@ module Staging
     private
 
     def enter(env)
-      return @app.call(env) if pass?(env)
+      return kept_private(@app.call(env)) if pass?(env)
       return refuse unless allowed?(env)
 
-      status, headers, body = @app.call(env)
+      status, headers, body = kept_private(@app.call(env))
       Rack::Utils.set_cookie_header!(headers, PASS_COOKIE, value: pass, max_age: PASS_AGE, path: "/",
                                                            secure: true, httponly: true, same_site: :lax)
       [status, headers, body]
+    end
+
+    # What needed the password is for this browser only, never for a shared copy (Thruster's).
+    def kept_private(answer)
+      cache = answer[1]["cache-control"]
+      answer[1]["cache-control"] = cache.sub(/\bpublic\b/, "private") if cache
+      answer
     end
 
     def pass = OpenSSL::HMAC.hexdigest("SHA256", Staging.password, "grindin-staging-pass")

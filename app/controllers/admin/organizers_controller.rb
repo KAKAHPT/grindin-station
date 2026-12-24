@@ -22,7 +22,8 @@ module Admin
     def approve
       user = @signup.user
       return back_with(alert: t("admin.organizers.not_pending")) unless @signup.pending?
-      return back_with(alert: t("admin.organizers.no_account_alert")) unless @signup.approvable?(user)
+      return back_with(alert: t("admin.organizers.no_account_alert")) unless user
+      return back_with(alert: t("admin.organizers.unconfirmed_alert")) unless @signup.approvable?(user)
 
       grant(user)
       OrganizersMailer.approved(user).deliver_later

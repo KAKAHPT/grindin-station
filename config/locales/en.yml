@@ -656,6 +656,7 @@ en:
       since: "Since"
       has_account: "Has account"
       no_account: "No account yet"
+      unconfirmed: "E-mail not confirmed"
       approve: "Approve"
       decline: "Decline"
       revoke: "Revoke"
@@ -672,6 +673,7 @@ en:
       declined_notice: "%{email} declined."
       revoked_notice: "Organizer access revoked."
       no_account_alert: "There is no account with this e-mail yet; it can be approved once they sign up."
+      unconfirmed_alert: "This account has not confirmed its e-mail yet; it can be approved once it does."
       not_pending: "This signup was already reviewed."
       revoke_refused: "This organizer has events or circuits, so access cannot be revoked."
       revoke_refused_together: "This organizer organizes an event together with another one, so access cannot be revoked. The event's owner can remove them on its Staff page, or they can leave under Organize together."
@@ -836,6 +838,7 @@ en:
       tournament: "Tournament"
     errors:
       messages:
+        too_many_pixels: "has too many pixels: choose a smaller picture"
         says_how_to_register: "must say how to register, since registration is another way"
       models:
         infraction:
@@ -965,6 +968,11 @@ en:
             top_cut_size:
               locked: "cannot change once the tournament has started"
               too_big: "is bigger than the number of players"
+        euro/article:
+          attributes:
+            cover:
+              content_type: "must be JPEG, PNG or WebP"
+              too_big: "must be 4 MB at most"
         euro/championship:
           attributes:
             ends_on:
@@ -973,6 +981,7 @@ en:
               too_many: "are %{count} at most"
               content_type: "must be JPEG, PNG or WebP"
               too_big: "must be 4 MB at most each"
+              too_many_pixels: "have too many pixels: choose smaller pictures"
             banner:
               content_type: "must be JPEG, PNG or WebP"
               too_big: "must be 4 MB at most"
@@ -1131,6 +1140,8 @@ en:
         country: "Country"
         role: "Role"
         region: "Region"
+      euro/article:
+        cover: "Cover"
       euro/championship:
         ends_on: "Last day"
         photos: "Background photos"
@@ -2941,13 +2952,13 @@ en:
       subject: "Confirm your Grindin Station account"
       heading: "Confirm your e-mail"
       expires: "The link works for two days."
-      intro: "Hi %{name}, one last step: confirm your e-mail to open your account."
+      intro: "One last step: confirm your e-mail to open your account."
       link: "Confirm my e-mail"
       ignore: "If you did not sign up, ignore this mail and nothing happens."
     change:
       subject: "Confirm your new e-mail"
       heading: "Confirm your new e-mail"
-      intro: "Hi %{name}, you asked to change your Grindin Station e-mail to %{email}. Confirm it to apply the change."
+      intro: "You asked to change your Grindin Station e-mail to %{email}. Confirm it to apply the change."
       link: "Confirm my new e-mail"
       ignore: "If you did not ask for this, ignore this mail and your e-mail stays the same."
   mailer:

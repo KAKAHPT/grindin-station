@@ -3,6 +3,7 @@
 class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include EventLink
   include EventTimes
+  include PictureLimits
 
   belongs_to :circuit, optional: true
   belongs_to :event_organizer
@@ -138,6 +139,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validates :slug, uniqueness: true
   validate :circuit_of_the_same_organizer, if: :will_save_change_to_circuit_id?
   validate :cover_type_and_size
+  limits_pixels_of :cover
   validates :road_ticket_count, numericality: { only_integer: true, in: 1..999 }, allow_nil: true
   validate :road_qualifier_rules, if: :will_save_change_to_road_ticket_count?
   validate :opens_before_the_end, if: -> { registration_opens_at && end_time }

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
+  include PictureLimits
+
   VISIBILITIES = %w[public participants private].freeze
   # Pronouns from a fixed list (owner, 2026-12-12), shown as a tag after the name in standings and tables.
   PRONOUNS = %w[he_him she_her they_them he_they she_they any].freeze
@@ -9,6 +11,8 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   AVATAR_MAX_SIZE = 2.megabytes
   BANNER_MAX_SIZE = 4.megabytes
   HANDLE_TRIES = 3
+  NAME_MAX = 100
+  EMAIL_MAX = 254
 
   attribute :organizer, :boolean, default: false
 
@@ -41,6 +45,10 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   after_create :initialize_player, if: -> { !organizer }
   after_create :initialize_organizer, if: -> { organizer }
+  # A new password drops an e-mail change still waiting for its link: someone else may have asked for it before the
+  # owner got the account back. One asked for together with the new password stays.
+  before_update -> { self.unconfirmed_email = nil },
+                if: -> { password_digest_changed? && !unconfirmed_email_changed? }
 
   has_one :player, dependent: :nullify
   accepts_nested_attributes_for :player, update_only: true
@@ -86,6 +94,10 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validates :email_address, presence: true, uniqueness: true
   validates :email_address, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
   validates :name, presence: true
+  # Checked when they change, so an account from before the limits keeps working.
+  validates :name, length: { maximum: NAME_MAX }, if: :will_save_change_to_name?
+  validates :email_address, length: { maximum: EMAIL_MAX }, if: :will_save_change_to_email_address?
+  validates :unconfirmed_email, length: { maximum: EMAIL_MAX }, if: :will_save_change_to_unconfirmed_email?
   validates :handle, format: { with: HANDLE_FORMAT }, uniqueness: true, allow_nil: true
   validates :handle, presence: true, unless: :anonymized?
   validates :visibility, inclusion: { in: VISIBILITIES }
@@ -95,6 +107,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validates :pronouns, inclusion: { in: PRONOUNS }, allow_nil: true
   validate :avatar_type_and_size
   validate :banner_type_and_size
+  limits_pixels_of :avatar, :banner
 
   # The pronoun tag in the page's language ("she/her", "ela/dela"), nil when none was picked.
   def pronoun_label

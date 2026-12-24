@@ -55,7 +55,9 @@ module StandingsSearchHelper
   def standings_sort_link(key, label, sort)
     active = sort.first == key
     dir = active ? (%w[asc desc] - [sort.last]).first : STANDINGS_SORTS.fetch(key)
-    link_to url_for(request.query_parameters.except("page").merge("sort" => key, "dir" => dir)),
+    # From the page's own address and parameters only: url_for would read ?host= as another site's.
+    query = request.query_parameters.slice("q", "locale").merge("sort" => key, "dir" => dir)
+    link_to "#{request.path}?#{query.to_query}",
             class: "standings-sort", data: { standings_sort: key, on: (sort.last if active) } do
       label
     end

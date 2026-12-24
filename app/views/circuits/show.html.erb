@@ -106,7 +106,7 @@
     <% art = coming.first || events.max_by { |event| event.start_time.to_i } %>
     <div class="cx-meta"<% if art %> style="--art: url('<%= ticket_banner(art) %>')"<% end %>>
       <% if @circuit.description.present? %>
-        <p data-circuit-description><%= simple_format(@circuit.description, {}, wrapper_tag: "span") %></p>
+        <p data-circuit-description><%= simple_format(h(@circuit.description), {}, wrapper_tag: "span", sanitize: false) %></p>
       <% end %>
       <% if @circuit.event_organizer %>
         <span class="cx-org" data-circuit-organizer>

@@ -14,6 +14,7 @@ class Player < ApplicationRecord
   # An opaque random key; guests get "guest-…" and removed accounts "removed-…".
   def self.new_key = "p-#{SecureRandom.hex(12)}"
   validates :wizards_email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
+  validates :wizards_email, length: { maximum: User::EMAIL_MAX }, if: :will_save_change_to_wizards_email?
 
   def name
     user&.display_name || guest_name.presence || "Anonymous ##{key&.first(4)}"

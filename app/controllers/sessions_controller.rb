@@ -3,8 +3,13 @@
 class SessionsController < ApplicationController
   allow_unauthenticated_access only: %i[new create]
   layout "auth"
-  # Per e-mail against password guessing; per address only loosely, since a venue's players share one.
-  rate_limit to: 10, within: 3.minutes, only: :create, name: "email",
+  # Against password guessing: tightly per e-mail and address together, and loosely per e-mail alone. A refused try
+  # stops at the first and is not counted by the second, so one address cannot close another's sign-in. Per address
+  # only loosely, since a venue's players share one.
+  rate_limit to: 10, within: 10.minutes, only: :create, name: "email_and_ip",
+             by: -> { [login_email, request.remote_ip].join("|") },
+             with: -> { redirect_to new_session_url, alert: t("flash.alert.try_again_later") }
+  rate_limit to: 100, within: 1.hour, only: :create, name: "email",
              by: -> { login_email },
              with: -> { redirect_to new_session_url, alert: t("flash.alert.try_again_later") }
   rate_limit to: 100, within: 3.minutes, only: :create, name: "ip",
@@ -37,9 +42,12 @@ class SessionsController < ApplicationController
 
   private
 
-  # The e-mail the rate limit counts by; "" for a malformed body (params.expect answers it with a 400).
+  # The e-mail the rate limits count by and the audit keeps, never longer than an e-mail can be; "" for a malformed
+  # body (params.expect answers it with a 400).
   def login_email
     session_params = params[:session]
-    session_params.is_a?(ActionController::Parameters) ? session_params[:email_address].to_s.strip.downcase : ""
+    return "" unless session_params.is_a?(ActionController::Parameters)
+
+    session_params[:email_address].to_s.strip.downcase.first(User::EMAIL_MAX)
   end
 end

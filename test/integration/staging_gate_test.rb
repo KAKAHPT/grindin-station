@@ -108,6 +108,19 @@ class StagingGateTest < ActiveSupport::TestCase
     assert_equal "User-agent: *\nDisallow: /\n", robots.body
   end
 
+  # Thruster, in front of Rails, keeps public answers.
+  test "what the password opened is kept by the browser only" do
+    app = ->(_env) { [200, { "cache-control" => "public, max-age=31536000, immutable" }, ["ok"]] }
+    request = Rack::MockRequest.new(Staging::Gate.new(app))
+    first = request.get("/assets/a.css", basic(Staging::USER, PASSWORD))
+    again = request.get("/assets/a.css", "HTTP_COOKIE" => first.headers["set-cookie"][/\Astaging_pass=[^;]+/])
+
+    assert_equal ["private, max-age=31536000, immutable"], [first, again].map { |r| r.headers["cache-control"] }.uniq
+    assert_equal "public, max-age=31536000, immutable", request.get("/icon.png").headers["cache-control"]
+    ENV["GS_STAGING"] = nil
+    assert_equal "public, max-age=31536000, immutable", request.get("/assets/a.css").headers["cache-control"]
+  end
+
   test "off staging the gate does nothing" do
     ENV["GS_STAGING"] = nil
     response = @request.get("/")

@@ -12,7 +12,7 @@ module Leagues
         LeagueTable.transaction do
           table.lock!
           check!(table, participant, reason)
-          table.update!(correction_state: "pending", correction_reason: reason.to_s.strip,
+          table.update!(correction_state: "pending", correction_reason: reason.to_s.strip.first(LeagueTable::REASON_MAX),
                         correction_requested_by: participant, correction_requested_at: Time.current,
                         correction_decided_by: nil, correction_decided_at: nil)
           Notify.staff(table.league, kind: "league_correction_requested", subject: table.pod)
