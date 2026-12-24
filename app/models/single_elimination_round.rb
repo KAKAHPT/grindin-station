@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class SingleEliminationRound < Round
+  # As SwissRound. Only when it is made: a round of an event that has two with one number can still be closed or undone.
+  validates :number, uniqueness: { scope: :event_id }, on: :create
+
   def display_name
     event.single_elimination_round_name(number)
   end
