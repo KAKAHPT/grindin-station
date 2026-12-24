@@ -12066,6 +12066,10 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     box-shadow: 0 12px 24px -16px rgb(0 0 0 / 0.9);
   }
   .desk-bar[data-stuck]::before { opacity: 1; }
+  /* Events, My events, Circuits and Organizers on a screen wider than the page (owner, 2026-12-24): the band goes from
+     edge to edge like the top bar. The page's column lets it out; the box around it, as wide as the window, clips it. */
+  .desk-bar:is(.phone-bar, .me-head)::before { inset-inline: calc(50% - 50vw); }
+  .overflow-y-auto:has(.desk-bar:is(.phone-bar, .me-head)) { overflow-x: visible; overflow-y: clip; }
   .desk-bar:has(:is(.filter-fold-panel, .fold-desk-panel)[data-open]) { z-index: 45; }
   .desk-bar form[data-filter-bar] { margin-block: 0; }
   .desk-uppast { flex: none; margin-left: auto; }

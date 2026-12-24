@@ -12,6 +12,15 @@ class PageEdgesTest < ApplicationSystemTestCase
     }
   JS
 
+  HELD_BAND = <<~JS
+    (() => {
+      const bar = document.querySelector(".desk-bar"), box = bar.getBoundingClientRect();
+      const band = getComputedStyle(bar, "::before"), wide = document.documentElement.clientWidth;
+      window.scrollBy(400, 0);
+      return [box.left + parseFloat(band.left), wide - box.right + parseFloat(band.right), window.scrollX];
+    })()
+  JS
+
   setup do
     @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
     @league = leagues(:standard_league).tap { it.update!(play_mode: :open_tables, wager_percentage: 10) }
@@ -54,5 +63,22 @@ class PageEdgesTest < ApplicationSystemTestCase
       assert_edges 16, selector, path
       assert_edges 16, ".sf-grid", path
     end
+  end
+
+  # A held bar's glass band stopped at the page's column, short of the edges, under a top bar that reaches both.
+  test "wide screen: the held bar's band goes from edge to edge, with nothing to scroll sideways" do
+    sign_in_as(users(:player_one))
+    page.current_window.resize_to(1920, 960)
+    [events_path, circuits_path, organizers_path, my_events_path].each do |path|
+      visit path
+      page.execute_script("document.body.style.paddingBottom = '2000px'; window.scrollTo(0, 400)")
+      assert_selector ".desk-bar[data-stuck]"
+      left, right, sideways = page.evaluate_script(HELD_BAND)
+      assert_operator left, :<=, 0.5, path
+      assert_operator right, :<=, 0.5, path
+      assert_equal 0, sideways, path
+    end
+  ensure
+    page.current_window.resize_to(1280, 960)
   end
 end
