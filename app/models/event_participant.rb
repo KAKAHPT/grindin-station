@@ -14,7 +14,8 @@ class EventParticipant < ApplicationRecord
   has_many :judge_notes, dependent: :delete_all
   has_many :deck_checks, dependent: :delete_all
   has_many :results, -> { publishable.current }, dependent: nil, inverse_of: :event_participant
-  has_many :all_results, class_name: "Result", dependent: :destroy, inverse_of: :event_participant
+  # In one statement, as Round#all_results.
+  has_many :all_results, class_name: "Result", dependent: :delete_all, inverse_of: :event_participant
   has_many :seatings, -> { publishable }, dependent: :destroy
   has_many :pods, -> { publishable }, through: :seatings
   has_many(
