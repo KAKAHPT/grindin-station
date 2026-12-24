@@ -11583,7 +11583,7 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 /* The name sits on the cover, so the cover darkens more than the other looks' fade (theirs carry !important): nearly
    solid behind the name and the line under it, or the letters of the picture mix with them (owner, 2026-12-24). */
 .lp-evr-c .lp-evr-shade {
-  background: linear-gradient(180deg, rgb(30 34 39 / 0) 30%, rgb(30 34 39 / 0.97) 60%, rgb(30 34 39 / 0.97) 88%, rgb(30 34 39 / 0) 100%) !important;
+  background: linear-gradient(180deg, rgb(30 34 39 / 0) 30%, rgb(30 34 39 / 0.97) 60%, rgb(30 34 39 / 0.97) 95%, rgb(30 34 39 / 0) 100%) !important;
 }
 /* The cover's picture and its shade fade out at the bottom instead of ending in a solid colour, so the ticket's own
    ground (the lists' see-through glass) runs on under the cover with no edge (owner on a phone, 2026-12-13: a line
