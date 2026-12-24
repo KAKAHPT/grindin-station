@@ -11342,13 +11342,13 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 .od3-dismiss { flex: none; }
 .od3-x { margin-right: 0; }
 
-/* A game loss, match loss or disqualification at this table (owner, 2026-12-13): a red bar down the row's left edge,
-   a soft red ground and the penalty's name in red after the player. Public pairings, My table, the Judge Center and the
-   round page. Beats the stripes and the winner's green. */
+/* A game loss, match loss or disqualification at this table (owner, 2026-12-13): a soft red ground and the penalty's
+   name in red after the player (no bar at the left since 2026-12-24). Public pairings, My table, the Judge Center and
+   the round page. Beats the stripes and the winner's green. */
 /* The class three times: the pods' own row rules (.px-card .px-row:not(.px-win), the seat stripes, My table's rows)
    carry !important too, so this has to outweigh them, not only come later. */
 li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16) !important;
-  box-shadow: inset 4px 0 0 #ef4444 !important; }
+  box-shadow: none !important; }
 .pen-word { flex: none; padding: 0 2px; color: #fca5a5; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
   text-transform: uppercase; white-space: nowrap; }
 
