@@ -1,0 +1,42 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# The test files of one part of CI's tests (ci.yml runs the parts side by side, each on its own machine):
+#   bin/test-part 2/5
+# Every file `bin/rails test` and `bin/rails test:system` would run is in exactly one part
+# (test/bin/test_part_test.rb). A part holds system tests or the others, never both: system tests lower the number of
+# workers of the whole process.
+
+# How long a file takes is guessed from its number of tests; one system test takes about as long as nine others.
+SYSTEM_TEST = 9
+# The seat fairness simulation runs in the first part, after its tests: about as long as this many tests.
+SIMULATION = 450
+
+part, parts = ARGV.first.to_s.match(%r{\A(\d+)/(\d+)\z})&.captures&.map(&:to_i)
+abort "Usage: bin/test-part K/N (K from 1 to N, N at least 2)" unless parts && parts > 1 && part.between?(1, parts)
+
+Dir.chdir(File.expand_path("..", __dir__))
+weights = {}
+Dir["test/**/*_test.rb"].each do |file|
+  tests = File.binread(file).scan(/^\s*(?:test ["']|def test_)/).size
+  weights[file] = file.start_with?("test/system/") ? tests * SYSTEM_TEST : tests
+end
+system, others = weights.keys.partition { |file| file.start_with?("test/system/") }
+
+# The parts are shared out between the two kinds by weight, one each at least.
+other_weight = weights.values_at(*others).sum + SIMULATION
+other_parts = (parts.to_f * other_weight / (weights.values.sum + SIMULATION)).round.clamp(1, parts - 1)
+
+# The heaviest file first, always to the lightest part so far.
+load = Array.new(parts, 0)
+load[0] = SIMULATION
+files = Array.new(parts) { [] }
+{ others => 0...other_parts, system => other_parts...parts }.each do |kind, places|
+  kind.sort_by { |file| [-weights[file], file] }.each do |file|
+    lightest = places.min_by { |place| load[place] }
+    load[lightest] += weights[file]
+    files[lightest] << file
+  end
+end
+
+puts files[part - 1].sort

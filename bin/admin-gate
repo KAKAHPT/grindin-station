@@ -1,0 +1,10 @@
+#!/bin/bash -e
+
+# Only a repository admin puts something on the real site. A push to production already needs one (a ruleset), but
+# whoever can write to the repository can press Run workflow or re-run a job. Asked in the job itself, because a
+# single job can be re-run without the ones before it. Needs GH_TOKEN.
+permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$GITHUB_TRIGGERING_ACTOR/permission" --jq .permission)
+if [ "$permission" != admin ]; then
+  echo "::error::Only a repository admin can change the real site ($GITHUB_TRIGGERING_ACTOR has: $permission)"
+  exit 1
+fi

@@ -126,11 +126,12 @@ class DeployConfigTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
 
     assert_equal %w[deploy setup], trigger.dig("workflow_dispatch", "inputs", "command", "options")
 
-    # The secrets are checked in a preflight job; the deploy job is skipped (not failed) while they are missing.
+    # The secrets are checked in a preflight job. Without them the run fails: a green one says the commit is deployed.
     preflight = workflow["jobs"]["preflight"]
     assert_equal "production", preflight["environment"], "environment secrets are empty to a job outside it"
     assert_equal "Check required secrets", preflight["steps"].first["name"]
     assert_includes preflight["steps"].first["run"], "SSH_KNOWN_HOSTS"
+    assert_match(/missing\[@\]} -gt 0 .*^ *exit 1$/m, preflight["steps"].first["run"])
     assert_not_includes Rails.root.join(".github/workflows/deploy.yml").read, "ssh-keyscan",
                         "the host key is pinned, never scanned"
     assert_equal "${{ steps.secrets.outputs.ready }}", preflight.dig("outputs", "ready")
