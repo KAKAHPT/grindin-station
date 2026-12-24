@@ -41,6 +41,20 @@ class OrganizerDashboardRoadTest < ApplicationSystemTestCase
     end
   end
 
+  # Owner, 2026-12-24: no gold edge on the card and no box round the days, a bare gold figure.
+  test "the cards are plain glass, the days a bare gold figure and by hand an amber word" do
+    visit organizer_root_path
+    assert_selector "[data-road-due]", count: 2
+    looks = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("[data-road-due]")].map((card) => {
+        const left = getComputedStyle(card.querySelector(".rd-due-left"));
+        return [getComputedStyle(card).backgroundImage, getComputedStyle(card, "::before").content, left.backgroundColor, left.boxShadow, left.color];
+      })
+    JS
+    plain = ["none", "none", "rgba(0, 0, 0, 0)", "none"]
+    assert_equal [[*plain, "rgb(233, 213, 140)"], [*plain, "rgb(251, 191, 36)"]], looks
+  end
+
   private
 
   def qualifier(state)

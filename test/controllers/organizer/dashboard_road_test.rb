@@ -3,8 +3,9 @@
 require "test_helper"
 
 module Organizer
-  # The Road to Euro cards on the Organizer dashboard (owner, 2026-12-16): a gold card while a finished qualifier
-  # waits for its holders, an amber one for a qualifier played off the site, between the head and the notes bar.
+  # The Road to Euro cards on the Organizer dashboard (owner, 2026-12-16): one with the days left while a finished
+  # qualifier waits for its holders, one that says "by hand" for a qualifier played off the site, between the head and
+  # the notes bar.
   class DashboardRoadTest < ActionDispatch::IntegrationTest
     setup { travel_to Time.zone.local(2026, 12, 16, 18, 0) }
     teardown { Features.settings = nil }

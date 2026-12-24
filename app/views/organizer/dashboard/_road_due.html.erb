@@ -1,6 +1,6 @@
 <%# Road to Euro (owner, 2026-12-16): one card per qualifier of the viewer's that still has an empty ticket
-    (Road::Due.for), between the head and the notes bar: gold while the 7 days run (:due) or after Grindin's pick left
-    a ticket empty (:left), amber for a qualifier played off the site (:by_hand). No X: a card leaves when every
+    (Road::Due.for), between the head and the notes bar: the days left while the 7 days run (:due), none after Grindin's
+    pick left a ticket empty (:left), "by hand" for a qualifier played off the site (:by_hand). No X: a card leaves when every
     ticket has a holder. %>
 <% cards.each do |card| %>
   <% event = card.event %>
@@ -24,7 +24,7 @@
     <% if card.kind == :due %>
       <span class="rd-due-left"><b><%= card.left %></b><%= t("road.due.days", count: card.left) %></span>
     <% elsif card.kind == :by_hand %>
-      <span class="rd-due-left"><%= icon("pencil") %><%= t("road.due.by_hand_box") %></span>
+      <span class="rd-due-left"><%= t("road.due.by_hand_box") %></span>
     <% end %>
     <%= link_to t(card.kind == :by_hand ? "road.due.by_hand_go" : "road.due.go"),
                 edit_organizer_tournament_path(event, anchor: "road-tickets"),
