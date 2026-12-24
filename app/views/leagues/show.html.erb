@@ -60,27 +60,19 @@
 <% end %>
 
 <% if @tab.nil? || @tab == "about" %>
-<%# Phones and narrow screens: who runs the league, where one registers (the player's own line and decklist after
-    About on a phone), About, the wager. From 1024 px About on the left and, on the right, the registration, the wager
-    and the Organizer, in the tournament page's widths (owner, 2026-12-24; the registration was over About since
+<%# Phones and narrow screens: where one registers (the player's own line and decklist too), About, the wager, who runs
+    the league last, as on a tournament (owner, 2026-12-25). From 1024 px About on the left and, on the right, the
+    registration, the wager and the Organizer, in the tournament page's widths (owner, 2026-12-24; it was over About since
     2026-12-21). The right column is no box of its own below that (`contents`). %>
 <div class="col-span-full grid grid-cols-1 items-start gap-4 sm:gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(345px,1fr)] <%= "pt-4" unless @tab %>" data-league-top>
   <div class="contents lg:order-last lg:flex lg:flex-col lg:gap-3">
-    <% if league.event_organizer %>
-      <div class="lg:order-3" data-league-top-organizer>
-        <%= render "play/events/organizer", event: league, enrolled: playing.size %>
-        <% if @staff_role %>
-          <%= link_to t("play.events.manage"), organizer_league_path(league, locale: params[:locale]), class: button_classes(:primary, "mt-3 w-full", size: :sm), data: { manage_event: true } %>
-        <% end %>
-      </div>
-    <% end %>
     <% if @tab %>
-      <%= tag.div class: ["lg:order-1", ("max-sm:order-2" if @registration)], data: { league_top_registration: true } do %>
+      <%= tag.div data: { league_top_registration: true } do %>
         <%= render "leagues/registration", league: league, registration: @registration, boxed: true %>
       <% end %>
     <% end %>
     <% if league.wager_percentage.present? %>
-      <section class="card order-3 lg:order-2" data-league-wager>
+      <section class="card order-3 lg:order-none" data-league-wager>
         <h2 class="card-title"><%= t("lists.league.wager") %></h2>
         <p class="flex flex-wrap items-baseline gap-x-2.5 p-4 text-[12.5px] text-muted">
           <b class="font-display text-2xl font-semibold text-ink"><%= number_with_precision(league.wager_percentage, precision: 2, strip_insignificant_zeros: true) %>%</b>
@@ -88,9 +80,17 @@
         </p>
       </section>
     <% end %>
+    <% if league.event_organizer %>
+      <div class="order-4 lg:order-none" data-league-top-organizer>
+        <%= render "play/events/organizer", event: league, enrolled: playing.size %>
+        <% if @staff_role %>
+          <%= link_to t("play.events.manage"), organizer_league_path(league, locale: params[:locale]), class: button_classes(:primary, "mt-3 w-full", size: :sm), data: { manage_event: true } %>
+        <% end %>
+      </div>
+    <% end %>
     <%# An open-tables league has one "round" per game: they live in the Completed rounds tab, not here. %>
     <% if league.rounds.any? && !league.play_mode_open_tables? %>
-      <section class="card order-3 lg:order-4 overflow-clip" data-league-rounds>
+      <section class="card order-3 lg:order-none overflow-clip" data-league-rounds>
         <h2 class="card-title"><%= t("lists.league.rounds") %></h2>
         <ul class="divide-y divide-line text-[13px]">
           <% league.rounds.sort_by(&:number).each do |round| %>

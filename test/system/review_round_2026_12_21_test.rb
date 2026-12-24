@@ -75,13 +75,14 @@ class ReviewRound20261221Test < ApplicationSystemTestCase
     assert_right_of_about page.evaluate_script(SIDE_BY_SIDE)
   end
 
-  test "phone: the Organizer still comes first, the registration under it" do
+  # Owner, 2026-12-25: as on a tournament, the way in first.
+  test "phone: the registration comes first, the Organizer last" do
     use_phone_viewport
     visit league_path(@league.slug, tab: "about")
     assert_selector "[data-league-registration]"
 
-    seen = page.evaluate_script(SIDE_BY_SIDE)
-    assert_operator seen["orgBottom"], :<=, seen["regTop"], "the Organizer is above the registration"
+    order = page.evaluate_script(SIDE_BY_SIDE).values_at("regTop", "aboutTop", "orgTop")
+    assert_equal order.sort, order, "the registration, About, then the Organizer"
     overflow = page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     assert_operator overflow, :<=, 0
   end
