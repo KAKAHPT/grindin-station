@@ -109,7 +109,7 @@ module Play
       get play_pairings_path(@tournament.slug)
       assert_select "main.max-w-\\[2000px\\] [data-bracket]"
       # The header and the tabs do not move with it (owner, 2026-12-24).
-      assert_select ".max-w-6xl .evhead"
+      assert_select ".max-w-\\[1168px\\] .evhead"
       assert_select ".max-w-\\[2000px\\]", count: 1
     end
 

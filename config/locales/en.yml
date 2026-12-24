@@ -4623,7 +4623,7 @@ en:
       label: "Your deck"
       choose: "Choose one of My decks"
       or: "OR"
-      paste: "Paste a Moxfield link"
+      paste: "Moxfield link"
       import: "Import"
     note:
       public: "Only the judges see it during the event; it goes public at the end."

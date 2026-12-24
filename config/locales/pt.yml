@@ -4623,7 +4623,7 @@ pt:
       label: "O teu deck"
       choose: "Escolhe um dos teus decks"
       or: "OU"
-      paste: "Cola um link do Moxfield"
+      paste: "Link do Moxfield"
       import: "Importar"
     note:
       public: "Durante o evento só os juízes a veem; no fim fica pública."

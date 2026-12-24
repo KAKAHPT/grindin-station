@@ -11100,7 +11100,7 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 .deck-body h3 { font-size: 19px !important; text-shadow: 0 2px 10px rgb(0 0 0 / 0.8); }
 .deck-cm { color: #e3e6ea !important; text-shadow: 0 1px 6px rgb(0 0 0 / 0.9); }
 .deck-upd { border-top: 1px solid rgb(255 255 255 / 0.10); padding-top: 9px !important; margin-top: 8px !important; }
-.deck-box-label { color: #9aa2ab !important; letter-spacing: 0.14em !important; }
+.deck-box-label { letter-spacing: 0.14em !important; }
 .me-deck-sum { background: rgb(30 34 39 / 0.7) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important; }
 .dk-panel { background: rgb(30 34 39 / 0.9) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important; }
 
@@ -12065,7 +12065,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   /* Held 18 px under the top bar, as the event pages' Menu bar (owner on a phone, 2026-12-17: it sat tight under the
      top bar); the band still reaches up to the top bar's edge. */
   .lg-tabs { top: 75px; }
-  .lg-tabs::before { top: -18px; }
+  .lg-tabs::before { top: -19px; }
 }
 /* A bar that arrives already held, or is redrawn by a live refresh, takes its band at once (stuck_controller). */
 [data-stuck-now]::before { transition: none !important; }

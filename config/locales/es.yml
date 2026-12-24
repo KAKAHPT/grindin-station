@@ -4623,7 +4623,7 @@ es:
       label: "Tu mazo"
       choose: "Elige uno de Mis mazos"
       or: "O"
-      paste: "Pega un enlace de Moxfield"
+      paste: "Enlace Moxfield"
       import: "Importar"
     note:
       public: "Durante el evento solo la ven los jueces; al final se hace pública."
