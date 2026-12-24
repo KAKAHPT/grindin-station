@@ -29,7 +29,7 @@
           <th scope="col" class="px-2.5 py-2 whitespace-nowrap"><%= t("organizer.roster.waitlist.player") %></th>
           <th scope="col" class="hidden px-2.5 py-2 whitespace-nowrap sm:table-cell"><%= t("organizer.roster.waitlist.signed_up") %></th>
           <th scope="col" class="hidden px-2.5 py-2 whitespace-nowrap sm:table-cell"><%= t("organizer.roster.decklist") %></th>
-          <th scope="col" class="px-2.5 py-2 text-right"><%= t("organizer.roster.actions") %></th>
+          <% if can_act %><th scope="col" class="px-2.5 py-2 text-right"><%= t("organizer.roster.actions") %></th><% end %>
         </tr>
       </thead>
       <tbody class="divide-y divide-line/60">
@@ -49,8 +49,8 @@
             </th>
             <td class="hidden px-2.5 tabular text-muted whitespace-nowrap sm:table-cell"><%= l(participant.created_at, format: :short) %></td>
             <td class="hidden px-2.5 text-muted sm:table-cell"><%= decklist %></td>
-            <td class="px-2.5 py-1.5 sm:py-0">
-              <% if can_act %>
+            <% if can_act %>
+              <td class="px-2.5 py-1.5 sm:py-0">
                 <div class="flex flex-col items-end gap-1 whitespace-nowrap sm:flex-row sm:justify-end">
                   <% unless event.points_locked? %>
                     <% if participant.waitlist_invite %>
@@ -71,8 +71,8 @@
                     <%= icon("user-minus", class: "me-1") %><%= t("organizer.roster.waitlist.remove") %>
                   <% end %>
                 </div>
-              <% end %>
-            </td>
+              </td>
+            <% end %>
           </tr>
         <% end %>
       </tbody>

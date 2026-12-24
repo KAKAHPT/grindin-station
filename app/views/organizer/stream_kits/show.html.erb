@@ -4,8 +4,7 @@
 <% dock_address = Staging.stream_address(stream_dock_url) %>
 <div class="col-span-full" data-stream-kit>
   <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.stream_kit") %></h1>
-  <p class="mt-1 text-[13px] text-ink"><%= t("stream_kit.site.lead") %>
-    <% if @kit.ends_on %><span data-kit-ends><%= t("stream_kit.site.until", date: l(@kit.ends_on, format: "%-d %b %Y")) %></span><% end %></p>
+  <% if @kit.ends_on %><p class="mt-1 text-[13px] text-ink" data-kit-ends><%= t("stream_kit.site.until", date: l(@kit.ends_on, format: "%-d %b %Y")) %></p><% end %>
 </div>
 
 <section class="col-span-full card overflow-clip" data-stream-kit-obs>

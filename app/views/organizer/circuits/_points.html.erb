@@ -12,10 +12,7 @@
 <section id="circuit-points" class="col-span-full co-sec" data-circuit-points data-section-nav-target="section">
   <%= form_with url: points_organizer_circuit_path(circuit), method: :patch, class: "card co-points", data: { controller: "circuit-tiers", turbo_confirm: t("organizer.circuits.points.confirm_save") } do %>
     <div class="co-points-h">
-      <div>
-        <h2><%= t("organizer.circuits.points.title") %></h2>
-        <p><%= t("organizer.circuits.page.points_help") %></p>
-      </div>
+      <h2><%= t("organizer.circuits.points.title") %></h2>
       <fieldset class="co-seg">
         <legend class="sr-only"><%= t("organizer.circuits.points.mode") %></legend>
         <% [["by_size", by_size], ["fixed", !by_size]].each do |mode, checked| %>
@@ -83,7 +80,6 @@
     </div>
 
     <div class="co-savebar">
-      <p><%= t("organizer.circuits.points.recalc_hint") %></p>
       <button type="submit" form="circuit-points-reset" class="<%= button_classes(:secondary, size: :sm) %>"><%= t("organizer.circuits.points.reset") %></button>
       <button type="submit" class="<%= button_classes(:primary, size: :sm) %>"><%= t("organizer.circuits.page.save") %></button>
     </div>

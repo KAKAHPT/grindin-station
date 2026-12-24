@@ -1,10 +1,7 @@
 <%= render layout: "organizer/frame" do %>
 <%# Organizer mode → About: what /o/:handle shows about the organizer. %>
 <div class="col-span-full flex flex-wrap items-center justify-between gap-3">
-  <div>
-    <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.about.title") %></h1>
-    <p class="about-lead mt-1 text-[13px] text-muted"><%= t("organizer.about.lead") %></p>
-  </div>
+  <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.about.title") %></h1>
   <%= link_to organizer_profile_path(current_user.handle), class: "about-view-page", target: "_blank", rel: "noopener", data: { about_view_page: true } do %>
     <%= icon("globe", class: "text-[16px]") %><span><%= t("organizer.about.view_page") %></span>
   <% end %>
@@ -20,31 +17,41 @@
 
     <%# Name, logo and banner of the organizer itself; each left blank shows the person's (EventOrganizer#name,
         #picture, #cover). A file field left empty keeps the image already there. %>
-    <div class="field">
+    <div class="field mb-4">
       <%= f.label :name %>
       <%= f.text_field :name, value: @organizer[:name], placeholder: current_user.name, maxlength: EventOrganizer::NAME_MAX, class: "field-input" %>
       <p class="form-help"><%= t("organizer.about.name_help") %></p>
     </div>
 
-    <h2 class="form-section"><%= t("organizer.about.logo") %></h2>
     <%= render layout: "shared/picture_preview", locals: { kind: "logo",
           url: (url_for(@organizer.logo.variant(:thumb)) if @organizer.logo.attached? && @organizer.logo.blob.persisted?) } do %>
-      <div class="field">
-        <%= f.label :logo, t("organizer.about.logo_file") %>
+      <div class="field mb-4">
+        <%= f.label :logo, t("organizer.about.logo") %>
         <%= render "shared/file_field", max_bytes: User::AVATAR_MAX_SIZE, input: f.file_field(:logo, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
         <p class="form-help"><%= t("organizer.about.logo_help") %></p>
       </div>
     <% end %>
 
-    <h2 class="form-section"><%= t("organizer.about.banner") %></h2>
     <%= render layout: "shared/picture_preview", locals: { kind: "banner",
           url: (url_for(@organizer.banner.variant(:card)) if @organizer.banner.attached? && @organizer.banner.blob.persisted?) } do %>
-      <div class="field">
-        <%= f.label :banner, t("organizer.about.banner_file") %>
+      <div class="field mb-4">
+        <%= f.label :banner, t("organizer.about.banner") %>
         <%= render "shared/file_field", input: f.file_field(:banner, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
         <p class="form-help"><%= t("accounts.show.banner_hint") %></p>
       </div>
     <% end %>
+
+    <%# Listed in /organizers unless the organizer unticks it (owner, 2026-12-11); their page and events stay public. %>
+    <div class="field">
+      <label class="flex items-start gap-2 text-[13px] text-white">
+        <%= f.check_box :listed, class: "mt-0.5" %>
+        <span><%= t("organizer.about.listed") %></span>
+      </label>
+      <p class="form-help"><%= t("organizer.about.listed_help") %></p>
+      <% unless @organizer.listed? %>
+        <p class="mt-1 text-[12.5px] font-semibold text-amber-300" data-organizer-unlisted><%= t("organizer.about.unlisted_now") %></p>
+      <% end %>
+    </div>
 
     <h2 class="form-section"><%= t("organizer.about.about") %></h2>
     <div class="field">
@@ -54,7 +61,6 @@
     <div class="field">
       <%= f.label :description, t("organizer.about.description") %>
       <%= f.text_area :description, rows: 5, placeholder: t("organizer.about.description_placeholder"), maxlength: 2000, class: "field-input" %>
-      <p class="form-help"><%= t("organizer.about.description_help") %></p>
     </div>
 
     <h2 class="form-section"><%= t("organizer.about.links") %></h2>
@@ -64,19 +70,6 @@
           <%= label_tag "event_organizer_links_#{key}", t("organizer.about.link_labels.#{key}") %>
           <%= url_field_tag "event_organizer[links][#{key}]", @organizer.links[key], id: "event_organizer_links_#{key}", placeholder: t("organizer.about.link_placeholder"), class: "field-input" %>
         </div>
-      <% end %>
-    </div>
-
-    <%# Listed in /organizers unless the organizer unticks it (owner, 2026-12-11); their page and events stay public. %>
-    <h2 class="form-section"><%= t("organizer.about.list") %></h2>
-    <div class="field">
-      <label class="flex items-start gap-2 text-[13px] text-white">
-        <%= f.check_box :listed, class: "mt-0.5" %>
-        <span><%= t("organizer.about.listed") %></span>
-      </label>
-      <p class="form-help"><%= t("organizer.about.listed_help") %></p>
-      <% unless @organizer.listed? %>
-        <p class="mt-1 text-[12.5px] font-semibold text-amber-300" data-organizer-unlisted><%= t("organizer.about.unlisted_now") %></p>
       <% end %>
     </div>
 

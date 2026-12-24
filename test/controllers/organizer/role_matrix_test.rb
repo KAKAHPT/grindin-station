@@ -122,6 +122,21 @@ module Organizer
       end
     end
 
+    # No buttons, so no Actions column and no legend of them (owner, 2026-12-24).
+    test "a caster's roster ends at the details, a judge's at the actions" do
+      sign_in_as("caster")
+      get organizer_tournament_event_participants_path(@tournament, layout: "application")
+      assert_select "[data-roster-box] th[scope=col]", 7
+      assert_select "[data-roster-rows] td[colspan='6']", 8
+      assert_select "[data-roster-legend]", 0
+
+      sign_in_as("judge")
+      get organizer_tournament_event_participants_path(@tournament, layout: "application")
+      assert_select "[data-roster-box] th[scope=col]", 8
+      assert_select "[data-roster-rows] td[colspan='7']", 8
+      assert_select "[data-roster-legend]", 1
+    end
+
     # The pod cards are broadcast to every staff member alike, so the round page says who is looking and the
     # stylesheet hides what only an organizer or a judge may press (found by the full check, 2026-12-15).
     test "the round page hides seat swaps and penalties from a scorekeeper and a caster" do

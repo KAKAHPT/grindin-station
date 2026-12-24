@@ -1,9 +1,6 @@
 <%= render layout: "organizer/frame" do %>
 <%# Organizer mode → Settings (owner, 2026-12-10): one card per group of choices; for now the dashboard's alerts. %>
-<div class="col-span-full">
-  <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.mode_settings.title") %></h1>
-  <p class="mt-1 text-[13px] text-ink"><%= t("organizer.mode_settings.lead") %></p>
-</div>
+<h1 class="col-span-full font-display text-2xl font-semibold text-ink"><%= t("organizer.mode_settings.title") %></h1>
 
 <section class="col-span-full card max-w-3xl" data-organizer-settings>
   <%= form_with model: current_user, url: organizer_settings_path, method: :patch, class: "p-[18px]" do |f| %>
