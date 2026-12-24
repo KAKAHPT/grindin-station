@@ -7,7 +7,9 @@ class Round < ApplicationRecord
   has_many :pods, dependent: :destroy
   has_many :seatings, through: :pods
   has_many :results, -> { current }, dependent: nil, inverse_of: :round
-  has_many :all_results, class_name: "Result", dependent: :destroy, inverse_of: :round
+  # Removed in one statement: one by one, the row a replaced result points at can go first, which makes that result
+  # current again next to the one that is (Results::Apply#supersede), and the unique index refuses it.
+  has_many :all_results, class_name: "Result", dependent: :delete_all, inverse_of: :round
 
   scope :published, -> { where(published: true) }
   scope :finished, -> { where.not(finished_at: nil) }
