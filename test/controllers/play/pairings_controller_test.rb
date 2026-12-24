@@ -25,7 +25,6 @@ module Play
       @round.pods.preload(seatings: { event_participant: { player: :user } }).find_each do |pod|
         assert_select "[data-pod-number='#{pod.number}']" do
           assert_select "h3", text: /Table\s+#{pod.number}/
-          assert_select "[data-pod-status]", text: /Waiting to start/
           names = pod.seatings.map { |seating| seating.event_participant.name }
           assert_select "li[data-seat]" do |rows|
             assert_equal (1..names.size).map(&:to_s), rows.pluck("data-seat")
@@ -34,6 +33,9 @@ module Play
           end
         end
       end
+      # Said once, above the tables (owner, 2026-12-24).
+      assert_select "[data-round-waiting]", text: "Waiting to start", count: 1
+      assert_select "[data-pod-status]", count: 0
       assert_select "a[href*='/organizer/']", count: 0
       assert_select "main button", count: 0
     end
@@ -76,13 +78,32 @@ module Play
       assert_select "nav[data-play-nav] a[href=?]", play_standings_path(@tournament.slug), text: "Standings"
     end
 
-    test "a table reads Playing once its round has started" do
+    # Owner, 2026-12-24: every table said Playing; only what is out of the ordinary has a word.
+    test "a running round's tables say nothing, but for a result to confirm, in review or disputed" do
       @round.update!(started_at: Time.current)
-
       get play_pairings_path(@tournament.slug)
 
-      assert_select "[data-pod-status]", text: /Playing/, count: @round.pods.count
-      assert_select "[data-pod-status]", text: /Waiting to start/, count: 0
+      assert_select "[data-pod-status], [data-round-waiting]", count: 0
+
+      first, second = @round.pods.order(:number).to_a
+      first.update!(pending_result: { "winner" => first.seatings.first.event_participant_id })
+      second.update!(disputed: true)
+      get play_pairings_path(@tournament.slug)
+
+      assert_select "[data-pod-status]", count: 2
+      assert_select "[data-pod-number='#{first.number}'] [data-pod-status]", text: "Pending"
+      assert_select "[data-pod-number='#{second.number}'] [data-pod-status]", text: "Disputed"
+
+      first.update!(review_requested_at: Time.current)
+      get play_pairings_path(@tournament.slug)
+      assert_select "[data-pod-number='#{first.number}'] [data-pod-status]", text: "Review"
+    end
+
+    test "the TV screen keeps every table's state" do
+      @round.update!(started_at: Time.current)
+      get play_screen_path(@tournament.slug)
+
+      assert_select ".screen-tables [data-pod-status]", text: "Playing", count: @round.pods.count
     end
 
     test "a completed table marks the winner and a drawn one shows Draw" do
@@ -92,14 +113,23 @@ module Play
       get play_pairings_path(@tournament.slug)
 
       assert_select "[data-pod-number='1']" do
-        assert_select "[data-pod-status]", text: /Finished/
+        assert_select "[data-pod-status]", count: 0 # the trophy says it
         assert_select "li[data-winner]", count: 1
         assert_select "li[data-winner][data-participant-id=?]", winner.id
       end
       assert_select "[data-pod-number='2']" do
         assert_select "[data-draw]", text: "Draw"
+        assert_select "[data-pod-status]", count: 0
         assert_select "li[data-winner]", count: 0
       end
+    end
+
+    test "a table that ended without a winner or a draw says Finished" do
+      TournamentBuilder.play_round!(@tournament, winners: { 1 => :nobody, 2 => 0 })
+      get play_pairings_path(@tournament.slug)
+
+      assert_select "[data-pod-number='1'] [data-pod-status]", text: "Finished"
+      assert_select "[data-pod-status]", count: 1
     end
 
     test "?round=N shows an earlier closed round; an unpublished round is not found" do

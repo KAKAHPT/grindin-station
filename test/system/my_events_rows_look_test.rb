@@ -59,7 +59,7 @@ class MyEventsRowsLookTest < ApplicationSystemTestCase
     assert_equal page.evaluate_script("document.documentElement.clientWidth"),
                  page.evaluate_script("document.documentElement.scrollWidth")
     widths = page.evaluate_script(<<~JS)
-      [...document.querySelectorAll("[data-my-rows=upcoming] .me-acts a, [data-my-rows=upcoming] .me-acts button")]
+      [...document.querySelectorAll("[data-my-rows=upcoming] .me-acts a, [data-my-rows=upcoming] .me-acts button:not(dialog *)")]
         .map((el) => Math.round(el.getBoundingClientRect().width))
     JS
     assert_equal 1, widths.uniq.size, "every button has one width: #{widths.inspect}"
@@ -77,7 +77,7 @@ class MyEventsRowsLookTest < ApplicationSystemTestCase
                         states: [...row.querySelectorAll(".me-sts > *")].map((el) =>
                           ({ color: getComputedStyle(el).color, bottom: el.getBoundingClientRect().bottom })),
                         date: box(row.querySelector(".me-dt")), players: box(row.querySelector(".me-pl")),
-                        buttons: [...row.querySelectorAll(".me-acts a, .me-acts button")].map(box) }; })()
+                        buttons: [...row.querySelectorAll(".me-acts a, .me-acts button:not(dialog *)")].map(box) }; })()
     JS
   end
 end

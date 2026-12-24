@@ -70,7 +70,6 @@ class LiveTableTest < ApplicationSystemTestCase
 
     Capybara.using_session(:visitor) do
       within("[data-pairings] [data-pod-number='#{@pod.number}']") do
-        assert_selector "[data-pod-status]", text: /finished/i
         assert_selector "li[data-winner][data-participant-id='#{@player.id}']"
       end
       assert_selector "[data-round-number='1']"

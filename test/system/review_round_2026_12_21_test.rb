@@ -2,16 +2,27 @@
 
 require "application_system_test_case"
 
-# Owner's review of 2026-12-21, on a computer: the league page's registration on the left and the Organizer on the
-# right in one row (phones keep the Organizer first, then the registration); the organizer page's figures on the row
-# of links, not on the banner beside the name.
+# Owner's review of 2026-12-21, on a computer: the organizer page's figures on the row of links, not on the banner
+# beside the name. The league page's registration was put on the left that day; since 2026-12-24 it is at the right of
+# About, over the Organizer, as on a tournament's page (phones keep the Organizer first, then the registration).
 class ReviewRound20261221Test < ApplicationSystemTestCase
   SIDE_BY_SIDE = <<~JS
     (() => {
       const box = (sel) => document.querySelector(sel).getBoundingClientRect();
       const reg = box("[data-league-registration]");
       const org = box("[data-event-organizer-card]");
-      return { regLeft: reg.left, regTop: reg.top, regBottom: reg.bottom, orgLeft: org.left, orgTop: org.top, orgBottom: org.bottom };
+      const about = box("[data-about]");
+      return { regLeft: reg.left, regTop: reg.top, regBottom: reg.bottom, orgLeft: org.left, orgTop: org.top,
+               orgBottom: org.bottom, aboutLeft: about.left, aboutRight: about.right, aboutTop: about.top, regRight: reg.right };
+    })()
+  JS
+
+  MEASURES = <<~JS
+    (() => {
+      const box = (sel) => document.querySelector(sel).getBoundingClientRect();
+      const about = box("[data-about]"), side = box("[data-league-registration], [data-registration].card");
+      return [about.left, about.right, side.left, side.right, box(".evhead").top,
+              getComputedStyle(document.querySelector(".event-tabs a")).paddingLeft];
     })()
   JS
 
@@ -20,31 +31,39 @@ class ReviewRound20261221Test < ApplicationSystemTestCase
     @league = LeagueBuilder.build(players: 4, organizer: @organizer, state: :registration_open)
   end
 
-  test "computer: the registration sits left of the Organizer, level with it" do
+  test "computer: the registration is a card right of About, level with it, the Organizer under it" do
     visit league_path(@league.slug, tab: "about")
-    assert_selector "[data-league-top] [data-league-registration]"
+    assert_selector "[data-league-top] [data-league-registration] .card-title", text: /registration/i
 
-    seen = page.evaluate_script(SIDE_BY_SIDE)
-    assert_operator seen["regLeft"], :<, seen["orgLeft"], "the registration is on the left"
-    assert_in_delta seen["regTop"], seen["orgTop"], 1, "both start on the same line"
+    assert_right_of_about page.evaluate_script(SIDE_BY_SIDE)
   end
 
-  test "computer: Sign in sits under its sentence, not by the Organizer" do
-    visit league_path(@league.slug, tab: "about")
-    assert_selector "[data-registration=sign_in] a"
+  # Owner, 2026-12-24: the same columns as the tournament's page, from 1024 px.
+  test "computer: the league and the tournament share their columns, their tabs' room and the space over the card" do
+    tournament = TournamentBuilder.build(players: 4, organizer: @organizer, state: :registration_open)
+    page.driver.browser.manage.window.resize_to(1440, 900)
+    visit league_path(@league.slug)
+    league = page.evaluate_script(MEASURES)
+    visit play_event_path(tournament.slug)
+    assert_equal page.evaluate_script(MEASURES), league
+  end
+
+  test "computer: on Tables, Sign in sits under the count, not at the far right" do
+    visit league_path(@league.slug, tab: "tables")
+    assert_selector "[data-registration=sign_in] a", text: I18n.t("play.events.sign_in_to_enrol")
 
     seen = page.evaluate_script(<<~JS)
       (() => {
         const box = (sel) => document.querySelector(sel).getBoundingClientRect();
-        const text = box("[data-registration=sign_in] p"), link = box("[data-registration=sign_in] a");
+        const text = box("[data-tables-visitor] [data-counters]"), link = box("[data-registration=sign_in] a");
         return { textBottom: text.bottom, textLeft: text.left, linkTop: link.top, linkLeft: link.left };
       })()
     JS
-    assert_operator seen["linkTop"], :>=, seen["textBottom"], "Sign in is under the sentence"
-    assert_in_delta seen["textLeft"], seen["linkLeft"], 1, "Sign in starts where the sentence starts"
+    assert_operator seen["linkTop"], :>=, seen["textBottom"], "Sign in is under the count"
+    assert_in_delta seen["textLeft"], seen["linkLeft"], 1, "Sign in starts where the count starts"
   end
 
-  test "computer: a registered player's own line and decklist sit left of the Organizer" do
+  test "computer: a registered player's own line and decklist sit in the same place" do
     user = User.create!(name: "Linha Jogadora", email_address: "linha-#{SecureRandom.hex(4)}@example.com",
                         password: "password123", confirmed_at: Time.current)
     Registrations::Enroll.call(event: @league, player: user.player)
@@ -53,9 +72,7 @@ class ReviewRound20261221Test < ApplicationSystemTestCase
     visit league_path(@league.slug, tab: "about")
     assert_selector "[data-league-top] [data-registration=enrolled]"
 
-    seen = page.evaluate_script(SIDE_BY_SIDE)
-    assert_operator seen["regLeft"], :<, seen["orgLeft"]
-    assert_in_delta seen["regTop"], seen["orgTop"], 1
+    assert_right_of_about page.evaluate_script(SIDE_BY_SIDE)
   end
 
   test "phone: the Organizer still comes first, the registration under it" do
@@ -96,5 +113,14 @@ class ReviewRound20261221Test < ApplicationSystemTestCase
     end
   ensure
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
+  private
+
+  def assert_right_of_about(seen)
+    assert_operator seen["aboutRight"], :<, seen["regLeft"], "the registration is right of About"
+    assert_in_delta seen["aboutTop"], seen["regTop"], 1, "both start on the same line"
+    assert_operator seen["regBottom"], :<=, seen["orgTop"], "the Organizer is under the registration"
+    assert_in_delta seen["regLeft"], seen["orgLeft"], 1, "in the same column"
   end
 end

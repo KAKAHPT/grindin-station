@@ -15,7 +15,7 @@
     </div>
   <% elsif league.tables_open? && @participant&.enrolled? %>
     <div class="card flex flex-wrap items-center justify-between gap-3 px-4 py-4" data-open-table data-plain-box>
-      <p class="text-[13px] text-ink"><%= t("leagues.tables.open_lead") %></p>
+      <p class="text-[13px] text-ink"><%= t(league.pods_of_three ? "leagues.tables.open_lead_three" : "leagues.tables.open_lead") %></p>
       <%= button_to t("leagues.tables.open"), league_tables_path(league, locale: params[:locale]), class: button_classes(:primary) %>
     </div>
   <% else %>

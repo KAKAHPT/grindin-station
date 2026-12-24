@@ -1,11 +1,15 @@
 <%# The line a deck box folds behind ("✓ Decklist submitted · deck name  +", the + a - when open); CSS only, the
     checkbox (.me-deck-*). Right before the box itself, a .me-deck-body. Locals: id (the checkbox's, one per page),
-    participant, none (the words without a deck), data (the line's own mark). %>
+    participant, none (the words without a deck), data (the line's own mark), name_only (true on the You card, which
+    already says "Decklist submitted" above: only the deck's name, else the words of `none`; owner, 2026-12-24). %>
+<% deck_name = participant.deck_snapshot&.dig("name").presence if participant.decklist.present? %>
 <input type="checkbox" id="<%= id %>" class="me-deck-check sr-only">
 <%= tag.label for: id, class: "me-deck-sum", data: data do %>
-  <% if participant.decklist.present? %>
+  <% if local_assigns[:name_only] && deck_name %>
+    <span class="sr-only"><%= none %>:</span> <span class="me-deck-none me-deck-name"><%= deck_name %></span>
+  <% elsif participant.decklist.present? && !local_assigns[:name_only] %>
     <span class="me-deck-ok"><%= icon("check") %><%= t("play.events.decklist_submitted") %></span>
-    <% if (deck_name = participant.deck_snapshot&.dig("name")).present? %><span class="me-deck-name"><%= deck_name %></span><% end %>
+    <% if deck_name %><span class="me-deck-name"><%= deck_name %></span><% end %>
   <% else %>
     <span class="me-deck-none"><%= none %></span>
   <% end %>

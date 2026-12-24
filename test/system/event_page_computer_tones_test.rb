@@ -13,6 +13,7 @@ class EventPageComputerTonesTest < ApplicationSystemTestCase
   test "on a computer the You box's fields are dark with white text and the Organizer box is dark" do
     event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                     state: :registration_open)
+    event.update!(circuit: Circuit.create!(name: "National", event_organizer: event.event_organizer))
     me = event.event_participants.order(:created_at).first
     me.player.user.update!(password: "password123")
     sign_in_as(me.player.user)

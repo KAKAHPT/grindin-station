@@ -71,6 +71,30 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     end
   end
 
+  # Owner, 2026-12-24: Tables' title says In play and Games holds only finished games, so their cards say no state; a
+  # drawn game says Draw.
+  test "the league's tables say no state, only Draw" do
+    pod = LeagueBuilder.fill_table!(@league, @players.first(4))
+    get league_path(@league, tab: "tables")
+    assert_select "[data-tables-in-play] .px-head", text: pod.round.display_name
+
+    Results::Apply.call(pod: pod, type: "Draw", winner: nil)
+    get league_path(@league, tab: "played")
+    assert_select "[data-league-table] .px-head", text: "#{pod.round.display_name} Draw"
+  end
+
+  # Owner, 2026-12-24: the sentence by Open a table says how a table starts, also with three where the league allows it.
+  test "the Tables tab says with how many players a table starts" do
+    as(0) do
+      get league_path(@league, tab: "tables")
+      assert_select "[data-open-table] p", text: "A table starts with four players."
+
+      @league.update!(pods_of_three: true)
+      get league_path(@league, tab: "tables")
+      assert_select "[data-open-table] p", text: "A table starts with four players, or three if you choose."
+    end
+  end
+
   test "a visitor sees the tables tab without buttons" do
     Leagues::Tables::Open.call(league: @league, participant: @players[0])
 

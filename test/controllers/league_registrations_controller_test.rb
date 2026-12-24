@@ -49,6 +49,24 @@ class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest # rubo
     assert_equal I18n.t("leagues.registration.accept_terms"), flash[:alert]
   end
 
+  # Owner, 2026-12-24: the tournament's line over the button (the count, the price), so About no longer repeats them.
+  test "who is not in the league reads the count and the price over the button, About no longer does" do
+    @league.update!(price: 2.5, currency: :euro)
+    get league_path(@league)
+
+    assert_select "[data-league-registration] .card-title", text: "Registration"
+    assert_select "[data-league-registration] [data-counters]", text: "4 registered · 2,50 €"
+    assert_select "[data-registration=sign_in] a", text: "Sign in to register"
+    assert_select "[data-about] dt", text: "Price", count: 0
+    assert_select "[data-about] dt", text: "Players", count: 0
+
+    @league.update!(state: :registration_closed)
+    get league_path(@league)
+
+    assert_select "[data-league-registration] [data-counters]", text: "4 registered"
+    assert_select "[data-about] dd", text: "2,50 €", count: 1
+  end
+
   test "a league in play still takes players; a closed one does not" do
     @league.update_column(:state, League.states.fetch("play")) # rubocop:disable Rails/SkipsModelValidations
     sign_in

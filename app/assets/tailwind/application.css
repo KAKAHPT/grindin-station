@@ -240,6 +240,11 @@
   }
 }
 
+/* In About a list starts on the texts' own left edge (owner, 2026-12-24). */
+[data-about] .markdown li:not(li li) {
+  margin-left: 0;
+}
+
 /* ---- M7 design foundation (mock F) ---- */
 
 /* Table header rows are a dark band by default (utilities still override). Row headers in the body
@@ -4745,20 +4750,6 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   opacity: 1;
 }
 
-/* Event "You" card: registered in the soft green of the results, a missing decklist in a soft orange, Drop in red. */
-[data-you] [data-you-state="enrolled"] > span,
-[data-you] [data-checked-in] > span,
-[data-you] [data-decklist-submitted] > span {
-  background: rgb(74 222 128 / 0.16);
-  color: #86efac;
-}
-
-[data-you] [data-decklist-missing] > span {
-  border-color: rgb(251 146 60 / 0.5);
-  background: rgb(251 146 60 / 0.12);
-  color: #fdba74;
-}
-
 /* League tabs on phones (shared/tabs drawer: true): the folder bar folds into one button with the open tab's name;
    it opens the tabs as a menu sliding in from the left, like the site menu. Wider screens keep the folder tabs. */
 .tabs-drawer-bar { display: none; }
@@ -7054,7 +7045,7 @@ a.adm-end:hover { text-decoration: underline; }
     align-items: center;
     gap: 8px;
     margin-bottom: -1px;
-    padding: 11px 22px;
+    padding: 11px 18px;
     border-bottom: 3px solid transparent;
     color: #aab2bb;
     font: 600 14px var(--font-display);
@@ -7073,7 +7064,7 @@ a.adm-end:hover { text-decoration: underline; }
 /* Phones only (owner, 2026-12-07: "leave the computer page as it is for now"). Readable texts: the standings' place
    number is white; in the organizer card and in the player's own cards the small grey texts (place, circuit line,
    field labels, help lines) are white, the circuit's name bold, the fields light, almost white, with dark text like
-   the organizer pages' fields (a dark field disappeared in the grey card, owner 2026-12-05), and the link to the organizer's page has a clear light ring; Drop is a red button with white
+   the organizer pages' fields (a dark field disappeared in the grey card, owner 2026-12-05); Drop is a red button with white
    letters. */
 @media (max-width: 639.98px) {
   .standings-place.text-muted,
@@ -7114,13 +7105,6 @@ a.adm-end:hover { text-decoration: underline; }
   [data-registration] .field-input::placeholder {
     color: #5b636c;
     opacity: 1;
-  }
-
-  .organizer-page-link.text-muted {
-    padding: 5px 13px;
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.45), 0 0 14px rgb(255 255 255 / 0.22);
-    color: #eef0f2;
-    font-weight: 600;
   }
 }
 
@@ -8073,8 +8057,8 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .cx-rules, .cx-meta [data-circuit-description] { max-height: none; overflow: visible; }
 
 /* Event page on a computer (owner, 2026-12-07; phones already had it): the You box's fields (decklist, commander,
-   partner) light, almost white, with dark text, like the organizer pages' fields; the Organizer box dark under its
-   banner, its place, circuit line and Organizer page link in white. */
+   partner) light, almost white, with dark text, like the organizer pages' fields; the Organizer box dark, its place and
+   circuit line in white. */
 @media (min-width: 640px) {
   .card-soft[data-you] .field-input,
   .card-soft[data-you] .field-input:focus {
@@ -8102,16 +8086,10 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   [data-event-organizer-card] [data-event-circuit] {
     color: #fff;
   }
-
-  [data-event-organizer-card] .organizer-page-link {
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.45), 0 0 14px rgb(255 255 255 / 0.18);
-    color: #fff;
-    font-weight: 600;
-  }
 }
 
 /* Event page on a computer (owner, 2026-12-07): every text in the About and Registration boxes white; About's labels
-   (When, Where, Organizer, Price, Format) and the registered count bold. */
+   (When, Where, Price, Format) and the registered count bold. */
 @media (min-width: 640px) {
   .card.card-soft:is([data-about], [data-registration]) .text-muted,
   .card.card-soft[data-about] .markdown,
@@ -8136,16 +8114,11 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
     background: none;
     box-shadow: none;
   }
-
-  [data-league-tab-row] a {
-    padding-inline: 18px;
-  }
 }
 
-/* League Tables on a computer (owner, 2026-12-07): "Sign in to register.", the Waiting for players title and its
-   "No table is waiting" note in white bold. */
+/* League Tables on a computer (owner, 2026-12-07): the Waiting for players title and its "No table is waiting" note in
+   white bold. */
 @media (min-width: 640px) {
-  .league-page [data-league-registration] [data-registration="sign_in"] p,
   .league-page [data-waiting-title].text-muted,
   .league-page[data-tab-page="tables"] h2.text-muted {
     color: #fff;
@@ -8230,16 +8203,8 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   }
 }
 
-/* League registration line on a computer (owner, 2026-12-07): no box on any tab (About too): "Registration for this
-   league is closed", sign in, signed up, the sign-up form; its notes in white bold. */
+/* League registration on a computer (owner, 2026-12-07): its notes in white bold. */
 @media (min-width: 640px) {
-  .league-page.tab-page .card[data-league-registration] {
-    border: 0;
-    background: none;
-    box-shadow: none;
-    padding-inline: 0;
-  }
-
   .league-page [data-league-registration] [data-registration="closed"].text-muted,
   .league-page [data-league-registration] [data-registration="dropped"].text-muted {
     color: #fff;
@@ -8588,23 +8553,10 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .lp-wl-form input[type="submit"] { justify-self: stretch; }
 }
 
-/* League decklist and commanders (2026-12-08), at sign-up and once registered, on every screen: light fields with
-   dark text (also while typing and after a pick from the commander list), white labels and help, as the event
-   page's Registration and You boxes. */
+/* League decklist and commanders (2026-12-08), on every screen: white labels and help (the fields are the You card's
+   dark glass, "Decklists (option C)" below, since 2026-12-24). */
 [data-league-deck] .field,
 [data-league-deck] .text-muted { color: #eef0f2; }
-[data-league-deck] .field-input,
-[data-league-deck] .field-input:focus {
-  border-color: #c3c9d0;
-  background-color: #eef0f2;
-  color: #2b3036;
-}
-[data-league-deck] .field-input::placeholder { color: #5b636c; opacity: 1; }
-[data-league-deck] .field-input:-webkit-autofill {
-  -webkit-text-fill-color: #111315;
-  box-shadow: 0 0 0 1000px #fff inset;
-  caret-color: #111315;
-}
 
 /* My events tickets (owner, 2026-12-08): Checked in in green (Registered is the foot's amber word since 2026-12-14),
    and the Moxfield field white with dark text. */
@@ -9049,18 +9001,16 @@ a[data-settings-back], main:has([data-tournament-hero]) a[data-settings-back], [
 main:has([data-tournament-hero]) button[data-action="pod-result#cancel"] { background: #111315 !important; color: #fff !important; border-color: #111315 !important; }
 a[data-settings-back]:hover, main:has([data-tournament-hero]) a[data-settings-back]:hover, [data-result-cancel]:hover,
 button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) button[data-action="pod-result#cancel"]:hover { background: #000 !important; color: #fff !important; }
-/* Sign-up fields (decklist link, Commander, Partner) white with black text in the event's Registration box and the
-   league's sign-up, so also in the organizer's live previews (owner, 2026-12-08). */
-[data-registration] .field-input, [data-league-deck] .field-input,
+/* Sign-up fields (decklist link, Commander, Partner) white with black text in the event's Registration box, so also in
+   the organizer's live previews (owner, 2026-12-08). */
+[data-registration] .field-input,
 .card-soft[data-registration] .field-input, .card-soft[data-you] .field-input,
-.card-soft[data-registration] .field-input:focus, .card-soft[data-you] .field-input:focus,
-[data-league-deck] .field-input:focus { background: #fff; color: #111315; border-color: #c3c9d0; }
-[data-registration] .field-input::placeholder, [data-league-deck] .field-input::placeholder,
+.card-soft[data-registration] .field-input:focus, .card-soft[data-you] .field-input:focus { background: #fff; color: #111315; border-color: #c3c9d0; }
+[data-registration] .field-input::placeholder,
 .card-soft[data-you] .field-input::placeholder { color: #6b737d; }
 /* On a computer an older rule made these hints almost white on the white field (owner, 2026-12-09: "Paste a Moxfield
    link" could not be read): the You box's grey everywhere, as strong as that rule. */
-.card-soft:is([data-you], [data-registration]) .field-input::placeholder,
-[data-league-deck] .field-input::placeholder { color: #6b737d; opacity: 1; }
+.card-soft:is([data-you], [data-registration]) .field-input::placeholder { color: #6b737d; opacity: 1; }
 
 /* Organizer dashboard, Up next: the month titles and the state's dot (the cards of option B2 gave way to lines,
    option A, 2026-12-15). */
@@ -9119,13 +9069,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
    not change). */
 [data-league-standings] .ctable tbody tr:not([data-standing-detail]):nth-child(odd of :not([data-standing-detail])):hover td { background: rgb(255 255 255 / 0.03); }
 [data-league-standings] .ctable tbody tr:not([data-standing-detail]):nth-child(even of :not([data-standing-detail])):hover td { background: rgb(0 0 0 / 0.12); }
-/* League About tab (owner, 2026-12-08): About and Wager a little see-through like the event page's boxes, and the
-   player's decklist (or the sign-up form) back in a box of the same style. */
+/* League About tab (owner, 2026-12-08): About and Wager a little see-through like the event page's boxes. */
 .league-page .card.card:not(.game-card):is([data-about], [data-league-wager]) { background-color: rgb(70 75 81 / 0.5); }
-.league-page.tab-page .card[data-league-registration]:has([data-league-deck-form], [data-registration="open"]) {
-  border: 1px solid transparent; background: rgb(70 75 81 / 0.5); padding-inline: 16px;
-  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.7);
-}
 /* League Feed (owner, 2026-12-08): the list a little see-through, like About and Wager. */
 .league-page [data-league-feed] .card.card:not(.game-card, [data-none-played]) { background-color: rgb(70 75 81 / 0.5); }
 /* The Feed's "No game has finished yet" on a computer: centred on the background, no box behind it (owner, 2026-12-09). */
@@ -9246,6 +9191,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .deck-box-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #fff; }
 .deck-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
 .deck-paste { display: flex; gap: 8px; min-width: 0; }
+@media (min-width: 640px) {
+  :is([data-you], [data-league-deck]) .deck-paste .btn { height: auto; } /* as tall as its field */
+}
 .deck-or { font: 700 11px var(--font-display); color: #c3c9d0; letter-spacing: 0.1em; }
 @media (max-width: 639.98px) {
   .deck-pick { grid-template-columns: minmax(0, 1fr); }
@@ -9255,9 +9203,9 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .deck-prev .deck-art { height: 96px; }
 .deck-prev .deck-art::after { background: linear-gradient(180deg, transparent 30%, #3a4047); }
 .deck-counts { font-size: 12.5px; color: #dde1e6; }
-.deck-notes { display: grid; gap: 2px; font-size: 12.5px; color: #fff; }
-.deck-notes a { text-decoration: underline; }
-.deck-confirm { font-size: 12.5px; color: #fff; font-weight: 600; }
+.deck-note,
+.deck-confirm { font-size: 12.5px; color: #fff; }
+.deck-note a { text-decoration: underline; }
 .deck-reg { font-size: 12.5px; color: #c4cad2; }
 
 /* A frozen deck copy grouped by type (staff dialog, Player path Deck view). */
@@ -11092,11 +11040,10 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 :where(body[data-look="event"]) [data-no-table] { flex-direction: column; justify-content: center !important; align-items: center !important; text-align: center; gap: 14px !important; padding: 22px 20px !important; }
 
 /* The league's one-line notes stay plain text on the background, as the owner decided (2026-12-07/09) and picked again
-   with the new look: on a computer My round's and Tables' notes, the Games and Feed "nothing yet" and the registration
-   line (unless it holds the deck or sign-up form); on the Tables tab the registration line on every screen. */
+   with the new look: on a computer My round's and Tables' notes and the Games and Feed "nothing yet"; on the Tables tab
+   the registration line on every screen (on About it is a card since 2026-12-24). */
 @media (min-width: 640px) {
-  :where(body[data-look="event"]) .league-page.tab-page .card:not(.px-card):not([data-standings-card]):not([data-league-standings]):is([data-no-table], [data-go-to-mine], [data-open-table], [data-tables-closed], [data-none-played]),
-  :where(body[data-look="event"]) .league-page.tab-page .card:not(.px-card):not([data-standings-card]):not([data-league-standings])[data-league-registration]:not(:has([data-league-deck-form], [data-registration="open"])) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :where(body[data-look="event"]) .league-page.tab-page .card:not(.px-card):not([data-standings-card]):not([data-league-standings]):is([data-no-table], [data-go-to-mine], [data-open-table], [data-tables-closed], [data-none-played]) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 :where(body[data-look="event"]) .league-page[data-tab-page="tables"] .card:not(.px-card):not([data-standings-card]):not([data-league-standings])[data-league-registration]:not(:has([data-league-deck-form], [data-registration="open"])) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
@@ -11141,12 +11088,15 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 
 /* Decklists (option C) */
 [data-you] .field-input,
+[data-league-deck] .field-input,
 [data-my-deck] .field-input { background: rgb(255 255 255 / 0.06) !important; border: 1px solid rgb(255 255 255 / 0.16) !important; color: #fff !important; box-shadow: none !important; }
 /* On the dark field the hint is a light grey, so it reads (the dark grey hint of the white field could not be seen). */
 [data-you] .field-input::placeholder,
+[data-league-deck] .field-input::placeholder,
 [data-my-deck] .field-input::placeholder { color: #9aa3ad !important; opacity: 1; }
 /* A pick from the commander list or the browser's suggestions (autofill) keeps the dark field with white letters. */
 [data-you] .field-input:-webkit-autofill,
+[data-league-deck] .field-input:-webkit-autofill,
 [data-my-deck] .field-input:-webkit-autofill { -webkit-text-fill-color: #fff !important; box-shadow: 0 0 0 1000px #2a2e34 inset !important; caret-color: #fff; }
 .deck-card,
 .deck-prev { position: relative; background: rgb(30 34 39 / 0.9) !important; border-radius: 14px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 24px 44px -26px #000 !important; }
@@ -11185,13 +11135,6 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
   .viewer-chip-record { position: relative; left: 10px; top: 3px; font-size: 12px; line-height: 1.1; letter-spacing: 0.04em; color: #d6dbe0; }
   .viewer-table-btn { display: inline-flex; width: 36px; height: 36px; flex: none; align-items: center; justify-content: center;
     border-radius: 9999px; background: #fff; color: #16181b; box-shadow: 0 6px 14px -8px #000; }
-}
-
-/* Check in on the You card, phones (option B) */
-@media (max-width: 639.98px) {
-  [data-you-chips] { display: grid !important; grid-template-columns: auto 1fr; gap: 6px 10px !important; }
-  [data-you-chips] > span { grid-column: 1; justify-self: start; }
-  [data-you-chips] form[data-check-in] { grid-column: 2; grid-row: 1 / span 3; align-self: center; justify-self: end; margin: 0 !important; }
 }
 
 
@@ -11417,16 +11360,16 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 }
 
 /* The ways out of an event, one look (owner on staging, 2026-12-12, option C of four): Drop on the You card and in its
-   dialog, Leave the league, Drop and Leave on /my-events. A dark glass button with white letters (the red dot before
-   the word was taken away by the owner on 2026-12-21). `.btn.btn` outweighs the secondary grey's !important rule. */
-:is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave]).btn.btn {
+   dialog, Leave the league, Drop and Leave on /my-events; and Add to calendar beside Drop (2026-12-24). A dark glass
+   button with white letters (the red dot before the word was taken away by the owner on 2026-12-21). `.btn.btn` outweighs the secondary grey's !important rule. */
+:is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave], [data-you] [data-add-to-calendar]).btn.btn {
   border: 1px solid rgb(255 255 255 / 0.16) !important;
   background: rgb(255 255 255 / 0.06) !important;
   box-shadow: none !important;
   color: #fff !important;
 }
 
-:is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave]).btn.btn:hover {
+:is(.you-drop, button[data-league-leave], button[data-my-drop], button[data-my-leave], [data-you] [data-add-to-calendar]).btn.btn:hover {
   border-color: rgb(255 255 255 / 0.26) !important;
   background: rgb(255 255 255 / 0.1) !important;
 }
@@ -11632,13 +11575,13 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 .od3-dismiss { flex: none; }
 .od3-x { margin-right: 0; }
 
-/* A game loss, match loss or disqualification at this table (owner, 2026-12-13): a red bar down the row's left edge,
-   a soft red ground and the penalty's name in red after the player. Public pairings, My table, the Judge Center and the
-   round page. Beats the stripes and the winner's green. */
+/* A game loss, match loss or disqualification at this table (owner, 2026-12-13): a soft red ground and the penalty's
+   name in red after the player (no bar at the left since 2026-12-24). Public pairings, My table, the Judge Center and
+   the round page. Beats the stripes and the winner's green. */
 /* The class three times: the pods' own row rules (.px-card .px-row:not(.px-win), the seat stripes, My table's rows)
    carry !important too, so this has to outweigh them, not only come later. */
 li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16) !important;
-  box-shadow: inset 4px 0 0 #ef4444 !important; }
+  box-shadow: none !important; }
 .pen-word { flex: none; padding: 0 2px; color: #fca5a5; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
   text-transform: uppercase; white-space: nowrap; }
 
@@ -13876,51 +13819,43 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   left: auto;
 }
 
-/* The tournament page's Road card, first in the side column (option 9); no box since 2026-12-22 (owner). */
-.rd-evcard {
-  display: grid;
-  grid-template-columns: 74px minmax(0, 1fr);
-  gap: 16px;
-  align-items: center;
-  padding: 4px 2px;
+/* A Road to Euro qualifier's line in the registration card and in You (owner, 2026-12-24); once over, the winner and the
+   holders under it. */
+.rd-evline {
+  font-size: 13px;
+  color: #aab2bb;
 }
 
-.rd-evcard > img {
-  width: 74px;
-  height: auto;
-  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.6));
-}
-
-/* One line (owner, later on 2026-12-22): the letters follow the room, 15 px at most; 4.1 % of the column fits the
-   longest text, English with three digits. */
-.rd-evcard > div {
-  container-type: inline-size;
-}
-
-.rd-evcard b.rd-big {
-  display: block;
-  font: 700 min(15px, 4.1cqi)/1.3 var(--font-display);
+.rd-evline > p > b {
   color: #e9d58c;
 }
 
-.rd-evcard p {
-  margin: 5px 0 0;
-  font-size: 13px;
+.rd-evline .rd-go {
+  color: #fff;
+  text-underline-offset: 2px;
+}
+
+.rd-evline .rd-go:hover {
+  text-decoration: underline;
+}
+
+.rd-evline .rd-won {
+  margin-top: 5px;
   color: #d5d9de;
 }
 
-.rd-evcard p b {
+.rd-evline .rd-won b {
   color: #fff;
 }
 
-.rd-evcard .rd-tks {
+.rd-evline .rd-tks {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 9px;
 }
 
-.rd-evcard .rd-tk {
+.rd-evline .rd-tk {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -13933,7 +13868,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   color: #f3e7b8;
 }
 
-.rd-evcard .rd-tk b {
+.rd-evline .rd-tk b {
   overflow: hidden;
   min-width: 0;
   font-weight: 700;
@@ -13942,39 +13877,12 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   white-space: nowrap;
 }
 
-.rd-evcard .rd-tk svg {
+.rd-evline .rd-tk svg {
   color: #e9d58c;
 }
 
-.rd-evcard .rd-wait {
+.rd-evline .rd-wait {
   margin-top: 9px;
-}
-
-.rd-evcard a.rd-go {
-  display: flex;
-  width: fit-content;
-  margin-top: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #e9d58c;
-  text-decoration: none;
-}
-
-.rd-evcard a.rd-go:hover {
-  text-decoration: underline;
-}
-
-/* Below 1280 px the side column is narrow (phones, tablets, small computers): a smaller logo leaves the line room. */
-@media (max-width: 1279.98px) {
-  .rd-evcard {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 10px;
-    padding: 4px 2px;
-  }
-
-  .rd-evcard > img {
-    width: 44px;
-  }
 }
 
 /* The organizer page's Road stat, first among the figures (option B): logo and ×N, given · still to give. From 1280

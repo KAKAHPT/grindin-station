@@ -2,7 +2,8 @@
 
 require "application_system_test_case"
 
-# The league's decklist and commander fields are white with black text on phones and computers (2026-12-08).
+# The league's decklist and commander fields are the tournament's dark glass with white letters on phones and computers
+# (owner, 2026-12-24; white with black text since 2026-12-08).
 class LeagueDeckFieldsTest < ApplicationSystemTestCase
   setup do
     @league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
@@ -13,7 +14,7 @@ class LeagueDeckFieldsTest < ApplicationSystemTestCase
   end
 
   # Sign up first, the deck after (owner, 2026-12-10: no deck fields on the sign-up).
-  test "sign up, then give a decklist in the registered box, light on a phone and a computer" do
+  test "sign up, then give a decklist in the registered box, dark glass on a phone and a computer" do
     use_phone_viewport
     visit league_path(@league)
     within(first("form[data-registration=open]")) do
@@ -22,7 +23,7 @@ class LeagueDeckFieldsTest < ApplicationSystemTestCase
     end
     assert_text I18n.t("leagues.registration.notices.registered")
     within(first("form[data-league-deck-form]")) do
-      assert_light first("[data-league-deck] .field-input")
+      assert_dark first("[data-league-deck] .field-input")
       first("input[name='event_participant[decklist]']").fill_in(with: "https://moxfield.com/decks/abc123")
       click_on I18n.t("play.events.save")
     end
@@ -36,7 +37,7 @@ class LeagueDeckFieldsTest < ApplicationSystemTestCase
     find("[data-league-deck-summary]", match: :first).click
     field = first("form[data-league-deck-form] input[name='event_participant[decklist]']")
     assert_equal "https://moxfield.com/decks/abc123", field.value
-    assert_light field
+    assert_dark field
   end
 
   # Owner, 2026-12-23: a deck already given can be put away, on every screen; without one the box is simply there.
@@ -64,8 +65,14 @@ class LeagueDeckFieldsTest < ApplicationSystemTestCase
 
   private
 
-  def assert_light(field)
-    assert_equal "rgb(255, 255, 255)", field.evaluate_script("getComputedStyle(this).backgroundColor")
-    assert_equal "rgb(17, 19, 21)", field.evaluate_script("getComputedStyle(this).color")
+  # The field's ground, letters and edge, also while typing in it.
+  def assert_dark(field)
+    [false, true].each do |typing|
+      field.click if typing
+      look = field.evaluate_script(<<~JS)
+        (() => { const s = getComputedStyle(this); return [s.backgroundColor, s.color, s.borderTopColor]; })()
+      JS
+      assert_equal ["rgba(255, 255, 255, 0.06)", "rgb(255, 255, 255)", "rgba(255, 255, 255, 0.16)"], look
+    end
   end
 end

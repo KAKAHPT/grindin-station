@@ -1,4 +1,5 @@
-<%# About card: when, where (+ map link), price, format line, then the description, prizes, schedule and rules. %>
+<%# About card: when, where (+ map link), price (unless the registration card beside it says it), format line, then the
+    description, prizes, schedule and rules. The organizer has a card of their own. %>
 <section data-about class="card card-soft">
   <h2 class="card-title"><%= t("play.events.about") %></h2>
   <div class="p-4">
@@ -24,16 +25,10 @@
                       target: "_blank", rel: "noopener", class: "text-[11px] text-ink underline-offset-2 hover:underline" %>
         </dd>
       <% end %>
-      <% if (organizer = event.event_organizer&.user)&.name %>
-        <dt class="text-muted"><%= t("play.events.organizer") %></dt>
-        <dd data-event-organizer>
-          <%= organizer.handle && Features.on?(:organizers) ? link_to(organizer.name, organizer_profile_path(organizer.handle, locale: params[:locale]), class: "hover:underline") : organizer.name %>
-        </dd>
+      <% unless content_for?(:price_beside) %>
+        <dt class="text-muted"><%= t("play.events.price") %></dt>
+        <dd data-event-price><%= tournament_price(event) %></dd>
       <% end %>
-      <dt class="text-muted"><%= t("play.events.price") %></dt>
-      <dd data-event-price>
-        <%= tournament_price(event) %>
-      </dd>
       <dt class="text-muted"><%= t("play.events.format") %></dt>
       <dd data-event-format><%= play_format_line(event) %></dd>
     </dl>

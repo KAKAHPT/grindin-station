@@ -69,6 +69,10 @@
     <% if @stages %>
       <%= render "play/pairings/bracket", stages: @stages, round: @round, my_pod: @my_pod %>
     <% else %>
+      <%# Said once, above the tables (owner, 2026-12-24). %>
+      <% if @pods.any? { |pod| pod_display_status(pod) == :waiting } %>
+        <p data-round-waiting class="mb-3 leading-none"><%= status_chip(:muted, dot: false) { t("rounds.status.waiting") } %></p>
+      <% end %>
       <div data-pairings class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 content-start">
         <%= render partial: "play/pairings/table", collection: @pods, as: :pod,
                    locals: { event: current_event, me: current_participant, my_pod: @my_pod } %>

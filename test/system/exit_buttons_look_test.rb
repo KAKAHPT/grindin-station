@@ -24,6 +24,7 @@ class ExitButtonsLookTest < ApplicationSystemTestCase
     visit play_event_path(tournament.slug)
 
     assert_exit_look "[data-drop-open]"
+    assert_exit_look "[data-you] [data-add-to-calendar]" # beside it, the same quiet look (owner, 2026-12-24)
     find("[data-drop-open]").click
     assert_selector "[data-drop-dialog][open]"
     assert_exit_look "[data-drop-confirm]"

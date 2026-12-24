@@ -8,18 +8,19 @@
 <% content_for :head, event_structured_data(event) %>
 <%= render "play/shared/header", section: :event, players: @enrolled_count %>
 
-<%# The side column comes first in the page (owner, 2026-12-13, with the C1 tickets that lost their Register button),
-    so a phone reads it right under the name; from md up it sits on the right as before, About on the left. In it the
-    Organizer first, then the registration card (or You) (owner, later that day: say who runs the event, then where
-    one registers and gives the decklist). %>
+<%# From md up About on the left and, on the right, the registration first, then the Organizer (owner, 2026-12-24: the
+    organizer was first since 2026-12-13); once registered the You card stays under the Organizer. On a phone
+    the side column is no box of its own (`contents`): the registration, then About, the Organizer last. %>
 <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1.3fr)_minmax(345px,1fr)] gap-3 items-start">
-  <div class="flex flex-col gap-3 md:order-last">
-    <%= render "play/events/road", event: event if road_card?(event) %>
-    <%= render "play/events/organizer", event: event, enrolled: @enrolled_count if event.event_organizer %>
+  <div class="contents md:order-last md:flex md:flex-col md:gap-3">
+    <% unless participant %>
+      <%= render "play/events/registration", event: event, enrolled: @enrolled_count, waitlist: @waitlist_count %>
+    <% end %>
+    <% if event.event_organizer %>
+      <div class="<%= "max-md:order-last" unless participant %>"><%= render "play/events/organizer", event: event, enrolled: @enrolled_count %></div>
+    <% end %>
     <% if participant %>
       <%= render "play/events/you", event: event, participant: participant, locked: @decklist_locked %>
-    <% else %>
-      <%= render "play/events/registration", event: event, enrolled: @enrolled_count, waitlist: @waitlist_count %>
     <% end %>
     <% if @staff_role %>
       <%# White with dark text, like Register (owner, 2026-12-08: the ghost button could hardly be seen). %>
