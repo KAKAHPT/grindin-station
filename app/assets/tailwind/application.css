@@ -2751,7 +2751,7 @@
   .lp-evl {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
+    gap: 16px;
   }
 
   /* The landing's floating filters: a small dark box, thinly outlined, that stays at the left edge while the
@@ -11580,9 +11580,10 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
    No buttons: the whole ticket opens the event through .lp-evr-hit, laid over it; the cover, the body and the foot let
    clicks through to it (pointer-events: none) except on their own links and buttons (share, save, organizer, title). */
 .lp-evr-c .lp-evr-cov { height: 200px; z-index: 2; pointer-events: none; }
-/* The name sits on the cover, so the cover darkens more than the other looks' fade (theirs carry !important). */
+/* The name sits on the cover, so the cover darkens more than the other looks' fade (theirs carry !important): nearly
+   solid behind the name and the line under it, or the letters of the picture mix with them (owner, 2026-12-24). */
 .lp-evr-c .lp-evr-shade {
-  background: linear-gradient(180deg, rgb(30 34 39 / 0.15) 0%, rgb(30 34 39 / 0.1) 35%, rgb(20 23 27 / 0.85) 78%, rgb(20 23 27 / 0) 100%) !important;
+  background: linear-gradient(180deg, rgb(30 34 39 / 0) 30%, rgb(30 34 39 / 0.97) 60%, rgb(30 34 39 / 0.97) 88%, rgb(30 34 39 / 0) 100%) !important;
 }
 /* The cover's picture and its shade fade out at the bottom instead of ending in a solid colour, so the ticket's own
    ground (the lists' see-through glass) runs on under the cover with no edge (owner on a phone, 2026-12-13: a line
@@ -11592,14 +11593,15 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
   -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
 }
-.lp-evr-ovl { position: absolute; left: 14px; right: 14px; bottom: 10px; z-index: 2; text-shadow: 0 2px 14px #000; }
+.lp-evr-ovl { position: absolute; left: 16px; right: 16px; bottom: 10px; z-index: 2; text-shadow: 0 2px 14px #000; }
 /* A long name or line stops at two lines with an ellipsis, so it never climbs over the cover. */
 .lp-evr-c .lp-evr-ovl .lp-evr-t,
 .lp-evr-c .lp-evr-ovl .lp-evr-m { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 /* The ticket's text: the middle one of the three sizes shown to the owner (2026-12-23: name 21 px and city 16 px at
    first, 16.5 and 13.5 for a day, which read too small). */
 .lp-evr-c .lp-evr-ovl .lp-evr-t { font: 800 18.5px/1.2 var(--font-display); letter-spacing: -0.01em; color: #fff; }
-.lp-evr-c .lp-evr-ovl .lp-evr-m { margin-top: 3px; font-size: 12px; color: rgb(227 230 234); }
+/* The line may end 4 px further right than the name: the longest one still fits on one line at 1440 px. */
+.lp-evr-c .lp-evr-ovl .lp-evr-m { margin-top: 3px; margin-right: -4px; font-size: 12px; color: rgb(227 230 234); }
 /* The block under the cover (owner, 2026-12-13): the organizer, the city and the date one under the other, their
    symbols in one column of the same width so the three read as one; the state at the organizer's right; the players
    end the date's line. Without a city the date
@@ -11627,7 +11629,8 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .lp-evr-fi { display: flex; align-items: center; gap: 9px; min-width: 0; white-space: nowrap; color: #fff; }
 .lp-evr-fi > svg { flex: none; width: 18px; height: 18px; color: #9aa2ab; }
 .lp-evr-fcity { grid-column: 1 / -1; font: 700 14.5px/20px var(--font-body); }
-.lp-evr-fdate { grid-column: 1; font: 600 12.5px/20px var(--font-body); color: #d5dbe1; }
+/* A narrow ticket (four across a tablet on its side) gives the date half the space before the players. */
+.lp-evr-fdate { grid-column: 1; margin-inline-end: -6px; font: 600 12.5px/20px var(--font-body); color: #d5dbe1; }
 /* The players: white and bold, about as large as the limit and the word after it (owner, 2026-12-23; it was 19 px). */
 .lp-evr-cnt { grid-column: 2; justify-self: end; gap: 7px; font: 600 12.5px/20px var(--font-body); }
 .lp-evr-cnt b { font: 800 14px/20px var(--font-display); color: #fff; }

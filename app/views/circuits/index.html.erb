@@ -18,7 +18,7 @@
 </div>
 
 <% if @circuits.any? %>
-  <div class="col-span-full grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+  <div class="col-span-full grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
     <% @circuits.each do |circuit| %>
       <% events_count = @tournament_counts.fetch(circuit.id, 0) + @league_counts.fetch(circuit.id, 0) %>
       <%= render "circuits/card", circuit: circuit, events_count: events_count,
