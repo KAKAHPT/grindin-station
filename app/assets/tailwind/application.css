@@ -1535,17 +1535,24 @@
   .org-card-banner {
     background-size: cover;
     background-position: center;
+    background-repeat: no-repeat;
   }
 
   .org-card-banner::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgb(17 19 21 / 0.92) 0%, rgb(17 19 21 / 0.7) 55%, rgb(17 19 21 / 0.35) 100%);
+    background: linear-gradient(90deg, rgb(24 27 31) 0%, rgb(24 27 31 / 0.97) 58%, rgb(24 27 31 / 0.45) 100%);
   }
 
   .org-card > * {
     position: relative;
+  }
+
+  /* The next event's name keeps its own click above the link over the card. */
+  .org-card [data-organizer-next] a {
+    position: relative;
+    z-index: 2;
   }
 
   /* Event lists banner (shared/_list_header): title, lead and the Upcoming · Past switch on the left; behind
@@ -3042,10 +3049,6 @@
     white-space: nowrap;
     font: 700 20px/1.25 var(--font-display);
     color: var(--color-ink);
-  }
-
-  .ev-row:has(> .row-hit:hover) .ev-row-main h3 a {
-    text-decoration: underline;
   }
 
   .ev-row-line {
@@ -11673,6 +11676,7 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .lp-evr-hit, .row-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 /* The white arrow at the end of a row or card that opens as a whole (owner, 2026-12-24). */
 .row-go { flex: none; font-size: 20px; color: #fff; }
+:has(> .row-hit:hover) :is(h2, h3) a { text-decoration: underline; }
 /* On the event look the ticket is #1c2025: the cover fades into that. */
 :where(body[data-look="event"]) .lp-evr-c { --color-surface: #1c2025; }
 

@@ -43,6 +43,15 @@ class RowsOpenWholeTest < ApplicationSystemTestCase
     end
   end
 
+  test "an organizer's card opens their page from anywhere, and the next event keeps its own link" do
+    @organizer.user.update!(handle: "the-organizer")
+    visit organizers_path
+    card = find("[data-organizer='the-organizer']")
+
+    assert_opens organizer_profile_path("the-organizer"), card, [[0.02, 0.1], [0.5, 0.95], [0.97, 0.5]]
+    assert_reached card, "[data-organizer-next] a"
+  end
+
   private
 
   def assert_opens(path, box, places)
