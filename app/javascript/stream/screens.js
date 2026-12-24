@@ -67,7 +67,7 @@ const top = (s, k, { line = roundLine(s, k), clock = "latest" } = {}) => html`
 
 const ticker = (s, k) => {
   if (!s.ticker) return ""
-  const said = s.ticker.draw ? k.words.table_draw : fill(k.words.wins, { name: s.ticker.winner })
+  const said = s.ticker.draw ? k.words.table_draw : wins(s.ticker.winner, k)
   return html`<em>${fill(k.words.table, { number: s.ticker.table })}</em><span>${said}</span>`
 }
 
@@ -97,10 +97,16 @@ const plate = (s, seat, corner, k) => {
   </div>`
 }
 
+// "Marta Reis wins", the name apart: a long one is shortened there (fitTexts), never the word.
+const wins = (name, k) => {
+  const [before, after] = k.words.wins.split("%{name}")
+  return html`${before}<span data-name>${name}</span>${after}`
+}
+
 const result = (s, k) => {
   if (!s.table?.done) return ""
   const winner = s.table.seats.find((seat) => seat.winner)
-  return s.table.draw ? k.words.draw : winner ? fill(k.words.wins, { name: winner.name }) : k.words.finished
+  return s.table.draw ? k.words.draw : winner ? wins(winner.name, k) : k.words.finished
 }
 
 const casterNames = (s) => {
