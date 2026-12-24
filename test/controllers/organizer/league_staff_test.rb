@@ -124,7 +124,7 @@ module Organizer
 
       @players.first.update_columns(dropped: true) # rubocop:disable Rails/SkipsModelValidations
       get league_path(@league)
-      assert_match "4 registered", response.body
+      assert_select "[data-counters] b", text: "4 registered"
     end
 
     private

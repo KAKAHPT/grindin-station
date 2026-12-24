@@ -1,11 +1,24 @@
 <%# The viewer's place in an open-tables league: sign up (also while it is being played), or leave it. The
     decklist (Moxfield link) and commanders are optional, given once signed up (not at sign-up nor on the waiting
     list, owner 2026-12-10) and editable until the league ends (leagues/_deck_fields).
+    Who is not in the league reads the count and the price first, as on a tournament's page (owner, 2026-12-24).
     Every form carries the tab it is on, so its answer comes back to this same page, refreshed in place.
-    Locals: league, registration (their EventParticipant or nil). %>
+    Locals: league, registration (their EventParticipant or nil), boxed (true on About: the tournament's Registration
+    card; plain on the page on Tables). %>
 <% locale = params[:locale] %>
 <% back_tab = params[:tab].presence %>
-<section class="card px-4 py-4 text-[13px]" data-league-registration>
+<% boxed = local_assigns[:boxed] %>
+<% full = league.sold_out? && !league.waitlist_enabled %>
+<% price = registration.nil? && league.accepts_registrations? && !full %>
+<% content_for :price_beside, "1" if price %>
+<% wide = "w-full" if boxed %>
+<% size = boxed ? :md : :sm %>
+<section class="card text-[13px] <%= "px-4 py-4" unless boxed %>" data-league-registration>
+  <% if boxed %><h2 class="card-title"><%= t("play.events.registration") %></h2><% end %>
+  <div class="<%= "p-4" if boxed %> <%= boxed ? "grid gap-3" : "flex flex-wrap items-center justify-between gap-3 lg:flex-col lg:items-start lg:justify-start" unless registration %>">
+  <% if registration.nil? %>
+    <p data-counters class="text-[14px] text-muted"><%= registration_line(league, league.event_participants.count(&:counted?), price: price) %></p>
+  <% end %>
   <% if registration&.dropped? %>
     <p class="text-ink" data-registration="dropped"><%= t("leagues.registration.dropped") %></p>
   <% elsif registration %>
@@ -40,21 +53,17 @@
   <% elsif !league.accepts_registrations? %>
     <p class="text-ink" data-registration="closed"><%= t("leagues.registration.closed") %></p>
   <%# A league has no waiting list: full is full, before asking anyone to sign in. %>
-  <% elsif league.sold_out? && !league.waitlist_enabled %>
+  <% elsif full %>
     <p class="text-ink" data-registration="full"><%= t("play.events.full") %></p>
   <% elsif !authenticated? %>
-    <%# On a computer Sign in sits under the sentence, not at the far right by the Organizer (owner, 2026-12-21). %>
-    <div class="flex flex-wrap items-center justify-between gap-3 lg:flex-col lg:items-start lg:justify-start" data-registration="sign_in">
-      <p class="text-ink"><%= t("leagues.registration.sign_in_lead") %></p>
-      <%= link_to t("leagues.registration.sign_in"), sign_in_path, class: button_classes(:primary, size: :sm) %>
-    </div>
+    <div data-registration="sign_in"><%= link_to t("play.events.sign_in_to_enrol"), sign_in_path, class: button_classes(:primary, wide, size: size) %></div>
   <% else %>
     <%= form_with url: league_registration_path(league, locale: locale, tab: back_tab), method: :post, class: "grid gap-3", data: { registration: "open" } do |form| %>
-      <p class="text-ink" data-registration-lead><%= t("leagues.registration.lead") %></p>
       <%# The rules are on the About tab only: from another tab the link opens it there. %>
       <% rules_link = back_tab.in?([nil, "about"]) ? "#league-rules" : league_path(league.slug, locale: locale, anchor: "league-rules") %>
       <%= render "shared/accept_rules", form: form, event: league, rules_link: rules_link, box: "text-ink" %>
-      <div><%= form.submit t("leagues.registration.register"), class: button_classes(:primary) %></div>
+      <div><%= form.submit t("leagues.registration.register"), class: button_classes(:primary, wide) %></div>
     <% end %>
   <% end %>
+  </div>
 </section>

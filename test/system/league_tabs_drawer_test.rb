@@ -66,16 +66,15 @@ class LeagueTabsDrawerTest < ApplicationSystemTestCase
     assert_equal "rgba(0, 0, 0, 0)", background_of("[data-tab-page]")
   end
 
-  # Owner, 2026-12-07: on a computer "Sign in to register." and the Waiting for players title in white bold.
-  test "on a wide screen the sign-in note and the waiting title are white bold" do
+  # Owner, 2026-12-07: on a computer the note over Sign in (the count since 2026-12-24) and the Waiting for players
+  # title in white bold.
+  test "on a wide screen the count and the waiting title are white bold" do
     visit league_path(@league, tab: "tables")
     looks = page.evaluate_script(<<~JS)
-      ['[data-registration="sign_in"] p', "[data-waiting-title]"].map((css) => {
-        const s = getComputedStyle(document.querySelector(css)); return [s.color, s.fontWeight] })
+      ["[data-counters] b", "[data-waiting-title]"].map((css) => {
+        const s = getComputedStyle(document.querySelector(css)); return [s.color, Number(s.fontWeight) >= 700] })
     JS
-    assert_equal [["rgb(255, 255, 255)", "700"]] * 2, looks
-
-    visit league_path(@league, tab: "about")
+    assert_equal [["rgb(238, 240, 242)", true], ["rgb(255, 255, 255)", true]], looks
     assert_equal "rgba(0, 0, 0, 0)", background_of("[data-league-registration]")
   end
 

@@ -6781,7 +6781,7 @@ a.adm-end:hover { text-decoration: underline; }
     align-items: center;
     gap: 8px;
     margin-bottom: -1px;
-    padding: 11px 22px;
+    padding: 11px 18px;
     border-bottom: 3px solid transparent;
     color: #aab2bb;
     font: 600 14px var(--font-display);
@@ -7853,16 +7853,11 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
     background: none;
     box-shadow: none;
   }
-
-  [data-league-tab-row] a {
-    padding-inline: 18px;
-  }
 }
 
-/* League Tables on a computer (owner, 2026-12-07): "Sign in to register.", the Waiting for players title and its
-   "No table is waiting" note in white bold. */
+/* League Tables on a computer (owner, 2026-12-07): the Waiting for players title and its "No table is waiting" note in
+   white bold. */
 @media (min-width: 640px) {
-  .league-page [data-league-registration] [data-registration="sign_in"] p,
   .league-page [data-waiting-title].text-muted,
   .league-page[data-tab-page="tables"] h2.text-muted {
     color: #fff;
@@ -7947,16 +7942,8 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   }
 }
 
-/* League registration line on a computer (owner, 2026-12-07): no box on any tab (About too): "Registration for this
-   league is closed", sign in, signed up, the sign-up form; its notes in white bold. */
+/* League registration on a computer (owner, 2026-12-07): its notes in white bold. */
 @media (min-width: 640px) {
-  .league-page.tab-page .card[data-league-registration] {
-    border: 0;
-    background: none;
-    box-shadow: none;
-    padding-inline: 0;
-  }
-
   .league-page [data-league-registration] [data-registration="closed"].text-muted,
   .league-page [data-league-registration] [data-registration="dropped"].text-muted {
     color: #fff;
@@ -8868,13 +8855,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
    not change). */
 [data-league-standings] .ctable tbody tr:not([data-standing-detail]):nth-child(odd of :not([data-standing-detail])):hover td { background: rgb(255 255 255 / 0.03); }
 [data-league-standings] .ctable tbody tr:not([data-standing-detail]):nth-child(even of :not([data-standing-detail])):hover td { background: rgb(0 0 0 / 0.12); }
-/* League About tab (owner, 2026-12-08): About and Wager a little see-through like the event page's boxes, and the
-   player's decklist (or the sign-up form) back in a box of the same style. */
+/* League About tab (owner, 2026-12-08): About and Wager a little see-through like the event page's boxes. */
 .league-page .card.card:not(.game-card):is([data-about], [data-league-wager]) { background-color: rgb(70 75 81 / 0.5); }
-.league-page.tab-page .card[data-league-registration]:has([data-league-deck-form], [data-registration="open"]) {
-  border: 1px solid transparent; background: rgb(70 75 81 / 0.5); padding-inline: 16px;
-  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.7);
-}
 /* League Feed (owner, 2026-12-08): the list a little see-through, like About and Wager. */
 .league-page [data-league-feed] .card.card:not(.game-card, [data-none-played]) { background-color: rgb(70 75 81 / 0.5); }
 /* The Feed's "No game has finished yet" on a computer: centred on the background, no box behind it (owner, 2026-12-09). */
@@ -10840,11 +10822,10 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 :where(body[data-look="event"]) [data-no-table] { flex-direction: column; justify-content: center !important; align-items: center !important; text-align: center; gap: 14px !important; padding: 22px 20px !important; }
 
 /* The league's one-line notes stay plain text on the background, as the owner decided (2026-12-07/09) and picked again
-   with the new look: on a computer My round's and Tables' notes, the Games and Feed "nothing yet" and the registration
-   line (unless it holds the deck or sign-up form); on the Tables tab the registration line on every screen. */
+   with the new look: on a computer My round's and Tables' notes and the Games and Feed "nothing yet"; on the Tables tab
+   the registration line on every screen (on About it is a card since 2026-12-24). */
 @media (min-width: 640px) {
-  :where(body[data-look="event"]) .league-page.tab-page .card:not(.px-card):not([data-standings-card]):not([data-league-standings]):is([data-no-table], [data-go-to-mine], [data-open-table], [data-tables-closed], [data-none-played]),
-  :where(body[data-look="event"]) .league-page.tab-page .card:not(.px-card):not([data-standings-card]):not([data-league-standings])[data-league-registration]:not(:has([data-league-deck-form], [data-registration="open"])) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :where(body[data-look="event"]) .league-page.tab-page .card:not(.px-card):not([data-standings-card]):not([data-league-standings]):is([data-no-table], [data-go-to-mine], [data-open-table], [data-tables-closed], [data-none-played]) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 :where(body[data-look="event"]) .league-page[data-tab-page="tables"] .card:not(.px-card):not([data-standings-card]):not([data-league-standings])[data-league-registration]:not(:has([data-league-deck-form], [data-registration="open"])) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 

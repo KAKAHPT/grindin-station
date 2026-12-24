@@ -64,7 +64,7 @@ class LeagueNotesWhiteTest < ApplicationSystemTestCase
                            password: "password123", confirmed_at: Time.current)
     sign_in_as(visitor)
     visit league_path(@league, tab: "tables")
-    assert_white "[data-tables-visitor] [data-registration-lead]"
+    assert_white "[data-tables-visitor] [data-counters] b"
   end
 
   # Owner, 2026-12-07: on a computer the one-line notes with their button float on the background, without a box.

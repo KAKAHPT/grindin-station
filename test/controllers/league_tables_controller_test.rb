@@ -70,6 +70,18 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     end
   end
 
+  # Owner, 2026-12-24: the sentence by Open a table says how a table starts, also with three where the league allows it.
+  test "the Tables tab says with how many players a table starts" do
+    as(0) do
+      get league_path(@league, tab: "tables")
+      assert_select "[data-open-table] p", text: "A table starts with four players."
+
+      @league.update!(pods_of_three: true)
+      get league_path(@league, tab: "tables")
+      assert_select "[data-open-table] p", text: "A table starts with four players, or three if you choose."
+    end
+  end
+
   test "a visitor sees the tables tab without buttons" do
     Leagues::Tables::Open.call(league: @league, participant: @players[0])
 
