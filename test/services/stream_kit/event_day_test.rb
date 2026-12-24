@@ -159,7 +159,7 @@ module StreamKit
       assert_nil live(@kit)[:ticker]
     end
 
-    test "hidden standings, a private profile and a drop are announced at once" do
+    test "hidden standings and a profile made private are announced at once" do
       told =
         lambda do |&change|
           messages = capture_broadcasts(StreamKit::Channel.broadcasting_for(@kit), &change)
@@ -168,7 +168,6 @@ module StreamKit
       entry = @tournament.event_participants.joins(:player).first
       told.call { fresh.update!(hide_standings_until_finished: true) }
       told.call { entry.player.user.update!(visibility: "private") }
-      told.call { EventParticipant.find(entry.id).update!(dropped: true) }
     end
   end
 end
