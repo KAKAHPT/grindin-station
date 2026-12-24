@@ -22,13 +22,14 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     as(0) do
       get league_path(@league, tab: "mine")
       assert_select "[data-league-counter] [data-open-clock]", 1
-      assert_select "dialog.lcx [data-counter-start]", 1
+      # One for each side of the table.
+      assert_select "dialog.lcx [data-counter-start]", 2
       assert_select "dialog.lcx .lcx-clock-time", 0
 
       post clock_league_table_path(@league, table)
       get league_path(@league, tab: "mine")
       assert_select "dialog.lcx [data-counter-start]", 0
-      assert_select "dialog.lcx .lcx-clock-time", 1
+      assert_select "dialog.lcx .lcx-clock-time", 2
 
       @league.update!(live_counter_enabled: false)
       table.pod.update!(clock_started_at: nil)

@@ -46,7 +46,7 @@ class MyTableColoursTest < ApplicationSystemTestCase
     visit play_me_path(tournament.slug)
 
     box = page.evaluate_script(<<~JS)
-      [document.querySelector("button[data-call-judge]:not(.lcx-judge)").getBoundingClientRect().toJSON(),
+      [document.querySelector("button[data-call-judge]:not(.lcx-act)").getBoundingClientRect().toJSON(),
        document.querySelector("#my_table").getBoundingClientRect().toJSON()]
     JS
     button, column = box
@@ -56,7 +56,7 @@ class MyTableColoursTest < ApplicationSystemTestCase
     assert_operator button["top"] - clock, :>=, 40, "Call a judge sits too close to Open clock"
 
     # Computed colours come as rgb(a) or, for Tailwind's opacity steps, as color(srgb r g b / a) in 0..1.
-    paint = page.evaluate_script("getComputedStyle(document.querySelector('button[data-call-judge]:not(.lcx-judge)'))" \
+    paint = page.evaluate_script("getComputedStyle(document.querySelector('button[data-call-judge]:not(.lcx-act)'))" \
                                  ".backgroundColor")
     numbers = paint.scan(/[\d.]+/).map(&:to_f)
     red, green, blue = paint.start_with?("color(") ? numbers.first(3).map { |v| v * 255 } : numbers.first(3)

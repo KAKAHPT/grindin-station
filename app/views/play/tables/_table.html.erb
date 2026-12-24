@@ -96,21 +96,14 @@
     <%# The live counter (lives, round clock, judge, report) for a table of three or four, when the
         organizer offers it; a 1v1 has no use for it. %>
     <% if pod && !one_v_one && event.live_counter_enabled %>
-      <% report = (capture do %>
-        <div class="mt-4 flex flex-col gap-3">
-          <%= button_to t("play.i_won"), play_pod_report_path(event.slug, pod, locale: url_locale),
-                        params: { type: "Win", winner_id: participant.id }, form_class: "contents",
-                        class: button_classes(:primary, "w-full h-14 text-base") %>
-          <% unless round.is_a?(SingleEliminationRound) %>
-            <%= button_to t("play.draw"), play_pod_report_path(event.slug, pod, locale: url_locale),
-                          params: { type: "Draw" }, form_class: "contents",
-                          class: button_classes(:secondary, "w-full h-14 text-base") %>
-          <% end %>
-        </div>
-      <% end if can_report) %>
+      <% report = ([
+           { kind: :won, label: t("play.i_won"), params: { type: "Win", winner_id: participant.id } },
+           ({ kind: :draw, label: t("live_counter.draw"), params: { type: "Draw" } } unless round.is_a?(SingleEliminationRound))
+         ].compact.map { |result| result.merge(url: play_pod_report_path(event.slug, pod, locale: url_locale)) } if can_report) %>
       <% clock = ({ label: t("live_counter.round", number: round.number), started_at: round.started_at,
                     seconds: round.duration.to_i, extra_minutes: pod.extra_time } if round.started? && round.duration) %>
       <%= render "shared/live_counter", key: pod.id, clock: clock, report: report,
+                 reported: pod.finished? || pod.pending_result.present?,
                  players: seatings.map { |seating| { seat: seating.order, name: seating.event_participant.name,
                                                      commander: (commander_text(seating.event_participant) if event.show_commanders_in_standings),
                                                      me: seating.event_participant_id == participant.id } },
