@@ -82,8 +82,8 @@ class CloseRoundAndCutTest < ApplicationSystemTestCase
     assert_equal [seated.first.id], advances.pluck(:event_participant_id)
   end
 
-  # Every action here redirects to the same page, which Turbo morphs: the notice element is reused, and its
-  # timer used to keep counting from the first notice, so a later one could leave the moment it appeared.
+  # Every action here redirects to the same page, which Turbo morphs: a later notice took the first one's element, whose
+  # timer kept counting, so it could leave the moment it appeared (application.js draws each one anew).
   test "a notice that replaces another by morph stays its full time" do
     sign_in_as(users(:organizer_user))
     visit organizer_tournament_round_path(@tournament, @round)
@@ -91,23 +91,23 @@ class CloseRoundAndCutTest < ApplicationSystemTestCase
 
     mark_winner(first, seat: 1)
     shown_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    sleep 1.2
+    sleep 1.8
     mark_winner(second, seat: 1)
 
-    sleep [shown_at + 2.3 - Process.clock_gettime(Process::CLOCK_MONOTONIC), 0].max # past the first notice's time
-    assert_selector "#flash-notice", text: I18n.t("flash.notice.result_submitted"), wait: 0
+    sleep [shown_at + 4.3 - Process.clock_gettime(Process::CLOCK_MONOTONIC), 0].max # past the first notice's time
+    assert_selector "[data-flash=notice]", text: I18n.t("flash.notice.result_submitted"), wait: 0
   end
 
-  # Owner, 2026-12-06: "Result submitted successfully" stayed five seconds over the tables (and each new result
-  # started the five seconds again). A notice leaves after about two seconds.
-  test "the result notice leaves after about two seconds" do
+  # Owner, 2026-12-06: "Result submitted successfully" stayed too long over the tables. Four seconds in the corner since
+  # 2026-12-24.
+  test "the result notice leaves after about four seconds" do
     sign_in_as(users(:organizer_user))
     visit organizer_tournament_round_path(@tournament, @round)
 
     mark_winner(@round.pods.order(:number).first, seat: 1)
-    assert_selector "#flash-notice[data-flash-after-value='2000']"
-    sleep 3
-    assert_no_selector "#flash-notice", wait: 0
+    assert_selector "[data-flash=notice][data-flash-after-value='4000']"
+    sleep 5
+    assert_no_selector "[data-flash]", wait: 0
   end
 
   private

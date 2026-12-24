@@ -1,0 +1,8 @@
+<%# The Stream Kit's film, on the landing and where an organizer asks for the kit: silent like the site's other films, it
+    plays only while on screen (home_film controller). A changed film needs a new file name (public/ is kept a year). %>
+<figure class="hc-film hc-film-kit">
+  <video data-controller="home-film" data-home-film="stream_kit" muted playsinline loop preload="metadata"
+         poster="/videos/stream-kit-1.jpg" aria-label="<%= t("landing.home.kit_label") %>" width="1280" height="720">
+    <source src="/videos/stream-kit-1.mp4" type="video/mp4">
+  </video>
+</figure>

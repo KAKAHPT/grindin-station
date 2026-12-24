@@ -16,6 +16,10 @@ module StreamKitHelper
       sponsors_max: StreamKit::Sponsor::MAX, now: stream_kit_words("live.starting_now") }.to_json
   end
 
+  # The one-page guide in the reader's language (public/guides; a changed guide needs a new number: public/ is kept a
+  # year in the browser).
+  def stream_kit_guide_path = "/guides/stream-kit-#{I18n.locale}-1.pdf"
+
   # { en: {…}, pt: {…}, es: {…} }: the stream speaks the language of its settings, whatever the page's.
   def stream_kit_words(part) = StreamKit::LANGUAGES.index_with { |locale| t("stream_kit.#{part}", locale: locale) }
 

@@ -20,7 +20,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-brand] .hc-tagline", text: "The tournament software with fair seats."
     assert_select "[data-home-brand] [data-home-focus]", text: "Built for multiplayer with a focus on cEDH"
     assert_select "[data-home-section]" do |sections|
-      assert_equal(%w[events tour organizers pairings], sections.pluck("data-home-section"))
+      assert_equal(%w[events tour stream_kit organizers pairings], sections.pluck("data-home-section"))
     end
     assert_select "[data-home-section=events] h2", text: "Find your next tournament"
     assert_select "[data-home-section=events] a[data-see-all-events][href=?]", events_path, text: /See all events/
@@ -35,16 +35,44 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   end
 
   # Owner, 2026-12-14: the films play on the site without sound, ever.
-  test "the tour is the only film: a silent loop that plays inline, with a still before it starts" do
+  test "the tour's and the Stream Kit's films: silent loops that play inline, with a still before they start" do
     get root_path
 
-    assert_select "video", 1
-    assert_select "video[data-home-film=tour][muted][playsinline][loop][preload=metadata][aria-label]" \
-                  "[poster='/videos/home-tour-4.jpg']" do
-      assert_select "source[src='/videos/home-tour-4.mp4'][type='video/mp4']"
+    assert_select "video", 2
+    { "tour" => "home-tour-4", "stream_kit" => "stream-kit-1" }.each do |film, file|
+      assert_select "video[data-home-film=#{film}][muted][playsinline][loop][preload=metadata][aria-label]" \
+                    "[poster='/videos/#{file}.jpg']" do
+        assert_select "source[src='/videos/#{file}.mp4'][type='video/mp4']"
+      end
+      assert Rails.public_path.join("videos/#{file}.mp4").file?, "the #{film} film is shipped"
+      assert Rails.public_path.join("videos/#{file}.jpg").file?, "the #{film} still is shipped"
     end
     assert_select "video[controls]", count: 0
-    %w[mp4 jpg].each { |type| assert Rails.public_path.join("videos/home-tour-4.#{type}").file?, "#{type} is shipped" }
+  end
+
+  # Owner, 2026-12-24: the Stream Kit on the landing, only while its module is on.
+  test "the Stream Kit's part leads a visitor to the organizers' form and an organizer to the kit" do
+    %w[en pt es].each do |locale|
+      get root_path(locale: locale)
+      assert_select "[data-home-section=stream_kit] a[data-kit-link][href='#organizers']"
+      assert_no_match(/translation[ _]missing/i, response.body)
+    end
+
+    user = users(:organizer_user).tap { |one| one.update!(password: "password123") }
+    post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
+    get root_path(locale: "en")
+    assert_select "[data-home-section=stream_kit] a[data-kit-link][href=?]", organizer_stream_kit_path(locale: "en")
+
+    user.event_organizer.update!(suspended_at: Time.current)
+    get root_path
+    assert_select "[data-home-section=stream_kit]", 1
+    assert_select "a[data-kit-link]", count: 0
+
+    Features.settings = Features.settings.merge(stream_kit: false)
+    get root_path
+    assert_select "[data-home-section=stream_kit], video[data-home-film=stream_kit]", count: 0
+  ensure
+    Features.settings = nil
   end
 
   test "the tour's chapters follow the film: the site, players, organizers, judges, results" do

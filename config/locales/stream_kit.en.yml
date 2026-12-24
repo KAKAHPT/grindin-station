@@ -348,7 +348,7 @@ en:
         "yes": "Connected. Go on in OBS."
         "no": "Refused. That dock did not get in. If you did not ask for it, nothing else is needed."
     site:
-      none: "The Stream Kit puts your event on stream inside OBS: the tables, names, countries, commanders, clock and standings fill themselves. The Grindin Station team gives it to each organizer."
+      none: "The Stream Kit puts your event on stream inside OBS: the tables, names, countries, commanders, clock and standings fill in by themselves. The Grindin Station team gives it to each organizer."
       ask:
         button: "Ask for access"
         done: "Request sent. The answer comes under the bell."
@@ -361,6 +361,7 @@ en:
       copied: "Copied"
       disconnected: "Disconnected"
       new_link_done: "Done. Download the scene file again and import it in OBS."
+      guide: "Guide (PDF)"
       obs:
         title: "Put it in OBS, once"
         scenes: "Import the scenes"

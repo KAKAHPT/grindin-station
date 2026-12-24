@@ -1,6 +1,7 @@
-<%# The bell's count of unread notifications; turbo streams replace it when the pop-up dismisses some. %>
+<%# The bell's count of unread notifications; turbo streams replace it when the pop-up dismisses some.
+    Past 99 it says 99+, so it stays a small pill. %>
 <span id="notifications_unread_count" class="contents">
   <% if unread.positive? %>
-    <span data-unread-count class="min-w-5 h-5 px-1 inline-flex items-center justify-center rounded-full bg-[#dc2626] text-white text-[11px] font-semibold tabular"><%= unread %></span>
+    <span data-unread-count class="min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-[#dc2626] text-white text-[11px] font-bold tabular"><%= unread > 99 ? "99+" : unread %></span>
   <% end %>
 </span>

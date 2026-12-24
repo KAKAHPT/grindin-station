@@ -32,6 +32,12 @@ document.addEventListener("turbo:load", () => {
   if (pager?.getClientRects().length) window.scrollBy(0, pager.getBoundingClientRect().top - kept.top);
 });
 
+// A link to another part of the same page (the rules beside Register, a circuit's shortcuts) only moves there. Turbo asked
+// for the whole page again, which took away an alert on screen and what was typed in the form.
+document.addEventListener("turbo:click", (event) => {
+  if (event.target.getAttribute("href")?.startsWith("#")) event.preventDefault();
+});
+
 // No page is shown from Turbo's stored copy while the real one loads (the Back button still shows the stored copy).
 // Coming back to a page through a link, that copy was drawn first and the fresh page over it: with tabs the page
 // shook up and down (owner, 2026-12-10, Organizer mode), and on a phone every picture and banner blinked, drawn
@@ -233,13 +239,19 @@ new MutationObserver((changes) => {
 }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["connected"] });
 document.addEventListener("turbo:visit", stopCatchUp);
 
-// A refused tap says why in a box at the top of the page; the page keeps its place, so the box is brought into sight
-// when it is behind the held bars.
-document.addEventListener("turbo:render", () => {
-  if (inLiveRefresh() || Turbo.session.navigator.currentVisit?.action === "restore") return;
-  const hidden = 140 - (document.querySelector("[data-flash=alert]")?.getBoundingClientRect().top ?? 140);
-  if (hidden > 0) window.scrollBy({ top: -hidden, behavior: "instant" });
+// The notices in the corner (shared/_notices). A page redrawn in place draws them anew, so each has its whole time and is
+// read out; someone else's change leaves the ones on screen alone unless it brings its own. The browser's own stored page
+// (Back) shows none again; Turbo's is the flash controller's.
+document.addEventListener("turbo:before-morph-element", (event) => {
+  const { newElement } = event.detail;
+  if (event.target.id !== "notices" || !newElement) return;
+  event.preventDefault();
+  if (inLiveRefresh() && !newElement.childElementCount) return;
+  event.target.replaceChildren(...newElement.children);
 });
+const clearNotices = () => document.getElementById("notices")?.replaceChildren();
+window.addEventListener("pagehide", clearNotices);
+if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") clearNotices(); // drawn from the browser's store
 
 // A form sent whole (data-turbo="false": sign-up, a new event, a penalty) goes once: on a slow network a second tap
 // sent it again, so two events were made or a penalty counted twice (2026-12-23). Turbo's own forms already do this.
@@ -275,12 +287,6 @@ document.addEventListener("focusin", (event) => {
     if (document.activeElement !== event.target) return;
     window.scrollBy({ top: event.target.getBoundingClientRect().top - 135, behavior: "smooth" });
   }, 300);
-});
-
-// The ✕ of a notice (application/_alert, _notice): the pages that do not load Flowbite need it too.
-document.addEventListener("click", (event) => {
-  const target = event.target.closest?.("[data-dismiss-target]")?.dataset.dismissTarget;
-  if (target) document.querySelector(target)?.remove();
 });
 
 // The Judge Center's modal frame stays through its own refreshes (data-turbo-permanent), but a visit to another page

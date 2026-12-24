@@ -3,9 +3,9 @@
 require "application_system_test_case"
 
 # The bell's pop-up: a coloured symbol before each notice by its kind (owner, 2026-12-05), the notifications page
-# shows the same symbols; the pop-up is smoked glass (owner's option A3, 2026-12-08).
+# shows the same symbols in their tiles; each notice is a loose dark card (owner's window B, 2026-12-24).
 class NotificationsIconsTest < ApplicationSystemTestCase
-  test "each notice has its group's symbol and the pop-up is smoked glass" do
+  test "each notice has its group's symbol, bare on a loose dark card, in a tile on the page" do
     user = users(:player_one)
     %w[round_published mentioned result_contested].each { |kind| Notification.create!(user: user, kind: kind) }
     sign_in_as(user)
@@ -16,16 +16,20 @@ class NotificationsIconsTest < ApplicationSystemTestCase
     %w[round mention judge].each do |group|
       assert_selector "[data-popover-notification] [data-notification-icon='#{group}'] svg"
     end
-    pop = page.evaluate_script(<<~JS)
-      (() => {
-        const s = getComputedStyle(document.querySelector(".notif-pop"));
-        return { bg: s.backgroundColor, blur: s.backdropFilter };
-      })()
-    JS
-    assert_equal "rgba(28, 31, 35, 0.86)", pop["bg"]
-    assert_equal "blur(14px)", pop["blur"]
+    assert_equal ["rgba(0, 0, 0, 0)", "none"], look(".notif-pop"), "no panel behind the cards"
+    assert_equal ["rgb(28, 31, 36)", "none"], look(".notif-item"), "nothing of the page shows through"
+    assert_equal "rgba(0, 0, 0, 0)", look(".notif-item .notif-ic").first
 
     visit notifications_path
     assert_selector "[data-notification] [data-notification-icon='round'] svg"
+    assert_not_equal "rgba(0, 0, 0, 0)", look("[data-notification] .notif-ic").first
+  end
+
+  private
+
+  def look(selector)
+    page.evaluate_script(<<~JS)
+      (s => [s.backgroundColor, s.backdropFilter])(getComputedStyle(document.querySelector(#{selector.to_json})))
+    JS
   end
 end

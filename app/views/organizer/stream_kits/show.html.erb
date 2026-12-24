@@ -1,7 +1,7 @@
 <%= render layout: "organizer/frame" do %>
 <%# Organizer mode → Stream Kit (2026-12-24): put it in OBS once, the brand on the stream with its preview, the docks
     signed in. @kit, @event (nil: all events), @brand (the row edited), @look (what the stream shows), @sponsors, @docks. %>
-<% dock_address = stream_dock_url %>
+<% dock_address = Staging.stream_address(stream_dock_url) %>
 <div class="col-span-full" data-stream-kit>
   <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.stream_kit") %></h1>
   <p class="mt-1 text-[13px] text-ink"><%= t("stream_kit.site.lead") %>
@@ -9,7 +9,8 @@
 </div>
 
 <section class="col-span-full card overflow-clip" data-stream-kit-obs>
-  <h2 class="card-title"><%= t("stream_kit.site.obs.title") %></h2>
+  <h2 class="card-title flex items-center gap-3"><%= t("stream_kit.site.obs.title") %>
+    <%= link_to stream_kit_guide_path, class: button_classes(:secondary, "ms-auto", size: :sm), target: "_blank", rel: "noopener", data: { turbo: false, stream_kit_guide: true } do %><%= icon("download-simple") %><span><%= t("stream_kit.site.guide") %></span><% end %></h2>
   <ol class="sk-steps">
     <li>
       <b><%= t("stream_kit.site.obs.scenes") %></b>
