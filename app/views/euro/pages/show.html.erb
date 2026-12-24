@@ -1,6 +1,7 @@
 <% content_for :title, t("seo.euro.title") %>
 <% content_for :description, t("seo.euro.description") %>
 <% content_for :full_main, true %>
+<% content_for :head, euro_opens_whole %>
 <%= render "euro/pages/background", photos: @photos %>
 <div class="eu-page" data-euro-page data-keep-place>
   <%= render "euro/pages/hero", championship: @championship, qualified: @qualified %>

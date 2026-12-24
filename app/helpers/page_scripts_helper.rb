@@ -11,4 +11,14 @@ module PageScriptsHelper
       tag.script(src: asset_path("#{entry_point}.js"), type: "module")
     ], "\n"
   end
+
+  # /euro: its map is allowed by this page's own policy, which counts only when the browser loads the page whole. Come to
+  # from another page, Turbo is told to do that; between the page's own tabs it is not.
+  def euro_opens_whole
+    return if URI.parse(request.referer.to_s).path.to_s.end_with?("/euro")
+
+    tag.meta(name: "turbo-visit-control", content: "reload")
+  rescue URI::InvalidURIError
+    nil
+  end
 end
