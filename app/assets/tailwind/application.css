@@ -6536,13 +6536,13 @@ a.adm-end:hover { text-decoration: underline; }
   animation: cp-slide .28s ease; }
 .cp-x { position: absolute; z-index: 3; top: 10px; right: 12px; width: 30px; height: 30px; border-radius: 999px; background: rgb(17 19 21 / .65);
   color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
-.cp-top { position: relative; flex: none; height: 120px; background: linear-gradient(135deg, #4a515b, #2a2e34) center / cover; }
-.cp-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(47 52 58 / .1), #2a2e34); }
+.cp-top { position: relative; flex: none; height: 120px; background: linear-gradient(135deg, #2a2e34, #1e2227) center / cover; }
+.cp-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(24 27 31 / .1), rgb(24 27 31)); }
 .cp-id { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 12px; margin-top: -40px; padding: 0 16px 12px; background: linear-gradient(to bottom, transparent 40px, #2a2e34 40px); }
 .cp-id b { font: 700 19px var(--font-display); }
 .cp-id span { font-size: 12px; color: #c3c9d0; }
 .cp-av { flex: none; width: 68px; height: 68px; border-radius: 999px; object-fit: cover; border: 2px solid #eef0f2; }
-.cp-av-none { display: inline-flex; align-items: center; justify-content: center; background: #49505a; font: 700 20px var(--font-display); color: #c3c9d0; }
+.cp-av-none { display: inline-flex; align-items: center; justify-content: center; background: #2a2e34; font: 700 20px var(--font-display); color: #fff; }
 .cp-stats { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); background: #606872; border-block: 1px solid #7a838e; }
 .cp-stats div { padding: 9px 0 10px; text-align: center; }
 .cp-stats div + div { border-left: 1px solid #7a838e; }
@@ -8977,7 +8977,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .deck-art.one { grid-template-columns: 1fr; }
 .deck-art > div { background-size: cover; background-position: center 30%; }
 .deck-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #393e45); }
-.deck-art .deck-art-ph { background: linear-gradient(135deg, #59626d, #3f454d); display: grid; place-items: center;
+.deck-art .deck-art-ph { background: linear-gradient(135deg, #2a2e34, #1e2227); display: grid; place-items: center;
                          font: 800 26px Sora, sans-serif; color: #c3c9d0; }
 .deck-body { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; color: #fff; }
 .deck-body h3 { margin: 0; font: 700 16px Sora, sans-serif; }
