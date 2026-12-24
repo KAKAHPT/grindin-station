@@ -27,8 +27,9 @@
         <%= registration.waitlisted? ? t("leagues.registration.waitlisted", position: registration.waitlist_position) : t("leagues.registration.enrolled") %>
       </p>
       <% unless league.finished? || league.finals? %>
-        <%= button_to t("leagues.registration.leave"), league_registration_path(league, locale: locale, tab: back_tab), method: :delete,
-                      class: button_classes(:ghost, size: :sm), data: { league_leave: true }, form: { data: { turbo_confirm: t("leagues.registration.confirm_leave") } } %>
+        <%= render "shared/leave_dialog", url: league_registration_path(league, locale: locale, tab: back_tab),
+                   title: t("leagues.registration.leave"), text: t("leagues.registration.confirm_leave"), stay: t("leagues.tables.cancel_back"),
+                   leave: t("leagues.registration.leave"), button: { class: button_classes(:ghost, size: :sm), data: { league_leave: true } } %>
       <% end %>
     </div>
     <%# The deck only once in the league: not on the waiting list (owner, 2026-12-10). %>
