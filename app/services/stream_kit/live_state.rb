@@ -17,7 +17,8 @@ module StreamKit
 
     def to_h # rubocop:disable Metrics/AbcSize
       { version: @kit.version, seq: state["seq"], screen: state["screen"], layout: state["layout"],
-        lang: look.language, brand: brand, event: event, clock: clock, table: table, ticker: ticker,
+        lang: look.language, brand: brand, event: event,
+        clock: clock_of(round, site_table), latest_clock: latest_clock, table: table, ticker: ticker,
         casters: state["casters"].map { |caster| caster.slice("name", "handle", "source") },
         names_until: state["names_until"], player: player, road: road, standings: standings, cut: cut,
         champion: champion, countdown: state.slice("starting", "break") }
@@ -36,8 +37,10 @@ module StreamKit
       end
     end
 
-    # The round the stream is about: the table's own (it stays when the next round comes out), else the latest.
-    def round = @round ||= table_round || facts[:rounds].last
+    # The table's round (it stays when the next round comes out), else the latest.
+    def round = @round ||= table_round || latest
+
+    def latest = facts[:rounds].last
 
     def table_round
       id = state.dig("table", "round_id")
@@ -54,22 +57,30 @@ module StreamKit
     def event # rubocop:disable Metrics/AbcSize
       { name: look.name, city: facts[:city], players: facts[:players], swiss_rounds: facts[:swiss_rounds],
         cut_size: facts[:cut_size], next_event: facts[:next_event], started: facts[:started], over: facts[:over],
-        round: round && { **round.slice(:number, :kind, :size, :final, :finished),
-                          started: round[:started_at].present? },
-        rounds_done: rounds_done }
+        round: heading(round), latest: heading(latest), rounds_done: rounds_done }
+    end
+
+    def heading(row)
+      row && { **row.slice(:number, :kind, :size, :final, :finished), started: row[:started_at].present? }
     end
 
     def rounds_done = facts[:rounds].count { |row| row[:kind] == "swiss" && row[:finished] }
 
-    # down (ends_at), up (started_at, the final has no limit), still (left: not started yet) or none.
-    def clock # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
-      return { kind: "none" } if round.nil? || round[:finished] || site_table&.dig(:status) == "completed"
+    # down (ends_at), up (started_at, the final has no limit), still (left: not started yet) or none. table: the one on
+    # stream, whose extra time counts and whose end stops it.
+    def clock_of(row, table = nil) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
+      return { kind: "none" } if row.nil? || row[:finished] || table&.dig(:status) == "completed"
 
-      minutes = round[:minutes] && (round[:minutes] + site_table.to_h[:extra].to_i)
-      if round[:started_at].nil? then minutes ? { kind: "still", left: minutes * 60_000 } : { kind: "none" }
-      elsif minutes then { kind: "down", ends_at: round[:started_at] + (minutes * 60_000) }
-      else { kind: "up", started_at: round[:started_at] }
+      minutes = row[:minutes] && (row[:minutes] + table.to_h[:extra].to_i)
+      if row[:started_at].nil? then minutes ? { kind: "still", left: minutes * 60_000 } : { kind: "none" }
+      elsif minutes then { kind: "down", ends_at: row[:started_at] + (minutes * 60_000) }
+      else { kind: "up", started_at: row[:started_at] }
       end
+    end
+
+    # The screens without the table count the latest round; the same time as the table's while it is of that round.
+    def latest_clock
+      clock_of(latest, (site_table if table_round == latest && site_table&.dig(:status) != "completed"))
     end
 
     # Who sits there now. A round undone, or paired again, keeps the names that were on stream until the dock puts the
@@ -172,7 +183,10 @@ module StreamKit
       { rows: rows, after_round: rounds_done, cut_size: facts[:cut_size] }
     end
 
-    def on_table?(id) = state.dig("table", "seats")&.include?(id) || false
+    # Sitting at the table on stream now.
+    def on_table?(id)
+      table_round == latest && !latest[:finished] && site_table.to_h[:seats].to_a.include?(id)
+    end
 
     # {stages: [{size, final, tables: [{number, status, seats: [{…, seed, winner}]}], byes,
     # coming (tables not made yet)}]}

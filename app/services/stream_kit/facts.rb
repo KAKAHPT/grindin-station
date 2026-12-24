@@ -112,7 +112,10 @@ module StreamKit
 
     def participants = @participants ||= EventParticipant.standings_for(@event, avatars: true)
 
-    def ranked = @ranked ||= hidden? ? [] : Feeds::Standings.ranked(@event, participants)
+    # No place before the first round is closed: with nobody ahead, "18th" says nothing.
+    def ranked = @ranked ||= hidden? || !started? ? [] : Feeds::Standings.ranked(@event, participants)
+
+    def started? = @event.rounds.any? { |round| round.published? && round.finished_at.present? }
 
     def order = ranked.map(&:id)
 

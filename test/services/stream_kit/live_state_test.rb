@@ -73,6 +73,23 @@ module StreamKit
       assert_equal [1, 2, 3], live(kit)[:table][:seats].pluck(:seat)
     end
 
+    test "no place and no standings before the first round is closed" do
+      assert_nil live(@kit)[:standings]
+      assert(live(@kit)[:table][:seats].none? { |seat| seat[:rank] })
+      TournamentBuilder.play_round!(@tournament, winners: { 1 => 0, 2 => 1 })
+      assert(live(@kit)[:table][:seats].all? { |seat| seat[:rank] })
+    end
+
+    test "with the old table still on stream, the other screens speak of the latest round" do
+      TournamentBuilder.play_round!(@tournament, winners: { 1 => 0, 2 => 1 })
+      @tournament.reload.rounds.create!(type: SwissRound, number: 2).update!(published: true, started_at: Time.current)
+      state = live(@kit)
+
+      assert_equal [1, 2], [state[:event][:round][:number], state[:event][:latest][:number]]
+      assert_equal %w[none down], [state[:clock][:kind], state[:latest_clock][:kind]]
+      assert(state[:standings][:rows].none? { |row| row[:on_table] })
+    end
+
     test "standings, road and player come together, for a scene chosen by hand in OBS" do
       TournamentBuilder.play_round!(@tournament, winners: { 1 => 0, 2 => :draw })
       state = live(@kit)

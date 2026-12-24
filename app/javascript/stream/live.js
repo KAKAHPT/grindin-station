@@ -18,6 +18,8 @@ let seq = null
 let shown = ""
 let lostSince = null
 let level = null
+let waiting = null // the picture to draw next
+let fading = null
 
 const kit = () => ({ words: boot.words[state.lang] || boot.words.en, lang: state.lang, mana: boot.mana, mark: boot.mark,
   stale: lostSince !== null && Date.now() - lostSince > LIFE_WITHOUT_NEWS })
@@ -50,10 +52,19 @@ const paint = () => {
   shown = text
   stage.dataset.scene = on.name
   stage.style.setProperty("--brand", state.brand.colour)
-  const put = () => { draw(stage, page); fitTexts(stage); tick(stage, state, words); stage.classList.remove("off") }
+  waiting = { page, words }
+  // News that comes during the fade is what the fade ends on, never what was there when it began.
+  if (fading) return
   if (!change || boot.sample) return put()
   stage.classList.add("off")
-  setTimeout(put, FADE)
+  fading = setTimeout(() => { fading = null; put() }, FADE)
+}
+
+const put = () => {
+  draw(stage, waiting.page)
+  fitTexts(stage)
+  tick(stage, state, waiting.words)
+  stage.classList.remove("off")
 }
 
 const repaint = () => { if (state) paint() }
@@ -98,7 +109,7 @@ const start = () => new Sync({
   onState: (news) => { state = news; lostSince = null; order(); repaint() },
   onLost: (since) => { lostSince = since; repaint() },
   // A replaced link, or the kit taken away: nothing of ours stays on the picture.
-  onRefused: () => { state = null; shown = ""; draw(stage, html``) },
+  onRefused: () => { clearTimeout(fading); fading = null; state = null; shown = ""; draw(stage, html``) },
 }).start()
 
 const sized = () => { stage.style.transform = innerWidth === 1920 && innerHeight === 1080 ? "" : `scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})` }

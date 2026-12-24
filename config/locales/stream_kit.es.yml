@@ -307,7 +307,7 @@ es:
         no_table: "Elige primero una mesa"
         no_player: "Elige primero un jugador"
         no_round: "Aún no hay ronda"
-        no_standings: "La clasificación está oculta hasta el final"
+        no_standings: "Aún no hay clasificación para mostrar"
         no_cut: "Aún no hay top cut"
         no_champion: "Aún no hay campeón"
         nothing: "Nada que deshacer"

@@ -18,7 +18,7 @@ p { font-weight: 600 }
 .logo { display: block; width: 100%; height: 100%; object-fit: contain }
 .gsm { display: block; height: 100%; width: auto }
 .flag { width: 33px; height: 22px; border-radius: 3px; flex: none; display: block; box-shadow: 0 0 0 1px rgb(255 255 255 / .14) }
-.flag-letters { display: grid; place-items: center; background: #39414a; font: 700 13px Manrope, sans-serif; letter-spacing: .02em }
+.flag-letters { display: grid; place-items: center; background: #39414a; font: 700 15px Manrope, sans-serif }
 .nm { display: flex; align-items: center; gap: 11px; font-family: Sora, sans-serif; font-weight: 600; font-size: 27px; letter-spacing: -.02em; line-height: 1.25; white-space: nowrap; min-width: 0 }
 .nm > span:not(.flag) { overflow: hidden; text-overflow: ellipsis }
 .nm em { font: 700 20px Manrope, sans-serif; color: var(--run); letter-spacing: 0 }
@@ -39,7 +39,7 @@ p { font-weight: 600 }
 .top p { font-size: 22px; color: #c3cad2; margin-top: 2px; white-space: nowrap }
 .clk { font-size: 58px; margin-left: 40px } .clk.over { color: #ff9d9d }
 .foot { position: absolute; left: 48px; right: 48px; bottom: 28px; height: 74px; padding: 0 26px; display: flex; align-items: center; gap: 22px }
-.foot .gs { display: flex; align-items: center; gap: 12px; font-size: 20px; color: #d5dae0; font-weight: 600; padding-right: 26px; border-right: 1px solid var(--line); flex: none } .foot .gsm { height: 26px }
+.foot .gs { display: flex; align-items: center; gap: 12px; font-size: 20px; color: #d5dae0; font-weight: 600; padding-right: 26px; border-right: 1px solid var(--line); flex: none } .foot .gs.alone { border: 0 } .foot .gsm { height: 26px }
 .foot .t { font-size: 23px; font-weight: 600; color: #dfe3e8; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .foot em { font-style: normal; color: var(--mut); margin-right: 12px }
 .foot .s { display: flex; align-items: center; gap: 30px; font-size: 20px; color: #c3cad2; font-weight: 600; flex: none; max-width: 1050px; overflow: hidden }
@@ -61,6 +61,8 @@ p { font-weight: 600 }
 .mid .said { font-size: 27px; white-space: nowrap; color: var(--gold); overflow: hidden; text-overflow: ellipsis; min-width: 0 }
 .gsmid { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 64px; display: grid; place-items: center; padding: 0 26px; background: var(--plate); border-radius: 14px 14px 0 0 } .gsmid .gsm { height: 38px }
 .lower { position: absolute; left: 50%; bottom: 128px; transform: translate(-50%, 24px); display: flex; gap: 14px; opacity: 0; transition: opacity .35s, transform .35s }
+/* Beside the names the table camera is smaller: the casters' names stay inside it. */
+.side .lower, .side_cam .lower { left: 720px; bottom: 216px }
 .lower.on { opacity: 1; transform: translate(-50%, 0) }
 .lower > div { padding: 16px 28px; border-radius: 12px; background: rgb(17 19 21 / .94); box-shadow: inset 0 4px 0 var(--brand) }
 .lower b { display: block; font-size: 31px; letter-spacing: -.02em; white-space: nowrap } .lower span { font-size: 22px; color: #c3cad2; font-weight: 600 }
@@ -80,7 +82,8 @@ p { font-weight: 600 }
 .prank { text-align: right; flex: none } .prank b { font-size: 112px; font-weight: 700 } .prank p { font-size: 24px; color: var(--mut); margin-top: 14px }
 .box { position: absolute; top: 396px; height: 550px; padding: 34px 38px } .box h3 { font-size: 29px }
 .sec { border-top: 1px solid var(--line); margin-top: 34px; padding-top: 26px } .cap { font-size: 22px; color: var(--mut) }
-.ops { margin-top: 20px; display: grid; gap: 19px } .ops > div { display: flex; align-items: center; gap: 20px } .ops .nm { flex: 1; font-weight: 500 } .ops > div > span { font-size: 23px; color: #d5dae0; font-weight: 600; white-space: nowrap }
+.ops { margin-top: 20px; display: grid; gap: 19px } .ops > div { display: flex; align-items: center; gap: 20px } .ops .nm { flex: 1; font-weight: 500 } .ops b { font-size: 26px; letter-spacing: -.02em; white-space: nowrap; min-width: 170px } .ops > div > .grow { flex: 1 } .ops .res { font-size: 25px }
+.ops > div > span:not(.res) { font-size: 23px; color: #d5dae0; font-weight: 600; white-space: nowrap }
 .bars { margin-top: 20px; display: grid; gap: 16px } .bars > div { display: grid; grid-template-columns: 110px 1fr 80px; align-items: center; font-size: 23px; font-weight: 600 }
 .bar { height: 12px; border-radius: 6px; background: rgb(255 255 255 / .09) } .bar i { display: block; height: 12px; border-radius: 6px; background: var(--brand) } .bars b { text-align: right; font-size: 25px }
 .rhead { position: absolute; left: 96px; right: 96px; top: 146px; display: flex; align-items: center; gap: 26px } .rhead h2 { font-size: 58px; font-weight: 700; letter-spacing: -.035em; line-height: 1.1 }
@@ -105,9 +108,9 @@ p { font-weight: 600 }
 .list .hd span::first-letter { text-transform: uppercase } .list b.num { font-size: 29px } .list b.pts { font-size: 33px } .list span.num { font-size: 25px; color: #c3cad2 } .list .nm { font-size: 29px; font-weight: 500; padding-right: 16px }
 .pods { position: absolute; left: 96px; right: 96px; top: 232px; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 24px } .pod { height: 372px; overflow: hidden }
 .pod h3 { display: flex; justify-content: space-between; align-items: center; height: 66px; padding: 0 24px; font-size: 25px; border-bottom: 1px solid var(--line) } .pod h3 span { font: 600 21px Manrope, sans-serif; color: var(--mut) } .run, .pod h3 span.run { color: var(--run) }
-.pod > div { display: flex; align-items: center; height: 76px; padding: 0 22px; gap: 10px } .pod > div.out { opacity: .5 } .pod .num { width: 34px; font-size: 21px; color: var(--mut); flex: none } .pod .nm { font-size: 25px; flex: 1 } .pod .won { font-size: 23px }
+.pod > div { display: flex; align-items: center; height: 76px; padding: 0 22px; gap: 10px } .pod > div.out { opacity: .5 } .pod .num { width: 34px; font-size: 21px; color: var(--mut); flex: none } .pod .nm { font-size: 25px; flex: 1 } .pod .won { font-size: 23px } .pod.unseeded .num { display: none }
 .pods.two .pod { height: 347px } .pods.two .pod h3 { height: 59px } .pods.two .pod > div { height: 71px }
-.pods.one { grid-template-columns: 1fr } .pod.big { height: 718px } .pod.big h3 { height: 90px; padding: 0 40px; font-size: 34px } .pod.big h3 span { font-size: 27px } .pod.big > div { height: 157px; padding: 0 40px; gap: 24px } .pod.big > div + div { border-top: 1px solid var(--line) } .pod.big .num { width: 60px; font-size: 32px } .pod.big .nm { font-size: 46px; gap: 20px } .pod.big .flag { width: 54px; height: 36px } .pod.big .won { font-size: 40px }
+.pods.one { grid-template-columns: 1fr } .pod.last { height: 718px } .pod.last h3 { height: 90px; padding: 0 40px; font-size: 34px } .pod.last h3 span { font-size: 27px } .pod.last > div { height: 157px; padding: 0 40px; gap: 24px } .pod.last > div + div { border-top: 1px solid var(--line) } .pod.last .num { width: 60px; font-size: 32px } .pod.last .nm { font-size: 46px; gap: 20px } .pod.last .flag { width: 54px; height: 36px } .pod.last .won { font-size: 40px }
 .next { position: absolute; left: 96px; right: 96px; top: 632px; height: 318px; padding: 34px 40px } .next h3 { font-size: 36px; letter-spacing: -.02em } .next > div { display: grid; margin-top: 34px } .next > div > div { height: 140px; min-width: 0; padding-right: 16px } .next > div > div + div { border-left: 1px solid var(--line); padding-left: 30px } .next .nm { font-size: 32px } .next .wait { color: var(--mut) } .next p { font-size: 24px; color: #c3cad2; margin-top: 18px } .next p.run { color: var(--run) }
 
 /* Champion, Starting, Break, End. */

@@ -307,7 +307,7 @@ en:
         no_table: "Choose a table first"
         no_player: "Choose a player first"
         no_round: "There is no round yet"
-        no_standings: "The standings are hidden until the end"
+        no_standings: "There are no standings to show yet"
         no_cut: "There is no top cut yet"
         no_champion: "There is no champion yet"
         nothing: "Nothing to undo"

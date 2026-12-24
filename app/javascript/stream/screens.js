@@ -40,7 +40,7 @@ const record = (row) => (row.won === undefined ? "" : `${row.won}-${row.lost}-${
 const percent = (rate) => (rate === null || rate === undefined ? "–" : `${rate}%`)
 
 const pips = (colours, k) => (colours ? html`<span class="pips">${[...colours].map((c) => html`<img src="${k.mana[c]}" alt="">`)}</span>` : "")
-const named = (row, extra = "") => html`<div class="nm ${extra}">${flag(row.country)}<span data-fit="18">${row.name}</span></div>`
+const named = (row, extra = "") => html`<div class="nm ${extra}">${flag(row.country)}<span data-fit="20" data-name>${row.name}</span></div>`
 const face = (row, size) =>
   row.photo
     ? html`<img class="face" style="width:${size}px;height:${size}px" src="${row.photo}" alt="">`
@@ -50,19 +50,19 @@ const mark = (k) => raw(k.mark)
 const figure = (value, label, size = 54) =>
   value === "" || value === undefined || value === null ? "" : html`<div class="fig"><b class="num" style="font-size:${size}px">${value}</b><p>${label}</p></div>`
 
-// The line under the event's name: "Table 2 · Swiss · Round 4 of 6".
-const roundLine = (s, k) => {
-  const round = s.event.round
+// The line under the event's name: "Table 2 · Swiss · Round 4 of 6". The table's round on the screens with the table,
+// the latest one on the others.
+const roundLine = (s, k, round = s.event.latest) => {
   if (!round) return s.event.city || ""
   if (round.kind === "cut") return `${k.words.top_cut} · ${roundName(round, k.words)}`
   return `${k.words.swiss} · ${fill(k.words.round_of, { number: round.number, total: Math.max(s.event.swiss_rounds, round.number) })}`
 }
 
-const top = (s, k, { line = roundLine(s, k), clock = true } = {}) => html`
+const top = (s, k, { line = roundLine(s, k), clock = "latest" } = {}) => html`
   <header class="top">
     ${s.brand.logo ? html`<div class="lg">${logo(s)}</div>` : ""}
     <div class="who"><h1 data-fit="22">${s.brand.name}</h1><p>${line}</p></div>
-    ${clock ? html`<b class="num clk" data-clock></b>` : ""}
+    ${clock ? html`<b class="num clk" data-clock="${clock}"></b>` : ""}
   </header>`
 
 const ticker = (s, k) => {
@@ -76,7 +76,7 @@ const sponsors = (s) => s.brand.sponsors.map((one) =>
 
 const foot = (s, k, said = ticker(s, k)) => html`
   <footer class="foot g">
-    <span class="gs">${mark(k)}<span>grindinstation.gg</span></span>
+    <span class="gs ${said ? "" : "alone"}">${mark(k)}<span>grindinstation.gg</span></span>
     <span class="t" data-fit="18">${said}</span>
     <span class="s">${s.brand.link ? html`<span>${s.brand.link}</span>` : ""}${sponsors(s)}</span>
   </footer>`
@@ -110,7 +110,7 @@ const casterNames = (s) => {
 }
 
 const tableFull = (s, k) => html`
-  <div class="mid">${logo(s)}${result(s, k) ? html`<b class="said" data-fit="20">${result(s, k)}</b>` : html`<b class="num" data-clock></b>`}</div>
+  <div class="mid">${logo(s)}${result(s, k) ? html`<b class="said" data-fit="20">${result(s, k)}</b>` : html`<b class="num" data-clock="table"></b>`}</div>
   ${(s.table?.seats || []).map((seat) => plate(s, seat, CORNERS[(seat.seat - 1 + s.table.rotate) % 4], k))}
   <div class="gsmid">${mark(k)}</div>${casterNames(s)}`
 
@@ -130,9 +130,10 @@ const sideCard = (s, seat, y, h, tall, k) => {
 const tableSide = (withCamera) => (s, k) => {
   const seats = s.table?.seats || []
   const [from, step, height] = withCamera ? [404, 123, 119] : [136, 192, 180]
-  const line = s.table ? `${fill(k.words.table, { number: s.table.number })} · ${roundLine(s, k)}` : roundLine(s, k)
+  const round = roundLine(s, k, s.event.round)
+  const line = s.table ? `${fill(k.words.table, { number: s.table.number })} · ${round}` : round
   const said = result(s, k)
-  return html`${top(s, k, { line })}${seats.map((seat, i) => sideCard(s, seat, from + i * step, height, !withCamera, k))}
+  return html`${top(s, k, { line, clock: "table" })}${seats.map((seat, i) => sideCard(s, seat, from + i * step, height, !withCamera, k))}
     ${foot(s, k, said ? html`<em>${fill(k.words.table, { number: s.table.number })}</em><span>${said}</span>` : ticker(s, k))}${casterNames(s)}`
 }
 
@@ -140,20 +141,27 @@ const tableSide = (withCamera) => (s, k) => {
 
 const playerHead = (p, k) => html`
   <div class="phead">${face(p, 184)}
-    <div class="txt"><div class="nm huge" data-fit="44">${flag(p.country)}<span>${p.name}</span></div>
+    <div class="txt"><div class="nm huge">${flag(p.country)}<span data-fit="44" data-name>${p.name}</span></div>
       ${p.commander ? html`<div class="pcmd">${pips(p.colors, k)}<span data-fit="20">${p.commander}</span></div>` : ""}</div>
     ${p.rank ? html`<div class="prank"><b class="num">${place(p.rank, k.words)}</b><p>${p.after_round
       ? fill(k.words.of_after, { players: p.players, round: p.after_round }) : fill(k.words.of, { players: p.players })}</p></div>` : ""}
   </div>`
 
-const playing = (p, k) => p.now ? html`<div class="sec"><p class="cap">${fill(k.words.playing_now, { table: p.now.number })}</p>
-  <div class="ops">${p.now.others.map((o) => html`<div>${named(o, "mid2")}<span>${standing(o, k)}</span></div>`)}</div></div>` : ""
+const playing = (p, k) => html`<div class="sec"><p class="cap">${fill(k.words.playing_now, { table: p.now.number })}</p>
+  <div class="ops">${p.now.others.map((o) => html`<div>${named(o, "mid2")}<span>${standing(o, k)}</span></div>`)}</div></div>`
 
-const thisEvent = (p, k, wide) => html`<section class="g box" style="left:96px;${wide ? "right:96px" : "width:852px"}">
+// Between rounds: how the latest ones went, in place of who is at the table.
+const lately = (s, k) => {
+  const steps = (s.road || []).slice(-4)
+  return steps.length ? html`<div class="sec"><p class="cap">${k.words.road}</p><div class="ops">${steps.map((step) => html`<div><b>${roundName(step, k.words)}</b>
+    <span class="grow">${step.table ? fill(k.words.table_seat, { table: step.table, seat: step.seat }) : ""}</span><span class="res ${RESULTS[step.result] || ""}">${outcome(step, k)}</span></div>`)}</div></div>` : ""
+}
+
+const thisEvent = (p, k, wide, s) => html`<section class="g box" style="left:96px;${wide ? "right:96px" : "width:852px"}">
   <h3>${k.words.this_event}</h3>
   <div class="figs">${figure(p.points, plural(k.words.points_word, p.points))}${figure(record(p), k.words.record)}
     ${p.rate === undefined || p.rate === null ? "" : figure(percent(p.rate), k.words.win_rate)}
-    ${p.points === undefined ? figure(p.players, k.words.players_word) : ""}</div>${playing(p, k)}</section>`
+    ${p.points === undefined ? figure(p.players, k.words.players_word) : ""}</div>${p.now ? playing(p, k) : lately(s, k)}</section>`
 
 const career = (c, k) => html`<section class="g box" style="right:96px;width:852px">
   <h3>${k.words.on_grindin}</h3>
@@ -164,7 +172,7 @@ const career = (c, k) => html`<section class="g box" style="right:96px;width:852
 const player = (s, k) => {
   const p = s.player
   if (!p) return holding(s, k)
-  return html`${top(s, k)}${playerHead(p, k)}${thisEvent(p, k, !p.career)}${p.career ? career(p.career, k) : ""}${foot(s, k)}`
+  return html`${top(s, k)}${playerHead(p, k)}${thisEvent(p, k, !p.career, s)}${p.career ? career(p.career, k) : ""}${foot(s, k)}`
 }
 
 const RESULTS = { win: "win", draw: "draw", advance: "win", bye: "win", playing: "run" }
@@ -192,7 +200,7 @@ const road = (s, k) => {
 
 const casters = (s, k, holes) => {
   const seats = s.table?.seats || []
-  return html`${top(s, k)}${holes.map(([x, y, w, h], i) => {
+  return html`${top(s, k, { line: roundLine(s, k, s.event.round), clock: "table" })}${holes.map(([x, y, w, h], i) => {
     const caster = s.casters[i] || {}
     return caster.name ? html`<div class="g tagc" style="left:${x + 20}px;top:${y + h - 20}px;max-width:${w - 40}px"><b>${caster.name}</b>${caster.handle ? html`<p>${caster.handle}</p>` : ""}</div>` : ""
   })}${seats.length ? html`<section class="g ftable" style="top:${holes.length === 1 ? 700 : 642}px;height:${holes.length === 1 ? 246 : 304}px">
@@ -209,13 +217,13 @@ const standings = (s, k) => {
   const lead = [after ? fill(k.words.after_round, { round: after }) : "", cut ? fill(k.words.cut_line, { count: cut }) : ""].filter(Boolean).join(". ")
   const column = (list, from) => html`<section class="g list" style="left:${from ? 972 : 96}px"><div class="hd"><span></span><span>${k.words.player}</span><span>${k.words.win_rate}</span><span>${k.words.points}</span></div>
     ${Array.from({ length: half }, (_, i) => list[i]).map((row, i) => row ? html`<div><b class="num">${from + i + 1}</b>
-      <div class="nm">${flag(row.country)}<span>${row.name}</span>${row.on_table ? html`<em>${fill(k.words.table, { number: s.table?.number })}</em>` : ""}</div>
+      <div class="nm">${flag(row.country)}<span data-fit="22" data-name>${row.name}</span>${row.on_table ? html`<em>${fill(k.words.table, { number: s.table?.number })}</em>` : ""}</div>
       <span class="num">${percent(row.rate)}</span><b class="num pts">${row.points}</b></div>` : html`<div></div>`)}</section>`
   return html`${top(s, k)}<div class="ttl"><h2>${s.event.over ? k.words.final_standings : k.words.standings}</h2><p>${lead}</p></div>
     ${column(rows.slice(0, half), 0)}${rows.length > half ? column(rows.slice(half, half * 2), half) : ""}${foot(s, k)}`
 }
 
-const cutTable = (table, k, big) => html`<section class="g pod ${big ? "big" : ""}">
+const cutTable = (table, k, big) => html`<section class="g pod ${big ? "last" : ""} ${table.seats.some((seat) => seat.seed) ? "" : "unseeded"}">
   <h3>${big ? k.words.final : fill(k.words.table, { number: table.number })}<span class="${table.status === "completed" ? "" : "run"}">${table.status === "completed" ? k.words.finished : table.status === "waiting" ? k.words.waiting : k.words.playing}</span></h3>
   ${table.seats.map((seat) => html`<div class="${table.status === "completed" && !seat.winner ? "out" : ""}"><span class="num">${seat.seed || ""}</span>${named(seat)}${seat.winner ? html`<b class="won">${big ? k.words.champion : k.words.results.win}</b>` : ""}</div>`)}</section>`
 
@@ -302,15 +310,36 @@ export const bare = (scene) => scene.screen === "cameras" || (scene.screen === "
 
 // ---- after drawing ---------------------------------------------------------------------------------------------
 
-// A long name takes smaller letters, down to data-fit, then ends in "…" (stream_live.css).
+// "Maximiliano Vasconcelos de Albuquerque": the first and last name, then only the initial of the first.
+const shorter = (name) => {
+  const words = name.split(/\s+/).filter(Boolean)
+  if (words.length < 2) return []
+  const [first, last] = [words[0], words[words.length - 1]]
+  return [...(words.length > 2 ? [`${first} ${last}`] : []), `${[...first][0]}. ${last}`]
+}
+
+// Text too long for its place takes smaller letters. A person's name (data-name) is shortened rather than made small:
+// each form may lose a fifth of its size before the next is tried; the last goes down to data-fit, then ends in "…".
 export const fitTexts = (root) => {
   root.querySelectorAll("[data-fit]").forEach((element) => {
     const least = Number(element.dataset.fit)
     const lines = Number(element.dataset.lines || 0)
     element.style.fontSize = ""
-    let size = parseFloat(getComputedStyle(element).fontSize)
+    const whole = parseFloat(getComputedStyle(element).fontSize)
+    let size = whole
     const tooBig = () => element.scrollWidth > element.clientWidth + 1 || (lines && element.scrollHeight > size * 1.12 * lines + 4)
-    while (size > least && tooBig()) element.style.fontSize = `${(size -= 2)}px`
+    const shrink = (to) => {
+      element.style.fontSize = ""
+      size = whole
+      while (size > to && tooBig()) element.style.fontSize = `${(size = Math.max(to, size - 2))}px`
+      return !tooBig()
+    }
+    const name = element.hasAttribute("data-name") ? element : element.querySelector("[data-name]")
+    if (!name) return shrink(least)
+    const full = (name.dataset.name ||= name.textContent)
+    const forms = [full, ...shorter(full)]
+    if (forms.some((form) => { name.textContent = form; return shrink(whole * 0.8) })) return
+    shrink(least)
   })
 }
 
@@ -318,9 +347,10 @@ const write = (element, text) => { if (element.textContent !== text) element.tex
 
 export const tick = (root, s, k) => {
   root.querySelectorAll("[data-clock]").forEach((element) => {
-    const text = reading(s.clock)
+    const clock = element.dataset.clock === "table" ? s.clock : s.latest_clock
+    const text = reading(clock)
     write(element, text)
-    element.classList.toggle("over", s.clock?.kind === "down" && s.clock.ends_at <= serverNow())
+    element.classList.toggle("over", clock?.kind === "down" && clock.ends_at <= serverNow())
     element.hidden = !text
     element.parentElement.classList.toggle("quiet", !text)
   })
