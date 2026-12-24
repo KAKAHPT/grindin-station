@@ -22,7 +22,7 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
     visit play_event_path(@event.slug)
     register_without_deck
     within "[data-you]" do
-      assert_selector "[data-deck-note]", text: I18n.t("decks.note.judges")
+      assert_selector "[data-deck-note]", text: I18n.t("decks.note.public")
       assert_selector "[data-deck-confirm]", text: I18n.t("decks.confirm")
       find("select[name='event_participant[deck_id]']").select("4CP · Kraum, Ludevic's Opus / Tymna the Weaver")
       within "[data-deck-preview=ready]" do
@@ -33,11 +33,8 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
       click_button I18n.t("play.events.save")
     end
     assert_selector "[data-you] [data-decklist-submitted]"
-    # "Decklist submitted" in the same soft green as "You are registered" (owner, 2026-12-09).
-    green =
-      lambda { |chip|
-        page.evaluate_script("getComputedStyle(document.querySelector('[data-you] #{chip} > span')).color")
-      }
+    # "Decklist submitted" in the same soft green as "Registered" (owner, 2026-12-09).
+    green = ->(word) { page.evaluate_script("getComputedStyle(document.querySelector('[data-you] #{word}')).color") }
     assert_equal green.call("[data-you-state]"), green.call("[data-decklist-submitted]")
     entry = @event.event_participants.find_by!(player: @user.player)
     assert_equal "4CP", entry.deck_snapshot["name"]

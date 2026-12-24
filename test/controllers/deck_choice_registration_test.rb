@@ -92,19 +92,20 @@ class DeckChoiceRegistrationTest < ActionDispatch::IntegrationTest # rubocop:dis
   end
 
   # The deck box is on the You card once registered, never in the registration box (owner, 2026-12-10).
-  test "the You card offers My decks, the notes and the confirm sentence" do
+  test "the You card offers My decks, who sees the list and Refresh then Save" do
     sign_in
     get play_event_path(@event.slug)
     assert_select "[data-registration] select[name='event_participant[deck_id]']", count: 0
     register({})
     get play_event_path(@event.slug)
     assert_select "[data-you] select[name='event_participant[deck_id]'] option[value=?]", @deck.id
-    assert_select "[data-you] [data-deck-note]", text: /#{Regexp.escape(I18n.t('decks.note.judges'))}/
+    assert_select "[data-you] [data-deck-note]", text: I18n.t("decks.note.public")
     assert_select "[data-you] [data-deck-confirm]", text: I18n.t("decks.confirm")
     @user.update!(share_decklists: false)
     get play_event_path(@event.slug)
     shown = I18n.t("decks.note.private_html", account: I18n.t("decks.note.account"))
-    assert_select "[data-you] [data-deck-note]", text: /#{Regexp.escape(shown)}/
+    assert_select "[data-you] [data-deck-note]", text: shown
+    assert_select "[data-you] [data-deck-note] a[href=?]", account_path
   end
 
   test "a registered player changes the deck and the copy follows" do

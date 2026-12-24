@@ -210,7 +210,7 @@ module Play
       assert_select "[data-place-offered]", 0
     end
 
-    test "an enrolled player sees the You card: chips, own decklist form, cancel and My table" do
+    test "an enrolled player sees the You card: states, own decklist form, cancel and My table" do
       me = @enrolled.first
       me.update!(checked_in: true)
       sign_in_user(me.player.user)
@@ -219,7 +219,7 @@ module Play
 
       assert_select "[data-registration]", count: 0
       assert_select "[data-you]" do
-        assert_select "[data-you-state]", text: "You are registered"
+        assert_select "[data-you-state]", text: "Registered"
         assert_select "[data-checked-in]", text: "Checked in"
         assert_select "form[data-decklist-form][action=?]", tournament_event_participant_path(@tournament, me) do
           assert_select "input[name=_method][value=patch]"

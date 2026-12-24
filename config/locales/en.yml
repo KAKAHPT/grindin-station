@@ -2307,7 +2307,6 @@ en:
       check_in: "Check in"
       check_in_opens_at: "Check-in opens at %{time}."
       your_decklist: "Your decklist"
-      decklist_missing: "Missing"
       decklist_submitted: "Decklist submitted"
       decklist_help: "A Moxfield link only. Editable until the tournament starts."
       commander_label: "Commander (optional)"
@@ -2345,7 +2344,7 @@ en:
       cancel_confirm: "Drop from this event? Your place is freed for someone else; you can register again while registration is open."
       drop_title: "Drop from the event"
       drop_keep: "Keep my place"
-      you_are_enrolled: "You are registered"
+      you_are_enrolled: "Registered"
       registered: "Registered"
       you_are_waitlisted: "Waiting list #%{position}"
       place_offered: "The organizer has a place for you. Do you want it?"
@@ -4673,7 +4672,7 @@ en:
     registered_on: "As registered on %{date}"
     registered_version: "Registered with the version of %{date}"
     current_version: "Current version on Moxfield"
-    confirm: "Confirm that this is the deck you want to play. Changed it on Moxfield? Press Refresh, then Save."
+    confirm: "Changed it on Moxfield? Refresh, then Save."
     picker:
       label: "Your deck"
       choose: "Choose one of My decks"
@@ -4681,9 +4680,8 @@ en:
       paste: "Paste a Moxfield link"
       import: "Import"
     note:
-      judges: "Your decklist will be seen only by the judge team during the event."
-      public: "At the end of the event, your decklist will be made public."
-      private_html: "Your decklist stays private after the event (change this in your %{account})."
+      public: "Only the judges see it during the event; it goes public at the end."
+      private_html: "Only the judges see it during the event; it stays private after (change this in your %{account})."
       account: "account"
     choice:
       not_yours: "That deck is not in your My decks."

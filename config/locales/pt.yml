@@ -2307,7 +2307,6 @@ pt:
       check_in: "Fazer check-in"
       check_in_opens_at: "O check-in abre às %{time}."
       your_decklist: "A tua decklist"
-      decklist_missing: "Em falta"
       decklist_submitted: "Decklist submetida"
       decklist_help: "Só link do Moxfield. Editável até o torneio começar."
       commander_label: "Comandante (opcional)"
@@ -2345,7 +2344,7 @@ pt:
       cancel_confirm: "Sair deste evento? O teu lugar fica livre para outra pessoa; podes voltar a inscrever-te enquanto as inscrições estiverem abertas."
       drop_title: "Sair do evento"
       drop_keep: "Manter o lugar"
-      you_are_enrolled: "Estás inscrito"
+      you_are_enrolled: "Inscrito"
       registered: "Inscrito"
       you_are_waitlisted: "Lista de espera n.º %{position}"
       place_offered: "O organizador tem uma vaga para ti. Queres?"
@@ -4673,7 +4672,7 @@ pt:
     registered_on: "Como inscrito a %{date}"
     registered_version: "Inscrito com a versão de %{date}"
     current_version: "Versão atual no Moxfield"
-    confirm: "Confirma que é este o deck que vais jogar. Mudaste-o no Moxfield? Carrega em Atualizar e depois em Guardar."
+    confirm: "Mudaste-o no Moxfield? Atualizar e depois Guardar."
     picker:
       label: "O teu deck"
       choose: "Escolhe um dos teus decks"
@@ -4681,9 +4680,8 @@ pt:
       paste: "Cola um link do Moxfield"
       import: "Importar"
     note:
-      judges: "A tua decklist só será vista pela equipa de juízes durante o evento."
-      public: "No fim do evento, a tua decklist ficará pública."
-      private_html: "A tua decklist fica privada depois do evento (muda isto na tua %{account})."
+      public: "Durante o evento só os juízes a veem; no fim fica pública."
+      private_html: "Durante o evento só os juízes a veem; depois fica privada (muda isto na tua %{account})."
       account: "conta"
     choice:
       not_yours: "Esse deck não está nos teus decks."
