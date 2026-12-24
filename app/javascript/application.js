@@ -89,6 +89,7 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
 // mark is taken by the next visit.
 let liveVisit = null;
 let livePending = false;
+let refreshAgain = false;
 // A form on its way (a result tapped as the phone wakes, on a slow network) is never cut by a refresh: its answer brings
 // the page anyway. If it gets none, or one that leaves the page as it is, the page catches up then.
 let refreshMissed = false;
@@ -106,6 +107,9 @@ Turbo.session.debouncedRefresh = (url, options = {}) => {
   const requestId = typeof options === "string" ? options : options.requestId;
   const ownRequest = requestId && Turbo.session.recentRequests.has(requestId);
   livePending = !ownRequest && !Turbo.session.navigator.currentVisit && url === document.baseURI;
+  // Asked for while another refresh is on its way, whose answer may be older than this change (Turbo drops it: a second
+  // judge call stayed off the page): the page is refreshed again after that one.
+  if (!ownRequest && url === document.baseURI && inLiveRefresh()) refreshAgain = true;
   startRefresh(url, options);
 };
 Turbo.session.pageRefreshDebouncePeriod = Turbo.session.pageRefreshDebouncePeriod;
@@ -117,6 +121,11 @@ Turbo.session.refresh = (url, options) => {
 document.addEventListener("turbo:visit", () => {
   liveVisit = livePending ? Turbo.session.navigator.currentVisit : null;
   livePending = false;
+  refreshAgain = false;
+});
+document.addEventListener("turbo:load", () => {
+  if (refreshAgain) Turbo.session.refresh(document.baseURI);
+  refreshAgain = false;
 });
 const inLiveRefresh = () => liveVisit !== null && Turbo.session.navigator.currentVisit === liveVisit;
 window.grindinLiveRefresh = inLiveRefresh; // read by the dialog controller, which then leaves an open dialog open
@@ -214,6 +223,11 @@ const catchUp = (tries = 0) => {
 };
 document.addEventListener("turbo:submit-end", (event) => {
   const answer = event.detail.fetchResponse; // a redirect draws the page again, a refusal shows its reason
+  // The form itself stopped a refresh on its way, and its answer may leave the page as it was (a message sent).
+  if (liveVisit?.state === "canceled") {
+    refreshMissed = true;
+    liveVisit = null;
+  }
   if (refreshMissed && (!answer || (answer.succeeded && !answer.redirected))) catchUp();
   refreshMissed = false;
 });
