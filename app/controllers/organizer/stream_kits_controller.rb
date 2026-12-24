@@ -52,9 +52,9 @@ module Organizer
     # The scene collection for OBS, with this kit's link inside.
     def scenes
       system = params.expect(:system).presence_in(StreamKit::SceneFile::SYSTEMS) || raise(ActiveRecord::RecordNotFound)
-      file = StreamKit::SceneFile.new(@kit, system: system, live_url: "#{stream_live_url}#t=#{@kit.overlay_token}",
+      file = StreamKit::SceneFile.new(@kit, system: system, live_url: address_in_obs(stream_live_url),
                                             caster_url: lambda { |number|
-                                              "#{stream_live_caster_url}#t=#{@kit.overlay_token}&n=#{number}"
+                                              "#{address_in_obs(stream_live_caster_url)}&n=#{number}"
                                             })
       response.headers["Cache-Control"] = "private, no-store"
       send_data file.to_json, filename: "Grindin Station (#{system}).json", type: "application/json"
@@ -86,6 +86,9 @@ module Organizer
       @kit = StreamKit::Kit.active.find_by(event_organizer: current_organizer)
       raise ActiveRecord::RecordNotFound if @kit.nil? && %w[show ask].exclude?(action_name)
     end
+
+    # A page of OBS with this kit's key, after the # so that it never reaches a log.
+    def address_in_obs(url) = "#{Staging.stream_address(url)}#t=#{@kit.overlay_token}"
 
     # ?event=: the look of one event only; anything else: all events.
     def chosen_event = events.find { |event| event.id == params[:event] }

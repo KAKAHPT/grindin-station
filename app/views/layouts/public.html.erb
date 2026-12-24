@@ -13,7 +13,7 @@
     <%= yield :head %>
     <%= render "layouts/phone_head", description: t("app.description"), title: page_title %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags %>
+    <%= page_scripts %>
   </head>
   <%# The grey card mosaic, still and very faint, behind every page but the landing, which brings its own hero. A
       full-width page that wants it says content_for(:mosaic) (the feed, owner 2026-12-16). %>
@@ -21,20 +21,6 @@
   <%= tag.body class: ["flex min-h-dvh flex-col bg-ground text-ink font-body antialiased", ("mosaic-bg" if mosaic)], style: (mosaic_style if mosaic), data: { controller: "keep-scroll", action: "click->keep-scroll#remember submit->keep-scroll#remember", look: page_look } do %>
     <%= render "shared/staging_strip" if Staging.on? %>
     <%= render "shared/topbar" %>
-
-    <%# Flashes as small toasts in the top-right corner: a check for notices, a cross for alerts. A notice leaves
-        after two seconds (it sits beside the account menu); an alert stays. %>
-    <% if flash.present? %>
-      <div class="pointer-events-none fixed right-4 top-16 z-40 flex flex-col items-end gap-2" data-toasts>
-        <% flash.each do |key, message| %>
-          <p role="alert" data-flash="<%= key %>"
-             <% unless key.to_s == "alert" %>data-controller="flash" data-flash-after-value="2000"<% end %>
-             class="pointer-events-auto flex items-center gap-2 rounded-lg border px-3 py-2 text-[12.5px] shadow-card <%= key.to_s == "alert" ? "bg-ground text-danger border-danger/40" : "bg-ground text-accent border-accent/40" %>">
-            <%= icon(key.to_s == "alert" ? "x-circle" : "user-check", class: "text-[14px]") %><%= message %>
-          </p>
-        <% end %>
-      </div>
-    <% end %>
 
     <%# A full-width page (the landing) sets content_for(:full_main) and lays out its own columns; a wider one (the
         profile) sets content_for(:wide_main). %>

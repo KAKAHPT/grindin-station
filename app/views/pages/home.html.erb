@@ -1,6 +1,6 @@
 <%# The landing (/), owner's order of 2026-12-23: the logo over the card wall; one line that leads to every event; the
-    tour film of a tournament day with its chapters (home_film and home_chapters controllers); the organizers' waiting
-    list, open; and last the pairings: the four rules in a row, then the seat figures from config/seat_fairness.json (no
+    tour film of a tournament day with its chapters (home_film and home_chapters controllers); the Stream Kit's film,
+    while that module is on (owner, 2026-12-24); the organizers' waiting list, open; and last the pairings: the four rules in a row, then the seat figures from config/seat_fairness.json (no
     film there since 2026-12-23). The film never has sound on the site: a silent file, muted. %>
 <% content_for :whole_title, "#{t("app.name")} · #{t("seo.home_title")}" %>
 <% content_for :head, home_structured_data %>
@@ -68,6 +68,22 @@
       </ol>
     </div>
   </section>
+
+  <% if Features.on?(:stream_kit) %>
+    <section class="hc-sec hc-kit" data-home-section="stream_kit">
+      <div class="hc-kit-txt">
+        <p class="hc-eyebrow"><%= t("organizer.stream_kit") %></p>
+        <h2><%= t("landing.home.kit_title") %></h2>
+        <p><%= t("landing.home.kit_text") %></p>
+        <% if current_user&.organizer? %>
+          <%= link_to t("landing.home.kit_open"), organizer_stream_kit_path(locale: url_locale), class: "hc-btn hc-btn-w", data: { kit_link: true } %>
+        <% elsif current_user&.event_organizer.nil? %><%# a suspended organizer has an account already %>
+          <a href="#organizers" class="hc-btn hc-btn-w" data-kit-link data-turbo="false"><%= t("landing.home.kit_account") %></a>
+        <% end %>
+      </div>
+      <%= render "stream_kit/film" %>
+    </section>
+  <% end %>
 
   <section class="hc-sec hc-org" id="organizers" data-home-section="organizers" data-organizers-box>
     <div class="hc-org-in">

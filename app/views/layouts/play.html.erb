@@ -14,7 +14,7 @@
     <%= render "layouts/phone_head", description: t("play.description", event: current_event.name),
                                      title: "#{current_event.name} · #{t("app.name")}" %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags %>
+    <%= page_scripts %>
   </head>
   <%# The grey card mosaic, still and very faint, behind the page (.mosaic-bg). A column at least as tall as the screen
       whose main grows, so on a short page (Waiting for pairings) the footer still sits at the bottom (owner, 2026-12-05). %>
@@ -74,17 +74,12 @@
       <% end %>
     <% end %>
 
-    <% if current_event.no_internet_held? && flash[:alert] != t("no_internet.held.player") %>
-      <%# A computer runs the event without internet: said on every page of it (not twice, when a refused button did). %>
+    <% if current_event.no_internet_held? %>
+      <%# A computer runs the event without internet: said on every page of it, also beside the notice of a refused button,
+          which can be closed. %>
       <div class="<%= main_width %> mx-auto w-full px-4 pt-4">
         <p role="status" data-no-internet-held class="rounded-xl border border-warn/40 bg-warn/10 p-3 text-center text-sm font-semibold text-warn"><%= t("no_internet.held.player") %></p>
       </div>
-    <% end %>
-    <% flash.each do |key, message| %>
-      <p role="alert" data-flash="<%= key %>"
-         class="mx-4 mt-4 p-3 rounded-xl border text-sm <%= key.to_s == "alert" ? "bg-danger/10 text-danger border-danger/40" : "bg-accent/10 text-accent border-accent/40" %>">
-        <%= message %>
-      </p>
     <% end %>
 
     <%# A page with a card grid (pairings) asks for a wider column with content_for(:wide_main, "1"); the top-cut

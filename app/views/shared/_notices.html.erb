@@ -1,0 +1,19 @@
+<%# The short notices of every page (the flash), in the top right corner under the top bar, whose box #notices is there even
+    when empty (owner, 2026-12-24: one place and one look). A notice leaves by itself after four seconds, an alert stays
+    until it is closed (flash controller); application.js keeps them through a live refresh. A turbo stream appends this
+    same partial to #notices. Locals: messages, { kind => text }. %>
+<% messages.each do |kind, text| %>
+  <% next if text.blank? %>
+  <% alert = kind.to_s == "alert" %>
+  <%= tag.div class: ["notice", ("notice-alert" if alert)], role: alert ? "alert" : "status",
+              data: { flash: kind, controller: "flash", flash_after_value: (4000 unless alert),
+                      action: "pointerenter->flash#stay pointerleave->flash#leave focusin->flash#stay focusout->flash#leave" } do %>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= alert ? "M12 4v10M12 19.4v.1" : "M4 12.5l5.2 5.2L20 6.8" %>"/></svg>
+    <span class="notice-text"><%= text %></span>
+    <% if alert %>
+      <button type="button" class="notice-x" data-action="flash#close" aria-label="<%= t("common.close") %>">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>
+      </button>
+    <% end %>
+  <% end %>
+<% end %>

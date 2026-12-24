@@ -7,7 +7,7 @@ import { Controller } from "@hotwired/stimulus";
 // together with the viewer's menu (which opens on hover or focus): opening it takes the focus off the picture, and the
 // menu opening (focus or pointer on the picture) closes it (owner, 2026-12-05).
 export default class extends Controller {
-  static targets = ["bell", "panel", "frame"];
+  static targets = ["bell", "panel", "frame", "list"];
 
   toggle(event) {
     event.preventDefault();
@@ -18,6 +18,8 @@ export default class extends Controller {
     if (document.activeElement?.closest("[data-user-menu]")) document.activeElement.blur();
     if (this.frameTarget.hasAttribute("complete")) this.frameTarget.reload();
     this.panelTarget.hidden = false;
+    this.listTop = 0;
+    if (this.hasListTarget) this.listTargetConnected(this.listTarget);
     this.bellTarget.setAttribute("aria-expanded", "true");
   }
 
@@ -37,9 +39,27 @@ export default class extends Controller {
     if (event.target.closest?.("[data-user-menu]")) this.close();
   }
 
-  // A dismiss button is replaced by the answer: keep keyboard focus inside the pop-up instead of losing it.
-  keepFocus() {
-    this.panelTarget.focus({ preventScroll: true });
+  // A dismiss button is replaced by the answer: the next card's X takes the focus (the one before it for the last card,
+  // the pop-up itself for the only card and for Clear), and Turbo gives it back by its id once the answer is drawn.
+  keepFocus({ currentTarget }) {
+    const buttons = [...this.panelTarget.querySelectorAll("[data-notification-dismiss]")];
+    const at = buttons.indexOf(currentTarget);
+    const next = at < 0 ? null : buttons[at + 1] || buttons[at - 1];
+    (next || this.panelTarget).focus({ preventScroll: true });
+  }
+
+  // A new list (the fresh rows, the answer to a dismiss) stays scrolled where the old one was.
+  listTargetConnected(list) {
+    list.scrollTop = this.listTop || 0;
+    this.scrolled();
+  }
+
+  // Notes the list's place, and whether there is more below (the cards then darken above the buttons).
+  scrolled() {
+    if (this.panelTarget.hidden || !this.hasListTarget) return;
+    const list = this.listTarget;
+    this.listTop = list.scrollTop;
+    list.toggleAttribute("data-more", list.scrollHeight - list.clientHeight - list.scrollTop > 1);
   }
 
   // Morph refresh: the open state belongs to the client.

@@ -16,6 +16,7 @@ module Organizer
       admins = User.where(admin: true).ids
       get organizer_stream_kit_path
       assert_select "form[action='#{ask_organizer_stream_kit_path}'] button"
+      assert_select "video[data-home-film=stream_kit][muted]"
       2.times { post ask_organizer_stream_kit_path }
       assert_redirected_to organizer_stream_kit_path
       assert_equal admins.sort, Notification.where(kind: "stream_kit_asked").pluck(:user_id).sort

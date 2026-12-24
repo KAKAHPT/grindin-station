@@ -62,6 +62,28 @@ class NotificationsPopoverTest < ApplicationSystemTestCase
     network(latency: 0, downloadThroughput: -1, uploadThroughput: -1)
   end
 
+  test "the fresh rows leave the list where the reader scrolled it; opened again it starts at the top" do
+    user = users(:player_one)
+    11.times { |i| Notification.create!(user: user, kind: "result_contested", created_at: i.minutes.ago) }
+    use_phone_viewport(width: 390, height: 600)
+    sign_in_as(user)
+    visit events_path
+    page.driver.browser.execute_cdp("Network.enable")
+    network(latency: 1200, downloadThroughput: 500_000, uploadThroughput: 250_000)
+
+    2.times do
+      find("[data-notifications-bell]").click
+      assert_equal 0, page.evaluate_script("document.querySelector('.notif-list').scrollTop")
+      page.execute_script("Object.assign(document.querySelector('.notif-list'), { id: 'old-rows', scrollTop: 150 })")
+      assert_no_selector "#old-rows", wait: 10
+      assert_equal 150, page.evaluate_script("document.querySelector('.notif-list').scrollTop")
+      find("body").send_keys(:escape)
+      assert_no_selector "#notifications-popover", visible: :visible
+    end
+  ensure
+    network(latency: 0, downloadThroughput: -1, uploadThroughput: -1)
+  end
+
   private
 
   def network(**conditions)

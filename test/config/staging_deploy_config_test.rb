@@ -112,17 +112,17 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
     assert_includes deploy["run"], "bin/kamal deploy -c config/deploy.staging.yml"
   end
 
-  test "the real site deploys only from the production branch, after the commit is on main with five green checks" do
+  # The rules themselves: test/bin/deploy_gate_test.rb and admin_gate_test.rb.
+  test "the real site deploys only from the production branch, after an admin's commit passed the guard" do
     flow = workflow("deploy.yml")
     trigger = flow["on"] || flow[true]
 
     assert_nil trigger["workflow_run"], "a merge to main must not reach the real site"
     assert_equal ["production"], trigger.dig("push", "branches")
     steps = flow.dig("jobs", "deploy", "steps").map { |step| step["run"].to_s }.join("\n")
-    assert_includes steps, "git merge-base --is-ancestor"
-    assert_includes steps, "bin/production-gate"
-    assert_operator steps.index("bin/production-gate"), :<, steps.index('bin/kamal "$KAMAL_COMMAND"')
-    assert_equal "read", flow.dig("permissions", "checks")
+    assert_match(%r{^bin/admin-gate\n.*^bin/deploy-gate "\$GITHUB_SHA"$}m, steps)
+    assert_operator steps.index("bin/deploy-gate"), :<, steps.index("ssh/known_hosts")
+    assert_equal %w[read read], flow["permissions"].values_at("checks", "actions")
     assert_equal "deploy-production", flow.dig("concurrency", "group")
     %w[preflight deploy].each do |name|
       assert_includes flow.dig("jobs", name, "if"), "github.ref == 'refs/heads/production'", name

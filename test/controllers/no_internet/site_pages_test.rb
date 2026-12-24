@@ -235,7 +235,7 @@ class NoInternetSitePagesTest < ActionDispatch::IntegrationTest # rubocop:disabl
     follow_redirect!
 
     assert_select "[data-flash=alert]", text: I18n.t("no_internet.held.player")
-    assert_select BANNER, count: 0
+    assert_select BANNER, count: 1
     get play_event_path(@event.slug, locale: :pt)
 
     assert_select BANNER, text: I18n.t("no_internet.held.player", locale: :pt)
