@@ -172,7 +172,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
                   text: format("%.2f %%", value.call("7", "random", "never_first"))
     assert_select "[data-rounds='5'] .fr-mono",
                   text: value.call("5", "fair", "seat_share").map { |share| format("%.1f", share) }.join(" / ")
-    assert_select "a[href=?]", root_path(anchor: "proof"), text: "Back to the fair seats"
+    assert_select "a[href=?]", root_path(anchor: "proof"), text: "Back"
+    assert_select "[data-rounds='6'] .fr-note",
+                  text: "6 rounds over 4 seats: two seats repeat, the other two come once."
 
     get fairness_path(locale: "pt")
 

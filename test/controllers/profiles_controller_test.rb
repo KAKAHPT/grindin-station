@@ -38,14 +38,14 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_no_match(/secret-wiz@example\.com/, response.body)
   end
 
-  test "a profile with no events explains what will appear, and offers the owner the events list" do
+  test "a profile with no events says so, and offers the owner the events list" do
     newcomer = User.create!(name: "Newcomer", email_address: "new-#{SecureRandom.hex(3)}@example.com",
                             password: "password123", handle: "newcomer")
 
     get profile_path("newcomer")
 
     assert_response :success
-    assert_select "[data-profile-empty]", text: /No events played yet.*after the first tournament/m
+    assert_select "[data-profile-empty]", text: "No events played yet."
     assert_select "[data-profile-empty] a[data-find-events]", count: 0
 
     post session_path, params: { session: { email_address: newcomer.email_address, password: "password123" } }

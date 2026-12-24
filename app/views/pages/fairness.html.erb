@@ -12,7 +12,6 @@
 <% labels = { "fair" => t("fairness.columns.grindin"), "random" => t("fairness.columns.random") } %>
 
 <div class="fr-wrap" data-fairness>
-  <p class="lp-eyebrow"><%= t("fairness.eyebrow") %></p>
   <h1><%= t("fairness.headline", count: total) %></h1>
   <p class="fr-lead"><%= t("fairness.lead", count: total, min: min, max: max, per: @report["tournaments_per_rounds"]) %></p>
 

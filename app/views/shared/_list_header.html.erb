@@ -1,6 +1,6 @@
 <%# Head of an event list (/events, /tournaments, /leagues, /my-events): a banner with the title, the lead and,
     when path is given, the Upcoming · Past switch in the bottom-right corner; behind them, on the right, a leaning, out-of-focus colour mosaic of
-    the 48 commander arts, each one once. Locals: title, lead; optional path (a lambda taking the filter, nil or
+    the 48 commander arts, each one once. Locals: title; optional lead; path (a lambda taking the filter, nil or
     "past") with past (bool); bare_on_computers (from 1280 px the banner gives way to the page's bar, owner's pick,
     2026-12-15: it stays in the page, visually hidden, so the title is still the page's heading for screen readers);
     bare_on_phones (/events; owner, 2026-12-22: the same under 640 px, the switch in the Filters drawer). %>
@@ -16,7 +16,7 @@
   </div>
   <div class="evb-in">
     <h1><%= title %></h1>
-    <p class="evb-lead"><%= lead %></p>
+    <% if local_assigns[:lead] %><p class="evb-lead"><%= lead %></p><% end %>
   </div>
   <%# The switch sits in the banner's bottom-right corner, on computers and phones (owner, 2026-12-06). %>
   <% if (path = local_assigns[:path]) %>

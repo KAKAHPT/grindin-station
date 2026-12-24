@@ -2,7 +2,7 @@
 <% content_for :title, t("decks.title") %>
 <%= turbo_stream_from current_user, :decks %>
 <div class="col-span-full" data-my-decks>
-  <%= render "shared/list_header", title: t("decks.title"), lead: t("decks.lead") %>
+  <%= render "shared/list_header", title: t("decks.title") %>
 </div>
 
 <div class="col-span-full deck-page" data-controller="deck-cards">

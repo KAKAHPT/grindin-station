@@ -9,7 +9,6 @@
         <%= t(".connected") %> <span><%= identity.name.presence || identity.email %></span>
       </p>
       <% if user.can_unlink_identity? %>
-        <p class="<%= hint %>"><%= t(".connected_hint") %></p>
         <%= button_to t(".disconnect"), unlink_identity_path(identity, locale: params[:locale]), method: :delete,
                       class: button_classes(:secondary, "you-drop", size: :sm), data: { discord_disconnect: true } %>
       <% else %>

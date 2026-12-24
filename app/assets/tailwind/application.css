@@ -5982,12 +5982,8 @@ body:has(.fr-wrap) {
   padding: 40px 24px 56px;
 }
 
-.fr-wrap .lp-eyebrow {
-  color: #aab2bb;
-}
-
 .fr-wrap h1 {
-  margin-top: 10px;
+  margin-top: 0;
   font: 700 clamp(30px, 4.2vw, 46px) / 1.08 var(--font-display);
   letter-spacing: -0.025em;
   color: #fff;
