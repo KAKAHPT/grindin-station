@@ -8138,6 +8138,12 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-brand-tests { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 9px 18px; border-radius: 999px; background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 700 13px "Sora", sans-serif; color: #fff; transition: background 0.2s; }
 .hc-brand-tests:hover { background: rgb(255 255 255 / 0.16); }
 
+/* The Stream Kit (owner, 2026-12-24): its words beside its film, over it on phones. */
+.hc-kit { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 36px; align-items: center; padding-block: 12px 56px; }
+.hc-kit h2 { font-size: 30px; }
+.hc-kit-txt p:not(.hc-eyebrow) { margin: 10px 0 20px; color: var(--hc-mut); font-size: 16px; line-height: 1.55; }
+.hc-film-kit video { aspect-ratio: 16 / 9; }
+
 .hc-org { padding-top: 24px; }
 /* Dark with orange (owner, 2026-12-14: the white box was too white; orange letters on dark tones catch the eye). */
 .hc-org-in { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 32px; align-items: center; padding: 36px; border-radius: 20px; background: radial-gradient(640px 320px at 0% 0%, rgb(251 146 60 / 0.16), transparent 62%), #1f2327; background-color: #1f2327; color: #fff; box-shadow: inset 0 0 0 1px rgb(251 146 60 / 0.35), 0 30px 60px -30px #000; }
@@ -8189,6 +8195,9 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .hc-pair h1 { margin-bottom: 20px; font-size: 36px; }
   .hc-pair-box { padding: 16px; border-radius: 16px; }
   .hc-figs b { font-size: 17px; }
+  .hc-kit { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-block: 4px 40px; }
+  .hc-kit h2 { font-size: 24px; }
+  .hc-kit-txt p:not(.hc-eyebrow) { margin-bottom: 14px; font-size: 15px; }
   .hc-org-in { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 22px; }
   .hc-org h2 { font-size: 24px; }
   .hc-rules { grid-template-columns: minmax(0, 1fr); }

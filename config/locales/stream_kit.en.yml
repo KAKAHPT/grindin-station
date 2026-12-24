@@ -361,6 +361,7 @@ en:
       copied: "Copied"
       disconnected: "Disconnected"
       new_link_done: "Done. Download the scene file again and import it in OBS."
+      guide: "Guide (PDF)"
       obs:
         title: "Put it in OBS, once"
         scenes: "Import the scenes"

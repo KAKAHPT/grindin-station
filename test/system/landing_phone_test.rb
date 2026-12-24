@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 # The landing on a phone (390 px).
 class LandingPhoneTest < ApplicationSystemTestCase
-  test "on a phone the landing never scrolls sideways and the film fits the screen" do
+  test "on a phone the landing never scrolls sideways and the films fit the screen" do
     use_phone_viewport
     visit root_path
 
@@ -17,7 +17,7 @@ class LandingPhoneTest < ApplicationSystemTestCase
         return box.left >= 0 && box.right <= window.innerWidth && box.width > 300
       })
     JS
-    assert_equal [true] * 2, edges
+    assert_equal [true] * 3, edges
   end
 
   test "on a phone the tour film comes before its chapters" do
