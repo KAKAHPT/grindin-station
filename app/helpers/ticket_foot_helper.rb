@@ -44,8 +44,11 @@ module TicketFootHelper
     t("play.events.state.check_in_opens", at: event_time(event, at, "%-d %b, %H:%M"))
   end
 
-  # "Registered" / "On the waiting list" when the signed-in viewer is in the event, else nil.
+  # "Registered" / "On the waiting list" when the signed-in viewer is in the event, else nil. Not once the event is over
+  # (owner, 2026-12-24).
   def ticket_viewer_mark(event)
+    return if event.finished? || event.registration_over?
+
     mine = viewer_registrations
     ticket_registered(mine[event.id]) if mine.key?(event.id)
   end

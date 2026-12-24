@@ -110,6 +110,20 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-my-rows=past] [data-my-row='#{@mine.slug}']"
   end
 
+  # Owner, 2026-12-24: the past tickets said Registered; the place takes that spot, in the List's words.
+  test "in Past, a Grid ticket shows the player's place where the state goes" do
+    @mine.update_columns(start_time: 3.days.ago, end_time: 2.days.ago, # rubocop:disable Rails/SkipsModelValidations
+                         state: Tournament.states.fetch("finished"))
+    @mine.event_participants.find_by!(player: @user.player)
+      .update_columns(final_position: 3) # rubocop:disable Rails/SkipsModelValidations
+    sign_in
+    get my_events_path(show: "past", view: "grid")
+    assert_select "[data-upcoming-event='#{@mine.slug}'] .lp-evr-orgrow" do
+      assert_select "[data-my-place]", text: /\A3rd of #{@mine.event_participants.enrolled.count}/
+      assert_select "[data-registered], [data-state-line]", count: 0
+    end
+  end
+
   # Owner, 2026-12-10: a league whose dates have passed but that was never played went to Past. Only a finished
   # event is past; one whose end date has gone by without finishing sits on top with the events running now.
   test "an event past its end date but not finished stays on top, not in Past" do
