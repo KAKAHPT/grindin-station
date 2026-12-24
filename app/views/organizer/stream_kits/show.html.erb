@@ -9,7 +9,8 @@
 </div>
 
 <section class="col-span-full card overflow-clip" data-stream-kit-obs>
-  <h2 class="card-title"><%= t("stream_kit.site.obs.title") %></h2>
+  <h2 class="card-title flex items-center gap-3"><%= t("stream_kit.site.obs.title") %>
+    <%= link_to stream_kit_guide_path, class: button_classes(:secondary, "ms-auto", size: :sm), target: "_blank", rel: "noopener", data: { turbo: false, stream_kit_guide: true } do %><%= icon("download-simple") %><span><%= t("stream_kit.site.guide") %></span><% end %></h2>
   <ol class="sk-steps">
     <li>
       <b><%= t("stream_kit.site.obs.scenes") %></b>

@@ -25,6 +25,9 @@ module Organizer
         get organizer_stream_kit_path(locale: locale)
         assert_response :success
         assert_select "a[data-scene-file]", 2
+        assert_select "a[data-stream-kit-guide]" do |link|
+          assert Rails.public_path.join(link.first["href"].delete_prefix("/")).file?, "the #{locale} guide is shipped"
+        end
         assert_no_match(/translation[ _]missing/i, response.body)
       end
       %w[mac windows].each do |system|

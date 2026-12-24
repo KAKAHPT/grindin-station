@@ -33,6 +33,17 @@ module StreamKit
       end
     end
 
+    # OBS keeps the microphone in the collection: an imported one without it has no voice.
+    test "the computer's own microphone comes with it, of the system's own kind" do
+      { "windows" => "wasapi_input_capture", "mac" => "coreaudio_input_capture" }.each do |system, kind|
+        StreamKit::Kit.delete_all
+        microphone = file(system)[:AuxAudioDevice1]
+
+        assert_equal ["Mic/Aux", kind, { device_id: "default" }, 255, false],
+                     microphone.values_at(:name, :id, :settings, :mixers, :muted)
+      end
+    end
+
     test "one camera source each, of the system's own kind, and one page allowed to change scenes" do
       { "windows" => "dshow_input", "mac" => "macos-avcapture" }.each do |system, kind|
         StreamKit::Kit.delete_all

@@ -10,5 +10,6 @@
   <% else %>
     <%= button_to t("stream_kit.site.ask.button"), ask_organizer_stream_kit_path, class: button_classes(:primary), form_class: "mt-4", data: { stream_kit_ask: true } %>
   <% end %>
+  <div class="mt-6"><%= render "stream_kit/film" %></div>
 </div>
 <% end %>
