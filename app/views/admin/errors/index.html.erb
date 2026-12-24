@@ -38,7 +38,7 @@
     </table>
   </div>
   <% if @groups.empty? %>
-    <p class="border-t border-line px-4 py-3 text-[12px] text-muted"><%= t("admin.errors.empty") %></p>
+    <p class="border-t border-line px-4 py-3 text-[12px] text-ink"><%= t("admin.errors.empty") %></p>
   <% end %>
 </section>
 
@@ -68,7 +68,7 @@
       </table>
     </div>
     <% if @csp_reports.empty? %>
-      <p class="border-t border-line px-4 py-3 text-[12px] text-muted"><%= t("admin.errors.csp.empty") %></p>
+      <p class="border-t border-line px-4 py-3 text-[12px] text-ink"><%= t("admin.errors.csp.empty") %></p>
     <% end %>
   </section>
 
@@ -91,7 +91,7 @@
       </tbody>
     </table>
     <% if @rate_limits.empty? %>
-      <p class="border-t border-line px-4 py-3 text-[12px] text-muted"><%= t("admin.errors.rate_limits.empty") %></p>
+      <p class="border-t border-line px-4 py-3 text-[12px] text-ink"><%= t("admin.errors.rate_limits.empty") %></p>
     <% end %>
   </section>
 </div>

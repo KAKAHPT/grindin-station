@@ -1,5 +1,6 @@
 <%# Public list of organizers (/organizers): one card each (avatar or initials, name → their page, country, public
-    event count, next event), A–Z, filtered by name and country. %>
+    event count, next event), A–Z, filtered by name and country. The whole card opens the organizer's page (owner,
+    2026-12-24: a link laid over it, [data-row-hit], as on the event rows); the next event keeps its own link. %>
 <% content_for :title, t("organizers.index_title") %>
 <% content_for :description, t("organizers.index_lead") %>
 <% url_locale = params[:locale] %>
@@ -27,6 +28,8 @@
       <% cover = organizer.cover %>
       <% banner = cover&.attached? %>
       <% picture = organizer.picture %>
+      <% path = organizer_profile_path(user.handle, locale: url_locale) %>
+      <% count = @events_counts.fetch(organizer.id, 0) %>
       <li class="card org-card flex items-center gap-3 p-4 <%= "org-card-banner" if banner %>" data-organizer="<%= user.handle %>"
           <% if banner %>style="background-image: url('<%= url_for(cover.variant(:card)) %>')" data-organizer-banner<% end %>>
         <% if picture&.attached? %>
@@ -36,20 +39,25 @@
         <% end %>
         <div class="min-w-0 flex-1">
           <h2 class="font-display text-[15px] font-semibold truncate">
-            <%= link_to organizer.name, organizer_profile_path(user.handle, locale: url_locale), class: "hover:text-accent hover:underline" %>
+            <%= link_to organizer.name, path %>
           </h2>
-          <p class="text-[12px] text-muted truncate">
-            <% if user.country %><span data-organizer-country><%= country_name(user.country) %></span> · <% end %><span data-organizer-events><%= t("organizers.events_count", count: @events_counts.fetch(organizer.id, 0)) %></span>
-          </p>
+          <%# A line that would only say "0 events" is left out (owner's picture, 2026-12-24). %>
+          <% if user.country || count.positive? %>
+            <p class="text-[12px] text-muted truncate">
+              <% if user.country %><span data-organizer-country><%= country_name(user.country) %></span> · <% end %><span data-organizer-events><%= t("organizers.events_count", count: count) %></span>
+            </p>
+          <% end %>
           <% if next_event %>
             <p class="mt-1 text-[12px] text-ink truncate" data-organizer-next>
               <%= t(next_event.start_time.past? && !next_event.date_tba ? "organizers.running_event" : "organizers.next_event", name: link_to(next_event.name, event_page_path(next_event, url_locale), class: "hover:text-accent hover:underline"), date: event_date(next_event, :short)).html_safe %>
             </p>
           <% end %>
         </div>
+        <%= icon("caret-right", class: "row-go") %>
+        <%= link_to "", path, class: "row-hit", tabindex: "-1", "aria-hidden": "true", data: { row_hit: true } %>
       </li>
     <% end %>
   </ul>
 <% else %>
-  <p data-empty-note class="col-span-full card px-4 py-8 text-center text-[13px] text-muted" data-list-empty><%= t("organizers.none") %></p>
+  <p data-empty-note class="col-span-full card px-4 py-8 text-center text-[13px] text-ink" data-list-empty><%= t("organizers.none") %></p>
 <% end %>

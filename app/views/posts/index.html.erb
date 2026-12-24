@@ -113,7 +113,7 @@
           <%= render "posts/post", post: post, liked: @liked_ids.include?(post.id), reported: @reported_ids.include?(post.id), url_locale: url_locale, flat: true, mentioned: mentioned %>
         <% end %>
         <% if @posts.empty? %>
-          <p class="px-4 py-8 text-center text-[13px] text-muted" data-feed-empty><%= t(@feed.scope == "following" ? "feed.empty_following" : "feed.empty") %></p>
+          <p class="px-4 py-8 text-center text-[13px] text-ink" data-feed-empty><%= t(@feed.scope == "following" ? "feed.empty_following" : "feed.empty") %></p>
         <% end %>
       </div>
     <% end %>

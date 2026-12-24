@@ -181,12 +181,12 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get events_path(view: "list")
 
     assert_select "[data-upcoming-event='#{open.slug}']" do
-      assert_select "a[href=?]", play_event_path(open.slug), text: "View event"
+      assert_select "a[data-row-hit][href=?]", play_event_path(open.slug)
       assert_select "a[data-register][href=?]", play_event_path(open.slug), text: "Register"
       assert_select ".lp-evr-org", text: /#{@organizer.name}/
     end
     assert_select "[data-upcoming-event='#{closed.slug}']" do
-      assert_select "a", text: "View event"
+      assert_select "a[data-row-hit][href=?]", play_event_path(closed.slug)
       assert_select "a[data-register]", count: 0
     end
   end

@@ -351,7 +351,8 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
       assert_select "[data-row-count] b", text: "0"
       assert_select "[data-row-bar]"
       assert_select "[data-row-actions] [data-register]"
-      assert_select "[data-row-actions] a", text: "View event"
+      assert_select "a", text: "View event", count: 0
+      assert_select "a[data-row-hit][aria-hidden=true][href=?]", play_event_path(event.slug)
     end
   end
 

@@ -6,7 +6,7 @@ require "application_system_test_case"
 # group of pages (an event's own pages, circuits, the lists) has its picks, read from <body data-look>.
 class NewLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   GLASS = "rgba(30, 34, 39, 0.82)"
-  FILTER_GREY = "rgb(63, 69, 77)"
+  BUTTON_GLASS = "rgba(255, 255, 255, 0.06)"
 
   teardown { page.driver.browser.manage.window.resize_to(1280, 960) }
 
@@ -25,17 +25,19 @@ class NewLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLen
     assert_equal "rgba(28, 32, 37, 0.8)", style_of("[data-about]", "backgroundColor")
     assert_equal "rgb(255, 255, 255)", style_of("[data-about] dl dt", "color"), "About labels are white"
     assert_equal "700", style_of("[data-about] dl dt", "fontWeight"), "and bold"
+    assert_equal "rgb(255, 255, 255)", style_of("[data-about] .card-title, [data-about].card > .card-title", "color"),
+                 "the boxes' small titles are white too (owner, 2026-12-24)"
   end
 
-  test "a secondary button is the filter grey" do
+  test "a secondary button is dark glass" do
     tournament = TournamentBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
                                          state: :registration_open)
     visit play_event_path(tournament.slug)
-    grey = page.evaluate_script(<<~JS)
+    glass = page.evaluate_script(<<~JS)
       (() => { const b = [...document.querySelectorAll(".btn-secondary")].find((el) => !el.closest(".lp-evr-stub, .me-acts, [data-topbar]"));
                return b && getComputedStyle(b).backgroundColor; })()
     JS
-    assert_equal FILTER_GREY, grey
+    assert_equal BUTTON_GLASS, glass
   end
 
   test "pages outside the three groups have no look of their own" do

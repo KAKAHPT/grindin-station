@@ -3,6 +3,8 @@
     up): a row of tilted boxes (feat_row, owner 2026-12-07): while they all fit they stand still, spaced out, and take
     turns facing the visitor; when they no longer fit they pass slowly from right to left; a box under the mouse faces
     the visitor. The row is turbo-permanent, so the filters and the search (morph refreshes) never rebuild it.
+    No tag and no View event on these boxes, and the format only when it is not cEDH (owner, 2026-12-24): the title
+    says Featured, the whole box opens the event, and the name gets two lines.
     Locals: events, enrolled (counts by event id). %>
 <% if events.any? %>
   <section class="col-span-full mt-4" data-featured-strip data-controller="autoslide" data-autoslide-interval-value="10000">
@@ -37,7 +39,6 @@
         <% events.each do |event| %>
           <%= link_to ticket_href(event), class: "feat-card", data: { feat_card: event.slug, feat_row_target: "card" } do %>
             <%= featured_art(event, "feat-card-art") %>
-            <span class="feat-card-chip"><%= t("events.featured") %></span>
             <span class="feat-card-date">
               <% if event.date_tba %>
                 <b><%= t("play.events.date_tba_short") %></b>
@@ -48,10 +49,9 @@
             <span class="feat-card-body">
               <%= ticket_state_line(event, event.sold_out?(enrolled.fetch(event.id, 0))) %>
               <span class="feat-card-name"><%= event.name %></span>
-              <span class="feat-card-meta"><%= safe_join([ticket_city(event), play_label(event.play), *ticket_structure(event)].compact, " · ") %></span>
+              <span class="feat-card-meta"><%= safe_join([ticket_city(event), (play_label(event.play) if event.one_v_one?), *ticket_structure(event)].compact, " · ") %></span>
               <span class="feat-card-foot">
                 <span class="feat-card-count" data-feat-count><%= ticket_count(event, enrolled.fetch(event.id, 0), word: true) %></span>
-                <span class="feat-card-view"><%= t("landing.upcoming.view") %></span>
               </span>
             </span>
           <% end %>

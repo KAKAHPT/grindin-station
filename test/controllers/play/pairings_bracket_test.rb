@@ -102,7 +102,10 @@ module Play
 
       @tournament.update_columns(top_cut_size: 40) # rubocop:disable Rails/SkipsModelValidations
       get play_pairings_path(@tournament.slug)
-      assert_select ".max-w-\\[2000px\\] [data-bracket]"
+      assert_select "main.max-w-\\[2000px\\] [data-bracket]"
+      # The header and the tabs do not move with it (owner, 2026-12-24).
+      assert_select ".max-w-6xl .evhead"
+      assert_select ".max-w-\\[2000px\\]", count: 1
     end
 
     test "a swiss round keeps the plain grid" do

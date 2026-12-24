@@ -1,18 +1,21 @@
 <%# The viewer's upcoming events, one row each, like the /events list rows (owner's pick A, 2026-12-14): the cover,
-    the viewer's state over the name (my_row_states), the date, the players large with a bar, and the buttons. On a
-    phone the date and the players go under the cover and the buttons in one row. Locals: events, rows ("upcoming",
-    or "saved" for the Saved tab, where the viewer is not registered). %>
+    the viewer's state over the name (my_row_states), the date, the players large with a bar, the buttons and a white
+    arrow. The whole row opens the event (owner, 2026-12-24: a link laid over it, [data-row-hit]; View event gave way
+    to the arrow); the buttons and the bookmark keep their own clicks. On a phone the date and the players go under the
+    cover and the buttons in one row. Locals: events, rows ("upcoming", or "saved" for the Saved tab, where the viewer
+    is not registered, so the row has no buttons). %>
 <div class="me-rows" data-my-rows="<%= local_assigns.fetch(:rows, "upcoming") %>">
+  <% saved = local_assigns[:rows] == "saved" %>
   <% events.each do |event| %>
     <% participant = @participants[event.id] %>
     <% href = ticket_href(event) %>
-    <%= tag.div class: "me-rw me-rw-u", data: { my_row: event.slug } do %>
+    <%= tag.div class: class_names("me-rw", "me-rw-bare" => saved), data: { my_row: event.slug } do %>
       <%= tag.span class: "me-th", style: my_cover_style(event, size: 480), "aria-hidden": true %>
       <div class="me-name">
         <%= my_row_states(event, participant) %>
-        <%# Computers: a Saved row's bookmark follows the name (owner, 2026-12-15); phones keep it by View event. %>
-        <h3><%= link_to event.name, href %><% if local_assigns[:rows] == "saved" %><span class="save-at-name"><%= save_button(event) %></span><% end %></h3>
-        <small><%= [t("my_events.kind.#{event.is_a?(League) ? "league" : "tournament"}"), my_city(event)].compact.join(" · ") %></small>
+        <%# Computers: a Saved row's bookmark follows the name (owner, 2026-12-15); phones keep it over the arrow. %>
+        <h3><%= link_to event.name, href %><% if saved %><span class="save-at-name"><%= save_button(event) %></span><% end %></h3>
+        <%= my_row_place(event) %>
       </div>
       <div class="me-mid">
         <div class="me-dt">
@@ -24,7 +27,7 @@
         </div>
         <div class="me-pl"><%= my_event_players(event, @enrolled.fetch(event.id, 0)) %></div>
       </div>
-      <div class="me-acts">
+      <% acts = capture do %>
         <% if participant && my_decklist_missing?(event, participant) %>
           <%= link_to t("my_events.add_decklist"), href, class: "me-btn-warn", data: { my_add_decklist: true } %>
         <% end %>
@@ -32,10 +35,11 @@
           <%= button_to t("play.events.check_in"), check_in_tournament_event_participants_path(event, locale: params[:locale]),
                         method: :patch, params: { from: "my_events" }, form_class: "contents", class: button_classes(:primary, size: :xs), data: { my_row_check_in: true } %>
         <% end %>
-        <%= link_to t("landing.upcoming.view"), href, class: button_classes(:secondary, size: :xs) %>
-        <% if local_assigns[:rows] == "saved" %><span class="save-at-row"><%= save_button(event) %></span><% end %>
         <%= render "shared/event_ticket_mine", event: event, participant: participant if participant %>
-      </div>
+      <% end %>
+      <% if acts.present? %><div class="me-acts"><%= acts %></div><% end %>
+      <span class="me-go"><% if saved %><span class="save-at-row"><%= save_button(event) %></span><% end %><%= icon("caret-right", class: "row-go") %></span>
+      <%= link_to "", href, class: "row-hit", tabindex: "-1", "aria-hidden": "true", data: { row_hit: true } %>
     <% end %>
   <% end %>
 </div>

@@ -1,5 +1,5 @@
 <%# A top-cut bracket keeps the width of the other rounds while its widest row fits there (five cards: Top 4,
-    Top 16); a larger cut takes the full width (a Top 40 row is nine cards). %>
+    Top 16); a larger cut takes the full width (a Top 40 row is nine cards), under a header that keeps its own. %>
 <% widest = (@stages || []).map { |stage| stage.pod_count + (stage.byes.any? ? 1 : 0) }.max.to_i %>
 <% content_for :wide_main, widest > 5 ? "full" : "1" %>
 <% content_for :to_top, "1" %>
@@ -13,7 +13,8 @@
 <% if @round %>
   <div data-controller="pod-filter" data-pod-filter-cards-value="[data-pairing-table], [data-byes] [data-participant-id]">
     <%# Back to the top lands here, the top of the pairings (owner, 2026-12-13). %>
-    <div class="mb-3 flex items-center justify-between gap-3" data-to-top-anchor>
+    <%# In a large cut only the bracket is wider: this row keeps the header's edges (70rem = max-w-6xl less its sides). %>
+    <div class="mx-auto mb-3 flex max-w-[70rem] items-center justify-between gap-3" data-to-top-anchor>
       <div class="flex min-w-0 items-center gap-2 max-sm:shrink-0 sm:flex-wrap">
         <% if @rounds.size > 1 %>
           <nav data-round-selector aria-label="<%= t("play.pairings.rounds") %>" class="seg max-w-full overflow-x-auto max-sm:hidden">
@@ -55,7 +56,7 @@
       <%# On a phone the round's time left sits beside the search, only the time (owner, 2026-12-13). %>
       <% clock = round_clock(current_round, :search, "sm:hidden") %>
       <div data-search-clock class="<%= clock ? "flex min-w-0 flex-1 items-center gap-3 sm:flex-none sm:contents" : "contents" %>">
-        <label class="relative block min-w-0 flex-1 sm:flex-none sm:w-72">
+        <label class="relative block min-w-0 flex-1 sm:flex-none sm:w-80">
           <span class="sr-only"><%= t("play.pairings.search") %></span>
           <svg aria-hidden="true" class="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/></svg>
           <input type="search" id="pairings-search" autocomplete="off" data-pairings-search data-turbo-permanent placeholder="<%= t(clock ? "filters.search" : "play.pairings.search") %>" aria-label="<%= t("play.pairings.search") %>"
@@ -73,7 +74,7 @@
                    locals: { event: current_event, me: current_participant, my_pod: @my_pod } %>
       </div>
     <% end %>
-    <p data-pairings-no-match data-pod-filter-target="none" hidden class="py-6 text-center text-[13px] text-muted"><%= t("standings.no_match") %></p>
+    <p data-pairings-no-match data-pod-filter-target="none" hidden class="py-6 text-center text-[13px] text-ink"><%= t("standings.no_match") %></p>
   </div>
 
   <% if @byes.any? && !@stages %>

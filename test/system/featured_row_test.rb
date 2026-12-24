@@ -30,7 +30,7 @@ class FeaturedRowTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
 
     card = find("[data-feat-card='#{events[0].slug}']")
     assert_equal play_event_path(events[0].slug), URI(card[:href]).path
-    ["Star 0", "Porto", "5 Swiss rounds", "Top 16", I18n.t("landing.upcoming.view")].each do |text|
+    ["Star 0", "Porto", "5 Swiss rounds", "Top 16"].each do |text|
       assert_includes card.text(:all), text
     end
 

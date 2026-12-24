@@ -2864,7 +2864,6 @@ pt:
       other: "jogadores"
     decklist_missing: "Falta a decklist"
     kind:
-      tournament: "Torneio"
       league: "Liga"
     league_table_waiting: "à espera de jogadores"
     league_table_filled: "a jogar"
@@ -3374,7 +3373,7 @@ pt:
         one: "de %{count} ronda"
         other: "de %{count} rondas"
       no_seats: "1v1 · sem lugares"
-      round_seat: "R%{round} · lugar %{seat}"
+      round_seat_html: "<i>R%{round} ·</i> lugar %{seat}"
       seat: "Lugar %{seat}"
     decklist: "Decklist"
   footer:

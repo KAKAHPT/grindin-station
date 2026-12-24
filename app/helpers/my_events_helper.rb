@@ -29,6 +29,13 @@ module MyEventsHelper
   # out whole and broke the rows' columns.
   def my_city(event) = ticket_city(event)&.truncate(24, separator: " ", omission: "…")
 
+  # A list row's second line: the town, and the word League before a league's (owner, 2026-12-24: "Tournament" stood on
+  # nearly every row and said nothing). Nothing for a tournament without a town.
+  def my_row_place(event)
+    parts = [(t("my_events.kind.league") if event.is_a?(League)), my_city(event)].compact
+    tag.small(parts.join(" · ")) if parts.any?
+  end
+
   # A tournament still taking decklists, without the viewer's. Never a league: there the decklist is always optional
   # (owner, 2026-12-09: players may play without one to swap decks; even the top cut does not require it).
   def my_decklist_missing?(event, participant)

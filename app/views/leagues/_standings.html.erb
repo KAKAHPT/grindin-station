@@ -100,7 +100,7 @@
       <p class="border-t border-line px-4 py-2.5 text-[12px] text-muted"><%= t("leagues.standings.min_games_note", count: league.min_games_for_cut) %></p>
     <% end %>
   <% else %>
-    <p class="px-4 py-6 text-center text-[12.5px] text-muted"><%= query.present? ? t("standings.no_match") : t("lists.league.standings_empty") %></p>
+    <p class="px-4 py-6 text-center text-[12.5px] text-ink"><%= query.present? ? t("standings.no_match") : t("lists.league.standings_empty") %></p>
   <% end %>
 <% end %>
 <% if standings.any? %><%= render "shared/player_path_dialog" %><% end %>

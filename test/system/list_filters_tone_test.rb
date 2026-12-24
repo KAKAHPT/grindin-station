@@ -2,12 +2,10 @@
 
 require "application_system_test_case"
 
-# The filters at the top of the lists and the circuit cards wear the event tickets' lighter greys (owner, 2026-12-05).
-# New look (owner, 2026-12-12): the search and the menus keep that grey, the year and Grid · List switches are glass
-# boxes like the lists. Computers (1280 px and up, owner 2026-12-15): the search and the menus are glass too, so these
-# greys are checked on a tablet.
+# The filters at the top of the lists and the circuit cards are the site's dark glass on every screen (owner,
+# 2026-12-24): the search and the menus kept the old light grey on phones and tablets until then. Checked on a tablet
+# and on a computer.
 class ListFiltersToneTest < ApplicationSystemTestCase
-  TICKET = "rgb(63, 69, 77)"
   GLASS = "rgba(30, 34, 39, 0.82)"
   # The year and Grid · List switches sit flat with an inner hairline since the new look (2026-12-12).
   FLOATING = ["[data-filter-bar] label", "[data-filter-bar] select", ".feat-card"].freeze
@@ -22,7 +20,7 @@ class ListFiltersToneTest < ApplicationSystemTestCase
     page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).backgroundColor")
   end
 
-  test "the events filters are as light as the tickets" do
+  test "the events filters are glass on a tablet" do
     event = Tournament.create!(name: "Star", event_organizer: event_organizers(:standard_organizer), state: :draft,
                                start_time: 1.day.from_now, end_time: 2.days.from_now)
     event.update_columns(state: Tournament.states[:registration_open], featured: true) # rubocop:disable Rails/SkipsModelValidations
@@ -31,8 +29,8 @@ class ListFiltersToneTest < ApplicationSystemTestCase
     assert_selector ".feat-card"
     assert_selector "[data-filter-bar]"
 
-    assert_equal TICKET, background("[data-filter-bar] label"), "search field"
-    assert_equal TICKET, background("[data-filter-bar] select"), "menus"
+    assert_equal GLASS, background("[data-filter-bar] label"), "search field"
+    assert_equal GLASS, background("[data-filter-bar] select"), "menus"
     assert_equal GLASS, background("[data-filter-bar] .seg"), "year switch"
     assert_equal GLASS, background("[data-view-switch]"), "Grid · List switch"
     FLOATING.each do |part|
@@ -70,13 +68,13 @@ class ListFiltersToneTest < ApplicationSystemTestCase
     assert_operator art["width"], :>=, art["box"] - 2, "the banner does not fill the box"
   end
 
-  # The cards wear the lists' glass since the owner's option B (2026-12-17); the filters keep the tickets' grey.
-  test "the circuits filters are as light as the tickets, the cards the glass of option B" do
+  # The cards wear the lists' glass since the owner's option B (2026-12-17), the filters since 2026-12-24.
+  test "the circuits filters and cards are glass on a tablet" do
     page.current_window.resize_to(1024, 900)
     visit circuits_path
     assert_selector ".circuit-card"
 
-    assert_equal TICKET, background("[data-filter-bar] label"), "search field"
+    assert_equal GLASS, background("[data-filter-bar] label"), "search field"
     assert_equal "rgba(30, 34, 39, 0.82)", background(".circuit-card"), "circuit card"
     assert_operator shadow_blur(".circuit-card"), :>=, 30, "the circuit card does not float"
   ensure
