@@ -3401,13 +3401,12 @@ pt:
       description: "O cEDH European Championship: a Final, como se qualificar e o programa da época."
   landing:
     home:
-      events_title: "Encontra o teu próximo torneio"
-      events_lead: "Inscreve-te num toque e encontra a tua mesa e o teu lugar no telemóvel."
+      events_title: "Eventos"
       pairings_eyebrow: "Emparelhamentos"
       fix_title: "Como o Grindin resolve isso"
       fig_grindin: "Grindin"
       fig_random_draw: "Ao acaso"
-      figs_note: "Jogadores com os lugares bem repartidos em %{rounds} rondas, em %{count} torneios de teste feitos com o mesmo código que emparelha os eventos reais."
+      figs_note: "Jogadores com os lugares bem repartidos ao fim de %{rounds} rondas (%{count} torneios de teste)."
       kit_title: "O teu torneio no stream"
       kit_text: "Nomes, commanders, relógio e classificação entram sozinhos no OBS, com o teu logótipo e a tua cor. Grátis para organizadores."
       kit_open: "Abrir o Stream Kit"
@@ -3415,25 +3414,24 @@ pt:
       kit_label: "O Stream Kit: pedir acesso, preparar o OBS, a mesa no stream, o logótipo e as cores do organizador, casters, pausas e línguas."
       org_title: "Faz os torneios da tua loja no Grindin"
       org_text: "É grátis. Fala-nos dos teus eventos e abrimos a tua conta de organizador."
-      tour_eyebrow: "Como funciona"
-      tour_title: "Um dia de torneio, num só site"
+      tour_title: "Como funciona"
       tour_label: "Um dia de torneio no Grindin: classificação, a mesa do jogador, o contador de vidas, a ronda do organizador, o Judge Center, a classificação final e o metagame."
       chapters:
         site:
           title: "O site"
-          text: "Todos os eventos, os organizadores, os circuitos e o caminho para o Campeonato Europeu."
+          text: "Eventos, organizadores, circuitos, Road to Euro."
         players:
           title: "Jogadores"
-          text: "Classificação, a tua mesa e o teu lugar, o contador de vidas e o relógio da ronda, no telemóvel."
+          text: "Mesa e lugar, contador de vidas, relógio da ronda."
         organizers:
           title: "Organizadores"
-          text: "Publica a ronda, arranca o relógio, emparelhamentos em todos os telemóveis, vencedores num toque."
+          text: "Rondas, relógio, emparelhamentos, resultados."
         judges:
           title: "Juízes"
-          text: "Uma chamada chega logo ao Judge Center: tempo extra e penalidades num toque."
+          text: "Chamadas, tempo extra, penalidades."
         results:
           title: "Resultados"
-          text: "Classificação final com os comandantes e o metagame, assim que acaba."
+          text: "Classificação final, metagame."
       title_html: "Ninguém fica<br>no lugar 4 o dia todo."
       all_events: "Ver todos os eventos"
     description: "Software de torneios com lugares justos. Feito para cEDH e jogos multiplayer, aberto a todos os formatos, ao vivo em todos os telemóveis."
@@ -3477,13 +3475,13 @@ pt:
       tests: "Ver os nossos testes"
       steps:
         - title: "Pontos primeiro."
-          text: "As mesas são feitas a partir da classificação, como em qualquer suíço."
+          text: "As mesas seguem a classificação."
         - title: "Sem repetições."
-          text: "Jogadores que já se defrontaram são separados por trocas, mesas mais próximas e pontos mais perto primeiro, antes de dar qualquer lugar."
+          text: "Quem já se defrontou é separado antes de dar os lugares."
         - title: "Lugares pelo histórico."
-          text: "Contam-se os lugares de cada jogador até agora no torneio. O lugar 1 vai para quem o teve menos vezes; os outros lugares tomam a ordem que custa menos à mesa."
+          text: "O lugar 1 vai para quem o teve menos vezes."
         - title: "Empates pela semente."
-          text: "O que ainda estiver igual é sorteado com a semente do evento, fixada na ronda 1, por isso nada é escolhido à mão."
+          text: "O que ainda estiver igual é sorteado com a semente do evento, fixada na ronda 1."
     upcoming:
       enrolled: "inscritos"
       of_max: "de %{max} inscritos"
@@ -3981,7 +3979,7 @@ pt:
       first_title: "Lugar 1"
       first: "Em cEDH o lugar 1 joga primeiro. A partir de 5 rondas quase ninguém fica sem ele (menos de 1 % dos jogadores com 5 rondas, ninguém com 6 ou 7 nestes testes); com 3 rondas é matematicamente impossível para 1 em 4 jogadores."
       decide_title: "Como se decide"
-      decide: "O lugar 1 vai para quem o teve menos vezes; empates por pontos e depois por uma ordem sorteada no início do evento. Mesas de 3 (quando o número não divide por 4) contam só até ao lugar 3."
+      decide: "Jogadores que já se defrontaram são separados por trocas, mesas mais próximas e pontos mais perto primeiro, antes de dar qualquer lugar. O lugar 1 vai para quem o teve menos vezes; empates por pontos e depois por uma ordem sorteada no início do evento. Mesas de 3 (quando o número não divide por 4) contam só até ao lugar 3."
     rounds:
       title: "%{count} rondas"
       meta: "%{tournaments} torneios · %{players} jogadores · %{min} a %{max} por torneio"

@@ -33,17 +33,13 @@
   </section>
 
   <section class="hc-sec hc-find" data-home-section="events">
-    <div>
-      <h2><%= t("landing.home.events_title") %></h2>
-      <p><%= t("landing.home.events_lead") %></p>
-    </div>
+    <h2><%= t("landing.home.events_title") %></h2>
     <%= link_to events_path(locale: url_locale), class: "hc-btn hc-btn-w hc-btn-lg", data: { see_all_events: true } do %>
       <%= t("landing.home.all_events") %> <span aria-hidden="true">&rarr;</span>
     <% end %>
   </section>
 
   <section class="hc-sec hc-tour" id="about" data-home-section="tour" data-controller="home-chapters">
-    <p class="hc-eyebrow"><%= t("landing.home.tour_eyebrow") %></p>
     <h2><%= t("landing.home.tour_title") %></h2>
     <div class="hc-tour-box">
       <figure class="hc-film hc-film-tour">

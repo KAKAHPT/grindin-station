@@ -3401,13 +3401,12 @@ en:
       description: "The cEDH European Championship: the Final, how to qualify and the season's schedule."
   landing:
     home:
-      events_title: "Find your next tournament"
-      events_lead: "Register in a tap, then find your table and seat on your phone."
+      events_title: "Events"
       pairings_eyebrow: "Pairings"
       fix_title: "How Grindin fixes it"
       fig_grindin: "Grindin"
       fig_random_draw: "Random draw"
-      figs_note: "Players with a fair spread of seats over %{rounds} rounds, in %{count} test tournaments run through the same code that pairs real events."
+      figs_note: "Players with a fair spread of seats after %{rounds} rounds (%{count} test tournaments)."
       kit_title: "Your tournament on stream"
       kit_text: "Names, commanders, the clock and the standings go into OBS by themselves, with your logo and your colour. Free for organizers."
       kit_open: "Open the Stream Kit"
@@ -3415,25 +3414,24 @@ en:
       kit_label: "The Stream Kit: asking for access, setting up OBS, the table on stream, the organizer's own logo and colours, casters, breaks and languages."
       org_title: "Run your store's tournaments on Grindin"
       org_text: "Free. Tell us about your events and we open your organizer account."
-      tour_eyebrow: "How it works"
-      tour_title: "A tournament day, on one site"
+      tour_title: "How it works"
       tour_label: "A tournament day on Grindin: standings, the player's table, the life counter, the organizer's round, the Judge Center, the final standings and the metagame."
       chapters:
         site:
           title: "The site"
-          text: "Every event, the organizers, the circuits and the Road to the European Championship."
+          text: "Events, organizers, circuits, Road to Euro."
         players:
           title: "Players"
-          text: "Standings, your table and seat, the life counter and the round clock, on the phone."
+          text: "Table and seat, life counter, round clock."
         organizers:
           title: "Organizers"
-          text: "Publish the round, start the clock, pairings on every phone, winners in one tap."
+          text: "Rounds, clock, pairings, results."
         judges:
           title: "Judges"
-          text: "A call reaches the Judge Center at once: extra time and penalties in a tap."
+          text: "Calls, extra time, penalties."
         results:
           title: "Results"
-          text: "Final standings with the commanders, then the metagame, the moment it ends."
+          text: "Final standings, metagame."
       title_html: "No one sits<br>in seat 4 all day."
       all_events: "See all events"
     description: "Tournament software with fair seats. Built for cEDH and multiplayer games, open to every format, live on every phone."
@@ -3477,13 +3475,13 @@ en:
       tests: "See our tests"
       steps:
         - title: "Points first."
-          text: "Tables are built from the standings, as in any Swiss."
+          text: "Tables follow the standings."
         - title: "No rematches."
-          text: "Players who already faced each other are swapped apart, nearest tables and closest points first, before any seat is given."
+          text: "Players who already met are split up before seats are given."
         - title: "Seats by history."
-          text: "Each player's seats so far in the tournament are counted. Seat 1 goes to whoever has had it least; the other seats take the order that costs the table least."
+          text: "Seat 1 goes to whoever has had it least."
         - title: "Ties from the seed."
-          text: "Anything still equal is drawn from the event seed, fixed in round 1, so nothing is chosen by hand."
+          text: "What is still equal is drawn from the event seed, fixed in round 1."
     upcoming:
       enrolled: "registered"
       of_max: "of %{max} registered"
@@ -3981,7 +3979,7 @@ en:
       first_title: "Seat 1"
       first: "In cEDH seat 1 plays first. From 5 rounds on almost nobody misses it (under 1 % of players with 5 rounds, nobody with 6 or 7 in these tests); with 3 rounds it is mathematically impossible for 1 in 4 players."
       decide_title: "How it is decided"
-      decide: "Seat 1 goes to whoever has had it least; ties by points, then by an order drawn at the start of the event. Tables of 3 (when the field does not divide by 4) only count up to seat 3."
+      decide: "Players who already faced each other are swapped apart, nearest tables and closest points first, before any seat is given. Seat 1 goes to whoever has had it least; ties by points, then by an order drawn at the start of the event. Tables of 3 (when the field does not divide by 4) only count up to seat 3."
     rounds:
       title: "%{count} rounds"
       meta: "%{tournaments} tournaments · %{players} players · %{min} to %{max} per tournament"

@@ -3401,13 +3401,12 @@ es:
       description: "El cEDH European Championship: la Final, cómo clasificarse y el programa de la temporada."
   landing:
     home:
-      events_title: "Encuentra tu próximo torneo"
-      events_lead: "Inscríbete con un toque y encuentra tu mesa y tu asiento en el móvil."
+      events_title: "Eventos"
       pairings_eyebrow: "Emparejamientos"
       fix_title: "Cómo lo resuelve Grindin"
       fig_grindin: "Grindin"
       fig_random_draw: "Al azar"
-      figs_note: "Jugadores con los asientos bien repartidos en %{rounds} rondas, en %{count} torneos de prueba hechos con el mismo código que empareja los eventos reales."
+      figs_note: "Jugadores con los asientos bien repartidos tras %{rounds} rondas (%{count} torneos de prueba)."
       kit_title: "Tu torneo en el stream"
       kit_text: "Nombres, comandantes, reloj y clasificación entran solos en OBS, con tu logo y tu color. Gratis para organizadores."
       kit_open: "Abrir el Stream Kit"
@@ -3415,25 +3414,24 @@ es:
       kit_label: "El Stream Kit: pedir acceso, preparar OBS, la mesa en el stream, el logo y los colores del organizador, casters, pausas e idiomas."
       org_title: "Organiza los torneos de tu tienda en Grindin"
       org_text: "Es gratis. Cuéntanos tus eventos y abrimos tu cuenta de organizador."
-      tour_eyebrow: "Cómo funciona"
-      tour_title: "Un día de torneo, en un solo sitio"
+      tour_title: "Cómo funciona"
       tour_label: "Un día de torneo en Grindin: clasificación, la mesa del jugador, el contador de vidas, la ronda del organizador, el Judge Center, la clasificación final y el metajuego."
       chapters:
         site:
           title: "El sitio"
-          text: "Todos los eventos, los organizadores, los circuitos y el camino al Campeonato de Europa."
+          text: "Eventos, organizadores, circuitos, Road to Euro."
         players:
           title: "Jugadores"
-          text: "Clasificación, tu mesa y tu asiento, el contador de vidas y el reloj de la ronda, en el móvil."
+          text: "Mesa y asiento, contador de vidas, reloj de la ronda."
         organizers:
           title: "Organizadores"
-          text: "Publica la ronda, arranca el reloj, emparejamientos en todos los móviles, ganadores con un toque."
+          text: "Rondas, reloj, emparejamientos, resultados."
         judges:
           title: "Jueces"
-          text: "Una llamada llega al momento al Judge Center: tiempo extra y penalizaciones con un toque."
+          text: "Llamadas, tiempo extra, penalizaciones."
         results:
           title: "Resultados"
-          text: "Clasificación final con los comandantes y el metajuego, en cuanto termina."
+          text: "Clasificación final, metajuego."
       title_html: "Nadie se queda<br>en el asiento 4 todo el día."
       all_events: "Ver todos los eventos"
     description: "Software de torneos con asientos justos. Hecho para cEDH y juegos multijugador, abierto a todos los formatos, en directo en todos los móviles."
@@ -3477,13 +3475,13 @@ es:
       tests: "Ver nuestras pruebas"
       steps:
         - title: "Primero los puntos."
-          text: "Las mesas se hacen a partir de la clasificación, como en cualquier suizo."
+          text: "Las mesas siguen la clasificación."
         - title: "Sin revanchas."
-          text: "Los jugadores que ya se enfrentaron se separan con intercambios, mesas más cercanas y puntos más próximos primero, antes de dar ningún asiento."
+          text: "Quienes ya se enfrentaron se separan antes de dar los asientos."
         - title: "Asientos según el historial."
-          text: "Se cuentan los asientos de cada jugador hasta ahora en el torneo. El asiento 1 va para quien lo ha tenido menos veces; los demás asientos toman el orden que menos cuesta a la mesa."
+          text: "El asiento 1 va para quien lo ha tenido menos veces."
         - title: "Empates por la semilla."
-          text: "Lo que siga igualado se sortea con la semilla del evento, fijada en la ronda 1, así que nada se elige a mano."
+          text: "Lo que siga igualado se sortea con la semilla del evento, fijada en la ronda 1."
     upcoming:
       enrolled: "inscritos"
       of_max: "de %{max} inscritos"
@@ -3981,7 +3979,7 @@ es:
       first_title: "Asiento 1"
       first: "En cEDH el asiento 1 juega primero. A partir de 5 rondas casi nadie se queda sin él (menos del 1 % de los jugadores con 5 rondas, nadie con 6 o 7 en estas pruebas); con 3 rondas es matemáticamente imposible para 1 de cada 4 jugadores."
       decide_title: "Cómo se decide"
-      decide: "El asiento 1 va a quien menos veces lo tuvo; empates por puntos y después por un orden sorteado al inicio del evento. Las mesas de 3 (cuando el número no se divide entre 4) solo cuentan hasta el asiento 3."
+      decide: "Los jugadores que ya se enfrentaron se separan con intercambios, mesas más cercanas y puntos más próximos primero, antes de dar ningún asiento. El asiento 1 va a quien menos veces lo tuvo; empates por puntos y después por un orden sorteado al inicio del evento. Las mesas de 3 (cuando el número no se divide entre 4) solo cuentan hasta el asiento 3."
     rounds:
       title: "%{count} rondas"
       meta: "%{tournaments} torneos · %{players} jugadores · %{min} a %{max} por torneo"

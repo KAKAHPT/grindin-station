@@ -22,7 +22,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-section]" do |sections|
       assert_equal(%w[events tour stream_kit organizers pairings], sections.pluck("data-home-section"))
     end
-    assert_select "[data-home-section=events] h2", text: "Find your next tournament"
+    assert_select "[data-home-section=events] h2", text: "Events"
     assert_select "[data-home-section=events] a[data-see-all-events][href=?]", events_path, text: /See all events/
     assert_select "[data-home-section=events] [data-upcoming-event]", count: 0
     assert_select "[data-home-section=pairings] h1", text: "No one sitsin seat 4 all day."
@@ -84,6 +84,19 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-section=tour] [data-chapter]:first-child", text: /The site/
   end
 
+  # Owner, 2026-12-24: one line each; the full rule on rematches is on /fairness, so nothing said before is lost.
+  test "the landing's texts are one line each and the seat tests page keeps the full rule on rematches" do
+    get root_path
+
+    assert_select "[data-home-section=events] p, [data-home-section=tour] .hc-eyebrow", count: 0
+    assert_select "[data-home-section=tour] h2", text: "How it works"
+    assert_select "[data-chapter=site] .hc-ch-text", text: "Events, organizers, circuits, Road to Euro."
+    assert_select "[data-rule='3'] span:last-child", text: "Seat 1 goes to whoever has had it least."
+
+    get fairness_path
+    assert_select ".fr-how .card", text: /swapped apart, nearest tables and closest points first, before any seat/
+  end
+
   test "the pairings figures read config/seat_fairness.json: Grindin and a random draw at six rounds" do
     six = JSON.parse(Rails.root.join("config/seat_fairness.json").read).dig("rounds", "6")
 
@@ -100,7 +113,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get root_path(locale: "pt")
 
     assert_select "h1", text: "Ninguém ficano lugar 4 o dia todo."
-    assert_select "[data-home-section=events] h2", text: "Encontra o teu próximo torneio"
+    assert_select "[data-home-section=events] h2", text: "Eventos"
   end
 
   # Owner, 2026-12-14: the organizers' text says the account is free and no longer says players never pay.

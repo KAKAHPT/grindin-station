@@ -8105,7 +8105,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-sec h2 { margin: 8px 0 0; font-size: 36px; font-weight: 800; line-height: 1.1; }
 .hc-find { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; padding-block: 30px 6px; }
 .hc-find h2 { margin: 0; font-size: 30px; }
-.hc-find p { margin: 4px 0 0; color: var(--hc-mut); font-size: 15px; }
 .hc-btn-lg { gap: 10px; height: 52px; padding: 0 26px; border-radius: 12px; font-size: 16px; }
 
 .hc-pair { padding-block: 24px 88px; scroll-margin-top: 40px; }
@@ -8163,7 +8162,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-org-in .lp-wl-error { color: #fca5a5; }
 
 .hc-tour { padding-block: 30px 56px; }
-.hc-tour h2 { font-size: 30px; }
+.hc-tour h2 { margin: 0; font-size: 30px; }
 .hc-tour-box { margin-top: 18px; }
 .hc-film-tour video { aspect-ratio: 16 / 9; box-shadow: 0 0 0 1px #4b525b, 0 30px 60px -30px #000; }
 /* The chapters under the film, one bar each that fills as the film plays through it (owner, 2026-12-14). */
