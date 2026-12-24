@@ -2,7 +2,7 @@
     the viewer's own bell switch. Locals: judges (users), busy (calls by judge id), event, bell_off. %>
 <%# The bell switch sits over the list at its right, as Message the team and Message players do over the calls
     (owner, 2026-12-13); what it means is the button's title. %>
-<div class="mb-3 flex justify-end" data-judge-bell="<%= bell_off ? "off" : "on" %>">
+<div class="mb-3 flex justify-end lg:mb-4" data-judge-bell="<%= bell_off ? "off" : "on" %>">
   <%= button_to [:bell, :organizer, event, :judge_calls], method: :patch, class: button_classes(:secondary, size: :sm),
                 title: t(bell_off ? "organizer.judge_calls.bell_off" : "organizer.judge_calls.bell_on"), data: { judge_bell_button: true } do %>
     <svg aria-hidden="true" class="me-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

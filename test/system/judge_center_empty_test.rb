@@ -2,15 +2,14 @@
 
 require "application_system_test_case"
 
-# The Judge Center's empty notes (owner, 2026-12-13): "No table is waiting for a judge", "No judge is at a table" and
-# "No round is published yet" are small boxes centred in their place, like "Waiting for pairings", not boxes as wide
-# as the column.
+# The Judge Center's empty notes (owner, 2026-12-24; centred boxes before): "No calls", "No tables" and "No round is
+# published yet" are plain words at the left, on the same edge as the title over them.
 class JudgeCenterEmptyTest < ApplicationSystemTestCase
-  BOX = <<~JS
+  LEFT = <<~JS
     ((selector) => {
-      const box = document.querySelector(selector);
-      const r = box.getBoundingClientRect(), p = box.parentElement.getBoundingClientRect();
-      return { width: r.width, left: r.left - p.left, right: p.right - r.right };
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector(selector));
+      return range.getBoundingClientRect().left;
     })(arguments[0])
   JS
 
@@ -22,13 +21,14 @@ class JudgeCenterEmptyTest < ApplicationSystemTestCase
 
   teardown { page.driver.browser.manage.window.resize_to(1280, 960) }
 
-  test "before the first round: the three notes are small and centred" do
+  test "before the first round: the notes start where their titles do" do
     visit organizer_tournament_judge_calls_path(@tournament)
 
-    %w[[data-judge-empty=waiting] [data-judge-empty=in_progress] [data-judge-empty=no_round]].each do |selector|
-      box = page.evaluate_script(BOX, selector)
-      assert box["width"] <= 420, "#{selector} #{box}"
-      assert_in_delta box["left"], box["right"], 2, "#{selector} #{box}"
+    { "[data-judge-empty=waiting]" => "[data-judge-waiting] h2",
+      "[data-judge-empty=in_progress]" => "[data-judge-in-progress] h2",
+      "[data-judge-latest-none]" => "[data-judge-latest-notes] h2",
+      "[data-judge-empty=no_round]" => "[data-judge-waiting] h2" }.each do |note, title|
+      assert_in_delta page.evaluate_script(LEFT, title), page.evaluate_script(LEFT, note), 0.5, note
     end
     assert_text I18n.t("organizer.judge_calls.no_round")
   end

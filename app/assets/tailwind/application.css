@@ -10728,11 +10728,8 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 .jt-custom-input::-webkit-outer-spin-button, .jt-custom-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .jt-custom-input::placeholder { color: rgb(255 255 255 / 0.5); }
 .jt-custom-input:focus { outline: none; border-color: rgb(255 255 255 / 0.45); box-shadow: none; }
-/* The Judge Center's empty notes (owner, 2026-12-13): a small box centred in its place, like Waiting for pairings. */
-.jc-empty { width: fit-content; max-width: min(100%, 380px); margin: 4px auto 0; padding: 14px 22px; border-radius: 10px;
-  background: rgb(28 32 37 / 0.8); border: 1px solid rgb(255 255 255 / 0.10); box-shadow: 0 14px 30px -22px #000;
-  color: #fff; font-size: 13px; font-weight: 600; text-align: center;
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* The Judge Center's empty notes: plain words under their title, at the left (owner, 2026-12-24). */
+.jc-empty { padding: 6px 0; color: #fff; font-size: 13px; font-weight: 600; }
 /* The round's tables: as many columns as fit, so two tables share the row instead of leaving a third empty. */
 .jt-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .px-head .flex-col { gap: 6px; }
