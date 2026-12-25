@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Infraction < ApplicationRecord
+class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
   belongs_to :player
   belongs_to :event, optional: true
   belongs_to :pod, optional: true
@@ -55,17 +55,26 @@ class Infraction < ApplicationRecord
 
   # Before the row is written: it holds its table from then on, and whoever enters a result has the event first.
   before_create :hold_the_event, if: -> { pod && penalty.in?(%w[match_loss disqualification]) }
+  # A disqualification takes the player out of the tournament (owner, 2026-12-25); taken back, they return.
+  after_create :take_out_of_the_event, if: :disqualifies?
   after_create :create_associated_penalty, if: lambda {
     Infraction.penalties.slice(:match_loss, :disqualification).value?(penalty_for_database)
   }
+  after_create :rank_again, if: :disqualifies?
   before_destroy :hold_the_event, prepend: true, if: -> { pod && penalty.in?(%w[match_loss disqualification]) }
+  after_destroy :bring_back, if: :disqualifies?
   after_destroy :remove_associated_penalty, if: lambda {
     Infraction.penalties.slice(:match_loss, :disqualification).value?(penalty_for_database)
   }
 
+  after_destroy :rank_again, if: :disqualifies?
+
   # A game loss, match loss or disqualification shows as a red row (owner, 2026-12-13): the open pairings, My table,
   # round pages and Judge Centers redraw when one is given or removed.
   after_commit :broadcast_penalty_bar, on: %i[create destroy], if: -> { pod_id.present? && penalty.in?(PodPenaltyHelper::SHOWN) }
+
+  # Out of the tournament; in a league it counts for that game.
+  def disqualifies? = penalty == "disqualification" && event.is_a?(Tournament)
 
   def must_have_event_or_pod
     errors.add(:base, :no_event) unless event.present? || pod.present?
@@ -102,6 +111,21 @@ class Infraction < ApplicationRecord
   end
 
   private
+
+  def entry = event.event_participants.find_by(player_id: player_id)
+
+  def take_out_of_the_event
+    entry&.then { |participant| Registrations::Drop.call(participant: participant, by: given_by, reason: "disqualified") }
+  end
+
+  # Not a player who had dropped before, nor one with another disqualification here.
+  def bring_back
+    return if Infraction.exists?(event: event, player: player, penalty: "disqualification")
+
+    entry&.then { |participant| Registrations::UndoDrop.call(participant: participant) if participant.drop_reason == "disqualified" }
+  end
+
+  def rank_again = (Tournaments::FinishTournamentJob.perform_now(event) if event.finished?)
 
   # A tournament before its tables, as every step does (Round#close!): a result changed in a closed round draws the
   # round waiting after it again (Results::Apply#redraw_waiting_round), and nobody may be holding that one's tables. A

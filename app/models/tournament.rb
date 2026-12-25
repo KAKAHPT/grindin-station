@@ -139,6 +139,21 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
 
   # Check-in decides who plays: once anyone is checked in, the enrolled players who are not are left out
   # (dropped as no-shows) when the event starts. An event that never used check-in starts with everyone.
+  # Late players (owner, 2026-12-25): the desk may still add one while round 2 is not out. They play from the next round
+  # to come out, with no points for the one they missed.
+  def takes_late_players? = late_round.present?
+
+  # The round a player added now plays first; nil when it is too late, or there is no other round.
+  def late_round
+    return unless swiss?
+
+    number, published = rounds.reorder(number: :desc).pick(:number, :published)
+    return if number.nil? || number > 2
+    return number unless published
+
+    2 if number == 1 && number_of_swiss_rounds > 1
+  end
+
   def no_show_participants
     enrolled = event_participants.select(&:enrolled?)
     enrolled.any?(&:checked_in?) ? enrolled.reject(&:checked_in?) : []

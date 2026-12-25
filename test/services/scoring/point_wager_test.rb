@@ -38,6 +38,20 @@ module Scoring
       assert_equal [1170, 810, 810, 810, 1000], scores
     end
 
+    test "a player with a match loss loses the stake: the others share the pot of a draw" do
+      pod = play(@players.first(4), winner: :draw)
+      penalise(pod, @players[0])
+
+      assert_equal [900, 1033, 1033, 1033, 1000], scores
+    end
+
+    test "a winner with a match loss takes no part of the pot" do
+      pod = play(@players.first(4), winner: @players[0])
+      penalise(pod, @players[0])
+
+      assert_equal [900, 1033, 1033, 1033, 1000], scores
+    end
+
     test "correcting the first game replays the later ones" do
       first = play(@players.first(4), winner: @players[0])
       play(@players.first(4), winner: @players[1])
@@ -89,6 +103,11 @@ module Scoring
     end
 
     private
+
+    def penalise(pod, participant)
+      Infraction.create!(event: @league, pod: pod, player: participant.player, kind: "unsporting_conduct",
+                         category: "major", penalty: "match_loss", description: "teste")
+    end
 
     def play(players, winner:)
       pod = LeagueBuilder.fill_table!(@league, players)

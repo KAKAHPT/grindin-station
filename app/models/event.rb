@@ -280,6 +280,12 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     self_check_in_enabled && check_in_opens_at.present? && !points_locked? && Time.current >= check_in_opens_at
   end
 
+  # Tournament says when (late players).
+  def takes_late_players? = false
+
+  # The desk may add players: before the start, or a late one.
+  def adds_players? = !points_locked? || takes_late_players?
+
   # The state machine: Tournament adapts it for a 1v1 with no swiss.
   def transitions
     self.class::TRANSITIONS
@@ -323,10 +329,11 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Nothing once the event started or the player is off the line (given and accepted at once, a page left open).
   def promote_from_waitlist!(participant)
     with_lock do
-      next if points_locked? || !(participant.reload.playing? && participant.waitlisted?)
+      next unless adds_players? && participant.reload.playing? && participant.waitlisted?
 
       participant.promote!
       renumber_waitlist!
+      participant.rebuild_round
     end
   end
 

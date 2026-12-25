@@ -12,6 +12,23 @@ module Organizer
       post session_path, params: { session: { email_address: @owner.email_address, password: "password123" } }
     end
 
+    teardown { Features.settings = nil }
+
+    test "until the kit is out everybody reads that it comes soon, and nobody can ask, given one or not" do
+      Features.settings = Features.settings.merge(stream_kit_open: false)
+      [false, true].each do |given|
+        stream_kit(@owner.event_organizer) if given
+        get organizer_stream_kit_path
+
+        assert_select "[data-stream-kit-soon]", text: I18n.t("stream_kit.site.soon"), count: 1
+        assert_select "[data-stream-kit-none] form", count: 0
+        assert_select "[data-sidebar-line=stream_kit]"
+        post ask_organizer_stream_kit_path
+        assert_response :not_found
+      end
+      assert_nil @owner.event_organizer.reload.stream_kit_asked_at
+    end
+
     test "without a kit: ask once, wait for the answer, and after a not now ask again in 30 days" do
       admins = User.where(admin: true).ids
       get organizer_stream_kit_path

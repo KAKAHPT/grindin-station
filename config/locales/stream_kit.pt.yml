@@ -349,6 +349,7 @@ pt:
         "no": "Recusado. Esse dock não entrou. Se não foste tu a pedir, não é preciso mais nada."
     site:
       none: "O Stream Kit põe o teu evento no stream, dentro do OBS: mesas, nomes, países, commanders, relógio e classificação preenchem-se sozinhos. A equipa do Grindin Station dá-o a cada organizador."
+      soon: "Disponível em breve"
       ask:
         button: "Pedir acesso"
         done: "Pedido enviado. A resposta chega no sino."

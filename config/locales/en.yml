@@ -267,6 +267,7 @@ en:
         road: "Road to Euro"
         no_internet: "Emergency mode"
         stream_kit: "Stream Kit"
+        stream_kit_open: "Stream Kit: open to organizers"
       descriptions:
         feed: "Posts, likes, following players and the /feed page. Organizers can be followed with it off"
         rankings: "/rankings and the invitational table"
@@ -281,6 +282,7 @@ en:
         road: "Road to the cEDH European Championship: /road-to-euro, qualifiers and their tickets"
         no_internet: "Without internet: a tournament goes on in the organizer's computer and is updated online afterwards"
         stream_kit: "The OBS kit: the dock, the screens on stream, Organizer mode → Stream Kit and Admin → Stream Kit"
+        stream_kit_open: "On: organizers can ask for the kit and use its page. Off: they read that it is available soon."
     accounts:
       title: "Accounts"
       actions: 'Actions'
@@ -1642,8 +1644,8 @@ en:
       open_clock: "Open clock"
       confirm_state: "Are you sure?"
       confirm_close_registration: "Close registration? Players can no longer register, and it cannot be opened again. You can still add players yourself until the start."
-      confirm_start: "Start the tournament? After the start nobody can be added."
-      confirm_start_no_shows: "%{count} without check-in will be left out and not paired: %{names}. After the start nobody can be added. Start anyway?"
+      confirm_start: "Start the tournament? After the start only you can add players, until round 2 is out."
+      confirm_start_no_shows: "%{count} without check-in will be left out and not paired: %{names}. After the start only you can add players, until round 2 is out. Start anyway?"
       reopen: "Reopen"
       confirm_reopen: "Reopen the tournament? The final standings are withdrawn until the last round is closed again."
       tabs:
@@ -2207,6 +2209,7 @@ en:
       drop_reasons:
         drop: "Drop"
         no_show: "No-show"
+        disqualified: "Disqualified"
       check_in: "Check-in"
       undo_check_in: "Undo Check-in"
       mark_paid: "Paid"
@@ -2639,6 +2642,8 @@ en:
       circuit_created: "Circuit created successfully"
       circuit_updated: "Circuit updated successfully"
       infraction_added: "Infraction added successfully"
+      player_disqualified: "%{name} is disqualified and out of the tournament."
+      late_player_added: "Added. They play from round %{round}."
       league_updated: "League updated successfully"
       pickup_pod_created: "Pick-up pod created successfully"
       result_submitted: "Result submitted successfully"
@@ -2898,6 +2903,12 @@ en:
     declined: "Can't go"
     you_declined: "You said you can't go. Only the organizer can invite you again."
   invitations_mailer:
+    added:
+      subject: "You are registered for %{event}"
+      body: "%{organizer} added you to %{event} on Grindin Station."
+      link: "See the event"
+      new_account: "We made an account with this e-mail address."
+      choose_password: "Choose your password"
     invited:
       subject: "You are invited to %{event}"
       greeting: "Hi %{name},"

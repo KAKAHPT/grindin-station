@@ -7,7 +7,7 @@ module Registrations
   class UndoDrop
     def self.call(participant:)
       event = participant.event
-      event.with_lock do
+      event.with_lock(Round::STEP_LOCK) do # as Drop
         next unless participant.reload.dropped?
 
         participant.update!(dropped: false, drop_reason: nil, left_waitlist: false,

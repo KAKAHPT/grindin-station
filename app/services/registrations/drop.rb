@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Registrations
-  # Drops a participant (reason "drop" or "no_show"). Before the swiss starts the first on the
+  # Drops a participant (reason "drop", "no_show" or "disqualified"). Before the swiss starts the first on the
   # waitlist takes the freed place. An unpublished round is rebuilt (EventParticipant#rebuild_round);
   # after publication the player keeps the seat and is left out of the next pairing.
   # `by` is the audited actor.

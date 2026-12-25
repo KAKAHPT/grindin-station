@@ -267,6 +267,7 @@ pt:
         road: "Road to Euro"
         no_internet: "Modo de emergência"
         stream_kit: "Stream Kit"
+        stream_kit_open: "Stream Kit: aberto aos organizadores"
       descriptions:
         feed: "Publicações, gostos, seguir jogadores e a página /feed. Os organizadores podem ser seguidos com isto desligado"
         rankings: "/rankings e a tabela do invitational"
@@ -281,6 +282,7 @@ pt:
         road: "Road to the cEDH European Championship: /road-to-euro, os torneios qualificadores e os seus tickets"
         no_internet: "Sem internet: o torneio continua no computador do organizador e depois é atualizado online"
         stream_kit: "O kit do OBS: o dock, os ecrãs no stream, Modo organizador → Stream Kit e Admin → Stream Kit"
+        stream_kit_open: "Ligado: os organizadores podem pedir o kit e usar a página dele. Desligado: leem que está disponível em breve."
     accounts:
       title: "Contas"
       actions: 'Ações'
@@ -1642,8 +1644,8 @@ pt:
       open_clock: "Abrir relógio"
       confirm_state: "Tem a certeza?"
       confirm_close_registration: "Fechar as inscrições? Os jogadores deixam de se poder inscrever e não dá para voltar a abrir. Até começar, ainda podes adicionar jogadores."
-      confirm_start: "Começar o torneio? Depois de começar, já não dá para adicionar jogadores."
-      confirm_start_no_shows: "%{count} sem check-in ficam de fora e não são emparelhados: %{names}. Depois de começar, já não dá para adicionar jogadores. Começar mesmo assim?"
+      confirm_start: "Começar o torneio? Depois de começar, só tu podes adicionar jogadores, e só até a ronda 2 sair."
+      confirm_start_no_shows: "%{count} sem check-in ficam de fora e não são emparelhados: %{names}. Depois de começar, só tu podes adicionar jogadores, e só até a ronda 2 sair. Começar mesmo assim?"
       reopen: "Reabrir"
       confirm_reopen: "Reabrir o torneio? A classificação final fica retirada até fechares outra vez a última ronda."
       tabs:
@@ -2207,6 +2209,7 @@ pt:
       drop_reasons:
         drop: "Desistência"
         no_show: "Não compareceu"
+        disqualified: "Desqualificado"
       check_in: "Check-in"
       undo_check_in: "Anular check-in"
       mark_paid: "Pago"
@@ -2639,6 +2642,8 @@ pt:
       circuit_created: "Circuito criado com sucesso"
       circuit_updated: "Circuito atualizado com sucesso"
       infraction_added: "Infração adicionada com sucesso"
+      player_disqualified: "%{name} foi desqualificado e saiu do torneio."
+      late_player_added: "Adicionado. Joga a partir da ronda %{round}."
       league_updated: "Liga atualizada com sucesso"
       pickup_pod_created: "Pod improvisado criado com sucesso"
       result_submitted: "Resultado submetido com sucesso"
@@ -2898,6 +2903,12 @@ pt:
     declined: "Não pode ir"
     you_declined: "Disseste que não podes ir. Só o organizador te pode voltar a convidar."
   invitations_mailer:
+    added:
+      subject: "Estás inscrito em %{event}"
+      body: "%{organizer} adicionou-te a %{event} no Grindin Station."
+      link: "Ver o evento"
+      new_account: "Criámos uma conta com este endereço de e-mail."
+      choose_password: "Escolhe a tua palavra-passe"
     invited:
       subject: "Tens um convite para %{event}"
       greeting: "Olá %{name},"

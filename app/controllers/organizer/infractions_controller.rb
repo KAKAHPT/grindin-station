@@ -61,9 +61,11 @@ module Organizer
     # A cut table that lost its winner needs another one: closed already, the final places wait for it.
     def added_message
       pod = @infraction.pod
-      return { notice: t("flash.notice.infraction_added") } unless pod && pod.round.reload.winnerless?(pod.reload)
+      without_winner = pod && pod.round.reload.winnerless?(pod.reload)
+      return { alert: t("flash.alert.table_without_winner", table: pod.number) } if without_winner
+      return { notice: t("flash.notice.infraction_added") } unless @infraction.disqualifies?
 
-      { alert: t("flash.alert.table_without_winner", table: pod.number) }
+      { notice: t("flash.notice.player_disqualified", name: @infraction.player.name) }
     end
 
     # A deck check that found a problem opens the form filled in (kind, category, what was wrong). Only a real kind

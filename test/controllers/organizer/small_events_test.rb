@@ -105,7 +105,7 @@ class SmallEventsTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
     }, I18n.t("results.save")
   end
 
-  test "the roster offers Add player only until the start" do
+  test "the roster offers Add player before the start and, for late players, after it" do
     event = make(4)
     to(event, "registration_closed")
     get organizer_tournament_event_participants_path(event, layout: "application")
@@ -113,7 +113,7 @@ class SmallEventsTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
     assert_select "a[href=?]", new_organizer_tournament_event_participant_path(event)
     to(event, "swiss")
     get organizer_tournament_event_participants_path(event, layout: "application")
-    assert_select "a[href=?]", new_organizer_tournament_event_participant_path(event), count: 0
+    assert_select "a[href=?]", new_organizer_tournament_event_participant_path(event)
   end
 
   test "closing registration and starting say what cannot be undone" do

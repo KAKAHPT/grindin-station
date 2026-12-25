@@ -35,7 +35,7 @@ class EventParticipant < ApplicationRecord
     }, class_name: "EventParticipant", through: :pods, source: :event_participants
   )
 
-  DROP_REASONS = %w[drop no_show].freeze
+  DROP_REASONS = %w[drop no_show disqualified].freeze
 
   scope :playing, -> { where(dropped: false) }
   # Playing and holding a place: counted against the cap and paired.
@@ -91,6 +91,7 @@ class EventParticipant < ApplicationRecord
           u.password = SecureRandom.hex(8)
         end
 
+      @account_made = user.previously_new_record?
       self.player = user.player
     end
   end
@@ -117,6 +118,9 @@ class EventParticipant < ApplicationRecord
   # organizer typed. None for one the organizer only picked by name: they never gave it to this event.
   def reporting_email = added_by_organizer? ? nil : player.reporting_email
 
+  # Added by an e-mail that had no account: the site made one with this entry.
+  def account_made? = @account_made == true
+
   # Names the next manual player in this event ("Manual player 1", 2, ...).
   def self.manual_name(event)
     n = event.event_participants.joins(:player).where(players: { user_id: nil }).count + 1
@@ -127,7 +131,7 @@ class EventParticipant < ApplicationRecord
   before_save :stamp_check_in, if: -> { checked_in_changed? }
   before_save :stamp_drop, if: -> { dropped_changed? }
   after_update :rebuild_round, if: -> { dropped_previously_changed? }
-  after_commit :move_old_round_pages, on: :update, if: -> { @round_made_again }
+  after_commit :move_old_round_pages, on: %i[create update], if: -> { @round_made_again }
   # Saved events: a registration that counts may leave few places (SavedEvents::FewSeatsJob).
   after_commit :check_few_seats, on: %i[create update]
 
@@ -568,16 +572,23 @@ class EventParticipant < ApplicationRecord
     super
   end
 
+  # The round drawn and not out yet is drawn again: a player left, came back or arrived late.
   def rebuild_round
     latest = event.rounds.max_by(&:number)
     return unless event.is_a?(Tournament) && event.swiss? && latest && !latest.published
 
     @round_made_again = latest.id
-    latest.destroy
+    remove_round(latest)
     Tournaments::StartSwissRoundJob.perform_now(event.reload)
   end
 
   private
+
+  # Its tables' seats in one query.
+  def remove_round(round)
+    ActiveRecord::Associations::Preloader.new(records: round.pods.to_a, associations: :seatings).call
+    round.destroy
+  end
 
   # The staff pages open on the round that is gone go to the one there is now.
   def move_old_round_pages

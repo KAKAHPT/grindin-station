@@ -3,7 +3,8 @@
 class RegistrationsController < ApplicationController
   allow_unauthenticated_access
   layout "auth"
-  rate_limit to: 30, within: 3.minutes, only: :create, with: lambda {
+  # By address, and a venue has one for everybody (owner, 2026-12-25).
+  rate_limit to: 100, within: 3.minutes, only: :create, with: lambda {
     redirect_to new_registration_url, alert: t("flash.alert.try_again_later")
   }
 

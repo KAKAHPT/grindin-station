@@ -10,6 +10,15 @@ class InvitationsMailer < ApplicationMailer
     mail subject: t("invitations_mailer.invited.subject", event: @event.name), to: @user.email_address
   end
 
+  # Sent when an organizer adds a player by e-mail. new_account: the address had none, so it says how to choose a
+  # password.
+  def added(participant, new_account:)
+    @user = participant.player.user
+    @event = participant.event
+    @new_account = new_account
+    mail subject: t("invitations_mailer.added.subject", event: @event.name), to: @user.email_address
+  end
+
   # Sent when an organizer offers a waiting-list player a place (EventParticipant#offer_place!).
   def waitlist_place(participant)
     @user = participant.player.user
