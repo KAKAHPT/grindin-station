@@ -7,11 +7,13 @@ module Organizer
     include StreamKitTestHelper
 
     setup do
-      Features.settings # the tests' set, read before one of them is the test site
+      Features.settings = Features.settings.dup # the tests' set, also while one of them is the test site
       @owner = users(:organizer_user).tap { |user| user.update!(password: "password123") }
       @tournament = streamed_tournament
       post session_path, params: { session: { email_address: @owner.email_address, password: "password123" } }
     end
+
+    teardown { Features.settings = nil }
 
     test "without a kit the page says how to have one and nothing else answers" do
       get organizer_stream_kit_path
