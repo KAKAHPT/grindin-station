@@ -22,7 +22,7 @@
         <dd>
           <%= event.address %> ·
           <%= link_to t("play.events.open_map"), "https://www.google.com/maps/search/?api=1&query=#{ERB::Util.url_encode(event.address)}",
-                      target: "_blank", rel: "noopener", class: "text-[11px] text-ink underline-offset-2 hover:underline" %>
+                      target: "_blank", rel: "noopener", class: "text-[12px] text-ink underline-offset-2 hover:underline" %>
         </dd>
       <% end %>
       <% unless content_for?(:price_beside) %>
@@ -37,7 +37,7 @@
       <% next if text.blank? %>
       <%= tag.section class: "mt-4", id: ("event-rules" if key == :rules) do %>
         <% unless key == :description %>
-          <h3 class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.events.#{key}") %></h3>
+          <h3 class="text-[12px] font-semibold text-muted"><%= t("play.events.#{key}") %></h3>
         <% end %>
         <div class="markdown mt-1 text-[13px] leading-relaxed text-muted"><%= marksmithed(text) %></div>
       <% end %>

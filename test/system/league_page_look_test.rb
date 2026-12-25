@@ -82,9 +82,9 @@ class LeaguePageLookTest < ApplicationSystemTestCase
     assert_no_selector "[data-league-standings] tr[data-standing-detail]", visible: :visible
     find("#{row} [data-standing-more]").click
     within("[data-league-standings] tr[data-standing-detail]:not([hidden])") do
-      assert_text I18n.t("leagues.standings.games").upcase
-      assert_text I18n.t("leagues.standings.opponents_win_rate").upcase
-      assert_text I18n.t("standings.columns.wld").upcase
+      assert_text I18n.t("leagues.standings.games")
+      assert_text I18n.t("leagues.standings.opponents_win_rate")
+      assert_text I18n.t("standings.columns.wld")
     end
     overflow = "(() => { const s = document.querySelector('[data-league-standings] .overflow-x-auto'); " \
                "return s.scrollWidth - s.clientWidth; })()"

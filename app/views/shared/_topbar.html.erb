@@ -80,7 +80,7 @@
             <% if current_user.avatar.attached? && current_user.avatar.blob.persisted? && !current_user.attachment_changes.key?("avatar") %>
               <%= image_tag url_for(current_user.avatar.variant(:thumb)), alt: "", width: 28, height: 28, class: "size-7 shrink-0 rounded-full object-cover border border-line" %>
             <% else %>
-              <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface-raised text-[11px] font-semibold text-muted" aria-hidden="true"><%= current_user.display_name.split.first(2).pluck(0).join.upcase %></span>
+              <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface-raised text-[12px] font-semibold text-muted" aria-hidden="true"><%= current_user.display_name.split.first(2).pluck(0).join.upcase %></span>
             <% end %>
           </span>
           <div class="topbar-me-menu" data-user-menu-panel data-viewer-menu-target="panel">

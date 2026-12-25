@@ -7,7 +7,7 @@
   <% end %>
 
   <% if league.errors.present? %>
-    <div class="mb-4 rounded-md border border-danger/40 bg-danger/[0.07] px-3 py-2 text-[12.5px] text-danger" role="alert">
+    <div class="mb-4 rounded-md border border-danger/40 bg-danger/[0.07] px-3 py-2 text-[13px] text-danger" role="alert">
       <%= safe_join(league.errors.full_messages, tag.br) %>
     </div>
   <% end %>
@@ -15,7 +15,7 @@
   <%# A copy (Events::Copy): what to look at first, and the event it came from, for its cover. %>
   <% if (copied = copied_event(league)) %>
     <%= hidden_field_tag :from, copied.id, id: nil %>
-    <p class="mb-4 rounded-md border border-line bg-white/[0.04] px-3 py-2 text-[12.5px] text-ink" data-copy-note><%= t("organizer.copy.note", name: copied.name) %></p>
+    <p class="mb-4 rounded-md border border-line bg-white/[0.04] px-3 py-2 text-[13px] text-ink" data-copy-note><%= t("organizer.copy.note", name: copied.name) %></p>
   <% end %>
 
   <h2 class="form-section"><%= t("organizer.settings.event") %></h2>
@@ -51,8 +51,7 @@
       ticked (CSS .lo); unticked, the model keeps the site's Register and no invite. With the Discord bot the
       registration choice shows for every league, as before. %>
   <div class="lo" data-league-online>
-    <%= f.check_box_with_label :online, label: { text: t("league_desk.online") } %>
-    <p class="form-help -mt-3 mb-4 ms-6"><%= t("league_desk.online_help") %></p>
+    <%= f.check_box_with_label :online, help: t("league_desk.online_help"), label: { text: t("league_desk.online") } %>
     <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
       <div class="<%= "lo-only" unless Features.on?(:discord) %>">
         <%= f.select_with_label :registration_mode, League::REGISTRATION_MODES.map { |mode| [t("league_desk.registration_#{mode}"), mode] },
@@ -88,11 +87,9 @@
     <%= f.select_with_label :result_confirmation, League::CONFIRMATIONS.map { |mode| [t("league_desk.confirmation_#{mode}"), mode] },
                             { selected: league.result_confirmation }, label: { text: t("league_desk.confirmation") } %>
   </div>
-  <%= f.check_box_with_label :live_counter_enabled, label: { text: t("live_counter.setting") } %>
-  <p class="form-help -mt-3 mb-4 ms-6"><%= t("live_counter.setting_help") %></p>
+  <%= f.check_box_with_label :live_counter_enabled, help: t("live_counter.setting_help"), label: { text: t("live_counter.setting") } %>
   <%= f.check_box_with_label :judge_center_enabled, label: { text: t("league_desk.judge_center") } %>
-  <%= f.check_box_with_label :pods_of_three, label: { text: t("league_desk.pods_of_three") } %>
-  <p class="form-help -mt-3 mb-4 ms-6"><%= t("league_desk.pods_of_three_help") %></p>
+  <%= f.check_box_with_label :pods_of_three, help: t("league_desk.pods_of_three_help"), label: { text: t("league_desk.pods_of_three") } %>
   <%= f.select_with_label :player_names, player_names_options, { selected: league.player_names },
                           label: { text: t("player_names.label") } %>
   <p class="form-help mb-4"><%= t("player_names.help") %></p>

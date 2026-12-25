@@ -225,7 +225,7 @@ module Organizer
 
       get edit_organizer_tournament_path(tournament)
       assert_select "input[type=checkbox][name='tournament[featured_requested]']:not([checked])"
-      assert_select "label[for=tournament_featured_requested]", text: "Ask to be featured"
+      assert_select "label.switch-row", text: /Ask to be featured/
       assert_select ".form-help", text: /A site admin approves it first/
 
       patch organizer_tournament_path(tournament), params: { tournament: { featured_requested: "1" } }
@@ -247,7 +247,7 @@ module Organizer
       { show_beaten_in_standings: "Show the Beaten column", show_unique_in_standings: "Show the Unique column",
         hide_standings_until_finished: "Hide standings until the tournament ends" }.each do |attribute, label|
         assert_select "input[type=checkbox][name='tournament[#{attribute}]']:not([checked])"
-        assert_select "label[for=tournament_#{attribute}]", text: label
+        assert_select "label.switch-row span", text: label
       end
       assert_select ".form-help", text: "Organizer mode always shows everything."
       assert_operator response.body.index("tournament[show_decklists]"), :<,

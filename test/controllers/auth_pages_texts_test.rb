@@ -21,7 +21,7 @@ class AuthPagesTextsTest < ActionDispatch::IntegrationTest
 
   test "forgot, new password and resend are the field and the button, with the way back" do
     { new_password_path => "Send reset link", new_confirmation_path => "Resend",
-      edit_password_path(users(:player_one).password_reset_token) => "Save" }.each do |path, button|
+      edit_password_path(users(:player_one).password_reset_token) => "Save password" }.each do |path, button|
       get path
       submits = css_select("[data-auth-card] form button, [data-auth-card] form input[type=submit]")
       assert_equal([button], submits.map { |submit| submit["value"].presence || submit.text.squish })

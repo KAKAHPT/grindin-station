@@ -59,10 +59,16 @@ module AdminHelper
     end
   end
 
-  # One labelled value of that row.
-  def admin_detail(label, &block)
+  # One labelled value of that row; row: true puts a switch at the end of its own line.
+  def admin_detail(label, row: false, &block)
+    if row
+      return tag.div(class: "switch-row w-full") do
+        tag.span(label, "aria-hidden": true) + tag.span(class: "flex", &block)
+      end
+    end
+
     tag.div(class: "min-w-0 max-w-full") do
-      tag.div(label, class: "text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted") +
+      tag.div(label, class: "text-[12px] font-semibold text-muted") +
         tag.div(class: "mt-0.5 break-words text-[13px] text-ink", &block)
     end
   end

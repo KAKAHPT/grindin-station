@@ -36,7 +36,7 @@
     <% tiles.each do |value, label| %>
       <div>
         <dd><b class="font-display text-xl font-bold leading-tight text-ink tabular"><%= value %></b></dd>
-        <dt class="text-[10.5px] font-semibold uppercase tracking-wide text-muted"><%= label %></dt>
+        <dt class="text-[12px] font-semibold text-muted"><%= label %></dt>
       </div>
     <% end %>
   </dl>
@@ -81,11 +81,11 @@
             <% elsif step.pod %>
               <span class="text-muted">· <%= t("play.tables.table") %> <%= step.pod.number %><% if step.seat && !player.event.one_v_one? %> · <%= t("play.path.seat", seat: step.seat) %><% end %></span>
             <% end %>
-            <span class="ms-auto text-[11px] font-semibold uppercase tracking-wide <%= word_classes %>" data-path-result="<%= step.result %>"><%= t("play.path.results.#{step.result}") %></span>
+            <span class="ms-auto text-[12px] font-semibold <%= word_classes %>" data-path-result="<%= step.result %>"><%= t("play.path.results.#{step.result}") %></span>
           </div>
           <% beaten_by = (step.others.find { |s| s.event_participant_id == step.winner } if step.result.in?(%w[loss eliminated])) %>
           <% if beaten_by %>
-            <p class="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-ink" data-path-lost-to>
+            <p class="mt-1.5 flex items-center gap-1.5 text-[13px] text-ink" data-path-lost-to>
               <%= icon("trophy", class: "text-[13px] text-accent") %>
               <span class="text-muted"><%= t("play.path.won_by") %></span>
               <%= link_to beaten_by.event_participant.name, path_url.call(beaten_by.event_participant), data: local_assigns[:link_data], class: "font-semibold hover:underline underline-offset-[3px]" %>

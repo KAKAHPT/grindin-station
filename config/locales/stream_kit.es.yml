@@ -400,6 +400,7 @@ es:
         sponsor_logo: "Su logo, con fondo transparente"
         add_sponsor: "Añadir patrocinador"
         leave: "Lo que has escrito no está guardado. ¿Salir de todos modos?"
+        leave_yes: "Salir sin guardar"
         preview: "Vista previa"
       docks:
         title: "Ordenadores conectados"

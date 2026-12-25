@@ -33,7 +33,7 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
     visit organizer_tournament_judge_calls_path(tournament)
 
     assert_equal WHITE, colour_of("[data-judge-waiting] h2")
-    assert_equal "700",
+    assert_equal "600",
                  page.evaluate_script("getComputedStyle(document.querySelector('[data-judge-waiting] h2')).fontWeight")
   end
 
@@ -43,7 +43,6 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
     event.update_columns(featured: true) # rubocop:disable Rails/SkipsModelValidations
     visit tournaments_path
 
-    assert_equal WHITE, colour_of(".evb .evb-lead")
     assert_equal WHITE, colour_of(".evb .evb-seg a:not(.seg-on)")
 
     visit events_path

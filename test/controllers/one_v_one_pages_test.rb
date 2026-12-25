@@ -102,9 +102,8 @@ class OneVOnePagesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
     assert_select "tbody tr[id^=stats_]", text: /Seats/, count: 0
   end
 
-  test "event page: the format in the header eyebrow and the About card" do
+  test "event page: the format in the About card" do
     get play_event_path(@t.slug)
-    assert_select ".evhead-eyebrow", text: /· Standard · Bo3/
     assert_select "[data-event-format]", text: /\AStandard · Bo3 · /
 
     @t.update_column(:match_games, 1) # rubocop:disable Rails/SkipsModelValidations
@@ -113,7 +112,6 @@ class OneVOnePagesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
 
     @t.update_columns(game_format: "legacy", match_games: 3) # rubocop:disable Rails/SkipsModelValidations
     get play_event_path(@t.slug)
-    assert_select ".evhead-eyebrow", text: /· Legacy · Bo3/
     assert_select "[data-event-format]", text: /\ALegacy · Bo3 · /
 
     multiplayer = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))

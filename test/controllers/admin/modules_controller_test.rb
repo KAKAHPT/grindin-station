@@ -20,10 +20,11 @@ module Admin
       end
     end
 
-    test "turning a module off hides it at once, audits it, and asks for confirmation first" do
+    test "turning a module off hides it at once, audits it, with one press of its switch" do
       sign_in users(:admin_user)
       get admin_modules_path
-      assert_select "tr[data-module='circuits'] form[data-turbo-confirm]"
+      assert_select "tr[data-module='circuits'] button.switch[role=switch][aria-checked=true][aria-label=Circuits]", 1
+      assert_select "tr[data-module='circuits'] form[data-turbo-confirm]", 0
 
       patch admin_module_path(:circuits), params: { on: "false" }
 

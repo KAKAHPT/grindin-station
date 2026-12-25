@@ -67,7 +67,7 @@
           <%# Featured is approved here: an organizer's request shows Requested with Approve and Decline. %>
           <% featured = capture do %>
             <% if event.featured %>
-              <%= button_to t("admin.events.featured_on"), featured_admin_event_path(event, to: "off", **back), method: :patch, class: button_classes(:primary, size: :sm), "aria-pressed": true, title: t("admin.events.featured_remove") %>
+              <%= switch_button true, featured_admin_event_path(event, to: "off", **back), label: "#{t("admin.events.featured")}: #{event.name}" %>
             <% elsif event.featured_requested %>
               <span class="inline-flex flex-wrap items-center justify-end gap-1.5">
                 <b class="text-[12px] text-amber-300" data-featured-requested><%= t("admin.events.featured_requested") %></b>
@@ -75,20 +75,15 @@
                 <%= button_to t("admin.events.featured_decline"), featured_admin_event_path(event, to: "off", **back), method: :patch, class: button_classes(:ghost, size: :sm) %>
               </span>
             <% else %>
-              <%= button_to t("admin.events.featured_off"), featured_admin_event_path(event, to: "on", **back), method: :patch, class: button_classes(:ghost, size: :sm), "aria-pressed": false %>
+              <%= switch_button false, featured_admin_event_path(event, to: "on", **back), label: "#{t("admin.events.featured")}: #{event.name}" %>
             <% end %>
           <% end %>
           <%# Only a cEDH tournament can count in the site's metagame: a league or a 1v1 event has nothing to leave out. %>
           <% metagame = capture do %>
             <% if event.is_a?(Tournament) && event.multiplayer? %>
-              <%# One button, as Featured: Exclude, or Excluded (a red dot, pressed) that takes it back. %>
-              <% if event.metagame_excluded %>
-                <%= button_to metagame_admin_event_path(event, to: "in", **back), method: :patch, class: button_classes(:ghost, size: :sm), "aria-pressed": true, title: t("admin.events.metagame_include"), data: { metagame_excluded: true, metagame_include: true } do %>
-                  <span class="size-1.5 shrink-0 rounded-full bg-red-400" aria-hidden="true"></span><%= t("admin.events.metagame_excluded") %>
-                <% end %>
-              <% else %>
-                <%= button_to t("admin.events.metagame_exclude"), metagame_admin_event_path(event, to: "out", **back), method: :patch, class: button_classes(:ghost, size: :sm), "aria-pressed": false, title: t("admin.events.metagame_exclude_hint"), data: { metagame_exclude: true } %>
-              <% end %>
+              <% counts = !event.metagame_excluded %>
+              <%= switch_button counts, metagame_admin_event_path(event, to: counts ? "out" : "in", **back), label: "#{t("admin.events.metagame_counts")}: #{event.name}",
+                                data: { metagame_counts: counts } %>
             <% else %>
               <span class="text-muted">—</span>
             <% end %>
@@ -120,9 +115,9 @@
             <%= admin_detail(t("admin.events.players")) { event.players_count.to_s } %>
             <%= admin_detail(t("admin.events.start")) { l(event.start_time.to_date) } %>
             <%= admin_detail(t("admin.events.tier")) { tier } %>
-            <%= admin_detail(t("admin.events.featured")) { featured } %>
-            <%= admin_detail(t("admin.events.metagame")) { metagame } %>
-            <%= admin_detail(t("admin.on_site.title")) { on_site } %>
+            <%= admin_detail(t("admin.events.featured"), row: true) { featured } %>
+            <%= admin_detail(t("admin.events.metagame_counts"), row: true) { metagame } %>
+            <%= admin_detail(t("admin.on_site.title"), row: true) { on_site } %>
           <% end %>
         <% end %>
       </tbody>

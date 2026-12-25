@@ -3,6 +3,8 @@
 # The Judge Center serves tournaments and leagues: a tournament's is its own page and names tables by number, a
 # league's is a tab of the league page and names each game's table by the game ("Game 12"), as the league pages do.
 module JudgeCenterHelper
+  def judge_menu_id(pod, prefix = nil) = [prefix, "judge_menu", pod.id].compact.join("_")
+
   def judge_center_path_for(event, **)
     return organizer_league_path(event, tab: "judge", **) if event.is_a?(League)
 

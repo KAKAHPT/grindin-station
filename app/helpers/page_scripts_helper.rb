@@ -6,6 +6,7 @@ module PageScriptsHelper
   # policy of the page first opened does not know, so the browser refused it; the site's own files are always let in.
   def page_scripts(entry_point = "application")
     safe_join [
+      tag.meta(name: "ask-back", content: t("common.ask_back")), # app/javascript/ask.js
       javascript_inline_importmap_tag,
       javascript_importmap_module_preload_tags(entry_point: entry_point),
       tag.script(src: asset_path("#{entry_point}.js"), type: "module")

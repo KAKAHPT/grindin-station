@@ -29,7 +29,7 @@
             <td class="admin-name">
               <div class="min-w-0 truncate font-semibold sm:max-w-56" title="<%= row.player.name %>"><%= row.player.name %></div>
               <% if row.player.user&.handle %>
-                <div class="truncate text-[11px] text-muted sm:max-w-56">@<%= row.player.user.handle %></div>
+                <div class="truncate text-[12px] text-muted sm:max-w-56">@<%= row.player.user.handle %></div>
               <% end %>
             </td>
             <td class="r tabular font-semibold" data-invitational><%= ranking_points(row.invitational_points) %></td>

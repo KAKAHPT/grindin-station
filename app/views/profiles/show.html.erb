@@ -100,7 +100,7 @@
 <% if @view == :judge %>
   <% unless @user.judge_public? %>
     <%# The judge's own view while "Show my judge view" is off: only they see it. %>
-    <p class="mt-4 text-[12.5px] text-muted" data-judge-hidden-note><%= t("profiles.judge.hidden_note") %></p>
+    <p class="mt-4 text-[13px] text-muted" data-judge-hidden-note><%= t("profiles.judge.hidden_note") %></p>
   <% end %>
   <%= render "profiles/judge_events", user: @user, record: @record, year: @year %>
 <% elsif @results_hidden %>
@@ -108,7 +108,7 @@
   <div class="mt-6 p-4 card text-sm text-ink" data-profile-results-hidden data-empty-note><%= t("profiles.results_hidden") %></div>
 <% elsif @history.any? %>
   <% unless @user.show_results? %>
-    <p class="mt-4 text-[12.5px] text-muted" data-profile-results-own><%= t("profiles.results_only_you") %></p>
+    <p class="mt-4 text-[13px] text-muted" data-profile-results-own><%= t("profiles.results_only_you") %></p>
   <% end %>
   <%# No box (owner, 2026-12-16): the filters float as glass pills and each event is a glass card of its own. %>
   <section class="pf-events-box" data-profile-events-box>

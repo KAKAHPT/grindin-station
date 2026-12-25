@@ -91,7 +91,7 @@
   <% deck_head = (tag.th(tag.span(t("play.standings.decklist"), class: "sr-only"), scope: "col", class: "w-[30px] px-1 py-2") if decklists) %>
   <div class="<%= "@container" unless @standings_in_modal %> overflow-x-auto">
   <table class="w-full text-[14px] text-left rtl:text-right text-ink <%= "table-fixed @lg:table-auto" if fixed %>">
-    <thead class="sticky top-0 z-10 text-[11.5px] tracking-[0.06em] text-muted uppercase bg-surface-raised/95 backdrop-blur border-b border-line-strong">
+    <thead class="sticky top-0 z-10 text-[12px] text-muted  bg-surface-raised/95 backdrop-blur border-b border-line-strong">
       <tr>
         <th
           scope="col"
@@ -251,7 +251,7 @@
   </table>
   </div>
   <% if rows.empty? %>
-    <p class="px-4 py-6 text-center text-[12.5px] text-ink" data-standings-no-match><%= t("standings.no_match") %></p>
+    <p class="px-4 py-6 text-center text-[13px] text-ink" data-standings-no-match><%= t("standings.no_match") %></p>
   <% end %>
   </div>
   <% unless @standings_in_modal || rows.total_pages < 2 %>

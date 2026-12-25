@@ -93,16 +93,10 @@
           </div>
         </div>
         <%# A public profile can keep its results and events to itself (owner, 2026-12-06); shown by default. %>
-        <div class="<%= field %>">
-          <%= f.label :show_results %>
-          <%= f.select :show_results, [[t(".show_results.shown"), true], [t(".show_results.hidden"), false]], {}, class: input %>
-          <p class="<%= hint %>"><%= t(".show_results_hint") %></p>
-        </div>
+        <%= switch_row f.check_box(:show_results, class: "switch"), t(".show_results"), help: t(".show_results_hint"), bold: true %>
         <%# Moxfield decks (2026-12-09): the registered list goes public when the event ends, unless turned off. %>
-        <div class="<%= field %>" id="decklists" data-share-decklists>
-          <%= f.label :share_decklists %>
-          <%= f.select :share_decklists, [[t(".share_decklists.shown"), true], [t(".share_decklists.hidden"), false]], {}, class: input %>
-          <p class="<%= hint %>"><%= t(".share_decklists_hint") %></p>
+        <div id="decklists" data-share-decklists>
+          <%= switch_row f.check_box(:share_decklists, class: "switch"), t(".share_decklists"), help: t(".share_decklists_hint"), bold: true %>
         </div>
         <% if Features.on?(:feed) %>
           <div class="<%= field %>">

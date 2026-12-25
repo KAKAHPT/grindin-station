@@ -69,7 +69,7 @@ module AdminOverviewHelper
   end
 
   # An event's state as a word after a dot in its tone (MyEventsHelper#my_state_tone: live, open, closed, draft).
-  def admin_state_dot(event)
+  def admin_state_word(event)
     tag.span(t("admin.states.#{event.state}"), class: "adm-st adm-st-#{my_state_tone(event)}",
                                                data: { state: event.state })
   end

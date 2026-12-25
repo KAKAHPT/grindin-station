@@ -8,12 +8,9 @@
     <p class="form-help mb-4" data-road-excluded-note><%= t("road.form.excluded") %></p>
   <% else %>
     <% gives = tournament.road_ticket_count.present? %>
-    <div class="flex items-start mb-4">
-      <div class="flex items-center h-5">
-        <%= check_box_tag nil, "1", gives, id: "road_gives", name: nil, class: "field-check",
-                          data: { road_gives: true, road_fields_target: "gives", action: "road-fields#toggle" } %>
-      </div>
-      <label for="road_gives" class="inline-flex items-center gap-2 text-[12px] ms-2 text-white"><%= t("road.form.gives") %></label>
+    <div class="mb-4">
+      <%= switch_row check_box_tag(nil, "1", gives, id: "road_gives", name: nil, class: "switch",
+                                   data: { road_gives: true, road_fields_target: "gives", action: "road-fields#toggle" }), t("road.form.gives") %>
     </div>
     <%= tag.div hidden: !gives, data: { road_count: true, road_fields_target: "count" } do %>
       <%= f.number_field_with_label :road_ticket_count, min: 1, max: 999, step: 1, required: gives,

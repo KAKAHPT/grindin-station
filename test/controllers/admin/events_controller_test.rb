@@ -164,12 +164,10 @@ module Admin
 
       get admin_events_path
 
-      assert_select "tr[data-event='#{tournament.id}'] button[data-metagame-exclude]", count: 1
-      assert_select "tr[data-event='#{out.id}'] [data-metagame-excluded]", count: 1
-      assert_select "tr[data-event='#{out.id}'] button[data-metagame-include]", count: 1
+      assert_select "tr[data-event='#{tournament.id}'] button[data-metagame-counts=true][aria-checked=true]", count: 1
+      assert_select "tr[data-event='#{out.id}'] button[data-metagame-counts=false][aria-checked=false]", count: 1
       [one_v_one, league].each do |event|
-        assert_select "tr[data-event='#{event.id}'] [data-metagame-exclude]", count: 0
-        assert_select "tr[data-event='#{event.id}'] [data-metagame-include]", count: 0
+        assert_select "tr[data-event='#{event.id}'] [data-metagame-counts]", count: 0
       end
     end
 

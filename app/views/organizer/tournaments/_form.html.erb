@@ -5,7 +5,7 @@
                                                           format_fields_points_value: format_points_defaults.to_json,
                                                           format_fields_cut_options_value: Event::FORMATS.index_with { |format| top_cut_options(format) }.to_json } } do |f| %>
   <% if tournament.errors.present? %>
-    <div class="mb-4 rounded-md border border-danger/40 bg-danger/[0.07] px-3 py-2 text-[12.5px] text-danger" role="alert">
+    <div class="mb-4 rounded-md border border-danger/40 bg-danger/[0.07] px-3 py-2 text-[13px] text-danger" role="alert">
       <%= safe_join(tournament.errors.full_messages, tag.br) %>
     </div>
   <% end %>
@@ -13,7 +13,7 @@
   <%# A copy (Events::Copy): what to look at first, and the event it came from, for its cover. %>
   <% if (copied = copied_event(tournament)) %>
     <%= hidden_field_tag :from, copied.id, id: nil %>
-    <p class="mb-4 rounded-md border border-line bg-white/[0.04] px-3 py-2 text-[12.5px] text-ink" data-copy-note><%= t("organizer.copy.note", name: copied.name) %></p>
+    <p class="mb-4 rounded-md border border-line bg-white/[0.04] px-3 py-2 text-[13px] text-ink" data-copy-note><%= t("organizer.copy.note", name: copied.name) %></p>
   <% end %>
 
   <h2 class="form-section"><%= t("organizer.settings.event") %></h2>
@@ -33,8 +33,7 @@
     <%= f.datetime_local_field_with_label :start_time, required: true %>
     <%= f.datetime_local_field_with_label :end_time, required: true %>
     <div class="sm:col-span-2">
-      <%= f.check_box_with_label :date_tba %>
-      <p class="form-help -mt-3 mb-4 ms-6"><%= t("organizer.settings.date_tba_help") %></p>
+      <%= f.check_box_with_label :date_tba, help: t("organizer.settings.date_tba_help") %>
     </div>
     <%= f.text_field_with_label :address, placeholder: t("organizer.settings.address_placeholder") %>
     <%# A pick, never typed: "Portugal" typed in the old two-letter box was saved as "PO" (2026-12-22). %>
@@ -57,8 +56,7 @@
       <%= f.select_with_label :currency, currency_options, selected: tournament.currency %>
     </div>
     <div>
-      <%= f.check_box_with_label :payment_on_site %>
-      <p class="form-help -mt-3 mb-4 ms-6"><%= t("organizer.settings.payment_on_site_help") %></p>
+      <%= f.check_box_with_label :payment_on_site, help: t("organizer.settings.payment_on_site_help") %>
     </div>
     <%= f.number_field_with_label :minimum_participants, placeholder: "3", min: 0 %>
     <%= f.number_field_with_label :maximum_participants, placeholder: t("organizer.settings.no_limit"), min: 0 %>
@@ -71,15 +69,12 @@
   <%= f.text_area_with_label :schedule, rows: 3, placeholder: t("organizer.settings.schedule_placeholder") %>
   <%= f.text_area_with_label :rules, rows: 4 %>
   <%= f.text_area_with_label :description, rows: 3, placeholder: t("organizer.settings.description_placeholder") %>
-  <%= f.check_box_with_label :featured_requested %>
-  <p class="form-help -mt-3 mb-4 ms-6">
-    <%= t("organizer.settings.featured_help") %>
-    <% if f.object.featured? %>
-      <b class="block text-emerald-300" data-featured-status="on"><%= t("organizer.settings.featured_live") %></b>
-    <% elsif f.object.featured_requested? && f.object.persisted? && !f.object.featured_requested_changed? %>
-      <b class="block text-amber-300" data-featured-status="waiting"><%= t("organizer.settings.featured_waiting") %></b>
-    <% end %>
-  </p>
+  <%= f.check_box_with_label :featured_requested, help: t("organizer.settings.featured_help") %>
+  <% if f.object.featured? %>
+    <p class="form-help -mt-3 mb-4"><b class="text-emerald-300" data-featured-status="on"><%= t("organizer.settings.featured_live") %></b></p>
+  <% elsif f.object.featured_requested? && f.object.persisted? && !f.object.featured_requested_changed? %>
+    <p class="form-help -mt-3 mb-4"><b class="text-amber-300" data-featured-status="waiting"><%= t("organizer.settings.featured_waiting") %></b></p>
+  <% end %>
 
   <h2 class="form-section"><%= t("organizer.settings.structure") %></h2>
   <p class="form-help mb-3"><%= t("organizer.structure_locks") %></p>
@@ -128,16 +123,14 @@
   <%# Only events finished before Moxfield decks follow this switch; later ones follow each player's choice. %>
   <% if tournament.decklist_rule == "organizer" %><%= f.check_box_with_label :show_decklists %><% end %>
   <%= f.check_box_with_label :judge_center_enabled %>
-  <%= f.check_box_with_label :live_counter_enabled, label: { text: t("live_counter.setting") } %>
-  <p class="form-help -mt-3 mb-4 ms-6"><%= t("live_counter.setting_help") %></p>
+  <%= f.check_box_with_label :live_counter_enabled, help: t("live_counter.setting_help"), label: { text: t("live_counter.setting") } %>
 
   <% if Features.on?(:road) && !(tournament.persisted? && tournament.one_v_one?) %>
     <%= render "organizer/tournaments/road_fields", f: f, tournament: tournament %>
   <% end %>
   <h2 class="form-section"><%= t("organizer.settings.registration") %></h2>
   <%= render "organizer/opening_fields", f: f %>
-  <%= f.check_box_with_label :invitation_only %>
-  <p class="form-help -mt-3 mb-4 ms-6"><%= t("invitations.setting_help") %></p>
+  <%= f.check_box_with_label :invitation_only, help: t("invitations.setting_help") %>
   <%= f.check_box_with_label :waitlist_enabled %>
   <%= f.check_box_with_label :decklist_required %>
   <%= f.check_box_with_label :self_check_in_enabled %>

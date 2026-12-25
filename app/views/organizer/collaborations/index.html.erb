@@ -10,7 +10,7 @@
       <ul class="card overflow-clip">
         <% @invites.each do |collab| %>
           <li class="grid gap-2 border-t border-line/60 px-4 py-3 first:border-t-0 sm:flex sm:items-center" data-collab-invite="<%= collab.id %>">
-            <p class="min-w-0 flex-1 text-[13.5px] text-ink">
+            <p class="min-w-0 flex-1 text-[14px] text-ink">
               <%= t("organizer.collaborations.invite_line", host: collab.event.event_organizer&.name, event: collab.event.name) %>
               <span class="block text-[12px] text-ink/70"><%= l(collab.event.start_time.to_date, format: "%-d %b %Y") if collab.event.start_time %><% if collab.give_access? %> · <%= t("organizer.collaborations.access_note") %><% end %></span>
             </p>
@@ -22,7 +22,7 @@
         <% end %>
       </ul>
     <% else %>
-      <p class="text-[12.5px] text-ink" data-empty-note><%= t("organizer.collaborations.no_invites") %></p>
+      <p class="text-[13px] text-ink" data-empty-note><%= t("organizer.collaborations.no_invites") %></p>
     <% end %>
   </section>
   <section>
@@ -32,7 +32,7 @@
         <% @current.each do |collab| %>
           <% event = collab.event %>
           <li class="grid gap-2 border-t border-line/60 px-4 py-3 first:border-t-0 sm:flex sm:items-center" data-collab-current="<%= collab.id %>">
-            <p class="min-w-0 flex-1 text-[13.5px] text-ink">
+            <p class="min-w-0 flex-1 text-[14px] text-ink">
               <%= link_to event.name, (event.is_a?(League) ? league_path(event.slug) : play_event_path(event.slug)), class: "font-semibold hover:underline" %>
               <span class="block text-[12px] text-ink/70"><%= t("organizer.collaborations.with_host", host: event.event_organizer&.name) %></span>
             </p>
@@ -42,7 +42,7 @@
         <% end %>
       </ul>
     <% else %>
-      <p class="text-[12.5px] text-ink" data-empty-note><%= t("organizer.collaborations.none_current") %></p>
+      <p class="text-[13px] text-ink" data-empty-note><%= t("organizer.collaborations.none_current") %></p>
     <% end %>
   </section>
 </div>

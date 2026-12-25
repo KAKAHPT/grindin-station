@@ -108,7 +108,7 @@
             <tr data-upcoming="<%= event.id %>">
               <td class="font-semibold"><span class="block max-w-64 truncate" title="<%= event.name %>"><%= admin_upcoming_name(event) %></span></td>
               <td class="whitespace-nowrap text-muted"><%= event.event_organizer.user&.name || "—" %></td>
-              <td><%= admin_state_dot(event) %></td>
+              <td><%= admin_state_word(event) %></td>
               <td class="r whitespace-nowrap tabular"><%= admin_upcoming_players(event) %></td>
               <td class="r whitespace-nowrap tabular text-muted"><%= l(event.start_time.to_date, format: t("admin.overview.upcoming.date")) %></td>
             </tr>
@@ -119,7 +119,7 @@
     <ul class="adm-blocks sm:hidden">
       <% @overview.upcoming.each do |event| %>
         <li class="adm-blk" data-upcoming-block="<%= event.id %>">
-          <div class="adm-blk-l1"><%= admin_upcoming_name(event) %><%= admin_state_dot(event) %></div>
+          <div class="adm-blk-l1"><%= admin_upcoming_name(event) %><%= admin_state_word(event) %></div>
           <div class="adm-blk-l2">
             <span class="tabular"><%= l(event.start_time.to_date, format: t("admin.overview.upcoming.date")) %></span>
             <%= admin_upcoming_players_words(event) %>
@@ -167,7 +167,7 @@
         <dt><%= t("admin.overview.events.by_format") %></dt>
         <dd class="tabular"><%= safe_join(Event::FORMATS.map { |format| "#{t("organizer.format_options.#{format}")} #{events.by_format.fetch(format, 0)}" }, " · ") %></dd>
       </div>
-      <div><dt><%= t("admin.overview.events.average_players") %></dt><dd class="tabular" data-stat="average_players"><%= events.average_players || "—" %></dd></div>
+      <div><dt><%= t("admin.overview.events.average_players") %></dt><dd class="tabular" data-stat="average_players"><%= events.average_players ? number_with_precision(events.average_players, precision: 1, strip_insignificant_zeros: true) : "–" %></dd></div>
     </dl>
     <div class="adm-spark">
       <p><%= t("admin.overview.events.per_month", count: Admin::Overview::MONTHS) %></p>

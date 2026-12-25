@@ -28,13 +28,12 @@
               class="org-ph-avatar inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-xl font-semibold text-muted"><%= @organizer.initials %></span>
       <% end %>
       <div class="min-w-0 flex-1">
-        <p class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted"><%= t("organizers.title") %></p>
         <%# The organizer's player profile: a quiet @handle link beside the name, no button. %>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
           <h1 class="font-display text-2xl font-semibold break-words sm:truncate sm:text-3xl min-w-0"><%= @organizer.name %></h1>
           <% if @user.profile_visible_to?(current_user) %>
             <%= link_to "@#{@user.handle}", profile_path(@user.handle, locale: url_locale),
-                        class: "shrink-0 rounded-full px-3 py-1 text-xs text-muted hover:text-ink shadow-[0_0_14px_rgba(255,255,255,0.10)] hover:shadow-[0_0_16px_rgba(255,255,255,0.18)] transition-[color,box-shadow]",
+                        class: "shrink-0 rounded-full px-3 py-1 text-xs text-muted hover:text-ink",
                         data: { organizer_player: true } %>
           <% end %>
         </div>
@@ -56,7 +55,7 @@
       </div>
     </div>
     <% if @organizer.description.present? %>
-      <p class="org-desc mt-3 max-w-2xl text-[13.5px] text-ink/85" data-organizer-description><%= simple_format(h(@organizer.description), {}, wrapper_tag: "span", sanitize: false) %></p>
+      <p class="org-desc mt-3 max-w-2xl text-[14px] text-ink/85" data-organizer-description><%= simple_format(h(@organizer.description), {}, wrapper_tag: "span", sanitize: false) %></p>
     <% end %>
     <% if @organizer.link_list.any? %>
       <div class="mt-3 flex flex-wrap gap-2" data-organizer-links>
@@ -64,7 +63,7 @@
           <%# The network's logo, its name for screen readers and on hover. %>
           <% label = EventOrganizer::LINK_LABELS.fetch(key) %>
           <%= link_to url, target: "_blank", rel: "noopener nofollow", title: label, "aria-label": label,
-                      class: "inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface-raised text-[17px] text-muted transition-colors hover:border-line-strong hover:text-ink",
+                      class: "inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface-raised text-[16px] text-muted transition-colors hover:border-line-strong hover:text-ink",
                       data: { organizer_link: key } do %>
             <%= icon(EventOrganizer::LINK_ICONS.fetch(key)) %>
           <% end %>
@@ -76,7 +75,7 @@
 
 <% if @circuits.any? %>
   <section class="col-span-full" data-organizer-circuits>
-    <h2 class="mb-3 font-display text-[17px] font-semibold text-ink"><%= t("lists.circuits.title") %></h2>
+    <h2 class="mb-3 font-display text-[16px] font-semibold text-white"><%= t("lists.circuits.title") %></h2>
     <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
       <% @circuits.each do |circuit| %>
         <% events_count = @tournament_counts.fetch(circuit.id, 0) + @league_counts.fetch(circuit.id, 0) %>
@@ -109,7 +108,7 @@
       <%= check_box_tag "organizer_past", "1", params[:page].present?, class: "sr-only org-past-check", data: { organizer_past_check: true } %>
       <label for="organizer_past" class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer org-past-btn" data-organizer-past-toggle><%= t("organizers.show_past", count: @past.total_count) %></label>
       <div class="org-past-events">
-        <h2 class="mb-3 font-display text-[17px] font-semibold text-ink sm:hidden"><%= t("organizers.past") %></h2>
+        <h2 class="mb-3 font-display text-[16px] font-semibold text-white sm:hidden"><%= t("organizers.past") %></h2>
         <%= render "organizers/events", events: @past, list: list, paginate: @past, past: true %>
       </div>
     </div>

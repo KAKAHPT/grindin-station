@@ -13,7 +13,7 @@
     </div>
     <% meta = [("@#{user.handle}" if visible), (country_name(user.country) if user&.country.present?)].compact %>
     <% if meta.any? %>
-      <div class="text-[11px] text-muted truncate"><%= meta.join(" · ") %></div>
+      <div class="text-[12px] text-muted truncate"><%= meta.join(" · ") %></div>
     <% end %>
   </div>
 </div>

@@ -18,12 +18,12 @@
     <% end %>
   </div>
   <div class="mt-2.5">
-    <div class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted"><%= t("admin.judges.experience") %></div>
+    <div class="text-[12px] font-semibold text-muted"><%= t("admin.judges.experience") %></div>
     <p class="mt-0.5 max-w-3xl whitespace-pre-line break-words text-[13px] leading-relaxed text-ink"><%= request.experience %></p>
   </div>
   <% if request.decline_reason.present? %>
     <div class="mt-2.5">
-      <div class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted"><%= t("admin.judges.decline_reason") %></div>
+      <div class="text-[12px] font-semibold text-muted"><%= t("admin.judges.decline_reason") %></div>
       <p class="mt-0.5 max-w-3xl break-words text-[13px] text-ink" data-judge-decline-reason><%= request.decline_reason %></p>
     </div>
   <% end %>

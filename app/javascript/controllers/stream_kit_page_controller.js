@@ -1,17 +1,23 @@
 import { Controller } from "@hotwired/stimulus"
+import { ask } from "ask"
 
 // Organizer mode → Stream Kit. What is typed in the brand form is not lost by looking at another event without being
 // asked, and the pictures of the stream are drawn again after a sponsor changes (its list is a frame of its own).
 export default class extends Controller {
   static targets = ["preview", "readable", "unreadable"]
-  static values = { leave: String }
+  static values = { leave: String, leaveYes: String }
 
   typed() { this.changed = true }
 
-  ask(event) {
-    if (!this.changed || window.confirm(this.leaveValue)) return
+  async ask(event) {
+    if (!this.changed) return
+    const list = event.target
+    const chosen = list.value
     event.stopImmediatePropagation()
-    event.target.value = [...event.target.options].find((option) => option.defaultSelected)?.value ?? ""
+    list.value = [...list.options].find((option) => option.defaultSelected)?.value ?? ""
+    if (!(await ask(this.leaveValue, { dataset: { askYes: this.leaveYesValue } }))) return
+    list.value = chosen
+    list.form.requestSubmit()
   }
 
   // As StreamKit::Look#readable?: 3 to 1 against the plates it is written on.

@@ -14,7 +14,7 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% content_for :event_header do %>
   <%= render "shared/event_header", event: league,
-                                    eyebrow: play_eyebrow(league, nil, playing.size),
+                                    state: play_state_line(league, nil, playing.size),
                                     line: play_info_line(league, playing.size) %>
   <%# On a computer the league's tabs are the tournaments' row of tabs under the header, the player's own line at its
       right end (owner, 2026-12-07); phones keep the menu button below. %>
@@ -44,7 +44,7 @@
 <% if @tab %><div class="col-span-full tab-page league-page grid gap-4" data-tab-page="<%= @tab %>"><% end %>
 <%# The clock of the viewer's own game, at the top right under their line. %>
 <% if (clock = @my_table&.pod) && clock.clock_started_at && !clock.finished? %>
-  <p class="text-end font-mono text-[15px] font-semibold text-ink" data-table-clock data-controller="big-timer"
+  <p class="text-end font-mono text-[16px] font-semibold text-ink" data-table-clock data-controller="big-timer"
      data-big-timer-started-at-value="<%= clock.clock_started_at.iso8601(3) %>" data-big-timer-minutes-value="<%= league.round_minutes %>"><%= clock_text(clock.clock_started_at, league.round_minutes * 60) %></p>
 <% end %>
 <% if @tab == "tables" %>
@@ -74,7 +74,7 @@
     <% if league.wager_percentage.present? %>
       <section class="card order-3 lg:order-none" data-league-wager>
         <h2 class="card-title"><%= t("lists.league.wager") %></h2>
-        <p class="flex flex-wrap items-baseline gap-x-2.5 p-4 text-[12.5px] text-muted">
+        <p class="flex flex-wrap items-baseline gap-x-2.5 p-4 text-[13px] text-muted">
           <b class="font-display text-2xl font-semibold text-ink"><%= number_with_precision(league.wager_percentage, precision: 2, strip_insignificant_zeros: true) %>%</b>
           <%= t("lists.league.wager_line") %>
         </p>
@@ -128,7 +128,7 @@
             <%= t("leagues.online.place") %>
             <% if (invite = league.discord_invite) %>
               · <%= link_to t("leagues.online.discord"), invite, target: "_blank", rel: "noopener noreferrer",
-                            class: "text-[11px] underline-offset-2 hover:underline", data: { league_discord: true } %>
+                            class: "text-[12px] underline-offset-2 hover:underline", data: { league_discord: true } %>
             <% end %>
           </dd>
         <% elsif league.address.present? %>
@@ -136,7 +136,7 @@
           <dd>
             <%= league.address %> ·
             <%= link_to t("play.events.open_map"), "https://www.google.com/maps/search/?api=1&query=#{ERB::Util.url_encode(league.address)}",
-                        target: "_blank", rel: "noopener", class: "text-[11px] text-ink underline-offset-2 hover:underline" %>
+                        target: "_blank", rel: "noopener", class: "text-[12px] text-ink underline-offset-2 hover:underline" %>
           </dd>
         <% end %>
         <%# The registration box says the price and the players; About only what no box beside it does. %>
@@ -154,7 +154,7 @@
           [t("lists.league.prizes"), league.prizes], [t("play.events.rules"), league.rules]].each_with_index do |(label, text), index| %>
         <% next if text.blank? %>
         <%= tag.section class: "mt-4", id: { 0 => "league-description", 3 => "league-rules" }[index] do %>
-          <h3 class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= label %></h3>
+          <h3 class="text-[12px] font-semibold text-muted"><%= label %></h3>
           <div class="markdown mt-1 text-[13px] leading-relaxed text-muted"><%= marksmithed(text) %></div>
         <% end %>
       <% end %>
@@ -194,7 +194,7 @@
           </table>
         </div>
       <% else %>
-        <p class="px-4 py-6 text-center text-[12.5px] text-ink"><%= t("lists.league.standings_empty") %></p>
+        <p class="px-4 py-6 text-center text-[13px] text-ink"><%= t("lists.league.standings_empty") %></p>
       <% end %>
     </section>
   <% end %>

@@ -42,7 +42,7 @@ module SiteMetagameHelper
 
     points = (move * 100).round(1)
     tone = MOVE_TONES[points <=> 0]
-    text = points.zero? ? "–" : "#{MOVE_MARKS[tone]} #{points.abs.to_s.delete_suffix('.0')}"
+    text = points.zero? ? "–" : "#{MOVE_MARKS[tone]} #{percent(points.abs).delete_suffix('%')}"
     tag.span(text, class: ["sm-mv sm-#{tone}", css], title: t("site_metagame.commanders.move_title"),
                    data: { meta_move: tone })
   end

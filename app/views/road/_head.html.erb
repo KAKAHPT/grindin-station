@@ -1,12 +1,8 @@
-<%# The page's head: the Euro logo floating (owner's animation C: it rises and falls, a gold light breathes behind it, a
-    shine crosses it now and then; still with reduced motion), the title, the gold pill and the four figures, which
+<%# The page's head: the Euro logo, still and with no light behind it (owner, 2026-12-25), the title, the gold pill and the four figures, which
     always read the whole Road. %>
 <% figures = board.figures %>
 <section class="rd-head" data-road-head>
-  <div class="rd-stage" data-road-logo style="--rd-logo: url('<%= euro_css_url(image_path(RoadHelper::LOGO)) %>')">
-    <span class="rd-glow"></span><span class="rd-shadow"></span>
-    <div class="rd-float" data-road-float><span class="rd-shine"><%= road_logo(290, class: "rd-logo", fetchpriority: "high") %></span></div>
-  </div>
+  <div class="rd-stage" data-road-logo><%= road_logo(290, class: "rd-logo", fetchpriority: "high") %></div>
   <div class="rd-headtext">
     <h1><%= t("road.page.title") %></h1>
     <p class="rd-sub"><%= t("road.page.pill") %></p>
@@ -15,7 +11,7 @@
           ["tickets", figures[:tickets]],
           ["given", figures[:given], t("road.page.figures.to_give", count: figures[:to_give])],
           ["qualified", figures[:qualified], t("road.page.figures.different")]].each do |name, value, note| %>
-        <div class="eu-fig" data-road-figure="<%= name %>"><small><%= t("road.page.figures.#{name}") %></small><b><%= value %><% if note %><i><%= note %></i><% end %></b></div>
+        <div class="eu-fig" data-road-figure="<%= name %>"><b><%= value %></b><small><%= t("road.page.figures.#{name}") %></small><% if note %><i><%= note %></i><% end %></div>
       <% end %>
     </div>
   </div>

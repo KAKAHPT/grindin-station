@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# Admin → Events, Metagame column (owner, 2026-12-16): each cEDH tournament has one button, Exclude, which leaves it
-# out of the site's Metagame page; Excluded (pressed, a red dot) takes it back. The ten columns fit a 1440 px screen
+# Admin → Events, Metagame column (owner, 2026-12-16): each cEDH tournament has one switch: off leaves it out of
+# the site's Metagame page. The ten columns fit a 1440 px screen
 # in every language without scrolling sideways, and the tier menu never shrinks under its text.
 class AdminEventsMetagameTest < ApplicationSystemTestCase
   setup do
@@ -15,15 +15,14 @@ class AdminEventsMetagameTest < ApplicationSystemTestCase
     use_phone_viewport(width: 1440, height: 1000)
     visit admin_events_path(locale: "pt")
 
-    within("tr[data-event='#{@event.id}']") { click_button I18n.t("admin.events.metagame_exclude", locale: :pt) }
+    find("tr[data-event='#{@event.id}'] button[data-metagame-counts=true]").click
 
-    assert_selector "tr[data-event='#{@event.id}'] button[data-metagame-excluded][aria-pressed=true]",
-                    text: I18n.t("admin.events.metagame_excluded", locale: :pt)
+    assert_selector "tr[data-event='#{@event.id}'] button[data-metagame-counts=false][aria-checked=false]"
     assert @event.reload.metagame_excluded
 
-    find("tr[data-event='#{@event.id}'] button[data-metagame-include]").click
+    find("tr[data-event='#{@event.id}'] button[data-metagame-counts=false]").click
 
-    assert_selector "tr[data-event='#{@event.id}'] button[data-metagame-exclude][aria-pressed=false]"
+    assert_selector "tr[data-event='#{@event.id}'] button[data-metagame-counts=true][aria-checked=true]"
     assert_not @event.reload.metagame_excluded
   end
 
@@ -35,7 +34,7 @@ class AdminEventsMetagameTest < ApplicationSystemTestCase
 
       assert_operator sideways, :<=, 1, "#{locale}: the table does not scroll sideways"
       assert_operator narrowest_tier_menu, :>=, 90, "#{locale}: the tier menu shows its text"
-      assert_selector "[data-admin-events] thead th", text: I18n.t("admin.events.metagame", locale: locale).upcase
+      assert_selector "[data-admin-events] thead th", text: I18n.t("admin.events.metagame", locale: locale)
     end
   end
 
@@ -46,15 +45,15 @@ class AdminEventsMetagameTest < ApplicationSystemTestCase
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth + 1")
   end
 
-  test "on a phone the Metagame button is under the row's +" do
+  test "on a phone the Metagame switch is under the row's +" do
     use_phone_viewport
     visit admin_events_path
 
     row = find("tr[data-event='#{@event.id}']")
-    assert_no_selector "button[data-metagame-exclude]", visible: :visible
+    assert_no_selector "button[data-metagame-counts]", visible: :visible
     row.find("[data-admin-more]").click
 
-    assert_selector "tr[data-admin-detail] button[data-metagame-exclude]", visible: :visible
+    assert_selector "tr[data-admin-detail] button[data-metagame-counts]", visible: :visible
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth + 1")
   end
 

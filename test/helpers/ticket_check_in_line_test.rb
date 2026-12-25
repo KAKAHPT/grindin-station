@@ -47,7 +47,7 @@ class TicketCheckInLineTest < ActionView::TestCase
   test "the event page's header says it to the player too" do
     @viewer_registrations = { @tournament.id => false }
 
-    assert play_eyebrow(@tournament, nil, 3).start_with?("Check-in opens "), play_eyebrow(@tournament, nil, 3)
+    assert play_state_line(@tournament, nil, 3).start_with?("Check-in opens "), play_state_line(@tournament, nil, 3)
   end
 
   test "once check-in has opened the line goes back to the event's state" do

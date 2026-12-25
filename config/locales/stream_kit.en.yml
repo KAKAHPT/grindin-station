@@ -400,6 +400,7 @@ en:
         sponsor_logo: "Its logo, transparent background"
         add_sponsor: "Add sponsor"
         leave: "What you typed is not saved. Leave it?"
+        leave_yes: "Leave without saving"
         preview: "Preview"
       docks:
         title: "Computers signed in"

@@ -5,7 +5,7 @@
 <section class="col-span-full co-hero" data-tournament-hero="<%= tournament.state %>">
   <div class="co-hero-art"><%= tournament.cover.attached? ? ticket_cover(tournament) : auto_banner(tournament) %></div>
   <div class="co-hero-in">
-    <%= link_to t("organizer.tournaments.title"), organizer_tournaments_path, class: "co-eyebrow" %>
+    <%= link_to safe_join([icon("caret-left"), t("organizer.tournaments.title")]), organizer_tournaments_path, class: "co-back" %>
     <h1 class="co-title"><%= tournament.name %></h1>
     <p class="co-sub">
       <%= tournament_eyebrow(tournament).split(" · ").drop(1).join(" · ") %>

@@ -21,7 +21,7 @@
       <%= f.button t("play.events.save"), class: button_classes(:primary, "self-center", size: :sm) %>
     <% else %>
       <%= f.label :decklist, t(submitted ? "my_events.decklist" : "my_events.add_decklist"),
-                  for: "decklist_#{participant.id}", class: "text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted", data: { my_decklist: true } %>
+                  for: "decklist_#{participant.id}", class: "text-[12px] font-semibold text-muted", data: { my_decklist: true } %>
       <span class="flex gap-2">
         <%= f.text_field :decklist, id: "decklist_#{participant.id}", placeholder: t("play.events.decklist_placeholder"), class: "field-input min-w-0 flex-1" %>
         <%= f.button t("play.events.save"), class: button_classes(:primary, size: :sm) %>

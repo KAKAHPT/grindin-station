@@ -90,7 +90,7 @@ module Play
       user.update!(password: "password123", confirmed_at: Time.current)
       post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
       get account_path
-      assert_select "select[name='user[share_decklists]']"
+      assert_select "input.switch[type=checkbox][name='user[share_decklists]'][checked]"
       patch account_path, params: { user: { share_decklists: "false" } }
       assert_not user.reload.share_decklists?
     end

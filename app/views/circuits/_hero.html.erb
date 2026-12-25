@@ -13,11 +13,7 @@
   <% end %>
   <div class="cx-hero-in">
     <div class="cx-name">
-      <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
-        <%= link_to t("lists.circuits.title"), circuits_path(locale: params[:locale]), class: "hover:text-ink" %>
-        <% if circuit.featured %> · <span class="text-accent"><%= t("lists.circuits.featured") %></span><% end %>
-      </p>
-      <h1 class="mt-1 flex items-center gap-2 font-display text-3xl font-semibold text-ink" data-controller="fit-line">
+      <h1 class="flex items-center gap-2 font-display text-3xl font-semibold text-ink" data-controller="fit-line">
         <%= circuit.name %>
       </h1>
     </div>

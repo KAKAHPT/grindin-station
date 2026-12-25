@@ -6,7 +6,7 @@
   <% end %>
   <div class="evc-shade" aria-hidden="true"></div>
   <div class="evc-in">
-    <%= link_to tournament.name, organizer_tournament_path(tournament), class: "min-w-0 truncate font-display text-[15px] font-semibold text-ink hover:underline" %>
+    <%= link_to tournament.name, organizer_tournament_path(tournament), class: "min-w-0 truncate font-display text-[16px] font-semibold text-ink hover:underline" %>
     <span class="text-[12px] text-muted">
       <%= [tournament_short_date(tournament), tournament.address.presence,
            t("organizer.tournaments.enrolled", count: tournament.players_count)].compact.join(" · ") %>

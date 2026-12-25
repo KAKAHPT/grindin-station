@@ -16,7 +16,7 @@ module MetagameHelper
     end
   end
 
-  def metagame_percent(share) = "#{(share * 100).round(1).to_s.delete_suffix('.0')}%"
+  def metagame_percent(share) = percent(share * 100)
 
   # Games won out of games played (wins, losses and draws), "–" without a game.
   def metagame_win_rate(wins, losses, draws)

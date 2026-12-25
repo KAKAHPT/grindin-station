@@ -4,7 +4,7 @@
 <section class="col-span-full card overflow-clip" data-invite-search>
   <h2 class="card-title"><%= t("invitations.find_title") %></h2>
   <% unless @tournament.invitation_only %>
-    <p class="border-b border-line px-4 py-3 text-[12.5px] text-warn" data-invitations-off><%= t("invitations.off") %></p>
+    <p class="border-b border-line px-4 py-3 text-[13px] text-warn" data-invitations-off><%= t("invitations.off") %></p>
   <% end %>
   <%= form_with url: organizer_tournament_invitations_path(@tournament), method: :get, class: "flex flex-wrap items-end gap-2 px-3.5 py-3" do |f| %>
     <label class="field w-full sm:w-80">
@@ -21,7 +21,7 @@
           <% user_id = @user_ids[row[:player_id]] %>
           <tr data-result="<%= row[:player_id] %>">
             <td class="font-semibold"><%= row[:name] %><% if row[:handle].present? %> <span class="font-normal text-muted">@<%= row[:handle] %></span><% end %>
-              <span class="block break-all text-[11.5px] font-normal text-muted sm:hidden"><%= row[:email] %></span>
+              <span class="block break-all text-[12px] font-normal text-muted sm:hidden"><%= row[:email] %></span>
             </td>
             <td class="hidden text-muted break-all sm:table-cell"><%= row[:email] %></td>
             <td class="r">
@@ -65,7 +65,7 @@
         <tr data-invitation="<%= invitation.id %>">
           <td class="py-2 font-semibold sm:py-1">
             <%= invitation.user.name %>
-            <span class="block break-all text-[11.5px] font-normal text-muted sm:hidden"><%= email %></span>
+            <span class="block break-all text-[12px] font-normal text-muted sm:hidden"><%= email %></span>
             <span class="mt-1 block sm:hidden"><%= status %></span>
           </td>
           <td class="hidden text-muted break-all sm:table-cell"><%= email %></td>

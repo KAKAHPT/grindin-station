@@ -27,7 +27,7 @@
               <td class="hidden whitespace-nowrap sm:table-cell"><time datetime="<%= entry.created_at.iso8601 %>"><%= l(entry.created_at, format: "%-d %b %Y %H:%M") %></time></td>
               <td class="w-[42%] font-semibold sm:w-auto">
                 <span class="block"><%= entry.actor_user&.name || t("admin.euro.overview.someone") %></span>
-                <span class="block text-[11px] font-normal text-muted sm:hidden" data-activity-when><%= l(entry.created_at, format: "%-d %b %Y %H:%M") %></span>
+                <span class="block text-[12px] font-normal text-muted sm:hidden" data-activity-when><%= l(entry.created_at, format: "%-d %b %Y %H:%M") %></span>
               </td>
               <td><%= t("admin.euro.activity.#{entry.action}", default: entry.action.humanize) %></td>
             </tr>

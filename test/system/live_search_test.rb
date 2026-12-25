@@ -48,14 +48,14 @@ class LiveSearchTest < ApplicationSystemTestCase
     target = tournament.event_participants.min_by(&:created_at)
     sign_in_as(users(:organizer_user))
     visit organizer_tournament_event_participants_path(tournament, layout: "application")
-    assert_equal 8, all("form[action$='/check_in']").size
+    assert_equal 8, all("form[action$='/check_in']", visible: :all).size
 
     box = find_field("query", type: "search")
     box.click
     box.execute_script("this.liveSearchMark = 'kept'")
     box.send_keys(target.name)
     assert_current_path(/query=/)
-    assert_selector "form[action$='/check_in']", count: 1
+    assert_selector "form[action$='/check_in']", count: 1, visible: :all
     assert_same_box_focused(target.name)
   end
 

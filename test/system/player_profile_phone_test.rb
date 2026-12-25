@@ -23,7 +23,7 @@ class PlayerProfilePhoneTest < ApplicationSystemTestCase
     visit profile_path("rita")
 
     within("tr[data-event]") do
-      assert_selector "[data-date-inline]", text: "2026-10-10"
+      assert_selector "[data-date-inline]", text: "10 Oct 2026"
       assert_selector "[data-result]", text: "1st"
     end
     assert_no_selector "th", text: /commander/i

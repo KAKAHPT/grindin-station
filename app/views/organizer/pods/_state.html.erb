@@ -31,7 +31,7 @@
                       pod_reported_line(pod),
                       (pod_confirmed_line(pod) if %i[pending review].include?(pod.report_status))].compact %>
   <% if status_lines.any? || pod.report_status == :disputed %>
-    <div class="px-4 pt-1 text-[11px] text-muted flex flex-col">
+    <div class="px-4 pt-1 text-[12px] text-muted flex flex-col">
       <% status_lines.each do |line| %>
         <span><%= line %></span>
       <% end %>
@@ -75,12 +75,12 @@
         <% if !held && !pod.round.published? %>
           <%= link_to [:swap, :organizer, pod.event, pod.round.becomes(Round), :seatings], data: {action: 'click->swap#selectPlayer', 'swap-player-param' => player.id, 'swap-pod-param' => pod.id, 'turbo-method': 'patch', staff_only: true}, class: "staff-tap hidden group-hover:inline-flex shrink-0 items-center text-muted border border-line hover:text-ink hover:border-muted rounded-[4px] text-xs px-1 py-0.5" do %>
             <%= icon("swap", class: "me-1") %>
-            <span class="text-[0.5rem] leading-[0.5rem] uppercase"><%= t("organizer.roster.swap") %></span>
+            <span class="text-[12px] leading-[14px]"><%= t("organizer.roster.swap") %></span>
           <% end %>
         <% elsif !held %>
           <%= link_to [:new, :organizer, pod.event, pod.round.becomes(Round), pod, :infraction, { player_id: player.player_id }], data: {turbo_frame: "modal", staff_only: true}, class: "staff-tap hidden group-hover:inline-flex shrink-0 items-center text-danger border border-danger/40 hover:bg-danger/10 rounded-[4px] text-xs px-1 py-0.5" do %>
             <%= icon("gavel", class: "me-1") %>
-            <span class="text-[0.5rem] leading-[0.5rem] uppercase"><%= t("organizer.roster.penalty") %></span>
+            <span class="text-[12px] leading-[14px]"><%= t("organizer.roster.penalty") %></span>
           <% end %>
         <% end %>
         <% if show_results || won %>

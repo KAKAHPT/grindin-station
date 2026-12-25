@@ -245,7 +245,7 @@ export default class extends Controller {
     const arts = JSON.parse(box.dataset.arts || "{}");
     const rate = ({ wins, games }) => (games === 0 ? null : Math.round((wins * 100) / games));
     if (top.length === 0) {
-      box.replaceChildren(element("p", "text-[11.5px] text-muted", "–"));
+      box.replaceChildren(element("p", "text-[12px] text-muted", "–"));
       return;
     }
     const [[name, first], ...rest] = top;

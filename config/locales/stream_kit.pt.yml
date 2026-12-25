@@ -400,6 +400,7 @@ pt:
         sponsor_logo: "O logótipo, com fundo transparente"
         add_sponsor: "Juntar patrocinador"
         leave: "O que escreveste não está guardado. Sair mesmo assim?"
+        leave_yes: "Sair sem guardar"
         preview: "Antevisão"
       docks:
         title: "Computadores ligados"

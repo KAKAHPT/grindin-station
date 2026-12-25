@@ -8,7 +8,7 @@
 <section class="<%= class_names("col-span-full desk-row", "ev-slide" => slide) %>" data-events-circuits
          data-controller="<%= [("autoslide" if slide), "desk-row"].compact.join(" ") %>"
          <% if slide %>data-autoslide-auto-value="false"<% end %>>
-  <h2 class="mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink">
+  <h2 class="mb-3 flex items-center gap-2.5 font-display text-[16px] font-semibold text-white">
     <%= section_icon(:circuits) %><%= t("lists.circuits.title") %>
     <%= link_to t("lists.circuits.all_link"), circuits_path(locale: params[:locale]), class: "ml-auto text-[13px] font-semibold text-white hover:underline", data: { circuits_all: true } %>
   </h2>

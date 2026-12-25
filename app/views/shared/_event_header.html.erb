@@ -1,8 +1,8 @@
 <%# Event header card (evhead): the event cover blurred behind (the automatic banner without one, so the page
-    matches its ticket on the landing and the lists), the eyebrow
-    (state · format · live), the title, one info line, the actions on the right (stacked on phones). A
+    matches its ticket on the landing and the lists), the title first
+    (owner, 2026-12-25), one info line, then the state (with · live), the actions on the right (stacked on phones). A
     share button sits in the top-right corner. No Grindin mark: the top bar has it (owner, 2026-12-23).
-    render "shared/event_header", event:, eyebrow:, title:, line:, actions: capture { ... }
+    render "shared/event_header", event:, title:, line:, state:, actions: capture { ... }
     Only event is required; title defaults to the event name. The cover is the 960 px variant like the tickets'
     (the original upload when it cannot be resized; EventTicketHelper#ticket_banner picks the fallback art), blurred
     by CSS. %>
@@ -20,12 +20,12 @@
   </div>
   <div class="evhead-in">
     <div class="min-w-0">
-      <% if local_assigns[:eyebrow].present? %>
-        <p class="evhead-eyebrow"><%= eyebrow %></p>
-      <% end %>
       <h1 class="evhead-title"><%= title %></h1>
       <% if local_assigns[:line].present? %>
         <p class="evhead-line"><%= line %></p>
+      <% end %>
+      <% if local_assigns[:state].present? %>
+        <p class="evhead-state"><%= state %></p>
       <% end %>
     </div>
     <% if local_assigns[:actions].present? %>

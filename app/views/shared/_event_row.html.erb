@@ -20,7 +20,7 @@
     <%# The Road mark: on the cover on a phone, beside the name from 900 px (owner, 2026-12-21). %>
     <h3><%= link_to event.name, href %><% if (mark = road_ticket_mark(event)) %><span class="ev-row-mark"><%= mark %></span><% end %><span class="save-at-name"><%= save_button(event) %></span></h3>
     <p class="ev-row-line"><%= ticket_line(event) %></p>
-    <p class="ev-row-when" data-row-when><%= event_date(event, "%d %b %Y · %H:%M") %></p>
+    <p class="ev-row-when" data-row-when><%= event_date(event, "%-d %b %Y · %H:%M") %></p>
   </div>
   <div class="ev-row-org"><%= ticket_organizer(event) %></div>
   <div class="ev-row-n" data-row-count>

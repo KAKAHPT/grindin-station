@@ -67,7 +67,7 @@
         <% if decklist_title || participant.decklist.blank? %>
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <% if decklist_title %>
-              <label for="event_participant_decklist<%= "_locked" if locked %>" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.events.your_decklist") %></label>
+              <label for="event_participant_decklist<%= "_locked" if locked %>" class="text-[12px] font-semibold text-muted"><%= t("play.events.your_decklist") %></label>
             <% end %>
             <% if participant.decklist.blank? %>
               <span data-decklist-missing class="text-[13px] font-semibold text-[#fdba74]"><%= t("my_events.decklist_missing") %></span>
@@ -83,9 +83,9 @@
                    class="field-input opacity-80">
           <% end %>
           <% if participant.commander.present? %>
-            <p class="mt-2 text-[12.5px] text-ink" data-you-commander><%= participant.commander %></p>
+            <p class="mt-2 text-[13px] text-ink" data-you-commander><%= participant.commander %></p>
           <% end %>
-          <p class="mt-2 text-[11.5px] text-muted"><%= t("play.events.decklist_locked") %></p>
+          <p class="mt-2 text-[12px] text-muted"><%= t("play.events.decklist_locked") %></p>
         <% else %>
           <%= form_with model: participant, url: tournament_event_participant_path(event, participant, locale: params[:locale]),
                         method: :patch, data: { decklist_form: true }, class: "grid gap-2" do |f| %>
@@ -94,12 +94,12 @@
             <% else %>
               <%= f.text_field :decklist, placeholder: t("play.events.decklist_placeholder"), class: "field-input min-w-0" %>
               <%= render "shared/commander_fields", participant: participant, input_class: "field-input min-w-0 font-normal normal-case tracking-normal",
-                         label_class: "grid gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted" %>
+                         label_class: "grid gap-1.5 text-[12px] font-semibold text-muted" %>
             <% end %>
             <%= f.button t("play.events.save"), class: button_classes(:primary, "justify-self-start", size: :sm) %>
           <% end %>
           <% unless Moxfield.enabled? %>
-            <p class="mt-2 text-[11.5px] text-muted"><%= t("play.events.decklist_help") %></p>
+            <p class="mt-2 text-[12px] text-muted"><%= t("play.events.decklist_help") %></p>
           <% end %>
         <% end %>
       </div>

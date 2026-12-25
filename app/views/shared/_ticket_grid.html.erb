@@ -22,7 +22,7 @@
     <% if title %>
       <%# The heading and See all side by side on a computer; the wrapper is display: contents below 1280 px. %>
       <div class="desk-head">
-        <h2 class="<%= class_names("mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-ink", "desk-only" => !local_assigns[:heading]) %>">
+        <h2 class="<%= class_names("mb-3 flex items-center gap-2.5 font-display text-[16px] font-semibold text-white", "desk-only" => !local_assigns[:heading]) %>">
           <%= section_icon(icon) if local_assigns[:icon] %><%= title %>
         </h2>
         <% if row&.dig(:all) %><%= link_to t("lists.row.see_all"), row[:all], class: "desk-all", data: { row_all: true } %><% end %>
@@ -45,7 +45,7 @@
               <span class="org-ev-cover" aria-hidden="true" data-row-cover style="background-image: url('<%= ticket_banner(event) %>')"></span>
               <span class="org-ev-text">
                 <b data-row-name><%= event.name %></b>
-                <i><%= safe_join([event_date(event, "%d %b %Y"), ticket_city(event), event_format_label(event)].compact, " · ") %></i>
+                <i><%= safe_join([event_date(event, "%-d %b %Y"), ticket_city(event), event_format_label(event)].compact, " · ") %></i>
               </span>
               <%= icon("caret-right", class: "org-ev-go") %>
             <% end %>

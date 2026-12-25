@@ -9,13 +9,13 @@
                         call_clock_since_value: (waiting ? call.created_at : call.acknowledged_at).iso8601,
                         call_clock_window_value: (waiting ? JudgeCall::ANSWER_WINDOW.to_i : 0) } do %>
   <div class="flex items-center gap-2">
-    <h3 class="font-display text-[15px] font-semibold text-ink">
+    <h3 class="font-display text-[16px] font-semibold text-ink">
       <% if position %><span class="text-danger tabular"><%= my_ordinal(position) %></span> · <% end %>
       <%= call.pod ? judge_table_name(call.pod) : t("organizer.judge_calls.no_table") %>
     </h3>
-    <span class="ms-auto font-display text-[15px] font-semibold tabular <%= waiting ? "text-danger" : "text-warn" %>" data-call-clock-target="elapsed" data-judge-call-clock>0:00</span>
+    <span class="ms-auto font-display text-[16px] font-semibold tabular <%= waiting ? "text-danger" : "text-warn" %>" data-call-clock-target="elapsed" data-judge-call-clock>0:00</span>
   </div>
-  <p class="mt-0.5 text-[11.5px] text-muted">
+  <p class="mt-0.5 text-[12px] text-muted">
     <% if waiting %>
       <%= t("organizer.judge_calls.leaves_in") %> <span class="tabular" data-call-clock-target="left"></span>
     <% else %>
@@ -52,6 +52,9 @@
         <% end %>
       </div>
     </details>
+    <% if call.pod %>
+      <span class="ms-auto"><%= render "organizer/judge_calls/table_menu", pod: call.pod, event: event, round: call.pod.round.becomes(Round), menu_id: judge_menu_id(call.pod, dom_id(call)) %></span>
+    <% end %>
   </div>
 
   <%# The judge's stopwatch at the table: Start on arriving, Stop when settled; the time measured can then go to the
@@ -61,7 +64,7 @@
       <%= icon("clock", class: "text-muted") %>
       <% timer_path = [:timer, :organizer, event, call] %>
       <% if call.timer_running? %>
-        <span class="font-display text-[15px] font-semibold tabular text-ink" data-controller="call-clock" data-call-clock-since-value="<%= call.timer_started_at.iso8601 %>"><span data-call-clock-target="elapsed">0:00</span></span>
+        <span class="font-display text-[16px] font-semibold tabular text-ink" data-controller="call-clock" data-call-clock-since-value="<%= call.timer_started_at.iso8601 %>"><span data-call-clock-target="elapsed">0:00</span></span>
         <%= button_to t("organizer.judge_calls.timer_stop"), timer_path, method: :patch, form_class: "ms-auto", class: button_classes(:danger, size: :sm), data: { judge_timer_stop: true } %>
       <% elsif call.timer_stopped? %>
         <% seconds = (call.timer_stopped_at - call.timer_started_at).to_i %>
@@ -85,9 +88,9 @@
     <% close_path = [:close, :organizer, event, call] %>
     <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" class="card m-auto w-[min(26rem,92vw)] p-0 text-ink backdrop:bg-black/60" data-judge-resolve-dialog>
       <div class="p-4">
-        <h3 class="font-display text-[15px] font-semibold"><%= t("organizer.judge_calls.resolve_ask_title", table: judge_table_name(call.pod)) %></h3>
+        <h3 class="font-display text-[16px] font-semibold"><%= t("organizer.judge_calls.resolve_ask_title", table: judge_table_name(call.pod)) %></h3>
         <% if call.time_to_give? %>
-          <p class="mt-1 text-[12.5px] text-muted"><%= call.timer_running? ? t("organizer.judge_calls.resolve_ask_running") : t("organizer.judge_calls.resolve_ask_stopped", minutes: call.timer_minutes) %></p>
+          <p class="mt-1 text-[13px] text-muted"><%= call.timer_running? ? t("organizer.judge_calls.resolve_ask_running") : t("organizer.judge_calls.resolve_ask_stopped", minutes: call.timer_minutes) %></p>
         <% end %>
         <div class="mt-4 grid gap-2">
           <% if call.time_to_give? %>

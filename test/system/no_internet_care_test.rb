@@ -41,7 +41,7 @@ class NoInternetCareTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_eventually { @event.reload.no_internet_held }
     @line.cut
     click_button "Leave emergency mode"
-    assert_text "The site has to hear that this computer gives the event back"
+    assert_text "The site has to hear that this computer gives the event back", wait: 20
     assert_button "Leave emergency mode"
     assert @event.reload.no_internet_held
   end

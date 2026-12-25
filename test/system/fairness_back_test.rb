@@ -22,7 +22,7 @@ class FairnessBackTest < ApplicationSystemTestCase
 
   def room_under_bar
     page.evaluate_script(<<~JS)
-      document.querySelector("[data-home-section=pairings] .hc-eyebrow").getBoundingClientRect().top -
+      document.querySelector("[data-home-section=pairings] h1").getBoundingClientRect().top -
         document.querySelector(".topbar").getBoundingClientRect().bottom
     JS
   end

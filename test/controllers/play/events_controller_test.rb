@@ -37,7 +37,7 @@ module Play
       assert_response :success
       assert_select ".evhead", count: 1
       assert_select "[data-event-header] h1", text: @tournament.name
-      assert_select ".evhead-eyebrow", text: "Sold out · Commander / cEDH"
+      assert_select ".evhead-state", text: "Sold out"
       assert_select ".evhead-line", text: /Lisboa · 4 players/
       assert_select "nav[data-play-tab-row] a.on[aria-current=page]", text: "Event"
       assert_select "nav[data-play-tab-row] a", count: 3
@@ -224,7 +224,7 @@ module Play
         assert_select "form[data-decklist-form][action=?]", tournament_event_participant_path(@tournament, me) do
           assert_select "input[name=_method][value=patch]"
           assert_select "input[name='event_participant[decklist]'][value=?]", "Kinnan, Bonder Prodigy"
-          assert_select "button", text: "Save"
+          assert_select "button", text: "Save decklist"
         end
         assert_select "form[action=?]", tournament_event_participant_path(@tournament, me) do
           assert_select "input[name=_method][value=delete]"
@@ -285,17 +285,17 @@ module Play
                                 password: "password123"))
 
       get play_event_path(@tournament.slug)
-      assert_select ".evhead-eyebrow", text: "Sold out · Commander / cEDH"
+      assert_select ".evhead-state", text: "Sold out"
       assert_select "[data-registration] .text-warn", text: "The event is full."
       assert_select "[data-registration] button", text: "Join waiting list"
 
       get play_event_path(@tournament.slug, locale: "pt")
-      assert_select ".evhead-eyebrow", text: /\AEsgotado · /
+      assert_select ".evhead-state", text: "Esgotado"
       assert_select "[data-registration] button", text: "Entrar na lista de espera"
 
       @tournament.update!(maximum_participants: 8)
       get play_event_path(@tournament.slug, locale: "en")
-      assert_select ".evhead-eyebrow", text: "Registration open · Commander / cEDH"
+      assert_select ".evhead-state", text: "Registration open"
       assert_select "[data-registration] button", text: "Register"
     end
 
@@ -307,7 +307,7 @@ module Play
 
       get play_event_path(@tournament.slug)
 
-      assert_select ".evhead-eyebrow", text: "Sold out · Commander / cEDH"
+      assert_select ".evhead-state", text: "Sold out"
       assert_select "[data-registration] [data-full]", text: "Registration is full."
       assert_select "[data-registration] [data-counters]", text: "4/4 registered"
       assert_select "[data-registration] form", count: 0
@@ -319,19 +319,19 @@ module Play
       round = @tournament.rounds.create!(type: SwissRound, number: 1)
       round.update!(published: true)
       get play_event_path(@tournament.slug)
-      assert_select ".evhead-eyebrow", text: "Swiss round 1 · Commander / cEDH"
+      assert_select ".evhead-state", text: "Swiss round 1"
 
       round.update!(started_at: Time.current)
       get play_event_path(@tournament.slug)
-      assert_select ".evhead-eyebrow", text: "Swiss round 1 · Commander / cEDH · live"
+      assert_select ".evhead-state", text: "Swiss round 1 · live"
 
       @tournament.update_columns(state: :single_elimination, top_cut_size: 16) # rubocop:disable Rails/SkipsModelValidations
       get play_event_path(@tournament.slug)
-      assert_select ".evhead-eyebrow", text: /\ATop 16 · /
+      assert_select ".evhead-state", text: /\ATop 16/
 
       @tournament.update_column(:state, :finished) # rubocop:disable Rails/SkipsModelValidations
       get play_event_path(@tournament.slug, locale: "pt")
-      assert_select ".evhead-eyebrow", text: %r{\ATerminado · Commander / cEDH}
+      assert_select ".evhead-state", text: /\ATerminado/
     end
 
     test "the old event address redirects to the public page" do

@@ -9,7 +9,7 @@
       <tr><td class="text-muted"><%= t("admin.errors.source") %></td><td><%= status_chip(:muted, dot: false) { @latest.source.to_s } %></td></tr>
     </tbody>
   </table>
-  <pre class="overflow-x-auto border-t border-line px-4 py-3 text-[11.5px] leading-relaxed text-muted"><%= @latest.backtrace %></pre>
+  <pre class="overflow-x-auto border-t border-line px-4 py-3 text-[12px] leading-relaxed text-muted"><%= @latest.backtrace %></pre>
 </section>
 
 <section class="col-span-full card overflow-clip" data-occurrences>

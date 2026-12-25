@@ -20,7 +20,7 @@
           <nav data-round-selector aria-label="<%= t("play.pairings.rounds") %>" class="seg max-w-full overflow-x-auto max-sm:hidden">
             <%# "Round 1 2 3 4 5 | Top 16 | Finals": swiss rounds by number after one label, cut rounds by name. %>
             <% if @rounds.any?(SwissRound) %>
-              <span data-round-word class="self-center ps-2.5 pe-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.pairings.round_word") %></span>
+              <span data-round-word class="self-center ps-2.5 pe-1 text-[12px] font-semibold text-muted"><%= t("play.pairings.round_word") %></span>
             <% end %>
             <% @rounds.each do |round| %>
               <% active = round == @round %>
@@ -49,7 +49,7 @@
         <% end %>
         <%# This row names every stage, rounds through to the final (owner, 2026-12-13); with the bracket on a phone
             the round's name is not said again under it. %>
-        <p data-round-number="<%= @round.number %>" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted<%= " max-sm:hidden" if @stages || @rounds.size > 1 %>">
+        <p data-round-number="<%= @round.number %>" class="text-[12px] font-semibold text-muted<%= " max-sm:hidden" if @stages || @rounds.size > 1 %>">
           <%= @round.is_a?(SingleEliminationRound) ? @round.display_name : t("play.tables.round", number: @round.number) %>
         </p>
       </div>

@@ -10,7 +10,7 @@
   <% stages.each do |stage| %>
     <section data-bracket-stage="<%= stage.number %>" data-bracket-target="stage" class="bracket-stage relative pb-14 last:pb-0">
       <div class="mb-3 flex items-center gap-3">
-        <h2 class="font-display text-[13px] font-semibold uppercase tracking-[0.08em] <%= stage.running? ? "text-accent" : "text-muted" %>"><%= stage.name %></h2>
+        <h2 class="font-display text-[13px] font-semibold <%= stage.running? ? "text-accent" : "text-muted" %>"><%= stage.name %></h2>
         <% if stage.running? %>
           <%= status_chip(:ink, data: { stage_status: "running" }) { t("play.bracket.running") } %>
         <% elsif stage.finished? %>
@@ -34,7 +34,7 @@
           <% stage.pod_count.times do |index| %>
             <article data-placeholder-table data-bracket-card class="card flex flex-col overflow-clip">
               <div class="band px-4 py-2.5">
-                <h3 class="font-display text-[15px] font-semibold leading-none tracking-tight text-ink"><%= t("play.tables.table") %> <%= index + 1 %></h3>
+                <h3 class="font-display text-[16px] font-semibold leading-none tracking-tight text-ink"><%= t("play.tables.table") %> <%= index + 1 %></h3>
               </div>
               <ol class="pod-rows flex flex-col divide-y divide-line/60">
                 <% stage.pod_size.times do |seat| %>

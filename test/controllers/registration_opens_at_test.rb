@@ -69,10 +69,10 @@ class RegistrationOpensAtControllerTest < ActionDispatch::IntegrationTest # rubo
     end
   end
 
-  test "the header's eyebrow names the opening time instead of Registration open" do
+  test "the header names the opening time instead of Registration open" do
     travel_to(@opens - 1.day) do
       get play_event_path(@tournament.slug)
-      assert_select ".evhead-eyebrow", text: /\AOpens 20 Mar, 18:00/
+      assert_select ".evhead-state", text: /\AOpens 20 Mar, 18:00/
     end
   end
 

@@ -16,13 +16,13 @@ class EventsSectionIconsTest < ApplicationSystemTestCase
     visit events_path
 
     { "featured" => I18n.t("events.featured"), "next_up" => I18n.t("lists.next_up") }.each do |kind, title|
-      heading = find("h2", text: /\A#{Regexp.escape(title)}\z/i, match: :first) # Featured shows in capitals
+      heading = find("h2", text: /\A#{Regexp.escape(title)}\z/i, match: :first)
       assert heading.has_css?("[data-section-icon='#{kind}'] svg"), "#{title} starts with its symbol"
     end
     featured = find("[data-featured-strip] h2")
-    assert_equal "rgb(238, 240, 242)", featured.evaluate_script("getComputedStyle(this).color")
+    assert_equal "rgb(255, 255, 255)", featured.evaluate_script("getComputedStyle(this).color")
     colour = find("[data-section-icon='featured']").evaluate_script("getComputedStyle(this).color")
-    assert_not_equal "rgb(238, 240, 242)", colour, "the symbol has its own colour"
+    assert_not_equal "rgb(255, 255, 255)", colour, "the symbol has its own colour"
   end
 
   # Owner on a phone, 2026-12-15: the symbols without their square, as on a computer since #495.

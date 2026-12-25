@@ -68,7 +68,6 @@
   <% if Features.on?(:stream_kit) %>
     <section class="hc-sec hc-kit" data-home-section="stream_kit">
       <div class="hc-kit-txt">
-        <p class="hc-eyebrow"><%= t("organizer.stream_kit") %></p>
         <h2><%= t("landing.home.kit_title") %></h2>
         <p><%= t("landing.home.kit_text") %></p>
         <% if !Features.on?(:stream_kit_open) %>
@@ -94,7 +93,6 @@
   </section>
 
   <section class="hc-sec hc-pair" id="proof" data-home-section="pairings">
-    <p class="hc-eyebrow"><%= t("landing.home.pairings_eyebrow") %></p>
     <h1><%= t("landing.home.title_html") %></h1>
     <div class="hc-pair-box">
       <p class="hc-fix-t"><%= t("landing.home.fix_title") %></p>
@@ -111,12 +109,12 @@
         <div class="hc-fig" data-figure="fair">
           <span class="hc-fig-l"><%= t("landing.home.fig_grindin") %></span>
           <span class="hc-fig-bar"><i style="width: <%= @proof[:headline][:fair] %>%"></i></span>
-          <b><%= @proof[:headline][:fair] %>%</b>
+          <b><%= percent(@proof[:headline][:fair]) %></b>
         </div>
         <div class="hc-fig" data-figure="random">
           <span class="hc-fig-l"><%= t("landing.home.fig_random_draw") %></span>
           <span class="hc-fig-bar"><i style="width: <%= @proof[:headline][:random] %>%"></i></span>
-          <b><%= @proof[:headline][:random] %>%</b>
+          <b><%= percent(@proof[:headline][:random]) %></b>
         </div>
         <p class="hc-figs-note">
           <%= t("landing.home.figs_note", rounds: @proof[:headline][:rounds], count: number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0")) %>

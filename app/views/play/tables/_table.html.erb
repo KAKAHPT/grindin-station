@@ -49,9 +49,9 @@
             <%= pod_penalty_word(penalty) %>
             <% if won %>
               <% if one_v_one && (score = winner.score) %>
-                <span data-score class="font-display text-[15px] font-semibold text-accent"><%= score %></span>
+                <span data-score class="font-display text-[16px] font-semibold text-accent"><%= score %></span>
               <% else %>
-                <span data-winner class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-[#e9d58c]"><%= icon("trophy", class: "text-[14px]") %><%= t("play.pairings.winner") %></span>
+                <span data-winner class="inline-flex items-center gap-1 text-[12px] font-semibold text-[#e9d58c]"><%= icon("trophy", class: "text-[14px]") %><%= t("play.pairings.winner") %></span>
               <% end %>
             <% end %>
           <% end %>

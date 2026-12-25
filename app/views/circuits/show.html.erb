@@ -18,28 +18,28 @@
 
 <%# Under the banner's bottom edge (owner, 2026-12-08): on a computer the circuit's coming events pass from right to left
     as the /events featured row (feat_row), smaller, with the points tiers as a deck beside them (tier_deck: the front
-    card goes to the back); on a phone the coming events are the /events featured strip (one small box at a time,
-    moving on every 10 s: autoslide) and the deck sits under it. %>
+    card goes to the back); on a phone only the next event stands here (the list under it has the others) and the deck
+    sits under it. %>
 <div class="col-span-full cxn<%= " cxn-none" if coming.empty? %>" data-circuit-strip>
   <% if coming.any? %>
-    <section class="cxn-mini" data-featured-strip data-controller="autoslide" data-autoslide-interval-value="10000" data-circuit-coming-phone>
-      <h2 class="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink"><%= t("lists.circuits.info.next_events") %> · <%= coming.size %></h2>
-      <div class="flex gap-2.5 max-md:flex-nowrap" data-autoslide-target="track">
-        <% coming.each do |event| %>
+    <section class="cxn-mini" data-circuit-coming-phone>
+      <h2 class="mb-2 font-display text-[16px] font-semibold text-white"><%= t("lists.circuits.info.next_event") %></h2>
+      <div class="flex gap-2.5 max-md:flex-nowrap">
+        <% coming.first(1).each do |event| %>
           <% tier = circuit_event_tier(rules, @enrolled.fetch(event.id, 0)) %>
           <article class="card lp-feat-mini" data-coming-event="<%= event.slug %>">
             <span class="lp-feat-art" aria-hidden="true" style="background-image: url('<%= ticket_banner(event) %>')"></span>
             <img src="<%= ticket_banner(event, size: 240) %>" alt="" class="size-14 shrink-0 rounded-md object-cover" loading="lazy">
             <div class="min-w-0">
               <h3 class="truncate text-[13px] font-semibold text-ink"><%= link_to event.name, ticket_href(event), class: "hover:underline" %></h3>
-              <p class="truncate text-xs text-muted"><%= safe_join([event_date(event, "%d %b %Y"), ticket_city(event), tier&.dig(:name)].compact_blank, " · ") %></p>
+              <p class="truncate text-xs text-muted"><%= safe_join([event_date(event, "%-d %b %Y"), ticket_city(event), tier&.dig(:name)].compact_blank, " · ") %></p>
               <span class="lp-evr-state cxn-count"><%= ticket_count(event, @enrolled.fetch(event.id, 0)) %></span>
             </div>
           </article>
         <% end %>
       </div>
     </section>
-    <p class="cxn-label"><%= t("lists.circuits.info.next_events") %> · <%= coming.size %></p>
+    <p class="cxn-label"><%= t("lists.circuits.info.next_events") %></p>
     <div class="feat-row" data-controller="feat-row" data-circuit-coming>
       <div class="feat-row-track" data-feat-row-target="track">
         <% coming.each do |event| %>
@@ -173,10 +173,10 @@
       <div class="cxc-list" data-circuit-calendar-target="list">
       <% next_events.each do |event| %>
         <% tier = circuit_event_tier(rules, @enrolled.fetch(event.id, 0)) %>
-        <%= link_to ticket_href(event), class: "cx-ev", style: "--art: url('#{ticket_banner(event)}')", data: { next_event: event.slug } do %>
+        <%= link_to ticket_href(event), class: "cx-ev", data: { next_event: event.slug } do %>
           <span class="cx-ev-d">
             <% if event.start_time && !event.date_tba %>
-              <b><%= event_date(event, "%d") %></b><i><%= event_date(event, "%b · %a") %></i>
+              <b><%= event_date(event, "%-d") %></b><i><%= event_date(event, "%b") %></i>
             <% else %>
               <b><%= t("lists.circuits.info.tba") %></b>
             <% end %>
@@ -226,7 +226,7 @@
                   <% if user&.avatar&.attached? %>
                     <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 24, height: 24, data: { standings_avatar: true }, class: "size-6 shrink-0 rounded-full object-cover border border-line-strong" %>
                   <% else %>
-                    <span aria-hidden="true" data-standings-initials class="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line-strong font-display text-[9.5px] font-semibold text-muted"><%= ranking_initials(standing.player.name) %></span>
+                    <span aria-hidden="true" data-standings-initials class="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line-strong font-display text-[12px] font-semibold text-muted"><%= ranking_initials(standing.player.name) %></span>
                   <% end %>
                   <%= link_to standing.player.name, player_circuit_path(@circuit, player_id: standing.player_id, locale: url_locale),
                               class: "truncate hover:underline", data: { turbo_frame: "circuit_player" } %>
@@ -252,7 +252,7 @@
       </div>
     <% end %>
   <% else %>
-    <p class="px-4 py-6 text-[12.5px] text-ink md:px-0.5 md:pt-5"><%= t("lists.circuits.standings_empty") %></p>
+    <p class="px-4 py-6 text-[13px] text-ink md:px-0.5 md:pt-5"><%= t("lists.circuits.standings_empty") %></p>
   <% end %>
 </section>
 <% end %>
@@ -304,7 +304,7 @@
 <% if @posts.any? %>
   <section class="col-span-full" data-circuit-feed>
     <div class="flex items-center justify-between gap-3 px-1 md:px-4 md:pb-2">
-      <h2 class="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink md:font-display md:text-[19px] md:normal-case md:tracking-normal"><%= t("feed.title") %></h2>
+      <h2 class="font-display text-[16px] font-semibold text-white md:font-display md:text-[20px] md:normal-case md:tracking-normal"><%= t("feed.title") %></h2>
       <%= link_to t("feed.see_all", count: @posts_count), feed_path(circuit: @circuit.id, locale: url_locale), class: "text-[12px] text-muted hover:text-ink hover:underline", data: { circuit_feed_all: true } %>
     </div>
     <div class="fd-list fd-list-small px-1 md:px-4">
