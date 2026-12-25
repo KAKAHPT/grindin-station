@@ -1,0 +1,25 @@
+<%# Writing on the feed: one form, about an event played or organized, or about none. Under 1024 px the first button
+    opens it. A refused post keeps the text: PostsController answers with the reason in #feed_write_error.
+    Locals: post, postable (the events the viewer may write about, newest first). %>
+<% ask = t(postable.any? ? "feed.ask" : "feed.ask_no_event") %>
+<div class="fd-write" data-controller="dialog" data-action="resize@window->dialog#widened">
+  <button type="button" class="fd-say" data-action="dialog#open" data-feed-write aria-haspopup="dialog">
+    <%= render "posts/avatar", user: current_user %><span><%= ask %></span>
+  </button>
+  <dialog class="fd-box fd-box-top" data-dialog-target="dialog" data-action="click->dialog#backdrop" aria-label="<%= t("feed.write") %>">
+    <%= form_with model: post, url: feed_posts_path(locale: params[:locale]), class: "fd-form", data: { feed_composer: true } do |f| %>
+      <%= render "posts/box_head", title: t("feed.write") %>
+      <%= f.text_area :body, rows: 4, maxlength: Post::BODY_MAX, placeholder: ask, required: true, class: "fd-field", "aria-label": ask, data: { dialog_target: "focus" } %>
+      <% if postable.any? %>
+        <% recent = postable.first if postable.first.start_time&.after?(1.week.ago) %>
+        <%= f.select :event_id, options_for_select(postable.map { |event| [t("feed.about", event: event.name, date: l(event.start_time.to_date, format: "%-d %b")), event.id] }, recent&.id),
+                     { include_blank: t("feed.about_none") }, class: "fd-field", "aria-label": t("feed.event") %>
+      <% end %>
+      <p id="feed_write_error" class="fd-error" role="alert"></p>
+      <div class="fd-send">
+        <%= render "posts/policy" %>
+        <%= f.button t("feed.post"), type: "submit", class: button_classes(:primary, size: :sm) %>
+      </div>
+    <% end %>
+  </dialog>
+</div>

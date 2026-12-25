@@ -1,0 +1,20 @@
+<%# A finished tournament on the feed: its picture, who won, the players and the winner's commander when known. The whole
+    card opens the event. Locals: post, winner, liked, url_locale, compact (the circuit page's: no picture, no bolt). %>
+<% event = post.event %>
+<% facts = [t("feed.players", count: event.players_count), road_commanders(event, winner)].compact.join(" · ") %>
+<article class="<%= class_names("fd-result", "fd-result-small": compact) %>" data-post="<%= post.id %>" data-post-kind="result">
+  <% unless compact %>
+    <img src="<%= ticket_banner(event, size: 900) %>" alt="" class="fd-result-img" loading="lazy" decoding="async">
+  <% end %>
+  <div class="fd-result-in">
+    <h2><%= t("feed.won", name: winner.real_name) %></h2>
+    <p><%= link_to event.name, event_page_path(event, url_locale) %></p>
+    <p class="fd-t" data-result-facts><%= facts %></p>
+    <div class="fd-foot">
+      <%= render "posts/like", post: post, liked: liked unless compact %>
+      <%= render "posts/menu", post: post, reported: false unless compact %>
+      <%= post_time_tag(post) %>
+    </div>
+  </div>
+  <%= link_to "", event_page_path(event, url_locale), class: "row-hit", tabindex: -1, "aria-hidden": true, data: { row_hit: true } %>
+</article>

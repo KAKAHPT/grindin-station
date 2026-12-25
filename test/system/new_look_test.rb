@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 # The new look of every page (owner's picks, 2026-12-12, mockup public/zz-look.html): colours and boxes only. Each
 # group of pages (an event's own pages, circuits, the lists) has its picks, read from <body data-look>.
-class NewLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
+class NewLookTest < ApplicationSystemTestCase
   GLASS = "rgba(30, 34, 39, 0.82)"
   BUTTON_GLASS = "rgba(255, 255, 255, 0.06)"
 
@@ -79,16 +79,6 @@ class NewLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLen
     assert_selector moxfield
     assert_equal ["rgb(255, 255, 255)", "rgb(17, 17, 17)"],
                  [style_of(moxfield, "backgroundColor"), style_of(moxfield, "color")]
-  end
-
-  test "the social feed is a centred 880 px column" do
-    visit feed_path
-    width, left, right = page.evaluate_script(<<~JS)
-      (() => { const r = document.querySelector(".feed-col").getBoundingClientRect();
-               return [r.width, r.left, document.documentElement.clientWidth - r.right].map(Math.round); })()
-    JS
-    assert_equal 880, width
-    assert_in_delta left, right, 2, "the column is centred"
   end
 
   test "the Metagame tab's commanders are lines on glass" do
