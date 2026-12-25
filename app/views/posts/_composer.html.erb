@@ -2,7 +2,7 @@
     opens it. A refused post keeps the text: PostsController answers with the reason in #feed_write_error.
     Locals: post, postable (the events the viewer may write about, newest first). %>
 <% ask = t(postable.any? ? "feed.ask" : "feed.ask_no_event") %>
-<div class="fd-write" data-controller="dialog">
+<div class="fd-write" data-controller="dialog" data-action="resize@window->dialog#widened">
   <button type="button" class="fd-say" data-action="dialog#open" data-feed-write aria-haspopup="dialog">
     <%= render "posts/avatar", user: current_user %><span><%= ask %></span>
   </button>

@@ -3140,7 +3140,6 @@ pt:
     like:
       one: "%{count} gosto"
       other: "%{count} gostos"
-    likes: "gostos"
     won: "%{name} venceu"
     players:
       one: "%{count} jogador"

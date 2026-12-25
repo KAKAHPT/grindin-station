@@ -139,6 +139,16 @@ class FeedListTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/C
     assert_select "[data-feed-chips] a[href=?]", feed_path(scope: "everyone")
   end
 
+  test "with 1v1 paused an old format link says so on every screen" do
+    Features.settings = Features::NAMES.index_with(true).merge(one_v_one: false)
+
+    get feed_path(play: "legacy")
+
+    assert_select "[data-feed-chips] [data-chip]:not(.fd-chip-phone)", text: /Legacy/
+  ensure
+    Features.settings = nil
+  end
+
   test "the rules are by the button for whoever writes, and at the end for whoever reads" do
     get feed_path
     assert_select "[data-feed-policy]", 1

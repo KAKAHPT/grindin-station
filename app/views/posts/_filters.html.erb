@@ -10,10 +10,10 @@
       <% end %>
     </span>
   <% end %>
-  <div class="fd-filters" data-controller="dialog">
+  <div class="fd-filters" data-controller="dialog" data-action="resize@window->dialog#widened">
     <button type="button" class="fd-open" data-action="dialog#open" data-feed-filters aria-haspopup="dialog"><%= icon("funnel-simple") %><%= t("filters.toggle") %></button>
     <dialog class="fd-box fd-box-bottom" data-dialog-target="dialog" data-action="click->dialog#backdrop" aria-label="<%= t("filters.toggle") %>">
-      <div class="fd-groups">
+      <div class="fd-groups" tabindex="-1" data-dialog-target="focus">
         <%= render "posts/box_head", title: t("filters.toggle") %>
         <% if authenticated? %>
           <nav class="fd-group" data-feed-view aria-label="<%= t("feed.show") %>">

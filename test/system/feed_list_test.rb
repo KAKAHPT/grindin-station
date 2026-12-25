@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 # The feed as a list (owner's option A, 2026-12-25), used as a person does: on a computer writing and the filters stand
 # at the right; under 1024 px each opens from its button, and the first post is near the top.
-class FeedListSystemTest < ApplicationSystemTestCase
+class FeedListSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   WIDTHS = [360, 390, 430, 640, 768, 912, 1023, 1024, 1180, 1280, 1440].freeze
   # A long event name is cut with "…" by its line, so the link inside it is left out.
   PAST_THE_EDGE = <<~JS
@@ -48,6 +48,7 @@ class FeedListSystemTest < ApplicationSystemTestCase
     click_on "Following"
     assert_selector "[data-feed-view] a[aria-current]", text: "Following"
     click_on "Everyone"
+    assert_selector "[data-feed-view] a[aria-current]", text: "Everyone"
 
     fill_in "How did the tournament go?", with: "Three rounds and the final."
     click_on "Post"
@@ -81,6 +82,27 @@ class FeedListSystemTest < ApplicationSystemTestCase
     assert_selector "[data-chip]", text: "Top this week"
     find("[data-chip] a").click
     assert_no_selector "[data-chip]"
+  end
+
+  test "a tablet turned on its side with the writing open: the page is free again and the text stays" do
+    use_phone_viewport(width: 834, height: 1194)
+    visit feed_path
+    find("[data-feed-write]").click
+    fill_in "How did the tournament go?", with: "Half a story"
+    use_phone_viewport(width: 1194, height: 834)
+    assert_no_selector "dialog:modal"
+    assert_field "How did the tournament go?", with: "Half a story"
+    click_on "Following"
+    assert_selector "[data-feed-view] a[aria-current]", text: "Following"
+  end
+
+  test "computer: with the rules unfolded the last filter is still in reach" do
+    use_phone_viewport(width: 1280, height: 720)
+    visit feed_path
+    find("[data-feed-policy] summary").click
+    page.execute_script("document.querySelector('.fd-side').scrollTo(0, 9999)")
+    bottom = page.evaluate_script("document.querySelector('[data-feed-organizer]').getBoundingClientRect().bottom")
+    assert_operator bottom, :<=, 720
   end
 
   test "the bolt lights in place, without moving the page" do

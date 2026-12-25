@@ -3140,7 +3140,6 @@ en:
     like:
       one: "%{count} like"
       other: "%{count} likes"
-    likes: "likes"
     won: "%{name} won"
     players:
       one: "%{count} player"

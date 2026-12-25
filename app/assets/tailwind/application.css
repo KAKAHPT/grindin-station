@@ -14545,6 +14545,7 @@ button.fd-like:hover { color: #fff; }
 .fd-side { display: grid; gap: 28px; }
 .fd-form { display: grid; gap: 12px; }
 .fd-field { width: 100%; height: 40px; padding: 0 12px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 8px; background-color: rgb(255 255 255 / 0.06); color: #fff; font: 400 14px/1.5 var(--font-body); text-overflow: ellipsis; color-scheme: dark; }
+select.fd-field { padding-right: 36px; }
 textarea.fd-field { height: auto; min-height: 104px; padding: 10px 12px; font-size: 15px; resize: vertical; }
 .fd-field::placeholder { color: #b9c0c8; opacity: 1; }
 .fd-field:focus { border-color: rgb(255 255 255 / 0.5); outline: none; box-shadow: none; }
@@ -14557,7 +14558,7 @@ textarea.fd-field { height: auto; min-height: 104px; padding: 10px 12px; font-si
 .fd-policy summary::-webkit-details-marker { display: none; }
 .fd-policy ul { display: grid; gap: 6px; padding: 4px 0 6px; }
 .fd-main > .fd-policy { margin-top: 28px; }
-.fd-groups { display: grid; gap: 24px; }
+.fd-groups { display: grid; gap: 24px; outline: none; }
 .fd-group { display: grid; }
 .fd-group :is(h3, label) { margin-bottom: 6px; font: 600 14px/20px var(--font-display); color: #fff; }
 .fd-group .fd-field + label { margin-top: 18px; }
@@ -14578,15 +14579,15 @@ textarea.fd-field { height: auto; min-height: 104px; padding: 10px 12px; font-si
 .fd-result-small, .fd-result-small .fd-result-in { min-height: 0; }
 .fd-result-small .fd-result-in { margin: 0; padding: 14px 16px 10px; }
 .fd-result-small h2 { font-size: 17px; line-height: 23px; }
-.fd-result-small h2 { padding-right: 72px; }
+.fd-result-small h2 { padding-right: 88px; }
 .fd-result-small .fd-foot { position: absolute; top: 15px; right: 16px; min-height: 0; margin: 0; }
 
 @media (min-width: 1024px) {
   .fd { display: grid; grid-template-columns: minmax(0, 1fr) 336px; column-gap: 56px; align-items: start; }
   .fd-main { grid-column: 1; grid-row: 1; }
-  .fd-side { grid-column: 2; grid-row: 1; position: sticky; top: 80px; }
-  /* A screen too low for the whole column lets it scroll with the page. */
-  @media (max-height: 760px) { .fd-side { position: static; } }
+  /* Taller than the screen (the rules unfolded, a low screen), it scrolls on its own; the room at its sides keeps the
+     write box's shadow whole. */
+  .fd-side { grid-column: 2; grid-row: 1; position: sticky; top: 56px; max-height: calc(100dvh - 56px); margin: -24px -24px 0; padding: 24px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.25) transparent; }
   .fd :is(.fd-say, .fd-seg, .fd-open, .fd-box-head, .fd-chip-phone) { display: none; }
   .fd-box { display: block; position: static; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; }
   .fd-box-top { padding: 16px; border-radius: 12px; background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000; }
@@ -14623,5 +14624,7 @@ textarea.fd-field { height: auto; min-height: 104px; padding: 10px 12px; font-si
   .fd-body { margin-top: 10px; }
   .fd-result-img { inset: 0 0 auto; width: 100%; height: 158px; border-radius: 12px 12px 0 0; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
   .fd-result:not(.fd-result-small) .fd-result-in { margin: 0; padding: 150px 16px 6px; }
-  .fd-result .fd-foot { margin-top: 6px; }
+  .fd-result:not(.fd-result-small) .fd-foot { margin-top: 6px; }
+  /* The dots' sheet covers the top bar too. */
+  .fd-result:has(details[open]) { z-index: 60; }
 }

@@ -66,7 +66,7 @@ class PostsController < ApplicationController
   private
 
   # Whether the post is liked now.
-  def toggle_like(post)
+  def toggle_like(post) # rubocop:disable Naming/PredicateMethod
     like = post.post_likes.find_by(user: current_user)
     like ? like.destroy! : post.post_likes.create!(user: current_user)
     like.nil?

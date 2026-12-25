@@ -34,6 +34,12 @@ export default class extends Controller {
     this.dialogTarget.close()
   }
 
+  // A dialog that stands in the page on a wide screen (the feed's two boxes) is not left modal when the screen turns
+  // that wide while it is open (a tablet turned on its side). Asked for with resize@window.
+  widened() {
+    if (this.dialogTarget.open && getComputedStyle(this.dialogTarget).position !== "fixed") this.close()
+  }
+
   backdrop(event) {
     if (event.target === this.dialogTarget) this.close()
   }
