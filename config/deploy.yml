@@ -74,6 +74,9 @@ env:
   clear:
     # Run the Solid Queue supervisor inside Puma (single server).
     SOLID_QUEUE_IN_PUMA: true
+    # One Puma process per processor of the server (KVM 2 since 2026-12-25). Still a single Solid Queue, started by the
+    # first process; cache, queue and live updates are in the database, so they are the same in both.
+    WEB_CONCURRENCY: 2
     RAILS_LOG_LEVEL: info
     GS_DOMAIN: <%= domain %>
     GS_EXTRA_DOMAINS: "<%= extra_domains.join(",") %>"

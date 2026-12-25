@@ -26,9 +26,9 @@ servers:
   web:
     hosts:
       - <%= vps_host %>
-    # One CPU and 4 GB shared with the real site: staging may not take more than this.
+    # Two CPUs and 8 GB shared with the real site: staging may not take more than this.
     options:
-      memory: 768m
+      memory: 1536m
       cpus: 0.5
 
 proxy:
@@ -75,6 +75,7 @@ env:
   clear:
     GS_STAGING: "1"
     SOLID_QUEUE_IN_PUMA: true
+    WEB_CONCURRENCY: 2 # as the real site
     RAILS_LOG_LEVEL: info
     GS_DOMAIN: <%= domain %>
     GS_EXTRA_DOMAINS: "<%= extra_domains.join(",") %>"
