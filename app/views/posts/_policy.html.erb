@@ -1,0 +1,7 @@
+<%# The community rules, folded: beside the Post button for whoever writes, at the end of the list for everyone else. %>
+<details class="fd-policy" data-feed-policy>
+  <summary><%= t("feed.policy.title") %></summary>
+  <ul>
+    <% t("feed.policy.rules").each do |rule| %><li><%= rule %></li><% end %>
+  </ul>
+</details>

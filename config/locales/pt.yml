@@ -3092,23 +3092,17 @@ pt:
     all_formats: "Todos os formatos"
     organizer: "Organizador"
     all_organizers: "Todos os organizadores"
-    mine: "Os meus eventos"
-    mentions_me: "Menções a mim"
     sort:
       new: "Mais recentes"
       top: "Top da semana"
     scopes:
       everyone: "Todos"
-      following: "A seguir"
+      following: "Quem sigo"
     empty_following: "Ainda nada de quem segues. Segue jogadores e organizadores nas páginas deles, ou muda para Todos."
-    write_thought: "Publicar um pensamento"
-    your_thought: "O teu pensamento"
-    thought_placeholder: "Qualquer coisa de cEDH: um deck, uma dúvida, um agradecimento. Marca pessoas com @handle."
     report: "Reportar"
     report_confirm: "Reportar esta publicação aos administradores?"
     reported: "Obrigado, os administradores vão ver."
     reported_label: "Reportada"
-    rules_html: "Sem insultos, sem ataques a pessoas, nada privado. As publicações são públicas e o organizador pode removê-las."
     policy:
       title: "Regras da comunidade"
       rules:
@@ -3117,14 +3111,7 @@ pt:
         - "Nada privado sobre outras pessoas, nem fotos de pessoas sem o consentimento delas."
         - "Sem spam nem publicidade fora do evento."
         - "Publicam os jogadores do evento e o organizador; três reportes escondem uma publicação até os administradores a verem; o organizador do evento e os administradores podem remover publicações."
-    write: "Publicar sobre um evento"
-    circuit_filter_html: "Publicações sobre %{name}."
-    all_posts: "Todas as publicações"
     see_all: "Ver todas (%{count})"
-    lead: "Jogadores e organizadores sobre os seus eventos. Conta como foi."
-    about_event: "Sobre o evento"
-    your_report: "O teu relato"
-    placeholder: "Como foi? Decks, mesas, o espaço, os juízes…"
     post: "Publicar"
     posted: "Publicado."
     removed: "Publicação removida."
@@ -3134,8 +3121,36 @@ pt:
     sign_in_html: "%{link} para publicar sobre os eventos que jogaste."
     kinds:
       note: "Organizador"
-      result: "Resultado"
     result_body: "%{winner} venceu o %{event} (%{count} jogadores). Parabéns!"
+    write: "Publicar"
+    ask: "Como correu o torneio?"
+    ask_no_event: "Uma dúvida, um deck, um agradecimento"
+    event: "Evento"
+    about: "Sobre: %{event}, %{date}"
+    about_none: "Sem evento"
+    show: "Ver"
+    views:
+      everyone: "Todos"
+      following: "Quem sigo"
+      mine: "Os meus eventos"
+      mentions: "Menções a mim"
+    order: "Ordem"
+    close: "Fechar"
+    more: "Mais opções"
+    like:
+      one: "%{count} gosto"
+      other: "%{count} gostos"
+    won: "%{name} venceu"
+    players:
+      one: "%{count} jogador"
+      other: "%{count} jogadores"
+    ago:
+      now: "agora"
+      minutes: "%{count} min"
+      hours: "%{count} h"
+      days:
+        one: "%{count} dia"
+        other: "%{count} dias"
   organizers:
     running_event: "A decorrer: %{name}"
     stats:

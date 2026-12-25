@@ -3092,8 +3092,6 @@ en:
     all_formats: "All formats"
     organizer: "Organizer"
     all_organizers: "All organizers"
-    mine: "My events"
-    mentions_me: "Mentions of me"
     sort:
       new: "Newest"
       top: "Top this week"
@@ -3101,14 +3099,10 @@ en:
       everyone: "Everyone"
       following: "Following"
     empty_following: "Nothing from the people you follow yet. Follow players and organizers from their pages, or switch to Everyone."
-    write_thought: "Post a thought"
-    your_thought: "Your thought"
-    thought_placeholder: "Anything cEDH: a deck, a question, a shout-out. Tag people with @handle."
     report: "Report"
     report_confirm: "Report this post to the admins?"
     reported: "Thanks, the admins will look at it."
     reported_label: "Reported"
-    rules_html: "No insults, no attacks on people, nothing private. Posts are public and the organizer can remove them."
     policy:
       title: "Community rules"
       rules:
@@ -3117,14 +3111,7 @@ en:
         - "Nothing private about other people, no photos of people without their consent."
         - "No spam, no advertising unrelated to the event."
         - "Players of the event and its organizer can post; three reports hide a post until the admins review it; the organizer of the event and the admins can remove posts."
-    write: "Post about an event"
-    circuit_filter_html: "Posts about %{name}."
-    all_posts: "All posts"
     see_all: "See all %{count}"
-    lead: "Players and organizers on their events. Report your experience."
-    about_event: "About the event"
-    your_report: "Your report"
-    placeholder: "How was it? Decks, tables, the venue, the judges…"
     post: "Post"
     posted: "Posted."
     removed: "Post removed."
@@ -3134,8 +3121,36 @@ en:
     sign_in_html: "%{link} to post about the events you played."
     kinds:
       note: "Organizer"
-      result: "Result"
     result_body: "%{winner} won %{event} (%{count} players). Congratulations!"
+    write: "Post"
+    ask: "How did the tournament go?"
+    ask_no_event: "A question, a deck, a thank you"
+    event: "Event"
+    about: "About: %{event}, %{date}"
+    about_none: "Not about an event"
+    show: "Show"
+    views:
+      everyone: "Everyone"
+      following: "Following"
+      mine: "My events"
+      mentions: "Mentions of me"
+    order: "Order"
+    close: "Close"
+    more: "More options"
+    like:
+      one: "%{count} like"
+      other: "%{count} likes"
+    won: "%{name} won"
+    players:
+      one: "%{count} player"
+      other: "%{count} players"
+    ago:
+      now: "now"
+      minutes: "%{count} min"
+      hours: "%{count} h"
+      days:
+        one: "%{count} day"
+        other: "%{count} days"
   organizers:
     running_event: "Playing now: %{name}"
     stats:

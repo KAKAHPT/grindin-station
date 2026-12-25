@@ -8,6 +8,9 @@ module Posts
     PAUSE_KEY = "feed_paused"
     POSTING_KEY = "feed_posting"
 
+    # Whose posts: everyone's, of the people followed, about the viewer's own events, or naming the viewer.
+    VIEWS = %i[everyone following mine mentions].freeze
+
     attr_reader :viewer, :circuit, :play, :event, :organizer, :sort, :scope
 
     # The admins' emergency brake: a paused feed shows a notice instead of the list and takes no posts.
@@ -38,6 +41,13 @@ module Posts
     def mentions? = viewer.present? && @params[:mentions] == "1"
     def top? = sort == "top"
     def following? = scope == "following"
+
+    # The one view the page marks as chosen (an older link may carry more than one of them).
+    def view
+      return :mentions if mentions?
+
+      mine? ? :mine : scope.to_sym
+    end
 
     # Organizers whose events have posts, A–Z: the organizer filter's choices.
     def organizers

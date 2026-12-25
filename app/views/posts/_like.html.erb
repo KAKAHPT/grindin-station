@@ -1,0 +1,12 @@
+<%# The bolt and how many: gold once it is the viewer's, changed in place (PostsController#like). A visitor only reads
+    the number. Locals: post, liked. %>
+<% count = tag.span(post.likes_count, class: "tabular", "aria-hidden": true) %>
+<div id="<%= dom_id(post, :like) %>">
+  <% if authenticated? %>
+    <%= button_to like_feed_post_path(post, locale: params[:locale]), class: "fd-like", "aria-pressed": liked, "aria-label": t("feed.like", count: post.likes_count), data: { post_like: true } do %>
+      <%= icon(liked ? "bolt" : "bolt-line") %><%= count %>
+    <% end %>
+  <% else %>
+    <span class="fd-like"><%= icon("bolt-line") %><%= count %><span class="sr-only"><%= t("feed.like", count: post.likes_count) %></span></span>
+  <% end %>
+</div>

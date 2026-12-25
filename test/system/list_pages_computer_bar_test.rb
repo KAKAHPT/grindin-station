@@ -3,15 +3,14 @@
 require "application_system_test_case"
 
 # Owner, 2026-12-15 (option B on the other pages): on a computer (1280 px and up) My events, Circuits, Organizers,
-# Rankings, Metagame and Feed lose their banner and hold their filter bar under the top bar, in glass while held;
+# Rankings and Metagame lose their banner and hold their filter bar under the top bar, in glass while held;
 # Organizers' country and Metagame's country and size go into the Filters drawer. Phones and tablets stay as they were.
 class ListPagesComputerBarTest < ApplicationSystemTestCase
   PAGES = {
     "circuits" => -> { circuits_path },
     "organizers" => -> { organizers_path },
     "rankings" => -> { rankings_path },
-    "metagame" => -> { metagame_path },
-    "feed" => -> { feed_path }
+    "metagame" => -> { metagame_path }
   }.freeze
 
   SCROLL_PAST_BAR = "document.body.style.paddingBottom = '2000px'; var b = document.querySelector('.desk-bar'); " \
@@ -28,7 +27,7 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
   end
 
   def banner_height
-    page.evaluate_script("(function () { var b = document.querySelector('[data-list-header], [data-feed-hero]'); " \
+    page.evaluate_script("(function () { var b = document.querySelector('[data-list-header]'); " \
                          "return b ? b.getBoundingClientRect().height : -1; })()")
   end
 

@@ -39,7 +39,7 @@ class FollowsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-profile-follow] form button", text: "Unfollow"
 
     get feed_path(scope: "following")
-    assert_select "[data-feed-scope] a.seg-on", text: "Following"
+    assert_select "[data-feed-scope] a[aria-current]", text: "Following"
     assert_select "[data-post='#{@by_friend.id}']"
     assert_select "[data-post='#{@by_organizer.id}']", count: 0
     assert_select "[data-post='#{@by_stranger.id}']", count: 0
@@ -60,13 +60,13 @@ class FollowsControllerTest < ActionDispatch::IntegrationTest
 
   test "the account choice sets the default scope; Everyone is the default and the only scope for visitors" do
     get feed_path
-    assert_select "[data-feed-scope] a.seg-on", text: "Everyone"
+    assert_select "[data-feed-scope] a[aria-current]", text: "Everyone"
     assert_select "[data-post='#{@by_stranger.id}']"
 
     patch account_path, params: { user: { feed_scope: "following" } }
     assert_equal "following", @me.reload.feed_scope
     get feed_path
-    assert_select "[data-feed-scope] a.seg-on", text: "Following"
+    assert_select "[data-feed-scope] a[aria-current]", text: "Following"
     assert_select "[data-feed-empty]", text: /people you follow/
 
     delete session_path
