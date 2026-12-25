@@ -111,12 +111,14 @@
               <% end %>
             </div>
           <% end %>
-          <% on_site = render("admin/on_site", name: organizer.name, on: !organizer.hidden_by_admin?, kind: "organizer", path: ->(to) { admin_on_site_organizer_path(organizer, to: to, **back) }) %>
+          <% on_site = render("admin/on_site", name: organizer.name, on: !organizer.hidden_by_admin?, path: ->(to) { admin_on_site_organizer_path(organizer, to: to, **back) }) %>
           <tr data-organizer="<%= organizer.id %>">
             <td class="admin-name font-semibold">
               <div class="flex items-center gap-1.5 whitespace-nowrap">
                 <span class="block min-w-0 truncate sm:max-w-56" title="<%= organizer.user.name %>" data-organizer-name><%= organizer.user.name %></span>
                 <% if organizer.suspended? %><span data-suspended><%= desk_chip(:bad) { t("admin.organizers.suspended_chip") } %></span><% end %>
+                <%# On a phone the button is inside the row's details, closed again after a press: said by the name too. %>
+                <% if organizer.hidden_by_admin? %><span class="sm:hidden shrink-0" data-off-site><%= desk_chip(:bad) { t("admin.on_site.off_chip") } %></span><% end %>
               </div>
             </td>
             <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= organizer.user.email_address %></td>
