@@ -58,7 +58,7 @@ module OrganizerShellHelper # rubocop:disable Metrics/ModuleLength
 
   # Swiss rounds and top cut as set, else as suggested for the field (one count query).
   def tournament_structure(tournament)
-    suggested = Tournaments::Structure.suggested(tournament.playing_participants_count, format: tournament.format)
+    suggested = tournament.suggested_structure
     { swiss: tournament.swiss_rounds_count || suggested[:swiss_rounds],
       cut: tournament.top_cut_size || suggested[:top_cut_size] }
   end
@@ -97,13 +97,18 @@ module OrganizerShellHelper # rubocop:disable Metrics/ModuleLength
   # The one state change offered in the header before the swiss (the round page moves the swiss on;
   # Cancel event lives in Settings).
   # Starting the event names the enrolled players without check-in: they are left out (Tournament#no_show_participants).
-  def state_confirm(tournament, next_state)
+  def state_confirm(tournament, next_state) # rubocop:disable Metrics/AbcSize,Metrics/CyclomaticComplexity
     starting = tournament.registration_closed? && %w[swiss single_elimination].include?(next_state.to_s)
-    left_out = starting ? tournament.no_show_participants : []
-    return t("organizer.shell.confirm_state") if left_out.empty?
+    return t("organizer.shell.confirm_close_registration") if next_state.to_s == "registration_closed"
+    return t("organizer.shell.confirm_state") unless starting
+
+    left_out = tournament.no_show_participants
+    late = "_last" unless next_state.to_s == "swiss" && tournament.number_of_swiss_rounds > 1 # Tournament#late_round
+    return t("organizer.shell.confirm_start#{late}") if left_out.empty?
 
     ActiveRecord::Associations::Preloader.new(records: left_out.to_a, associations: { player: :user }).call
-    t("organizer.shell.confirm_start_no_shows", count: left_out.size, names: left_out.map(&:name).sort.to_sentence)
+    t("organizer.shell.confirm_start_no_shows#{late}", count: left_out.size,
+                                                       names: left_out.map(&:name).sort.to_sentence)
   end
 
   def tournament_next_state(tournament)

@@ -43,7 +43,6 @@ module Events
     # it) or "euro_tickets" (its European Championship tickets were given to other events meanwhile).
     def take(event, step, by:, tell_players: false) # rubocop:disable Metrics/MethodLength
       under_euro(event, step) do
-        lock_tables(event) if step == "close"
         event.with_lock do
           raise Refused, "not_now" unless steps(event).include?(step)
 
@@ -74,6 +73,15 @@ module Events
     def player_user_ids(event)
       event.event_participants.where(dropped: false).joins(:player).where.not(players: { user_id: nil })
         .distinct.pluck("players.user_id")
+    end
+
+    # The organizer canceled it: the players still in hear it under the bell, in place of "You are registered"; an
+    # admin's restore finds them by this notice (#told_of_cancel).
+    def tell_players_canceled(event, by:)
+      told = player_user_ids(event) - [by.id]
+      Notification.where(subject_type: "EventParticipant", subject_id: event.event_participants.select(:id),
+                         kind: %w[registered waitlisted], user_id: told).delete_all
+      Notify.create_for(told, kind: NOTICES.fetch("cancel"), subject: event)
     end
 
     # The state the event was canceled from; without a record of it (the audit log keeps a year), the one its rounds
@@ -122,12 +130,18 @@ module Events
     def settle_last_round(event, by)
       round = last_round(event)
       return if round.nil? || round.past?
+      # A cut table whose winner was disqualified: its staff choose another first, or the champion would be anybody.
+      raise Refused, "not_now" if winnerless_tables(round).any?
 
       unfinished_round(event) ? undo_round(event, round, by) : close_round(round, by)
       event.judge_calls.open_or_acknowledged.find_each do |call|
         call.update!(status: "unanswered", closed_at: Time.current)
       end
       event.rounds.reset
+    end
+
+    def winnerless_tables(round)
+      round.pods.preload(:seatings, round: :results).select { |pod| round.winnerless?(pod) }
     end
 
     # Without the round's own step to the next one.
@@ -208,11 +222,6 @@ module Events
       raise Refused, "euro_tickets" if room.negative?
 
       role.update_columns(tickets: ledger.used(role)) if role.regional_to? && !role.active? # rubocop:disable Rails/SkipsModelValidations
-    end
-
-    # A player filling a table locks the table, then the league (Leagues::Tables::Fill): the same order here.
-    def lock_tables(event)
-      event.league_tables.waiting.order(:id).lock.load if closing(event) == "league"
     end
 
     def move(event, state, by)

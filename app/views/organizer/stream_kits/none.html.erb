@@ -1,9 +1,12 @@
-<%# Organizer mode → Stream Kit without the kit: what it is, and asking for it. Local: kit_request (StreamKit::Request). %>
+<%# Organizer mode → Stream Kit without the kit: what it is, and asking for it, or that it comes soon
+    (Features :stream_kit_open). Local: kit_request (StreamKit::Request). %>
 <%= render layout: "organizer/frame" do %>
 <div class="col-span-full max-w-2xl" data-stream-kit-none>
   <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.stream_kit") %></h1>
-  <p class="mt-2 text-[14px] leading-relaxed text-ink"><%= t("stream_kit.site.none") %></p>
-  <% if kit_request.waiting? %>
+  <p class="mt-2 text-[14px] leading-relaxed text-ink"><%= t(Features.on?(:stream_kit_open) ? "stream_kit.site.none" : "landing.home.kit_text") %></p>
+  <% if !Features.on?(:stream_kit_open) %>
+    <p class="mt-4 text-[14px] font-semibold text-ink" data-stream-kit-soon><%= t("stream_kit.site.soon") %></p>
+  <% elsif kit_request.waiting? %>
     <p class="mt-4 text-[14px] font-semibold text-ink" data-stream-kit-asked><%= t("stream_kit.site.ask.waiting", date: l(kit_request.asked_at.to_date, format: "%-d %b %Y")) %></p>
   <% elsif kit_request.allowed_on %>
     <p class="mt-4 text-[14px] font-semibold text-ink" data-stream-kit-declined><%= t("stream_kit.site.ask.declined", date: l(kit_request.allowed_on, format: "%-d %b %Y")) %></p>

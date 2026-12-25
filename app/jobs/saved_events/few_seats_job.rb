@@ -7,7 +7,7 @@ module SavedEvents
     queue_as :default
 
     def perform(event)
-      return unless event.maximum_participants.finite?
+      return unless event.accepts_registrations? && event.maximum_participants.finite?
 
       left = event.maximum_participants - event.playing_participants_count
       Notify.call(event, "saved_few_seats") if left.between?(1, Notify::FEW_SEATS)

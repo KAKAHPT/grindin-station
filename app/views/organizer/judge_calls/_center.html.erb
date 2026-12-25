@@ -8,7 +8,7 @@
 
 <%# Phones: the queue, who is where, the latest calls, then the tables. Wide screens: queue and tables on the left,
     judges and latest calls on the right. %>
-<div class="col-span-full grid gap-4" data-judge-center>
+<div class="col-span-full grid grid-cols-1 gap-4" data-judge-center>
   <%# A table on extra time whose time is up: a red note here, the moment it happens, as wide as a table card.
       Its × closes it in this browser until the table gets more time (the key carries the end time). Over
       everything on wide screens, so the three titles keep one height (owner, 2026-12-24); on phones under the buttons. %>
@@ -40,7 +40,7 @@
           <%= form_with url: [:organizer, event, :judge_calls], class: "card co-pop absolute start-0 top-full z-30 mt-1.5 grid w-80 max-w-[calc(100vw-2rem)] gap-3 p-3 shadow-card" do |f| %>
             <p class="text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_hint") %></p>
             <label class="grid gap-1 text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_table") %>
-              <%= f.select :pod_id, pods.map { |pod| [judge_table_name(pod), pod.id] }, {},
+              <%= f.select :pod_id, pods.map { |pod| [judge_table_name(pod), pod.id] }, { selected: pods.first.id },
                            class: "field-input h-10 text-sm" %>
             </label>
             <label class="grid gap-1 text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_judge") %>

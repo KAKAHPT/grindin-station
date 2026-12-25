@@ -1,5 +1,6 @@
 <%# Organizer page: a banner hero (avatar or initials, name, location, description, links, link to their player
     profile when it is visible) and their public events as compact tickets: current or upcoming first, then the past ones. %>
+<% content_for :head, no_index_tag if @organizer.hidden_by_admin? %>
 <% content_for :title, "#{@organizer.name} · #{t("organizers.title")}" %>
 <% content_for :description, t("organizers.lead") %>
 <% url_locale = params[:locale] %>

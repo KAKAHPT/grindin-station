@@ -10,12 +10,13 @@ module LeaguesHelper
             class: "hover:text-accent hover:underline"
   end
 
-  # "Ana won" or "Draw": the result reported at a table and still waiting for a confirmation.
-  def league_pending_text(pod)
+  # "Ana won" or "Draw": the result reported at a table and still waiting for a confirmation (tournaments too; players:
+  # the table's, when the page has them loaded another way).
+  def league_pending_text(pod, players = pod.seatings.map(&:event_participant))
     pending = pod.pending_result
     return t("leagues.tables.draw") if pending["type"] == "Draw"
 
-    winner = pod.seatings.map(&:event_participant).find { |participant| participant.id == pending["winner_id"] }
+    winner = players.find { |participant| participant.id == pending["winner_id"] }
     t("leagues.tables.won", name: winner&.name)
   end
 

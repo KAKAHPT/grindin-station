@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -452,6 +452,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
     t.boolean "listed", default: true, null: false
     t.datetime "stream_kit_asked_at"
     t.datetime "stream_kit_declined_at"
+    t.boolean "hidden_by_admin", default: false, null: false
     t.index ["user_id"], name: "index_event_organizers_on_user_id"
   end
 
@@ -586,6 +587,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
     t.string "time_zone", default: "Europe/Lisbon", null: false
     t.boolean "payment_on_site", default: false, null: false
     t.boolean "no_internet_held", default: false, null: false
+    t.boolean "hidden_by_admin", default: false, null: false
     t.index ["circuit_id"], name: "index_events_on_circuit_id"
     t.index ["event_organizer_id"], name: "index_events_on_event_organizer_id"
     t.index ["featured"], name: "index_events_on_featured"

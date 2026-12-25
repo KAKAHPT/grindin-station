@@ -28,12 +28,12 @@ class MyEventsController < ApplicationController
 
   # Beside the events: the league tables the player sits at, their table in each running tournament and their
   # results in past events.
-  def load_extras
+  def load_extras # rubocop:disable Metrics/AbcSize
     @league_tables = my_league_tables if Features.on?(:leagues)
     entries = @running.grep(Tournament).filter_map { |event| @participants[event.id] }
     @tables = my_tables(entries)
     @knocked_out = EventParticipant.knocked_out_ids(entries.map(&:id)) # no My table for them
-    @results = @past_tab ? Profiles::History.call(user: current_user).index_by { |row| row.event.id } : {}
+    @results = @past_tab ? Profiles::History.call(user: current_user, events: Event.all).index_by { |row| row.event.id } : {}
   end
 
   def load_staffed

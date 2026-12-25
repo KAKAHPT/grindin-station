@@ -14,9 +14,11 @@ module Results
       @reason = reason
     end
 
-    def call
+    def call # rubocop:disable Metrics/MethodLength
       Pod.transaction do
+        Event.lock("FOR KEY SHARE").find(@pod.round.event_id) # the judge call needs it, and it comes before the tables
         @pod.lock!
+        @pod.round.lock!("FOR SHARE") # not while somebody closes it
         check!
         @pod.update!(disputed: true)
         detail = { kind: "contested", text: @reason.truncate(JudgeCall::REASON_MAX_LENGTH) }

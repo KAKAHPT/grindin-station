@@ -16,17 +16,17 @@ module Euro
       @role = role
     end
 
-    def total = @total ||= Ticket.approved.count
+    def total = @total ||= approved.count
     def filtered? = country.present? || query.present? || role.present?
 
     # The filtered list (country, name), for the Qualified players tab.
     def tickets = filtered.includes(WITH).order(approved_at: :desc, id: :asc)
-    def latest(limit) = Ticket.approved.includes(WITH).order(approved_at: :desc, id: :asc).limit(limit).to_a
+    def latest(limit) = approved.includes(WITH).order(approved_at: :desc, id: :asc).limit(limit).to_a
 
     # [["ES", 12], ["PT", 4]]: every country with a qualified player, the most first.
     def by_country
       @by_country ||=
-        Ticket.approved.joins(:euro_event).group("euro_events.country").count
+        approved.joins(:euro_event).group("euro_events.country").count
           .sort_by { |code, players| [-players, code] }
     end
 
@@ -43,6 +43,9 @@ module Euro
 
     private
 
+    # Not of an event an admin keeps off the site.
+    def approved = Ticket.approved.where(euro_event_id: Event.where(event_id: ::Event.shown.select(:id)).select(:id))
+
     def commander_names
       in_country.includes(:event_participant).filter_map do |ticket|
         text = ticket.event_participant&.commander_text
@@ -52,7 +55,7 @@ module Euro
 
     # The approved tickets of the chosen country and TO (the name kept "in_country" from before the TO filter).
     def in_country
-      scope = Ticket.approved
+      scope = approved
       scope = scope.joins(:euro_event) if country || role
       scope = scope.where(euro_events: { country: country }) if country
       scope = scope.where(euro_events: { role_id: role.id }) if role

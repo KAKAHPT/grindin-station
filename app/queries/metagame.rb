@@ -34,11 +34,11 @@ class Metagame
 
   def made_cut?(entry) = cut_ids.include?(entry.id)
 
-  # [won, lost, drawn], the cut's games included (its results are Advance and Eliminated, which the standings' own
-  # record leaves out). A walkover, or missing the cut, is no game.
+  # [won, lost, drawn], the cut's games included (its results are Advance, Eliminated and Penalty, which the standings'
+  # own record leaves out). A walkover, or missing the cut, is no game.
   def record(entry)
-    [entry.number_of_wins + cut_games(entry, Advance), entry.number_of_losses + cut_games(entry, Eliminated),
-     entry.number_of_draws]
+    lost = cut_games(entry, Eliminated) + cut_games(entry, Penalty)
+    [entry.number_of_wins + cut_games(entry, Advance), entry.number_of_losses + lost, entry.number_of_draws]
   end
 
   def commanders

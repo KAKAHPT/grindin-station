@@ -9,10 +9,10 @@
 <%# The banner is a window set into the head card, standing a little out of its top, the picture on its lower edge
     (owner's design A2 of 2026-12-16). %>
 <% window = @user.banner.attached? %>
-<% organizer_link = Features.on?(:organizers) && @user.event_organizer && !@user.event_organizer.suspended? %>
+<% organizer_link = Features.on?(:organizers) && @user.event_organizer && !@user.event_organizer.suspended? && !@user.event_organizer.hidden_by_admin? %>
 <%# A personal account that runs its events through a separate organizer account (User#organizes_as). %>
 <% organizes_as = @user.organizes_as unless organizer_link %>
-<% organizes_as = nil if organizes_as&.suspended? || organizes_as&.user&.handle.blank? %>
+<% organizes_as = nil if organizes_as&.suspended? || organizes_as&.hidden_by_admin? || organizes_as&.user&.handle.blank? %>
 <% org_link = { user: @user, organizer_link: organizer_link, organizes_as: organizes_as } %>
 <section class="card pf-card<%= " pf-has-window" if window %>">
   <% if window %>

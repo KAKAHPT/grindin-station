@@ -48,7 +48,7 @@
         <span><%= t("organizer.about.listed") %></span>
       </label>
       <p class="form-help"><%= t("organizer.about.listed_help") %></p>
-      <% unless @organizer.listed? %>
+      <% if !@organizer.listed? || @organizer.hidden_by_admin? %>
         <p class="mt-1 text-[12.5px] font-semibold text-amber-300" data-organizer-unlisted><%= t("organizer.about.unlisted_now") %></p>
       <% end %>
     </div>

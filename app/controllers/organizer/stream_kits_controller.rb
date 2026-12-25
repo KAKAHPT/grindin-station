@@ -6,6 +6,7 @@ module Organizer
   class StreamKitsController < OrganizerController
     require_organizer
     layout "application"
+    before_action :not_out_yet, unless: -> { Features.on?(:stream_kit_open) }
     before_action :find_kit
     # The page's own pictures of the stream, in frames.
     content_security_policy(only: :preview) { |policy| policy.frame_ancestors :self }
@@ -14,7 +15,7 @@ module Organizer
 
     # Without a kit the page is where to ask for one.
     def show
-      return render(:none, locals: { kit_request: StreamKit::Request.new(current_organizer) }) unless @kit
+      return without_kit unless @kit
 
       @event = chosen_event
       @brand = (@event ? @kit.brands.find_or_initialize_by(event: @event) : @kit.main_brand)
@@ -81,6 +82,13 @@ module Organizer
     end
 
     private
+
+    # Until the kit is out (owner, 2026-12-25) everybody reads that it comes soon, whoever was given one too.
+    def not_out_yet
+      action_name == "show" ? without_kit : raise(ActiveRecord::RecordNotFound)
+    end
+
+    def without_kit = render(:none, locals: { kit_request: StreamKit::Request.new(current_organizer) })
 
     def find_kit
       @kit = StreamKit::Kit.active.find_by(event_organizer: current_organizer)

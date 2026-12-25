@@ -15,7 +15,7 @@ class SitemapsController < ApplicationController
   def show
     @pages = [root_url, events_url, tournaments_url, privacy_url] + module_pages
     @events = visible_events
-    @circuits = Features.on?(:circuits) ? Circuit.select(:id, :updated_at).to_a : []
+    @circuits = Features.on?(:circuits) ? Circuit.shown.select(:id, :updated_at).to_a : []
     @organizers = Features.on?(:organizers) ? organizer_handles : []
     @profiles = public_profiles
     expires_in 1.hour, public: true
@@ -38,7 +38,7 @@ class SitemapsController < ApplicationController
   def euro_articles = Features.on?(:euro) ? Euro::Article.latest.select(:slug, :updated_at).to_a : []
 
   def organizer_handles
-    EventOrganizer.joins(:user).where(suspended_at: nil, users: { anonymized_at: nil })
+    EventOrganizer.joins(:user).where(suspended_at: nil, hidden_by_admin: false, users: { anonymized_at: nil })
       .where.not(users: { handle: nil }).pluck("users.handle")
   end
 
@@ -46,6 +46,7 @@ class SitemapsController < ApplicationController
   # played. An empty profile is a thin page with a person's name; its page asks search engines not to list it.
   def public_profiles
     finished = EventParticipant.joins(:event).where(waitlisted: false, events: { state: Tournament.states[:finished] })
+      .merge(Event.shown)
     played = Player.where(id: finished.select(:player_id)).select(:user_id)
     User.where(visibility: "public", anonymized_at: nil, show_results: true, id: played).where.not(handle: nil)
       .select(:handle, :updated_at).to_a

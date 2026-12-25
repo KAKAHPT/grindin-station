@@ -32,6 +32,9 @@ module JudgeCalls
       @round = event.is_a?(League) ? nil : event.rounds.published.includes(:results).order(:number).last
     end
 
+    # A table of a round before the one being played (a league has none).
+    def left_behind?(pod) = round.present? && pod.round.number < round.number
+
     # When a table's time ends: the round's time (a league game: from its own Start round) plus the table's extra
     # time; nil while its clock is not running, once it is over, or in a round with no clock (a tournament's final,
     # a league's last cut round).

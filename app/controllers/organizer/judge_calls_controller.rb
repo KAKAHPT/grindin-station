@@ -20,8 +20,10 @@ module Organizer
 
     # A table called a judge without pressing the button: a judge opens the call for it, waiting or already given
     # to one of the event's judges.
-    def create
+    def create # rubocop:disable Metrics/AbcSize
       pod = load_event.pods.find(params.expect(:pod_id))
+      return old_table if JudgeCalls::Desk.new(pod.round.event).left_behind?(pod)
+
       open_call_for(pod)
       redirect_to judge_center_path, notice: t("flash.notice.judge_call_added", table: helpers.judge_table_name(pod))
     rescue ActiveRecord::RecordInvalid
@@ -83,6 +85,9 @@ module Organizer
     end
 
     private
+
+    # The page goes to the next round by itself; a table chosen before that is not being played any more.
+    def old_table = redirect_to(judge_center_path, alert: t("flash.alert.judge_call_old_table"))
 
     # nil without minutes, the whole number when it is in range, false when refused.
     def resolve_minutes

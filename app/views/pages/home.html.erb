@@ -71,7 +71,9 @@
         <p class="hc-eyebrow"><%= t("organizer.stream_kit") %></p>
         <h2><%= t("landing.home.kit_title") %></h2>
         <p><%= t("landing.home.kit_text") %></p>
-        <% if current_user&.organizer? %>
+        <% if !Features.on?(:stream_kit_open) %>
+          <p class="hc-soon" data-kit-soon><%= t("stream_kit.site.soon") %></p>
+        <% elsif current_user&.organizer? %>
           <%= link_to t("landing.home.kit_open"), organizer_stream_kit_path(locale: url_locale), class: "hc-btn hc-btn-w", data: { kit_link: true } %>
         <% elsif current_user&.event_organizer.nil? %><%# a suspended organizer has an account already %>
           <a href="#organizers" class="hc-btn hc-btn-w" data-kit-link data-turbo="false"><%= t("landing.home.kit_account") %></a>

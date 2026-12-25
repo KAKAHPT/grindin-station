@@ -4,6 +4,7 @@
 # and at a full table report the result, ask for a correction, ask to cancel it and start its clock.
 class LeagueTablesController < ApplicationController
   include PublicEvent
+  include SameMoment
 
   before_action :load_league
   before_action :load_table, except: :create
@@ -123,6 +124,8 @@ class LeagueTablesController < ApplicationController
     seated = participant && LeagueTableSeat.active.exists?(event_participant_id: participant.id)
     league_path(@league.slug, tab: seated ? "mine" : "tables", locale: params[:locale])
   end
+
+  def page_again = tables_tab
 
   # Everyone looking at the league's tables sees the change.
   def done(key)

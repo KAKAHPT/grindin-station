@@ -49,6 +49,14 @@ module Admin
       redirect_to back_to_index, notice: t(out ? "admin.events.metagame_out_saved" : "admin.events.metagame_in_saved")
     end
 
+    # `to=off` keeps an event off the public site, anything else puts it back (Events::OnSite).
+    def on_site
+      event = Event.find(params.expect(:id))
+      on = params[:to] != "off"
+      Events::OnSite.switch(event, on: on)
+      redirect_to back_to_index, notice: t(on ? "admin.on_site.on_saved" : "admin.on_site.off_saved", name: event.name)
+    end
+
     private
 
     def change_metagame(event, out)

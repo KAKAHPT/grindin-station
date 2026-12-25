@@ -20,6 +20,7 @@ shared:
   road: false          # Road to the cEDH European Championship: /road-to-euro, qualifiers and their tickets (2026-12-16)
   no_internet: false   # emergency mode: a tournament goes on without internet on the organizer's computer (2026-12-24)
   stream_kit: false    # Stream Kit: /stream (the OBS dock and overlay), Organizer mode → Stream Kit, Admin → Stream Kit (2026-12-24)
+  stream_kit_open: false # the kit is out: until then the home and Organizer mode show it as available soon and nobody can ask (2026-12-25)
 
 # The tests run with everything on, so a paused module cannot rot; test/integration/launch_phase_test.rb
 # switches to the set above.
@@ -39,6 +40,7 @@ test:
   road: true
   no_internet: true
   stream_kit: true
+  stream_kit_open: true
 
 # The test site (staging.grindin.cedhpt.com, GS_STAGING=1; see lib/staging.rb) runs with everything on, so new
 # work can be tried there before a module is switched on here.
@@ -58,3 +60,4 @@ staging:
   road: true
   no_internet: true
   stream_kit: true
+  stream_kit_open: false

@@ -1,12 +1,12 @@
 <%# Under the state on the tournament and league banners (owner, 2026-12-17): when registration opens, while that time
     is still to come, and Unlisted (kept out of every list, the link still works). Locals: event. %>
 <% waiting = event.registration_waiting? %>
-<% if waiting || event.unlisted %>
+<% if waiting || event.off_lists? %>
   <p class="lg-hint">
     <% if waiting %>
       <span data-desk-opens><%= t("play.events.registration_opens", day: l(event.registration_opens_at, format: "%-d %b"), time: event_time(event, event.registration_opens_at, "%H:%M")) %></span>
     <% end %>
-    <% if event.unlisted %>
+    <% if event.off_lists? %>
       <span class="font-semibold" data-desk-unlisted><%= Event.human_attribute_name(:unlisted) %></span>
     <% end %>
   </p>

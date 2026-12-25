@@ -8,7 +8,10 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
              with: -> { redirect_to tournament_path(params[:tournament_id]), alert: t("flash.alert.try_again_later") }
 
   skip_before_action :require_authentication, only: %i[index]
-  rescue_from(Registrations::Closed) { redirect_to load_event, alert: t("flash.alert.registration_closed") }
+  rescue_from(Registrations::Closed) do
+    event = load_event
+    redirect_to event, alert: t("flash.alert.registration_#{event.points_locked? ? 'closed' : 'shut'}")
+  end
   rescue_from(Registrations::NotYetOpen) { redirect_to load_event, alert: t("flash.alert.registration_not_open_yet") }
   rescue_from(Registrations::Full) { redirect_to load_event, alert: t("flash.alert.registration_full") }
   rescue_from(Registrations::AlreadyEnrolled) { redirect_to load_event, alert: t("flash.alert.already_enrolled") }
@@ -68,12 +71,11 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
   def check_in
     @event = load_event
     participant = load_participant(@event)
-    unless participant&.enrolled? && @event.check_in_open?
-      return redirect_to @event, alert: t("flash.alert.check_in_closed")
-    end
+    return redirect_to @event, alert: t("flash.alert.check_in_closed") unless check_in_open_to?(participant)
     return redirect_to back_to(@event), alert: t("flash.alert.check_in_needs_deck") if participant.check_in_needs_deck?
 
-    participant.update!(checked_in: true) unless participant.checked_in?
+    return redirect_to @event, alert: t("flash.alert.check_in_closed") unless checked_in_turn?(participant)
+
     redirect_to back_to(@event), bell_notice: t("flash.notice.checked_in")
   end
 
@@ -86,6 +88,8 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     end
 
     @event.promote_from_waitlist!(participant)
+    return redirect_to @event, alert: t("flash.alert.waitlist_invite_gone") unless participant.enrolled?
+
     redirect_to @event, bell_notice: t("flash.notice.waitlist_invite_accepted")
   end
 
@@ -102,10 +106,13 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
   # starts and while the player is not in it.
   def decline_invitation
     @event = load_event
-    invitation = declinable_invitation
-    return redirect_to(@event, alert: t("flash.alert.not_invited_now")) if invitation.nil?
+    # In turn with the registration, which holds the event too.
+    declined =
+      @event.with_lock do
+        declinable_invitation&.tap { |invitation| Invitations::Decline.call(invitation, by: current_user) }
+      end
+    return redirect_to(@event, alert: t("flash.alert.not_invited_now")) if declined.nil?
 
-    Invitations::Decline.call(invitation, by: current_user)
     redirect_to @event, bell_notice: t("flash.bell.invitation_declined", event: @event.name)
   end
 
@@ -113,6 +120,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     @event = load_event
     @destroyed_participant = load_participant(@event)
     return not_registered if @destroyed_participant.nil?
+    return redirect_to(@event, alert: t("flash.alert.event_finished")) if @event.finished?
 
     cancel_registration(@destroyed_participant)
     @event_participant = EventParticipant.new
@@ -130,13 +138,23 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
 
   # Before the swiss the registration is removed and the waitlist moves up; afterwards it is a drop.
   def cancel_registration(participant)
-    return Registrations::Drop.call(participant: participant, by: current_user) if @event.points_locked?
+    canceled =
+      @event.with_lock do
+        # Read again under the lock: the event may have started meanwhile, with a seat for this player.
+        next false if @event.points_locked?
 
-    @event.with_lock do
-      participant.destroy
-      @event.fill_from_waitlist!
-    end
-    decline_final_seat
+        participant.destroy
+        @event.fill_from_waitlist!
+        true
+      end
+    canceled ? decline_final_seat : Registrations::Drop.call(participant: participant, by: current_user)
+  end
+
+  def check_in_open_to?(participant) = participant&.enrolled? && @event.check_in_open?
+
+  # In turn with the start, which leaves out who is not checked in.
+  def checked_in_turn?(participant)
+    @event.with_lock { check_in_open_to?(participant.reload) && participant.update!(checked_in: true) }
   end
 
   def declinable_invitation
@@ -198,6 +216,9 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
 
   def save_entry
     saved = @event_participant.save
+  rescue ActiveRecord::InvalidForeignKey # the picked deck was removed meanwhile, on another device
+    redirect_to back_to(@event), alert: t("decks.choice.not_yours")
+  else
     # Told for a few seconds, never stored (owner, 2026-12-08).
     notice = t("flash.bell.decklist_saved", event: @event.name)
     return redirect_to(back_to(@event), flash: { bell_notice: notice }) if saved

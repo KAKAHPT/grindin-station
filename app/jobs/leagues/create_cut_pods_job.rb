@@ -7,7 +7,7 @@ module Leagues
     private
 
     def initialize_players # rubocop:disable Metrics/AbcSize
-      return super unless first_stage?
+      return later_stage unless first_stage?
 
       everyone = Tournaments::PlayerSorter.new(@round).sorted_players
       qualified = @round.event.cut_field.map(&:id)
@@ -16,6 +16,14 @@ module Leagues
           .sort_by { |player| qualified.index(player.id) }
       paired = continuing.last(players_playing)
       [continuing - paired, paired, everyone - continuing]
+    end
+
+    # Whoever is still in, in the standings' order: the points alone would leave ties to a draw.
+    def later_stage
+      place = @round.event.ranked_participants.map(&:id).each_with_index.to_h
+      advanced, paired, eliminated = Tournaments::CreateSingleEliminationPodsJob.instance_method(:initialize_players)
+        .bind_call(self)
+      [advanced, paired.sort_by { |player| place.fetch(player.id) }, eliminated]
     end
 
     def first_stage? = @round.number == @round.event.number_of_swiss_rounds + 1

@@ -13,6 +13,8 @@ class OrganizersController < ApplicationController
   # The name the list shows, sorts and searches: the organizer's own (EventOrganizer#name), else the person's.
   SHOWN_NAME = "COALESCE(NULLIF(event_organizers.name, ''), users.name)"
 
+  ON_THE_LIST = { listed: true, hidden_by_admin: false, suspended_at: nil, users: { anonymized_at: nil } }.freeze
+
   # /organizers: every organizer with a public handle who did not hide from the list (Organizer mode → About),
   # A–Z, with their public event count and next event, those they organize with another organizer included, as on
   # their page (owner, 2026-12-22); filtered by name (q) and country.
@@ -57,7 +59,7 @@ class OrganizersController < ApplicationController
     scope = EventOrganizer.joins(:user)
       .includes({ logo_attachment: :blob, banner_attachment: :blob },
                 user: { avatar_attachment: :blob, banner_attachment: :blob })
-      .where(listed: true, suspended_at: nil, users: { anonymized_at: nil }).where.not(users: { handle: nil })
+      .where(**ON_THE_LIST).where.not(users: { handle: nil })
       .order(Arel.sql("LOWER(#{SHOWN_NAME})"))
     scope = scope.where("#{SHOWN_NAME} ILIKE ?", "%#{ActiveRecord::Base.sanitize_sql_like(@q)}%") if @q.present?
     scope = scope.where(users: { country: @country }) if @country
@@ -70,7 +72,7 @@ class OrganizersController < ApplicationController
   end
 
   def organizer_countries
-    EventOrganizer.joins(:user).where(listed: true, suspended_at: nil, users: { anonymized_at: nil })
+    EventOrganizer.joins(:user).where(**ON_THE_LIST)
       .where.not(users: { country: nil })
       .distinct.pluck("users.country").sort
   end
@@ -110,5 +112,9 @@ class OrganizersController < ApplicationController
   # Its own events and those it accepted to organize with their owner (EventCollaboration, 2026-12-21).
   def visible_events = public_events.organized_by(@organizer.id)
 
-  def public_events = Event.listed.not_suspended.where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
+  # An organizer an admin keeps off the site finds their events on their own page, opened by its link.
+  def public_events
+    (@organizer&.hidden_by_admin? ? Event.where(unlisted: false) : Event.listed).not_suspended
+      .where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
+  end
 end

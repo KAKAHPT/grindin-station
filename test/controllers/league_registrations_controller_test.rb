@@ -75,7 +75,7 @@ class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest # rubo
 
     other = LeagueBuilder.build(players: 4, organizer: @organizer, state: :closing)
     post league_registration_path(other), params: { accepted_terms: "1" }
-    assert_equal I18n.t("flash.alert.registration_closed"), flash[:alert]
+    assert_equal I18n.t("flash.alert.registration_shut"), flash[:alert]
     assert_not other.event_participants.exists?(player: @user.player)
   end
 

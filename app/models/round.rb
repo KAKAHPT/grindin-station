@@ -53,20 +53,28 @@ class Round < ApplicationRecord
   # (Infraction holds the round), when that left a seat without a result.
   def close!
     in_turn do
-      next false if reload(lock: STEP_LOCK).past? || !blocking_pods.all?(&:finished?)
+      next false if reload(lock: STEP_LOCK).past? || !settled?
 
       update!(finished_at: Time.current)
     end
   end
 
+  # A cut table whose winner was taken away (SingleEliminationRound).
+  def winnerless?(_pod) = false
+
+  # Every table has its result and nobody disputes one.
+  def settled? = blocking_pods.all? { |pod| pod.finished? && !pod.disputed? }
+
   # Takes the latest round back and opens the one before it again. In turn with close!: false when the round is not the
   # latest any more (undone already, or closed and followed by another).
-  def undo!
+  def undo! # rubocop:disable Metrics/AbcSize
     in_turn do
       next false unless event.rounds.exists?(id: id, number: event.rounds.maximum(:number))
 
       remove_with_tables
       open_again(event.rounds.reload.max_by(&:number))
+      # The staff pages open on this round go to the one there is.
+      ActiveRecord.after_all_transactions_commit { LiveBroadcasts.refresh_round(id) }
       true
     end
   end

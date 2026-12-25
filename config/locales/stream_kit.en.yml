@@ -349,6 +349,7 @@ en:
         "no": "Refused. That dock did not get in. If you did not ask for it, nothing else is needed."
     site:
       none: "The Stream Kit puts your event on stream inside OBS: the tables, names, countries, commanders, clock and standings fill in by themselves. The Grindin Station team gives it to each organizer."
+      soon: "Available soon"
       ask:
         button: "Ask for access"
         done: "Request sent. The answer comes under the bell."

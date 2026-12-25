@@ -45,9 +45,11 @@ module Euro
 
     private
 
-    # Not public: a hidden tournament, or one still to finish of a suspended organizer (as on the event lists).
+    # Not public: a hidden tournament, one an admin keeps off the site, or one still to finish of a suspended
+    # organizer (as on the event lists).
     def hidden?(entry)
-      ::Event::HIDDEN_STATES.include?(entry.event.state) ||
+      ::Event::HIDDEN_STATES.include?(entry.event.state) || entry.event.hidden_by_admin ||
+        entry.role.event_organizer&.hidden_by_admin? ||
         (!entry.event.finished? && entry.role.event_organizer&.suspended?)
     end
 

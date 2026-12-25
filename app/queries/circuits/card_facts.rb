@@ -98,7 +98,7 @@ module Circuits
     def road_tickets
       return {} unless Features.on?(:road)
 
-      Road::Due.qualifiers.where(circuit_id: @ids).group(:circuit_id).sum(:road_ticket_count)
+      Road::Due.qualifiers.where(id: @events.select(:id)).group(:circuit_id).sum(:road_ticket_count)
     end
   end
 end

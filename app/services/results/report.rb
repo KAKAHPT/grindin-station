@@ -36,7 +36,7 @@ module Results
 
     private
 
-    def check! # rubocop:disable Metrics/AbcSize,Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity -- one line per guard
+    def check! # rubocop:disable Metrics/AbcSize,Metrics/CyclomaticComplexity,Metrics/MethodLength,Metrics/PerceivedComplexity -- one line per guard
       refuse("self_report_disabled") unless @pod.event.self_report_enabled
       refuse("not_seated") unless @pod.seated?(@participant)
       refuse("round_not_started") unless @pod.round.started?
@@ -45,6 +45,7 @@ module Results
       refuse("invalid_type") unless TYPES.include?(@type)
       refuse("draw_in_top_cut") if @type == "Draw" && @pod.round.is_a?(SingleEliminationRound)
       refuse("invalid_winner") if @type == "Win" && !@pod.seated?(@winner)
+      refuse("winner_penalised") if @type == "Win" && @pod.penalised?(@winner)
       refuse("already_confirmed") if @pod.pending_result && @pod.confirmations.key?(@participant.id)
       @score = Apply.check_games!(@pod.event, @type, @games)
     end

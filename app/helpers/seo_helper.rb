@@ -20,14 +20,17 @@ module SeoHelper
   # organizer, price). Nothing while the date is to be announced: an event without its start date is not listed.
   # Nothing for an unlisted event either, whose pages also ask search engines not to list them (unlisted_robots_tag).
   def event_structured_data(event)
-    return if event.date_tba || event.start_time.nil? || event.unlisted
+    return if event.date_tba || event.start_time.nil? || event.off_lists?
 
     json_ld(event_data(event).compact)
   end
 
+  # For a page only a link opens.
+  def no_index_tag = tag.meta(name: "robots", content: "noindex")
+
   # An unlisted event's pages (owner, 2026-12-17): anyone with the link opens them, search engines do not list them.
   def unlisted_robots_tag(event)
-    tag.meta(name: "robots", content: "noindex") if event&.unlisted
+    no_index_tag if event&.off_lists?
   end
 
   # Grindin Station's own Discord server (owner, 2026-12-23), an invite that never expires: the footer, llms.txt, the

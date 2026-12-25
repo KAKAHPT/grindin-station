@@ -247,6 +247,7 @@ module Play
     test "a player without a seat this round has a bye" do
       sign_in(@me)
       Seating.where(pod: @pod, event_participant: @me).delete_all
+      Advance.create!(round: @pod.round, event_participant: @me)
 
       get play_me_path(@tournament.slug)
 

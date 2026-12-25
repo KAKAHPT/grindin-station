@@ -51,6 +51,17 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   end
 
   # Owner, 2026-12-24: the Stream Kit on the landing, only while its module is on.
+  test "until the kit is out its part says it is available soon, with no button, to everybody" do
+    Features.settings = Features.settings.merge(stream_kit_open: false)
+    %w[en pt es].each do |locale|
+      get root_path(locale: locale)
+
+      assert_select "[data-home-section=stream_kit] [data-kit-soon]",
+                    text: I18n.t("stream_kit.site.soon", locale: locale), count: 1
+      assert_select "a[data-kit-link]", count: 0
+    end
+  end
+
   test "the Stream Kit's part leads a visitor to the organizers' form and an organizer to the kit" do
     %w[en pt es].each do |locale|
       get root_path(locale: locale)

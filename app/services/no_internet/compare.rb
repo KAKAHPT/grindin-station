@@ -13,7 +13,7 @@ module NoInternet
   #   {"kind"=>"penalty", "round"=>5, "player"=>name}     a match loss or a disqualification: true / false
   #   {"kind"=>"player", "player"=>name}                  playing / dropped
   #   {"kind"=>"fixed_table", "player"=>name}             a table number or nil
-  class Compare
+  class Compare # rubocop:disable Metrics/ClassLength
     SHOWN = 60
 
     def initialize(event, site:, computer:)
@@ -74,10 +74,16 @@ module NoInternet
     def players # rubocop:disable Metrics/AbcSize
       (@site["players"].keys | @computer["players"].keys).flat_map do |id|
         versions = [@site, @computer].map { |version| version["players"].fetch(id, {}) }
-        places = versions.map { |player| player["dropped"] ? "dropped" : "playing" }
-        difference("player", *places, player: name(id)) +
+        difference("player", *versions.map { |player| place_of(player) }, player: name(id)) +
           difference("fixed_table", *versions.pluck("fixed_table"), player: name(id))
       end
+    end
+
+    # absent: added on the site after the computer took its copy (a late player).
+    def place_of(player)
+      return "absent" if player.empty?
+
+      player["dropped"] ? "dropped" : "playing"
     end
 
     def rounds

@@ -18,7 +18,7 @@ module Rankings
 
     def initialize
       @now = Time.current
-      @events = Event.where(type: %w[Tournament League], state: Tournament.states[:finished])
+      @events = Event.shown.where(type: %w[Tournament League], state: Tournament.states[:finished])
         .order(:start_time, :id).to_a
     end
 

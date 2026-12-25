@@ -1,0 +1,7 @@
+<%# On or off the public site (Events::OnSite). Locals: name, on, path (a lambda: "on" or "off" → the address), kind
+    ("event" or "organizer": what the question says leaves the site). %>
+<% if on %>
+  <%= button_to t("admin.modules.state_on"), path.("off"), method: :patch, class: button_classes(:ghost, size: :sm), "aria-pressed": true, "aria-label": "#{t("admin.on_site.title")}: #{name}", data: { on_site: "on" }, form: { data: { turbo_confirm: t("admin.on_site.confirm_#{kind}", name: name) } } %>
+<% else %>
+  <%= button_to t("admin.modules.state_off"), path.("on"), method: :patch, class: button_classes(:danger, size: :sm), "aria-pressed": false, "aria-label": "#{t("admin.on_site.title")}: #{name}", data: { on_site: "off" } %>
+<% end %>

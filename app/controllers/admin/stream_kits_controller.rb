@@ -65,6 +65,8 @@ module Admin
       return unless kit.active?
 
       StreamKit::Request.new(kit.event_organizer).close!
+      return unless Features.on?(:stream_kit_open) # the page still says it comes soon
+
       Notify.create_for([kit.event_organizer.user_id], kind: "stream_kit_given", subject: kit)
     end
 

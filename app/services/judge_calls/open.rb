@@ -10,6 +10,8 @@ module JudgeCalls
     # reason: what a person typed; detail: what the site says about the table, as data (JudgeCallsHelper).
     def self.call(event:, reason: nil, detail: nil, pod: nil, participant: nil, except: [], kind: "judge_call") # rubocop:disable Metrics/ParameterLists -- keywords, each with its default
       JudgeCall.transaction do
+        # The table first, as a report or a contest does: the other way round the two could block each other.
+        Pod.lock.where(id: pod.id).pick(:id) if pod
         call = create_or_add(event: event, reason: reason, detail: detail, pod: pod, participant: participant)
         Notify.staff(event, kind: kind, subject: call, except: event.judge_call_mutes.pluck(:user_id) + except)
         call

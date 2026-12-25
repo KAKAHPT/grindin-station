@@ -64,7 +64,7 @@ class EventsController < ApplicationController
 
     lists = [@tournaments, @leagues].map { |scope| scope.except(:limit, :offset, :order).select(:circuit_id) }
     ids = (@ongoing + @next_up).filter_map(&:circuit_id)
-    @circuits = Circuit.where(id: ids).or(Circuit.where(id: lists[0])).or(Circuit.where(id: lists[1]))
+    @circuits = Circuit.where(id: ids).or(Circuit.where(id: lists[0])).or(Circuit.where(id: lists[1])).shown
       .order(featured: :desc, created_at: :desc).limit(CIRCUITS_LIMIT)
       .preload(event_organizer: :user).with_attached_banner.to_a
     @circuit_counts = circuit_card_counts(@circuits)

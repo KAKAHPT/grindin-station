@@ -205,7 +205,8 @@ class SameFiguresTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
   end
 
   test "in a finished league the viewer's own line shows the place of the standings" do
-    league = LeagueBuilder.build(players: 4, organizer: @organizer, state: :finished, end_time: 1.day.ago)
+    league = LeagueBuilder.build(players: 4, organizer: @organizer, state: :finished, start_time: 2.days.ago,
+                                 end_time: 1.day.ago)
     entries = league.event_participants.order(:created_at).to_a
     entries.each.with_index { |entry, i| change(entry, league_score: 1000 - (i * 100), final_position: 4 - i) }
     champion = entries.last.player.user

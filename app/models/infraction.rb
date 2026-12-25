@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Infraction < ApplicationRecord
+class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
   belongs_to :player
   belongs_to :event, optional: true
   belongs_to :pod, optional: true
@@ -49,20 +49,33 @@ class Infraction < ApplicationRecord
     priority_skip: 4
   }, default: :warning
 
+  before_validation :sit_at_the_cut_table, on: :create, if: -> { pod.nil? && disqualifies? }
   validate :must_match_kind_with_category
   validate :must_have_event_or_pod
   validates :description, presence: true
 
+  # Before the row is written: it holds its table from then on, and whoever enters a result has the event first.
+  before_create :hold_the_event, if: -> { pod && penalty.in?(%w[match_loss disqualification]) }
+  # A disqualification takes the player out of the tournament (owner, 2026-12-25); taken back, they return.
+  after_create :take_out_of_the_event, if: :disqualifies?
   after_create :create_associated_penalty, if: lambda {
     Infraction.penalties.slice(:match_loss, :disqualification).value?(penalty_for_database)
   }
+  after_create :rank_again, if: :disqualifies?
+  before_destroy :hold_the_event, prepend: true, if: -> { pod && penalty.in?(%w[match_loss disqualification]) }
+  after_destroy :bring_back, if: :disqualifies?
   after_destroy :remove_associated_penalty, if: lambda {
     Infraction.penalties.slice(:match_loss, :disqualification).value?(penalty_for_database)
   }
 
+  after_destroy :rank_again, if: :disqualifies?
+
   # A game loss, match loss or disqualification shows as a red row (owner, 2026-12-13): the open pairings, My table,
   # round pages and Judge Centers redraw when one is given or removed.
   after_commit :broadcast_penalty_bar, on: %i[create destroy], if: -> { pod_id.present? && penalty.in?(PodPenaltyHelper::SHOWN) }
+
+  # Out of the tournament; in a league it counts for that game.
+  def disqualifies? = penalty == "disqualification" && event.is_a?(Tournament)
 
   def must_have_event_or_pod
     errors.add(:base, :no_event) unless event.present? || pod.present?
@@ -83,7 +96,7 @@ class Infraction < ApplicationRecord
 
   def broadcast_penalty_bar
     Live::BroadcastPodJob.perform_later(pod_id: pod_id)
-    LiveBroadcasts.refresh_judge_center(pod.round.event_id)
+    LiveBroadcasts.refresh_judge_center(event_id || pod.round.event_id)
   end
 
   # The seat is free again while the round is open; once the round has closed it takes what the table says.
@@ -100,9 +113,40 @@ class Infraction < ApplicationRecord
 
   private
 
+  # Given from the roster to a player at a table of the cut being played: it is that table's too, which then needs
+  # another winner.
+  def sit_at_the_cut_table
+    self.pod = Pod.joins(:round, seatings: :event_participant)
+      .find_by(rounds: { event_id: event_id, type: "SingleEliminationRound", published: true, finished_at: nil },
+               event_participants: { player_id: player_id })
+  end
+
+  def entry = event.event_participants.find_by(player_id: player_id)
+
+  def take_out_of_the_event
+    entry&.then { |participant| Registrations::Drop.call(participant: participant, by: given_by, reason: "disqualified") }
+  end
+
+  # Not a player who had dropped before, nor one with another disqualification here.
+  def bring_back
+    return if Infraction.exists?(event: event, player: player, penalty: "disqualification")
+
+    entry&.then { |participant| Registrations::UndoDrop.call(participant: participant) if participant.drop_reason == "disqualified" }
+  end
+
+  def rank_again = (Tournaments::FinishTournamentJob.perform_now(event) if event.finished?)
+
+  # A tournament before its tables, as every step does (Round#close!): a result changed in a closed round draws the
+  # round waiting after it again (Results::Apply#redraw_waiting_round), and nobody may be holding that one's tables. A
+  # league draws nothing again, and there a table comes before the league (Leagues::SettlePod).
+  def hold_the_event
+    Event.lock(Round::STEP_LOCK).where(id: event_id).pick(:id) if event.is_a?(Tournament)
+  end
+
   # The table: of two removed at once the second one sees the first gone. The round: not while it is being closed, which
   # would leave the seat without a result.
   def hold_the_table
+    hold_the_event
     pod.lock!
     pod.round.lock!(Round::STEP_LOCK)
   end

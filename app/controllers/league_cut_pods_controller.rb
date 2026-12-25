@@ -4,6 +4,7 @@
 # The organizer still closes the round, and can correct a table until then (Organizer::LeaguesController#enter_result).
 class LeagueCutPodsController < ApplicationController
   include PublicEvent
+  include SameMoment
 
   rescue_from Results::NotAllowed do |error|
     redirect_to mine_tab, alert: t("results.not_allowed.#{error.message}")
@@ -25,11 +26,13 @@ class LeagueCutPodsController < ApplicationController
       pod.lock!
       raise Results::NotAllowed, "not_seated" unless pod.seated?(participant)
       raise Results::NotAllowed, "already_finished" if pod.finished?
+      raise Results::NotAllowed, "winner_penalised" if pod.penalised?(participant)
 
       Results::Apply.call(pod: pod, type: "Win", winner: participant, by: nil)
       pod.update!(reported_by_participant_id: participant.id, reported_at: Time.current)
     end
   end
 
+  def page_again = mine_tab
   def mine_tab = league_path(params.expect(:league_id), tab: "mine", locale: params[:locale])
 end

@@ -143,8 +143,16 @@ class TournamentTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLe
     assert_equal 0, tournament.number_of_single_elimination_rounds
   end
 
-  test "fewer than 4 players have no rounds and no progress" do
+  test "three players play as many rounds as four, with no cut" do
     tournament = TournamentBuilder.build(players: 3, organizer: event_organizers(:standard_organizer),
+                                         state: :registration_open)
+
+    assert_equal 3, tournament.number_of_swiss_rounds
+    assert_nil tournament.rounds_info[:top]
+  end
+
+  test "fewer than 3 players have no rounds and no progress" do
+    tournament = TournamentBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
                                          state: :registration_open)
 
     assert_equal({ rounds: [], top: nil }, tournament.rounds_info)

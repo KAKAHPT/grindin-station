@@ -27,7 +27,8 @@
     <% end %>
   </div>
 
-  <% status_lines = [pod_reported_line(pod),
+  <% status_lines = [(t("leagues.tables.reported", result: league_pending_text(pod, pod.event_participants)) if pod.pending_result),
+                      pod_reported_line(pod),
                       (pod_confirmed_line(pod) if %i[pending review].include?(pod.report_status))].compact %>
   <% if status_lines.any? || pod.report_status == :disputed %>
     <div class="px-4 pt-1 text-[11px] text-muted flex flex-col">

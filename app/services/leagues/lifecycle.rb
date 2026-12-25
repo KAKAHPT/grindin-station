@@ -9,17 +9,22 @@ module Leagues
     class NotAllowed < StandardError; end
 
     def start(league, by:)
-      refuse("not_startable") unless league.registration_open? || league.registration_closed?
-      # Started after its end date it would show "In play" with no table to open (owner on staging, 2026-12-13).
-      refuse("ended") if league.past_end?
-      move(league, :play, by).tap { Discord::AnnounceJob.later(league, "started") }
+      league.with_lock do
+        refuse("not_startable") unless league.registration_open? || league.registration_closed?
+        # Started after its end date it would show "In play" with no table to open (owner on staging, 2026-12-13).
+        refuse("ended") if league.past_end?
+        move(league, :play, by)
+      end
+      Discord::AnnounceJob.later(league, "started")
+      league
     end
 
     # No table can be opened or joined any more. Waiting tables are voided; the full ones play to the end,
     # and the league is closed when the last of them is settled (at once when there is none).
     def close(league, by:) # rubocop:disable Metrics/MethodLength
-      refuse("not_in_play") unless league.play?
       League.transaction do
+        league.lock!(Round::STEP_LOCK) # first, as Tables::Join
+        refuse("not_in_play") unless league.play?
         # Each table is locked and looked at again: one a 4th player filled meanwhile plays to the end.
         league.league_tables.waiting.find_each do |table|
           table.lock!
@@ -45,9 +50,11 @@ module Leagues
 
     # Back to play, while the cut has not started.
     def reopen(league, by:)
-      refuse("not_closed") unless league.closing? || league.closed?
-      refuse("cut_started") if league.rounds.exists?(type: "LeagueCutRound")
-      move(league, :play, by, validate: false)
+      league.with_lock do
+        refuse("not_closed") unless league.closing? || league.closed?
+        refuse("cut_started") if league.rounds.exists?(type: "LeagueCutRound")
+        move(league, :play, by, validate: false)
+      end
     end
 
     # The top cut, of the largest size the qualified field fills; with no cut possible (or none wanted) the
@@ -70,6 +77,15 @@ module Leagues
         check_closed(league)
         move(league, :finished, by, validate: false)
       end
+    end
+
+    # Off the site for good, as a tournament's Cancel (only an admin restores it).
+    def cancel(league, by:)
+      league.with_lock do
+        refuse("transition") unless league.available_states.key?("canceled")
+        move(league, :canceled, by, validate: false)
+      end
+      Events::Control.tell_players_canceled(league, by: by)
     end
 
     private

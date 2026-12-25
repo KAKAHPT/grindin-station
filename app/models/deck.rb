@@ -32,6 +32,8 @@ class Deck < ApplicationRecord
     deck.update!(state: "importing", failure: nil, updated_at: Time.current)
     Moxfield::ImportJob.enqueue(deck, priority)
     deck
+  rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid # sent from two devices at once
+    user.decks.find_by(moxfield_id: public_id) || raise
   end
 
   # Whether adding this link starts an import (a new deck, or one that failed or got stuck), as add decides.

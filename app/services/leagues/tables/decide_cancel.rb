@@ -60,6 +60,8 @@ module Leagues
       def approve
         league = @table.league
         round = @table.pod.round
+        # Their notices of this table (it is full, a result to confirm) would be left without it.
+        Notification.where(subject: @table.pod).delete_all
         @table.release_seats!
         @table.update!(state: "cancelled", cancel_state: "approved", pod: nil, **decided, **void_correction)
         round.destroy!

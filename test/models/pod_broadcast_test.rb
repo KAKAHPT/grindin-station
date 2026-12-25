@@ -19,6 +19,7 @@ class PodBroadcastTest < ActiveSupport::TestCase
   end
 
   test "publishing the round pushes every participant their table, or their bye" do
+    Advance.create!(round: @round, event_participant: @bye)
     perform_enqueued_jobs { @round.update!(published: true) }
 
     table = capture_turbo_stream_broadcasts(table_stream(@seated.second)).sole

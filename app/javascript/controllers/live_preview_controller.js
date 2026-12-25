@@ -4,6 +4,8 @@ import { Controller } from "@hotwired/stimulus";
 // typed so far, reloaded on each change (debounced). Files (the cover) cannot travel in a URL and are left out.
 const SKIPPED = ["_method", "authenticity_token", "button", "commit"];
 const DELAY_MS = 400;
+// Long rules made an address the server refuses, and the preview went blank: it shows the first part of each text.
+const TEXT_MAX = 1000;
 
 export default class extends Controller {
   static targets = ["form", "frame"];
@@ -30,7 +32,7 @@ export default class extends Controller {
   load() {
     const url = new URL(this.urlValue, window.location.origin);
     for (const [name, value] of new FormData(this.formTarget)) {
-      if (typeof value === "string" && !SKIPPED.includes(name)) url.searchParams.append(name, value);
+      if (typeof value === "string" && !SKIPPED.includes(name)) url.searchParams.append(name, value.slice(0, TEXT_MAX));
     }
     this.frameTarget.src = url.toString();
   }

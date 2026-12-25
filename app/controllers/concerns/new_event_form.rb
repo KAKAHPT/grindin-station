@@ -25,7 +25,7 @@ module NewEventForm
   # What creating the event did: on the site with registration open, open later, or out of the lists.
   def created_notice(event)
     key =
-      if event.unlisted then "event_created_unlisted"
+      if event.off_lists? then "event_created_unlisted"
       elsif event.registration_waiting? then "event_created_opens_later"
       else "event_created"
       end

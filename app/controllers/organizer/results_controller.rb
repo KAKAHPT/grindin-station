@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 module Organizer
-  class ResultsController < OrganizerController
+  class ResultsController < OrganizerController # rubocop:disable Metrics/ClassLength
+    include RoundGone
+
     allow_roles :organizer, :judge, :scorekeeper, except: :timeout
     allow_roles :organizer, :judge, only: :timeout
 
@@ -11,13 +13,15 @@ module Organizer
       @warning = correction_warning
     end
 
-    def create
+    def create # rubocop:disable Metrics/AbcSize
       load_pod_context
       event_participant = load_participant(@pod) if result_params[:event_participant_id].present?
       return render_confirmation if unconfirmed_correction?
+      return winner_missing if event_participant.nil? && result_params[:type] != "Draw"
 
+      waiting = latest_round
       submit(event_participant)
-      redirect_to round_page, notice: t("flash.notice.result_submitted")
+      redirect_to round_page, notice: saved_notice(waiting)
     rescue Results::NotAllowed => e
       refuse_result(e)
     rescue StandardError => e
@@ -39,6 +43,15 @@ module Organizer
 
     private
 
+    # [id, number] of the latest round: it changes when a correction draws the waiting one again.
+    def latest_round = Round.where(event_id: @tournament.id).order(number: :desc).pick(:id, :number)
+
+    def saved_notice(waiting)
+      return t("flash.notice.result_submitted") if latest_round == waiting
+
+      t("flash.notice.result_redrawn", round: latest_round.last)
+    end
+
     # Back to the round. The result dialog posts without Turbo (a full page load, which lands at the top), so it
     # returns to its table's card; a Turbo post (the card's own Confirm) morphs in place and keeps the scroll.
     def round_page
@@ -57,14 +70,19 @@ module Organizer
       raise error if @round.nil? # the address names no table of this event: 404, as everywhere else
 
       Rails.logger.error("Result not saved: #{error.class}: #{error.message}")
+      Rails.error.report(error, handled: true)
       redirect_to [:organizer, @tournament, @round.becomes(Round)], alert: t("flash.alert.result_failed")
     end
 
-    def refuse_result(error)
-      flash.now[:alert] = t("results.not_allowed.#{error.message}")
+    def refuse_result(error) = show_again(t("results.not_allowed.#{error.message}"))
+    def winner_missing = show_again(t("results.pick_winner"))
+
+    # The dialog's own layout: it draws the form's buttons.
+    def show_again(message)
+      flash.now[:alert] = message
       @result = Result.new(round: @round)
       @warning = correction_warning
-      render :new, status: :unprocessable_content
+      render :new, status: :unprocessable_content, layout: modal_layout
     end
 
     def timeout_message(error)
@@ -78,14 +96,17 @@ module Organizer
 
     # A staff result overrides the players' report: their pending result, confirmations and dispute
     # are dropped and the table's open judge calls are closed.
+    # In turn with whoever closes the last round: the final places count this result or are worked out again.
     def submit(event_participant)
-      @pod.with_lock do
-        Events::SubmitResultJob.perform_now(
-          type: result_params[:type],
-          event_participant: event_participant, round: @round, pod: @pod, by: current_user,
-          games: Results::Apply.games_param(result_params[:type], result_params[:games])
-        )
-        close_out_table
+      @tournament.with_lock(Round::STEP_LOCK) do
+        @pod.with_lock do
+          Events::SubmitResultJob.perform_now(
+            type: result_params[:type],
+            event_participant: event_participant, round: @round, pod: @pod, by: current_user,
+            games: Results::Apply.games_param(result_params[:type], result_params[:games])
+          )
+          close_out_table
+        end
       end
     end
 
@@ -103,7 +124,7 @@ module Organizer
       @result = Result.new(round: @round)
       @result.assign_attributes(type: result_params[:type], event_participant_id: result_params[:event_participant_id])
       @warning = correction_warning
-      render :new, status: :unprocessable_content
+      render :new, status: :unprocessable_content, layout: modal_layout
     end
 
     def load_tournament
@@ -111,7 +132,7 @@ module Organizer
     end
 
     def load_round(tournament)
-      tournament.rounds.find params[:round_id]
+      round_there(tournament, params[:round_id])
     end
 
     def load_pod(round)

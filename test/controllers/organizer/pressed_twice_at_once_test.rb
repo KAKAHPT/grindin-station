@@ -67,18 +67,27 @@ module Organizer
       assert_equal [1, 1], [finishes, audits("event_state_changed")], "nobody qualified"
     end
 
-    test "a round closed while its penalty is taken back, or while it is undone: no empty seat, no missing round" do
+    test "a round closed while a penalty is taken back, or it is undone: no empty seat, no missing round" do
       tournament(players: 16, cut: 16)
       step(@staff.first, "single_elimination")
       cut = play_latest
       seat = cut.pods.first.seatings.last.event_participant
-      penalty = Infraction.create!(player: seat.player, event: @event, pod: cut.pods.first, description: "Late",
-                                   penalty: :match_loss)
+      late = { player: seat.player, event: @event, pod: cut.pods.first, description: "Late", penalty: :match_loss }
+      penalty = Infraction.create!(late)
 
-      one_behind_the_other(-> { close(@staff.first, cut) }, -> { remove(@staff.last, penalty, seat) })
+      one_behind_the_other(-> { remove(@staff.last, penalty, seat) }, -> { close(@staff.first, cut) })
       assert_equal [422, 302], statuses, "the seat is free again, so the round stays open and says why"
       assert_equal [[1, 2], false], [numbers, cut.reload.past?]
       assert_empty Result.current.where(round: cut, event_participant: seat)
+
+      # Closed first: the seat takes what the table says, and the round that waits is there once.
+      play_latest
+      penalty = Infraction.create!(late)
+      one_behind_the_other(-> { close(@staff.first, cut) }, -> { remove(@staff.last, penalty, seat) })
+      assert_equal [302, 302], statuses
+      assert_equal %w[Eliminated], Result.current.where(round: cut, event_participant: seat).pluck(:type)
+      assert_equal [1, 2, 3], numbers
+      undo(@staff.first, @event.rounds.find_by!(number: 3))
 
       play_latest
       one_behind_the_other(-> { close(@staff.first, cut) }, -> { undo(@staff.last, cut) })

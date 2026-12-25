@@ -4,6 +4,10 @@
   <% if @user.errors.present? %>
     <div class="mb-4 p-3 rounded-md border border-danger/40 bg-danger/10 text-danger text-[13px]" role="alert">
       <%= safe_join(@user.errors.full_messages, tag.br) %>
+      <%# An organizer may have added this address to an event: the account exists and its person never had a password. %>
+      <% if @user.errors.of_kind?(:email_address, :taken) %>
+        <p class="mt-2 text-ink" data-email-taken><%= t("auth.email_taken") %> <%= link_to t("auth.email_taken_link"), new_password_path(locale: params[:locale]), class: "text-accent underline", data: modal_nav_data %></p>
+      <% end %>
     </div>
   <% end %>
 

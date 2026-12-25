@@ -88,7 +88,7 @@ class DiscordPlayerCommandsTest < ActionDispatch::IntegrationTest # rubocop:disa
 
   test "/register is refused when the league takes no players, or twice" do
     @league.update_column(:state, League.states.fetch("draft")) # rubocop:disable Rails/SkipsModelValidations
-    assert_equal I18n.t("flash.alert.registration_closed"), embed(run_command("register"))["description"]
+    assert_equal I18n.t("flash.alert.registration_shut"), embed(run_command("register"))["description"]
     assert_nil participant
 
     @league.update_column(:state, League.states.fetch("registration_open")) # rubocop:disable Rails/SkipsModelValidations

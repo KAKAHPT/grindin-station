@@ -81,7 +81,7 @@ module Organizer
         assert_select "td:first-child", text: "1"
         assert_select "th", text: /Espera Um/
         assert_select "form[action=?]", promote_organizer_tournament_event_participant_path(@tournament, waiting),
-                      { count: 0 }, "no Add to bracket once the swiss started"
+                      { count: 1 }, "Add to bracket until round 2 is out (late players)"
         assert_select "form[action=?] button", drop_organizer_tournament_event_participant_path(@tournament, waiting),
                       text: /Remove/
       end

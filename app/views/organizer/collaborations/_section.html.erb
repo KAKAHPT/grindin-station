@@ -4,7 +4,7 @@
     organizer access" ticked by default, Invite. Locals: event, path (the create address). %>
 <% rows = event.event_collaborations.where(state: %w[pending accepted declined]).includes(event_organizer: [:user, { logo_attachment: :blob }]).order(:created_at) %>
 <% on_staff = event.event_staff.where(role: "organizer").pluck(:user_id) %>
-<% choices = EventOrganizer.joins(:user).where(suspended_at: nil, users: { anonymized_at: nil }).where.not(id: event.event_organizer_id).includes(:user).sort_by { |o| o.name.to_s.downcase } %>
+<% choices = EventOrganizer.joins(:user).where(suspended_at: nil, hidden_by_admin: false, users: { anonymized_at: nil }).where.not(id: event.event_organizer_id).includes(:user).sort_by { |o| o.name.to_s.downcase } %>
 <section class="col-span-full card overflow-clip" data-collaborations>
   <h2 class="card-title"><%= t("organizer.collaborations.title") %></h2>
   <p class="px-4 pt-3 text-[12.5px] text-ink/80"><%= t("organizer.collaborations.lead") %></p>

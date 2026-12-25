@@ -4,9 +4,15 @@
   <p style="font-size: min(6vh, 7vw)" data-no-internet-held><%= t("no_internet.held.player") %></p>
 <% elsif @round&.started_at && @round.finished_at.nil? %>
   <h1 class="round"><%= @round.display_name %></h1>
-  <p class="clock" data-controller="big-timer"
-     data-big-timer-started-at-value="<%= @round.started_at.iso8601(3) %>"
-     data-big-timer-minutes-value="<%= @minutes %>"><%= clock_text(@round.started_at, @minutes * 60) %></p>
+  <% if @round.duration %>
+    <p class="clock" data-controller="big-timer"
+       data-big-timer-started-at-value="<%= @round.started_at.iso8601(3) %>"
+       data-big-timer-minutes-value="<%= @minutes %>"><%= clock_text(@round.started_at, @minutes * 60) %></p>
+  <% else %>
+    <%# The final has no time limit: it counts up, as every other clock of it. %>
+    <p class="clock" data-controller="round-timer" data-round-timer-round-time-value="0"
+       data-round-timer-started-at-value="<%= @round.started_at.iso8601 %>"><%= clock_text(@round.started_at, nil) %></p>
+  <% end %>
 <% elsif @round&.finished_at %>
   <h1 class="round"><%= @round.display_name %></h1>
   <p class="clock"><%= t("timer.closed") %></p>

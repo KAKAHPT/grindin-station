@@ -15,6 +15,11 @@ module Leagues
 
       def call
         LeagueTable.transaction do
+          # The league first: the fourth seat needs it (Fill), and a result being settled holds it while it writes the
+          # players' points (SettlePod).
+          @table.league.lock!(Round::STEP_LOCK)
+          # A table full by now is not asked for: whoever settles or cancels its game holds it and waits for the league.
+          refuse("not_waiting") unless @table.reload.waiting?
           @table.lock!
           check!
           @table.seats.create!(event_participant: @participant)

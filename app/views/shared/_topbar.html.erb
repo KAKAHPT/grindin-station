@@ -121,5 +121,5 @@
       <% end %>
     </div>
   </div>
-  <div id="notices" class="notices"><%= render "shared/notices", messages: flash %></div>
+  <div id="notices" class="notices" data-no-network="<%= t("common.no_network") %>"><%= render "shared/notices", messages: flash %></div>
 </header>

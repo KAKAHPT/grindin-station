@@ -3,7 +3,8 @@
 class RegistrationsController < ApplicationController
   allow_unauthenticated_access
   layout "auth"
-  rate_limit to: 30, within: 3.minutes, only: :create, with: lambda {
+  # By address, and a venue has one for everybody (owner, 2026-12-25).
+  rate_limit to: 100, within: 3.minutes, only: :create, with: lambda {
     redirect_to new_registration_url, alert: t("flash.alert.try_again_later")
   }
 
@@ -28,7 +29,7 @@ class RegistrationsController < ApplicationController
 
   # No session yet: the account opens when the confirmation link in the mail is clicked.
   def wait_for_confirmation
-    ConfirmationsMailer.confirm(@user).deliver_later
+    ConfirmationsMailer.confirm(@user, return_to: session[:return_to_after_authenticating]).deliver_later
     redirect_to new_session_path, notice: t("flash.notice.confirm_email_sent")
   end
 

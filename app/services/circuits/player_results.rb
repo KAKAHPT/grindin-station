@@ -37,7 +37,8 @@ module Circuits
     # The player's placed entries in the circuit's finished events.
     def entries
       EventParticipant.where(player_id: @player.id).where.not(final_position: nil).preload(:event)
-        .where(event_id: @circuit.events.where(state: Tournament.states.fetch("finished")).select(:id))
+        .where(event_id: @circuit.events.shown_in(@circuit).where(state: Tournament.states.fetch("finished"))
+          .select(:id))
     end
 
     def result(entry)

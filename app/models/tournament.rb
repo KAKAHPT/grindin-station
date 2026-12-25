@@ -59,30 +59,39 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
   # 0 swiss rounds (straight single elimination) only makes sense for 1v1
   # Bounded above: rounds_info and the round pages materialise one entry per swiss round.
   MAX_SWISS_ROUNDS = 20
+  # Checked when it changes: an event started with 0 rounds before 2026-12-25 can still be canceled.
   validates :swiss_rounds_count, numericality: { only_integer: true, greater_than_or_equal_to: 1,
                                                  less_than_or_equal_to: MAX_SWISS_ROUNDS }, allow_nil: true,
-                                 unless: :one_v_one?
+                                 if: -> { !one_v_one? && will_save_change_to_swiss_rounds_count? }
   validates :swiss_rounds_count, numericality: { only_integer: true, greater_than_or_equal_to: 0,
                                                  less_than_or_equal_to: MAX_SWISS_ROUNDS }, allow_nil: true,
                                  if: :one_v_one?
-  validates :round_minutes, :top_cut_round_minutes, numericality: { only_integer: true, greater_than_or_equal_to: 1 }
+  # Checked when they change: an event of before with a longer round (9999 for "no limit") goes on to its end.
+  %i[round_minutes top_cut_round_minutes].each do |minutes|
+    validates minutes, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 1440 },
+                       if: :"will_save_change_to_#{minutes}?"
+  end
   STRUCTURE_ATTRIBUTES = %i[swiss_rounds_count top_cut_size round_minutes top_cut_round_minutes pairing_mode
                             uneven_field game_format].freeze
 
   validate :top_cut_fits_the_field
   validate :swiss_has_rounds, if: -> { will_save_change_to_state? && swiss? }
+  validate :enough_players_to_start, on: :update, if: :starting?
   validate :structure_locked_after_start, on: :update
   before_validation :leave_out_no_shows, on: :update, if: :starting?
   before_update :snapshot_structure, if: lambda {
     will_save_change_to_state? && (swiss? || straight_to_single_elimination?)
   }
 
+  # Three players play as many rounds as four: with the 0 suggested for them the event would never end.
   def suggested_structure
-    Tournaments::Structure.suggested(playing_participants_count, format: format)
+    count = playing_participants_count
+    count = PREFERRED_POD_SIZE if count == SMALLER_POD_SIZE && !one_v_one?
+    Tournaments::Structure.suggested(count, format: format)
   end
 
   def rounds_info
-    total = swiss_rounds_count || suggested_structure[:swiss_rounds]
+    total = [swiss_rounds_count || suggested_structure[:swiss_rounds], MAX_SWISS_ROUNDS].min
     cut_size = top_cut_size || suggested_structure[:top_cut_size]
     cut = Tournaments::TopCut.for(cut_size, format: format) if cut_size.positive?
 
@@ -130,6 +139,21 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
 
   # Check-in decides who plays: once anyone is checked in, the enrolled players who are not are left out
   # (dropped as no-shows) when the event starts. An event that never used check-in starts with everyone.
+  # Late players (owner, 2026-12-25): the desk may still add one while round 2 is not out. They play from the next round
+  # to come out, with no points for the one they missed.
+  def takes_late_players? = late_round.present?
+
+  # The round a player added now plays first; nil when it is too late, or there is no other round.
+  def late_round
+    return unless swiss?
+
+    number, published = rounds.reorder(number: :desc).pick(:number, :published)
+    return if number.nil? || number > 2
+    return number unless published
+
+    2 if number == 1 && number_of_swiss_rounds > 1
+  end
+
   def no_show_participants
     enrolled = event_participants.select(&:enrolled?)
     enrolled.any?(&:checked_in?) ? enrolled.reject(&:checked_in?) : []
@@ -155,6 +179,12 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
   private
 
   def starting? = will_save_change_to_state? && state_was == "registration_closed" && ongoing?
+
+  # A pod needs three players and a 1v1 match two; once started nobody can be added.
+  def enough_players_to_start
+    needed = one_v_one? ? 2 : SMALLER_POD_SIZE
+    errors.add(:base, :too_few_players, needed: needed) if playing_participants_count < needed
+  end
 
   def leave_out_no_shows
     no_show_participants.each do |participant|

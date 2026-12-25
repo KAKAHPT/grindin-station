@@ -36,6 +36,7 @@ class AuditEventTest < ActiveSupport::TestCase
                   euro_article_sent_back
                   league_discord_connected league_discord_changed league_discord_disconnected discord_staff_command
                   metagame_excluded metagame_included
+                  event_off_site event_on_site organizer_off_site organizer_on_site
                   road_tickets_saved road_tickets_auto_given road_event_excluded road_event_included
                   circuit_final_set circuit_final_invited circuit_final_removed circuit_final_put_back
                   invitation_declined league_player_suspended league_player_unsuspended

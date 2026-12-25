@@ -45,8 +45,13 @@
             <%= step.("finished", t("league_desk.finish"), :primary, t("league_desk.confirm_finish")) %>
           <% end %>
         <% elsif league.finals? && @cut_round&.finished? && @cut_round.finished_at.nil? %>
+          <%# A closed cut round is not corrected any more: the names are read before. %>
+          <% through = @cut_round.pods.flat_map { |pod| pod.seatings.map(&:event_participant) }
+                                 .select { |player| @cut_round.results.any? { |row| row.is_a?(Advance) && row.superseded_by_id.nil? && row.event_participant_id == player.id } } %>
+          <%# A table left without a winner (disqualified) has nobody to name: Close then says which table it is. %>
+          <% ask = t("league_desk.confirm_close_#{@cut_round.pods.one? ? 'final' : 'cut'}", names: through.map(&:name).to_sentence) if through.size == @cut_round.pods.size %>
           <%= button_to close_cut_round_organizer_league_path(league, round_id: @cut_round.id), method: :patch,
-                        class: "hero-act hero-act-main", form: { data: { close_cut_round: true, hero_main: true } } do %>
+                        class: "hero-act hero-act-main", form: { data: { close_cut_round: true, hero_main: true, turbo_confirm: ask } } do %>
             <span><%= t("league_desk.close_round") %></span><%= icon("arrow-right") %>
           <% end %>
         <% end %>

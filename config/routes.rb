@@ -288,6 +288,7 @@ Rails.application.routes.draw do
       patch :featured, on: :member
       patch :tier, on: :member
       patch :metagame, on: :member
+      patch :on_site, on: :member
     end
     constraints(Features.constraint(:circuits)) do
       resources :circuits, only: %i[index] do
@@ -330,6 +331,7 @@ Rails.application.routes.draw do
     end
     patch "organizers/:id/revoke", to: "organizers#revoke", as: :revoke_organizer
     patch "organizers/:id/suspend", to: "organizers#suspend", as: :suspend_organizer
+    patch "organizers/:id/on_site", to: "organizers#on_site", as: :on_site_organizer
     patch "organizers/:id/restore", to: "organizers#restore", as: :restore_organizer
     # Judge badge requests (judge profile, 2026-12-09); the id is the JudgeRequest's.
     resources :judges, only: :index do

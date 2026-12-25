@@ -75,7 +75,15 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
           EventOrganizer.suspended.select(:id))
   }
   # Not unlisted (owner, 2026-12-17): unlisted events stay out of every public list; their page and results do not.
-  scope :listed, -> { where(unlisted: false) }
+  scope :listed, -> { where(unlisted: false).shown }
+  # Not kept off the site by an admin, itself or its organizer (owner, 2026-12-25: people trying the software). What
+  # adds events up for others (rankings, metagame, circuits, profiles, the feed) reads this one.
+  scope :shown, lambda {
+    where(hidden_by_admin: false).where.not(event_organizer_id: EventOrganizer.hidden_by_admin.select(:id))
+  }
+  # A circuit kept off the site still lists and counts its own events, on its page opened by link.
+  scope :shown_in, ->(circuit) { circuit.event_organizer&.hidden_by_admin? ? all : shown }
+  scope :listed_in, ->(circuit) { where(unlisted: false).shown_in(circuit) }
   # The events an organizer account created or accepted to organize with their owner (EventCollaboration).
   scope :organized_by, lambda { |organizer_ids|
     together = EventCollaboration.accepted.where(event_organizer_id: organizer_ids).select(:event_id)
@@ -133,15 +141,20 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validate :format_locked_after_creation, on: :update
   validates :result_confirmation, inclusion: { in: RESULT_CONFIRMATIONS }
   validates :top_cut_timeout_rule, inclusion: { in: TOP_CUT_TIMEOUT_RULES }
-  validates :confirmation_timeout_minutes, numericality: { only_integer: true, greater_than_or_equal_to: 1 }
-  validates :check_in_opens_hours_before, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  # Below what the column holds.
+  validates :confirmation_timeout_minutes, numericality: { only_integer: true, greater_than_or_equal_to: 1,
+                                                           less_than: 2**31 }
+  validates :check_in_opens_hours_before, numericality: { only_integer: true, greater_than_or_equal_to: 0,
+                                                          less_than: 2**31 }
 
   validates :slug, uniqueness: true
   validate :circuit_of_the_same_organizer, if: :will_save_change_to_circuit_id?
   validate :cover_type_and_size
   limits_pixels_of :cover
   validates :road_ticket_count, numericality: { only_integer: true, in: 1..999 }, allow_nil: true
+  validate :player_limits_in_order, if: :player_limits_changed?
   validate :road_qualifier_rules, if: :will_save_change_to_road_ticket_count?
+  validate :dates_in_order, if: -> { start_time && end_time && (start_time_changed? || end_time_changed?) }
   validate :opens_before_the_end, if: -> { registration_opens_at && end_time }
   # Points not given for a new 1v1 event start at the MTR values instead of the multiplayer defaults.
   after_initialize :apply_one_v_one_points, if: :new_record?
@@ -171,6 +184,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   after_update_commit -> { StreamKit.event_changed(id) },
                       if: -> { saved_change_to_state? || saved_change_to_hide_standings_until_finished? }
   # The people who follow its organizer hear of it once, when it first opens to everyone (Follows::NewEvent).
+  after_update_commit -> { Events::TellAddedJob.perform_later(self) },
+                      if: -> { saved_change_to_state? && state_before_last_save == "draft" && !hidden_from_public? }
   after_save_commit -> { Follows::NewEventJob.perform_later(self) },
                     if: -> { followers_told_at.nil? && open_to_everyone? }
 
@@ -178,9 +193,10 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # fall through to Kernel#format and raise "too few arguments".
   # No entry fee: nothing about payment is shown on the roster.
   # The organizations that accepted to organize it with its owner, in the order they accepted, leaving out a
-  # suspended one or one whose person was removed.
+  # suspended one or one whose person was removed, and, on an event the site shows, one an admin keeps off it.
   def collaborating_organizers
-    EventOrganizer.joins(:user, :event_collaborations)
+    scope = kept_off_site? ? EventOrganizer : EventOrganizer.where(hidden_by_admin: false)
+    scope.joins(:user, :event_collaborations)
       .where(event_collaborations: { event_id: id, state: "accepted" })
       .where(suspended_at: nil, users: { anonymized_at: nil })
       .order("event_collaborations.responded_at")
@@ -258,7 +274,11 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   def registration_waiting? = registration_open? && opening_later?
 
   # On the public lists with registration open (or opening at its time) to anyone, not only to the invited.
-  def open_to_everyone? = registration_open? && !unlisted && !invitation_only && !over?
+  def open_to_everyone? = registration_open? && !off_lists? && !invitation_only && !over?
+
+  # In no public list: the organizer's choice (unlisted) or a site admin's.
+  def off_lists? = unlisted || kept_off_site?
+  def kept_off_site? = hidden_by_admin || event_organizer&.hidden_by_admin? || false
 
   def opening_later? = registration_opens_at.present? && registration_opens_at.future?
 
@@ -274,6 +294,12 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   def check_in_open?
     self_check_in_enabled && check_in_opens_at.present? && !points_locked? && Time.current >= check_in_opens_at
   end
+
+  # Tournament says when (late players).
+  def takes_late_players? = false
+
+  # The desk may add players: before the start, or a late one.
+  def adds_players? = !points_locked? || takes_late_players?
 
   # The state machine: Tournament adapts it for a 1v1 with no swiss.
   def transitions
@@ -315,10 +341,14 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     maximum_participants.finite? && enrolled >= maximum_participants
   end
 
+  # Nothing once the event started or the player is off the line (given and accepted at once, a page left open).
   def promote_from_waitlist!(participant)
     with_lock do
+      next unless adds_players? && participant.reload.playing? && participant.waitlisted?
+
       participant.promote!
       renumber_waitlist!
+      participant.rebuild_round
     end
   end
 
@@ -326,6 +356,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # 2026-12-09). Returns how many were added.
   def promote_next_from_waitlist!(count)
     with_lock do
+      next 0 if points_locked? # started meanwhile
+
       promoted = event_participants.waitlist.first([count.to_i, 0].max)
       promoted.each(&:promote!)
       renumber_waitlist!
@@ -415,8 +447,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     self.participants_range = (num_players.presence || 0).to_i..maximum_participants
   end
 
+  # Blank or 0: no limit.
   def maximum_participants=(num_players)
-    self.participants_range = minimum_participants..(num_players.presence&.to_i)
+    self.participants_range = minimum_participants..(num_players.presence&.to_i&.nonzero?)
   end
 
   def minimum_participants
@@ -549,6 +582,31 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     elsif road_ticket_count.to_i < (given = road_tickets.count)
       errors.add(:road_ticket_count, :below_given, count: given)
     end
+  end
+
+  # A mistyped year (0026, 20266) or an end before the start.
+  def dates_in_order
+    { start_time: start_time, end_time: end_time }.each do |field, time|
+      errors.add(field, :invalid) unless time.year.between?(2000, 2100)
+    end
+    errors.add(:end_time, :before_start) if end_time < start_time
+  end
+
+  # The numbers, not the range: the database gives 0..8 back as 0...9, which looked changed at every save.
+  def player_limits_changed? = limits_in(participants_range) != limits_in(participants_range_in_database)
+
+  def limits_in(range)
+    last = range&.end
+    last = nil if last == Float::INFINITY
+    [range&.begin || 0, last && range.exclude_end? ? last - 1 : last]
+  end
+
+  # The database keeps the two limits as one range, which it refuses upside down.
+  def player_limits_in_order
+    limits = [minimum_participants, (maximum_participants if maximum_participants.finite?)].compact
+    return errors.add(:base, :player_limits_order) if limits.size == 2 && limits.first > limits.last
+
+    errors.add(:base, :player_limits_size) unless limits.all? { |limit| limit.between?(0, 9999) }
   end
 
   # Registration opens before the event is over (owner, 2026-12-17).

@@ -2,6 +2,8 @@
 
 module Organizer
   class InfractionsController < OrganizerController
+    include SameMoment
+
     # The dialog inside the modal frame; opened as a page (typed URL, reload, new tab), a whole page.
     layout :modal_layout
     allow_roles :organizer, :judge
@@ -29,7 +31,7 @@ module Organizer
 
       if @infraction.save
         audit_infraction(:infraction_added, participant)
-        redirect_to infraction_back, notice: t("flash.notice.infraction_added")
+        redirect_to infraction_back, **added_message
       else
         render :new, status: :unprocessable_entity, layout: modal_layout
       end
@@ -53,6 +55,18 @@ module Organizer
     end
 
     private
+
+    def page_again = infraction_back
+
+    # A cut table that lost its winner needs another one: closed already, the final places wait for it.
+    def added_message
+      pod = @infraction.pod
+      without_winner = pod && pod.round.reload.winnerless?(pod.reload)
+      return { alert: t("flash.alert.table_without_winner", table: pod.number) } if without_winner
+      return { notice: t("flash.notice.infraction_added") } unless @infraction.disqualifies?
+
+      { notice: t("flash.notice.player_disqualified", name: @infraction.player.name) }
+    end
 
     # A deck check that found a problem opens the form filled in (kind, category, what was wrong). Only a real kind
     # with one of its own categories is taken; anything else leaves the form's defaults.

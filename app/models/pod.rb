@@ -74,6 +74,11 @@ class Pod < ApplicationRecord # rubocop:disable Metrics/ClassLength
     participant.present? && seatings.exists?(event_participant_id: participant.id)
   end
 
+  # A judge gave this player a match loss or a disqualification at this table.
+  def penalised?(participant)
+    participant.present? && Penalty.current.exists?(round_id: round_id, event_participant_id: participant.id)
+  end
+
   # :disputed, :completed (current results for every seat), :review (confirmation timed out),
   # :pending (a reported result awaiting confirmations) or :playing.
   def report_status

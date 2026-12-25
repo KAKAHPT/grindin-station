@@ -26,14 +26,22 @@ module Tournaments
       end
     end
 
-    def initialize_players
+    def initialize_players # rubocop:disable Metrics/AbcSize
       sorted_players = Tournaments::PlayerSorter.new(@round).sorted_players
-      players_continuing = sorted_players[0...players_making_the_cut]
-      players_to_eliminate = sorted_players[players_making_the_cut..]
-      players_being_paired = players_continuing.last(players_playing)
+      in_the_cut, out = sorted_players.partition { |player| still_in_the_cut?(player) }
+      players_continuing = in_the_cut[0...players_making_the_cut]
+      players_to_eliminate = in_the_cut[players_making_the_cut..].to_a + out
+      players_being_paired = players_continuing.drop(number_of_byes).last(players_playing)
       players_to_advance = players_continuing - players_being_paired
 
       [players_to_advance, players_being_paired, players_to_eliminate]
+    end
+
+    # After the first cut round only who went through the one before it: a loser penalised after the result, or a player
+    # whose drop was undone meanwhile, is not marked Eliminated and would take a winner's seat.
+    def still_in_the_cut?(player)
+      cut_rounds_played = @round.number - @round.event.number_of_swiss_rounds - 1
+      cut_rounds_played.zero? || player.number_of_advancements >= cut_rounds_played
     end
 
     def eliminate_players!
@@ -58,12 +66,19 @@ module Tournaments
       @round.event.rounds_info[:top][:players]
     end
 
+    # The top seeds who skip this stage, also when fewer players than the cut are left.
+    def number_of_byes
+      stage_index.zero? ? Tournaments::TopCut::STAGES.dig(players_making_the_cut, 0, :byes).to_i : 0
+    end
+
     def players_playing
       number_of_pods * @round.event.class::PREFERRED_POD_SIZE
     end
 
     def number_of_pods
-      @round.event.rounds_info[:top][:pods][@round.number - @round.event.number_of_swiss_rounds - 1]
+      @round.event.rounds_info[:top][:pods][stage_index]
     end
+
+    def stage_index = @round.number - @round.event.number_of_swiss_rounds - 1
   end
 end

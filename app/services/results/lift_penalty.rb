@@ -60,7 +60,7 @@ module Results
     def own?(row) = row.event_participant_id == @winner.id
 
     # A 1v1 score seen from the other seat; 0-0-0 in pods.
-    def mirrored(row) = row.games.values_at(1, 0, 2)
+    def mirrored(row) = row ? row.games.values_at(1, 0, 2) : [0, 0, 0]
 
     def cut? = @round.is_a?(SingleEliminationRound)
     def win = cut? ? "Advance" : "Win"

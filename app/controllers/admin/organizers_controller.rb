@@ -68,6 +68,15 @@ module Admin
       back_with(notice: t("admin.organizers.restored_notice"))
     end
 
+    # `to=off` keeps an organizer and all their events off the public site, anything else puts them back
+    # (Events::OnSite). They lose nothing of Organizer mode.
+    def on_site
+      organizer = EventOrganizer.find(params.expect(:id))
+      on = params[:to] != "off"
+      Events::OnSite.switch(organizer, on: on)
+      back_with(notice: t(on ? "admin.on_site.on_saved" : "admin.on_site.off_saved", name: organizer.name))
+    end
+
     private
 
     # Why an organizer cannot be revoked (the key of the message), or nil.
@@ -131,7 +140,8 @@ module Admin
 
     # The list with the filter and search the action was taken from.
     def back_with(message)
-      filters = { filter: (@filter unless @filter == "pending"), q: @q.presence }.compact
+      filters = { filter: (@filter unless @filter == "pending"), q: @q.presence,
+                  organizers_page: params[:organizers_page].to_s.presence }.compact
       redirect_to admin_organizers_path(**filters), **message
     end
   end

@@ -21,6 +21,11 @@ module Organizer
     rate_limit to: 60, within: 1.minute, only: :search, by: -> { current_user.id },
                with: -> { render json: [], status: :too_many_requests }
 
+    # Each player added by e-mail gets one from the site.
+    rate_limit to: 120, within: 1.hour, only: :create, name: "add", by: -> { current_user.id },
+               if: -> { params[:event_participant].try(:[], :player_email).present? },
+               with: -> { redirect_to roster_path(load_tournament), alert: t("flash.alert.try_again_later") }
+
     SCOREKEEPER_ATTRIBUTES = %w[checked_in paid].freeze
     ADD_MODES = %w[email name manual list].freeze
     # The "Several" tab: guests pasted one name per line.
@@ -62,10 +67,10 @@ module Organizer
       render json: rows
     end
 
-    def create
+    def create # rubocop:disable Metrics/PerceivedComplexity
       @event_participant = EventParticipant.new(event: load_tournament)
       @mode = params[:mode].presence_in(ADD_MODES) || "email"
-      if @event_participant.event.points_locked?
+      unless @event_participant.event.adds_players?
         return redirect_to roster_path(@event_participant.event), alert: t("flash.alert.registration_closed")
       end
 
@@ -75,9 +80,11 @@ module Organizer
       @event_participant.attributes = event_participant_params.except(:decklist, :commanders)
       @event_participant.added_by_organizer = picked_without_email?
 
-      if picked_by_name? && email_given? && @event_participant.save
+      # In turn with the player's own registration, which holds the event too.
+      if picked_by_name? && email_given? && saved_in_turn?
+        tell_by_mail if email_typed?
         redirect_to [:organizer, @event_participant.event, :event_participants, { layout: "application" }],
-                    notice: "#{@event_participant.name} added!"
+                    notice: late_notice || t("flash.notice.participant_added", name: @event_participant.name)
       else
         render :new, status: :unprocessable_entity, layout: modal_layout
       end
@@ -96,14 +103,18 @@ module Organizer
       import_staff_deck(@event_participant)
 
       # TODO: stay in place or fix the updated item
-      redirect_to back, notice: "#{@event_participant.name} #{@event_participant.dropped? ? 'dropped' : 'updated'}!"
+      redirect_to back, notice: t("flash.notice.participant_#{@event_participant.dropped? ? 'dropped' : 'updated'}",
+                                  name: @event_participant.name)
     end
 
     # Everyone enrolled who is not checked in yet, in one go.
     def check_in_all
       @event = load_tournament
-      pending = @event.event_participants.enrolled.where(checked_in: false).to_a
-      pending.each { |participant| participant.update!(checked_in: true) }
+      pending =
+        @event.with_lock do # in turn with the start, which leaves out who is not checked in
+          @event.event_participants.enrolled.where(checked_in: false).to_a
+            .each { |participant| participant.update!(checked_in: true) }
+        end
       redirect_to roster_path(@event), notice: t("flash.notice.checked_in_all", count: pending.size)
     end
 
@@ -118,6 +129,8 @@ module Organizer
       participant = load_event_participant(@event)
       if participant.update(fixed_table: params[:fixed_table].presence)
         key = participant.fixed_table ? "table_fixed" : "table_unfixed"
+        # The round already drawn keeps its tables.
+        key = "table_fixed_next" if participant.fixed_table && @event.rounds.exists?(published: false)
         redirect_to roster_path(@event),
                     notice: t("flash.notice.#{key}", name: participant.name, table: participant.fixed_table)
       else
@@ -136,10 +149,13 @@ module Organizer
     def promote
       @event = load_tournament
       participant = load_event_participant(@event)
-      return redirect_to roster_path(@event), alert: t("flash.alert.registration_closed") if @event.points_locked?
+      return redirect_to roster_path(@event), alert: t("flash.alert.registration_closed") unless @event.adds_players?
 
       @event.promote_from_waitlist!(participant)
-      redirect_to roster_path(@event), notice: t("flash.notice.participant_promoted", name: participant.name)
+      return redirect_to roster_path(@event), alert: t("flash.alert.registration_closed") unless participant.enrolled?
+
+      redirect_to roster_path(@event),
+                  notice: late_notice(@event) || t("flash.notice.participant_promoted", name: participant.name)
     end
 
     # Adds the first N of the waiting list at once (the number field above the list).
@@ -182,7 +198,8 @@ module Organizer
       @names = params[:names].to_s
       names = @names.lines.map(&:squish).compact_blank.uniq
       refused = list_refusal(event, names) || add_guests(event, names)
-      return redirect_to(roster_path(event), notice: t("flash.notice.players_added", count: names.size)) unless refused
+      added = t("flash.notice.players_added", count: names.size)
+      return redirect_to(roster_path(event), notice: late_notice || added) unless refused
 
       @event_participant.errors.add(:base, refused)
       render :new, status: :unprocessable_entity, layout: modal_layout
@@ -197,17 +214,20 @@ module Organizer
     # nil when every guest was saved; otherwise nothing is saved and the first refusal is returned.
     def add_guests(event, names)
       terms = event_participant_params[:accepted_terms]
-      refused = nil
+      refused = last = nil
       # One name check per guest (EventParticipant#guest_name_free) is the work, not an N+1.
       Prosopite.pause
-      EventParticipant.transaction do
+      event.with_lock do
+        next refused = t("flash.alert.registration_closed") unless event.adds_players?
+
         names.each do |name|
           guest = EventParticipant.new(event: event, player_name: name, accepted_terms: terms)
-          next if guest.save
+          next (last = guest) if guest.save
 
           refused = "#{name}: #{guest.errors.full_messages.to_sentence}"
           raise ActiveRecord::Rollback
         end
+        last&.rebuild_round
       end
       refused
     ensure
@@ -228,6 +248,31 @@ module Organizer
       user.present? && user.anonymized_at.nil? && (user.visibility != "private" || email_typed?)
     end
 
+    # The swiss may have started since the page was read.
+    def saved_in_turn?
+      event = @event_participant.event
+      event.with_lock do
+        next @event_participant.save && (@event_participant.rebuild_round || true) if event.adds_players?
+
+        @event_participant.errors.add(:base, t("flash.alert.registration_closed"))
+        false
+      end
+    end
+
+    # Added after the start: the round they play first.
+    def late_notice(event = @event_participant.event)
+      round = event.late_round if event.points_locked?
+      t("flash.notice.late_player_added", round: round) if round
+    end
+
+    # The organizer typed their e-mail: the player is told, and one with no account until now how to get into it
+    # (owner, 2026-12-25).
+    def tell_by_mail
+      return if @event_participant.event.hidden_from_public? # a draft: told once it opens (Events::TellAddedJob)
+
+      InvitationsMailer.added(@event_participant, new_account: @event_participant.account_made?).deliver_later
+    end
+
     def picked_without_email? = @event_participant.player_id.present? && !email_typed?
 
     # The "by e-mail" tab with an account picked from its list: the organizer typed that account's whole e-mail.
@@ -236,18 +281,35 @@ module Organizer
       email.present? && email.casecmp?(@event_participant.player_email.to_s.strip)
     end
 
-    # The "by e-mail" tab needs the e-mail: without one the player would be saved as a guest called "Manual player N".
+    # Add by e-mail makes an account for an address that has none, so it needs a real address and, then, a name (without
+    # them the only answer was "Player must exist"); an empty address would become a nameless guest.
     def email_given?
-      return true unless params[:mode] == "email" && @event_participant.player_email.blank?
+      return true unless params[:mode] == "email"
 
-      @event_participant.errors.add(:base, t("organizer.roster.add.email_needed"))
-      false
+      problem = email_problem(@event_participant.player_email.to_s.strip)
+      @event_participant.errors.add(:base, t("organizer.roster.add.#{problem}")) if problem
+      problem.nil?
+    end
+
+    def email_problem(email)
+      return "email_needed" if email.empty?
+      return if User.exists?(email_address: email)
+      return "email_wrong" unless email.match?(URI::MailTo::EMAIL_REGEXP)
+
+      "name_needed" if @event_participant.player_name.blank?
     end
 
     def desk_update(attributes)
       @event = load_tournament
-      participant = load_event_participant(@event)
-      participant.update!(attributes)
+      saved =
+        @event.with_lock do # the start may have just left this player out
+          participant = load_event_participant(@event)
+          next false if attributes[:checked_in] && participant.dropped?
+
+          participant.update!(attributes)
+        end
+      return redirect_to(roster_path(@event), alert: t("flash.alert.not_allowed")) unless saved
+
       redirect_to roster_path(@event), notice: t("flash.notice.update_successful")
     end
 

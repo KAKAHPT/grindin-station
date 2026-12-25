@@ -3,6 +3,11 @@
 class Circuit < ApplicationRecord
   include PictureLimits
 
+  # Not of an organizer an admin keeps off the site.
+  scope :shown, -> { where.not(event_organizer_id: EventOrganizer.hidden_by_admin.select(:id)) }
+  # On an event's own page: one kept off the site itself names any circuit.
+  scope :shown_beside, ->(event) { event.kept_off_site? ? all : shown }
+
   scope :for_organizer, ->(organizer) { where(event_organizer: organizer) }
   scope :featured, -> { where(featured: true) }
   # What an organizer list card shows: the banner and the events (count and period).
