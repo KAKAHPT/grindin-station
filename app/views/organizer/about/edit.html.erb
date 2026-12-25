@@ -10,7 +10,7 @@
 <section class="col-span-full card max-w-3xl" data-organizer-about>
   <%= form_with model: @organizer, url: organizer_about_path, method: :patch, multipart: true, class: "p-[18px]", data: { turbo: false } do |f| %>
     <% if @organizer.errors.present? %>
-      <div class="mb-4 rounded-md border border-danger/40 bg-danger/[0.07] px-3 py-2 text-[12.5px] text-danger" role="alert">
+      <div class="mb-4 rounded-md border border-danger/40 bg-danger/[0.07] px-3 py-2 text-[13px] text-danger" role="alert">
         <%= safe_join(@organizer.errors.full_messages, tag.br) %>
       </div>
     <% end %>
@@ -43,13 +43,9 @@
 
     <%# Listed in /organizers unless the organizer unticks it (owner, 2026-12-11); their page and events stay public. %>
     <div class="field">
-      <label class="flex items-start gap-2 text-[13px] text-white">
-        <%= f.check_box :listed, class: "mt-0.5" %>
-        <span><%= t("organizer.about.listed") %></span>
-      </label>
-      <p class="form-help"><%= t("organizer.about.listed_help") %></p>
+      <%= switch_row f.check_box(:listed, class: "switch"), t("organizer.about.listed"), help: t("organizer.about.listed_help") %>
       <% if !@organizer.listed? || @organizer.hidden_by_admin? %>
-        <p class="mt-1 text-[12.5px] font-semibold text-amber-300" data-organizer-unlisted><%= t("organizer.about.unlisted_now") %></p>
+        <p class="mt-1 text-[13px] font-semibold text-amber-300" data-organizer-unlisted><%= t("organizer.about.unlisted_now") %></p>
       <% end %>
     </div>
 

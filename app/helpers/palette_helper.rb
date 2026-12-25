@@ -9,7 +9,7 @@ module PaletteHelper
   BUTTON_SIZES = {
     md: "h-11 px-4 text-[13px]",
     sm: "h-8 px-3 text-[12px]",
-    xs: "h-7 px-2.5 text-[11px]"
+    xs: "h-7 px-2.5 text-[12px]"
   }.freeze
   # Material lives in the .btn-* component classes of application.css.
   BUTTON_BASE = "btn inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap " \
@@ -33,10 +33,10 @@ module PaletteHelper
                 "font-display text-sm font-semibold"
   # 22x22 variant for the compact pod cards.
   SEAT_SQUARE_SM = "inline-flex size-[22px] shrink-0 items-center justify-center rounded-[4px] bg-surface-raised " \
-                   "font-display text-[11px] font-semibold"
+                   "font-display text-[12px] font-semibold"
   # The same seat number without its square: the pod tables of the pairings and of the organizer's rounds, where
   # the striped rows already tell the seats apart.
-  SEAT_NUMBER_SM = "inline-flex size-[22px] shrink-0 items-center justify-center font-display text-[11px] font-semibold"
+  SEAT_NUMBER_SM = "inline-flex size-[22px] shrink-0 items-center justify-center font-display text-[12px] font-semibold"
 
   CHIP_TONES = {
     accent: "text-accent", ok: "text-ok", muted: "text-muted", warn: "text-warn", danger: "text-danger", ink: "text-ink"
@@ -66,9 +66,9 @@ module PaletteHelper
     active ? "tab tab-on" : "tab"
   end
 
-  # Status chip: small dot plus uppercase label, coloured by tone (see CHIP_TONES).
+  # Status chip: small dot plus label, coloured by tone (see CHIP_TONES).
   def status_chip(tone, data: nil, dot: true, &block)
-    tag.span(class: "inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide " \
+    tag.span(class: "inline-flex items-center gap-1.5 text-[12px] font-semibold " \
                     "#{CHIP_TONES.fetch(tone)}", data: data) do
       concat tag.span(class: "size-1.5 rounded-full bg-current", "aria-hidden": true) if dot
       concat capture(&block)

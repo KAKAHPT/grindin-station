@@ -22,7 +22,7 @@
         <% %i[endpoint p256dh auth].each do |name| %><%= f.hidden_field name, value: "", data: { phone_notices_field: name } %><% end %>
         <%= tag.button t("phone_notices.turn_on"), type: "button", class: small_button_classes(:primary), data: { action: "phone-notices#turnOn", phone_notices_target: "button" } %>
       <% end %>
-      <p class="text-[12.5px] text-danger" role="status" data-phone-notices-target="failed" hidden><%= t("phone_notices.failed") %></p>
+      <p class="text-[13px] text-danger" role="status" data-phone-notices-target="failed" hidden><%= t("phone_notices.failed") %></p>
     </div>
     <% %w[install blocked unsupported].each do |state| %>
       <div class="space-y-3" data-phone-notices-target="state" data-state="<%= state %>" hidden>
@@ -35,7 +35,7 @@
         <p class="<%= hint %>"><%= t("phone_notices.also_on") %></p>
         <ul class="mt-2 grid gap-2">
           <% others.each do |row| %>
-            <li class="flex items-center justify-between gap-3 text-[13.5px] text-ink">
+            <li class="flex items-center justify-between gap-3 text-[14px] text-ink">
               <span class="min-w-0 truncate"><%= row.device || t("phone_notices.other_device") %><% if row.last_used_at %> <span class="text-muted">· <%= activity_ago(row.last_used_at) %></span><% end %></span>
               <%= button_to t("phone_notices.remove"), phone_notice_path(row, locale: params[:locale]), method: :delete, class: button_classes(:secondary, size: :sm) %>
             </li>

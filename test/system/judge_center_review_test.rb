@@ -113,7 +113,7 @@ class JudgeCenterReviewTest < ApplicationSystemTestCase # rubocop:disable Metric
 
   test "the bell switch sits over Judges of the event, level with the message buttons" do
     bell = find("aside [data-judge-bell-button]").evaluate_script("this.getBoundingClientRect().toJSON()")
-    heading = find("aside h2", text: I18n.t("organizer.judge_calls.judges").upcase)
+    heading = find("aside h2", text: I18n.t("organizer.judge_calls.judges"))
     title = heading.evaluate_script("this.getBoundingClientRect().toJSON()")
     messages = find("[data-judge-message]").evaluate_script("this.getBoundingClientRect().toJSON()")
     assert bell["bottom"] <= title["top"], "bell #{bell} title #{title}"

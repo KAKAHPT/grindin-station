@@ -23,8 +23,7 @@
   <% end %>
   <p class="form-help -mt-3 mb-4"><%= t("organizer.circuits.banner_hint") %></p>
   <%# Other organizers may ask for their events to join (CircuitRequest); off by default. %>
-  <%= f.check_box_with_label :accepts_requests %>
-  <p class="form-help -mt-3 mb-4 ms-6"><%= t("organizer.circuit_requests.accepts_help") %></p>
+  <%= f.check_box_with_label :accepts_requests, help: t("organizer.circuit_requests.accepts_help") %>
 
   <%# How the circuit ends (owner, 2026-12-17): the first of the standings, or a final its top players are invited to.
       The final's fields hide by CSS while By the standings is checked, no JavaScript. %>

@@ -12,7 +12,7 @@
   <% end %>
 
   <% if event_participant.errors.present? %>
-    <p class="mb-3 text-[12.5px] text-danger" data-errors><%= safe_join(event_participant.errors.full_messages, tag.br) %></p>
+    <p class="mb-3 text-[13px] text-danger" data-errors><%= safe_join(event_participant.errors.full_messages, tag.br) %></p>
   <% end %>
 
   <%= hidden_field_tag :mode, mode, data: { add_player_target: "mode" } %>
@@ -64,7 +64,7 @@
 
   <%# No deck here (owner, 2026-12-13): each player gives theirs on the event's You card. %>
   <%# required: the browser asks for the tick before sending, instead of the form coming back with an error. %>
-  <%= f.check_box_with_label :accepted_terms, required: true, label: { text: t("organizer.roster.add.terms") } %>
+  <%= f.check_box_with_label :accepted_terms, switch: false, required: true, label: { text: t("organizer.roster.add.terms") } %>
 
   <% content_for :footer do %>
     <%= f.submit t("organizer.roster.add.submit") %>

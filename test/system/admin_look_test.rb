@@ -29,7 +29,7 @@ class AdminLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassL
     within(".tabs-drawer") do
       assert_selector "nav.tabs-drawer-links[aria-label='#{I18n.t('admin.title')}']"
       assert_equal all("nav a").count, all("nav a svg.tab-icon").count, "every line has an icon"
-      assert_equal %w[requests site system].map { |group| I18n.t("admin.nav.groups.#{group}").upcase },
+      assert_equal %w[requests site system].map { |group| I18n.t("admin.nav.groups.#{group}") },
                    all("[data-tabs-group]").map(&:text)
       assert_selector "a[href='#{admin_organizers_path}'] [data-admin-badge=organizers]", text: "1"
       click_link I18n.t("admin.nav.accounts")
@@ -122,7 +122,7 @@ class AdminLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassL
 
   test "on a wide screen the tables show every column and no +" do
     visit admin_accounts_path
-    assert_selector "[data-admin-accounts] thead th", text: I18n.t("admin.accounts.email").upcase
+    assert_selector "[data-admin-accounts] thead th", text: I18n.t("admin.accounts.email")
     assert_no_selector "[data-admin-more]"
   end
 

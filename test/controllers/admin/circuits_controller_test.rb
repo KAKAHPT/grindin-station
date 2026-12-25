@@ -14,8 +14,7 @@ module Admin
     test "the list has a Featured toggle; a featured circuit comes first on /circuits" do
       get admin_circuits_path
       assert_response :success
-      assert_select "[data-admin-circuits] tr[data-circuit='#{@circuit.id}'] button[aria-pressed=false]",
-                    text: "Not featured"
+      assert_select "[data-admin-circuits] tr[data-circuit='#{@circuit.id}'] button.switch[aria-checked=false]"
 
       patch featured_admin_circuit_path(@circuit)
       assert_redirected_to admin_circuits_path

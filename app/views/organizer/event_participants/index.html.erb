@@ -95,13 +95,13 @@
     </div>
   </div>
   <% if listed.present? %>
-    <div class="col-span-full bg-surface border border-line rounded-xl shadow-card overflow-clip" data-controller="row-expander" data-roster-box>
+    <div class="col-span-full bg-surface border border-line rounded-xl shadow-card max-sm:overflow-clip" data-controller="row-expander" data-roster-box>
       <% rows = Kaminari.paginate_array(listed.sort_by { |p| order[p.id] }).page(params[:page]).per(20) %>
       <% standings = !@event.state.in?(%w[registration_open registration_closed]) %>
       <% seat_five = standings && @event.multiplayer? && seat_five?(listed) %>
-      <div class="overflow-x-auto">
+      <div class="max-sm:overflow-x-auto">
         <table class="w-full text-left rtl:text-right text-ink">
-          <thead class="sticky top-0 z-10 text-[10.5px] font-semibold tracking-[0.06em] text-muted uppercase bg-surface-raised border-b border-line-strong">
+          <thead class="text-[12px] font-semibold text-muted  bg-surface-raised border-b border-line-strong">
             <tr>
               <th scope="col" class="px-2.5 py-2 whitespace-nowrap">#</th>
               <th scope="col" class="px-2.5 py-2 whitespace-nowrap"><%= t("organizer.roster.player") %></th>
@@ -109,8 +109,7 @@
               <th scope="col" class="hidden px-2.5 py-2 whitespace-nowrap text-right sm:table-cell"><%= t(@event.one_v_one? ? "standings.columns.omw" : "standings.columns.owr") %></th>
               <th scope="col" class="hidden px-2.5 py-2 whitespace-nowrap text-right sm:table-cell"><%= t("standings.columns.wld") %></th>
               <th scope="col" class="hidden px-2.5 py-2 whitespace-nowrap sm:table-cell"><%= t("organizer.roster.column_desk") %></th>
-              <th scope="col" class="px-1 py-2"><span class="sr-only"><%= t("organizer.roster.stats.show") %></span></th>
-              <% unless read_only %><th scope="col" class="px-2.5 py-2 text-right"><%= t("organizer.roster.actions") %></th><% end %>
+              <th scope="col" class="px-2.5 py-2"><span class="sr-only"><%= t(read_only ? "organizer.roster.stats.show" : "organizer.roster.actions") %></span></th>
             </tr>
           </thead>
           <tbody id="<%= dom_id(@event, :event_participants) %>" class="divide-y divide-line/60" data-roster-rows>
@@ -123,19 +122,6 @@
           <p class="text-xs text-muted"><%= t("play.standings.page", page: rows.current_page, pages: rows.total_pages) %></p>
           <%= paginate rows %>
         </div>
-      <% end %>
-      <%# Legend for the row action icons, only where nothing hovers: a mouse reads each button's own name (owner, 2026-12-24). %>
-      <% unless read_only %>
-        <p class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 border-t border-line text-[11px] text-muted" data-roster-legend>
-          <span class="font-semibold uppercase tracking-[0.06em]"><%= t("organizer.roster.legend") %></span>
-          <%# Only what this person's rows have: a scorekeeper checks in and marks who paid. %>
-          <% [*([["gavel", t("organizer.roster.infraction")], ["user-minus", t("organizer.roster.drop")],
-                 ["prohibit", t("organizer.roster.no_show")], ["user-plus", t("organizer.roster.undo_drop")]] unless scorekeeper),
-              ["user-check", t("organizer.roster.check_in")], ["arrow-counter-clockwise", t("organizer.roster.undo_check_in")],
-              *([["coins", t("organizer.roster.mark_paid")], ["x-circle", t("organizer.roster.mark_unpaid")]] unless @event.free?)].each do |name, label| %>
-            <span class="inline-flex items-center gap-1"><%= icon(name) %><%= label %></span>
-          <% end %>
-        </p>
       <% end %>
     </div>
   <% end %>
@@ -164,7 +150,7 @@
       </caption>
     <% end %>
     <thead
-      class="sticky top-0 z-10 text-[10.5px] tracking-[0.06em] text-muted uppercase bg-surface-raised/95 backdrop-blur border-b border-line-strong"
+      class="sticky top-0 z-10 text-[12px] text-muted  bg-surface-raised/95 backdrop-blur border-b border-line-strong"
     >
       <tr>
         <% case @event.state %>

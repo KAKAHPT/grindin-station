@@ -11,24 +11,24 @@
     <%= t(bell_off ? "organizer.judge_calls.bell_turn_on" : "organizer.judge_calls.bell_turn_off") %>
   <% end %>
 </div>
-<h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_calls.judges") %></h2>
+<h2 class="mb-2 font-display text-[16px] font-semibold text-white"><%= t("organizer.judge_calls.judges") %></h2>
 <ul class="card divide-y divide-line/60" data-judges>
   <% judges.each do |judge| %>
     <% call = busy[judge.id]&.first %>
     <li class="flex items-center gap-2.5 px-3 py-2" data-judge="<%= call ? "busy" : "free" %>">
-      <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface-raised text-[10px] font-semibold text-muted" aria-hidden="true"><%= profile_initials(judge) %></span>
+      <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface-raised text-[12px] font-semibold text-muted" aria-hidden="true"><%= profile_initials(judge) %></span>
       <div class="min-w-0 flex-1">
-        <p class="truncate text-[12.5px] font-semibold text-ink">
+        <p class="truncate text-[13px] font-semibold text-ink">
           <%= judge.name %>
           <% if judge.id == event.event_organizer.user_id %><span class="font-normal text-muted">· <%= t("organizer.judge_calls.owner") %></span><% end %>
         </p>
         <% if call %>
-          <p class="text-[11.5px] text-warn" data-controller="call-clock" data-call-clock-since-value="<%= call.acknowledged_at.iso8601 %>">
+          <p class="text-[12px] text-warn" data-controller="call-clock" data-call-clock-since-value="<%= call.acknowledged_at.iso8601 %>">
             <%= call.pod ? judge_table_name(call.pod) : t("organizer.judge_calls.on_a_call") %>
             · <span class="tabular" data-call-clock-target="elapsed"></span>
           </p>
         <% else %>
-          <p class="text-[11.5px] text-ok"><%= t("organizer.judge_calls.free") %></p>
+          <p class="text-[12px] text-ok"><%= t("organizer.judge_calls.free") %></p>
         <% end %>
       </div>
     </li>

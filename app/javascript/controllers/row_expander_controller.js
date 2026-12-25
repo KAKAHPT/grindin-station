@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Roster: the "+" on a row shows or hides the stats row that follows it.
+// Roster: Stats in a row's ⋯ (or a "+") shows or hides the stats row that follows it.
 export default class extends Controller {
   connect() {
     // A live refresh of the standings leaves the rows the reader opened open.
@@ -34,6 +34,7 @@ export default class extends Controller {
     const open = row.hidden;
     row.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
-    button.querySelector("[data-sign]").textContent = open ? "−" : "+";
+    const sign = button.querySelector("[data-sign]"); // a menu's line has none
+    if (sign) sign.textContent = open ? "−" : "+";
   }
 }

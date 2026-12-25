@@ -72,6 +72,18 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   private
 
+  # The site asks its questions in its own window (app/javascript/ask.js), not in the browser's: the same two names as
+  # Capybara's, which wait for a window the site no longer opens.
+  def accept_confirm(text = nil, **, &block) = answer_ask("yes", text, &block)
+  def dismiss_confirm(text = nil, **, &block) = answer_ask("no", text, &block)
+
+  def answer_ask(answer, text)
+    yield
+    # The window hangs from <html>, outside whatever part of the page the test is working in.
+    page.document.find("dialog[data-ask]", text: text).find("[data-ask-#{answer}]").click
+    page.document.assert_no_selector("dialog[data-ask]")
+  end
+
   # Waits for the sign-in redirect so the next visit does not race the session cookie.
   def sign_in_as(user, password: "password123")
     visit new_session_path

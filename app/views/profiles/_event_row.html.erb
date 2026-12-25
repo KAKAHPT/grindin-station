@@ -21,7 +21,7 @@
           <%= link_to event.name, polymorphic_path(event, locale: params[:locale]), class: "min-w-0 truncate hover:underline" %>
           <%= profile_cut_tag(row) %>
         </div>
-        <div class="truncate text-[11.5px] text-muted"><span class="tabular sm:hidden" data-date-inline><%= l(date) %> · </span><%= [row.organizer_name.presence, row.format_line].compact.join(" · ") %></div>
+        <div class="truncate text-[12px] text-muted"><span class="tabular sm:hidden" data-date-inline><%= l(date) %> · </span><%= [row.organizer_name.presence, row.format_line].compact.join(" · ") %></div>
       </div>
     </div>
   </td>
@@ -35,7 +35,7 @@
 <% end %>
 <tr data-event-detail id="<%= detail_id %>" hidden>
   <td colspan="4" class="p-0 bg-ground/50">
-    <% k = "text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted" %>
+    <% k = "text-[12px] font-semibold text-muted" %>
     <% val = "mt-0.5 font-display text-base font-bold text-ink tabular" %>
     <div class="pf-detail">
       <div>
@@ -53,7 +53,7 @@
           <div class="mt-0.5 flex gap-4">
             <% (1..(row.seats[5].positive? ? 5 : 4)).each do |seat| %>
               <span class="grid justify-items-center" title="<%= t("profiles.detail.seat", seat: seat) %>" data-seat-count="<%= seat %>">
-                <span class="text-[10px] leading-tight text-[#9aa2ab]" aria-hidden="true"><%= seat %></span><span class="sr-only"><%= t("profiles.detail.seat", seat: seat) %>:</span>
+                <span class="text-[12px] leading-tight text-[#9aa2ab]" aria-hidden="true"><%= seat %></span><span class="sr-only"><%= t("profiles.detail.seat", seat: seat) %>:</span>
                 <span class="font-display text-base font-bold leading-tight text-ink tabular"><%= row.seats[seat].to_i %></span>
               </span>
             <% end %>
@@ -64,7 +64,7 @@
           <div class="<%= val %>"><%= profile_percent(profile_share(row.seats[1].to_i, row.round_seats.size)) %><small class="ml-1 font-body text-xs font-normal text-muted"><%= t("profiles.detail.of_rounds", count: row.round_seats.size) %></small></div>
         </div>
         <% if row.round_seats.any? %>
-          <div class="col-span-full flex flex-wrap gap-x-3.5 gap-y-1 text-[12.5px] text-ink [&_i]:not-italic [&_i]:text-[#9aa2ab]">
+          <div class="col-span-full flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-ink [&_i]:not-italic [&_i]:text-[#9aa2ab]">
             <% row.round_seats.each.with_index(1) do |seat, round| %>
               <span data-round-seat><%= t("profiles.detail.round_seat_html", round: round, seat: seat) %></span>
             <% end %>

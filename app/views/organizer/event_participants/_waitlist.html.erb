@@ -24,7 +24,7 @@
   </div>
   <div class="overflow-x-auto">
     <table class="w-full text-left rtl:text-right text-ink">
-      <thead class="text-[10.5px] font-semibold tracking-[0.06em] text-muted uppercase bg-surface-raised border-b border-line-strong">
+      <thead class="text-[12px] font-semibold text-muted  bg-surface-raised border-b border-line-strong">
         <tr>
           <th scope="col" class="px-2.5 py-2 whitespace-nowrap">#</th>
           <th scope="col" class="px-2.5 py-2 whitespace-nowrap"><%= t("organizer.roster.waitlist.player") %></th>
@@ -46,7 +46,7 @@
             <% end %>
             <th scope="row" class="px-2.5 py-1.5 font-semibold break-words text-ink sm:py-0 sm:whitespace-nowrap">
               <%= truncate(participant.name, length: 26) %>
-              <span class="block tabular text-[11px] font-normal text-muted sm:hidden"><%= l(participant.created_at, format: :short) %> · <%= decklist %></span>
+              <span class="block tabular text-[12px] font-normal text-muted sm:hidden"><%= l(participant.created_at, format: :short) %> · <%= decklist %></span>
             </th>
             <td class="hidden px-2.5 tabular text-muted whitespace-nowrap sm:table-cell"><%= l(participant.created_at, format: :short) %></td>
             <td class="hidden px-2.5 text-muted sm:table-cell"><%= decklist %></td>

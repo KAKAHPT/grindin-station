@@ -7,7 +7,7 @@
 <%= tag.article data: { cut_pod: pod.number, my_table: (true if mine), cut_done: done },
                 class: ["card game-card px-card flex flex-col overflow-clip", ("px-me" if mine)] do %>
   <div class="px-head min-h-[39.5px]">
-    <h3 class="font-display text-[15px] font-semibold leading-none tracking-tight text-ink">
+    <h3 class="font-display text-[16px] font-semibold leading-none tracking-tight text-ink">
       <%= round.display_name %> · <%= t("league_desk.table", n: pod.number) %>
     </h3>
     <% if report %>

@@ -2,7 +2,7 @@
     Locals: data (a Moxfield::Client snapshot), frozen_at (when it was registered, or nil). %>
 <div class="deck-list grid gap-3" data-deck-list>
   <div>
-    <h3 class="text-[15px] font-semibold text-ink"><%= data["name"] %></h3>
+    <h3 class="text-[16px] font-semibold text-ink"><%= data["name"] %></h3>
     <p class="deck-cm"><%= Array(data["commanders"]).join(" / ") %></p>
     <%= mana_symbols(data["color_identity"]) %>
     <% if frozen_at %>

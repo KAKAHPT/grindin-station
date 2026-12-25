@@ -7,7 +7,7 @@ class ModalFormBuilder < ActionView::Helpers::FormBuilder
     "default" => "field-input"
   }.freeze
   LABEL_CLASSES = "inline-flex items-center gap-2 text-[12px] text-muted"
-  REQUIRED_BADGE_CLASSES = "text-[10.5px] font-semibold uppercase tracking-wide text-muted/70"
+  REQUIRED_BADGE_CLASSES = "text-[12px] font-semibold text-muted/70"
   WRAPPER_CLASSES = "field mb-4"
 
   def method_missing(method_name, *args, &block)
@@ -52,25 +52,20 @@ class ModalFormBuilder < ActionView::Helpers::FormBuilder
     )
   end
 
+  # On or off: a switch at the right of its words, the help line under them (SwitchHelper). switch: false keeps the
+  # tick box in front of them, for a rule somebody accepts.
   def check_box_with_label(method, options = {}, checked_value = "1", unchecked_value = "0")
-    label_html = label(
-      method,
-      options.dig(:label, :text),
-      { class: "inline-flex items-center gap-2 text-[12px] ms-2 text-white" }.merge(options[:label] || {})
-    )
-    check_box_html = check_box(
-      method,
-      objectify_options({ class: FIELD_CLASSES["check_box"] }.merge(options)),
-      checked_value, unchecked_value
-    )
-    @template.content_tag(:div, class: "flex items-start mb-4") do
-      @template.safe_join(
-        [
-          @template.content_tag(:div, class: "flex items-center h-5") { check_box_html },
-          label_html
-        ]
-      )
-    end
+    options = options.dup
+    words = options.delete(:label) || {}
+    help = options.delete(:help)
+    switch = options.delete(:switch) != false
+    box = check_box(method, objectify_options({ class: switch ? "switch" : FIELD_CLASSES["check_box"] }.merge(options)),
+                    checked_value, unchecked_value)
+    text = words[:text] || object.class.human_attribute_name(method)
+    return @template.tag.div(@template.switch_row(box, text, help: help), class: "mb-4") if switch
+
+    @template.tag.label(@template.safe_join([box, @template.tag.span(text)]),
+                        class: "mb-4 flex items-start gap-2 text-[13px] text-white")
   end
 
   def submit(value = nil, options = {})

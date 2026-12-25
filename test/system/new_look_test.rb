@@ -49,7 +49,7 @@ class NewLookTest < ApplicationSystemTestCase
     league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
     visit league_path(league)
     assert_selector "body[data-look=event]"
-    assert_selector ".evhead-eyebrow", text: %r{\APlaying · Commander / cEDH\z}i
+    assert_selector ".evhead-state", text: "Playing"
   end
 
   # Owner on a phone, 2026-12-21 (option A): the close button is only a white ×, no circle.

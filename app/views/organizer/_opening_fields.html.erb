@@ -5,6 +5,5 @@
   <p class="form-help -mt-3 mb-4"><%= t("organizer.settings.registration_opens_help") %></p>
 </div>
 <div data-unlisted-field>
-  <%= f.check_box_with_label :unlisted %>
-  <p class="form-help -mt-3 mb-4 ms-6"><%= t("organizer.settings.unlisted_help") %></p>
+  <%= f.check_box_with_label :unlisted, help: t("organizer.settings.unlisted_help") %>
 </div>

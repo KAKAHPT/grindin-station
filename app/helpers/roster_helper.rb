@@ -19,7 +19,7 @@ module RosterHelper
   }.freeze
 
   def desk_chip(tone, &block)
-    tag.span(class: "inline-flex items-center h-5 px-1.5 rounded text-[10.5px] font-semibold " \
+    tag.span(class: "inline-flex items-center h-5 px-1.5 rounded text-[12px] font-semibold " \
                     "tracking-[0.02em] whitespace-nowrap #{DESK_CHIP_TONES.fetch(tone)}", &block)
   end
 
@@ -53,9 +53,9 @@ module RosterHelper
     if participant.waitlisted?
       return desk_word(:waiting, t("organizer.roster.desk.waitlist", position: participant.waitlist_position))
     end
-    return desk_word(:done, t("organizer.roster.desk.checked_in")) if participant.checked_in?
 
-    desk_word(:missing, t("organizer.roster.desk.not_checked_in"))
+    # Only what is missing (owner, 2026-12-25): a checked-in player says nothing.
+    desk_word(:missing, t("organizer.roster.desk.not_checked_in")) unless participant.checked_in?
   end
 
   def dropped_chip(participant, event)

@@ -6,7 +6,7 @@
 <% url_locale = params[:locale] %>
 
 <%# The same short banner as Events, My events and Circuits (owner, 2026-12-07). %>
-<%= render "shared/list_header", title: t("organizers.index_title"), lead: t("organizers.index_lead"), bare_on_computers: true %>
+<%= render "shared/list_header", title: t("organizers.index_title"), bare_on_computers: true %>
 
 <%# On a computer the search takes only a short box on the left, the country filter beside it (owner, 2026-12-07); from
     1280 px the country is in the Filters drawer and the bar is held under the top bar (owner, 2026-12-15); on a phone the search and
@@ -38,7 +38,7 @@
           <span aria-hidden="true" class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-base font-semibold text-muted"><%= organizer.initials %></span>
         <% end %>
         <div class="min-w-0 flex-1">
-          <h2 class="font-display text-[15px] font-semibold truncate">
+          <h2 class="font-display text-[16px] font-semibold truncate">
             <%= link_to organizer.name, path %>
           </h2>
           <%# A line that would only say "0 events" is left out (owner's picture, 2026-12-24). %>

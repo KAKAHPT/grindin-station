@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
+  # One way to write a percentage (owner, 2026-12-25): 98.8% in English, 98,8% in Portuguese and Spanish, no ".0".
+  def percent(value) = "#{number_with_precision(value, precision: 1, strip_insignificant_zeros: true)}%"
+
   RESULT_BASE = "inline-flex items-center font-medium"
   RESULT_CLASSES = {
     Advance => "#{RESULT_BASE} text-ok",

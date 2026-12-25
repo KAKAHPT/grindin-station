@@ -9,9 +9,9 @@
   <div class="contents">
     <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" data-drop-dialog aria-label="<%= title %>" class="card m-auto w-[min(24rem,92vw)] p-0 text-ink whitespace-normal backdrop:bg-black/60">
       <div class="p-4">
-        <h2 class="font-display text-[15px] font-bold text-white"><%= title %></h2>
+        <h2 class="font-display text-[16px] font-bold text-white"><%= title %></h2>
         <%# Not a p: a ticket's own p rule (.me-live p) would change it. %>
-        <div class="mt-1 text-[12.5px] text-white" data-drop-text><%= text %></div>
+        <div class="mt-1 text-[13px] text-white" data-drop-text><%= text %></div>
         <div class="mt-4 flex justify-end gap-2">
           <button type="button" class="<%= button_classes(:secondary, size: :sm) %>" data-action="dialog#close"><%= stay %></button>
           <button type="submit" class="<%= button_classes(:ghost, "you-drop", size: :sm) %>" data-drop-confirm><%= leave %></button>

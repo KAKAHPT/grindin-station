@@ -70,7 +70,7 @@
         </label>
         <label class="co-extra co-extra-sw">
           <input type="hidden" name="<%= base %>[split_final]" value="0">
-          <%= check_box_tag "#{base}[split_final]", "1", ActiveModel::Type::Boolean.new.cast(raw["split_final"]), id: "circuit_points_split_final", class: "co-check" %>
+          <%= check_box_tag "#{base}[split_final]", "1", ActiveModel::Type::Boolean.new.cast(raw["split_final"]), id: "circuit_points_split_final", class: "switch" %>
           <span>
             <b><%= t("organizer.circuits.page.split") %></b>
             <small><%= t("organizer.circuits.page.split_help") %></small>

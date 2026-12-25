@@ -44,7 +44,7 @@ module Organizer
       assert_select "form[action$='/check_in'] button[data-turbo-action=replace]", minimum: 1
     end
 
-    test "each player has desk chips and a hidden stats row opened by the plus button" do
+    test "each player has desk chips and a hidden stats row opened from its menu" do
       get organizer_tournament_event_participants_path(@tournament, layout: "application")
 
       assert_response :success
@@ -53,7 +53,7 @@ module Organizer
       assert_select "tbody tr[id^=event_participant_]", 4
       assert_select "tbody tr[id^=stats_event_participant_][hidden]", 4
       assert_select "button[data-action='row-expander#toggle'][aria-expanded=false]", 4
-      assert_select "tbody", text: /Checked in/
+      assert_select "tbody", { text: /Checked in/, count: 0 }, "only what is missing"
       assert_select "tbody", text: /Not checked in/
       assert_select "tbody span[role=img][aria-label]", minimum: 4
       assert_select "tbody td span", text: /\A\s*Decklist\s*\z/, count: 1

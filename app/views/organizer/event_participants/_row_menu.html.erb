@@ -1,0 +1,29 @@
+<%# What can be done with a player, behind one ⋯ (owner, 2026-12-25): five symbols a row had to be guessed. The Judge
+    Center's menu: under the button on a computer, a sheet from the bottom on a phone. Locals: participant, event,
+    stats_id (the row under it), scorekeeper (only checks in and marks who paid). %>
+<% act = ->(name, path, confirm: nil, **options) do
+     data = { turbo_action: "replace", turbo_confirm: confirm, row_act: name }.compact
+     button_to t("organizer.roster.#{name}"), path, method: :patch, data: data, role: "menuitem", form: { role: "none" }, **options
+   end %>
+<details id="<%= dom_id(participant, :menu) %>" class="seat-menu inline-block" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-row-menu>
+  <summary class="seat-more" aria-label="<%= t("organizer.judge_tools.menu.label", name: participant.name) %>"><%= render "organizer/judge_calls/dots" %></summary>
+  <div class="seat-menu-panel" role="menu" data-action="click->seat-menu#picked">
+    <p class="seat-menu-head"><%= participant.name %></p>
+    <button type="button" role="menuitem" data-action="row-expander#toggle" data-row-act="stats" aria-controls="<%= stats_id %>" aria-expanded="false"><%= t("organizer.roster.stats.show") %></button>
+    <%= participant.checked_in? ? act.("undo_check_in", [:undo_check_in, :organizer, event, participant]) : act.("check_in", [:check_in, :organizer, event, participant]) %>
+    <% unless event.free? %>
+      <%= participant.paid? ? act.("mark_unpaid", [:mark_unpaid, :organizer, event, participant]) : act.("mark_paid", [:mark_paid, :organizer, event, participant]) %>
+    <% end %>
+    <% unless scorekeeper %>
+      <%= link_to t("organizer.roster.infraction"), [:new, :organizer, event, :infraction, { player_id: participant.player_id }],
+                  role: "menuitem", data: { turbo_frame: "modal", row_act: "infraction" } %>
+      <% if participant.playing? %>
+        <%= act.("promote", [:promote, :organizer, event, participant]) if participant.waitlisted? && !event.points_locked? %>
+        <%= act.("drop", [:drop, :organizer, event, participant], params: { reason: "drop" }, confirm: t("organizer.roster.confirm_drop", name: participant.name)) %>
+        <%= act.("no_show", [:drop, :organizer, event, participant], params: { reason: "no_show" }, confirm: t("organizer.roster.confirm_no_show", name: participant.name)) %>
+      <% else %>
+        <%= act.("undo_drop", [:organizer, event, participant], params: { event_participant: { dropped: false } }, confirm: t("organizer.roster.confirm_undo_drop", name: participant.name)) %>
+      <% end %>
+    <% end %>
+  </div>
+</details>

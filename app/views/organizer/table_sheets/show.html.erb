@@ -4,7 +4,7 @@
 <% content_for :title do %><%= judge_table_name(@pod) %><% end %>
 <% content_for :close do %><%= render "organizer/judge_tools/close" %><% end %>
 <div class="judge-sheet grid gap-3" data-table-sheet>
-  <ul class="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-ink" data-table-sheet-players>
+  <ul class="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink" data-table-sheet-players>
     <% @pod.seatings.includes(event_participant: { player: :user }).each do |seating| %>
       <li><span class="tabular text-ink/70"><%= seating.order %></span>
         <%= link_to seating.event_participant.name, judge_sheet_path_for(@event, seating.event_participant, pod_id: @pod.id), class: "hover:underline" %></li>
@@ -18,6 +18,6 @@
       <% end %>
     </ul>
   <% else %>
-    <p class="text-[12.5px] text-ink" data-sheet-empty><%= t("organizer.judge_tools.notes.none_table") %></p>
+    <p class="text-[13px] text-ink" data-sheet-empty><%= t("organizer.judge_tools.notes.none_table") %></p>
   <% end %>
 </div>

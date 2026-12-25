@@ -123,7 +123,7 @@ module RankingsHelper # rubocop:disable Metrics/ModuleLength -- filters, chips a
     t("profiles.rank", ordinal: position.ordinalize, position: position)
   end
 
-  def ranking_percent(value) = value.nil? ? "–" : "#{value}%"
+  def ranking_percent(value) = value.nil? ? "–" : percent(value)
 
   def ranking_initials(name) = name.split.first(2).pluck(0).join.upcase
 

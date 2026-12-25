@@ -3,9 +3,9 @@
 es:
   date:
     formats:
-      default: "%d/%m/%Y"
-      short: "%d de %b"
-      long: "%d de %B de %Y"
+      default: "%-d %b %Y"
+      short: "%-d %b"
+      long: "%-d de %B de %Y"
     day_names: [domingo, lunes, martes, miércoles, jueves, viernes, sábado]
     abbr_day_names: [dom, lun, mar, mié, jue, vie, sáb]
     month_names: [~, enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre, diciembre]
@@ -14,8 +14,8 @@ es:
   time:
     formats:
       default: "%a, %d de %b de %Y, %H:%M:%S %z"
-      short: "%d/%m, %H:%M"
-      long: "%d de %B de %Y, %H:%M"
+      short: "%-d %b, %H:%M"
+      long: "%-d de %B de %Y, %H:%M"
     am: "a. m."
     pm: "p. m."
   support:

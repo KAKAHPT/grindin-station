@@ -1,0 +1,10 @@
+en:
+  date:
+    formats:
+      default: "%-d %b %Y"
+      short: "%-d %b"
+      long: "%-d %B %Y"
+  time:
+    formats:
+      short: "%-d %b, %H:%M"
+      long: "%-d %B %Y, %H:%M"

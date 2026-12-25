@@ -3,7 +3,7 @@
 <% hold = NoInternet::Hold.standing.includes(:user).find_by(event: tournament) %>
 <section role="status" data-no-internet-held class="col-span-full flex flex-col gap-3 rounded-xl border border-warn/40 bg-warn/10 p-4 md:flex-row md:items-center md:gap-6">
   <div class="min-w-0 flex-1">
-    <p class="font-display text-[15px] font-semibold text-warn"><%= t("no_internet.site.held.title") %></p>
+    <p class="font-display text-[16px] font-semibold text-warn"><%= t("no_internet.site.held.title") %></p>
     <p class="mt-1 text-[13px] text-ink">
       <% if hold %>
         <span data-no-internet-since><%= t("no_internet.site.held.#{hold.user ? "since_by" : "since"}", time: no_internet_time(tournament, hold.taken_at), name: hold.user&.name) %></span>

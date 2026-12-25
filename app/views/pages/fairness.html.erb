@@ -6,7 +6,7 @@
 <% content_for :full_main, "1" %>
 <% total = @rounds.size * @report["tournaments_per_rounds"] %>
 <% min, max = @report["players"] %>
-<% pct = ->(value, digits = 1) { "#{number_with_precision(value, precision: digits)} %" } %>
+<% pct = ->(value, digits = 1) { "#{number_with_precision(value, precision: digits)}%" } %>
 <% seatings = %w[fair random] %>
 <%# On a phone the table stacks (one value per line) and each value carries its column name. %>
 <% labels = { "fair" => t("fairness.columns.grindin"), "random" => t("fairness.columns.random") } %>

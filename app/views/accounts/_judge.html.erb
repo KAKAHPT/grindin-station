@@ -11,19 +11,13 @@
   <div class="p-4 space-y-4">
     <% if user.judge? %>
       <div data-judge-state="judge">
-        <p class="font-display text-[15px] font-semibold"><%= judge_type_line(user) %></p>
+        <p class="font-display text-[16px] font-semibold"><%= judge_type_line(user) %></p>
         <% if user.judge_verified_at %>
           <p class="jr-state jr-state-ok" data-judge-state-word="judge"><%= t("accounts.show.judge.verified", date: l(user.judge_verified_at.to_date, format: :long)) %></p>
         <% end %>
       </div>
-      <label class="flex items-start gap-2 text-[13px]">
-        <%= form.check_box :judge_public, class: "field-check mt-0.5" %>
-        <span><%= t("accounts.show.judge.public") %><span class="form-help block"><%= t("accounts.show.judge.public_hint") %></span></span>
-      </label>
-      <label class="flex items-start gap-2 text-[13px]">
-        <%= form.check_box :judge_available, class: "field-check mt-0.5" %>
-        <span><%= t("accounts.show.judge.available") %><span class="form-help block"><%= t("accounts.show.judge.available_hint") %></span></span>
-      </label>
+      <%= switch_row form.check_box(:judge_public, class: "switch"), t("accounts.show.judge.public"), help: t("accounts.show.judge.public_hint") %>
+      <%= switch_row form.check_box(:judge_available, class: "switch"), t("accounts.show.judge.available"), help: t("accounts.show.judge.available_hint") %>
     <% end %>
 
     <% if pending %>

@@ -55,7 +55,7 @@ class I18nParityTest < ActiveSupport::TestCase
   end
 
   test "es formats dates and pluralizes" do
-    assert_equal "04 de noviembre de 2026", I18n.l(Date.new(2026, 11, 4), format: :long, locale: :es)
+    assert_equal "4 de noviembre de 2026", I18n.l(Date.new(2026, 11, 4), format: :long, locale: :es)
     assert_equal "3 rondas suizas", I18n.t("organizer.shell.swiss_rounds", count: 3, locale: :es)
     assert_equal "1 ronda suiza", I18n.t("organizer.shell.swiss_rounds", count: 1, locale: :es)
   end

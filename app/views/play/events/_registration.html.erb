@@ -48,7 +48,7 @@
         <%= form_with model: EventParticipant.new, url: tournament_event_participants_path(event, locale: params[:locale]),
                       class: "flex flex-col gap-3" do |f| %>
           <%# No deck box before registering (owner, 2026-12-10): it shows on the You card once the player is in. %>
-          <% if event.decklist_required %><p data-decklist-later class="text-[11.5px] text-muted"><%= t("play.events.decklist_after_required") %></p><% end %>
+          <% if event.decklist_required %><p data-decklist-later class="text-[12px] text-muted"><%= t("play.events.decklist_after_required") %></p><% end %>
           <%= render "shared/accept_rules", form: f, event: event, rules_link: "#event-rules", box: "text-[13px]" %>
           <% if may_be_streamed?(event) %><p data-may-be-streamed class="text-[12px] text-muted"><%= t("stream_kit.streamed_notice") %></p><% end %>
           <%= f.button t(join_waitlist ? "play.events.join_waitlist" : "play.events.enrol"), class: button_classes(:primary, "w-full") %>

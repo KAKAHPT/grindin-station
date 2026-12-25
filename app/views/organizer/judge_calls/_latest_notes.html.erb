@@ -1,7 +1,7 @@
 <%# The Judge Center's Latest notes (2026-12-12): the newest notes and deck checks of the event, each opening the
     player's or the table's sheet. Seen only by the event's organizers and judges. Locals: event, notes. %>
 <section data-judge-latest-notes>
-  <h2 class="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("organizer.judge_tools.latest.title") %></h2>
+  <h2 class="mb-2 font-display text-[16px] font-semibold text-white"><%= t("organizer.judge_tools.latest.title") %></h2>
   <% if notes.any? %>
     <ul class="card divide-y divide-line/60">
       <% notes.each do |item| %>

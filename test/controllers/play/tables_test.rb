@@ -255,7 +255,7 @@ module Play
       assert_includes response.body, "You have a bye this round"
     end
 
-    test "the page renders in Portuguese, with Draw kept in English" do
+    test "the page renders in Portuguese, with Draw as Empate" do
       sign_in(@me)
 
       get play_me_path(@tournament.slug, locale: "pt")
@@ -267,7 +267,7 @@ module Play
 
       get play_pod_report_new_path(@tournament.slug, @pod, locale: "pt")
       assert_response :success
-      assert_select "button", text: "Draw"
+      assert_select "button", text: "Empate"
     end
 
     test "a player of another event cannot open this event's pages" do

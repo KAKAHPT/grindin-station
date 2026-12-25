@@ -8,12 +8,12 @@
 <% kind_on = controller_path.delete_prefix("organizer/").to_sym %>
 <input type="checkbox" id="organizer-menu-toggle" class="peer sr-only md:hidden" data-organizer-menu-toggle>
 <label for="organizer-menu-toggle" class="fixed left-0 top-28 z-40 flex h-12 w-6 cursor-pointer items-center justify-center rounded-r-lg border border-l-0 border-line-strong bg-surface-raised text-ink shadow-card peer-checked:hidden md:hidden" data-organizer-menu-tab title="<%= t("topbar.organizer_mode") %>">
-  <%= icon("caret-right", class: "text-[15px]") %><span class="sr-only"><%= t("topbar.organizer_mode") %></span>
+  <%= icon("caret-right", class: "text-[16px]") %><span class="sr-only"><%= t("topbar.organizer_mode") %></span>
 </label>
 <label for="organizer-menu-toggle" class="fixed inset-0 z-40 hidden bg-black/60 peer-checked:block md:hidden" aria-hidden="true" data-organizer-menu-backdrop></label>
 <nav class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col gap-1 overflow-y-auto border-r border-line bg-ground p-3 shadow-card transition-transform duration-200 peer-checked:translate-x-0 md:static md:z-auto md:w-auto md:max-w-none md:translate-x-0 md:self-start md:overflow-visible md:rounded-xl md:border md:bg-surface-raised/30 md:p-2 md:shadow-none md:transition-none" data-organizer-sidebar aria-label="<%= t("topbar.organizer_mode") %>">
   <div class="mb-1 flex items-center justify-between px-1 md:hidden">
-    <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted"><%= t("topbar.organizer_mode") %></span>
+    <span class="text-[12px] font-semibold text-muted"><%= t("topbar.organizer_mode") %></span>
     <label for="organizer-menu-toggle" class="close-x cursor-pointer" data-organizer-menu-close>
       <%= icon("x") %><span class="sr-only"><%= t("common.close") %></span>
     </label>
@@ -30,14 +30,14 @@
     <% end %>
   <% end %>
   <%= link_to organizer_root_path, class: (controller_name == "dashboard" ? on : idle), "aria-current": ("page" if controller_name == "dashboard"), data: { sidebar_line: "dashboard" } do %>
-    <%= icon("house", class: "text-[17px]") %><span><%= t("organizer.dashboard.title") %></span>
+    <%= icon("house", class: "text-[16px]") %><span><%= t("organizer.dashboard.title") %></span>
   <% end %>
-  <p class="px-2.5 pb-1 pt-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted"><%= t("organizer.dashboard.my_events") %></p>
+  <p class="px-2.5 pb-1 pt-3 text-[12px] font-semibold text-muted"><%= t("organizer.dashboard.my_events") %></p>
   <% organizer_counts.each do |kind, count| %>
     <% spec = organizer_kind(kind) %>
     <div class="flex items-center gap-1">
       <%= link_to public_send(spec[:list]), class: "#{kind_on == kind ? on : idle} flex-1", "aria-current": ("page" if kind_on == kind), data: { sidebar_line: kind } do %>
-        <%= icon(spec[:icon], class: "text-[17px]") %><span><%= t("organizer.dashboard.kinds.#{kind}") %></span><span class="ms-auto pe-1 text-[11px] font-normal text-muted" data-sidebar-count><%= count %></span>
+        <%= icon(spec[:icon], class: "text-[16px]") %><span><%= t("organizer.dashboard.kinds.#{kind}") %></span><span class="ms-auto pe-1 text-[12px] font-normal text-muted" data-sidebar-count><%= count %></span>
       <% end %>
       <% if current_user.organizer? %>
         <%= link_to public_send(spec[:new]), class: "inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-line text-ink hover:bg-ink hover:text-ground", title: t("organizer.dashboard.new.#{kind}"), data: { sidebar_new: kind } do %>
@@ -49,29 +49,29 @@
   <% if current_user.organizer? %>
     <hr class="my-1 border-line">
     <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: (controller_name == "about" ? on : idle), "aria-current": ("page" if controller_name == "about"), data: { sidebar_line: "profile" } do %>
-      <%= icon("user-circle", class: "text-[17px]") %><span><%= t("organizer.dashboard.profile") %></span>
+      <%= icon("user-circle", class: "text-[16px]") %><span><%= t("organizer.dashboard.profile") %></span>
     <% end %>
     <%# Organize together (2026-12-21): invitations to organize others' events, with how many wait. %>
     <% waiting = current_user.event_organizer.event_collaborations.pending.count %>
     <%= link_to organizer_collaborations_path, class: (controller_name == "collaborations" ? on : idle), "aria-current": ("page" if controller_name == "collaborations"), data: { sidebar_line: "collaborations" } do %>
-      <%= icon("handshake", class: "text-[17px]") %><span><%= t("organizer.collaborations.page_title") %></span>
-      <% if waiting.positive? %><span class="ms-auto pe-1 text-[11px] font-semibold text-[#fbbf24]" data-sidebar-count><%= waiting %></span><% end %>
+      <%= icon("handshake", class: "text-[16px]") %><span><%= t("organizer.collaborations.page_title") %></span>
+      <% if waiting.positive? %><span class="ms-auto pe-1 text-[12px] font-semibold text-[#fbbf24]" data-sidebar-count><%= waiting %></span><% end %>
     <% end %>
   <% end %>
   <%# Stream Kit: organizers, while the module is on. %>
   <% if current_user.organizer? && Features.on?(:stream_kit) %>
     <%= link_to organizer_stream_kit_path, class: (controller_name == "stream_kits" ? on : idle), "aria-current": ("page" if controller_name == "stream_kits"), data: { sidebar_line: "stream_kit" } do %>
-      <%= icon("broadcast", class: "text-[17px]") %><span><%= t("organizer.stream_kit") %></span>
+      <%= icon("broadcast", class: "text-[16px]") %><span><%= t("organizer.stream_kit") %></span>
     <% end %>
   <% end %>
   <%# Settings (owner, 2026-12-10): everyone in Organizer mode, judges too (their own alerts). %>
   <%= link_to organizer_settings_path, class: (controller_name == "settings" ? on : idle), "aria-current": ("page" if controller_name == "settings"), data: { sidebar_line: "settings" } do %>
-    <%= icon("gear", class: "text-[17px]") %><span><%= t("organizer.mode_settings.title") %></span>
+    <%= icon("gear", class: "text-[16px]") %><span><%= t("organizer.mode_settings.title") %></span>
   <% end %>
   <%# My Subscription (owner, 2026-12-10): organizers only; the plans come later. %>
   <% if current_user.organizer? %>
     <%= link_to organizer_subscription_path, class: (controller_name == "subscriptions" ? on : idle), "aria-current": ("page" if controller_name == "subscriptions"), data: { sidebar_line: "subscription" } do %>
-      <%= icon("crown", class: "text-[17px]") %><span><%= t("organizer.subscription.title") %></span>
+      <%= icon("crown", class: "text-[16px]") %><span><%= t("organizer.subscription.title") %></span>
     <% end %>
   <% end %>
 </nav>

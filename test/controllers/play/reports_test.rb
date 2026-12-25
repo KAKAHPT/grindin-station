@@ -21,7 +21,7 @@ module Play
       @seats.each { |seat| assert_select "label", text: /#{seat.name}/ }
       assert_select "input[type=radio][value='#{@seats[0].id}'][checked]"
       assert_select "button", text: "Draw"
-      assert_select "button", text: "Submit"
+      assert_select "button", text: "Send result"
     end
 
     test "a top-cut report page offers no draw" do
@@ -36,7 +36,7 @@ module Play
 
       assert_response :success
       assert_select "button", text: "Draw", count: 0
-      assert_select "button", text: "Submit"
+      assert_select "button", text: "Send result"
     end
 
     test "with no confirmation a report completes the table" do
@@ -57,11 +57,11 @@ module Play
       post play_pod_report_path(@tournament.slug, @pod), params: { type: "Draw" }
       follow_redirect!
       assert_includes response.body, "Waiting for confirmation"
-      assert_select "button", text: "Confirm", count: 0
+      assert_select "button", text: "Confirm result", count: 0
 
       sign_in(@seats[3])
       get play_me_path(@tournament.slug)
-      assert_select "button", text: "Confirm"
+      assert_select "button", text: "Confirm result"
       post play_pod_confirm_path(@tournament.slug, @pod)
 
       assert_redirected_to play_me_path(@tournament.slug)

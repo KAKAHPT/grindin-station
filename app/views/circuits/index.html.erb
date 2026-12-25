@@ -3,7 +3,7 @@
 <%# Circuits: every circuit as a card (banner behind when the organizer set one, name with the grey trophy, organizer, number of open events). %>
 <% url_locale = params[:locale] %>
 <%# The same short banner as /events and /my-events (owner, 2026-12-07); circuits have no Upcoming · Past switch. %>
-<%= render "shared/list_header", title: t("lists.circuits.title"), lead: t("lists.circuits.lead"), bare_on_computers: true %>
+<%= render "shared/list_header", title: t("lists.circuits.title"), bare_on_computers: true %>
 
 <% base = { locale: url_locale, sort: params[:sort].to_s.presence_in(CircuitsController::SORTS) }.compact %>
 <%# Computers: the bar is held under the top bar while the page scrolls (owner, 2026-12-15); phones too (2026-12-23). %>

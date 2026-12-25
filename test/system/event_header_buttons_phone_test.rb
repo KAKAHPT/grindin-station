@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 # Owner on staging, 2026-12-12 (iPhone): the event header's share button (and the bookmark beside it) sat over the
 # last line of a long name ("Torneio de Teste 80 · Pairings"). On a phone the two buttons are in the top-right
-# corner (2026-12-23), never over the name or the eyebrow.
+# corner (2026-12-23), never over the name or the state.
 class EventHeaderButtonsPhoneTest < ApplicationSystemTestCase
   setup do
     @tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer),
@@ -40,14 +40,14 @@ class EventHeaderButtonsPhoneTest < ApplicationSystemTestCase
 
   private
 
-  # Neither button overlaps the title or the eyebrow, and the page does not scroll sideways.
+  # Neither button overlaps the title or the state, and the page does not scroll sideways.
   def assert_clear_of_text(where) # rubocop:disable Metrics/MethodLength
     hits = page.evaluate_script(<<~JS)
       (() => {
         const head = document.querySelector("[data-event-header]");
         const boxes = [...head.querySelectorAll(":scope > .share-btn, :scope > .save-at-head")]
           .map((el) => el.getBoundingClientRect());
-        const texts = [...head.querySelectorAll(".evhead-title, .evhead-eyebrow")];
+        const texts = [...head.querySelectorAll(".evhead-title, .evhead-state")];
         const cross = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
         const hits = [];
         texts.forEach((el) => {

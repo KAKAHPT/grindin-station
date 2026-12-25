@@ -35,7 +35,7 @@
           <span class="min-w-0">
             <%= link_to result.event.name, ticket_href(result.event), class: "cp-n hover:underline", data: { turbo_frame: "_top" } %>
             <% tier = (tag.span(result.tier, class: "cp-tier", data: { tone: tone, player_tier: true }) if result.tier.present?) %>
-            <span class="cp-m"><%= safe_join([(event_date(result.event, "%d %b %Y") if result.event.start_time), tier, t("lists.circuits.player.result", position: result.position, count: result.field)].compact, " · ") %></span>
+            <span class="cp-m"><%= safe_join([(event_date(result.event, "%-d %b %Y") if result.event.start_time), tier, t("lists.circuits.player.result", position: result.position, count: result.field)].compact, " · ") %></span>
           </span>
           <%# A green tick on a result that counts, a red cross on one that does not (owner, 2026-12-08); the words stay for
               screen readers and on hover. %>

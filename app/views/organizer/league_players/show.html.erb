@@ -9,7 +9,7 @@
 <% content_for :title do %><span class="block max-w-[60vw] truncate"><%= @player.name %></span><% end %>
 <% content_for :close do %><%= render "organizer/judge_tools/close" %><% end %>
 <div class="lps grid gap-4" data-player-sheet>
-  <p class="text-[12.5px] text-ink/80" data-sheet-head>
+  <p class="text-[13px] text-ink/80" data-sheet-head>
     <%= [t("league_desk.sheet.joined", date: l(@player.created_at, format: "%-d %b")),
          (t(@player.paid? ? "organizer.roster.desk.paid" : "organizer.roster.desk.unpaid") unless @league.free?),
          (t("league_desk.sheet.deck", deck: commander_text(@player)) if commander_text(@player).present?)].compact.join(" · ") %>
@@ -47,7 +47,7 @@
         <% end %>
       </ul>
     <% else %>
-      <p class="text-[12.5px] text-ink" data-sheet-no-games data-empty-note><%= t("league_desk.sheet.no_games") %></p>
+      <p class="text-[13px] text-ink" data-sheet-no-games data-empty-note><%= t("league_desk.sheet.no_games") %></p>
     <% end %>
   </section>
 

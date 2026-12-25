@@ -9,15 +9,15 @@ class EventHeaderTest < ActionView::TestCase
     view.define_singleton_method(:authenticated?) { false }
   end
 
-  test "without a cover: no Grindin mark, title, eyebrow, line and actions over the automatic banner" do
-    render "shared/event_header", event: @event, eyebrow: "Tournament · Draft", title: "Demo Cup",
+  test "without a cover: no Grindin mark, title, line, state and actions over the automatic banner" do
+    render "shared/event_header", event: @event, state: "Draft", title: "Demo Cup",
                                   line: "4 Nov 2026 · Lisboa", actions: tag.a("View public page", href: "#")
 
     assert_select ".evhead svg.gsm", count: 0 # the top bar has it (owner, 2026-12-23)
     assert_select ".evhead-bg [data-auto-banner] img", count: AutoBannerHelper::ARTS # the ticket's automatic banner
     assert_select ".evhead-ban", count: 0
     assert_select ".evhead-shade"
-    assert_select ".evhead-eyebrow", text: "Tournament · Draft"
+    assert_select ".evhead-state", text: "Draft"
     assert_select "h1.evhead-title", text: "Demo Cup"
     assert_select ".evhead-line", text: "4 Nov 2026 · Lisboa"
     assert_select ".evhead-actions a", text: "View public page"

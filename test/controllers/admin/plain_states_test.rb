@@ -14,13 +14,13 @@ module Admin
 
     teardown { Features.settings = nil }
 
-    test "modules: On is a word, Off keeps its box; a name that says it all has no description" do
+    test "modules: the switch says On or Off, no word and no box; a name that says it all has no description" do
       Features.settings = Features.settings.merge(leagues: false)
       get admin_modules_path
 
-      assert_select "tr[data-module=circuits] td:nth-child(2) span.text-muted", text: "On"
-      assert_select "tr[data-module=circuits] td:nth-child(2) #{BOX}", 0
-      assert_select "tr[data-module=leagues] td:nth-child(2) #{BOX}", text: "Off"
+      assert_select "tr[data-module=circuits] button.switch[aria-checked=true]", 1
+      assert_select "tr[data-module=leagues] button.switch[aria-checked=false]", 1
+      assert_select "tr[data-module] #{BOX}", 0
       assert_select "tr[data-module=circuits] td:first-child span", 1
       assert_select "tr[data-module=teams] td:first-child span", text: "Teams on accounts and profiles"
     end

@@ -13,10 +13,10 @@
           <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
             <% if winner %>
               <span class="text-ink"><%= t("leagues.feed.win_html", name: tag.strong(league_player(winner)), game: pod.round.display_name) %></span>
-              <span class="block text-[12.5px] text-ink"><%= t("leagues.feed.against", names: (players - [winner]).map(&:name).to_sentence) %></span>
+              <span class="block text-[13px] text-ink"><%= t("leagues.feed.against", names: (players - [winner]).map(&:name).to_sentence) %></span>
             <% else %>
               <span class="text-ink"><%= t("leagues.feed.draw", game: pod.round.display_name) %></span>
-              <span class="block text-[12.5px] text-muted"><%= players.map(&:name).to_sentence %></span>
+              <span class="block text-[13px] text-muted"><%= players.map(&:name).to_sentence %></span>
             <% end %>
           </span>
           <time class="shrink-0 text-[12px] text-muted" datetime="<%= pod.round.finished_at.iso8601 %>"><%= l(pod.round.finished_at, format: :short) %></time>
@@ -24,6 +24,6 @@
       <% end %>
     </ul>
   <% else %>
-    <p data-empty-note class="card px-4 py-6 text-center text-[12.5px] text-ink" data-none-played><%= t("leagues.tables.none_played") %></p>
+    <p data-empty-note class="card px-4 py-6 text-center text-[13px] text-ink" data-none-played><%= t("leagues.tables.none_played") %></p>
   <% end %>
 </div>

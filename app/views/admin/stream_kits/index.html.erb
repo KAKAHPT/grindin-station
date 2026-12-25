@@ -7,7 +7,7 @@
       <% @requests.each do |organizer| %>
         <li class="grid gap-3 border-t border-line px-4 py-3.5 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end" data-stream-request="<%= organizer.id %>">
           <div class="min-w-0 self-center"><b class="block truncate text-[14px] text-ink"><%= organizer.name %></b>
-            <span class="text-[12.5px] text-muted"><%= [("@#{organizer.user.handle}" if organizer.user.handle), t("stream_kit.admin.asked", time: time_ago_in_words(organizer.stream_kit_asked_at))].compact.join(" · ") %></span></div>
+            <span class="text-[13px] text-muted"><%= [("@#{organizer.user.handle}" if organizer.user.handle), t("stream_kit.admin.asked", time: time_ago_in_words(organizer.stream_kit_asked_at))].compact.join(" · ") %></span></div>
           <div class="flex flex-wrap items-end gap-2">
             <%= form_with url: admin_stream_kits_path, class: "flex flex-wrap items-end gap-2" do |f| %>
               <%= f.hidden_field :event_organizer_id, value: organizer.id, id: nil %>
@@ -65,7 +65,7 @@
   <ul>
     <% @kits.each do |kit| %>
       <li class="grid gap-2 border-t border-line px-4 py-3 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center" data-kit="<%= kit.id %>">
-        <div class="min-w-0"><b class="block truncate text-[14px] text-ink"><%= kit.name %></b><span class="text-[12.5px] text-muted"><%= stream_kit_use(kit) %></span></div>
+        <div class="min-w-0"><b class="block truncate text-[14px] text-ink"><%= kit.name %></b><span class="text-[13px] text-muted"><%= stream_kit_use(kit) %></span></div>
         <span class="text-[13px]"><%= kit.revoked_at ? desk_chip(:bad) { t("stream_kit.admin.off") } : kit.active? ? (kit.ends_on ? t("stream_kit.admin.until_date", date: l(kit.ends_on, format: "%-d %b %Y")) : t("stream_kit.admin.no_end")) : desk_chip(:warn) { t("stream_kit.admin.ended") } %></span>
         <div class="flex flex-wrap items-center gap-2">
           <%= form_with url: admin_stream_kit_path(kit), method: :patch, class: "flex items-center gap-1.5" do |f| %>

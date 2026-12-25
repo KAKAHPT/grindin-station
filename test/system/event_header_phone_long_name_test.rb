@@ -35,7 +35,7 @@ class EventHeaderPhoneLongNameTest < ApplicationSystemTestCase
     share = box("[data-event-header] > .share-btn")
     text = page.evaluate_script(<<~JS)
       (() => { const range = document.createRange(); const out = [];
-        for (const el of document.querySelectorAll('.evhead-title, .evhead-line, .evhead-eyebrow')) {
+        for (const el of document.querySelectorAll('.evhead-title, .evhead-line, .evhead-state')) {
           range.selectNodeContents(el);
           for (const r of range.getClientRects()) out.push([r.left, r.top, r.right, r.bottom]); }
         return out; })()

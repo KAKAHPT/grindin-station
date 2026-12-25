@@ -18,10 +18,10 @@
         <td class="r font-display text-sm font-bold <%= ranking_rank_class(index) %>"><%= index + 1 %></td>
         <td>
           <div class="flex items-center gap-2.5 min-w-0">
-            <span aria-hidden="true" class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line-strong font-display text-[10.5px] font-semibold text-muted"><%= ranking_initials(row.team) %></span>
+            <span aria-hidden="true" class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line-strong font-display text-[12px] font-semibold text-muted"><%= ranking_initials(row.team) %></span>
             <div class="min-w-0">
               <div class="font-display text-[13px] font-semibold text-ink truncate"><%= row.team %></div>
-              <div class="text-[11px] text-muted"><%= t("rankings.team_players", count: row.players) %></div>
+              <div class="text-[12px] text-muted"><%= t("rankings.team_players", count: row.players) %></div>
             </div>
           </div>
         </td>

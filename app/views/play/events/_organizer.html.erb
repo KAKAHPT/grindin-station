@@ -16,7 +16,7 @@
       <span aria-hidden="true" class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-base font-semibold text-muted"><%= organizer.initials %></span>
     <% end %>
     <div class="min-w-0 flex-1 max-[374.98px]:basis-auto max-[374.98px]:max-w-[calc(100%-60px)]">
-      <p class="font-display text-[15px] font-semibold truncate" data-event-organizer-name>
+      <p class="font-display text-[16px] font-semibold truncate" data-event-organizer-name>
         <%= page ? link_to(organizer.name, organizer_profile_path(handle, locale: params[:locale]), class: "hover:underline") : organizer.name %>
       </p>
       <% if organizer.location.present? %>
@@ -34,7 +34,7 @@
   <% partners = event.collaborating_organizers.preload(logo_attachment: :blob, user: { avatar_attachment: :blob }).to_a %>
   <% if partners.any? %>
     <div class="px-4 pb-3 -mt-1" data-event-collaborators>
-      <p class="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink/70"><%= t("play.events.organizer_with") %></p>
+      <p class="mb-1.5 text-[12px] font-semibold text-ink/70"><%= t("play.events.organizer_with") %></p>
       <ul class="flex flex-wrap gap-x-4 gap-y-2">
         <% partners.each do |partner| %>
           <% partner_handle = partner.user.handle if Features.on?(:organizers) %>
@@ -42,7 +42,7 @@
             <% if (logo = partner.picture)&.attached? %>
               <%= image_tag url_for(logo.variant(:thumb)), alt: "", width: 28, height: 28, class: "size-7 shrink-0 rounded-full object-cover border border-line" %>
             <% else %>
-              <span aria-hidden="true" class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line text-[10px] font-semibold text-muted"><%= partner.initials %></span>
+              <span aria-hidden="true" class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line text-[12px] font-semibold text-muted"><%= partner.initials %></span>
             <% end %>
             <span class="truncate text-[13px] font-semibold text-ink"><%= partner_handle ? link_to(partner.name, organizer_profile_path(partner_handle, locale: params[:locale]), class: "hover:underline") : partner.name %></span>
           </li>
@@ -52,7 +52,7 @@
   <% end %>
   <%# Not the circuit of an organizer kept off the site, on an event the site shows. %>
   <% if event.circuit && Features.on?(:circuits) && Circuit.shown_beside(event).exists?(event.circuit_id) %>
-    <p class="px-4 pb-4 -mt-1 text-[12.5px] text-muted" data-event-circuit>
+    <p class="px-4 pb-4 -mt-1 text-[13px] text-muted" data-event-circuit>
       <%= icon("trophy", class: "me-1") %><%= t("play.events.circuit") %>:
       <%= link_to event.circuit.name, circuit_path(event.circuit, locale: params[:locale]), class: "event-circuit-name text-ink hover:underline" %>
       <% if (tier = circuit_event_tier(event.circuit.rules, enrolled)) %>

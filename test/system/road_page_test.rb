@@ -59,17 +59,10 @@ class RoadPageTest < ApplicationSystemTestCase
     looks.each { |shadow, border, outline| assert_equal ["none", "none", "none"], [shadow, border, outline] }
   end
 
-  test "only the head's logo moves, and it stands still with reduced motion" do
+  test "nothing on the page moves by itself, the logo included (owner, 2026-12-25)" do
     page.driver.browser.manage.window.resize_to(1440, 900)
     visit road_path(show: "played")
-    assert_equal "rd-float", page.evaluate_script(
-      "getComputedStyle(document.querySelector('[data-road-float]')).animationName"
-    )
-    assert_empty moving_outside_logo
-
-    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia",
-                                    features: [{ name: "prefers-reduced-motion", value: "reduce" }])
-    visit road_path(show: "played")
+    assert_selector "[data-road-logo] img"
     assert_empty page.evaluate_script(<<~JS)
       [...document.querySelectorAll("[data-road-page] *")]
         .filter((el) => ["", "::before", "::after"].some((part) =>
@@ -92,16 +85,5 @@ class RoadPageTest < ApplicationSystemTestCase
   def assert_no_sideways
     widths = page.evaluate_script("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
     assert_operator widths[0], :<=, widths[1], "the page scrolls sideways: #{widths.inspect}"
-  end
-
-  # Elements of the page (or their ::before / ::after) with an animation, other than the head logo's own pieces. The
-  # top bar's mark turns on every page and is not the Road's.
-  def moving_outside_logo
-    page.evaluate_script(<<~JS)
-      [...document.querySelectorAll("[data-road-page] *")].filter((el) => !el.closest("[data-road-logo]"))
-        .filter((el) => ["", "::before", "::after"].some((part) =>
-          getComputedStyle(el, part || null).animationName !== "none"))
-        .map((el) => `${el.tagName}.${el.className}`)
-    JS
   end
 end

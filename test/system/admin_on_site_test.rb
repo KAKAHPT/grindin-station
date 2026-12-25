@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 # The owner's report of 2026-12-25: in a browser that shows no questions the button did nothing.
 class AdminOnSiteTest < ApplicationSystemTestCase
-  TURNS = [%w[on off Off], %w[off on On]].freeze
+  TURNS = [%w[on off], %w[off on]].freeze
 
   test "an organizer leaves the public list at one press and is back at another, on a computer and a phone" do
     admin = users(:organizer_user).tap { |user| user.update!(admin: true, password: "password123") }
@@ -12,9 +12,9 @@ class AdminOnSiteTest < ApplicationSystemTestCase
     sign_in_as(admin)
     [[1440, 900], [390, 844]].each do |size|
       page.driver.browser.manage.window.resize_to(*size)
-      TURNS.each do |before, after, word|
+      TURNS.each do |before, after|
         press(organizer, before)
-        assert_selector "button[data-on-site=#{after}]", text: word, visible: :all, minimum: 1
+        assert_selector "button.switch[data-on-site=#{after}]", visible: :all, minimum: 1
         assert_equal after == "off", organizer.reload.hidden_by_admin
         if size.first < 600 && after == "off"
           assert_selector "tr[data-organizer='#{organizer.id}'] [data-off-site]",
@@ -30,7 +30,6 @@ class AdminOnSiteTest < ApplicationSystemTestCase
 
   def press(organizer, state)
     visit admin_organizers_path
-    page.execute_script("window.confirm = () => false")
     button = "form[action*='#{organizer.id}/on_site'] button[data-on-site=#{state}]"
     unless has_css?(button, wait: 1)
       find("tr[data-organizer='#{organizer.id}'] button[aria-controls]", match: :first).click

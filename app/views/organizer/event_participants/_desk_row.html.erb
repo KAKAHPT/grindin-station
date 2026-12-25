@@ -17,7 +17,7 @@
     <%# Phones: the standing and the desk chips sit under the name, their columns are hidden. %>
     <span class="block font-normal sm:hidden" data-row-phone>
       <% if standings %>
-        <span class="block tabular text-[11px] text-muted"><%= columns[:points] %> <%= t("standings.columns.points") %> · <%= rate_label(columns[@event.one_v_one? ? :omw : :owr]) %> · <span class="whitespace-nowrap"><%= record %></span></span>
+        <span class="block tabular text-[12px] text-muted"><%= columns[:points] %> <%= t("standings.columns.points") %> · <%= rate_label(columns[@event.one_v_one? ? :omw : :owr]) %> · <span class="whitespace-nowrap"><%= record %></span></span>
       <% end %>
       <span class="mt-1 block"><%= desk_chips(participant, @event) %></span>
     </span>
@@ -26,68 +26,24 @@
   <td class="hidden px-2.5 tabular text-right sm:table-cell"><%= standings ? rate_label(columns[@event.one_v_one? ? :omw : :owr]) : "–" %></td>
   <td class="hidden px-2.5 tabular text-right whitespace-nowrap sm:table-cell"><%= standings ? record : "–" %></td>
   <td class="hidden px-2.5 whitespace-nowrap sm:table-cell"><%= desk_chips(participant, @event) %></td>
-  <td class="<%= local_assigns[:read_only] ? "px-2.5 text-right" : "px-1" %>">
-    <button type="button" data-action="row-expander#toggle" aria-controls="<%= stats_id %>" aria-expanded="false"
-            title="<%= t("organizer.roster.stats.show") %>"
-            class="inline-flex size-6 items-center justify-center rounded-[4px] border border-line-strong text-muted font-display text-sm font-semibold hover:text-ink aria-expanded:text-ink aria-expanded:border-ink">
-      <span data-sign aria-hidden="true">+</span><span class="sr-only"><%= t("organizer.roster.stats.show") %></span>
-    </button>
-  </td>
-  <% unless local_assigns[:read_only] %>
-    <td class="px-2.5">
-      <div class="flex justify-end gap-1 whitespace-nowrap">
-        <% unless scorekeeper %>
-          <%= link_to [:new, :organizer, @event, :infraction, { player_id: participant.player_id }], data: { turbo_frame: "modal", tip: t("organizer.roster.infraction") }, title: t("organizer.roster.infraction"), class: icon_button_classes(danger: true, size: :xs) do %>
-            <%= icon("gavel") %><span class="sr-only"><%= t("organizer.roster.infraction") %></span>
-          <% end %>
-
-          <% if participant.playing? %>
-            <% if participant.waitlisted? && !@event.points_locked? %>
-              <%= button_to [:promote, :organizer, @event, participant], method: :patch, data: { turbo_action: "replace", tip: t("organizer.roster.promote") }, title: t("organizer.roster.promote"), class: icon_button_classes(size: :xs) do %>
-                <%= icon("arrow-up") %><span class="sr-only"><%= t("organizer.roster.promote") %></span>
-              <% end %>
-            <% end %>
-            <%= button_to [:drop, :organizer, @event, participant], method: :patch, params: { reason: "drop" }, data: { turbo_action: "replace", turbo_confirm: t("organizer.roster.confirm_drop", name: participant.name), tip: t("organizer.roster.drop") }, title: t("organizer.roster.drop"), class: icon_button_classes(danger: true, size: :xs) do %>
-              <%= icon("user-minus") %><span class="sr-only"><%= t("organizer.roster.drop") %></span>
-            <% end %>
-            <%= button_to [:drop, :organizer, @event, participant], method: :patch, params: { reason: "no_show" }, data: { turbo_action: "replace", turbo_confirm: t("organizer.roster.confirm_no_show", name: participant.name), tip: t("organizer.roster.no_show") }, title: t("organizer.roster.no_show"), class: icon_button_classes(danger: true, size: :xs) do %>
-              <%= icon("prohibit") %><span class="sr-only"><%= t("organizer.roster.no_show") %></span>
-            <% end %>
-          <% else %>
-            <%= button_to [:organizer, @event, participant], method: :patch, params: { event_participant: { dropped: false } }, data: { turbo_action: "replace", turbo_confirm: t("organizer.roster.confirm_undo_drop", name: participant.name), tip: t("organizer.roster.undo_drop") }, title: t("organizer.roster.undo_drop"), class: icon_button_classes(size: :xs) do %>
-              <%= icon("user-plus") %><span class="sr-only"><%= t("organizer.roster.undo_drop") %></span>
-            <% end %>
-          <% end %>
-        <% end %>
-
-        <% if participant.checked_in? %>
-          <%= button_to [:undo_check_in, :organizer, @event, participant], method: :patch, data: { turbo_action: "replace", tip: t("organizer.roster.undo_check_in") }, title: t("organizer.roster.undo_check_in"), class: icon_button_classes(size: :xs) do %>
-            <%= icon("arrow-counter-clockwise") %><span class="sr-only"><%= t("organizer.roster.undo_check_in") %></span>
-          <% end %>
-        <% else %>
-          <%= button_to [:check_in, :organizer, @event, participant], method: :patch, data: { turbo_action: "replace", tip: t("organizer.roster.check_in") }, title: t("organizer.roster.check_in"), class: icon_button_classes(size: :xs) do %>
-            <%= icon("user-check") %><span class="sr-only"><%= t("organizer.roster.check_in") %></span>
-          <% end %>
-        <% end %>
-
-        <% unless @event.free? %>
-        <% if participant.paid? %>
-          <%= button_to [:mark_unpaid, :organizer, @event, participant], method: :patch, data: { turbo_action: "replace", tip: t("organizer.roster.mark_unpaid") }, title: t("organizer.roster.mark_unpaid"), class: icon_button_classes(size: :xs) do %>
-            <%= icon("x-circle") %><span class="sr-only"><%= t("organizer.roster.mark_unpaid") %></span>
-          <% end %>
-        <% else %>
-          <%= button_to [:mark_paid, :organizer, @event, participant], method: :patch, data: { turbo_action: "replace", tip: t("organizer.roster.mark_paid") }, title: t("organizer.roster.mark_paid"), class: icon_button_classes(size: :xs) do %>
-            <%= icon("coins") %><span class="sr-only"><%= t("organizer.roster.mark_paid") %></span>
-          <% end %>
-        <% end %>
-        <% end %>
-      </div>
+  <% if local_assigns[:read_only] %>
+    <%# Whoever only reads has no ⋯: the stats keep their own button. %>
+    <td class="px-2.5 text-right">
+      <button type="button" data-action="row-expander#toggle" aria-controls="<%= stats_id %>" aria-expanded="false"
+              title="<%= t("organizer.roster.stats.show") %>"
+              class="inline-flex size-6 items-center justify-center rounded-[4px] border border-line-strong text-muted font-display text-[14px] font-semibold hover:text-ink aria-expanded:text-ink aria-expanded:border-ink">
+        <span data-sign aria-hidden="true">+</span><span class="sr-only"><%= t("organizer.roster.stats.show") %></span>
+      </button>
+    </td>
+  <% else %>
+    <td class="px-2.5 text-right">
+      <%= render "organizer/event_participants/row_menu", participant: participant, event: @event, scorekeeper: scorekeeper, stats_id: stats_id %>
     </td>
   <% end %>
 </tr>
 <tr id="<%= stats_id %>" hidden class="h-8 bg-surface-raised text-[12px] text-muted">
   <td class="shadow-[inset_2px_0_0_var(--color-line-strong)]"></td>
-  <td colspan="<%= local_assigns[:read_only] ? 6 : 7 %>" class="px-2.5">
+  <td colspan="6" class="px-2.5">
     <% columns ||= participant.standing_columns %>
     <span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
       <% if @event.one_v_one? %>

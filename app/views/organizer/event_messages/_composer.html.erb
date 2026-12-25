@@ -31,8 +31,8 @@
     <%= form_with url: [:organizer, event, staff ? :staff_messages : :messages], scope: :message, class: "grid gap-3.5 p-4",
                   data: { turbo_stream: true, action: "turbo:submit-end->message-recipients#sent" } do |f| %>
       <div>
-        <div class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted"><%= t("organizer.messages.to_label") %></div>
-        <p class="mt-1 text-[12.5px] text-ink" data-message-recipients data-message-recipients-target="lead"><%= t("#{k}.lead", count: recipients.size) %></p>
+        <div class="text-[12px] font-semibold text-muted"><%= t("organizer.messages.to_label") %></div>
+        <p class="mt-1 text-[13px] text-ink" data-message-recipients data-message-recipients-target="lead"><%= t("#{k}.lead", count: recipients.size) %></p>
         <div class="mt-1.5 flex flex-wrap gap-1.5 empty:hidden" data-message-recipients-target="chosen"></div>
         <%# Not a form field (no name): it only filters the people below; the chosen ones are hidden fields. %>
         <input type="text" autocomplete="off" class="field-input mt-1.5" data-message-search
@@ -45,17 +45,17 @@
             <%= tag.button name, type: "button", hidden: !staff, class: "message-option rounded-md px-2.5 py-1.5 text-start text-[13px] font-semibold text-ink",
                                  data: { message_option: true, message_recipients_target: "option", action: "message-recipients#choose", id: id, name: name, search: search } %>
           <% end %>
-          <p hidden class="px-1 py-1 text-[12.5px] text-muted" data-message-recipients-target="none"><%= t("#{k}.none_found") %></p>
+          <p hidden class="px-1 py-1 text-[13px] text-muted" data-message-recipients-target="none"><%= t("#{k}.none_found") %></p>
         </div>
       </div>
       <label class="field">
         <%= t("organizer.messages.write_label") %>
         <%= f.text_area :body, rows: 4, maxlength: EventMessage::MAX_LENGTH, required: true, class: "field-input", id: nil,
                                data: { message_presets_target: "body" } %>
-        <span class="mt-1 block text-[11.5px] font-normal normal-case tracking-normal text-muted"><%= t("organizer.messages.write_hint", count: EventMessage::MAX_LENGTH) %></span>
+        <span class="mt-1 block text-[12px] font-normal normal-case tracking-normal text-muted"><%= t("organizer.messages.write_hint", count: EventMessage::MAX_LENGTH) %></span>
       </label>
       <div>
-        <div class="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted"><%= t("organizer.messages.presets_label") %></div>
+        <div class="text-[12px] font-semibold text-muted"><%= t("organizer.messages.presets_label") %></div>
         <div class="mt-1.5 flex flex-wrap gap-1.5">
           <% t("#{k}.presets").each do |key, preset| %>
             <button type="button" data-action="message-presets#pick" data-message-presets-text-param="<%= preset[:text] %>" data-message-preset="<%= key %>"

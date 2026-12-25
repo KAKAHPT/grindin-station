@@ -27,7 +27,7 @@
   </div>
 <% end %>
 <% content_for :event_header do %>
-  <%= render "shared/event_header", event: event, title: title, eyebrow: play_eyebrow(event, current_round, players),
+  <%= render "shared/event_header", event: event, title: title, state: play_state_line(event, current_round, players),
                                     line: play_info_line(event, players), actions: actions %>
   <%# The event's pages on a computer: a row of tabs right under the header, the open page underlined (owner,
       2026-12-07: the small switch inside the header was hard to find). Phones keep their menu button (layouts/play). %>

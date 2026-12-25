@@ -44,7 +44,7 @@
 </section>
 
 <section class="col-span-full card overflow-clip" data-stream-kit-brand data-event-form
-         data-controller="stream-kit-page" data-stream-kit-page-leave-value="<%= t("stream_kit.site.brand.leave") %>">
+         data-controller="stream-kit-page" data-stream-kit-page-leave-value="<%= t("stream_kit.site.brand.leave") %>" data-stream-kit-page-leave-yes-value="<%= t("stream_kit.site.brand.leave_yes") %>">
   <h2 class="card-title"><%= t("stream_kit.site.brand.title") %></h2>
   <div class="sk-brand">
     <div class="min-w-0">
@@ -57,7 +57,7 @@
 
       <%= form_with url: organizer_stream_kit_path(event: @event&.id), method: :patch, scope: :brand, multipart: true, data: { turbo: false, action: "input->stream-kit-page#typed change->stream-kit-page#typed" }, class: "mt-4" do |f| %>
         <% if @brand.errors.any? %>
-          <div class="mb-4 rounded-md border border-danger/40 bg-danger/[0.07] px-3 py-2 text-[12.5px] text-danger" role="alert"><%= safe_join(@brand.errors.full_messages, tag.br) %></div>
+          <div class="mb-4 rounded-md border border-danger/40 bg-danger/[0.07] px-3 py-2 text-[13px] text-danger" role="alert"><%= safe_join(@brand.errors.full_messages, tag.br) %></div>
         <% end %>
         <% stored = ->(picture) { rails_representation_path(picture) if picture && (@brand.errors.none? || picture.blob.persisted?) } %>
         <h3 class="form-section"><%= t("stream_kit.site.brand.logo") %></h3>
@@ -83,7 +83,7 @@
             <%= f.color_field :colour, value: @look.colour, list: "sk-colours", class: "sk-colour", data: { action: "input->stream-kit-page#colour" } %>
             <datalist id="sk-colours"><% %w[#f07a4a #7fa8ff #94c9a8 #e9d58c #d58ae0 #eef0f2].each do |colour| %><option value="<%= colour %>"></option><% end %></datalist>
             <% { "readable" => "text-[#94c9a8]", "unreadable" => "text-[#e9c46a]" }.each do |word, tone| %>
-              <%= tag.span t("stream_kit.site.brand.#{word}"), class: "text-[12.5px] font-semibold #{tone}",
+              <%= tag.span t("stream_kit.site.brand.#{word}"), class: "text-[13px] font-semibold #{tone}",
                            hidden: @look.readable? != (word == "readable"),
                            data: { readable: word, stream_kit_page_target: word } %>
             <% end %>
@@ -109,10 +109,10 @@
         <% end %>
 
         <h3 class="form-section"><%= t("stream_kit.dock.brand.appears") %></h3>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid gap-3">
           <% StreamKit::Brand::SWITCHES.each do |name| %>
             <% word = name.to_s.delete_prefix("show_") %>
-            <label class="sk-check"><%= f.check_box name, { checked: @look.show?(word), class: "size-4" }, "1", "0" %><%= t("stream_kit.dock.brand.#{word}") %></label>
+            <%= switch_row f.check_box(name, { checked: @look.show?(word), class: "switch" }, "1", "0"), t("stream_kit.dock.brand.#{word}") %>
           <% end %>
         </div>
         <div class="mt-5"><%= f.submit t("stream_kit.dock.save"), name: nil, class: button_classes(:primary) %></div>
@@ -120,7 +120,7 @@
 
       <%= turbo_frame_tag "stream_kit_sponsors", data: { action: "turbo:frame-load->stream-kit-page#drawAgain" } do %>
       <h3 class="form-section"><%= t("stream_kit.dock.brand.sponsors", count: @sponsors.size, max: StreamKit::Sponsor::MAX) %></h3>
-      <% if turbo_frame_request? && flash[:alert] %><p class="mb-3 text-[12.5px] text-danger" role="alert"><%= flash[:alert] %></p><% end %>
+      <% if turbo_frame_request? && flash[:alert] %><p class="mb-3 text-[13px] text-danger" role="alert"><%= flash[:alert] %></p><% end %>
       <% if @sponsors.any? %>
         <ul class="sk-sponsors" data-sponsors>
           <% @sponsors.each do |sponsor| %>
@@ -154,8 +154,8 @@
     <ul>
       <% @docks.each do |dock| %>
         <li class="flex items-center gap-3 border-t border-line/60 px-4 py-3 first:border-t-0" data-dock="<%= dock.id %>">
-          <span class="min-w-0 flex-1"><b class="block truncate text-[13.5px] text-ink"><%= dock.name || t("stream_kit.site.docks.unknown") %></b>
-            <span class="block text-[12.5px] text-ink/75"><%= dock.user.display_name %> · <%= t("stream_kit.site.docks.seen", time: time_ago_in_words(dock.last_seen_at)) %></span></span>
+          <span class="min-w-0 flex-1"><b class="block truncate text-[14px] text-ink"><%= dock.name || t("stream_kit.site.docks.unknown") %></b>
+            <span class="block text-[13px] text-ink/75"><%= dock.user.display_name %> · <%= t("stream_kit.site.docks.seen", time: time_ago_in_words(dock.last_seen_at)) %></span></span>
           <%= button_to t("stream_kit.site.docks.disconnect"), dock_organizer_stream_kit_path(dock), method: :delete, class: button_classes(:secondary, size: :sm) %>
         </li>
       <% end %>

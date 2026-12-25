@@ -5,5 +5,5 @@
   <% title = if moved.positive? then t("play.standings.moved_up", count: moved)
              elsif moved.negative? then t("play.standings.moved_down", count: -moved)
              else t("play.standings.moved_none") end %>
-  <span data-movement="<%= moved %>" title="<%= title %>" class="tabular text-[10px] font-medium text-muted/60 whitespace-nowrap"><span aria-hidden="true"><%= if moved.positive? then "▲#{moved}" elsif moved.negative? then "▼#{-moved}" else "–" end %></span><span class="sr-only"><%= title %></span></span>
+  <span data-movement="<%= moved %>" title="<%= title %>" class="tabular text-[12px] font-medium text-muted/60 whitespace-nowrap"><span aria-hidden="true"><%= if moved.positive? then "▲#{moved}" elsif moved.negative? then "▼#{-moved}" else "–" end %></span><span class="sr-only"><%= title %></span></span>
 <% end %>

@@ -15,7 +15,7 @@
     <% else %>
       <span></span>
     <% end %>
-    <span class="text-[12.5px] text-muted"><%= t("profiles.judge.events_count", count: rows.size) %></span>
+    <span class="text-[13px] text-muted"><%= t("profiles.judge.events_count", count: rows.size) %></span>
   </div>
   <% if rows.any? %>
     <table class="ctable pf-events jv-events" data-judge-events>
@@ -34,7 +34,7 @@
             <td class="hidden sm:table-cell tabular"><%= date %></td>
             <td class="min-w-0">
               <%= link_to event.name, polymorphic_path(event, locale: params[:locale]), class: "hover:underline" %>
-              <small class="block text-[11.5px] text-muted"><%= event.event_organizer&.name %><span class="sm:hidden"><%= " · #{date}" if date %></span></small>
+              <small class="block text-[12px] text-muted"><%= event.event_organizer&.name %><span class="sm:hidden"><%= " · #{date}" if date %></span></small>
             </td>
             <td class="r" data-judge-role="<%= row.head_judge ? "head" : "judge" %>"><%= t(row.head_judge ? "profiles.judge.roles.head" : "profiles.judge.roles.judge") %></td>
           </tr>

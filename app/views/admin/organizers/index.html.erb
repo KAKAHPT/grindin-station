@@ -122,7 +122,7 @@
               </div>
             </td>
             <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= organizer.user.email_address %></td>
-            <td class="r tabular"><%= events_count %><% if together.positive? %><span class="block whitespace-nowrap text-[11px] text-muted" data-together><%= t("admin.organizers.together", count: together) %></span><% end %></td>
+            <td class="r tabular"><%= events_count %><% if together.positive? %><span class="block whitespace-nowrap text-[12px] text-muted" data-together><%= t("admin.organizers.together", count: together) %></span><% end %></td>
             <td class="r hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(organizer.created_at.to_date) %></td>
             <td class="r hidden sm:table-cell whitespace-nowrap"><%= on_site %></td>
             <td class="r hidden sm:table-cell"><%= actions %></td>
@@ -131,7 +131,7 @@
           <%= admin_detail_row(detail_id, columns: 3) do %>
             <%= admin_detail(t("admin.organizers.email")) { organizer.user.email_address } %>
             <%= admin_detail(t("admin.organizers.since")) { l(organizer.created_at.to_date) } %>
-            <%= admin_detail(t("admin.on_site.title")) { on_site } %>
+            <%= admin_detail(t("admin.on_site.title"), row: true) { on_site } %>
             <div class="w-full"><%= actions %></div>
           <% end %>
         <% end %>

@@ -35,8 +35,8 @@
     <p class="form-help sm:col-span-2" data-admin-event-zone><%= event_zone_words(@event) %></p>
     <label class="field"><%= t("admin.events.manage.address") %><%= f.text_field :address, class: "field-input" %></label>
     <label class="field"><%= t("admin.events.manage.country") %><%= f.select :country, country_options(@event.country), { include_blank: "—" }, class: "field-input" %></label>
-    <label class="flex items-center gap-2 text-[13px] sm:col-span-2"><%= f.check_box :date_tba %><%= t("admin.events.manage.tba") %></label>
-    <label class="flex items-center gap-2 text-[13px] sm:col-span-2"><%= f.check_box :unlisted %><%= t("admin.events.manage.unlisted") %></label>
+    <div class="sm:col-span-2"><%= switch_row f.check_box(:date_tba, class: "switch"), t("admin.events.manage.tba") %></div>
+    <div class="sm:col-span-2"><%= switch_row f.check_box(:unlisted, class: "switch"), t("admin.events.manage.unlisted") %></div>
     <div class="sm:col-span-2"><%= button_tag t("admin.events.manage.save"), class: button_classes(:primary) %></div>
   <% end %>
 </section>

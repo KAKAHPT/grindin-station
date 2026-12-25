@@ -59,10 +59,8 @@ class ListSwitchCornerTest < ApplicationSystemTestCase
   def assert_clear_of_text(box)
     banner, seg = box.values_at("banner", "seg")
     assert_operator seg["left"], :>, banner["left"] + (banner["width"] / 2), "the switch is on the right half"
-    %w[title lead].each do |text|
-      other = box[text]
-      assert seg["top"] >= other["bottom"] || seg["left"] >= other["right"], "the switch does not cover the #{text}"
-    end
+    title = box["title"]
+    assert seg["top"] >= title["bottom"] || seg["left"] >= title["right"], "the switch does not cover the title"
   end
 
   def banner_boxes
@@ -71,7 +69,7 @@ class ListSwitchCornerTest < ApplicationSystemTestCase
       (() => {
         const rect = (selector) => document.querySelector(selector).getBoundingClientRect().toJSON();
         return { banner: rect("[data-list-header]"), seg: rect("[data-list-filter]"),
-                 title: rect("[data-list-header] h1"), lead: rect("[data-list-header] .evb-lead") };
+                 title: rect("[data-list-header] h1") };
       })()
     JS
   end

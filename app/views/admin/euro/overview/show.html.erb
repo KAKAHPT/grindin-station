@@ -21,8 +21,8 @@
   <% %i[seats pooled events qualified to_approve paid country_tos regional_tos].each do |name| %>
     <% number = @figures.fetch(name) %>
     <div class="card px-4 py-3 text-center" data-figure="<%= name %>">
-      <small class="block text-[10.5px] font-bold uppercase tracking-wider"><%= t("admin.euro.overview.figures.#{name}") %></small>
-      <b class="block font-display text-[26px] font-extrabold leading-tight"><%= number %></b>
+      <small class="block text-[12px] font-bold r"><%= t("admin.euro.overview.figures.#{name}") %></small>
+      <b class="block font-display text-[24px] font-extrabold leading-tight"><%= number %></b>
     </div>
   <% end %>
 </section>

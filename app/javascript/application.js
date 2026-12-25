@@ -1,6 +1,9 @@
 // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
 import { Turbo } from "@hotwired/turbo-rails";
 import "controllers";
+import { ask } from "ask";
+
+Turbo.config.forms.confirm = (message, _form, submitter) => ask(message, submitter);
 
 // Links marked data-keep-scroll (Previous / Next under a list) open the next page at the same scroll position
 // instead of the top: the place is noted on the click and put back once the new page is drawn.

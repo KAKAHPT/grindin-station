@@ -180,9 +180,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "video", 0
     assert_select "[data-rounds]", 4
     assert_select "[data-rounds='3'] .fr-bar[data-seating=fair][data-row=fair_rate] b",
-                  text: format("%.1f %%", value.call("3", "fair", "fair_rate"))
+                  text: format("%.1f%%", value.call("3", "fair", "fair_rate"))
     assert_select "[data-rounds='7'] .fr-bar[data-seating=random][data-row=never_first] b",
-                  text: format("%.2f %%", value.call("7", "random", "never_first"))
+                  text: format("%.2f%%", value.call("7", "random", "never_first"))
     assert_select "[data-rounds='5'] .fr-mono",
                   text: value.call("5", "fair", "seat_share").map { |share| format("%.1f", share) }.join(" / ")
     assert_select "a[href=?]", root_path(anchor: "proof"), text: "Back"

@@ -11,7 +11,7 @@
     <% if team %>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p class="font-display text-[15px] font-semibold" data-team-name><%= team.name %></p>
+          <p class="font-display text-[16px] font-semibold" data-team-name><%= team.name %></p>
           <p class="form-help"><%= t("teams.members", count: team.members.count, max: Team::MAX_MEMBERS) %><% if owner %> · <%= t("teams.you_own") %><% end %></p>
         </div>
         <%= button_to t("teams.leave"), team_membership_path(membership, locale: url_locale), method: :delete,
@@ -75,7 +75,7 @@
     <% requests = owner ? team.memberships.where(status: "requested").includes(:user) : [] %>
     <% if invitations.any? || requests.any? %>
       <div class="border-t border-line pt-3 space-y-2" data-team-pending>
-        <h3 class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("teams.pending") %></h3>
+        <h3 class="text-[12px] font-semibold text-muted"><%= t("teams.pending") %></h3>
         <% invitations.each do |invitation| %>
           <p class="flex flex-wrap items-center justify-between gap-2 text-[13px]" data-team-invitation>
             <span><%= t("teams.invited_by", name: invitation.team.name) %></span>

@@ -29,7 +29,7 @@
 
   <% (@cut_rounds || []).each do |round| %>
     <section data-cut-round="<%= round.number %>">
-      <h2 class="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted"><%= round.display_name %></h2>
+      <h2 class="mb-2 font-display text-[16px] font-semibold text-white"><%= round.display_name %></h2>
       <div class="grid grid-cols-1 gap-3 content-start sm:grid-cols-2 lg:grid-cols-3">
         <% results = round.results.index_by(&:event_participant_id) %>
         <% round.pods.sort_by(&:number).each do |pod| %>
@@ -41,21 +41,21 @@
 
   <% if league.tables_open? || @waiting.any? %>
   <section data-waiting-tables>
-    <h2 data-waiting-title class="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink"><%= t("leagues.tables.waiting_title") %></h2>
+    <h2 data-waiting-title class="mb-2 font-display text-[16px] font-semibold text-white"><%= t("leagues.tables.waiting_title") %></h2>
     <% if @waiting.any? %>
       <div class="grid grid-cols-1 gap-3 content-start sm:grid-cols-2 lg:grid-cols-3">
         <% joinable = @participant&.enrolled? && !@participant.suspended? && @my_table.nil? && league.tables_open? %>
         <%= render partial: "leagues/table_card", collection: @waiting, as: :table, locals: { league: league, viewer: @participant, joinable: joinable } %>
       </div>
     <% else %>
-      <p data-empty-note data-none-waiting class="card px-4 py-6 text-center text-[12.5px] text-ink"><%= t("leagues.tables.none_waiting") %></p>
+      <p data-empty-note data-none-waiting class="card px-4 py-6 text-center text-[13px] text-ink"><%= t("leagues.tables.none_waiting") %></p>
     <% end %>
   </section>
   <% end %>
 
   <% if @in_play.any? %>
     <section data-tables-in-play>
-      <h2 class="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink"><%= t("leagues.tables.in_play_title") %></h2>
+      <h2 class="mb-2 font-display text-[16px] font-semibold text-white"><%= t("leagues.tables.in_play_title") %></h2>
       <div class="grid grid-cols-1 gap-3 content-start sm:grid-cols-2 lg:grid-cols-3">
         <%= render partial: "leagues/table_card", collection: @in_play, as: :table, locals: { league: league, viewer: @participant, joinable: false } %>
       </div>

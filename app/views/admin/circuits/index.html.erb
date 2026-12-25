@@ -19,9 +19,7 @@
             <td class="r tabular"><%= @events_counts.fetch(circuit.id, 0) %></td>
             <td class="hidden sm:table-cell r tabular whitespace-nowrap"><%= l(circuit.created_at, format: :short) %></td>
             <td class="r">
-              <%= button_to featured_admin_circuit_path(circuit, page: params[:page]), method: :patch, class: button_classes(circuit.featured ? :primary : :ghost, size: :sm), "aria-pressed": circuit.featured do %>
-                <%= circuit.featured ? t("admin.circuits.featured_on") : t("admin.circuits.featured_off") %>
-              <% end %>
+              <%= switch_button circuit.featured, featured_admin_circuit_path(circuit, page: params[:page]), label: "#{t("admin.circuits.featured")}: #{circuit.name}" %>
             </td>
           </tr>
         <% end %>

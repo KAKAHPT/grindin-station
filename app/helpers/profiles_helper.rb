@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module ProfilesHelper
-  PROFILE_TAG = "inline-flex items-center px-1.5 border border-line-strong rounded text-muted uppercase " \
-                "text-[10px] font-semibold tracking-[0.06em] leading-4"
+  PROFILE_TAG = "inline-flex items-center px-1.5 border border-line-strong rounded text-muted " \
+                "text-[12px] font-semibold tracking-[0.06em] leading-4"
 
   # The name linked to the profile when an anonymous visitor could open it (public), else plain text.
   # A person's name linked to their player profile, or to their organizer page when organizer_page is true (the
@@ -58,7 +58,7 @@ module ProfilesHelper
 
   # "33%" for 33, "–" for nil (no games or no events).
   def profile_percent(value)
-    value.nil? ? "–" : "#{value}%"
+    value.nil? ? "–" : percent(value)
   end
 
   # Whole percent of part in whole, nil when whole is zero.

@@ -176,7 +176,7 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
         count = seats[seat].to_i
         concat tag.span(count.positive? ? count : seat,
                         class: ["inline-flex size-[18px] items-center justify-center rounded-[3px] font-display",
-                                "text-[10px] font-semibold",
+                                "text-[12px] font-semibold",
                                 count.positive? ? "bg-accent/20 text-accent" : "bg-surface-raised text-muted"])
       end
     end
