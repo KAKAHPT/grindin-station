@@ -354,7 +354,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
       assert_select ".sf-brand .gsl[aria-label=?]", "Grindin Station"
       assert_select ".sf-soc a[target=_blank][rel=noopener]", 5
       assert_select "a[href=?]", events_path
-      assert_select "a[href='mailto:info@cedhpt.com']"
+      assert_select "a[href='mailto:contact@grindinstation.gg']"
       assert_select "a[data-privacy-link]"
       assert_select "[data-attribution]"
     end

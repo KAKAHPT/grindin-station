@@ -437,7 +437,8 @@ class NoInternetUpdateTest < ApplicationSystemTestCase # rubocop:disable Metrics
         said = said_about(answer)
 
         assert_operator said.length, :>, 20
-        assert_no_match(/\b[a-z_]+\.[a-z_]+\b(?<!cedhpt\.com)|%\{|undefined|null|NaN/, said, "#{locale}: #{answer}")
+        assert_no_match(/\b[a-z_]+\.[a-z_]+\b(?<!grindinstation\.gg)|%\{|undefined|null|NaN/, said,
+                        "#{locale}: #{answer}")
       end
       texts = I18n.t("no_internet.update", locale: locale).to_json
 
