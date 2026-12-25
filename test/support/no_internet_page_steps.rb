@@ -48,7 +48,7 @@ module NoInternetPageSteps # rubocop:disable Metrics/ModuleLength -- everything 
   def prepare
     sign_in_as(users(:organizer_user))
     visit page_address
-    click_button "Prepare"
+    click_button "Prepare", wait: 30 # a slow machine opens the page late
     assert_text "This computer is ready.", wait: 60
   end
 
