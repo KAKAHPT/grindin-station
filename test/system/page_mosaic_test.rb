@@ -60,14 +60,12 @@ class PageMosaicTest < ApplicationSystemTestCase
     }
   JS
 
-  test "the fixed card layers do not follow the phone's address bar" do
+  test "the fixed card layer does not follow the phone's address bar" do
     use_phone_viewport
     visit events_path
-    [".mosaic-bg::before", ".feed-mosaic"].each do |selector|
-      sizing = page.evaluate_script("(#{SIZING})(#{selector.to_json})")
-      vertical = sizing.grep(/\A(top|bottom|height):/)
-      assert vertical.any?, "#{selector} is sized"
-      vertical.each { |d| assert_match(/lvh|\A(bottom: auto)/, d, "#{selector}: #{d} stays put while the bar moves") }
-    end
+    sizing = page.evaluate_script("(#{SIZING})('.mosaic-bg::before')")
+    vertical = sizing.grep(/\A(top|bottom|height):/)
+    assert vertical.any?, "the mosaic is sized"
+    vertical.each { |d| assert_match(/lvh|\A(bottom: auto)/, d, "#{d} stays put while the bar moves") }
   end
 end

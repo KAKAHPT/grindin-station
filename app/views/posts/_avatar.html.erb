@@ -1,0 +1,6 @@
+<%# A person's round picture, or their initials. Local: user. %>
+<% if user.avatar.attached? %>
+  <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 40, height: 40, class: "fd-av" %>
+<% else %>
+  <span class="fd-av" aria-hidden="true"><%= profile_initials(user) %></span>
+<% end %>

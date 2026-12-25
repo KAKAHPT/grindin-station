@@ -39,7 +39,7 @@
           <tr data-reported-post="<%= post.id %>">
             <td class="max-w-md whitespace-pre-line text-ink"><%= truncate(post.body, length: 240) %></td>
             <td class="hidden sm:table-cell"><span class="block max-w-56 truncate" title="<%= post.user.display_name %>"><%= post.user.display_name %></span></td>
-            <td class="hidden sm:table-cell"><%= link_to post.event.name, event_page_path(post.event, nil), class: "block max-w-56 truncate hover:underline", title: post.event.name %></td>
+            <td class="hidden sm:table-cell"><%= link_to post.event.name, event_page_path(post.event, nil), class: "block max-w-56 truncate hover:underline", title: post.event.name if post.event %></td>
             <td class="hidden sm:table-cell r tabular"><%= post.reports_count %></td>
             <td><%= post.hidden ? desk_chip(:warn) { t("admin.feed.hidden") } : tag.span(t("admin.feed.visible"), class: "text-muted") %></td>
             <td class="r whitespace-nowrap">

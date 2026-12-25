@@ -1,41 +1,25 @@
-<%# One feed post. Locals: post, liked (bool), reported (bool, optional), url_locale, flat (optional: a row of a list
-    instead of a card), compact (optional: the circuit page's small version), mentioned (optional: users by handle). %>
-<% flat = local_assigns[:flat] %>
-<% compact = local_assigns[:compact] %>
-<% avatar = compact ? "size-8 text-xs" : "size-10 text-sm" %>
-<article class="<%= flat ? (compact ? "py-3" : "py-4 first:pt-2") : "card p-4" %>" data-post="<%= post.id %>" data-post-kind="<%= post.kind %>">
-  <div class="flex items-start gap-3">
-    <% if post.user.avatar.attached? %>
-      <%= image_tag url_for(post.user.avatar.variant(:thumb)), alt: "", width: 40, height: 40, class: "#{avatar} shrink-0 rounded-full object-cover border border-line" %>
-    <% else %>
-      <span aria-hidden="true" class="inline-flex <%= avatar %> shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display font-semibold text-muted"><%= profile_initials(post.user) %></span>
-    <% end %>
-    <div class="min-w-0 flex-1">
-      <p class="<%= compact ? "text-[12px]" : "text-[13px]" %>">
-        <span class="font-semibold text-ink"><%= profile_link(post.user, organizer_page: post.user.event_organizer.present?) %></span>
-        <% if post.kind == "note" %><%= desk_chip(:info) { t("feed.kinds.note") } %><% elsif post.result? %><%= desk_chip(:ok) { t("feed.kinds.result") } %><% end %>
-        <span class="text-muted"><% if post.event %> · <%= link_to post.event.name, event_page_path(post.event, url_locale), class: "hover:text-ink hover:underline" %><% end %> · <%= time_ago_in_words(post.created_at) %></span>
-      </p>
-      <p class="mt-1 whitespace-pre-line [overflow-wrap:anywhere] <%= compact ? "text-[12.5px]" : "text-[13.5px] leading-relaxed" %> text-ink/90" data-post-body><%= post_body_html(post, local_assigns[:mentioned]) %></p>
-      <% unless compact %>
-        <div class="mt-2 flex items-center gap-2">
-          <% if authenticated? %>
-            <%= button_to like_feed_post_path(post, locale: url_locale), method: :post, class: button_classes(liked ? :primary : :secondary, size: :xs), "aria-pressed": liked, data: { post_like: true } do %>
-              <%= icon(liked ? "bolt" : "bolt-line", class: "me-1.5 text-[14px]") %><%= post.likes_count %>
-            <% end %>
-          <% else %>
-            <span class="<%= button_classes(:secondary, size: :xs) %>" aria-disabled="true"><%= icon("bolt-line", class: "me-1.5 text-[14px]") %><%= post.likes_count %></span>
-          <% end %>
-          <% if authenticated? && post.user_id != current_user.id && !local_assigns[:reported] %>
-            <%= button_to t("feed.report"), report_feed_post_path(post, locale: url_locale), method: :post, class: "ms-1 text-[10.5px] text-muted hover:text-ink hover:underline", form: { data: { turbo_confirm: t("feed.report_confirm") }, class: "inline" }, data: { post_report: true } %>
-          <% elsif local_assigns[:reported] %>
-            <span class="text-[11px] text-muted" data-post-reported><%= t("feed.reported_label") %></span>
-          <% end %>
-          <% if post.removable_by?(current_user) %>
-            <%= button_to t("feed.remove"), feed_post_path(post, locale: url_locale), method: :delete, class: button_classes(:ghost, size: :xs), form: { data: { turbo_confirm: t("feed.remove_confirm") } }, data: { post_remove: true } %>
-          <% end %>
-        </div>
+<%# One feed post: who, the event under the name, when, the text, the bolt and the three dots. A result with a winner is
+    a card (posts/_result). Locals: post, winner (the event's EventParticipant in first place, or nil), liked and reported
+    (optional), url_locale, compact (optional: the circuit page's, without the bolt and the dots), mentioned (optional:
+    users by handle). %>
+<% if post.result? && winner %>
+  <%= render "posts/result", post: post, winner: winner, liked: local_assigns[:liked], url_locale: url_locale, compact: local_assigns[:compact] %>
+<% else %>
+  <article class="fd-post" data-post="<%= post.id %>" data-post-kind="<%= post.kind %>">
+    <%= render "posts/avatar", user: post.user %>
+    <div class="fd-who">
+      <b><%= profile_link(post.user, organizer_page: post.user.event_organizer.present?) %></b>
+      <% if post.event %>
+        <span class="fd-event"><%= "#{t("feed.kinds.note")} · " if post.kind == "note" %><%= link_to post.event.name, event_page_path(post.event, url_locale) %></span>
       <% end %>
     </div>
-  </div>
-</article>
+    <%= post_time_tag(post) %>
+    <p class="fd-body" data-post-body><%= post_body_html(post, local_assigns[:mentioned]) %></p>
+    <% unless local_assigns[:compact] %>
+      <div class="fd-foot">
+        <%= render "posts/like", post: post, liked: liked %>
+        <%= render "posts/menu", post: post, reported: local_assigns[:reported] %>
+      </div>
+    <% end %>
+  </article>
+<% end %>

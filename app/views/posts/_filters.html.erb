@@ -1,0 +1,58 @@
+<%# What the feed shows: whose posts, in which order, one organizer's (and one format's, while 1v1 is on). Under
+    1024 px Everyone · Following stay in view and the rest opens as a dialog; a choice made there shows as a chip.
+    Locals: feed (Posts::Feed), url_locale. %>
+<% link = ->(text, url, on, **data) { link_to(url, "aria-current": ("true" if on), data: data) { safe_join([text, (icon("check") if on)].compact) } } %>
+<div class="fd-bar" data-feed-tools>
+  <% if authenticated? %>
+    <span class="fd-seg" data-feed-scope>
+      <% User::FEED_SCOPES.each do |scope| %>
+        <%= link_to t("feed.scopes.#{scope}"), feed_view_path(feed, scope), "aria-current": ("true" if feed.view == scope.to_sym) %>
+      <% end %>
+    </span>
+  <% end %>
+  <div class="fd-filters" data-controller="dialog">
+    <button type="button" class="fd-open" data-action="dialog#open" data-feed-filters aria-haspopup="dialog"><%= icon("funnel-simple") %><%= t("filters.toggle") %></button>
+    <dialog class="fd-box fd-box-bottom" data-dialog-target="dialog" data-action="click->dialog#backdrop" aria-label="<%= t("filters.toggle") %>">
+      <div class="fd-groups">
+        <%= render "posts/box_head", title: t("filters.toggle") %>
+        <% if authenticated? %>
+          <nav class="fd-group" data-feed-view aria-label="<%= t("feed.show") %>">
+            <h3><%= t("feed.show") %></h3>
+            <% Posts::Feed::VIEWS.each do |view| %>
+              <%= link.(t("feed.views.#{view}"), feed_view_path(feed, view), feed.view == view, "feed_#{view}": true) %>
+            <% end %>
+          </nav>
+        <% end %>
+        <nav class="fd-group" data-feed-sort aria-label="<%= t("feed.order") %>">
+          <h3><%= t("feed.order") %></h3>
+          <%= link.(t("feed.sort.new"), feed_url_with(feed, sort: nil), !feed.top?) %>
+          <%= link.(t("feed.sort.top"), feed_url_with(feed, sort: "top"), feed.top?) %>
+        </nav>
+        <%= form_with url: feed_path, method: :get, class: "fd-group", data: { turbo_frame: "_top", feed_format: true } do |f| %>
+          <% feed.url_params.except(:play, :organizer).merge(locale: url_locale).compact.each do |name, value| %>
+            <%= hidden_field_tag name, value, id: nil %>
+          <% end %>
+          <%# The format only while 1v1 is on: with it paused every event is Commander / cEDH. %>
+          <% if Features.on?(:one_v_one) %>
+            <%= f.label :play, t("feed.format") %>
+            <%= f.select :play, options_for_select([[t("feed.all_formats"), ""]] + Event::PLAYS.map { |play| [play_label(play), play] }, feed.play), {},
+                         class: "fd-field", data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
+          <% end %>
+          <%= f.label :organizer, t("feed.organizer") %>
+          <%= f.select :organizer, options_for_select([[t("feed.all_organizers"), ""]] + feed.organizers.map { |organizer| [organizer.name, organizer.user.handle] }, feed.organizer&.user&.handle), {},
+                       class: "fd-field", data: { controller: "submit-on-change", action: "change->submit-on-change#submit", feed_organizer: true } %>
+        <% end %>
+      </div>
+    </dialog>
+  </div>
+</div>
+<% if (chips = feed_chips(feed)).any? %>
+  <div class="fd-chips" data-feed-chips>
+    <% chips.each do |chip| %>
+      <span class="<%= class_names("fd-chip", "fd-chip-phone": chip.in_filters) %>" data-chip>
+        <%= chip.path ? link_to(chip.text, chip.path) : chip.text %>
+        <%= link_to icon("x"), chip.without, "aria-label": t("filters.remove", label: chip.text) %>
+      </span>
+    <% end %>
+  </div>
+<% end %>

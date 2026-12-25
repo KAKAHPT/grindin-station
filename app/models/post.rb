@@ -54,6 +54,16 @@ class Post < ApplicationRecord
     where(user_id: followed).or(where(event_id: Event.where(event_organizer_id: organizers).select(:id)))
   }
 
+  # The winners of the tournaments the result posts tell about, by event id (none for one reopened since); each event's
+  # number of players is read with them.
+  def self.winners(posts)
+    events = posts.select(&:result?).filter_map(&:event).uniq
+    return {} if events.empty?
+
+    Event.load_players_counts(events)
+    EventParticipant.where(event_id: events.map(&:id), final_position: 1).preload(player: :user).index_by(&:event_id)
+  end
+
   def result? = kind == "result"
   def thought? = kind == "thought"
 

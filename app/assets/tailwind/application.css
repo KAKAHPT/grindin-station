@@ -1878,41 +1878,8 @@
     }
   }
 
-  /* Social feed: the cEDH PT stream's grey card mosaic behind, tilted like the kit's pod scenes, a vignette, and one
-     wide central column. */
-  .feed-page {
-    position: relative;
-    overflow: hidden;
-    min-height: 70vh;
-    padding: 24px 16px 48px;
-  }
-
-  /* Fixed to the viewport: the posts scroll over a still mosaic. Its height in lvh (the screen with the phone's address
-     bar folded away), so it keeps its size while the bar folds and the tilted cards do not move (owner, 2026-12-05). */
-  .feed-mosaic {
-    position: fixed;
-    left: -12%;
-    right: -12%;
-    top: -14lvh;
-    height: 128lvh;
-    z-index: 0;
-    pointer-events: none;
-    background-repeat: repeat;
-    background-size: 1100px auto;
-    transform: rotate(-6deg);
-    opacity: 0.04;
-  }
-
-  .feed-vig {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background: rgb(17 19 21 / 0.45);
-  }
-
   /* The card mosaic, every art upright, behind a whole page (the application and play layouts): still, tilted,
-     out of focus, barely there. Its height in lvh, like the feed's, so the cards stay still while a phone's address bar
+     out of focus, barely there. Its height in lvh, so the cards stay still while a phone's address bar
      folds (owner, 2026-12-05: in % of the screen the layer grew and its tilt shifted the cards). */
   .mosaic-bg::before {
     content: "";
@@ -1929,102 +1896,6 @@
     transform: rotate(-6deg);
     opacity: 0.035;
     filter: blur(2px);
-  }
-
-  /* The feed's fixed banner: six card arts in a row, darkened towards the bottom, the title at the bottom-left. */
-  .feed-hero {
-    position: relative;
-    overflow: hidden;
-    min-height: 240px;
-    border-radius: 12px;
-    border: 1px solid var(--color-line-strong);
-    box-shadow: var(--shadow-card);
-  }
-
-  .feed-hero-art {
-    position: absolute;
-    inset: 0;
-  }
-
-  .feed-hero-art img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 40%;
-    filter: saturate(0.9) brightness(0.7);
-  }
-
-  .feed-hero-shade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgb(17 19 21 / 0.3) 0%, rgb(17 19 21 / 0.55) 55%, rgb(17 19 21 / 0.92) 100%);
-  }
-
-  .feed-hero-in {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 240px;
-    padding: 18px 20px;
-  }
-
-  .feed-col {
-    position: relative;
-    z-index: 1;
-    max-width: 880px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  /* A lighter grey than the page so the posts stand out over the art. */
-  .feed-list {
-    border-radius: 12px;
-    border: 1px solid var(--color-line-strong);
-    background: rgb(44 48 55 / 0.8);
-    padding: 2px 18px;
-    box-shadow: var(--shadow-card);
-  }
-
-  /* Each post is its own block: a clear line between posts and a faint lift on hover. */
-  .feed-list article {
-    padding: 18px 6px;
-    border-top: 3px solid rgb(8 9 11 / 0.95);
-    transition: background-color 120ms ease;
-  }
-
-  .feed-list article:first-child {
-    border-top: 0;
-  }
-
-  .feed-list article:hover {
-    background: rgb(255 255 255 / 0.03);
-  }
-
-  .feed-composer {
-    border-radius: 12px;
-    border: 1px solid var(--color-line-strong);
-    background: rgb(44 48 55 / 0.94);
-  }
-
-  .feed-composer-sum {
-    display: flex;
-    align-items: center;
-    height: 40px;
-    cursor: pointer;
-    list-style: none;
-    padding: 0 14px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-ink);
-  }
-
-  .feed-composer-sum::-webkit-details-marker {
-    display: none;
   }
 
   /* Circuit page hero: a tall banner with the text at the bottom over a vertical shade. */
@@ -5325,8 +5196,7 @@ html.dark body {
 }
 
 /* Page background a little lighter and greyer than the near-black ground (owner, 2026-12-05, trial). */
-body.mosaic-bg,
-body:has(.feed-page) {
+body.mosaic-bg {
   background-color: #25292e;
 }
 
@@ -5343,20 +5213,13 @@ body.mosaic-bg {
   }
 }
 
-/* The social feed's own veil over its mosaic, in the same lighter grey (not near-black). */
-.feed-vig {
-  background: rgb(37 41 46 / 0.45);
-}
-
-/* Filter bars (events, my events, circuits, organizers, rankings, the feed's organizer filter, the profile's search,
+/* Filter bars (events, my events, circuits, organizers, rankings, the profile's search,
    year and season, owner 2026-12-05), the events' Grid · List switch and the featured boxes: the site's dark glass on
    every screen since 2026-12-24 (owner; it was the light grey #3f454d on phones). The standings search has the same
    look from its own rule below. */
 :not([data-standings-search]) > form[data-filter-bar] > label,
 form[data-filter-bar] .field-input,
 form[data-filter-bar] .seg,
-select[data-feed-organizer],
-[data-feed-format] select,
 [data-view-switch].seg,
 [data-profile-tools] .field-input,
 [data-profile-tools] .seg,
@@ -5369,8 +5232,6 @@ select[data-feed-organizer],
 
 form[data-filter-bar] > label,
 form[data-filter-bar] :is(.field-input, .seg, .filter-fold-btn, .fold-desk-btn),
-select[data-feed-organizer],
-[data-feed-format] select,
 [data-view-switch].seg {
   border-radius: 8px;
 }
@@ -5638,26 +5499,6 @@ input[data-judge-search]::placeholder { color: #5b636c; opacity: 1; }
   -webkit-text-fill-color: #2b3036;
   box-shadow: 0 0 0 1000px #eef0f2 inset;
   caret-color: #2b3036;
-}
-
-/* Feed composers (Publish about an event / a thought): fields in the same grey as the organizer forms, not near-black. */
-.feed-composer .field-input {
-  border-color: #59616b;
-  background-color: #3a4048;
-}
-.feed-composer .field-input:focus {
-  border-color: #7a838e;
-  background-color: #40464f;
-}
-
-/* The feed composers themselves, closed and open: the same lighter box as the public event boxes. */
-.feed-composer {
-  border-color: transparent;
-  background: #343a41;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.7);
-}
-.feed-composer[open] {
-  background: #393f47;
 }
 
 /* Public event pages on phones: the drawer button sits right under the event header, the page close below it. */
@@ -11247,57 +11088,6 @@ section.card.cx-box.cx-info .cx-rules li svg { display: none; }
 section.card.cx-box.cx-info .cx-rules li::before { counter-increment: rule; content: counter(rule, decimal-leading-zero); position: static !important; flex: none; width: 24px !important; height: auto !important; background: none !important; border-radius: 0 !important; font: 700 11px var(--font-display); color: #fff; letter-spacing: .06em; }
 section.card.cx-box.cx-info .cx-rules p[data-circuit-ties] { margin-top: 22px !important; color: #aab2bb !important; }
 
-/* Social feed aligned with the other pages */
-.feed-mosaic,
-.feed-vig { display: none !important; }
-.feed-page { overflow: visible !important; padding: 16px 16px 48px !important; }
-.feed-col { max-width: 880px !important; margin: 0 auto !important; gap: 16px !important; }
-.feed-hero { min-height: 132px !important; border: 0 !important; border-radius: 16px !important; background: #1b1e22 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; }
-.feed-hero-in { min-height: 132px !important; align-items: center !important; padding: 0 26px !important; }
-.feed-hero-art { left: 30% !important; -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 46%); mask-image: linear-gradient(90deg, transparent 4%, #000 46%); }
-.feed-hero-art img { filter: saturate(0.95) brightness(0.75) !important; }
-.feed-hero-shade { background: linear-gradient(90deg, #1b1e22 30%, rgb(27 30 34 / 0.2) 75%) !important; }
-.feed-hero h1 { font: 700 30px/1.05 var(--font-display) !important; }
-.feed-hero p { color: #fff !important; }
-[data-feed-scope].seg { position: absolute; right: 16px; bottom: 14px; margin: 0; padding: 2px; border: 0 !important; background: rgb(30 34 39 / 0.82) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-[data-feed-scope].seg a { color: #b9c0c8 !important; font: 600 12px var(--font-display) !important; padding: 5px 12px !important; }
-[data-feed-scope].seg .seg-on { background: rgb(255 255 255 / 0.12) !important; color: #fff !important; }
-.feed-composer { background: rgb(30 34 39 / 0.82) !important; border: 1px solid rgb(255 255 255 / 0.12) !important; box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.9) !important; border-radius: 8px !important; }
-.feed-composer[open] { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.feed-composer-sum { height: 36px !important; color: #fff !important; font-size: 13px !important; }
-.feed-composer-sum svg,
-.feed-composer-sum .text-muted { color: #aab2bb !important; }
-.feed-composer form { border-color: rgb(255 255 255 / 0.10) !important; }
-.feed-composer label { color: #fff !important; font-weight: 700 !important; }
-.feed-composer .field-input { background-color: rgb(255 255 255 / 0.06) !important; border-color: rgb(255 255 255 / 0.16) !important; color: #fff !important; }
-select[data-feed-organizer],
-[data-feed-format] select { height: 36px !important; color: #fff !important; border-radius: 6px !important; }
-[data-feed-sort].seg { background: rgb(30 34 39 / 0.82) !important; border: 1px solid rgb(255 255 255 / 0.12) !important; box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.9) !important; padding: 2px; border-radius: 8px; }
-[data-feed-sort].seg a { color: #b9c0c8 !important; }
-[data-feed-sort].seg .seg-on { background: rgb(255 255 255 / 0.12) !important; color: #fff !important; }
-[data-feed-toggles] .filter-chip { background: rgb(30 34 39 / 0.82) !important; border: 1px solid rgb(255 255 255 / 0.12) !important; box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.9) !important; height: 32px; padding: 0 12px; border-radius: 6px; display: inline-flex; align-items: center; color: #fff !important; font-size: 12px; }
-[data-feed-toggles] .filter-chip[aria-pressed="true"] { background: rgb(255 255 255 / 0.16) !important; }
-.feed-list { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding: 0 20px !important; }
-.feed-list article { border-top: 1px solid rgb(255 255 255 / 0.08) !important; padding: 18px 4px !important; }
-.feed-list article:first-child { border-top: 0 !important; }
-.feed-list article:hover { background: transparent !important; }
-.feed-list article p > span.inline-flex.rounded { height: auto !important; padding: 0 0 0 4px !important; background: none !important; border: 0 !important; box-shadow: none !important; font-weight: 700 !important; }
-.feed-list article [data-post-body] { color: #fff !important; }
-.feed-list article .text-muted { color: #aab2bb !important; }
-[data-feed-policy],
-[data-feed-signin],
-[data-feed-circuit] { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #c9cfd6 !important; }
-[data-feed-policy] summary,
-[data-feed-policy] li { color: #fff !important; }
-@media (max-width: 639.98px) {
-  .feed-page { padding: 12px 12px 40px !important; }
-  .feed-hero,
-  .feed-hero-in { min-height: 88px !important; }
-  .feed-hero-in { padding: 12px 14px !important; align-items: flex-end !important; }
-  .feed-hero h1 { font-size: 22px !important; }
-  [data-feed-scope].seg { position: static; }
-}
-
 /* Player path (option D, round close button). The figures, the games table, the result words and the white texts
    are shared with My round's Road so far (`[data-my-games]`, the same path on the league page; owner, 2026-12-13). */
 dialog[data-player-path-dialog] { background: rgb(24 27 31 / 0.94) !important; border: 0 !important; border-radius: 14px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 30px 60px -20px #000 !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
@@ -12180,7 +11970,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .topbar-langmenu { display: none; }
 
 @media (width < 80rem) {
-  .feed-format-desk { display: none !important; }
   .fold-desk-panel { display: contents; }
   .fold-desk-btn,
   .fold-desk-shade,
@@ -12393,31 +12182,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   }
   form[data-filter-bar] select.field-input option { background: #1b1e22; color: #fff; }
   [data-filter-chips] .filter-chip { border-radius: 6px; }
-
-  /* Feed: the hero gives way (its title stays for screen readers), the filters join the quick bar. */
-  [data-feed-hero] {
-    position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important;
-    margin: -1px !important; padding: 0 !important; border: 0 !important; overflow: hidden !important;
-    clip-path: inset(50%) !important; white-space: nowrap !important;
-  }
-  .feed-format-main { display: none !important; }
-  [data-feed-quick] { flex-wrap: nowrap; }
-  .feed-format-desk { margin-left: auto; }
-  .feed-format-desk > div { flex-direction: row !important; align-items: center; }
-  .feed-format-desk select { height: 36px !important; width: auto; min-width: 12rem; border-radius: 6px !important; }
-  [data-feed-quick] .seg { border-radius: 6px; }
-  [data-feed-toggles] .filter-chip {
-    background-color: rgb(255 255 255 / 0.06) !important; border: 1px solid rgb(255 255 255 / 0.16) !important;
-    box-shadow: none !important;
-  }
-  [data-feed-toggles] .filter-chip:hover { background-color: rgb(255 255 255 / 0.11) !important; }
-  [data-feed-toggles] .filter-chip[aria-pressed="true"] { background-color: rgb(255 255 255 / 0.16) !important; }
-  .feed-format-desk select.field-input {
-    background-color: rgb(30 34 39 / 0.82) !important; border: 1px solid rgb(255 255 255 / 0.12) !important; color: #fff !important;
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  }
-  .feed-format-desk select.field-input:hover { background-color: rgb(44 49 56 / 0.86) !important; }
-  .feed-format-desk select option { background: #1b1e22; color: #fff; }
 
   /* Rankings in glass (owner, 2026-12-15): the card, the summary strip, the table's head and rows, Show all. */
   [data-rankings-page] > section.card {
@@ -14734,3 +14498,130 @@ section.card.cx-box.cx-info .cx-org i { color: #16181b !important; }
 .sk-sponsors b { min-width: 0; font-size: 13px; color: #fff; overflow-wrap: anywhere; }
 .sk-brand .field { margin-bottom: 14px; }
 .sk-brand .form-help { margin-top: 5px; }
+
+/* The social feed as a list (owner's option A, 2026-12-25): posts part with a hairline, a result is a card with the
+   event's picture. From 1024 px writing and the filters stand at the right, in view; under it each is a <dialog>
+   opened by its own button. */
+.fd { width: 100%; max-width: 1168px; margin: 0 auto; padding: 32px 24px 48px; color: #fff; font: 400 15px/1.55 var(--font-body); }
+.fd [hidden] { display: none; }
+.fd-main { min-width: 0; }
+.fd-list > * + * { margin-top: 26px; }
+.fd-av { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: rgb(255 255 255 / 0.08); object-fit: cover; font: 600 13px var(--font-display); color: #dfe3e7; }
+.fd-t { font-size: 13px; line-height: 20px; color: #aab2bb; }
+time.fd-t { white-space: nowrap; }
+.fd-post { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; padding-bottom: 20px; border-bottom: 1px solid rgb(255 255 255 / 0.09); }
+.fd-post:last-child { border-bottom: 0; }
+.fd-who { align-self: center; min-width: 0; font: 600 15px/20px var(--font-display); overflow-wrap: anywhere; }
+.fd-who > b { font-weight: 600; }
+.fd-event { display: block; overflow: hidden; font: 400 13.5px/20px var(--font-body); color: #aab2bb; text-overflow: ellipsis; white-space: nowrap; }
+.fd-event a:hover, .fd-result p a:hover { text-decoration: underline; }
+/* A post about no event is one line beside the picture: the time sits on it. */
+.fd-post:not(:has(.fd-event)) > time { align-self: center; }
+.fd-body { grid-column: 2 / -1; margin-top: 8px; white-space: pre-line; overflow-wrap: anywhere; }
+.fd-mention { color: #e9d58c; }
+.fd-mention:hover { text-decoration: underline; }
+.fd-foot { grid-column: 2 / -1; display: flex; align-items: center; gap: 12px; min-height: 36px; margin-top: 8px; }
+.fd-foot > :first-child { margin-right: auto; }
+.fd-like { display: inline-flex; align-items: center; gap: 7px; min-width: 44px; min-height: 36px; color: #c9ced4; font: 600 13.5px var(--font-body); }
+.fd-like svg { width: 17px; height: 17px; }
+button.fd-like { cursor: pointer; }
+button.fd-like:hover { color: #fff; }
+.fd-like[aria-pressed="true"] { color: #fff; }
+.fd-like[aria-pressed="true"] svg { color: #f3cf5b; }
+.fd-foot .seat-more { width: 36px; height: 36px; margin-right: -9px; color: #aab2bb; }
+.fd-foot .seat-more svg { width: 20px; height: 20px; }
+.fd :is(a, button, summary):focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
+
+.fd-result { position: relative; min-height: 156px; border-radius: 12px; background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000; }
+.fd-result-img { position: absolute; inset: 0 auto 0 0; width: 300px; height: 100%; border-radius: 12px 0 0 12px; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent); mask-image: linear-gradient(90deg, #000 45%, transparent); }
+.fd-result-in { position: relative; display: flex; flex-direction: column; min-height: 156px; margin-left: 292px; padding: 20px 20px 12px 0; }
+.fd-result h2 { font: 700 20px/26px var(--font-display); overflow-wrap: anywhere; }
+.fd-result p { line-height: 22px; overflow-wrap: anywhere; }
+.fd-result .fd-foot { margin-top: auto; }
+/* The card's own link covers it; the bolt and the dots stay above, an open menu above the next card. */
+.fd-result .fd-foot > :is(div, details) { position: relative; z-index: 2; }
+.fd-result:has(details[open]) { z-index: 3; }
+
+.fd-side { display: grid; gap: 28px; }
+.fd-form { display: grid; gap: 12px; }
+.fd-field { width: 100%; height: 40px; padding: 0 12px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 8px; background-color: rgb(255 255 255 / 0.06); color: #fff; font: 400 14px/1.5 var(--font-body); text-overflow: ellipsis; color-scheme: dark; }
+textarea.fd-field { height: auto; min-height: 104px; padding: 10px 12px; font-size: 15px; resize: vertical; }
+.fd-field::placeholder { color: #b9c0c8; opacity: 1; }
+.fd-field:focus { border-color: rgb(255 255 255 / 0.5); outline: none; box-shadow: none; }
+.fd-field option { background: #1b1e22; color: #fff; }
+.fd-error { font-size: 13.5px; color: #ff8a82; }
+.fd-error:empty { display: none; }
+.fd-send { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.fd-policy { min-width: 0; font-size: 13px; line-height: 20px; color: #c9ced4; }
+.fd-policy summary { width: fit-content; padding: 8px 0; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / 0.35); }
+.fd-policy summary::-webkit-details-marker { display: none; }
+.fd-policy ul { display: grid; gap: 6px; padding: 4px 0 6px; }
+.fd-main > .fd-policy { margin-top: 28px; }
+.fd-groups { display: grid; gap: 24px; }
+.fd-group { display: grid; }
+.fd-group :is(h3, label) { margin-bottom: 6px; font: 600 14px/20px var(--font-display); color: #fff; }
+.fd-group .fd-field + label { margin-top: 18px; }
+.fd-group a { display: flex; align-items: center; justify-content: space-between; min-height: 34px; font-size: 14.5px; color: #b9c0c8; }
+.fd-group a:hover { color: #fff; }
+.fd-group a[aria-current] { color: #fff; font-weight: 600; }
+.fd-group a svg { width: 16px; height: 16px; color: #f3cf5b; }
+.fd-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: rgb(27 30 34); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+.fd-seg a { display: grid; place-items: center; height: 36px; padding: 0 14px; border-radius: 6px; font: 600 13px var(--font-display); color: #b9c0c8; white-space: nowrap; }
+.fd-seg a[aria-current] { background: rgb(255 255 255 / 0.12); color: #fff; }
+.fd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fd-chip { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; min-height: 32px; padding-left: 12px; border-radius: 8px; background: rgb(255 255 255 / 0.08); font-size: 13px; overflow-wrap: anywhere; }
+.fd-chip a[aria-label] { display: grid; place-items: center; flex: none; width: 34px; height: 32px; color: #c9ced4; }
+.fd-chip a[aria-label] svg { width: 14px; height: 14px; }
+
+/* The circuit page's last posts: results without a picture, no bolt. */
+.fd-list-small { color: #fff; font: 400 15px/1.55 var(--font-body); padding-top: 12px; }
+.fd-result-small, .fd-result-small .fd-result-in { min-height: 0; }
+.fd-result-small .fd-result-in { margin: 0; padding: 14px 16px 10px; }
+.fd-result-small h2 { font-size: 17px; line-height: 23px; }
+.fd-result-small h2 { padding-right: 72px; }
+.fd-result-small .fd-foot { position: absolute; top: 15px; right: 16px; min-height: 0; margin: 0; }
+
+@media (min-width: 1024px) {
+  .fd { display: grid; grid-template-columns: minmax(0, 1fr) 336px; column-gap: 56px; align-items: start; }
+  .fd-main { grid-column: 1; grid-row: 1; }
+  .fd-side { grid-column: 2; grid-row: 1; position: sticky; top: 80px; }
+  /* A screen too low for the whole column lets it scroll with the page. */
+  @media (max-height: 760px) { .fd-side { position: static; } }
+  .fd :is(.fd-say, .fd-seg, .fd-open, .fd-box-head, .fd-chip-phone) { display: none; }
+  .fd-box { display: block; position: static; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; }
+  .fd-box-top { padding: 16px; border-radius: 12px; background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000; }
+}
+
+@media (max-width: 1023.98px) {
+  .fd { max-width: 768px; padding-top: 24px; }
+  .fd-side { gap: 12px; margin-bottom: 24px; }
+  .fd-say { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 14px 0 8px; border-radius: 12px; background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); color: #b9c0c8; font: 400 15px var(--font-body); text-align: start; cursor: pointer; }
+  .fd-say .fd-av { width: 34px; height: 34px; font-size: 12px; }
+  .fd-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .fd-filters { margin-left: auto; }
+  .fd-open { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 8px; background: rgb(255 255 255 / 0.06); color: #fff; font: 600 13px var(--font-display); cursor: pointer; }
+  .fd-open svg { width: 16px; height: 16px; }
+  .fd-box { width: 100%; max-width: 560px; max-height: 88dvh; padding: 0; border: 0; background: rgb(24 27 31); color: #fff; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
+  .fd-box::backdrop { background: rgb(10 12 14 / 0.62); }
+  .fd-box > * { padding: 16px; }
+  .fd-box-top { margin: 0 auto auto; border-radius: 0 0 16px 16px; }
+  .fd-box-bottom { margin: auto auto 0; border-radius: 16px 16px 0 0; }
+  .fd-box-bottom > * { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .fd-box-head { display: flex; align-items: center; justify-content: space-between; }
+  .fd-box-head h2 { font: 600 17px/24px var(--font-display); }
+  .fd-box-head button { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; cursor: pointer; }
+  .fd-box-head svg { width: 20px; height: 20px; }
+  .fd-group a { min-height: 44px; font-size: 15.5px; }
+  /* 16 px: an iPhone zooms the page into a field with smaller letters. */
+  .fd-box .fd-field { height: 44px; font-size: 16px; }
+  .fd-box textarea.fd-field { height: auto; }
+}
+
+@media (max-width: 639.98px) {
+  .fd { padding: 16px 16px 40px; }
+  .fd-body, .fd-foot { grid-column: 1 / -1; }
+  .fd-body { margin-top: 10px; }
+  .fd-result-img { inset: 0 0 auto; width: 100%; height: 158px; border-radius: 12px 12px 0 0; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+  .fd-result:not(.fd-result-small) .fd-result-in { margin: 0; padding: 150px 16px 6px; }
+  .fd-result .fd-foot { margin-top: 6px; }
+}

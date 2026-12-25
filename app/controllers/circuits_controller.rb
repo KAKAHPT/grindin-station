@@ -114,13 +114,7 @@ class CircuitsController < ApplicationController
 
     @posts = circuit_posts.recent.preload(:event, user: [:event_organizer, { avatar_attachment: :blob }]).limit(3).to_a
     @posts_count = circuit_posts.count
-    @liked_ids =
-      if current_user
-        PostLike.where(user: current_user,
-                       post_id: @posts.map(&:id)).pluck(:post_id).to_set
-      else
-        Set.new
-      end
+    @winners = Post.winners(@posts)
   end
 
   def circuit_posts

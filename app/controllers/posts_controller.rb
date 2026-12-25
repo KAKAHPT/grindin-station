@@ -8,9 +8,7 @@ class PostsController < ApplicationController
 
   allow_unauthenticated_access only: :index
   layout "public"
-  rate_limit to: 5, within: 10.minutes, only: :create, with: lambda {
-    redirect_to feed_path, alert: t("flash.alert.try_again_later")
-  }
+  rate_limit to: 5, within: 10.minutes, only: :create, with: -> { refuse_post(t("flash.alert.try_again_later")) }
 
   before_action :refuse_when_paused, except: :index
   before_action :refuse_when_posting_closed, only: :create
@@ -22,7 +20,7 @@ class PostsController < ApplicationController
 
     @posting = Posts::Feed.posting?
 
-    @posts = @feed.posts.preload(:event,
+    @posts = @feed.posts.preload({ event: { cover_attachment: :blob } },
                                  user: [:event_organizer,
                                         { avatar_attachment: :blob }]).page(params[:page]).per(PER_PAGE)
     @cacheable = @feed.default_for_visitor?(params[:page])
@@ -36,7 +34,7 @@ class PostsController < ApplicationController
     if @post.save
       redirect_to feed_path, bell_notice: t("feed.posted")
     else
-      redirect_to feed_path, alert: @post.errors.full_messages.to_sentence
+      refuse_post(@post.errors.full_messages.to_sentence)
     end
   end
 
@@ -48,12 +46,15 @@ class PostsController < ApplicationController
     redirect_to feed_path, bell_notice: t("feed.removed")
   end
 
-  # Toggle: a second tap takes the like back.
+  # Toggle: a second tap takes the like back. The bolt changes in place.
   def like
     post = Post.find(params.expect(:id))
     like = post.post_likes.find_by(user: current_user)
     like ? like.destroy! : post.post_likes.create!(user: current_user)
-    redirect_back_or_to(feed_path)
+    respond_to do |format|
+      format.turbo_stream { render turbo_stream: bolt_stream(post.reload, liked: like.nil?) }
+      format.html { redirect_back_or_to(feed_path) }
+    end
   end
 
   # One report per person, never on your own post; the third one hides the post for the admins to review.
@@ -64,6 +65,20 @@ class PostsController < ApplicationController
   end
 
   private
+
+  def bolt_stream(post, liked:)
+    turbo_stream.replace([post, :like], partial: "posts/like", method: :morph, locals: { post: post, liked: liked })
+  end
+
+  # The reason goes beside the Post button and the page stays, so what was written is not lost.
+  def refuse_post(reason)
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.update("feed_write_error", plain: reason), status: :unprocessable_content
+      end
+      format.html { redirect_to feed_path, alert: reason }
+    end
+  end
 
   def refuse_when_paused
     redirect_to feed_path, alert: t("feed.paused_alert") if Posts::Feed.paused?
@@ -80,13 +95,13 @@ class PostsController < ApplicationController
 
   # A thought has no event; about an event, the organizer writes notes and everyone else reports.
   def build_post
-    post = Post.new(post_params.merge(user: current_user))
-    post.kind = post.event ? kind_for(post.event) : "thought"
+    post = Post.new(params.expect(post: %i[event_id body]).merge(user: current_user))
+    post.kind = post.event_id ? kind_for(post.event) : "thought"
     post
   end
 
   def kind_for(event)
-    event.event_organizer&.user_id == current_user.id ? "note" : "report"
+    event&.event_organizer&.user_id == current_user.id ? "note" : "report"
   end
 
   def remove!(post)
@@ -104,11 +119,5 @@ class PostsController < ApplicationController
     return Set.new unless current_user
 
     model.where(user: current_user, post_id: @posts.map(&:id)).pluck(:post_id).to_set
-  end
-
-  # A thought carries no event, whatever the form sent.
-  def post_params
-    attributes = params.expect(post: %i[event_id body kind])
-    attributes[:kind] == "thought" ? { body: attributes[:body] } : attributes.slice(:event_id, :body)
   end
 end

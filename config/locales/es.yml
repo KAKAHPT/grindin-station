@@ -3092,8 +3092,6 @@ es:
     all_formats: "Todos los formatos"
     organizer: "Organizador"
     all_organizers: "Todos los organizadores"
-    mine: "Mis eventos"
-    mentions_me: "Menciones a mí"
     sort:
       new: "Más recientes"
       top: "Top de la semana"
@@ -3101,14 +3099,10 @@ es:
       everyone: "Todos"
       following: "Siguiendo"
     empty_following: "Nada todavía de quienes sigues. Sigue a jugadores y organizadores desde sus páginas, o cambia a Todos."
-    write_thought: "Publicar un pensamiento"
-    your_thought: "Tu pensamiento"
-    thought_placeholder: "Cualquier cosa de cEDH: un mazo, una duda, un saludo. Menciona a gente con @handle."
     report: "Reportar"
     report_confirm: "¿Reportar esta publicación a los administradores?"
     reported: "Gracias, los administradores la revisarán."
     reported_label: "Reportada"
-    rules_html: "Sin insultos, sin ataques a personas, nada privado. Las publicaciones son públicas y el organizador puede eliminarlas."
     policy:
       title: "Normas de la comunidad"
       rules:
@@ -3117,14 +3111,7 @@ es:
         - "Nada privado sobre otras personas, ni fotos de personas sin su consentimiento."
         - "Sin spam ni publicidad ajena al evento."
         - "Publican los jugadores del evento y su organizador; tres reportes ocultan una publicación hasta que los administradores la revisen; el organizador del evento y los administradores pueden eliminar publicaciones."
-    write: "Publicar sobre un evento"
-    circuit_filter_html: "Publicaciones sobre %{name}."
-    all_posts: "Todas las publicaciones"
     see_all: "Ver todas (%{count})"
-    lead: "Jugadores y organizadores sobre sus eventos. Cuenta cómo fue."
-    about_event: "Sobre el evento"
-    your_report: "Tu crónica"
-    placeholder: "¿Qué tal fue? Mazos, mesas, el local, los jueces…"
     post: "Publicar"
     posted: "Publicado."
     removed: "Publicación eliminada."
@@ -3134,8 +3121,37 @@ es:
     sign_in_html: "%{link} para publicar sobre los eventos que jugaste."
     kinds:
       note: "Organizador"
-      result: "Resultado"
     result_body: "%{winner} ganó el %{event} (%{count} jugadores). ¡Enhorabuena!"
+    write: "Publicar"
+    ask: "¿Cómo fue el torneo?"
+    ask_no_event: "Una duda, un mazo, un agradecimiento"
+    event: "Evento"
+    about: "Sobre: %{event}, %{date}"
+    about_none: "Sin evento"
+    show: "Ver"
+    views:
+      everyone: "Todos"
+      following: "Siguiendo"
+      mine: "Mis eventos"
+      mentions: "Menciones a mí"
+    order: "Orden"
+    close: "Cerrar"
+    more: "Más opciones"
+    like:
+      one: "%{count} me gusta"
+      other: "%{count} me gusta"
+    likes: "me gusta"
+    won: "%{name} ganó"
+    players:
+      one: "%{count} jugador"
+      other: "%{count} jugadores"
+    ago:
+      now: "ahora"
+      minutes: "%{count} min"
+      hours: "%{count} h"
+      days:
+        one: "%{count} día"
+        other: "%{count} días"
   organizers:
     running_event: "En juego: %{name}"
     stats:

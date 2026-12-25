@@ -306,9 +306,9 @@
       <h2 class="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink md:font-display md:text-[19px] md:normal-case md:tracking-normal"><%= t("feed.title") %></h2>
       <%= link_to t("feed.see_all", count: @posts_count), feed_path(circuit: @circuit.id, locale: url_locale), class: "text-[12px] text-muted hover:text-ink hover:underline", data: { circuit_feed_all: true } %>
     </div>
-    <div class="divide-y divide-line px-1 md:px-4">
+    <div class="fd-list fd-list-small px-1 md:px-4">
       <% @posts.each do |post| %>
-        <%= render "posts/post", post: post, liked: @liked_ids.include?(post.id), url_locale: url_locale, flat: true, compact: true %>
+        <%= render "posts/post", post: post, winner: @winners[post.event_id], url_locale: url_locale, compact: true %>
       <% end %>
     </div>
   </section>

@@ -7,7 +7,7 @@ import { Controller } from "@hotwired/stimulus"
 // morphs for someone else's change (window.grindinLiveRefresh, application.js): the dialog then stays on the page as it
 // is, so it stays open with what was typed in it (owner, 2026-12-12).
 export default class extends Controller {
-  static targets = ["dialog"]
+  static targets = ["dialog", "focus"]
 
   connect() {
     this.closeForSwap = (event) => {
@@ -26,6 +26,8 @@ export default class extends Controller {
 
   open() {
     this.dialogTarget.showModal()
+    // The field the dialog is for, when it names one (the feed's text), instead of its first button.
+    if (this.hasFocusTarget) this.focusTarget.focus()
   }
 
   close() {

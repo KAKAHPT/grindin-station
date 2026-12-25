@@ -86,7 +86,8 @@ class PostsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
                   feed_path(circuit: circuits(:standard_circuit).id)
 
     get feed_path(circuit: circuits(:standard_circuit).id)
-    assert_select "[data-feed-circuit]"
+    assert_select "[data-feed-chips] a[href=?]", circuit_path(circuits(:standard_circuit)),
+                  text: circuits(:standard_circuit).name
     assert_select "[data-post='#{result.id}'][data-post-kind=result]"
   end
 
@@ -150,7 +151,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     other.update!(handle: "rita-grind", password: "password123")
     sign_in(@player)
 
-    post feed_posts_path, params: { post: { kind: "thought", event_id: @t.id, body: "GG @rita-grind, that final!" } }
+    post feed_posts_path, params: { post: { event_id: "", body: "GG @rita-grind, that final!" } }
     thought = Post.order(:created_at).last
     assert_equal ["thought", nil], [thought.kind, thought.event_id]
     assert_equal 1, other.notifications.where(kind: "mentioned", subject: thought).count
@@ -158,7 +159,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get feed_path
     assert_select "[data-post='#{thought.id}'] [data-post-body] a[href=?]", profile_path("rita-grind"),
                   text: "@rita-grind"
-    assert_select "[data-feed-composers] [data-feed-composer=thought]"
+    assert_select "[data-feed-composer] select[name='post[event_id]'] option[value='']"
 
     sign_in(other)
     get notifications_path
@@ -220,6 +221,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-post='#{mine.id}']", count: 0
 
     get feed_path(mine: "1")
+    assert_select "[data-feed-view] a[aria-current]", count: 1, text: "My events"
     assert_select "[data-post='#{mine.id}']"
     assert_select "[data-post='#{theirs.id}']", count: 0
 
@@ -228,7 +230,8 @@ class PostsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-post='#{theirs.id}']"
 
     get feed_path(sort: "top")
-    assert_select "[data-feed-sort] a.seg-on", text: "Top this week"
+    assert_select "[data-feed-sort] a[aria-current]", text: "Top this week"
+    assert_select "[data-feed-view] a[aria-current]", text: "Everyone"
     assert_select "[data-feed-list] [data-post]:first-of-type[data-post='#{liked.id}']"
   end
 

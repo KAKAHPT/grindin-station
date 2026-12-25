@@ -1,0 +1,20 @@
+<%# The three dots of a post: Remove for its author, the event's organizer and admins; Report for everyone else signed
+    in, once. Nothing for a visitor. Locals: post, reported. %>
+<% remove = post.removable_by?(current_user) %>
+<% report = authenticated? && post.user_id != current_user.id && !post.result? %>
+<% if report && reported %>
+  <span class="fd-t" data-post-reported><%= t("feed.reported_label") %></span>
+<% end %>
+<% if remove || (report && !reported) %>
+  <details class="seat-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-post-menu>
+    <summary class="seat-more" aria-label="<%= t("feed.more") %>"><%= icon("dots-three-vertical") %></summary>
+    <div class="seat-menu-panel" role="menu" data-action="click->seat-menu#picked">
+      <% if report && !reported %>
+        <%= button_to t("feed.report"), report_feed_post_path(post, locale: params[:locale]), role: "menuitem", form: { data: { turbo_confirm: t("feed.report_confirm") } }, data: { post_report: true } %>
+      <% end %>
+      <% if remove %>
+        <%= button_to t("feed.remove"), feed_post_path(post, locale: params[:locale]), method: :delete, role: "menuitem", form: { data: { turbo_confirm: t("feed.remove_confirm") } }, data: { post_remove: true } %>
+      <% end %>
+    </div>
+  </details>
+<% end %>
