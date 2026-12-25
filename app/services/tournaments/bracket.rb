@@ -35,11 +35,15 @@ module Tournaments
 
     def published_cut_rounds(event)
       event.rounds.published.where(type: "SingleEliminationRound").order(:number)
-        .preload(pods: [{ round: :results }, { seatings: { event_participant: WhoHelper::WHO } }]).to_a
+        .preload(results: { event_participant: WhoHelper::WHO },
+                 pods: [{ round: :results }, { seatings: { event_participant: WhoHelper::WHO } }]).to_a
     end
 
+    # Round#byes, read from what is already loaded: one query a round was one too many.
     def byes_of(round)
-      round.byes.preload(event_participant: WhoHelper::WHO).sort_by { |bye| bye.event_participant.name }
+      seated = round.pods.flat_map { |pod| pod.seatings.map(&:event_participant_id) }
+      byes = round.results.select { |result| result.is_a?(Advance) && seated.exclude?(result.event_participant_id) }
+      byes.sort_by { |bye| bye.event_participant.name }
     end
   end
 end
