@@ -27,6 +27,13 @@ class OrganizerEventNoBoxesTest < ApplicationSystemTestCase
     find(part).evaluate_script("(({ top, bottom }) => [top, bottom])(this.getBoundingClientRect())")
   end
 
+  # Where the words of the first such part start.
+  def text_left(part)
+    find(part, match: :first).evaluate_script(<<~JS)
+      ((el) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect().left; })(this)
+    JS
+  end
+
   test "the Overview has no boxes and its next step is the first thing on it" do
     SCREENS.each do |width, height|
       use_phone_viewport(width: width, height: height)
@@ -41,6 +48,17 @@ class OrganizerEventNoBoxesTest < ApplicationSystemTestCase
       assert_equal 0, boxes, "a box on the Overview at #{width} px"
       assert_operator edges("[data-overview-next]").first, :<, edges("[data-overview-counters]").first
       fits "#{width} px"
+    end
+  end
+
+  # Owner, 2026-12-24: the banner's text stood 16 px to the right of the page's.
+  test "on a computer the banner's text and the page under it start on one line" do
+    page.driver.browser.manage.window.resize_to(1440, 900)
+    visit organizer_tournament_path(@event)
+    title = text_left("[data-tournament-hero] .co-title")
+    ["[data-overview-next] h2", "[data-overview-counters] b", "[data-overview-format] h3",
+     "[data-overview-lately] h3"].each do |part|
+      assert_in_delta title, text_left(part), 0.5, part
     end
   end
 

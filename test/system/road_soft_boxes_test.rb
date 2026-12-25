@@ -37,6 +37,18 @@ class RoadSoftBoxesTest < ApplicationSystemTestCase
     end
   end
 
+  # Owner, 2026-12-24: the switch is the list's title, on the rows' own left edge.
+  test "Upcoming · Played starts where the rows start" do
+    [[1440, 900], [390, 844]].each do |width, height|
+      use_phone_viewport(width: width, height: height)
+      visit road_path
+      edges = page.evaluate_script(<<~JS)
+        ["[data-road-show] a", ".rd-ev time"].map((one) => document.querySelector(one).getBoundingClientRect().left)
+      JS
+      assert_equal 1, edges.uniq.size, "#{width}: #{edges.inspect}"
+    end
+  end
+
   test "a town with a long name and the players out of the seats are read whole on a computer" do
     @upcoming.update_columns(participants_range: 4..256)
     use_phone_viewport(width: 1440, height: 900)

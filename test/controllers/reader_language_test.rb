@@ -146,12 +146,12 @@ class ReaderLanguageTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     sign_in_as(user)
 
     get play_event_path(final.slug)
-    assert_select "[data-drop-dialog] p", text: I18n.t("play.events.cancel_confirm")
+    assert_select "[data-drop-dialog] [data-drop-text]", text: I18n.t("play.events.cancel_confirm")
 
     final.update_columns(invitation_only: true) # rubocop:disable Rails/SkipsModelValidations
     circuit.update_columns(ending: "final", final_event_id: final.id) # rubocop:disable Rails/SkipsModelValidations
     get play_event_path(final.slug)
-    assert_select "[data-drop-dialog] p", text: text
+    assert_select "[data-drop-dialog] [data-drop-text]", text: text
   end
 
   test "a shared page names the address of the language it was shared in" do

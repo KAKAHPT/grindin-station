@@ -34,7 +34,7 @@
       <% Circuit::ENDINGS.each do |ending| %>
         <label class="cf-choice">
           <%= f.radio_button :ending, ending, class: "field-check" %>
-          <span><b><%= t("organizer.circuits.ending.#{ending}") %></b><small><%= t("organizer.circuits.ending.#{ending}_hint") %></small></span>
+          <span><b><%= t("organizer.circuits.ending.#{ending}") %></b><% if ending == "final" %><small><%= t("organizer.circuits.ending.final_hint") %></small><% end %></span>
         </label>
       <% end %>
     </div>

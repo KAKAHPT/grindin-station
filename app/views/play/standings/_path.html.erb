@@ -60,7 +60,7 @@
   <div class="path-games px-[18px] pb-4" data-path-games>
 
   <% if steps.empty? %>
-    <p class="mt-4 text-[13px] text-muted"><%= t("play.path.empty") %></p>
+    <p class="mt-4 text-[13px] text-ink"><%= t("play.path.empty") %></p>
   <% else %>
     <% if local_assigns[:scroll] %><div class="path-scroll mt-4 max-h-[26rem] overflow-y-auto pe-1" data-path-scroll><% end %>
     <ol class="relative <%= "mt-4" unless local_assigns[:scroll] %> flex flex-col gap-2 ps-6 before:absolute before:start-[7px] before:top-3 before:bottom-3 before:w-0.5 before:bg-line">

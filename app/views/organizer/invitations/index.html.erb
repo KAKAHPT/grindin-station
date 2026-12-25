@@ -9,7 +9,7 @@
   <%= form_with url: organizer_tournament_invitations_path(@tournament), method: :get, class: "flex flex-wrap items-end gap-2 px-3.5 py-3" do |f| %>
     <label class="field w-full sm:w-80">
       <%= t("invitations.search") %>
-      <%= f.search_field :q, value: @q, autofocus: true, autocomplete: "off", placeholder: t("invitations.search_placeholder"), class: "field-input" %>
+      <%= f.search_field :q, value: @q, autofocus: true, minlength: Registrations::PlayerSearch::MIN_LENGTH["name"], autocomplete: "off", placeholder: t("invitations.search_placeholder"), class: "field-input" %>
     </label>
     <%= f.submit t("invitations.find"), name: nil, class: button_classes(:primary, size: :xs) %>
   <% end %>
@@ -80,6 +80,6 @@
     </tbody>
   </table>
   <% if @invitations.empty? %>
-    <p class="border-t border-line px-4 py-3 text-[12px] text-muted"><%= t("invitations.empty") %></p>
+    <p class="border-t border-line px-4 py-3 text-[12px] text-ink"><%= t("invitations.empty") %></p>
   <% end %>
 </section>

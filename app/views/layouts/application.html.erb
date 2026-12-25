@@ -30,7 +30,7 @@
     <%# A page may ask for a narrower column (content_for :page_width; the league page: the tournaments' width). %>
     <% page_width = content_for(:page_width).presence || "max-w-screen-2xl" %>
     <% if content_for?(:event_header) %>
-      <div class="w-full <%= page_width %> mx-auto px-4 pt-6 <%= "org-soft" if organizer_pages? %>"><%= yield :event_header %></div>
+      <div class="w-full <%= page_width %> mx-auto px-4 md:px-6 pt-6 sm:pt-5 <%= "org-soft" if organizer_pages? %>"><%= yield :event_header %></div>
     <% end %>
     <div class="flex flex-1 <%= content_for?(:event_header) ? "pt-0" : "pt-4" %> overflow-hidden">
       <div
@@ -42,7 +42,7 @@
         <%= tag.main class: ["flex-1", ("org-soft" if organizer_pages?), ("admin-page" if controller_path.start_with?("admin/"))] do %>
           <div
             class="
-              grid grid-cols-1 gap-4 px-4 mb-4 md:grid-cols-2 lg:grid-cols-3
+              grid grid-cols-1 gap-4 px-4 mb-4 md:px-6 md:grid-cols-2 lg:grid-cols-3
               xl:grid-cols-4
             "
           >

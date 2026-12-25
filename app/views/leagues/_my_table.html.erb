@@ -5,10 +5,7 @@
 <%# Owner's option A (2026-12-12): the pod card, bigger, with the player block per seat. %>
 <section class="card game-card px-card mt-a overflow-clip sm:max-w-md" data-my-table="<%= table.state %>" data-controller="dialog">
   <div class="mt-head">
-    <h2 class="mt-round flex items-center gap-2">
-      <%= table.pod ? table.pod.round.display_name : t("leagues.tables.my_table") %>
-      <span class="px-mine"><%= t("play.pairings.your_table") %></span>
-    </h2>
+    <h2 class="mt-round"><%= table.pod ? table.pod.round.display_name : t("leagues.tables.my_table") %></h2>
     <% if table.pod %><%= pod_status_chip(table.pod) %><% end %>
   </div>
   <% if table.waiting? %>
@@ -29,7 +26,6 @@
         <% if table.opener_id == participant.id %>
           <% if league.pods_of_three && table.participants.size == 3 %>
             <%# Pods of three: the opener starts the table now instead of waiting for a fourth. %>
-            <p class="mb-2 text-ink"><%= t("leagues.tables.start_three_help") %></p>
             <div class="flex flex-wrap gap-2">
               <%= button_to t("leagues.tables.start_three"), start_three_league_table_path(league, table, locale: locale), class: button_classes(:primary, size: :sm), form: { data: { start_three: true } } %>
               <%= button_to t("leagues.tables.close"), close_league_table_path(league, table, locale: locale), class: button_classes(:secondary, size: :sm) %>

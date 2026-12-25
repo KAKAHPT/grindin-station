@@ -3,8 +3,8 @@
 require "application_system_test_case"
 
 # Owner, 2026-12-11: on a phone a Saved row's buttons took a column beside the text and cut the event's name.
-# The text runs to the row's right edge (beside the cover since pick A, 2026-12-14); under it a small View event
-# with the bookmark beside it.
+# The name wraps whole beside the cover (pick A, 2026-12-14); since 2026-12-24 the whole row opens the event, so no
+# button: the bookmark over a white arrow at the row's right end, level with the cover.
 class MyEventsSavedRowPhoneTest < ApplicationSystemTestCase
   setup do
     @user = User.create!(name: "Saved Phone", email_address: "saved-phone@example.com", password: "password123")
@@ -14,7 +14,7 @@ class MyEventsSavedRowPhoneTest < ApplicationSystemTestCase
     SavedEvent.create!(user: @user, event: @event)
   end
 
-  test "the name has the row's width; a small View event and the bookmark sit under it" do
+  test "the name shows whole; the bookmark and the arrow sit at the row's right end" do
     use_phone_viewport
     sign_in_as(@user)
     visit my_events_path(show: "saved")
@@ -23,16 +23,17 @@ class MyEventsSavedRowPhoneTest < ApplicationSystemTestCase
     boxes = page.evaluate_script(<<~JS, row)
       (function (row) {
         var box = function (el) { var r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
-        return { row: box(row), name: box(row.querySelector(".me-name")), save: box(row.querySelector(".me-acts .save-btn")),
-                 view: box(row.querySelector(".me-acts a")) };
+        return { row: box(row), name: box(row.querySelector(".me-name")), save: box(row.querySelector(".me-go .save-btn")),
+                 arrow: box(row.querySelector(".row-go")), cover: box(row.querySelector(".me-th")),
+                 cut: row.querySelector("h3").scrollWidth > row.querySelector("h3").clientWidth };
       })(arguments[0])
     JS
-    assert_operator boxes["view"][1], :>=, boxes["name"][3] - 1, "View event is under the text"
-    assert_operator boxes["save"][1], :>=, boxes["name"][3] - 1, "the bookmark is under the text too"
-    assert_operator boxes["view"][2] - boxes["view"][0], :<, 150, "View event is a small button"
-    assert_operator boxes["save"][0], :>=, boxes["view"][2], "the bookmark sits beside View event"
+    assert_no_selector "[data-my-row] .btn"
+    assert_not boxes["cut"], "the name is cut"
+    assert_operator boxes["save"][0], :>=, boxes["name"][2], "the bookmark is beside the text"
+    assert_operator boxes["arrow"][1], :>=, boxes["save"][3], "the arrow is under the bookmark"
+    assert_operator boxes["arrow"][3], :<=, boxes["cover"][3] + 12, "level with the cover, no line of its own"
     assert_operator boxes["save"][2], :<=, boxes["row"][2], "inside the row"
-    assert_operator boxes["name"][2], :>=, boxes["row"][2] - 16, "the name runs to the row's right edge"
     assert_text "cEDH PT Nationals 2026 Final"
   end
 end

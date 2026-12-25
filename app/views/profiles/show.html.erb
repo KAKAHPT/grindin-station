@@ -105,7 +105,7 @@
   <%= render "profiles/judge_events", user: @user, record: @record, year: @year %>
 <% elsif @results_hidden %>
   <%# The player switched "Results on my profile" off: the profile stays, results and events do not show. %>
-  <div class="mt-6 p-4 card text-sm text-muted" data-profile-results-hidden data-empty-note><%= t("profiles.results_hidden") %></div>
+  <div class="mt-6 p-4 card text-sm text-ink" data-profile-results-hidden data-empty-note><%= t("profiles.results_hidden") %></div>
 <% elsif @history.any? %>
   <% unless @user.show_results? %>
     <p class="mt-4 text-[12.5px] text-muted" data-profile-results-own><%= t("profiles.results_only_you") %></p>
@@ -123,8 +123,8 @@
         </tr>
       </thead>
       <tbody>
-        <%= render partial: "profiles/event_row", collection: @history, as: :row, locals: { kind: @kind } %>
-        <tr data-no-match hidden data-profile-events-target="noMatch"><td colspan="4" class="py-7 text-center text-[13px] text-muted"><%= t("profiles.no_match") %></td></tr>
+        <%= render partial: "profiles/event_row", collection: @history, as: :row, locals: { kind: @kind, late: @shown.drop(6) } %>
+        <tr data-no-match hidden data-profile-events-target="noMatch"><td colspan="4" class="py-7 text-center text-[13px] text-ink"><%= t("profiles.no_match") %></td></tr>
       </tbody>
     </table>
     <% if @history.size > 6 %>
@@ -136,10 +136,9 @@
     <% end %>
   </section>
 <% else %>
-  <%# A profile with no events yet: say what will appear here, and point the owner at the events list. %>
-  <div data-empty-note class="mt-6 p-4 card text-sm text-muted" data-profile-empty>
+  <%# A profile with no events yet: say so, and point the owner at the events list. %>
+  <div data-empty-note class="mt-6 p-4 card text-sm text-ink" data-profile-empty>
     <p class="text-ink"><%= t("profiles.no_events") %></p>
-    <p class="mt-1"><%= t("profiles.no_events_hint") %></p>
     <% if current_user == @user %>
       <p class="mt-3"><%= link_to t("profiles.find_events"), events_path(locale: params[:locale]), class: button_classes(:secondary, size: :sm), data: { find_events: true } %></p>
     <% end %>

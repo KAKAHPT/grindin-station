@@ -30,7 +30,8 @@ class MessagePlayersTest < ApplicationSystemTestCase
     find("[data-message-open]").click
     within("[data-message-dialog]") do
       box = find("textarea")
-      assert_equal I18n.t("organizer.messages.write_placeholder"), box[:placeholder]
+      assert_empty box[:placeholder]
+      assert_selector "label", text: "Message"
       assert_equal "rgba(28, 31, 35, 0.97)",
                    evaluate_script("getComputedStyle(document.querySelector('[data-message-dialog]')).backgroundColor")
       box.fill_in with: "Parking closes at 20:00, move your cars."

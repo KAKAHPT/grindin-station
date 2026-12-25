@@ -8,9 +8,49 @@
 
 <%# Phones: the queue, who is where, the latest calls, then the tables. Wide screens: queue and tables on the left,
     judges and latest calls on the right. %>
-<div class="col-span-full grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start" data-judge-center>
-  <div class="grid gap-4 min-w-0">
-    <div class="flex flex-wrap justify-end gap-2" data-judge-message>
+<div class="col-span-full grid gap-4" data-judge-center>
+  <%# A table on extra time whose time is up: a red note here, the moment it happens, as wide as a table card.
+      Its × closes it in this browser until the table gets more time (the key carries the end time). Over
+      everything on wide screens, so the three titles keep one height (owner, 2026-12-24); on phones under the buttons. %>
+  <% timed = on ? extra_pods.filter_map { |pod| [pod, desk.ends_at(pod)] if desk.ends_at(pod) } : [] %>
+  <% if timed.any? %>
+    <div class="grid gap-x-3 sm:grid-cols-2 xl:grid-cols-3" data-judge-time-ups>
+      <% timed.each do |pod, at| %>
+        <p class="mb-2 hidden items-center gap-2 rounded-lg border border-danger bg-danger/10 px-3 py-2 text-[13px] font-semibold text-danger data-[over=true]:flex"
+           data-controller="deadline dismiss" data-deadline-at-value="<%= at.iso8601 %>" data-over="<%= at.past? %>" data-judge-time-up="<%= pod.number %>"
+           data-dismiss-key-value="judge-time-up:<%= pod.id %>:<%= at.to_i %>">
+          <%= icon("clock") %><span class="min-w-0 flex-1"><%= t("organizer.judge_calls.extra_over_banner", table: judge_table_name(pod)) %></span>
+          <button type="button" class="-me-1 inline-flex size-6 shrink-0 items-center justify-center rounded hover:bg-danger/15" data-action="dismiss#close" data-judge-time-up-close>
+            <span class="sr-only"><%= t("common.close") %></span><%= icon("x", class: "text-[14px]") %>
+          </button>
+        </p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="relative gap-4 max-lg:contents lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
+  <div class="grid gap-4 min-w-0 max-lg:contents">
+    <%# The buttons together at the left, the search at the right end of the same line on wide screens (owner,
+        2026-12-24). %>
+    <div class="flex flex-wrap gap-2 max-lg:-order-1" data-judge-message>
+      <%# A table that called without pressing the button: a judge opens the call here. %>
+      <% if on && pods.any? %>
+        <details class="relative" data-judge-add-call>
+          <summary class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer list-none"><%= icon("plus") %><%= t("organizer.judge_calls.add_call") %></summary>
+          <%= form_with url: [:organizer, event, :judge_calls], class: "card co-pop absolute start-0 top-full z-30 mt-1.5 grid w-80 max-w-[calc(100vw-2rem)] gap-3 p-3 shadow-card" do |f| %>
+            <p class="text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_hint") %></p>
+            <label class="grid gap-1 text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_table") %>
+              <%= f.select :pod_id, pods.map { |pod| [judge_table_name(pod), pod.id] }, {},
+                           class: "field-input h-10 text-sm" %>
+            </label>
+            <label class="grid gap-1 text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_judge") %>
+              <%= f.select :user_id, judges.map { |judge| [judge.name, judge.id] }, { include_blank: t("organizer.judge_calls.add_call_waiting") },
+                           class: "field-input h-10 text-sm" %>
+            </label>
+            <%= f.button t("organizer.judge_calls.add_call"), class: button_classes(:primary, size: :sm) + " h-10" %>
+          <% end %>
+        </details>
+      <% end %>
       <%= render "organizer/event_messages/composer", event: event, staff: true %>
       <%= render "organizer/event_messages/composer", event: event %>
     </div>
@@ -23,24 +63,6 @@
       </p>
     <% end %>
 
-    <%# A table on extra time whose time is up: a red note here, the moment it happens, as wide as a table card.
-        Its × closes it in this browser until the table gets more time (the key carries the end time). %>
-    <% timed = on ? extra_pods.filter_map { |pod| [pod, desk.ends_at(pod)] if desk.ends_at(pod) } : [] %>
-    <% if timed.any? %>
-      <div class="grid gap-x-3 sm:grid-cols-2 xl:grid-cols-3" data-judge-time-ups>
-        <% timed.each do |pod, at| %>
-          <p class="mb-2 hidden items-center gap-2 rounded-lg border border-danger bg-danger/10 px-3 py-2 text-[13px] font-semibold text-danger data-[over=true]:flex"
-             data-controller="deadline dismiss" data-deadline-at-value="<%= at.iso8601 %>" data-over="<%= at.past? %>" data-judge-time-up="<%= pod.number %>"
-             data-dismiss-key-value="judge-time-up:<%= pod.id %>:<%= at.to_i %>">
-            <%= icon("clock") %><span class="min-w-0 flex-1"><%= t("organizer.judge_calls.extra_over_banner", table: judge_table_name(pod)) %></span>
-            <button type="button" class="-me-1 inline-flex size-6 shrink-0 items-center justify-center rounded hover:bg-danger/15" data-action="dismiss#close" data-judge-time-up-close>
-              <span class="sr-only"><%= t("common.close") %></span><%= icon("x", class: "text-[14px]") %>
-            </button>
-          </p>
-        <% end %>
-      </div>
-    <% end %>
-
     <%# Waiting and A judge is there side by side from lg up (owner, 2026-12-13: no wide empty middle), each a
         column of calls; with nobody at a table that column says so, on computers only. %>
     <div class="grid gap-4 lg:grid-cols-2 lg:items-start" data-judge-calls>
@@ -49,24 +71,6 @@
         <%= t("organizer.judge_calls.waiting") %>
         <% if waiting.any? %><span class="tabular text-danger" data-judge-waiting-count><%= waiting.size %></span><% end %>
       </h2>
-      <%# A table that called without pressing the button: a judge opens the call here. %>
-      <% if on && pods.any? %>
-        <details class="mb-3" data-judge-add-call>
-          <summary class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer list-none"><%= icon("plus") %><%= t("organizer.judge_calls.add_call") %></summary>
-          <%= form_with url: [:organizer, event, :judge_calls], class: "card mt-2 grid max-w-xs gap-3 p-3" do |f| %>
-            <p class="text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_hint") %></p>
-            <label class="grid gap-1 text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_table") %>
-              <%= f.select :pod_id, pods.map { |pod| [judge_table_name(pod), pod.id] }, {},
-                           class: "field-input h-10 text-sm" %>
-            </label>
-            <label class="grid gap-1 text-[11.5px] text-muted"><%= t("organizer.judge_calls.add_call_judge") %>
-              <%= f.select :user_id, judges.map { |judge| [judge.name, judge.id] }, { include_blank: t("organizer.judge_calls.add_call_waiting") },
-                           class: "field-input h-10 text-sm" %>
-            </label>
-            <%= f.button t("organizer.judge_calls.add_call_submit"), class: button_classes(:primary, size: :sm) + " h-10" %>
-          <% end %>
-        </details>
-      <% end %>
       <%# grid-cols-1: one column as wide as the screen. An automatic column grew to a card's longest line (a long
           commander) and ran past an iPhone's edge (owner, 2026-12-14). %>
       <% if waiting.any? %>
@@ -158,8 +162,9 @@
 
   <section class="min-w-0 lg:col-start-1 lg:row-start-2" data-judge-tables data-controller="pod-filter" data-pod-filter-cards-value="[data-judge-table]">
     <% if on && pods.any? %>
-      <%# Search a player's name or a table number: only the matching tables stay (owner, 2026-12-05). %>
-      <label class="mb-3 flex h-10 items-center gap-2 rounded-md border border-line bg-surface px-3 text-muted sm:w-80">
+      <%# Search a player's name or a table number: only the matching tables stay (owner, 2026-12-05). From
+          xl up it stands on the buttons' line, at the end of the tables' column (17rem + the gap from the edge). %>
+      <label class="mb-3 flex h-10 items-center gap-2 rounded-md border border-line bg-surface px-3 text-muted sm:w-80 xl:absolute xl:end-72 xl:top-0 xl:mb-0 xl:h-8">
         <svg aria-hidden="true" class="size-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" autocomplete="off" placeholder="<%= t("organizer.judge_calls.search") %>" aria-label="<%= t("organizer.judge_calls.search") %>"
                class="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-ink placeholder:text-muted focus:ring-0"
@@ -180,4 +185,5 @@
       <p data-empty-note class="jc-empty" data-judge-empty="no_round"><%= t(league ? "organizer.judge_calls.no_tables_in_play" : "organizer.judge_calls.no_round") %></p>
     <% end %>
   </section>
+</div>
 </div>

@@ -354,7 +354,6 @@ es:
         done: "Solicitud enviada. La respuesta llega a la campana."
         waiting: "Solicitud enviada el %{date}. La respuesta llega a la campana."
         declined: "Por ahora no podemos dártelo. Puedes volver a pedirlo a partir del %{date}."
-      lead: "Tu evento en el stream, dentro de OBS."
       until: "Es tuyo hasta el %{date}."
       saved: "Guardado. Tu stream ya lo tiene."
       copy: "Copiar"

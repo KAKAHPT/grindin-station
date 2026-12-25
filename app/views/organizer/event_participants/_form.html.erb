@@ -37,7 +37,6 @@
   <% end %>
 
   <%= tag.div data: { add_player_target: "panel", mode: "name" }, hidden: mode != "name" do %>
-    <p class="form-help mb-3"><%= t("organizer.roster.add.help.name") %></p>
     <div class="relative">
       <div class="field mb-4">
         <label for="player_search" class="<%= ModalFormBuilder::LABEL_CLASSES %>"><%= t("organizer.roster.add.search_name") %></label>

@@ -19,7 +19,7 @@ class PenaltyBarLiveTest < ApplicationSystemTestCase
     clear_enqueued_jobs
   end
 
-  test "a judge keeps the note being written and the minutes typed, and sees the red bar" do
+  test "a judge keeps the note being written and the minutes typed, and sees the red row" do
     Capybara.using_session(:judge) do
       sign_in_as(users(:organizer_user))
       visit organizer_tournament_judge_calls_path(@tournament)
@@ -42,7 +42,7 @@ class PenaltyBarLiveTest < ApplicationSystemTestCase
     end
   end
 
-  test "a player half way through contesting keeps the box open and the reason typed, and sees the red bar" do
+  test "a player half way through contesting keeps the box open and the reason typed, and sees the red row" do
     Results::Report.call(pod: @pod, participant: @seats.first, type: "Win", winner: @seats.first)
     perform_enqueued_jobs
 
@@ -68,7 +68,7 @@ class PenaltyBarLiveTest < ApplicationSystemTestCase
     end
   end
 
-  test "the organizer's picked winner and a visitor's search stay, and both see the red bar" do # rubocop:disable Metrics/BlockLength
+  test "the organizer's picked winner and a visitor's search stay, and both see the red row" do # rubocop:disable Metrics/BlockLength
     penalised = @seats.last
     Capybara.using_session(:organizer) do
       sign_in_as(users(:organizer_user))

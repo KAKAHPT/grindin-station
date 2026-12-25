@@ -85,11 +85,11 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
 // another table) never takes away what this person is doing (owner, 2026-12-12: "each judge has their own control"):
 // an open dialog stays open as it is (its text, its chosen names), an open menu (<details>) stays open, and a field
 // they typed in or picked keeps it. Only that visit: the person's own actions redraw the page as the server sends it.
-// Turbo starts that visit a moment later, so the refresh is marked here (only when Turbo will make it: the same
-// tests as Session#refresh) and the mark is taken by the next visit.
+// The refresh is marked as Turbo starts it (only when Turbo will make it: the same tests as Session#refresh) and the
+// mark is taken by the next visit.
 let liveVisit = null;
 let livePending = false;
-const startRefresh = Turbo.session.refresh.bind(Turbo.session);
+let refreshAgain = false;
 // A form on its way (a result tapped as the phone wakes, on a slow network) is never cut by a refresh: its answer brings
 // the page anyway. If it gets none, or one that leaves the page as it is, the page catches up then.
 let refreshMissed = false;
@@ -98,23 +98,34 @@ const sendingForm = () => {
   const turboForm = Boolean(form) && !["initialized", "stopped"].includes(form.state);
   return turboForm || document.querySelector("form[data-sent]") !== null; // or one sent whole (see SENT_FOR)
 };
-Turbo.session.refresh = (url, options = {}) => {
+// Turbo starts the refresh 150 ms after it is asked for (debouncedRefresh; setting the wait makes the delayed one
+// again, with this in it). What goes on is looked at then: a form may have been sent in between, or the refresh before
+// this one stopped by it.
+const startRefresh = Turbo.session.debouncedRefresh.bind(Turbo.session);
+Turbo.session.debouncedRefresh = (url, options = {}) => {
   if (sendingForm()) return void (refreshMissed = true);
   const requestId = typeof options === "string" ? options : options.requestId;
   const ownRequest = requestId && Turbo.session.recentRequests.has(requestId);
   livePending = !ownRequest && !Turbo.session.navigator.currentVisit && url === document.baseURI;
+  // Asked for while another refresh is on its way, whose answer may be older than this change (Turbo drops it: a second
+  // judge call stayed off the page): the page is refreshed again after that one.
+  if (!ownRequest && url === document.baseURI && inLiveRefresh()) refreshAgain = true;
   startRefresh(url, options);
 };
-// Turbo starts the refresh 150 ms after it is asked for: a form sent in between stops it too.
-document.addEventListener("turbo:before-visit", (event) => {
-  if (!livePending || event.detail.url !== document.baseURI || !sendingForm()) return;
-  event.preventDefault();
-  livePending = false;
-  refreshMissed = true;
-});
+Turbo.session.pageRefreshDebouncePeriod = Turbo.session.pageRefreshDebouncePeriod;
+const askRefresh = Turbo.session.refresh;
+Turbo.session.refresh = (url, options) => {
+  if (sendingForm()) refreshMissed = true;
+  else askRefresh(url, options);
+};
 document.addEventListener("turbo:visit", () => {
   liveVisit = livePending ? Turbo.session.navigator.currentVisit : null;
   livePending = false;
+  refreshAgain = false;
+});
+document.addEventListener("turbo:load", () => {
+  if (refreshAgain) Turbo.session.refresh(document.baseURI);
+  refreshAgain = false;
 });
 const inLiveRefresh = () => liveVisit !== null && Turbo.session.navigator.currentVisit === liveVisit;
 window.grindinLiveRefresh = inLiveRefresh; // read by the dialog controller, which then leaves an open dialog open
@@ -212,6 +223,11 @@ const catchUp = (tries = 0) => {
 };
 document.addEventListener("turbo:submit-end", (event) => {
   const answer = event.detail.fetchResponse; // a redirect draws the page again, a refusal shows its reason
+  // The form itself stopped a refresh on its way, and its answer may leave the page as it was (a message sent).
+  if (liveVisit?.state === "canceled") {
+    refreshMissed = true;
+    liveVisit = null;
+  }
   if (refreshMissed && (!answer || (answer.succeeded && !answer.redirected))) catchUp();
   refreshMissed = false;
 });
@@ -440,7 +456,7 @@ navigator.serviceWorker?.addEventListener("message", (event) => {
 // loaded). A finished tap on one of its links (a click: a press that turns into a slide sends none) marks the ticket
 // (data-tapped; CSS grows it a little and rings it in light, phones only) until the next page shows; the mark leaves
 // Turbo's stored copy, so coming back shows the ticket as it was.
-const TAPPABLE = ".lp-evr, .circuit-card";
+const TAPPABLE = ".lp-evr, .lp-feat-mini, .circuit-card";
 document.addEventListener("click", (event) => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
   const link = event.target.closest?.("a[href]");

@@ -1,5 +1,5 @@
 <div class="col-span-full" data-my-events>
-  <%= render "shared/list_header", title: t("my_events.title"), lead: t("my_events.lead"), bare_on_computers: true %>
+  <%= render "shared/list_header", title: t("my_events.title"), bare_on_computers: true %>
 </div>
 
 <%# Check-in is open in one of the player's events: the event page's prompt, one per event, soonest first (owner's
@@ -21,7 +21,7 @@
 
 <% if !any_playing && @staffed.empty? %>
   <div data-empty-note class="col-span-full card px-4 py-8 text-center" data-list-empty>
-    <p class="text-[13px] text-muted"><%= t("my_events.empty") %></p>
+    <p class="text-[13px] text-ink"><%= t("my_events.empty") %></p>
     <%= link_to t("my_events.browse"), events_path(locale: params[:locale]), class: button_classes(:secondary, "mt-4") %>
   </div>
 <% end %>

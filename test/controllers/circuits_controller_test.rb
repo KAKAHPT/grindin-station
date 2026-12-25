@@ -27,7 +27,17 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_response :success
     assert_includes response.body, "Open One"
     assert_not_includes response.body, "Draft One"
-    assert_select "[data-circuit-events] [data-stat=events]", text: /\A\s*1\s*Event\s*\z/
+    assert_select "[data-circuit-season]", text: /0\s*of 1 events played/
+    # Owner, 2026-12-24: the event to come is in the banner, the strip and Next events, so About does not repeat it.
+    assert_select "[data-circuit-next]", 0
+  end
+
+  test "About says when the circuit has no event to come" do
+    @circuit.tournaments.destroy_all
+    get circuit_path(@circuit)
+
+    assert_select "[data-circuit-points] .card-title", text: "About"
+    assert_select "[data-circuit-next]", text: "No upcoming event yet."
   end
 
   test "the page shows the circuit's points rules, the ties note, one place per player and events played / counted" do
@@ -52,7 +62,6 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-standings] tbody tr:first-child [data-standing-gap]", text: "Leader"
     assert_select "[data-circuit-standings] tbody tr:nth-child(2) [data-standing-gap]", text: "−0"
     assert_select "[data-circuit-standings] [data-standings-live]", 0, "no blinking dot (owner, 2026-12-20)"
-    assert_select "[data-circuit-leader] small", text: players(:player_two).name
   end
 
   test "the coming events pass under the banner (row on computers, strip on phones) and the season bar counts them" do
@@ -67,7 +76,6 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-season]", text: /1\s*of 2 events played/
     assert_select "[data-circuit-season] .cx-ticks u", 2
     assert_select "[data-circuit-season] .cx-ticks u.on", 1
-    assert_select "[data-circuit-events] [data-stat=events] ~ small", text: "1 played · 1 to play"
     assert_select "[data-circuit-next-events] [data-circuit-see-all][for=circuit_all_events]",
                   text: "See all events (2)"
     # Owner, 2026-12-15: the Next events box has See all events at its foot; the button under it said the same.
@@ -94,11 +102,11 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get circuit_path(@circuit)
 
-    # Phones read "Circuit info", computers "Circuit <name>".
-    assert_select "[data-circuit-points] .card-title .md\\:hidden", text: "Circuit info"
-    assert_select "[data-circuit-points] .card-title .max-md\\:hidden", text: "Circuit #{@circuit.name}"
+    assert_select "[data-circuit-points] .card-title", text: "About"
     assert_select "[data-circuit-points] [data-circuit-description]", text: "A season of stages."
     assert_select "[data-circuit-points] [data-circuit-organizer]", text: /Organized by/
+    assert_select "[data-circuit-points] .cx-sub", text: "What counts"
+    assert_select "[data-circuit-deck] .cx-cap", text: "How points are given"
     assert_select "[data-circuit-next-events] a[data-next-event]", 1
     # One event keeps one row; the rest of the box says there are no more (owner, 2026-12-07).
     assert_select "[data-circuit-next-events] [data-no-more-events]", text: "No more events"
@@ -128,7 +136,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get circuit_path(@circuit)
     assert_select "[data-ticket-grid] [data-upcoming-event='early-end']", 0
-    assert_select "[data-circuit-next] a[href=?]", play_event_path("open-one")
+    assert_select "[data-circuit-coming] a[href=?]", play_event_path("open-one"), 1
     assert_select "[data-circuit-register]", 0
 
     get circuit_path(@circuit, filter: "past")
@@ -174,7 +182,6 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-standings] tbody tr", 20
     assert_select "[data-circuit-standings] a[data-show-all][href=?]", circuit_path(@circuit, all: 1),
                   text: "Show all 24"
-    assert_select "[data-circuit-players]", text: /\A\s*24\s*Players ranked\s*\z/
     assert_select "[data-ticket-grid] [data-upcoming-event='open-one'] [data-ticket-tier][data-tone=bronze]",
                   text: "Bronze"
     assert_select "[data-ticket-grid] [data-upcoming-event='past-one']", 0
@@ -185,9 +192,9 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-events-switch] a.seg-on", text: "Past"
     assert_select "[data-ticket-grid] [data-upcoming-event='past-one']"
     assert_select "[data-ticket-grid] [data-upcoming-event='open-one']", 0
-    # The hero still names the next event (no Register button: the tickets below have it).
-    assert_select "[data-circuit-next] a[href=?]", play_event_path("open-one")
-    assert_select "[data-circuit-events] [data-stat=events]", text: /\A\s*2\s*Events\s*\z/
+    # The banner still names the next event (no Register button: the tickets below have it).
+    assert_select "[data-circuit-coming] a[href=?]", play_event_path("open-one"), 1
+    assert_select "[data-circuit-season]", text: /1\s*of 2 events played/
   end
 
   test "index counts only the open tournament" do

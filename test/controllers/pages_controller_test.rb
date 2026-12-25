@@ -22,7 +22,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-section]" do |sections|
       assert_equal(%w[events tour stream_kit organizers pairings], sections.pluck("data-home-section"))
     end
-    assert_select "[data-home-section=events] h2", text: "Find your next tournament"
+    assert_select "[data-home-section=events] h2", text: "Events"
     assert_select "[data-home-section=events] a[data-see-all-events][href=?]", events_path, text: /See all events/
     assert_select "[data-home-section=events] [data-upcoming-event]", count: 0
     assert_select "[data-home-section=pairings] h1", text: "No one sitsin seat 4 all day."
@@ -39,7 +39,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get root_path
 
     assert_select "video", 2
-    { "tour" => "home-tour-4", "stream_kit" => "stream-kit-1" }.each do |film, file|
+    { "tour" => "home-tour-5", "stream_kit" => "stream-kit-1" }.each do |film, file|
       assert_select "video[data-home-film=#{film}][muted][playsinline][loop][preload=metadata][aria-label]" \
                     "[poster='/videos/#{file}.jpg']" do
         assert_select "source[src='/videos/#{file}.mp4'][type='video/mp4']"
@@ -84,6 +84,19 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-section=tour] [data-chapter]:first-child", text: /The site/
   end
 
+  # Owner, 2026-12-24: one line each; the full rule on rematches is on /fairness, so nothing said before is lost.
+  test "the landing's texts are one line each and the seat tests page keeps the full rule on rematches" do
+    get root_path
+
+    assert_select "[data-home-section=events] p, [data-home-section=tour] .hc-eyebrow", count: 0
+    assert_select "[data-home-section=tour] h2", text: "How it works"
+    assert_select "[data-chapter=site] .hc-ch-text", text: "Events, organizers, circuits, Road to Euro."
+    assert_select "[data-rule='3'] span:last-child", text: "Seat 1 goes to whoever has had it least."
+
+    get fairness_path
+    assert_select ".fr-how .card", text: /swapped apart, nearest tables and closest points first, before any seat/
+  end
+
   test "the pairings figures read config/seat_fairness.json: Grindin and a random draw at six rounds" do
     six = JSON.parse(Rails.root.join("config/seat_fairness.json").read).dig("rounds", "6")
 
@@ -92,20 +105,24 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-figure=fair] b", text: "#{six['fair']['fair_rate']}%"
     assert_select "[data-figure=random] b", text: "#{six['random']['fair_rate']}%"
     assert_select ".hc-figs-note", text: /6 rounds/
+    assert_equal 500, six["fair"]["tournaments"]
+    assert_select ".hc-figs-note", text: /\b500 test tournaments/
   end
 
   test "the landing is translated" do
     get root_path(locale: "pt")
 
     assert_select "h1", text: "Ninguém ficano lugar 4 o dia todo."
-    assert_select "[data-home-section=events] h2", text: "Encontra o teu próximo torneio"
+    assert_select "[data-home-section=events] h2", text: "Eventos"
   end
 
   # Owner, 2026-12-14: the organizers' text says the account is free and no longer says players never pay.
   test "the organizers' text offers a free account and leaves out players never pay" do
     get root_path
 
-    assert_select "[data-home-section=organizers] .hc-org-txt p", text: /we open your organizer account for free\./
+    assert_select "[data-home-section=organizers] .hc-org-txt p", 1
+    assert_select "[data-home-section=organizers] .hc-org-txt p",
+                  text: "Free. Tell us about your events and we will get in touch."
     assert_select "[data-home-section=organizers]", text: /never pay/, count: 0
   end
 
@@ -155,7 +172,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
                   text: format("%.2f %%", value.call("7", "random", "never_first"))
     assert_select "[data-rounds='5'] .fr-mono",
                   text: value.call("5", "fair", "seat_share").map { |share| format("%.1f", share) }.join(" / ")
-    assert_select "a[href=?]", root_path(anchor: "about"), text: "Back to the fair seats"
+    assert_select "a[href=?]", root_path(anchor: "proof"), text: "Back"
+    assert_select "[data-rounds='6'] .fr-note",
+                  text: "6 rounds over 4 seats: two seats repeat, the other two come once."
 
     get fairness_path(locale: "pt")
 
@@ -181,12 +200,12 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get events_path(view: "list")
 
     assert_select "[data-upcoming-event='#{open.slug}']" do
-      assert_select "a[href=?]", play_event_path(open.slug), text: "View event"
+      assert_select "a[data-row-hit][href=?]", play_event_path(open.slug)
       assert_select "a[data-register][href=?]", play_event_path(open.slug), text: "Register"
       assert_select ".lp-evr-org", text: /#{@organizer.name}/
     end
     assert_select "[data-upcoming-event='#{closed.slug}']" do
-      assert_select "a", text: "View event"
+      assert_select "a[data-row-hit][href=?]", play_event_path(closed.slug)
       assert_select "a[data-register]", count: 0
     end
   end

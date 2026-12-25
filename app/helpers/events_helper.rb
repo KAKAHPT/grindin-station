@@ -63,6 +63,14 @@ module EventsHelper
     event.sold_out?(players)
   end
 
+  # The line over Register on a tournament's and a league's page, in the tickets' words: "24/32 registered · 10,00 €"
+  # (owner, 2026-12-24). Who waits only when somebody does, the price only while one can register.
+  def registration_line(event, enrolled, waitlist: 0, price: false)
+    count = tag.b(ticket_count(event, enrolled, word: true), class: "text-ink [&_em]:not-italic")
+    safe_join([count, (t("play.events.counts_waitlist", count: waitlist) if waitlist.positive?),
+               (tournament_price(event) if price)].compact, " · ")
+  end
+
   # The event's start in the given format, or "Date to be announced" while the organizer keeps it unannounced.
   # With an hour in it, the event's zone too when it is not the site's.
   def event_date(event, format)

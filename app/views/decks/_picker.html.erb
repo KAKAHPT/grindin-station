@@ -1,6 +1,6 @@
 <%# The deck box of a registration form (tournament, league, the You card, a /my-events ticket). With the Moxfield
-    import on: one of My decks OR a pasted link (Import puts it in My decks), the preview, what the list is used for
-    and the confirm sentence. Off: the plain Moxfield link and Commander / Partner, as before.
+    import on: one of My decks OR a pasted link (Import puts it in My decks), the preview, who sees the
+    list, and Refresh before Save (two sentences since 2026-12-24). Off: the plain Moxfield link and Commander / Partner, as before.
     Locals: form (builder for event_participant), participant (EventParticipant, may be new), event;
     optional compact (true on the /my-events ticket: no notes). %>
 <% compact = local_assigns.fetch(:compact, false) %>
@@ -44,14 +44,13 @@
       <p class="deck-reg" data-deck-registered><%= t("decks.registered_version", date: l(participant.deck_snapshot_at, format: "%-d %b %Y, %H:%M")) %></p>
     <% end %>
     <% unless compact %>
-      <div class="deck-notes" data-deck-note>
-        <p><%= t("decks.note.judges") %></p>
+      <p class="deck-note" data-deck-note>
         <% if current_user.share_decklists? %>
-          <p><%= t("decks.note.public") %></p>
+          <%= t("decks.note.public") %>
         <% else %>
-          <p><%= t("decks.note.private_html", account: link_to(t("decks.note.account"), account_path)) %></p>
+          <%= t("decks.note.private_html", account: link_to(t("decks.note.account"), account_path)) %>
         <% end %>
-      </div>
+      </p>
       <p class="deck-confirm" data-deck-confirm><%= t("decks.confirm") %></p>
     <% end %>
   </div>

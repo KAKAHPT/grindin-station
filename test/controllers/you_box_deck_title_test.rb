@@ -30,7 +30,7 @@ class YouBoxDeckTitleTest < ActionDispatch::IntegrationTest
     assert_select "[data-you] label", text: I18n.t("play.events.your_decklist"), count: 1
   end
 
-  # Owner, 2026-12-09: a green "Decklist submitted" beside "You are registered" once the decklist is saved.
+  # Owner, 2026-12-09: a green "Decklist submitted" beside "Registered" once the decklist is saved.
   test "the You box says the decklist was submitted only once there is one" do
     get play_event_path(@event.slug)
     assert_select "[data-you] [data-decklist-submitted]", count: 0
@@ -38,5 +38,6 @@ class YouBoxDeckTitleTest < ActionDispatch::IntegrationTest
     entry.update!(decklist: "https://moxfield.com/decks/jrEYWVwmNkmcu1ykoAIHBg")
     get play_event_path(@event.slug)
     assert_select "[data-you] [data-decklist-submitted]", text: I18n.t("play.events.decklist_submitted"), count: 1
+    assert_select "[data-you-states] p", text: "Registered · Decklist submitted"
   end
 end

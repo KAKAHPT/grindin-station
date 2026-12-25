@@ -191,7 +191,6 @@ module Organizer
       get edit_organizer_tournament_path(tournament)
       assert_operator response.body.index("tournament[address]"), :<, response.body.index("tournament[country]")
       assert_select "select[name='tournament[country]'] option[value=PT]"
-      assert_select ".form-help", text: "Used by the country filter on /events"
 
       patch organizer_tournament_path(tournament), params: { tournament: { country: "pt" } }
       assert_redirected_to organizer_tournament_path(tournament)
@@ -250,7 +249,7 @@ module Organizer
         assert_select "input[type=checkbox][name='tournament[#{attribute}]']:not([checked])"
         assert_select "label[for=tournament_#{attribute}]", text: label
       end
-      assert_select ".form-help", text: "What the public standings show. Organizer mode always shows everything."
+      assert_select ".form-help", text: "Organizer mode always shows everything."
       assert_operator response.body.index("tournament[show_decklists]"), :<,
                       response.body.index("tournament[show_beaten_in_standings]")
 
@@ -339,8 +338,9 @@ module Organizer
           assert_select "option[value=power]", text: "Power pods"
           assert_select "option[value=random]", text: "Random pods"
         end
-        assert_select ".form-help", text: /Strict top-down by standings every round, like a final round\./
-        assert_select ".form-help", text: /Records are ignored; every round is a random draw\./
+        assert_select ".form-help[data-option=swiss]:not([hidden])", text: /\APods by record/
+        assert_select ".form-help[data-option=power][hidden]", text: /\AStrict top-down by standings every round/
+        assert_select ".form-help[data-option=random][hidden]", text: /\ARecords are ignored/
       end
 
       running = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
@@ -379,10 +379,10 @@ module Organizer
           assert_select "option[value=pods_of_three][selected]", text: "Pods of 3"
           assert_select "option[value=byes]", text: "Byes"
         end
-        assert_select ".form-help", text: /When the field is not a multiple of four, the last tables seat three/
-        assert_select ".form-help", text: /Only pods of four; one or two players left over get a bye/
+        assert_select ".form-help[data-option=pods_of_three]:not([hidden])", text: /\AWhen the field is not a multiple/
+        assert_select ".form-help[data-option=byes][hidden]", text: /\AOnly pods of four; one or two players left over/
       end
-      assert_select ".form-help", text: "Used for 1v1 byes and when the uneven field is set to byes."
+      assert_select "[data-format-fields-target=byeHelp]:not([hidden])", text: "Only used with byes."
 
       running = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
       get edit_organizer_tournament_path(running)
@@ -394,6 +394,19 @@ module Organizer
       assert_select "[data-format-fields-target=pairing]:not([hidden]) select[name='tournament[uneven_field]']",
                     count: 0
       assert_select "[data-format-fields-target=pairing][hidden] select[name='tournament[uneven_field]']"
+      assert_select "[data-format-fields-target=byeHelp][hidden]"
+    end
+
+    # Owner, 2026-12-24: a new event says only what nobody could guess; the rest shows once there is something to lose.
+    test "the link's and the time zone's help differ between a new and a saved event" do
+      get new_organizer_tournament_path
+      assert_select "[data-event-link] .form-help", text: /Empty: made from the name\.\z/
+      assert_select "[data-controller=event-zone] .form-help", 0
+
+      get edit_organizer_tournament_path(TournamentBuilder.build(players: 0, state: :registration_open,
+                                                                 organizer: event_organizers(:standard_organizer)))
+      assert_select "[data-event-link] .form-help", text: /Links already shared keep working\.\z/
+      assert_select "[data-controller=event-zone] .form-help", text: "Changing it keeps the hours as typed."
     end
 
     test "the Overview names the uneven field, multiplayer only" do
@@ -468,10 +481,11 @@ module Organizer
       assert_tabs active: "Overview", open_calls: 1
       assert_select "[data-tournament-hero] a[data-open-clock][data-controller=popup][href=?]",
                     play_screen_path(tournament.slug), text: /Open clock/
-      assert_select "[data-overview-next]", text: /Next step\s*Close registration when you are ready/
+      assert_select "[data-overview-next]", text: /\A\s*Registration is open\s*Close registration\s*\z/
       assert_select "[data-overview-next] form input[name='tournament[state]'][value=registration_closed]"
       assert_select "[data-overview-counters] > div", 4
-      assert_select "[data-overview-format]", text: /Swiss rounds/
+      assert_select "[data-overview-format]", text: /Swiss rounds\s*\d+ × 75 min/
+      assert_select "[data-tournament-hero] dl", 0
       assert_select "[data-overview-lately]", text: /Judge called/
       assert_select "[data-overview-counters]", text: /unpaid/i
       assert_select "[data-overview] .card, [data-overview] table", count: 0
@@ -487,18 +501,46 @@ module Organizer
       assert_select "[data-overview-next]", text: /A round is ready to publish/
       round.update!(published: true)
       get organizer_tournament_path(tournament)
-      assert_select "[data-overview-next]", text: /The Swiss rounds are running/
+      assert_select "[data-overview-next]", text: /\A\s*The Swiss rounds are running\s*Go to rounds\s*\z/
+      assert_select "[data-overview-format]", text: /Swiss rounds\s*0 of \d+ played · 75 min/
       rounds = organizer_tournament_round_path(tournament, round)
       assert_select "[data-overview-next] a[href=?]", rounds, text: "Go to rounds"
 
+      round.update_columns(finished_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
       tournament.update!(state: :finished)
       get organizer_tournament_path(tournament)
-      assert_select "[data-overview-next]", text: /The tournament is finished/
+      assert_select "[data-overview-next]", text: /The tournament is finished\s*The files for reporting are below\./
+      assert_select "[data-overview-format]", text: /Swiss rounds\s*1 of \d+ played · 75 min/
       assert_select "[data-overview-next] a[href=?]", play_standings_path(tournament.slug), text: "View final standings"
 
       tournament.update_columns(state: Tournament.states[:canceled]) # rubocop:disable Rails/SkipsModelValidations
       get organizer_tournament_path(tournament)
       assert_select "[data-overview-next]", count: 0
+    end
+
+    test "the Overview says when registration opens while its time is still to come, and what a draft means" do
+      tournament = TournamentBuilder.build(players: 0, organizer: event_organizers(:standard_organizer),
+                                           state: :registration_open)
+      tournament.update!(registration_opens_at: 1.day.from_now, start_time: 2.days.from_now, end_time: 3.days.from_now)
+      get organizer_tournament_path(tournament)
+      assert_select "[data-overview-next] h2", text: /\AOpens \d+ \w+, \d\d:\d\d\z/
+
+      tournament.update_columns(state: Tournament.states[:draft]) # rubocop:disable Rails/SkipsModelValidations
+      get organizer_tournament_path(tournament)
+      assert_select "[data-overview-next]", text: /The event is a draft\s*Players cannot see it or register\./
+    end
+
+    test "a caster, who sees no files, is not told about them once the tournament is finished" do
+      tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+      tournament.update!(state: :finished)
+      caster = User.create!(name: "Caster", email_address: "caster-#{SecureRandom.hex(3)}@example.com",
+                            password: "password123")
+      EventStaff.create!(event: tournament, user: caster, role: "caster")
+      post session_path, params: { session: { email_address: caster.email_address, password: "password123" } }
+
+      get organizer_tournament_path(tournament)
+      assert_select "[data-overview-next]", text: /\A\s*The tournament is finished\s*View final standings\s*\z/
+      assert_select "[data-overview-export]", 0
     end
 
     test "the Overview says how many wait only when someone does" do

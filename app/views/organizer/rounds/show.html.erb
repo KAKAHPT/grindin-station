@@ -50,10 +50,7 @@
       <% if @round.published? %>
         <% if @round.started? %>
           <% if keeper && !@round.past? %>
-            <%= button_to [:organizer, @round.event, @round.becomes(Round)], method: :patch, params: {round: {action: :close}}, form_class: "w-full lg:w-auto", form: { data: { round_close: true } }, class: button_classes(:primary, "w-full lg:w-auto", size: :sm) do %>
-              <%= t("rounds.close") %>
-              <%= icon("arrow-right", class: "ms-2") %>
-            <% end %>
+            <%= render "organizer/rounds/close", round: @round, tables: @round.blocking_pods.map(&:number) %>
           <% end %>
         <% elsif keeper %>
           <%= button_to [:organizer, @round.event, @round.becomes(Round)], params: {round: {action: :start}}, form_class: "w-full lg:w-auto", class: button_classes(:primary, "w-full lg:w-auto", size: :sm) do %>

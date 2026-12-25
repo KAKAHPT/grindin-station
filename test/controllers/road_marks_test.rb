@@ -87,17 +87,26 @@ class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/
     assert_select ".rd-x", count: 0
   end
 
-  test "before the end the event page says how many tickets it gives" do
+  # Owner, 2026-12-24: one line in the registration card, without the logo (a card of its own before).
+  test "before the end the registration card says how many tickets it gives, in one line" do
     get play_event_path(@qualifier.slug)
-    assert_select ".md\\:order-last > section.rd-evcard[data-road-event]:first-child", count: 1 do
-      assert_select "img[width='74']"
-      # Only the logo, the line and the link (owner on a phone, 2026-12-22).
-      assert_select ".rd-eyebrow", count: 0
-      assert_select "b.rd-big", text: "This tournament gives 2 tickets to the Euro"
-      assert_select "p", count: 0
-      assert_select "a.rd-go[href=?]", road_path, text: "See the Road to Euro →"
+    assert_select "[data-registration] [data-road-event]", count: 1 do
+      assert_select "img", count: 0
+      assert_select "p", text: "2 Euro tickets · Road to Euro", count: 1
+      assert_select "a.rd-go[href=?]", road_path, text: "Road to Euro"
       assert_select ".rd-tk", count: 0
     end
+  end
+
+  test "a registered player reads the same line in the You card" do
+    user = User.create!(name: "Jogadora Road", email_address: "road-#{SecureRandom.hex(4)}@example.com",
+                        password: "password123", confirmed_at: Time.current)
+    Registrations::Enroll.call(event: @qualifier, player: user.player)
+    post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
+
+    get play_event_path(@qualifier.slug)
+    assert_select "[data-you] [data-road-event] p", text: "2 Euro tickets · Road to Euro", count: 1
+    assert_select "[data-road-event]", count: 1
   end
 
   test "after the end the event page names the winner, one chip per holder and what is still to give" do
@@ -107,9 +116,9 @@ class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/
     winner = @qualifier.event_participants.find_by(final_position: 1)
 
     get play_event_path(@qualifier.slug)
-    assert_select "section.rd-evcard[data-road-event]" do
-      assert_select "b.rd-big", text: "Gave 2 tickets to the Euro"
-      assert_select "p", text: "Won by #{winner.player.name} · the tickets went to:"
+    assert_select "[data-registration] [data-road-event]" do
+      assert_select "p", text: "2 Euro tickets · Road to Euro"
+      assert_select "p.rd-won", text: "Won by #{winner.player.name} · the tickets went to:"
       assert_select ".rd-tks .rd-tk", count: 1
       assert_select ".rd-tk b", text: second.player.name
       assert_select ".rd-tk", text: /2nd/
@@ -127,14 +136,15 @@ class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/
     @qualifier.update_columns(state: "single_elimination", start_time: 1.day.ago.change(hour: 10), # rubocop:disable Rails/SkipsModelValidations
                               end_time: 1.day.ago.change(hour: 22))
     get play_event_path(@qualifier.slug)
-    assert_select "[data-road-event] b.rd-big", text: "This tournament gives 2 tickets to the Euro"
+    assert_select "[data-road-event] p", text: "2 Euro tickets · Road to Euro", count: 1
+    assert_select "[data-road-event] .rd-wait", count: 0
   end
 
   test "after the end with no holder yet the page says what is still to give, without an empty list" do
     finish(@qualifier)
     get play_event_path(@qualifier.slug)
     assert_select "[data-road-event] .rd-tks", count: 0
-    assert_select "[data-road-event] p", text: /\AWon by .+\z/
+    assert_select "[data-road-event] p.rd-won", text: /\AWon by .+\z/
     assert_select "[data-road-event] .rd-wait", text: "2 still to give"
   end
 

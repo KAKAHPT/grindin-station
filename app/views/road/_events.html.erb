@@ -1,12 +1,14 @@
 <%# The qualifiers: to come (soonest first, TBA last) or played (newest first), one line each, no banner behind,
-    in one large faint box (owner, 2026-12-23). %>
+    in one large faint box (owner, 2026-12-23). The switch is the title, with both counts (2026-12-24). %>
 <% played = show == "played" %>
 <% rows = played ? board.played : board.upcoming %>
 <section data-road-events="<%= played ? "played" : "upcoming" %>">
-  <div class="rd-h"><h2><%= t("road.page.#{played ? "played" : "upcoming"}") %></h2><span class="rd-count"><%= rows.size %></span>
+  <h2 class="sr-only"><%= t("road.page.#{played ? "played" : "upcoming"}") %></h2>
+  <div class="rd-h">
     <span class="rd-seg" data-road-show>
-      <%= link_to t("road.page.upcoming"), road_path(country: board.country), class: ("on" unless played), data: { keep_scroll: true, in_place: true } %>
-      <%= link_to t("road.page.played"), road_path(show: "played", country: board.country), class: ("on" if played), data: { keep_scroll: true, in_place: true } %>
+      <% [["upcoming", board.upcoming_count, !played], ["played", board.played_count, played]].each do |name, count, on| %>
+        <%= link_to road_path(show: (name if name == "played"), country: board.country), class: ("on" if on), "aria-current": ("page" if on), data: { keep_scroll: true, in_place: true } do %><%= t("road.page.#{name}") %> <span><%= count %></span><% end %>
+      <% end %>
     </span></div>
   <% if rows.empty? %>
     <p class="rd-none" data-road-none><%= t("road.page.none_#{played ? "played" : "upcoming"}") %></p>

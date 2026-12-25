@@ -26,15 +26,15 @@
   <td class="hidden px-2.5 tabular text-right sm:table-cell"><%= standings ? rate_label(columns[@event.one_v_one? ? :omw : :owr]) : "–" %></td>
   <td class="hidden px-2.5 tabular text-right whitespace-nowrap sm:table-cell"><%= standings ? record : "–" %></td>
   <td class="hidden px-2.5 whitespace-nowrap sm:table-cell"><%= desk_chips(participant, @event) %></td>
-  <td class="px-1">
+  <td class="<%= local_assigns[:read_only] ? "px-2.5 text-right" : "px-1" %>">
     <button type="button" data-action="row-expander#toggle" aria-controls="<%= stats_id %>" aria-expanded="false"
             title="<%= t("organizer.roster.stats.show") %>"
             class="inline-flex size-6 items-center justify-center rounded-[4px] border border-line-strong text-muted font-display text-sm font-semibold hover:text-ink aria-expanded:text-ink aria-expanded:border-ink">
       <span data-sign aria-hidden="true">+</span><span class="sr-only"><%= t("organizer.roster.stats.show") %></span>
     </button>
   </td>
+  <% unless local_assigns[:read_only] %>
     <td class="px-2.5">
-      <% unless local_assigns[:read_only] %>
       <div class="flex justify-end gap-1 whitespace-nowrap">
         <% unless scorekeeper %>
           <%= link_to [:new, :organizer, @event, :infraction, { player_id: participant.player_id }], data: { turbo_frame: "modal", tip: t("organizer.roster.infraction") }, title: t("organizer.roster.infraction"), class: icon_button_classes(danger: true, size: :xs) do %>
@@ -82,12 +82,12 @@
         <% end %>
         <% end %>
       </div>
-      <% end %>
     </td>
+  <% end %>
 </tr>
 <tr id="<%= stats_id %>" hidden class="h-8 bg-surface-raised text-[12px] text-muted">
   <td class="shadow-[inset_2px_0_0_var(--color-line-strong)]"></td>
-  <td colspan="7" class="px-2.5">
+  <td colspan="<%= local_assigns[:read_only] ? 6 : 7 %>" class="px-2.5">
     <% columns ||= participant.standing_columns %>
     <span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
       <% if @event.one_v_one? %>

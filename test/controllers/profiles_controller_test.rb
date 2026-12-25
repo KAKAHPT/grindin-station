@@ -38,14 +38,14 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_no_match(/secret-wiz@example\.com/, response.body)
   end
 
-  test "a profile with no events explains what will appear, and offers the owner the events list" do
+  test "a profile with no events says so, and offers the owner the events list" do
     newcomer = User.create!(name: "Newcomer", email_address: "new-#{SecureRandom.hex(3)}@example.com",
                             password: "password123", handle: "newcomer")
 
     get profile_path("newcomer")
 
     assert_response :success
-    assert_select "[data-profile-empty]", text: /No events played yet.*after the first tournament/m
+    assert_select "[data-profile-empty]", text: "No events played yet."
     assert_select "[data-profile-empty] a[data-find-events]", count: 0
 
     post session_path, params: { session: { email_address: newcomer.email_address, password: "password123" } }
@@ -239,6 +239,12 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "*", text: /Win rate/
       assert_select "*", text: /Seats taken/
       assert_select "*", text: /of 1 round\b/
+      # Bare figures (owner, 2026-12-24): each seat's number over how many times they had it, no boxes.
+      assert_select "[data-seat-count]", 4 do |seats|
+        assert_equal ["Seat 1", "Seat 2", "Seat 3", "Seat 4"], seats.pluck("title")
+        assert_equal(1, seats.sum { |seat| seat.text.split.last.to_i })
+      end
+      assert_select ".bg-surface-raised", 0
       assert_select "[data-round-seat]", 1
       assert_select "[data-round-seat]", text: /\AR1 · seat \d\z/
     end
@@ -251,6 +257,21 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     assert_select "tr[data-event]", 7
     assert_select "[data-more] button, button[data-more]", text: "Show all 7 events"
+  end
+
+  # The page came whole and then shrank to six rows (owner, 2026-12-24): the rows past the first six of the kind on
+  # show carry data-late, which the styles hide until profile_events_controller takes over.
+  test "the seventh event of the kind on show is marked late, a league is not counted among them" do
+    6.times { |i| played_event([@owner], position: i + 1, start_time: (i + 1).weeks.ago) }
+    LeagueBuilder.build(players: 3, organizer: event_organizers(:standard_organizer), state: :finished)
+      .event_participants.create!(player: @owner.player, accepted_terms: true)
+      .update_columns(final_position: 1) # rubocop:disable Rails/SkipsModelValidations
+
+    get profile_path("rita")
+
+    assert_select "tr[data-event]", 8
+    assert_select "tr[data-event][data-late]", 1
+    assert_select "tr[data-event][data-kind=tournament]:not([data-late])", 6
   end
 
   test "the team tag shows after the name only when set" do

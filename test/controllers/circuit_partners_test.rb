@@ -38,6 +38,7 @@ class CircuitPartnersTest < ActionDispatch::IntegrationTest
       assert_select "a[data-partner-profile][href='#{organizer_profile_path(lisboa.user.handle)}']",
                     text: "See organizer profile"
     end
+    assert_select "[data-circuit-organizer]", 0, "the Organizers row already names the host"
   end
 
   test "the line sits above the circuit's info" do

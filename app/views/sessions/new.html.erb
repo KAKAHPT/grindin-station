@@ -3,19 +3,16 @@
 <%= modal_form_for :session, url: session_url, html: { id: "login-form", data: { turbo: false } } do |f| %>
   <%= f.email_field_with_label :email_address, required: true, autofocus: true, autocomplete: "username",
                                placeholder: t("auth.placeholders.email"), value: params[:email_address],
-                               label: { text: User.human_attribute_name(:email_address) } %>
+                               label: { text: User.human_attribute_name(:email_address), mark: false } %>
   <%= f.password_field_with_label :password, required: true, autocomplete: "current-password",
                                   placeholder: t("auth.placeholders.password"), maxlength: 72,
-                                  label: { text: User.human_attribute_name(:password) } %>
+                                  label: { text: User.human_attribute_name(:password), mark: false } %>
   <%= f.submit t("auth.sign_in"), class: button_classes(:primary, "w-full mt-1") %>
 <% end %>
 
-<%# The top bar only says Sign in (owner, 2026-12-23), so this page also opens accounts: at once with Google or
-    Discord, or with the button at the foot. %>
+<%# The top bar only says Sign in (owner, 2026-12-23), so this page also opens accounts, with the button at the foot
+    (Google and Discord open one too; the line that said so left on 2026-12-24). %>
 <%= render "auth/oauth" %>
-<% if oauth_enabled?(:google_oauth2) || oauth_enabled?(:discord) %>
-  <p class="mt-2.5 text-center text-[12px] text-muted" data-oauth-opens-account><%= oauth_t("auth.oauth_opens_account") %></p>
-<% end %>
 
 <div class="auth-foot" data-sign-up-copy>
   <p class="mb-2.5"><%= t("auth.no_account_yet") %></p>

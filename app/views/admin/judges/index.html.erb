@@ -41,7 +41,7 @@
               </div>
             <% elsif request.approved? %>
               <div class="inline-flex items-center gap-1.5">
-                <%= desk_chip(:ok) { t("admin.judges.approved_on", date: l(request.approved_at.to_date)) } %>
+                <%= tag.span t("admin.judges.approved_on", date: l(request.approved_at.to_date)), class: "whitespace-nowrap text-muted tabular" %>
                 <%= button_to t("admin.judges.revoke"), revoke_admin_judge_path(request, **back), method: :patch, class: button_classes(:danger, size: :sm), form: { data: { turbo_confirm: t("admin.judges.revoke_confirm", name: user.name) } } %>
               </div>
             <% elsif request.revoked_at %>
@@ -77,6 +77,6 @@
     <div class="px-4 py-2"><%= paginate @requests %></div>
   </div>
   <% if @requests.empty? %>
-    <p class="border-t border-line px-4 py-3 text-[12px] text-muted"><%= t("admin.judges.empty") %></p>
+    <p class="border-t border-line px-4 py-3 text-[12px] text-ink"><%= t("admin.judges.empty") %></p>
   <% end %>
 </section>

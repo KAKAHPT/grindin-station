@@ -41,13 +41,18 @@ module Play
         assert_select "[data-bracket-stage]", count: 2
         assert_select "[data-bracket-stage='2']" do
           assert_select "h2", text: "Top 13"
-          assert_select "[data-stage-status=upcoming]", count: 1
+          # Its tables are up but its round has not started: said here, not on each table (owner, 2026-12-24).
+          assert_select "[data-stage-status=waiting]", text: "Waiting to start", count: 1
+          assert_select "[data-pod-status]", count: 0
           assert_select "[data-byes][data-bracket-card] li[data-participant-id=?]", @cut.byes.sole.event_participant_id
           assert_select "article[data-pairing-table][data-bracket-card]", count: 3
           assert_select "[data-placeholder-table]", count: 0
         end
         assert_select "[data-bracket-stage='3']" do
           assert_select "h2", text: "Finals"
+          # Upcoming once, beside the stage's name (owner, 2026-12-24; every empty table said it again).
+          assert_select "[data-stage-status=upcoming]", text: "Upcoming", count: 1
+          assert_select "[data-placeholder-table]", text: /Upcoming/, count: 0
           assert_select "[data-placeholder-table][data-bracket-card]", count: 1 do
             assert_select "h3", text: "Table 1"
             assert_select "li", count: 4
@@ -97,12 +102,15 @@ module Play
 
     test "a small cut keeps the width of the other rounds; a large one takes the full width" do
       get play_pairings_path(@tournament.slug)
-      assert_select "main.max-w-6xl, .max-w-6xl [data-bracket]"
+      assert_select "main.max-w-\\[1168px\\]"
       assert_select ".max-w-\\[2000px\\]", count: 0
 
       @tournament.update_columns(top_cut_size: 40) # rubocop:disable Rails/SkipsModelValidations
       get play_pairings_path(@tournament.slug)
-      assert_select ".max-w-\\[2000px\\] [data-bracket]"
+      assert_select "main.max-w-\\[2000px\\] [data-bracket]"
+      # The header and the tabs do not move with it (owner, 2026-12-24).
+      assert_select ".max-w-\\[1168px\\] .evhead"
+      assert_select ".max-w-\\[2000px\\]", count: 1
     end
 
     test "a swiss round keeps the plain grid" do

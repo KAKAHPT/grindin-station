@@ -14,14 +14,14 @@ module Play
       @waiting = Array.new(2) { |i| waitlist!(i + 1) }
     end
 
-    # Owner, 2026-12-13 (later): the organizer first, then the registration (it was the other way round that morning).
-    test "the organizer card sits above the registration, with the circuit or that there is none" do
+    # Owner, 2026-12-24: the registration first (the organizer was, since 2026-12-13); the circuit's line only when
+    # there is one.
+    test "the registration sits above the organizer card, which names the circuit when there is one" do
       get play_event_path(@tournament.slug)
 
       assert_select "[data-event-organizer-card] [data-event-organizer-name]", text: @tournament.event_organizer.name
-      assert_select "[data-event-organizer-card] [data-event-circuit]", text: I18n.t("play.events.no_circuit")
-      assert_select "[data-event-organizer-card] ~ [data-registration]"
-      assert_select "[data-registration] ~ [data-event-organizer-card]", count: 0
+      assert_select "[data-event-circuit]", count: 0
+      assert_select "[data-registration] ~ div [data-event-organizer-card]"
 
       circuit = Circuit.create!(name: "National", event_organizer: @tournament.event_organizer)
       @tournament.update!(circuit: circuit)
@@ -47,8 +47,8 @@ module Play
       assert_select "[data-about] .markdown", text: /1st: Mana Crypt/
       assert_includes response.body, "Rua do Grind 1, Lisboa"
       assert_select "a[href^='https://www.google.com/maps']"
-      assert_select "[data-event-price]", text: /10,00 €/
-      assert_select "[data-registration] [data-counters]", text: /4 players registered.*2 on the waiting list/m
+      assert_select "[data-registration] [data-counters]", text: "4/4 registered · 2 on the waiting list · 10,00 €"
+      assert_select "[data-event-price]", count: 0
       assert_select "[data-enrolled], [data-waitlist]", count: 0
       (@enrolled + @waiting).each { |participant| assert_not_includes response.body, participant.name }
       assert_select "[data-you]", count: 0
@@ -58,13 +58,29 @@ module Play
       @tournament.update!(price: 0)
       get play_event_path(@tournament.slug)
 
-      assert_select "[data-event-price]", text: "Free entry"
+      assert_select "[data-registration] [data-counters]", text: /· Free entry\z/
 
       @tournament.update!(payment_on_site: true, price: 10)
       get play_event_path(@tournament.slug)
 
-      assert_select "[data-event-price]", text: "Payment on site"
+      assert_select "[data-registration] [data-counters]", text: /· Payment on site\z/
       assert_not_predicate @tournament, :free?
+    end
+
+    # Owner, 2026-12-24: the price sits by the button; who has no button to press (registered, or registration closed)
+    # reads it in About.
+    test "About says the price only when the registration line does not" do
+      @tournament.update!(state: :registration_closed)
+      get play_event_path(@tournament.slug)
+
+      assert_select "[data-registration] [data-counters]", text: "4/4 registered · 2 on the waiting list"
+      assert_select "[data-about] [data-event-price]", text: "10,00 €", count: 1
+
+      @tournament.update_column(:state, :registration_open) # rubocop:disable Rails/SkipsModelValidations
+      sign_in_user(@enrolled.first.player.user)
+      get play_event_path(@tournament.slug)
+
+      assert_select "[data-about] [data-event-price]", text: "10,00 €", count: 1
     end
 
     test "a date to be announced hides the date on the event page, the lists and check-in" do
@@ -194,7 +210,7 @@ module Play
       assert_select "[data-place-offered]", 0
     end
 
-    test "an enrolled player sees the You card: chips, own decklist form, cancel and My table" do
+    test "an enrolled player sees the You card: states, own decklist form, cancel and My table" do
       me = @enrolled.first
       me.update!(checked_in: true)
       sign_in_user(me.player.user)
@@ -203,7 +219,7 @@ module Play
 
       assert_select "[data-registration]", count: 0
       assert_select "[data-you]" do
-        assert_select "[data-you-state]", text: "You are registered"
+        assert_select "[data-you-state]", text: "Registered"
         assert_select "[data-checked-in]", text: "Checked in"
         assert_select "form[data-decklist-form][action=?]", tournament_event_participant_path(@tournament, me) do
           assert_select "input[name=_method][value=patch]"
@@ -260,7 +276,7 @@ module Play
       get play_event_path(@tournament.slug)
 
       assert_select "a[href=?]", organizer_tournament_path(@tournament), text: "Manage"
-      assert_select "[data-registration] [data-counters]", text: /4 players registered/
+      assert_select "[data-registration] [data-counters]", text: %r{\A4/4 registered}
       assert_select "[data-enrolled], [data-waitlist]", count: 0
     end
 
@@ -270,7 +286,7 @@ module Play
 
       get play_event_path(@tournament.slug)
       assert_select ".evhead-eyebrow", text: "Sold out · Commander / cEDH"
-      assert_select "[data-registration] .text-warn", text: /waiting list/
+      assert_select "[data-registration] .text-warn", text: "The event is full."
       assert_select "[data-registration] button", text: "Join waiting list"
 
       get play_event_path(@tournament.slug, locale: "pt")
@@ -293,7 +309,7 @@ module Play
 
       assert_select ".evhead-eyebrow", text: "Sold out · Commander / cEDH"
       assert_select "[data-registration] [data-full]", text: "Registration is full."
-      assert_select "[data-registration] [data-counters]", text: "4 players registered."
+      assert_select "[data-registration] [data-counters]", text: "4/4 registered"
       assert_select "[data-registration] form", count: 0
       assert_select "[data-registration] button", count: 0
     end
@@ -330,8 +346,7 @@ module Play
       assert_response :not_found
     end
 
-    # One attachment query for the cover, four for the organizer card (its logo and banner, else the person's photo
-    # and banner), each once.
+    # One attachment query for the cover, two for the organizer card (its logo, else the person's photo), each once.
     test "the event header shows the cover, loaded with the event (one blob query, attachments looked up once)" do
       @tournament.cover.attach(io: Rails.root.join("test/fixtures/files/cover1.jpg").open, filename: "cover1.jpg",
                                content_type: "image/jpeg")
@@ -341,7 +356,7 @@ module Play
 
       assert_response :success
       assert_select "[data-event-header] .evhead-ban[style*='cover1.jpg']"
-      assert_equal 5, queries.count { |sql|
+      assert_equal 3, queries.count { |sql|
         sql.start_with?(%(SELECT "active_storage_attachments"))
       }, queries.join("\n")
       assert_equal 1, queries.count { |sql| sql.start_with?(%(SELECT "active_storage_blobs")) }, queries.join("\n")

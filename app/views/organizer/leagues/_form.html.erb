@@ -25,11 +25,8 @@
     <%= f.datetime_local_field_with_label :start_time, required: true %>
     <%= f.datetime_local_field_with_label :end_time, required: true %>
     <%= f.text_field_with_label :address, placeholder: t("organizer.settings.address_placeholder") %>
-    <div>
-      <%# A pick, never typed: "Portugal" typed in the old two-letter box was saved as "PO" (2026-12-22). %>
-      <%= f.select_with_label :country, country_options(league.country), { include_blank: true }, {} %>
-      <p class="form-help -mt-3 mb-4"><%= t("organizer.settings.country_help") %></p>
-    </div>
+    <%# A pick, never typed: "Portugal" typed in the old two-letter box was saved as "PO" (2026-12-22). %>
+    <%= f.select_with_label :country, country_options(league.country), { include_blank: true }, {} %>
     <%= render "organizer/time_zone_field", f: f, event: league %>
     <div class="grid grid-cols-[1fr_88px] gap-x-3">
       <%= f.number_field_with_label :price, placeholder: t("organizer.settings.price_placeholder"), min: 0, step: 0.01 %>
@@ -64,7 +61,6 @@
       <div class="lo-only">
         <%= f.url_field_with_label :discord_invite_url, placeholder: "https://discord.gg/…", maxlength: 120,
                                    label: { text: t("league_desk.discord_invite_url") } %>
-        <p class="form-help -mt-3 mb-4"><%= t("league_desk.discord_invite_url_help") %></p>
       </div>
     </div>
   </div>

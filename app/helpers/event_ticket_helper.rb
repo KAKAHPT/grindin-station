@@ -103,7 +103,9 @@ module EventTicketHelper # rubocop:disable Metrics/ModuleLength -- the pieces of
   # No tag while registration is simply open where a Register button already says it; open: true (the event ticket,
   # which has no button since 2026-12-13) names it in the open tone. Sold out, closed, running and finished keep theirs.
   # Registration opening later says when ("Opens 20 Mar, 18:00", owner 2026-12-17) wherever it is shown.
+  # A finished event says nothing (owner, 2026-12-24: every ticket of a Past list read Finished).
   def ticket_state_line(event, sold_out, open: false)
+    return if event.finished?
     return ticket_check_in_line(event) if ticket_check_in_at(event)
 
     sold = ticket_sold_out?(event, sold_out)
@@ -125,11 +127,10 @@ module EventTicketHelper # rubocop:disable Metrics/ModuleLength -- the pieces of
 
   # Register while a tournament's registration is open; Join waiting list once it is full (when the event keeps
   # one; a full event without a waiting list shows none). A viewer already in the event sees "Registered" (or
-  # "On the waiting list") instead, whatever the state; one who dropped sees none (the event page says why), and by
+  # "On the waiting list") instead, until it is over; one who dropped sees none (the event page says why), and by
   # invitation everyone reads Invitation only (the event page tells who is invited).
   def ticket_register_button(event, sold_out)
-    mine = viewer_registrations
-    return ticket_registered(mine[event.id]) if mine.key?(event.id)
+    return ticket_viewer_mark(event) if viewer_registrations.key?(event.id)
 
     return if viewer_drops.include?(event.id) || !event.is_a?(Tournament) || !event.accepts_registrations?
     return ticket_invitation_only if event.invitation_only

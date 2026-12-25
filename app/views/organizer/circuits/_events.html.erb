@@ -5,10 +5,7 @@
 <% rules = circuit.rules %>
 <section id="circuit-events" class="col-span-full co-sec" data-circuit-events-list data-section-nav-target="section">
   <div class="co-sec-t">
-    <div>
-      <h2><%= t("organizer.circuits.list.title", count: events.size + guest_events.size) %></h2>
-      <p><%= t("organizer.circuits.page.events_help") %></p>
-    </div>
+    <h2><%= t("organizer.circuits.list.title", count: events.size + guest_events.size) %></h2>
   </div>
   <% if events.any? || guest_events.any? %>
     <div class="co-tix">

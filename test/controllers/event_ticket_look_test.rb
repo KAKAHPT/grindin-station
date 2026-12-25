@@ -73,15 +73,37 @@ class EventTicketLookTest < ActionDispatch::IntegrationTest
     within_ticket { assert_select ".lp-evr-orgrow [data-registered]", text: /Registered/ }
   end
 
-  # Owner, 2026-12-13 (later): the organizer first, then the registration, both before the description.
-  test "the event page puts the organizer, then the registration card, before the description" do
+  # Owner, 2026-12-24: every ticket of a Past list read Finished, or Registered for who had played. A finished event
+  # says neither; one left open past its date still reads Registration closed, to its players too.
+  test "a finished event says neither Finished nor Registered; one left open past its date reads Registration closed" do
+    user = User.create!(name: "Past Reader", email_address: "past-reader@example.com", password: "password123")
+    @event.event_participants.create!(player: user.player, accepted_terms: true)
+    post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
+    past = { start_time: 3.days.ago, end_time: 2.days.ago }
+
+    views = %w[grid list]
+    { "finished" => nil, "registration_open" => "Registration closed" }.each do |state, text|
+      @event.update_columns(state: Tournament.states[state], **past) # rubocop:disable Rails/SkipsModelValidations
+      views.each do |view|
+        get events_path(filter: "past", view: view)
+        within_ticket do
+          assert_select "[data-registered]", count: 0
+          assert_select "[data-state-line]", { count: text ? 1 : 0 }.merge(text ? { text: text } : {})
+        end
+      end
+    end
+  end
+
+  # Owner, 2026-12-24: the registration first, then the organizer (the other way round since 2026-12-13), both before
+  # the description.
+  test "the event page puts the registration card, then the organizer, before the description" do
     get play_event_path(@event.slug)
 
     html = response.body
-    assert_operator html.index("data-event-organizer-card"), :<, html.index("<section data-registration"),
-                    "the organizer comes first"
-    assert_operator html.index("<section data-registration"), :<, html.index("<section data-about"),
-                    "the registration card comes before the description"
+    assert_operator html.index("<section data-registration"), :<, html.index("data-event-organizer-card"),
+                    "the registration card comes first"
+    assert_operator html.index("data-event-organizer-card"), :<, html.index("<section data-about"),
+                    "the organizer comes before the description"
   end
 
   private

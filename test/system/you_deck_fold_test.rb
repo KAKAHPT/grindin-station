@@ -35,17 +35,17 @@ class YouDeckFoldTest < ApplicationSystemTestCase
     end
   end
 
-  test "a submitted deck: the line says so with the deck's name" do
+  # "Decklist submitted" is said once, in the states above it (owner, 2026-12-24).
+  test "a submitted deck: the line has only the deck's name" do
     entry = @event.event_participants.find_by!(player: @user.player)
     entry.update!(decklist: "https://moxfield.com/decks/jrEYWVwmNkmcu1ykoAIHBg",
                   deck_snapshot: decks(:four_c_p).data.merge("name" => "4CP"), deck_snapshot_at: 1.hour.ago)
     use_phone_viewport
     sign_in_as @user
     visit play_event_path(@event.slug)
-    within "[data-you] [data-you-deck-summary]" do
-      assert_text I18n.t("play.events.decklist_submitted")
-      assert_text "4CP"
-    end
+    assert_selector "[data-you] [data-decklist-submitted]", text: I18n.t("play.events.decklist_submitted")
+    assert_no_selector "[data-you-deck-summary]", text: I18n.t("play.events.decklist_submitted")
+    assert_equal "4CP", find("[data-you-deck-summary] .me-deck-name").text
   end
 
   test "without the Moxfield import the one decklist field stays in sight on a phone" do
@@ -75,7 +75,7 @@ class YouDeckFoldTest < ApplicationSystemTestCase
     sign_in_as @user
     visit play_event_path(@event.slug)
     within "[data-you]" do
-      assert_selector "[data-you-deck-summary]", text: /#{I18n.t('play.events.decklist_submitted')}.*4CP/m
+      assert_selector "[data-you-deck-summary]", text: "4CP"
       assert_no_selector "select[name='event_participant[deck_id]']"
       find("[data-you-deck-summary]").click
       assert_selector "select[name='event_participant[deck_id]']"

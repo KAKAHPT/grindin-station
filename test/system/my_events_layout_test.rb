@@ -102,7 +102,7 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_in_delta ticket, card, 2, "the running card is as wide as a ticket"
     inside = page.evaluate_script(<<~JS)
       (() => { const c = document.querySelector(#{live.to_json}).getBoundingClientRect();
-               return [...document.querySelectorAll(#{"#{live} .me-acts a, #{live} .me-acts button".to_json})]
+               return [...document.querySelectorAll(#{"#{live} .me-acts a, #{live} .me-acts button:not(dialog *)".to_json})]
                  .every((b) => { const r = b.getBoundingClientRect(); return r.left >= c.left && r.right <= c.right; }); })()
     JS
     assert inside, "every button sits inside the card"
@@ -117,7 +117,7 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
                  page.evaluate_script("document.documentElement.scrollWidth")
     # Owner, 2026-12-08: the buttons have one width on every row.
     widths = page.evaluate_script(<<~JS)
-      [...document.querySelectorAll("[data-my-rows=upcoming] .me-acts a, [data-my-rows=upcoming] .me-acts button")]
+      [...document.querySelectorAll("[data-my-rows=upcoming] .me-acts a, [data-my-rows=upcoming] .me-acts button:not(dialog *)")]
         .map((el) => Math.round(el.getBoundingClientRect().width))
     JS
     assert_equal 1, widths.uniq.size, "button widths differ: #{widths.inspect}"
@@ -201,7 +201,7 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
                const ticketCover = document.querySelector("[data-ticket-grid] .lp-evr .lp-evr-cov");
                const cover = at(".lp-evr-cov"), state = at("[data-my-live-state]"), org = at(".lp-evr-org");
                const foot = at("[data-ticket-foot]"), acts = card.querySelector(".lp-evr-live-acts");
-               const buttons = [...acts.querySelectorAll("a, button")].map((b) => b.getBoundingClientRect());
+               const buttons = [...acts.querySelectorAll("a, button:not(dialog *)")].map((b) => b.getBoundingClientRect());
                const word = card.querySelector("[data-my-live-state]");
                return { coverHigh: Math.round(cover.height),
                         ticketCoverHigh: Math.round(ticketCover.getBoundingClientRect().height),

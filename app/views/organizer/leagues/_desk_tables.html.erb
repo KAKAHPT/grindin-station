@@ -39,9 +39,9 @@
         <% @pending_tables.each do |table| %>
           <% pod = table.pod %>
           <article class="card px-card flex flex-col overflow-clip" data-pending-table="<%= table.id %>">
-            <div class="px-head">
+            <div class="px-head min-h-[39.5px]">
               <h3 class="font-display text-[15px] font-semibold leading-none tracking-tight text-ink"><%= pod.round.display_name %></h3>
-              <%= pod_status_chip(pod) %>
+              <%= pod_status_chip(pod) if unusual_pod?(pod) %>
             </div>
             <ol class="flex flex-col">
               <% pod.seatings.sort_by(&:order).each do |seating| %>

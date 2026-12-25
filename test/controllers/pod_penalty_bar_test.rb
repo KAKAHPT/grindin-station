@@ -2,9 +2,9 @@
 
 require "test_helper"
 
-# A game loss given to a player shows at once as a red bar on their row of the table (owner, 2026-12-13): on the public
-# pairings, on My table, in the Judge Center and on the organizer's round page. A match loss and a disqualification
-# show the same way; a warning shows nothing. Giving or removing one refreshes the open pages.
+# A game loss given to a player shows at once as a red row of the table (owner, 2026-12-13): on the public pairings, on
+# My table, in the Judge Center and on the organizer's round page. A match loss and a disqualification show the same
+# way; a warning shows nothing. Giving or removing one refreshes the open pages.
 class PodPenaltyBarTest < ActionDispatch::IntegrationTest
   include ActionCable::TestHelper
 
@@ -16,7 +16,7 @@ class PodPenaltyBarTest < ActionDispatch::IntegrationTest
     @punished, @other = @pod.event_participants.to_a.first(2)
   end
 
-  test "a game loss is a red bar with its name on the player's row of the public pairings" do
+  test "a game loss is a red row with its name on the player's row of the public pairings" do
     give(:game_loss)
     get play_pairings_path(@tournament.slug)
 

@@ -1,14 +1,16 @@
 <%# The viewer's own way out on a /my-events ticket: Drop cancels a tournament registration before the swiss and
     drops the player afterwards; Leave takes them out of a league. While the player is still in and the event has
-    not finished (nor a computer runs it without internet). The rest (check-in, decklist) is in shared/_event_ticket_panel. %>
+    not finished (nor a computer runs it without internet). It asks first, in the event page's dialog
+    (shared/leave_dialog). The rest (check-in, decklist) is in shared/_event_ticket_panel. %>
 <% if event.is_a?(Tournament) && participant.playing? && !event.finished? && !event.no_internet_held? %>
-  <%= button_to t("my_events.drop"), tournament_event_participant_path(event, participant, locale: params[:locale]),
-                method: :delete, params: { from: "my_events" }, form_class: "contents", class: button_classes(:secondary, size: :xs),
-                data: { my_drop: true, turbo_confirm: event.points_locked? ? t("my_events.drop_confirm") : cancel_registration_text(event) } %>
+  <%= render "shared/leave_dialog", url: tournament_event_participant_path(event, participant, locale: params[:locale]),
+             params: { from: "my_events" }, title: t("play.events.drop_title"), stay: t("play.events.drop_keep"), leave: t("my_events.drop"),
+             text: event.points_locked? ? t("my_events.drop_confirm") : cancel_registration_text(event),
+             button: { class: button_classes(:secondary, size: :xs), data: { my_drop: true } } %>
 <% elsif event.is_a?(League) && !participant.dropped? && !event.finished? && !event.finals? %>
-  <%= button_to t("leagues.registration.leave"), league_registration_path(event, locale: params[:locale]),
-                method: :delete, params: { from: "my_events" }, form_class: "contents", class: button_classes(:secondary, size: :xs),
-                data: { my_leave: true, turbo_confirm: t("leagues.registration.confirm_leave") } %>
+  <%= render "shared/leave_dialog", url: league_registration_path(event, locale: params[:locale]), params: { from: "my_events" },
+             title: t("leagues.registration.leave"), text: t("leagues.registration.confirm_leave"), stay: t("leagues.tables.cancel_back"),
+             leave: t("leagues.registration.leave"), button: { class: button_classes(:secondary, size: :xs), data: { my_leave: true } } %>
 <% elsif participant.dropped? %>
   <span data-my-dropped><%= desk_chip(:missing) { t("my_events.dropped") } %></span>
 <% end %>

@@ -27,12 +27,11 @@ class PagesController < ApplicationController
   private
 
   # The landing's two seat figures, from the same report as /fairness: the fair rate with Grindin and with a random
-  # draw at 6 rounds (or the longest run when 6 is missing), and how many test tournaments the report ran.
+  # draw at 6 rounds (or the longest run when 6 is missing), and how many test tournaments those two come from.
   def seat_proof
-    report = JSON.parse(Rails.root.join("config/seat_fairness.json").read)
-    rounds = report["rounds"]
+    rounds = JSON.parse(Rails.root.join("config/seat_fairness.json").read)["rounds"]
     head = seat_head(rounds)
-    { tournaments: report["tournaments_per_rounds"] * rounds.size, headline: seat_figure(head, rounds[head]) }
+    { tournaments: rounds[head]["fair"]["tournaments"], headline: seat_figure(head, rounds[head]) }
   end
 
   # The headline uses 6 rounds, a common cEDH day, or the longest run in the report.

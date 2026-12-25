@@ -5,10 +5,7 @@
     <div class="card" data-event-form><%= render "form", tournament: @tournament %></div>
   </div>
   <aside class="hidden lg:block sticky top-4 self-start" data-live-preview-pane>
-    <div class="mb-2 flex items-baseline justify-between gap-3">
-      <h2 class="form-section mb-0"><%= t("organizer.preview.title") %></h2>
-      <p class="form-help"><%= t("organizer.preview.help") %></p>
-    </div>
+    <h2 class="form-section mb-2"><%= t("organizer.preview.title") %></h2>
     <iframe data-live-preview-target="frame" title="<%= t("organizer.preview.title") %>"
             class="w-full rounded-xl border border-line bg-black" style="height: calc(100vh - 7rem)"></iframe>
   </aside>

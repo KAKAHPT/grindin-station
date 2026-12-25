@@ -3,10 +3,7 @@
     events it organizes with others, with Leave. A list with nothing in it is one plain sentence, no box.
     @invites, @current (EventCollaboration). %>
 <div class="col-span-full grid gap-5" data-collaborations-page>
-  <div>
-    <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.collaborations.page_title") %></h1>
-    <p class="mt-1 text-[13px] text-ink"><%= t("organizer.collaborations.page_lead") %></p>
-  </div>
+  <h1 class="font-display text-2xl font-semibold text-ink"><%= t("organizer.collaborations.page_title") %></h1>
   <section>
     <h2 class="lps-h"><%= t("organizer.collaborations.invites") %></h2>
     <% if @invites.any? %>

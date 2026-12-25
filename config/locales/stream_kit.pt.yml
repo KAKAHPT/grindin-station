@@ -354,7 +354,6 @@ pt:
         done: "Pedido enviado. A resposta chega no sino."
         waiting: "Pedido enviado a %{date}. A resposta chega no sino."
         declined: "Por agora não to podemos dar. Podes voltar a pedir a partir de %{date}."
-      lead: "O teu evento no stream, dentro do OBS."
       until: "É teu até %{date}."
       saved: "Guardado. O teu stream já o tem."
       copy: "Copiar"

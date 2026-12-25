@@ -17,9 +17,10 @@
           <tr data-module="<%= name %>">
             <td>
               <span class="block font-display font-semibold text-ink"><%= label %></span>
-              <span class="block text-[12px] text-muted"><%= t("admin.modules.descriptions.#{name}") %></span>
+              <%# Leagues and Circuits say it all in the name (owner, 2026-12-24). %>
+              <% if I18n.exists?("admin.modules.descriptions.#{name}") %><span class="block text-[12px] text-muted"><%= t("admin.modules.descriptions.#{name}") %></span><% end %>
             </td>
-            <td><%= on ? desk_chip(:ok) { t("admin.modules.state_on") } : desk_chip(:warn) { t("admin.modules.state_off") } %></td>
+            <td><%= on ? tag.span(t("admin.modules.state_on"), class: "text-muted") : desk_chip(:warn) { t("admin.modules.state_off") } %></td>
             <td class="hidden sm:table-cell text-muted"><%= t(default ? "admin.modules.state_on" : "admin.modules.state_off") %></td>
             <td class="r whitespace-nowrap">
               <% if on %>

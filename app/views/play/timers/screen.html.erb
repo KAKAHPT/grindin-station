@@ -98,7 +98,7 @@
     <% pages.each_with_index do |page, index| %>
       <%= tag.div class: "grow min-h-0 grid grid-cols-3 grid-rows-3 gap-4", hidden: !index.zero?,
                   data: { screen_pages_target: "page", label: t("screen.tables_range", from: page.first.number, to: page.last.number) } do %>
-        <% page.each do |pod| %><%= render "play/pairings/table", pod: pod, event: @event %><% end %>
+        <% page.each do |pod| %><%= render "play/pairings/table", pod: pod, event: @event, states: true %><% end %>
       <% end %>
     <% end %>
     <% if pages.size > 1 %>

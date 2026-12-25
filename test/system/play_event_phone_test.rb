@@ -39,6 +39,30 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 375
   end
 
+  # Owner, 2026-12-24: the way in is the first thing on a phone (the Euro's card and the organizer were above it); the
+  # organizer closes the page. On a computer the organizer sits under the registration, at the right of About.
+  test "a phone reads the registration, About, then the organizer; a computer has the last beside About" do
+    use_phone_viewport(width: 375, height: 812)
+    visit play_event_path(@tournament.slug)
+    assert_selector "[data-registration]"
+    assert_equal %w[registration about organizer], cards_by("top")
+
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    page.driver.browser.manage.window.resize_to(1280, 900)
+    visit play_event_path(@tournament.slug)
+    assert_selector "[data-registration]"
+    assert_equal "about", cards_by("left").first
+    assert_equal %w[registration organizer], cards_by("top") - ["about"]
+  end
+
+  # Owner, 2026-12-25: a registered player too, with the You card in the registration's place.
+  test "on a phone a registered player reads You, About, then the organizer" do
+    use_phone_viewport(width: 375, height: 812)
+    sign_in_as(@me.player.user)
+    visit play_event_path(@tournament.slug)
+    assert_equal %w[registration about organizer], cards_by("top", registration: "[data-you]")
+  end
+
   test "the event's pages open as a menu from the left on a phone, and the standings sit in a framed card" do
     use_phone_viewport(width: 375, height: 812)
     sign_in_as(@me.player.user)
@@ -161,6 +185,15 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
   end
 
   private
+
+  # The page's three cards in the order of one edge of their boxes.
+  def cards_by(edge, registration: "[data-registration]")
+    page.evaluate_script(<<~JS, edge, registration)
+      Object.entries({ registration: arguments[1], about: "[data-about]", organizer: "[data-event-organizer-card]" })
+        .map(([name, css]) => [name, document.querySelector(css).getBoundingClientRect()[arguments[0]]])
+        .sort((a, b) => a[1] - b[1]).map(([name]) => name)
+    JS
+  end
 
   def open_standings_on_a_phone
     @me.player.user.update!(name: "Maximiliano Bartolomeu Vasconcelos")

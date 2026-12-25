@@ -354,7 +354,6 @@ en:
         done: "Request sent. The answer comes under the bell."
         waiting: "Request sent on %{date}. The answer comes under the bell."
         declined: "We cannot give it to you for now. You can ask again from %{date}."
-      lead: "Your event on stream, inside OBS."
       until: "Yours until %{date}."
       saved: "Saved. Your stream has it already."
       copy: "Copy"

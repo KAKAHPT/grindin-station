@@ -56,7 +56,7 @@ class CommanderEntryTest < ActionDispatch::IntegrationTest
 
     get play_event_path(@tournament.slug)
     assert_select "[data-registration] input[name='event_participant[decklist]']", count: 0
-    assert_select "[data-registration] [data-decklist-later]", text: I18n.t("play.events.decklist_after")
+    assert_select "[data-registration] [data-decklist-later]", count: 0
 
     post tournament_event_participants_path(@tournament),
          params: { event_participant: { accepted_terms: "1", decklist: "", commanders: ["Blue Farm"] } }

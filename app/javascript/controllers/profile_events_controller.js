@@ -30,6 +30,7 @@ export default class extends Controller {
     this.sortKey = sorted?.dataset.sort || "date";
     this.sortDir = sorted ? (sorted.getAttribute("aria-sort") === "ascending" ? 1 : -1) : -1;
     this.render();
+    this.tableTarget.toggleAttribute("data-ready", true); // the styles hid the rows past PAGE until now
   }
 
   search(event) {

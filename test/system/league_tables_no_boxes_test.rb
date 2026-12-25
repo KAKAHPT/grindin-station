@@ -36,7 +36,7 @@ class LeagueTablesNoBoxesTest < ApplicationSystemTestCase
   end
 
   # Owner on a phone, 2026-12-21 (later still): "still boxes in the leagues". The Tables tab's sentence-and-button
-  # boxes (Open a table, Register to open or join tables, You are at a table, the suspension) float on the page too.
+  # boxes (Open a table, the registration, You are at a table, the suspension) float on the page too.
   test "phone and computer: the league Tables tab has no boxes" do
     visitor = User.create!(name: "Visitante", email_address: "visita-#{SecureRandom.hex(4)}@example.com",
                            password: "password123", confirmed_at: Time.current)

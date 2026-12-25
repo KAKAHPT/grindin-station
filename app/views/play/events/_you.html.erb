@@ -1,32 +1,36 @@
-<%# "You" card of a participant (enrolled or waitlisted): own chips, self check-in (M16), own decklist link
+<%# "You" card of a participant (enrolled or waitlisted): own states, self check-in (M16), own decklist link
     (editable until the swiss starts, then read-only) and Drop (before the swiss, confirmed in a dialog). Nobody else's data. %>
 <section id="you" data-you class="card card-soft">
   <h2 class="card-title"><%= t("play.events.you") %></h2>
   <div class="p-4 flex flex-col gap-3">
-    <%# The chips, and Check in at the row's right end (owner, 2026-12-10: it had a line of its own). %>
-    <div data-you-chips class="flex flex-wrap items-center gap-2">
+    <% check_in = participant.enrolled? && !participant.checked_in? && event.self_check_in_enabled && !event.points_locked? && event.check_in_open? %>
+    <% needs_deck = check_in && participant.check_in_needs_deck? %>
+    <%# The states in words, no boxes (owner, 2026-12-24), and Check in at the row's right end (owner, 2026-12-10: it
+        had a line of its own); the words break before the button does. %>
+    <div data-you-states class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <% if participant.waitlisted? %>
-        <span data-you-state><%= desk_chip(:info) { t("play.events.you_are_waitlisted", position: participant.waitlist_position) } %></span>
+        <p data-you-state class="text-[14px] font-semibold text-info"><%= t("play.events.you_are_waitlisted", position: participant.waitlist_position) %></p>
       <% else %>
-        <span data-you-state="enrolled"><%= desk_chip(:ok) { t("play.events.you_are_enrolled") } %></span>
+        <%= tag.p class: ["text-[14px] font-semibold text-[#94c9a8] [&>span]:whitespace-nowrap", ("min-w-0 flex-1" if check_in && !needs_deck)] do %>
+          <%= icon("check", class: "me-[3px]") %><%= safe_join([
+            tag.span(t("play.events.you_are_enrolled"), data: { you_state: "enrolled" }),
+            (tag.span(t("play.events.checked_in"), data: { checked_in: true }) if participant.checked_in?),
+            (tag.span(t("play.events.decklist_submitted"), data: { decklist_submitted: true }) if participant.decklist.present?)
+          ].compact, " · ") %>
+        <% end %>
       <% end %>
-      <% if participant.checked_in? %>
-        <span data-checked-in><%= desk_chip(:ok) { t("play.events.checked_in") } %></span>
-      <% end %>
-      <%# The decklist is saved: say so in green (owner, 2026-12-09). %>
-      <% if participant.decklist.present? %>
-        <span data-decklist-submitted><%= desk_chip(:ok) { t("play.events.decklist_submitted") } %></span>
-      <% end %>
-      <% if participant.enrolled? && !participant.checked_in? && event.self_check_in_enabled && !event.points_locked? && event.check_in_open? %>
+      <% if check_in %>
         <%# A required decklist is asked for before check-in, no longer at registration (owner, 2026-12-10). %>
-        <% if participant.check_in_needs_deck? %>
-          <span data-check-in-needs-deck class="ml-auto text-[12px] font-semibold text-warn"><%= t("play.events.check_in_needs_deck") %></span>
+        <% if needs_deck %>
+          <span data-check-in-needs-deck class="sm:ml-auto max-sm:w-full text-[12px] font-semibold text-warn"><%= t("play.events.check_in_needs_deck") %></span>
         <% else %>
           <%= button_to t("play.events.check_in"), check_in_tournament_event_participants_path(event, locale: params[:locale]),
                         method: :patch, form: { class: "ml-auto", data: { check_in: true } }, class: button_classes(:primary, size: :sm) %>
         <% end %>
       <% end %>
     </div>
+
+    <%= render "play/events/road", event: event if road_card?(event) %>
 
     <%# The organizer offered a place off the waiting list: the answer is the player's. %>
     <% if participant.place_offered? && !event.points_locked? %>
@@ -41,7 +45,7 @@
       </div>
     <% end %>
 
-    <%# M16: self check-in once the window before the start opens (the button sits in the chips' row); until then, when it opens. %>
+    <%# M16: self check-in once the window before the start opens (the button sits in the states' row); until then, when it opens. %>
     <% if participant.enrolled? && !participant.checked_in? && event.self_check_in_enabled && !event.points_locked? && !event.check_in_open? && event.check_in_opens_at %>
       <p data-check-in-opens class="text-[12px] text-muted"><%= t("play.events.check_in_opens_at", time: event_time(event, event.check_in_opens_at, :short)) %></p>
     <% end %>
@@ -55,7 +59,7 @@
     <% fold = "you_deck_fold_#{participant.id}" if Moxfield.enabled? %>
     <%= tag.div class: "flex flex-col gap-2.5", data: { you_deck: (participant.decklist.present? ? "submitted" : "none") } do %>
       <% if fold %>
-        <%= render "shared/deck_line", id: fold, participant: participant, none: t("decks.picker.label"), data: { you_deck_summary: true } %>
+        <%= render "shared/deck_line", id: fold, participant: participant, none: t("decks.picker.label"), name_only: true, data: { you_deck_summary: true } %>
       <% end %>
       <div class="<%= "me-deck-body" if fold %>">
         <%# With the Moxfield import the deck box has its own "Your deck" title, so this one goes (owner, 2026-12-09). %>
@@ -66,7 +70,7 @@
               <label for="event_participant_decklist<%= "_locked" if locked %>" class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("play.events.your_decklist") %></label>
             <% end %>
             <% if participant.decklist.blank? %>
-              <span data-decklist-missing><%= desk_chip(:missing) { t("play.events.decklist_missing") } %></span>
+              <span data-decklist-missing class="text-[13px] font-semibold text-[#fdba74]"><%= t("my_events.decklist_missing") %></span>
             <% end %>
           </div>
         <% end %>
@@ -94,29 +98,21 @@
             <% end %>
             <%= f.button t("play.events.save"), class: button_classes(:primary, "justify-self-start", size: :sm) %>
           <% end %>
-          <p class="mt-2 text-[11.5px] text-muted"><%= t("play.events.decklist_help") %></p>
+          <% unless Moxfield.enabled? %>
+            <p class="mt-2 text-[11.5px] text-muted"><%= t("play.events.decklist_help") %></p>
+          <% end %>
         <% end %>
       </div>
     <% end %>
     <% end %>
 
-    <%# Drop (before the swiss): a red button that asks first, in a dialog; the Drop inside it leaves the event. %>
+    <%# Drop (before the swiss) asks first, in a dialog; the Drop inside it leaves the event. %>
     <% unless event.points_locked? %>
       <div class="flex flex-wrap items-center gap-2">
-        <div data-controller="dialog" class="self-start">
-          <button type="button" data-action="dialog#open" data-drop-open class="<%= button_classes(:ghost, "you-drop", size: :sm) %>"><%= t("play.events.cancel_registration") %></button>
-          <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" data-drop-dialog class="card m-auto w-[min(24rem,92vw)] p-0 text-ink backdrop:bg-black/60">
-            <div class="p-4">
-              <h3 class="font-display text-[15px] font-semibold"><%= t("play.events.drop_title") %></h3>
-              <p class="mt-1 text-[12.5px] text-muted"><%= cancel_registration_text(event) %></p>
-              <div class="mt-4 flex justify-end gap-2">
-                <button type="button" class="<%= button_classes(:ghost, size: :sm) %>" data-action="dialog#close"><%= t("play.events.drop_keep") %></button>
-                <%= button_to t("play.events.cancel_registration"), tournament_event_participant_path(event, participant, locale: params[:locale]),
-                              method: :delete, class: button_classes(:ghost, "you-drop you-drop-confirm", size: :sm), data: { drop_confirm: true } %>
-              </div>
-            </div>
-          </dialog>
-        </div>
+        <%= render "shared/leave_dialog", url: tournament_event_participant_path(event, participant, locale: params[:locale]),
+                   title: t("play.events.drop_title"), text: cancel_registration_text(event), stay: t("play.events.drop_keep"),
+                   leave: t("play.events.cancel_registration"),
+                   button: { class: button_classes(:ghost, "you-drop", size: :sm), data: { drop_open: true } } %>
         <% if participant.enrolled? && calendar_link?(event) %>
           <%= calendar_link(event, button_classes(:secondary, size: :sm)) %>
         <% end %>

@@ -24,13 +24,12 @@ module Road
       @country = self.class.country_code(country)
     end
 
-    # The whole Road, whatever the country: events (and still to play), tickets (and in how many events), tickets
-    # given (and still to give on the played ones), different people qualified (a guest is one person).
+    # The whole Road, whatever the country: events (and still to play), tickets, tickets given (and still to give on
+    # the played ones), different people qualified (a guest is one person).
     def figures
       return @figures if @figures
 
-      events = listed.count
-      @figures = { events: events, to_play: upcoming_of(listed).count, tickets: ticket_total(listed), in_events: events,
+      @figures = { events: listed.count, to_play: upcoming_of(listed).count, tickets: ticket_total(listed),
                    given: tickets_of(listed).count, to_give: to_give, qualified: people }
     end
 
@@ -75,8 +74,10 @@ module Road
     # count.
     def qualified_count = @qualified_count ||= filtered_holders.count
 
-    # Both event lists together, counted without loading them (the tab's figure).
-    def events_count = upcoming_of(by_country).count + played_of(by_country).count
+    # Each event list counted without loading it (the figures of Upcoming · Played), and both together (the tab's).
+    def upcoming_count = @upcoming_count ||= upcoming_of(by_country).count
+    def played_count = @played_count ||= played_of(by_country).count
+    def events_count = upcoming_count + played_count
 
     # One row per ticket of a listed qualifier: newest event first, then by number, fifty a page. A page that is not
     # a number is the first, one past the end the last.

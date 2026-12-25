@@ -1,0 +1,22 @@
+<%# The way out of an event or a league, one window everywhere (owner, 2026-12-24): the button opens a dialog that says
+    what happens, with one button to stay and one to leave. On the You card, a /my-events ticket and the league page.
+    It is one form (no box of its own, so the button keeps its place in the row) that leaves only from the dialog.
+    Locals: url (its DELETE leaves), title, text, stay and leave (the words on the buttons), button (the opening
+    button's class and data); optional params (hidden fields). %>
+<%= form_with url: url, method: :delete, class: "contents", data: { controller: "dialog" } do %>
+  <% local_assigns.fetch(:params, {}).each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
+  <%= tag.button leave, type: "button", class: button[:class], data: button[:data].merge(action: "dialog#open") %>
+  <div class="contents">
+    <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" data-drop-dialog aria-label="<%= title %>" class="card m-auto w-[min(24rem,92vw)] p-0 text-ink whitespace-normal backdrop:bg-black/60">
+      <div class="p-4">
+        <h2 class="font-display text-[15px] font-bold text-white"><%= title %></h2>
+        <%# Not a p: a ticket's own p rule (.me-live p) would change it. %>
+        <div class="mt-1 text-[12.5px] text-white" data-drop-text><%= text %></div>
+        <div class="mt-4 flex justify-end gap-2">
+          <button type="button" class="<%= button_classes(:secondary, size: :sm) %>" data-action="dialog#close"><%= stay %></button>
+          <button type="submit" class="<%= button_classes(:ghost, "you-drop", size: :sm) %>" data-drop-confirm><%= leave %></button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+<% end %>

@@ -20,7 +20,7 @@
         <% subject = audit_event.subject_type ? "#{audit_event.subject_type} #{audit_event.subject_id.to_s.first(8)}" : "—" %>
         <tr>
           <td class="whitespace-nowrap text-muted tabular"><%= l(audit_event.created_at, format: :short) %></td>
-          <td><%= status_chip(audit_action_tone(audit_event.action)) { audit_event.action } %></td>
+          <td><%= status_chip(audit_action_tone(audit_event.action), dot: false) { audit_event.action } %></td>
           <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= actor %></td>
           <td class="hidden sm:table-cell"><span class="block max-w-56 truncate" title="<%= audit_event.event&.name %>"><%= audit_event.event&.name || "—" %></span></td>
           <td class="hidden sm:table-cell whitespace-nowrap <%= audit_event.subject_type ? "text-orange" : "text-muted" %>" data-col="subject"><%= subject %></td>
@@ -40,5 +40,5 @@
   </table>
 </div>
 <% if audit_events.empty? %>
-  <p class="border-t border-line px-4 py-3 text-[12px] text-muted"><%= t("admin.audit.empty") %></p>
+  <p class="border-t border-line px-4 py-3 text-[12px] text-ink"><%= t("admin.audit.empty") %></p>
 <% end %>

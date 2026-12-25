@@ -43,7 +43,7 @@ class EventActionsKeepPlaceTest < ApplicationSystemTestCase
     tournament.update!(start_time: 1.hour.from_now, end_time: 6.hours.from_now)
     player = tournament.event_participants.order(:created_at).first.player.user
     player.update!(password: "password123")
-    use_phone_viewport(width: 390, height: 600)
+    use_phone_viewport(width: 390, height: 400) # the You card is the first one (2026-12-25): a low screen to scroll it
     sign_in_as(player)
     visit play_event_path(tournament.slug)
     find("[data-check-in-prompt-close]").click if page.has_selector?("[data-check-in-prompt-close]", wait: 1)

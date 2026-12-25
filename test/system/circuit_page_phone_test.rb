@@ -6,8 +6,8 @@ require "application_system_test_case"
 # boxes are darker. Since 2026-12-08 (option B) the figures in "Circuit info" are raised near-black tiles and the box
 # is a grey gradient. The colours apply on computers too.
 # New look (owner's picks CX D and IN C, 2026-12-12): no boxes and no title bands on the circuit page (the info a
-# dark glass rgb(24 27 31 / 0.88), its figures plain numbers with a thin line at their left), and the standings exactly
-# the tournament's.
+# dark glass rgb(24 27 31 / 0.88)), and the standings exactly the tournament's. Since 2026-12-24 the box is "About"
+# and has no figures.
 class CircuitPagePhoneTest < ApplicationSystemTestCase
   setup do
     @circuit = circuits(:standard_circuit)
@@ -20,7 +20,6 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
     use_phone_viewport(width: 375, height: 812)
     visit circuit_path(@circuit)
     assert_selector ".cx-name h1", text: "Circuito Nacional de Teste 2026"
-    assert_selector "[data-circuit-points] .cx-stats"
 
     look = page.evaluate_script(<<~JS)
       (() => {
@@ -31,7 +30,6 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
                                    return new Set([...r.getClientRects()].filter((b) => b.width > 30).map((b) => Math.round(b.top))).size === 1; })(),
                  size: parseFloat(getComputedStyle(h1).fontSize),
                  title: bg("[data-circuit-points] > .card-title"), standings: bg("[data-circuit-standings] > .card-title"),
-                 stats: getComputedStyle(document.querySelector("[data-circuit-points] .cx-tile")).backgroundImage,
                  info: getComputedStyle(document.querySelector("[data-circuit-points]")).backgroundImage };
       })()
     JS
@@ -40,17 +38,14 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
     assert_operator look["size"], :<, 30, "the name did not shrink"
     assert_equal "rgba(0, 0, 0, 0)", look["title"]
     assert_equal "rgba(0, 0, 0, 0)", look["standings"]
-    assert_equal "none", look["stats"]
     assert_equal "none", look["info"]
   end
 
   test "on a computer the info is a dark glass without title bands" do
     visit circuit_path(@circuit)
-    assert_selector "[data-circuit-points] .cx-stats"
     bg = ->(sel) { page.evaluate_script("getComputedStyle(document.querySelector('#{sel}')).backgroundColor") }
     assert_equal "rgba(0, 0, 0, 0)", bg.call("[data-circuit-points] > .card-title")
     assert_equal "rgba(24, 27, 31, 0.88)", bg.call("[data-circuit-points]")
-    assert_equal "rgba(0, 0, 0, 0)", bg.call("[data-circuit-points] .cx-tile")
   end
 
   # New look (owner's pick CX_STANDINGS, 2026-12-12): the circuit standings are the tournament's, names white and

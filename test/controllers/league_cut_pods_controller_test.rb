@@ -24,11 +24,13 @@ class LeagueCutPodsControllerTest < ActionDispatch::IntegrationTest
 
     get league_path(@league, tab: "tables")
     assert_select "[data-cut-round] [data-cut-pod]", 1
+    assert_select "[data-cut-pod] .px-head", text: "#{@round.display_name} · Table 1" # no state here (2026-12-24)
     assert_select "[data-cut-report]", 0
     assert_select "[data-go-to-mine]"
     get league_path(@league, tab: "mine")
     assert_select "[data-cut-pod][data-my-table] [data-cut-report] form[action=?]",
                   report_league_cut_pod_path(@league, @pod)
+    assert_select "[data-cut-pod] .px-head", text: /Playing\z/ # the player's own table says it
 
     post report_league_cut_pod_path(@league, @pod)
 

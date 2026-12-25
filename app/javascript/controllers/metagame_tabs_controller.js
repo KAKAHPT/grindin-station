@@ -10,6 +10,7 @@ export default class extends Controller {
 
   connect() {
     this.show("top")
+    this.element.toggleAttribute("data-ready", true) // the styles hid the other panels until now
   }
 
   select(event) {

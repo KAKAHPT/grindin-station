@@ -3,7 +3,7 @@
 <% content_for :title, "#{@circuit.name} · #{t("site_metagame.title")}" %>
 <% content_for :description, t("seo.circuit_metagame_description", circuit: @circuit.name) %>
 <%= render "circuits/hero", circuit: @circuit, view: :metagame, calendar: @calendar %>
-<div class="col-span-full w-full max-w-6xl mx-auto pb-10 sm" data-site-metagame>
+<div class="col-span-full w-full pb-10 sm" data-site-metagame>
   <%= render "site_metagame/body", url: metagame_circuit_path(@circuit), filters: false,
                                      period_label: @circuit.name %>
 </div>

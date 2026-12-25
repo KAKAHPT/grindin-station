@@ -29,6 +29,6 @@ class DeckListDarkTest < ApplicationSystemTestCase
        getComputedStyle(document.querySelector(".deck-pick select"), "::picker(select)").color,
        getComputedStyle(document.querySelectorAll(".deck-pick select option")[1]).outlineStyle]
     JS
-    assert_equal ["base-select", "rgb(43, 48, 54)", "rgb(255, 255, 255)", "none"], looks
+    assert_equal ["base-select", "rgb(30, 34, 39)", "rgb(255, 255, 255)", "none"], looks
   end
 end
