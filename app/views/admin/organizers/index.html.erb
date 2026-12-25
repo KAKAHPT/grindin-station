@@ -1,4 +1,4 @@
-<% back = { filter: (@filter unless @filter == "pending"), q: @q.presence }.compact %>
+<% back = { filter: (@filter unless @filter == "pending"), q: @q.presence, organizers_page: params[:organizers_page].to_s.presence }.compact %>
 
 <section class="col-span-full card overflow-clip" data-admin-signups>
   <h2 class="card-title"><%= t("admin.organizers.signups_title") %></h2>

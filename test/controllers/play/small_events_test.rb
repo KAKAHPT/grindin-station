@@ -17,9 +17,10 @@ module Play
         enter(first)
         get play_me_path(@event.slug)
 
-        assert_select "[data-report-buttons] button", count: 1, text: I18n.t("play.draw")
+        # A disqualified player is out of the tournament: no table page at all (owner, 2026-12-25).
+        assert_select "[data-report-buttons] button", count: penalty == "match_loss" ? 1 : 0, text: I18n.t("play.draw")
         post play_pod_report_path(@event.slug, pod), params: { type: "Win", winner_id: first.id }
-        assert_equal I18n.t("results.not_allowed.winner_penalised"), flash[:alert]
+        assert_equal I18n.t("results.not_allowed.winner_penalised"), flash[:alert] if penalty == "match_loss"
         assert_instance_of Penalty, Result.current.find_by(round: round, event_participant: first)
         enter(second)
         post play_pod_report_path(@event.slug, pod), params: { type: "Win", winner_id: second.id }

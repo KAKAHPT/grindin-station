@@ -39,7 +39,7 @@ class EventOrganizer < ApplicationRecord
   def self.ids_of(events)
     events.distinct.pluck(:event_organizer_id) |
       EventCollaboration.accepted.joins(:event_organizer)
-        .where(event_id: events.select(:id), event_organizers: { suspended_at: nil })
+        .where(event_id: events.select(:id), event_organizers: { suspended_at: nil, hidden_by_admin: false })
         .distinct.pluck(:event_organizer_id)
   end
 

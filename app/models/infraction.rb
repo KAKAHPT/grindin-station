@@ -49,6 +49,7 @@ class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
     priority_skip: 4
   }, default: :warning
 
+  before_validation :sit_at_the_cut_table, on: :create, if: -> { pod.nil? && disqualifies? }
   validate :must_match_kind_with_category
   validate :must_have_event_or_pod
   validates :description, presence: true
@@ -111,6 +112,14 @@ class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   private
+
+  # Given from the roster to a player at a table of the cut being played: it is that table's too, which then needs
+  # another winner.
+  def sit_at_the_cut_table
+    self.pod = Pod.joins(:round, seatings: :event_participant)
+      .find_by(rounds: { event_id: event_id, type: "SingleEliminationRound", published: true, finished_at: nil },
+               event_participants: { player_id: player_id })
+  end
 
   def entry = event.event_participants.find_by(player_id: player_id)
 

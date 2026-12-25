@@ -46,7 +46,7 @@ module StreamKit
         end
       if declined
         Audit.record("stream_kit_declined", subject: @organizer, organizer: @organizer.name)
-        Notify.create_for([@organizer.user_id], kind: "stream_kit_declined", subject: @organizer)
+        tell_declined if Features.on?(:stream_kit_open) # else the page still says it comes soon
       end
       declined
     end
@@ -57,6 +57,8 @@ module StreamKit
     end
 
     private
+
+    def tell_declined = Notify.create_for([@organizer.user_id], kind: "stream_kit_declined", subject: @organizer)
 
     def tell_admins
       Audit.record("stream_kit_asked", subject: @organizer, organizer: @organizer.name)

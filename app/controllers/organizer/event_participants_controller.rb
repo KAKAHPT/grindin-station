@@ -23,7 +23,7 @@ module Organizer
 
     # Each player added by e-mail gets one from the site.
     rate_limit to: 120, within: 1.hour, only: :create, name: "add", by: -> { current_user.id },
-               if: -> { params[:mode] == "email" },
+               if: -> { params[:event_participant].try(:[], :player_email).present? },
                with: -> { redirect_to roster_path(load_tournament), alert: t("flash.alert.try_again_later") }
 
     SCOREKEEPER_ATTRIBUTES = %w[checked_in paid].freeze
@@ -268,6 +268,8 @@ module Organizer
     # The organizer typed their e-mail: the player is told, and one with no account until now how to get into it
     # (owner, 2026-12-25).
     def tell_by_mail
+      return if @event_participant.event.hidden_from_public? # a draft: told once it opens (Events::TellAddedJob)
+
       InvitationsMailer.added(@event_participant, new_account: @event_participant.account_made?).deliver_later
     end
 

@@ -5,5 +5,5 @@
 
 <%= t("invitations_mailer.added.link") %>: <%= play_event_url(@event.slug) %>
 
-<% if @new_account %><%= t("invitations_mailer.added.new_account") %>
-<%= t("invitations_mailer.added.choose_password") %>: <%= new_password_url %><% end %>
+<%= t("invitations_mailer.added.#{@new_account ? "new_account" : "never_in"}") %>
+<%= t("invitations_mailer.added.choose_password") %>: <%= new_password_url %>

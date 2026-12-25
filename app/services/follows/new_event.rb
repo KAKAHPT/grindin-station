@@ -40,7 +40,8 @@ module Follows
     # Nothing while following is off: nobody could unfollow.
     def tell(organizer, event, kind:, subject:)
       person = organizer&.user
-      return if person.nil? || person.anonymized? || organizer.suspended? || !Follow.on?
+      return if person.nil? || person.anonymized? || organizer.suspended? ||
+                organizer.hidden_by_admin? || !Follow.on?
 
       ids = person.followers.where(blocked_at: nil, anonymized_at: nil).where.not(id: knowing(event)).ids
       Notify.create_for(ids, kind: kind, subject: subject)

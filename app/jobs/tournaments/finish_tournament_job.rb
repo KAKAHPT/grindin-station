@@ -15,16 +15,16 @@ module Tournaments
 
     private
 
-    # The feed's result post, once per finish: "<winner> won <event> (<n> players)", signed by the organizer.
-    def post_result(tournament)
+    # The feed's result post, one per event, right again when the winner changes: "<winner> won <event> (<n> players)",
+    # signed by the organizer.
+    def post_result(tournament) # rubocop:disable Metrics/AbcSize
       winner = tournament.event_participants.find_by(final_position: 1)
       author = tournament.event_organizer&.user
       return unless winner && author && !tournament.unlisted
-      return if Post.exists?(event: tournament, kind: "result")
 
       players = tournament.event_participants.where.not(final_position: nil).count
-      Post.create!(user: author, event: tournament, kind: "result",
-                   body: I18n.t("feed.result_body", winner: winner.real_name, event: tournament.name, count: players))
+      post = Post.find_or_initialize_by(event: tournament, kind: "result") { |fresh| fresh.user = author }
+      post.update!(body: I18n.t("feed.result_body", winner: winner.real_name, event: tournament.name, count: players))
     end
 
     # Every non-waitlisted participant who played gets a unique position 1..N: playing players before dropped ones (a

@@ -80,7 +80,8 @@ module Circuits
     def invitations = @invitations ||= @final.event_invitations.index_by(&:user_id)
 
     def event_states
-      @event_states ||= @circuit.events.where.not(state: Tournament.states.fetch("canceled")).pluck(:state)
+      @event_states ||= @circuit.events.shown_in(@circuit)
+        .where.not(state: Tournament.states.fetch("canceled")).pluck(:state)
     end
   end
 end

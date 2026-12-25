@@ -119,13 +119,128 @@ class LateAndDisqualifiedTest < ActionDispatch::IntegrationTest # rubocop:disabl
 
       assert_equal [email], mail.to
       assert_match event.name, mail.subject
-      assert_equal fresh, mail.text_part.body.to_s.include?("/passwords/new")
-      assert_equal fresh, mail.html_part.body.to_s.include?("/passwords/new")
+      words = I18n.t("invitations_mailer.added.#{fresh ? 'new_account' : 'never_in'}")
+      [mail.text_part, mail.html_part].each do |part|
+        assert_includes part.body.to_s, words
+        assert_includes part.body.to_s, "/passwords/new"
+      end
     end
     assert_no_emails { perform_enqueued_jobs { post_name(event, "Sem e-mail") } }
   end
 
+  test "added to a draft: told once it opens, never twice" do
+    event = make(0, state: "draft")
+    add_by_mail =
+      lambda do |email|
+        post organizer_tournament_event_participants_path(event),
+             params: { mode: "email",
+                       event_participant: { player_email: email, player_name: "Nova", accepted_terms: "1" } }
+      end
+    assert_no_emails { perform_enqueued_jobs { add_by_mail.call("nova.pessoa@example.com") } }
+    assert_emails(1) { perform_enqueued_jobs { to(event, "registration_open") } }
+    assert_no_emails { perform_enqueued_jobs { to(event, "registration_closed") } }
+  end
+
+  test "a late player's table page says they play from the next round, not that they have a bye" do
+    event = start(8, swiss_rounds_count: "3")
+    press(event, "publish")
+    late = event.event_participants.create!(player: users(:player_two).player, accepted_terms: true)
+    delete session_path
+    post session_path, params: { session: { email_address: users(:player_two).email_address, password: "password123" } }
+    get play_me_path(event.slug)
+
+    assert_includes response.body, I18n.t("play.tables.next_round")
+    assert_not_includes response.body, I18n.t("play.tables.bye")
+    Advance.create!(round: last_round(event), event_participant: late)
+    get play_me_path(event.slug)
+    assert_includes response.body, I18n.t("play.tables.bye")
+  end
+
+  test "the champion disqualified after the end, from the roster: last, and the feed names the new one" do
+    event = final_being_played
+    pod = last_round(event).pods.first
+    result(event, pod, pod.seatings.first.event_participant_id)
+    press(event, "close")
+    event.update_columns(unlisted: false) # rubocop:disable Rails/SkipsModelValidations
+    Tournaments::FinishTournamentJob.perform_now(event.reload)
+    disqualify(event, event.event_participants.find_by!(final_position: 1).tap { |old| @old = old })
+
+    assert_equal 8, @old.reload.final_position
+    champion = event.event_participants.find_by!(final_position: 1)
+    assert_includes pod.seatings.pluck(:event_participant_id), champion.id
+    assert_includes Post.where(event: event).sole.body, champion.name
+  end
+
+  test "disqualified from the roster at the final's table, with the win in: the table needs another winner" do
+    event = final_being_played
+    pod = last_round(event).pods.first
+    out, other = pod.seatings.first(2).map(&:event_participant)
+    result(event, pod, out.id)
+    disqualify(event, out)
+    press(event, "close")
+    assert_not event.reload.finished?
+
+    result(event, pod, other.id)
+    press(event, "close")
+    assert_equal([1, 8], [other, out].map { |player| player.reload.final_position })
+  end
+
+  test "Time called never lets a disqualified player through" do
+    event = final_being_played(top_cut_timeout_rule: "highest_seed_advances")
+    pod = last_round(event).pods.first
+    out = pod.seatings.min_by(&:order).event_participant
+    penalise(event, pod, out, "disqualification")
+    post timeout_organizer_tournament_round_pod_results_path(event, last_round(event), pod)
+    press(event, "close")
+
+    assert_predicate event.reload, :finished?
+    assert_equal 8, out.reload.final_position
+  end
+
+  test "disqualified while the next cut round waits: no seat in it, and the seat again when taken back" do
+    event = start(16, swiss_rounds_count: "1", top_cut_size: "16")
+    play_round(event)
+    to(event, "single_elimination")
+    play_round(event)
+    out = last_round(event).pods.first.seatings.first.event_participant
+    disqualify(event, out)
+    assert_equal [2, 3], [last_round(event).number - 1, seated(last_round(event)).size]
+    assert_not_includes seated(last_round(event)), out.id
+
+    Infraction.find_by!(player: out.player).destroy!
+    assert_includes seated(last_round(event)), out.id
+  end
+
+  test "the start of an event of one round promises no late player" do
+    { "1" => "confirm_start_last", "3" => "confirm_start" }.each do |rounds, key|
+      event = make(4, swiss_rounds_count: rounds, top_cut_size: "0")
+      to(event, "registration_closed")
+      get organizer_tournament_path(event)
+      assert_includes CGI.unescapeHTML(response.body), I18n.t("organizer.shell.#{key}")
+    end
+  end
+
+  test "emergency mode names a player the computer does not have" do
+    event = start(8, swiss_rounds_count: "3")
+    press(event, "publish")
+    computer = NoInternet::Fingerprint.data(Tournament.find(event.id))
+    add(event, "Atrasado")
+    site = NoInternet::Fingerprint.data(Tournament.find(event.id))
+    found = NoInternet::Compare.new(event.reload, site: site, computer: computer).all
+
+    assert_equal([%w[Atrasado playing absent]], found.map { |row| row.values_at("player", "site", "computer") })
+  end
+
   private
+
+  # A top 4 being played by 8 players.
+  def final_being_played(**)
+    event = start(8, swiss_rounds_count: "1", top_cut_size: "4", **)
+    play_round(event)
+    to(event, "single_elimination")
+    %w[publish start].each { |step| press(event, step) }
+    event.reload
+  end
 
   def seated(round) = round.pods.reload.flat_map { |pod| pod.seatings.map(&:event_participant_id) }
 

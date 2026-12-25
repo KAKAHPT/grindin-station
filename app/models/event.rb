@@ -184,6 +184,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   after_update_commit -> { StreamKit.event_changed(id) },
                       if: -> { saved_change_to_state? || saved_change_to_hide_standings_until_finished? }
   # The people who follow its organizer hear of it once, when it first opens to everyone (Follows::NewEvent).
+  after_update_commit -> { Events::TellAddedJob.perform_later(self) },
+                      if: -> { saved_change_to_state? && state_before_last_save == "draft" && !hidden_from_public? }
   after_save_commit -> { Follows::NewEventJob.perform_later(self) },
                     if: -> { followers_told_at.nil? && open_to_everyone? }
 
@@ -191,9 +193,10 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # fall through to Kernel#format and raise "too few arguments".
   # No entry fee: nothing about payment is shown on the roster.
   # The organizations that accepted to organize it with its owner, in the order they accepted, leaving out a
-  # suspended one or one whose person was removed.
+  # suspended one or one whose person was removed, and, on an event the site shows, one an admin keeps off it.
   def collaborating_organizers
-    EventOrganizer.joins(:user, :event_collaborations)
+    scope = kept_off_site? ? EventOrganizer : EventOrganizer.where(hidden_by_admin: false)
+    scope.joins(:user, :event_collaborations)
       .where(event_collaborations: { event_id: id, state: "accepted" })
       .where(suspended_at: nil, users: { anonymized_at: nil })
       .order("event_collaborations.responded_at")
@@ -274,7 +277,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   def open_to_everyone? = registration_open? && !off_lists? && !invitation_only && !over?
 
   # In no public list: the organizer's choice (unlisted) or a site admin's.
-  def off_lists? = unlisted || hidden_by_admin || event_organizer&.hidden_by_admin? || false
+  def off_lists? = unlisted || kept_off_site?
+  def kept_off_site? = hidden_by_admin || event_organizer&.hidden_by_admin? || false
 
   def opening_later? = registration_opens_at.present? && registration_opens_at.future?
 

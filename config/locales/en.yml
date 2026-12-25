@@ -1653,6 +1653,8 @@ en:
       confirm_close_registration: "Close registration? Players can no longer register, and it cannot be opened again. You can still add players yourself until the start."
       confirm_start: "Start the tournament? After the start only you can add players, until round 2 is out."
       confirm_start_no_shows: "%{count} without check-in will be left out and not paired: %{names}. After the start only you can add players, until round 2 is out. Start anyway?"
+      confirm_start_last: "Start the tournament? After the start nobody can be added."
+      confirm_start_no_shows_last: "%{count} without check-in will be left out and not paired: %{names}. After the start nobody can be added. Start anyway?"
       reopen: "Reopen"
       confirm_reopen: "Reopen the tournament? The final standings are withdrawn until the last round is closed again."
       tabs:
@@ -2425,6 +2427,7 @@ en:
       you: "You"
       waiting: "Waiting for pairings"
       bye: "You have a bye this round"
+      next_round: "You play from the next round"
     status:
       playing: "Playing"
       pending: "Waiting for confirmation"
@@ -2475,6 +2478,7 @@ en:
       not_seated: "You are not seated at this table."
       already_finished: "This table already has a result."
       winner_penalised: "That player has a match loss or a disqualification at this table: ask a judge to enter the result."
+      nobody_to_advance: "Nobody at this table can advance: choose the winner yourself."
       disputed: "This table's result is disputed; a judge will sort it out."
       invalid_type: "Report a win or a draw."
       invalid_winner: "Pick the winner from this table."
@@ -2915,6 +2919,7 @@ en:
       body: "%{organizer} added you to %{event} on Grindin Station."
       link: "See the event"
       new_account: "We made an account with this e-mail address."
+      never_in: "Never signed in here?"
       choose_password: "Choose your password"
     invited:
       subject: "You are invited to %{event}"
@@ -5908,6 +5913,7 @@ en:
       player:
         playing: "Playing"
         dropped: "Dropped"
+        absent: "Not in it"
       refused: "The site does not accept this: %{what}."
       other_round: "%{round} does not come out the same."
       did:

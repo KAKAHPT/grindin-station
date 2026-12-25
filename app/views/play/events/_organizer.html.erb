@@ -50,7 +50,8 @@
       </ul>
     </div>
   <% end %>
-  <% if event.circuit && Features.on?(:circuits) %>
+  <%# Not the circuit of an organizer kept off the site, on an event the site shows. %>
+  <% if event.circuit && Features.on?(:circuits) && Circuit.shown_beside(event).exists?(event.circuit_id) %>
     <p class="px-4 pb-4 -mt-1 text-[12.5px] text-muted" data-event-circuit>
       <%= icon("trophy", class: "me-1") %><%= t("play.events.circuit") %>:
       <%= link_to event.circuit.name, circuit_path(event.circuit, locale: params[:locale]), class: "event-circuit-name text-ink hover:underline" %>

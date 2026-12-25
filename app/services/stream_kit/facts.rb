@@ -70,8 +70,9 @@ module StreamKit
     def cut_size = @event.rounds_info.dig(:top, :players).to_i
 
     # The organizer's next one, for the last screen: the day it is there, in its own time zone.
-    def next_event
-      coming = Tournament.visible.listed.where(event_organizer_id: @event.event_organizer_id, date_tba: false)
+    def next_event # rubocop:disable Metrics/AbcSize
+      scope = @event.event_organizer&.hidden_by_admin? ? Tournament.where(unlisted: false) : Tournament.listed
+      coming = scope.visible.where(event_organizer_id: @event.event_organizer_id, date_tba: false)
         .where.not(id: @event.id).where(start_time: Time.current..).order(:start_time).first
       coming && coming.start_time.to_date.iso8601
     end

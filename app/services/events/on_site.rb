@@ -7,19 +7,37 @@ module Events
   module OnSite
     extend self
 
-    def switch(record, on:)
+    def switch(record, on:) # rubocop:disable Metrics/AbcSize
       return if record.hidden_by_admin != on
 
       record.update_columns(hidden_by_admin: !on, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
-      event = record if record.is_a?(Event)
-      Audit.record("#{event ? 'event' : 'organizer'}_#{on ? 'on' : 'off'}_site", subject: event || record.user,
-                                                                                 event: event)
-      count_again(event ? Event.where(id: event.id) : record.events)
+      audit(record, on)
+      one = record.is_a?(Event)
+      events = one ? Event.where(id: record.id) : record.events
+      # An organizer's own circuits too: what they count changes with them (Event.shown_in).
+      count_again(events.where.not(circuit_id: nil).pluck(:circuit_id) | (one ? [] : record.circuits.ids))
+      tell_followers(events) if on
     end
 
-    def count_again(events)
+    private
+
+    def audit(record, on)
+      word = on ? "on" : "off"
+      return Audit.record("event_#{word}_site", subject: record, event: record) if record.is_a?(Event)
+
+      Audit.record("organizer_#{word}_site", subject: record.user)
+    end
+
+    def count_again(circuit_ids)
       Rankings::RebuildJob.schedule!
-      Circuit.where(id: events.select(:circuit_id)).find_each { |circuit| Circuits::UpdateStandingsJob.perform_later(circuit) }
+      Circuit.where(id: circuit_ids).find_each { |circuit| Circuits::UpdateStandingsJob.perform_later(circuit) }
+    end
+
+    # Of the events still open that they never heard of.
+    def tell_followers(events)
+      events.where(followers_told_at: nil).find_each do |event|
+        Follows::NewEventJob.perform_later(event) if event.open_to_everyone?
+      end
     end
   end
 end

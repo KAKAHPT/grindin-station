@@ -140,7 +140,8 @@ module Admin
 
     # The list with the filter and search the action was taken from.
     def back_with(message)
-      filters = { filter: (@filter unless @filter == "pending"), q: @q.presence }.compact
+      filters = { filter: (@filter unless @filter == "pending"), q: @q.presence,
+                  organizers_page: params[:organizers_page].to_s.presence }.compact
       redirect_to admin_organizers_path(**filters), **message
     end
   end

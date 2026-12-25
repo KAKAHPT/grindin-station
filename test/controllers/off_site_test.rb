@@ -53,7 +53,7 @@ class OffSiteTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/Cl
     Events::OnSite.switch(@tester, on: false)
     assert_equal [false, false], listed.call
     get events_path
-    assert_not_includes response.body, "Loja Teste"
+    assert_no_match(/value="loja-teste"/, response.body)
 
     get organizer_profile_path("loja-teste")
     assert_response :success
@@ -99,7 +99,53 @@ class OffSiteTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/Cl
       assert_equal on, circuit.circuit_standings.exists?(player: @winner), on.inspect
       get circuit_path(circuit)
       assert_equal on, response.body.include?(@trial.name)
+      assert_equal on, Circuits::PlayerResults.call(circuit, @winner).any?
     end
+  end
+
+  test "a real event organized together with somebody off the site does not name them, nor offers them" do
+    EventCollaboration.create!(event: @real, event_organizer: @tester, state: "accepted",
+                               invited_by: @real.event_organizer.user)
+    sign_in_as @real.event_organizer.user
+    offered =
+      lambda {
+        css_select("[data-collaborations] datalist option").any? do |option|
+          option.to_s.include?("Loja Teste")
+        end
+      }
+    [true, false].each do |on|
+      Events::OnSite.switch(@tester.reload, on: on)
+      get play_event_path(@real.slug)
+      assert_equal on, response.body.include?("Loja Teste")
+      get events_path
+      assert_equal on, response.body.include?('value="loja-teste"')
+      get organizer_tournament_staff_index_path(@real)
+      assert_equal on, offered.call
+    end
+  end
+
+  test "a circuit of an organizer off the site is not named by somebody else's event" do
+    circuit = Circuit.create!(name: "Circuito Teste", event_organizer: @tester)
+    @real.update_columns(circuit_id: circuit.id) # rubocop:disable Rails/SkipsModelValidations
+    [true, false].each do |on|
+      Events::OnSite.switch(@tester.reload, on: on)
+      [events_path, play_event_path(@real.slug)].each do |path|
+        get path
+        assert_equal on, response.body.include?("Circuito Teste"), "#{path} #{on}"
+      end
+    end
+  end
+
+  test "back on the site, the followers hear of an event still open; and the tester's own Past keeps the record" do
+    Events::OnSite.switch(@tester, on: false)
+    user = guest_user(@winner)
+    sign_in_as user
+    get my_events_path(show: "past")
+    assert_includes response.body, @played.name
+    assert_equal 1, Profiles::History.call(user: user, events: Event.all).size
+
+    @trial.update_columns(followers_told_at: nil) # rubocop:disable Rails/SkipsModelValidations
+    assert_enqueued_with(job: Follows::NewEventJob, args: [@trial]) { Events::OnSite.switch(@tester, on: true) }
   end
 
   test "a circuit of an organizer off the site: in no list, and its own page works with its standings" do

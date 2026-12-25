@@ -93,7 +93,7 @@
       <% end %>
     </section>
   <% elsif round %>
-    <%= render "play/tables/bye", round: round %>
+    <%= render "play/tables/bye", round: round, bye: participant.bye_in?(round) %>
   <% else %>
     <%= render "play/tables/waiting" %>
   <% end %>

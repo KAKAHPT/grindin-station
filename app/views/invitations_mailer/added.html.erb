@@ -9,6 +9,4 @@
     </td>
   </tr>
 </table>
-<% if @new_account %>
-  <p><%= t("invitations_mailer.added.new_account") %> <%= link_to t("invitations_mailer.added.choose_password"), new_password_url %></p>
-<% end %>
+<p><%= t("invitations_mailer.added.#{@new_account ? "new_account" : "never_in"}") %> <%= link_to t("invitations_mailer.added.choose_password"), new_password_url %></p>

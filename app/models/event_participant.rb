@@ -197,8 +197,11 @@ class EventParticipant < ApplicationRecord
   def reached_cut? = @standings ? @standings.reached_cut?(id) : self.class.cut_ids(event_id).include?(id)
 
   # Dropped out of the running before the cut: placed after everyone who stayed. A player who reached the cut keeps
-  # the place they won there, also when they press Drop after losing their table.
-  def left_the_ranking? = dropped? && !reached_cut?
+  # the place they won there, also when they press Drop after losing their table; a disqualified one keeps nothing.
+  def left_the_ranking? = dropped? && (drop_reason == "disqualified" || !reached_cut?)
+
+  # Through this round without a table; a late player has neither (they play from the next one).
+  def bye_in?(round) = Advance.current.exists?(round: round, event_participant: self)
 
   # Left before finishing a single round (a no-show, a late withdrawal): not part of the standings.
   def withdrew_unplayed?
@@ -575,14 +578,20 @@ class EventParticipant < ApplicationRecord
   # The round drawn and not out yet is drawn again: a player left, came back or arrived late.
   def rebuild_round
     latest = event.rounds.max_by(&:number)
-    return unless event.is_a?(Tournament) && event.swiss? && latest && !latest.published
+    return unless event.is_a?(Tournament) && latest && !latest.published && drawn_again?
 
     @round_made_again = latest.id
     remove_round(latest)
-    Tournaments::StartSwissRoundJob.perform_now(event.reload)
+    job = event.swiss? ? Tournaments::StartSwissRoundJob : Tournaments::StartSingleEliminationRoundJob
+    job.perform_now(event.reload)
   end
 
   private
+
+  # A cut round only for a disqualification, given or taken back: whoever drops keeps the seat they won.
+  def drawn_again?
+    event.swiss? || (event.single_elimination? && [drop_reason, drop_reason_previously_was].include?("disqualified"))
+  end
 
   # Its tables' seats in one query.
   def remove_round(round)

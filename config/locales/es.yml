@@ -1653,6 +1653,8 @@ es:
       confirm_close_registration: "¿Cerrar las inscripciones? Los jugadores ya no podrán inscribirse y no se pueden volver a abrir. Hasta empezar, aún puedes añadir jugadores."
       confirm_start: "¿Empezar el torneo? Después de empezar solo tú puedes añadir jugadores, hasta que salga la ronda 2."
       confirm_start_no_shows: "%{count} sin check-in quedan fuera y no se emparejan: %{names}. Después de empezar solo tú puedes añadir jugadores, hasta que salga la ronda 2. ¿Empezar igualmente?"
+      confirm_start_last: "¿Empezar el torneo? Después de empezar ya no se pueden añadir jugadores."
+      confirm_start_no_shows_last: "%{count} sin check-in quedan fuera y no se emparejan: %{names}. Después de empezar ya no se pueden añadir jugadores. ¿Empezar igualmente?"
       reopen: "Reabrir"
       confirm_reopen: "¿Reabrir el torneo? La clasificación final se retira hasta que vuelvas a cerrar la última ronda."
       tabs:
@@ -2425,6 +2427,7 @@ es:
       you: "Tú"
       waiting: "Esperando los emparejamientos"
       bye: "Tienes bye en esta ronda"
+      next_round: "Juegas a partir de la próxima ronda"
     status:
       playing: "Jugando"
       pending: "Esperando confirmación"
@@ -2475,6 +2478,7 @@ es:
       not_seated: "No estás sentado en esta mesa."
       already_finished: "Esta mesa ya tiene resultado."
       winner_penalised: "Ese jugador tiene un match loss o una descalificación en esta mesa: pide a un juez que introduzca el resultado."
+      nobody_to_advance: "Nadie de esta mesa puede avanzar: elige tú al ganador."
       disputed: "El resultado de esta mesa está en disputa; un juez lo resolverá."
       invalid_type: "Reporta una victoria o un empate."
       invalid_winner: "Elige al ganador entre los jugadores de esta mesa."
@@ -2915,6 +2919,7 @@ es:
       body: "%{organizer} te ha añadido a %{event} en Grindin Station."
       link: "Ver el evento"
       new_account: "Hemos creado una cuenta con esta dirección de e-mail."
+      never_in: "¿Nunca has entrado en el sitio?"
       choose_password: "Elige tu contraseña"
     invited:
       subject: "Tienes una invitación a %{event}"
@@ -5908,6 +5913,7 @@ es:
       player:
         playing: "En juego"
         dropped: "Retirado"
+        absent: "No está"
       refused: "El sitio no acepta esto: %{what}."
       other_round: "%{round} no queda igual."
       did:

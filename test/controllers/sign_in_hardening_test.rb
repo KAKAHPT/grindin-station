@@ -84,7 +84,7 @@ class SignInHardeningTest < ActionDispatch::IntegrationTest
       request_reset("player1@example.com", ip: "10.0.3.1")
       assert_equal I18n.t("flash.alert.try_again_later"), flash[:alert]
 
-      19.times { |i| request_reset("other#{i}@example.com") }
+      99.times { |i| request_reset("other#{i}@example.com") }
       request_reset("player2@example.com")
       assert_equal I18n.t("flash.notice.password_reset_sent"), flash[:notice]
       request_reset("player3@example.com")
@@ -92,9 +92,9 @@ class SignInHardeningTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "sign-ups allow 30 per address" do
+  test "sign-ups allow 100 per address" do
     with_memory_rate_limit_store do
-      30.times { |i| sign_up("p#{i}@example.com") }
+      100.times { |i| sign_up("p#{i}@example.com") }
       assert_equal I18n.t("flash.notice.confirm_email_sent"), flash[:notice]
 
       sign_up("extra@example.com")

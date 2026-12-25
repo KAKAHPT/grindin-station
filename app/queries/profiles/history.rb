@@ -12,10 +12,12 @@ module Profiles
                       :kind, :swiss_games)
     SWISS_OUTCOMES = { "Win" => :win, "Draw" => :draw, "Advance" => :bye }.freeze
 
-    def self.call(user:) = new(user).call
+    # events: what counts for the others (Event.shown); the player's own My events passes every event.
+    def self.call(user:, events: Event.shown) = new(user, events).call
 
-    def initialize(user)
+    def initialize(user, events)
       @user = user
+      @events = events
     end
 
     def call
@@ -33,7 +35,7 @@ module Profiles
 
     # The events they played: never one they only waited for, nor one they did not show up to.
     def finished_participations
-      @user.player.event_participations.where(events: { state: Tournament.states[:finished] }).merge(Event.shown)
+      @user.player.event_participations.where(events: { state: Tournament.states[:finished] }).merge(@events)
         .eager_load(event: [:circuit, { event_organizer: :user }]).preload(results: :round)
         .order("events.start_time DESC").select { |entry| entry.counted? || entry.ranked? }
     end
