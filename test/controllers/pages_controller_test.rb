@@ -60,6 +60,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
                     text: I18n.t("stream_kit.site.soon", locale: locale), count: 1
       assert_select "a[data-kit-link]", count: 0
     end
+  ensure
+    Features.settings = nil
   end
 
   test "the Stream Kit's part leads a visitor to the organizers' form and an organizer to the kit" do
