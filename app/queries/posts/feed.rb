@@ -102,7 +102,7 @@ module Posts
     end
 
     def posted_events
-      Event.where(id: Post.select(:event_id)).where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
+      Event.shown.where(id: Post.select(:event_id)).where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
     end
   end
 end

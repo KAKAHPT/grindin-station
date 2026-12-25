@@ -40,7 +40,8 @@ module Circuits
       ids = event_ids_by_organizer.keys - [host&.id]
       return [] if ids.empty?
 
-      organizers = EventOrganizer.joins(:user).where(id: ids, suspended_at: nil, users: { anonymized_at: nil })
+      organizers = EventOrganizer.joins(:user)
+        .where(id: ids, suspended_at: nil, hidden_by_admin: false, users: { anonymized_at: nil })
         .preload(logo_attachment: :blob, user: { avatar_attachment: :blob })
       organizers.map { |organizer| Entry.new(organizer: organizer, host: false, events: events_of(organizer.id)) }
         .sort_by { |entry| order(entry) }

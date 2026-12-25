@@ -30,7 +30,10 @@ class Post < ApplicationRecord
   after_create_commit :notify_mentions
 
   scope :recent, -> { order(created_at: :desc) }
-  scope :visible, -> { where(hidden: false) }
+  # Never about an event an admin keeps off the site.
+  scope :visible, lambda {
+    where(hidden: false).where("posts.event_id IS NULL OR posts.event_id IN (?)", Event.shown.select(:id))
+  }
   scope :in_circuit, ->(circuit) { joins(:event).where(events: { circuit_id: circuit.id }) }
   # Posts about events of one play pool (multiplayer or a 1v1 game format); thoughts have no event and stay out.
   scope :about_play, ->(play) { where(event_id: Event.with_play(play).select(:id)) }

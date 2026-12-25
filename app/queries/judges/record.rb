@@ -52,8 +52,8 @@ module Judges
     end
 
     def started_events
-      Event.where(type: "Tournament", state: Tournament.states.values_at(*TOURNAMENT_STARTED))
-        .or(Event.where(type: "League", state: League.states.values_at(*LEAGUE_STARTED)))
+      Event.shown.where(type: "Tournament", state: Tournament.states.values_at(*TOURNAMENT_STARTED))
+        .or(Event.shown.where(type: "League", state: League.states.values_at(*LEAGUE_STARTED)))
     end
 
     def in_year(rows, year)

@@ -42,12 +42,14 @@
           <th><%= t("admin.events.name") %></th>
           <th class="hidden sm:table-cell"><%= t("admin.events.organizer") %></th>
           <th><%= t("admin.events.state") %></th>
-          <th class="hidden sm:table-cell"><%= t("admin.events.format") %></th>
+          <%# From 1536 px: the buttons need the room before it (the row fits a 1440 px screen), and the event's own page says it. %>
+          <th class="hidden 2xl:table-cell"><%= t("admin.events.format") %></th>
           <th class="r hidden sm:table-cell"><%= t("admin.events.players") %></th>
           <th class="r hidden sm:table-cell"><%= t("admin.events.start") %></th>
           <th class="hidden sm:table-cell"><%= t("admin.events.tier") %></th>
           <th class="r hidden sm:table-cell"><%= t("admin.events.featured") %></th>
           <th class="r hidden sm:table-cell"><%= t("admin.events.metagame") %></th>
+          <th class="r hidden sm:table-cell"><%= t("admin.on_site.title") %></th>
           <th class="sm:hidden"></th>
         </tr>
       </thead>
@@ -91,16 +93,25 @@
               <span class="text-muted">—</span>
             <% end %>
           <% end %>
+          <%# Off with its organizer: only the organizer's own button brings it back. %>
+          <% on_site = capture do %>
+            <% if event.event_organizer.hidden_by_admin? %>
+              <span class="inline-block text-muted sm:max-w-24" data-on-site="organizer"><%= t("admin.on_site.organizer_off") %></span>
+            <% else %>
+              <%= render "admin/on_site", name: event.name, on: !event.hidden_by_admin, kind: "event", path: ->(to) { on_site_admin_event_path(event, to: to, **back) } %>
+            <% end %>
+          <% end %>
           <tr data-event="<%= event.id %>">
             <td class="admin-name font-semibold"><span class="block min-w-0 truncate sm:max-w-44 2xl:max-w-56" title="<%= event.name %>"><%= link_to event.name, admin_event_path(event), class: "hover:text-accent" %></span></td>
             <td class="hidden sm:table-cell whitespace-nowrap text-muted"><span class="block truncate sm:max-w-40" title="<%= organizer_email %>"><%= organizer_email %></span></td>
             <td><%= admin_state(event.state) %></td>
-            <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= event_format_label(event) %></td>
+            <td class="hidden 2xl:table-cell whitespace-nowrap text-muted"><%= event_format_label(event) %></td>
             <td class="r hidden sm:table-cell tabular"><%= event.players_count %></td>
             <td class="r hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(event.start_time.to_date) %></td>
             <td class="hidden sm:table-cell"><%= tier %></td>
             <td class="r hidden sm:table-cell"><%= featured %></td>
             <td class="r hidden sm:table-cell"><%= metagame %></td>
+            <td class="r hidden sm:table-cell"><%= on_site %></td>
             <%= admin_more(detail_id) %>
           </tr>
           <%= admin_detail_row(detail_id, columns: 3) do %>
@@ -111,6 +122,7 @@
             <%= admin_detail(t("admin.events.tier")) { tier } %>
             <%= admin_detail(t("admin.events.featured")) { featured } %>
             <%= admin_detail(t("admin.events.metagame")) { metagame } %>
+            <%= admin_detail(t("admin.on_site.title")) { on_site } %>
           <% end %>
         <% end %>
       </tbody>

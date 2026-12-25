@@ -34,7 +34,9 @@ module Circuits
       results
     end
 
-    def finished_events = @finished_events ||= @circuit.events.where(state: Tournament.states.fetch("finished")).to_a
+    def finished_events
+      @finished_events ||= @circuit.events.shown_in(@circuit).where(state: Tournament.states.fetch("finished")).to_a
+    end
 
     def row(player_id, results)
       counted = @rules.best_results ? results.first(@rules.best_results) : results

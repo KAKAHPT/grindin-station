@@ -75,7 +75,15 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
           EventOrganizer.suspended.select(:id))
   }
   # Not unlisted (owner, 2026-12-17): unlisted events stay out of every public list; their page and results do not.
-  scope :listed, -> { where(unlisted: false) }
+  scope :listed, -> { where(unlisted: false).shown }
+  # Not kept off the site by an admin, itself or its organizer (owner, 2026-12-25: people trying the software). What
+  # adds events up for others (rankings, metagame, circuits, profiles, the feed) reads this one.
+  scope :shown, lambda {
+    where(hidden_by_admin: false).where.not(event_organizer_id: EventOrganizer.hidden_by_admin.select(:id))
+  }
+  # A circuit kept off the site still lists and counts its own events, on its page opened by link.
+  scope :shown_in, ->(circuit) { circuit.event_organizer&.hidden_by_admin? ? all : shown }
+  scope :listed_in, ->(circuit) { where(unlisted: false).shown_in(circuit) }
   # The events an organizer account created or accepted to organize with their owner (EventCollaboration).
   scope :organized_by, lambda { |organizer_ids|
     together = EventCollaboration.accepted.where(event_organizer_id: organizer_ids).select(:event_id)
@@ -263,7 +271,10 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   def registration_waiting? = registration_open? && opening_later?
 
   # On the public lists with registration open (or opening at its time) to anyone, not only to the invited.
-  def open_to_everyone? = registration_open? && !unlisted && !invitation_only && !over?
+  def open_to_everyone? = registration_open? && !off_lists? && !invitation_only && !over?
+
+  # In no public list: the organizer's choice (unlisted) or a site admin's.
+  def off_lists? = unlisted || hidden_by_admin || event_organizer&.hidden_by_admin? || false
 
   def opening_later? = registration_opens_at.present? && registration_opens_at.future?
 

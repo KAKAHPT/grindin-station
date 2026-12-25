@@ -33,7 +33,7 @@ module Profiles
 
     # The events they played: never one they only waited for, nor one they did not show up to.
     def finished_participations
-      @user.player.event_participations.where(events: { state: Tournament.states[:finished] })
+      @user.player.event_participations.where(events: { state: Tournament.states[:finished] }).merge(Event.shown)
         .eager_load(event: [:circuit, { event_organizer: :user }]).preload(results: :round)
         .order("events.start_time DESC").select { |entry| entry.counted? || entry.ranked? }
     end

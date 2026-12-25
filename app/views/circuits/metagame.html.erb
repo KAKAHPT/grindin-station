@@ -1,5 +1,6 @@
 <%# A circuit's Metagame tab (owner, 2026-12-11): the circuit's banner (short on a computer), then the site Metagame page's body over
     the circuit's own finished tournaments, without the filters (owner, 2026-12-20: a circuit is its own period). %>
+<% content_for :head, no_index_tag if @circuit.event_organizer&.hidden_by_admin? %>
 <% content_for :title, "#{@circuit.name} · #{t("site_metagame.title")}" %>
 <% content_for :description, t("seo.circuit_metagame_description", circuit: @circuit.name) %>
 <%= render "circuits/hero", circuit: @circuit, view: :metagame, calendar: @calendar %>

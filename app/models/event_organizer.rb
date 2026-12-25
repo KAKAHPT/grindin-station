@@ -32,6 +32,8 @@ class EventOrganizer < ApplicationRecord
   limits_pixels_of :logo, :banner
 
   scope :suspended, -> { where.not(suspended_at: nil) }
+  # Kept off the public site by an admin with everything of theirs (Event.shown); they work as always.
+  scope :hidden_by_admin, -> { where(hidden_by_admin: true) }
 
   # The ids of whoever created one of these events or organizes it with its owner (never a suspended account there).
   def self.ids_of(events)

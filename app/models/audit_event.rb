@@ -15,6 +15,7 @@ class AuditEvent < ApplicationRecord
     league_table_cancel_decided league_end_changed
     infraction_added infraction_removed featured_changed featured_requested tier_changed
     metagame_excluded metagame_included
+    event_off_site event_on_site organizer_off_site organizer_on_site
     road_tickets_saved road_tickets_auto_given road_event_excluded road_event_included
     judge_requested judge_approved judge_declined judge_revoked head_judge_marked
     rate_limited moxfield_blocked

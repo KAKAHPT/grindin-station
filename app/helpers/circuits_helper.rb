@@ -120,7 +120,7 @@ module CircuitsHelper
   end
 
   def open_circuit_options(event, organizer, mine)
-    others = Circuit.where(accepts_requests: true).where.not(event_organizer: organizer)
+    others = Circuit.shown.where(accepts_requests: true).where.not(event_organizer: organizer)
       .preload(event_organizer: :user).order(:name).to_a
     current = event.circuit
     others << current if current && mine.exclude?(current) && others.exclude?(current)

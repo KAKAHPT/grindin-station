@@ -72,7 +72,7 @@ class CircuitsController < ApplicationController
   # winner.
   def load_final
     final = @circuit.final_event if @circuit.final?
-    return if final.nil? || final.hidden_from_public? || final.unlisted
+    return if final.nil? || final.hidden_from_public? || !Event.listed_in(@circuit).exists?(final.id)
 
     @final = final
     @champion = @circuit.final_champion
@@ -102,9 +102,9 @@ class CircuitsController < ApplicationController
 
   def sorted_circuits
     case @sort
-    when "name" then Circuit.order(name: :asc)
-    when "organizer" then Circuit.joins(event_organizer: :user).order("users.name ASC", name: :asc)
-    else Circuit.order(featured: :desc, created_at: :desc)
+    when "name" then Circuit.shown.order(name: :asc)
+    when "organizer" then Circuit.shown.joins(event_organizer: :user).order("users.name ASC", name: :asc)
+    else Circuit.shown.order(featured: :desc, created_at: :desc)
     end
   end
 
@@ -130,8 +130,10 @@ class CircuitsController < ApplicationController
   end
 
   def calendar_of(circuit)
-    Circuits::Calendar.new(circuit.tournaments.visible.listed.to_a + circuit.leagues.visible.listed.to_a)
+    Circuits::Calendar.new([circuit.tournaments, circuit.leagues].flat_map do |events|
+      events.visible.listed_in(circuit).to_a
+    end)
   end
 
-  def circuit_events(scope) = ticket_preload(scope.visible.listed.order(start_time: :desc)).to_a
+  def circuit_events(scope) = ticket_preload(scope.visible.listed_in(@circuit).order(start_time: :desc)).to_a
 end

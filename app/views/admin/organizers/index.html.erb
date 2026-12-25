@@ -89,6 +89,7 @@
           <th class="hidden sm:table-cell"><%= t("admin.organizers.email") %></th>
           <th class="r"><%= t("admin.organizers.events") %></th>
           <th class="hidden sm:table-cell r"><%= t("admin.organizers.since") %></th>
+          <th class="r hidden sm:table-cell"><%= t("admin.on_site.title") %></th>
           <th class="r hidden sm:table-cell"><%= t("admin.organizers.actions") %></th>
           <th class="sm:hidden"></th>
         </tr>
@@ -110,6 +111,7 @@
               <% end %>
             </div>
           <% end %>
+          <% on_site = render("admin/on_site", name: organizer.name, on: !organizer.hidden_by_admin?, kind: "organizer", path: ->(to) { admin_on_site_organizer_path(organizer, to: to, **back) }) %>
           <tr data-organizer="<%= organizer.id %>">
             <td class="admin-name font-semibold">
               <div class="flex items-center gap-1.5 whitespace-nowrap">
@@ -120,12 +122,14 @@
             <td class="hidden sm:table-cell whitespace-nowrap text-muted"><%= organizer.user.email_address %></td>
             <td class="r tabular"><%= events_count %><% if together.positive? %><span class="block whitespace-nowrap text-[11px] text-muted" data-together><%= t("admin.organizers.together", count: together) %></span><% end %></td>
             <td class="r hidden sm:table-cell whitespace-nowrap text-muted tabular"><%= l(organizer.created_at.to_date) %></td>
+            <td class="r hidden sm:table-cell whitespace-nowrap"><%= on_site %></td>
             <td class="r hidden sm:table-cell"><%= actions %></td>
             <%= admin_more(detail_id) %>
           </tr>
           <%= admin_detail_row(detail_id, columns: 3) do %>
             <%= admin_detail(t("admin.organizers.email")) { organizer.user.email_address } %>
             <%= admin_detail(t("admin.organizers.since")) { l(organizer.created_at.to_date) } %>
+            <%= admin_detail(t("admin.on_site.title")) { on_site } %>
             <div class="w-full"><%= actions %></div>
           <% end %>
         <% end %>

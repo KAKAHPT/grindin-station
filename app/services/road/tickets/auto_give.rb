@@ -74,15 +74,14 @@ module Road
         @elsewhere ||= held_by(ranked.filter_map { |entry| entry.player.user_id })
       end
 
-      # Not taken off, not a draft or canceled; only tournaments hold tickets, and the state names cast only on
-      # Tournament (on the joined table they would read as NULL).
+      # Not taken off, not kept off the site, not a draft or canceled; only tournaments hold tickets, and the state
+      # names cast only on Tournament (on the joined table they would read as NULL).
       def held_by(user_ids)
         return Set.new if user_ids.empty?
 
-        hidden = Tournament.states.values_at(*Event::HIDDEN_STATES)
-        RoadTicket.joins(:event, event_participant: :player).where(players: { user_id: user_ids })
-          .where.not(event_id: @event.id).where(events: { road_excluded: false })
-          .where.not(events: { state: hidden }).distinct.pluck("players.user_id").to_set
+        others = Tournament.shown.where(road_excluded: false).where.not(id: @event.id).where.not(state: Event::HIDDEN_STATES)
+        RoadTicket.joins(event_participant: :player).where(players: { user_id: user_ids }, event_id: others.select(:id))
+          .distinct.pluck("players.user_id").to_set
       end
     end
   end
