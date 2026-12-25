@@ -180,10 +180,9 @@ pt:
     on_site:
       title: "No site"
       organizer_off: "Organizador desligado"
+      off_chip: "Fora do site"
       on_saved: "%{name} voltou ao site."
       off_saved: "%{name} já não aparece no site."
-      confirm_event: "Tirar %{name} do site? Sai das listas, do feed, do metagame, dos rankings e dos perfis. A página abre só com o link."
-      confirm_organizer: "Tirar %{name} do site? O organizador e todos os eventos dele saem das listas, do feed, do metagame, dos rankings e dos perfis. As páginas abrem só com o link."
     title: "Admin"
     judges:
       title: "Pedidos de juiz"

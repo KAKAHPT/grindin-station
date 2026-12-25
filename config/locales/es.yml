@@ -180,10 +180,9 @@ es:
     on_site:
       title: "En el sitio"
       organizer_off: "Organizador apagado"
+      off_chip: "Fuera del sitio"
       on_saved: "%{name} vuelve a estar en el sitio."
       off_saved: "%{name} ya no aparece en el sitio."
-      confirm_event: "¿Quitar %{name} del sitio? Sale de las listas, del feed, del metagame, de los rankings y de los perfiles. Su página se abre solo con el enlace."
-      confirm_organizer: "¿Quitar %{name} del sitio? El organizador y todos sus eventos salen de las listas, del feed, del metagame, de los rankings y de los perfiles. Sus páginas se abren solo con el enlace."
     title: "Admin"
     judges:
       title: "Solicitudes de juez"

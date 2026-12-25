@@ -180,10 +180,9 @@ en:
     on_site:
       title: "On the site"
       organizer_off: "Organizer off"
+      off_chip: "Off the site"
       on_saved: "%{name} is on the site again."
       off_saved: "%{name} no longer shows on the site."
-      confirm_event: "Take %{name} off the site? It leaves the lists, the feed, the metagame, the rankings and the profiles. Its page opens only by its link."
-      confirm_organizer: "Take %{name} off the site? The organizer and all their events leave the lists, the feed, the metagame, the rankings and the profiles. Their pages open only by link."
     title: "Admin"
     judges:
       title: "Judge requests"
