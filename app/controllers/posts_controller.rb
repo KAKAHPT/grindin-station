@@ -49,10 +49,9 @@ class PostsController < ApplicationController
   # Toggle: a second tap takes the like back. The bolt changes in place.
   def like
     post = Post.find(params.expect(:id))
-    like = post.post_likes.find_by(user: current_user)
-    like ? like.destroy! : post.post_likes.create!(user: current_user)
+    liked = toggle_like(post)
     respond_to do |format|
-      format.turbo_stream { render turbo_stream: bolt_stream(post.reload, liked: like.nil?) }
+      format.turbo_stream { render turbo_stream: bolt_stream(post.reload, liked: liked) }
       format.html { redirect_back_or_to(feed_path) }
     end
   end
@@ -65,6 +64,13 @@ class PostsController < ApplicationController
   end
 
   private
+
+  # Whether the post is liked now.
+  def toggle_like(post)
+    like = post.post_likes.find_by(user: current_user)
+    like ? like.destroy! : post.post_likes.create!(user: current_user)
+    like.nil?
+  end
 
   def bolt_stream(post, liked:)
     turbo_stream.replace([post, :like], partial: "posts/like", method: :morph, locals: { post: post, liked: liked })

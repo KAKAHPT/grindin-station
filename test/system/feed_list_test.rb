@@ -89,7 +89,8 @@ class FeedListSystemTest < ApplicationSystemTestCase
     bolt = "#like_post_#{@note.id} button"
     find(bolt).click
     assert_selector "#{bolt}[aria-pressed=true]", text: "1"
-    assert_equal "rgb(243, 207, 91)", page.evaluate_script("getComputedStyle(document.querySelector('#{bolt} svg')).color")
+    colour = page.evaluate_script("getComputedStyle(document.querySelector('#{bolt} svg')).color")
+    assert_equal "rgb(243, 207, 91)", colour
     find(bolt).click
     assert_selector "#{bolt}[aria-pressed=false]", text: "0"
     assert page.evaluate_script("window.samePage")
