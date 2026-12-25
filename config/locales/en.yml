@@ -5776,7 +5776,7 @@ en:
         settings: "The tournament's settings are not the same any more, so this version cannot go to the site."
         players: "The list of players is not the same any more, so this version cannot go to the site."
         rounds: "The rounds of this computer do not fit this tournament on the site."
-        tables: "The site cannot take a table or a result of this computer. Save a copy and write to info@cedhpt.com."
+        tables: "The site cannot take a table or a result of this computer. Save a copy and write to contact@grindinstation.gg."
         other: "The tournament is not being played on the site now."
       failed:
         title: "The site could not do the update"
@@ -5817,13 +5817,13 @@ en:
           text: "Try again. Nothing is lost."
         too_old:
           title: "This page is older than the site"
-          text: "The site cannot read it by itself. Nothing is lost: save a copy and write to info@cedhpt.com."
+          text: "The site cannot read it by itself. Nothing is lost: save a copy and write to contact@grindinstation.gg."
         unreadable:
           title: "The site could not read what was sent"
-          text: "Nothing is lost: save a copy and write to info@cedhpt.com."
+          text: "Nothing is lost: save a copy and write to contact@grindinstation.gg."
         too_large:
           title: "This is too large for the site"
-          text: "Nothing is lost: save a copy and write to info@cedhpt.com."
+          text: "Nothing is lost: save a copy and write to contact@grindinstation.gg."
         nothing:
           title: "There is nothing left here to send"
         fault:

@@ -5776,7 +5776,7 @@ es:
         settings: "Los ajustes del torneo ya no son los mismos, así que esta versión no puede ir al sitio."
         players: "La lista de jugadores ya no es la misma, así que esta versión no puede ir al sitio."
         rounds: "Las rondas de este ordenador no encajan con este torneo en el sitio."
-        tables: "El sitio no acepta una mesa o un resultado de este ordenador. Guarda una copia y escribe a info@cedhpt.com."
+        tables: "El sitio no acepta una mesa o un resultado de este ordenador. Guarda una copia y escribe a contact@grindinstation.gg."
         other: "El torneo no se está jugando ahora en el sitio."
       failed:
         title: "El sitio no ha podido hacer la actualización"
@@ -5817,13 +5817,13 @@ es:
           text: "Inténtalo de nuevo. No se pierde nada."
         too_old:
           title: "Esta página es más antigua que el sitio"
-          text: "El sitio no puede leerla solo. No se pierde nada: guarda una copia y escribe a info@cedhpt.com."
+          text: "El sitio no puede leerla solo. No se pierde nada: guarda una copia y escribe a contact@grindinstation.gg."
         unreadable:
           title: "El sitio no ha podido leer lo que se ha enviado"
-          text: "No se pierde nada: guarda una copia y escribe a info@cedhpt.com."
+          text: "No se pierde nada: guarda una copia y escribe a contact@grindinstation.gg."
         too_large:
           title: "Esto es demasiado grande para el sitio"
-          text: "No se pierde nada: guarda una copia y escribe a info@cedhpt.com."
+          text: "No se pierde nada: guarda una copia y escribe a contact@grindinstation.gg."
         nothing:
           title: "Ya no queda nada aquí para enviar"
         fault:
