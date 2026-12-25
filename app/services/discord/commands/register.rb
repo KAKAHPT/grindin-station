@@ -7,7 +7,7 @@ module Discord
     # Moxfield link kept as typed (the My decks import is the site's). Typing it is the player's yes to the league's
     # rules, as the sign-up box's tick is on the site; the answer links them.
     module Register
-      ERRORS = { Registrations::Closed => "flash.alert.registration_closed",
+      ERRORS = { Registrations::Closed => "flash.alert.registration_shut",
                  Registrations::NotYetOpen => "flash.alert.registration_not_open_yet",
                  Registrations::Full => "flash.alert.registration_full",
                  Registrations::AlreadyEnrolled => "flash.alert.already_enrolled",

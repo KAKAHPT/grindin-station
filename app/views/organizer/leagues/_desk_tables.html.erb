@@ -6,7 +6,8 @@
     <ul class="divide-y divide-line text-[13px]">
       <% @corrections.each do |table| %>
         <% results = table.pod.current_results.index_by(&:event_participant_id) %>
-        <li class="px-4 py-3" data-correction-request="<%= table.id %>">
+        <%# The ids here: a refresh in place keeps each table's open box and typed text with its own table. %>
+        <li id="<%= dom_id(table, :correction) %>" class="px-4 py-3" data-correction-request="<%= table.id %>">
           <p class="text-ink">
             <%= table.pod.round.display_name %> ·
             <% table.pod.seatings.each_with_index do |seating, index| %><%= ", " unless index.zero? %><%= tag.span seating.event_participant.name, class: ("font-semibold text-accent" if results[seating.event_participant_id].is_a?(Win)) %><% end %>
@@ -38,7 +39,7 @@
       <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <% @pending_tables.each do |table| %>
           <% pod = table.pod %>
-          <article class="card px-card flex flex-col overflow-clip" data-pending-table="<%= table.id %>">
+          <article id="<%= dom_id(table, :desk) %>" class="card px-card flex flex-col overflow-clip" data-pending-table="<%= table.id %>">
             <div class="px-head min-h-[39.5px]">
               <h3 class="font-display text-[15px] font-semibold leading-none tracking-tight text-ink"><%= pod.round.display_name %></h3>
               <%= pod_status_chip(pod) if unusual_pod?(pod) %>
@@ -104,7 +105,7 @@
     <ul class="divide-y divide-line text-[13px]">
       <% results = @cut_round.results.index_by(&:event_participant_id) %>
       <% @cut_round.pods.sort_by(&:number).each do |pod| %>
-        <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3" data-cut-pod="<%= pod.number %>">
+        <li id="<%= dom_id(pod, :cut) %>" class="flex flex-wrap items-center justify-between gap-3 px-4 py-3" data-cut-pod="<%= pod.number %>">
           <div class="min-w-0">
             <p class="text-[12px] text-muted"><%= t("league_desk.table", n: pod.number) %></p>
             <p class="text-ink">

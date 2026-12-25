@@ -119,8 +119,23 @@ module Results
     def corrected
       audit_correction
       event = @round.event
+      redraw_waiting_round(event) if event.is_a?(Tournament)
       Tournaments::FinishTournamentJob.perform_now(event) if event.is_a?(Tournament) && event.finished?
       Rankings::RebuildJob.schedule!
+    end
+
+    # The next round was drawn when this one closed: while it waits to be published it is drawn again from the right
+    # results, as when a player drops (EventParticipant#rebuild_round). One already out stays: the staff were warned.
+    # Whoever changes a closed round holds the event before its tables (Organizer::ResultsController, Infraction).
+    def redraw_waiting_round(event)
+      latest = event.rounds.reload.max_by(&:number)
+      return if latest.published || latest.number <= @round.number
+
+      latest.remove_with_tables
+      # The staff pages open on the round that is gone go to the one there is now.
+      ActiveRecord.after_all_transactions_commit { LiveBroadcasts.refresh_round(latest.id) }
+      job = latest.is_a?(SwissRound) ? Tournaments::StartSwissRoundJob : Tournaments::StartSingleEliminationRoundJob
+      job.perform_now(event.reload)
     end
 
     # A closed round's result rewritten: who, which pod and what it became ("Win: <winner>").

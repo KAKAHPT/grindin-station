@@ -22,7 +22,7 @@
             </span>
           <% end %>
         </p>
-        <%= status_chip(pod_status_tone(status), data: { report_status: true }, dot: false) { t("play.status.#{status}") } %>
+        <%= status_chip(pod_status_tone(status), data: { report_status: true }, dot: false) { status == :playing && !round.started? ? t("rounds.status.waiting") : t("play.status.#{status}") } %>
       </div>
       <div class="mt-num">
         <span class="px-lbl"><%= t("play.tables.table") %></span>
@@ -60,6 +60,8 @@
     </section>
 
     <section class="mt-4 flex flex-col gap-3">
+      <%# "I won" is not offered to who has a match loss or a disqualification at this table (Results::Report). %>
+      <% can_win = !pod_penalty(pod, participant).in?(%w[match_loss disqualification]) %>
       <% if can_report && one_v_one %>
         <%# 1v1 needs the score, so the form page stays. %>
         <%= link_to t("play.report_result"), play_pod_report_new_path(event.slug, pod, locale: url_locale),
@@ -67,10 +69,12 @@
       <% elsif can_report %>
         <%# One tap reports: I won (the viewer is the winner) and, outside the cut, Draw. %>
         <% cut = round.is_a?(SingleEliminationRound) %>
-        <div data-report-buttons class="grid <%= cut ? "grid-cols-1" : "grid-cols-2" %> gap-3">
-          <%= button_to t("play.i_won"), play_pod_report_path(event.slug, pod, locale: url_locale),
-                        params: { type: "Win", winner_id: participant.id }, form_class: "contents",
-                        class: button_classes(:primary, "w-full h-14 text-base") %>
+        <div data-report-buttons class="grid <%= cut || !can_win ? "grid-cols-1" : "grid-cols-2" %> gap-3">
+          <% if can_win %>
+            <%= button_to t("play.i_won"), play_pod_report_path(event.slug, pod, locale: url_locale),
+                          params: { type: "Win", winner_id: participant.id }, form_class: "contents",
+                          class: button_classes(:primary, "w-full h-14 text-base") %>
+          <% end %>
           <% unless cut %>
             <%= button_to t("play.draw"), play_pod_report_path(event.slug, pod, locale: url_locale),
                           params: { type: "Draw" }, form_class: "contents",
@@ -79,6 +83,10 @@
         </div>
       <% end %>
 
+      <%# Whoever confirms (or says it is wrong) reads what was reported first. %>
+      <% if pod.pending_result %>
+        <p class="text-center text-[14px] font-semibold text-ink" data-reported-result><%= t("leagues.tables.reported", result: league_pending_text(pod, seatings.map(&:event_participant))) %></p>
+      <% end %>
       <% if can_confirm %>
         <%= button_to t("play.confirm"), play_pod_confirm_path(event.slug, pod, locale: url_locale),
                       class: button_classes(:primary, "w-full") %>
@@ -97,7 +105,7 @@
         organizer offers it; a 1v1 has no use for it. %>
     <% if pod && !one_v_one && event.live_counter_enabled %>
       <% report = ([
-           { kind: :won, label: t("play.i_won"), params: { type: "Win", winner_id: participant.id } },
+           ({ kind: :won, label: t("play.i_won"), params: { type: "Win", winner_id: participant.id } } if can_win),
            ({ kind: :draw, label: t("live_counter.draw"), params: { type: "Draw" } } unless round.is_a?(SingleEliminationRound))
          ].compact.map { |result| result.merge(url: play_pod_report_path(event.slug, pod, locale: url_locale)) } if can_report) %>
       <% clock = ({ label: t("live_counter.round", number: round.number), started_at: round.started_at,

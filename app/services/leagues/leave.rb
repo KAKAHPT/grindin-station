@@ -12,6 +12,7 @@ module Leagues
 
     def self.call(league:, participant:, by:, reason: "drop")
       League.transaction do
+        league.lock!(Round::STEP_LOCK) # first, as Tables::Join
         participant.lock!
         free_seat(participant)
         if league.state.in?(BEFORE_THE_START) && !participant.suspended?
@@ -25,8 +26,10 @@ module Leagues
     def self.free_seat(participant) # rubocop:disable Metrics/MethodLength
       seat = LeagueTableSeat.active.find_by(event_participant_id: participant.id) or return
       table = seat.league_table
-      table.lock!
+      # Seen before its row is asked for: whoever settles it holds it and waits for the league.
       raise Tables::NotAllowed, "finish_first" if table.filled?
+
+      table.lock!
 
       if table.opener_id == participant.id
         table.release_seats!
@@ -38,7 +41,7 @@ module Leagues
     end
 
     def self.remove(league, participant)
-      league.with_lock do
+      league.with_lock(Round::STEP_LOCK) do
         participant.destroy!
         league.fill_from_waitlist!
       end

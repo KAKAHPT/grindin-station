@@ -28,10 +28,10 @@ module Tournaments
     end
 
     # Every non-waitlisted participant who played gets a unique position 1..N: playing players before dropped ones (a
-    # player seated in the cut keeps their place there, whatever they press afterwards), each
-    # group by rank_score, which puts top-cut advancements first (the cut winner, then the finalists, then
-    # earlier eliminations) and then the swiss order. Waitlisted players and those who dropped before finishing
-    # a round get nil; finishing again recomputes.
+    # player seated in the cut keeps their place there, whatever they press afterwards), who reached the cut before who
+    # did not (a swiss result corrected later puts nobody between the finalists), each group by rank_score, which puts
+    # top-cut advancements first (the cut winner, then the finalists, then earlier eliminations) and then the swiss
+    # order. Waitlisted players and those who dropped before finishing a round get nil; finishing again recomputes.
     def record_final_positions(tournament)
       positions = Arel::Nodes::Case.new(EventParticipant.arel_table[:id])
       ranked = final_order(tournament)
@@ -44,7 +44,10 @@ module Tournaments
 
     def final_order(tournament)
       EventParticipant.standings_for(tournament).select(&:ranked?)
-        .sort_by { |participant| [participant.left_the_ranking? ? 1 : 0, -participant.rank_score, participant.id] }
+        .sort_by do |participant|
+          group = [participant.left_the_ranking? ? 1 : 0, participant.reached_cut? ? 0 : 1]
+          [*group, -participant.rank_score, participant.id]
+        end
     end
   end
 end

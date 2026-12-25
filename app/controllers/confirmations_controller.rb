@@ -27,7 +27,7 @@ class ConfirmationsController < ApplicationController
   def create
     user = User.find_by(email_address: params[:email_address].to_s.strip.downcase)
     if user && !user.confirmed?
-      ConfirmationsMailer.confirm(user).deliver_later
+      ConfirmationsMailer.confirm(user, return_to: session[:return_to_after_authenticating]).deliver_later
       Audit.record(:confirmation_resent, actor: nil, subject: user)
     end
     # The same answer whether or not the address has an account, so this cannot confirm that one exists.
@@ -36,13 +36,15 @@ class ConfirmationsController < ApplicationController
 
   private
 
-  def confirm_account(user)
+  def confirm_account(user) # rubocop:disable Metrics/AbcSize
     return already_confirmed if user.confirmed?
 
     user.confirm!
     Audit.record(:email_confirmed, actor: user, subject: user)
     return redirect_to new_session_path, alert: t("flash.alert.account_blocked") if user.blocked?
 
+    # Opened in another browser (the mail app's): the page the sign-up started from comes with the link.
+    remember_return_to(params[:return_to]) if session[:return_to_after_authenticating].blank?
     start_new_session_for user
     redirect_to after_authentication_url, notice: t("flash.notice.email_confirmed")
   end

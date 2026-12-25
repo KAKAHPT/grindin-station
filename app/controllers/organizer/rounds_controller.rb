@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 module Organizer
-  class RoundsController < OrganizerController
+  class RoundsController < OrganizerController # rubocop:disable Metrics/ClassLength
+    include RoundGone
+
     allow_roles :organizer, :judge, :scorekeeper, :caster, only: %i[index show print slips]
     allow_roles :organizer, :judge, :scorekeeper, only: :update
     allow_roles :organizer, :judge, except: %i[index show print slips update]
@@ -31,15 +33,13 @@ module Organizer
 
     def update
       event = load_tournament
+      return redirect_to([:organizer, event], alert: t("flash.alert.not_allowed")) if event.canceled?
+
       @round = load_round(event)
 
       case round_params[:action]
-      when "publish"
-        @round.update(published: true)
-        redirect_to [:organizer, @round.event, @round.becomes(Round)], notice: t("flash.notice.round_published")
-      when "start"
-        @round.update(started_at: Time.zone.now)
-        redirect_to [:organizer, @round.event, @round.becomes(Round)], notice: t("flash.notice.round_started")
+      when "publish" then publish(event)
+      when "start" then start(event)
       when "close"
         # Closed already (a page left open, a second click): closing again would start another round.
         @round.past? ? back_to_closed_round(event) : close_round(event)
@@ -67,6 +67,25 @@ module Organizer
     end
 
     private
+
+    def publish(event)
+      step(event, published: true) { !@round.published? }
+      redirect_to [:organizer, event, @round.becomes(Round)], notice: t("flash.notice.round_published")
+    end
+
+    # A page left open: the clock already running, or the round closed, stays as it is.
+    def start(event)
+      started = step(event, started_at: Time.current) { @round.published? && !@round.started? && !@round.past? }
+      redirect_to [:organizer, event, @round.becomes(Round)], notice: (t("flash.notice.round_started") if started)
+    end
+
+    # One at a time, with the round read again: not while a player leaves, which makes its pairings again.
+    def step(event, **attributes)
+      event.with_lock(Round::STEP_LOCK) do
+        @round = load_round(event)
+        yield && @round.update!(attributes)
+      end
+    end
 
     # Two staff at once: it was undone already, or closed and another one followed.
     def not_undone(event, round)
@@ -117,7 +136,7 @@ module Organizer
     end
 
     def load_round(tournament)
-      tournament.rounds.find params[:id]
+      round_there(tournament, params[:id])
     end
 
     def load_pods(round)

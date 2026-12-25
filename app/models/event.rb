@@ -133,15 +133,20 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validate :format_locked_after_creation, on: :update
   validates :result_confirmation, inclusion: { in: RESULT_CONFIRMATIONS }
   validates :top_cut_timeout_rule, inclusion: { in: TOP_CUT_TIMEOUT_RULES }
-  validates :confirmation_timeout_minutes, numericality: { only_integer: true, greater_than_or_equal_to: 1 }
-  validates :check_in_opens_hours_before, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  # Below what the column holds.
+  validates :confirmation_timeout_minutes, numericality: { only_integer: true, greater_than_or_equal_to: 1,
+                                                           less_than: 2**31 }
+  validates :check_in_opens_hours_before, numericality: { only_integer: true, greater_than_or_equal_to: 0,
+                                                          less_than: 2**31 }
 
   validates :slug, uniqueness: true
   validate :circuit_of_the_same_organizer, if: :will_save_change_to_circuit_id?
   validate :cover_type_and_size
   limits_pixels_of :cover
   validates :road_ticket_count, numericality: { only_integer: true, in: 1..999 }, allow_nil: true
+  validate :player_limits_in_order, if: :player_limits_changed?
   validate :road_qualifier_rules, if: :will_save_change_to_road_ticket_count?
+  validate :dates_in_order, if: -> { start_time && end_time && (start_time_changed? || end_time_changed?) }
   validate :opens_before_the_end, if: -> { registration_opens_at && end_time }
   # Points not given for a new 1v1 event start at the MTR values instead of the multiplayer defaults.
   after_initialize :apply_one_v_one_points, if: :new_record?
@@ -315,8 +320,11 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     maximum_participants.finite? && enrolled >= maximum_participants
   end
 
+  # Nothing once the event started or the player is off the line (given and accepted at once, a page left open).
   def promote_from_waitlist!(participant)
     with_lock do
+      next if points_locked? || !(participant.reload.playing? && participant.waitlisted?)
+
       participant.promote!
       renumber_waitlist!
     end
@@ -326,6 +334,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # 2026-12-09). Returns how many were added.
   def promote_next_from_waitlist!(count)
     with_lock do
+      next 0 if points_locked? # started meanwhile
+
       promoted = event_participants.waitlist.first([count.to_i, 0].max)
       promoted.each(&:promote!)
       renumber_waitlist!
@@ -415,8 +425,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     self.participants_range = (num_players.presence || 0).to_i..maximum_participants
   end
 
+  # Blank or 0: no limit.
   def maximum_participants=(num_players)
-    self.participants_range = minimum_participants..(num_players.presence&.to_i)
+    self.participants_range = minimum_participants..(num_players.presence&.to_i&.nonzero?)
   end
 
   def minimum_participants
@@ -549,6 +560,31 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     elsif road_ticket_count.to_i < (given = road_tickets.count)
       errors.add(:road_ticket_count, :below_given, count: given)
     end
+  end
+
+  # A mistyped year (0026, 20266) or an end before the start.
+  def dates_in_order
+    { start_time: start_time, end_time: end_time }.each do |field, time|
+      errors.add(field, :invalid) unless time.year.between?(2000, 2100)
+    end
+    errors.add(:end_time, :before_start) if end_time < start_time
+  end
+
+  # The numbers, not the range: the database gives 0..8 back as 0...9, which looked changed at every save.
+  def player_limits_changed? = limits_in(participants_range) != limits_in(participants_range_in_database)
+
+  def limits_in(range)
+    last = range&.end
+    last = nil if last == Float::INFINITY
+    [range&.begin || 0, last && range.exclude_end? ? last - 1 : last]
+  end
+
+  # The database keeps the two limits as one range, which it refuses upside down.
+  def player_limits_in_order
+    limits = [minimum_participants, (maximum_participants if maximum_participants.finite?)].compact
+    return errors.add(:base, :player_limits_order) if limits.size == 2 && limits.first > limits.last
+
+    errors.add(:base, :player_limits_size) unless limits.all? { |limit| limit.between?(0, 9999) }
   end
 
   # Registration opens before the event is over (owner, 2026-12-17).

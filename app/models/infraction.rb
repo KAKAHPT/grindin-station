@@ -53,9 +53,12 @@ class Infraction < ApplicationRecord
   validate :must_have_event_or_pod
   validates :description, presence: true
 
+  # Before the row is written: it holds its table from then on, and whoever enters a result has the event first.
+  before_create :hold_the_event, if: -> { pod && penalty.in?(%w[match_loss disqualification]) }
   after_create :create_associated_penalty, if: lambda {
     Infraction.penalties.slice(:match_loss, :disqualification).value?(penalty_for_database)
   }
+  before_destroy :hold_the_event, prepend: true, if: -> { pod && penalty.in?(%w[match_loss disqualification]) }
   after_destroy :remove_associated_penalty, if: lambda {
     Infraction.penalties.slice(:match_loss, :disqualification).value?(penalty_for_database)
   }
@@ -83,7 +86,7 @@ class Infraction < ApplicationRecord
 
   def broadcast_penalty_bar
     Live::BroadcastPodJob.perform_later(pod_id: pod_id)
-    LiveBroadcasts.refresh_judge_center(pod.round.event_id)
+    LiveBroadcasts.refresh_judge_center(event_id || pod.round.event_id)
   end
 
   # The seat is free again while the round is open; once the round has closed it takes what the table says.
@@ -100,9 +103,17 @@ class Infraction < ApplicationRecord
 
   private
 
+  # A tournament before its tables, as every step does (Round#close!): a result changed in a closed round draws the
+  # round waiting after it again (Results::Apply#redraw_waiting_round), and nobody may be holding that one's tables. A
+  # league draws nothing again, and there a table comes before the league (Leagues::SettlePod).
+  def hold_the_event
+    Event.lock(Round::STEP_LOCK).where(id: event_id).pick(:id) if event.is_a?(Tournament)
+  end
+
   # The table: of two removed at once the second one sees the first gone. The round: not while it is being closed, which
   # would leave the seat without a result.
   def hold_the_table
+    hold_the_event
     pod.lock!
     pod.round.lock!(Round::STEP_LOCK)
   end

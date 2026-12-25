@@ -8,6 +8,7 @@ class LeagueRegistrationsController < ApplicationController
   include DeckChoice
 
   include PublicEvent
+  include SameMoment
 
   BACK_TABS = %w[about tables mine played standings feed].freeze
 
@@ -17,7 +18,7 @@ class LeagueRegistrationsController < ApplicationController
   rate_limit to: 30, within: 10.minutes, only: :create, by: -> { current_user.id },
              with: -> { redirect_to league_path(params[:league_id]), alert: t("flash.alert.try_again_later") }
 
-  { Registrations::Closed => "flash.alert.registration_closed", Registrations::Full => "flash.alert.registration_full",
+  { Registrations::Closed => "flash.alert.registration_shut", Registrations::Full => "flash.alert.registration_full",
     Registrations::NotYetOpen => "flash.alert.registration_not_open_yet",
     Registrations::AlreadyEnrolled => "flash.alert.already_enrolled",
     Registrations::JudgeOfEvent => "flash.alert.judge_of_event",
@@ -107,6 +108,8 @@ class LeagueRegistrationsController < ApplicationController
   end
 
   # Leaving from a /my-events ticket comes back to that list.
+  def page_again = back
+
   def back
     return my_events_path(locale: params[:locale]) if params[:from] == "my_events"
 

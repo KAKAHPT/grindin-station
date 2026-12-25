@@ -29,9 +29,9 @@ module OrganizerDashboardHelper
   end
 
   # Calendar: the first days of the months it can show, from this month or the first event's, whichever is earlier, to
-  # the last event's or this month.
+  # the last event's or this month; a year back and two ahead at most (a mistyped year drew thousands).
   def up_next_months(events, today = Time.zone.today)
-    dates = events.filter_map { |event| event.start_time&.to_date }
+    dates = events.filter_map { |event| event.start_time&.to_date&.clamp(today - 1.year, today + 2.years) }
     month = [today, *dates].min.beginning_of_month
     last = [today, *dates].max.beginning_of_month
     months = []

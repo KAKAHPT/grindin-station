@@ -7,6 +7,9 @@ module Leagues
     class StartWithThree
       def self.call(table:, participant:)
         LeagueTable.transaction do
+          table.league.lock!(Round::STEP_LOCK) # first, as Join
+          raise NotAllowed, "not_waiting" unless table.reload.waiting?
+
           table.lock!
           check!(table, participant)
           Fill.call(table: table)

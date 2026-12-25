@@ -73,13 +73,17 @@ module Organizer
       attributes = attributes.slice(:state) if staff_role(@tournament) != "organizer"
       circuit_choice = take_circuit_choice(attributes)
       @tournament.attributes = attributes
-      return redirect_to [:organizer, @tournament], alert: t("flash.alert.not_allowed") if canceled_by_a_judge?
+      if canceled_by_a_judge? || swiss_still_open?
+        return redirect_to [:organizer, @tournament], alert: t("flash.alert.not_allowed")
+      end
 
       if save_in_turn(attributes)
         audit_settings(@tournament)
+        Events::Control.tell_players_canceled(@tournament, by: current_user) if canceled_now?
         redirect_after_update
         apply_circuit_choice(@tournament, circuit_choice)
       else
+        @tournament.restore_attributes(%w[state]) # a refused step: the page is of the state it is still in
         render :edit, status: :unprocessable_entity
       end
     end
@@ -111,6 +115,17 @@ module Organizer
     # Canceling takes the event off the site for good (only an admin restores it): the organizer's alone.
     def canceled_by_a_judge?
       @tournament.state_changed? && @tournament.canceled? && staff_role(@tournament) != "organizer"
+    end
+
+    def canceled_now? = @tournament.canceled? && @tournament.state_previously_changed?
+
+    # The cut and the finish wait for the last swiss round to be closed: a page left open since before an Undo still
+    # shows their buttons.
+    def swiss_still_open?
+      return false unless @tournament.state_was == "swiss" && %w[single_elimination finished].include?(@tournament.state)
+
+      last = @tournament.rounds.max_by(&:number)
+      !(last.is_a?(SwissRound) && last.past? && last.last_swiss_round?)
     end
 
     # The start and the cut open the round they made, where Publish is.

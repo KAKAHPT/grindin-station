@@ -34,7 +34,7 @@ class PublicRegistrationTest < ActionDispatch::IntegrationTest
       post tournament_event_participants_path(@tournament), params: { event_participant: { accepted_terms: "1" } }
     end
     assert_redirected_to tournament_path(@tournament)
-    assert_equal I18n.t("flash.alert.registration_closed"), flash[:alert]
+    assert_equal I18n.t("flash.alert.registration_shut"), flash[:alert]
     assert_raises(Registrations::Closed) { Registrations::Enroll.call(event: @tournament, player: players(:player_one)) }
     assert_raises(ArgumentError) { Registrations::Enroll.call(event: @tournament, player: nil) }
   end

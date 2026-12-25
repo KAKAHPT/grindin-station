@@ -80,7 +80,7 @@ class EventParticipant < ApplicationRecord
   validates :fixed_table, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true,
                           uniqueness: { scope: :event_id }
   validate on: :create do
-    errors.add(:accepted_terms, "Must accept the terms and conditions") unless accepted_terms?
+    errors.add(:accepted_terms, :not_ticked) unless accepted_terms?
   end
 
   before_validation on: :create do
@@ -127,6 +127,7 @@ class EventParticipant < ApplicationRecord
   before_save :stamp_check_in, if: -> { checked_in_changed? }
   before_save :stamp_drop, if: -> { dropped_changed? }
   after_update :rebuild_round, if: -> { dropped_previously_changed? }
+  after_commit :move_old_round_pages, on: :update, if: -> { @round_made_again }
   # Saved events: a registration that counts may leave few places (SavedEvents::FewSeatsJob).
   after_commit :check_few_seats, on: %i[create update]
 
@@ -177,8 +178,15 @@ class EventParticipant < ApplicationRecord
 
   # "My table" is for a player still in a running event (owner, 2026-12-10): not on the waiting list, not dropped,
   # not knocked out, and the event not finished. The button shows only then, and only then does the page open.
+  # In the cut a reported winner knocks the others out at once: until their table's round closes the page stays open, or
+  # nobody could contest the result or call a judge there.
   def my_table_open?
-    enrolled? && !event.finished? && !eliminated?
+    enrolled? && !event.finished? && (!eliminated? || at_open_cut_table?)
+  end
+
+  def at_open_cut_table?
+    Seating.joins(pod: :round).exists?(event_participant_id: id, rounds: { type: "SingleEliminationRound",
+                                                                           published: true, finished_at: nil })
   end
 
   # In the top cut: seated at one of its tables, or through a cut round with a bye.
@@ -408,7 +416,7 @@ class EventParticipant < ApplicationRecord
   end
 
   def number_of_losses
-    results.count { |result| result.is_a?(Loss) || result.is_a?(Penalty) }
+    results.count { |result| result.is_a?(Loss) && !result.round.is_a?(SingleEliminationRound) }
   end
 
   # Share of real games won: wins / (wins + losses + draws). Byes (Advance) count in neither; nil before any game.
@@ -564,11 +572,18 @@ class EventParticipant < ApplicationRecord
     latest = event.rounds.max_by(&:number)
     return unless event.is_a?(Tournament) && event.swiss? && latest && !latest.published
 
+    @round_made_again = latest.id
     latest.destroy
     Tournaments::StartSwissRoundJob.perform_now(event.reload)
   end
 
   private
+
+  # The staff pages open on the round that is gone go to the one there is now.
+  def move_old_round_pages
+    LiveBroadcasts.refresh_round(@round_made_again)
+    @round_made_again = nil
+  end
 
   def check_few_seats
     return if dropped? || waitlisted?

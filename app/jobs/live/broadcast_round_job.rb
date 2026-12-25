@@ -3,7 +3,8 @@
 module Live
   # A round was published, started or closed: morph-refresh its staff pages and, on publishing or starting the
   # clock, push every participant their table (a pod, or a bye). Then My table and the Event page refresh whole, for the
-  # banner's round and clock and the player's place.
+  # banner's round and clock and the player's place, and the Judge Center, whose tables are the round's (left on the
+  # round before, a penalty given there fell on an old table).
   class BroadcastRoundJob < ApplicationJob
     def perform(round, tables: false, request_id: nil)
       LiveBroadcasts.refresh_round(round.id, request_id: request_id)
@@ -11,6 +12,7 @@ module Live
       LiveBroadcasts.refresh_standings(round.event_id, request_id: request_id)
       push_tables(round) if tables && round.published?
       LiveBroadcasts.refresh_rounds(round.event_id, request_id: request_id)
+      LiveBroadcasts.refresh_judge_center(round.event_id)
       StreamKit.event_changed(round.event_id)
     end
 

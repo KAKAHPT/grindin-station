@@ -242,7 +242,7 @@ class EventParticipantTest < ActiveSupport::TestCase # rubocop:disable Metrics/C
 
     # Should be invalid without accepted_terms
     assert_not participant.valid?
-    assert_includes participant.errors[:accepted_terms], "Must accept the terms and conditions"
+    assert participant.errors.of_kind?(:accepted_terms, :not_ticked)
 
     # Should be valid with accepted_terms
     participant.accepted_terms = true

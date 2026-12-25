@@ -9,7 +9,7 @@
   <th
     scope="row"
     <% if (whole = cut_name_title(participant.name, over: 26)) %>title="<%= whole %>"<% end %>
-    class="px-2.5 py-1.5 font-semibold break-words sm:py-0 sm:whitespace-nowrap <%= participant.playing? ? "text-ink" : "text-muted line-through" %>"
+    class="px-2.5 py-1.5 font-semibold [overflow-wrap:anywhere] sm:py-0 sm:whitespace-nowrap <%= participant.playing? ? "text-ink" : "text-muted line-through" %>"
   >
     <%= truncate(participant.name, length: 26) %>
     <% columns = participant.standing_columns if standings %>

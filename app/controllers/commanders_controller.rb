@@ -4,7 +4,7 @@
 # copy of the list. An empty list (a new site) asks for the first sync.
 class CommandersController < ApplicationController
   allow_unauthenticated_access
-  rate_limit to: 120, within: 1.minute, by: -> { request.remote_ip }, with: lambda {
+  rate_limit to: 1000, within: 1.minute, by: -> { request.remote_ip }, with: lambda {
     render json: [], status: :too_many_requests
   }
 

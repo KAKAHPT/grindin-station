@@ -8,7 +8,7 @@ module Registrations
   class Drop
     def self.call(participant:, by:, reason: "drop") # rubocop:disable Metrics/MethodLength
       event = participant.event
-      event.with_lock do
+      event.with_lock(Round::STEP_LOCK) do # as whoever holds the event already took it (Leagues::Leave)
         # Read again under the lock: a second Drop of the same player (two tabs, the player and the desk) does nothing.
         return participant if participant.reload.dropped?
 

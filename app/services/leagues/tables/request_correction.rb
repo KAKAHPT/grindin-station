@@ -11,6 +11,7 @@ module Leagues
       def self.call(table:, participant:, reason:)
         LeagueTable.transaction do
           table.lock!
+          table.league.lock!(Round::STEP_LOCK) # not while the cut is being made
           check!(table, participant, reason)
           table.update!(correction_state: "pending", correction_reason: reason.to_s.strip.first(LeagueTable::REASON_MAX),
                         correction_requested_by: participant, correction_requested_at: Time.current,

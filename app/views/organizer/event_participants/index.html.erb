@@ -86,7 +86,7 @@
         <%= t("organizer.roster.check_in_all") %>
       <% end %>
     <% end %>
-    <% unless scorekeeper || read_only %>
+    <% unless scorekeeper || read_only || @event.points_locked? %>
       <%= link_to [:new, :organizer, @event, :event_participant], data: { turbo_frame: "modal" }, class: button_classes(:primary, size: :xs) do %>
         <%= icon("plus") %>
         <%= t("organizer.roster.add_player") %>

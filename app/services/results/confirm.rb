@@ -40,7 +40,7 @@ module Results
     end
 
     def required
-      { "none" => 1, "one" => 2 }.fetch(@pod.result_confirmation, @pod.size)
+      { "none" => 1, "one" => 2 }.fetch(@pod.result_confirmation) { @pod.seatings.size }
     end
 
     def apply!
@@ -48,6 +48,7 @@ module Results
       if pending["type"] == "Win"
         winner = @pod.event_participants.find_by(id: pending["winner_id"])
         refuse("invalid_winner") if winner.nil?
+        refuse("winner_penalised") if @pod.penalised?(winner)
       end
       Apply.call(pod: @pod, type: pending["type"], winner: winner, by: nil, games: pending["games"])
       @pod.update!(pending_result: nil, review_requested_at: nil)

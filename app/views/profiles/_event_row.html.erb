@@ -12,7 +12,7 @@
                    achievement: profile_achievement_kind(row).to_s, kind: row.kind } do %>
   <%# Phones: no date or commander column; the date goes under the name, so the result and + stay in view. %>
   <td class="hidden sm:table-cell tabular text-muted whitespace-nowrap"><%= l(date) %></td>
-  <td class="w-full max-w-0 sm:w-auto sm:max-w-none">
+  <td class="w-full max-w-0 lg:w-auto lg:max-w-none">
     <%# The win / top 4 / cut icon takes the row's height; rows without one keep its room, so the names line up. %>
     <div class="flex items-center gap-3">
       <%= profile_achievement_mark(row) || tag.span(class: "size-7 shrink-0", "aria-hidden": "true") %>

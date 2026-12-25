@@ -49,7 +49,7 @@ module Organizer
                                            state: :registration_closed)
 
       get organizer_tournament_path(tournament)
-      assert_select "form button[data-turbo-confirm='Are you sure?']"
+      assert_select "form button[data-turbo-confirm=?]", I18n.t("organizer.shell.confirm_start")
       patch organizer_tournament_path(tournament), params: { tournament: { state: "swiss" } }
 
       assert_equal 8, tournament.reload.event_participants.count(&:enrolled?)

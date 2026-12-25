@@ -848,6 +848,8 @@ en:
               no_event: "Needs an event or a table."
         event_staff:
           attributes:
+            user_id:
+              on_the_staff: "is already on the staff"
             head_judge:
               judges_only: "can only be a judge"
             base:
@@ -866,8 +868,10 @@ en:
               no_such_handle: "no player with that handle"
         event_participant:
           attributes:
+            accepted_terms:
+              not_ticked: "(not ticked)"
             base:
-              judge_of_event: "You are a judge of this event, so you cannot play in it."
+              judge_of_event: "This person is a judge of this event, so they cannot play in it."
               guest_name_taken: "name already used in this event; add a surname or a number"
             player_id:
               taken_in_event: "is already in this event"
@@ -928,6 +932,12 @@ en:
               taken: "is already used by another event"
             circuit:
               other_organizer: "belongs to another organizer"
+            end_time:
+              before_start: "must be after the start"
+            base:
+              player_limits_order: "Minimum players cannot be above maximum players"
+              player_limits_size: "Player limits go from 0 to 9999"
+              too_few_players: "The tournament needs at least %{needed} players to start."
             registration_opens_at:
               after_end: "must be before the event ends"
             road_ticket_count:
@@ -1127,9 +1137,16 @@ en:
         registration_opens_at: "Registration opens"
         slug: "Link"
         unlisted: "Unlisted"
+        road_ticket_count: "Euro tickets"
+      event_staff:
+        user: "This person"
+        user_id: "This person"
+      league:
+        round_minutes: "Clock of each game (minutes)"
       event_participant:
         accepted_terms: "I have read and accepted the rules for this event."
         commander: "Commander"
+        player: "Player"
       result:
         type: "Result"
         event_participant_id: "Player"
@@ -1624,7 +1641,9 @@ en:
       next_step: "Next step"
       open_clock: "Open clock"
       confirm_state: "Are you sure?"
-      confirm_start_no_shows: "%{count} without check-in will be left out and not paired: %{names}. Start anyway?"
+      confirm_close_registration: "Close registration? Players can no longer register, and it cannot be opened again. You can still add players yourself until the start."
+      confirm_start: "Start the tournament? After the start nobody can be added."
+      confirm_start_no_shows: "%{count} without check-in will be left out and not paired: %{names}. After the start nobody can be added. Start anyway?"
       reopen: "Reopen"
       confirm_reopen: "Reopen the tournament? The final standings are withdrawn until the last round is closed again."
       tabs:
@@ -2109,7 +2128,7 @@ en:
           list: "Several"
         help:
           email: "Type the full e-mail. If it has no account, one is created with the name below."
-          manual: "A guest with no account, named as you type it. They can claim it later by signing up."
+          manual: "A guest without an account, with the name you type. The results stay with the guest: for them to count on a profile, add the player by e-mail or by name."
           list: "Guests with no account; repeated names count once."
         email: "Player e-mail"
         name_for_account: "Name for a new account"
@@ -2120,6 +2139,8 @@ en:
         no_results: "No account found"
         pick_one: "Pick a player from the list, or add them by e-mail or manually."
         email_needed: "Type the player's e-mail, or use the Manual tab for a player without an account."
+        email_wrong: "That e-mail address is not complete."
+        name_needed: "This e-mail has no account yet: type the name too, and the account is made."
         list_empty: "Write at least one name, one per line."
         list_too_long: "At most %{limit} names at a time."
         terms: "Player has read and accepted event rules"
@@ -2285,7 +2306,6 @@ en:
       commander_note: "If you want to track your commanders, add them here."
       partner_label: "Partner (optional)"
       commander_help: "Shown on your profile and in the standings."
-      decklist_placeholder: "https://moxfield.com/decks/…"
       decklist_locked: "The tournament has started: the decklist is locked. Ask a judge to change it."
       save: "Save"
       when: "When"
@@ -2444,6 +2464,7 @@ en:
       round_not_started: "The round has not started yet: report once it is under way."
       not_seated: "You are not seated at this table."
       already_finished: "This table already has a result."
+      winner_penalised: "That player has a match loss or a disqualification at this table: ask a judge to enter the result."
       disputed: "This table's result is disputed; a judge will sort it out."
       invalid_type: "Report a win or a draw."
       invalid_winner: "Pick the winner from this table."
@@ -2456,6 +2477,7 @@ en:
       time_already_called: "Time was already called at this table; it is waiting for staff review."
       impossible_score: "That score is not possible in this match."
       score_required: "Enter the game score."
+    pick_winner: "Choose the player who won."
   rounds:
     byes: "Byes"
     print:
@@ -2471,6 +2493,7 @@ en:
       other: "%{count} tables still to finish"
     cannot_close: "The round cannot be closed yet: tables %{tables} have no result, a dispute or an open judge call."
     next_round_created: "Next round created — review pairings and publish."
+    made_again: "This round's pairings were made again, because a player left or came back, a result was corrected, or the round was undone. Check them before you publish."
     tournament_finished: "Tournament finished — final standings are published."
     make_cut: "Make cut"
     finish_without_cut: "Finish without cut"
@@ -2525,6 +2548,7 @@ en:
     extra_time_set: "%{table}: %{minutes} min of extra time."
   common:
     close: "Close"
+    no_network: "No network. Not sent: try again."
     cancel: "Cancel"
   standings:
     search: "Search player"
@@ -2581,9 +2605,12 @@ en:
       circuit_requested: "Request sent to %{circuit}: the event joins once its organizer approves."
       checked_in: "You are checked in. See you at the tables!"
       participant_dropped: "%{name} dropped!"
+      participant_added: "%{name} added!"
+      participant_updated: "%{name} updated!"
       drop_undone: "%{name} is back in the event."
       drop_undone_waitlist: "%{name} is back on the waiting list, at number %{position}."
       table_fixed: "%{name} stays at table %{table} in the Swiss rounds."
+      table_fixed_next: "%{name} stays at table %{table} from the next round drawn. This round's tables do not change."
       table_unfixed: "%{name} has no fixed table now."
       participant_promoted: "%{name} promoted from the waitlist!"
       waitlist_promoted_many:
@@ -2615,6 +2642,7 @@ en:
       league_updated: "League updated successfully"
       pickup_pod_created: "Pick-up pod created successfully"
       result_submitted: "Result submitted successfully"
+      result_redrawn: "Result saved. The pairings of round %{round} were made again: check them before you publish."
       round_published: "Round Published!"
       round_started: "Round Started!"
       round_rollback: "Ongoing round destroyed, rolled back previous round to unfinished!"
@@ -2649,12 +2677,16 @@ en:
       not_invited_now: "There is no invitation of yours to answer here."
       decklist_required: "This event requires a decklist."
       registration_closed: "Registration closed: the tournament has started."
+      registration_shut: "Registration is closed."
+      event_finished: "This event is over."
       registration_not_open_yet: "Registration is not open yet."
       waitlist_invite_gone: "This invite is no longer available."
       registration_full: "Registration full."
       already_enrolled: "You are already registered for this event."
       staff_user_not_found: "No user with that e-mail. They must sign up first."
       judge_call_closed: "That judge call was already handled."
+      judge_call_old_table: "That table is from the round before. Choose it again."
+      table_without_winner: "Table %{table} has no winner now: choose who won."
       event_message_limit: "Too many messages in a short time. Wait a few minutes."
       event_message_invalid: "Write a message of up to %{max} characters."
       judge_center_off: "The Judge Center is off for this event."
@@ -2776,6 +2808,8 @@ en:
     sign_up: "Sign up"
     no_account_yet: "No account yet?"
     have_account: "Already have an account?"
+    email_taken: "You may have this account because an organizer added you to an event."
+    email_taken_link: "Choose your password"
     forgot_password: "Forgot password?"
     forgot_title: "Forgot your password?"
     forgot_help_staging: "Test site: no e-mail is sent here. Enter your e-mail and choose a new password right away."
@@ -2845,7 +2879,7 @@ en:
     search_placeholder: "Name, or the full e-mail"
     search_help: "Private profiles show only by their full e-mail."
     find: "Search"
-    no_results: "No account found."
+    no_results: "No account found. Ask them to create one, or add them on the Players tab."
     invite: "Invite"
     invite_again: "Send again"
     registered: "Registered"
@@ -2958,7 +2992,7 @@ en:
       other: " %{names} already had tickets."
     staff_added_gone: "You were added to an event's staff and are no longer on it."
     kinds:
-      event_canceled: "%{event} was canceled by Grindin Station."
+      event_canceled: "%{event} was canceled."
       event_closed: "Grindin Station closed %{event}."
       event_reopened: "Grindin Station reopened %{event}."
       event_restored: "%{event} is on again."
@@ -4478,6 +4512,8 @@ en:
     confirm_close: "Close the league? No new table can be opened; the full ones play to the end."
     confirm_cut: "Make the cut now? The league can no longer be reopened."
     confirm_finish: "Finish the league with the current standings?"
+    confirm_close_cut: "Close the round? Going through: %{names}. It cannot be corrected afterwards."
+    confirm_close_final: "Close the final? The league ends and the winner is %{names}. It cannot be corrected afterwards."
     state_play: "In play"
     state_closing: "Closing: %{count} table(s) still to finish"
     state_closed: "Closed: ready for the cut"
@@ -4496,6 +4532,7 @@ en:
     n_reopen: "League reopened."
     n_finals: "Top cut made."
     n_finished: "League finished."
+    n_canceled: "League canceled."
     n_approved: "Table cancelled."
     n_refused: "Cancellation refused."
     e_transition: "That step is not possible right now."

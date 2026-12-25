@@ -28,7 +28,7 @@ class RegistrationsController < ApplicationController
 
   # No session yet: the account opens when the confirmation link in the mail is clicked.
   def wait_for_confirmation
-    ConfirmationsMailer.confirm(@user).deliver_later
+    ConfirmationsMailer.confirm(@user, return_to: session[:return_to_after_authenticating]).deliver_later
     redirect_to new_session_path, notice: t("flash.notice.confirm_email_sent")
   end
 

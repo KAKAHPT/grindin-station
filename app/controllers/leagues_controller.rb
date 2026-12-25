@@ -20,7 +20,7 @@ class LeaguesController < ApplicationController
   end
 
   def show
-    scope = League.preload(:rounds, cover_attachment: :blob, event_participants: [:results, { player: :user }])
+    scope = League.preload(:rounds, cover_attachment: :blob, event_participants: { results: :round, player: :user })
     @league = find_public_league!(scope, params[:id])
     @staff_role = current_user&.staff_role_for(@league)
     return unless @league.play_mode_open_tables?
@@ -80,7 +80,9 @@ class LeaguesController < ApplicationController
 
   # The Tables tab: the viewer's own table, the tables waiting for players and the ones being played.
   def load_tables # rubocop:disable Metrics/AbcSize,Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity -- three lists from one load
-    tables = @league.league_tables.where(state: %w[waiting filled]).preload(TABLE_PRELOAD).order(:created_at).to_a
+    # Only what is still open: a finished game stays "filled" for good, and has its own tab.
+    tables = @league.league_tables.where(state: %w[waiting filled]).left_joins(pod: :round)
+      .where(rounds: { finished_at: nil }).preload(TABLE_PRELOAD).order(:created_at).to_a
     @participant = current_user&.player && @league.event_participants.find_by(player: current_user.player)
     @my_table = @participant && tables.find { |table| mine?(table) }
     @waiting = tables.select { |table| table.waiting? && !table.overdue? }

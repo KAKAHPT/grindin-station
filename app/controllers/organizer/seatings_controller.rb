@@ -2,40 +2,43 @@
 
 module Organizer
   class SeatingsController < OrganizerController
+    include RoundGone
+
     allow_roles :organizer, :judge
 
+    # In turn with whoever makes the pairings again or publishes them.
     def swap
       tournament = load_tournament
-      round = load_round(tournament)
-      from_seating = load_seating(round, params[:player], params[:pod])
-      to_seating = load_seating(round, params[:with_player], params[:with_pod])
-      if from_seating.nil? || to_seating.nil?
-        return redirect_to [:organizer, tournament, round.becomes(Round)], alert: t("flash.alert.seating_not_found")
-      end
+      round, seats =
+        tournament.with_lock(Round::STEP_LOCK) do
+          round = round_there(tournament, params[:round_id])
+          [round, change_seats(load_seating(round, params[:player], params[:pod]),
+                               load_seating(round, params[:with_player], params[:with_pod]))]
+        end
+      page = [:organizer, tournament, round.becomes(Round)]
+      return redirect_to(page, alert: t("flash.alert.seating_not_found")) unless seats
 
-      to_seating.event_participant_id, from_seating.event_participant_id =
-        from_seating.event_participant_id, to_seating.event_participant_id
-      # The organiser chose these seats: no longer the fair-seating result, so its cost no longer applies.
-      [to_seating, from_seating].each { |seating| seating.assign_attributes(assigned_by: "manual", cost: nil) }
-
-      Seating.transaction do
-        to_seating.save!
-        from_seating.save!
-      end
-      Push.seats_changed(round, [to_seating, from_seating].map(&:event_participant_id))
+      Push.seats_changed(round, seats.map(&:event_participant_id))
       StreamKit.event_changed(tournament.id)
-
-      redirect_to [:organizer, tournament, round.becomes(Round)], notice: t("flash.notice.players_swapped")
+      redirect_to page, notice: t("flash.notice.players_swapped")
     end
 
     private
 
-    def load_tournament
-      Tournament.staffed_by(current_user).find(path_tournament_id)
+    # The two seats, saved the other way round; nil when one of them is not there.
+    def change_seats(from, to)
+      return if from.nil? || to.nil?
+
+      to.event_participant_id, from.event_participant_id = from.event_participant_id, to.event_participant_id
+      # The organiser chose these seats: no longer the fair-seating result, so its cost no longer applies.
+      [to, from].each { |seating| seating.assign_attributes(assigned_by: "manual", cost: nil) }
+      to.save!
+      from.save!
+      [to, from]
     end
 
-    def load_round(tournament)
-      tournament.rounds.find params[:round_id]
+    def load_tournament
+      Tournament.staffed_by(current_user).find(path_tournament_id)
     end
 
     def load_seating(round, player_id, pod_id)

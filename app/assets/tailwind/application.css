@@ -11517,6 +11517,8 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
    The menu sits over the tabs below (the banner's inner box rises while it is open). */
 .co-acts:has(.hero-menu) { display: block; max-width: none; }
 .co-hero-in:has(.hero-menu[open], [data-circuit-add-existing][open]) { z-index: 60; }
+/* On a phone a notice still in the corner was drawn over the open menu's title: the menu goes first. */
+@media (max-width: 639.98px) { body:has(.hero-menu[open]) .notices { visibility: hidden; } }
 .hero-menu { position: relative; display: inline-block; }
 .hero-menu > summary { list-style: none; }
 .hero-menu > summary::-webkit-details-marker { display: none; }

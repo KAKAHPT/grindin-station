@@ -32,8 +32,8 @@
       <%= f.number_field_with_label :price, placeholder: t("organizer.settings.price_placeholder"), min: 0, step: 0.01 %>
       <%= f.select_with_label :currency, currency_options, selected: league.currency %>
     </div>
-    <%= f.number_field_with_label :minimum_participants, placeholder: "4" %>
-    <%= f.number_field_with_label :maximum_participants, placeholder: t("organizer.settings.no_limit") %>
+    <%= f.number_field_with_label :minimum_participants, placeholder: "4", min: 0 %>
+    <%= f.number_field_with_label :maximum_participants, placeholder: t("organizer.settings.no_limit"), min: 0 %>
     <%# The organizer's own circuits join at once; another organizer's open circuit gets a request (Circuits::Join). %>
     <% if Features.on?(:circuits) %>
       <% event = league %>
@@ -75,14 +75,16 @@
 
   <h2 class="form-section"><%= t("league_desk.scoring") %></h2>
   <% if locked %><p class="form-help mb-3"><%= t("league_desk.locked") %></p><% end %>
-  <%= f.select_with_label :play_mode, [[t("league_desk.mode_open"), "open_tables"], [t("league_desk.mode_pickup"), "pickup"]],
+  <%# The organizer's own tables (pickup) stay on the leagues that have them: a new one could not be registered for. %>
+  <%= f.select_with_label :play_mode, [[t("league_desk.mode_open"), "open_tables"],
+                                       ([t("league_desk.mode_pickup"), "pickup"] if league.persisted? && league.play_mode_pickup?)].compact,
                           { selected: league.play_mode }, disabled: locked %>
   <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
     <%= f.number_field_with_label :starting_points, min: 1, step: 1, disabled: locked %>
     <%= f.number_field_with_label :wager_percentage, min: 0, max: 100, step: 1, required: true, disabled: locked %>
     <%= f.select_with_label :draw_rule, League::DRAW_RULES.map { |rule| [t("league_desk.draw_#{rule}"), rule] },
                             { selected: league.draw_rule }, disabled: locked %>
-    <%= f.number_field_with_label :round_minutes, min: 1, step: 1, label: { text: t("league_desk.clock_minutes") } %>
+    <%= f.number_field_with_label :round_minutes, min: 1, step: 1, required: true, label: { text: t("league_desk.clock_minutes") } %>
     <%= f.select_with_label :result_confirmation, League::CONFIRMATIONS.map { |mode| [t("league_desk.confirmation_#{mode}"), mode] },
                             { selected: league.result_confirmation }, label: { text: t("league_desk.confirmation") } %>
   </div>

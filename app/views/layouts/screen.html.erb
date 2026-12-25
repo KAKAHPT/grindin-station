@@ -4,6 +4,7 @@
     <title><%= @event.name %> · <%= t("app.name") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csp_meta_tag %>
+    <%= unlisted_robots_tag(@event) %>
     <%= yield :head %>
     <link rel="icon" type="image/svg+xml" href="<%= asset_path("mark.svg") %>">
     <%= home_screen_icon_link(app: false) %>

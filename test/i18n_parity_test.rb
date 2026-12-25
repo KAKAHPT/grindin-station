@@ -21,6 +21,13 @@ class I18nParityTest < ActiveSupport::TestCase
     end
   end
 
+  # YAML keeps only the last of two keys with one name: the first one's texts are lost without a word (2026-12-25).
+  test "no key is written twice in one place" do
+    Rails.root.glob("config/locales/*.yml").each do |file|
+      assert_empty doubled_keys(Psych.parse_file(file)), "#{File.basename(file)}: written twice"
+    end
+  end
+
   test "the app locale files have identical keys and no empty strings" do
     keys =
       LOCALES.index_with do |locale|
@@ -54,6 +61,15 @@ class I18nParityTest < ActiveSupport::TestCase
   end
 
   private
+
+  def doubled_keys(node, path = nil) # rubocop:disable Metrics/AbcSize
+    return node.children.to_a.flat_map { |child| doubled_keys(child, path) } unless node.is_a?(Psych::Nodes::Mapping)
+
+    pairs = node.children.each_slice(2).map { |key, value| ["#{path}.#{key.value}", value] }
+    pairs.map(&:first).tally.select { |_, times| times > 1 }.keys + pairs.flat_map do |key, value|
+      doubled_keys(value, key)
+    end
+  end
 
   # Every leaf with its value; arrays (day names, landing steps) are leaves.
   def leaves(hash, prefix = nil)

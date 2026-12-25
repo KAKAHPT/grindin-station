@@ -3,6 +3,7 @@
 module Organizer
   class LeaguesController < OrganizerController # rubocop:disable Metrics/ClassLength -- the league and its desk
     include NewEventForm
+    include SameMoment
 
     # Creating a league takes an organizer profile; the rest goes by the role on that league: its owner and the
     # staff they named (EventStaff). organizer: everything but the staff list; judge: results, corrections,
@@ -78,14 +79,15 @@ module Organizer
 
     SCORING = %i[play_mode starting_points wager_percentage draw_rule].freeze
     STEPS = { "play" => :start, "closing" => :close, "reopen" => :reopen, "finals" => :make_cut,
-              "finished" => :finish }.freeze
+              "finished" => :finish, "canceled" => :cancel }.freeze
 
-    # The league's steps: start, close, reopen, make the cut, finish (Leagues::Lifecycle).
+    # The league's steps: start, close, reopen, make the cut, finish, cancel (Leagues::Lifecycle).
     def transition # rubocop:disable Metrics/AbcSize
       @league = League.staffed_by(current_user).find(params[:id])
       step = STEPS.fetch(params[:to].to_s) { raise Leagues::Lifecycle::NotAllowed, "unknown" }
       Leagues::Lifecycle.public_send(step, @league, by: current_user)
-      Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
+      # Canceled, its pages are gone: the ones open stay as they are, as a tournament's.
+      Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables) unless @league.canceled?
       # "Make cut" with nobody qualified finishes the league by the standings.
       done = @league.finished? ? "finished" : params[:to]
       redirect_to [:organizer, @league], notice: t("league_desk.n_#{done}")
@@ -164,20 +166,18 @@ module Organizer
     # The organizer enters (or corrects) the result of a league game or of a cut table: params[:result] is the
     # winner's participant id or "draw". A league game only until the cut is made (it would change who made
     # it); a cut table only while its round is open.
-    def enter_result # rubocop:disable Metrics/AbcSize,Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
+    def enter_result # rubocop:disable Metrics/AbcSize
       @league = League.staffed_by(current_user).find(params[:id])
       pod = Pod.joins(:round).where(rounds: { event_id: @league.id }).find(params[:pod_id])
-      cut = pod.round.is_a?(LeagueCutRound)
-      open = cut ? @league.finals? && pod.round.finished_at.nil? : @league.state.in?(GAME_STATES)
-      return redirect_to [:organizer, @league], alert: t("league_desk.e_transition") unless open
-
       winner = pod.event_participants.find_by(id: params[:result]) unless params[:result] == "draw"
       if winner.nil? && params[:result] != "draw"
         return redirect_to [:organizer, @league], alert: t("leagues.tables.not_allowed.invalid_result")
       end
 
-      Results::Apply.call(pod: pod, type: winner ? "Win" : "Draw", winner: winner, by: current_user)
-      pod.clear_report_state!
+      unless apply_result(pod, winner)
+        return redirect_to [:organizer, @league], alert: t("league_desk.e_transition")
+      end
+
       Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
       # A result changed from the Feed tab comes back to it.
       redirect_to organizer_league_path(@league, tab: params[:tab].presence_in(%w[feed])),
@@ -185,6 +185,27 @@ module Organizer
     rescue Results::NotAllowed => e
       redirect_to [:organizer, @league], alert: t("results.not_allowed.#{e.message}")
     end
+
+    # In turn with whoever reports at the table (it first, as SettlePod), and with whoever makes the cut or closes its
+    # round: after that it changes nothing (false).
+    def apply_result(pod, winner)
+      Pod.transaction do
+        pod.lock!
+        @league.lock!(Round::STEP_LOCK)
+        next false unless result_open?(pod.round)
+
+        Results::Apply.call(pod: pod, type: winner ? "Win" : "Draw", winner: winner, by: current_user)
+        pod.clear_report_state!
+        true
+      end
+    end
+
+    def result_open?(round)
+      return @league.state.in?(GAME_STATES) unless round.is_a?(LeagueCutRound)
+
+      @league.finals? && round.finished_at.nil?
+    end
+    private :apply_result, :result_open?
 
     # Answers a correction request: params[:result] is the winner's participant id, "draw" or "keep".
     def decide_correction # rubocop:disable Metrics/AbcSize
@@ -198,13 +219,17 @@ module Organizer
     end
 
     # Every table of the cut round has its winner: the round is closed and the next one (or the end) follows.
-    def close_cut_round
+    def close_cut_round # rubocop:disable Metrics/AbcSize
       @league = League.staffed_by(current_user).find(params[:id])
       round = @league.rounds.where(type: "LeagueCutRound").find(params[:round_id])
-      return redirect_to [:organizer, @league], notice: t("league_desk.n_round_closed") if round.close!
+      if round.close!
+        Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
+        return redirect_to [:organizer, @league], notice: t("league_desk.n_round_closed")
+      end
 
       # Closed already (a second click, two staff at once): back to the league, nothing more to do.
-      redirect_to [:organizer, @league], alert: (t("league_desk.e_transition") unless round.past?)
+      tables = round.blocking_pods.map(&:number).join(", ")
+      redirect_to [:organizer, @league], alert: (t("rounds.cannot_close", tables: tables) unless round.past?)
     end
 
     # The owner names who works the league and in which role (by the e-mail of their account).
@@ -245,6 +270,8 @@ module Organizer
     end
 
     private
+
+    def page_again = [:organizer, @league || :leagues]
 
     # A step taken from the form, and a new end date (the league extended or shortened).
     def audit_update

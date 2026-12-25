@@ -9,6 +9,8 @@ class MailDeliveryJob < ActionMailer::MailDeliveryJob
                OpenSSL::SSL::SSLError].freeze
 
   retry_on(*TEMPORARY, wait: :polynomially_longer, attempts: 8)
+  # Two at a time: a mail server that does not answer leaves a job thread free for the live pages.
+  limits_concurrency to: 2, key: ->(*) { "mail" }, duration: 2.minutes
 
   # net-smtp raises one error for every refused sign-in: a 4xx one ("454 temporary failure") is for later, a 5xx one
   # (wrong password) is final.

@@ -35,6 +35,11 @@
   <% if league_desk_can?(:roster) && @tab.in?(%w[tables players feed standings details judge]) %>
     <%= turbo_stream_from LiveBroadcasts.judge_center_stream(@league.id) %>
   <% end %>
+  <%# What the players do at the tables (a game over, a new one full) shows here too, drawn in place. %>
+  <% if @tab.in?(%w[tables judge]) %>
+    <% turbo_refreshes_with method: :morph, scroll: :preserve %>
+    <%= turbo_stream_from @league, :tables, class: "hidden" %>
+  <% end %>
   <%# Notes and deck checks refresh only the Judge Center tab, never the league's other tabs. %>
   <% if @tab == "judge" && league_desk_can?(:roster) %>
     <%= turbo_stream_from LiveBroadcasts.judge_tools_stream(@league.id) %>
@@ -59,6 +64,17 @@
     <%= render "form", league: @league %>
     <div class="flex items-center border-t border-line px-[18px] py-3" data-form-footer><%= content_for(:footer) %></div>
   </section>
+  <% if @league.available_states.key?("canceled") %>
+    <section class="card border-danger/40 p-[18px]" data-danger-zone>
+      <h2 class="form-section text-danger"><%= t("organizer.settings.danger_zone") %></h2>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="form-help max-w-md"><%= t("organizer.settings.cancel_help") %></p>
+        <%= button_to t("organizer.settings.cancel_event"), transition_organizer_league_path(@league), method: :patch,
+                      params: { to: "canceled" }, form: { data: { turbo_confirm: t("organizer.settings.cancel_confirm") } },
+                      class: button_classes(:danger, size: :sm) %>
+      </div>
+    </section>
+  <% end %>
 <% elsif @league.play_mode_open_tables? && @tab == "judge" && @desk %>
   <%# The modal frame survives the tab's own refreshes (a sheet open while another judge writes; 2026-12-12). %>
   <% content_for :permanent_modal, "1" %>
@@ -172,7 +188,7 @@
 <% if (@league.state.in?(%w[play finals]) || @league.finished?) && !@league.play_mode_open_tables? %>
   <section class="col-span-full card overflow-clip">
     <h2 class="card-title">Quick Standings</h2>
-    <% standings = @league.event_participants.playing.includes(:results, player: :user).order(league_score: :desc).limit(5) %>
+    <% standings = @league.event_participants.playing.includes(results: :round, player: :user).order(league_score: :desc).limit(5) %>
     <% if standings.any? %>
       <table class="ctable">
         <thead>

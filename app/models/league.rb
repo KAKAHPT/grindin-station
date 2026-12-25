@@ -16,6 +16,8 @@ class League < Event # rubocop:disable Metrics/ClassLength
   CONFIRMATIONS = %w[none one].freeze
   DRAW_RULES = %w[split lost].freeze
   CUT_SIZES = [0, 4, 16].freeze
+  # More digits than the column takes ended in an error page.
+  MAX_NUMBER = 1_000_000
   # Where the players register (2026-12-14): on the league page, or with /register in the league's Discord channel.
   # An online league (owner, 2026-12-17) may also say Discord without the bot (its server's invite on the page) or
   # another way, told in its description.
@@ -41,7 +43,9 @@ class League < Event # rubocop:disable Metrics/ClassLength
   validates :wager_percentage,
             numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 100, allow_blank: true }
   validates :wager_percentage, presence: true, if: :play_mode_open_tables?
-  validates :starting_points, numericality: { only_integer: true, greater_than_or_equal_to: 1 }
+  validates :starting_points, numericality: { only_integer: true, in: 1..MAX_NUMBER },
+                              if: :will_save_change_to_starting_points?
+  validates :round_minutes, numericality: { only_integer: true, in: 1..1440 }, if: :will_save_change_to_round_minutes?
   validates :draw_rule, inclusion: { in: DRAW_RULES }
   validates :registration_mode, inclusion: { in: REGISTRATION_MODES }
   validates :discord_invite_url, format: { with: LeagueDiscordLink::INVITE }, allow_nil: true
@@ -50,9 +54,12 @@ class League < Event # rubocop:disable Metrics/ClassLength
   validates :description, presence: { message: :says_how_to_register }, if: :registers_elsewhere?
 
   before_validation :settle_registration
-  validates :min_games_for_cut, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
-  validates :max_games_per_week, :max_games_vs_same_opponent,
-            numericality: { only_integer: true, greater_than_or_equal_to: 1 }, allow_nil: true
+  validates :min_games_for_cut, numericality: { only_integer: true, in: 0..MAX_NUMBER },
+                                if: :will_save_change_to_min_games_for_cut?
+  %i[max_games_per_week max_games_vs_same_opponent].each do |limit|
+    validates limit, numericality: { only_integer: true, in: 1..MAX_NUMBER }, allow_nil: true,
+                     if: :"will_save_change_to_#{limit}?"
+  end
   validates :top_cut_size, inclusion: { in: CUT_SIZES }, allow_nil: true
 
   # Before the first game everyone shows the starting points, also when the organizer changes them.

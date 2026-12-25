@@ -68,10 +68,11 @@ class CircuitsController < ApplicationController
 
   private
 
-  # A circuit ending in a final (2026-12-17): the final while it is listed (not a draft or canceled) and its winner.
+  # A circuit ending in a final (2026-12-17): the final while it is listed (not a draft, canceled or unlisted) and its
+  # winner.
   def load_final
     final = @circuit.final_event if @circuit.final?
-    return if final.nil? || final.hidden_from_public?
+    return if final.nil? || final.hidden_from_public? || final.unlisted
 
     @final = final
     @champion = @circuit.final_champion

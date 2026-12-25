@@ -15,7 +15,7 @@ module Leagues
       end
 
       def call
-        @league.lock! # one game round number at a time
+        @league.lock!(Round::STEP_LOCK) # one game round number at a time; no stronger than Join took it
         pod = round.pods.create!(number: 1, size: @table.seats.count)
         seat(pod)
         @table.update!(state: "filled", pod: pod, filled_at: Time.current)

@@ -130,7 +130,12 @@ document.addEventListener("turbo:load", () => {
 const inLiveRefresh = () => liveVisit !== null && Turbo.session.navigator.currentVisit === liveVisit;
 window.grindinLiveRefresh = inLiveRefresh; // read by the dialog controller, which then leaves an open dialog open
 const changedByPerson = (el) => {
-  if (el instanceof HTMLSelectElement) return [...el.options].some((option) => option.selected !== option.defaultSelected);
+  if (el instanceof HTMLSelectElement) {
+    const options = [...el.options];
+    // A list with nothing chosen in the page shows its first line: that is no choice of the person's.
+    if (!el.multiple && options.length) return el.selectedIndex !== Math.max(0, options.findLastIndex((option) => option.defaultSelected));
+    return options.some((option) => option.selected !== option.defaultSelected);
+  }
   if (el instanceof HTMLTextAreaElement) return el.value !== el.defaultValue;
   if (!(el instanceof HTMLInputElement) || el.type === "hidden") return false;
   if (el.type === "checkbox" || el.type === "radio") return el.checked !== el.defaultChecked;
@@ -244,6 +249,15 @@ const refreshFailed = (event) => {
 document.addEventListener("turbo:fetch-request-error", refreshFailed);
 document.addEventListener("turbo:before-fetch-response", refreshFailed);
 document.addEventListener("turbo:load", () => { refreshFailures = 0; });
+// A button pressed without network (venue Wi-Fi) says it was not sent; before, nothing happened.
+document.addEventListener("turbo:fetch-request-error", (event) => {
+  const notices = document.getElementById("notices");
+  if (!(event.target instanceof HTMLFormElement) || !notices) return;
+  const notice = Object.assign(document.createElement("div"), { className: "notice notice-alert", role: "alert" });
+  Object.assign(notice.dataset, { controller: "flash", flashAfterValue: "6000" });
+  notice.append(Object.assign(document.createElement("span"), { className: "notice-text", textContent: notices.dataset.noNetwork }));
+  notices.replaceChildren(notice);
+});
 new MutationObserver((changes) => {
   changes.forEach(({ target }) => {
     if (!target.matches("turbo-cable-stream-source")) return;
@@ -253,7 +267,23 @@ new MutationObserver((changes) => {
     catchUp();
   });
 }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["connected"] });
-document.addEventListener("turbo:visit", stopCatchUp);
+// Back shows the page as Turbo stored it, and its streams connect as if nothing was missed: the round before stayed on
+// screen with its clock running. A live page asks for itself again once it is shown.
+let cameBack = false;
+document.addEventListener("turbo:visit", (event) => {
+  stopCatchUp();
+  cameBack = event.detail.action === "restore";
+});
+document.addEventListener("turbo:load", () => {
+  const live = document.querySelector('meta[name="turbo-refresh-method"][content="morph"]') &&
+    document.querySelector("turbo-cable-stream-source");
+  if (cameBack && live) {
+    // Its streams are new: one that connects late (no network yet) asks for the page again then.
+    document.querySelectorAll("turbo-cable-stream-source:not([connected])").forEach((source) => lostStreams.add(source));
+    catchUp();
+  }
+  cameBack = false;
+});
 
 // The notices in the corner (shared/_notices). A page redrawn in place draws them anew, so each has its whole time and is
 // read out; someone else's change leaves the ones on screen alone unless it brings its own. The browser's own stored page
