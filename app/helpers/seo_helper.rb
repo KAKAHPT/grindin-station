@@ -98,7 +98,7 @@ module SeoHelper
   end
 
   def event_image_url(event)
-    event.cover.attached? ? url_for(event.cover) : site_picture_url
+    event.cover.attached? ? rails_storage_proxy_url(event.cover) : site_picture_url
   end
 
   def event_location(event)
@@ -122,7 +122,15 @@ module SeoHelper
     return if event.price.nil? || event.payment_on_site
 
     { "@type" => "Offer", "price" => event.price.to_s, "priceCurrency" => CURRENCY_CODES.fetch(event.currency, "EUR"),
-      "url" => play_event_url(event.slug) }
+      "url" => play_event_url(event.slug), "availability" => "https://schema.org/#{event_availability(event)}",
+      "validFrom" => (event.registration_opens_at || event.created_at).iso8601 }
+  end
+
+  # The three words Google knows: places to take now, registration that opens later, or no more places.
+  def event_availability(event)
+    return "PreOrder" if event.registration_waiting?
+
+    event.accepts_registrations? && !event.sold_out? ? "InStock" : "SoldOut"
   end
 
   def alternate_link(hreflang, locale) = tag.link(rel: "alternate", hreflang: hreflang, href: localized_url(locale))
