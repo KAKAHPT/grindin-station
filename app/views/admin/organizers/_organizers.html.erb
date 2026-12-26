@@ -33,12 +33,12 @@
             <b data-organizer-name><%= user.name %></b>
             <small class="ol-wide"><%= user.email_address %></small>
             <%# On a phone the figures are one line under the name. %>
-            <small class="ol-narrow"><%= events.zero? ? t("admin.organizers.never_made") : [t("admin.organizers.events_count", count: events), (t("admin.organizers.last_on", date: l(last)) if last)].compact.join(", ") %></small>
+            <small class="ol-narrow"><%= [(t("admin.organizers.events_count", count: events) if events.positive?), (t("admin.organizers.last_on", date: l(last)) if last), (t("admin.organizers.together", count: together) if together.positive?)].compact.join(", ").presence || t("admin.organizers.never_made") %></small>
             <% if organizer.hidden_by_admin? %><small data-off-site><%= t("admin.on_site.off_chip") %></small><% end %>
           </span>
-          <span class="ol-n ol-wide tabular"><span data-events><%= events %></span><% if together.positive? %><small data-together><%= t("admin.organizers.together", count: together) %></small><% end %></span>
-          <span class="ol-wide" data-last-event><%= last ? l(last) : t(events.zero? ? "admin.organizers.never" : "admin.organizers.no_date") %></span>
-          <span class="ol-wide" data-last-sign-in><%= (day = list.last_sign_in(organizer)) ? l(day) : t("admin.organizers.no_sign_in") %></span>
+          <span class="ol-n ol-wide tabular"><span class="sr-only"><%= t("admin.organizers.events") %>: </span><span data-events><%= events %></span><% if together.positive? %><small data-together><%= t("admin.organizers.together", count: together) %></small><% end %></span>
+          <span class="ol-wide"><span class="sr-only"><%= t("admin.organizers.last_event") %>: </span><span data-last-event><%= last ? l(last) : t(events.zero? ? "admin.organizers.never" : "admin.organizers.no_date") %></span></span>
+          <span class="ol-wide"><span class="sr-only"><%= t("admin.organizers.last_sign_in") %>: </span><span data-last-sign-in><%= (day = list.last_sign_in(organizer)) ? l(day) : t("admin.organizers.no_sign_in") %></span></span>
           <%= icon("caret-down", class: "ol-caret") %>
         </summary>
         <div class="ol-more">

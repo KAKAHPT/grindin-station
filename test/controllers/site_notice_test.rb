@@ -25,9 +25,17 @@ class SiteNoticeTest < ActionDispatch::IntegrationTest
   end
 
   test "the big screen, the timer and printed pages do not" do
-    get play_screen_path(@event.slug)
-    assert_response :success
-    assert_select "[data-site-notice]", 0
+    round = @event.rounds.create!(type: SwissRound, number: 1)
+    round.update!(published: true)
+    post session_path, params: { session: { email_address: users(:organizer_user).email_address,
+                                            password: "password123" } }
+    [play_screen_path(@event.slug), play_timer_path(@event.slug),
+     print_organizer_tournament_round_path(@event, round), slips_organizer_tournament_round_path(@event, round)]
+      .each do |path|
+        get path
+        assert_response :success, path
+        assert_select "[data-site-notice]", { count: 0 }, path
+      end
   end
 
   test "once closed on a device it stays closed there; a cookie of rubbish changes nothing" do

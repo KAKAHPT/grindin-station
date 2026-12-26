@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # Admin → Notices, the strip at the top of the site and Admin → Organizers in a browser (owner, 2026-12-26).
-class AdminAnnouncementsTest < ApplicationSystemTestCase
+class AdminAnnouncementsTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   setup { @admin = users(:admin_user) }
 
   test "a strip is shown at once, closed for good on this device, and Back does not bring it again" do
@@ -82,6 +82,23 @@ class AdminAnnouncementsTest < ApplicationSystemTestCase
       assert_in_delta 600, bottom, 1, "strip: #{strip}"
       assert_operator language, :<=, 600, "strip: #{strip}"
     end
+  end
+
+  test "a page that refreshes itself keeps the open menu inside the screen" do
+    create_strip
+    use_phone_viewport(width: 390, height: 600)
+    event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
+                                    state: :registration_open)
+    visit play_event_path(event.slug)
+    find(".topbar-burger").click
+    assert_selector ".topbar-panel[data-open=true]"
+    page.execute_script("window.morphed = false;" \
+                        "addEventListener('turbo:render', () => { window.morphed = true });" \
+                        "Turbo.session.refresh(location.href)")
+    page.document.synchronize(5) { page.evaluate_script("window.morphed") || raise(Capybara::ElementNotFound) }
+    assert_selector ".topbar-panel[data-open=true]"
+    assert_in_delta 600, page.evaluate_script("document.querySelector('.topbar-panel').getBoundingClientRect().bottom"),
+                    1
   end
 
   test "the strip leaves every page inside the screen, from the narrowest phone to a computer" do

@@ -81,6 +81,15 @@ module Admin
       assert_select "[data-announcement='#{notice.id}'] form", 0
     end
 
+    test "a strip taken down before it starts says so, not hours that run backwards" do
+      notice = Announcement.create!(place: "top", audience: "everyone", kind: "warn", body_en: "Later",
+                                    starts_at: 1.day.from_now, ends_at: 2.days.from_now)
+      patch take_down_admin_announcement_path(notice)
+      get admin_announcements_path
+
+      assert_select "[data-announcement='#{notice.id}']", text: /Taken down before it showed/
+    end
+
     test "the page is written in three languages" do
       post admin_announcements_path, params: { announcement: strip }
       %w[en pt es].each do |locale|

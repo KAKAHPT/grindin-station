@@ -300,6 +300,7 @@ en:
           one: "1 player"
           other: "%{count} players"
       from_to: "%{from} to %{to}"
+      never_shown: "Taken down before it showed"
       take_down: "Take down"
       taken_down_notice: "The notice is off the site."
       sent_bell:
@@ -2773,7 +2774,7 @@ en:
       judge_of_event: "You are a judge of this event, so you cannot play in it."
       circuit_refused: "That circuit does not take requests from other organizers."
       seating_not_found: "That seat is not in this round: reload the page and try again."
-      swap_after_result: "One of those tables has a result already, so the seats stay as they are. Take the result back first."
+      swap_after_result: "One of those tables has a result already, so the seats stay as they are."
       result_failed: "The result could not be saved. Try again, or ask the organiser to check the table."
       decklist_locked: "Decklists are locked once the tournament starts: ask the staff to change it."
       check_in_closed: "Check-in is not open."
@@ -3196,11 +3197,11 @@ en:
       road_tickets_auto_given: "Nobody picked in time: Grindin gave the Euro tickets of %{event} to %{holders}, by the final standings.%{passed} You can change them."
   site_notice:
     more: "See more"
-    privacy_cookie: "One more cookie remembers which notices at the top of the site you closed (90 days)."
+    privacy_cookie: "One more cookie remembers which notices at the top of the site you closed (up to 90 days)."
   phone_notices:
     staff_message: "%{name} to the team: %{message}"
     title: "Phone notices"
-    intro: "Your table on the lock screen when a round is out, and the messages from the event's staff."
+    intro: "Your table on the lock screen when a round is out, the messages from the event's staff and the notices from Grindin Station."
     is_on: "On for this device"
     is_off: "Off for this device"
     turn_on: "Turn on"

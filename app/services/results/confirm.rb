@@ -10,8 +10,11 @@ module Results
     end
 
     # A player left the event: the table that waited only for them closes with what the others confirmed
-    # (Registrations::Drop).
+    # (Registrations::Drop). Not while a computer's own rounds are written on the site: it never saw the report, and
+    # its log says how the table ended.
     def self.after_drop(participant)
+      return if NoInternet::Quiet.on?
+
       pod = Pod.joins(:round, :seatings).find_by(rounds: { published: true, finished_at: nil },
                                                  seatings: { event_participant_id: participant.id })
       new(pod: pod, participant: participant).settle if pod&.pending_result

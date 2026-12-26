@@ -16,14 +16,18 @@ module AnnouncementsHelper
   def announcement_facts(notice)
     return announcement_bell_facts(notice) unless notice.top?
 
-    ends = [notice.taken_down_at, notice.ends_at].compact.min
     [t("admin.announcements.places.top"), t("admin.announcements.kinds.#{notice.kind}"),
-     t("admin.announcements.audiences.#{notice.audience}"),
-     t("admin.announcements.from_to", from: l(notice.starts_at, format: :short),
-                                      to: l(ends, format: :short))].join(" · ")
+     t("admin.announcements.audiences.#{notice.audience}"), announcement_hours(notice)].join(" · ")
   end
 
   private
+
+  def announcement_hours(notice)
+    ends = [notice.taken_down_at, notice.ends_at].compact.min
+    return t("admin.announcements.never_shown") if ends < notice.starts_at
+
+    t("admin.announcements.from_to", from: l(notice.starts_at, format: :short), to: l(ends, format: :short))
+  end
 
   def announcement_bell_facts(notice)
     [t("admin.announcements.places.bell"),

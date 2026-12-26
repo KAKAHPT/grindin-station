@@ -65,13 +65,16 @@ module Admin
 
     private
 
-    # Someone who already organises keeps their EventOrganizer.
+    # Someone who already organises keeps their EventOrganizer; whose access was taken away has it back.
     def grant(user)
+      restored = user.event_organizer if user.event_organizer&.suspended?
       WaitlistSignup.transaction do
         user.initialize_organizer unless user.event_organizer
+        restored&.update!(suspended_at: nil)
         @signup.update!(approved_at: Time.current, approved_by: Current.user)
       end
       Audit.record("organizer_approved", subject: user, email: @signup.email)
+      Audit.record("organizer_restored", subject: restored, email: user.email_address) if restored
     end
 
     # Plain strings only: ?q[]=x is dropped, not a 500; an unknown filter is Pending.

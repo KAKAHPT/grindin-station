@@ -348,7 +348,8 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     # 13: one fixed lookup of the organizer row, for the link to the organizer page; it does not grow with events.
     # 15 since the feats (2026-12-16): the rounds of the results (each swiss game's seat and outcome) and the player's
     # all-time Elo for the peak; neither grows with events.
-    assert_operator count, :<=, 15
+    # 16 since the notices (2026-12-26): one look, on every page, for a strip at the top of the site.
+    assert_operator count, :<=, 16
   end
 
   test "final standings open the player's path, which links the profile only when it is public" do

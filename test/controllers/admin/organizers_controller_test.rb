@@ -246,6 +246,47 @@ module Admin
       assert_select "[data-organizer='#{organizer.id}']", 0
     end
 
+    test "whoever lost the access and asks again has it back once approved" do
+      organizer = EventOrganizer.create!(user: users(:player_one), suspended_at: 1.day.ago)
+
+      assert_difference -> { AuditEvent.where(action: "organizer_restored").count }, 1 do
+        patch approve_admin_organizer_path(@with_account)
+      end
+
+      assert_not organizer.reload.suspended?
+      assert_predicate users(:player_one).reload, :organizer?
+    end
+
+    test "a deleted account shows nothing of what the person wrote" do
+      user = users(:player_one)
+      @with_account.update!(description: "We run the Porto cEDH group and want events.")
+      patch approve_admin_organizer_path(@with_account)
+      Accounts::Anonymize.call(user: user)
+
+      get admin_organizers_path
+      assert_select "[data-organizer='#{user.reload.event_organizer.id}'] [data-no-request]"
+      assert_select "[data-admin-organizers]", text: /Porto cEDH group/, count: 0
+      get admin_organizers_path(show: "no_events")
+      assert_select "[data-organizer='#{user.event_organizer.id}']", 0
+    end
+
+    test "the last event has the day of its own time zone" do
+      organizer = event_organizers(:standard_organizer)
+      event = TournamentBuilder.build(players: 4, organizer: organizer, state: :registration_open)
+      # rubocop:disable Rails/SkipsModelValidations
+      organizer.events.update_all(start_time: 1.year.ago)
+      event.update_columns(time_zone: "America/Chicago", start_time: Time.utc(2026, 12, 16, 1))
+      # rubocop:enable Rails/SkipsModelValidations
+
+      get admin_organizers_path
+      assert_select "[data-organizer='#{organizer.id}'] [data-last-event]", text: "15 Dec 2026"
+    end
+
+    test "a page past the last one shows the last one" do
+      get admin_organizers_path(organizers_page: 9)
+      assert_select "[data-organizer='#{event_organizers(:standard_organizer).id}']"
+    end
+
     test "the access of an organizer without events is taken away too, nothing deleted, and given back" do
       organizer = EventOrganizer.create!(user: users(:player_two))
 

@@ -70,6 +70,8 @@ module Organizer
 
       assert_not Round.exists?(second.id)
       assert_equal(%w[closed closed], calls.map { |call| call.reload.status })
+      get organizer_tournament_judge_calls_path(@t)
+      assert_select "[data-judge-over]", text: /Nobody went/, count: 1
     end
 
     # --- a call nobody answered ---
@@ -84,7 +86,7 @@ module Organizer
     end
 
     # --- a league ---
-    test "a league's penalty is taken back from the player's sheet, which leads back to the Judge Center" do
+    test "a league's penalty is taken back from the player's sheet, which is drawn again without it" do
       pod = league_table
       loser = pod.event_participants.first
       Infraction.create!(event: @league, player: loser.player, pod: pod, description: "x", penalty: "match_loss")
@@ -92,9 +94,15 @@ module Organizer
       get organizer_league_judge_sheet_path(@league, loser, tab: "penalties")
       form = css_select("[data-sheet-penalty] form").first
       assert form, "no way to take it back"
-      delete form["action"], params: { back: "judge" }
+      assert_nil form["data-turbo-frame"], "the window stays as it was behind the new page"
+      back = form.css("input[type=hidden]").to_h { |input| [input["name"], input["value"]] }.slice("back", "pod_id")
+      delete form["action"], params: back
 
-      assert_redirected_to organizer_league_path(@league, tab: "judge")
+      assert_redirected_to organizer_league_judge_sheet_path(@league, loser, tab: "penalties")
+      follow_redirect!
+      assert_select "[data-sheet-penalty]", 0
+      delete form["action"], params: back
+      assert_redirected_to organizer_league_judge_sheet_path(@league, loser, tab: "penalties")
       assert_empty @league.infractions
       assert_not pod.penalised?(loser)
     end

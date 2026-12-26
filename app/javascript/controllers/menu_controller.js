@@ -11,7 +11,8 @@ export default class extends Controller {
     this.keepState = (event) => {
       const { attributeName } = event.detail;
       // A page refreshed in place (league page, 2026-12-13) may morph this element while its panel is not in it yet.
-      const owned = (this.hasPanelTarget && event.target === this.panelTarget && attributeName === "data-open") ||
+      // The panel's style is where the bar stands (set below).
+      const owned = (this.hasPanelTarget && event.target === this.panelTarget && ["data-open", "style"].includes(attributeName)) ||
         (this.hasButtonTarget && event.target === this.buttonTarget && attributeName === "aria-expanded");
       if (owned) event.preventDefault();
     };

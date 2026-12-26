@@ -17,7 +17,10 @@ module Admin
       @page = page
     end
 
-    def rows = @rows ||= scope(show).order(created_at: :desc).page(@page).per(50)
+    # A page past the last one (its only organizer was just taken off it) is the last one.
+    def rows
+      @rows ||= page(@page).presence || page(page(1).total_pages)
+    end
 
     def count(show) = scope(show).count
 
@@ -26,22 +29,28 @@ module Admin
     # Events they organize, or are asked to, with another.
     def together_count(organizer) = together.fetch(organizer.id, 0)
 
-    def last_event(organizer) = last_events[organizer.id]&.to_date
+    # Its day where it is played (EventTimes).
+    def last_event(organizer) = last_events[organizer.id]&.start_time&.to_date
 
     def last_sign_in(organizer) = sign_ins[organizer.user_id]&.to_date
 
-    # Their request to organize (WaitlistSignup), or nil: a few were made organizers without one.
+    # Their request to organize (WaitlistSignup), or nil: a few were made organizers without one, and nothing a person
+    # wrote is shown once they deleted the account.
     def request(organizer)
+      return if organizer.user.anonymized?
+
       requests[organizer.user.email_address] || requests[approved_emails[organizer.user_id]]
     end
 
     private
 
+    def page(number) = scope(show).order(created_at: :desc).page(number).per(50)
+
     def scope(show)
       organizers = EventOrganizer.joins(:user).includes(:user)
       organizers = show == "removed" ? organizers.suspended : organizers.where(suspended_at: nil)
       if show == "no_events"
-        organizers = organizers.where.missing(:events)
+        organizers = organizers.where(users: { anonymized_at: nil }).where.missing(:events)
           .where.not(id: EventCollaboration.live.select(:event_organizer_id))
       end
       search(organizers)
@@ -65,8 +74,9 @@ module Admin
     end
 
     def last_events
-      @last_events ||= Event.where(event_organizer_id: ids, date_tba: false).group(:event_organizer_id)
-        .maximum(:start_time)
+      @last_events ||= Event.where(event_organizer_id: ids, date_tba: false).where.not(start_time: nil)
+        .select("DISTINCT ON (event_organizer_id) events.*").order(:event_organizer_id, start_time: :desc)
+        .index_by(&:event_organizer_id)
     end
 
     def sign_ins

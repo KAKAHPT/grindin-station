@@ -300,6 +300,7 @@ es:
           one: "1 jugador"
           other: "%{count} jugadores"
       from_to: "%{from} a %{to}"
+      never_shown: "Salió del sitio antes de aparecer"
       take_down: "Quitar del sitio"
       taken_down_notice: "El aviso ya no está en el sitio."
       sent_bell:
@@ -2773,7 +2774,7 @@ es:
       judge_of_event: "Eres juez de este evento, así que no puedes jugar en él."
       circuit_refused: "Ese circuito no acepta solicitudes de otros organizadores."
       seating_not_found: "Ese asiento no es de esta ronda: recarga la página e inténtalo de nuevo."
-      swap_after_result: "Una de esas mesas ya tiene resultado, así que los asientos se quedan como están. Quita primero el resultado."
+      swap_after_result: "Una de esas mesas ya tiene resultado, así que los asientos se quedan como están."
       result_failed: "No se ha podido guardar el resultado. Inténtalo de nuevo o pide al organizador que revise la mesa."
       decklist_locked: "Las decklists se cierran cuando empieza el torneo: pide al staff que la cambie."
       check_in_closed: "El check-in no está abierto."
@@ -3196,11 +3197,11 @@ es:
       road_tickets_auto_given: "Nadie eligió a tiempo: Grindin dio los tickets del Euro de %{event} a %{holders}, por la clasificación final.%{passed} Puedes cambiarlos."
   site_notice:
     more: "Ver más"
-    privacy_cookie: "Una cookie más recuerda los avisos de la parte superior del sitio que cerraste (90 días)."
+    privacy_cookie: "Una cookie más recuerda los avisos de la parte superior del sitio que cerraste (hasta 90 días)."
   phone_notices:
     staff_message: "%{name} al equipo: %{message}"
     title: "Avisos en el móvil"
-    intro: "Tu mesa en la pantalla de bloqueo cuando sale una ronda, y los mensajes del staff del evento."
+    intro: "Tu mesa en la pantalla de bloqueo cuando sale una ronda, los mensajes del staff del evento y los avisos de Grindin Station."
     is_on: "Activados en este dispositivo"
     is_off: "Desactivados en este dispositivo"
     turn_on: "Activar"

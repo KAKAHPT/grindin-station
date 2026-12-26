@@ -75,8 +75,10 @@ module Organizer
     def bring_back_the_cut(event)
       return unless event.swiss?
 
-      made = AuditEvent.where(event: event, action: "event_state_changed").order(:created_at).last
-      was = made.data["cut_was"] if made&.data&.dig("to") == "single_elimination"
+      # The line of the cut itself: a finish taken back writes one to single_elimination too.
+      made = AuditEvent.where(event: event, action: "event_state_changed")
+        .where("data ->> 'from' = 'swiss' AND data ->> 'to' = 'single_elimination'").order(:created_at).last
+      was = made&.data&.dig("cut_was")
       event.update_columns(top_cut_size: was) if was # rubocop:disable Rails/SkipsModelValidations -- locked by now
     end
 

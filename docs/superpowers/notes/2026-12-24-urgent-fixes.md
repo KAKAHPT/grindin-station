@@ -38,7 +38,10 @@ What it checks, in order:
 2. the server still has the version. Only the server is asked. Kamal keeps the last 5 stopped containers of each site;
 3. `db/migrate` and the schema files are the same in both versions. The database itself never goes back. If they
    differ, it stops and lists the files; tick "Go back even if the database changed" only if the older code can work
-   with the newer database (a column or table that was only added is usually fine);
+   with the newer database (a column or table that was only added is usually fine; not when the newer version wrote
+   notifications about a new kind of row: before going back past the notices of 2026-12-26 with one sent under the bell,
+   run `Notification.where(subject_type: "Announcement").delete_all`, or every page with the bell fails for whoever
+   got it);
 4. afterwards, that the server really runs that version and `/up` answers 200 (`kamal rollback` ends green even when it
    did nothing).
 

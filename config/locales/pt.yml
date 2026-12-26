@@ -300,6 +300,7 @@ pt:
           one: "1 jogador"
           other: "%{count} jogadores"
       from_to: "%{from} a %{to}"
+      never_shown: "Saiu do site antes de aparecer"
       take_down: "Tirar do site"
       taken_down_notice: "O aviso saiu do site."
       sent_bell:
@@ -2773,7 +2774,7 @@ pt:
       judge_of_event: "És juiz deste evento, por isso não podes jogar nele."
       circuit_refused: "Esse circuito não aceita pedidos de outros organizadores."
       seating_not_found: "Esse lugar não é desta ronda: recarrega a página e tenta de novo."
-      swap_after_result: "Uma dessas mesas já tem resultado, por isso os lugares ficam como estão. Retira primeiro o resultado."
+      swap_after_result: "Uma dessas mesas já tem resultado, por isso os lugares ficam como estão."
       result_failed: "Não foi possível gravar o resultado. Tenta de novo, ou pede ao organizador para ver a mesa."
       decklist_locked: "As decklists ficam fechadas quando o torneio começa: pede ao staff para a mudar."
       check_in_closed: "O check-in não está aberto."
@@ -3196,11 +3197,11 @@ pt:
       road_tickets_auto_given: "Ninguém escolheu a tempo: a Grindin deu os tickets do Euro de %{event} a %{holders}, pela classificação final.%{passed} Podes mudá-los."
   site_notice:
     more: "Ver mais"
-    privacy_cookie: "Mais um cookie lembra os avisos do topo do site que fechaste (90 dias)."
+    privacy_cookie: "Mais um cookie lembra os avisos do topo do site que fechaste (até 90 dias)."
   phone_notices:
     staff_message: "%{name} à equipa: %{message}"
     title: "Avisos no telemóvel"
-    intro: "A tua mesa no ecrã bloqueado quando sai uma ronda, e as mensagens da equipa do evento."
+    intro: "A tua mesa no ecrã bloqueado quando sai uma ronda, as mensagens da equipa do evento e os avisos do Grindin Station."
     is_on: "Ligados neste dispositivo"
     is_off: "Desligados neste dispositivo"
     turn_on: "Ligar"

@@ -21,6 +21,21 @@ module Organizer
       assert_equal I18n.t("flash.notice.cut_made_smaller", size: 4, was: 16), flash[:notice]
     end
 
+    test "undone, the announced cut is back, also after the event was finished and opened again" do
+      [false, true].each do |finished|
+        after_the_swiss(players: 16, cut: 16, leave: 8)
+        cut!
+        finish_and_reopen if finished
+        delete organizer_tournament_round_path(@t, @t.reload.rounds.max_by(&:number))
+
+        assert_predicate @t.reload, :swiss?
+        assert_equal 16, @t.top_cut_size, "finished: #{finished}"
+        @t.event_participants.where(dropped: true).find_each { |p| p.update!(dropped: false) }
+        cut!
+        assert_equal(4, @t.rounds.max_by(&:number).pods.count { |pod| pod.seatings.count == 4 })
+      end
+    end
+
     test "a cut a few players short stays as announced, with tables of three" do
       after_the_swiss(players: 16, cut: 16, leave: 2)
 
@@ -88,6 +103,17 @@ module Organizer
       TournamentBuilder.play_round!(@t, winners: (1..(players / 4)).index_with(0))
       @t.event_participants.order(:id).limit(leave).each { |p| Registrations::Drop.call(participant: p, by: nil) }
       @t.reload
+    end
+
+    def finish_and_reopen # rubocop:disable Metrics/AbcSize -- each press in order
+      final = @t.rounds.max_by(&:number)
+      final.update!(published: true, started_at: Time.current)
+      winner = final.pods.sole.event_participants.first
+      post organizer_tournament_round_pod_results_path(@t, final, final.pods.sole),
+           params: { result: { type: "Win", event_participant_id: winner.id } }
+      patch organizer_tournament_round_path(@t, final), params: { round: { action: "close" } }
+      assert_predicate @t.reload, :finished?
+      patch reopen_organizer_tournament_path(@t)
     end
 
     def cut!

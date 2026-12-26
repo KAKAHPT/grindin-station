@@ -157,6 +157,7 @@ class SameFiguresTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
 
     get admin_organizers_path(locale: :en)
     assert_select "[data-organizer='#{partner.id}'] [data-together]", text: "+ 1 together"
+    assert_select "[data-organizer='#{partner.id}'] summary small.ol-narrow", text: "+ 1 together"
     get admin_organizers_path(show: "no_events")
     assert_select "[data-organizer='#{partner.id}']", 0
   end
