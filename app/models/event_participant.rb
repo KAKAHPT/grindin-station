@@ -598,7 +598,7 @@ class EventParticipant < ApplicationRecord
     [drop_reason, drop_reason_previously_was].include?("disqualified") || (!dropped && left_out_of?(round))
   end
 
-  def left_out_of?(round)
+  def left_out_of?(round) # rubocop:disable Metrics/AbcSize -- in it, through the last cut round, or by rank
     return false if round.results.any? { |result| result.event_participant_id == id } || seated_in?(round)
 
     cut_rounds_played = round.number - event.number_of_swiss_rounds - 1

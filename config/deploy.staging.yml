@@ -75,7 +75,11 @@ env:
   clear:
     GS_STAGING: "1"
     SOLID_QUEUE_IN_PUMA: true
-    WEB_CONCURRENCY: 2 # as the real site
+    # Its database role may hold 30 connections (config/postgres/staging.sql): one process, two jobs at a time and three
+    # connections per process and database keep it under that with several tournaments running (24 measured).
+    WEB_CONCURRENCY: 1
+    JOB_THREADS: 2
+    DB_POOL: 3
     RAILS_LOG_LEVEL: info
     GS_DOMAIN: <%= domain %>
     GS_EXTRA_DOMAINS: "<%= extra_domains.join(",") %>"

@@ -6,7 +6,7 @@ require "yaml"
 
 # The test site (staging.grindin.cedhpt.com): its own Kamal service on the same VPS, its own database role, never the
 # real site's databases, mail or sign-in providers.
-class StagingDeployConfigTest < ActiveSupport::TestCase
+class StagingDeployConfigTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
   STAGING_SECRETS = %w[
     SECRET_KEY_BASE STAGING_PASSWORD PRIMARY_DATABASE_URL CACHE_DATABASE_URL QUEUE_DATABASE_URL CABLE_DATABASE_URL
     MOXFIELD_USER_AGENT VAPID_PRIVATE_KEY
@@ -22,6 +22,15 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
     YAML.safe_load(ERB.new(Rails.root.join("config/deploy.staging.yml").read).result)
   ensure
     previous.each { |key, value| ENV[key] = value }
+  end
+
+  # config/<file>.yml as production reads it, with these variables.
+  def settings(file, variables)
+    before = variables.keys.index_with { |key| ENV.fetch(key, nil) }
+    variables.each { |key, value| ENV[key] = value }
+    YAML.safe_load(ERB.new(Rails.root.join("config/#{file}.yml").read).result, aliases: true)["production"]
+  ensure
+    before.each { |key, value| ENV[key] = value }
   end
 
   def secrets = Rails.root.join(".kamal/secrets.staging").read
@@ -83,6 +92,19 @@ class StagingDeployConfigTest < ActiveSupport::TestCase
       assert url.start_with?("postgis://grindin_staging:$POSTGRES_STAGING_PASSWORD@grindin-station-db:5432/"), url
       assert_match %r{/grindin_station_staging(_cache|_queue|_cable)?\z}, url
     end
+  end
+
+  # With the real site's two processes three tournaments at once asked for some 41 connections, over the role's limit:
+  # publishing, starting and closing answered an error (2026-12-26). With these the same load holds 24.
+  test "the test site keeps to the connections its database role may hold; the real site is not held back" do
+    clear = config.dig("env", "clear")
+    production = YAML.safe_load(ERB.new(Rails.root.join("config/deploy.yml").read).result).dig("env", "clear")
+
+    assert_equal [1, 2, 3], clear.values_at("WEB_CONCURRENCY", "JOB_THREADS", "DB_POOL")
+    assert_equal [2, nil, nil], production.values_at("WEB_CONCURRENCY", "JOB_THREADS", "DB_POOL")
+    threads = [nil, "2"].map { |value| settings("queue", "JOB_THREADS" => value)["workers"][0]["threads"] }
+    pools = [nil, "3"].map { |value| settings("database", "DB_POOL" => value)["primary"]["pool"] }
+    assert_equal [[3, 2], [5, 3]], [threads, pools]
   end
 
   test "staging.sql creates the staging role and its four databases and leaves production alone" do
