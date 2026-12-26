@@ -87,7 +87,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
                  euro_article_sent_back],
     "stream" => %w[stream_kit_asked stream_kit_given stream_kit_declined stream_kit_report],
     "road" => %w[road_tickets_due road_tickets_by_hand road_tickets_auto_given],
-    "site" => %w[announcement]
+    "site" => %w[announcement api_asked api_given api_declined api_taken]
   }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
 
   # One stroked path per group (24×24); "other" for a kind without a group.
@@ -131,7 +131,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   # The line for one notification, linked to where it is dealt with when there is such a page.
   def notification_line(notification)
     subject = notification.subject
-    if subject.nil? && %w[judge_staff_revoked staff_added stream_kit_asked].include?(notification.kind)
+    if subject.nil? && %w[judge_staff_revoked staff_added stream_kit_asked api_asked].include?(notification.kind)
       return t("notifications.#{notification.kind}_gone")
     end
 
@@ -266,6 +266,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Aeuro_/ then euro_notification_path(notification.kind, locale)
     when /\Aroad_/ then road_notification_path(event, locale)
     when /\Astream_kit_/ then stream_kit_notification_path(notification.kind, locale)
+    when /\Aapi_/ then api_notification_path(notification.kind, locale)
     when "featured_requested" then admin_events_path(featured: "requested", locale: locale)
     when "invitation_declined" then invitation_declined_path(event, locale, notification.user_id)
     when *EVENT_PAGE_KINDS then event && event_page_path(event, locale)
@@ -317,6 +318,13 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   def kit_end(notification)
     kit = notification.subject
     l(kit.ends_on, format: "%-d %b %Y") if kit.is_a?(StreamKit::Kit) && kit.ends_on
+  end
+
+  # A request for a key → Admin → API; the answer → its page in Organizer mode.
+  def api_notification_path(kind, locale)
+    return unless Features.on?(:api)
+
+    kind == "api_asked" ? admin_api_keys_path(locale: locale) : organizer_api_path(locale: locale)
   end
 
   # A request or a problem sent from a dock → Admin → Stream Kit; the answer → its page in Organizer mode.

@@ -1,0 +1,11 @@
+<%# Organizer mode → API (2026-12-26): the box to paste, then the key. @box, @key, @request. %>
+<% content_for :title, t("api_keys.title") %>
+<%= render layout: "organizer/frame" do %>
+<div class="col-span-full" data-api-page>
+  <h1 class="font-display text-2xl font-semibold text-ink"><%= t("api_keys.title") %></h1>
+  <p class="mt-2 max-w-[44rem] text-[14px] leading-relaxed text-ink"><%= t("api_keys.site.intro") %></p>
+</div>
+<%= turbo_frame_tag "api_box", class: "col-span-full block" do %><%= render "organizer/api_keys/box" %><% end %>
+<div class="contents" id="api_key_card"><%= render "organizer/api_keys/key" %></div>
+<div id="api_key_made"></div>
+<% end %>

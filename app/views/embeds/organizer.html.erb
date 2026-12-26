@@ -1,0 +1,13 @@
+<% content_for :title, @organizer.name %>
+<% if @events.empty? %><p class="say" data-embed-empty><%= t("api_keys.box.no_events") %></p><% end %>
+<% @events.each do |event| %>
+  <% url = event.is_a?(League) ? league_url(event.slug) : play_event_url(event.slug) %>
+  <div class="event" data-embed-event="<%= event.slug %>">
+    <div>
+      <%= link_to event.name, url, class: "name", rel: "noopener" %>
+      <p><%= event_date(event, "%-d %b %Y, %H:%M") %></p>
+      <p><%= embed_count(event) %></p>
+    </div>
+    <% if event.accepts_registrations? && !event.invitation_only %><%= link_to t("api_keys.box.register"), url, class: "go", rel: "noopener", "aria-label": "#{t("api_keys.box.register")}: #{event.name}" %><% end %>
+  </div>
+<% end %>

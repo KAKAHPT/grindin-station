@@ -31,6 +31,10 @@
     <h3 class="mt-4 mb-1 font-semibold text-ink" data-privacy-streams><%= t("stream_kit.privacy.title") %></h3>
     <p><%= t("stream_kit.privacy.body") %></p>
   <% end %>
+  <% if Features.on?(:api) %>
+    <h3 class="mt-4 mb-1 font-semibold text-ink" data-privacy-api><%= t("api_keys.privacy.title") %></h3>
+    <p><%= t("api_keys.privacy.body") %></p>
+  <% end %>
   <h3 class="mt-4 mb-1 font-semibold text-ink" data-privacy-judges><%= t("privacy.judges_title") %></h3>
   <p><%= t("privacy.judges") %></p>
 

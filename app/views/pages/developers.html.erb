@@ -1,0 +1,22 @@
+<%# How the API is used (/developers, module api): the key, the addresses, the players, the rules. Texts api_keys.docs. %>
+<% content_for :title, t("api_keys.title") %>
+<% content_for :description, t("api_keys.docs.lead") %>
+<% content_for :wide_main, "1" %>
+<article class="ak-docs" data-developers>
+  <h1><%= t("api_keys.title") %></h1>
+  <p class="ak-lead"><%= t("api_keys.docs.lead") %></p>
+  <h2><%= t("api_keys.docs.key") %></h2>
+  <p><%= t("api_keys.docs.key_text") %></p>
+  <pre class="sk-address">Authorization: Bearer YOUR_KEY</pre>
+  <p class="mt-2.5"><%= t("api_keys.docs.server_only") %></p>
+  <h2><%= t("api_keys.docs.read") %></h2>
+  <dl class="ak-paths">
+    <% api_addresses.each do |name, path| %>
+      <div data-api-address="<%= name %>"><dt><code><%= path %></code></dt><dd><%= t("api_keys.docs.paths.#{name}") %></dd></div>
+    <% end %>
+  </dl>
+  <h2><%= t("api_keys.docs.players") %></h2>
+  <p><%= t("api_keys.docs.players_text") %></p>
+  <h2><%= t("api_keys.docs.rules") %></h2>
+  <ul><% t("api_keys.docs.rule_list").each do |rule| %><li><%= rule %></li><% end %></ul>
+</article>

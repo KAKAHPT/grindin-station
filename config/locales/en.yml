@@ -243,6 +243,7 @@ en:
       organizers: "Organizers"
       modules: "Modules"
       stream_kit: "Stream Kit"
+      api: "API"
       euro: "Euro"
     announcements:
       new_title: "New notice"
@@ -335,6 +336,7 @@ en:
         no_internet: "Emergency mode"
         stream_kit: "Stream Kit"
         stream_kit_open: "Stream Kit: open to organizers"
+        api: "API: keys and the box to paste"
       descriptions:
         feed: "Posts, likes, following players and the /feed page. Organizers can be followed with it off"
         rankings: "/rankings and the invitational table"
@@ -350,6 +352,7 @@ en:
         no_internet: "Without internet: a tournament goes on in the organizer's computer and is updated online afterwards"
         stream_kit: "The OBS kit: the dock, the screens on stream and its pages in Organizer mode and Admin"
         stream_kit_open: "On: organizers can ask for the kit and use its page. Off: they read that it is available soon."
+        api: "Keys, the box for organizers' sites and /developers; off, only the open addresses go on"
     accounts:
       title: "Accounts"
       actions: 'Actions'
@@ -503,6 +506,9 @@ en:
           euro:
             one: "step waiting in the European Championship"
             other: "steps waiting in the European Championship"
+          api_requests:
+            one: "API request"
+            other: "API requests"
           stream_kit_requests:
             one: "Stream Kit request"
             other: "Stream Kit requests"
@@ -3098,6 +3104,7 @@ en:
       other: "%{count} more unread"
     empty: "No notifications yet."
     decklist_confirm: "Confirm your deck on the event page to freeze the list the judges see."
+    api_asked_gone: "An organizer whose account has ended asked for access to the API."
     stream_kit_asked_gone: "An organizer whose account has ended asked for the Stream Kit."
     stream_kit_given_until: "You have the Stream Kit now, until %{until}: prepare OBS and put your logo on your stream."
     road_auto_given_none: "Nobody picked in time: Grindin went through the final standings of %{event} for its Euro tickets.%{passed} See who holds them on its Settings."
@@ -3111,6 +3118,10 @@ en:
       event_reopened: "Grindin Station reopened %{event}."
       event_restored: "%{event} is on again."
       event_corrected: "Grindin Station corrected the details of %{event}."
+      api_asked: "%{org} asks for access to the API."
+      api_declined: "We cannot give you a key of the API for now. See when you can ask again."
+      api_given: "You can use the API now: make your key."
+      api_taken: "Your key of the API no longer works."
       stream_kit_asked: "%{org} asks for the Stream Kit."
       stream_kit_declined: "We cannot give you the Stream Kit for now. See when you can ask again."
       stream_kit_given: "You have the Stream Kit now: prepare OBS and put your logo on your stream."

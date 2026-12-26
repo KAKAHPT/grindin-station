@@ -3,7 +3,7 @@
 require "test_helper"
 
 # The entry gate of the test site (staging.grindin.cedhpt.com), driven directly as Rack middleware.
-class StagingGateTest < ActiveSupport::TestCase
+class StagingGateTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
   PASSWORD = "correct-horse-staple"
 
   setup do
@@ -52,6 +52,27 @@ class StagingGateTest < ActiveSupport::TestCase
     %w[/manifest.webmanifest/x /account /icon.svg /account/phone-notices].each do |path|
       assert_equal 401, @request.get(path).status, path
     end
+  end
+
+  test "the API opens to a key that works, only to read and only there" do
+    key = ApiKey.create!(name: "Shop")
+    header = { "HTTP_AUTHORIZATION" => "Bearer #{key.make!}" }
+
+    assert_equal 200, @request.get("/api/v1/events/x/info", header).status
+    assert_equal 401, @request.post("/api/v1/events/x/info", header).status
+    ["/", "/account", "/api/v1/admin/summary", "/api/v1/cedhpt_links/me"].each do |path|
+      assert_equal 401, @request.get(path, header).status, path
+    end
+    assert_equal 401, @request.get("/api/v1/events/x/info", "HTTP_AUTHORIZATION" => "Bearer gs_#{'x' * 32}").status
+    Features.switch!(:api, false)
+
+    assert_equal 401, @request.get("/api/v1/events/x/info", header).status
+    Features.switch!(:api, true)
+
+    assert_equal 200, @request.get("/api/v1/events/x/info", header).status
+    key.take!
+
+    assert_equal 401, @request.get("/api/v1/events/x/info", header).status
   end
 
   test "Discord's interactions pass without the password; nothing else under /discord does" do

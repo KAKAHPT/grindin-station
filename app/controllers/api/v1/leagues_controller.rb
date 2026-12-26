@@ -9,10 +9,10 @@ module Api
 
       def live
         updated = [Feeds.last_change(@league), @league.league_tables.maximum(:updated_at)].compact.max
-        return unless stale?(etag: [action_name, @league.id, @league.rounds.count, updated], last_modified: updated,
-                             public: true)
+        return unless api_key || stale?(etag: [action_name, @league.id, @league.rounds.count, updated],
+                                        last_modified: updated, public: true)
 
-        render json: Feeds::LeagueLive.call(@league, updated: updated, base_url: request.base_url)
+        render json: Feeds::LeagueLive.call(@league, updated: updated, base_url: request.base_url, **key_profiles)
       end
 
       private

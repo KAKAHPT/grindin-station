@@ -243,6 +243,7 @@ pt:
       organizers: "Organizadores"
       modules: "Módulos"
       stream_kit: "Stream Kit"
+      api: "API"
       euro: "Euro"
     announcements:
       new_title: "Novo aviso"
@@ -335,6 +336,7 @@ pt:
         no_internet: "Modo de emergência"
         stream_kit: "Stream Kit"
         stream_kit_open: "Stream Kit: aberto aos organizadores"
+        api: "API: chaves e quadro para colar"
       descriptions:
         feed: "Publicações, gostos, seguir jogadores e a página /feed. Os organizadores podem ser seguidos com isto desligado"
         rankings: "/rankings e a tabela do invitational"
@@ -350,6 +352,7 @@ pt:
         no_internet: "Sem internet: o torneio continua no computador do organizador e depois é atualizado online"
         stream_kit: "O kit do OBS: o dock, os ecrãs no stream e as páginas dele no Modo organizador e no Admin"
         stream_kit_open: "Ligado: os organizadores podem pedir o kit e usar a página dele. Desligado: leem que está disponível em breve."
+        api: "As chaves, o quadro para os sites dos organizadores e /developers; desligada, só ficam os endereços abertos"
     accounts:
       title: "Contas"
       actions: 'Ações'
@@ -503,6 +506,9 @@ pt:
           euro:
             one: "passo à espera no Campeonato Europeu"
             other: "passos à espera no Campeonato Europeu"
+          api_requests:
+            one: "pedido da API"
+            other: "pedidos da API"
           stream_kit_requests:
             one: "pedido de Stream Kit"
             other: "pedidos de Stream Kit"
@@ -3098,6 +3104,7 @@ pt:
       other: "Mais %{count} por ler"
     empty: "Ainda não há notificações."
     decklist_confirm: "Confirma o teu deck na página do evento para fixar a lista que os juízes veem."
+    api_asked_gone: "Um organizador cuja conta acabou pediu acesso à API."
     stream_kit_asked_gone: "Um organizador que já não tem conta pediu o Stream Kit."
     stream_kit_given_until: "Já tens o Stream Kit, até %{until}: prepara o OBS e põe o teu logótipo no teu stream."
     road_auto_given_none: "Ninguém escolheu a tempo: a Grindin percorreu a classificação final de %{event} para os tickets do Euro.%{passed} Vê quem os tem nas Definições."
@@ -3111,6 +3118,10 @@ pt:
       event_reopened: "A Grindin Station reabriu %{event}."
       event_restored: "%{event} está de volta."
       event_corrected: "A Grindin Station corrigiu os dados de %{event}."
+      api_asked: "%{org} pede acesso à API."
+      api_declined: "Por agora não te podemos dar uma chave da API. Vê quando podes voltar a pedir."
+      api_given: "Já podes usar a API: cria a tua chave."
+      api_taken: "A tua chave da API já não funciona."
       stream_kit_asked: "%{org} pede o Stream Kit."
       stream_kit_declined: "Por agora não te podemos dar o Stream Kit. Vê quando podes voltar a pedir."
       stream_kit_given: "Já tens o Stream Kit: prepara o OBS e põe o teu logótipo no teu stream."

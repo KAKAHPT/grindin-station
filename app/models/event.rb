@@ -89,6 +89,15 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     together = EventCollaboration.accepted.where(event_organizer_id: organizer_ids).select(:event_id)
     where(event_organizer_id: organizer_ids).or(where(id: together))
   }
+  # .visible for tournaments and leagues in one query: both state enums map the hidden states to the same integers, so
+  # Event filters them by value.
+  scope :visible_of_both, lambda {
+    not_suspended.where(type: Features.on?(:leagues) ? %w[Tournament League] : %w[Tournament])
+      .where.not(state: Tournament.states.values_at(*HIDDEN_STATES))
+  }
+  # What other sites may show of an organizer's (the API, the box to paste): their own and those they organize with
+  # another one, as /events lists them.
+  scope :public_of, ->(organizer) { listed.visible_of_both.organized_by(organizer.id) }
   # Asked to be featured by the organizer, still waiting for a site admin's word.
   scope :featured_waiting, -> { where(featured_requested: true, featured: false) }
   scope :upcoming, -> { where(start_time: Time.current..) }

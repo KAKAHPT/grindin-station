@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -69,6 +69,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["sent_by_id"], name: "index_announcements_on_sent_by_id"
+  end
+
+  create_table "api_key_uses", force: :cascade do |t|
+    t.uuid "api_key_id", null: false
+    t.date "day", null: false
+    t.integer "count", default: 0, null: false
+    t.index ["api_key_id", "day"], name: "index_api_key_uses_on_api_key_id_and_day", unique: true
+  end
+
+  create_table "api_keys", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "site"
+    t.uuid "event_organizer_id"
+    t.string "digest"
+    t.string "last4"
+    t.datetime "made_at"
+    t.date "ends_on"
+    t.date "last_used_on"
+    t.datetime "revoked_at"
+    t.uuid "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_api_keys_on_created_by_id"
+    t.index ["digest"], name: "index_api_keys_on_digest", unique: true
+    t.index ["event_organizer_id"], name: "index_api_keys_on_event_organizer_id", unique: true
   end
 
   create_table "audit_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -471,6 +496,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
     t.datetime "stream_kit_asked_at"
     t.datetime "stream_kit_declined_at"
     t.boolean "hidden_by_admin", default: false, null: false
+    t.datetime "api_asked_at"
+    t.datetime "api_declined_at"
+    t.string "api_ask_site"
+    t.text "api_ask_text"
     t.index ["user_id"], name: "index_event_organizers_on_user_id"
   end
 
@@ -1226,6 +1255,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_210000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "activity_dismissals", "users", on_delete: :cascade
   add_foreign_key "announcements", "users", column: "sent_by_id", on_delete: :nullify
+  add_foreign_key "api_key_uses", "api_keys", on_delete: :cascade
+  add_foreign_key "api_keys", "event_organizers", on_delete: :cascade
+  add_foreign_key "api_keys", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "audit_events", "events", on_delete: :nullify
   add_foreign_key "audit_events", "users", column: "actor_user_id", on_delete: :nullify
   add_foreign_key "cedhpt_links", "users"

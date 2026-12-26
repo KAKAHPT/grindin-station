@@ -64,6 +64,11 @@
       <%= icon("broadcast", class: "text-[16px]") %><span><%= t("organizer.stream_kit") %></span>
     <% end %>
   <% end %>
+  <% if current_user.organizer? && Features.on?(:api) %>
+    <%= link_to organizer_api_path, class: (controller_name == "api_keys" ? on : idle), "aria-current": ("page" if controller_name == "api_keys"), data: { sidebar_line: "api" } do %>
+      <%= icon("globe", class: "text-[16px]") %><span><%= t("api_keys.title") %></span>
+    <% end %>
+  <% end %>
   <%# Settings (owner, 2026-12-10): everyone in Organizer mode, judges too (their own alerts). %>
   <%= link_to organizer_settings_path, class: (controller_name == "settings" ? on : idle), "aria-current": ("page" if controller_name == "settings"), data: { sidebar_line: "settings" } do %>
     <%= icon("gear", class: "text-[16px]") %><span><%= t("organizer.mode_settings.title") %></span>

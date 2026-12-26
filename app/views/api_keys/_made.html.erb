@@ -1,0 +1,12 @@
+<%# The key just made, in a window: seen now and never again (ShownOnce). Locals: token, title. %>
+<dialog class="card ak-made m-auto w-[min(520px,calc(100vw-2rem))] p-5 text-ink backdrop:bg-black/60" aria-labelledby="api_key_made_title"
+        data-controller="shown-once copy" data-action="close->shown-once#gone" data-turbo-temporary
+        data-copy-text-value="<%= token %>" data-copy-done-value="<%= t("api_keys.copied") %>" data-api-key-made>
+  <h2 id="api_key_made_title" class="font-display text-[20px] font-semibold text-ink"><%= title %></h2>
+  <p class="mt-2 text-[14px] leading-relaxed text-ink"><%= t("api_keys.made.once") %></p>
+  <code class="sk-address mt-3.5 block"><%= token %></code>
+  <div class="mt-4 flex flex-wrap gap-2">
+    <button type="button" class="<%= button_classes(:primary) %>" data-copy-target="button" data-action="copy#copy"><%= t("api_keys.made.copy") %></button>
+    <button type="button" class="<%= button_classes(:secondary) %>" data-action="shown-once#close"><%= t("api_keys.made.close") %></button>
+  </div>
+</dialog>

@@ -10,6 +10,7 @@ class EventOrganizer < ApplicationRecord
   has_many :event_collaborations, dependent: :destroy
   has_many :circuits, dependent: :destroy
   has_one :stream_kit, class_name: "StreamKit::Kit", dependent: :destroy
+  has_one :api_key, dependent: :destroy
   # European Championship roles held through this organizer account; a removed role's row outlives it.
   has_many :euro_roles, class_name: "Euro::Role", dependent: :nullify
 
@@ -42,6 +43,14 @@ class EventOrganizer < ApplicationRecord
         .where(event_id: events.select(:id), event_organizers: { suspended_at: nil, hidden_by_admin: false })
         .distinct.pluck(:event_organizer_id)
   end
+
+  # For the API and the box to paste: whoever has this @, unless suspended or removed.
+  def self.at_handle!(handle)
+    organizer = User.find_by!(handle: handle).event_organizer
+    organizer&.reachable? ? organizer : raise(ActiveRecord::RecordNotFound)
+  end
+
+  def reachable? = !suspended? && user.present? && !user.anonymized?
 
   # The organizer's own name ("Coimbra Cup"), else the person's.
   def name = self[:name] || user&.name

@@ -85,6 +85,18 @@ Rails.application.routes.draw do
   delete "/account/cedhpt_link", to: "cedhpt_links#destroy", as: :account_cedhpt_link
   get "/p/:handle", to: "profiles#show", as: :profile, constraints: { handle: /[a-z0-9-]+/ }
   get "/privacy", to: "pages#privacy", as: :privacy
+  # The API for organizers' sites (2026-12-26): how it is used, and the box to paste (its organizer by id: an @ can
+  # change hands).
+  constraints(Features.constraint(:api)) do
+    get "/developers", to: "pages#developers", as: :developers
+    scope "/embed", controller: "embeds", as: :embed do
+      get "o/:id", action: :organizer, as: :organizer
+      get "t/:slug", action: :tournament, as: :tournament
+      # Blocks, not constraints: on the line, which would replace the one around (the box open with the API off).
+      constraints(Features.constraint(:leagues)) { get "leagues/:slug", action: :league, as: :league }
+      constraints(Features.constraint(:circuits)) { get "circuits/:id", action: :circuit, as: :circuit }
+    end
+  end
   # Modules that can be paused (config/features.yml): while one is off its routes do not match, so they answer 404.
   get "/fairness", to: "pages#fairness", as: :fairness, constraints: Features.constraint(:fairness)
   get "/metagame", to: "site_metagame#show", as: :metagame, constraints: Features.constraint(:metagame)
@@ -199,6 +211,15 @@ Rails.application.routes.draw do
                                           constraints: { handle: /[a-z0-9-]+/ }
         get "leagues/:slug/live", to: "leagues#live", as: :league_live
       end
+      # Only with a key (ApiKey).
+      constraints(Features.constraint(:api)) do
+        get "players/:handle", to: "players#show", as: :player, constraints: { handle: /[a-z0-9-]+/ }
+        constraints(Features.constraint(:circuits)) do
+          get "organizers/:handle/circuits", to: "circuits#index", as: :organizer_circuits,
+                                             constraints: { handle: /[a-z0-9-]+/ }
+          get "circuits/:id/standings", to: "circuits#standings", as: :circuit_standings
+        end
+      end
       get "admin/summary", to: "admin_summary#show", as: :admin_summary
       # cedhpt.com's server: claim a confirmed link, then read or end it with its token (CedhptLink).
       post "cedhpt_links/claim", to: "cedhpt_links#claim", as: :cedhpt_link_claim
@@ -305,6 +326,15 @@ Rails.application.routes.draw do
       patch "feed/:id/keep", to: "feed#keep", as: :keep_feed
       delete "feed/:id/remove", to: "feed#remove", as: :remove_feed
     end
+    constraints(Features.constraint(:api)) do
+      resources :api_keys, only: %i[index create destroy], path: "api" do
+        patch :asking, on: :collection
+        member do
+          patch :give_access
+          patch :decline
+        end
+      end
+    end
     constraints(Features.constraint(:stream_kit)) do
       resources :stream_kits, only: %i[index create update], path: "stream-kit"
       patch "stream-kit/reports/:id", to: "stream_kits#solve", as: :stream_kit_report
@@ -347,6 +377,11 @@ Rails.application.routes.draw do
 
   namespace :organizer do
     root "dashboard#show"
+    constraints(Features.constraint(:api)) do
+      resource :api, only: %i[show create update], controller: "api_keys" do
+        post :ask
+      end
+    end
     constraints(Features.constraint(:stream_kit)) do
       resource :stream_kit, only: %i[show update], path: "stream-kit" do
         get "scenes/:system", action: :scenes, as: :scenes

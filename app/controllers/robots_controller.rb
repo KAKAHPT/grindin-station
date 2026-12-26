@@ -34,6 +34,7 @@ class RobotsController < ApplicationController
     end
     pages << ["Organizers", organizers_url, "who runs events on Grindin Station"] if Features.on?(:organizers)
     pages << ["Circuits", circuits_url, "points standings across several events"] if Features.on?(:circuits)
+    pages << ["API", developers_url, "public tournament data for organizers' own sites"] if Features.on?(:api)
     pages
   end
 

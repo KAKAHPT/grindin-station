@@ -24,6 +24,9 @@ class PagesController < ApplicationController
   # /privacy: what personal data the site keeps, why, for how long and the visitor's rights (texts in privacy.*).
   def privacy; end
 
+  # /developers: how the API is used with a key (module api; ApiKeysHelper#api_addresses).
+  def developers; end
+
   private
 
   # The landing's two seat figures, from the same report as /fairness: the fair rate with Grindin and with a random

@@ -5,9 +5,10 @@ module Feeds
   # seats, movement}]}; movement is places moved up since the last swiss round (negative = down; null before
   # round 2 closes and once the swiss is over). 1v1 rows have omw, gw, ogw (4 decimals) instead of seats.
   # id is the player's UUID: opaque and stable. Not player.key, which is MD5(e-mail + name): fast to
-  # brute-force from a public name, changes on every rename, and survives account removal.
+  # brute-force from a public name, changes on every rename, and survives account removal. For a key (profiles:, see
+  # PublicProfiles) the row has profile instead of id.
   class Standings
-    def self.call(event, updated: Feeds.last_change(event)) = new(event).to_h(updated)
+    def self.call(event, updated: Feeds.last_change(event), profiles: nil) = new(event, profiles).to_h(updated)
 
     # Ranked participants (see EventParticipant#ranked?) in the order of the public standings page: final
     # positions once the event is finished, then playing before dropped (a player who reached the cut never counts as
@@ -20,8 +21,9 @@ module Feeds
       end
     end
 
-    def initialize(event)
+    def initialize(event, profiles = nil)
       @event = event
+      @profiles = profiles
     end
 
     # An event that hides its standings until the end (M14) lists nobody until it is finished.
@@ -33,11 +35,15 @@ module Feeds
     private
 
     def row(participant, rank)
-      { rank: rank, name: participant.name, id: participant.player_id,
+      { rank: rank, name: participant.name, **who(participant),
         commander: Feeds.commander(@event, participant),
         wins: participant.number_of_wins, losses: participant.number_of_losses, draws: participant.number_of_draws,
         points: participant.match_points, winRate: participant.win_rate&.round(4),
         movement: participant.movement_since_last_round }.merge(tiebreakers(participant))
+    end
+
+    def who(participant)
+      @profiles ? { profile: @profiles.of(participant.player.user) } : { id: participant.player_id }
     end
 
     def tiebreakers(participant)

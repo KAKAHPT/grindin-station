@@ -1,0 +1,17 @@
+<% league = @event.is_a?(League) %>
+<% url = league ? league_url(@event.slug, tab: "standings") : play_standings_url(@event.slug) %>
+<% content_for :title, @event.name %>
+<% content_for :home, url %>
+<h1><%= link_to @event.name, url, rel: "noopener" %></h1>
+<% if @rows.empty? %>
+  <p class="say" data-embed-empty><%= t(@event.standings_hidden? ? "api_keys.box.hidden" : "api_keys.box.no_standings") %></p>
+<% else %>
+  <table data-embed-standings>
+    <thead><tr><th><span aria-hidden="true">#</span></th><th class="who"><%= t("api_keys.box.player") %></th><th><%= t("api_keys.box.points") %></th><th><%= t("api_keys.box.record") %></th></tr></thead>
+    <tbody>
+      <% @rows.each.with_index(1) do |participant, rank| %>
+        <tr><td><%= rank %></td><td class="who"><%= participant.name %></td><td><%= league ? participant.league_score.round : participant.match_points %></td><td><%= embed_record(participant) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
