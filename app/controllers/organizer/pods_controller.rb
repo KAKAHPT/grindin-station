@@ -10,13 +10,14 @@ module Organizer
     # +5 minutes for one table (minutes: -5 takes them back, never below zero; custom: the minutes a judge typed, 1 to
     # CUSTOM_TIME_MAX); shown on its card and to its players (the round timer stays per round; a league game's clock is
     # its own). back: "judge" returns to the Judge Center.
-    def extra_time
+    def extra_time # rubocop:disable Metrics/AbcSize -- the minutes, the table and the way back
       round = load_round
       pod = round.pods.find params.expect(:id)
       step = requested_minutes
       return redirect_to(extra_time_back(round), alert: t("organizer.judge_calls.custom_time_refused")) unless step
 
-      pod.update!(extra_time: [pod.extra_time + step, 0].max)
+      # The table read again in turn: two people's +5 are ten minutes.
+      pod.with_lock { pod.update!(extra_time: [pod.extra_time + step, 0].max) }
       redirect_to extra_time_back(round), notice: extra_time_notice(pod)
     end
 

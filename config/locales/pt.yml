@@ -844,6 +844,8 @@ pt:
               wrong_kind: "não pertence a este tipo"
             base:
               no_event: "Precisa de um evento ou de uma mesa."
+              no_table_for_penalty: "Um match loss conta numa mesa, e este jogador não está em nenhuma agora. Dá-o na mesa onde aconteceu."
+              already_penalised: "Este jogador já tem essa penalização nesta mesa."
         event_staff:
           attributes:
             user_id:
@@ -2465,6 +2467,7 @@ pt:
       not_seated: "Não estás sentado nesta mesa."
       already_finished: "Esta mesa já tem resultado."
       winner_penalised: "Esse jogador tem um match loss ou uma desqualificação nesta mesa: pede a um juiz para inserir o resultado."
+      penalty_stands: "Esse jogador tem um match loss ou uma desqualificação nesta mesa. Retira primeiro a penalização ou escolhe outro vencedor."
       nobody_to_advance: "Ninguém nesta mesa pode avançar: escolhe tu o vencedor."
       disputed: "O resultado desta mesa está em disputa; um juiz vai resolver."
       invalid_type: "Reporta uma vitória ou um empate."
@@ -2546,6 +2549,7 @@ pt:
     undo_confirm: "Anular esta ronda? As mesas e resultados desaparecem."
     cannot_undo_first: "A primeira ronda não pode ser anulada."
     cannot_undo_older: "Só a última ronda pode ser anulada."
+    cannot_undo_finished: "O torneio já terminou: reabre-o antes de anular uma ronda."
     extra_time_set: "%{table}: %{minutes} min de tempo extra."
   common:
     close: "Fechar"
@@ -2611,6 +2615,7 @@ pt:
       participant_updated: "%{name} atualizado!"
       drop_undone: "%{name} voltou ao evento."
       drop_undone_waitlist: "%{name} voltou à lista de espera, no lugar %{position}."
+      drop_undone_outside_cut: "%{name} voltou ao evento, mas o top cut segue sem esta pessoa: as mesas já foram publicadas."
       table_fixed: "%{name} fica na mesa %{table} nas rondas suíças."
       table_fixed_next: "%{name} fica na mesa %{table} a partir da próxima ronda emparelhada. As mesas desta ronda não mudam."
       table_unfixed: "%{name} já não tem mesa fixa."
@@ -2690,6 +2695,8 @@ pt:
       staff_user_not_found: "Não há nenhum utilizador com esse e-mail. Tem de se registar primeiro."
       judge_call_closed: "Essa chamada de juiz já foi tratada."
       judge_call_old_table: "Essa mesa é da ronda anterior. Escolhe-a outra vez."
+      judge_call_taken: "%{name} já vai a essa mesa."
+      cut_already_made: "O top cut já foi feito: é o fecho da final que termina o torneio."
       table_without_winner: "A mesa %{table} ficou sem vencedor: escolhe quem ganhou."
       event_message_limit: "Demasiadas mensagens em pouco tempo. Espera uns minutos."
       event_message_invalid: "Escreve uma mensagem com até %{max} caracteres."
@@ -4142,6 +4149,7 @@ pt:
         already_requested: "Já foi pedido o cancelamento desta mesa."
         nothing_pending: "Não há cancelamento para decidir."
         finish_first: "Termina primeiro a mesa em que está a jogar (ou cancela-a)."
+        cut_playing: "O top cut está a decorrer: agora ninguém sai da liga."
         already_answered: "O organizador já respondeu ao teu pedido sobre este jogo."
         already_reported: "O resultado desta mesa já foi reportado."
     registration:
@@ -4555,6 +4563,7 @@ pt:
     n_approved: "Mesa cancelada."
     n_refused: "Cancelamento recusado."
     e_transition: "Esse passo não é possível neste momento."
+    e_cut_changed: "Os jogadores qualificados mudaram desde que esta página foi aberta. Vê a lista e carrega outra vez."
     e_ended: "A data de fim da liga já passou: muda a data de fim antes de a começar."
     n_result: "Resultado lançado."
     n_round_closed: "Ronda fechada."

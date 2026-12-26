@@ -49,20 +49,23 @@ class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
     priority_skip: 4
   }, default: :warning
 
-  before_validation :sit_at_the_cut_table, on: :create, if: -> { pod.nil? && disqualifies? }
+  before_validation :sit_at_the_table, on: :create, if: -> { pod.nil? && costs_the_match? }
   validate :must_match_kind_with_category
   validate :must_have_event_or_pod
   validates :description, presence: true
+  # Given from the roster to who is at no table it would count nowhere. (A disqualification takes the player out.)
+  validate :must_have_a_table_to_lose, on: :create, if: -> { pod.nil? && event.present? && penalty == "match_loss" }
 
   # Before the row is written: it holds its table from then on, and whoever enters a result has the event first.
-  before_create :hold_the_event, if: -> { pod && penalty.in?(%w[match_loss disqualification]) }
+  before_create :hold_the_event, if: -> { pod && costs_the_match? }
+  before_create :refuse_a_second_one, if: -> { pod && costs_the_match? }
   # A disqualification takes the player out of the tournament (owner, 2026-12-25); taken back, they return.
   after_create :take_out_of_the_event, if: :disqualifies?
   after_create :create_associated_penalty, if: lambda {
     Infraction.penalties.slice(:match_loss, :disqualification).value?(penalty_for_database)
   }
   after_create :rank_again, if: :disqualifies?
-  before_destroy :hold_the_event, prepend: true, if: -> { pod && penalty.in?(%w[match_loss disqualification]) }
+  before_destroy :hold_the_event, prepend: true, if: -> { pod && costs_the_match? }
   after_destroy :bring_back, if: :disqualifies?
   after_destroy :remove_associated_penalty, if: lambda {
     Infraction.penalties.slice(:match_loss, :disqualification).value?(penalty_for_database)
@@ -77,6 +80,12 @@ class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Out of the tournament; in a league it counts for that game.
   def disqualifies? = penalty == "disqualification" && event.is_a?(Tournament)
 
+  def costs_the_match? = penalty.in?(%w[match_loss disqualification])
+
+  def must_have_a_table_to_lose
+    errors.add(:base, :no_table_for_penalty)
+  end
+
   def must_have_event_or_pod
     errors.add(:base, :no_event) unless event.present? || pod.present?
   end
@@ -88,10 +97,8 @@ class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
   def create_associated_penalty
     return if pod.blank? || event.blank?
 
-    Events::SubmitResultJob.perform_now(
-      type: "Penalty",
-      event_participant: EventParticipant.find_by(event: event, player: player), round: pod.round, pod: pod
-    )
+    Events::SubmitResultJob.perform_now(type: "Penalty", event_participant: entry, round: pod.round, pod: pod)
+    drop_the_win_waiting
   end
 
   def broadcast_penalty_bar
@@ -99,7 +106,7 @@ class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
     LiveBroadcasts.refresh_judge_center(event_id || pod.round.event_id)
   end
 
-  # The seat is free again while the round is open; once the round has closed it takes what the table says.
+  # The seat takes what the table says; at a table with no result yet it is free again.
   def remove_associated_penalty
     return if pod.blank? || event.blank?
 
@@ -113,12 +120,27 @@ class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   private
 
-  # Given from the roster to a player at a table of the cut being played: it is that table's too, which then needs
-  # another winner.
-  def sit_at_the_cut_table
+  # Given from the roster to a player at a table being played: it is that table's too, which then needs another winner.
+  def sit_at_the_table
     self.pod = Pod.joins(:round, seatings: :event_participant)
-      .find_by(rounds: { event_id: event_id, type: "SingleEliminationRound", published: true, finished_at: nil },
+      .find_by(rounds: { event_id: event_id, published: true, finished_at: nil },
                event_participants: { player_id: player_id })
+  end
+
+  # Two judges giving the same one: taking one back would leave the other standing, unseen. The table is held, so the
+  # second finds the first.
+  def refuse_a_second_one
+    Pod.lock.where(id: pod_id).pick(:id)
+    return unless Infraction.exists?(event: event, player: player, pod: pod, penalty: penalty)
+
+    errors.add(:base, :already_penalised)
+    throw :abort
+  end
+
+  # A win they reported and nobody confirmed yet: the table says again who won.
+  def drop_the_win_waiting
+    pod.reload
+    pod.clear_report_state! if !pod.disputed? && pod.pending_result&.dig("winner_id") == entry.id
   end
 
   def entry = event.event_participants.find_by(player_id: player_id)
@@ -152,7 +174,8 @@ class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   def lift(penalty)
-    return Results::LiftPenalty.call(pod: pod, participant: penalty.event_participant) if closed_since?(penalty)
+    seat = { pod: pod, participant: penalty.event_participant }
+    return Results::LiftPenalty.call(**seat) if closed_since?(penalty) || Results::LiftPenalty.told?(**seat)
 
     penalty.destroy!
     ::Standings::Snapshot.refresh(pod.round)

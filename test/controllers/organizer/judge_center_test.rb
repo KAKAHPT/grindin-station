@@ -46,7 +46,7 @@ module Organizer
       patch acknowledge_organizer_tournament_judge_call_path(@tournament, @call)
 
       assert_redirected_to organizer_tournament_judge_calls_path(@tournament)
-      assert_equal I18n.t("flash.alert.judge_call_closed"), flash[:alert]
+      assert_equal I18n.t("flash.alert.judge_call_taken", name: @users["organizer"].name), flash[:alert]
       assert_equal @users["organizer"], @call.reload.acknowledged_by
     end
 

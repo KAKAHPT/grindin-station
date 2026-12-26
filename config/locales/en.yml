@@ -844,6 +844,8 @@ en:
               wrong_kind: "does not belong to this kind"
             base:
               no_event: "Needs an event or a table."
+              no_table_for_penalty: "A match loss counts at a table, and this player is at none now. Give it from the table where it happened."
+              already_penalised: "This player already has that penalty at this table."
         event_staff:
           attributes:
             user_id:
@@ -2465,6 +2467,7 @@ en:
       not_seated: "You are not seated at this table."
       already_finished: "This table already has a result."
       winner_penalised: "That player has a match loss or a disqualification at this table: ask a judge to enter the result."
+      penalty_stands: "That player has a match loss or a disqualification at this table. Take the penalty back first, or choose another winner."
       nobody_to_advance: "Nobody at this table can advance: choose the winner yourself."
       disputed: "This table's result is disputed; a judge will sort it out."
       invalid_type: "Report a win or a draw."
@@ -2546,6 +2549,7 @@ en:
     undo_confirm: "Undo this round? Its tables and results will be removed."
     cannot_undo_first: "The first round cannot be undone."
     cannot_undo_older: "Only the latest round can be undone."
+    cannot_undo_finished: "The tournament is finished: reopen it before undoing a round."
     extra_time_set: "%{table}: %{minutes} min of extra time."
   common:
     close: "Close"
@@ -2611,6 +2615,7 @@ en:
       participant_updated: "%{name} updated!"
       drop_undone: "%{name} is back in the event."
       drop_undone_waitlist: "%{name} is back on the waiting list, at number %{position}."
+      drop_undone_outside_cut: "%{name} is back in the event, but the top cut goes on without them: its tables are already out."
       table_fixed: "%{name} stays at table %{table} in the Swiss rounds."
       table_fixed_next: "%{name} stays at table %{table} from the next round drawn. This round's tables do not change."
       table_unfixed: "%{name} has no fixed table now."
@@ -2690,6 +2695,8 @@ en:
       staff_user_not_found: "No user with that e-mail. They must sign up first."
       judge_call_closed: "That judge call was already handled."
       judge_call_old_table: "That table is from the round before. Choose it again."
+      judge_call_taken: "%{name} is already going to that table."
+      cut_already_made: "The cut was already made: closing the final finishes the tournament."
       table_without_winner: "Table %{table} has no winner now: choose who won."
       event_message_limit: "Too many messages in a short time. Wait a few minutes."
       event_message_invalid: "Write a message of up to %{max} characters."
@@ -4142,6 +4149,7 @@ en:
         already_requested: "A cancellation was already asked for this table."
         nothing_pending: "There is no cancellation to decide."
         finish_first: "Finish the table being played first (or cancel it)."
+        cut_playing: "The top cut is being played: nobody leaves the league now."
         already_answered: "The organizer already answered your request about this game."
         already_reported: "The result of this table was already reported."
     registration:
@@ -4555,6 +4563,7 @@ en:
     n_approved: "Table cancelled."
     n_refused: "Cancellation refused."
     e_transition: "That step is not possible right now."
+    e_cut_changed: "The qualified players changed since this page was opened. Look at the list and press again."
     e_ended: "The league's end date has passed: move the end date forward before starting it."
     n_result: "Result entered."
     n_round_closed: "Round closed."

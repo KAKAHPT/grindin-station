@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # A call for a judge, from a table (pod) or a player, worked from the Judge Center.
-class JudgeCall < ApplicationRecord
+class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one call's steps, each taken in turn
   # open: waiting for a judge; acknowledged: a judge is on it; closed: dealt with; unanswered: nobody took it
   # within ANSWER_WINDOW, so it left the queue (kept in the history for the head judge).
   STATUSES = %w[open acknowledged closed unanswered].freeze
@@ -18,7 +18,7 @@ class JudgeCall < ApplicationRecord
   scope :open_or_acknowledged, -> { where(status: %w[open acknowledged]) }
   scope :closed, -> { where(status: "closed") }
   scope :over, -> { where(status: %w[closed unanswered]) }
-  scope :stale, -> { where(status: "open", created_at: ..ANSWER_WINDOW.ago) }
+  scope :stale, -> { where(status: "open", updated_at: ..ANSWER_WINDOW.ago) }
 
   validates :reason, presence: true, unless: -> { details.any? }
   validates :reason, length: { maximum: REASON_MAX_LENGTH }
@@ -40,33 +40,43 @@ class JudgeCall < ApplicationRecord
 
   STATUSES.each { |status| define_method(:"#{status}?") { self.status == status } }
 
+  # Since when it waits for an answer: a waiting call is only written when something is added to it (a contest, a second
+  # reason), which has its own ANSWER_WINDOW.
+  def waiting_since = updated_at
+
   def acknowledge!(by:)
-    update!(status: "acknowledged", acknowledged_by: by, acknowledged_at: Time.current)
+    in_turn { update!(status: "acknowledged", acknowledged_by: by, acknowledged_at: Time.current) }
   end
 
   # The head judge sends a judge to the call, or moves it to another one.
   def assign!(to:)
-    update!(status: "acknowledged", acknowledged_by: to, acknowledged_at: acknowledged_at || Time.current)
+    in_turn { update!(status: "acknowledged", acknowledged_by: to, acknowledged_at: acknowledged_at || Time.current) }
   end
 
   # Nobody took the call in time: it leaves the queue. A call a judge is on, or one already over, stays as it is.
   def expire!
-    return unless open? && created_at <= ANSWER_WINDOW.ago
+    in_turn do
+      next unless open? && waiting_since <= ANSWER_WINDOW.ago
 
-    update!(status: "unanswered", closed_at: Time.current)
+      update!(status: "unanswered", closed_at: Time.current)
+    end
   end
 
   # The stopwatch of the judge at the table: started on arriving, stopped when the matter is settled.
   def start_timer!
-    raise ActiveRecord::RecordInvalid, self unless acknowledged? && timer_started_at.nil?
+    in_turn do
+      raise ActiveRecord::RecordInvalid, self unless acknowledged? && timer_started_at.nil?
 
-    update!(timer_started_at: Time.current)
+      update!(timer_started_at: Time.current)
+    end
   end
 
   def stop_timer!
-    raise ActiveRecord::RecordInvalid, self unless timer_running?
+    in_turn do
+      raise ActiveRecord::RecordInvalid, self unless timer_running?
 
-    update!(timer_stopped_at: Time.current)
+      update!(timer_stopped_at: Time.current)
+    end
   end
 
   def timer_running? = timer_started_at.present? && timer_stopped_at.nil?
@@ -79,11 +89,11 @@ class JudgeCall < ApplicationRecord
 
   # Gives the table the time the judge took, as extra time; once per call.
   def give_time!
-    raise ActiveRecord::RecordInvalid, self unless pod && timer_stopped? && time_given.nil?
+    in_turn do
+      raise ActiveRecord::RecordInvalid, self unless pod && timer_stopped? && time_given.nil?
 
-    transaction do
-      pod.update!(extra_time: pod.extra_time + timer_minutes)
-      update!(time_given: timer_minutes)
+      give_minutes!(timer_minutes)
+      save!
     end
   end
 
@@ -91,7 +101,9 @@ class JudgeCall < ApplicationRecord
   # stops; give_time hands its time to the table on the way out, minutes gives the table those minutes instead (the
   # caller checks their range).
   def close!(by:, give_time: false, minutes: nil)
-    transaction do
+    in_turn do
+      raise ActiveRecord::RecordInvalid, self unless status.in?(%w[open acknowledged])
+
       self.timer_stopped_at ||= Time.current if timer_started_at
       give_on_close!(give_time, minutes)
       update!(status: "closed", closed_at: Time.current,
@@ -108,16 +120,26 @@ class JudgeCall < ApplicationRecord
 
   private
 
+  # Two judges on one call: the second waits, and finds it as the first left it. The table first, as JudgeCalls::Open
+  # and whoever enters its result; its extra time is read again with it.
+  def in_turn
+    transaction do
+      Pod.lock.where(id: pod_id).pick(:id) if pod_id
+      reload(lock: true)
+      yield
+    end
+  end
+
   # The stopwatch's time or picked minutes, whichever the judge chose on resolving.
   def give_on_close!(give_time, minutes)
     if minutes
       give_minutes!(minutes)
     elsif give_time && time_to_give?
-      give_time!
+      give_minutes!(timer_minutes)
     end
   end
 
-  # Minutes the judge picked on resolving, added to the table's extra time; once per call.
+  # Minutes the judge picked on resolving, or the stopwatch's, added to the table's extra time; once per call.
   def give_minutes!(minutes)
     raise ActiveRecord::RecordInvalid, self unless pod && time_given.nil? && minutes.positive?
 

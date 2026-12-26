@@ -51,6 +51,8 @@ module Organizer
     # Round 1 cannot be undone: the state machine has no way back from swiss to registration_closed.
     def destroy
       event = load_tournament
+      return redirect_to([:organizer, event], alert: t("flash.alert.not_allowed")) if event.canceled?
+
       round = load_round(event)
       if round.number != event.rounds.maximum(:number)
         return redirect_to [:organizer, event, round.becomes(Round)], alert: t("rounds.cannot_undo_older")
@@ -87,11 +89,12 @@ module Organizer
       end
     end
 
-    # Two staff at once: it was undone already, or closed and another one followed.
+    # Two staff at once: it was undone already, or closed and another one followed, or the event ended with it.
     def not_undone(event, round)
-      latest = event.rounds.reload.max_by(&:number)
-      redirect_to [:organizer, event, latest.becomes(Round)],
-                  alert: (t("rounds.cannot_undo_older") if latest.number > round.number)
+      latest = event.reload.rounds.max_by(&:number)
+      reason = "finished" if event.finished?
+      reason ||= "older" if latest.number > round.number
+      redirect_to [:organizer, event, latest.becomes(Round)], alert: (t("rounds.cannot_undo_#{reason}") if reason)
     end
 
     def load_printable

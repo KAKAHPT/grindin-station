@@ -20,6 +20,27 @@ module Tournaments
       end
     end
 
+    test "a word the feed refuses in the event's name keeps the result off the feed, never the event open" do
+      event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+      event.update_columns(swiss_rounds_count: 1, top_cut_size: 0) # rubocop:disable Rails/SkipsModelValidations
+      event.rounds.create!(type: SwissRound, number: 1)
+      TournamentBuilder.play_round!(event, winners: { 1 => 0 })
+      event.reload.update!(name: "Shit happens cEDH")
+
+      event.update!(state: :finished)
+
+      assert_equal (1..4).to_a, event.event_participants.pluck(:final_position).sort
+      assert_empty Post.where(event: event)
+
+      event.update!(name: "Things happen cEDH")
+      Tournaments::FinishTournamentJob.perform_now(event)
+      assert_equal 1, Post.where(event: event, kind: "result").count
+
+      event.update!(name: "Shit happens cEDH")
+      Tournaments::FinishTournamentJob.perform_now(event)
+      assert_empty Post.where(event: event)
+    end
+
     test "a top 4 played to the end records unique final positions, winner first, finalists 2-4" do
       tournament, final = top_four_played_to_the_end
       winner = final.seatings.find_by!(order: 2).event_participant

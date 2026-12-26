@@ -67,6 +67,29 @@ module Organizer
       assert_equal [1, 1], [finishes, audits("event_state_changed")], "nobody qualified"
     end
 
+    test "steps and settings pressed over each other: each finds the event as the other left it" do
+      # The settings page was drawn before the start: its rounds and points are locked by the time they are saved.
+      start_waiting(players: 8)
+      settings = { swiss_rounds_count: 5, points_win: 3 }
+      one_behind_the_other(-> { step(@staff.first, "swiss") }, -> { save(@staff.last, settings) })
+      assert_equal [302, 422], statuses
+      assert_equal ["swiss", 2, 7], @event.reload.values_at(:state, :swiss_rounds_count, :points_win)
+
+      # Make cut and Finish without cut together: the cut is made and goes on.
+      tournament(players: 8, cut: 4)
+      one_behind_the_other(-> { step(@staff.first, "single_elimination") }, -> { step(@staff.last, "finished") })
+      assert_equal [302, 302], statuses
+      assert_equal ["single_elimination", [1, 2]], [@event.reload.state, numbers]
+
+      # The final closed and undone together: closed first, it stays.
+      final = play_latest
+      one_behind_the_other(-> { close(@staff.first, final) }, -> { undo(@staff.last, final) })
+      assert_equal [302, 302], statuses
+      assert_equal ["finished", [1, 2]], [@event.reload.state, numbers]
+      assert_equal I18n.t("rounds.cannot_undo_finished"), @staff.last.flash[:alert]
+    end
+
+    # rubocop:disable-next Metrics/BlockLength -- one event, each step pressed over another
     test "a round closed while a penalty is taken back, or it is undone: no empty seat, no missing round" do
       tournament(players: 16, cut: 16)
       step(@staff.first, "single_elimination")
@@ -76,9 +99,10 @@ module Organizer
       penalty = Infraction.create!(late)
 
       one_behind_the_other(-> { remove(@staff.last, penalty, seat) }, -> { close(@staff.first, cut) })
-      assert_equal [422, 302], statuses, "the seat is free again, so the round stays open and says why"
-      assert_equal [[1, 2], false], [numbers, cut.reload.past?]
-      assert_empty Result.current.where(round: cut, event_participant: seat)
+      assert_equal [302, 302], statuses, "somebody won the table, so the seat lost there and the round closes"
+      assert_equal %w[Eliminated], Result.current.where(round: cut, event_participant: seat).pluck(:type)
+      assert_equal [1, 2, 3], numbers
+      undo(@staff.first, @event.rounds.find_by!(number: 3))
 
       # Closed first: the seat takes what the table says, and the round that waits is there once.
       play_latest
@@ -154,6 +178,13 @@ module Organizer
       swiss = @event.rounds.create!(type: SwissRound, number: 1)
       TournamentBuilder.play_round!(@event, winners: swiss.pods.to_h { |pod| [pod.number, 0] })
     end
+
+    def start_waiting(players:)
+      @event = TournamentBuilder.build(players: players, organizer: @organizer, state: :registration_closed)
+      @event.update_columns(swiss_rounds_count: 2, top_cut_size: 4) # rubocop:disable Rails/SkipsModelValidations
+    end
+
+    def save(staff, settings) = staff.patch(organizer_tournament_path(@event), params: { tournament: settings })
 
     def league(players:, min_games_for_cut: 0)
       @event = LeagueBuilder.build(players: players, organizer: @organizer, state: :closed, top_cut_size: 16,

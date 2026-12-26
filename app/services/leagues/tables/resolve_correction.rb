@@ -8,6 +8,7 @@ module Leagues
     class ResolveCorrection
       def self.call(table:, by:, result:) # rubocop:disable Metrics/MethodLength,Metrics/AbcSize
         LeagueTable.transaction do
+          Pod.lock.where(id: table.pod_id).pick(:id) if table.pod_id # the game first, as whoever reports or enters it
           table.lock!
           raise NotAllowed, "nothing_pending" unless table.correction_pending?
           raise NotAllowed, "league_over" unless table.league.state.in?(RequestCorrection::OPEN_STATES)

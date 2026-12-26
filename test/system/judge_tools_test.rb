@@ -173,7 +173,7 @@ class JudgeToolsTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
   test "a live refresh never shows a call's clock back at 0:00" do
     pod = @tournament.rounds.first.pods.order(:number).first
     JudgeCalls::Open.call(event: @tournament, pod: pod, reason: "Rules question")
-    JudgeCall.update_all(created_at: 3.minutes.ago) # rubocop:disable Rails/SkipsModelValidations
+    JudgeCall.update_all(created_at: 3.minutes.ago, updated_at: 3.minutes.ago) # rubocop:disable Rails/SkipsModelValidations
     visit organizer_tournament_judge_calls_path(@tournament)
     assert_selector "[data-judge-call-clock]", text: /\A3:0\d\z/
 

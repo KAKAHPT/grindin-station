@@ -56,7 +56,7 @@ class JudgesRecordTest < ActiveSupport::TestCase
     Infraction.create!(infraction_attrs(@started, penalty: "warning", given_by: @judge))
     old = Infraction.create!(infraction_attrs(@started, penalty: "game_loss"))
     Audit.record("infraction_added", actor: @judge, subject: old, event: @started, penalty: "game_loss")
-    gone = Infraction.create!(infraction_attrs(@started, penalty: "match_loss", given_by: @judge))
+    gone = Infraction.create!(infraction_attrs(@started, penalty: "disqualification", given_by: @judge))
     gone.destroy
 
     record = Judges::Record.call(@judge)

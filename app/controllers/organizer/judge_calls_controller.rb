@@ -31,7 +31,11 @@ module Organizer
     end
 
     def acknowledge
-      transition(:acknowledge!, "flash.notice.judge_call_acknowledged")
+      call = load_call
+      call.acknowledge!(by: current_user)
+      redirect_to judge_center_path, notice: t("flash.notice.judge_call_acknowledged")
+    rescue ActiveRecord::RecordInvalid
+      not_yours(call.reload)
     end
 
     # The head judge sends one of the event's judges to the call.
@@ -114,11 +118,13 @@ module Organizer
         raise(ActiveRecord::RecordInvalid)
     end
 
-    def transition(event, notice)
-      load_call.public_send(event, by: current_user)
-      redirect_to judge_center_path, notice: t(notice)
-    rescue ActiveRecord::RecordInvalid
-      redirect_to judge_center_path, alert: t("flash.alert.judge_call_closed")
+    # Another judge was first: who it is. Pressed twice by the same one, the call is theirs all the same.
+    def not_yours(call)
+      judge = call.acknowledged_by if call.acknowledged?
+      return redirect_to(judge_center_path, alert: t("flash.alert.judge_call_closed")) if judge.nil?
+      return redirect_to(judge_center_path, notice: t("flash.notice.judge_call_acknowledged")) if judge == current_user
+
+      redirect_to judge_center_path, alert: t("flash.alert.judge_call_taken", name: judge.name)
     end
 
     def load_call

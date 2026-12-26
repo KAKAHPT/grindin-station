@@ -27,6 +27,7 @@ module JudgeCalls
       open = JudgeCall.find_by!(pod: pod, status: "open")
       open.update!(reason: limit([open.reason, reason].compact_blank.join("\n")),
                    details: open.details + [detail].compact)
+      ExpireJob.schedule(open.id) # what was added has five minutes of its own
       open
     end
 

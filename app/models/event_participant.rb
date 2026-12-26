@@ -575,10 +575,12 @@ class EventParticipant < ApplicationRecord
     super
   end
 
+  def seated_in?(round) = round.pods.any? { |pod| pod.seatings.any? { |seat| seat.event_participant_id == id } }
+
   # The round drawn and not out yet is drawn again: a player left, came back or arrived late.
   def rebuild_round
     latest = event.rounds.max_by(&:number)
-    return unless event.is_a?(Tournament) && latest && !latest.published && drawn_again?
+    return unless event.is_a?(Tournament) && latest && !latest.published && drawn_again?(latest)
 
     @round_made_again = latest.id
     remove_round(latest)
@@ -588,9 +590,21 @@ class EventParticipant < ApplicationRecord
 
   private
 
-  # A cut round only for a disqualification, given or taken back: whoever drops keeps the seat they won.
-  def drawn_again?
-    event.swiss? || (event.single_elimination? && [drop_reason, drop_reason_previously_was].include?("disqualified"))
+  # A cut round only for a disqualification, given or taken back, or a drop taken back that had left the player out of
+  # the place they won: whoever drops once it is drawn keeps the seat, and nobody else's return moves a table.
+  def drawn_again?(round)
+    return event.swiss? unless event.single_elimination?
+
+    [drop_reason, drop_reason_previously_was].include?("disqualified") || (!dropped && left_out_of?(round))
+  end
+
+  def left_out_of?(round) # rubocop:disable Metrics/AbcSize -- in it, through the last cut round, or by rank
+    return false if round.results.any? { |result| result.event_participant_id == id } || seated_in?(round)
+
+    cut_rounds_played = round.number - event.number_of_swiss_rounds - 1
+    return number_of_advancements >= cut_rounds_played if cut_rounds_played.positive?
+
+    Tournaments::PlayerSorter.new(round).sorted_players.first(event.rounds_info[:top][:players]).include?(self)
   end
 
   # Its tables' seats in one query.

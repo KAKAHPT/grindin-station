@@ -18,7 +18,7 @@ module Leagues
 
       def call
         LeagueTable.transaction do
-          @table.lock!
+          hold
           raise NotAllowed, "nothing_pending" unless @table.cancel_pending?
 
           users = @table.pod.users.pluck(:id)
@@ -32,7 +32,7 @@ module Leagues
 
       def void(reason) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength
         LeagueTable.transaction do
-          @table.lock!
+          hold
           raise NotAllowed, "not_in_play" unless @table.in_play?
           raise NotAllowed, "reason_required" if reason.to_s.strip.empty?
 
@@ -48,6 +48,13 @@ module Leagues
 
       private
 
+      # The game, its table, then the league (#approve), as whoever reports takes them (Results::Report,
+      # Leagues::SettlePod): in another order the two stopped each other.
+      def hold
+        Pod.lock.where(id: @table.pod_id).pick(:id) if @table.pod_id
+        @table.lock!
+      end
+
       def decided = { cancel_decided_by: @by, cancel_decided_at: Time.current }
 
       # A correction still waiting ends with the game: closed by the cancellation, not answered.
@@ -58,7 +65,7 @@ module Leagues
       end
 
       def approve
-        league = @table.league
+        league = @table.league.lock!(Round::STEP_LOCK)
         round = @table.pod.round
         # Their notices of this table (it is full, a result to confirm) would be left without it.
         Notification.where(subject: @table.pod).delete_all

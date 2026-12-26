@@ -16,7 +16,7 @@ module Tournaments
     private
 
     # The feed's result post, one per event, right again when the winner changes: "<winner> won <event> (<n> players)",
-    # signed by the organizer.
+    # signed by the organizer. A name with a word the feed refuses (Post) keeps it off the feed; the event still ends.
     def post_result(tournament) # rubocop:disable Metrics/AbcSize
       winner = tournament.event_participants.find_by(final_position: 1)
       author = tournament.event_organizer&.user
@@ -24,7 +24,8 @@ module Tournaments
 
       players = tournament.event_participants.where.not(final_position: nil).count
       post = Post.find_or_initialize_by(event: tournament, kind: "result") { |fresh| fresh.user = author }
-      post.update!(body: I18n.t("feed.result_body", winner: winner.real_name, event: tournament.name, count: players))
+      post.body = I18n.t("feed.result_body", winner: winner.real_name, event: tournament.name, count: players)
+      post.save || (post.persisted? && post.destroy!)
     end
 
     # Every non-waitlisted participant who played gets a unique position 1..N: playing players before dropped ones (a
