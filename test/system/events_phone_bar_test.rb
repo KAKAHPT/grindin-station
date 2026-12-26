@@ -8,6 +8,9 @@ class EventsPhoneBarTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
   BAR = "[data-desk-bar]"
 
   setup do
+    # The fixtures all start at the same moment, so the league could land among the four Upcoming events: then the
+    # Leagues list is gone and the page is too short to scroll. Starting last, it always keeps its own list.
+    League.update_all(start_time: 3.weeks.from_now, end_time: 4.weeks.from_now) # rubocop:disable Rails/SkipsModelValidations
     8.times do
       TournamentBuilder.build(players: 1, organizer: event_organizers(:standard_organizer), state: :registration_open)
     end
