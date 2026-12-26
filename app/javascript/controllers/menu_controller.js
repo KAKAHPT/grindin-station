@@ -33,6 +33,8 @@ export default class extends Controller {
   set(open) {
     // Closing hides the focused link or button: hand focus back to the menu button so keyboard users keep their place.
     if (!open && this.panelTarget.contains(document.activeElement)) this.buttonTarget.focus();
+    // Where the bar stands now: under a strip at the top of the page, until the page goes up.
+    if (open) this.panelTarget.style.setProperty("--bar-top", `${Math.max(0, this.element.getBoundingClientRect().top)}px`);
     this.panelTarget.dataset.open = String(open);
     this.buttonTarget.setAttribute("aria-expanded", String(open));
   }

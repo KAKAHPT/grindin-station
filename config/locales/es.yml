@@ -232,6 +232,7 @@ es:
         system: "Sistema"
       judges: "Jueces"
       accounts: "Cuentas"
+      announcements: "Avisos"
       overview: "Resumen"
       audit: "Auditoría"
       errors: "Errores"
@@ -243,6 +244,69 @@ es:
       modules: "Módulos"
       stream_kit: "Stream Kit"
       euro: "Euro"
+    announcements:
+      new_title: "Nuevo aviso"
+      sent_title: "Avisos enviados"
+      place: "Dónde aparece"
+      places:
+        top: "Parte superior del sitio"
+        bell: "Campana"
+      audience: "Quién lo ve"
+      audiences:
+        everyone: "Todos"
+        organizers: "Organizadores"
+        players: "Jugadores"
+      kind: "Tipo"
+      kinds:
+        good: "Buena noticia"
+        warn: "Aviso"
+        urgent: "Urgente"
+      starts: "Empieza"
+      ends: "Termina"
+      languages:
+        en: "Inglés"
+        pt: "Portugués (opcional)"
+        es: "Español (opcional)"
+      link: "Enlace (opcional)"
+      show: "Mostrar aviso"
+      send:
+        everyone:
+          one: "Enviar a 1 cuenta"
+          other: "Enviar a %{count} cuentas"
+        organizers:
+          one: "Enviar a 1 organizador"
+          other: "Enviar a %{count} organizadores"
+        players:
+          one: "Enviar a 1 jugador"
+          other: "Enviar a %{count} jugadores"
+      ask:
+        everyone:
+          one: "¿Enviar este aviso a 1 cuenta? No se puede deshacer."
+          other: "¿Enviar este aviso a %{count} cuentas? No se puede deshacer."
+        organizers:
+          one: "¿Enviar este aviso a 1 organizador? No se puede deshacer."
+          other: "¿Enviar este aviso a %{count} organizadores? No se puede deshacer."
+        players:
+          one: "¿Enviar este aviso a 1 jugador? No se puede deshacer."
+          other: "¿Enviar este aviso a %{count} jugadores? No se puede deshacer."
+      reached:
+        everyone:
+          one: "1 cuenta"
+          other: "%{count} cuentas"
+        organizers:
+          one: "1 organizador"
+          other: "%{count} organizadores"
+        players:
+          one: "1 jugador"
+          other: "%{count} jugadores"
+      from_to: "%{from} a %{to}"
+      take_down: "Quitar del sitio"
+      taken_down_notice: "El aviso ya no está en el sitio."
+      sent_bell:
+        one: "Aviso enviado a 1 persona."
+        other: "Aviso enviado a %{count} personas."
+      sent_top: "El aviso está en el sitio."
+      sent_later: "El aviso aparece a partir de %{time}."
     modules:
       title: "Módulos"
       lead: "Los cambios son inmediatos. Desactivar un módulo oculta sus páginas; sus datos se conservan."
@@ -638,7 +702,7 @@ es:
       empty: "Ningún jugador tiene puntos de invitación en esta temporada."
     organizers:
       signups_title: "Lista de espera de organizadores"
-      organizers_title: "Organizadores actuales"
+      organizers_title: "Organizadores"
       status: "Estado"
       filters:
         pending: "Pendientes"
@@ -653,30 +717,23 @@ es:
       account: "Cuenta"
       actions: "Acciones"
       events: "Eventos"
-      since: "Desde"
       has_account: "Tiene cuenta"
       no_account: "Aún sin cuenta"
       unconfirmed: "E-mail sin confirmar"
       approve: "Aprobar"
       decline: "Rechazar"
-      revoke: "Revocar"
-      suspend: "Suspender"
-      restore: "Restaurar"
-      suspended_chip: "Suspendido"
-      suspend_confirm: "¿Suspender a %{email}? Pierde el acceso de organizador y sus eventos sin terminar salen del sitio público. Los eventos terminados se quedan. Puedes restaurarlo más tarde."
-      suspended_notice: "Organizador suspendido."
-      restored_notice: "Organizador restaurado."
-      revoke_confirm: "¿Revocar el acceso de organizador de %{email}?"
+      suspend: "Quitar acceso"
+      restore: "Devolver acceso"
+      suspend_confirm: "¿Quitar el acceso de organizador a %{name}? Sus eventos sin terminar salen del sitio. Los terminados se quedan. Puedes devolverle el acceso más tarde."
+      suspended_notice: "Acceso de organizador quitado."
+      restored_notice: "Acceso de organizador devuelto."
       approved_on: "Aprobado el %{date}"
       declined_on: "Rechazado el %{date}"
       approved_notice: "%{email} ya puede organizar; le enviamos un e-mail."
       declined_notice: "%{email} rechazado."
-      revoked_notice: "Acceso de organizador revocado."
       no_account_alert: "Aún no hay una cuenta con este e-mail; se puede aprobar cuando se registre."
       unconfirmed_alert: "Esta cuenta aún no ha confirmado el e-mail; se podrá aprobar cuando lo haga."
       not_pending: "Esta inscripción ya fue revisada."
-      revoke_refused: "Este organizador tiene eventos o circuitos, así que no se puede revocar el acceso."
-      revoke_refused_together: "Este organizador organiza un evento junto con otro, así que no se puede revocar el acceso. El dueño del evento puede quitarlo en la página Staff, o puede salir en Organizar juntos."
       together:
         one: "+ %{count} en conjunto"
         other: "+ %{count} en conjunto"
@@ -687,7 +744,22 @@ es:
       description: "Sobre ellos"
       no_details: "Enviado antes de que existieran las preguntas."
       organizers_empty: "No hay organizadores."
-      revoke_refused_euro: "Este organizador tiene un rol en el European Championship. Quita primero el rol en Admin Euro, Roles."
+      show:
+        active: "Con acceso"
+        no_events: "Sin eventos"
+        removed: "Quitados"
+      last_event: "Último evento"
+      last_sign_in: "Última entrada"
+      never: "Nunca"
+      never_made: "Nunca creó eventos"
+      events_count:
+        one: "1 evento"
+        other: "%{count} eventos"
+      last_on: "último el %{date}"
+      no_date: "Sin fecha"
+      no_sign_in: "Sin registro"
+      request_of: "Solicitud del %{date}"
+      no_request: "No hay solicitud guardada."
     euro:
       title: "Admin Euro"
       nav:
@@ -838,6 +910,13 @@ es:
         too_many_pixels: "tiene demasiados píxeles: elige una imagen más pequeña"
         says_how_to_register: "debe decir cómo inscribirse, ya que la inscripción es de otra forma"
       models:
+        announcement:
+          attributes:
+            ends_at:
+              before_start: "debe ser después del inicio"
+              past: "ya pasó"
+            link:
+              web_address: "debe ser una dirección completa (https://…)"
         infraction:
           attributes:
             category:
@@ -1026,6 +1105,14 @@ es:
               inclusion: "no es uno de los roles del campeonato"
           too_long: "es demasiado larga (como máximo %{count} caracteres)"
     attributes:
+      announcement:
+        body_en: "Texto en inglés"
+        body_pt: "Texto en portugués"
+        body_es: "Texto en español"
+        link: "Enlace"
+        starts_at: "Inicio"
+        ends_at: "Fin"
+        kind: "Tipo"
       infraction:
         kind: "Tipo"
         category: "Categoría"
@@ -3026,6 +3113,7 @@ es:
       stream_kit_asked: "%{org} pide el Stream Kit."
       stream_kit_declined: "Por ahora no podemos darte el Stream Kit. Mira cuándo puedes volver a pedirlo."
       stream_kit_given: "Ya tienes el Stream Kit: prepara OBS y pon tu logo en tu stream."
+      announcement: "%{message}"
       stream_kit_report: "Han avisado de un problema en el stream de %{name}."
       staff_added: "Te añadieron al staff de %{event} como %{role}."
       event_collab_invited: "%{host} te invita a organizar %{event} juntos."
@@ -3106,6 +3194,9 @@ es:
         one: "%{event} terminó. Di quién se quedó con su ticket del Euro: no se jugó en Grindin Station, así que se rellena a mano."
         other: "%{event} terminó. Di quién se quedó con sus %{count} tickets del Euro: no se jugó en Grindin Station, así que se rellenan a mano."
       road_tickets_auto_given: "Nadie eligió a tiempo: Grindin dio los tickets del Euro de %{event} a %{holders}, por la clasificación final.%{passed} Puedes cambiarlos."
+  site_notice:
+    more: "Ver más"
+    privacy_cookie: "Una cookie más recuerda los avisos de la parte superior del sitio que cerraste (90 días)."
   phone_notices:
     staff_message: "%{name} al equipo: %{message}"
     title: "Avisos en el móvil"

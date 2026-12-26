@@ -26,6 +26,7 @@
   <%# A column at least as tall as the screen, so on a short page the footer still sits at the bottom. %>
   <%= tag.body class: "mosaic-bg bg-ground text-ink font-body antialiased flex min-h-dvh flex-col", style: mosaic_style, data: { controller: "keep-scroll", action: "click->keep-scroll#remember submit->keep-scroll#remember", look: page_look } do %>
     <%= render "shared/staging_strip" if Staging.on? %>
+    <%= render "shared/site_notice" %>
     <%= render "shared/topbar", modal_sign_in: true %>
     <%# A page may ask for a narrower column (content_for :page_width; the league page: the tournaments' width). %>
     <% page_width = content_for(:page_width).presence || "max-w-screen-2xl" %>

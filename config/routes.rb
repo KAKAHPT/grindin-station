@@ -271,6 +271,9 @@ Rails.application.routes.draw do
     root "dashboard#show"
     resources :waiting_dismissals, only: :create
     resources :modules, only: %i[index update]
+    resources :announcements, only: %i[index create] do
+      patch :take_down, on: :member
+    end
     get "audit", to: "audit_events#index", as: :audit
     resources :accounts, only: %i[index destroy] do
       post :resend_confirmation, on: :member
@@ -322,14 +325,13 @@ Rails.application.routes.draw do
       get "invitational", to: "invitational#show", as: :invitational
       get "invitational/export.csv", to: "invitational#export", as: :invitational_export, format: false
     end
-    # The approve/decline id is the waiting-list signup's, the revoke id the EventOrganizer's.
+    # The approve/decline id is the waiting-list signup's, the others' the EventOrganizer's.
     resources :organizers, only: :index do
       member do
         patch :approve
         patch :decline
       end
     end
-    patch "organizers/:id/revoke", to: "organizers#revoke", as: :revoke_organizer
     patch "organizers/:id/suspend", to: "organizers#suspend", as: :suspend_organizer
     patch "organizers/:id/on_site", to: "organizers#on_site", as: :on_site_organizer
     patch "organizers/:id/restore", to: "organizers#restore", as: :restore_organizer

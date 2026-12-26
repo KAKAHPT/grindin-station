@@ -232,6 +232,7 @@ pt:
         system: "Sistema"
       judges: "Juízes"
       accounts: "Contas"
+      announcements: "Avisos"
       overview: "Visão geral"
       audit: "Auditoria"
       errors: "Erros"
@@ -243,6 +244,69 @@ pt:
       modules: "Módulos"
       stream_kit: "Stream Kit"
       euro: "Euro"
+    announcements:
+      new_title: "Novo aviso"
+      sent_title: "Avisos enviados"
+      place: "Onde aparece"
+      places:
+        top: "Topo do site"
+        bell: "Sininho"
+      audience: "Quem vê"
+      audiences:
+        everyone: "Todos"
+        organizers: "Organizadores"
+        players: "Jogadores"
+      kind: "Tipo"
+      kinds:
+        good: "Boa notícia"
+        warn: "Aviso"
+        urgent: "Urgente"
+      starts: "Começa"
+      ends: "Acaba"
+      languages:
+        en: "Inglês"
+        pt: "Português (opcional)"
+        es: "Espanhol (opcional)"
+      link: "Link (opcional)"
+      show: "Mostrar aviso"
+      send:
+        everyone:
+          one: "Enviar a 1 conta"
+          other: "Enviar a %{count} contas"
+        organizers:
+          one: "Enviar a 1 organizador"
+          other: "Enviar a %{count} organizadores"
+        players:
+          one: "Enviar a 1 jogador"
+          other: "Enviar a %{count} jogadores"
+      ask:
+        everyone:
+          one: "Enviar este aviso a 1 conta? Não dá para voltar atrás."
+          other: "Enviar este aviso a %{count} contas? Não dá para voltar atrás."
+        organizers:
+          one: "Enviar este aviso a 1 organizador? Não dá para voltar atrás."
+          other: "Enviar este aviso a %{count} organizadores? Não dá para voltar atrás."
+        players:
+          one: "Enviar este aviso a 1 jogador? Não dá para voltar atrás."
+          other: "Enviar este aviso a %{count} jogadores? Não dá para voltar atrás."
+      reached:
+        everyone:
+          one: "1 conta"
+          other: "%{count} contas"
+        organizers:
+          one: "1 organizador"
+          other: "%{count} organizadores"
+        players:
+          one: "1 jogador"
+          other: "%{count} jogadores"
+      from_to: "%{from} a %{to}"
+      take_down: "Tirar do site"
+      taken_down_notice: "O aviso saiu do site."
+      sent_bell:
+        one: "Aviso enviado a 1 pessoa."
+        other: "Aviso enviado a %{count} pessoas."
+      sent_top: "O aviso está no site."
+      sent_later: "O aviso aparece a partir de %{time}."
     modules:
       title: "Módulos"
       lead: "As mudanças são imediatas. Desligar um módulo esconde as páginas dele; os dados ficam."
@@ -638,7 +702,7 @@ pt:
       empty: "Nenhum jogador tem pontos de convite nesta época."
     organizers:
       signups_title: "Lista de espera de organizadores"
-      organizers_title: "Organizadores atuais"
+      organizers_title: "Organizadores"
       status: "Estado"
       filters:
         pending: "Pendentes"
@@ -653,30 +717,23 @@ pt:
       account: "Conta"
       actions: "Ações"
       events: "Eventos"
-      since: "Desde"
       has_account: "Tem conta"
       no_account: "Ainda sem conta"
       unconfirmed: "E-mail por confirmar"
       approve: "Aprovar"
       decline: "Recusar"
-      revoke: "Revogar"
-      suspend: "Suspender"
-      restore: "Repor"
-      suspended_chip: "Suspenso"
-      suspend_confirm: "Suspender %{email}? Perde o acesso de organizador e os eventos por terminar saem do site público. Os eventos terminados ficam. Podes repor mais tarde."
-      suspended_notice: "Organizador suspenso."
-      restored_notice: "Organizador reposto."
-      revoke_confirm: "Revogar o acesso de organizador de %{email}?"
+      suspend: "Retirar acesso"
+      restore: "Devolver acesso"
+      suspend_confirm: "Retirar o acesso de organizador a %{name}? Os eventos por terminar saem do site. Os terminados ficam. Podes devolver o acesso mais tarde."
+      suspended_notice: "Acesso de organizador retirado."
+      restored_notice: "Acesso de organizador devolvido."
       approved_on: "Aprovado a %{date}"
       declined_on: "Recusado a %{date}"
       approved_notice: "%{email} já pode organizar; enviámos-lhe um e-mail."
       declined_notice: "%{email} recusado."
-      revoked_notice: "Acesso de organizador revogado."
       no_account_alert: "Ainda não há conta com este e-mail; podes aprovar quando a pessoa se registar."
       unconfirmed_alert: "Esta conta ainda não confirmou o e-mail; pode ser aprovada quando o fizer."
       not_pending: "Esta inscrição já foi revista."
-      revoke_refused: "Este organizador tem eventos ou circuitos, por isso não podes revogar o acesso."
-      revoke_refused_together: "Este organizador organiza um evento em conjunto com outro, por isso não podes revogar o acesso. O dono do evento pode removê-lo na página Staff, ou ele sai em Organizar em conjunto."
       together:
         one: "+ %{count} em conjunto"
         other: "+ %{count} em conjunto"
@@ -687,7 +744,22 @@ pt:
       description: "Sobre eles"
       no_details: "Enviado antes de existirem as perguntas."
       organizers_empty: "Sem organizadores."
-      revoke_refused_euro: "Este organizador tem um papel no European Championship. Retira primeiro o papel no Admin Euro, Papéis."
+      show:
+        active: "Com acesso"
+        no_events: "Sem eventos"
+        removed: "Retirados"
+      last_event: "Último evento"
+      last_sign_in: "Última entrada"
+      never: "Nunca"
+      never_made: "Nunca criou eventos"
+      events_count:
+        one: "1 evento"
+        other: "%{count} eventos"
+      last_on: "último a %{date}"
+      no_date: "Sem data"
+      no_sign_in: "Sem registo"
+      request_of: "Pedido de %{date}"
+      no_request: "Não há pedido guardado."
     euro:
       title: "Admin Euro"
       nav:
@@ -838,6 +910,13 @@ pt:
         too_many_pixels: "tem píxeis a mais: escolhe uma imagem mais pequena"
         says_how_to_register: "tem de dizer como é a inscrição, já que é de outra forma"
       models:
+        announcement:
+          attributes:
+            ends_at:
+              before_start: "tem de ser depois do começo"
+              past: "já passou"
+            link:
+              web_address: "tem de ser um endereço completo (https://…)"
         infraction:
           attributes:
             category:
@@ -1026,6 +1105,14 @@ pt:
               inclusion: "não é um dos papéis do campeonato"
           too_long: "é demasiado longa (no máximo %{count} caracteres)"
     attributes:
+      announcement:
+        body_en: "Texto em inglês"
+        body_pt: "Texto em português"
+        body_es: "Texto em espanhol"
+        link: "Link"
+        starts_at: "Começo"
+        ends_at: "Fim"
+        kind: "Tipo"
       infraction:
         kind: "Tipo"
         category: "Categoria"
@@ -3026,6 +3113,7 @@ pt:
       stream_kit_asked: "%{org} pede o Stream Kit."
       stream_kit_declined: "Por agora não te podemos dar o Stream Kit. Vê quando podes voltar a pedir."
       stream_kit_given: "Já tens o Stream Kit: prepara o OBS e põe o teu logótipo no teu stream."
+      announcement: "%{message}"
       stream_kit_report: "Foi reportado um problema no stream de %{name}."
       staff_added: "Entraste na equipa de %{event} como %{role}."
       event_collab_invited: "%{host} convida-te a organizar %{event} em conjunto."
@@ -3106,6 +3194,9 @@ pt:
         one: "%{event} acabou. Diz quem ficou com o ticket do Euro: não foi jogado na Grindin Station, por isso preenche-se à mão."
         other: "%{event} acabou. Diz quem ficou com os %{count} tickets do Euro: não foi jogado na Grindin Station, por isso preenchem-se à mão."
       road_tickets_auto_given: "Ninguém escolheu a tempo: a Grindin deu os tickets do Euro de %{event} a %{holders}, pela classificação final.%{passed} Podes mudá-los."
+  site_notice:
+    more: "Ver mais"
+    privacy_cookie: "Mais um cookie lembra os avisos do topo do site que fechaste (90 dias)."
   phone_notices:
     staff_message: "%{name} à equipa: %{message}"
     title: "Avisos no telemóvel"

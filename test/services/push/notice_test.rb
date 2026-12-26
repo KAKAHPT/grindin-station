@@ -58,9 +58,17 @@ class PushNoticeTest < ActiveSupport::TestCase
     assert_equal "/t/#{@event.slug}?locale=en", notice("waitlist_promoted", @event, owner)[:url]
   end
 
+  test "a notice from the site's admins says it whole, in the device's language, with the site's name over it" do
+    announcement = Announcement.create!(place: "bell", audience: "everyone", body_en: "Down at 23:00",
+                                        body_pt: "Parado às 23:00")
+    words = notice("announcement", announcement, users(:player_one), "pt")
+    assert_equal ["Grindin Station", "Parado às 23:00", "/notifications?locale=pt"],
+                 words.values_at(:title, :body, :url)
+  end
+
   test "every kind that is pushed has its words, and a notice about nothing left is none" do
     subject = @round.pods.first
-    (Push::KINDS.keys - %w[round_published event_message staff_message]).each do |kind|
+    (Push::KINDS.keys - %w[round_published event_message staff_message announcement]).each do |kind|
       body = notice(kind, subject, users(:player_one))[:body]
       assert_no_match(/translation missing|%\{/i, body, kind)
     end

@@ -149,18 +149,16 @@ class SameFiguresTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
     assert_equal 2, Road::Board.organizer_figures(partner)[:tickets]
   end
 
-  test "the admin sees the events organized together and cannot revoke that organizer" do
+  test "the admin sees the events organized together, so that organizer is not without events" do
     partner = other_organizer
     together(upcoming_event("Shared Cup"), partner)
     @admin.update!(admin: true)
     sign_in(@admin)
 
     get admin_organizers_path(locale: :en)
-    assert_select "tr[data-organizer='#{partner.id}'] [data-together]", text: "+ 1 together"
-    assert_select "form[action*=?]", admin_revoke_organizer_path(partner), count: 0
-    patch admin_revoke_organizer_path(partner)
-    assert EventOrganizer.exists?(partner.id)
-    assert_equal I18n.t("admin.organizers.revoke_refused_together"), flash[:alert]
+    assert_select "[data-organizer='#{partner.id}'] [data-together]", text: "+ 1 together"
+    get admin_organizers_path(show: "no_events")
+    assert_select "[data-organizer='#{partner.id}']", 0
   end
 
   test "the Staff page says organizer access only while the organization has it" do

@@ -43,6 +43,7 @@ class AuditEventTest < ActiveSupport::TestCase
                   event_collab_invited event_collab_accepted event_collab_declined event_collab_removed
                   event_collab_left
                   emergency_hold_taken emergency_hold_taken_back updated_from_emergency emergency_site_kept
+                  announcement_sent announcement_taken_down
                   stream_kit_given stream_kit_changed stream_kit_new_link
                   stream_kit_asked stream_kit_declined]
     assert_equal expected.sort, AuditEvent::ACTIONS.sort

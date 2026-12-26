@@ -29,22 +29,6 @@ class EuroAroundAccountsTest < ActionDispatch::IntegrationTest
     assert_predicate @country.reload, :active?
   end
 
-  test "an organizer with a role cannot be revoked; once the role is removed the revoke goes through" do
-    euro_sign_in users(:admin_user)
-    organizer = users(:player_three).event_organizer
-
-    assert_no_difference -> { EventOrganizer.count } do
-      patch admin_revoke_organizer_path(organizer)
-    end
-    assert_equal I18n.t("admin.organizers.revoke_refused_euro"), flash[:alert]
-
-    Euro::Roles::Remove.call(by: users(:admin_user), role: @regional)
-    patch admin_revoke_organizer_path(organizer)
-
-    assert_nil EventOrganizer.find_by(id: organizer.id)
-    assert_nil @regional.reload.event_organizer_id
-  end
-
   test "a suspended organizer's role opens nothing until the organizer is restored" do
     organizer = users(:player_two).event_organizer
     organizer.update!(suspended_at: Time.current)

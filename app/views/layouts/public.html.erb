@@ -20,6 +20,7 @@
   <% mosaic = !content_for?(:full_main) || content_for?(:mosaic) %>
   <%= tag.body class: ["flex min-h-dvh flex-col bg-ground text-ink font-body antialiased", ("mosaic-bg" if mosaic)], style: (mosaic_style if mosaic), data: { controller: "keep-scroll", action: "click->keep-scroll#remember submit->keep-scroll#remember", look: page_look } do %>
     <%= render "shared/staging_strip" if Staging.on? %>
+    <%= render "shared/site_notice" %>
     <%= render "shared/topbar" %>
 
     <%# A full-width page (the landing) sets content_for(:full_main) and lays out its own columns; a wider one (the

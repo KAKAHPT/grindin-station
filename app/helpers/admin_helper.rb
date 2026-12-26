@@ -82,6 +82,16 @@ module AdminHelper
     data.to_h.map { |key, value| "#{key}: #{value}" }.join(", ")
   end
 
+  # "Store · Tournaments per month: 3–5 · Players per tournament: 16–32": what a request to organize answered.
+  def organizer_request_facts(request)
+    facts = [(t("landing.waitlist.kinds.#{request.kind}") if request.kind.present?)]
+    %w[events_per_month players_per_event].each do |field|
+      value = request.public_send(field)
+      facts << "#{t("landing.waitlist.#{field}")}: #{t("landing.waitlist.#{field}_options.#{value}")}" if value.present?
+    end
+    facts.compact.join(" · ")
+  end
+
   SPARK_GAP = 2
 
   private

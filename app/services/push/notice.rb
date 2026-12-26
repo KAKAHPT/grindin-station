@@ -20,6 +20,7 @@ module Push
     end
 
     def to_h
+      return site_words if @subject.is_a?(Announcement)
       return if @event.nil?
 
       title, body = @kind == "round_published" ? round_words : [event_name, words]
@@ -27,6 +28,12 @@ module Push
     end
 
     private
+
+    # What the site itself says (Admin → Notices): it opens the list of notices, where its link is.
+    def site_words
+      { title: I18n.t("app.name"), body: @subject.body, tag: tag,
+        url: routes.notifications_path(locale: @locale), icon: ICON }
+    end
 
     def event_name = @event.name.truncate(NAME)
 

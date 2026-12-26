@@ -37,6 +37,7 @@ class AuditEvent < ApplicationRecord
     event_message_sent staff_message_sent judge_note_added deck_check_recorded
     league_discord_connected league_discord_changed league_discord_disconnected discord_staff_command
     emergency_hold_taken emergency_hold_taken_back updated_from_emergency emergency_site_kept
+    announcement_sent announcement_taken_down
     stream_kit_given stream_kit_changed stream_kit_new_link stream_kit_asked stream_kit_declined
   ].freeze
 

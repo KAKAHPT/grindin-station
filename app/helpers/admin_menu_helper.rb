@@ -30,10 +30,11 @@ module AdminMenuHelper
     waiting if waiting.is_a?(Admin::Waiting)
   end
 
-  def admin_menu_groups # rubocop:disable Metrics/AbcSize
+  def admin_menu_groups # rubocop:disable Metrics/AbcSize, Metrics/MethodLength -- one line per page
     [[nil, [[:overview, admin_root_path, "house"]]],
      [:requests, [[:organizers, admin_organizers_path, "briefcase"], [:judges, admin_judges_path, "gavel"]]],
      [:site, [[:events, admin_events_path, "calendar"], [:accounts, admin_accounts_path, "user-list"],
+              [:announcements, admin_announcements_path, "megaphone"],
               ([:circuits, admin_circuits_path, "tree-structure"] if Features.on?(:circuits)),
               ([:feed, admin_feed_path, "newspaper"] if Features.on?(:feed)),
               ([:invitational, admin_invitational_path, "ranking"] if Features.on?(:rankings)),

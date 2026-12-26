@@ -23,7 +23,9 @@ class FeedListTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/C
 
     card = "[data-post='#{result.id}'][data-post-kind=result]"
     assert_select "#{card} h2", text: "#{winner.real_name} won"
-    assert_select "#{card} a[data-row-hit][href=?]", play_event_path(@t.slug)
+    # The event's Metagame tab: the commanders are what a result makes one want to see (owner, 2026-12-26).
+    assert_select "#{card} a[data-row-hit][href=?]", play_metagame_path(@t.slug)
+    assert_select "#{card} p a[href=?]", play_metagame_path(@t.slug)
     assert_select "#{card} [data-result-facts]", text: "4 players · Kinnan, Bonder Prodigy"
     assert_select "#{card} [data-post-body]", count: 0
   end
