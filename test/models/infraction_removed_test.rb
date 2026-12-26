@@ -126,7 +126,7 @@ class InfractionRemovedTest < ActiveSupport::TestCase # rubocop:disable Metrics/
 
   test "in an open round the seat is free again, unless another penalty stands" do
     first = penalise(1)
-    second = penalise(1)
+    second = penalise(1, :disqualification)
     first.destroy!
     assert_equal ["Penalty"], rows_of(1).pluck(:type)
 

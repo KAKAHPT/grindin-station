@@ -73,7 +73,8 @@ module Leagues
       final = league.reload.rounds.find_by!(type: "LeagueCutRound")
       dropped = final.seatings.max_by(&:order).event_participant
 
-      Leave.call(league: league, participant: dropped, by: @organizer.user)
+      # Nobody leaves during the cut (Leagues::Leave); a judge still disqualifies.
+      Registrations::Drop.call(participant: dropped, by: @organizer.user, reason: "disqualified")
       close_round(final)
 
       assert_predicate league.reload, :finished?

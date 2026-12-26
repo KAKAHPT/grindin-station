@@ -3,9 +3,9 @@
     figures and the step's hint. Locals: league. Uses @pending_tables, @cut_field, @cut_round. %>
 <%# The banner's buttons as the tournament's (owner, 2026-12-13): one Actions button, the forward step first, then
     Reopen and View public page (organizer/_hero_menu). %>
-<% step = ->(to, label, kind, confirm = nil) {
+<% step = ->(to, label, kind, confirm = nil, **sent) {
      main = kind == :primary
-     button_to transition_organizer_league_path(league), method: :patch, params: { to: to },
+     button_to transition_organizer_league_path(league), method: :patch, params: { to: to, **sent },
                class: (main ? "hero-act hero-act-main" : "hero-menu-item"), role: ("menuitem" unless main),
                form: { data: { turbo_confirm: confirm, league_step: to, hero_main: (true if main) } } do
        main ? safe_join([tag.span(label), icon("arrow-right")]) : safe_join([icon("arrow-counter-clockwise"), tag.span(tag.b(label))])
@@ -40,7 +40,7 @@
           <%= step.("closing", t("league_desk.close"), :primary, t("league_desk.confirm_close")) %>
         <% elsif league.closed? %>
           <% if league.cut_size_for_field.positive? %>
-            <%= step.("finals", t("league_desk.make_cut"), :primary, t("league_desk.confirm_cut")) %>
+            <%= step.("finals", t("league_desk.make_cut"), :primary, t("league_desk.confirm_cut"), size: league.cut_size_for_field) %>
           <% else %>
             <%= step.("finished", t("league_desk.finish"), :primary, t("league_desk.confirm_finish")) %>
           <% end %>

@@ -187,9 +187,16 @@ module Organizer
     # Undo Drop: a player taken off the waiting list by mistake goes back to their place in it.
     def undo_drop
       Registrations::UndoDrop.call(participant: @event_participant)
-      key = @event_participant.waitlisted? ? "drop_undone_waitlist" : "drop_undone"
+      key = "drop_undone#{'_waitlist' if @event_participant.waitlisted?}"
+      key = "drop_undone_outside_cut" if outside_the_cut?
       redirect_to roster_path(@event), notice: t("flash.notice.#{key}", name: @event_participant.name,
                                                                         position: @event_participant.waitlist_position)
+    end
+
+    # The cut's tables are out and the player is at none of them.
+    def outside_the_cut?
+      round = @event.reload.rounds.max_by(&:number)
+      @event.single_elimination? && round.published? && !@event_participant.seated_in?(round)
     end
 
     # Adds one guest per pasted line, all or none: a refused name comes back in the dialog with its reason.

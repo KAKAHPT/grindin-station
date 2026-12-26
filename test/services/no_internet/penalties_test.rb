@@ -43,10 +43,11 @@ class NoInternetPenaltiesTest < ActiveSupport::TestCase # rubocop:disable Metric
     assert_equal %w[Loss Loss Win Loss], results
   end
 
-  # The seat is free, the others keep theirs, and the table still holds the round.
-  test "taken back while the round was open: the computer opens it so, and its version may take the site's place" do
+  # A seat left without a result at a table that had one, as a penalty taken back left it until 2026-12-26: the others
+  # keep theirs, and the table still holds the round.
+  test "a seat with no result while the round is open: the computer opens it so, and its version may take over" do
     Results::Apply.call(pod: @pod, type: "Win", winner: @seats[0])
-    penalise(0).destroy!
+    Result.current.find_by!(round: @round, event_participant: @seats[0]).destroy!
     assert_equal [nil, "Loss", "Loss", "Loss"], results
     body = played { |computer| assert_equal("no_result", computer.round["tables"].first["open"]) }
     Registrations::Drop.call(participant: @event.event_participants.order(:id).last, by: @by)
@@ -92,7 +93,8 @@ class NoInternetPenaltiesTest < ActiveSupport::TestCase # rubocop:disable Metric
     Registrations::Drop.call(participant: @event.event_participants.order(:id).last, by: @by)
 
     assert_empty penalties(checked(body))
-    Results::Apply.call(pod: Pod.find(@pod.id), type: "Win", winner: @seats[1], by: @by)
+    # The win given over the penalty, as the staff could until 2026-12-26.
+    Result.current.find_by!(round: @round, event_participant: @seats[1]).update!(type: "Win")
 
     assert_empty penalties(checked(body))
   end

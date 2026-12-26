@@ -87,6 +87,7 @@ module Results
     end
 
     def call
+      penalty_stands!
       closed, results = write
       push_live if results.any?
       corrected if closed
@@ -96,6 +97,13 @@ module Results
     end
 
     private
+
+    # A match loss or a disqualification is taken back by a judge, never by a result entered over it.
+    def penalty_stands!
+      return unless @type.in?(%w[Win Advance]) && @winner
+
+      raise NotAllowed, "penalty_stands" if current_for(@winner)&.type == "Penalty"
+    end
 
     # [whether the round was closed already, the rows written].
     def write

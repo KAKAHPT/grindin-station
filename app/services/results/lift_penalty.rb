@@ -9,12 +9,20 @@ module Results
 
     def self.call(pod:, participant:) = new(pod: pod, participant: participant).call
 
+    # Whether the table says what the seat takes: somebody won, they drew, or the others all lost and the win was here.
+    def self.told?(pod:, participant:) = new(pod: pod, participant: participant).told?
+
     def initialize(pod:, participant:)
       super(pod: pod, type: "Penalty", winner: participant, by: nil)
       @type, @score = verdict
     end
 
+    def told? = rivals.any? { |row| deciding?(row) } || everyone_else_lost?
+
     private
+
+    # It is the one taken back.
+    def penalty_stands! = nil
 
     def assignments = { @winner => @type }
 

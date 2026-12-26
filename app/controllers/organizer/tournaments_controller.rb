@@ -77,7 +77,10 @@ module Organizer
         return redirect_to [:organizer, @tournament], alert: t("flash.alert.not_allowed")
       end
 
-      if save_in_turn(attributes)
+      saved = save_in_turn(attributes)
+      return redirect_to [:organizer, @tournament], alert: t("flash.alert.cut_already_made") if @over_the_cut
+
+      if saved
         audit_settings(@tournament)
         Events::Control.tell_players_canceled(@tournament, by: current_user) if canceled_now?
         redirect_after_update
@@ -101,15 +104,21 @@ module Organizer
 
     private
 
-    # A step (start, cut, finish) is taken one at a time: with two staff pressing at once the second waits for the row
-    # and reads it again, finds the step taken and changes nothing. Settings alone are saved as they are.
+    # One at a time: with two staff pressing at once the second waits for the row and reads it again. A step (start, cut,
+    # finish) finds itself taken and changes nothing; settings are checked against the event as it is now, not as it was
+    # before somebody started it.
     def save_in_turn(attributes)
-      return @tournament.save unless @tournament.state_changed?
-
       Tournament.transaction do
         NoInternet.refuse_held!(@tournament.reload(lock: true))
-        @tournament.update(attributes) || raise(ActiveRecord::Rollback)
+        @tournament.attributes = attributes
+        @over_the_cut = finish_over_the_cut?
+        (!@over_the_cut && @tournament.save) || raise(ActiveRecord::Rollback)
       end
+    end
+
+    # Finish without cut from a page drawn before the cut was made: closing the final is what ends the event then.
+    def finish_over_the_cut?
+      @tournament.state_changed? && @tournament.finished? && @tournament.state_was == "single_elimination"
     end
 
     # Canceling takes the event off the site for good (only an admin restores it): the organizer's alone.

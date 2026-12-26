@@ -59,13 +59,15 @@ module Leagues
 
     # The top cut, of the largest size the qualified field fills; with no cut possible (or none wanted) the
     # league finishes by the standings. Locked, as finish: of two staff pressing at once the second is refused.
-    def make_cut(league, by:)
+    # size: the cut the page showed; with players gone or the minimum of games changed since, nothing is done.
+    def make_cut(league, by:, size: nil)
       league.with_lock do
         check_closed(league)
-        size = league.cut_size_for_field
-        next finish(league, by: by) if size.zero?
+        now = league.cut_size_for_field
+        refuse("cut_changed") if size && size != now
+        next finish(league, by: by) if now.zero?
 
-        league.update_column(:top_cut_size, size) # rubocop:disable Rails/SkipsModelValidations
+        league.update_column(:top_cut_size, now) # rubocop:disable Rails/SkipsModelValidations
         move(league, :finals, by)
       end
       Discord::AnnounceJob.later(league, "cut") if league.finals?

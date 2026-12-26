@@ -85,7 +85,8 @@ module Organizer
     def transition # rubocop:disable Metrics/AbcSize
       @league = League.staffed_by(current_user).find(params[:id])
       step = STEPS.fetch(params[:to].to_s) { raise Leagues::Lifecycle::NotAllowed, "unknown" }
-      Leagues::Lifecycle.public_send(step, @league, by: current_user)
+      shown = { size: params[:size].to_i } if step == :make_cut && params[:size].present?
+      Leagues::Lifecycle.public_send(step, @league, by: current_user, **shown.to_h)
       # Canceled, its pages are gone: the ones open stay as they are, as a tournament's.
       Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables) unless @league.canceled?
       # "Make cut" with nobody qualified finishes the league by the standings.
@@ -214,6 +215,8 @@ module Organizer
       Leagues::Tables::ResolveCorrection.call(table: table, by: current_user, result: params[:result])
       Turbo::StreamsChannel.broadcast_refresh_later_to(@league, :tables)
       redirect_to [:organizer, @league], notice: t("league_desk.n_correction_#{table.correction_state}")
+    rescue Results::NotAllowed => e
+      redirect_to [:organizer, @league], alert: t("results.not_allowed.#{e.message}")
     rescue Leagues::Tables::NotAllowed
       redirect_to [:organizer, @league], alert: t("league_desk.e_transition")
     end
