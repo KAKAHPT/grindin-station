@@ -1,0 +1,33 @@
+<%# The keys in use, with the form for another one: name, last use, uses in 7 days, until when; open: its site and Take
+    key away. @form, @keys, @uses. %>
+<section class="col-span-full card overflow-clip" data-api-keys>
+  <h2 class="card-title"><%= t("api_keys.admin.keys") %></h2>
+  <%= form_with model: @form, scope: :api_key, url: admin_api_keys_path, method: :post, class: "ak-form", data: { make_key: true } do |f| %>
+    <label class="field"><%= t("api_keys.admin.who") %><%= f.text_field :name, required: true, maxlength: ApiKey::NAME_MAX, autocomplete: "off", class: "field-input", "aria-describedby": "api_key_who_help" %></label>
+    <p class="form-help ak-wide" id="api_key_who_help"><%= t("api_keys.admin.who_help") %></p>
+    <label class="field"><%= t("api_keys.admin.site") %><%= f.text_field :site, maxlength: ApiKey::SITE_MAX, placeholder: "https://", inputmode: "url", autocomplete: "off", class: "field-input" %></label>
+    <label class="field"><%= t("api_keys.admin.until") %><%= f.date_field :ends_on, min: Time.zone.today, class: "field-input" %></label>
+    <%= f.submit t("api_keys.admin.make"), name: nil, class: button_classes(:primary) %>
+    <% if @form.errors.any? %><p class="ak-wide text-[13px] text-[#ff8f88]" role="alert"><%= @form.errors.map { |error| t("api_keys.admin.wrong.#{error.attribute}.#{error.type}", default: error.full_message) }.join(" ") %></p><% end %>
+  <% end %>
+  <% if @keys.empty? %>
+    <p class="border-t border-line px-4 py-3 text-[13px] text-ink"><%= t("api_keys.admin.none") %></p>
+  <% else %>
+    <div class="ol-line ol-head ak-line"><span><%= t("api_keys.admin.name") %></span><span class="ol-wide"><%= t("api_keys.last_use") %></span><span class="ol-wide ol-n"><%= t("api_keys.admin.uses") %></span><span class="ol-wide"><%= t("api_keys.admin.ends") %></span><span></span></div>
+    <% @keys.each do |key| %>
+      <% uses = @uses.fetch(key.id, 0) %>
+      <details class="ol-row" data-api-key="<%= key.id %>">
+        <summary class="ol-line ak-line">
+          <span class="ol-who"><b><%= key.name %></b><small class="ol-wide"><%= api_key_origin(key) %></small><small class="ol-narrow"><%= key.made? ? t("api_keys.admin.uses_in_days", count: uses) : api_key_origin(key) %></small></span>
+          <span class="ol-wide"><%= api_key_last_use(key.last_used_on) %></span><span class="ol-wide ol-n"><%= uses %></span><span class="ol-wide"><%= api_key_end(key) %></span>
+          <svg viewBox="0 0 24 24" class="ol-caret" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="ol-more">
+          <dl class="ol-narrow"><div><dt><%= t("api_keys.last_use") %></dt><dd><%= api_key_last_use(key.last_used_on) %></dd></div><div><dt><%= t("api_keys.admin.ends") %></dt><dd><%= api_key_end(key) %></dd></div></dl>
+          <% if key.site %><h3><%= t("api_keys.admin.site_short") %></h3><p class="ol-text !mt-1"><%= api_key_site(key.site) %></p><% end %>
+          <div class="ol-acts"><%= button_to t("api_keys.admin.take"), admin_api_key_path(key), method: :delete, class: button_classes(:danger, size: :sm), form: { data: { turbo_confirm: t("api_keys.admin.take_confirm", name: key.name) } } %></div>
+        </div>
+      </details>
+    <% end %>
+  <% end %>
+</section>

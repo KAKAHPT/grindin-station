@@ -1,0 +1,31 @@
+<%# Admin → API (2026-12-26): whether organizers ask on the site, who asks (only while someone does), and the keys.
+    @requests, @keys, @form. %>
+<% content_for :title, t("api_keys.title") %>
+<section class="col-span-full card overflow-clip" data-api-asking>
+  <div class="switch-row px-4 py-3.5">
+    <span class="min-w-0"><span class="font-semibold"><%= t("api_keys.admin.asking") %></span><span class="form-help block"><%= t("api_keys.admin.asking_help") %></span></span>
+    <%= switch_button ApiKeys::Request.open?, asking_admin_api_keys_path, label: t("api_keys.admin.asking"), params: { on: (!ApiKeys::Request.open?).to_s } %>
+  </div>
+</section>
+
+<% if @requests.any? %>
+  <section class="col-span-full card overflow-clip" data-api-requests>
+    <h2 class="card-title"><%= t("api_keys.admin.requests") %></h2>
+    <ul>
+      <% @requests.each do |organizer| %>
+        <li class="flex flex-wrap items-start gap-3.5 border-t border-line px-4 py-3.5 first:border-t-0" data-api-request="<%= organizer.id %>">
+          <div class="min-w-0 flex-[1_1_320px]"><b class="text-[14px] text-ink [overflow-wrap:anywhere]"><%= organizer.name %></b>
+            <p class="mt-0.5 text-[13px] text-muted [overflow-wrap:anywhere]"><%= t("api_keys.admin.asked", date: l(organizer.api_asked_at.to_date, format: "%-d %b %Y"), site: api_key_site(organizer.api_ask_site)) %></p>
+            <p class="mt-2 whitespace-pre-line text-[14px] leading-relaxed text-ink [overflow-wrap:anywhere]"><%= organizer.api_ask_text %></p></div>
+          <div class="flex flex-wrap gap-2">
+            <%= button_to t("api_keys.admin.give"), give_access_admin_api_key_path(organizer), method: :patch, class: button_classes(:primary, size: :sm) %>
+            <%= button_to t("api_keys.admin.decline"), decline_admin_api_key_path(organizer), method: :patch, class: button_classes(:secondary, size: :sm) %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<div class="contents" id="api_keys_list"><%= render "admin/api_keys/list" %></div>
+<div id="api_key_made"></div>

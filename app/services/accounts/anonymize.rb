@@ -9,7 +9,7 @@ module Accounts
         forget_links(user)
         user.sign_out_everywhere!
         user.judge_requests.destroy_all
-        end_stream_kit(user.event_organizer) if user.event_organizer
+        end_organizer_extras(user.event_organizer) if user.event_organizer
         purge_images(user)
         leave_teams(user)
         user.update!(removed_attributes)
@@ -19,11 +19,14 @@ module Accounts
       user
     end
 
-    def self.end_stream_kit(organizer)
+    # The Stream Kit and the API's key, with the requests for them.
+    def self.end_organizer_extras(organizer)
       organizer.stream_kit&.destroy!
-      organizer.update!(stream_kit_asked_at: nil, stream_kit_declined_at: nil)
+      organizer.api_key&.destroy!
+      organizer.update!(stream_kit_asked_at: nil, stream_kit_declined_at: nil, api_declined_at: nil,
+                        **ApiKeys::Request::NOTHING)
     end
-    private_class_method :end_stream_kit
+    private_class_method :end_organizer_extras
 
     # Sign-in identities go, and cedhpt.com loses its key to the removed player's results.
     def self.forget_links(user)

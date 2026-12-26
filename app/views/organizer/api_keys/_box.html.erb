@@ -1,0 +1,20 @@
+<%# What the box shows, its code to copy and a look at it. @box (ApiKeys::Box). %>
+<% choice = @box.choice %>
+<% code = api_box_code(choice.path) %>
+<section class="card overflow-clip" data-api-box>
+  <h2 class="card-title"><%= t("api_keys.site.box") %></h2>
+  <div class="grid gap-3.5 p-4">
+    <%= form_with url: organizer_api_path, method: :get, class: "max-w-[420px]" do |f| %>
+      <label class="field"><%= t("api_keys.site.shows") %>
+        <%= select_tag :box, api_box_options(@box), id: nil, class: "field-input", data: { controller: "submit-on-change", action: "submit-on-change#submit" } %>
+      </label>
+    <% end %>
+    <code class="sk-address block" data-api-code><%= code %></code>
+    <div class="flex flex-wrap gap-2">
+      <span class="contents" data-controller="copy" data-copy-text-value="<%= code %>" data-copy-done-value="<%= t("api_keys.copied") %>">
+        <button type="button" class="<%= button_classes(:primary) %>" data-copy-target="button" data-action="copy#copy"><%= t("api_keys.site.copy") %></button>
+      </span>
+      <%= link_to t("api_keys.site.see"), choice.path, class: button_classes(:secondary), target: "_blank", rel: "noopener", data: { turbo_frame: "_top", api_see: true } %>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,15 @@
+<% content_for :title, @circuit.name %>
+<% content_for :home, circuit_url(@circuit) %>
+<h1><%= link_to @circuit.name, circuit_url(@circuit), rel: "noopener" %></h1>
+<% if @rows.empty? %>
+  <p class="say" data-embed-empty><%= t("api_keys.box.no_standings") %></p>
+<% else %>
+  <table data-embed-standings>
+    <thead><tr><th><span aria-hidden="true">#</span></th><th class="who"><%= t("api_keys.box.player") %></th><th><%= t("api_keys.box.points") %></th><th><%= t("api_keys.box.events") %></th></tr></thead>
+    <tbody>
+      <% @rows.each.with_index(1) do |standing, rank| %>
+        <tr><td><%= rank %></td><td class="who"><%= standing.player.name %></td><td><%= number_with_precision(standing.points, precision: 2, strip_insignificant_zeros: true) %></td><td><%= standing.events_count %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

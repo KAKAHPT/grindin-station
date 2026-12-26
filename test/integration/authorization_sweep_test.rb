@@ -13,7 +13,7 @@ class AuthorizationSweepTest < ActionDispatch::IntegrationTest # rubocop:disable
   PUBLIC_WRITES = %w[sessions registrations passwords confirmations csp_reports omniauth_callbacks locales
                      waitlist].freeze
   WATCHED = [Event, Round, Pod, Seating, Result, EventParticipant, Infraction, JudgeCall, EventStaff, Circuit,
-             Post, User, EventOrganizer, SiteSetting, StreamKit::Kit, StreamKit::Brand].freeze
+             Post, User, EventOrganizer, SiteSetting, StreamKit::Kit, StreamKit::Brand, ApiKey].freeze
   VERBS = %w[GET POST PATCH PUT DELETE].freeze
 
   setup do

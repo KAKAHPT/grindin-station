@@ -45,7 +45,9 @@ class AuditEventTest < ActiveSupport::TestCase
                   emergency_hold_taken emergency_hold_taken_back updated_from_emergency emergency_site_kept
                   announcement_sent announcement_taken_down
                   stream_kit_given stream_kit_changed stream_kit_new_link
-                  stream_kit_asked stream_kit_declined]
+                  stream_kit_asked stream_kit_declined
+                  api_key_created api_key_changed api_key_taken api_asked api_given api_declined
+                  api_asking_switched]
     assert_equal expected.sort, AuditEvent::ACTIONS.sort
   end
 

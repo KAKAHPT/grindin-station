@@ -53,6 +53,8 @@ module Feeds
     (round.started_at + round.duration).utc.iso8601
   end
 
+  def organizer(organizer) = { handle: organizer.user.handle, name: organizer.name }
+
   def iso(time) = time&.utc&.iso8601
 
   # The relay's timestamps: whole epoch seconds, nil stays nil.

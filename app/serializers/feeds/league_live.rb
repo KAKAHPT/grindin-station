@@ -7,12 +7,14 @@ module Feeds
   # games: every settled game in the order it counted for the points, {game, start, end, seats, winner}; seats are
   # places in players (0 = the first) in seat order, winner one of them or nil for a draw. playing: when each game
   # still without a result started. cut: [{round, tables: [{table, status, winner, players}]}], players as in seats.
-  # With the standings hidden until the end (M14) nobody and no game is listed before it.
+  # With the standings hidden until the end (M14) nobody and no game is listed before it. For a key (profiles:, see
+  # PublicProfiles) a player has profile instead of id.
   class LeagueLive
-    def self.call(league, updated:, base_url: "") = new(league).to_h(updated, base_url)
+    def self.call(league, updated:, base_url: "", profiles: nil) = new(league, profiles).to_h(updated, base_url)
 
-    def initialize(league)
+    def initialize(league, profiles = nil)
       @league = league
+      @profiles = profiles
       @standings = league.standings_hidden? ? [] : league.standings_order
       @place = @standings.each_with_index.to_h { |participant, index| [participant.id, index] }
     end
@@ -44,9 +46,13 @@ module Feeds
 
     def players
       @standings.each.with_index(1).map do |participant, rank|
-        { id: participant.player_id, name: participant.name, commander: Feeds.commander(@league, participant),
-          rank: rank, points: participant.league_score.round }.merge(record(participant))
+        { **who(participant), name: participant.name, commander: Feeds.commander(@league, participant),
+                              rank: rank, points: participant.league_score.round }.merge(record(participant))
       end
+    end
+
+    def who(participant)
+      @profiles ? { profile: @profiles.of(participant.player.user) } : { id: participant.player_id }
     end
 
     # Settled league games only: the cut has its own results.

@@ -27,6 +27,9 @@ module Staging
     STREAM = %r{\A/(?:cable|stream/(?:dock|live)(?:/[\w/-]+)?|assets/.+|
                       rails/active_storage/(?:blobs|representations|disk)/.+)\z}x
 
+    # The API read with a key (ApiKey) that works: it comes in the header the password would use.
+    API = %r{\A/api/v1/(?:events|organizers|leagues|circuits|players)/}
+
     def initialize(app)
       @app = app
     end
@@ -49,6 +52,7 @@ module Staging
     def enter(env)
       return kept_private(@app.call(env)) if cookie?(env, PASS_COOKIE, Staging.pass)
       return admit(env, PASS_COOKIE, Staging.pass) if allowed?(env)
+      return kept_private(@app.call(env)) if api_key?(env)
       # Renewed as the page asks for its news: an OBS left open for more than 30 days keeps its pictures.
       return admit(env, STREAM_COOKIE, Staging.stream_entry) if stream_entry?(env) || stream_pass?(env)
 
@@ -80,6 +84,15 @@ module Staging
       return false unless env["REQUEST_METHOD"] == "GET" && STREAM_PAGE.match?(env["PATH_INFO"])
 
       same?(env["QUERY_STRING"], "#{Staging::STREAM_ENTRY}=#{Staging.stream_entry}")
+    end
+
+    def api_key?(env)
+      return false unless %w[GET HEAD].include?(env["REQUEST_METHOD"]) && API.match?(env["PATH_INFO"])
+
+      token = env["HTTP_AUTHORIZATION"].to_s[/\ABearer (\S+)\z/, 1]
+      token.present? && Features.on?(:api) && ApiKey.for(token).present?
+    ensure
+      Current.reset # the switches read here, before the request has begun
     end
 
     def same?(given, key)

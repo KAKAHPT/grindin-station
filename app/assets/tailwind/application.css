@@ -6481,6 +6481,7 @@ body:has(.fr-wrap) {
 .admin-badge-posts { background: #f87171; }
 .admin-badge-euro { background: #4ade80; }
 .admin-badge-stream_kit { background: #c084fc; }
+.admin-badge-api_requests { background: #5eead4; }
 .admin-badge-errors { min-width: 0; padding: 0; background: none; color: var(--adm-red); }
 .tabs-drawer-bar .admin-badge-total { background: #fb923c; }
 .tabs-drawer-links .admin-badge { margin-left: auto; }
@@ -8196,6 +8197,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 10px; font: 700 14px var(--font-body); transition: transform 0.2s; cursor: pointer; }
 .hc-btn:hover { transform: translateY(-1px); }
 .hc-btn-w { background: #fff; color: #16181b; }
+.hc-btn-d { background: #5865f2; color: #fff; }
 
 .hc-brand { position: relative; height: 336px; overflow: hidden; display: grid; place-items: center; text-align: center; }
 /* The cards are light at the top and darken downwards until nothing is left of them, so the page's own ground shows
@@ -8225,6 +8227,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-sec h2 { margin: 8px 0 0; font-size: 32px; font-weight: 800; line-height: 1.1; }
 .hc-find { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; padding-block: 30px 6px; }
 .hc-find h2 { margin: 0; font-size: 32px; }
+.hc-find-go { display: flex; flex-wrap: wrap; gap: 12px; }
 .hc-btn-lg { gap: 10px; height: 52px; padding: 0 26px; border-radius: 12px; font-size: 16px; }
 
 .hc-pair { padding-block: 24px 88px; scroll-margin-top: 40px; }
@@ -8308,6 +8311,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .hc-sec h2 { font-size: 24px; }
   .hc-find { padding-block: 26px 0; }
   .hc-find h2, .hc-tour h2 { font-size: 24px; }
+  .hc-find-go { width: 100%; gap: 10px; }
   .hc-find .hc-btn { width: 100%; }
   .hc-tour { padding-block: 32px 40px; }
   .hc-pair { padding-block: 20px 56px; }
@@ -10171,6 +10175,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .aw-dot-featured { background: #e9d58c; }
 .aw-dot-posts { background: #f87171; }
 .aw-dot-euro { background: #4ade80; }
+.aw-dot-api_requests { background: #5eead4; }
 .aw-count { flex: none; min-width: 30px; font: 800 24px var(--font-display); text-align: right; }
 .aw-what { flex: 1; min-width: 0; font-size: 13px; }
 .aw-what b { display: block; font: 700 14px var(--font-display); }
@@ -14683,4 +14688,29 @@ dl.ol-narrow { display: none; }
   dl.ol-narrow { display: grid; gap: 8px; margin-bottom: 14px; font-size: 13px; }
   dl.ol-narrow dt { color: var(--color-muted); }
   dl.ol-narrow dd { overflow-wrap: anywhere; }
+}
+
+/* The API (2026-12-26): Admin → API's form and lines (the list is .ol-*), the key's facts in Organizer mode, and
+   /developers. */
+.ak-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 180px auto; gap: 12px; align-items: end; padding: 14px 16px; }
+.ak-wide { grid-column: 1 / -1; order: 1; margin: 0; }
+.ol-line.ak-line { grid-template-columns: minmax(0, 1fr) 130px 130px 130px 16px; }
+dialog.card.ak-made.ak-made { background: #1f2327; }
+.ak-facts { display: flex; flex-wrap: wrap; gap: 14px 40px; }
+.ak-facts dt { font-size: 13px; color: var(--color-muted); }
+.ak-docs { max-width: 820px; margin: 0 auto; font-size: 14px; line-height: 1.6; color: #dde1e6; }
+.ak-docs h1 { font: 600 32px/1.2 var(--font-display); color: #fff; }
+.ak-docs .ak-lead { margin-top: 10px; font-size: 16px; color: #fff; }
+.ak-docs h2 { margin: 34px 0 10px; font: 600 20px/1.3 var(--font-display); color: #fff; }
+.ak-docs pre { margin-top: 10px; padding: 14px; white-space: pre-wrap; }
+.ak-docs ul { padding-left: 20px; list-style: disc; }
+.ak-docs li { margin-top: 4px; }
+.ak-paths > div { display: flex; flex-wrap: wrap; gap: 2px 20px; padding: 11px 0; border-top: 1px solid rgb(255 255 255 / 0.08); font-size: 13px; }
+.ak-paths > div:first-child { border-top: 0; }
+.ak-paths dt { flex: 1 1 360px; color: #fff; overflow-wrap: anywhere; }
+.ak-paths dd { flex: 1 1 240px; color: #c3c9d0; }
+@media (max-width: 767.98px) {
+  .ak-form { grid-template-columns: minmax(0, 1fr); }
+  #api_key_who_help { order: 0; margin-top: -6px; }
+  .ol-line.ak-line { grid-template-columns: minmax(0, 1fr) 16px; }
 }

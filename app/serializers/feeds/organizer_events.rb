@@ -17,9 +17,12 @@ module Feeds
     end
 
     def to_h(events)
+      { organizer: Feeds.organizer(@organizer), events: rows(events) }
+    end
+
+    def rows(events)
       enrolled = EventParticipant.counts(events.map(&:id))
-      { organizer: { handle: @organizer.user.handle, name: @organizer.name },
-        events: events.map { |event| event_keys(event, enrolled.fetch(event.id, 0)) } }
+      events.map { |event| event_keys(event, enrolled.fetch(event.id, 0)) }
     end
 
     private

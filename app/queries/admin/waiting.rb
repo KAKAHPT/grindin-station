@@ -7,7 +7,7 @@ module Admin
   # newer than that × waits there (Row#newest); the requests themselves stay on their pages.
   class Waiting
     NAMES = 3
-    KINDS = %i[organizers judges featured posts euro euro_articles stream_kit_requests stream_kit].freeze
+    KINDS = %i[organizers judges featured posts euro euro_articles stream_kit_requests stream_kit api_requests].freeze
     DISMISSAL_PREFIX = "admin_waiting:"
 
     # names: up to NAMES of who waits, oldest first; since: when the oldest one started waiting (nil if unknown);
@@ -25,7 +25,8 @@ module Admin
 
     def rows
       @rows ||=
-        [organizers, judges, featured, posts, euro, euro_articles, stream_kit_requests, stream_kit].compact
+        [organizers, judges, featured, posts, euro, euro_articles, stream_kit_requests, stream_kit,
+         api_requests].compact
           .select { |row| row.number.positive? }
           .reject { |row| put_away?(row) }
     end
@@ -85,6 +86,15 @@ module Admin
       Row.new(kind: :stream_kit_requests, number: asking.size, names: asking.first(NAMES).map(&:name),
               since: asking.first&.stream_kit_asked_at, path: admin_stream_kits_path,
               newest: asking.last&.stream_kit_asked_at)
+    end
+
+    # Organizers who ask for a key of the API.
+    def api_requests
+      return unless Features.on?(:api)
+
+      asking = ApiKeys::Request.waiting.includes(:user).to_a
+      Row.new(kind: :api_requests, number: asking.size, names: asking.first(NAMES).map(&:name),
+              since: asking.first&.api_asked_at, path: admin_api_keys_path, newest: asking.last&.api_asked_at)
     end
 
     # Problems reported from the Stream Kit's docks.

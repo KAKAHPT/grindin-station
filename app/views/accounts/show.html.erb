@@ -90,6 +90,7 @@
           <div class="<%= field %>">
             <%= f.label :visibility %>
             <%= f.select :visibility, User::VISIBILITIES.map { |v| [ t(".visibility.#{v}"), v ] }, {}, class: input %>
+            <% if Features.on?(:api) %><p class="form-help" data-visibility-api><%= t("api_keys.account") %></p><% end %>
           </div>
         </div>
         <%# A public profile can keep its results and events to itself (owner, 2026-12-06); shown by default. %>

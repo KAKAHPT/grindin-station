@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<%# The box an organizer pastes on their site (EmbedsController): its own small stylesheet, no script, every link in a new
+    tab. %>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= content_for(:title) || t("app.name") %></title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="dark">
+    <base target="_blank">
+    <%= stylesheet_link_tag "fonts" %>
+    <%= stylesheet_link_tag "embed" %>
+  </head>
+  <body>
+    <main><%= yield %></main>
+    <footer><%= t("api_keys.box.powered_html", site: link_to(t("app.name"), content_for(:home) || root_url, rel: "noopener")) %></footer>
+  </body>
+</html>

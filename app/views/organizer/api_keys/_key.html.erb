@@ -1,0 +1,43 @@
+<%# The organizer's key, in the state it is (ApiKeysHelper#api_key_state). @key, @request; a refused request:
+    @site, @text, @problems. %>
+<% state = api_key_state(@key, @request) %>
+<section class="col-span-full card overflow-clip" data-api-key-state="<%= state %>">
+  <h2 class="card-title"><%= t("api_keys.site.key") %></h2>
+  <div class="grid gap-3.5 p-4 text-[14px] leading-relaxed text-ink">
+    <% if %i[ask mail].include?(state) && (gone = api_key_gone(@key)) %><p data-api-key-gone><%= gone %></p><% end %>
+    <% case state %>
+    <% when :key %>
+      <dl class="ak-facts">
+        <div><dt><%= t("api_keys.site.key_word") %></dt><dd><%= t("api_keys.site.ends_in", last: @key.last4) %></dd></div>
+        <div><dt><%= t("api_keys.site.made") %></dt><dd><%= api_key_day(@key.made_at) %></dd></div>
+        <div><dt><%= t("api_keys.last_use") %></dt><dd><%= api_key_last_use(@key.last_used_on) %></dd></div>
+        <% if @key.ends_on %><div><dt><%= t("api_keys.admin.ends") %></dt><dd><%= api_key_day(@key.ends_on) %></dd></div><% end %>
+      </dl>
+      <div class="flex flex-wrap gap-2">
+        <%= link_to t("api_keys.site.how"), developers_path, class: button_classes(:secondary) %>
+        <%= button_to t("api_keys.site.change"), organizer_api_path, method: :patch, class: button_classes(:secondary), form: { data: { turbo_confirm: t("api_keys.site.change_confirm") } } %>
+      </div>
+    <% when :given %>
+      <p><%= t("api_keys.site.given") %></p>
+      <div class="flex flex-wrap gap-2">
+        <%= button_to t("api_keys.admin.make"), organizer_api_path, class: button_classes(:primary) %>
+        <%= link_to t("api_keys.site.how"), developers_path, class: button_classes(:secondary) %>
+      </div>
+    <% when :waiting %>
+      <p><%= t("api_keys.site.waiting", date: api_key_day(@request.asked_at)) %></p>
+    <% when :declined %>
+      <p><%= t("api_keys.site.declined", date: api_key_day(@request.allowed_on)) %></p>
+    <% when :ask %>
+      <p><%= t("api_keys.site.for_whom") %></p>
+      <%= form_with url: ask_organizer_api_path, class: "grid gap-3.5" do |f| %>
+        <label class="field max-w-[420px]"><%= t("api_keys.site.which_site") %><%= f.text_field :site, value: @site, required: true, maxlength: ApiKey::SITE_MAX, placeholder: "https://", inputmode: "url", class: "field-input", "aria-invalid": (true if @problems&.include?(:site)) %></label>
+        <label class="field"><%= t("api_keys.site.which_things") %><%= f.text_area :text, value: @text, required: true, maxlength: ApiKeys::Request::TEXT_MAX, rows: 3, class: "field-input", "aria-invalid": (true if @problems&.include?(:text)) %></label>
+        <% if @problems.present? %><p class="text-[13px] text-[#ff8f88]" role="alert"><%= @problems.map { |problem| t("api_keys.site.wrong.#{problem}") }.join(" ") %></p><% end %>
+        <div><%= f.submit t("api_keys.site.ask"), name: nil, class: button_classes(:secondary) %></div>
+      <% end %>
+    <% else %>
+      <p class="max-w-[44rem]"><%= t("api_keys.site.for_whom") %> <%= t("api_keys.site.by_mail") %></p>
+      <div><%= mail_to "contact@grindinstation.gg", t("api_keys.site.write"), subject: "API: #{current_user.event_organizer.name}", class: button_classes(:secondary) %></div>
+    <% end %>
+  </div>
+</section>

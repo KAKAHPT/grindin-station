@@ -5,7 +5,7 @@
 module AdminMenuHelper
   # Which waiting kinds each page answers (the Overview's rows): their count shows beside it, in the first's colour.
   ADMIN_MENU_WAITING = { organizers: :organizers, judges: :judges, events: :featured, feed: :posts, euro: :euro,
-                         stream_kit: %i[stream_kit stream_kit_requests] }.freeze
+                         stream_kit: %i[stream_kit stream_kit_requests], api: :api_requests }.freeze
 
   # [[group, [page, …]], …], the first group (Overview) without a name. A page is
   # { key:, label:, path:, icon:, active:, badge:, badge_kind: }; badge is what waits there (nil when nothing),
@@ -39,7 +39,8 @@ module AdminMenuHelper
               ([:feed, admin_feed_path, "newspaper"] if Features.on?(:feed)),
               ([:invitational, admin_invitational_path, "ranking"] if Features.on?(:rankings)),
               ([:euro, admin_euro_root_path, "trophy"] if Features.on?(:euro)),
-              ([:stream_kit, admin_stream_kits_path, "broadcast"] if Features.on?(:stream_kit))]],
+              ([:stream_kit, admin_stream_kits_path, "broadcast"] if Features.on?(:stream_kit)),
+              ([:api, admin_api_keys_path, "globe"] if Features.on?(:api))]],
      [:system, [[:audit, admin_audit_path, "shield-check"], [:errors, admin_errors_path, "x-circle"],
                 [:modules, admin_modules_path, "gear"]]]]
   end
