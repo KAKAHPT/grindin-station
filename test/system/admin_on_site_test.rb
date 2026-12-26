@@ -16,10 +16,8 @@ class AdminOnSiteTest < ApplicationSystemTestCase
         press(organizer, before)
         assert_selector "button.switch[data-on-site=#{after}]", visible: :all, minimum: 1
         assert_equal after == "off", organizer.reload.hidden_by_admin
-        if size.first < 600 && after == "off"
-          assert_selector "tr[data-organizer='#{organizer.id}'] [data-off-site]",
-                          count: 1
-        end
+        # Folded again after a press: a line says it is off the site.
+        assert_selector "[data-organizer='#{organizer.id}'] summary [data-off-site]", count: after == "off" ? 1 : 0
         visit organizers_path
         assert_equal after == "on", page.has_css?("a[href*='/o/#{organizer.user.handle}']", wait: 1)
       end
@@ -30,10 +28,7 @@ class AdminOnSiteTest < ApplicationSystemTestCase
 
   def press(organizer, state)
     visit admin_organizers_path
-    button = "form[action*='#{organizer.id}/on_site'] button[data-on-site=#{state}]"
-    unless has_css?(button, wait: 1)
-      find("tr[data-organizer='#{organizer.id}'] button[aria-controls]", match: :first).click
-    end
-    find(button).click
+    find("[data-organizer='#{organizer.id}'] summary").click
+    find("form[action*='#{organizer.id}/on_site'] button[data-on-site=#{state}]").click
   end
 end

@@ -9,7 +9,8 @@ module Push
   KINDS = {
     "round_published" => 1.hour, "event_message" => 1.hour, "staff_message" => 1.hour,
     "result_contested" => 30.minutes, "waitlist_promoted" => 1.day, "waitlist_invited" => 1.day,
-    "judge_call" => JudgeCall::ANSWER_WINDOW, "table_contested" => JudgeCall::ANSWER_WINDOW
+    "judge_call" => JudgeCall::ANSWER_WINDOW, "table_contested" => JudgeCall::ANSWER_WINDOW,
+    "announcement" => 1.day
   }.freeze
 
   # The push services of the browsers. The address comes from the browser, so the server posts to no other host.

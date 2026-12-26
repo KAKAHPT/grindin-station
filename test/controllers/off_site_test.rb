@@ -216,7 +216,7 @@ class OffSiteTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/Cl
       get admin_events_path(locale: locale)
       assert_select "tr[data-event='#{@trial.id}'] [data-on-site=organizer]", 1
       get admin_organizers_path(locale: locale)
-      assert_select "tr[data-organizer='#{@tester.id}'] button[data-on-site=off]", 1
+      assert_select "[data-organizer='#{@tester.id}'] button[data-on-site=off]", 1
       assert_no_match(/translation[ _]missing/i, response.body)
     end
     patch admin_on_site_organizer_path(@tester, to: "on")

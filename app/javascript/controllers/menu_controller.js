@@ -11,7 +11,8 @@ export default class extends Controller {
     this.keepState = (event) => {
       const { attributeName } = event.detail;
       // A page refreshed in place (league page, 2026-12-13) may morph this element while its panel is not in it yet.
-      const owned = (this.hasPanelTarget && event.target === this.panelTarget && attributeName === "data-open") ||
+      // The panel's style is where the bar stands (set below).
+      const owned = (this.hasPanelTarget && event.target === this.panelTarget && ["data-open", "style"].includes(attributeName)) ||
         (this.hasButtonTarget && event.target === this.buttonTarget && attributeName === "aria-expanded");
       if (owned) event.preventDefault();
     };
@@ -33,6 +34,8 @@ export default class extends Controller {
   set(open) {
     // Closing hides the focused link or button: hand focus back to the menu button so keyboard users keep their place.
     if (!open && this.panelTarget.contains(document.activeElement)) this.buttonTarget.focus();
+    // Where the bar stands now: under a strip at the top of the page, until the page goes up.
+    if (open) this.panelTarget.style.setProperty("--bar-top", `${Math.max(0, this.element.getBoundingClientRect().top)}px`);
     this.panelTarget.dataset.open = String(open);
     this.buttonTarget.setAttribute("aria-expanded", String(open));
   }

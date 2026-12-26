@@ -149,11 +149,18 @@ class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
     entry&.then { |participant| Registrations::Drop.call(participant: participant, by: given_by, reason: "disqualified") }
   end
 
-  # Not a player who had dropped before, nor one with another disqualification here.
+  # A player who had dropped before stays out, with the place that gives. With another disqualification here nothing
+  # changes, but it is that one which keeps them out from now on.
   def bring_back
-    return if Infraction.exists?(event: event, player: player, penalty: "disqualification")
+    participant = entry
+    return unless participant&.drop_reason == "disqualified"
 
-    entry&.then { |participant| Registrations::UndoDrop.call(participant: participant) if participant.drop_reason == "disqualified" }
+    left_before = participant.dropped_at&.before?(created_at)
+    other = Infraction.where(event: event, player: player, penalty: "disqualification").minimum(:created_at)
+    return (participant.update!(dropped_at: other) unless left_before) if other
+    return participant.update!(drop_reason: "drop") if left_before
+
+    Registrations::UndoDrop.call(participant: participant)
   end
 
   def rank_again = (Tournaments::FinishTournamentJob.perform_now(event) if event.finished?)

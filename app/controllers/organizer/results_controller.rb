@@ -4,6 +4,9 @@ module Organizer
   class ResultsController < OrganizerController # rubocop:disable Metrics/ClassLength
     include RoundGone
 
+    # Somebody else entered another result since this page was drawn.
+    class Replacing < StandardError; end
+
     allow_roles :organizer, :judge, :scorekeeper, except: :timeout
     allow_roles :organizer, :judge, only: :timeout
 
@@ -22,6 +25,8 @@ module Organizer
       waiting = latest_round
       submit(event_participant)
       redirect_to round_page, notice: saved_notice(waiting)
+    rescue Replacing
+      show_again(replacing_message)
     rescue Results::NotAllowed => e
       refuse_result(e)
     rescue StandardError => e
@@ -80,9 +85,31 @@ module Organizer
     # The dialog's own layout: it draws the form's buttons.
     def show_again(message)
       flash.now[:alert] = message
+      draw_the_dialog
+    end
+
+    # Plain Result (not the STI subclass) so the form keeps posting to the results route; what was picked stays.
+    def draw_the_dialog
       @result = Result.new(round: @round)
+      @result.assign_attributes(type: result_params[:type], event_participant_id: result_params[:event_participant_id])
       @warning = correction_warning
       render :new, status: :unprocessable_content, layout: modal_layout
+    end
+
+    # The page showed another result than the table has now (seen), and this one is not that one.
+    def replacing?(event_participant)
+      return false if params[:seen].blank?
+
+      now = @pod.result_mark
+      wanted = result_params[:type] == "Draw" ? "draw" : event_participant&.id
+      now != "none" && now != params[:seen] && now != wanted
+    end
+
+    def replacing_message
+      winner = @pod.event_participants.find { |participant| participant.id == @pod.result_mark }
+      return t("results.replacing_draw") unless winner
+
+      t("results.replacing_win", name: winner.name)
     end
 
     def timeout_message(error)
@@ -100,6 +127,8 @@ module Organizer
     def submit(event_participant)
       @tournament.with_lock(Round::STEP_LOCK) do
         @pod.with_lock do
+          raise Replacing if replacing?(event_participant)
+
           Events::SubmitResultJob.perform_now(
             type: result_params[:type],
             event_participant: event_participant, round: @round, pod: @pod, by: current_user,
@@ -119,13 +148,7 @@ module Organizer
       correction_warning.present? && params[:confirm] != "1"
     end
 
-    def render_confirmation
-      # Plain Result (not the STI subclass) so the form keeps posting to the results route.
-      @result = Result.new(round: @round)
-      @result.assign_attributes(type: result_params[:type], event_participant_id: result_params[:event_participant_id])
-      @warning = correction_warning
-      render :new, status: :unprocessable_content, layout: modal_layout
-    end
+    def render_confirmation = draw_the_dialog
 
     def load_tournament
       Tournament.staffed_by(current_user).find(path_tournament_id)

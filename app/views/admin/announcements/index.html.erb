@@ -1,0 +1,58 @@
+<section class="col-span-full card">
+  <h2 class="card-title"><%= t("admin.announcements.new_title") %></h2>
+  <%= form_with model: @announcement, url: admin_announcements_path, method: :post, class: "grid gap-4 px-4 py-4",
+                data: { announcement_form: true, controller: "announcement-form", action: "change->announcement-form#show",
+                        announcement_form_buttons_value: announcement_buttons } do |f| %>
+    <%# Its own id: a second press of the same form sends nothing again. %>
+    <%= f.hidden_field :id %>
+    <% if @announcement.errors.any? %>
+      <ul role="alert" class="grid gap-1 text-[13px] text-danger">
+        <% @announcement.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+      </ul>
+    <% end %>
+    <% seg = lambda do |field, values, words| %>
+      <fieldset class="field">
+        <legend><%= t("admin.announcements.#{field}") %></legend>
+        <div class="seg an-seg">
+          <% values.each do |value| %>
+            <label><%= f.radio_button field, value, class: "sr-only" %><span><%= t("admin.announcements.#{words}.#{value}") %></span></label>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+    <% seg.call(:place, Announcement::PLACES, "places") %>
+    <% seg.call(:audience, Announcement::AUDIENCES, "audiences") %>
+    <div class="grid gap-4" data-announcement-form-target="stripOnly">
+      <% seg.call(:kind, Announcement::KINDS.reverse, "kinds") %>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="field"><%= t("admin.announcements.starts") %><%= f.datetime_local_field :starts_at, include_seconds: false, required: true, class: "field-input" %></label>
+        <label class="field"><%= t("admin.announcements.ends") %><%= f.datetime_local_field :ends_at, include_seconds: false, required: true, class: "field-input" %></label>
+      </div>
+    </div>
+    <% Announcement::LANGUAGES.each do |language| %>
+      <label class="field"><%= t("admin.announcements.languages.#{language}") %><%= f.text_area :"body_#{language}", rows: 2, maxlength: Announcement::BODY_MAX, required: language == "en", class: "field-input" %></label>
+    <% end %>
+    <label class="field"><%= t("admin.announcements.link") %><%= f.url_field :link, placeholder: "https://", class: "field-input" %></label>
+    <div><%= button_tag t("admin.announcements.show"), class: button_classes(:primary, size: :sm), data: { announcement_form_target: "button" } %></div>
+  <% end %>
+</section>
+
+<% if @sent.any? %>
+  <section class="col-span-full card overflow-clip" data-announcements-sent>
+    <h2 class="card-title"><%= t("admin.announcements.sent_title") %></h2>
+    <ul class="divide-y divide-line">
+      <% @sent.each do |notice| %>
+        <li class="flex items-start gap-3 px-4 py-3" data-announcement="<%= notice.id %>">
+          <div class="min-w-0 flex-1">
+            <p class="break-words text-[14px] text-ink"><%= notice.body %></p>
+            <p class="mt-1 text-[13px] text-muted"><%= announcement_facts(notice) %></p>
+          </div>
+          <% if notice.standing? %>
+            <%= button_to t("admin.announcements.take_down"), take_down_admin_announcement_path(notice), method: :patch, class: button_classes(:danger, size: :sm), form_class: "shrink-0" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <div class="px-4 py-2"><%= paginate @sent %></div>
+  </section>
+<% end %>

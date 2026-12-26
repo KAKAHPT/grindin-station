@@ -40,6 +40,17 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
 
   STATUSES.each { |status| define_method(:"#{status}?") { self.status == status } }
 
+  # These tables are going, with their round: nobody goes to one that is not there (it stayed in the Judge Center with
+  # no table). The tables are held first, as in_turn does.
+  def self.table_gone(pod_ids, event)
+    calls = open_or_acknowledged.where(pod_id: pod_ids)
+    return if calls.none?
+
+    Pod.where(id: pod_ids).order(:id).lock.ids
+    calls.update_all(status: "closed", closed_at: Time.current, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    ActiveRecord.after_all_transactions_commit { LiveBroadcasts.refresh_judge_center(event.id) }
+  end
+
   # Since when it waits for an answer: a waiting call is only written when something is added to it (a contest, a second
   # reason), which has its own ANSWER_WINDOW.
   def waiting_since = updated_at
@@ -62,12 +73,14 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
     end
   end
 
-  # The stopwatch of the judge at the table: started on arriving, stopped when the matter is settled.
+  # The stopwatch of the judge at the table: started on arriving, stopped when the matter is settled. Stopped by
+  # mistake it goes on from what it had measured, until that time is given to the table.
   def start_timer!
     in_turn do
-      raise ActiveRecord::RecordInvalid, self unless acknowledged? && timer_started_at.nil?
+      raise ActiveRecord::RecordInvalid, self unless acknowledged? && !timer_running? && time_given.nil?
 
-      update!(timer_started_at: Time.current)
+      measured = timer_stopped? ? timer_stopped_at - timer_started_at : 0
+      update!(timer_started_at: Time.current - measured, timer_stopped_at: nil)
     end
   end
 
@@ -77,6 +90,15 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
 
       update!(timer_stopped_at: Time.current)
     end
+  end
+
+  # to: what the pressed button said, "start" or "stop"; when another judge did it already nothing changes. A page from
+  # before the buttons said it sends none: the first press starts, the second stops.
+  def timer!(to)
+    to = timer_started_at ? "stop" : "start" if to.blank?
+    return (start_timer! unless timer_running?) if to == "start"
+
+    stop_timer! unless timer_stopped?
   end
 
   def timer_running? = timer_started_at.present? && timer_stopped_at.nil?
@@ -130,8 +152,11 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
     end
   end
 
-  # The stopwatch's time or picked minutes, whichever the judge chose on resolving.
+  # The stopwatch's time or picked minutes, whichever the judge chose on resolving. A table that has this call's time
+  # already keeps it (another judge gave it meanwhile), and the call closes.
   def give_on_close!(give_time, minutes)
+    return if time_given
+
     if minutes
       give_minutes!(minutes)
     elsif give_time && time_to_give?

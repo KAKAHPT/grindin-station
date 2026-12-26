@@ -63,12 +63,24 @@ module Organizer
 
       return not_undone(event, round) unless round.undo!
 
+      bring_back_the_cut(event.reload)
       Audit.record(:round_undone, event: event, round_number: round.number)
       redirect_to [:organizer, event, event.rounds.reload.max_by(&:number).becomes(Round)],
                   notice: t("flash.notice.round_rollback")
     end
 
     private
+
+    # A cut made smaller because players had left (Tournament#cut_that_fits) is the announced one again once undone.
+    def bring_back_the_cut(event)
+      return unless event.swiss?
+
+      # The line of the cut itself: a finish taken back writes one to single_elimination too.
+      made = AuditEvent.where(event: event, action: "event_state_changed")
+        .where("data ->> 'from' = 'swiss' AND data ->> 'to' = 'single_elimination'").order(:created_at).last
+      was = made&.data&.dig("cut_was")
+      event.update_columns(top_cut_size: was) if was # rubocop:disable Rails/SkipsModelValidations -- locked by now
+    end
 
     def publish(event)
       step(event, published: true) { !@round.published? }

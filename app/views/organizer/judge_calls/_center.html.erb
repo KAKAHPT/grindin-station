@@ -145,10 +145,10 @@
               <div class="min-w-0 flex-1">
                 <p class="font-semibold text-ink"><%= call.pod ? judge_table_name(call.pod) : t("organizer.judge_calls.no_table") %></p>
                 <p class="truncate text-muted">
-                  <% if call.unanswered? %>
+                  <% if call.acknowledged_by.nil? %>
                     <%= t("organizer.judge_calls.nobody") %>
                   <% else %>
-                    <%= t("organizer.judge_calls.by", name: call.acknowledged_by&.name, minutes: ((call.closed_at - call.created_at) / 60).ceil) %>
+                    <%= t("organizer.judge_calls.by", name: call.acknowledged_by.name, minutes: ((call.closed_at - call.created_at) / 60).ceil) %>
                   <% end %>
                 </p>
               </div>

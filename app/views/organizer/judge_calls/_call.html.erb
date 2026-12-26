@@ -65,19 +65,23 @@
       <% timer_path = [:timer, :organizer, event, call] %>
       <% if call.timer_running? %>
         <span class="font-display text-[16px] font-semibold tabular text-ink" data-controller="call-clock" data-call-clock-since-value="<%= call.timer_started_at.iso8601 %>"><span data-call-clock-target="elapsed">0:00</span></span>
-        <%= button_to t("organizer.judge_calls.timer_stop"), timer_path, method: :patch, form_class: "ms-auto", class: button_classes(:danger, size: :sm), data: { judge_timer_stop: true } %>
+        <%= button_to t("organizer.judge_calls.timer_stop"), timer_path, method: :patch, params: { to: "stop" }, form_class: "ms-auto", class: button_classes(:danger, size: :sm), data: { judge_timer_stop: true } %>
       <% elsif call.timer_stopped? %>
         <% seconds = (call.timer_stopped_at - call.timer_started_at).to_i %>
         <span class="text-[12px] text-muted"><%= t("organizer.judge_calls.timer_measured") %> <strong class="font-display text-[14px] tabular text-ink"><%= format("%d:%02d", seconds / 60, seconds % 60) %></strong></span>
         <% if call.time_given %>
           <span class="ms-auto" data-judge-time-given><%= desk_chip(:ok) { t("organizer.judge_calls.timer_given", minutes: call.time_given) } %></span>
-        <% elsif call.pod %>
-          <%= button_to t("organizer.judge_calls.timer_give", minutes: call.timer_minutes), [:give_time, :organizer, event, call], method: :patch,
-                        form_class: "ms-auto", class: button_classes(:secondary, size: :sm), data: { judge_give_time: true } %>
+        <% else %>
+          <%= button_to t("organizer.judge_calls.timer_resume"), timer_path, method: :patch, params: { to: "start" },
+                        form_class: "ms-auto", class: button_classes(:ghost, size: :sm), data: { judge_timer_resume: true } %>
+          <% if call.pod %>
+            <%= button_to t("organizer.judge_calls.timer_give", minutes: call.timer_minutes), [:give_time, :organizer, event, call], method: :patch,
+                          class: button_classes(:secondary, size: :sm), data: { judge_give_time: true } %>
+          <% end %>
         <% end %>
       <% else %>
         <span class="min-w-[8rem] flex-1 text-[12px] text-muted"><%= t("organizer.judge_calls.timer_measured") %></span>
-        <%= button_to t("organizer.judge_calls.timer_start"), timer_path, method: :patch, class: button_classes(:secondary, size: :sm), data: { judge_timer_start: true } %>
+        <%= button_to t("organizer.judge_calls.timer_start"), timer_path, method: :patch, params: { to: "start" }, class: button_classes(:secondary, size: :sm), data: { judge_timer_start: true } %>
       <% end %>
     </div>
   <% end %>

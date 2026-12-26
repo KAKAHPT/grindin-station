@@ -69,6 +69,22 @@ class JudgeToolsTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     assert_selector "turbo-frame#modal [data-judge-sheet]"
   end
 
+  test "a penalty taken back leaves the player's sheet at once" do
+    player = @tournament.event_participants.first
+    Infraction.create!(event: @tournament, player: player.player, description: "x", penalty: "warning")
+    visit organizer_tournament_judge_calls_path(@tournament)
+    first("a", text: player.name).click
+    within("turbo-frame#modal") do
+      find("a[href*='tab=penalties']").click
+      assert_selector "[data-sheet-penalty]", count: 1
+      accept_confirm { click_button "Take back" }
+
+      assert_no_selector "[data-sheet-penalty]"
+      assert_selector "[data-judge-sheet]"
+    end
+    assert_empty @tournament.infractions
+  end
+
   test "an open menu stays open when the page refreshes itself" do
     visit organizer_tournament_judge_calls_path(@tournament)
     first("[data-seat-menu] summary").click

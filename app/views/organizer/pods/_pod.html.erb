@@ -3,6 +3,7 @@
 <% show_results = playing && pod.report_status != :completed %>
 <%# 1v1: the pick is confirmed by its score ("2-1" sets the hidden result[games] = "2-1-0"); Draw opens its scores. %>
 <% one_v_one = pod.event.one_v_one? %>
+<% seen = pod.result_mark if show_results # what this card shows: see Pod#result_mark %>
 <%= tag.div id: "pod_#{pod.id}",
             class: "scroll-mt-20 flex flex-col px-card",
             data: ({ controller: "pod-result",
@@ -16,7 +17,7 @@
   <div class="ox-foot">
     <% if show_results %>
       <% pod.seatings.each do |seating| %>
-        <%= button_to t("rounds.win", seat: seating.order), [:organizer, pod.event, pod.round.becomes(Round), pod, :results], params: { result: { type: "Win", event_participant_id: seating.event_participant_id }.merge(one_v_one ? { games: "" } : {}) }, form: { class: "hidden", data: { turbo_action: "replace", pod_result_target: "winForm", seat: seating.order } }, class: button_classes(:secondary, "w-full", size: :sm) %>
+        <%= button_to t("rounds.win", seat: seating.order), [:organizer, pod.event, pod.round.becomes(Round), pod, :results], params: { seen: seen, result: { type: "Win", event_participant_id: seating.event_participant_id }.merge(one_v_one ? { games: "" } : {}) }, form: { class: "hidden", data: { turbo_action: "replace", pod_result_target: "winForm", seat: seating.order } }, class: button_classes(:secondary, "w-full", size: :sm) %>
       <% end %>
     <% end %>
     <% draw_allowed = show_results && !pod.round.is_a?(SingleEliminationRound) %>
@@ -32,7 +33,7 @@
         <button type="button" data-action="pod-result#openDraw" class="<%= button_classes(:secondary, "w-full btn-draw", size: :sm) %>"><%= t("rounds.draw") %></button>
       <% elsif draw_allowed %>
         <button type="button" data-action="pod-result#pickDraw" class="<%= button_classes(:secondary, "w-full btn-draw", size: :sm) %>"><%= t("rounds.draw") %></button>
-        <%= button_to t("rounds.draw"), [:organizer, pod.event, pod.round.becomes(Round), pod, :results], params: { result: { type: "Draw" } }, form_class: "hidden", form: { data: { turbo_action: "replace", pod_result_target: "drawForm" } }, class: "hidden" %>
+        <%= button_to t("rounds.draw"), [:organizer, pod.event, pod.round.becomes(Round), pod, :results], params: { seen: seen, result: { type: "Draw" } }, form_class: "hidden", form: { data: { turbo_action: "replace", pod_result_target: "drawForm" } }, class: "hidden" %>
       <% end %>
       <% if staff_can_act %>
         <%= button_to t("rounds.add_extra_time"), [:extra_time, :organizer, pod.event, pod.round.becomes(Round), pod], method: :patch, form_class: "contents", form: { data: { turbo_action: "replace" } }, class: button_classes(:ghost, nil, size: :sm) %>
@@ -44,7 +45,7 @@
     <% if draw_allowed && one_v_one %>
       <div data-pod-result-target="drawScores" role="group" aria-label="<%= t("rounds.draw_scores") %>" class="flex gap-2" hidden>
         <% draw_score_options(pod.event).each do |label, value| %>
-          <%= button_to label, [:organizer, pod.event, pod.round.becomes(Round), pod, :results], params: { result: { type: "Draw", games: value } }, form_class: "flex-1", form: { data: { turbo_action: "replace" } }, class: button_classes(:secondary, "w-full", size: :sm) %>
+          <%= button_to label, [:organizer, pod.event, pod.round.becomes(Round), pod, :results], params: { seen: seen, result: { type: "Draw", games: value } }, form_class: "flex-1", form: { data: { turbo_action: "replace" } }, class: button_classes(:secondary, "w-full", size: :sm) %>
         <% end %>
         <button type="button" data-action="pod-result#cancel" class="<%= button_classes(:ghost, nil, size: :sm) %>"><%= t("rounds.cancel") %></button>
       </div>

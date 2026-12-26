@@ -232,6 +232,7 @@ en:
         system: "System"
       judges: "Judges"
       accounts: "Accounts"
+      announcements: "Notices"
       overview: "Overview"
       audit: "Audit"
       errors: "Errors"
@@ -243,6 +244,70 @@ en:
       modules: "Modules"
       stream_kit: "Stream Kit"
       euro: "Euro"
+    announcements:
+      new_title: "New notice"
+      sent_title: "Sent notices"
+      place: "Where it shows"
+      places:
+        top: "Top of the site"
+        bell: "Bell"
+      audience: "Who sees it"
+      audiences:
+        everyone: "Everyone"
+        organizers: "Organizers"
+        players: "Players"
+      kind: "Kind"
+      kinds:
+        good: "Good news"
+        warn: "Notice"
+        urgent: "Urgent"
+      starts: "Starts"
+      ends: "Ends"
+      languages:
+        en: "English"
+        pt: "Portuguese (optional)"
+        es: "Spanish (optional)"
+      link: "Link (optional)"
+      show: "Show notice"
+      send:
+        everyone:
+          one: "Send to 1 account"
+          other: "Send to %{count} accounts"
+        organizers:
+          one: "Send to 1 organizer"
+          other: "Send to %{count} organizers"
+        players:
+          one: "Send to 1 player"
+          other: "Send to %{count} players"
+      ask:
+        everyone:
+          one: "Send this notice to 1 account? It cannot be taken back."
+          other: "Send this notice to %{count} accounts? It cannot be taken back."
+        organizers:
+          one: "Send this notice to 1 organizer? It cannot be taken back."
+          other: "Send this notice to %{count} organizers? It cannot be taken back."
+        players:
+          one: "Send this notice to 1 player? It cannot be taken back."
+          other: "Send this notice to %{count} players? It cannot be taken back."
+      reached:
+        everyone:
+          one: "1 account"
+          other: "%{count} accounts"
+        organizers:
+          one: "1 organizer"
+          other: "%{count} organizers"
+        players:
+          one: "1 player"
+          other: "%{count} players"
+      from_to: "%{from} to %{to}"
+      never_shown: "Taken down before it showed"
+      take_down: "Take down"
+      taken_down_notice: "The notice is off the site."
+      sent_bell:
+        one: "Notice sent to 1 person."
+        other: "Notice sent to %{count} people."
+      sent_top: "The notice is on the site."
+      sent_later: "The notice shows from %{time}."
     modules:
       title: "Modules"
       lead: "Changes apply at once. Turning a module off hides its pages; its data stay."
@@ -638,7 +703,7 @@ en:
       empty: "No player has invitational points in this season."
     organizers:
       signups_title: "Organizer waiting list"
-      organizers_title: "Current organizers"
+      organizers_title: "Organizers"
       status: "Status"
       filters:
         pending: "Pending"
@@ -653,30 +718,23 @@ en:
       account: "Account"
       actions: "Actions"
       events: "Events"
-      since: "Since"
       has_account: "Has account"
       no_account: "No account yet"
       unconfirmed: "E-mail not confirmed"
       approve: "Approve"
       decline: "Decline"
-      revoke: "Revoke"
-      suspend: "Suspend"
-      restore: "Restore"
-      suspended_chip: "Suspended"
-      suspend_confirm: "Suspend %{email}? They lose organizer access and their unfinished events leave the public site. Finished events stay. You can restore them later."
-      suspended_notice: "Organizer suspended."
-      restored_notice: "Organizer restored."
-      revoke_confirm: "Revoke organizer access for %{email}?"
+      suspend: "Take access away"
+      restore: "Give access back"
+      suspend_confirm: "Take organizer access away from %{name}? Their unfinished events leave the site. The finished ones stay. You can give it back later."
+      suspended_notice: "Organizer access taken away."
+      restored_notice: "Organizer access given back."
       approved_on: "Approved %{date}"
       declined_on: "Declined %{date}"
       approved_notice: "%{email} can now organise; we sent them an e-mail."
       declined_notice: "%{email} declined."
-      revoked_notice: "Organizer access revoked."
       no_account_alert: "There is no account with this e-mail yet; it can be approved once they sign up."
       unconfirmed_alert: "This account has not confirmed its e-mail yet; it can be approved once it does."
       not_pending: "This signup was already reviewed."
-      revoke_refused: "This organizer has events or circuits, so access cannot be revoked."
-      revoke_refused_together: "This organizer organizes an event together with another one, so access cannot be revoked. The event's owner can remove them on its Staff page, or they can leave under Organize together."
       together:
         one: "+ %{count} together"
         other: "+ %{count} together"
@@ -687,7 +745,22 @@ en:
       description: "About them"
       no_details: "Sent before the questions existed."
       organizers_empty: "No organizers."
-      revoke_refused_euro: "This organizer has a role in the European Championship. Remove the role first in Admin Euro, Roles."
+      show:
+        active: "With access"
+        no_events: "No events"
+        removed: "Taken away"
+      last_event: "Last event"
+      last_sign_in: "Last sign-in"
+      never: "Never"
+      never_made: "Never made an event"
+      events_count:
+        one: "1 event"
+        other: "%{count} events"
+      last_on: "the last on %{date}"
+      no_date: "No date"
+      no_sign_in: "No record"
+      request_of: "Request of %{date}"
+      no_request: "No request on record."
     euro:
       title: "Admin Euro"
       nav:
@@ -838,6 +911,13 @@ en:
         too_many_pixels: "has too many pixels: choose a smaller picture"
         says_how_to_register: "must say how to register, since registration is another way"
       models:
+        announcement:
+          attributes:
+            ends_at:
+              before_start: "must be after the start"
+              past: "is already past"
+            link:
+              web_address: "must be a full web address (https://…)"
         infraction:
           attributes:
             category:
@@ -1026,6 +1106,14 @@ en:
               inclusion: "is not one of the championship's roles"
           too_long: "is too long (%{count} characters at most)"
     attributes:
+      announcement:
+        body_en: "Text in English"
+        body_pt: "Text in Portuguese"
+        body_es: "Text in Spanish"
+        link: "Link"
+        starts_at: "Start"
+        ends_at: "End"
+        kind: "Kind"
       infraction:
         kind: "Kind"
         category: "Category"
@@ -1263,6 +1351,8 @@ en:
         none: "No deck check yet."
       penalties:
         none: "No penalties in this event."
+        take_back: "Take back"
+        take_back_confirm: "Take back the penalty (%{penalty}) of %{name}?"
       check:
         title: "Deck check · %{name}"
         clock: "Checking for"
@@ -2054,6 +2144,7 @@ en:
       off_link: "Turn it on in Settings"
       timer_start: "Start"
       timer_stop: "Stop"
+      timer_resume: "Resume"
       timer_measured: "Time at the table"
       timer_give: "Give +%{minutes} min to the table"
       timer_given: "+%{minutes} min given"
@@ -2461,6 +2552,8 @@ en:
       replay: "Time called. Replay with half the time."
     later_round_warning: "A later round is already published: this correction changes standings it was paired from."
     confirm_correction: "I understand, apply the correction"
+    replacing_win: "Somebody entered another result meanwhile: %{name} won. Save again to replace it."
+    replacing_draw: "Somebody entered another result meanwhile: a draw. Save again to replace it."
     not_allowed:
       self_report_disabled: "Players cannot report results at this event."
       round_not_started: "The round has not started yet: report once it is under way."
@@ -2478,6 +2571,7 @@ en:
       reason_required: "Say why you contest the result."
       draw_in_top_cut: "There are no draws in the top cut: pick the player who advances."
       round_closed: "This round is closed: ask a judge to correct the result."
+      table_gone: "That table is not there any more: the round was undone. This is where you are now."
       time_already_called: "Time was already called at this table; it is waiting for staff review."
       impossible_score: "That score is not possible in this match."
       score_required: "Enter the game score."
@@ -2630,6 +2724,7 @@ en:
       staff_removed: "Removed from the staff."
       judge_call_acknowledged: "Judge call acknowledged."
       judge_call_closed: "Judge call closed."
+      judge_call_closed_had_time: "Judge call closed. The table had its extra time already: %{minutes} min."
       judge_call_assigned: "Call given to %{name}."
       judge_bell_on: "You get a notification for each judge call again."
       judge_bell_off: "No more notifications for this event's judge calls."
@@ -2657,6 +2752,7 @@ en:
       round_rollback: "Ongoing round destroyed, rolled back previous round to unfinished!"
       players_swapped: "Players Swapped!"
       tournament_advanced: "Tournament advanced!"
+      cut_made_smaller: "Too many players left for a Top %{was}, so a Top %{size} was made."
       tournament_reopened: "Tournament reopened: correct the results and close the round again to finish it."
       tournament_updated: "Tournament updated successfully"
       tournament_started: "Tournament started. Check round 1 and publish the pairings."
@@ -2678,6 +2774,7 @@ en:
       judge_of_event: "You are a judge of this event, so you cannot play in it."
       circuit_refused: "That circuit does not take requests from other organizers."
       seating_not_found: "That seat is not in this round: reload the page and try again."
+      swap_after_result: "One of those tables has a result already, so the seats stay as they are."
       result_failed: "The result could not be saved. Try again, or ask the organiser to check the table."
       decklist_locked: "Decklists are locked once the tournament starts: ask the staff to change it."
       check_in_closed: "Check-in is not open."
@@ -2694,9 +2791,12 @@ en:
       already_enrolled: "You are already registered for this event."
       staff_user_not_found: "No user with that e-mail. They must sign up first."
       judge_call_closed: "That judge call was already handled."
+      judge_call_ran_out: "Nobody answered that judge call in five minutes, so it left the list."
       judge_call_old_table: "That table is from the round before. Choose it again."
+      table_gone: "That table is not there any more: its round was undone or made again."
       judge_call_taken: "%{name} is already going to that table."
       cut_already_made: "The cut was already made: closing the final finishes the tournament."
+      too_few_for_a_cut: "The cut needs at least three players still in the event. Finish without cut, or undo a drop first."
       table_without_winner: "Table %{table} has no winner now: choose who won."
       event_message_limit: "Too many messages in a short time. Wait a few minutes."
       event_message_invalid: "Write a message of up to %{max} characters."
@@ -3014,6 +3114,7 @@ en:
       stream_kit_asked: "%{org} asks for the Stream Kit."
       stream_kit_declined: "We cannot give you the Stream Kit for now. See when you can ask again."
       stream_kit_given: "You have the Stream Kit now: prepare OBS and put your logo on your stream."
+      announcement: "%{message}"
       stream_kit_report: "A problem was reported from the stream of %{name}."
       staff_added: "You were added to the staff of %{event} as %{role}."
       event_collab_invited: "%{host} invites you to organize %{event} together."
@@ -3094,10 +3195,13 @@ en:
         one: "%{event} is over. Say who took its Euro ticket: it was not played on Grindin Station, so it is filled in by hand."
         other: "%{event} is over. Say who took its %{count} Euro tickets: it was not played on Grindin Station, so they are filled in by hand."
       road_tickets_auto_given: "Nobody picked in time: Grindin gave the Euro tickets of %{event} to %{holders}, by the final standings.%{passed} You can change them."
+  site_notice:
+    more: "See more"
+    privacy_cookie: "One more cookie remembers which notices at the top of the site you closed (up to 90 days)."
   phone_notices:
     staff_message: "%{name} to the team: %{message}"
     title: "Phone notices"
-    intro: "Your table on the lock screen when a round is out, and the messages from the event's staff."
+    intro: "Your table on the lock screen when a round is out, the messages from the event's staff and the notices from Grindin Station."
     is_on: "On for this device"
     is_off: "Off for this device"
     turn_on: "Turn on"
@@ -4147,6 +4251,7 @@ en:
         not_in_play: "That table is not being played."
         reason_required: "Say why you want to cancel."
         already_requested: "A cancellation was already asked for this table."
+        correction_requested: "A correction was already asked for this game. The organizer will answer it."
         nothing_pending: "There is no cancellation to decide."
         finish_first: "Finish the table being played first (or cancel it)."
         cut_playing: "The top cut is being played: nobody leaves the league now."
@@ -4564,6 +4669,8 @@ en:
     n_refused: "Cancellation refused."
     e_transition: "That step is not possible right now."
     e_cut_changed: "The qualified players changed since this page was opened. Look at the list and press again."
+    e_corrections_pending: "A game has a correction request to answer first: it is on the Tables tab."
+    e_still_closing: "The league is not closed yet. Its last games have to finish first."
     e_ended: "The league's end date has passed: move the end date forward before starting it."
     n_result: "Result entered."
     n_round_closed: "Round closed."

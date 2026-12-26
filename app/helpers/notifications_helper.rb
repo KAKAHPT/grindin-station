@@ -86,7 +86,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
                  euro_change_accepted euro_change_declined euro_article_waiting euro_article_approved
                  euro_article_sent_back],
     "stream" => %w[stream_kit_asked stream_kit_given stream_kit_declined stream_kit_report],
-    "road" => %w[road_tickets_due road_tickets_by_hand road_tickets_auto_given]
+    "road" => %w[road_tickets_due road_tickets_by_hand road_tickets_auto_given],
+    "site" => %w[announcement]
   }.flat_map { |group, kinds| kinds.map { |kind| [kind, group] } }.to_h.freeze
 
   # One stroked path per group (24×24); "other" for a kind without a group.
@@ -116,11 +117,12 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
                        "stroke-linecap": "round", "stroke-linejoin": "round" }.freeze
 
   # The coloured symbol before a notice: a small tile in its group's colour (CSS .notif-ic-<group>).
-  # The Road group's tile holds the championship's logo instead of a drawn symbol.
+  # The Road group's tile holds the championship's logo instead of a drawn symbol, the site's own notices its mark.
   def notification_icon(notification)
     group = NOTIFICATION_GROUPS.fetch(notification.kind, "other")
     svg =
       if group == "road" then road_logo(18)
+      elsif group == "site" then render("shared/mark")
       else tag.svg(tag.path(d: NOTIFICATION_ICON_PATHS.fetch(group)), **NOTIFICATION_SVG)
       end
     tag.span(svg, class: ["notif-ic", "notif-ic-#{group}"], data: { notification_icon: group }, "aria-hidden": "true")
@@ -177,11 +179,11 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
 
   # What the texts may name: the event, the user or team behind the subject, and the round that was published; the
   # deploy-day decklist notice (decklist_public) also asks a registration with a link but no copy to confirm.
-  def notification_words(subject, event) # rubocop:disable Metrics/AbcSize -- one word per kind
+  def notification_words(subject, event) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity -- one word per kind
     { event: event&.name, name: subject.try(:user).try(:display_name), team: subject.try(:team).try(:name),
       round: (subject.display_name if subject.is_a?(Round)), circuit: subject.try(:circuit).try(:name),
       position: subject.try(:waitlist_position), table: subject.try(:pod).try(:number),
-      message: (subject.body if subject.is_a?(EventMessage)),
+      message: (subject.body if subject.is_a?(EventMessage) || subject.is_a?(Announcement)),
       org: (subject.name if subject.is_a?(EventOrganizer)),
       role: (t("organizer.staff.roles.#{subject.role}") if subject.is_a?(EventStaff)),
       confirm: (subject.try(:deck_unconfirmed?) ? " #{t('notifications.decklist_confirm')}" : "") }
@@ -248,6 +250,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     locale = params[:locale]
     case notification.kind
     when "mentioned" then mention_path(locale)
+    when "announcement" then notification.subject&.link
     when "decklist_public" then account_path(locale: locale, anchor: "decklists")
     when /\Ateam_/ then account_path(locale: locale, anchor: "team")
     when /\Aleague_/ then league_notification_path(notification.kind, event, locale)

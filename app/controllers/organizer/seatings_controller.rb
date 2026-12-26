@@ -4,6 +4,14 @@ module Organizer
   class SeatingsController < OrganizerController
     include RoundGone
 
+    # A result belongs to who sat there: a player moved with one, or away from one, would leave a table with no winner.
+    class HasResult < StandardError; end
+
+    rescue_from(HasResult) do
+      redirect_to [:organizer, load_tournament, load_tournament.rounds.find(params[:round_id]).becomes(Round)],
+                  alert: t("flash.alert.swap_after_result")
+    end
+
     allow_roles :organizer, :judge
 
     # In turn with whoever makes the pairings again or publishes them.
@@ -29,12 +37,21 @@ module Organizer
     def change_seats(from, to)
       return if from.nil? || to.nil?
 
+      # The tables held, in one order, against a report sent at this moment.
+      tables = Pod.where(id: [from.pod_id, to.pod_id]).order(:id).lock.to_a
+      raise HasResult if tables.any?(&:pending_result) || results_at?(tables)
+
       to.event_participant_id, from.event_participant_id = from.event_participant_id, to.event_participant_id
       # The organiser chose these seats: no longer the fair-seating result, so its cost no longer applies.
       [to, from].each { |seating| seating.assign_attributes(assigned_by: "manual", cost: nil) }
       to.save!
       from.save!
       [to, from]
+    end
+
+    def results_at?(tables)
+      seated = Seating.where(pod_id: tables.map(&:id)).select(:event_participant_id)
+      Result.current.exists?(round_id: tables.first.round_id, event_participant_id: seated)
     end
 
     def load_tournament

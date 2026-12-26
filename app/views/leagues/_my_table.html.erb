@@ -24,7 +24,7 @@
       </p>
       <div class="mt-3">
         <% if table.opener_id == participant.id %>
-          <% if league.pods_of_three && table.participants.size == 3 %>
+          <% if league.pods_of_three && league.tables_open? && table.participants.size == 3 %>
             <%# Pods of three: the opener starts the table now instead of waiting for a fourth. %>
             <div class="flex flex-wrap gap-2">
               <%= button_to t("leagues.tables.start_three"), start_three_league_table_path(league, table, locale: locale), class: button_classes(:primary, size: :sm), form: { data: { start_three: true } } %>

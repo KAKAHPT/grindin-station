@@ -47,8 +47,8 @@ module Admin
       get admin_organizers_path
 
       assert_select "tr[data-signup] span.truncate[data-signup-name][title='Player One']", text: "Player One"
-      assert_select "tr[data-organizer] span.truncate[data-organizer-name]"
-      assert_select "[data-admin-signups] td.break-all, [data-admin-organizers] td.break-all", 0
+      assert_select "[data-organizer] [data-organizer-name]", text: users(:player_one).name
+      assert_select "[data-admin-signups] td.break-all", 0
     end
 
     test "approving a signup with an account creates the organizer, stamps, audits and e-mails" do
@@ -128,7 +128,7 @@ module Admin
 
       get admin_organizers_path
 
-      assert_select "tr[data-organizer='#{organizer.id}']",
+      assert_select "[data-organizer='#{organizer.id}']",
                     text: /#{Regexp.escape(organizer.user.email_address)}.*#{organizer.events.count}/m
     end
 
@@ -148,8 +148,9 @@ module Admin
       assert_not_includes Tournament.visible, open_event
       assert_includes Tournament.visible, done
       get admin_organizers_path
-      assert_select "tr[data-organizer='#{organizer.id}'] [data-suspended]"
-      assert_select "tr[data-organizer='#{organizer.id}'] button", text: I18n.t("admin.organizers.restore")
+      assert_select "[data-organizer='#{organizer.id}']", 0
+      get admin_organizers_path(show: "removed")
+      assert_select "[data-organizer='#{organizer.id}'] button", text: "Give access back"
 
       delete session_path
       get play_event_path(open_event.slug)
@@ -175,68 +176,135 @@ module Admin
       assert_includes Tournament.visible, open_event
     end
 
-    test "revoke is refused for an organizer with events" do
-      organizer = event_organizers(:standard_organizer)
-      assert_predicate organizer.events, :exists?
+    test "each list has its own search, by name or e-mail" do
+      row = "[data-organizer='#{event_organizers(:standard_organizer).id}']"
 
-      assert_no_difference -> { EventOrganizer.count } do
-        patch admin_revoke_organizer_path(organizer)
-      end
+      get admin_organizers_path(q: "nobody")
+      assert_select "tr[data-signup='#{@without_account.id}']"
+      assert_select "tr[data-signup='#{@with_account.id}']", count: 0
+      assert_select "input[name=q][value=nobody]"
+      assert_select row
 
-      assert_redirected_to admin_organizers_path
-      assert_equal I18n.t("admin.organizers.revoke_refused"), flash[:alert]
+      get admin_organizers_path(name: "nobody")
+      assert_select row, 0
+      assert_select "tr[data-signup]", 2
+
+      get admin_organizers_path(name: "Tournament Org")
+      assert_select row
+      assert_select "input[name=name][value='Tournament Org']"
     end
 
-    test "revoke is refused for an organizer with a circuit and no events" do
-      organizer = EventOrganizer.create!(user: users(:player_two))
-      Circuit.create!(name: "Lonely Circuit", event_organizer: organizer)
+    test "an organizer opens to what they wrote when they asked" do
+      user = users(:player_two)
+      organizer = EventOrganizer.create!(user: user)
+      WaitlistSignup.create!(name: user.name, email: user.email_address, approved_at: 1.day.ago, kind: "store",
+                             events_per_month: "3_5", players_per_event: "16_32",
+                             created_at: Time.zone.local(2026, 11, 12),
+                             description: "We opened the store in March\nand play cEDH on Fridays.")
 
       get admin_organizers_path
 
-      assert_select "tr[data-organizer='#{organizer.id}'] button", text: I18n.t("admin.organizers.revoke"), count: 0
-      assert_no_difference -> { AuditEvent.count } do
-        patch admin_revoke_organizer_path(organizer)
+      assert_select "[data-organizer='#{organizer.id}'] [data-request]" do
+        assert_select "*", text: /12 Nov 2026/
+        assert_select "*", text: /Store.*3–5.*16–32/
+        assert_select "[data-request-text]", text: /We opened the store in March\s+and play cEDH on Fridays\./
+      end
+    end
+
+    test "the request is still found after the person changed e-mail; without one the page says so" do
+      user = users(:player_one)
+      @with_account.update!(description: "We run the Porto cEDH group and want events.")
+      patch approve_admin_organizer_path(@with_account)
+      user.update!(email_address: "another@example.com")
+
+      get admin_organizers_path
+
+      assert_select "[data-organizer='#{user.reload.event_organizer.id}'] [data-request-text]", text: /Porto cEDH group/
+      assert_select "[data-organizer='#{event_organizers(:standard_organizer).id}'] [data-no-request]"
+    end
+
+    test "who uses it: events, the last one and the last sign-in; No events lists only who made none" do
+      organizer = event_organizers(:standard_organizer)
+      organizer.events.update_all(start_time: 1.year.ago, date_tba: false) # rubocop:disable Rails/SkipsModelValidations
+      event = TournamentBuilder.build(players: 4, organizer: organizer, state: :registration_open)
+      event.update_columns(start_time: Time.zone.local(2026, 12, 19, 15)) # rubocop:disable Rails/SkipsModelValidations
+      AuditEvent.create!(action: "sign_in", actor_user: organizer.user, created_at: Time.zone.local(2026, 12, 20, 10))
+      AuditEvent.create!(action: "sign_in", actor_user: organizer.user, created_at: Time.zone.local(2026, 11, 2, 10))
+      idle = EventOrganizer.create!(user: users(:player_two))
+
+      get admin_organizers_path
+      assert_select "[data-organizer='#{organizer.id}'] summary" do
+        assert_select "[data-events]", text: organizer.events.count.to_s
+        assert_select "[data-last-event]", text: "19 Dec 2026"
+        assert_select "[data-last-sign-in]", text: "20 Dec 2026"
+      end
+      assert_select "[data-organizer='#{idle.id}'] [data-last-event]", text: "Never"
+      assert_select "a[data-show=no_events]", text: /No events \d+/
+
+      get admin_organizers_path(show: "no_events")
+      assert_select "[data-organizer='#{idle.id}']"
+      assert_select "[data-organizer='#{organizer.id}']", 0
+    end
+
+    test "whoever lost the access and asks again has it back once approved" do
+      organizer = EventOrganizer.create!(user: users(:player_one), suspended_at: 1.day.ago)
+
+      assert_difference -> { AuditEvent.where(action: "organizer_restored").count }, 1 do
+        patch approve_admin_organizer_path(@with_account)
       end
 
-      assert_redirected_to admin_organizers_path
-      assert_equal I18n.t("admin.organizers.revoke_refused"), flash[:alert]
-      assert EventOrganizer.exists?(organizer.id)
+      assert_not organizer.reload.suspended?
+      assert_predicate users(:player_one).reload, :organizer?
     end
 
-    test "revoke destroys an organizer without events, audits it, and moves their signup out of Approved" do
-      user = users(:player_two)
-      organizer = EventOrganizer.create!(user: user)
-      signup = WaitlistSignup.create!(name: user.name, email: user.email_address, approved_at: 1.day.ago)
+    test "a deleted account shows nothing of what the person wrote" do
+      user = users(:player_one)
+      @with_account.update!(description: "We run the Porto cEDH group and want events.")
+      patch approve_admin_organizer_path(@with_account)
+      Accounts::Anonymize.call(user: user)
 
-      patch admin_revoke_organizer_path(organizer)
-
-      assert_redirected_to admin_organizers_path
-      assert_nil EventOrganizer.find_by(id: organizer.id)
-      signup.reload
-      assert_nil signup.approved_at
-      assert_not_nil signup.declined_at
-      audit = AuditEvent.recent.first
-      assert_equal ["organizer_revoked", user], [audit.action, audit.subject]
+      get admin_organizers_path
+      assert_select "[data-organizer='#{user.reload.event_organizer.id}'] [data-no-request]"
+      assert_select "[data-admin-organizers]", text: /Porto cEDH group/, count: 0
+      get admin_organizers_path(show: "no_events")
+      assert_select "[data-organizer='#{user.event_organizer.id}']", 0
     end
 
-    test "the search narrows both lists by name or e-mail" do
+    test "the last event has the day of its own time zone" do
       organizer = event_organizers(:standard_organizer)
+      event = TournamentBuilder.build(players: 4, organizer: organizer, state: :registration_open)
+      # rubocop:disable Rails/SkipsModelValidations
+      organizer.events.update_all(start_time: 1.year.ago)
+      event.update_columns(time_zone: "America/Chicago", start_time: Time.utc(2026, 12, 16, 1))
+      # rubocop:enable Rails/SkipsModelValidations
 
-      get admin_organizers_path(q: "nobody")
+      get admin_organizers_path
+      assert_select "[data-organizer='#{organizer.id}'] [data-last-event]", text: "15 Dec 2026"
+    end
 
-      assert_select "tr[data-signup='#{@without_account.id}']"
-      assert_select "tr[data-signup='#{@with_account.id}']", count: 0
-      assert_select "tr[data-organizer='#{organizer.id}']", count: 0
-      assert_select "input[name=q][value=nobody]"
+    test "a page past the last one shows the last one" do
+      get admin_organizers_path(organizers_page: 9)
+      assert_select "[data-organizer='#{event_organizers(:standard_organizer).id}']"
+    end
 
-      get admin_organizers_path(q: "Tournament Org")
+    test "the access of an organizer without events is taken away too, nothing deleted, and given back" do
+      organizer = EventOrganizer.create!(user: users(:player_two))
 
-      assert_select "tr[data-organizer='#{organizer.id}']"
-      assert_select "tr[data-signup]", count: 0
+      assert_no_difference -> { EventOrganizer.count } do
+        patch admin_suspend_organizer_path(organizer, show: "no_events")
+      end
+      assert_redirected_to admin_organizers_path(show: "no_events")
+      follow_redirect!
+      assert_select "[data-organizer='#{organizer.id}']", 0
+
+      get admin_organizers_path(show: "removed")
+      assert_select "[data-organizer='#{organizer.id}'] form[action^='#{admin_restore_organizer_path(organizer)}']"
+      patch admin_restore_organizer_path(organizer)
+      assert_not organizer.reload.suspended?
     end
 
     test "an unknown filter falls back to pending; array params are ignored" do
-      get admin_organizers_path(filter: "bogus", q: ["x"])
+      get admin_organizers_path(filter: "bogus", q: ["x"], show: "bogus", name: ["x"], organizers_page: ["1"])
 
       assert_response :success
       assert_select "tr[data-signup='#{@with_account.id}']"

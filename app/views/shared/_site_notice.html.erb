@@ -1,0 +1,12 @@
+<%# What the site admins say at the top of every page (Announcement, Admin → Notices; owner's option A, 2026-12-26): one
+    line of flat colour over the top bar, green, yellow or red, that goes up with the page. The X closes it on this
+    device (site_notice_controller.js). Nothing is drawn while there is nothing to say. %>
+<% if (notice = site_notice) %>
+  <%= tag.div class: "site-notice site-notice-#{notice.kind}", role: "status",
+              data: { site_notice: notice.id, controller: "site-notice", site_notice_id_value: notice.id } do %>
+    <p><%= notice.body %><% if notice.link %> <%= link_to t("site_notice.more"), notice.link %><% end %></p>
+    <button type="button" data-action="site-notice#close" aria-label="<%= t("common.close") %>">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>
+    </button>
+  <% end %>
+<% end %>

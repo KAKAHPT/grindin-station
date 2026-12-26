@@ -232,6 +232,7 @@ pt:
         system: "Sistema"
       judges: "Juízes"
       accounts: "Contas"
+      announcements: "Avisos"
       overview: "Visão geral"
       audit: "Auditoria"
       errors: "Erros"
@@ -243,6 +244,70 @@ pt:
       modules: "Módulos"
       stream_kit: "Stream Kit"
       euro: "Euro"
+    announcements:
+      new_title: "Novo aviso"
+      sent_title: "Avisos enviados"
+      place: "Onde aparece"
+      places:
+        top: "Topo do site"
+        bell: "Sininho"
+      audience: "Quem vê"
+      audiences:
+        everyone: "Todos"
+        organizers: "Organizadores"
+        players: "Jogadores"
+      kind: "Tipo"
+      kinds:
+        good: "Boa notícia"
+        warn: "Aviso"
+        urgent: "Urgente"
+      starts: "Começa"
+      ends: "Acaba"
+      languages:
+        en: "Inglês"
+        pt: "Português (opcional)"
+        es: "Espanhol (opcional)"
+      link: "Link (opcional)"
+      show: "Mostrar aviso"
+      send:
+        everyone:
+          one: "Enviar a 1 conta"
+          other: "Enviar a %{count} contas"
+        organizers:
+          one: "Enviar a 1 organizador"
+          other: "Enviar a %{count} organizadores"
+        players:
+          one: "Enviar a 1 jogador"
+          other: "Enviar a %{count} jogadores"
+      ask:
+        everyone:
+          one: "Enviar este aviso a 1 conta? Não dá para voltar atrás."
+          other: "Enviar este aviso a %{count} contas? Não dá para voltar atrás."
+        organizers:
+          one: "Enviar este aviso a 1 organizador? Não dá para voltar atrás."
+          other: "Enviar este aviso a %{count} organizadores? Não dá para voltar atrás."
+        players:
+          one: "Enviar este aviso a 1 jogador? Não dá para voltar atrás."
+          other: "Enviar este aviso a %{count} jogadores? Não dá para voltar atrás."
+      reached:
+        everyone:
+          one: "1 conta"
+          other: "%{count} contas"
+        organizers:
+          one: "1 organizador"
+          other: "%{count} organizadores"
+        players:
+          one: "1 jogador"
+          other: "%{count} jogadores"
+      from_to: "%{from} a %{to}"
+      never_shown: "Saiu do site antes de aparecer"
+      take_down: "Tirar do site"
+      taken_down_notice: "O aviso saiu do site."
+      sent_bell:
+        one: "Aviso enviado a 1 pessoa."
+        other: "Aviso enviado a %{count} pessoas."
+      sent_top: "O aviso está no site."
+      sent_later: "O aviso aparece a partir de %{time}."
     modules:
       title: "Módulos"
       lead: "As mudanças são imediatas. Desligar um módulo esconde as páginas dele; os dados ficam."
@@ -638,7 +703,7 @@ pt:
       empty: "Nenhum jogador tem pontos de convite nesta época."
     organizers:
       signups_title: "Lista de espera de organizadores"
-      organizers_title: "Organizadores atuais"
+      organizers_title: "Organizadores"
       status: "Estado"
       filters:
         pending: "Pendentes"
@@ -653,30 +718,23 @@ pt:
       account: "Conta"
       actions: "Ações"
       events: "Eventos"
-      since: "Desde"
       has_account: "Tem conta"
       no_account: "Ainda sem conta"
       unconfirmed: "E-mail por confirmar"
       approve: "Aprovar"
       decline: "Recusar"
-      revoke: "Revogar"
-      suspend: "Suspender"
-      restore: "Repor"
-      suspended_chip: "Suspenso"
-      suspend_confirm: "Suspender %{email}? Perde o acesso de organizador e os eventos por terminar saem do site público. Os eventos terminados ficam. Podes repor mais tarde."
-      suspended_notice: "Organizador suspenso."
-      restored_notice: "Organizador reposto."
-      revoke_confirm: "Revogar o acesso de organizador de %{email}?"
+      suspend: "Retirar acesso"
+      restore: "Devolver acesso"
+      suspend_confirm: "Retirar o acesso de organizador a %{name}? Os eventos por terminar saem do site. Os terminados ficam. Podes devolver o acesso mais tarde."
+      suspended_notice: "Acesso de organizador retirado."
+      restored_notice: "Acesso de organizador devolvido."
       approved_on: "Aprovado a %{date}"
       declined_on: "Recusado a %{date}"
       approved_notice: "%{email} já pode organizar; enviámos-lhe um e-mail."
       declined_notice: "%{email} recusado."
-      revoked_notice: "Acesso de organizador revogado."
       no_account_alert: "Ainda não há conta com este e-mail; podes aprovar quando a pessoa se registar."
       unconfirmed_alert: "Esta conta ainda não confirmou o e-mail; pode ser aprovada quando o fizer."
       not_pending: "Esta inscrição já foi revista."
-      revoke_refused: "Este organizador tem eventos ou circuitos, por isso não podes revogar o acesso."
-      revoke_refused_together: "Este organizador organiza um evento em conjunto com outro, por isso não podes revogar o acesso. O dono do evento pode removê-lo na página Staff, ou ele sai em Organizar em conjunto."
       together:
         one: "+ %{count} em conjunto"
         other: "+ %{count} em conjunto"
@@ -687,7 +745,22 @@ pt:
       description: "Sobre eles"
       no_details: "Enviado antes de existirem as perguntas."
       organizers_empty: "Sem organizadores."
-      revoke_refused_euro: "Este organizador tem um papel no European Championship. Retira primeiro o papel no Admin Euro, Papéis."
+      show:
+        active: "Com acesso"
+        no_events: "Sem eventos"
+        removed: "Retirados"
+      last_event: "Último evento"
+      last_sign_in: "Última entrada"
+      never: "Nunca"
+      never_made: "Nunca criou eventos"
+      events_count:
+        one: "1 evento"
+        other: "%{count} eventos"
+      last_on: "último a %{date}"
+      no_date: "Sem data"
+      no_sign_in: "Sem registo"
+      request_of: "Pedido de %{date}"
+      no_request: "Não há pedido guardado."
     euro:
       title: "Admin Euro"
       nav:
@@ -838,6 +911,13 @@ pt:
         too_many_pixels: "tem píxeis a mais: escolhe uma imagem mais pequena"
         says_how_to_register: "tem de dizer como é a inscrição, já que é de outra forma"
       models:
+        announcement:
+          attributes:
+            ends_at:
+              before_start: "tem de ser depois do começo"
+              past: "já passou"
+            link:
+              web_address: "tem de ser um endereço completo (https://…)"
         infraction:
           attributes:
             category:
@@ -1026,6 +1106,14 @@ pt:
               inclusion: "não é um dos papéis do campeonato"
           too_long: "é demasiado longa (no máximo %{count} caracteres)"
     attributes:
+      announcement:
+        body_en: "Texto em inglês"
+        body_pt: "Texto em português"
+        body_es: "Texto em espanhol"
+        link: "Link"
+        starts_at: "Começo"
+        ends_at: "Fim"
+        kind: "Tipo"
       infraction:
         kind: "Tipo"
         category: "Categoria"
@@ -1263,6 +1351,8 @@ pt:
         none: "Ainda não houve deck check."
       penalties:
         none: "Sem penalizações neste evento."
+        take_back: "Retirar"
+        take_back_confirm: "Retirar a penalização (%{penalty}) de %{name}?"
       check:
         title: "Deck check · %{name}"
         clock: "A contar"
@@ -2054,6 +2144,7 @@ pt:
       off_link: "Ligar nas Definições"
       timer_start: "Começar"
       timer_stop: "Parar"
+      timer_resume: "Retomar"
       timer_measured: "Tempo na mesa"
       timer_give: "Dar +%{minutes} min à mesa"
       timer_given: "+%{minutes} min dados"
@@ -2461,6 +2552,8 @@ pt:
       replay: "Tempo chamado. Repetição com metade do tempo."
     later_round_warning: "Já há uma ronda posterior publicada: esta correção altera a classificação a partir da qual foi emparelhada."
     confirm_correction: "Compreendo, aplicar a correção"
+    replacing_win: "Entretanto alguém registou outro resultado: ganhou %{name}. Guarda outra vez para o substituir."
+    replacing_draw: "Entretanto alguém registou outro resultado: empate. Guarda outra vez para o substituir."
     not_allowed:
       self_report_disabled: "Neste evento os jogadores não podem reportar resultados."
       round_not_started: "A ronda ainda não começou: reporta quando estiver a decorrer."
@@ -2478,6 +2571,7 @@ pt:
       reason_required: "Indica porque contestas o resultado."
       draw_in_top_cut: "No top cut não há empates: escolhe quem passa."
       round_closed: "Esta ronda está fechada: pede a um juiz para corrigir o resultado."
+      table_gone: "Essa mesa já não existe: a ronda foi anulada. É aqui que estás agora."
       time_already_called: "O tempo já foi chamado nesta mesa; aguarda revisão do staff."
       impossible_score: "Esse resultado não é possível neste encontro."
       score_required: "Indica o resultado em jogos."
@@ -2630,6 +2724,7 @@ pt:
       staff_removed: "Removido do staff."
       judge_call_acknowledged: "Chamada de juiz aceite."
       judge_call_closed: "Chamada de juiz fechada."
+      judge_call_closed_had_time: "Chamada de juiz fechada. A mesa já tinha recebido o tempo extra: %{minutes} min."
       judge_call_assigned: "Chamada entregue a %{name}."
       judge_bell_on: "Voltas a receber uma notificação por cada chamada de juiz."
       judge_bell_off: "Deixas de receber notificações das chamadas de juiz deste evento."
@@ -2657,6 +2752,7 @@ pt:
       round_rollback: "A ronda em curso foi eliminada e a ronda anterior voltou ao estado por terminar!"
       players_swapped: "Jogadores trocados!"
       tournament_advanced: "Torneio avançado!"
+      cut_made_smaller: "Saíram demasiados jogadores para um Top %{was}, por isso foi feito um Top %{size}."
       tournament_reopened: "Torneio reaberto: corrige os resultados e fecha outra vez a ronda para terminar."
       tournament_updated: "Torneio atualizado com sucesso"
       tournament_started: "Torneio iniciado. Confirma a ronda 1 e publica os emparelhamentos."
@@ -2678,6 +2774,7 @@ pt:
       judge_of_event: "És juiz deste evento, por isso não podes jogar nele."
       circuit_refused: "Esse circuito não aceita pedidos de outros organizadores."
       seating_not_found: "Esse lugar não é desta ronda: recarrega a página e tenta de novo."
+      swap_after_result: "Uma dessas mesas já tem resultado, por isso os lugares ficam como estão."
       result_failed: "Não foi possível gravar o resultado. Tenta de novo, ou pede ao organizador para ver a mesa."
       decklist_locked: "As decklists ficam fechadas quando o torneio começa: pede ao staff para a mudar."
       check_in_closed: "O check-in não está aberto."
@@ -2694,9 +2791,12 @@ pt:
       already_enrolled: "Já estás inscrito neste evento."
       staff_user_not_found: "Não há nenhum utilizador com esse e-mail. Tem de se registar primeiro."
       judge_call_closed: "Essa chamada de juiz já foi tratada."
+      judge_call_ran_out: "Ninguém respondeu a essa chamada de juiz em cinco minutos, por isso saiu da lista."
       judge_call_old_table: "Essa mesa é da ronda anterior. Escolhe-a outra vez."
+      table_gone: "Essa mesa já não existe: a ronda foi anulada ou feita de novo."
       judge_call_taken: "%{name} já vai a essa mesa."
       cut_already_made: "O top cut já foi feito: é o fecho da final que termina o torneio."
+      too_few_for_a_cut: "O cut precisa de pelo menos três jogadores ainda no evento. Termina sem cut, ou anula antes uma desistência."
       table_without_winner: "A mesa %{table} ficou sem vencedor: escolhe quem ganhou."
       event_message_limit: "Demasiadas mensagens em pouco tempo. Espera uns minutos."
       event_message_invalid: "Escreve uma mensagem com até %{max} caracteres."
@@ -3014,6 +3114,7 @@ pt:
       stream_kit_asked: "%{org} pede o Stream Kit."
       stream_kit_declined: "Por agora não te podemos dar o Stream Kit. Vê quando podes voltar a pedir."
       stream_kit_given: "Já tens o Stream Kit: prepara o OBS e põe o teu logótipo no teu stream."
+      announcement: "%{message}"
       stream_kit_report: "Foi reportado um problema no stream de %{name}."
       staff_added: "Entraste na equipa de %{event} como %{role}."
       event_collab_invited: "%{host} convida-te a organizar %{event} em conjunto."
@@ -3094,10 +3195,13 @@ pt:
         one: "%{event} acabou. Diz quem ficou com o ticket do Euro: não foi jogado na Grindin Station, por isso preenche-se à mão."
         other: "%{event} acabou. Diz quem ficou com os %{count} tickets do Euro: não foi jogado na Grindin Station, por isso preenchem-se à mão."
       road_tickets_auto_given: "Ninguém escolheu a tempo: a Grindin deu os tickets do Euro de %{event} a %{holders}, pela classificação final.%{passed} Podes mudá-los."
+  site_notice:
+    more: "Ver mais"
+    privacy_cookie: "Mais um cookie lembra os avisos do topo do site que fechaste (até 90 dias)."
   phone_notices:
     staff_message: "%{name} à equipa: %{message}"
     title: "Avisos no telemóvel"
-    intro: "A tua mesa no ecrã bloqueado quando sai uma ronda, e as mensagens da equipa do evento."
+    intro: "A tua mesa no ecrã bloqueado quando sai uma ronda, as mensagens da equipa do evento e os avisos do Grindin Station."
     is_on: "Ligados neste dispositivo"
     is_off: "Desligados neste dispositivo"
     turn_on: "Ligar"
@@ -4147,6 +4251,7 @@ pt:
         not_in_play: "Essa mesa não está a ser jogada."
         reason_required: "Diz porque queres cancelar."
         already_requested: "Já foi pedido o cancelamento desta mesa."
+        correction_requested: "Já foi pedida uma correção deste jogo. O organizador vai responder."
         nothing_pending: "Não há cancelamento para decidir."
         finish_first: "Termina primeiro a mesa em que está a jogar (ou cancela-a)."
         cut_playing: "O top cut está a decorrer: agora ninguém sai da liga."
@@ -4564,6 +4669,8 @@ pt:
     n_refused: "Cancelamento recusado."
     e_transition: "Esse passo não é possível neste momento."
     e_cut_changed: "Os jogadores qualificados mudaram desde que esta página foi aberta. Vê a lista e carrega outra vez."
+    e_corrections_pending: "Há um jogo com um pedido de correção por responder: está no separador Mesas."
+    e_still_closing: "A liga ainda não está fechada. Os últimos jogos têm de acabar primeiro."
     e_ended: "A data de fim da liga já passou: muda a data de fim antes de a começar."
     n_result: "Resultado lançado."
     n_round_closed: "Ronda fechada."

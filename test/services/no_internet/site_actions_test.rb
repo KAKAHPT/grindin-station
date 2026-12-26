@@ -69,6 +69,20 @@ class NoInternetSiteActionsTest < ActiveSupport::TestCase
     assert_equal "waiting_list", refused("undo_drop", player: player.id)
   end
 
+  # The computer does not know of a report waiting on the site: closing the table here would make the two differ.
+  test "a drop brought from the computer leaves a waiting report as it is, for the table's own result" do
+    @event.update_columns(result_confirmation: "all") # rubocop:disable Rails/SkipsModelValidations
+    pod = @round.pods.order(:number).first
+    *others, last = pod.event_participants.to_a
+    pod.update!(pending_result: { "type" => "Draw" }, confirmations: others.to_h { |p| [p.id, Time.current.iso8601] })
+
+    NoInternet::Quiet.keep { act("drop", player: last.id, reason: "drop") }
+
+    assert_predicate last.reload, :dropped?
+    assert_empty pod.reload.results
+    assert_equal({ "type" => "Draw" }, pod.pending_result)
+  end
+
   test "in silence: nobody is told, and the rankings can still be asked for right after" do
     cache = ActiveSupport::Cache::MemoryStore.new
     was = Rails.cache

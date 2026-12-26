@@ -123,7 +123,7 @@ class FeedListSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     find("#like_post_#{@result.id} button").click
     assert_selector "#like_post_#{@result.id} button[aria-pressed=true]"
     find("[data-post='#{@result.id}'] [data-result-facts]").click(x: 40, y: 2)
-    assert_current_path play_event_path(@event.slug), ignore_query: true
+    assert_current_path play_metagame_path(@event.slug), ignore_query: true
   end
 
   test "Report asks first and says so on the post" do

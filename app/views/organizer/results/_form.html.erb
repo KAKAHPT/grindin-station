@@ -7,6 +7,9 @@
     <%= safe_join(@result.errors.full_messages, tag.br) %>
   <% end %>
 
+  <%# The result this window showed: another one entered meanwhile is asked about, never replaced unseen. %>
+  <%= hidden_field_tag :seen, @pod.result_mark, id: nil %>
+
   <% if @warning %>
     <p class="mb-4 rounded-md border border-warn/40 bg-warn/[0.07] p-3 text-[13px] text-warn" data-later-round-warning><%= t("results.later_round_warning") %></p>
     <label class="flex items-center gap-2 mb-4 text-sm">

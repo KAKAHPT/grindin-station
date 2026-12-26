@@ -852,7 +852,8 @@
       align-items: stretch;
       gap: 0;
       width: min(300px, 82vw);
-      height: 100dvh;
+      /* From the bar down: a strip over the bar (shared/_site_notice) pushed its foot, the languages, off the screen. */
+      height: calc(100dvh - var(--bar-top, 0px));
       overflow-y: auto;
       border-right: 1px solid var(--color-line-strong);
       background: var(--glass);
@@ -14627,3 +14628,59 @@ dialog.ask p { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 dialog.ask div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 dialog.ask .btn { min-height: 44px; padding: 8px 16px; border-radius: 8px; font: 600 14px/1.3 var(--font-body); cursor: pointer; }
 dialog.ask .ask-no { border: 1px solid rgb(255 255 255 / 0.16); background: rgb(255 255 255 / 0.06); color: #fff; }
+
+/* What the site admins say at the top of every page (shared/_site_notice; owner's option A, 2026-12-26): one flat colour
+   by its kind, no edge and no symbol. Its words start where the top bar's logo does. */
+.site-notice { display: flex; align-items: center; gap: 12px; padding: 9px 12px 9px 24px; background: #f0c94d; color: #1b1e22; font: 600 14px/1.35 var(--font-body); }
+.site-notice-good { background: #1c6b45; color: #fff; }
+.site-notice-urgent { background: #b3261e; color: #fff; }
+.site-notice p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.site-notice a { white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
+.site-notice button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -9px 0; cursor: pointer; }
+.site-notice svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.site-notice :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+@media (max-width: 767.98px) { .site-notice { padding: 9px 4px 9px 16px; } }
+@media (max-width: 359.98px) { .site-notice { padding-left: 10px; } }
+
+/* The bell's notice from the site itself: its mark in the symbol's column. */
+.notif-ic-site .gsm { width: 22px; height: auto; fill: initial; stroke: none; }
+
+.admin-page .an-seg { justify-self: start; width: fit-content; max-width: 100%; margin-top: 6px; background: rgb(255 255 255 / 0.04); border-color: rgb(255 255 255 / 0.14); }
+.admin-page .an-seg label > span { white-space: nowrap; }
+.admin-page .an-seg input:checked + span { background: rgb(255 255 255 / 0.12); box-shadow: none; }
+
+/* Admin → Organizers: a line each (name, events, last event, last sign-in), open to the request and its buttons. */
+.ol-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; }
+.admin-page .ol-tools .an-seg { margin-top: 0; }
+.admin-page .an-seg .seg-on { background: rgb(255 255 255 / 0.12); box-shadow: none; }
+.ol-tools form { margin-left: auto; width: 240px; }
+.ol-line { display: grid; grid-template-columns: minmax(0, 1fr) 90px 120px 120px 16px; gap: 16px; align-items: center; padding: 11px 16px; font-size: 13px; color: #fff; }
+.ol-head { padding-block: 8px; border-top: 1px solid var(--adm-hair); font-size: 12px; color: var(--color-muted); }
+.ol-row { border-top: 1px solid var(--adm-hair); }
+.ol-row > summary { cursor: pointer; list-style: none; }
+.ol-row > summary::-webkit-details-marker { display: none; }
+.ol-row > summary:hover { background: rgb(255 255 255 / 0.04); }
+.ol-row > summary:focus-visible { outline: 2px solid #e9d58c; outline-offset: -2px; }
+.ol-row small { display: block; margin-top: 1px; font-size: 13px; color: var(--color-muted); overflow-wrap: anywhere; }
+.ol-row small.ol-narrow { display: none; }
+.ol-who b { font: 600 14px/1.4 var(--font-body); overflow-wrap: anywhere; }
+.ol-n { text-align: right; }
+.ol-caret { width: 16px; height: 16px; color: var(--color-muted); }
+.ol-row[open] .ol-caret { transform: rotate(180deg); }
+.ol-more { padding: 4px 16px 18px; color: #fff; }
+.ol-more h3 { font: 600 14px/1.4 var(--font-body); }
+.ol-facts { margin-top: 4px; font-size: 13px; color: var(--color-muted); }
+.ol-text { max-width: 44rem; margin-top: 10px; font-size: 14px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.ol-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.ol-site { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; }
+dl.ol-narrow { display: none; }
+
+@media (max-width: 767.98px) {
+  .ol-tools form { width: 100%; margin-left: 0; }
+  .ol-line { grid-template-columns: minmax(0, 1fr) 16px; }
+  .ol-head, .ol-line > .ol-wide, .ol-row small.ol-wide { display: none; }
+  .ol-row small.ol-narrow { display: block; }
+  dl.ol-narrow { display: grid; gap: 8px; margin-bottom: 14px; font-size: 13px; }
+  dl.ol-narrow dt { color: var(--color-muted); }
+  dl.ol-narrow dd { overflow-wrap: anywhere; }
+}
