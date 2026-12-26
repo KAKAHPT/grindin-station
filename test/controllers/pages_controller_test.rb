@@ -39,7 +39,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get root_path
 
     assert_select "video", 2
-    { "tour" => "home-tour-5", "stream_kit" => "stream-kit-1" }.each do |film, file|
+    { "tour" => "home-tour-6", "stream_kit" => "stream-kit-1" }.each do |film, file|
       assert_select "video[data-home-film=#{film}][muted][playsinline][loop][preload=metadata][aria-label]" \
                     "[poster='/videos/#{file}.jpg']" do
         assert_select "source[src='/videos/#{file}.mp4'][type='video/mp4']"
