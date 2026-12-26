@@ -85,15 +85,14 @@ module Play
     end
 
     # A pod from the URL, only when it is the participant's own pod this round. A page left on an earlier round is told
-    # so instead of answering "not found".
+    # so instead of answering "not found", and so is one left on a table of a round that was undone.
     def requested_pod
-      pod = current_pod
-      earlier = pod&.id != params[:pod_id] && current_participant.pods.exists?(id: params[:pod_id])
-      raise Results::NotAllowed, "round_closed" if earlier
+      id = params[:pod_id]
+      return current_pod if current_pod && current_pod.id == id
+      raise Results::NotAllowed, "round_closed" if current_participant.pods.exists?(id: id)
+      raise Results::NotAllowed, "table_gone" unless Pod.exists?(id: id)
 
-      raise ActiveRecord::RecordNotFound unless pod && pod.id == params[:pod_id]
-
-      pod
+      raise ActiveRecord::RecordNotFound
     end
   end
 end

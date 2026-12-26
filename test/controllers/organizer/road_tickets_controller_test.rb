@@ -49,7 +49,8 @@ module Organizer
       user = staff_member("judge")
       sign_in user
       patch organizer_tournament_path(@event), params: { tournament: { state: "swiss" } } # refused, still listed
-      assert_response :unprocessable_entity
+      assert_redirected_to organizer_tournament_path(@event)
+      follow_redirect!
       assert_select "[data-road-holders]", 0
     end
 

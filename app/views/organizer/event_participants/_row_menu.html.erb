@@ -19,8 +19,10 @@
                   role: "menuitem", data: { turbo_frame: "modal", row_act: "infraction" } %>
       <% if participant.playing? %>
         <%= act.("promote", [:promote, :organizer, event, participant]) if participant.waitlisted? && !event.points_locked? %>
+        <% unless event.finished? %>
         <%= act.("drop", [:drop, :organizer, event, participant], params: { reason: "drop" }, confirm: t("organizer.roster.confirm_drop", name: participant.name)) %>
         <%= act.("no_show", [:drop, :organizer, event, participant], params: { reason: "no_show" }, confirm: t("organizer.roster.confirm_no_show", name: participant.name)) %>
+        <% end %>
       <% else %>
         <%= act.("undo_drop", [:organizer, event, participant], params: { event_participant: { dropped: false } }, confirm: t("organizer.roster.confirm_undo_drop", name: participant.name)) %>
       <% end %>

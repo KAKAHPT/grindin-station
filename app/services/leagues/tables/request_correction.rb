@@ -26,7 +26,7 @@ module Leagues
         raise NotAllowed, "league_over" unless table.league.state.in?(OPEN_STATES)
         raise NotAllowed, "not_member" unless table.seats.exists?(event_participant_id: participant&.id)
         raise NotAllowed, "reason_required" if reason.to_s.strip.empty?
-        raise NotAllowed, "already_requested" if table.correction_pending?
+        raise NotAllowed, "correction_requested" if table.correction_pending?
         # The staff answered this player about this game already: their answer stands.
         raise NotAllowed, "already_answered" if table.correction_requested_by_id == participant.id
       end

@@ -17,8 +17,9 @@ module Leagues
         end
       end
 
-      def self.check!(table, participant)
+      def self.check!(table, participant) # rubocop:disable Metrics/AbcSize,Metrics/CyclomaticComplexity -- one line per guard
         raise NotAllowed, "no_pods_of_three" unless table.league.pods_of_three
+        raise NotAllowed, "closed" unless table.league.tables_open? # the end date passed, as for Open and Join
         raise NotAllowed, "not_waiting" if !table.waiting? || table.overdue?
         raise NotAllowed, "suspended" if participant.suspended?
         raise NotAllowed, "not_opener" unless table.opener_id == participant.id

@@ -51,7 +51,7 @@ module Organizer
           { alert: t("organizer.infractions.not_removed") }
         end
 
-      redirect_to [:organizer, @infraction.event, :event_participants, { layout: "application" }], **message
+      redirect_to infraction_back, **message
     end
 
     private
@@ -89,11 +89,11 @@ module Organizer
       kind && category && Infraction.categories[category] / 100 * 100 == Infraction.kinds[kind]
     end
 
-    # Recorded from the Judge Center (back: "judge"): back there; otherwise to the roster.
+    # From the Judge Center (back: "judge"): back there; otherwise to the roster (a league's: its Players tab).
     def infraction_back
       return helpers.judge_center_path_for(@infraction.event) if params[:back] == "judge"
 
-      [:organizer, @infraction.event, :event_participants, { layout: "application" }]
+      helpers.staff_roster_path(@infraction.event)
     end
 
     def infraction_params

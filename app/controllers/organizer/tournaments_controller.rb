@@ -78,17 +78,13 @@ module Organizer
       end
 
       saved = save_in_turn(attributes)
-      return redirect_to [:organizer, @tournament], alert: t("flash.alert.cut_already_made") if @over_the_cut
+      return redirect_to [:organizer, @tournament], alert: t("flash.alert.#{@refused_step}") if @refused_step
+      return not_saved unless saved
 
-      if saved
-        audit_settings(@tournament)
-        Events::Control.tell_players_canceled(@tournament, by: current_user) if canceled_now?
-        redirect_after_update
-        apply_circuit_choice(@tournament, circuit_choice)
-      else
-        @tournament.restore_attributes(%w[state]) # a refused step: the page is of the state it is still in
-        render :edit, status: :unprocessable_entity
-      end
+      audit_settings(@tournament)
+      Events::Control.tell_players_canceled(@tournament, by: current_user) if canceled_now?
+      redirect_after_update
+      apply_circuit_choice(@tournament, circuit_choice)
     end
 
     # A finished tournament goes back to its last round so a result can be corrected; closing it again finishes.
@@ -111,10 +107,27 @@ module Organizer
       Tournament.transaction do
         NoInternet.refuse_held!(@tournament.reload(lock: true))
         @tournament.attributes = attributes
-        @over_the_cut = finish_over_the_cut?
-        (!@over_the_cut && @tournament.save) || raise(ActiveRecord::Rollback)
+        @refused_step = refused_step
+        @tournament.fit_the_cut! if making_the_cut? && !@refused_step
+        (!@refused_step && @tournament.save) || raise(ActiveRecord::Rollback)
       end
     end
+
+    # The settings page with what is wrong; a judge has no settings to put right, so only why the step was refused.
+    def not_saved
+      @tournament.restore_attributes(%w[state]) # the page is of the state it is still in
+      return render(:edit, status: :unprocessable_entity) if staff_role(@tournament) == "organizer"
+
+      redirect_to [:organizer, @tournament], alert: @tournament.errors.full_messages.to_sentence
+    end
+
+    def refused_step
+      return "cut_already_made" if finish_over_the_cut?
+
+      "too_few_for_a_cut" if making_the_cut? && @tournament.cut_that_fits.nil?
+    end
+
+    def making_the_cut? = @tournament.state_changed? && @tournament.single_elimination?
 
     # Finish without cut from a page drawn before the cut was made: closing the final is what ends the event then.
     def finish_over_the_cut?
@@ -142,14 +155,22 @@ module Organizer
       round = @tournament.rounds.max_by(&:number) if @tournament.state_previously_changed? && @tournament.ongoing?
       return redirect_to [:organizer, @tournament], notice: t("flash.notice.tournament_updated") unless round&.persisted?
 
-      notice = @tournament.swiss? ? "tournament_started" : "tournament_advanced"
-      redirect_to [:organizer, @tournament, round.becomes(Round)], notice: t("flash.notice.#{notice}")
+      redirect_to [:organizer, @tournament, round.becomes(Round)], notice: started_notice
     end
 
+    def started_notice
+      return t("flash.notice.tournament_started") if @tournament.swiss?
+      return t("flash.notice.tournament_advanced") unless @tournament.cut_was
+
+      t("flash.notice.cut_made_smaller", size: @tournament.top_cut_size, was: @tournament.cut_was)
+    end
+
+    # cut_was: undoing a cut that was made smaller brings the announced one back (RoundsController#destroy).
     def audit_settings(tournament)
       if tournament.state_previously_changed?
         from, to = tournament.state_previous_change
-        Audit.record(:event_state_changed, subject: tournament, event: tournament, from: from, to: to)
+        Audit.record(:event_state_changed, subject: tournament, event: tournament, from: from, to: to,
+                                           **{ cut_was: tournament.cut_was }.compact)
       end
       Events::FeaturedRequest.record(tournament)
       return unless tournament.saved_change_to_featured?

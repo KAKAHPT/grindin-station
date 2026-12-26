@@ -93,8 +93,10 @@ module Leagues
     private
 
     def check_closed(league)
-      refuse("not_closed") unless league.closed?
+      # First: a request still to answer is also what keeps a closing league from closing.
       refuse("corrections_pending") if league.league_tables.correction_pending.exists?
+      refuse("still_closing") if league.play? || league.closing?
+      refuse("not_closed") unless league.closed?
     end
 
     def refuse(key)

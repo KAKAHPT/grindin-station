@@ -154,6 +154,27 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
     2 if number == 1 && number_of_swiss_rounds > 1
   end
 
+  # The top cut for the players there are when it is made (Tournaments::TopCut.that_fits); nil: not one table of three.
+  def cut_that_fits
+    announced = top_cut_size_or_suggested
+    return announced if one_v_one? || announced.zero?
+
+    Tournaments::TopCut.that_fits(announced, players: playing_participants_count)
+  end
+
+  # The announced cut, when a smaller one was made in its place.
+  attr_reader :cut_was
+
+  # Right before the cut is made on the site. The structure is locked by now, so the size is written past its check. The
+  # emergency mode makes the announced cut: the two versions of an event must have the same settings (NoInternet::Played).
+  def fit_the_cut!
+    size = cut_that_fits
+    return if size.nil? || size == top_cut_size_or_suggested
+
+    @cut_was = top_cut_size_or_suggested
+    update_columns(top_cut_size: size) # rubocop:disable Rails/SkipsModelValidations
+  end
+
   def no_show_participants
     enrolled = event_participants.select(&:enrolled?)
     enrolled.any?(&:checked_in?) ? enrolled.reject(&:checked_in?) : []

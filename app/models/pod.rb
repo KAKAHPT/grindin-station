@@ -64,6 +64,15 @@ class Pod < ApplicationRecord # rubocop:disable Metrics/ClassLength
     current_results.size == seatings.size
   end
 
+  # What the table says now, in one word: the winner's id, "draw" or "none". A staff form carries the one it showed, so
+  # a result entered meanwhile by somebody else is not replaced unseen (Organizer::ResultsController).
+  def result_mark
+    return "none" unless finished?
+
+    won = current_results.find { |result| result.type.in?(%w[Win Advance]) }
+    won ? won.event_participant_id : "draw"
+  end
+
   # The event's result_confirmation, the same in the swiss and the top cut ("none": the report
   # closes the table at once; a player who disagrees contests it).
   def result_confirmation

@@ -2,6 +2,8 @@
 
 module Organizer
   class PodsController < OrganizerController
+    include RoundGone
+
     EXTRA_TIME_STEP = 5
     CUSTOM_TIME_MAX = 60
 
@@ -12,7 +14,7 @@ module Organizer
     # its own). back: "judge" returns to the Judge Center.
     def extra_time # rubocop:disable Metrics/AbcSize -- the minutes, the table and the way back
       round = load_round
-      pod = round.pods.find params.expect(:id)
+      pod = round.pods.find_by(id: params.expect(:id)) || raise(RoundGone::Error)
       step = requested_minutes
       return redirect_to(extra_time_back(round), alert: t("organizer.judge_calls.custom_time_refused")) unless step
 
@@ -51,8 +53,14 @@ module Organizer
       [:organizer, round.event, round.becomes(Round)]
     end
 
-    def load_round
-      staffed_event.rounds.find(params.expect(:round_id))
+    def load_round = round_there(staffed_event, params.expect(:round_id))
+    def load_tournament = staffed_event
+
+    # From the Judge Center, back to it: the table is not there any more.
+    def to_the_round_there_is
+      return super unless params[:back] == "judge" || staffed_event.is_a?(League)
+
+      redirect_to helpers.judge_center_path_for(staffed_event), alert: t("flash.alert.table_gone")
     end
   end
 end

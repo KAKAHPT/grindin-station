@@ -281,6 +281,9 @@ end
 # Here it is this computer that has the event.
 module NoInternet; def self.refuse_held!(_event) = nil; end
 module Audit; def self.record(*, **) = nil; end
+# Players' reports waiting for a confirmation stay on the site.
+module Results; class Confirm; def self.after_drop(*) = nil; end; end
+class JudgeCall; def self.table_gone(*) = nil; end
 module Rankings; class RebuildJob; def self.schedule! = nil; end; end
 
 module Standings

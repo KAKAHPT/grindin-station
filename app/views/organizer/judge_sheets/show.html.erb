@@ -44,10 +44,15 @@
     <% if penalties.any? %>
       <ul class="card divide-y divide-line/60" data-sheet-penalties>
         <% penalties.each do |infraction| %>
-          <li class="px-3 py-2.5 text-[13px]" data-sheet-penalty>
+          <li class="flex items-start gap-3 px-3 py-2.5 text-[13px]" data-sheet-penalty>
+            <div class="min-w-0 flex-1">
             <p><span class="font-semibold text-warn"><%= infraction_word(:penalties, infraction.penalty) %></span> · <span class="text-ink"><%= infraction_word(:categories, infraction.category) %></span></p>
             <% if infraction.description.present? %><p class="mt-0.5 whitespace-pre-line text-ink"><%= infraction.description %></p><% end %>
             <p class="mt-1 text-[12px] text-ink/75"><%= [infraction.given_by&.display_name, l(infraction.created_at, format: "%-d %b, %H:%M")].compact.join(" · ") %></p>
+            </div>
+            <%= button_to t("organizer.judge_tools.penalties.take_back"), [:organizer, @event, @participant, infraction], method: :delete, params: { back: "judge" },
+                          form_class: "shrink-0", form: { data: { turbo_frame: "_top", turbo_confirm: t("organizer.judge_tools.penalties.take_back_confirm", penalty: infraction_word(:penalties, infraction.penalty), name: player.name) } },
+                          class: button_classes(:danger, size: :sm), data: { sheet_take_back: true } %>
           </li>
         <% end %>
       </ul>

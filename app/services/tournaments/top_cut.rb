@@ -18,6 +18,15 @@ module Tournaments
         sizes_for(format).include?(size) && self.for(size, format: format).valid_for?(players, walkovers: walkovers)
       end
 
+      # Pods: the announced size while every table of it has three players or more; when too many left for that, the
+      # largest that is full. nil: not even one table of three.
+      def self.that_fits(announced, players:)
+        return announced if self.for(announced).playable_with?(players)
+
+        smaller = self::SIZES.select { |size| size < announced }
+        smaller.rfind { |size| size <= players } || smaller.find { |size| self.for(size).playable_with?(players) }
+      end
+
       # 1v1: no byes, a single table of 2 per pair, halving every round (log2(size) rounds).
       def self.stages_for(size, format)
         return self::STAGES[size] unless format == "one_v_one"
@@ -28,6 +37,12 @@ module Tournaments
 
       def rounds
         stages.size
+      end
+
+      # Pods: nobody plays the first stage at a table of two.
+      def playable_with?(player_count)
+        stage = stages.first
+        [player_count, players].min - stage[:byes] >= stage[:pods] * Event::SMALLER_POD_SIZE
       end
 
       def valid_for?(player_count, walkovers: false)

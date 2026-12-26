@@ -94,6 +94,9 @@ module Organizer
       @event = load_tournament
       @event_participant = load_event_participant(@event)
       return undo_drop if @event_participant.dropped? && update_params[:dropped] == "false"
+      if @event.finished? && update_params[:dropped] == "true"
+        return redirect_to(roster_path(@event), alert: t("flash.alert.event_finished"))
+      end
 
       back = [:organizer, @event, :event_participants, { layout: "application" }]
       unless @event_participant.update(update_params)
@@ -140,6 +143,9 @@ module Organizer
 
     def drop
       @event = load_tournament
+      # Once it is over the final places stand: a player who left then would lose theirs at the next reopening.
+      return redirect_to(roster_path(@event), alert: t("flash.alert.event_finished")) if @event.finished?
+
       participant = load_event_participant(@event)
       Registrations::Drop.call(participant: participant, by: current_user,
                                reason: params[:reason] == "no_show" ? "no_show" : "drop")

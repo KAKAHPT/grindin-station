@@ -23,7 +23,7 @@ module Leagues
       assert_difference -> { Notification.where(kind: "league_correction_requested").count }, 1 do
         request_correction(@players[1], "I won, not player 1")
       end
-      assert_equal("already_requested", refused { request_correction(@players[2], "Again") })
+      assert_equal("correction_requested", refused { request_correction(@players[2], "Again") })
 
       Tables::ResolveCorrection.call(table: @table, by: @organizer.user, result: @players[1].id)
 

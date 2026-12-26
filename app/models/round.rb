@@ -84,6 +84,7 @@ class Round < ApplicationRecord
   # settles the rest of the event itself (Events::Control, NoInternet::KeepAsPlayed). The caller holds the event.
   def remove_with_tables
     ActiveRecord::Associations::Preloader.new(records: [self], associations: { pods: :seatings }).call
+    JudgeCall.table_gone(pods.map(&:id), event)
     destroy!
   end
 
