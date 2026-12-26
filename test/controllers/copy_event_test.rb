@@ -33,7 +33,8 @@ class CopyEventTest < ActionDispatch::IntegrationTest
   end
 
   test "what belongs to that one event stays behind" do
-    copy = Events::Copy.build(@event.reload)
+    # A Tuesday: Monday's opening time is gone by, Friday's event is still to come.
+    copy = travel_to(Time.zone.local(2026, 12, 22, 12)) { Events::Copy.build(@event.reload) }
 
     assert_nil copy.road_ticket_count
     assert_nil copy.registration_opens_at, "its shifted time went by"
