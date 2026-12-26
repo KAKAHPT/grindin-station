@@ -38,15 +38,10 @@ module Organizer
     end
 
     def destroy
-      event_participant = load_participant
-      own = { event: load_tournament, player: event_participant.player, id: params[:id] }
+      own = { event: load_tournament, player: load_participant.player, id: params[:id] }
       @infraction = params[:back] == "sheet" ? Infraction.find_by(own) : Infraction.find_by!(own)
-      # Taken back already, by another judge: the sheet is drawn without it.
-      return redirect_to(infraction_back) if @infraction.nil?
-
-      message = take_back(event_participant)
-      # Only a penalty with a bar at a table redraws the pages by itself (Infraction).
-      LiveBroadcasts.refresh_judge_center(@infraction.event_id)
+      # nil: taken back already, by another judge; the sheet is drawn without it.
+      message = @infraction ? take_back(load_participant) : {}
       redirect_to infraction_back, **message
     end
 
@@ -62,6 +57,8 @@ module Organizer
       return { alert: t("organizer.infractions.not_removed") } unless @infraction.destroy
 
       audit_infraction(:infraction_removed, participant)
+      # Only a penalty with a bar at a table redraws the pages by itself (Infraction).
+      LiveBroadcasts.refresh_judge_center(@infraction.event_id)
       { notice: t("organizer.infractions.removed") }
     end
 
