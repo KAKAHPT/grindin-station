@@ -8196,6 +8196,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 10px; font: 700 14px var(--font-body); transition: transform 0.2s; cursor: pointer; }
 .hc-btn:hover { transform: translateY(-1px); }
 .hc-btn-w { background: #fff; color: #16181b; }
+.hc-btn-d { background: #5865f2; color: #fff; }
 
 .hc-brand { position: relative; height: 336px; overflow: hidden; display: grid; place-items: center; text-align: center; }
 /* The cards are light at the top and darken downwards until nothing is left of them, so the page's own ground shows
@@ -8225,6 +8226,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-sec h2 { margin: 8px 0 0; font-size: 32px; font-weight: 800; line-height: 1.1; }
 .hc-find { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; padding-block: 30px 6px; }
 .hc-find h2 { margin: 0; font-size: 32px; }
+.hc-find-go { display: flex; flex-wrap: wrap; gap: 12px; }
 .hc-btn-lg { gap: 10px; height: 52px; padding: 0 26px; border-radius: 12px; font-size: 16px; }
 
 .hc-pair { padding-block: 24px 88px; scroll-margin-top: 40px; }
@@ -8308,6 +8310,7 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .hc-sec h2 { font-size: 24px; }
   .hc-find { padding-block: 26px 0; }
   .hc-find h2, .hc-tour h2 { font-size: 24px; }
+  .hc-find-go { width: 100%; gap: 10px; }
   .hc-find .hc-btn { width: 100%; }
   .hc-tour { padding-block: 32px 40px; }
   .hc-pair { padding-block: 20px 56px; }

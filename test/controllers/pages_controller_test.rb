@@ -24,6 +24,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     end
     assert_select "[data-home-section=events] h2", text: "Events"
     assert_select "[data-home-section=events] a[data-see-all-events][href=?]", events_path, text: /See all events/
+    assert_select "[data-home-section=events] a[data-home-discord][href=?][target=_blank][rel=noopener]",
+                  SeoHelper::DISCORD, text: "Join our Discord"
     assert_select "[data-home-section=events] [data-upcoming-event]", count: 0
     assert_select "[data-home-section=pairings] h1", text: "No one sitsin seat 4 all day."
     assert_select "[data-home-section=pairings] [data-rule]", 4

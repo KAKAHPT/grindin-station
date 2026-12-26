@@ -36,9 +36,15 @@
 
   <section class="hc-sec hc-find" data-home-section="events">
     <h2><%= t("landing.home.events_title") %></h2>
-    <%= link_to events_path(locale: url_locale), class: "hc-btn hc-btn-w hc-btn-lg", data: { see_all_events: true } do %>
-      <%= t("landing.home.all_events") %> <span aria-hidden="true">&rarr;</span>
-    <% end %>
+    <div class="hc-find-go">
+      <%= link_to events_path(locale: url_locale), class: "hc-btn hc-btn-w hc-btn-lg", data: { see_all_events: true } do %>
+        <%= t("landing.home.all_events") %> <span aria-hidden="true">&rarr;</span>
+      <% end %>
+      <%# The site's own Discord, in its colour, straight from the first screen (owner, 2026-12-26). %>
+      <%= link_to SeoHelper::DISCORD, class: "hc-btn hc-btn-d hc-btn-lg", target: "_blank", rel: "noopener", data: { home_discord: true } do %>
+        <%= icon("discord", class: "text-[20px]") %><%= t("landing.home.join_discord") %>
+      <% end %>
+    </div>
   </section>
 
   <section class="hc-sec hc-tour" id="about" data-home-section="tour" data-controller="home-chapters">

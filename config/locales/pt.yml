@@ -3551,6 +3551,7 @@ pt:
           text: "Classificação final, metagame."
       title_html: "Ninguém fica<br>no lugar 4 o dia todo."
       all_events: "Ver todos os eventos"
+      join_discord: "Entrar no nosso Discord"
     description: "Software de torneios com lugares justos. Feito para cEDH e jogos multiplayer, aberto a todos os formatos, ao vivo em todos os telemóveis."
     description_cedh: "Grindin Station é o software de torneios de cEDH da cEDH PT: lugares justos, emparelhamentos suíços e classificações ao vivo no telemóvel."
     tagline_html: "O software de torneios com <em>lugares justos</em>."
