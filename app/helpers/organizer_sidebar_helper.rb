@@ -25,6 +25,21 @@ module OrganizerSidebarHelper
 
   def organizer_kind(kind) = ORGANIZER_KINDS.fetch(kind)
 
+  # The organizer guide in each language it is written in (public/guides): the file and the name it is saved with. A
+  # changed guide needs a new number: public/ is kept a year in the browser.
+  ORGANIZER_GUIDES = {
+    en: ["organizer-guide-en-1.pdf", "Grindin-Station-Organizer-Guide.pdf"],
+    pt: ["organizer-guide-pt-1.pdf", "Grindin-Station-Guia-do-Organizador.pdf"]
+  }.freeze
+
+  # Downloads the guide in the reader's language, else in English. symbol, words: classes of the symbol and of the text.
+  def organizer_guide_link(symbol: nil, words: nil, **)
+    file, name = ORGANIZER_GUIDES.fetch(I18n.locale, ORGANIZER_GUIDES[:en])
+    link_to("/guides/#{file}", download: name, **) do
+      safe_join([icon("download-simple", class: symbol), tag.span(t("organizer.dashboard.guide"), class: words)])
+    end
+  end
+
   private
 
   def organizer_count(kind)
