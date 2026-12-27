@@ -2829,6 +2829,18 @@ pt:
     confirm_new_password: "Confirmar nova palavra-passe"
     nav: "Conta"
     removed_player: "Jogador removido"
+    banner:
+      title: "Ajustar banner"
+      phone: "Telemóvel"
+      wide: "Computador"
+      drag: "Arrasta a imagem para a mover."
+      more_zoom: "Com mais zoom, move-se em todas as direções."
+      zoom: "Zoom"
+      save: "Guardar banner"
+      saving: "A guardar…"
+      saved: "Banner guardado."
+      choose: "Escolhe primeiro uma imagem."
+      failed: "O banner não foi guardado. Tenta outra vez."
     show:
       judge:
         title: "Juiz"

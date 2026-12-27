@@ -234,7 +234,7 @@ class NoInternetSitePagesTest < ActionDispatch::IntegrationTest # rubocop:disabl
     post play_judge_calls_path(@event.slug), headers: { "Referer" => play_me_url(@event.slug) }
     follow_redirect!
 
-    assert_select "[data-flash=alert]", text: I18n.t("no_internet.held.player")
+    assert_select "[data-flash=alert] .notice-text", text: I18n.t("no_internet.held.player")
     assert_select BANNER, count: 1
     get play_event_path(@event.slug, locale: :pt)
 

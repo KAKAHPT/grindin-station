@@ -8,12 +8,10 @@
   <%= tag.div class: ["notice", ("notice-alert" if alert)], role: alert ? "alert" : "status",
               data: { flash: kind, controller: "flash", flash_after_value: (4000 unless alert),
                       action: "pointerenter->flash#stay pointerleave->flash#leave focusin->flash#stay focusout->flash#leave" } do %>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= alert ? "M12 4v10M12 19.4v.1" : "M4 12.5l5.2 5.2L20 6.8" %>"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= alert ? "M5 5l14 14M19 5L5 19" : "M4 12.5l5.2 5.2L20 6.8" %>"/></svg>
     <span class="notice-text"><%= text %></span>
     <% if alert %>
-      <button type="button" class="notice-x" data-action="flash#close" aria-label="<%= t("common.close") %>">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>
-      </button>
+      <button type="button" class="notice-x" data-action="flash#close"><%= t("common.close") %></button>
     <% end %>
   <% end %>
 <% end %>

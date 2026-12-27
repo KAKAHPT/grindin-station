@@ -125,6 +125,21 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validate :banner_type_and_size
   limits_pixels_of :avatar, :banner
 
+  # The banner and where it sits on the profile, saved together (Adjust banner). A place belongs to one picture (its
+  # key): the next picture starts from the automatic cut.
+  def save_banner(place:, file: nil)
+    self.banner = file if file
+    self.banner_position = place&.merge("key" => banner.blob.key)
+    save
+  end
+
+  # The place the person gave the banner they have now, or nil.
+  def banner_place
+    return unless banner_position && banner.attached? && banner_position["key"] == banner.blob.key
+
+    BannerPosition.new(banner_position)
+  end
+
   # The pronoun tag in the page's language ("she/her", "ela/dela"), nil when none was picked.
   def pronoun_label
     I18n.t("pronouns.#{pronouns}") if pronouns

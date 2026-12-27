@@ -16,7 +16,7 @@ class FlashToastTest < ActionDispatch::IntegrationTest
     assert_equal "alert", alert["role"]
     assert_nil alert["data-flash-after-value"]
     assert_includes alert["class"].split, "notice-alert"
-    assert_equal I18n.t("common.close"), alert.at_css("button[data-action='flash#close']")["aria-label"]
+    assert_equal I18n.t("common.close"), alert.at_css("button[data-action='flash#close']").text
   end
 
   test "a player's confirmation is a notice like the others, and a flash without words draws nothing" do

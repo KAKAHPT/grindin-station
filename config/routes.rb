@@ -70,7 +70,9 @@ Rails.application.routes.draw do
   # The address a refused sign-up stays on: asked for again (reload, Back, another language) it is the form.
   get "registrations", to: redirect("/registrations/new")
   resources :confirmations, only: %i[new create show], param: :token
-  resource :account, only: %i[show update destroy]
+  resource :account, only: %i[show update destroy] do
+    resource :banner, only: :update, controller: "account_banners"
+  end
   constraints(Features.constraint(:judges)) do
     resource :judge_request, only: %i[new create], path: "account/judge"
   end

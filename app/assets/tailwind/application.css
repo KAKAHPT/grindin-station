@@ -694,8 +694,8 @@
 
   /* The short notices (shared/_notices): the top right corner under the bar, whose box they hang from, so the test site's
      strip and the scroll need no figures. Under everything else the bar opens (40 and up: the bell's pop-up, the menus,
-     the drawer and its shade) and over the page. Smoked glass with a light touch of the symbol's colour (owner's
-     option A1, 2026-12-24). */
+     the drawer and its shade) and over the page. A small plain box, the colour only in the symbol: a green tick or a red
+     cross (owner's option A, 2026-12-27). */
   .notices {
     position: absolute;
     top: 100%;
@@ -704,97 +704,85 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 10px;
-    padding-top: 14px;
+    gap: 8px;
+    padding-top: 10px;
     pointer-events: none;
   }
 
   .notice {
-    --touch: rgb(74 222 128 / 0.11);
-    --mark: #4ade80;
     display: flex;
-    align-items: center;
-    gap: 14px;
-    max-width: 440px;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 380px;
     max-height: calc(100dvh - 90px);
     overflow-y: auto;
-    padding: 18px 20px;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    border-radius: 16px;
-    background: linear-gradient(100deg, var(--touch), transparent 42%), rgb(28 31 36 / 0.96);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 26px 60px -14px #000, inset 0 1px 0 rgb(255 255 255 / 0.12);
+    padding: 10px 14px;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 10px;
+    background: #23272d;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
     color: #fff;
-    font: 700 16px/1.35 var(--font-body);
+    font: 500 14px/20px var(--font-body);
     pointer-events: auto;
-    animation: notice-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
-  }
-
-  .notice-alert {
-    --touch: rgb(248 113 113 / 0.14);
-    --mark: #f87171;
+    animation: notice-in 0.16s ease-out;
   }
 
   .notice svg {
     flex: none;
-    width: 26px;
-    height: 26px;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
     fill: none;
-    stroke: var(--mark);
-    stroke-width: 3.2;
+    stroke: #4ade80;
+    stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
+  .notice-alert {
+    padding-block: 12px;
+  }
+
+  .notice-alert svg {
+    stroke: #f87171;
+  }
+
   .notice-text {
     min-width: 0;
-    /* In the middle, but from its first line when larger text makes it taller than the screen and it scrolls. */
-    margin-block: auto;
     overflow-wrap: anywhere;
   }
 
+  /* A word, not a second cross; 44 px high for a finger. */
   .notice-x {
-    display: grid;
     flex: none;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    margin: -10px -8px -10px auto;
-    border-radius: 10px;
-    opacity: 0.7;
+    margin: -12px -14px -12px -8px;
+    padding: 12px 14px;
+    color: #aab2bb;
+    font-size: 13px;
     cursor: pointer;
   }
 
   .notice-x:hover,
   .notice-x:focus-visible {
-    opacity: 1;
-  }
-
-  .notice-x svg {
-    width: 14px;
-    height: 14px;
-    stroke: currentColor;
+    color: #fff;
   }
 
   @keyframes notice-in {
-    from { opacity: 0; transform: translateY(-14px); }
+    from { opacity: 0; transform: translateY(-6px); }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .notice { animation: none; }
   }
 
-  /* Phones: from side to side. */
+  /* Phones: as wide as its words, clear of the handle of Organizer mode's menu on the left edge. */
   @media (max-width: 639.98px) {
     .notices {
       inset-inline: 12px;
-      align-items: stretch;
-      padding-top: 10px;
     }
 
     .notice {
-      max-width: none;
+      max-width: calc(100% - 20px);
     }
   }
 
@@ -11698,14 +11686,36 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .pp-switched .pp-in { padding-top: 76px; }
 .pp-covered .pp-in { padding-top: 222px; }
 .pp-cover {
+  --pp-h: 470px;
+  --pp-line: 205px;
   position: absolute;
   inset: 0 0 auto;
-  height: 470px;
+  height: var(--pp-h);
   overflow: hidden;
   -webkit-mask-image: linear-gradient(#000 50%, transparent);
   mask-image: linear-gradient(#000 50%, transparent);
 }
 .pp-cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+/* A banner its person moved or zoomed (BannerPosition; owner, 2026-12-27): it covers the box, times the zoom; --x is the
+   share of what hangs over the sides, --y the point of the picture on the line just above the name (--pp-line), so words
+   left above the name do not fall on it on another width (a wider screen draws the picture larger, and may cut its top).
+   Adjust banner on the account does the same sums. */
+@utility pp-crop {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) * 100%);
+  width: calc(max(100%, var(--pp-h) * var(--ratio)) * var(--zoom));
+  max-width: none;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  transform: translate(calc(var(--x) * -100%), clamp(var(--pp-h) - 100%, var(--pp-line) - var(--y) * 100%, 0px));
+}
+@media (min-width: 640px) {
+  .pp-crop-wide img { --x: var(--wide-x); --y: var(--wide-y); --zoom: var(--wide-zoom); @apply pp-crop; }
+}
+@media (max-width: 639.98px) {
+  .pp-crop-phone img { --x: var(--phone-x); --y: var(--phone-y); --zoom: var(--phone-zoom); @apply pp-crop; }
+}
 .pp-cover::after {
   content: "";
   position: absolute;
@@ -11861,7 +11871,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .pp-in { padding-top: 40px; }
   .pp-switched .pp-in { padding-top: 76px; }
   .pp-covered .pp-in { padding-top: 212px; }
-  .pp-cover { height: 410px; }
+  .pp-cover { --pp-h: 410px; --pp-line: 200px; }
   .pp-cover::after { background: linear-gradient(rgb(18 21 25 / 0.08) 30%, rgb(18 21 25 / 0.62) 56%, rgb(18 21 25 / 0.86) 88%); }
   .pp-switch { top: 14px; }
   .pp-switch a { height: 36px; padding: 0 14px; }
@@ -11882,6 +11892,52 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 @media (max-width: 359.98px) {
   .pp-figs { gap: 22px; }
   .pp-mark { display: none; }
+}
+/* Adjust banner on the account (accounts/_banner_adjust; owner, 2026-12-27). .bn-frame draws the top of the profile at
+   its own size (--bn-w, the person's own screen from 1440 to 1920 px, by --pp-h) and shrinks it (--bn-scale); the phone's and the computer's rules of .pp are written
+   for both here, since the window shows either on any screen (test/system/banner_adjust_test.rb compares them). */
+.bn { width: min(832px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow-y: auto; border: 0; border-radius: 14px; background: #1f2328; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+.bn::backdrop { background: rgb(0 0 0 / 0.6); }
+.bn-in { padding: 24px; }
+.bn-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.bn-top h2 { font: 600 20px/28px var(--font-display); outline: none; }
+.bn-x { display: grid; place-items: center; width: 40px; height: 40px; margin: -6px -10px -6px 0; color: #c3c9d0; cursor: pointer; }
+.bn-x:hover { color: #fff; }
+.bn-views { margin: 14px 0; }
+.bn-views > button { padding: 8px 16px; font-size: 14px; }
+.bn-frame { --bn-w: 1440px; --pp-h: 470px; --pp-line: 205px; position: relative; width: calc(var(--bn-w) * var(--bn-scale, 0.5)); height: calc(var(--pp-h) * var(--bn-scale, 0.5)); margin: 0 auto; overflow: hidden; border-radius: 10px; background: #1b1f23; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bn-frame:active { cursor: grabbing; }
+.bn-frame:focus-visible { outline: 2px solid #e9d58c; outline-offset: 2px; }
+.bn-frame[data-view="phone"] { --bn-w: 390px; --pp-h: 410px; --pp-line: 200px; }
+.bn-frame .pp { width: var(--bn-w); height: var(--pp-h); transform: scale(var(--bn-scale, 0.5)); transform-origin: 0 0; }
+.bn-frame .pp-cover { --pp-h: inherit; --pp-line: inherit; }
+.bn-frame .pp-cover img { @apply pp-crop; }
+.bn-frame[data-view="wide"] .pp-cover::after { background: linear-gradient(rgb(18 21 25 / 0.1), rgb(18 21 25 / 0.06) 30%, rgb(18 21 25 / 0.22) 50%, rgb(18 21 25 / 0.84) 88%); }
+.bn-frame[data-view="wide"] .pp-in { padding-top: 222px; }
+.bn-frame[data-view="wide"] .pp-switch { top: 20px; }
+.bn-frame[data-view="wide"] .pp-switch a { height: 34px; padding: 0 16px; }
+.bn-frame[data-view="wide"] .pp-head { align-items: flex-end; column-gap: 24px; }
+.bn-frame[data-view="wide"] .pp-avatar { width: 128px; height: 128px; font-size: 32px; }
+.bn-frame[data-view="wide"] h1 { font-size: 48px; line-height: 52px; }
+.bn-frame[data-view="phone"] .pp-cover::after { background: linear-gradient(rgb(18 21 25 / 0.08) 30%, rgb(18 21 25 / 0.62) 56%, rgb(18 21 25 / 0.86) 88%); }
+.bn-frame[data-view="phone"] .pp-in { padding-top: 212px; }
+.bn-frame[data-view="phone"] .pp-switch { top: 14px; }
+.bn-frame[data-view="phone"] .pp-switch a { height: 36px; padding: 0 14px; }
+.bn-frame[data-view="phone"] .pp-head { align-items: center; column-gap: 14px; }
+.bn-frame[data-view="phone"] .pp-avatar { width: 88px; height: 88px; font-size: 24px; }
+.bn-frame[data-view="phone"] h1 { font-size: 32px; line-height: 36px; }
+.bn-hint { margin-top: 12px; color: #aab2bb; font-size: 14px; line-height: 20px; }
+.bn-error { margin-top: 8px; color: #f87171; font-size: 14px; line-height: 20px; }
+.bn-error:empty { display: none; }
+.bn-foot { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-top: 12px; }
+.bn-foot label { display: flex; align-items: center; gap: 14px; width: 360px; font-size: 14px; }
+.bn-foot input { flex: 1; min-width: 0; height: 32px; accent-color: #f4f5f7; color-scheme: dark; }
+@media (max-width: 639.98px) {
+  .bn-in { padding: 20px; }
+  .bn-views { display: flex; }
+  .bn-views > button { flex: 1; justify-content: center; }
+  .bn-foot { flex-direction: column; align-items: stretch; gap: 14px; }
+  .bn-foot label { width: 100%; }
 }
 /* The head of a list page (shared/_list_header; owner, 2026-12-27: no banner of cards on any of them): its title, one
    line under it when there is something to say, and Upcoming · Past at the right. */
