@@ -28,7 +28,7 @@ module Staging
                       rails/active_storage/(?:blobs|representations|disk)/.+)\z}x
 
     # The API read with a key (ApiKey) that works: it comes in the header the password would use.
-    API = %r{\A/api/v1/(?:events|organizers|leagues|circuits|players)/}
+    API = %r{\A/api/v1/(?:tournaments\z|(?:events|organizers|leagues|circuits|players)/)}
 
     def initialize(app)
       @app = app
