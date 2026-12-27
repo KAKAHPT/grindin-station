@@ -51,7 +51,7 @@
       <% end %>
       <% if Features.on?(:feed) %>
         <div class="pp-act" data-profile-actions>
-          <div data-profile-follow><%= render "shared/follow_button", user: @user, counts: false %></div>
+          <% unless @user == current_user %><div data-profile-follow><%= render "shared/follow_button", user: @user, counts: false %></div><% end %>
           <%= render "shared/follow_counts", user: @user %>
         </div>
       <% end %>

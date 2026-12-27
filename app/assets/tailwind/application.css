@@ -11766,9 +11766,9 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 
 .pp-cols {
   display: grid;
-  grid-template: "list months" auto "list side" 1fr / minmax(0, 1fr) 288px;
+  grid-template: "list months" auto "list side" 1fr / minmax(0, 1fr) 348px;
   align-items: start;
-  gap: 36px 56px;
+  gap: 36px 40px;
   margin-top: 44px;
 }
 .pp-months { grid-area: months; }

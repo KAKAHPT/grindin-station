@@ -52,6 +52,25 @@ class ProfileLookTest < ApplicationSystemTestCase
     end
   end
 
+  # Seen on staging, 2026-12-27: in Portuguese the period fell under the title, and one's own page, with no Follow, kept
+  # that button's gap before the counts.
+  test "one's own page: the months' title and period on one line, the counts on the page's edge" do
+    sign_in_as(@user)
+    [[nil, :en], [nil, :pt], [nil, :es], [[390, 844], :pt]].each do |size, locale|
+      use_phone_viewport(width: size[0], height: size[1]) if size
+      visit profile_path(@user.handle, view: ("judge" if locale == :es), locale: locale)
+      assert_selector "[data-follow-counts]"
+      assert_equal [true, true], page.evaluate_script(<<~JS), "#{size&.first || 'computer'} px, #{locale}"
+        (() => {
+          const box = (s) => document.querySelector(s).getBoundingClientRect();
+          const title = box("[data-months-title]"), period = box(".pp-months select"), counts = box("[data-follow-counts]");
+          return [period.top < title.bottom && period.left > title.right,
+                  innerWidth >= 1024 || Math.abs(counts.left - box(".pp-figs").left) < 1];
+        })()
+      JS
+    end
+  end
+
   private
 
   def assert_look(size, locale, view, banner)
