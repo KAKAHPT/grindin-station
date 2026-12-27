@@ -1,0 +1,37 @@
+<%# Adjust banner (owner, 2026-12-27): the top of the person's own profile drawn small, as a phone or a computer shows it
+    (profiles/_head on the banner, CSS .bn-*), the picture dragged and zoomed under the name. Save banner sends the
+    chosen file, if there is one, and the place of each screen that was set (BannerPosition). Outside the account's form.
+    Local: user. %>
+<% banner = user.banner.attached? && user.banner.blob.persisted? %>
+<%= tag.dialog id: "banner_adjust", class: "bn", aria: { labelledby: "banner_adjust_title" },
+               data: { banner_adjust_target: "dialog", action: "close->banner-adjust#closed",
+                       picture: (url_for(user.banner.variant(:cover)) if banner),
+                       place: (user.banner_place.to_json if banner && user.banner_place) } do %>
+  <%= form_with url: account_banner_path(locale: params[:locale]), method: :patch, multipart: true, class: "bn-in",
+                data: { action: "submit->banner-adjust#fill turbo:submit-start->banner-adjust#sending turbo:before-fetch-response->banner-adjust#answered turbo:submit-end->banner-adjust#sent" } do |form| %>
+    <div class="bn-top">
+      <h2 id="banner_adjust_title" tabindex="-1" autofocus><%= t("accounts.banner.title") %></h2>
+      <button type="button" class="bn-x" data-action="banner-adjust#close" aria-label="<%= t("common.close") %>"><%= icon "x", class: "size-5" %></button>
+    </div>
+    <div class="glass-seg bn-views">
+      <% %w[phone wide].each do |view| %>
+        <button type="button" data-action="banner-adjust#show" data-banner-adjust-target="view" data-view="<%= view %>" aria-pressed="false"><span><%= t("accounts.banner.#{view}") %></span></button>
+      <% end %>
+    </div>
+    <div class="bn-frame" tabindex="0" role="group" aria-label="<%= t("accounts.banner.drag") %>" data-banner-adjust-target="frame" data-view="phone"
+         data-action="pointerdown->banner-adjust#grab pointermove->banner-adjust#drag pointerup->banner-adjust#drop pointercancel->banner-adjust#drop keydown->banner-adjust#nudge">
+      <div class="pp pp-covered" aria-hidden="true" inert>
+        <div class="pp-cover" data-banner-adjust-target="cover"><img alt="" data-banner-adjust-target="image"></div>
+        <div class="pp-in"><%= render "profiles/head", user: user, view: :player, badge: true %></div>
+      </div>
+    </div>
+    <p class="bn-hint"><%= t("accounts.banner.drag") %> <span data-banner-adjust-target="more" hidden><%= t("accounts.banner.more_zoom") %></span></p>
+    <p class="bn-error" id="banner_adjust_error" role="alert" data-banner-adjust-target="error" data-failed="<%= t("accounts.banner.failed") %>"></p>
+    <div class="bn-foot">
+      <label><%= t("accounts.banner.zoom") %><input type="range" min="1" max="3" step="0.01" value="1" data-banner-adjust-target="zoom" data-action="banner-adjust#zoomed"></label>
+      <%= form.button t("accounts.banner.save"), class: button_classes(:primary), data: { turbo_submits_with: t("accounts.banner.saving") } %>
+    </div>
+    <%= file_field_tag "banner", id: nil, hidden: true, tabindex: -1, aria: { hidden: true }, data: { banner_adjust_target: "file" } %>
+    <%= hidden_field_tag :place, nil, id: nil, data: { banner_adjust_target: "place" } %>
+  <% end %>
+<% end %>

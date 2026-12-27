@@ -10,38 +10,25 @@
 <% content_for :full_main, "1" %>
 <% content_for :mosaic, "1" %>
 <% cover = @user.banner.attached? %>
+<% place = @user.banner_place %>
 <%= tag.div class: ["pp", ("pp-covered" if cover), ("pp-switched" if @judge_view_visible)],
             data: { profile_page: true, controller: "profile-events",
                     action: "change->profile-events#year click->profile-events#kind" } do %>
   <% if cover %>
-    <div class="pp-cover" aria-hidden="true">
+    <%# Moved or zoomed by the person (BannerPosition): the whole picture, placed by the CSS, on the screens they set. %>
+    <%= tag.div class: ["pp-cover", ("pp-crop-wide" if place&.set?("wide")), ("pp-crop-phone" if place&.set?("phone"))],
+                style: place&.style, aria: { hidden: true } do %>
       <picture>
-        <source media="(max-width: 639.98px)" srcset="<%= url_for(@user.banner.variant(:cover_phone)) %>">
+        <% unless place&.set?("phone") %>
+          <source media="(max-width: 639.98px)" srcset="<%= url_for(@user.banner.variant(:cover_phone)) %>">
+        <% end %>
         <%= image_tag url_for(@user.banner.variant(:cover)), alt: "", fetchpriority: "high", data: { profile_banner: true } %>
       </picture>
-    </div>
+    <% end %>
   <% end %>
   <div class="pp-in">
     <%= render "profiles/view_switch", user: @user, view: @view if @judge_view_visible %>
-    <% bio = tag.div(simple_format(h(@user.bio), {}, sanitize: false), class: "pp-bio", data: { profile_bio: true }) if @user.bio.present? %>
-    <% long = bio && profile_long_bio?(@user.bio) %>
-    <header class="pp-head">
-      <% if @user.avatar.attached? %>
-        <%= image_tag url_for(@user.avatar.variant(:profile)), alt: "", width: 128, height: 128, class: "pp-avatar" %>
-      <% else %>
-        <span class="pp-avatar" data-profile-initials aria-hidden="true"><%= profile_initials(@user) %></span>
-      <% end %>
-      <div class="pp-id">
-        <h1><%= @user.display_name %></h1>
-        <%= render "profiles/who", user: @user, badge: !@judge_view_visible %>
-        <% if @view == :judge %>
-          <p class="pp-type" data-judge-type><%= judge_profile_line(@user) %></p>
-        <% elsif bio && !long %>
-          <%= bio %>
-        <% end %>
-      </div>
-      <%= bio if long && @view == :player %>
-    </header>
+    <%= render "profiles/head", user: @user, view: @view, badge: !@judge_view_visible %>
 
     <div class="pp-facts">
       <% if @view == :judge %>

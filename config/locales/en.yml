@@ -2829,6 +2829,18 @@ en:
     confirm_new_password: "Confirm new password"
     nav: "Account"
     removed_player: "Removed player"
+    banner:
+      title: "Adjust banner"
+      phone: "Phone"
+      wide: "Computer"
+      drag: "Drag the picture to move it."
+      more_zoom: "With more zoom it moves in every direction."
+      zoom: "Zoom"
+      save: "Save banner"
+      saving: "Saving…"
+      saved: "Banner saved."
+      choose: "Choose a picture first."
+      failed: "The banner was not saved. Try again."
     show:
       judge:
         title: "Judge"

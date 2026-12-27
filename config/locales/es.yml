@@ -2829,6 +2829,18 @@ es:
     confirm_new_password: "Confirmar nueva contraseña"
     nav: "Cuenta"
     removed_player: "Jugador eliminado"
+    banner:
+      title: "Ajustar banner"
+      phone: "Móvil"
+      wide: "Ordenador"
+      drag: "Arrastra la imagen para moverla."
+      more_zoom: "Con más zoom se mueve en todas las direcciones."
+      zoom: "Zoom"
+      save: "Guardar banner"
+      saving: "Guardando…"
+      saved: "Banner guardado."
+      choose: "Elige primero una imagen."
+      failed: "El banner no se ha guardado. Inténtalo otra vez."
     show:
       judge:
         title: "Juez"
