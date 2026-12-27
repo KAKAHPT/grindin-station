@@ -12,6 +12,7 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
     "rankings" => -> { rankings_path },
     "metagame" => -> { metagame_path }
   }.freeze
+  WITH_BANNER = PAGES.except("rankings").freeze # /rankings opens with its title everywhere (owner, 2026-12-27)
 
   SCROLL_PAST_BAR = "document.body.style.paddingBottom = '2000px'; var b = document.querySelector('.desk-bar'); " \
                     "window.scrollTo(0, b.getBoundingClientRect().top + window.scrollY - 56 + 30)"
@@ -44,7 +45,9 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
       assert_in_delta 56, bar.evaluate_script("this.getBoundingClientRect().top"), 1
       assert(wait_until { bar.evaluate_script("getComputedStyle(this, '::before').opacity") == "1" }, "the glass shows")
     end
+  end
 
+  WITH_BANNER.each do |name, path|
     # The bar has been held on phones too since 2026-12-23 (PhoneBarsHeldTest).
     test "phone: #{name} keeps its banner" do
       use_phone_viewport
@@ -105,7 +108,7 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
 
   test "tablet: none of the computer's pieces" do
     page.current_window.resize_to(1024, 900)
-    PAGES.each_value do |path|
+    WITH_BANNER.each_value do |path|
       visit instance_exec(&path)
 
       assert_operator banner_height, :>, 40

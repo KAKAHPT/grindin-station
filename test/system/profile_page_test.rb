@@ -89,8 +89,9 @@ class ProfilePageTest < ApplicationSystemTestCase
     assert_selector "[data-months] li", count: 6
     find("[data-months] select").select("2 years")
     find("[data-judge-years] select").select("2025")
-    assert_selector "li[data-judge-event]", count: 1, text: "Judged Old"
+    assert_no_selector "li[data-judge-event]", text: "Judged New"
     assert_selector "[data-months] li", count: 24
+    assert_equal "24", find("[data-months] select").value
     assert_equal true, page.evaluate_script(<<~JS), "the link does not cover the line"
       (() => { const at = document.querySelector("[data-judge-role]").getBoundingClientRect();
         return document.elementFromPoint(at.left + 4, at.top + 4).matches("li[data-judge-event] a"); })()

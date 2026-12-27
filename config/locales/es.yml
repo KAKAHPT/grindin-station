@@ -3389,7 +3389,9 @@ es:
         organizers:
           one: "%{count} organizador"
           other: "%{count} organizadores"
-        largest: "Evento más grande con %{count} jugadores"
+        largest:
+          one: "Evento más grande con %{count} jugador"
+          other: "Evento más grande con %{count} jugadores"
         corrected:
           one: "%{count} resultado corregido en los últimos 12 meses"
           other: "%{count} resultados corregidos en los últimos 12 meses"
@@ -3840,8 +3842,8 @@ es:
       above: "Estás %{gap} por encima de la media."
       below: "Estás %{gap} por debajo de la media."
       level: "Estás justo en la media."
-      up: "En el último evento subiste %{by}."
-      down: "En el último evento bajaste %{by}."
+      up: "En el último cambio, tu Elo subió %{by}."
+      down: "En el último cambio, tu Elo bajó %{by}."
     columns:
       rank: "#"
       player: "Jugador"

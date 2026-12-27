@@ -24,7 +24,7 @@ class CloseXEverywhereTest < ApplicationSystemTestCase
     assert_plain_x "[data-share-close]"
 
     visit rankings_path(tab: "points")
-    first("[data-note] button[data-action='dialog#open']").click
+    find("[data-how-open]").click
     assert_selector "dialog.rk-dialog[open]"
     assert_plain_x "dialog.rk-dialog[open] button[data-action='dialog#close']"
 

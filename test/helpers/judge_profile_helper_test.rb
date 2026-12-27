@@ -31,6 +31,12 @@ class JudgeProfileHelperTest < ActionView::TestCase
                  facts
   end
 
+  test "the largest event is said in the singular too" do
+    %i[en pt es].each do |locale|
+      assert_match(/(player|jogador|jugador)\z/, I18n.t("profiles.judge.facts.largest", count: 1, locale: locale))
+    end
+  end
+
   test "each figure has its own hidden mark" do
     marks = %i[events head_judge calls].map { |key| judge_figure_icon(key, "pp-mark") }
     assert_equal 3, marks.uniq.size

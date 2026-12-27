@@ -264,7 +264,7 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-me-scale] i", 6 # four players, the average and Ana again, taller
     assert_select "[data-me-scale] span", text: "Average 1500"
     assert_select "[data-me-say]",
-                  text: /\AYou are #{rating - 1500} above the average\. At your last event you went up \d+\.\z/
+                  text: /\AYou are #{rating - 1500} above the average\. Your Elo last went up \d+\.\z/
     assert_select "[data-rankings-line]", text: "4 players in 2 events"
   end
 

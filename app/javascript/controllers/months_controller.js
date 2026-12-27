@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
-// The bar of events per month: how many of its 24 months show (CSS, data-span). Asked again after a page is drawn in
-// place, which writes the first span back.
+// The bar of events per month: how many of its 24 months show (CSS, data-span). A page drawn in place leaves what was
+// chosen (a year picked, Show all): it would write the first one back.
 export default class extends Controller {
   static targets = ["span", "list"];
 
@@ -11,5 +11,9 @@ export default class extends Controller {
 
   show() {
     this.listTarget.dataset.span = this.spanTarget.value;
+  }
+
+  keep(event) {
+    if (["selected", "data-span"].includes(event.detail.attributeName)) event.preventDefault();
   }
 }

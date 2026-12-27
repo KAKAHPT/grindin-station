@@ -117,7 +117,7 @@ module RankingsHelper # rubocop:disable Metrics/ModuleLength -- filters, chips a
     tag.span(text, style: "left: clamp(#{half}px, #{percent}%, 100% - #{half}px)")
   end
 
-  # "You are 78 above the average. At your last event you went up 47."
+  # "You are 78 above the average. Your Elo last went up 47."
   def ranking_say(row, average)
     gap = row.rating - average
     place = { 1 => "above", -1 => "below", 0 => "level" }.fetch(gap <=> 0)

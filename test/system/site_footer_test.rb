@@ -29,6 +29,6 @@ class SiteFooterTest < ApplicationSystemTestCase
       "document.querySelector('footer[data-site-footer]').getBoundingClientRect().bottom + window.scrollY"
     )
     assert_in_delta page.evaluate_script("window.innerHeight"), footer_bottom, 1
-    assert_in_delta 672, page.evaluate_script("document.querySelector('main').getBoundingClientRect().width"), 1
+    assert_equal 0, page.evaluate_script("document.querySelector('main').getBoundingClientRect().left")
   end
 end

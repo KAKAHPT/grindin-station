@@ -7278,7 +7278,7 @@ form[data-filter-bar] [data-filter-count] {
    made of an input (form.submit) are not fields and keep their button size (owner, 2026-12-08: Corrigir was huge). */
 @media (max-width: 639.98px) {
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="submit"], [type="button"], [type="reset"]),
-  select,
+  select:not(.pp-select),
   textarea {
     font-size: 16px !important;
   }
@@ -12021,7 +12021,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .pp-bar:not([data-span="6"]) b { gap: 1px; border-radius: 4px; }
 .pp-bar[data-span="6"] li:nth-last-child(n + 7),
 .pp-bar[data-span="12"] li:nth-last-child(n + 13) { display: none; }
-@media (scripting: none) { .pp-months .pp-select, [data-year] { display: none; } }
+@media (scripting: none) { .pp-months .pp-select, select[data-year] { display: none; } }
 
 .pp-rows { margin-top: 8px; }
 .pp-rows > li { border-bottom: 1px solid rgb(255 255 255 / 0.09); }
