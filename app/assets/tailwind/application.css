@@ -11710,7 +11710,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .pp-cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 /* A banner its person moved or zoomed (BannerPosition; owner, 2026-12-27): it covers the box, times the zoom; --x is the
    share of what hangs over the sides, --y the point of the picture on the line just above the name (--pp-line), so words
-   left above the name stay above it on every width. Adjust banner on the account does the same sums. */
+   left above the name do not fall on it on another width (a wider screen draws the picture larger, and may cut its top).
+   Adjust banner on the account does the same sums. */
 @utility pp-crop {
   position: absolute;
   top: 0;
@@ -11905,7 +11906,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .pp-mark { display: none; }
 }
 /* Adjust banner on the account (accounts/_banner_adjust; owner, 2026-12-27). .bn-frame draws the top of the profile at
-   its own size (--bn-w by --pp-h) and shrinks it (--bn-scale); the phone's and the computer's rules of .pp are written
+   its own size (--bn-w, the person's own screen from 1440 to 1920 px, by --pp-h) and shrinks it (--bn-scale); the phone's and the computer's rules of .pp are written
    for both here, since the window shows either on any screen (test/system/banner_adjust_test.rb compares them). */
 .bn { width: min(832px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow-y: auto; border: 0; border-radius: 14px; background: #1f2328; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
 .bn::backdrop { background: rgb(0 0 0 / 0.6); }
@@ -11925,11 +11926,15 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .bn-frame .pp-cover img { @apply pp-crop; }
 .bn-frame[data-view="wide"] .pp-cover::after { background: linear-gradient(rgb(18 21 25 / 0.1), rgb(18 21 25 / 0.06) 30%, rgb(18 21 25 / 0.22) 50%, rgb(18 21 25 / 0.84) 88%); }
 .bn-frame[data-view="wide"] .pp-in { padding-top: 222px; }
+.bn-frame[data-view="wide"] .pp-switch { top: 20px; }
+.bn-frame[data-view="wide"] .pp-switch a { height: 34px; padding: 0 16px; }
 .bn-frame[data-view="wide"] .pp-head { align-items: flex-end; column-gap: 24px; }
 .bn-frame[data-view="wide"] .pp-avatar { width: 128px; height: 128px; font-size: 32px; }
 .bn-frame[data-view="wide"] h1 { font-size: 48px; line-height: 52px; }
 .bn-frame[data-view="phone"] .pp-cover::after { background: linear-gradient(rgb(18 21 25 / 0.08) 30%, rgb(18 21 25 / 0.62) 56%, rgb(18 21 25 / 0.86) 88%); }
 .bn-frame[data-view="phone"] .pp-in { padding-top: 212px; }
+.bn-frame[data-view="phone"] .pp-switch { top: 14px; }
+.bn-frame[data-view="phone"] .pp-switch a { height: 36px; padding: 0 14px; }
 .bn-frame[data-view="phone"] .pp-head { align-items: center; column-gap: 14px; }
 .bn-frame[data-view="phone"] .pp-avatar { width: 88px; height: 88px; font-size: 24px; }
 .bn-frame[data-view="phone"] h1 { font-size: 32px; line-height: 36px; }

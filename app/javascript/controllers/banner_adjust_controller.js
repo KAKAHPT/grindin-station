@@ -39,11 +39,11 @@ export default class extends Controller {
 
     this.forget();
     this.local = URL.createObjectURL(file);
-    if (await this.load(this.local)) this.open({});
+    if (await this.load(this.local)) this.open({}, true);
   }
 
   async adjust() {
-    if (await this.load(this.dialogTarget.dataset.picture)) this.open(JSON.parse(this.dialogTarget.dataset.place || "{}"));
+    if (await this.load(this.dialogTarget.dataset.picture)) this.open(JSON.parse(this.dialogTarget.dataset.place || "{}"), false);
   }
 
   load(address) {
@@ -60,7 +60,10 @@ export default class extends Controller {
     });
   }
 
-  open(place) {
+  // fresh: the window shows the chosen file, which Save banner sends and closing gives up. One the browser could not
+  // open is neither: it waits in the account's field while the banner there is adjusted.
+  open(place, fresh) {
+    this.fresh = fresh;
     this.ratio = within(this.imageTarget.naturalWidth / this.imageTarget.naturalHeight, 0.1, 10);
     this.places = {};
     this.set = new Set(VIEWS.filter((view) => place[view]));
@@ -79,7 +82,9 @@ export default class extends Controller {
     this.frameTarget.dataset.view = view;
     this.viewTargets.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === view)));
     const style = getComputedStyle(this.frameTarget);
-    const [width, height, line] = ["--bn-w", "--pp-h", "--pp-line"].map((name) => parseFloat(style.getPropertyValue(name)));
+    const [height, line] = ["--pp-h", "--pp-line"].map((name) => parseFloat(style.getPropertyValue(name)));
+    const width = view === "phone" ? 390 : within(document.documentElement.clientWidth, 1440, 1920);
+    this.frameTarget.style.setProperty("--bn-w", `${width}px`);
     this.box = { width, height, line };
     this.places[view] ||= this.automatic(view);
     this.zoomTarget.value = this.places[view].zoom;
@@ -117,6 +122,8 @@ export default class extends Controller {
 
   draw() {
     const at = this.places[this.view], { width, height } = this.box, { drawn } = this.corner(at);
+    // Before the window is measured: the sentence takes a line or two.
+    this.moreTarget.hidden = drawn.width - width > 1 && drawn.height - height > 1;
     const room = this.dialogTarget.querySelector(".bn-top").clientWidth;
     const rest = this.dialogTarget.scrollHeight - this.frameTarget.offsetHeight;
     const tall = Math.max(220, window.innerHeight - 32 - rest);
@@ -127,7 +134,6 @@ export default class extends Controller {
     style.setProperty("--x", at.x);
     style.setProperty("--y", at.y);
     style.setProperty("--zoom", at.zoom);
-    this.moreTarget.hidden = drawn.width - width > 1 && drawn.height - height > 1;
   }
 
   grab(event) {
@@ -166,7 +172,8 @@ export default class extends Controller {
     this.placeTarget.value = set.length
       ? JSON.stringify({ ratio: this.ratio, ...Object.fromEntries(set.map((view) => [view, this.places[view]])) })
       : "";
-    if (this.local) this.fileTarget.files = this.inputTarget.files;
+    if (this.fresh) this.fileTarget.files = this.inputTarget.files;
+    else this.fileTarget.value = "";
     this.errorTarget.textContent = "";
   }
 
@@ -193,7 +200,9 @@ export default class extends Controller {
   closed() {
     this.submission?.stop();
     this.submission = this.held = null;
-    if (!this.local) return;
+    this.fileTarget.value = "";
+    if (!this.fresh) return;
+    this.fresh = false;
     this.forget();
     this.inputTarget.value = "";
     this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }));

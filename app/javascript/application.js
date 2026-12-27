@@ -178,7 +178,8 @@ const keyedIn = (root, selector) => {
     return [`${key}|${n}`, el];
   });
 };
-const FIELDS = "input:not([type=hidden]), textarea, select";
+// Not a chosen file: a page may not write one back, and trying is an error.
+const FIELDS = "input:not([type=hidden], [type=file]), textarea, select";
 document.addEventListener("turbo:before-stream-render", (event) => {
   const stream = event.target;
   if (stream.action !== "replace" || stream.getAttribute("method") === "morph") return;

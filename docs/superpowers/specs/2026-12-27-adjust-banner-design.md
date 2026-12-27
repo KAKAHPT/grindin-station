@@ -21,7 +21,7 @@ cut cannot follow the width of the screen); (3) cutting in the browser before th
 
 **How a place is kept**: `users.banner_position` (jsonb): the picture's `key`, its `ratio` and, for `wide` and `phone`,
 `x`, `y` (0 to 1) and `zoom` (1 to 3). `y` is the point of the picture that sits on a line just above the name: the name
-is at a fixed distance from the top while the picture grows with the screen, so words above the name stay above it at
-every width. `x` is a share of what hangs over the sides.
+is at a fixed distance from the top while the picture grows with the screen, so words above the name do not fall on it at
+another width; a screen wider than the person's own draws the picture larger and may cut its top. `x` is a share of what hangs over the sides.
 
 **Left out**: two-finger zoom, turning the picture, the organizer's page.

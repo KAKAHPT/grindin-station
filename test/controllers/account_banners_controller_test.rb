@@ -3,7 +3,7 @@
 require "test_helper"
 
 # Adjust banner (owner, 2026-12-27): the account's window saves the banner and its place alone, in the page.
-class AccountBannersControllerTest < ActionDispatch::IntegrationTest
+class AccountBannersControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   PLACE = { ratio: 1.7778, wide: { x: 0.5, y: 0.61, zoom: 1 }, phone: { x: 0.47, y: 0.6, zoom: 1.25 } }.freeze
 
   setup do
@@ -81,6 +81,37 @@ class AccountBannersControllerTest < ActionDispatch::IntegrationTest
     save_banner(banner: picture)
     get account_path(locale: :pt)
     assert_select "[data-banner-field] button[type=button][data-adjust-banner]", text: "Ajustar banner"
+  end
+
+  test "a refused save of the account with a new avatar still shows the page and its reason" do
+    save_banner(banner: picture, place: PLACE.to_json)
+    patch account_path, params: { user: { avatar: picture, name: "Typed", handle: users(:player_two).handle } }
+
+    assert_response :unprocessable_content
+    assert_select "[role=alert] li"
+    assert_select "#banner_adjust h1", text: @user.reload.name
+    assert_select "#banner_adjust[data-picture][data-place*='0.61']"
+  end
+
+  test "a refused banner in the account's own save leaves the window with the one that is there" do
+    save_banner(banner: picture)
+    text = Rack::Test::UploadedFile.new(StringIO.new("not a picture"), "image/jpeg", original_filename: "x.jpg")
+    patch account_path, params: { user: { banner: text } }
+
+    assert_response :unprocessable_content
+    assert_select "[data-banner-field] img"
+    assert_select "[data-adjust-banner]"
+  end
+
+  test "the window draws the Player | Judge switch only for a judge whose judge view is public" do
+    @user.update!(judge_since: 1.year.ago, judge_kind: "community")
+    get account_path
+    assert_select "#banner_adjust .pp-switch", 0
+
+    @user.update!(judge_public: true)
+    get account_path
+    assert_select "#banner_adjust .pp.pp-switched .pp-switch"
+    assert_select "#banner_adjust [data-judge-badge]", 0
   end
 
   test "the profile wears the place on the screens that were set, and only there" do

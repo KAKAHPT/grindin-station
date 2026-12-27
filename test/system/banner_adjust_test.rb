@@ -130,6 +130,57 @@ class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
     assert_no_selector "dialog#banner_adjust[open]"
   end
 
+  test "after a file the browser cannot open, Adjust banner moves the banner there and never sends that file" do
+    attach_banner(@user)
+    blob = @user.banner.blob
+    path = Rails.root.join("tmp/not-a-picture.jpg")
+    File.write(path, "not a picture")
+    visit account_path
+    attach_file "user[banner]", path, make_visible: true
+    adjust
+    find(".bn-x").click
+    assert_selector "[data-banner-field] [data-file-field-target=name]", text: "not-a-picture.jpg"
+
+    adjust
+    zoom_to(1.4)
+    save
+    assert_selector "#notices", text: "Banner saved."
+    assert_equal blob, @user.reload.banner.blob
+    assert @user.banner_position
+  end
+
+  test "a picture given up is not sent with the next save" do
+    attach_banner(@user)
+    blob = @user.banner.blob
+    visit account_path
+    choose_banner
+    # As a save that failed leaves it: the window's own field holds the picture too.
+    page.execute_script(<<~JS)
+      document.querySelector("#banner_adjust [name=banner]").files = document.querySelector("[name='user[banner]']").files;
+    JS
+    find(".bn-x").click
+    adjust
+    zoom_to(1.4)
+    save
+    assert_selector "#notices", text: "Banner saved."
+    assert_equal blob, @user.reload.banner.blob
+  end
+
+  test "the window keeps its size when the picture starts to move, and shows the person's own wide screen" do
+    attach_banner(@user)
+    use_phone_viewport(width: 360, height: 560)
+    visit account_path(locale: :pt)
+    adjust
+    height = page.evaluate_script("document.querySelector('.bn-frame').offsetHeight")
+    drag(10, 0)
+    assert_equal height, page.evaluate_script("document.querySelector('.bn-frame').offsetHeight")
+
+    use_phone_viewport(width: 1800, height: 1000)
+    visit account_path
+    adjust
+    assert_equal "1800px", page.evaluate_script("document.querySelector('.bn-frame').style.getPropertyValue('--bn-w')")
+  end
+
   test "the window fits every screen, in the three languages" do
     attach_banner(@user)
     [[1280, 800, :en], [1024, 768, :es], [768, 1024, :pt], [844, 390, :pt], [390, 844, :es], [360, 640, :pt],

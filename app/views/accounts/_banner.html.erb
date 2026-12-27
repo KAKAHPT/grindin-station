@@ -1,6 +1,8 @@
 <%# The banner's field on the account (owner, 2026-12-06: every account has one; it tops the public profile, and an
     organizer's is also behind their card and page). Choosing a picture opens Adjust banner (accounts/_banner_adjust),
-    which saves it; that window's answer draws this again. Local: user. %>
+    which saves it; that window's answer draws this again. After a refused save it shows the banner there still is.
+    Local: user. %>
+<% user = User.find(user.id) if user.has_changes_to_save? || user.errors.any? %>
 <% shown = user.banner.attached? && user.banner.blob.persisted? %>
 <div id="account_banner" class="field" data-banner-field data-action="change->banner-adjust#chosen">
   <% if shown %>
