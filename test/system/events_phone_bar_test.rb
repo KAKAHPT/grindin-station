@@ -54,7 +54,7 @@ class EventsPhoneBarTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
       use_phone_viewport(width: width, height: 700)
       visit events_path(locale: locale)
       assert_selector "[data-list-header] h1", visible: :all
-      assert_no_selector "#list-banner-art, [data-list-filter], [data-phone-when]", visible: :visible
+      assert_no_selector "[data-list-filter], [data-phone-when]", visible: :visible
       assert_no_selector "[data-filter-chips]", visible: :visible
       assert_operator box("[data-list-header]")["height"], :<=, 1, "the header takes no room"
 
@@ -236,7 +236,7 @@ class EventsPhoneBarTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     page.current_window.resize_to(1024, 900)
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
     visit events_path
-    assert_selector "#list-banner-art", visible: :visible
+    assert_selector "[data-list-header] h1"
     assert_selector "[data-view-switch]", visible: :visible
     find("[data-filter-fold-toggle]").click
     assert_selector ".filter-fold-panel[data-open] select", visible: :visible, minimum: 3
