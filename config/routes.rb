@@ -215,6 +215,7 @@ Rails.application.routes.draw do
       end
       # Only with a key (ApiKey).
       constraints(Features.constraint(:api)) do
+        get "tournaments", to: "tournaments#index", as: :tournaments
         get "players/:handle", to: "players#show", as: :player, constraints: { handle: /[a-z0-9-]+/ }
         constraints(Features.constraint(:circuits)) do
           get "organizers/:handle/circuits", to: "circuits#index", as: :organizer_circuits,

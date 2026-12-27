@@ -5,26 +5,26 @@
 module Feeds
   extend self
 
-  LAST_CHANGE_SQL = <<~SQL.squish
-    SELECT GREATEST(
-      (SELECT updated_at FROM events WHERE id = :id),
-      (SELECT MAX(updated_at) FROM event_participants WHERE event_id = :id),
-      (SELECT MAX(updated_at) FROM rounds WHERE event_id = :id),
-      (SELECT MAX(pods.updated_at) FROM pods JOIN rounds ON rounds.id = pods.round_id WHERE rounds.event_id = :id),
+  # For a row of events: the latest change to anything a feed shows.
+  LAST_CHANGE = <<~SQL.squish.freeze
+    GREATEST(
+      events.updated_at,
+      (SELECT MAX(updated_at) FROM event_participants WHERE event_id = events.id),
+      (SELECT MAX(updated_at) FROM rounds WHERE event_id = events.id),
+      (SELECT MAX(pods.updated_at) FROM pods JOIN rounds ON rounds.id = pods.round_id WHERE rounds.event_id = events.id),
       (SELECT MAX(seatings.updated_at) FROM seatings JOIN pods ON pods.id = seatings.pod_id
-         JOIN rounds ON rounds.id = pods.round_id WHERE rounds.event_id = :id),
+         JOIN rounds ON rounds.id = pods.round_id WHERE rounds.event_id = events.id),
       (SELECT MAX(results.updated_at) FROM results JOIN rounds ON rounds.id = results.round_id
-         WHERE rounds.event_id = :id),
+         WHERE rounds.event_id = events.id),
       (SELECT MAX(users.updated_at) FROM users JOIN players ON players.user_id = users.id
-         JOIN event_participants ON event_participants.player_id = players.id WHERE event_participants.event_id = :id)
+         JOIN event_participants ON event_participants.player_id = players.id
+         WHERE event_participants.event_id = events.id)
     )
   SQL
 
   # Latest change to anything a feed shows (the event, its participants and their users' names, rounds,
   # pods, seatings and results), in one query: the feeds' "updated" and the HTTP cache validator.
-  def last_change(event)
-    Event.connection.select_all(Event.sanitize_sql([LAST_CHANGE_SQL, { id: event.id }])).cast_values.first.utc
-  end
+  def last_change(event) = Event.where(id: event.id).pick(Arel.sql(LAST_CHANGE)).utc
 
   def commander(event, participant)
     event.show_commanders_in_standings ? participant.commander_text.to_s : ""
@@ -35,9 +35,13 @@ module Feeds
   def round_label(round)
     return round.number.to_s unless round.is_a?(SingleEliminationRound)
 
+    "Top #{round.pods.sum { |pod| pod.seatings.size } + byes(round).size}"
+  end
+
+  # The participants a round sent on without a table. Reads the round's pods, seatings and results.
+  def byes(round)
     seated = round.pods.flat_map { |pod| pod.seatings.map(&:event_participant_id) }
-    byes = round.results.count { |result| result.is_a?(Advance) && seated.exclude?(result.event_participant_id) }
-    "Top #{seated.size + byes}"
+    round.results.grep(Advance).map(&:event_participant_id) - seated
   end
 
   # Minutes of the round, or nil when it has no time limit (the final).

@@ -5,7 +5,7 @@ es:
     last_use: "Último uso"
     today: "Hoy"
     never: "Nunca"
-    account: "Un perfil público también puede aparecer en webs de organizadores."
+    account: "Un perfil público también puede aparecer en webs de organizadores y de estadísticas."
     made:
       title: "Clave para %{name}"
       own: "Tu clave"
@@ -112,6 +112,7 @@ es:
       server_only: "Nunca pongas la clave en la propia página, donde cualquier visitante podría copiarla. Para una página sin servidor, pega el cuadro del modo Organizador, que no necesita clave."
       read: "Qué puedes leer"
       paths:
+        tournaments: "Todos los torneos de cEDH terminados, con la clasificación y las mesas, 10 por página (&page=2); since= da solo lo que cambió desde un momento"
         events: "Próximos eventos de un organizador"
         past: "Sus eventos pasados, 24 por página (&page=2)"
         info: "Un torneo"
@@ -123,12 +124,12 @@ es:
         circuit: "Un circuito y su clasificación"
         player: "Un perfil público y sus resultados"
       players: "Jugadores"
-      players_text: "Recibes solo lo que cualquiera ya ve en el sitio. Un jugador con perfil público viene también con su enlace, país y equipo; los demás son solo un nombre. Los correos y contactos nunca se dan."
+      players_text: "Recibes solo lo que cualquiera ya ve en el sitio. Un jugador con perfil público viene también con su enlace, país y equipo; los demás son solo un nombre. La lista de todos los torneos da también un identificador a cada jugador: siempre el mismo en un perfil público, válido solo en ese torneo en los demás. Los correos y contactos nunca se dan."
       rules: "Reglas"
       rule_list:
         - "Muestra \"Powered by Grindin Station\" con un enlace al evento."
         - "Las respuestas pueden tener hasta 30 segundos. Guárdalas ese tiempo antes de volver a pedir. Hasta 120 peticiones por minuto."
         - "Cuando un jugador pasa su perfil a privado, quita de tu web lo que vino de él."
     privacy:
-      title: "Webs de organizadores"
-      body: "Si tu perfil es público, webs de organizadores pueden mostrar lo que hay en él: nombre, @, país, equipo y resultados. Nunca el correo. Si lo pasas a privado, dejamos de darlo."
+      title: "Otras webs"
+      body: "Si tu perfil es público, webs de organizadores pueden mostrar lo que hay en él: nombre, @, país, equipo y resultados. Nunca el correo. Si lo pasas a privado, dejamos de darlo. Cuando un torneo de cEDH termina, webs de estadísticas pueden recibir los resultados: nombres de los jugadores, commanders, mesas y resultados, como en la página del torneo, y el enlace a tu decklist solo si muestras tus decklists después de un evento."
