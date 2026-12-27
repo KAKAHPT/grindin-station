@@ -1,0 +1,66 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# How the profile is drawn (owner, 2026-12-27): the banner from side to side right under the top bar, the name on it and
+# clear of the switch, the figures in one row, nothing past the screen, on computers, tablets and phones, for the
+# player and the judge, in the three languages; the grey light enough to read and Follow white.
+class ProfileLookTest < ApplicationSystemTestCase
+  include ProfilePeople
+
+  SIZES = [[nil, :en], [[1024, 768], :pt], [[768, 1024], :es], [[390, 844], :pt], [[360, 780], :es],
+           [[320, 700], :pt]].freeze
+  LOOK = <<~JS
+    (() => {
+      const box = (el) => el.getBoundingClientRect(), q = (s) => document.querySelector(s);
+      const seen = (el) => el.checkVisibility() && box(el).width > 0;
+      const width = document.documentElement.clientWidth, cover = q(".pp-cover"), pill = q(".pp-switch");
+      const inside = [...document.querySelectorAll(".pp-in *")].filter(seen);
+      const apart = (a, b) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+      const wide = innerWidth >= 1024, months = q(".pp-months"), list = q(".pp-list");
+      return {
+        out: inside.filter((el) => box(el).right > width - 8 || box(el).left < 8).map((el) => el.className || el.tagName),
+        cover: !cover || [box(cover).left, Math.round(box(cover).right) - width, Math.round(box(cover).top - box(q("[data-topbar]")).bottom)],
+        clear: !pill || [...document.querySelectorAll("h1, .pp-who, .pp-avatar")].every((el) => apart(box(el), box(pill))),
+        figures: new Set([...document.querySelectorAll(".pp-figs > div")].map((el) => Math.round(box(el).top))).size,
+        beside: !months || (wide ? box(months).left >= box(list).right : box(months).bottom <= box(list).top),
+        follow: getComputedStyle(q("[data-follow]")).backgroundColor,
+        boxes: [...document.querySelectorAll(".pp-in section, .pp-head, .pp-facts, .pp-rows > li")]
+          .filter((el) => getComputedStyle(el).backgroundColor !== "rgba(0, 0, 0, 0)" || getComputedStyle(el).boxShadow !== "none").length
+      };
+    })()
+  JS
+
+  setup do
+    judge = { judge_since: 1.year.ago, judge_kind: "community", judge_languages: "Português, English",
+              judge_public: true, judge_available: true }
+    @user = profile_person("Maximiliana Vasconcelos-Albuquerque", country: "PT", team: "Porto Grinders",
+                                                                  bio: "Sculpting the cEDH Community",
+                                                                  pronouns: "she_her", **judge)
+    @user.update!(organizes_as: event_organizers(:standard_organizer))
+    8.times do |i|
+      profile_event(@user, "O Grande Torneio de Outono de Vila Nova #{i}", Date.new(2026, 12 - i, 5),
+                    position: i + 1, commander: "Kraum, Ludevic's Opus / Tymna the Weaver")
+    end
+    judged_event(@user, "Campeonato Nacional de Inverno por Equipas", Date.new(2026, 11, 3), head: true)
+  end
+
+  [["player", true], ["player", false], ["judge", true], ["judge", false]].each do |view, banner|
+    test "the #{view} view #{'with a banner ' if banner}keeps inside the screen, the head clear, no boxes" do
+      attach_banner(@user) if banner
+      SIZES.each { |size, locale| assert_look(size, locale, view, banner) }
+    end
+  end
+
+  private
+
+  def assert_look(size, locale, view, banner)
+    use_phone_viewport(width: size[0], height: size[1]) if size
+    visit profile_path(@user.handle, view: (view if view == "judge"), locale: locale)
+    assert_selector ".pp-figs"
+    expected = { "out" => [], "cover" => (banner ? [0, 0, 0] : true), "clear" => true, "figures" => 1,
+                 "beside" => true, "follow" => "rgb(238, 240, 242)", "boxes" => 0 }
+
+    assert_equal expected, page.evaluate_script(LOOK), "#{size&.first || 'computer'} px, #{locale}"
+  end
+end

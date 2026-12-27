@@ -13,40 +13,64 @@ class ProfileJudgeViewTest < ActionDispatch::IntegrationTest # rubocop:disable M
     @organizer = event_organizers(:standard_organizer)
   end
 
-  test "a public judge view shows the band, the type line and four penalty cards" do
+  # The owner's design of 2026-12-27: the player's page with a judge's figures.
+  test "a public judge view: the type under the name, three figures, the events and the record as sentences" do
     judged_event(state: :finished, head: true)
 
     get profile_path("judge-one", view: "judge")
 
     assert_response :success
     assert_select "[data-judge-switch] a[aria-current]", text: I18n.t("profiles.judge.switch.judge")
-    assert_select "[data-judge-band]" do
-      %w[events head_judge calls on_rulings].each do |key|
-        assert_select "span", text: I18n.t("profiles.judge.band.#{key}")
-      end
+    assert_select "[data-judge-type]", text: "Certified judge · Judge Foundry Level 2 · " \
+                                             "Portugal · Português, English · Available for events"
+    assert_select "[data-judge-figures]" do
+      assert_select "[data-figure=events]", text: /1\s*event/
+      assert_select "[data-figure=head_judge].pp-gold", text: /1\s*head judge/
+      assert_select "[data-figure=calls]", text: /0\s*calls/
     end
-    assert_select "[data-judge-type]", text: /Certified judge · Judge Foundry Level 2/
-    assert_select "[data-penalty-card]", 4
-    assert_select "tr[data-judge-event] [data-judge-role=head]", text: I18n.t("profiles.judge.roles.head")
-    assert_select "[data-profile-summary], [data-profile-band]", 0
-    newest = Time.current.to_date
-    month_year = "%b %Y"
-    span = "#{I18n.l(newest << 11, format: month_year)} – #{I18n.l(newest, format: month_year)}"
-    assert_select "[data-judge-months-span]", text: span
-    assert_select "[data-judge-audit-chip]", 2 do |chips|
-      chips.each { |chip| assert_includes chip.text, I18n.t("profiles.judge.last_12_months") }
-    end
+    assert_select "li[data-judge-event] a", 1
+    assert_select "li[data-judge-event] [data-judge-role=head]", text: I18n.t("profiles.judge.roles.head")
+    assert_select "[data-months] li:last-child i.won", 1
+    assert_select "[data-fact=verified]", text: "Verified 10 Dec 2026"
+    assert_select "[data-fact=tournaments]", text: "1 tournament"
+    assert_select "[data-profile-figures], [data-commanders], [data-judge-penalties], [data-judge-line]", 0
   end
 
-  test "the badge shows on the profile and in the standings path, never for others" do
+  test "the rulings' line and the penalties say only what there is" do
+    event = judged_event(state: :finished)
+    opened = event.start_time + 1.hour
+    JudgeCall.create!(event: event, reason: "Rule", status: "closed", acknowledged_by: @judge,
+                      acknowledged_at: opened, closed_at: opened + 177)
+    2.times do |i|
+      Infraction.create!(event: event, player: event.event_participants.to_a[i].player, given_by: @judge,
+                         kind: "tournament_errors", category: "tardiness", penalty: "warning", description: "Late")
+    end
+
+    get profile_path("judge-one", view: "judge")
+
+    assert_select "[data-judge-line]", text: "2m 57s per ruling · 2m 57s the longest"
+    assert_select "[data-judge-penalties] h2", text: /Penalties\s*2/
+    assert_select "[data-penalty]", 1
+    assert_select "[data-penalty=warning]", text: /Warnings\s*2/
+  end
+
+  test "Judge is said once: by the switch, or as a word under the name when the judge view is not shown" do
     get profile_path("judge-one")
-    assert_select "[data-judge-badge]", text: /Judge/
+    assert_select "[data-judge-switch]", 1
+    assert_select "[data-judge-badge]", 0
+
+    @judge.update!(judge_public: false)
+    get profile_path("judge-one")
+    assert_select "[data-profile-who] [data-judge-badge]", text: "Judge"
 
     other = users(:player_two)
     other.update!(handle: "other-one", visibility: "public")
     get profile_path("other-one")
     assert_select "[data-judge-badge]", 0
+  end
 
+  test "the badge in the standings path, never for others" do
+    other = users(:player_two)
     tournament = TournamentBuilder.build(players: 3, organizer: @organizer, state: :finished)
     mine = tournament.event_participants.create!(player: @judge.player, accepted_terms: true)
     theirs = tournament.event_participants.create!(player: other.player, accepted_terms: true)
@@ -61,14 +85,14 @@ class ProfileJudgeViewTest < ActionDispatch::IntegrationTest # rubocop:disable M
 
     get profile_path("judge-one", view: "judge")
     assert_select "[data-judge-switch]", 0
-    assert_select "[data-judge-band]", 0
+    assert_select "[data-judge-figures]", 0
     assert_select "[data-judge-badge]"
 
     sign_in @judge
     get profile_path("judge-one", view: "judge")
     assert_select "[data-judge-switch]"
     assert_select "[data-judge-hidden-note]"
-    assert_select "[data-judge-band]"
+    assert_select "[data-judge-figures]"
   end
 
   test "hidden results do not hide the judge view" do
@@ -76,7 +100,7 @@ class ProfileJudgeViewTest < ActionDispatch::IntegrationTest # rubocop:disable M
 
     get profile_path("judge-one", view: "judge")
 
-    assert_select "[data-judge-band]"
+    assert_select "[data-judge-figures]"
   end
 
   test "a revoked judge: no badge, no switch, the judge view is the player view" do
@@ -87,7 +111,7 @@ class ProfileJudgeViewTest < ActionDispatch::IntegrationTest # rubocop:disable M
 
     assert_select "[data-judge-badge]", 0
     assert_select "[data-judge-switch]", 0
-    assert_select "[data-judge-band]", 0
+    assert_select "[data-judge-figures]", 0
   end
 
   test "with the judges module off: no badge and no switch" do
@@ -97,18 +121,17 @@ class ProfileJudgeViewTest < ActionDispatch::IntegrationTest # rubocop:disable M
 
     assert_select "[data-judge-badge]", 0
     assert_select "[data-judge-switch]", 0
-    assert_select "[data-judge-band]", 0
+    assert_select "[data-judge-figures]", 0
   end
 
-  test "a judge with no judged events gets the view with dashes" do
+  test "a judge with no judged events: zeros, and the note in place of the list" do
     get profile_path("judge-one", view: "judge")
 
     assert_response :success
-    assert_select "[data-judge-band] b", text: "0"
-    assert_select "[data-judge-band] b", text: "–"
-    assert_select "[data-judge-tile=average]", text: /–/
-    assert_select "[data-penalty-card] b", text: "0", count: 4
-    assert_select "tr[data-judge-event]", 0
+    assert_select "[data-judge-figures] b", text: "0", count: 3
+    assert_select "[data-judge-no-events]", 1
+    assert_select "[data-months], [data-judge-line], [data-judge-penalties], li[data-judge-event]", 0
+    assert_select "[data-fact]", 1 # verified on
   end
 
   test "a year narrows the events table" do
@@ -118,19 +141,19 @@ class ProfileJudgeViewTest < ActionDispatch::IntegrationTest # rubocop:disable M
 
     get profile_path("judge-one", view: "judge", year: 2025)
 
-    assert_select "tr[data-judge-event]", 1
-    assert_select "[data-judge-years] a", text: "2025"
+    assert_select "li[data-judge-event]", 1
+    assert_select "[data-judge-years] select[name=year] option[selected]", text: "2025"
   end
 
   test "more than six events show six and a Show all link" do
     7.times { judged_event(state: :finished) }
 
     get profile_path("judge-one", view: "judge")
-    assert_select "tr[data-judge-event]", 6
-    assert_select "a[data-judge-show-all][href*='all=1']", text: I18n.t("profiles.judge.show_all", count: 7)
+    assert_select "li[data-judge-event]", 6
+    assert_select "a[data-judge-show-all][href*='all=1']", text: "Show all 7"
 
     get profile_path("judge-one", view: "judge", all: 1)
-    assert_select "tr[data-judge-event]", 7
+    assert_select "li[data-judge-event]", 7
   end
 
   private

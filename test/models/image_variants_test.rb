@@ -21,6 +21,15 @@ class ImageVariantsTest < ActiveSupport::TestCase
     assert_equal [1600, 400], dimensions(user.banner.variant(:wide))
   end
 
+  # The profile's cover fills the screen's width (2026-12-27): kept whole up to 2400 px, and cut upright for a phone.
+  test "a banner is kept large for the profile's cover and cut upright for a phone" do
+    user = users(:organizer_user)
+    user.banner.attach(io: file_fixture("cover2.jpg").open, filename: "cover2.jpg", content_type: "image/jpeg")
+
+    assert_equal [1792, 1024], dimensions(user.banner.variant(:cover))
+    assert_equal [1000, 1050], dimensions(user.banner.variant(:cover_phone))
+  end
+
   private
 
   def dimensions(variant)

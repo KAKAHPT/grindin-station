@@ -63,7 +63,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get profile_path("rita")
 
-    assert_select "[data-profile-foot] [data-follow-counts]", text: /1 follower · 2 following/
+    assert_select "[data-profile-actions] [data-follow-counts]", text: /1 follower · 2 following/
   end
 
   test "an unknown handle is a 404" do
@@ -80,7 +80,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_response :not_found
   end
 
-  test "shows the header and the finished events with date, name, position and organizer" do
+  test "shows the header and the finished events with name, date, organizer and place" do
     @owner.update!(country: "pt", bio: "Grinding since 2019.\n\nBlue player.")
 
     get profile_path("rita")
@@ -91,77 +91,62 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-profile-bio] p", 2
     assert_select "[data-profile-initials]", text: "RG"
     assert_select "[data-profile-follow] a[data-follow=sign_in]", text: "Follow"
-    assert_select "[data-profile-comments]", 0
-    assert_select "tr[data-event]", 1 do
-      assert_select "a[href=?]", tournament_path(@event), text: @event.name
+    assert_select "li[data-event]", 1 do
+      assert_select "summary b", text: @event.name
+      assert_select "summary small", text: "#{I18n.l(@event.start_time.to_date)} · #{@event.event_organizer.user.name}"
       assert_select "[data-result]", text: "3rd of 4"
-    end
-    assert_select "tr[data-event-detail][hidden]", 1 do
-      assert_select "[data-wld]", text: /\A\d-\d-\d\z/
+      assert_select "details:not([open]) [data-event-detail]" do
+        assert_select "a[href=?]", tournament_path(@event), text: "Open the tournament"
+        assert_select "[data-wld]", text: /\A\d-\d-\d\z/
+      end
     end
   end
 
-  test "three events: the band totals, achievements and commanders" do
+  # The owner's choice of 2026-12-27: wins, finals and top cuts large, the rest one line.
+  test "three events: the figures, the line under them and the commanders" do
     three_events
 
     get profile_path("rita")
 
     assert_response :success
     rows = Profiles::History.call(user: @owner)
-    win_rate = Profiles::Summary.call(rows).win_rate
     record = %i[wins losses draws].map { |key| rows.sum(&key) }
     assert_operator record.sum, :>, 0, "the events have games"
-    assert_select "[data-profile-summary]" do
-      assert_select "[data-stat=events]", text: "3"
-      assert_select "[data-stat=record]", text: record.join("-") # W-L-D over every game (owner, 2026-12-05)
-      assert_select "[data-stat=win_rate]", text: win_rate ? "#{win_rate}%" : "–"
-      assert_select "[data-stat=conversion]", text: "33%"
-      assert_select "[data-ach=wins]", text: "1"
-      assert_select "[data-ach=top4]", text: "2"
-      assert_select "[data-ach=cuts]", text: "0" # the one cut was the win, counted there
+    assert_select "[data-profile-figures]" do
+      assert_select "[data-figure=wins]", text: /\A\s*1\s*win\s*\z/
+      assert_select "[data-figure=finals]", text: /\A\s*1\s*final\s*\z/
+      assert_select "[data-figure=cuts]", text: /\A\s*1\s*top cut\s*\z/
     end
-    assert_select "[data-profile-band]" do
-      assert_select "[data-commander-main]", text: /Kinnan, Bonder Prodigy\s*1 event/
-      assert_select "[data-commanders] li", 1
-      assert_select "[data-commanders] li", text: /Mono-U Tempo\s*1 ev\./
-    end
+    assert_select "[data-profile-line]", text: /3 tournaments · #{Profiles::Summary.call(rows).win_rate}% of games won/
+    assert_select "[data-stat=record]", text: record.join("-") # W-L-D over every game (owner, 2026-12-05)
+    assert_select "[data-commanders] li", 2
+    assert_select "[data-commanders] li:first-child", text: /Kinnan, Bonder Prodigy\s*1 tournament/
+    assert_select "[data-commanders] li:last-child", text: /Mono-U Tempo\s*1 tournament/
   end
 
-  # Owner, 2026-12-10: Tournaments · Leagues on the filter row; the page opens on tournaments, so without
-  # JavaScript the band counts the tournaments only and the league rows stay hidden.
-  test "tournaments and leagues: the switch, the band on tournaments and the league rows hidden" do
-    league = LeagueBuilder.build(players: 3, organizer: event_organizers(:standard_organizer), state: :finished)
-    league.event_participants.create!(player: @owner.player, accepted_terms: true)
-      .update_columns(final_position: 1) # rubocop:disable Rails/SkipsModelValidations
+  test "tournaments and leagues: the switch with both counts, the tournaments' figures, the leagues hidden" do
+    add_league(1)
 
     get profile_path("rita")
 
-    assert_select "[data-profile-tools] [data-profile-kinds]" do
-      assert_select "button[data-kind=tournament][aria-pressed=true]", text: "Tournaments"
-      assert_select "button[data-kind=league][aria-pressed=false]", text: "Leagues"
+    assert_select "[data-profile-kinds]" do
+      assert_select "button[data-kind=tournament][aria-pressed=true]", text: /Tournaments\s*1/
+      assert_select "button[data-kind=league][aria-pressed=false]", text: /Leagues\s*1/
     end
     assert_select "[data-stat=events]", text: "1"
-    assert_select "[data-ach=wins]", text: "0"
-    assert_select "[data-count]", text: "1 of 1 events"
-    assert_select "tr[data-event][data-kind=league][hidden]", 1
-    assert_select "tr[data-event][data-kind=tournament]:not([hidden])", 1
-    # Each kind's feats (owner, 2026-12-16): the league's first win waits behind the switch.
-    assert_select "[data-feats][data-kind=league][hidden] li[data-feat=wins]", 1
-    assert_select "[data-feats][data-kind=tournament]:not([hidden]) li[data-feat=wins]", 0
+    assert_select "[data-figure=wins] b", text: "0"
+    assert_select "[data-months-title]", text: "Tournaments per month"
+    assert_select "li[data-event][data-kind=league][hidden]", 1
+    assert_select "li[data-event][data-kind=tournament]:not([hidden])", 1
   end
 
-  # Feats as hexagon stickers under Events per month (owner, 2026-12-16), on the profile only; the peak Elo once
-  # the player is rated (Rankings::Elo::PROVISIONAL_GAMES games), from the all-time cEDH pods rating.
-  test "feats: the stickers under Events per month, with the peak Elo once rated" do
+  test "feats: plain sentences, with the peak Elo once rated" do
     three_events
     EloRating.create!(player: @owner.player, season: nil, play: "multiplayer", rating: 1650, peak: 1712.4, games: 12)
 
     get profile_path("rita")
 
-    assert_select "[data-profile-band] [data-profile-activity] [data-feats][data-kind=tournament]" do
-      assert_select "li[data-feat=wins] button[aria-label=?]", "First win"
-      assert_select "li[data-feat=peak_elo] button[aria-label=?]", "Peak Elo 1712"
-    end
+    assert_select "[data-feats][data-kind=tournament]:not([hidden]) li[data-feat=peak_elo]", text: "Peak Elo 1712"
   end
 
   test "feats: no peak Elo while the rating is provisional" do
@@ -170,15 +155,14 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get profile_path("rita")
 
-    assert_select "li[data-feat=wins]", 1
     assert_select "li[data-feat=peak_elo]", 0
   end
 
-  test "only tournaments: no switch" do
+  test "only tournaments: a title with the count, no switch" do
     get profile_path("rita")
 
-    assert_select "[data-profile-tools]"
     assert_select "[data-profile-kinds]", 0
+    assert_select "[data-profile-events-box] h2", text: /Tournaments\s*1/
   end
 
   test "only leagues: no switch, the band counts the leagues" do
@@ -189,64 +173,52 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     get profile_path("rita")
 
     assert_select "[data-profile-kinds]", 0
-    assert_select "[data-stat=events]", text: "1"
-    assert_select "tr[data-event][data-kind=league]:not([hidden])", 1
+    assert_select "[data-profile-line]", text: /1 league/
+    assert_select "[data-profile-events-box] h2", text: /Leagues\s*1/
+    assert_select "[data-months-title]", text: "Leagues per month"
+    assert_select "li[data-event][data-kind=league]:not([hidden])", 1
   end
 
-  test "three events: the toolbar without a search box, years newest first, the season and the count" do
-    three_events
+  test "the years are offered only with more than one, newest first, and nothing else filters" do
+    get profile_path("rita")
+    assert_select "select[data-year]", 0
 
+    three_events
     get profile_path("rita")
 
-    assert_select "[data-profile-tools]" do
-      assert_select "input[type=search]", 0
-      assert_select "button[data-year=all]", text: "All"
-      years = css_select("button[data-year]").pluck("data-year")
-      assert_equal ["all", Date.current.year.to_s, 1.year.ago.year.to_s], years
-      assert_select "select[data-season] option", 2
-      assert_select "select[data-season] option[value=all]", text: "All seasons"
-      assert_select "select[data-season] option[value=?]", "Standard Circuit"
-      assert_select "[data-count]", text: "3 of 3 events"
-    end
+    years = css_select("select[data-year] option").pluck("value")
+    assert_equal ["all", Date.current.year.to_s, 1.year.ago.year.to_s], years
+    assert_select "select[data-year] option:first-child", text: "All years"
+    assert_select "[data-profile-page] input[type=search], [data-season], th", 0
   end
 
-  test "three events: table rows with their data, the cut tag, a grey result and the 1v1 detail" do
+  test "three events: each row with its data, gold only for the win, the cut in the detail, no seats in 1v1" do
     cut, one_v_one = three_events
 
     get profile_path("rita")
 
-    assert_select "[data-profile-events]" do
-      assert_select "th[data-sort]", 3
-      assert_select "tr[data-event]", 3
-      assert_select "tr[data-event] .text-accent", 0
-    end
+    assert_select "[data-profile-events] li[data-event]", 3
     assert_select "[data-more]", 0 # three events fit in the first six
-    assert_select "tr[data-event][data-name=?]", cut.name do |(row)|
+    assert_select "li[data-event][data-name=?]", cut.name do |(row)|
       assert_cut_row(row, cut)
-      assert_select "td:nth-child(2) [data-cut-tag]", text: "Top 4"
-      assert_select "button[aria-expanded=false][aria-controls] [data-sign]", text: "+"
+      assert_select "[data-event-detail]", text: /Reached the top 4/
+      assert_select ".pp-win", 0
     end
-    one_v_one_row = assert_select("tr[data-event][data-name=?][data-cut='0'][data-season='']", one_v_one.name).first
-    detail_id = one_v_one_row.at_css("button[aria-controls]")["aria-controls"]
-    assert_select "tr[data-event-detail][hidden]##{detail_id}", text: /1v1 · no seats/
+    assert_select "li[data-event][data-name=?]", one_v_one.name do
+      assert_select ".pp-win", text: "1st"
+      assert_select "summary small", text: /Bo\d/
+      assert_select "[data-event-detail]", text: /seat/i, count: 0
+    end
   end
 
-  test "a multiplayer detail row shows record, win rate, seats taken, seat 1 share and the rounds" do
+  test "a multiplayer event's detail: record, games won, seat 1 and the seat of each round" do
     get profile_path("rita")
 
-    assert_select "tr[data-event-detail]" do
-      assert_select "*", text: /Record/
-      assert_select "*", text: /Win rate/
-      assert_select "*", text: /Seats taken/
-      assert_select "*", text: /of 1 round\b/
-      # Bare figures (owner, 2026-12-24): each seat's number over how many times they had it, no boxes.
-      assert_select "[data-seat-count]", 4 do |seats|
-        assert_equal ["Seat 1", "Seat 2", "Seat 3", "Seat 4"], seats.pluck("title")
-        assert_equal(1, seats.sum { |seat| seat.text.split.last.to_i })
-      end
-      assert_select ".bg-surface-raised", 0
-      assert_select "[data-round-seat]", 1
-      assert_select "[data-round-seat]", text: /\AR1 · seat \d\z/
+    assert_select "[data-event-detail]" do
+      assert_select "span", text: /\A\d-\d-\d W-L-D\z/
+      assert_select "span", text: /\A\d+% of games won\z/
+      assert_select "[data-seat-one]", text: /\ASeat 1 in [01] of 1 round\z/
+      assert_select "[data-round-seats]", text: /\ASeat each round: \d\z/
     end
   end
 
@@ -255,8 +227,8 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get profile_path("rita")
 
-    assert_select "tr[data-event]", 7
-    assert_select "[data-more] button, button[data-more]", text: "Show all 7 events"
+    assert_select "li[data-event]", 7
+    assert_select "button[data-more]", text: "Show all 7"
   end
 
   # The page came whole and then shrank to six rows (owner, 2026-12-24): the rows past the first six of the kind on
@@ -269,32 +241,30 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get profile_path("rita")
 
-    assert_select "tr[data-event]", 8
-    assert_select "tr[data-event][data-late]", 1
-    assert_select "tr[data-event][data-kind=tournament]:not([data-late])", 6
+    assert_select "li[data-event]", 8
+    assert_select "li[data-event][data-late]", 1
+    assert_select "li[data-event][data-kind=tournament]:not([data-late])", 6
   end
 
-  test "the team tag shows after the name only when set" do
+  test "the team is said in the line under the name, only when set" do
     get profile_path("rita")
     assert_select "[data-team]", 0
 
     @owner.update!(team: "Porto Grinders")
     get profile_path("rita")
-    assert_select "[data-team]", text: "Porto Grinders"
+    assert_select "[data-profile-who] [data-team]", text: "Porto Grinders"
   end
 
-  test "a user without finished events: the band at zero, the empty card and no toolbar" do
+  test "a user without finished events: the figures at zero, the note, no list, months or commanders" do
     @stranger.update!(handle: "outra")
 
     get profile_path("outra")
 
     assert_response :success
-    assert_select "[data-profile-summary] [data-stat=events]", text: "0"
-    assert_select "[data-profile-summary] [data-stat=win_rate]", text: "–"
-    assert_select "[data-profile-summary] [data-ach=wins]", text: "0"
-    assert_select "[data-profile-band] [data-commanders] p", text: "–"
-    assert_select "[data-profile-tools]", 0
-    assert_select "[data-profile-events]", 0
+    assert_select "[data-figure=wins]", text: /0\s*wins/
+    assert_select "[data-profile-line] > span", text: "0 tournaments"
+    assert_select "[data-played][hidden]", 1
+    assert_select "[data-months], [data-commanders], [data-profile-events], select", 0
     assert_select "[data-profile-empty] p", text: "No events played yet."
   end
 
@@ -343,7 +313,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     count = count_queries { get profile_path("rita") }
 
     assert_response :success
-    assert_select "tr[data-event]", 5
+    assert_select "li[data-event]", 5
     puts "\n[query budget] profile with 5 events: #{count}" if ENV["QUERY_BUDGET_REPORT"]
     # 13: one fixed lookup of the organizer row, for the link to the organizer page; it does not grow with events.
     # 15 since the feats (2026-12-16): the rounds of the results (each swiss game's seat and outcome) and the player's
@@ -371,15 +341,17 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "a[href=?]", profile_path(@mate.handle), count: 0
   end
 
-  test "a banner tops the profile of the user who set one, and only theirs" do
+  # The cover behind the head, the screen's whole width (2026-12-27); upright for phones.
+  test "a banner covers the head of the user who set one, and only theirs" do
     @owner.banner.attach(io: file_fixture("cover1.jpg").open, filename: "cover1.jpg", content_type: "image/jpeg")
 
     get profile_path("rita")
     assert_response :success
-    assert_select "img[data-profile-banner][src*='/rails/active_storage/']", 1
+    assert_select ".pp-cover picture source[media][srcset*='/rails/active_storage/']", 1
+    assert_select ".pp-cover img[data-profile-banner][src*='/rails/active_storage/']", 1
 
     get profile_path(@mate.handle)
-    assert_select "img[data-profile-banner]", 0
+    assert_select "[data-profile-banner]", 0
   end
 
   test "organizer form saves show_decklists" do
@@ -417,10 +389,9 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
   def assert_cut_row(row, cut)
     date = cut.start_time.to_date
-    expected = { "data-date" => date.iso8601, "data-year" => date.year.to_s, "data-season" => "Standard Circuit",
-                 "data-commander" => "Kinnan, Bonder Prodigy", "data-organizer" => cut.event_organizer.name,
-                 "data-format" => I18n.t("play.header.multiplayer"), "data-position" => "2",
-                 "data-participants" => "4", "data-cut" => "1" }
+    expected = { "data-date" => date.iso8601, "data-year" => date.year.to_s,
+                 "data-commander" => "Kinnan, Bonder Prodigy", "data-pair" => "Kinnan, Bonder Prodigy",
+                 "data-position" => "2", "data-cut" => "1", "data-final" => "1" }
     assert_equal expected, row.to_h.slice(*expected.keys)
     assert_equal(2, %w[data-wins data-losses data-draws].sum { |key| row[key].to_i }) # two swiss rounds
   end
@@ -437,6 +408,12 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     [cut, history_event(@owner, position: 1, format: "one_v_one", start_time: 1.year.ago) do |t|
       participant_of(t, @owner).update_columns(decklist: "Mono-U Tempo") # rubocop:disable Rails/SkipsModelValidations
     end]
+  end
+
+  def add_league(position)
+    league = LeagueBuilder.build(players: 3, organizer: event_organizers(:standard_organizer), state: :finished)
+    league.event_participants.create!(player: @owner.player, accepted_terms: true)
+      .update_columns(final_position: position) # rubocop:disable Rails/SkipsModelValidations
   end
 
   def participant_of(event, user) = event.event_participants.find_by(player: user.player)

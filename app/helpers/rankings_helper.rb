@@ -86,36 +86,44 @@ module RankingsHelper # rubocop:disable Metrics/ModuleLength -- filters, chips a
             class: ["hover:text-ink", ("text-ink" if on)], "aria-sort": ("descending" if on)
   end
 
-  def ranking_rank_class(index) = index < 3 ? "text-ink" : "text-muted"
-
   # "26" or "49.5".
   def ranking_points(value) = number_with_precision(value, precision: 2, strip_insignificant_zeros: true)
 
-  # "+12" in accent, "-8" in danger, "0" muted.
-  def ranking_change(change)
-    tone =
-      if change.positive?
-        "text-accent"
-      elsif change.negative?
-        "text-danger"
-      else
-        "text-muted"
-      end
-    tag.span(change.positive? ? "+#{change}" : change.to_s, class: "font-semibold #{tone}", data: { change: true })
+  # "+12", "-8", "0".
+  def ranking_change(change) = change.positive? ? "+#{change}" : change.to_s
+
+  # The first place in gold, the viewer's own line on a lighter ground.
+  def ranking_row_class(row, index)
+    class_names("rk-first": index.zero?, "rk-own": authenticated? && row.user&.id == current_user.id)
   end
 
-  # Places moved since the latest event: ▲n up, ▼n down, = unchanged, New for a first event (owner, 2026-12-10).
-  def ranking_move(moved)
-    return t("rankings.me.new") if moved.nil?
-
-    if moved.zero?
-      "="
-    else
-      "#{moved.positive? ? '▲' : '▼'}#{moved.abs}"
-    end
+  # "18 players in 8 events", with the average Elo when asked for and there is one.
+  def rankings_line(count, summary, average:)
+    line = t("rankings.line", players: count, events: t("rankings.count_events", count: summary[:events]))
+    average && summary[:avg_elo] ? t("rankings.line_average", line: line, elo: summary[:avg_elo]) : line
   end
 
-  def ranking_move_tone(moved) = { 1 => "rk-me-up", -1 => "rk-me-down" }.fetch(moved.to_i <=> 0, "")
+  # "Portugal · Porto Grinders · 16 games"; the figure never parts from its word.
+  def ranking_words(user, words)
+    [(country_name(user.country) if user&.country.present?), (user&.team.presence if Features.on?(:teams)),
+     words.sub(" ", "\u00A0")].compact.join(" · ")
+  end
+
+  # Where a rating stands on the line from the lowest to the highest listed one, in percent.
+  def ranking_at(rating, low, high) = ((rating - low) * 100.0 / (high - low)).clamp(0, 100).round(1)
+
+  # A name over or under its mark, kept inside the line's ends (half: about half the name's width, in pixels).
+  def ranking_scale_name(text, percent, half)
+    tag.span(text, style: "left: clamp(#{half}px, #{percent}%, 100% - #{half}px)")
+  end
+
+  # "You are 78 above the average. Your Elo last went up 47."
+  def ranking_say(row, average)
+    gap = row.rating - average
+    place = { 1 => "above", -1 => "below", 0 => "level" }.fetch(gap <=> 0)
+    move = { 1 => "up", -1 => "down" }[row.change <=> 0]
+    [t("rankings.me.#{place}", gap: gap.abs), (t("rankings.me.#{move}", by: row.change.abs) if move)].compact.join(" ")
+  end
 
   def ranking_best(position)
     return "–" if position.nil?

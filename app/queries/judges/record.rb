@@ -73,18 +73,10 @@ module Judges
         countries: events.filter_map(&:country).tally, plays: events.map(&:play).tally }
     end
 
-    # The 12 months up to the newest judged event: events that month, and whether one was as head judge.
-    def months(rows) # rubocop:disable Metrics/AbcSize -- twelve buckets from the rows already loaded
+    # The bar of events per month (Profiles::Months), gold = head judge.
+    def months(rows)
       dated = rows.select { |row| row.event.start_time }
-      by_month = dated.group_by { |row| row.event.start_time.to_date.beginning_of_month }
-      return [] if by_month.empty?
-
-      last = by_month.keys.max
-      (0..11).reverse_each.map do |back|
-        month = last << back
-        here = by_month.fetch(month, [])
-        { month: month, events: here.size, head_judge: here.any?(&:head_judge) }
-      end
+      Profiles::Months.of(dated.map { |row| [row.event.start_time.to_date, row.head_judge, row.event.name] })
     end
 
     # The calls this judge closed on those events: closed_at − acknowledged_at, under a second left out, an hour

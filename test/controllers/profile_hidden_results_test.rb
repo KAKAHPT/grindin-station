@@ -17,7 +17,7 @@ class ProfileHiddenResultsTest < ActionDispatch::IntegrationTest
     assert_predicate @owner, :show_results?
     get profile_path("rita")
 
-    assert_select "[data-profile-summary]"
+    assert_select "[data-profile-figures]"
     assert_select "[data-profile-events]"
     assert_select "[data-profile-results-hidden]", count: 0
   end
@@ -28,7 +28,8 @@ class ProfileHiddenResultsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: "Rita Grind"
-    assert_select "[data-profile-summary], [data-profile-band], [data-feats]", count: 0
+    assert_select "[data-profile-figures], [data-profile-line], [data-months], [data-commanders], [data-feats]",
+                  count: 0
     assert_select "[data-profile-events]", count: 0
     assert_select "[data-profile-empty]", count: 0
     assert_select "[data-profile-results-hidden]", text: I18n.t("profiles.results_hidden")
@@ -39,7 +40,7 @@ class ProfileHiddenResultsTest < ActionDispatch::IntegrationTest
     sign_in
     get profile_path("rita")
 
-    assert_select "[data-profile-summary]"
+    assert_select "[data-profile-figures]"
     assert_select "[data-profile-events]"
     assert_select "[data-profile-results-own]", text: I18n.t("profiles.results_only_you")
   end

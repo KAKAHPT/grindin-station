@@ -1,0 +1,62 @@
+<%# Under the head in the judge view: the months, the judged events as plain lines (each opens its event; ?year=, six
+    then Show all with ?all=1) and, at the right, the penalties given and the record as sentences.
+    Locals: user, record (Judges::Record::Result), year. %>
+<% rows = record.events %>
+<% shown = params[:all].present? ? rows : rows.first(6) %>
+<div class="pp-cols">
+  <%= render "profiles/months", title: t("profiles.judge.per_month"), months: record.months if record.months.any? %>
+
+  <section class="pp-list" data-judge-events-box>
+    <div class="pp-h">
+      <h2><%= t("profiles.judge.events") %> <small><%= rows.size %></small></h2>
+      <% if record.years.size > 1 %>
+        <%= form_with url: profile_path(user.handle), method: :get, data: { in_place: true, judge_years: true } do %>
+          <%= hidden_field_tag :view, "judge", id: nil %>
+          <%= hidden_field_tag :locale, params[:locale], id: nil if params[:locale].present? %>
+          <%= select_tag :year, options_for_select([[t("profiles.all_years"), ""]] + record.years, year), id: nil, class: "pp-select",
+                         "aria-label": t("profiles.all_years"), data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
+          <noscript><%= submit_tag "OK", name: nil, class: "pp-btn" %></noscript>
+        <% end %>
+      <% end %>
+    </div>
+    <% if rows.any? %>
+      <ul class="pp-rows pp-links" data-judge-events>
+        <% shown.each do |row| %>
+          <% event = row.event %>
+          <li data-judge-event data-head="<%= row.head_judge %>">
+            <span class="pp-what"><b><%= link_to event.name, polymorphic_path(event, locale: params[:locale]) %></b><small><%= [(l(event.start_time.to_date) if event.start_time), event.event_organizer&.name].compact.join(" · ") %></small></span>
+            <span class="pp-role" data-judge-role="<%= row.head_judge ? "head" : "judge" %>"><%= t("profiles.judge.roles.#{row.head_judge ? "head" : "judge"}") %></span>
+            <%= icon("caret-right", class: "pp-caret") %>
+          </li>
+        <% end %>
+      </ul>
+      <% if shown.size < rows.size %>
+        <%= link_to t("profiles.show_all", count: rows.size), profile_path(user.handle, view: "judge", year: year, all: 1, locale: params[:locale]),
+                    class: "pp-btn", data: { judge_show_all: true, in_place: true } %>
+      <% end %>
+    <% else %>
+      <p class="pp-note" data-judge-no-events data-empty-note><%= t("profiles.judge.no_events") %></p>
+    <% end %>
+  </section>
+
+  <aside class="pp-side">
+    <% if record.penalties_total.positive? %>
+      <section data-judge-penalties>
+        <h2><%= t("profiles.judge.penalties") %> <small><%= record.penalties_total %></small></h2>
+        <ul class="pp-facts-list">
+          <% record.penalties.each do |penalty, count| %>
+            <% next if count.zero? %>
+            <li data-penalty="<%= penalty %>"><span><%= t("profiles.judge.penalty_names.#{penalty}", count: count) %></span><b><%= count %></b></li>
+          <% end %>
+        </ul>
+        <% if record.penalties_from_audit %><p class="pp-small"><%= t("profiles.judge.last_12_months") %></p><% end %>
+      </section>
+    <% end %>
+    <% if (facts = judge_facts(user, record)).any? %>
+      <section data-judge-record>
+        <h2><%= t("profiles.judge.record") %></h2>
+        <ul class="pp-facts-list"><% facts.each do |key, text| %><li data-fact="<%= key %>"><%= text %></li><% end %></ul>
+      </section>
+    <% end %>
+  </aside>
+</div>

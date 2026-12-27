@@ -3349,21 +3349,20 @@ es:
         label: "Vista del perfil"
         player: "Jugador"
         judge: "Juez"
-      band:
-        events: "Eventos"
-        head_judge: "Juez principal"
-        calls: "Llamadas resueltas"
-        on_rulings: "En decisiones"
-      rulings: "Decisiones"
-      tiles:
-        average: "Decisión media"
-        longest: "Decisión más larga"
-        extra_time: "Tiempo extra dado"
-      penalties: "Penalizaciones dadas"
-      penalties_total:
-        one: "%{count} en total"
-        other: "%{count} en total"
-      last_12_months: "últimos 12 meses"
+      figures:
+        events:
+          one: "evento"
+          other: "eventos"
+        head_judge: "juez principal"
+        calls:
+          one: "llamada"
+          other: "llamadas"
+      line:
+        average: "por decisión"
+        longest: "la más larga"
+        extra_time: "de tiempo extra"
+      penalties: "Penalizaciones"
+      last_12_months: "Contadas en los últimos 12 meses"
       penalty_names:
         warning:
           one: "Aviso"
@@ -3377,36 +3376,33 @@ es:
         disqualification:
           one: "Descalificación"
           other: "Descalificaciones"
-      since:
-        one: "Juez desde %{date} · %{count} organizador"
-        other: "Juez desde %{date} · %{count} organizadores"
-      chips:
+      record: "Como juez"
+      since: "Juez desde %{date}"
+      since_format: "%B de %Y"
+      facts:
         tournaments:
           one: "%{count} torneo"
           other: "%{count} torneos"
         leagues:
           one: "%{count} liga"
           other: "%{count} ligas"
-        largest: "Evento más grande · %{count}"
+        organizers:
+          one: "%{count} organizador"
+          other: "%{count} organizadores"
+        largest:
+          one: "Evento más grande con %{count} jugador"
+          other: "Evento más grande con %{count} jugadores"
         corrected:
-          one: "%{count} resultado corregido"
-          other: "%{count} resultados corregidos"
+          one: "%{count} resultado corregido en los últimos 12 meses"
+          other: "%{count} resultados corregidos en los últimos 12 meses"
         rounds_closed:
-          one: "%{count} ronda cerrada"
-          other: "%{count} rondas cerradas"
+          one: "%{count} ronda cerrada en los últimos 12 meses"
+          other: "%{count} rondas cerradas en los últimos 12 meses"
       per_month: "Eventos por mes"
-      gold_head: "dorado = juez principal"
-      all_years: "Todos"
-      events_count:
-        one: "%{count} evento como juez"
-        other: "%{count} eventos como juez"
-      role: "Función"
+      events: "Eventos"
       roles:
         head: "Juez principal"
         judge: "Juez"
-      show_all:
-        one: "Mostrar los %{count} eventos"
-        other: "Mostrar los %{count} eventos"
       no_events: "Aún no hay eventos como juez. Un evento cuenta cuando empieza."
     organizer_page: "Perfil de organizador"
     organizes_as: "Organiza como %{name}"
@@ -3419,36 +3415,31 @@ es:
     find_events: "Buscar un evento"
     rank: "%{position}.º"
     of_total: "de %{total}"
-    stats:
-      events: "Eventos"
-      record: "V-D-E"
-      win_rate: "% victorias"
-      conversion_rate: "Conversión"
-    achievements:
-      wins: "Victorias"
-      top4: "Top 4"
-      top_cuts: "Top cuts"
-    marks:
-      win: "Victoria"
-      top4: "Top 4"
-      cut: "Top cut"
+    figures:
+      wins:
+        one: "victoria"
+        other: "victorias"
+      finals:
+        one: "final"
+        other: "finales"
+      cuts:
+        one: "top cut"
+        other: "top cuts"
+    nouns:
+      tournament:
+        one: "torneo"
+        other: "torneos"
+      league:
+        one: "liga"
+        other: "ligas"
+    games_won: "de partidas ganadas"
+    record: "V-D-E"
     commanders: "Comandantes más jugados"
     art_by: "Arte: %{artist}"
-    commanders_legend: "eventos · victorias"
-    commander_events:
-      one: "%{count} evento"
-      other: "%{count} eventos"
-    commander_win_rate: "%{rate} victorias"
-    commander_short: "%{count} ev."
     feats:
       title: "Logros"
-      more: "Mostrar %{count} logros más"
-      less: "Mostrar menos logros"
       cut_streak: "%{count} top cuts seguidos"
       month_streak: "%{count} meses seguidos jugando"
-      wins:
-        one: "Primera victoria"
-        other: "%{count} victorias"
       table_streak: "%{count} mesas ganadas seguidas"
       seat_four_wins:
         one: "Una mesa ganada desde el asiento 4"
@@ -3458,51 +3449,32 @@ es:
         one: "Suizo sin derrotas"
         other: "Suizo sin derrotas, %{count} veces"
       peak_elo: "Elo máximo %{count}"
-      commanders: "%{count} comandantes jugados"
-      events: "%{count} eventos"
-      to_go:
-        one: "falta 1"
-        other: "faltan %{count}"
     monthly:
-      title: "Torneos por mes"
-      total:
-        one: "%{count} torneo en 12 meses"
-        other: "%{count} torneos en 12 meses"
-      legend:
-        win: "Victoria"
-        top4: "Top 4"
-        cut: "Top cut"
-        played: "Jugado"
-    all_years: "Todos"
+      title:
+        tournament: "Torneos por mes"
+        league: "Ligas por mes"
+      period: "Periodo"
+      spans:
+        m6: "6 meses"
+        m12: "1 año"
+        m24: "2 años"
+    all_years: "Todos los años"
     kinds:
       label: "Eventos mostrados"
       tournament: "Torneos"
       league: "Ligas"
-    all_seasons: "Todas las temporadas"
-    count: "%{shown} de %{total} eventos"
-    show_all: "Ver los %{count} eventos"
+    show_all: "Ver los %{count}"
     show_less: "Ver menos"
     no_match: "Ningún evento coincide."
-    columns:
-      date: "Fecha"
-      event: "Evento"
-      result: "Resultado"
-    top_cut_tag: "Top %{size}"
     details: "Detalles"
     detail:
-      record: "Récord"
-      win_rate: "Tasa de victoria"
-      games:
-        one: "%{count} partida"
-        other: "%{count} partidas"
-      seats: "Asientos ocupados"
-      seat_one: "Asiento 1"
-      of_rounds:
-        one: "de %{count} ronda"
-        other: "de %{count} rondas"
-      no_seats: "1v1 · sin asientos"
-      round_seat_html: "<i>R%{round} ·</i> asiento %{seat}"
-      seat: "Asiento %{seat}"
+      cut: "Llegó al top %{size}"
+      seat_one_html:
+        one: "<b>Asiento 1</b> en %{times} de %{count} ronda"
+        other: "<b>Asiento 1</b> en %{times} de %{count} rondas"
+      round_seats_html: "Asiento en cada ronda: <b>%{seats}</b>"
+      open_tournament: "Abrir el torneo"
+      open_league: "Abrir la liga"
     decklist: "Decklist"
   footer:
     play: "Jugar"
@@ -3820,15 +3792,10 @@ es:
     clear_all: "Borrar todo"
   rankings:
     title: "Rankings"
-    lead: "Todos los jugadores, todos los torneos. Elige una temporada, un país, un organizador o un equipo para filtrar las tablas."
-    lead_without_teams: "Todos los jugadores, todos los torneos. Elige una temporada, un país o un organizador para filtrar las tablas."
     tabs:
-      points: "Puntos de ranking"
-      points_sub: "puntos sumados por evento"
-      elo: "Clasificación"
-      elo_sub: "rating Elo"
+      points: "Puntos"
+      elo: "Elo"
       teams: "Equipos"
-      teams_sub: "ranking de equipos"
     filters:
       search: "Busca un jugador o equipo…"
       search_player: "Busca un jugador…"
@@ -3853,56 +3820,56 @@ es:
     team_players:
       one: "1 jugador"
       other: "%{count} jugadores"
-    summary:
-      players: "Jugadores"
-      events: "Eventos"
-      organizers: "Organizadores"
-      updated: "Última actualización"
-      games: "Partidas"
-      avg_elo: "Elo medio"
+    line: "%{players} en %{events}"
+    line_average: "%{line}, con un Elo medio de %{elo}"
+    count_events:
+      one: "1 evento"
+      other: "%{count} eventos"
+    count_games:
+      one: "1 partida"
+      other: "%{count} partidas"
     me:
-      label: "Tu posición"
       of: "de %{count}"
       top: "Top %{percent}%"
-      points: "puntos"
-      since_last: "desde el último evento"
-      new: "Nuevo"
-      rating: "Elo"
-      last_change: "último cambio"
+      of_players: "de los jugadores"
+      behind:
+        one: "jugador detrás de ti"
+        other: "jugadores detrás de ti"
+      rating: "tu Elo"
+      points: "tus puntos"
+      you: "Tú"
+      average: "Media %{elo}"
+      above: "Estás %{gap} por encima de la media."
+      below: "Estás %{gap} por debajo de la media."
+      level: "Estás justo en la media."
+      up: "En el último cambio, tu Elo subió %{by}."
+      down: "En el último cambio, tu Elo bajó %{by}."
     columns:
       rank: "#"
       player: "Jugador"
       points: "Puntos"
-      events: "Eventos"
       wins: "Victorias"
       top_cuts: "Top cuts"
-      conversion: "Conversión"
-      best: "Mejor"
-      rating: "Rating"
+      best: "Mejor puesto"
+      rating: "Elo"
       change: "Cambio"
       peak: "Máximo"
-      games: "Partidas"
-      win_pct: "% victorias"
+      win_pct: "Partidas ganadas"
       team: "Equipo"
       team_points: "Puntos del equipo"
       avg_rating: "Rating medio"
-      players: "Jugadores"
-    provisional: "Prov."
-    provisional_hint: "Provisional: menos de 10 partidas con rating"
+    provisional: "provisional"
     show_all: "Mostrar todos (%{count})"
     empty_players: "Ningún jugador coincide."
     empty_teams: "Ningún equipo coincide."
-    circuits_html: "Los circuitos de los organizadores tienen su propia clasificación: %{link}."
-    circuits_link: "ver circuitos"
     how:
+      open: "¿Cómo se calcula?"
       short_title: "En pocas palabras."
       detailed: "La versión detallada"
       example: "Ejemplo"
       rules: "Reglas de la casa"
       close: "Cerrar"
       points:
-        note_html: "<b class=\"font-semibold text-ink\">Puntos de ranking.</b> Cada torneo o liga terminado da puntos por las partidas de las rondas suizas y bonus por el top cut y la victoria, todo multiplicado por el tamaño del evento. El ranking suma los puntos de cada jugador en los eventos que coinciden con los filtros."
-        open: "¿Cómo se calculan los puntos de ranking?"
         title: "Cómo se calculan los puntos de ranking"
         short:
           - "Cada partida que juegas en las rondas suizas te da puntos: 3 por una victoria, 1 por un empate o un bye, nada por una derrota."
@@ -3932,8 +3899,6 @@ es:
           total: "Puntos de Ana (40 jugadores, × 1,5)"
         rules: "Solo cuentan los eventos terminados. Una temporada es el año natural de la fecha de inicio del evento. El país y el equipo son los de la cuenta del jugador. La clasificación se recalcula cada noche y siempre que un evento termina o se corrige un resultado, así que una corrección en un evento pasado siempre queda reflejada."
       elo:
-        note_html: "<b class=\"font-semibold text-ink\">Clasificación.</b> Un rating que sube cuando ganas a jugadores mejores que tú y apenas se mueve cuando ganas a jugadores muy por debajo. Todos empiezan con 1500."
-        open: "¿Cómo se calcula el rating?"
         title: "Cómo se calcula el rating"
         short:
           - "Todo el mundo empieza con 1500 canicas."
@@ -3956,8 +3921,6 @@ es:
         example_note: "Bruno, Carla y Diogo pierden cada uno su lado del duelo con Ana e intercambian pequeñas cantidades entre ellos por los empates."
         rules: "Los jugadores nuevos empiezan con 1500 y se marcan como provisionales hasta 10 partidas con rating; solo cuentan los eventos terminados y las rondas del top cut no cuentan para el rating. El rating de una temporada cuenta los eventos de esa temporada y \"Histórico\" cuenta todos; los demás filtros solo eligen quién aparece, nunca cambian un rating. Los ratings se recalculan desde cero siempre que se corrige un resultado, así que una corrección en un evento pasado siempre queda reflejada."
       teams:
-        note_html: "<b class=\"font-semibold text-ink\">Equipos.</b> Un equipo es el grupo de amigos que un jugador indica en su cuenta, no una inscripción en un torneo. Los puntos del equipo salen de lo que hacen sus jugadores: puntos de ranking, top cuts y victorias, contando a los cinco mejores jugadores del equipo."
-        open: "¿Cómo se calculan los puntos de los equipos?"
         title: "Cómo se calculan los puntos de los equipos"
         short:
           - "Un equipo es un grupo de amigos que juegan juntos. El equipo no juega como equipo: cada amigo juega sus propios torneos."

@@ -41,6 +41,9 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_one_attached :banner do |attachable|
     attachable.variant :card, resize_to_fill: [800, 300]
     attachable.variant :wide, resize_to_fill: [1600, 400]
+    # The cover of the profile, the whole width of the screen; upright for a phone.
+    attachable.variant :cover, resize_to_limit: [2400, 1400]
+    attachable.variant :cover_phone, resize_to_fill: [1000, 1050]
   end
 
   after_create :initialize_player, if: -> { !organizer }

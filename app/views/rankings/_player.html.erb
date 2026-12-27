@@ -1,19 +1,14 @@
-<%# Player cell: name (linked to the profile when the viewer may open it) with the team tag, then handle (visible
-    profiles only) and country. No picture (owner, 2026-12-10). Locals: player:, user:. %>
+<%# Player cell: the picture (visible profiles) or initials, the name whole (its link, when the viewer may open the
+    profile, covers the line) and under it the words given. Locals: player:, user:, words:. %>
 <% visible = ranking_visible?(user) %>
-<div class="flex items-center min-w-0">
-  <div class="min-w-0">
-    <div class="flex items-center gap-1.5 min-w-0 font-display text-[13px] font-semibold text-ink">
-      <% if visible %>
-        <%= link_to player.name, profile_path(user.handle, locale: params[:locale]), class: "truncate hover:underline" %>
-      <% else %>
-        <span class="truncate"><%= player.name %></span>
-      <% end %>
-      <%= profile_team_tag(user) if user && Features.on?(:teams) %>
-    </div>
-    <% meta = [("@#{user.handle}" if visible), (country_name(user.country) if user&.country.present?)].compact %>
-    <% if meta.any? %>
-      <div class="text-[12px] text-muted truncate"><%= meta.join(" · ") %></div>
-    <% end %>
+<div class="rk-who">
+  <% if visible && user.avatar.attached? %>
+    <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 38, height: 38, class: "rk-pic", loading: "lazy" %>
+  <% else %>
+    <span class="rk-pic" aria-hidden="true"><%= ranking_initials(player.name) %></span>
+  <% end %>
+  <div>
+    <b><%= link_to_if visible, player.name, (profile_path(user.handle, locale: params[:locale]) if visible) %></b>
+    <small data-player-words><%= ranking_words(user, words) %></small>
   </div>
 </div>

@@ -129,11 +129,10 @@ class OneVOnePagesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
     get profile_path(user.handle)
 
     assert_response :success
-    assert_select "tr[data-event]", 1
-    assert_select "tr[data-event-detail]", 1 do
+    assert_select "li[data-event]", 1 do
+      assert_select "summary small", text: /Bo\d/
       assert_select "[data-wld]", text: "1-0-0"
-      assert_select "[data-round-seat]", 0
-      assert_select "td", text: /1v1 · no seats/
+      assert_select "[data-seat-one], [data-round-seats]", 0
     end
   end
 

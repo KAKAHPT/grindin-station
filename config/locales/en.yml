@@ -3349,21 +3349,20 @@ en:
         label: "Profile view"
         player: "Player"
         judge: "Judge"
-      band:
-        events: "Events"
-        head_judge: "Head judge"
-        calls: "Calls resolved"
-        on_rulings: "On rulings"
-      rulings: "Rulings"
-      tiles:
-        average: "Average ruling"
-        longest: "Longest ruling"
-        extra_time: "Extra time given"
-      penalties: "Penalties given"
-      penalties_total:
-        one: "%{count} in all"
-        other: "%{count} in all"
-      last_12_months: "last 12 months"
+      figures:
+        events:
+          one: "event"
+          other: "events"
+        head_judge: "head judge"
+        calls:
+          one: "call"
+          other: "calls"
+      line:
+        average: "per ruling"
+        longest: "the longest"
+        extra_time: "of extra time"
+      penalties: "Penalties"
+      last_12_months: "Counted in the last 12 months"
       penalty_names:
         warning:
           one: "Warning"
@@ -3377,36 +3376,33 @@ en:
         disqualification:
           one: "Disqualification"
           other: "Disqualifications"
-      since:
-        one: "Judging since %{date} · %{count} organizer"
-        other: "Judging since %{date} · %{count} organizers"
-      chips:
+      record: "As a judge"
+      since: "Judge since %{date}"
+      since_format: "%B %Y"
+      facts:
         tournaments:
           one: "%{count} tournament"
           other: "%{count} tournaments"
         leagues:
           one: "%{count} league"
           other: "%{count} leagues"
-        largest: "Largest event · %{count}"
+        organizers:
+          one: "%{count} organizer"
+          other: "%{count} organizers"
+        largest:
+          one: "Largest event with %{count} player"
+          other: "Largest event with %{count} players"
         corrected:
-          one: "%{count} result corrected"
-          other: "%{count} results corrected"
+          one: "%{count} result corrected in the last 12 months"
+          other: "%{count} results corrected in the last 12 months"
         rounds_closed:
-          one: "%{count} round closed"
-          other: "%{count} rounds closed"
+          one: "%{count} round closed in the last 12 months"
+          other: "%{count} rounds closed in the last 12 months"
       per_month: "Events per month"
-      gold_head: "gold = head judge"
-      all_years: "All"
-      events_count:
-        one: "%{count} event as judge"
-        other: "%{count} events as judge"
-      role: "Role"
+      events: "Events"
       roles:
         head: "Head judge"
         judge: "Judge"
-      show_all:
-        one: "Show all %{count} events"
-        other: "Show all %{count} events"
       no_events: "No judged events yet. Events count once they start."
     organizer_page: "Organizer page"
     organizes_as: "Organizes as %{name}"
@@ -3419,36 +3415,31 @@ en:
     find_events: "Find an event"
     rank: "%{ordinal}"
     of_total: "of %{total}"
-    stats:
-      events: "Events"
-      record: "W-L-D"
-      win_rate: "Win rate"
-      conversion_rate: "Conversion"
-    achievements:
-      wins: "Wins"
-      top4: "Top 4"
-      top_cuts: "Top cuts"
-    marks:
-      win: "Won"
-      top4: "Top 4"
-      cut: "Top cut"
+    figures:
+      wins:
+        one: "win"
+        other: "wins"
+      finals:
+        one: "final"
+        other: "finals"
+      cuts:
+        one: "top cut"
+        other: "top cuts"
+    nouns:
+      tournament:
+        one: "tournament"
+        other: "tournaments"
+      league:
+        one: "league"
+        other: "leagues"
+    games_won: "of games won"
+    record: "W-L-D"
     commanders: "Most played commanders"
     art_by: "Art: %{artist}"
-    commanders_legend: "events · wins"
-    commander_events:
-      one: "%{count} event"
-      other: "%{count} events"
-    commander_win_rate: "%{rate} wins"
-    commander_short: "%{count} ev."
     feats:
       title: "Feats"
-      more: "Show %{count} more feats"
-      less: "Show fewer feats"
       cut_streak: "%{count} top cuts in a row"
       month_streak: "%{count} months in a row playing"
-      wins:
-        one: "First win"
-        other: "%{count} wins"
       table_streak: "%{count} tables won in a row"
       seat_four_wins:
         one: "A table won from seat 4"
@@ -3458,51 +3449,32 @@ en:
         one: "Swiss without a loss"
         other: "Swiss without a loss, %{count} times"
       peak_elo: "Peak Elo %{count}"
-      commanders: "%{count} commanders played"
-      events: "%{count} events"
-      to_go:
-        one: "1 to go"
-        other: "%{count} to go"
     monthly:
-      title: "Events per month"
-      total:
-        one: "%{count} event in 12 months"
-        other: "%{count} events in 12 months"
-      legend:
-        win: "Win"
-        top4: "Top 4"
-        cut: "Top cut"
-        played: "Played"
-    all_years: "All"
+      title:
+        tournament: "Tournaments per month"
+        league: "Leagues per month"
+      period: "Period"
+      spans:
+        m6: "6 months"
+        m12: "1 year"
+        m24: "2 years"
+    all_years: "All years"
     kinds:
       label: "Events shown"
       tournament: "Tournaments"
       league: "Leagues"
-    all_seasons: "All seasons"
-    count: "%{shown} of %{total} events"
-    show_all: "Show all %{count} events"
+    show_all: "Show all %{count}"
     show_less: "Show less"
     no_match: "No events match."
-    columns:
-      date: "Date"
-      event: "Event"
-      result: "Result"
-    top_cut_tag: "Top %{size}"
     details: "Details"
     detail:
-      record: "Record"
-      win_rate: "Win rate"
-      games:
-        one: "%{count} game"
-        other: "%{count} games"
-      seats: "Seats taken"
-      seat_one: "Seat 1"
-      of_rounds:
-        one: "of %{count} round"
-        other: "of %{count} rounds"
-      no_seats: "1v1 · no seats"
-      round_seat_html: "<i>R%{round} ·</i> seat %{seat}"
-      seat: "Seat %{seat}"
+      cut: "Reached the top %{size}"
+      seat_one_html:
+        one: "<b>Seat 1</b> in %{times} of %{count} round"
+        other: "<b>Seat 1</b> in %{times} of %{count} rounds"
+      round_seats_html: "Seat each round: <b>%{seats}</b>"
+      open_tournament: "Open the tournament"
+      open_league: "Open the league"
     decklist: "Decklist"
   footer:
     play: "Play"
@@ -3820,15 +3792,10 @@ en:
     clear_all: "Clear all"
   rankings:
     title: "Rankings"
-    lead: "Every player, every tournament. Pick a season, a country, an organizer or a team to narrow the tables."
-    lead_without_teams: "Every player, every tournament. Pick a season, a country or an organizer to narrow the tables."
     tabs:
-      points: "Ranking points"
-      points_sub: "points added over events"
-      elo: "Leaderboard"
-      elo_sub: "Elo rating"
+      points: "Points"
+      elo: "Elo"
       teams: "Teams"
-      teams_sub: "team ranking"
     filters:
       search: "Search a player or team…"
       search_player: "Search a player…"
@@ -3853,56 +3820,56 @@ en:
     team_players:
       one: "1 player"
       other: "%{count} players"
-    summary:
-      players: "Players"
-      events: "Events"
-      organizers: "Organizers"
-      updated: "Last update"
-      games: "Games"
-      avg_elo: "Average Elo"
+    line: "%{players} in %{events}"
+    line_average: "%{line}, with an average Elo of %{elo}"
+    count_events:
+      one: "1 event"
+      other: "%{count} events"
+    count_games:
+      one: "1 game"
+      other: "%{count} games"
     me:
-      label: "Your place"
       of: "of %{count}"
       top: "Top %{percent}%"
-      points: "points"
-      since_last: "since the last event"
-      new: "New"
-      rating: "Elo"
-      last_change: "last change"
+      of_players: "of the players"
+      behind:
+        one: "player behind you"
+        other: "players behind you"
+      rating: "your Elo"
+      points: "your points"
+      you: "You"
+      average: "Average %{elo}"
+      above: "You are %{gap} above the average."
+      below: "You are %{gap} below the average."
+      level: "You are right on the average."
+      up: "Your Elo last went up %{by}."
+      down: "Your Elo last went down %{by}."
     columns:
       rank: "#"
       player: "Player"
       points: "Points"
-      events: "Events"
       wins: "Wins"
       top_cuts: "Top cuts"
-      conversion: "Conversion"
-      best: "Best"
-      rating: "Rating"
+      best: "Best place"
+      rating: "Elo"
       change: "Change"
-      peak: "Peak"
-      games: "Games"
-      win_pct: "Win %"
+      peak: "Highest"
+      win_pct: "Games won"
       team: "Team"
       team_points: "Team points"
       avg_rating: "Avg rating"
-      players: "Players"
-    provisional: "Prov."
-    provisional_hint: "Provisional: fewer than 10 rated games"
+    provisional: "provisional"
     show_all: "Show all %{count}"
     empty_players: "No players match."
     empty_teams: "No teams match."
-    circuits_html: "Organizer circuits keep their own standings: %{link}."
-    circuits_link: "see circuits"
     how:
+      open: "How is it calculated?"
       short_title: "The short version."
       detailed: "The detailed version"
       example: "Worked example"
       rules: "Rules of the house"
       close: "Close"
       points:
-        note_html: "<b class=\"font-semibold text-ink\">Ranking points.</b> Every finished tournament or league gives points for the games played in the Swiss rounds, bonuses for the top cut and the win, all multiplied by the size of the field. The ranking adds up a player's points over the events that match the filters."
-        open: "How are ranking points calculated?"
         title: "How ranking points are calculated"
         short:
           - "Every game you play in the Swiss rounds puts points in your pocket: 3 for a win, 1 for a draw or a bye, nothing for a loss."
@@ -3932,8 +3899,6 @@ en:
           total: "Ana's points (40 players, × 1.5)"
         rules: "Only finished events count. A season is the calendar year of the event's start date. Country and team are the ones on the player's account. The standings are recomputed every night and whenever an event finishes or a result is corrected, so a fix in a past event is always reflected."
       elo:
-        note_html: "<b class=\"font-semibold text-ink\">Leaderboard.</b> A rating that goes up when you beat players better than you and barely moves when you beat players far below you. Everyone starts at 1500."
-        open: "How is the rating calculated?"
         title: "How the rating is calculated"
         short:
           - "Everyone starts with 1500 marbles."
@@ -3956,8 +3921,6 @@ en:
         example_note: "Bruno, Carla and Diogo each lose their side of the duel with Ana and trade small amounts among themselves for the draws."
         rules: "New players start at 1500 and are marked provisional until 10 rated games; only finished events count, and top cut rounds are not rated. A season rating counts that season's events and \"All time\" every event; the other filters only choose who is listed, they never change a rating. Ratings are recomputed from scratch whenever a result is corrected, so a fix in a past event is always reflected."
       teams:
-        note_html: "<b class=\"font-semibold text-ink\">Teams.</b> A team is the group of friends a player names on their account, not a tournament entry. Team points come from what its players do: ranking points, top cuts and wins, counting the team's five best players."
-        open: "How are team points calculated?"
         title: "How team points are calculated"
         short:
           - "A team is a group of friends who play together. The team does not play as a team: each friend plays their own tournaments."
