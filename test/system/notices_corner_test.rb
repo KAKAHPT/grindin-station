@@ -138,7 +138,7 @@ class NoticesCornerTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cl
     sign_in_as users(:organizer_user)
     show_notices(alert: LONG, bell_notice: "Decklist saved")
     first, second = all("[data-flash]").map { |notice| rect(notice) }
-    assert_operator second["top"], :>=, first["bottom"] + 8
+    assert_operator (second["top"] - first["bottom"]).round(1), :>=, 8 # the browser rounds the 6th decimal
 
     show_notices(alert: LONG)
     find("[data-notifications-bell]").click
