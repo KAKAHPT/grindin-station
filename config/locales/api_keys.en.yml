@@ -5,7 +5,7 @@ en:
     last_use: "Last use"
     today: "Today"
     never: "Never"
-    account: "A public profile can also appear on organizers' and statistics sites."
+    account: "A public profile can also appear on organizers' sites."
     made:
       title: "Key for %{name}"
       own: "Your key"

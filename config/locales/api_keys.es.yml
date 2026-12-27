@@ -5,7 +5,7 @@ es:
     last_use: "Último uso"
     today: "Hoy"
     never: "Nunca"
-    account: "Un perfil público también puede aparecer en webs de organizadores y de estadísticas."
+    account: "Un perfil público también puede aparecer en webs de organizadores."
     made:
       title: "Clave para %{name}"
       own: "Tu clave"
@@ -124,7 +124,7 @@ es:
         circuit: "Un circuito y su clasificación"
         player: "Un perfil público y sus resultados"
       players: "Jugadores"
-      players_text: "Recibes solo lo que cualquiera ya ve en el sitio. Un jugador con perfil público viene también con su enlace, país y equipo; los demás son solo un nombre. La lista de todos los torneos da también un identificador a cada jugador: siempre el mismo en un perfil público, válido solo en ese torneo en los demás. Los correos y contactos nunca se dan."
+      players_text: "Recibes solo lo que cualquiera ya ve en el sitio. Un jugador con perfil público viene también con su enlace, país y equipo; los demás son solo un nombre. La lista de todos los torneos da también un identificador a cada jugador: en un perfil público es siempre el mismo; en los demás cambia de un torneo a otro. Los correos y contactos nunca se dan."
       rules: "Reglas"
       rule_list:
         - "Muestra \"Powered by Grindin Station\" con un enlace al evento."

@@ -5,7 +5,7 @@ pt:
     last_use: "Último uso"
     today: "Hoje"
     never: "Nunca"
-    account: "Um perfil público também pode aparecer em sites de organizadores e de estatísticas."
+    account: "Um perfil público também pode aparecer em sites de organizadores."
     made:
       title: "Chave para %{name}"
       own: "A tua chave"
@@ -124,7 +124,7 @@ pt:
         circuit: "Um circuito e a classificação"
         player: "Um perfil público e os resultados"
       players: "Jogadores"
-      players_text: "Recebes só o que qualquer pessoa já vê no site. Um jogador com perfil público vem também com a ligação, o país e a equipa; os outros são só um nome. A lista de todos os torneios dá também um identificador a cada jogador: sempre o mesmo num perfil público, válido só nesse torneio nos outros. E-mails e contactos nunca são dados."
+      players_text: "Recebes só o que qualquer pessoa já vê no site. Um jogador com perfil público vem também com a ligação, o país e a equipa; os outros são só um nome. A lista de todos os torneios dá também um identificador a cada jogador: num perfil público é sempre o mesmo; nos outros muda de torneio para torneio. E-mails e contactos nunca são dados."
       rules: "Regras"
       rule_list:
         - "Mostra \"Powered by Grindin Station\" com ligação ao evento."
@@ -132,4 +132,4 @@ pt:
         - "Quando um jogador passa o perfil a privado, tira do teu site o que veio dele."
     privacy:
       title: "Outros sites"
-      body: "Se o teu perfil for público, sites de organizadores podem mostrar o que lá está: nome, @, país, equipa e resultados. Nunca o e-mail. Se o passares a privado, deixamos de o dar. Quando um torneio de cEDH acaba, sites de estatísticas podem receber os resultados: nomes dos jogadores, commanders, mesas e resultados, como na página do torneio, e a ligação para a tua decklist só se mostras as tuas decklists depois de um evento."
+      body: "Se o teu perfil for público, sites de organizadores podem mostrar o que lá está: nome, @, país, equipa e resultados. Nunca o e-mail. Se o passares a privado, deixamos de o dar. Quando um torneio de cEDH acaba, sites de estatísticas podem receber os resultados: nomes dos jogadores, commanders, mesas e resultados, como na página do torneio, e a ligação para a tua decklist só se mostrares as tuas decklists depois de um evento."

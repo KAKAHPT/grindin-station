@@ -5,7 +5,8 @@ module Feeds
   # [{rank, player, name, commander, decklist, wins, losses, draws}], rounds: [{round, stage ("swiss" or "cut"), byes,
   # pods: [{table, seats: [{seat, player}], result ("Win", "Draw" or "None"), winner}]}]}]. player, byes and winner are
   # PlayerIds; topCut is how many players the cut had, 0 without one; wins, losses and draws are the swiss rounds'. The
-  # commander shows as on the Metagame tab, and decklist is a link, only of who shows it after the event: never the cards.
+  # commander always (the Metagame tab shows it), partners in name order; decklist is a link, only of who shows theirs
+  # after an event, never the cards.
   class Tournaments
     # events: a relation with each row's last_change (LAST_CHANGE).
     def self.call(events, base_url:)
@@ -42,8 +43,15 @@ module Feeds
 
     def standing(entry)
       { rank: entry.final_position, player: @ids[entry.id], name: entry.name,
-        commander: entry.commander_text, decklist: (entry.decklist_url if entry.decklist_public?),
+        commander: commander(entry), decklist: decklist(entry),
         wins: entry.number_of_wins, losses: entry.number_of_losses, draws: entry.number_of_draws }
+    end
+
+    def commander(entry) = entry.commander_text.to_s.split(%r{\s+/\s+}).sort.join(" / ").presence
+
+    # The player's own word, also at the older events where the organizer's switch shows the lists on the site.
+    def decklist(entry)
+      entry.decklist_url if entry.decklist_public? && entry.player.user.share_decklists?
     end
 
     def round(round)
@@ -57,16 +65,15 @@ module Feeds
     end
 
     def pod(pod, results)
-      here = results.values_at(*pod.seatings.map(&:event_participant_id)).compact
+      here = pod.seatings.filter_map { |seating| results[seating.event_participant_id] }
       won = here.find { |result| result.is_a?(Win) || result.is_a?(Advance) }
-      { table: pod.number,
-        seats: pod.seatings.sort_by(&:order).map do |seat|
-          { seat: seat.order, player: @ids[seat.event_participant_id] }
-        end,
+      { table: pod.number, seats: pod.seatings.sort_by(&:order).map { |seating| seat(seating) },
         result: outcome(won, here), winner: won && @ids[won.event_participant_id] }
     end
 
-    # None: a table where nobody won nor drew, everybody there penalised.
+    def seat(seating) = { seat: seating.order, player: @ids[seating.event_participant_id] }
+
+    # None: nobody has the win and it was no draw, for example when the winner was penalised afterwards.
     def outcome(won, results)
       if won then "Win"
       elsif results.any?(Draw) then "Draw"

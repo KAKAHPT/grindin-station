@@ -41,7 +41,7 @@ module Discord
 
     def refresh(client, identity)
       name = client.user(identity.uid)["username"].to_s.strip
-      identity.update_columns({ name: name.presence || identity.name, name_checked_at: Time.current }) # rubocop:disable Rails/SkipsModelValidations
+      identity.update!(name: name.presence || identity.name, name_checked_at: Time.current)
     rescue Refused
       identity.update_columns(name_checked_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
     end

@@ -48,7 +48,7 @@ class TournamentsOpenapiTest < ActionDispatch::IntegrationTest
 
   # Every place where the value is not what the schema says; only what this document uses of JSON Schema.
   def wrong(value, schema, path = "answer")
-    schema = @doc.dig(*schema["$ref"].delete_prefix("#/").split("/")) if schema["$ref"]
+    schema = referred(schema)
     return wrong_choice(value, schema["oneOf"], path) if schema["oneOf"]
     return ["#{path}: #{value.inspect}"] unless kind?(value, schema)
 
@@ -58,6 +58,8 @@ class TournamentsOpenapiTest < ActionDispatch::IntegrationTest
     else []
     end
   end
+
+  def referred(schema) = schema["$ref"] ? @doc.dig(*schema["$ref"].delete_prefix("#/").split("/")) : schema
 
   def wrong_choice(value, choices, path)
     choices.one? { |choice| wrong(value, choice).empty? } ? [] : ["#{path}: none of them"]

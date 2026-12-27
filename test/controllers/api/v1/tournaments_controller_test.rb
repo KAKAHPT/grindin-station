@@ -150,7 +150,7 @@ module Api
 
       test "since: what finished or changed from then on, the latest change first" do
         old = finished_tournament
-        age(old, 3.days.ago)
+        age(old, 5.days.ago)
         age(@t, 2.days.ago)
         ask
 
@@ -170,13 +170,68 @@ module Api
         assert_equal [0, []], json.values_at("pages", "tournaments")
       end
 
-      test "a result corrected or a decklist hidden afterwards brings the tournament back" do
-        entry = final_order.first
+      test "what changes afterwards brings the tournament back: a decklist hidden, a result corrected" do
         age(@t, 3.days.ago)
-        entry.player.user.update!(share_decklists: false)
+        final_order.first.player.user.update!(share_decklists: false)
+
+        assert_back
+        age(@t, 3.days.ago)
+        pod = @t.rounds.find_by!(number: 1).pods.find_by!(number: 1)
+        Results::Apply.call(pod: pod, type: "Win", winner: pod.seatings.second.event_participant)
+
+        assert_back
+        table = json["tournaments"].first["rounds"].first["pods"].first
+
+        assert_equal table["seats"].second["player"], table["winner"]
+      end
+
+      test "a Discord name changed or unlinked brings it back, a sign-in with the same one does not" do
+        @t.update_columns(player_names: "discord") # rubocop:disable Rails/SkipsModelValidations
+        identity = final_order.first.player.user.identities.create!(provider: "discord", uid: "1", name: "kakah")
+        age(@t, 3.days.ago)
+        identity.reload.update!(name_checked_at: Time.current)
         ask since: 1.hour.ago.to_i
 
-        assert_equal [@t.id], json["tournaments"].pluck("id")
+        assert_empty json["tournaments"]
+        identity.update!(name: "kakah2")
+
+        assert_back
+        assert_equal "kakah2", json["tournaments"].first["standings"].first["name"]
+        age(@t, 3.days.ago)
+        identity.reload.destroy!
+
+        assert_back
+      end
+
+      test "an organizer put back on the site brings theirs" do
+        Events::OnSite.switch(@t.event_organizer, on: false)
+        age(@t, 3.days.ago)
+        ask
+
+        assert_empty json["tournaments"]
+        Events::OnSite.switch(@t.event_organizer.reload, on: true)
+
+        assert_back
+      end
+
+      test "partners always in the same order" do
+        first, second = final_order
+        first.update_columns(commander: "Tymna the Weaver / Kraum, Ludevic's Opus") # rubocop:disable Rails/SkipsModelValidations
+        second.update_columns(commander: "Kraum, Ludevic's Opus / Tymna the Weaver") # rubocop:disable Rails/SkipsModelValidations
+        ask
+
+        assert_equal(["Kraum, Ludevic's Opus / Tymna the Weaver"] * 2,
+                     json["tournaments"].first["standings"].first(2).pluck("commander"))
+      end
+
+      test "an older event's own switch does not show the list of who keeps it" do
+        entry = final_order.first
+        entry.update_columns(decklist: "https://moxfield.com/decks/x") # rubocop:disable Rails/SkipsModelValidations
+        @t.update_columns(decklist_rule: "organizer", show_decklists: true) # rubocop:disable Rails/SkipsModelValidations
+        entry.player.user.update!(share_decklists: false)
+        ask
+
+        assert_nil json["tournaments"].first["standings"].first["decklist"]
       end
 
       test "a since that is no moment, or one still to come, is refused" do
@@ -242,6 +297,12 @@ module Api
       def bearer = { "Authorization" => "Bearer #{@token}" }
       def ask(**params) = get("/api/v1/tournaments", params: params, headers: bearer)
       def final_order = @t.event_participants.includes(player: :user).order(:final_position).to_a
+
+      def assert_back
+        ask since: 1.hour.ago.to_i
+
+        assert_equal [@t.id], json["tournaments"].pluck("id")
+      end
 
       def id_of(entry)
         ask

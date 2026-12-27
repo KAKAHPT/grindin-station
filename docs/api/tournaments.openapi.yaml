@@ -14,9 +14,10 @@ info:
        corrected result, a new player name, a decklist now shown or hidden.
     3. Replace your copy of each tournament you receive, whole. Its `id` never changes; its name and link can. If a
        `decklist` is now `null`, the player no longer shows it: take it off your side too.
+    4. Once a week, read the whole list again without `since`. It shows which tournaments were taken off Grindin Station
+       (they are no longer in it) and brings anything a run missed.
 
-    The latest change comes first, so a tournament that changes while you read can come twice, and none is missed. A
-    tournament taken off Grindin Station is not announced: it is simply no longer in the list without `since`.
+    The latest change comes first, so a tournament that changes while you read can come twice, or in your next run.
 
     **Rules**
 
@@ -151,6 +152,8 @@ paths:
                 $ref: "#/components/schemas/Error"
               example:
                 error: server_only
+        "404":
+          description: The API is switched off for now, and the body is not one of ours. Keep your copy and try again later.
         "429":
           description: "More than 120 requests in a minute: `rate_limited`."
           content:
@@ -222,8 +225,8 @@ components:
       description: |
         The player, unique and with no name in it. The same in every tournament for a player with a public profile, even
         when the name or the @ changes. A player whose profile is not public, or who has no account, has an id that is
-        good for that tournament only. If a player opens or closes the profile, or deletes the account, the id changes,
-        and the tournaments come again with the new one.
+        good for that tournament only. When a player opens or closes the profile, or deletes an account whose profile was
+        public, the id changes and the tournaments come again with the new one. Take the name from the latest answer too.
     Standing:
       type: object
       additionalProperties: false
@@ -239,7 +242,7 @@ components:
           description: As the tournament's page shows it. Two players can have the same.
         commander:
           type: [string, "null"]
-          description: "The commander, or partners as `A / B`. Null when it was not given."
+          description: "The commander, or partners as `A / B` in alphabetical order. Null when it was not given."
         decklist:
           type: [string, "null"]
           format: uri
@@ -249,7 +252,7 @@ components:
           description: Swiss rounds only, byes not counted. The top cut is in `rounds`.
         losses:
           type: integer
-          description: Swiss rounds only.
+          description: Swiss rounds only. A penalty at a table counts as a loss.
         draws:
           type: integer
           description: Swiss rounds only.
@@ -288,7 +291,7 @@ components:
         result:
           type: string
           enum: [Win, Draw, None]
-          description: "`None`: nobody won and it was no draw (everyone there was penalised)."
+          description: "`None`: nobody has the win and it was no draw, for example when the winner was penalised afterwards."
         winner:
           description: Who won the table; null unless `result` is `Win`. In the cut, who went on.
           oneOf:
