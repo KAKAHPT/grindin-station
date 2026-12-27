@@ -61,7 +61,7 @@ class ViewerMenuGlassTest < ApplicationSystemTestCase
     trigger = find("[data-user-menu] .topbar-me-trigger")
     trigger.hover
     assert_selector "[data-user-menu-panel]", visible: :visible
-    find("h1, h2", match: :first).click
+    find("h2", match: :first).click
     assert_no_selector "[data-user-menu-panel]", visible: :visible
     trigger.hover
     assert_selector "[data-user-menu-panel]", visible: :visible
