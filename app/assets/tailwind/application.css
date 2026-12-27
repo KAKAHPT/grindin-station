@@ -11895,12 +11895,19 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .list-head h1 { font: 600 20px/24px var(--font-display); }
   .list-head p { display: none; }
 }
-/* Where the page's bar says it all, the title stays for screen readers. */
+/* The narrowest phones: one line still, inside the screen (Tournaments, in English). */
+@media (max-width: 359.98px) {
+  .list-head h1 { font-size: 20px; }
+  .list-head .seg a { padding-inline: 8px; }
+}
+/* Where the page's bar says it all, the title stays for screen readers, alone. */
 @media (min-width: 1280px) {
   .list-head[data-desk-bare] { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .list-head[data-desk-bare] [data-list-filter] { display: none; }
 }
 @media (max-width: 639.98px) {
   .list-head[data-phone-bare] { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .list-head[data-phone-bare] [data-list-filter] { display: none; }
 }
 
 /* Rankings (owner, 2026-12-27; rankings/show): no banner, no box; the title and one line, a listed player's own place,

@@ -5,7 +5,7 @@ require "application_system_test_case"
 # The head of the list pages without the banner of cards (owner, 2026-12-27): on phones and tablets the title, on the
 # page's left edge, with Upcoming · Past on the same line at the right edge, inside the screen in the three languages.
 class ListHeadLookTest < ApplicationSystemTestCase
-  SIZES = [[320, 700], [390, 844], [820, 1100], [1440, 900]].freeze
+  SIZES = [[320, 700], [344, 800], [360, 800], [390, 844], [820, 1100], [1440, 900]].freeze
   LOCALES = %w[en pt es].freeze
   HEAD = <<~JS
     (() => {
@@ -26,6 +26,20 @@ class ListHeadLookTest < ApplicationSystemTestCase
         [tournaments_path(locale: locale), leagues_path(locale: locale), upcoming_events_path(locale: locale)]
           .each { |path| assert_head(path, width) }
       end
+    end
+  ensure
+    page.current_window.resize_to(1280, 960)
+  end
+
+  # /events: the bar or the Filters drawer has the switch, so Tab and a screen reader must not meet it twice.
+  test "a head kept for screen readers keeps only its title" do
+    [390, 1440].each do |width|
+      use_width(width, 900)
+      visit events_path
+      assert_selector "[data-list-header] h1", visible: :all, text: "Events"
+      assert_equal "none", page.evaluate_script(
+        "getComputedStyle(document.querySelector('[data-list-header] [data-list-filter]')).display"
+      ), "at #{width}"
     end
   ensure
     page.current_window.resize_to(1280, 960)
@@ -56,7 +70,7 @@ class ListHeadLookTest < ApplicationSystemTestCase
     assert head["height"], "#{path} at #{width}: #{head}"
     assert head["line"], "#{path} at #{width}: #{head}"
     assert_includes 15..25, edge, path
-    assert_in_delta 0, [head["right"] - edge, 0].max, 9, "#{path} at #{width}: #{head}"
-    assert_equal (width < 1280 ? "24px" : "20px"), head["size"]
+    assert_in_delta edge, head["right"], 1, "#{path} at #{width}: #{head}"
+    assert_equal (width.between?(360, 1279) ? "24px" : "20px"), head["size"]
   end
 end
