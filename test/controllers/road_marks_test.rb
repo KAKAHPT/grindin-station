@@ -162,23 +162,21 @@ class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/
     assert_select "[data-road-event]", count: 0
   end
 
-  test "the organizer's page shows their tickets first in the figures, given and still to give" do
+  # Owner, 2026-12-27: in words, and nothing about given or still to give while that is zero.
+  test "the organizer's page says their Euro tickets, given and still to give" do
+    get organizer_profile_path(@organizer.user.handle)
+    assert_select "[data-organizer-header] [data-stat=euro]", count: 1 do
+      assert_select "img[width='26']"
+      assert_equal "2 Euro tickets", css_select("[data-stat=euro]").text.squish
+    end
+
     played = finish(tournament("Played Qualifier", days: -3, tickets: 3))
     played.road_tickets.create!(event_participant: played.event_participants.find_by(final_position: 1), number: 1)
-
-    get organizer_profile_path(@organizer.user.handle)
-    assert_select "dl[data-organizer-stats] > div.rd-ostat[data-stat=euro]:first-child", count: 1 do
-      assert_select "dd img[width='30']"
-      assert_select "dd", text: "×5"
-      assert_select "dt", text: "1 given · 2 still to give"
-      assert_select "dt i", text: "2 still to give"
-    end
+    assert_equal "5 Euro tickets · 1 given · 2 still to give", euro_line
 
     played.road_tickets.create!(event_participant: played.event_participants.find_by(final_position: 2), number: 2)
     played.road_tickets.create!(event_participant: played.event_participants.find_by(final_position: 3), number: 3)
-    get organizer_profile_path(@organizer.user.handle)
-    assert_select "[data-stat=euro] dt", text: "3 given"
-    assert_select "[data-stat=euro] dt i", count: 0
+    assert_equal "5 Euro tickets · 3 given", euro_line
   end
 
   test "no organizer stat without a listed qualifier or with the module off" do
@@ -193,6 +191,12 @@ class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/
     Event.where(event_organizer: @organizer).update_all(road_ticket_count: nil) # rubocop:disable Rails/SkipsModelValidations
     get organizer_profile_path(@organizer.user.handle)
     assert_select "[data-stat=euro]", count: 0
-    assert_select "dl[data-organizer-stats] > div", count: 3
+  end
+
+  private
+
+  def euro_line
+    get organizer_profile_path(@organizer.user.handle)
+    css_select("[data-stat=euro]").text.squish
   end
 end

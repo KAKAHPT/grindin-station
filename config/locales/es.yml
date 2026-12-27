@@ -142,7 +142,6 @@ es:
       given:
         one: "%{count} entregado"
         other: "%{count} entregados"
-      title: "Road to the cEDH European Championship: %{tickets}, %{given}, %{to_give}"
   pod_penalty:
     game_loss: "Pérdida de juego"
     match_loss: "Pérdida de partida"
@@ -3329,10 +3328,6 @@ es:
         other: "%{count} días"
   organizers:
     running_event: "En juego: %{name}"
-    stats:
-      events: "Eventos"
-      followers: "Seguidores"
-      circuits: "Circuitos"
     title: "Organizador"
     index_title: "Organizadores"
     index_lead: "Quién organiza eventos en Grindin Station. Abre un organizador para ver sus eventos."
@@ -3677,6 +3672,7 @@ es:
       one: "1 evento"
       other: "%{count} eventos"
     circuits:
+      season_year: "temporada %{year}"
       views:
         label: "Vistas del circuito"
         circuit: "Circuito"
@@ -3711,7 +3707,6 @@ es:
       standings: "Clasificación"
       standings_empty: "Aún no hay clasificación."
       calendar:
-        next_dates: "Fechas de los próximos eventos"
         list: "Lista"
         calendar: "Calendario"
         previous: "Mes anterior"
@@ -3765,15 +3760,12 @@ es:
         all: "cuentan todos los resultados"
         split: "mesa final con split: recibe los puntos del 2.º a 4.º"
         events_counted: "%{played} (cuentan %{counted})"
-        pts:
-          one: "1 pt"
-          other: "%{count} pts"
         ties_title: "Empates"
-        pts_first: "pts · %{label}"
         ties: "Con los mismos puntos, va delante el mejor resultado en un solo evento y después quien tiene más eventos que cuentan. Si sigue el empate: quien jugó más mesas de las rondas suizas en el 4.º puesto, después en el 3.º, el 2.º y el 1.º; luego, quien ganó más mesas desde el 4.º puesto, después desde el 3.º, el 2.º y el 1.º. Por último, un sorteo fijo."
-        players_up_to: "hasta %{to} jugadores"
-        players_range: "%{from} a %{to} jugadores"
-        players_or_more: "%{from} o más jugadores"
+        players: "Jugadores"
+        size_up_to: "hasta %{to}"
+        size_range: "%{from} a %{to}"
+        size_or_more: "%{from} o más"
         any_size: "Cualquier tamaño"
     columns:
       rank: "#"

@@ -95,6 +95,7 @@ class EventStatesOnListsTest < ActionDispatch::IntegrationTest # rubocop:disable
 
   test "an organizer can be followed with the feed off too" do
     handle = @organizer.user.handle || @organizer.user.tap { |user| user.update!(handle: "orga") }.handle
+    Follow.create!(follower: users(:player_one), followed: @organizer.user)
     get organizer_profile_path(handle)
     assert_select "[data-organizer-actions]"
     assert_select "[data-stat=followers]"

@@ -27,7 +27,7 @@ class UnlistedEventsTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     listed = Event.where(event_organizer: @organizer, unlisted: false).where.not(state: [0, 6]).count
 
     get organizer_profile_path(@organizer.user.handle)
-    assert_select ".org-count-off", text: "#{listed} events"
+    assert_select "[data-organizer-stats] [data-stat=events]", text: "#{listed} events"
 
     get organizers_path
     assert_select "[data-organizer-events]", text: "#{listed} events"

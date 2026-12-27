@@ -4,11 +4,12 @@
     whole row opens the event (owner, 2026-12-24: a link laid over it, [data-row-hit], as on the tickets; View event
     gave way to the arrow); the organizer's name, the bookmark and Register keep their own clicks. Stacks on phones,
     where the bookmark and the arrow sit at the end of the name's line. Styles: .ev-row in application.css.
-    Locals: event (cover and organizer preloaded), enrolled (count). %>
+    Locals: event (cover and organizer preloaded), enrolled (count), own (optional, see shared/_event_ticket). %>
+<% own = local_assigns[:own] == event.event_organizer_id %>
 <% sold_out = event.sold_out?(enrolled) %>
 <% href = ticket_href(event) %>
 <% max = event.maximum_participants %>
-<%= tag.article class: "ev-row",
+<%= tag.article class: class_names("ev-row", "ev-row-own" => own),
                 data: { event_row: true, upcoming_event: event.slug, sold_out: ticket_sold_out?(event, sold_out) || nil } do %>
   <%= link_to href, class: "ev-row-cover", tabindex: -1, "aria-hidden": true, data: { row_cover: true } do %>
     <img src="<%= ticket_banner(event) %>" alt="" loading="lazy">
@@ -22,7 +23,7 @@
     <p class="ev-row-line"><%= ticket_line(event) %></p>
     <p class="ev-row-when" data-row-when><%= event_date(event, "%-d %b %Y · %H:%M") %></p>
   </div>
-  <div class="ev-row-org"><%= ticket_organizer(event) %></div>
+  <% unless own %><div class="ev-row-org"><%= ticket_organizer(event) %></div><% end %>
   <div class="ev-row-n" data-row-count>
     <%= ticket_enrolled(event, enrolled) %>
     <% if max.finite? && max.positive? %>

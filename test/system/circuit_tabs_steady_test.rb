@@ -3,8 +3,8 @@
 require "application_system_test_case"
 
 # A circuit's Circuit | Metagame switch on a phone (owner, 2026-12-17): the banner stays exactly as it was, the same
-# height (so the picture is not zoomed in on one tab), the same corners, the name, the dates and the switch in the
-# same place; the picture stays on the screen meanwhile (owner, 2026-12-23: it blinked and changed size).
+# height (so the picture is not zoomed in on one tab), the same corners, the name and the switch in the same
+# place; the picture stays on the screen meanwhile (owner, 2026-12-23: it blinked and changed size).
 class CircuitTabsSteadyTest < ApplicationSystemTestCase
   include MetagameWorld
 
@@ -12,13 +12,14 @@ class CircuitTabsSteadyTest < ApplicationSystemTestCase
     (() => { const hero = document.querySelector("[data-circuit-hero]"); const box = hero.getBoundingClientRect();
       const name = document.querySelector("[data-circuit-hero] .cx-name").getBoundingClientRect();
       const views = document.querySelector("[data-circuit-views]").getBoundingClientRect();
-      const dates = document.querySelector("[data-circuit-next-dates]").getBoundingClientRect();
       const look = getComputedStyle(hero), art = getComputedStyle(hero.querySelector(".cx-hero-art"));
       return { top: box.top, height: box.height, width: box.width, corners: look.borderRadius, size: art.backgroundSize,
-               name: [name.top, name.height, name.width], views: [views.top, views.left], dates: [dates.top, dates.left],
+               name: [name.top, name.height, name.width], views: [views.top, views.left],
                font: getComputedStyle(hero.querySelector("h1")).fontSize,
                box: getComputedStyle(hero.querySelector(".cx-name")).backgroundColor } })()
   JS
+
+  HERO_HEIGHT = 'document.querySelector("[data-circuit-hero]").getBoundingClientRect().height'
 
   TOO_LONG = ["Circuito Nacional de cEDH 2027 de Portugal", "Campeonatointernacional",
               "cEDHPortugalCircuitoNacional2027"].freeze
@@ -52,21 +53,30 @@ class CircuitTabsSteadyTest < ApplicationSystemTestCase
     end
   end
 
-  test "a name too long for one line wraps, never under the dates" do
-    TournamentBuilder.build(players: 4, organizer: @circuit.event_organizer, state: :registration_open)
-      .update_columns(circuit_id: @circuit.id, start_time: 3.weeks.from_now, end_time: 22.days.from_now) # rubocop:disable Rails/SkipsModelValidations
-    TOO_LONG.each do |name|
-      @circuit.update!(name: name)
-      PHONES.each do |width|
-        use_phone_viewport(width: width)
+  test "a name too long for one line stays inside the banner, clear of the switch" do
+    [*PHONES, 768, 1024].each do |width|
+      use_phone_viewport(width: width)
+      TOO_LONG.each do |name|
+        @circuit.update!(name: name)
         visit circuit_path(@circuit)
-        assert_selector "[data-circuit-next-dates]"
+        assert_selector "[data-circuit-views]"
         assert page.evaluate_script(<<~JS), "#{name} at #{width}"
-          (() => { const name = document.createRange(); name.selectNodeContents(document.querySelector(".cx-name h1"));
-                   return name.getBoundingClientRect().right <= document.querySelector("[data-circuit-next-dates]").getBoundingClientRect().left; })()
+          (() => { const range = document.createRange(); range.selectNodeContents(document.querySelector(".cx-name h1"));
+                   const name = range.getBoundingClientRect(), hero = document.querySelector("[data-circuit-hero]").getBoundingClientRect();
+                   const views = document.querySelector("[data-circuit-views]").getBoundingClientRect();
+                   return name.right <= hero.right && (name.right <= views.left || name.bottom <= views.top); })()
         JS
       end
     end
+  end
+
+  # Owner, 2026-12-27: the dates left the banner, which keeps the height it had with them on a phone.
+  test "phone: without the Metagame tab the banner is still a picture, not a strip" do
+    Features.switch!(:metagame, false)
+    use_phone_viewport
+    visit circuit_path(@circuit)
+    assert_no_selector "[data-circuit-views]"
+    assert_operator page.evaluate_script(HERO_HEIGHT), :>=, 93
   end
 
   test "a computer keeps the Metagame tab's short banner" do

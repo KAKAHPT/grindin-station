@@ -135,49 +135,22 @@ class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/
     end
   end
 
-  # Where the Road stat sits against the header card and the other figures.
-  STAT = <<~JS
-    (() => {
-      const box = (el) => el.getBoundingClientRect();
-      const card = box(document.querySelector("[data-organizer-header]"));
-      const stat = document.querySelector("[data-stat=euro]");
-      const text = [...stat.querySelectorAll("dd, dt")].every((el) => el.scrollWidth <= el.clientWidth + 1);
-      const own = box(stat);
-      const others = [...document.querySelectorAll("[data-organizer-stats] > div:not([data-stat=euro])")].map(box);
-      // What shows (the logo, ×N and the line), not the stat's box, which spans the figures' whole row.
-      const seen = [...stat.querySelectorAll("dd, dt")].map(box);
-      return { inside: seen.every((part) => part.left >= card.left - 0.5 && part.right <= card.right + 0.5),
-               text: text,
-               oneRow: others.every((other) => Math.abs(other.top - others[0].top) < 1),
-               below: others.every((other) => own.top >= other.bottom - 0.5),
-               apart: others.every((o) => o.right <= own.left || o.left >= own.right || o.bottom <= own.top ||
-                                          o.top >= own.bottom) };
-    })()
-  JS
-
-  test "on a phone the Road stat takes its own row under the figures, inside the card" do
+  # Owner, 2026-12-27: the Euro tickets are a line of words under the organizer's figures.
+  test "the organizer page's Euro line sits under the figures and fits at every width" do
     big_road
-    [390, 360].each do |width|
-      use_phone_viewport(width: width)
+    [360, 390, 640, 768, 1024, 1280, 1440].each do |width|
+      width < 640 ? use_phone_viewport(width: width) : screen(width)
       LOCALES.each do |locale|
         visit organizer_profile_path(@organizer.user.handle, locale: locale)
-        assert_selector "[data-organizer-stats] [data-stat=euro]", visible: :visible
-        place = page.evaluate_script(STAT)
-        assert place.values.all?, "the Road stat is out of place at #{width} px (#{locale}): #{place}"
-        no_sideways_scroll
-      end
-    end
-  end
-
-  test "from 640 px the Road stat sits among the figures, inside the card" do
-    big_road
-    [640, 768, 1024, 1279, 1280, 1440].each do |width|
-      screen(width)
-      LOCALES.each do |locale|
-        visit organizer_profile_path(@organizer.user.handle, locale: locale)
-        place = page.evaluate_script(STAT)
-        keys = width < 1280 ? %w[inside text apart below oneRow] : %w[inside text apart oneRow]
-        assert place.slice(*keys).values.all?, "out of place at #{width} px (#{locale}): #{place}"
+        assert_selector "[data-stat=euro]"
+        place = page.evaluate_script(<<~JS)
+          (() => {
+            const box = (key) => document.querySelector(key).getBoundingClientRect();
+            const euro = box("[data-stat=euro]"), figures = box("[data-organizer-stats]");
+            return { below: euro.top >= figures.bottom - 0.5, left: Math.abs(euro.left - figures.left) < 1, inside: euro.right <= innerWidth };
+          })()
+        JS
+        assert place.values.all?, "the Euro line is out of place at #{width} px (#{locale}): #{place}"
         no_sideways_scroll
       end
     end

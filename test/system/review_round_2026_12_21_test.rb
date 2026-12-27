@@ -87,35 +87,6 @@ class ReviewRound20261221Test < ApplicationSystemTestCase
     assert_operator overflow, :<=, 0
   end
 
-  test "computer: the organizer's figures sit on the row of links, at its right end" do
-    @organizer.update!(links: { "youtube" => "https://youtube.com/@grindin",
-                                "discord" => "https://discord.gg/grindin" })
-    [768, 1024, 1440].each do |width|
-      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
-                                      width: width, height: 900, deviceScaleFactor: 1, mobile: false)
-      visit organizer_profile_path(@organizer.user.handle)
-      assert_selector "[data-organizer-links] [data-organizer-link=youtube]"
-
-      seen = page.evaluate_script(<<~JS)
-        (() => {
-          const box = (sel) => document.querySelector(sel).getBoundingClientRect();
-          const stats = box("[data-organizer-stats]"), links = box("[data-organizer-links]"), name = box("[data-organizer-header] h1"),
-                card = box("[data-organizer-header]");
-          return { statsTop: stats.top, statsBottom: stats.bottom, statsLeft: stats.left, statsRight: stats.right,
-                   linksMid: (links.top + links.bottom) / 2, linksRight: links.right, nameBottom: name.bottom, cardRight: card.right,
-                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-        })()
-      JS
-      assert_operator seen["statsTop"], :<, seen["linksMid"], "the figures share the links' row at #{width} px"
-      assert_operator seen["statsBottom"], :>, seen["linksMid"], "the figures share the links' row at #{width} px"
-      assert_operator seen["statsTop"], :>=, seen["nameBottom"], "the figures sit under the name at #{width} px"
-      assert_operator seen["statsRight"], :<=, seen["cardRight"], "the figures stay inside the card at #{width} px"
-      assert_operator seen["overflow"], :<=, 0, "the page scrolls sideways at #{width} px"
-    end
-  ensure
-    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
-  end
-
   private
 
   def assert_right_of_about(seen)

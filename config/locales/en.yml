@@ -142,7 +142,6 @@ en:
       given:
         one: "%{count} given"
         other: "%{count} given"
-      title: "Road to the cEDH European Championship: %{tickets}, %{given}, %{to_give}"
   pod_penalty:
     game_loss: "Game loss"
     match_loss: "Match loss"
@@ -3329,10 +3328,6 @@ en:
         other: "%{count} days"
   organizers:
     running_event: "Playing now: %{name}"
-    stats:
-      events: "Events"
-      followers: "Followers"
-      circuits: "Circuits"
     title: "Organizer"
     index_title: "Organizers"
     index_lead: "Who runs events on Grindin Station. Open an organizer to see their events."
@@ -3677,6 +3672,7 @@ en:
       one: "1 event"
       other: "%{count} events"
     circuits:
+      season_year: "season %{year}"
       views:
         label: "Circuit views"
         circuit: "Circuit"
@@ -3711,7 +3707,6 @@ en:
       standings: "Standings"
       standings_empty: "No standings yet."
       calendar:
-        next_dates: "Next events' dates"
         list: "List"
         calendar: "Calendar"
         previous: "Previous month"
@@ -3765,15 +3760,12 @@ en:
         all: "every result counts"
         split: "split final: the final table gets the 2nd–4th points"
         events_counted: "%{played} (%{counted} count)"
-        pts:
-          one: "1 pt"
-          other: "%{count} pts"
         ties_title: "Ties"
-        pts_first: "pts · %{label}"
         ties: "With the same points, the best result in a single event comes first, then more events counted. Still level: whoever played more swiss tables in seat 4, then seat 3, seat 2 and seat 1; then whoever won more tables from seat 4, then seat 3, seat 2 and seat 1. Last, a fixed draw."
-        players_up_to: "up to %{to} players"
-        players_range: "%{from} to %{to} players"
-        players_or_more: "%{from} or more players"
+        players: "Players"
+        size_up_to: "up to %{to}"
+        size_range: "%{from} to %{to}"
+        size_or_more: "%{from} or more"
         any_size: "Any size"
     columns:
       rank: "#"

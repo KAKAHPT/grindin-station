@@ -19,7 +19,7 @@ class FollowWithoutFeedTest < ActionDispatch::IntegrationTest
   test "the organizer page follows, counts and unfollows" do
     get organizer_profile_path("loja")
     assert_select "[data-organizer-actions] form[action*='/follows/loja'] button[data-follow=on]"
-    assert_select "[data-stat=followers] dd", "0"
+    assert_select "[data-stat=followers]", 0
 
     post follow_path("loja"), headers: { "Referer" => organizer_profile_url("loja") }
     assert_redirected_to organizer_profile_url("loja")
@@ -27,7 +27,7 @@ class FollowWithoutFeedTest < ActionDispatch::IntegrationTest
 
     get organizer_profile_path("loja")
     assert_select "button[data-follow=off]"
-    assert_select "[data-stat=followers] dd", "1"
+    assert_select "[data-stat=followers]", "1 follower"
     delete follow_path("loja")
     assert_not @fan.reload.following?(@organizer)
   end

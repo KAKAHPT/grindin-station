@@ -3,7 +3,7 @@
 <% content_for :head, no_index_tag if @circuit.event_organizer&.hidden_by_admin? %>
 <% content_for :title, "#{@circuit.name} · #{t("site_metagame.title")}" %>
 <% content_for :description, t("seo.circuit_metagame_description", circuit: @circuit.name) %>
-<%= render "circuits/hero", circuit: @circuit, view: :metagame, calendar: @calendar %>
+<%= render "circuits/hero", circuit: @circuit, view: :metagame %>
 <div class="col-span-full w-full pb-10 sm" data-site-metagame>
   <%= render "site_metagame/body", url: metagame_circuit_path(@circuit), filters: false,
                                      period_label: @circuit.name %>

@@ -1,5 +1,7 @@
-<%# Organizer page: a banner hero (avatar or initials, name, location, description, links, link to their player
-    profile when it is visible) and their public events as compact tickets: current or upcoming first, then the past ones. %>
+<%# An organizer's public page, the owner's design of 2026-12-27, as the player's: the banner whole on top, from side to
+    side, with nothing written over it; the picture on its foot, the whole name, the way to their player profile and the
+    town, the description, the figures in words, the links and Follow. Then their circuits, one line each, and their
+    public events as tickets: current or upcoming first, then the past ones. CSS .og-*. %>
 <% content_for :head, no_index_tag if @organizer.hidden_by_admin? %>
 <% content_for :title, "#{@organizer.name} · #{t("organizers.title")}" %>
 <% content_for :description, t("organizers.lead") %>
@@ -9,79 +11,69 @@
 <% cover = @organizer.cover %>
 <% banner = cover&.attached? %>
 <% picture = @organizer.picture %>
-<%# Hero: the banner behind the organizer's logo, name, location, description and links. %>
-<section class="card col-span-full circuit-hero hero-relief <%= "circuit-hero-banner" if banner %>" data-organizer-header
-         <% if banner %>style="background-image: url('<%= url_for(cover.variant(:wide)) %>')" data-organizer-banner<% end %>>
-  <%# Phones (owner, 2026-12-07): the banner is a clean strip on top and the details sit below it, on the card. %>
-  <%# From 640 px up (owner, 2026-12-07, option C): the banner darkens from its right edge towards the middle, under
-      the figures. %>
-  <% if banner %><span class="org-shade" aria-hidden="true"></span><% end %>
-  <% if banner %><div class="org-ph-banner" aria-hidden="true" style="background-image: url('<%= url_for(cover.variant(:wide)) %>')"></div><% end %>
-  <div class="circuit-hero-in">
-    <%# Phones: Follow and the counts wrap to their own row under the name (on one row they squeezed the name to
-        nothing and the counts over the event count). %>
-    <div class="org-ph-row flex flex-wrap items-end gap-x-4 gap-y-3">
+<% facts = organizer_facts(events: @events_count, circuits: @circuits.size, followers: @user.followers.count) %>
+<%# In the layout's header: outside the page's own column, which would cut the banner on a wide screen. %>
+<% content_for :event_header do %>
+  <%= tag.section class: class_names("og", "og-covered" => banner), data: { organizer_header: true, organizer_banner: banner || nil } do %>
+    <% if banner %>
+      <div class="og-cover" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 639.98px)" srcset="<%= url_for(cover.variant(:wide)) %>">
+          <%= image_tag url_for(cover.variant(:cover)), alt: "", fetchpriority: "high" %>
+        </picture>
+      </div>
+    <% end %>
+    <div class="og-in">
       <% if picture&.attached? %>
-        <%= image_tag url_for(picture.variant(:thumb)), alt: "", width: 64, height: 64, class: "org-ph-avatar size-16 shrink-0 rounded-full object-cover border border-line", data: { organizer_logo: true } %>
+        <%= image_tag url_for(picture.variant(:profile)), alt: "", width: 112, height: 112, class: "og-pic", data: { organizer_logo: true } %>
       <% else %>
-        <span data-profile-initials aria-hidden="true"
-              class="org-ph-avatar inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-xl font-semibold text-muted"><%= @organizer.initials %></span>
+        <span class="og-pic" data-profile-initials aria-hidden="true"><%= @organizer.initials %></span>
       <% end %>
-      <div class="min-w-0 flex-1">
-        <%# The organizer's player profile: a quiet @handle link beside the name, no button. %>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-          <h1 class="font-display text-2xl font-semibold break-words sm:truncate sm:text-3xl min-w-0"><%= @organizer.name %></h1>
-          <% if @user.profile_visible_to?(current_user) %>
-            <%= link_to "@#{@user.handle}", profile_path(@user.handle, locale: url_locale),
-                        class: "shrink-0 rounded-full px-3 py-1 text-xs text-muted hover:text-ink",
-                        data: { organizer_player: true } %>
+      <div class="og-id">
+        <h1><%= @organizer.name %></h1>
+        <% who = [
+             (link_to("@#{@user.handle}", profile_path(@user.handle, locale: url_locale), data: { organizer_player: true }) if @user.profile_visible_to?(current_user)),
+             (tag.span(@organizer.location, data: { organizer_location: true }) if @organizer.location.present?)
+           ].compact %>
+        <% if who.any? %><p class="og-who" data-organizer-who><%= safe_join(who, " · ") %></p><% end %>
+      </div>
+      <div class="og-act">
+        <% if @organizer.link_list.any? %>
+          <div class="og-links" data-organizer-links>
+            <% @organizer.link_list.each do |key, url| %>
+              <%# The network's logo, its name for screen readers and on hover. %>
+              <% label = EventOrganizer::LINK_LABELS.fetch(key) %>
+              <%= link_to icon(EventOrganizer::LINK_ICONS.fetch(key)), url, target: "_blank", rel: "noopener nofollow",
+                          title: label, "aria-label": label, data: { organizer_link: key } %>
+            <% end %>
+          </div>
+        <% end %>
+        <div data-organizer-actions><%= render "shared/follow_button", user: @user, counts: false %></div>
+      </div>
+      <% if @organizer.description.present? || facts || @road_figures %>
+        <div class="og-more" data-organizer-more>
+          <% if @organizer.description.present? %>
+            <div class="og-desc" data-organizer-description><%= simple_format(h(@organizer.description), {}, sanitize: false) %></div>
+          <% end %>
+          <% if facts %><p class="og-facts" data-organizer-stats><%= facts %></p><% end %>
+          <% if @road_figures %>
+            <p class="og-facts og-euro" data-stat="euro"><%= road_logo(26) %><span><%= organizer_euro_facts(@road_figures) %></span></p>
           <% end %>
         </div>
-        <p class="text-[13px] text-muted" data-organizer-count>
-          <% if @organizer.location.present? %><span data-organizer-location><%= icon("map-pin", class: "me-1") %><%= @organizer.location %></span><span class="org-count-off"> · </span><% end %>
-          <span class="org-count-off"><%= t("organizers.events_count", count: @events_count) %></span>
-        </p>
-      </div>
-      <%# The three figures of an organizer: a row under the name on phones, a glass panel in the banner's bottom right
-          corner on larger screens (Follow goes to the top right). Organizers follow nobody: no "following". %>
-      <dl class="org-stats" data-organizer-stats>
-        <%= render "organizers/road_stat", figures: @road_figures if @road_figures %>
-        <% { events: @events_count, followers: @user.followers.count, circuits: @circuits.size }.each do |key, figure| %>
-          <div data-stat="<%= key %>"><dd><%= figure %></dd><dt><%= t("organizers.stats.#{key}") %></dt></div>
-        <% end %>
-      </dl>
-      <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto" data-organizer-actions>
-        <%= render "shared/follow_button", user: @user, counts: false %>
-      </div>
+      <% end %>
     </div>
-    <% if @organizer.description.present? %>
-      <p class="org-desc mt-3 max-w-2xl text-[14px] text-ink/85" data-organizer-description><%= simple_format(h(@organizer.description), {}, wrapper_tag: "span", sanitize: false) %></p>
-    <% end %>
-    <% if @organizer.link_list.any? %>
-      <div class="mt-3 flex flex-wrap gap-2" data-organizer-links>
-        <% @organizer.link_list.each do |key, url| %>
-          <%# The network's logo, its name for screen readers and on hover. %>
-          <% label = EventOrganizer::LINK_LABELS.fetch(key) %>
-          <%= link_to url, target: "_blank", rel: "noopener nofollow", title: label, "aria-label": label,
-                      class: "inline-flex size-9 items-center justify-center rounded-full border border-line bg-surface-raised text-[16px] text-muted transition-colors hover:border-line-strong hover:text-ink",
-                      data: { organizer_link: key } do %>
-            <%= icon(EventOrganizer::LINK_ICONS.fetch(key)) %>
-          <% end %>
-        <% end %>
-      </div>
-    <% end %>
-  </div>
-</section>
+  <% end %>
+<% end %>
 
 <% if @circuits.any? %>
   <section class="col-span-full" data-organizer-circuits>
     <h2 class="mb-3 font-display text-[16px] font-semibold text-white"><%= t("lists.circuits.title") %></h2>
-    <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+    <div class="grid gap-3.5">
       <% @circuits.each do |circuit| %>
         <% events_count = @tournament_counts.fetch(circuit.id, 0) + @league_counts.fetch(circuit.id, 0) %>
         <%= render "circuits/card", circuit: circuit, events_count: events_count,
                                   players_count: @card_figures[:players].fetch(circuit.id, 0), season: @card_figures[:seasons][circuit.id],
-                                  facts: @card_facts.fetch(circuit.id) %>
+                                  facts: @card_facts.fetch(circuit.id), line: true %>
       <% end %>
     </div>
   </section>

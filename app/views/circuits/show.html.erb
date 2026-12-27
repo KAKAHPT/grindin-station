@@ -14,12 +14,12 @@
 <% leader = @standings.first %>
 <% rules = @circuit.rules %>
 <% calendar = Circuits::Calendar.new(events) %>
-<%= render "circuits/hero", circuit: @circuit, view: :circuit, calendar: calendar %>
+<%= render "circuits/hero", circuit: @circuit, view: :circuit %>
 
 <%# Under the banner's bottom edge (owner, 2026-12-08): on a computer the circuit's coming events pass from right to left
-    as the /events featured row (feat_row), smaller, with the points tiers as a deck beside them (tier_deck: the front
-    card goes to the back); on a phone only the next event stands here (the list under it has the others) and the deck
-    sits under it. %>
+    as the /events featured row (feat_row), smaller, with the points of every tier in one table beside them
+    (circuits/_tiers, owner 2026-12-27: it was a deck of cards that turned by itself); on a phone only the next event
+    stands here (the list under it has the others) and the table sits under it. %>
 <div class="col-span-full cxn<%= " cxn-none" if coming.empty? %>" data-circuit-strip>
   <% if coming.any? %>
     <section class="cxn-mini" data-circuit-coming-phone>
@@ -67,28 +67,7 @@
       </div>
     </div>
   <% end %>
-  <div class="cx-deck" data-controller="tier-deck" data-circuit-deck>
-      <p class="cx-cap"><%= t("lists.circuits.rules.title") %></p>
-      <div class="cx-zone">
-        <% circuit_tier_cards(rules).each_with_index do |card, index| %>
-          <div class="tier-card" data-tone="<%= card[:tone] %>" data-pos="<%= index %>" data-tier-deck-target="card" data-circuit-tier-card>
-            <%# Option B (owner, 2026-12-07): the name in the tier colour and the 1st place points large beside it. %>
-            <div class="tier-card-hd">
-              <h4 class="tier-card-name truncate"><%= card[:name] %></h4>
-              <% if (first = card[:steps].first) %>
-                <span class="tier-card-first" data-tier-first><b><%= first[:points] %></b><i><%= t("lists.circuits.rules.pts_first", label: first[:label]) %></i></span>
-              <% end %>
-            </div>
-            <p class="tier-card-range"><%= card[:range] %></p>
-            <dl class="tier-card-rows">
-              <% card[:steps].each do |step| %>
-                <div><dt><%= step[:label] %></dt><dd data-tier-points><%= t("lists.circuits.rules.pts", count: step[:points]) %></dd></div>
-              <% end %>
-            </dl>
-          </div>
-        <% end %>
-      </div>
-    </div>
+  <%= render "circuits/tiers", tiers: circuit_tiers(rules) %>
 </div>
 
 <%# The circuit's organizers, host and partners (owner, 2026-12-20): only when it has a partner. %>

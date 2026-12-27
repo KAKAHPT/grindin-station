@@ -48,10 +48,13 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get circuit_path(@circuit)
 
-    assert_select "[data-circuit-strip] [data-circuit-deck] [data-circuit-tier-card]", 3
-    assert_select "[data-circuit-deck] [data-circuit-tier-card][data-tone=gold]", text: /40 or more players/
-    assert_equal(["1st1000 pts", "2nd–4th200 pts", "Rest of the top cut80 pts"],
-                 css_select("[data-circuit-tier-card][data-tone=gold] dl div").map { |row| row.text.squish })
+    # Owner, 2026-12-27: every tier side by side in one table, no cards that turn by themselves.
+    assert_equal ["Players", "Bronze up to 24", "Silver 25 to 39", "Gold 40 or more"], tier_table_row("thead tr")
+    rows = (1..3).map { |row| tier_table_row("tbody tr:nth-child(#{row})") }
+    assert_equal [["1st", "1000", "1000", "1000"], ["2nd–4th", "50", "100", "200"],
+                  ["Rest of the top cut", "20", "40", "80"]], rows
+    assert_select "[data-circuit-tiers] th[scope=col] [data-tone=gold]", text: "Gold"
+    assert_select "[data-controller~=tier-deck]", 0
     assert_select ".cx-row > .cx-left > [data-circuit-points]", 1
     assert_select ".cx-row > turbo-frame > [data-circuit-standings]", 1, "the info sits beside the standings"
     assert_select "[data-circuit-rules] [data-circuit-ties]", text: /seat 4.*fixed draw/m
@@ -62,6 +65,16 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-standings] tbody tr:first-child [data-standing-gap]", text: "Leader"
     assert_select "[data-circuit-standings] tbody tr:nth-child(2) [data-standing-gap]", text: "−0"
     assert_select "[data-circuit-standings] [data-standings-live]", 0, "no blinking dot (owner, 2026-12-20)"
+  end
+
+  test "a circuit with the same points for every event has one column and no sizes" do
+    table = Circuits::Rules.default_fixed_tier.merge("first" => 700)
+    @circuit.update!(points_rules: Circuits::Rules::DEFAULT.merge("mode" => "fixed", "tiers" => [table]))
+
+    get circuit_path(@circuit)
+
+    assert_equal ["", "Every event"], tier_table_row("thead tr")
+    assert_equal %w[1st 700], tier_table_row("tbody tr:nth-child(1)")
   end
 
   test "the coming events pass under the banner (row on computers, strip on phones) and the season bar counts them" do
@@ -106,7 +119,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-points] [data-circuit-description]", text: "A season of stages."
     assert_select "[data-circuit-points] [data-circuit-organizer]", text: /Organized by/
     assert_select "[data-circuit-points] .cx-sub", text: "What counts"
-    assert_select "[data-circuit-deck] .cx-cap", text: "How points are given"
+    assert_select "[data-circuit-strip] [data-circuit-tiers] .cx-cap", text: "How points are given"
     assert_select "[data-circuit-next-events] a[data-next-event]", 1
     # One event keeps one row; the rest of the box says there are no more (owner, 2026-12-07).
     assert_select "[data-circuit-next-events] [data-no-more-events]", text: "No more events"
@@ -273,6 +286,11 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   end
 
   private
+
+  # A row of the points table, cell by cell.
+  def tier_table_row(row)
+    css_select("[data-circuit-tiers] #{row}").first.css("th, td").map { |cell| cell.text.squish }
+  end
 
   def circuit_ids_in_page = css_select("[data-circuit]").pluck("data-circuit")
 

@@ -17,12 +17,14 @@
     { state:, line:, acts:, deck: (optional), href: (optional), data: }: the line under the name (their table), the
     state a green word at the organizer's right, the deck and the buttons (My table, Pairings, Drop) in a row under the
     foot, data on the article (data-my-live).
+    own (optional, the organizer page): that organizer's id; their own events do not say their name again.
     Pieces from EventTicketHelper. %>
+<% own = local_assigns[:own] == event.event_organizer_id %>
 <% sold_out = local_assigns.fetch(:sold_out) { event.sold_out?(enrolled) } %>
 <% live = local_assigns[:live] %>
 <% href = live&.dig(:href) || ticket_href(event) %>
 <% participant = local_assigns[:participant] %>
-<%= tag.article class: class_names("card lp-evr lp-evr-c", local_assigns[:desk_class]), data: { controller: ("tilt" unless local_assigns[:still]), upcoming_event: event.slug, sold_out: ticket_sold_out?(event, sold_out) || nil, **(live&.dig(:data) || {}) } do %>
+<%= tag.article class: class_names("card lp-evr lp-evr-c", local_assigns[:desk_class], "lp-evr-own" => own), data: { controller: ("tilt" unless local_assigns[:still]), upcoming_event: event.slug, sold_out: ticket_sold_out?(event, sold_out) || nil, **(live&.dig(:data) || {}) } do %>
   <div class="lp-evr-cov">
     <%= ticket_cover(event) %>
     <%# The bare bookmark, left of share (owner, 2026-12-23; it ended the foot before). %>
@@ -42,7 +44,7 @@
       the organizer's right, the players at the end of the date's line. %>
   <div class="lp-evr-foot" data-ticket-foot>
     <div class="lp-evr-orgrow">
-      <%= ticket_organizer(event) %>
+      <%= ticket_organizer(event) unless own %>
       <% if live %>
         <%= tag.span live[:state], class: "lp-evr-state", data: { tone: "live", my_live_state: true } %>
       <% else %>

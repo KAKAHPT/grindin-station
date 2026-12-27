@@ -46,10 +46,22 @@ module CircuitsHelper
   TIER_TONES = %w[bronze silver gold platinum diamond].freeze
   CHART_PLACES = %i[first second_to_fourth rest_of_cut].freeze
 
-  # The points rules, one card per tier (lowest first): its name, the field it covers and three rows (1st, 2nd–4th,
-  # rest of the cut) with their points.
-  def circuit_tier_cards(rules)
-    rules.tiers.each_with_index.map { |tier, index| circuit_tier_card(rules, tier, index) }
+  # The points rules, a column per tier (lowest first): its name, tone, the field it covers (nil when every event gives
+  # the same) and the points of each place.
+  def circuit_tiers(rules)
+    rules.tiers.each_with_index.map do |tier, index|
+      { name: circuit_tier_name(rules, tier), size: circuit_tier_size(rules, tier, rules.tiers[index + 1]),
+        tone: rules.tiers.one? ? "silver" : TIER_TONES.fetch(index, "diamond"),
+        **CHART_PLACES.index_with { |place| tier[place].to_i } }
+    end
+  end
+
+  # "13 events · 38 players · season 2027", what is zero left out; nil when all are (the organizer page's line).
+  def circuit_words(events:, players:, season:)
+    words = [(number_in_bold(t("lists.events_count", count: events)) if events.positive?),
+             (number_in_bold(t("rankings.count_players", count: players)) if players.positive?),
+             (t("lists.circuits.season_year", year: season) if season)].compact
+    safe_join(words, " · ") if words.any?
   end
 
   # The tier an event of the circuit falls in at this moment, from its registered players: { name:, tone: }, or nil
@@ -72,29 +84,21 @@ module CircuitsHelper
 
   private
 
-  def circuit_tier_card(rules, tier, index)
-    { name: circuit_tier_name(rules, tier), range: circuit_tier_players(rules, tier, rules.tiers[index + 1]),
-      tone: rules.tiers.one? ? "silver" : TIER_TONES.fetch(index, "diamond"),
-      steps: CHART_PLACES.map { |place| circuit_step(place, tier[place].to_i) } }
-  end
-
   def circuit_tier_name(rules, tier)
     return t("lists.circuits.rules.every_event") if rules.mode == "fixed" || rules.tiers.one?
 
     tier[:name].presence || t("lists.circuits.rules.tier")
   end
 
-  def circuit_tier_players(rules, tier, following)
-    return t("lists.circuits.rules.any_size") if rules.mode == "fixed" || rules.tiers.one?
+  # "up to 24", "25 to 39", "40 or more"; nothing when every event gives the same points.
+  def circuit_tier_size(rules, tier, following)
+    return if rules.mode == "fixed" || rules.tiers.one?
 
     from = tier[:min_players]
     to = following && (following[:min_players] - 1)
-    t("lists.circuits.rules.players_#{circuit_tier_range(from, to)}", from: from, to: to)
+    t("lists.circuits.rules.size_#{circuit_tier_range(from, to)}", from: from, to: to)
   end
 
-  def circuit_step(place, points) = { label: t("organizer.circuits.points.#{place}"), points: points }
-
-  # "up to 24", "25 to 39", "40 or more".
   def circuit_tier_range(from, to)
     return "up_to" if from == 1
 

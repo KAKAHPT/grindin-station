@@ -1228,61 +1228,6 @@
     background: color-mix(in srgb, var(--color-surface) 45%, var(--color-ground));
   }
 
-  /* Roster Desk column (RosterHelper#desk_word): the word alone, coloured by what it says. */
-  /* The circuit Points chart (organizer circuit page): a card per tier with a three-step podium, tinted by tier. */
-  /* Circuit points: one card per tier, the tier's colour on its name, border and a soft light from the corner. */
-  .tier-card {
-    --tier: #b9c2cc;
-    border: 1px solid color-mix(in srgb, var(--tier) 40%, transparent);
-    border-radius: 12px;
-    padding: 20px 22px;
-    background: linear-gradient(170deg, color-mix(in srgb, var(--tier) 18%, transparent), transparent 55%);
-  }
-
-  .tier-card[data-tone="bronze"] { --tier: #c08a5a; }
-  .tier-card[data-tone="silver"] { --tier: #b9c2cc; }
-  .tier-card[data-tone="gold"] { --tier: #d9b45a; }
-  .tier-card[data-tone="platinum"] { --tier: #cfe0ee; }
-
-  .tier-card-name {
-    font: 700 14px var(--font-display);
-    color: var(--tier);
-  }
-
-  .tier-card-range {
-    margin-top: 2px;
-    font-size: 13px;
-    color: var(--color-muted);
-  }
-
-  .tier-card-rows {
-    margin-top: 16px;
-  }
-
-  .tier-card-rows > div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 0;
-    border-top: 1px solid rgb(255 255 255 / 0.12);
-  }
-
-  .tier-card-rows > div:last-child {
-    padding-bottom: 0;
-  }
-
-  .tier-card-rows dt {
-    font-size: 14px;
-    color: var(--color-muted);
-  }
-
-  .tier-card-rows dd {
-    font: 700 16px var(--font-display);
-    font-variant-numeric: tabular-nums;
-    color: var(--color-ink);
-  }
-
   .desk-word {
     font-size: 12px;
     font-weight: 600;
@@ -1788,38 +1733,6 @@
     position: relative;
     overflow: hidden;
     min-height: 12rem;
-  }
-
-  .circuit-hero-banner {
-    min-height: 18rem;
-    background-size: cover;
-    background-position: center;
-  }
-
-  @media (min-width: 768px) {
-    .circuit-hero-banner {
-      min-height: 22rem;
-    }
-  }
-
-  .circuit-hero-banner::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    /* Two shades over the picture so the text reads on any banner: dark on the left, where the name, line and
-       links sit, fading out to the right; and dark towards the bottom. */
-    background:
-      linear-gradient(90deg, rgb(17 19 21 / 0.9) 0%, rgb(17 19 21 / 0.72) 32%, rgb(17 19 21 / 0.25) 62%, rgb(17 19 21 / 0) 85%),
-      linear-gradient(180deg, rgb(17 19 21 / 0.15) 0%, rgb(17 19 21 / 0.55) 45%, rgb(17 19 21 / 0.94) 100%);
-  }
-
-  .circuit-hero-in {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: inherit;
-    padding: 20px;
   }
 
   .card-title {
@@ -3361,29 +3274,6 @@
   font-size: 20px;
 }
 
-/* Organizer and circuit page heroes, in the profile's style: no grey outline, a dark fade rising from the bottom, and
-   a fine relief edge (light top line, dark bottom line) with a soft drop shadow so the banner stands off the page. */
-.hero-relief {
-  border: 0;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.38);
-}
-
-.hero-relief.circuit-hero-banner::before {
-  background:
-    linear-gradient(90deg, rgb(0 0 0 / 0.6) 0%, rgb(0 0 0 / 0.3) 35%, rgb(0 0 0 / 0) 70%),
-    linear-gradient(to top, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.55) 45%, rgb(0 0 0 / 0.1) 90%);
-}
-
-.hero-relief::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1px 0 rgb(0 0 0 / 0.3);
-  pointer-events: none;
-}
-
 /* Circuit "How points are given": no outline, the grey of the profile's stats band; the tier cards sit raised in
    their metal, like the profile's achievement tiles. */
 .circuit-points {
@@ -3392,51 +3282,9 @@
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
 }
 
-.tier-card {
-  /* Depth: a light sheen from the top-left, a metal wash, darker towards the bottom; a bright bevel on top, a dark
-     one below, and a close shadow plus a long soft one so the card lifts off the background. */
-  border: 1px solid color-mix(in srgb, var(--tier) 30%, transparent);
-  border-top-color: color-mix(in srgb, var(--tier) 55%, white 10%);
-  background:
-    radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.09), transparent 55%),
-    linear-gradient(150deg, color-mix(in srgb, var(--tier) 30%, transparent), rgb(255 255 255 / 0.03) 65%),
-    linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.28));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
-    inset 0 -2px 0 rgb(0 0 0 / 0.35),
-    inset 0 0 0 1px rgb(255 255 255 / 0.03),
-    0 2px 3px rgb(0 0 0 / 0.45),
-    0 12px 24px -6px rgb(0 0 0 / 0.6);
-}
-
-.tier-card-name {
-  text-shadow: 0 0 12px color-mix(in srgb, var(--tier) 45%, transparent);
-}
-
 .circuit-points > .card-title {
   background: transparent;
   border-bottom: 0;
-}
-
-/* On the circuit page the banner and "How points are given" are one block, like the profile's cover and stats: no
-   gap or rounded corners where they meet, and the points card starts near black (where the banner ends dark) and
-   eases down to the grey. */
-.hero-relief:has(+ .circuit-points) {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  box-shadow: none;
-}
-
-.hero-relief:has(+ .circuit-points)::after {
-  border-bottom: 0;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
-}
-
-.hero-relief + .circuit-points {
-  margin-top: -16px;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  background: linear-gradient(180deg, #050506, var(--color-surface-raised) 260px, color-mix(in srgb, var(--color-surface-raised) 88%, white));
 }
 
 /* On the circuit page the tier cards keep a modest width and sit centred instead of stretching across the row. */
@@ -3444,27 +3292,6 @@
   grid-template-columns: repeat(auto-fit, minmax(190px, 240px));
   justify-content: center;
   gap: 16px;
-}
-
-.circuit-points .tier-card {
-  padding: 16px 18px;
-}
-
-.circuit-points .tier-card-rows {
-  margin-top: 12px;
-}
-
-.circuit-points .tier-card-rows > div {
-  padding: 8px 0;
-}
-
-.hero-relief + .circuit-points > .card-title {
-  padding-top: 28px;
-}
-
-/* No coloured outline on the circuit page: the depth comes from the light, the bevel and the shadows alone. */
-.circuit-points .tier-card {
-  border-color: transparent;
 }
 
 /* Circuit standings in the same lighter greys as "How points are given": no outline, a soft shadow, the title on the
@@ -6179,21 +6006,6 @@ a.adm-end:hover { text-decoration: underline; }
 .cx-name { justify-self: start; max-width: 560px; padding: 14px 20px; border-radius: 14px; background: rgb(24 27 31 / .72);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / .12);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 14px 30px -14px rgb(0 0 0 / .9); }
-.cx-cap { font: 600 12px var(--font-display); color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / .9); }
-.cx-zone { position: relative; width: 400px; height: 316px; }
-.cx-zone .tier-card { position: absolute; left: 0; bottom: 0; width: 350px; padding: 20px 24px; background-color: rgb(24 27 31 / .78);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: transform .7s cubic-bezier(.3, .7, .2, 1), filter .7s, opacity .7s; }
-.cx-zone .tier-card-name { font-size: 20px; }
-.cx-zone .tier-card-range { font-size: 14px; }
-.cx-zone .tier-card-rows { margin-top: 14px; }
-.cx-zone .tier-card-rows > div { padding: 11px 0; }
-.cx-zone .tier-card-rows dt { font-size: 16px; }
-.cx-zone .tier-card-rows dd { font-size: 20px; }
-.cx-zone .tier-card[data-pos="0"] { z-index: 4; }
-.cx-zone .tier-card[data-pos="1"] { z-index: 3; transform: translate(24px, -20px) scale(.95); filter: brightness(.62); }
-.cx-zone .tier-card[data-pos="2"] { z-index: 2; transform: translate(48px, -40px) scale(.9); filter: brightness(.4); }
-.cx-zone .tier-card:not([data-pos="0"], [data-pos="1"], [data-pos="2"]) { z-index: 1; transform: translate(48px, -40px) scale(.9); filter: brightness(.4); opacity: 0; }
-.cx-zone .tier-card.fly { transform: translate(-70px, 30px) rotate(-7deg) scale(1.02); opacity: 0; }
 
 /* The standings take half the window, Circuit info and Next events the other half (owner, 2026-12-07). */
 .cx-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
@@ -6213,7 +6025,7 @@ a.adm-end:hover { text-decoration: underline; }
 .cx-rules p[data-circuit-ties] { margin: 8px 0 0; max-width: none; text-align: left; font-size: 12px; line-height: 1.45; color: #e3e7eb; }
 .cx-rules p b { color: #fff; }
 .cx-nextbox { flex: 1; display: flex; flex-direction: column; }
-.cx-ev { position: relative; isolation: isolate; overflow: hidden; flex: 1; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px;
+.cx-ev { position: relative; isolation: isolate; overflow: hidden; flex: 1 0 auto; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px;
   align-items: center; padding: 5px 16px; }
 .cx-ev + .cx-ev { border-top: 1px solid rgb(255 255 255 / .08); }
 .cx-ev:hover { background: rgb(255 255 255 / .09); }
@@ -6233,16 +6045,10 @@ a.adm-end:hover { text-decoration: underline; }
   .cx-ev-d i { margin-top: 4px; white-space: nowrap; }
 }
 @media (max-width: 767px) {
-  .cx-hero { min-height: 0; }
+  /* The banner stays a picture on a phone, not a strip as tall as the name. */
+  .cx-hero { min-height: 93px; }
   .cx-hero-in { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px; }
   .cx-name { max-width: none; justify-self: stretch; }
-  .cx-zone { width: 100%; height: 238px; }
-  .cx-zone .tier-card { width: calc(100% - 44px); padding: 14px 16px; }
-  .cx-zone .tier-card-name { font-size: 16px; }
-  .cx-zone .tier-card-rows { margin-top: 8px; }
-  .cx-zone .tier-card-rows > div { padding: 7px 0; }
-  .cx-zone .tier-card-rows dt { font-size: 14px; }
-  .cx-zone .tier-card-rows dd { font-size: 16px; }
   .cx-row { grid-template-columns: minmax(0, 1fr); }
   .cx-left { display: contents; }
   .cx-info { order: 1; }
@@ -6250,7 +6056,6 @@ a.adm-end:hover { text-decoration: underline; }
   .cx-nextbox { order: 3; }
   .cx-ev { padding-block: 9px; }
 }
-@media (prefers-reduced-motion: reduce) { .cx-zone .tier-card { transition: none; } }
 
 /* A circuit without a banner: the automatic one (AutoBannerHelper) on its card and behind its page's hero. */
 .cc-cov { container-type: inline-size; }
@@ -6535,85 +6340,6 @@ a.adm-end:hover { text-decoration: underline; }
   color: #fff;
 }
 
-/* Organizer page on a phone (owner, 2026-12-07): the banner is a clean strip on top; the logo sits on its edge with
-   the name beside it; events, followers and circuits in a row below. Larger screens keep the banner hero. */
-.org-ph-banner,
-.org-stats {
-  display: none;
-}
-
-@media (max-width: 639.98px) {
-  [data-organizer-header].circuit-hero-banner {
-    min-height: 0;
-    background-image: none !important;
-  }
-
-  [data-organizer-header].circuit-hero-banner::before {
-    content: none;
-  }
-
-  [data-organizer-header] .org-ph-banner {
-    display: block;
-    height: 150px;
-    background-size: cover;
-    background-position: center;
-  }
-
-  [data-organizer-header] .circuit-hero-in {
-    min-height: 0;
-    padding: 14px 16px 16px;
-  }
-
-  [data-organizer-header] .org-ph-banner + .circuit-hero-in {
-    padding-top: 0;
-  }
-
-  [data-organizer-header] .org-ph-row {
-    align-items: flex-start;
-  }
-
-  [data-organizer-header] .org-ph-banner + .circuit-hero-in .org-ph-row > .min-w-0 {
-    padding-top: 10px;
-  }
-
-  [data-organizer-header] .org-ph-banner + .circuit-hero-in .org-ph-avatar {
-    width: 76px;
-    height: 76px;
-    margin-top: -30px;
-    border: 2px solid #eef0f2;
-  }
-
-  [data-organizer-header] .text-muted {
-    color: #fff;
-  }
-
-  [data-organizer-header] .org-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    width: 100%;
-    margin: 2px 0 0;
-    border-block: 1px solid rgb(255 255 255 / 0.16);
-    text-align: center;
-  }
-
-  .org-stats > div {
-    padding: 9px 0;
-  }
-
-  .org-stats dd {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 16px;
-    font-weight: 700;
-    color: #fff;
-  }
-
-  .org-stats dt {
-    font-size: 12px;
-    color: #d5dadf;
-  }
-}
-
 /* Organizer page on a phone (owner, 2026-12-07): the events as a short list, one row per event (small cover, name,
    date and place, an arrow), instead of the tickets, which took a screen each. */
 .org-ev-list {
@@ -6659,14 +6385,13 @@ a.adm-end:hover { text-decoration: underline; }
     min-width: 0;
   }
 
+  /* The whole name (owner, 2026-12-27): cut short, a season's stages all read the same. */
   .org-ev-text b {
     display: block;
-    overflow: hidden;
     font-family: var(--font-display);
     font-size: 14px;
     font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .org-ev-text i {
@@ -6776,74 +6501,6 @@ a.adm-end:hover { text-decoration: underline; }
   color: #c9cfd6;
 }
 
-/* Organizer page, the events count beside the location: the figures carry it now, on every screen. */
-[data-organizer-header] .org-count-off {
-  display: none;
-}
-
-/* Organizer page from 640 px up (owner, 2026-12-07, option 2 of three): Events · Followers · Circuits in a glass
-   panel in the banner's bottom right corner, and Follow in the top right corner. */
-@media (min-width: 640px) {
-  [data-organizer-header] .org-stats {
-    position: absolute;
-    right: 20px;
-    bottom: 20px;
-    display: flex;
-    margin: 0;
-    border: 1px solid rgb(255 255 255 / 0.14);
-    border-radius: 12px;
-    background-color: rgb(24 27 31 / 0.72);
-    box-shadow: 0 14px 30px -14px #000;
-    backdrop-filter: blur(10px);
-    text-align: center;
-  }
-
-  [data-organizer-header] .org-stats > div {
-    padding: 12px 22px;
-  }
-
-  [data-organizer-header] .org-stats > div + div {
-    border-left: 1px solid rgb(255 255 255 / 0.12);
-  }
-
-  [data-organizer-header] .org-stats dd {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 24px;
-    font-weight: 800;
-    line-height: 1.05;
-    color: #fff;
-  }
-
-  [data-organizer-header] .org-stats dt {
-    font-size: 12px;
-    font-weight: 700;
-    color: #c3c9d0;
-  }
-
-  [data-organizer-header] [data-organizer-actions] {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-  }
-
-  [data-organizer-header] .org-desc {
-    max-width: min(42rem, calc(100% - 340px));
-  }
-}
-
-/* Organizer page: Follow (and Unfollow, and the visitor's sign-in link) is a white button with dark text. */
-[data-organizer-header] [data-organizer-actions] :is(a, button) {
-  border-color: transparent;
-  background: #eef0f2;
-  color: #1f2328;
-  text-shadow: none;
-}
-
-[data-organizer-header] [data-organizer-actions] :is(a, button):hover {
-  background: #fff;
-}
-
 /* Touch screens (owner, 2026-12-07): a ticket has no extra motion; the banner does not zoom under a finger. */
 @media (hover: none) {
   .lp-evr:hover .lp-evr-ban {
@@ -6907,58 +6564,6 @@ a.adm-end:hover { text-decoration: underline; }
 .cp-ev[data-tone="platinum"] { --bar: #d8e7f3; }
 .cp-ev.cp-off { --bar: #5a626c; }
 
-/* Organizer page on a phone (owner, 2026-12-07): Events and Circuits on the left, Followers apart on the right, all
-   three plain, each number centred over its word. */
-@media (max-width: 639.98px) {
-  [data-organizer-header] .org-stats {
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    padding: 10px 0;
-    text-align: center;
-  }
-
-  [data-organizer-header] .org-stats > div {
-    padding: 0;
-  }
-
-  [data-organizer-header] .org-stats [data-stat="circuits"] {
-    order: 1;
-  }
-
-  [data-organizer-header] .org-stats [data-stat="followers"] {
-    order: 2;
-    margin-left: auto;
-  }
-
-  [data-organizer-header] .org-stats dd {
-    font-size: 20px;
-    font-weight: 800;
-    line-height: 1.1;
-  }
-
-  /* Under the figures (Follow, the text, the links) the card is a touch lighter, down to its bottom edge. */
-  [data-organizer-header] .circuit-hero-in {
-    isolation: isolate;
-  }
-
-  [data-organizer-header] .org-stats {
-    position: relative;
-  }
-
-  [data-organizer-header] .org-stats::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    top: calc(100% + 1px);
-    left: -16px;
-    right: -16px;
-    height: 2000px;
-    background-color: rgb(255 255 255 / 0.035);
-    pointer-events: none;
-  }
-}
-
 /* Circuit player panel, smooth (owner, 2026-12-07): scrolling inside it never moves the page behind; another player
    picked while it is open swaps in place (no second slide); closing slides it out (circuit_panel_controller.js). */
 .cp-panel,
@@ -6972,23 +6577,6 @@ a.adm-end:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   .cp-panel,
   .cp-veil { animation: none; }
-}
-
-/* Organizer header on a phone (owner, 2026-12-07): the name goes under the logo on one line, the @handle sits right
-   beside the logo, and the description is plain white. */
-@media (max-width: 639.98px) {
-  [data-organizer-header] .circuit-hero-in { position: relative; }
-  [data-organizer-header] .org-ph-row > .min-w-0 { flex-basis: 100%; margin-top: -4px; }
-  [data-organizer-header] .org-ph-banner + .circuit-hero-in .org-ph-row > .min-w-0 { padding-top: 0; }
-  [data-organizer-header] .org-ph-row h1 {
-    max-width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  [data-organizer-header] [data-organizer-player] { position: absolute; top: 31px; left: 92px; }
-  [data-organizer-header] .org-ph-banner + .circuit-hero-in [data-organizer-player] { top: 12px; left: 104px; }
-  [data-organizer-header] [data-organizer-description] { color: #fff; }
 }
 
 /* Circuit page (owner, 2026-12-07): the title bands of the boxes are darker, the big figures in "Circuit info" near
@@ -7131,58 +6719,6 @@ form[data-filter-bar] [data-filter-count] {
   }
 }
 
-/* Organizer page on a phone (owner, 2026-12-07): no line above Events · Circuits · Followers; the line under them runs
-   across the whole card; below it the card darkens softly towards its bottom; Follow sits in the bottom right corner,
-   level with the links. */
-@media (max-width: 639.98px) {
-  [data-organizer-header] {
-    overflow: hidden;
-  }
-
-  [data-organizer-header] .circuit-hero-in {
-    position: relative;
-  }
-
-  [data-organizer-header] .org-stats {
-    width: calc(100% + 32px);
-    margin-inline: -16px;
-    /* The figures sit a little in from the card's sides (owner, 2026-12-07: "centre them a bit more"). */
-    padding-inline: 38px;
-    border-top: 0;
-  }
-
-  [data-organizer-header] .org-stats::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    z-index: -1;
-    height: 2000px;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.04) 0, rgb(0 0 0 / 0.12) 40px, rgb(0 0 0 / 0.3) 110px,
-        rgb(0 0 0 / 0.42) 220px);
-    pointer-events: none;
-  }
-
-  [data-organizer-header] [data-organizer-actions]:has(*) {
-    position: absolute;
-    right: 16px;
-    bottom: 16px;
-    z-index: 1;
-    width: auto;
-  }
-
-  /* Room for Follow: beside the links, or a row of its own when the card has nothing under the figures. */
-  [data-organizer-header]:has([data-organizer-actions] *) [data-organizer-links] {
-    min-height: 34px;
-    padding-right: 110px;
-  }
-
-  [data-organizer-header]:has([data-organizer-actions] *):not(:has([data-organizer-links])) .circuit-hero-in {
-    padding-bottom: 62px;
-  }
-}
-
 /* My events, a ticket's own panel: "Starts...", the desk check-in note and the decklist title in white (owner,
    2026-12-07). */
 [data-my-panel] .text-muted {
@@ -7195,50 +6731,6 @@ form[data-filter-bar] [data-filter-count] {
 .org-soft form a.btn-ghost:not(.btn-ghost-danger),
 [data-form-footer] a.btn-ghost:not(.btn-ghost-danger) {
   color: #fff;
-}
-
-/* Organizer page from 640 px up (owner, 2026-12-07, option C of three): no glass box round the figures. The banner
-   darkens from its right edge towards the middle (`.org-shade`), the figures sit straight on it: Events and Circuits
-   together, Followers apart at the right, after a thin line. Phones keep their row under the name. */
-.org-shade { display: none; }
-
-@media (min-width: 640px) {
-  [data-organizer-header] .org-shade {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    display: block;
-    width: 58%;
-    background: linear-gradient(270deg, rgb(8 10 12 / 0.85), rgb(8 10 12 / 0.5) 50%, transparent);
-    pointer-events: none;
-  }
-
-  [data-organizer-header] .org-stats {
-    right: 28px;
-    bottom: 18px;
-    align-items: center;
-    width: min(520px, 44%);
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    backdrop-filter: none;
-  }
-
-  [data-organizer-header] .org-stats > div { padding: 8px 20px; }
-  [data-organizer-header] .org-stats > div + div { border-left: 0; }
-  [data-organizer-header] .org-stats [data-stat="circuits"] { order: 1; }
-
-  [data-organizer-header] .org-stats [data-stat="followers"] {
-    order: 2;
-    margin-left: auto;
-    padding-left: 34px;
-    border-left: 1px solid rgb(255 255 255 / 0.22);
-  }
-
-  [data-organizer-header] .org-stats dd,
-  [data-organizer-header] .org-stats dt { text-shadow: 0 2px 10px rgb(0 0 0 / 0.7); }
 }
 
 /* Organizer page: the Grid · List switch sits at the right end of the first events heading's line, not on a line of
@@ -7262,16 +6754,10 @@ form[data-filter-bar] [data-filter-count] {
   .cx-info .cx-sub { margin-top: 0; }
 }
 
-/* "How points are given" centred over the front tier card of the deck, computers (owner, 2026-12-07). */
-@media (min-width: 768px) { .cx-cap { width: 350px; text-align: center; } }
-
 /* Circuit hero (owner, 2026-12-07; phones too since the same day): the name and "Circuits · Featured" sit straight on
    the banner, without the glass box (a shadow under the letters keeps them readable), and "How points are given" is larger and bold. */
 .cx-name { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .cx-name p, .cx-name h1 { text-shadow: 0 2px 10px rgb(0 0 0 / .85), 0 1px 3px rgb(0 0 0 / .9); }
-@media (min-width: 768px) {
-  .cx-cap { font: 600 16px var(--font-display); }
-}
 
 /* Circuit hero on computers (owner, 2026-12-07): a black shade on the banner's left and right sides, under the name and the
    points deck, so their letters read on a bright banner; the fade into the page at the bottom stays. */
@@ -7282,26 +6768,6 @@ form[data-filter-bar] [data-filter-count] {
       linear-gradient(to bottom, rgb(37 41 46 / 0) 30%, rgb(37 41 46 / .45) 58%, rgb(37 41 46 / .85) 82%, var(--color-canvas, #25292e));
   }
 }
-
-/* Circuit page tier cards, option B (owner, 2026-12-07; phones too): dark glass with an edge and a soft glow in the
-   tier colour, a bright line across the top, the name in the tier colour beside the 1st place points in large, and
-   the rows in a lighter inset box. */
-.cx-zone .tier-card { padding: 0 0 14px; overflow: hidden; border-radius: 16px; background: rgb(18 20 24 / .97);
-  border: 1px solid color-mix(in srgb, var(--tier) 70%, transparent);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / .4), 0 0 26px -6px color-mix(in srgb, var(--tier) 70%, transparent), 0 18px 34px -14px rgb(0 0 0 / .9);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.cx-zone .tier-card::before { content: ""; display: block; height: 6px; background: linear-gradient(90deg, transparent, var(--tier), transparent); }
-.cx-zone .tier-card-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 2px; }
-.cx-zone .tier-card-name { font: 800 20px var(--font-display); color: var(--tier); }
-.cx-zone .tier-card-first { flex-shrink: 0; text-align: right; }
-.cx-zone .tier-card-first b { display: block; font: 800 32px/1 var(--font-display); color: #fff; }
-.cx-zone .tier-card-first i { font: 700 12px var(--font-display); font-style: normal; color: #c9cfd6; }
-.cx-zone .tier-card-range { padding: 0 20px; color: #dfe3e8; }
-.cx-zone .tier-card-rows { margin: 12px 14px 0; border-radius: 10px; background: rgb(255 255 255 / .06); }
-.cx-zone .tier-card-rows > div { padding: 9px 12px; border: 0; }
-.cx-zone .tier-card-rows > div + div { border-top: 1px solid rgb(255 255 255 / .08); }
-.cx-zone .tier-card-rows dt { color: #e3e6ea; }
-.cx-zone .tier-card-rows dd { color: #fff; }
 
 /* See all events (circuit page, phones and computers; owner, 2026-12-07): the events open under the button only while
    its checkbox is checked. */
@@ -7318,14 +6784,9 @@ form[data-filter-bar] [data-filter-count] {
   .org-past-check:checked + .org-past-btn + .org-past-events { margin-top: 16px; }
   .org-past-check:not(:checked) + .org-past-btn + .org-past-events { display: none; }
 }
-
 /* A fifth circuit tier and above (owner, 2026-12-07): Diamond, a cool blue, so it is not a second Platinum. */
-.tier-card[data-tone="diamond"] { --tier: #8fd3f0; }
 .tier-word[data-tone="diamond"], .cp-tier[data-tone="diamond"] { color: #a6dcf2; }
 .cp-ev[data-tone="diamond"] { --bar: #a6dcf2; }
-/* Phones: the option B card is taller (the 1st place points in large), so the deck's box grows to hold it and the two
-   cards rising behind it, which otherwise climbed over "How points are given" and the name. */
-@media (max-width: 767px) { .cx-zone { height: 300px; } }
 
 /* Phones (owner, 2026-12-07, darker since 2026-12-25): the banner darkens from its top, under the name and "How points
    are given", so they read on a bright banner; the fade into the page at the bottom stays. */
@@ -7885,27 +7346,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .cxn .feat-card[data-tone="silver"] .feat-card-chip { color: #d7dde4; }
 .cxn .feat-card[data-tone="bronze"] .feat-card-chip { color: #e0a36b; }
 
-/* The points deck, smaller and softer, at the banner's bottom right. */
-.cxn .cx-deck { position: absolute; right: 6px; bottom: 26px; width: 400px; }
-.cxn .cx-cap { display: block; margin: 0 0 8px; padding-right: 4px; text-align: right; font: 600 16px var(--font-display); }
-.cxn .cx-zone { width: 400px; height: 218px; }
-.cxn .cx-zone .tier-card { left: auto; right: 34px; width: 320px; padding: 0 0 10px; border-radius: 13px;
-  background: linear-gradient(180deg, rgb(52 57 64 / .97), rgb(30 34 39 / .98)); border: 1px solid rgb(255 255 255 / .14);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 16px 30px -16px rgb(0 0 0 / .9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-.cxn .cx-zone .tier-card::before { height: 3px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tier) 80%, transparent), transparent); }
-.cxn .cx-zone .tier-card-hd { padding: 11px 16px 0; }
-.cxn .cx-zone .tier-card-name { font-size: 14px; color: color-mix(in srgb, var(--tier) 85%, white); }
-.cxn .cx-zone .tier-card-first b { font-size: 20px; }
-.cxn .cx-zone .tier-card-first i { font-size: 12px; }
-.cxn .cx-zone .tier-card-range { padding: 0 16px; font-size: 12px; color: #c9cfd6; }
-.cxn .cx-zone .tier-card-rows { margin: 8px 12px 0; background: rgb(0 0 0 / .18); }
-.cxn .cx-zone .tier-card-rows > div { padding: 6px 11px; }
-.cxn .cx-zone .tier-card-rows dt { font-size: 13px; }
-.cxn .cx-zone .tier-card-rows dd { font-size: 14px; }
-.cxn .cx-zone .tier-card[data-pos="1"] { transform: translate(18px, -14px) scale(.95); filter: brightness(.7); }
-.cxn .cx-zone .tier-card[data-pos="2"] { transform: translate(36px, -28px) scale(.9); filter: brightness(.5); }
-.cxn .cx-zone .tier-card:not([data-pos="0"], [data-pos="1"], [data-pos="2"]) { transform: translate(36px, -28px) scale(.9); }
-
 /* Circuit info with depth and movement. */
 .cx-info { position: relative; isolation: isolate; background: linear-gradient(180deg, #3a4047, #30353b); border: 1px solid #5f6771;
   box-shadow: 0 1px 0 rgb(255 255 255 / .08) inset, 0 18px 40px -18px rgb(0 0 0 / .85); }
@@ -7968,10 +7408,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .cxn.cxn-none { height: auto; }
   .cxn .feat-row, .cxn-label { display: none; }
   .cxn-mini { display: block; margin: 0 0 16px; }
-  .cxn .cx-deck { position: static; width: auto; margin: 6px 0 4px; }
-  .cxn .cx-cap { text-align: left; padding-left: 0; }
-  .cxn .cx-zone { width: 100%; height: 214px; }
-  .cxn .cx-zone .tier-card { left: 0; right: auto; width: calc(100% - 40px); }
   .cx-hide-phone { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -9682,7 +9118,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
   .cx-views { position: static; justify-self: start; }
   /* Phones (owner, 2026-12-17): the Metagame tab's banner is the Circuit tab's, the same height and corners, so the
      picture is not zoomed in on one tab and nothing under it jumps when the switch is tapped. */
-  .cx-hero.cx-hero-short { min-height: 0; border-radius: 14px 14px 0 0; }
+  .cx-hero.cx-hero-short { min-height: 93px; border-radius: 14px 14px 0 0; }
 }
 
 /* Tabs menu on phones (owner, 2026-12-11): the button always reads Menu and the open page's name stands beside it,
@@ -10269,13 +9705,13 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 input[data-pairings-search] { background: rgb(30 34 39 / 0.82) !important; border: 1px solid rgb(255 255 255 / 0.12) !important; border-radius: 8px !important; box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.9) !important; color: #fff !important; }
 input[data-pairings-search]::placeholder { color: #9aa3ad !important; }
 
-/* Secondary buttons in dark glass (owner, 2026-12-24; they were the filter grey), not in ticket feet; Follow on a profile and the top bar's Sign in stay the white
+/* Secondary buttons in dark glass (owner, 2026-12-24; they were the filter grey), not in ticket feet; Follow on a profile or an organizer's page and the top bar's Sign in stay the white
    buttons the owner asked for (2026-12-05, 2026-12-08); Open clock and everything in the live counter keep their own
    look (owner: the clock and the live counter must not change), and so do the deck cards' Refresh and Open on Moxfield
    (owner, 2026-12-09). The Filters button wears the bar's glass. Those exceptions sit in :where() so the rule keeps
    the weight it had in the mockup. */
-.btn-secondary:not(.lp-evr-stub *):where(:not([data-profile-follow] *, [data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *, .filter-fold-btn, .fold-desk-btn)) { background: rgb(255 255 255 / 0.06) !important; border: 1px solid rgb(255 255 255 / 0.16) !important; box-shadow: none !important; color: #fff !important; }
-.btn-secondary:not(.lp-evr-stub *):where(:not([data-profile-follow] *, [data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *, .filter-fold-btn, .fold-desk-btn)):hover { background: rgb(255 255 255 / 0.12) !important; }
+.btn-secondary:not(.lp-evr-stub *):where(:not([data-profile-follow] *, [data-organizer-actions] *, [data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *, .filter-fold-btn, .fold-desk-btn)) { background: rgb(255 255 255 / 0.06) !important; border: 1px solid rgb(255 255 255 / 0.16) !important; box-shadow: none !important; color: #fff !important; }
+.btn-secondary:not(.lp-evr-stub *):where(:not([data-profile-follow] *, [data-organizer-actions] *, [data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *, .filter-fold-btn, .fold-desk-btn)):hover { background: rgb(255 255 255 / 0.12) !important; }
 
 /* Page background (option E, sharp mosaic; the TV screen keeps its own) */
 /* Owner, 2026-12-18 (set with sliders on the real /events, for the whole site): the page as under a dark glass, 19 %
@@ -11196,42 +10632,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 [data-round-staff="scorekeeper"] [data-staff-only],
 [data-round-staff="caster"] [data-staff-only] {
   display: none !important;
-}
-
-/* Organizer page from 640 px up: the figures' glass panel stays in the name's row, at its right end, instead of
-   floating over the banner's corner, so a long name is cut short (ellipsis) and the @handle beside it moves under
-   the name rather than running under the figures (full check, 2026-12-15: covered between 640 and 1279 px). */
-@media (min-width: 640px) {
-  [data-organizer-header] .org-stats {
-    position: static;
-    flex: none;
-    align-self: flex-end;
-    margin-left: auto;
-    margin-right: 8px;
-  }
-}
-
-/* Organizer page from 640 px up (owner, 2026-12-21): Events · Circuits · Followers sit on the bottom line, at the right
-   end of the row of links (YouTube, Discord…), not on the banner beside the name, where a colourful banner hid them.
-   The name's row lets go of its box so the figures can join the last row: logo and name, then the description, then
-   the links with the figures. Phones keep their row under the name. */
-@media (min-width: 640px) {
-  [data-organizer-header] .circuit-hero-in {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-content: end;
-    column-gap: 16px;
-  }
-  [data-organizer-header] .org-ph-row { display: contents; }
-  [data-organizer-header] .org-ph-row > .org-ph-avatar { grid-area: 1 / 1; align-self: end; }
-  [data-organizer-header] .org-ph-row > .min-w-0 { grid-area: 1 / 2 / auto / -1; align-self: end; }
-  [data-organizer-header] [data-organizer-description] { grid-area: 2 / 1 / auto / -1; max-width: 42rem; }
-  [data-organizer-header] [data-organizer-links] { grid-area: 3 / 1 / auto / 3; align-self: center; }
-  [data-organizer-header] .org-stats {
-    grid-area: 3 / 3;
-    align-self: center;
-    margin: 12px 0 -6px;
-  }
 }
 
 /* Computers, 2026-12-15 (owner's mockups): every rule from here on is for 1280 px and up only (the width where the
@@ -12715,82 +12115,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   margin-top: 9px;
 }
 
-/* The organizer page's Road stat, first among the figures (option B): logo and ×N, given · still to give. From 1280
-   px it stands first in the figures' row (narrower sides so four fit in its 520 px); below that it takes its own row
-   under the other figures (on a phone as on a tablet, where the row has no room for a fourth). */
-[data-organizer-header] .org-stats .rd-ostat dd {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  color: #f3e7b8;
-}
-
-[data-organizer-header] .org-stats .rd-ostat dd img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.6));
-}
-
-[data-organizer-header] .org-stats .rd-ostat dt {
-  letter-spacing: 0;
-  text-transform: none;
-  white-space: nowrap;
-}
-
-[data-organizer-header] .org-stats .rd-ostat dt i {
-  font-style: normal;
-  color: #fbbf24;
-}
-
-@media (min-width: 1280px) {
-  [data-organizer-header] .org-stats > .rd-ostat {
-    padding-inline: 12px;
-  }
-}
-
-@media (max-width: 639.98px) {
-  [data-organizer-header] .org-stats:has(.rd-ostat) {
-    flex-wrap: wrap;
-    row-gap: 0;
-  }
-}
-
-@media (max-width: 1279.98px) {
-
-  [data-organizer-header] .org-stats .rd-ostat {
-    display: flex;
-    flex-basis: 100%;
-    order: 9;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 6px;
-    padding-top: 10px;
-    border-top: 1px solid rgb(255 255 255 / 0.08);
-  }
-
-  [data-organizer-header] .org-stats .rd-ostat dt {
-    margin: 0;
-  }
-}
-
-/* On a tablet the figures keep their one row exactly as without the stat (a grid, so a long language never wraps
-   Followers under the others), and the stat spans the row under them, the logo and ×N over the line. */
-@media (min-width: 640px) and (max-width: 1279.98px) {
-  [data-organizer-header] .org-stats:has(.rd-ostat) {
-    display: grid;
-    grid-template-columns: auto auto 1fr;
-  }
-
-  [data-organizer-header] .org-stats .rd-ostat {
-    grid-column: 1 / -1;
-    flex-direction: column;
-    gap: 2px;
-  }
-}
-
 /* How the circuit ends (owner, 2026-12-17): two choices in the circuit form, the final's fields only under the second. */
 .cf-ending { border: 0; padding: 0; margin: 0 0 1rem; }
 .cf-choice {
@@ -12881,20 +12205,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .cxp-label small { display: block; margin: 2px 0 0; }
 }
 
-/* The circuit's calendar (owner, 2026-12-20). In the banner, the dates of the next two events set into its right
-   corner: almost clear glass, a fine edge, an inner shadow, no black; under the Circuit | Metagame switch when it
-   shows, beside the name on phones. In Next events, List · Calendar and a month grid more see-through than the list,
-   a day with an event only boxed (in its tier colour), no dots. */
-.cxd-dates { position: absolute; top: 20px; right: 20px; display: flex; gap: 8px; }
-.cx-hero-in:has(> .cx-views) > .cxd-dates { top: 70px; }
-.cxd-date { width: 58px; padding: 7px 0 8px; display: flex; flex-direction: column; align-items: center; border-radius: 12px; color: #fff;
-  background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .16);
-  box-shadow: inset 0 1px 3px rgb(0 0 0 / .35), inset 0 -1px 0 rgb(255 255 255 / .06);
-  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); text-shadow: 0 1px 2px rgb(0 0 0 / .55); transition: background .15s, border-color .15s; }
-.cxd-date i { font: 600 12px var(--font-display); font-style: normal; color: rgb(255 255 255 / .7); }
-.cxd-date b { font: 700 24px/1.1 var(--font-display); }
-.cxd-date u { font: 700 12px var(--font-display); text-decoration: none; color: #e9d58c; }
-.cxd-date:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .3); }
+/* The circuit's calendar (owner, 2026-12-20): in Next events, List · Calendar and a month grid more see-through than
+   the list, a day with an event only boxed (in its tier colour), no dots. */
 .cxc-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .cxc-switch { display: inline-flex; flex: none; padding: 2px; border-radius: 999px; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .14); }
 .cxc-switch button { padding: 3px 10px; border-radius: 999px; font: 600 12px var(--font-display); letter-spacing: 0; text-transform: none; color: rgb(255 255 255 / .7); }
@@ -12917,13 +12229,6 @@ section.card.cx-box.cx-nextbox[data-calendar-view=calendar] { background: rgb(30
 .cxc-ev:hover { background: rgb(255 255 255 / .16); }
 .cxc-played { opacity: .45; }
 .cxc-ev sup { position: absolute; top: 2px; right: 4px; font-size: 12px; }
-@media (max-width: 767px) {
-  .cx-hero-in:has(> .cxd-dates) { grid-template-columns: minmax(0, 1fr) auto; }
-  .cx-hero-in > .cxd-dates, .cx-hero-in:has(> .cx-views) > .cxd-dates { position: static; grid-column: 2; grid-row: 1; gap: 6px; }
-  .cx-hero-in:has(> .cxd-dates) > .cx-views { grid-column: 1 / -1; }
-  .cxd-date { width: 48px; padding: 5px 0 6px; }
-  .cxd-date b { font-size: 20px; }
-}
 
 /* Nothing-here notes never sit in a box (owner, 2026-12-21): "No upcoming events", "No table is waiting for
    players", "Tables show here once the league starts", the Judge Center's notes, Waiting for pairings… float on the page's background on
@@ -13354,10 +12659,10 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
   .cx-board .cx-hide-phone { display: none; }
 }
 
-/* The circuit's name stops before the Circuit | Metagame switch and the dates at its right (between 768 and 1023 px
+/* The circuit's name stops before the Circuit | Metagame switch at its right (between 768 and 1023 px
    its last word touched them). */
 @media (min-width: 768px) and (max-width: 1023.98px) {
-  .cx-hero-in:has(> .cx-views, > .cxd-dates) > .cx-name { max-width: calc(100% - 200px); }
+  .cx-hero-in:has(> .cx-views) > .cx-name { max-width: calc(100% - 200px); }
 }
 
 /* The banner's actions (round clock, My table) stay under share and save in the corner; the text keeps to the middle. */
@@ -13478,12 +12783,6 @@ section.card.cx-box.cx-info .cx-org i { color: #16181b !important; }
   /* Next stays where it was from page to page, so a second tap goes on and not back (as in the standings). */
   @media (max-width: 639.98px) {
     nav.pagination { justify-content: flex-end; }
-  }
-
-  /* A circuit's tier cards make the box taller with larger text instead of climbing over their title. */
-  @media (max-width: 767px) {
-    .cxn .cx-zone { height: auto; min-height: 214px; padding-top: 21px; }
-    .cxn .cx-zone .tier-card[data-pos="0"] { position: relative; }
   }
 
   /* A round's Swap and Penalty show on hover, which a finger has not: there they always show, on a phone the symbol alone,
@@ -13749,4 +13048,129 @@ dialog.card.ak-made.ak-made { background: #1f2327; }
   .ak-form { grid-template-columns: minmax(0, 1fr); }
   #api_key_who_help { order: 0; margin-top: -6px; }
   .ol-line.ak-line { grid-template-columns: minmax(0, 1fr) 16px; }
+}
+
+/* The organizer's public page (owner, 2026-12-27; organizers/show): the banner whole, from side to side, with nothing
+   written over it; the picture on its foot, the name, the figures in words, the links and Follow. No box. */
+.og { --og-h: min(25vw, 480px); --og-top: 24px; position: relative; color: #fff; font: 400 16px/24px var(--font-body); }
+.og-cover {
+  position: absolute;
+  top: calc(var(--og-top) * -1);
+  left: 50%;
+  width: 100vw;
+  height: var(--og-h);
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(#000 72%, transparent);
+  mask-image: linear-gradient(#000 72%, transparent);
+}
+.og-cover img { width: 100%; height: 100%; object-fit: cover; }
+.og-in { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; margin-bottom: 32px; }
+.og-covered .og-in { padding-top: calc(var(--og-h) - var(--og-top) - 32px); }
+.og-pic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #2b3036;
+  color: #dfe3e7;
+  font: 600 32px var(--font-display);
+}
+/* From 640 px the links and Follow go to a line of their own rather than squeezing the name. */
+.og-id { flex: 1 1 320px; min-width: 0; }
+/* The name starts under the banner and grows downwards: two lines never climb onto it. */
+.og-covered .og-id { align-self: flex-start; padding-top: 38px; }
+.og h1 { font: 700 40px/46px var(--font-display); overflow-wrap: anywhere; text-wrap: balance; }
+.og-who { margin-top: 4px; color: #e3e7eb; overflow-wrap: anywhere; }
+.og-who a { text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.35); text-underline-offset: 3px; }
+.og-who a:hover { text-decoration-color: currentColor; }
+.og-act { display: flex; align-items: center; gap: 18px; }
+.og-links { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -10px; }
+.og-links a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: #e3e7eb; font-size: 20px; }
+.og-links a:hover { background: rgb(255 255 255 / 0.08); color: #fff; }
+/* Follow (and Unfollow, and the visitor's sign-in link) is a white button with dark text. */
+.og [data-organizer-actions] :is(a, button) { height: 40px; padding: 0 18px; border-color: transparent; border-radius: 8px; background: #eef0f2; color: #1f2328; font-size: 14px; }
+.og [data-organizer-actions] :is(a, button):hover { background: #fff; }
+.og-more { flex-basis: 100%; min-width: 0; }
+.og-desc { display: grid; gap: 8px; max-width: 70ch; margin-bottom: 6px; overflow-wrap: anywhere; }
+.og-facts { color: #aab2bb; }
+.og-facts b { color: #fff; font: 600 16px var(--font-display); font-variant-numeric: tabular-nums; }
+.og-facts span { white-space: nowrap; }
+.og-euro { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.og-euro img { flex: none; }
+@media (min-width: 640px) { .og { --og-top: 20px; } }
+@media (max-width: 639.98px) {
+  .og { font-size: 14px; line-height: 22px; }
+  .og-in { gap: 14px 16px; margin-bottom: 28px; }
+  .og-pic { width: 80px; height: 80px; font-size: 24px; }
+  .og-id { flex-basis: 0; }
+  .og-covered .og-id { padding-top: 28px; }
+  .og h1 { font-size: 24px; line-height: 30px; }
+  .og-more { order: 1; }
+  .og-act { order: 2; flex-basis: 100%; justify-content: space-between; }
+  .og-facts b { font-size: 14px; }
+}
+
+/* A circuit on its organizer's page (circuits/_card, line: true): the card on a phone, one line from 640 px up, the
+   picture beside the words and what comes next at the end. The state word is there only when nothing else says it. */
+.cc-line .cc-name { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.cc-line .cc-lead ~ .cc-state { display: none; }
+.cc-words { margin-top: 4px; color: #aab2bb; font-size: 14px; line-height: 20px; }
+@media (max-width: 639.98px) { .cc-line .cc-hd { padding-bottom: 12px; } }
+.cc-words b { color: #fff; font: 600 14px var(--font-display); font-variant-numeric: tabular-nums; }
+@media (min-width: 640px) {
+  .cc-line { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: 0 24px; padding: 12px; }
+  .cc-line .cc-cov { height: 104px; }
+  .cc-line .cc-hd { padding: 0; }
+  .cc-line .cc-foot { margin: 0; padding: 0; border: 0; font-size: 14px; }
+}
+/* Tablets: what comes next stays under the words. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .cc-line .cc-cov { grid-row: 1 / 3; }
+  .cc-line .cc-hd { align-self: end; }
+  .cc-line .cc-hd:last-child { grid-row: 1 / 3; align-self: center; }
+  .cc-line .cc-foot { align-self: start; padding-top: 4px; }
+}
+@media (min-width: 1024px) {
+  .cc-line { grid-template-columns: 340px minmax(0, 1fr) auto; }
+  .cc-line .cc-foot { padding-right: 12px; }
+  .cc-line .cc-lead { flex-direction: column; align-items: flex-end; gap: 2px; }
+  .cc-line .cc-lead i { max-width: 260px; font-size: 16px; }
+}
+
+/* The organizer's own event on their page: without their name the state moves up beside the town, which takes a
+   second line rather than being cut, and the whole line when there is no state. */
+.lp-evr-own .lp-evr-orgrow > :last-child { grid-row: 1; }
+.lp-evr-own .lp-evr-orgrow:has(> *) + .lp-evr-fcity { grid-column: 1; }
+.lp-evr-own .lp-evr-fcity .truncate { white-space: normal; }
+/* No town: the state has the first line, so the date and the players keep theirs. */
+.lp-evr-own .lp-evr-orgrow:has(+ .lp-evr-fdate) > :last-child { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 899.98px) { .ev-row-own .ev-row-n { grid-column: 1 / -1; } }
+@media (min-width: 900px) { .ev-row-own { grid-template-columns: 176px minmax(0, 1fr) 120px 150px; } }
+
+/* How points are given, on the circuit page (owner, 2026-12-27; circuits/_tiers): every tier side by side, in the banner's
+   bottom right corner on a computer, under the next event on a phone. More tiers than fit slide inside the box. */
+.cxn-pts { position: absolute; right: 20px; bottom: 26px; width: 400px; }
+.cx-cap { margin: 0 0 8px; font: 600 16px var(--font-display); color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / .9); }
+.cx-tiers { overflow-x: auto; padding: 12px 18px 8px; border-radius: 14px; background: rgb(18 21 25 / .9); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+.cx-tiers table { width: 100%; border-collapse: collapse; color: #fff; font: 400 14px/20px var(--font-body); font-variant-numeric: tabular-nums; }
+.cx-tiers :is(th, td) { padding: 7px 0 7px 16px; text-align: right; font-weight: 400; }
+.cx-tiers :is(th, td):first-child { padding-left: 0; text-align: left; color: #dfe3e8; }
+.cx-tiers thead b { display: block; font: 600 16px/22px var(--font-display); color: var(--tier, #fff); }
+.cx-tiers thead small { display: block; white-space: nowrap; font-size: 12px; line-height: 16px; color: #c9cfd6; }
+.cx-tiers tbody tr { border-top: 1px solid rgb(255 255 255 / .12); }
+.cx-tiers tbody td { font: 600 16px/22px var(--font-display); }
+.cx-tiers thead :is(th, td) { vertical-align: bottom; background: none; font: 400 14px/20px var(--font-body); }
+.cx-tiers [data-tone="bronze"] { --tier: #d09a6a; }
+.cx-tiers [data-tone="silver"] { --tier: #c6ced7; }
+.cx-tiers [data-tone="gold"] { --tier: #e2bd62; }
+.cx-tiers [data-tone="platinum"] { --tier: #cfe0ee; }
+.cx-tiers [data-tone="diamond"] { --tier: #a6dcf2; }
+@media (max-width: 767.98px) {
+  .cxn-pts { position: static; width: auto; margin: 6px 0 16px; }
+  .cx-tiers { padding: 10px 14px 6px; }
+  .cx-tiers :is(th, td) { padding-left: 10px; }
+  .cx-tiers thead b, .cx-tiers tbody td { font-size: 14px; }
 }
