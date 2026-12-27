@@ -13,15 +13,15 @@ class RankingsTest < ApplicationSystemTestCase
     visit rankings_path(tab: "points")
     assert_selector "tr[data-player]", count: 4
 
-    click_link "Leaderboard"
-    assert_selector "[data-rankings-tabs] a.on", text: "Leaderboard"
+    within("[data-rankings-tabs]") { click_link "Elo" }
+    assert_selector "[data-rankings-tabs] a.on", text: "Elo"
     assert_current_path(/tab=elo/)
     assert_selector "tr[data-player] [data-rating]", count: 4
     click_link "Teams"
     assert_selector "[data-rankings-tabs] a.on", text: "Teams"
     assert_selector "tr[data-team-row]", count: 2
-    click_link "Ranking points"
-    assert_selector "[data-rankings-tabs] a.on", text: "Ranking points"
+    within("[data-rankings-tabs]") { click_link "Points" }
+    assert_selector "[data-rankings-tabs] a.on", text: "Points"
   end
 
   test "a select narrows the table, a chip removes one filter and Clear all the rest" do
@@ -57,12 +57,12 @@ class RankingsTest < ApplicationSystemTestCase
       visit rankings_path(tab: kind)
       dialog = "dialog[data-how=#{kind}][open]"
 
-      click_button I18n.t("rankings.how.#{kind}.open"), match: :first
+      click_button I18n.t("rankings.how.open")
       within(dialog) { assert_text I18n.t("rankings.how.#{kind}.title") }
       find("#{dialog} button[aria-label=Close]").click
       assert_no_selector "dialog[open]"
 
-      click_button I18n.t("rankings.how.#{kind}.open"), match: :first
+      click_button I18n.t("rankings.how.open")
       find("#{dialog} button[aria-label=Close]").send_keys(:escape)
       assert_no_selector "dialog[open]"
     end

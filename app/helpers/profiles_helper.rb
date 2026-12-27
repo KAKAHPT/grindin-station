@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 module ProfilesHelper
-  PROFILE_TAG = "inline-flex items-center px-1.5 border border-line-strong rounded text-muted " \
-                "text-[12px] font-semibold tracking-[0.06em] leading-4"
-
   # The name linked to the profile when an anonymous visitor could open it (public), else plain text.
   # A person's name linked to their player profile, or to their organizer page when organizer_page is true (the
   # caller decides, with the organizer preloaded, so lists of players never look it up row by row).
@@ -64,13 +61,6 @@ module ProfilesHelper
   # Whole percent of part in whole, nil when whole is zero.
   def profile_share(part, whole)
     (part * 100.0 / whole).round unless whole.zero?
-  end
-
-  # Grey outlined team tag after the name; nothing for a user without a team.
-  def profile_team_tag(user)
-    return if user.team.blank?
-
-    tag.span(user.team, class: "#{PROFILE_TAG} shrink-0 truncate", data: { team: true })
   end
 
   # Years with events, newest first.

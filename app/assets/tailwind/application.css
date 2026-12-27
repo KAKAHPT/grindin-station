@@ -2367,65 +2367,6 @@
 
 /* rankings */
 @layer components {
-  /* Tabs under the title: Sora label with a small muted subtitle, ink underline on the current one. */
-  .rk-tabs {
-    display: flex;
-    gap: 4px;
-    margin-top: 18px;
-    overflow-x: auto;
-    overflow-y: hidden; /* a finger on the tabs still scrolls the page */
-    border-bottom: 1px solid var(--color-line);
-  }
-
-  .rk-tabs a {
-    padding: 10px 14px;
-    margin-bottom: -1px;
-    border-bottom: 2px solid transparent;
-    font: 600 13px var(--font-display);
-    color: var(--color-muted);
-    white-space: nowrap;
-  }
-
-  .rk-tabs a:hover,
-  .rk-tabs a.on {
-    color: var(--color-ink);
-  }
-
-  /* A tab and, when active, its ⓘ "How is it calculated?" button. */
-  .rk-tab {
-    display: flex;
-    align-items: center;
-  }
-
-  .rk-tab-info {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    margin-left: -6px;
-    margin-bottom: 2px;
-    border-radius: 999px;
-    font-size: 16px;
-    color: var(--color-muted);
-    cursor: pointer;
-  }
-
-  .rk-tab-info:hover {
-    color: var(--color-ink);
-    background: color-mix(in oklab, var(--color-ink) 8%, transparent);
-  }
-
-  .rk-tabs a.on {
-    border-bottom-color: var(--color-ink);
-  }
-
-  .rk-tabs small {
-    display: block;
-    margin-top: 1px;
-    font: 500 12px var(--font-body);
-    color: var(--color-muted);
-  }
 
   /* Active filter chip (shared/_filter_chips). */
   .filter-chip {
@@ -2437,33 +2378,6 @@
     border-radius: 5px;
     border: 1px solid var(--color-line-strong);
     background: var(--color-surface-raised);
-    font: 600 12px var(--font-body);
-    color: var(--color-muted);
-  }
-
-  /* Summary strip above the table: four grey cells, two per line on phones. */
-  .rk-strip {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    background: var(--color-surface-raised);
-  }
-
-  .rk-strip > div {
-    padding: 12px 16px;
-    border-right: 1px solid var(--color-line-strong);
-  }
-
-  .rk-strip > div:last-child {
-    border-right: 0;
-  }
-
-  .rk-strip b {
-    display: block;
-    font: 700 20px var(--font-display);
-    color: var(--color-ink);
-  }
-
-  .rk-strip span {
     font: 600 12px var(--font-body);
     color: var(--color-muted);
   }
@@ -2524,15 +2438,6 @@
     margin: 0;
   }
 
-  @media (max-width: 640px) {
-    .rk-strip {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .rk-strip > div:nth-child(2) {
-      border-right: 0;
-    }
-  }
 }
 
 /* ---- M7 landing (mock F) ---- */
@@ -8986,148 +8891,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .evhead :is(.save-btn, .share-btn) svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.9)); }
 .save-at-row { display: flex; align-items: center; }
 
-/* Rankings summary strip (owner, 2026-12-10): a slim line (then taller with smaller letters, owner), each small figure beside its label, the date on one line. */
-@media (min-width: 640px) {
-  .rk-strip {
-    display: flex;
-  }
-
-  .rk-strip > div {
-    flex: 1 1 auto;
-  }
-}
-
-@media (max-width: 640px) {
-  .rk-strip > div:nth-child(odd) {
-    border-right: 1px solid var(--color-line-strong);
-  }
-
-  .rk-strip > div:nth-child(even) {
-    border-right: 0;
-  }
-}
-
-.rk-strip > div {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-  padding: 13px 15px;
-  white-space: nowrap;
-}
-
-.rk-strip b {
-  display: inline;
-  font-size: 14px;
-}
-
-.rk-strip span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-}
-
-/* Rankings: the signed-in player's own place at the right end of the filter row, the owner's option B (2026-12-10):
-   the place large, beside it the small picture, the name and the move, under them "of N · Top X% · rating or
-   points"; floating, no box (owner: no box). On a phone it goes under the search as its own line. */
-.rk-search {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 16px;
-}
-
-.rk-search form {
-  flex: 1 1 320px;
-  min-width: 0;
-}
-
-.rk-me {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 14px;
-  margin-right: 4px;
-  color: #fff;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
-}
-
-.rk-me-place {
-  font: 800 44px/0.9 var(--font-display);
-  letter-spacing: -0.02em;
-}
-
-.rk-me-who {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  line-height: 1.25;
-}
-
-.rk-me-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.rk-me-pic {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border: 1px solid #7a838e;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.1);
-  object-fit: cover;
-  color: #dfe3e8;
-  font: 600 12px var(--font-display);
-}
-
-.rk-me-name {
-  max-width: 190px;
-  overflow: hidden;
-  font: 600 14px var(--font-display);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rk-me-move {
-  font: 700 14px var(--font-display);
-  white-space: nowrap;
-}
-
-.rk-me-sub {
-  color: #dfe3e8;
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.rk-me-sub b {
-  color: #fff;
-}
-
-.rk-me-up {
-  color: #6ee7a0;
-}
-
-.rk-me-down {
-  color: #f59a9a;
-}
-
-@media (max-width: 639.98px) {
-  .rk-me {
-    width: 100%;
-    margin: 0 0 12px;
-  }
-
-  .rk-me-place {
-    font-size: 32px;
-  }
-}
-
 /* Metagame tab of a finished tournament (play/metagame/show, owner's option A "Pódio", 2026-12-10): the champion over
    their commanders' art, the final's other players, the rest of the cut, commander boxes with bars, the most played
    cards. Monochrome, the event pages' greys (#464b51 boxes, #262b31 band). */
@@ -11776,8 +11539,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .overflow-hidden:has(.desk-bar), .overflow-y-auto:has(.desk-bar) { overflow: clip; }
   .desk-bar { position: sticky; top: 56px; z-index: 25; padding-block: 8px; }
   .desk-bar[data-desk-bar] { order: -1; }
-  [data-rankings-page] { display: flex; flex-direction: column; }
-  [data-rankings-page] > .rk-search { order: -1; }
   .me-search .field-input { background-color: rgb(30 34 39 / 0.82) !important; border: 1px solid rgb(255 255 255 / 0.12) !important; color: #fff; }
   .desk-bar::before {
     content: ""; position: absolute; inset: 0 -24px; z-index: -1; opacity: 0; pointer-events: none;
@@ -11898,26 +11659,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   }
   form[data-filter-bar] select.field-input option { background: #1b1e22; color: #fff; }
   [data-filter-chips] .filter-chip { border-radius: 6px; }
-
-  /* Rankings in glass (owner, 2026-12-15): the card, the summary strip, the table's head and rows, Show all. */
-  [data-rankings-page] > section.card {
-    border: 0 !important; border-radius: 14px !important; background: rgb(24 27 31 / 0.55) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 16px 30px -20px #000 !important;
-  }
-  [data-rankings-page] .rk-strip { background: rgb(255 255 255 / 0.04) !important; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
-  [data-rankings-page] .rk-strip > div { border-color: rgb(255 255 255 / 0.08) !important; }
-  [data-rankings-page] > section.card .ctable thead th {
-    background: rgb(255 255 255 / 0.04) !important; border-bottom: 1px solid rgb(255 255 255 / 0.08) !important;
-  }
-  [data-rankings-page] > section.card .ctable tbody tr { background: transparent !important; }
-  [data-rankings-page] > section.card .ctable tbody tr:nth-child(odd) { background: rgb(255 255 255 / 0.035) !important; }
-  [data-rankings-page] > section.card .ctable tbody tr:hover { background: rgb(255 255 255 / 0.07) !important; }
-  [data-rankings-page] a[data-show-all] {
-    border: 0 !important; background: rgb(255 255 255 / 0.06) !important; color: #fff !important;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16) !important;
-  }
-  [data-rankings-page] a[data-show-all]:hover { background: rgb(255 255 255 / 0.11) !important; }
 
 }
 
@@ -12360,6 +12101,71 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .pp-figs { gap: 22px; }
   .pp-mark { display: none; }
 }
+/* Rankings (owner, 2026-12-27; rankings/show): no banner, no box; the title and one line, a listed player's own place,
+   share and rating with everyone's ratings on a line, then the players as plain lines that open their profile. */
+.rk { max-width: 992px; margin: 0 auto; padding: 28px 16px 0; color: #fff; font: 400 14px/20px var(--font-body); }
+.rk > h1 { font: 700 32px/38px var(--font-display); }
+.rk-sub { margin-top: 4px; color: #aab2bb; }
+.rk-sub button { color: #fff; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.35); text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
+.rk-mine { display: flex; flex-wrap: wrap; gap: 14px 52px; margin-top: 26px; }
+.rk-mine b { display: block; font: 700 32px/38px var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rk-mine span { font: 600 16px/22px var(--font-body); }
+.rk-scale { position: relative; height: 66px; max-width: 560px; margin-top: 18px; font-size: 14px; line-height: 18px; }
+.rk-scale::before { content: ""; position: absolute; top: 32px; left: 0; right: 0; height: 2px; background: rgb(255 255 255 / 0.14); }
+.rk-scale i { position: absolute; top: 27px; width: 3px; height: 12px; margin-left: -1.5px; border-radius: 2px; background: rgb(255 255 255 / 0.3); }
+.rk-scale .rk-avg { top: 24px; height: 18px; background: #aab2bb; }
+.rk-scale .rk-you { top: 22px; z-index: 1; width: 5px; height: 22px; margin-left: -2.5px; background: #fff; }
+.rk-scale span { position: absolute; top: 47px; transform: translateX(-50%); color: #aab2bb; white-space: nowrap; }
+.rk-scale span:first-of-type { top: 0; color: #fff; font-weight: 600; }
+.rk-say { margin-top: 8px; color: #aab2bb; font-size: 16px; line-height: 24px; }
+.rk-bar { display: flex; align-items: center; gap: 24px; margin-top: 20px; }
+.rk-bar form { flex: 0 1 380px; margin: 0; }
+.rk-tabs { display: flex; gap: 22px; margin-right: auto; }
+.rk-tabs a { color: #aab2bb; font: 600 20px/28px var(--font-display); }
+.rk-tabs a.on { color: #fff; }
+
+.rk-table { display: block; width: 100%; margin-top: 14px; font-variant-numeric: tabular-nums; }
+.rk-table :is(thead, tbody) { display: block; }
+.rk-table tr { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) repeat(3, 104px) 124px; align-items: center; }
+.rk-table th { padding: 10px 0; background: none !important; box-shadow: none !important; color: #aab2bb; font-weight: 400; text-align: right; }
+.rk-table th a[aria-sort] { color: #fff; }
+.rk-table td { padding: 11px 0; text-align: right; }
+.rk-table thead tr { border-bottom: 1px solid rgb(255 255 255 / 0.16); }
+.rk-table tbody tr { border-bottom: 1px solid rgb(255 255 255 / 0.09); }
+.rk-table :is(th, td):is(:first-child, :nth-child(2)) { text-align: left; }
+.rk-pos { color: #aab2bb; font: 600 16px/22px var(--font-display); }
+.rk-first .rk-pos { color: #f3cf5b; }
+.rk-val { font: 700 16px/22px var(--font-display); }
+.rk-soft { color: #aab2bb; }
+.rk-move { display: none; color: #aab2bb; font: 400 14px/20px var(--font-body); }
+.rk-who { display: flex; align-items: center; gap: 14px; }
+.rk-pic { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: rgb(255 255 255 / 0.08); color: #dfe3e7; font: 600 13px var(--font-display); }
+.rk-who div { min-width: 0; }
+.rk-who b { display: block; font: 600 16px/22px var(--font-display); overflow-wrap: anywhere; }
+.rk-who a::after { content: ""; position: absolute; inset: 0; }
+.rk-who small { display: block; color: #aab2bb; font-size: 14px; line-height: 20px; }
+.rk-own { border-radius: 8px; background: rgb(255 255 255 / 0.07); }
+.rk-table .rk-own { margin-inline: -12px; padding-inline: 12px; border-bottom-color: transparent; }
+@media (hover: hover) { .rk-table tbody tr:hover { background: rgb(255 255 255 / 0.05); } }
+@media (max-width: 639.98px) {
+  .rk { padding-top: 12px; }
+  .rk > h1 { font-size: 24px; line-height: 30px; }
+  .rk-mine { column-gap: 20px; margin-top: 20px; }
+  .rk-mine span { font-size: 14px; line-height: 20px; }
+  .rk-say { font-size: 14px; line-height: 22px; }
+  .rk-bar { display: contents; }
+  .rk-tabs { margin-top: 20px; }
+  .rk-bar .phone-bar { margin-top: 6px; }
+  .rk-table { margin-top: 4px; }
+  .rk-table tr { grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 10px; }
+  .rk-table :is(th, td):first-child { margin-right: -10px; }
+  .rk-table :is(th, td):nth-child(n + 4) { display: none; }
+  .rk-move { display: block; }
+  .rk-who { gap: 12px; }
+}
+@media (max-width: 379.98px) { .rk-mine { column-gap: 14px; } .rk-mine b { font-size: 24px; line-height: 30px; } }
+@media (max-width: 339.98px) { .rk-mine { column-gap: 10px; } .rk-mine span { font-size: 13px; } }
+
 /* Organizer mode's dashboard, owner's option A of the TopDeck-like panel (2026-12-16; organizer/dashboard/show):
    a head with no box (Create at the left, List · Calendar · Week at the right, the switch on its own row on a phone;
    since 2026-12-23 the logo and the name stand on top of the menu, .org-id), the counts, one glass bar with two halves
@@ -13457,7 +13263,7 @@ html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 25
   }
   .phone-bar[data-stuck]::before { opacity: 1; }
   /* Held inside the whole list, not inside the short head they come from. */
-  .me-head.desk-bar, .rk-search { display: contents; }
+  .me-head.desk-bar { display: contents; }
   .me-head.desk-bar h2 { margin-bottom: 4px; }
   .phone-bar[data-stuck-now]::before { transition: none; }
   .phone-bar > :has(> form[data-filter-fold]) { margin: 0; }
@@ -13833,20 +13639,6 @@ section.card.cx-box.cx-info .cx-org i { color: #16181b !important; }
   }
   @media (hover: none) and (max-width: 359.98px) {
     .staff-tap { min-width: 24px; margin-inline: -3px; }
-  }
-
-  /* Rankings: three tabs in the row; the name gives way and the rating always shows, the team under the name. */
-  @media (max-width: 639.98px) {
-    .rk-tabs a { flex: 1 1 auto; padding-inline: 6px; text-align: center; }
-    .rk-tabs small, [data-rankings-page] .rk-change { display: none; }
-    [data-rankings-page] tr[data-player] > td:nth-child(2) { width: 100%; max-width: 0; }
-    [data-rankings-page] tr[data-player] > td:nth-child(2) .flex.gap-1\.5 { flex-wrap: wrap; row-gap: 2px; }
-    [data-rankings-page] [data-team] { flex-shrink: 1; min-width: 0; max-width: 100%; }
-  }
-  @media (max-width: 374.98px) {
-    .rk-tabs { gap: 0; }
-    .rk-tabs a { padding-inline: 5px; font-size: 12px; }
-    .rk-tab-info { width: 22px; margin-left: -5px; }
   }
 
   /* Larger text: the About's labels take the room they need, and the Euro page keeps the screen's width. */

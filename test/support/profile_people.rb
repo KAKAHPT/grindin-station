@@ -3,7 +3,8 @@
 # A player and a judge with events of known dates and places, for the profile's browser tests.
 module ProfilePeople
   def profile_person(name, **)
-    User.create!(name: name, handle: name.parameterize.first(20).chomp("-"), email_address: "#{name.parameterize}@example.com",
+    handle = name.parameterize.first(20).chomp("-")
+    User.create!(name: name, handle: handle, email_address: "#{name.parameterize}@example.com",
                  password: "password123", visibility: "public", **)
   end
 

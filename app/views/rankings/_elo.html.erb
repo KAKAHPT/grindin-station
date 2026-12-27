@@ -1,35 +1,27 @@
-<%# Leaderboard (Elo) table; provisional players (under 10 rated games) carry a mark. Locals: rows:. %>
-<table class="ctable">
+<%# Leaderboard (Elo); under 10 rated games a player is provisional. On a phone the change stands under the rating.
+    Locals: rows:. %>
+<table class="rk-table">
   <thead>
     <tr>
-      <th class="r w-10"><%= t("rankings.columns.rank") %></th>
+      <th><%= t("rankings.columns.rank") %></th>
       <th><%= t("rankings.columns.player") %></th>
-      <th class="r"><%= t("rankings.columns.rating") %></th>
-      <th class="r rk-change"><%= t("rankings.columns.change") %></th>
-      <th class="r max-sm:hidden"><%= t("rankings.columns.peak") %></th>
-      <th class="r max-sm:hidden"><%= t("rankings.columns.games") %></th>
-      <th class="r max-sm:hidden"><%= t("rankings.columns.win_pct") %></th>
+      <th><%= t("rankings.columns.rating") %></th>
+      <th><%= t("rankings.columns.change") %></th>
+      <th><%= t("rankings.columns.peak") %></th>
+      <th><%= t("rankings.columns.win_pct") %></th>
     </tr>
   </thead>
   <tbody>
     <% rows.each_with_index do |row, index| %>
-      <tr data-player>
-        <td class="r font-display text-sm font-bold <%= ranking_rank_class(index) %>"><%= index + 1 %></td>
-        <td><%= render "rankings/player", player: row.player, user: row.user %></td>
-        <td class="r tabular-nums whitespace-nowrap">
-          <span class="font-display text-sm font-bold text-ink" data-rating><%= row.rating %></span>
-          <% if row.provisional %>
-            <span class="<%= ProfilesHelper::PROFILE_TAG %> ml-1" title="<%= t("rankings.provisional_hint") %>" data-provisional><%= t("rankings.provisional") %></span>
-          <% end %>
-        </td>
-        <td class="r tabular-nums rk-change"><%= ranking_change(row.change) %></td>
-        <td class="r tabular-nums text-muted max-sm:hidden"><%= row.peak %></td>
-        <td class="r tabular-nums max-sm:hidden"><%= row.games %></td>
-        <td class="r tabular-nums max-sm:hidden"><%= ranking_percent(row.win_pct) %></td>
-      </tr>
-    <% end %>
-    <% if rows.empty? %>
-      <tr><td colspan="7" class="py-7 text-center text-[13px] text-ink"><%= t("rankings.empty_players") %></td></tr>
+      <%= tag.tr class: ranking_row_class(row, index), data: { player: true } do %>
+        <td class="rk-pos"><%= index + 1 %></td>
+        <td><%= render "rankings/player", player: row.player, user: row.user, words: t("rankings.count_games", count: row.games) + (", #{t("rankings.provisional")}" if row.provisional).to_s %></td>
+        <td><span class="rk-val" data-rating><%= row.rating %></span><span class="rk-move"><%= ranking_change(row.change) %></span></td>
+        <%= tag.td ranking_change(row.change), class: ("rk-soft" unless row.change.positive?), data: { change: true } %>
+        <td class="rk-soft"><%= row.peak %></td>
+        <td><%= ranking_percent(row.win_pct) %></td>
+      <% end %>
     <% end %>
   </tbody>
 </table>
+<% if rows.empty? %><p class="py-7" data-empty-note><%= t("rankings.empty_players") %></p><% end %>

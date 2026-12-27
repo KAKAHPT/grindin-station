@@ -1,70 +1,47 @@
-<%# /rankings (M13): the short list banner of /events (owner, 2026-12-10), three tabs, the shared filter bar (folded:
-    the search and a Filters button, the rest in the drawer, as on /events) and chips, the summary strip, the tab's table, its note with the
-    "How is it calculated?" dialog, and the footer link to the organizer circuits. %>
+<%# /rankings (M13; the owner's design of 2026-12-27, CSS .rk-*): the title with who is listed in one line and the
+    "How is it calculated?" dialog, the signed-in player's own place, the tabs beside the search and Filters, and the
+    table as plain lines. No banner, no boxes. %>
 <% content_for :title, t("rankings.title") %>
-<% count = @tab == "teams" ? t("rankings.count_teams", count: @rows.size) : t("rankings.count_players", count: @rows.size) %>
+<% count = t("rankings.count_#{@tab == "teams" ? "teams" : "players"}", count: @rows.size) %>
 <% shown = @all || @tab == "teams" ? @rows : @rows.first(RankingsController::LIMIT) %>
-<div class="col-span-full w-full max-w-5xl mx-auto pt-2 pb-10" data-controller="dialog" data-rankings-page>
-  <%= render "shared/list_header", title: t("rankings.title"), bare_on_computers: true,
-                                   lead: t(Features.on?(:teams) ? "rankings.lead" : "rankings.lead_without_teams") %>
+<div class="col-span-full w-full rk" data-controller="dialog" data-rankings-page>
+  <h1><%= t("rankings.title") %></h1>
+  <p class="rk-sub"><span data-rankings-line><%= rankings_line(count, @summary, average: @tab == "elo" && !@me) %></span>.
+    <button type="button" data-action="dialog#open" data-how-open="<%= @tab %>"><%= t("rankings.how.open") %></button></p>
 
-  <nav class="rk-tabs" data-rankings-tabs aria-label="<%= t("rankings.title") %>">
-    <%# The active tab carries the ⓘ that opens its "How is it calculated?" dialog (rendered at the bottom). %>
-    <% ranking_tabs.each do |tab| %>
-      <div class="rk-tab">
-        <%= link_to rankings_url(tab: tab, all: nil, sort: nil), class: ("on" if tab == @tab), "aria-current": ("page" if tab == @tab) do %>
-          <%= t("rankings.tabs.#{tab}") %><small><%= t("rankings.tabs.#{tab}_sub") %></small>
-        <% end %>
-        <% if tab == @tab %>
-          <button type="button" class="rk-tab-info" data-action="dialog#open" data-how-open="<%= tab %>"
-                  aria-label="<%= t("rankings.how.#{tab}.open") %>" title="<%= t("rankings.how.#{tab}.open") %>"><%= icon("info") %></button>
-        <% end %>
-      </div>
-    <% end %>
-  </nav>
+  <%= render "rankings/me", me: @me, rows: @rows, average: @summary[:avg_elo] if @me %>
 
-  <%# The signed-in player's own place sits at the right end of the filter row (owner, 2026-12-10). Computers: above the
-      tabs, held under the top bar while the page scrolls (owner, 2026-12-15). %>
-  <div class="rk-search desk-bar" data-controller="stuck" data-rankings-search>
-    <%# On a phone only the search and Filters are held (owner, 2026-12-23); wider, this wrapper is not there. %>
+  <%# Computers hold the whole line under the top bar while the page scrolls; a phone only the search and Filters. %>
+  <div class="rk-bar desk-bar" data-controller="stuck" data-rankings-search>
+    <nav class="rk-tabs" data-rankings-tabs aria-label="<%= t("rankings.title") %>">
+      <% ranking_tabs.each do |tab| %>
+        <%= link_to t("rankings.tabs.#{tab}"), rankings_url(tab: tab, all: nil, sort: nil), class: ("on" if tab == @tab),
+                    "aria-current": ("page" if tab == @tab) %>
+      <% end %>
+    </nav>
     <div class="phone-bar phone-bar-in" data-controller="stuck results-start"
          data-action="input->results-start#show:capture change->results-start#show:capture click->results-start#show:capture">
       <%= render "shared/filter_bar", url: rankings_path, fields: rankings_filter_fields(@board, @tab), count: count,
                                       hidden: { tab: @tab }, fold: true %>
     </div>
-    <%= render "rankings/me", me: @me if @me %>
   </div>
   <%# The Leaderboard's default pool chip alone has nothing to clear. %>
   <% chips = rankings_chips(@board) %>
   <% default_only = @tab == "elo" && chips.one? && chips.first.first == t("rankings.filters.format") && @board.filters[:play] == "multiplayer" %>
   <%= render "shared/filter_chips", chips: chips, clear_url: (rankings_path(tab: @tab) unless default_only) %>
 
-  <section class="card overflow-hidden">
-    <div class="rk-strip" data-summary>
-      <div><b data-summary-players><%= @summary[:players] %></b><span><%= t("rankings.summary.players") %></span></div>
-      <div><b data-summary-events><%= @summary[:events] %></b><span><%= t("rankings.summary.events") %></span></div>
-      <div><b data-summary-organizers><%= @summary[:organizers] %></b><span><%= t("rankings.summary.organizers") %></span></div>
-      <div><b data-summary-games><%= @summary[:games] %></b><span><%= t("rankings.summary.games") %></span></div>
-      <div><b data-summary-elo><%= @summary[:avg_elo] || "–" %></b><span><%= t("rankings.summary.avg_elo") %></span></div>
-      <div><b data-summary-updated><%= @summary[:updated_at] ? l(@summary[:updated_at].to_date, format: "%-d %b %Y") : "–" %></b><span><%= t("rankings.summary.updated") %></span></div>
-    </div>
-    <div class="overflow-x-auto">
-      <%# Literal partial names (the tab is whitelisted in the controller; Brakeman wants no params in a render path). %>
-      <% if @tab == "elo" %>
-        <%= render "elo", rows: shown %>
-      <% elsif @tab == "teams" %>
-        <%= render "teams", rows: shown %>
-      <% else %>
-        <%= render "points", rows: shown %>
-      <% end %>
-    </div>
-    <% if @tab != "teams" && !@all && @rows.size > RankingsController::LIMIT %>
-      <div class="flex justify-center p-2.5 border-t border-line">
-        <%= link_to t("rankings.show_all", count: @rows.size), rankings_url(all: 1), data: { show_all: true, keep_scroll: true },
-                    class: button_classes(:secondary, size: :sm) %>
-      </div>
-    <% end %>
-  </section>
+  <%# Literal partial names (the tab is whitelisted in the controller; Brakeman wants no params in a render path). %>
+  <% if @tab == "elo" %>
+    <%= render "elo", rows: shown %>
+  <% elsif @tab == "teams" %>
+    <%= render "teams", rows: shown %>
+  <% else %>
+    <%= render "points", rows: shown %>
+  <% end %>
+  <% if shown.size < @rows.size %>
+    <%= link_to t("rankings.show_all", count: @rows.size), rankings_url(all: 1), data: { show_all: true, keep_scroll: true },
+                class: button_classes(:secondary, "mt-4", size: :sm) %>
+  <% end %>
 
   <% if @tab == "elo" %>
     <%= render "how_elo" %>
@@ -72,11 +49,5 @@
     <%= render "how_teams" %>
   <% else %>
     <%= render "how_points" %>
-  <% end %>
-
-  <% if Features.on?(:circuits) %>
-    <p class="mt-6 text-xs text-muted" data-circuits-note>
-      <%= t("rankings.circuits_html", link: link_to(t("rankings.circuits_link"), circuits_path(locale: params[:locale]), class: "text-ink underline underline-offset-2")) %>
-    </p>
   <% end %>
 </div>
