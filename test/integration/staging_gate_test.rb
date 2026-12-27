@@ -60,7 +60,11 @@ class StagingGateTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassL
 
     assert_equal 200, @request.get("/api/v1/events/x/info", header).status
     assert_equal 401, @request.post("/api/v1/events/x/info", header).status
-    ["/", "/account", "/api/v1/admin/summary", "/api/v1/cedhpt_links/me"].each do |path|
+    # Every address /developers names, so a new one is not left at the door.
+    ApplicationController.helpers.api_addresses.each do |name, path|
+      assert_equal 200, @request.get(path.gsub(/{\w+}/, "x"), header).status, name.to_s
+    end
+    ["/", "/account", "/api/v1/admin/summary", "/api/v1/cedhpt_links/me", "/api/v1/tournaments/x"].each do |path|
       assert_equal 401, @request.get(path, header).status, path
     end
     assert_equal 401, @request.get("/api/v1/events/x/info", "HTTP_AUTHORIZATION" => "Bearer gs_#{'x' * 32}").status
