@@ -3451,8 +3451,8 @@ en:
       peak_elo: "Peak Elo %{count}"
     monthly:
       title:
-        tournament: "Tournaments per month"
-        league: "Leagues per month"
+        tournament: "Monthly tournaments"
+        league: "Monthly leagues"
       period: "Period"
       spans:
         m6: "6 months"

@@ -135,7 +135,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     end
     assert_select "[data-stat=events]", text: "1"
     assert_select "[data-figure=wins] b", text: "0"
-    assert_select "[data-months-title]", text: "Tournaments per month"
+    assert_select "[data-months-title]", text: "Monthly tournaments"
     assert_select "li[data-event][data-kind=league][hidden]", 1
     assert_select "li[data-event][data-kind=tournament]:not([hidden])", 1
   end
@@ -175,7 +175,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-profile-kinds]", 0
     assert_select "[data-profile-line]", text: /1 league/
     assert_select "[data-profile-events-box] h2", text: /Leagues\s*1/
-    assert_select "[data-months-title]", text: "Leagues per month"
+    assert_select "[data-months-title]", text: "Monthly leagues"
     assert_select "li[data-event][data-kind=league]:not([hidden])", 1
   end
 

@@ -45,7 +45,7 @@ class ProfilePageTest < ApplicationSystemTestCase
     assert_selector "li[data-event]", count: 1, text: "Liga de Inverno"
     assert_selector "[data-figure=wins]:not(.pp-gold)", text: /0\s*wins/
     assert_selector "[data-profile-line]", text: "1 league"
-    assert_selector "[data-months-title]", text: "Leagues per month"
+    assert_selector "[data-months-title]", text: "Monthly leagues"
     assert_no_selector "[data-commanders-box]"
 
     find("[data-profile-kinds] button", text: "Tournaments").click
