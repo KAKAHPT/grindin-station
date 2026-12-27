@@ -145,10 +145,10 @@ class EmbedsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
       assert_response :success
       assert_select "[data-developers] h2", title
     end
-    assert_select "[data-api-address]", 10
+    assert_select "[data-api-address]", 11
     without(:circuits) { get developers_path }
 
-    assert_select "[data-api-address]", 8
+    assert_select "[data-api-address]", 9
     get "/sitemap.xml"
 
     assert_includes response.body, "/developers"

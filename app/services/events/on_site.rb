@@ -14,6 +14,8 @@ module Events
       audit(record, on)
       one = record.is_a?(Event)
       events = one ? Event.where(id: record.id) : record.events
+      # As a single event's switch does: who reads the API by what changed gets them again.
+      events.update_all(updated_at: Time.current) if on && !one # rubocop:disable Rails/SkipsModelValidations
       # An organizer's own circuits too: what they count changes with them (Event.shown_in).
       count_again(events.where.not(circuit_id: nil).pluck(:circuit_id) | (one ? [] : record.circuits.ids))
       tell_followers(events) if on

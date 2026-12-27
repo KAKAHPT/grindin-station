@@ -1,0 +1,317 @@
+openapi: 3.1.0
+info:
+  title: Grindin Station, finished cEDH tournaments
+  version: 1.0.0
+  description: |
+    One address gives every finished cEDH tournament played on Grindin Station, whole: final standings, commanders,
+    decklists, rounds, tables and seats. It is read only and needs a key.
+
+    **How to keep a copy up to date**
+
+    1. The first time, ask without `since` and go through the pages (`page=1` to `pages`).
+    2. Later (every 12 hours is fine), ask with `since` = the time your last run *started*, less one hour, and go through
+       the pages again. You get the tournaments that finished since then and the earlier ones where something changed: a
+       corrected result, a new player name, a decklist now shown or hidden.
+    3. Replace your copy of each tournament you receive, whole. Its `id` never changes; its name and link can. If a
+       `decklist` is now `null`, the player no longer shows it: take it off your side too.
+    4. Once a week, read the whole list again without `since`. It shows which tournaments were taken off Grindin Station
+       (they are no longer in it) and brings anything a run missed.
+
+    The latest change comes first, so a tournament that changes while you read can come twice, or in your next run.
+
+    **Rules**
+
+    - Send the key from your server only. A request from a web page (with an `Origin` header) is refused.
+    - Up to 120 requests a minute. Answers can be up to 30 seconds old.
+    - Link back to the tournament (`url`) and say it comes from Grindin Station.
+servers:
+  - url: https://grindinstation.gg
+security:
+  - key: []
+paths:
+  /api/v1/tournaments:
+    get:
+      operationId: listTournaments
+      summary: Finished cEDH tournaments, ten a page
+      parameters:
+        - name: since
+          in: query
+          description: |
+            Only the tournaments that finished or changed from this moment on. Unix time in seconds, or ISO 8601 (UTC when
+            it has no offset; write `+` as `%2B`). A moment more than a day ahead is refused: it is usually milliseconds.
+          schema:
+            type: string
+          examples:
+            unix:
+              value: "1798329600"
+            iso:
+              value: "2026-12-27T00:00:00Z"
+        - name: page
+          in: query
+          description: The page, from 1. A page after the last one is an empty list.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        "200":
+          description: A page of tournaments, the latest change first.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TournamentPage"
+              example:
+                page: 1
+                pages: 1
+                tournaments:
+                  - id: 0f0e7a52-6c1c-4f0e-9d43-6a4f6a1a2b3c
+                    name: Lisbon cEDH Open
+                    url: https://grindinstation.gg/t/lisbon-cedh-open
+                    starts_at: "2027-01-16T10:00:00Z"
+                    updated: "2027-01-16T20:41:07Z"
+                    topCut: 4
+                    standings:
+                      - rank: 1
+                        player: p_3b1f0c9a7d5e2468ace0
+                        name: Ana
+                        commander: Kraum, Ludevic's Opus / Tymna the Weaver
+                        decklist: https://moxfield.com/decks/abc123
+                        wins: 1
+                        losses: 0
+                        draws: 0
+                      - rank: 2
+                        player: p_91d2c4b6a8f0e1357bd9
+                        name: Bruno
+                        commander: Kinnan, Bonder Prodigy
+                        decklist: null
+                        wins: 0
+                        losses: 1
+                        draws: 0
+                      - rank: 3
+                        player: p_5a6b7c8d9e0f1a2b3c4d
+                        name: Carla
+                        commander: null
+                        decklist: null
+                        wins: 0
+                        losses: 1
+                        draws: 0
+                      - rank: 4
+                        player: p_c0ffee12c0ffee12c0ff
+                        name: Duarte
+                        commander: Magda, Brazen Outlaw
+                        decklist: null
+                        wins: 0
+                        losses: 1
+                        draws: 0
+                    rounds:
+                      - round: "1"
+                        stage: swiss
+                        byes: []
+                        pods:
+                          - table: 1
+                            seats:
+                              - { seat: 1, player: p_91d2c4b6a8f0e1357bd9 }
+                              - { seat: 2, player: p_3b1f0c9a7d5e2468ace0 }
+                              - { seat: 3, player: p_c0ffee12c0ffee12c0ff }
+                              - { seat: 4, player: p_5a6b7c8d9e0f1a2b3c4d }
+                            result: Win
+                            winner: p_3b1f0c9a7d5e2468ace0
+                      - round: Top 4
+                        stage: cut
+                        byes: []
+                        pods:
+                          - table: 1
+                            seats:
+                              - { seat: 1, player: p_3b1f0c9a7d5e2468ace0 }
+                              - { seat: 2, player: p_91d2c4b6a8f0e1357bd9 }
+                              - { seat: 3, player: p_5a6b7c8d9e0f1a2b3c4d }
+                              - { seat: 4, player: p_c0ffee12c0ffee12c0ff }
+                            result: Win
+                            winner: p_3b1f0c9a7d5e2468ace0
+        "400":
+          description: "`since` is not a moment, or is still to come: `bad_since`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: bad_since
+        "401":
+          description: "No key (`key_needed`), or one that is wrong, ended or was taken away (`invalid_key`)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: key_needed
+        "403":
+          description: "The key was sent by a web page: `server_only`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: server_only
+        "404":
+          description: The API is switched off for now, and the body is not one of ours. Keep your copy and try again later.
+        "429":
+          description: "More than 120 requests in a minute: `rate_limited`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: rate_limited
+components:
+  securitySchemes:
+    key:
+      type: http
+      scheme: bearer
+      description: "The key Grindin Station gave you: `Authorization: Bearer gs_...`"
+  schemas:
+    TournamentPage:
+      type: object
+      additionalProperties: false
+      required: [page, pages, tournaments]
+      properties:
+        page:
+          type: integer
+        pages:
+          type: integer
+          description: How many pages there are with this `since`; 0 when nothing matches.
+        tournaments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tournament"
+    Tournament:
+      type: object
+      additionalProperties: false
+      required: [id, name, url, starts_at, updated, topCut, standings, rounds]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Never changes. Use it to recognise the tournament.
+        name:
+          type: string
+        url:
+          type: string
+          format: uri
+          description: The tournament on Grindin Station. Earlier links go on working.
+        starts_at:
+          type: [string, "null"]
+          format: date-time
+          description: In UTC. Null when its date was never announced.
+        updated:
+          type: string
+          format: date-time
+          description: The latest change to anything here, in UTC.
+        topCut:
+          type: integer
+          description: How many players the top cut had (4, 10, 16...); 0 when there was none.
+        standings:
+          type: array
+          description: Everyone who played, in final order. Its length is the size of the tournament.
+          items:
+            $ref: "#/components/schemas/Standing"
+        rounds:
+          type: array
+          description: The rounds played, in order, the swiss first.
+          items:
+            $ref: "#/components/schemas/Round"
+    PlayerId:
+      type: string
+      pattern: "^p_[0-9a-f]{20}$"
+      description: |
+        The player, unique and with no name in it. The same in every tournament for a player with a public profile, even
+        when the name or the @ changes. A player whose profile is not public, or who has no account, has an id that is
+        good for that tournament only. When a player opens or closes the profile, or deletes an account whose profile was
+        public, the id changes and the tournaments come again with the new one. Take the name from the latest answer too.
+    Standing:
+      type: object
+      additionalProperties: false
+      required: [rank, player, name, commander, decklist, wins, losses, draws]
+      properties:
+        rank:
+          type: integer
+          description: The final place, 1 for the winner.
+        player:
+          $ref: "#/components/schemas/PlayerId"
+        name:
+          type: string
+          description: As the tournament's page shows it. Two players can have the same.
+        commander:
+          type: [string, "null"]
+          description: "The commander, or partners as `A / B` in alphabetical order. Null when it was not given."
+        decklist:
+          type: [string, "null"]
+          format: uri
+          description: The link to the decklist, usually on Moxfield. Null when there is none or the player does not show it.
+        wins:
+          type: integer
+          description: Swiss rounds only, byes not counted. The top cut is in `rounds`.
+        losses:
+          type: integer
+          description: Swiss rounds only. A penalty at a table counts as a loss.
+        draws:
+          type: integer
+          description: Swiss rounds only.
+    Round:
+      type: object
+      additionalProperties: false
+      required: [round, stage, byes, pods]
+      properties:
+        round:
+          type: string
+          description: "`1`, `2`... in the swiss; `Top 16`, `Top 4`... in the cut."
+        stage:
+          type: string
+          enum: [swiss, cut]
+        byes:
+          type: array
+          description: Who went through this round without a table.
+          items:
+            $ref: "#/components/schemas/PlayerId"
+        pods:
+          type: array
+          items:
+            $ref: "#/components/schemas/Pod"
+    Pod:
+      type: object
+      additionalProperties: false
+      required: [table, seats, result, winner]
+      properties:
+        table:
+          type: integer
+        seats:
+          type: array
+          description: In turn order; four players, or three.
+          items:
+            $ref: "#/components/schemas/Seat"
+        result:
+          type: string
+          enum: [Win, Draw, None]
+          description: "`None`: nobody has the win and it was no draw, for example when the winner was penalised afterwards."
+        winner:
+          description: Who won the table; null unless `result` is `Win`. In the cut, who went on.
+          oneOf:
+            - $ref: "#/components/schemas/PlayerId"
+            - type: "null"
+    Seat:
+      type: object
+      additionalProperties: false
+      required: [seat, player]
+      properties:
+        seat:
+          type: integer
+          description: 1 plays first.
+        player:
+          $ref: "#/components/schemas/PlayerId"
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string
+          enum: [bad_since, key_needed, invalid_key, server_only, rate_limited]

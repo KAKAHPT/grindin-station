@@ -112,6 +112,7 @@ en:
       server_only: "Never put the key in the page itself, where any visitor could copy it. For a page without a server, paste the box from Organizer mode, which needs no key."
       read: "What you can read"
       paths:
+        tournaments: "Every finished cEDH tournament with its standings and tables, 10 a page (&page=2); since= gives only what changed from a moment on"
         events: "Upcoming events of an organizer"
         past: "Their past events, 24 a page (&page=2)"
         info: "One tournament"
@@ -123,12 +124,12 @@ en:
         circuit: "A circuit and its standings"
         player: "A public profile and its results"
       players: "Players"
-      players_text: "You get only what anyone can already see on the site. A player with a public profile also comes with its link, country and team; any other player is only a name. E-mail addresses and contacts are never given."
+      players_text: "You get only what anyone can already see on the site. A player with a public profile also comes with its link, country and team; any other player is only a name. The list of every tournament also gives each player an id: always the same for a public profile, good for that tournament only for any other. E-mail addresses and contacts are never given."
       rules: "Rules"
       rule_list:
         - "Show \"Powered by Grindin Station\" with a link to the event."
         - "Answers can be up to 30 seconds old. Keep them that long before asking again. Up to 120 requests a minute."
         - "When a player makes the profile private, take what came from it off your site."
     privacy:
-      title: "Organizers' sites"
-      body: "If your profile is public, organizers' sites may show what is there: name, @, country, team and results. Never your e-mail. If you make it private, we stop giving it."
+      title: "Other sites"
+      body: "If your profile is public, organizers' sites may show what is there: name, @, country, team and results. Never your e-mail. If you make it private, we stop giving it. When a cEDH tournament ends, statistics sites may receive its results: the players' names, commanders, tables and results, as on the tournament's page, and the link to your decklist only if you show your decklists after an event."

@@ -47,6 +47,7 @@ module ApiKeysHelper
   def api_addresses
     rows = [[:events, "organizers/{handle}/events"], [:past, "organizers/{handle}/events?past=1"],
             [:info, "events/{link}/info"], [:rounds, "events/{link}/rounds"], [:standings, "events/{link}/standings"]]
+    rows.unshift([:tournaments, "tournaments"])
     rows += [[:leagues, "organizers/{handle}/leagues"], [:league, "leagues/{link}/live"]] if Features.on?(:leagues)
     if Features.on?(:circuits)
       rows += [[:circuits, "organizers/{handle}/circuits"], [:circuit, "circuits/{id}/standings"]]
