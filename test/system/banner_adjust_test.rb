@@ -24,7 +24,7 @@ class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
 
   test "a chosen picture opens the window; moved and zoomed, the profile shows the same on a computer" do
     visit account_path
-    page.current_window.resize_to(1440, 900)
+    use_phone_viewport(width: 1440, height: 900) # exactly: a scrollbar that takes room makes the page narrower
     fill_in "user[name]", with: "Typed, not saved"
     choose_banner
     assert_selector ".bn-views [data-view=wide][aria-pressed=true]"
@@ -43,7 +43,6 @@ class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
     assert_equal "Rita Marques", @user.name
 
     visit profile_path(@user.handle)
-    page.execute_script("document.documentElement.style.scrollbarGutter = 'auto'")
     assert_same_place shown
   end
 
@@ -72,7 +71,7 @@ class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
   test "an untouched banner opens as the profile shows it, and saving changes nothing" do
     attach_banner(@user)
     [[1440, 900, "wide"], [390, 844, "phone"]].each do |width, height, view|
-      width < 640 ? use_phone_viewport(width: width, height: height) : page.current_window.resize_to(width, height)
+      use_phone_viewport(width: width, height: height)
       visit account_path
       adjust
       assert_selector ".bn-frame[data-view=#{view}]"
@@ -106,7 +105,7 @@ class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
 
   test "the arrow keys move it, and Enter in the account's fields saves the account, not the banner" do
     attach_banner(@user)
-    page.current_window.resize_to(1440, 900)
+    use_phone_viewport(width: 1440, height: 900)
     visit account_path
     adjust
     before = seen["picture"][1]
