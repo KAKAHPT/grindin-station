@@ -4,25 +4,31 @@
     (owner, 2026-12-20: no box, no points, the state not bold): the first of the standings (the champion once over) or,
     without standings, the next event, with the state word at its right in a calm colour. A circuit ending in a final (2026-12-17): its winner is the champion; once the circuit's
     events are over and the final is still to play, the strip shows the final; before, the leader is only Leader.
-    Locals: circuit, events_count, players_count, season, facts (Circuits::CardFacts). %>
+    Locals: circuit, events_count, players_count, season, facts (Circuits::CardFacts), line (optional, the organizer
+    page, owner 2026-12-27: one line per circuit, without what that page already says: the organizer, Featured and the
+    Road mark; its figures in words, without the zeros). %>
+<% line = local_assigns[:line] %>
 <% banner = circuit.banner.attached? %>
-<%= link_to circuit_path(circuit, locale: params[:locale]), class: "circuit-card", data: { circuit: circuit.id, circuit_banner: banner || nil } do %>
+<%= link_to circuit_path(circuit, locale: params[:locale]), class: class_names("circuit-card", "cc-line" => line), data: { circuit: circuit.id, circuit_banner: banner || nil } do %>
   <div class="cc-cov">
     <% if banner %><div class="cc-ban" style="background-image: url('<%= url_for(circuit.banner.variant(:card)) %>')"></div><% else %><%= auto_banner(circuit) %><% end %>
-    <% if circuit.featured %><span class="cc-feat" data-circuit-featured><%= t("lists.circuits.featured") %></span><% end %>
-    <%= road_circuit_mark(facts.road_tickets) %>
+    <% if circuit.featured && !line %><span class="cc-feat" data-circuit-featured><%= t("lists.circuits.featured") %></span><% end %>
+    <%= road_circuit_mark(facts.road_tickets) unless line %>
   </div>
   <div class="cc-hd">
     <div class="cc-who">
       <h2 class="cc-name" title="<%= circuit.name %>"><%= circuit.name %></h2>
-      <% if circuit.event_organizer %><p class="cc-org"><%= t("lists.organized_by_html", name: circuit.event_organizer.name) %></p><% end %>
+      <% if circuit.event_organizer && !line %><p class="cc-org"><%= t("lists.organized_by_html", name: circuit.event_organizer.name) %></p><% end %>
+      <% if line && (words = circuit_words(events: events_count, players: players_count, season: circuit.season || season)) %><p class="cc-words"><%= words %></p><% end %>
     </div>
   </div>
+  <% unless line %>
   <div class="cc-figs">
     <div data-circuit-events><b><%= events_count %></b><span><%= t("lists.circuits.card.events", count: events_count) %></span></div>
     <div data-card-players><b><%= players_count %></b><span><%= t("lists.circuits.card.players", count: players_count) %></span></div>
     <div data-card-season><b><%= circuit.season || season || "–" %></b><span><%= t("lists.circuits.card.season") %></span></div>
   </div>
+  <% end %>
   <% if facts.state || facts.champion || facts.leader || facts.next_event %>
   <div class="cc-foot">
     <% if (champion = facts.champion) %>

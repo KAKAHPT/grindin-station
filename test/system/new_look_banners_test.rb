@@ -16,12 +16,12 @@ class NewLookBannersTest < ApplicationSystemTestCase
     page.driver.browser.manage.window.resize_to(1280, 900)
   end
 
-  test "the organizer's banner shows behind their page's header and on their /organizers card" do
+  test "the organizer's banner shows on top of their page and on their /organizers card" do
     attach(@organizer, "cover1.jpg")
 
     visit organizer_profile_path(@organizer.user.handle)
     assert_selector "body[data-look=list] [data-organizer-header][data-organizer-banner]"
-    assert_includes style_of("[data-organizer-header]", "backgroundImage"), "url("
+    assert_selector "[data-organizer-header] .og-cover img"
 
     visit organizers_path
     assert_includes style_of("li[data-organizer-banner]", "backgroundImage"), "url("

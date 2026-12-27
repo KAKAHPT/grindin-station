@@ -7,7 +7,7 @@ require "application_system_test_case"
 class TicketsSameEverywhereTest < ApplicationSystemTestCase
   LOOK = <<~JS
     (() => { const t = [...document.querySelectorAll(".lp-evr-c")].find((ticket) => ticket.offsetWidth);
-             const of = (sel, what) => getComputedStyle(sel ? t.querySelector(sel) : t)[what];
+             const of = (sel, what) => { const el = sel ? t.querySelector(sel) : t; return el && getComputedStyle(el)[what]; };
              return { ground: of("", "backgroundColor"), radius: of("", "borderRadius"), shadow: of("", "boxShadow"),
                       shade: of(".lp-evr-shade", "backgroundImage"), width: t.offsetWidth,
                       text: [".lp-evr-t", ".lp-evr-m", ".lp-evr-org", "[data-ticket-city]", "[data-ticket-date]",
@@ -37,6 +37,9 @@ class TicketsSameEverywhereTest < ApplicationSystemTestCase
       looks = places(width).index_with { |place| look(place) }
       widths = looks.transform_values { |seen| seen.delete("width") }
       assert_operator widths.values.minmax.reduce(:-).abs, :<=, 30, widths.inspect
+      # Only the organizer's own page leaves their name out of the ticket (owner, 2026-12-27).
+      own = looks[own_page]
+      own["text"][2] = TEXT[2] if own && own["text"][2].nil?
       expected = looks.values.first
       assert_equal TEXT.join(" "), expected["text"].join(" "), "at #{width} px"
       looks.each { |place, seen| assert seen == expected, "#{place} at #{width} px: #{seen.to_a - expected.to_a}" }
@@ -75,9 +78,11 @@ class TicketsSameEverywhereTest < ApplicationSystemTestCase
   def places(width)
     grids = %i[events_path upcoming_events_path my_events_path].map { |path| public_send(path, view: "grid") }
     grids += [circuit_path(@circuit, view: "grid"), tournaments_path, leagues_path]
-    grids << organizer_profile_path(@organizer.user.handle, view: "grid") if width > 640
+    grids << own_page if width > 640
     grids
   end
+
+  def own_page = organizer_profile_path(@organizer.user.handle, view: "grid")
 
   def look(place)
     visit place

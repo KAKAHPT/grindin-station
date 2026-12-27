@@ -3,36 +3,22 @@
 require "test_helper"
 
 module Circuits
-  # The circuit page's calendar (owner, 2026-12-20): the next two dates for the banner and the months of the
-  # Calendar view in Next events.
+  # The circuit page's calendar (owner, 2026-12-20): the months of the Calendar view in Next events.
   class CalendarTest < ActiveSupport::TestCase
     setup do
       @organizer = event_organizers(:standard_organizer)
       @today = Date.new(2026, 12, 20)
     end
 
-    test "the banner gets the next two events still to come, by date" do
-      travel_to Time.zone.local(2026, 12, 20, 12) do
-        far = stage("Far", Date.new(2027, 3, 1))
-        soon = stage("Soon", Date.new(2027, 1, 16))
-        later = stage("Later", Date.new(2027, 1, 30))
-        stage("Played", Date.new(2026, 11, 1))
-        calendar = Calendar.new([far, soon, later], today: @today)
-
-        assert_equal [soon, later], calendar.next_dates
-      end
-    end
-
-    test "a finished event, one whose date is to be announced and one over are never next" do
+    test "a finished event, one whose date is to be announced and one over never open the calendar" do
       travel_to Time.zone.local(2026, 12, 20, 12) do
         finished = stage("Finished early", Date.new(2027, 1, 2))
         finished.update_columns(state: Tournament.states.fetch("finished")) # rubocop:disable Rails/SkipsModelValidations
         tba = stage("Some day", Date.new(2027, 1, 3))
         tba.update!(date_tba: true)
-        over = stage("Yesterday", Date.new(2026, 12, 19))
-        playing = stage("Today", Date.new(2026, 12, 20))
+        coming = stage("Coming", Date.new(2027, 3, 6))
 
-        assert_equal [playing], Calendar.new([finished, tba, over, playing], today: @today).next_dates
+        assert_equal Date.new(2027, 3, 1), Calendar.new([finished, tba, coming], today: @today).opening_month
       end
     end
 

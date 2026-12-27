@@ -50,12 +50,11 @@ class CircuitsController < ApplicationController
   end
 
   # The Metagame tab (owner, 2026-12-11): the site's Metagame page, from this circuit's finished tournaments, under the
-  # Circuit tab's banner (its next dates too).
-  def metagame # rubocop:disable Metrics/MethodLength -- one line per part of the page
+  # Circuit tab's banner.
+  def metagame
     # One tournament after the other is read the same way (each kept afterwards): alike enough to read as an N+1.
     Prosopite.pause
     @circuit = Circuit.find(params[:id])
-    @calendar = calendar_of(@circuit)
     @site = Metagame::Site.new({}, @circuit) # no filters: the circuit is its own period (owner, 2026-12-20)
     @commanders = @site.commanders
     @champions = @site.champions
@@ -127,12 +126,6 @@ class CircuitsController < ApplicationController
     @leagues = circuit_events(@circuit.leagues)
     @enrolled = enrolled_counts(@tournaments + @leagues)
     @partners = Circuits::Partners.new(@circuit, @tournaments + @leagues)
-  end
-
-  def calendar_of(circuit)
-    Circuits::Calendar.new([circuit.tournaments, circuit.leagues].flat_map do |events|
-      events.visible.listed_in(circuit).to_a
-    end)
   end
 
   def circuit_events(scope) = ticket_preload(scope.visible.listed_in(@circuit).order(start_time: :desc)).to_a

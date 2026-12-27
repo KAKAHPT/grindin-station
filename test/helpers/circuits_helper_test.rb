@@ -3,18 +3,18 @@
 require "test_helper"
 
 class CircuitsHelperTest < ActionView::TestCase
-  test "the default rules become three tier cards, lowest first, with their points and the extras as pills" do
+  test "the default rules become three tiers, lowest first, with their sizes, points and the extras as pills" do
     rules = Circuits::Rules.new(Circuits::Rules::DEFAULT)
-    cards = circuit_tier_cards(rules)
+    tiers = circuit_tiers(rules)
 
-    assert_equal %w[Bronze Silver Gold], cards.pluck(:name)
-    assert_equal %w[bronze silver gold], cards.pluck(:tone)
-    assert_equal ["up to 24 players", "25 to 39 players", "40 or more players"], cards.pluck(:range)
-    assert_equal [1000, 200, 80], cards.last[:steps].pluck(:points)
+    assert_equal %w[Bronze Silver Gold], tiers.pluck(:name)
+    assert_equal %w[bronze silver gold], tiers.pluck(:tone)
+    assert_equal ["up to 24", "25 to 39", "40 or more"], tiers.pluck(:size)
+    assert_equal [1000, 200, 80], tiers.last.values_at(:first, :second_to_fourth, :rest_of_cut)
     assert_equal ["1 point for playing without a place", "the best 3 results count",
                   "split final: the final table gets the 2nd–4th points"], circuit_rules_pills(rules)
 
-    I18n.with_locale(:pt) { assert_equal "até 24 jogadores", circuit_tier_cards(rules).first[:range] }
+    I18n.with_locale(:pt) { assert_equal "até 24", circuit_tiers(rules).first[:size] }
   end
 
   # Owner, 2026-12-07: a fifth tier is Diamond, a colour of its own, not a second Platinum.
@@ -26,16 +26,15 @@ class CircuitsHelperTest < ActionView::TestCase
       end
     rules = Circuits::Rules.new(Circuits::Rules::DEFAULT.merge("tiers" => tiers))
 
-    assert_equal %w[bronze silver gold platinum diamond], circuit_tier_cards(rules).pluck(:tone)
+    assert_equal %w[bronze silver gold platinum diamond], circuit_tiers(rules).pluck(:tone)
   end
 
-  test "a fixed table is one card for every event; no best X means every result counts" do
+  test "a fixed table is one column for every event; no best X means every result counts" do
     fixed = { "mode" => "fixed", "tiers" => [Circuits::Rules.default_fixed_tier], "best_results" => nil,
               "split_final" => false, "participation" => 2 }
     rules = Circuits::Rules.new(Circuits::Rules::DEFAULT.merge(fixed))
 
-    card = circuit_tier_cards(rules).sole
-    assert_equal ["Every event", "Any size", "silver"], card.values_at(:name, :range, :tone)
+    assert_equal ["Every event", nil, "silver"], circuit_tiers(rules).sole.values_at(:name, :size, :tone)
     assert_equal ["2 points for playing without a place", "every result counts"], circuit_rules_pills(rules)
   end
 

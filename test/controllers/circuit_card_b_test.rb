@@ -90,15 +90,20 @@ class CircuitCardBTest < ActionDispatch::IntegrationTest
     assert_select "#{@card} [data-road-mark]", count: 0
   end
 
-  test "the same card on /events and on the organizer's page" do
+  # Owner, 2026-12-27: on the organizer's page the figures are words and the Euro tickets are said once, on top.
+  test "the same card on /events, and as a line of words on the organizer's page" do
     stage(start_time: 6.days.from_now).update!(road_ticket_count: 3)
 
     [events_path, organizer_profile_path(@organizer.user.handle)].each do |path|
       get path
       assert_select "#{@card} [data-circuit-state=upcoming]", { count: 1 }, path
       assert_select "#{@card} [data-circuit-next]", { count: 1 }, path
-      assert_select "#{@card} [data-road-mark] b", { text: "×3" }, path
     end
+
+    assert_select "#{@card} [data-road-mark]", count: 0
+    assert_equal "1 event · season #{6.days.from_now.year}", css_select("#{@card} .cc-words").text.squish
+    get events_path
+    assert_select "#{@card} [data-road-mark] b", text: "×3"
   end
 
   test "the texts in Portuguese and Spanish" do

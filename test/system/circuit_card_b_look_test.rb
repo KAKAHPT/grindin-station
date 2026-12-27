@@ -2,11 +2,11 @@
 
 require "application_system_test_case"
 
-# The circuit card, the owner's option B (2026-12-17), read in the browser on /circuits, /events and the organizer's
-# page, on a computer and on phones: the site's glass, the banner framed inside the card with the Road mark on its
-# top-right corner, the name under the banner, the three figures in one row, then the foot (2026-12-20, owner): the
-# leader in white with no box and no points, the state word at its right on the same line, not bold; nothing past the
-# card.
+# The circuit card, the owner's option B (2026-12-17), read in the browser on /circuits and /events (the organizer's
+# page has it as a line, organizer_page_look_test), on a computer and on phones: the site's glass, the banner framed
+# inside the card with the Road mark on its top-right corner, the name under the banner, the three figures in one row,
+# then the foot (2026-12-20, owner): the leader in white with no box and no points, the state word at its right on the
+# same line, not bold; nothing past the card.
 class CircuitCardBLookTest < ApplicationSystemTestCase
   GLASS = "rgba(30, 34, 39, 0.82)"
   WHITE = "rgb(255, 255, 255)"
@@ -24,7 +24,7 @@ class CircuitCardBLookTest < ApplicationSystemTestCase
 
   test "on a computer every list shows the same card" do
     page.driver.browser.manage.window.resize_to(1280, 900)
-    [circuits_path, events_path, organizer_profile_path(@organizer.user.handle)].each do |path|
+    [circuits_path, events_path].each do |path|
       visit path
       look = card_look
       assert_equal GLASS, look["background"], "#{path}: the card is not the glass"

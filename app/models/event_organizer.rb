@@ -25,6 +25,8 @@ class EventOrganizer < ApplicationRecord
   has_one_attached :banner do |attachable|
     attachable.variant :card, resize_to_fill: [800, 300]
     attachable.variant :wide, resize_to_fill: [1600, 400]
+    # The top of the organizer's page, up to a large screen (the person's own banner has a :cover too).
+    attachable.variant :cover, resize_to_limit: [2400, 1400]
   end
 
   normalizes :name, with: ->(name) { name.strip.presence }

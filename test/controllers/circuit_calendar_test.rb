@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The circuit page's calendar (owner, 2026-12-20): the next two dates in the banner, List · Calendar in Next events.
+# The circuit page's calendar (owner, 2026-12-20): List · Calendar in Next events.
 class CircuitCalendarTest < ActionDispatch::IntegrationTest
   setup do
     @circuit = circuits(:standard_circuit)
@@ -10,21 +10,17 @@ class CircuitCalendarTest < ActionDispatch::IntegrationTest
     @circuit.update!(event_organizer: @organizer)
   end
 
-  test "the banner shows the dates of the next two events, each a link to its event" do
+  # Owner, 2026-12-27: the dates of the next events left the banner; Next events has them.
+  test "the banner has no dates, on either tab" do
     travel_to Time.zone.local(2026, 12, 20, 12) do
-      first = stage("Lisboa Winter Open", Date.new(2027, 1, 16))
-      second = stage("Porto Open", Date.new(2027, 1, 30))
-      stage("Minho Cup", Date.new(2027, 2, 13))
-      stage("Draft Cup", Date.new(2027, 1, 2), state: :draft)
+      stage("Lisboa Winter Open", Date.new(2027, 1, 16))
 
-      get circuit_path(@circuit)
-
-      assert_select "[data-circuit-hero] [data-circuit-next-dates] a[data-next-date]", 2
-      assert_select "a[data-next-date]:first-child[href=?]", "/t/#{first.slug}" do
-        assert_select "b", text: "16"
+      [circuit_path(@circuit), metagame_circuit_path(@circuit)].each do |path|
+        get path
+        assert_response :success
+        assert_select "[data-circuit-hero] h1", 1
+        assert_select "[data-circuit-hero] a[href^='/t/']", 0, path
       end
-      assert_match(/Porto Open/, css_select("a[data-next-date][href='/t/#{second.slug}']").sole["title"])
-      assert_not_includes css_select("[data-circuit-next-dates]").to_s, "Draft Cup"
     end
   end
 
@@ -60,28 +56,6 @@ class CircuitCalendarTest < ActionDispatch::IntegrationTest
       assert_select "[data-calendar-title]", text: "Janeiro 2027"
       assert_select "[data-calendar-weekdays] span", count: 7
       assert_select "[data-calendar-weekdays] span:first-child", text: "Seg"
-      assert_select "a[data-next-date] u", text: /jan/i
-    end
-  end
-
-  test "nothing to come: no dates in the banner" do
-    travel_to Time.zone.local(2026, 12, 20, 12) do
-      stage("Old Cup", Date.new(2026, 10, 4))
-
-      get circuit_path(@circuit)
-
-      assert_select "[data-circuit-next-dates]", 0
-    end
-  end
-
-  test "the Metagame view's banner has the same dates, so it keeps its size" do
-    travel_to Time.zone.local(2026, 12, 20, 12) do
-      stage("Lisboa Winter Open", Date.new(2027, 1, 16))
-
-      get metagame_circuit_path(@circuit)
-
-      assert_response :success
-      assert_select "[data-circuit-hero] [data-circuit-next-dates] a[data-next-date]", 1
     end
   end
 

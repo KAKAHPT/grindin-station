@@ -99,7 +99,7 @@ class OrganizersControllerTest < ActionDispatch::IntegrationTest # rubocop:disab
 
     assert_response :success
     assert_select "[data-organizer-header] h1", text: @user.name
-    assert_select "[data-organizer-count]", text: "2 events"
+    assert_select "[data-organizer-stats] [data-stat=events]", text: "2 events"
     assert_select "[data-ticket-grid]", count: 2
     assert_select "[data-upcoming-event='#{soon.slug}'].lp-evr-lg", count: 0
     assert_select "[data-upcoming-event='#{soon.slug}']"
@@ -124,7 +124,7 @@ class OrganizersControllerTest < ActionDispatch::IntegrationTest # rubocop:disab
 
     assert_response :success
     assert_select "[data-list-empty]"
-    assert_select "[data-organizer-count]", text: "0 events"
+    assert_select "[data-organizer-stats]", count: 0
   end
 
   test "a player who is not an organizer, an unknown handle and an anonymised organizer answer 404" do
