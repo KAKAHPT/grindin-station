@@ -259,6 +259,7 @@ document.addEventListener("turbo:fetch-request-error", (event) => {
   if (!(event.target instanceof HTMLFormElement) || !notices) return;
   const notice = Object.assign(document.createElement("div"), { className: "notice notice-alert", role: "alert" });
   Object.assign(notice.dataset, { controller: "flash", flashAfterValue: "6000" });
+  notice.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   notice.append(Object.assign(document.createElement("span"), { className: "notice-text", textContent: notices.dataset.noNetwork }));
   notices.replaceChildren(notice);
 });

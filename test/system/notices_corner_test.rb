@@ -27,7 +27,7 @@ class NoticesCornerTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cl
     assert_corner
   end
 
-  test "on a phone it runs from side to side, under the test site's strip too, and nothing is wider than the screen" do
+  test "on a phone it is as wide as its words, clear of the menu's handle, under the test site's strip too" do
     use_phone_viewport(width: 320, height: 640)
     sign_in_as users(:organizer_user)
     with_env("GS_STAGING" => "1", "STAGING_PASSWORD" => "correct-horse-staple") do
@@ -38,7 +38,9 @@ class NoticesCornerTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cl
       assert_selector "[data-staging-strip]"
       page.execute_script("document.querySelector('.notice-text').textContent = arguments[0]", LONG)
       assert_corner(margin: 12)
-      assert_equal 12, rect(find("[data-flash]"))["left"]
+      assert_equal 32, rect(find("[data-flash]"))["left"]
+      page.execute_script("document.querySelector('.notice-text').textContent = 'Saved.'")
+      assert_operator rect(find("[data-flash]"))["width"], :<, 170
       assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 320
     ensure
       page.driver.browser.execute_cdp("Network.setExtraHTTPHeaders", headers: {})
@@ -49,12 +51,27 @@ class NoticesCornerTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cl
     sign_in_as users(:organizer_user)
     refused_in_organizer_mode
     close = find("[data-flash=alert] button")
-    assert_equal [44, 44], close.evaluate_script("[this.offsetWidth, this.offsetHeight]")
+    assert(close.evaluate_script("[this.offsetWidth, this.offsetHeight]").all? { |side| side >= 44 })
     spot = close.evaluate_script("(r => [r.x + 22, r.y + 22])(this.getBoundingClientRect())")
     close.click
 
     assert_no_selector "[data-flash]"
     assert page.evaluate_script("!document.elementFromPoint(#{spot.join(',')}).closest('#notices')")
+  end
+
+  # Owner, 2026-12-27: it was large and had much colour. The colour is only in the symbol.
+  test "a small plain box, one line high, the same for both, with a green tick or a red cross" do
+    sign_in_as users(:organizer_user)
+    show_notices(notice: "Saved.", alert: "Not saved.")
+    look = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("[data-flash]")].map((el) => {
+        const box = getComputedStyle(el), mark = getComputedStyle(el.querySelector("svg"));
+        return [box.backgroundImage, box.backgroundColor, box.borderColor, box.fontSize, box.fontWeight, mark.stroke,
+                el.offsetHeight <= 46, el.scrollHeight <= el.clientHeight];
+      })
+    JS
+    same = ["none", "rgb(35, 39, 45)", "rgba(255, 255, 255, 0.12)", "14px", "500"]
+    assert_equal [[*same, "rgb(74, 222, 128)", true, true], [*same, "rgb(248, 113, 113)", true, true]], look
   end
 
   test "an alert stays through someone else's change and is not shown again on the way back" do
