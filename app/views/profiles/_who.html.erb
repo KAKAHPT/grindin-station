@@ -1,0 +1,10 @@
+<%# The line under the name: the handle, then what there is of pronouns, country, team, Judge (only where the Player |
+    Judge switch does not already say it) and the way to the organizer page, as words. Locals: user, badge. %>
+<p class="pp-who" data-profile-who><%= safe_join([
+  tag.span("@#{user.handle}", data: { profile_handle: true }),
+  (tag.span(user.pronoun_label, data: { profile_pronouns: true }) if user.pronoun_label),
+  (tag.span(country_name(user.country), data: { profile_country: true }) if user.country.present?),
+  (tag.span(user.team, data: { team: true }) if Features.on?(:teams) && user.team.present?),
+  (tag.span(t("profiles.judge.badge"), data: { judge_badge: true }) if badge && user.judge? && Features.on?(:judges)),
+  profile_organizer_link(user)
+].compact, " · ") %></p>

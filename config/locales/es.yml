@@ -3349,21 +3349,20 @@ es:
         label: "Vista del perfil"
         player: "Jugador"
         judge: "Juez"
-      band:
-        events: "Eventos"
-        head_judge: "Juez principal"
-        calls: "Llamadas resueltas"
-        on_rulings: "En decisiones"
-      rulings: "Decisiones"
-      tiles:
-        average: "Decisión media"
-        longest: "Decisión más larga"
-        extra_time: "Tiempo extra dado"
-      penalties: "Penalizaciones dadas"
-      penalties_total:
-        one: "%{count} en total"
-        other: "%{count} en total"
-      last_12_months: "últimos 12 meses"
+      figures:
+        events:
+          one: "evento"
+          other: "eventos"
+        head_judge: "juez principal"
+        calls:
+          one: "llamada"
+          other: "llamadas"
+      line:
+        average: "por decisión"
+        longest: "la más larga"
+        extra_time: "de tiempo extra"
+      penalties: "Penalizaciones"
+      last_12_months: "Contadas en los últimos 12 meses"
       penalty_names:
         warning:
           one: "Aviso"
@@ -3377,36 +3376,31 @@ es:
         disqualification:
           one: "Descalificación"
           other: "Descalificaciones"
-      since:
-        one: "Juez desde %{date} · %{count} organizador"
-        other: "Juez desde %{date} · %{count} organizadores"
-      chips:
+      record: "Como juez"
+      since: "Juez desde %{date}"
+      since_format: "%B de %Y"
+      facts:
         tournaments:
           one: "%{count} torneo"
           other: "%{count} torneos"
         leagues:
           one: "%{count} liga"
           other: "%{count} ligas"
-        largest: "Evento más grande · %{count}"
+        organizers:
+          one: "%{count} organizador"
+          other: "%{count} organizadores"
+        largest: "Evento más grande con %{count} jugadores"
         corrected:
-          one: "%{count} resultado corregido"
-          other: "%{count} resultados corregidos"
+          one: "%{count} resultado corregido en los últimos 12 meses"
+          other: "%{count} resultados corregidos en los últimos 12 meses"
         rounds_closed:
-          one: "%{count} ronda cerrada"
-          other: "%{count} rondas cerradas"
+          one: "%{count} ronda cerrada en los últimos 12 meses"
+          other: "%{count} rondas cerradas en los últimos 12 meses"
       per_month: "Eventos por mes"
-      gold_head: "dorado = juez principal"
-      all_years: "Todos"
-      events_count:
-        one: "%{count} evento como juez"
-        other: "%{count} eventos como juez"
-      role: "Función"
+      events: "Eventos"
       roles:
         head: "Juez principal"
         judge: "Juez"
-      show_all:
-        one: "Mostrar los %{count} eventos"
-        other: "Mostrar los %{count} eventos"
       no_events: "Aún no hay eventos como juez. Un evento cuenta cuando empieza."
     organizer_page: "Perfil de organizador"
     organizes_as: "Organiza como %{name}"
@@ -3419,36 +3413,31 @@ es:
     find_events: "Buscar un evento"
     rank: "%{position}.º"
     of_total: "de %{total}"
-    stats:
-      events: "Eventos"
-      record: "V-D-E"
-      win_rate: "% victorias"
-      conversion_rate: "Conversión"
-    achievements:
-      wins: "Victorias"
-      top4: "Top 4"
-      top_cuts: "Top cuts"
-    marks:
-      win: "Victoria"
-      top4: "Top 4"
-      cut: "Top cut"
+    figures:
+      wins:
+        one: "victoria"
+        other: "victorias"
+      finals:
+        one: "final"
+        other: "finales"
+      cuts:
+        one: "top cut"
+        other: "top cuts"
+    nouns:
+      tournament:
+        one: "torneo"
+        other: "torneos"
+      league:
+        one: "liga"
+        other: "ligas"
+    games_won: "de partidas ganadas"
+    record: "V-D-E"
     commanders: "Comandantes más jugados"
     art_by: "Arte: %{artist}"
-    commanders_legend: "eventos · victorias"
-    commander_events:
-      one: "%{count} evento"
-      other: "%{count} eventos"
-    commander_win_rate: "%{rate} victorias"
-    commander_short: "%{count} ev."
     feats:
       title: "Logros"
-      more: "Mostrar %{count} logros más"
-      less: "Mostrar menos logros"
       cut_streak: "%{count} top cuts seguidos"
       month_streak: "%{count} meses seguidos jugando"
-      wins:
-        one: "Primera victoria"
-        other: "%{count} victorias"
       table_streak: "%{count} mesas ganadas seguidas"
       seat_four_wins:
         one: "Una mesa ganada desde el asiento 4"
@@ -3458,51 +3447,32 @@ es:
         one: "Suizo sin derrotas"
         other: "Suizo sin derrotas, %{count} veces"
       peak_elo: "Elo máximo %{count}"
-      commanders: "%{count} comandantes jugados"
-      events: "%{count} eventos"
-      to_go:
-        one: "falta 1"
-        other: "faltan %{count}"
     monthly:
-      title: "Torneos por mes"
-      total:
-        one: "%{count} torneo en 12 meses"
-        other: "%{count} torneos en 12 meses"
-      legend:
-        win: "Victoria"
-        top4: "Top 4"
-        cut: "Top cut"
-        played: "Jugado"
-    all_years: "Todos"
+      title:
+        tournament: "Torneos por mes"
+        league: "Ligas por mes"
+      period: "Periodo"
+      spans:
+        m6: "6 meses"
+        m12: "1 año"
+        m24: "2 años"
+    all_years: "Todos los años"
     kinds:
       label: "Eventos mostrados"
       tournament: "Torneos"
       league: "Ligas"
-    all_seasons: "Todas las temporadas"
-    count: "%{shown} de %{total} eventos"
-    show_all: "Ver los %{count} eventos"
+    show_all: "Ver los %{count}"
     show_less: "Ver menos"
     no_match: "Ningún evento coincide."
-    columns:
-      date: "Fecha"
-      event: "Evento"
-      result: "Resultado"
-    top_cut_tag: "Top %{size}"
     details: "Detalles"
     detail:
-      record: "Récord"
-      win_rate: "Tasa de victoria"
-      games:
-        one: "%{count} partida"
-        other: "%{count} partidas"
-      seats: "Asientos ocupados"
-      seat_one: "Asiento 1"
-      of_rounds:
-        one: "de %{count} ronda"
-        other: "de %{count} rondas"
-      no_seats: "1v1 · sin asientos"
-      round_seat_html: "<i>R%{round} ·</i> asiento %{seat}"
-      seat: "Asiento %{seat}"
+      cut: "Llegó al top %{size}"
+      seat_one_html:
+        one: "<b>Asiento 1</b> en %{times} de %{count} ronda"
+        other: "<b>Asiento 1</b> en %{times} de %{count} rondas"
+      round_seats_html: "Asiento en cada ronda: <b>%{seats}</b>"
+      open_tournament: "Abrir el torneo"
+      open_league: "Abrir la liga"
     decklist: "Decklist"
   footer:
     play: "Jugar"

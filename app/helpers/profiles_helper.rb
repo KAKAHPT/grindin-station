@@ -47,13 +47,13 @@ module ProfilesHelper
     user.display_name.split.first(2).pluck(0).join.upcase
   end
 
-  # "3rd" in bold ink and " of 32" muted ("3.º de 32" in pt); "–" without a final position.
+  # "3rd of 32" with the place in bold, gold for the first; "–" without a final position.
   def profile_position(row)
     return "–" if row.position.nil?
 
-    rank = t("profiles.rank", ordinal: row.position.ordinalize, position: row.position)
-    safe_join([tag.b(rank, class: "font-display font-bold text-ink"),
-               tag.span(t("profiles.of_total", total: row.participants), class: "text-muted")], " ")
+    place = t("profiles.rank", ordinal: row.position.ordinalize, position: row.position)
+    place = tag.b(place, class: ("pp-win" if row.position == 1))
+    safe_join([place, t("profiles.of_total", total: row.participants)], " ")
   end
 
   # "33%" for 33, "–" for nil (no games or no events).
@@ -64,32 +64,6 @@ module ProfilesHelper
   # Whole percent of part in whole, nil when whole is zero.
   def profile_share(part, whole)
     (part * 100.0 / whole).round unless whole.zero?
-  end
-
-  # The icon before an event's name, as tall as the row: won it (gold), 2nd to 4th (silver), or another top cut
-  # (bronze), the band's achievement icons with a soft glow.
-  def profile_achievement_mark(row)
-    kind = profile_achievement_kind(row)
-    return unless kind
-
-    profile_achievement_icon(kind, "pf-mark pf-mark-#{kind} size-7 shrink-0", title: t("profiles.marks.#{kind}"),
-                                                                              data: { achievement_mark: kind })
-  end
-
-  # :win (1st), :top4 (2nd to 4th), :cut (another top cut) or nil.
-  def profile_achievement_kind(row)
-    if row.position == 1 then :win
-    elsif row.position&.between?(2, 4) then :top4
-    elsif row.made_cut then :cut
-    end
-  end
-
-  # Grey outlined "Top 4" after the event name when the player made the cut of a known size.
-  def profile_cut_tag(row)
-    return unless row.made_cut && row.cut_size
-
-    tag.span(t("profiles.top_cut_tag", size: row.cut_size), class: "#{PROFILE_TAG} shrink-0 whitespace-nowrap",
-                                                            data: { cut_tag: true })
   end
 
   # Grey outlined team tag after the name; nothing for a user without a team.
@@ -104,17 +78,36 @@ module ProfilesHelper
     rows.map { |row| row.event.start_time.year }.uniq.sort.reverse
   end
 
-  # Circuit names of the events, A-Z.
-  def profile_seasons(rows)
-    rows.filter_map(&:season).uniq.sort
+  # A bio of more than a line or two leaves the picture's side and takes the page's width.
+  def profile_long_bio?(bio) = bio.length > 120 || bio.include?("\n")
+
+  # The player's organizer page (/o/:handle), or the organizer account they run their events as (User#organizes_as);
+  # nil with neither, or when it is off the site.
+  def profile_organizer_link(user)
+    if Features.on?(:organizers) && organizer_on_site?(user.event_organizer)
+      link_to t("profiles.organizer_page"), organizer_profile_path(user.handle, locale: params[:locale]),
+              data: { profile_organizer: true }
+    elsif organizer_on_site?(user.organizes_as)
+      profile_organizes_as_link(user.organizes_as)
+    end
   end
+
+  # That organizer's own profile opens while the organizers module is paused.
+  def profile_organizes_as_link(organizer)
+    return if organizer.user&.handle.blank?
+
+    path = Features.on?(:organizers) ? :organizer_profile_path : :profile_path
+    link_to t("profiles.organizes_as", name: organizer.name),
+            public_send(path, organizer.user.handle, locale: params[:locale]), data: { profile_organizes_as: true }
+  end
+
+  def organizer_on_site?(organizer) = organizer && !organizer.suspended? && !organizer.hidden_by_admin?
 
   # The decklist as a link when it is a web address, else as text.
   def decklist_link(url)
     return url unless url.match?(%r{\Ahttps?://}i)
 
-    link_to url.sub(%r{\Ahttps?://}i, "").truncate(40), url, target: "_blank", rel: "noopener nofollow",
-                                                             class: "text-ink underline-offset-2 hover:underline"
+    link_to url.sub(%r{\Ahttps?://}i, "").truncate(40), url, target: "_blank", rel: "noopener nofollow"
   end
 
   # The Follow button's hint: an organizer's followers hear of their new events (Follows::NewEvent).

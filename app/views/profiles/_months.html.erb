@@ -1,0 +1,16 @@
+<%# Events per month (owner, 2026-12-27): one block per month, split in one part per event, gold for a win (a judge:
+    as head judge). Opens on 6 months; 1 and 2 years show more of the same 24 (months_controller, CSS data-span).
+    Locals: title, months (Profiles::Months). %>
+<section class="pp-months" data-months data-controller="months" data-action="turbo:render@document->months#show">
+  <div class="pp-h">
+    <h2 data-months-title><%= title %></h2>
+    <select class="pp-select" aria-label="<%= t("profiles.monthly.period") %>" data-months-target="span" data-action="months#show">
+      <% Profiles::Months::SPANS.each do |span| %><option value="<%= span %>"><%= t("profiles.monthly.spans.m#{span}") %></option><% end %>
+    </select>
+  </div>
+  <ol class="pp-bar" data-months-target="list" data-span="<%= Profiles::Months::SPANS.first %>" data-names="<%= t("date.abbr_month_names").drop(1).to_json %>">
+    <% months.each do |month, events| %>
+      <li><b><% events.each do |gold, name| %><%= tag.i class: (gold ? "won" : "on"), title: name %><% end %></b><%= t("date.abbr_month_names")[month.month] %></li>
+    <% end %>
+  </ol>
+</section>

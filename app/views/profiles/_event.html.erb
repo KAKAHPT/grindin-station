@@ -1,0 +1,31 @@
+<%# One finished event: a line that opens its detail (record, games won, seats, decklist, the way to the event).
+    Rows of the other kind start hidden. late: past the six rows shown first (hidden by the styles until the script
+    takes over). Locals: row (Profiles::History::Row), kind, late. %>
+<% event = row.event %>
+<% date = event.start_time.to_date %>
+<%= tag.li hidden: row.kind != kind,
+           data: { event: "", kind: row.kind, date: date.iso8601, year: date.year, name: event.name,
+                   commander: row.commander.to_s, pair: row.pair, position: row.position.to_s, wins: row.wins,
+                   losses: row.losses, draws: row.draws, cut: row.made_cut ? 1 : 0, final: row.final? ? 1 : 0,
+                   late: (true if late.include?(row)) } do %>
+  <details>
+    <summary>
+      <span class="pp-what"><b><%= event.name %></b><small><%= [l(date), row.organizer_name.presence, (row.format_line if event.one_v_one?)].compact.join(" · ") %></small></span>
+      <span class="pp-place" data-result><%= profile_position(row) %></span>
+      <%= icon("caret-down", class: "pp-caret") %>
+    </summary>
+    <div class="pp-more" data-event-detail>
+      <% if row.games.positive? %>
+        <span><b data-wld><%= [row.wins, row.losses, row.draws].join("-") %></b> <%= t("profiles.record") %></span>
+        <span><b><%= profile_percent(profile_share(row.wins, row.games)) %></b> <%= t("profiles.games_won") %></span>
+      <% end %>
+      <% if row.round_seats.present? %>
+        <span data-seat-one><%= t("profiles.detail.seat_one_html", times: row.seats[1].to_i, count: row.round_seats.size) %></span>
+        <span data-round-seats><%= t("profiles.detail.round_seats_html", seats: row.round_seats.join(", ")) %></span>
+      <% end %>
+      <% if row.made_cut && row.cut_size %><span><%= t("profiles.detail.cut", size: row.cut_size) %></span><% end %>
+      <% if row.decklist_visible %><span class="pp-deck"><%= t("profiles.decklist") %>: <%= decklist_link(row.decklist) %></span><% end %>
+      <%= link_to t("profiles.detail.open_#{row.kind}"), polymorphic_path(event, locale: params[:locale]) %>
+    </div>
+  </details>
+<% end %>

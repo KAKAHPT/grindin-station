@@ -12,18 +12,19 @@ module Profiles
       summary = Summary.call(rows)
 
       assert_equal [3, 2, 1, 1], [summary.events, summary.top_cuts, summary.wins, summary.top4]
-      assert_equal 0, summary.other_cuts
       assert_equal 25, summary.win_rate
       assert_equal 67, summary.conversion_rate
     end
 
-    test "other cuts: cuts outside the top 4, so a win or a top 4 is not counted twice" do
-      rows = [row(position: 1, made_cut: true), row(position: 3, made_cut: true), row(position: 7, made_cut: true),
-              row(position: nil, made_cut: true), row(position: 9, made_cut: false)]
+    # The profile's three figures (owner, 2026-12-27): a final is a cut that reached the last table, first to fourth in
+    # tables of four and the last two in 1v1; a win from the cut is one of them.
+    test "finals: the cuts that ended in the top 4, or in the top 2 of a 1v1" do
+      duel = Struct.new(:one_v_one?).new(true)
+      rows = [row(position: 1, made_cut: true), row(position: 4, made_cut: true), row(position: 5, made_cut: true),
+              row(position: 1, made_cut: false), row(position: nil, made_cut: true),
+              row(position: 2, made_cut: true, event: duel), row(position: 3, made_cut: true, event: duel)]
 
-      summary = Summary.call(rows)
-
-      assert_equal [4, 1, 1, 2], [summary.top_cuts, summary.wins, summary.top4, summary.other_cuts]
+      assert_equal 3, Summary.call(rows).finals
     end
 
     test "nil positions count neither as wins nor top 4" do
@@ -59,6 +60,16 @@ module Profiles
               row(commander: "Tymna", wins: 0, losses: 0, draws: 0), row(wins: 5, losses: 0)]
 
       assert_equal({ "Kinnan" => 29, "Tymna" => nil }, Summary.call(rows).commander_win_rates)
+    end
+
+    # Seen on staging, 2026-12-26: Tymna with Kraum and Kraum with Tymna were two commanders.
+    test "the same pair written in the other order is one commander, named as in the newest event" do
+      rows = [row(commander: "Kraum / Tymna", wins: 2, losses: 0), row(commander: "Tymna / Kraum", wins: 0, losses: 2),
+              row(commander: "Kinnan")]
+      summary = Summary.call(rows)
+
+      assert_equal [["Kraum / Tymna", 2], ["Kinnan", 1]], summary.commanders
+      assert_equal 50, summary.commander_win_rates["Kraum / Tymna"]
     end
 
     private

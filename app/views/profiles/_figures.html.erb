@@ -1,0 +1,14 @@
+<%# Wins (gold once there is one), finals and top cuts, then the rest in one line. A win from the cut is also one of
+    the finals and of the cuts. profile_events_controller works them out again when the year or the kind changes.
+    Locals: summary (Profiles::Summary::Result), kind. %>
+<div class="pp-figs" data-profile-figures>
+  <% { wins: [summary.wins, :win], finals: [summary.finals, :top4], cuts: [summary.top_cuts, :cut] }.each do |key, (value, mark)| %>
+    <%= tag.div class: ("pp-gold" if key == :wins && value.positive?), data: { figure: key } do %>
+      <b><%= value %></b>
+      <span><%= profile_achievement_icon(mark, "pp-mark") %><%= tag.i t("profiles.figures.#{key}", count: value), data: { one: t("profiles.figures.#{key}.one"), other: t("profiles.figures.#{key}.other") } %></span>
+    <% end %>
+  <% end %>
+</div>
+<%= tag.p class: "pp-line", data: { profile_line: true } do %>
+  <span><b data-stat="events"><%= summary.events %></b> <i data-noun><%= t("profiles.nouns.#{kind}", count: summary.events) %></i></span><%= tag.i hidden: summary.record.sum.zero?, data: { played: true } do %> · <span><b data-stat="win_rate"><%= profile_percent(summary.win_rate) %></b> <%= t("profiles.games_won") %></span> · <span><b data-stat="record"><%= summary.record.join("-") %></b> <%= t("profiles.record") %></span><% end %>
+<% end %>

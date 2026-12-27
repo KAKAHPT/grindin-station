@@ -1,0 +1,61 @@
+<%# Under the head: the months, the finished events as plain lines (Tournaments · Leagues for whoever has both, a year
+    for whoever has more than one) and the most played commanders with the feats. Phones: one under the other.
+    Locals: summary, history (every row), shown (the rows of `kind`), kinds, kind, feats ({ kind => feats }), arts. %>
+<% years = profile_years(history) %>
+<div class="pp-cols">
+  <%= render "profiles/months", title: t("profiles.monthly.title.#{kind}"), months: profile_months(shown) %>
+
+  <section class="pp-list" data-profile-events-box>
+    <div class="pp-h">
+      <% if kinds.size > 1 %>
+        <div class="pp-tabs" data-profile-kinds role="group" aria-label="<%= t("profiles.kinds.label") %>">
+          <% %w[tournament league].each do |name| %>
+            <button type="button" data-kind="<%= name %>" aria-pressed="<%= name == kind %>"><%= t("profiles.kinds.#{name}") %> <small data-kind-count="<%= name %>"><%= history.count { |row| row.kind == name } %></small></button>
+          <% end %>
+        </div>
+      <% else %>
+        <h2><%= t("profiles.kinds.#{kind}") %> <small data-kind-count="<%= kind %>"><%= shown.size %></small></h2>
+      <% end %>
+      <% if years.size > 1 %>
+        <select class="pp-select" data-year aria-label="<%= t("profiles.all_years") %>">
+          <option value="all"><%= t("profiles.all_years") %></option>
+          <% years.each do |year| %><option value="<%= year %>"><%= year %></option><% end %>
+        </select>
+      <% end %>
+    </div>
+    <ul class="pp-rows" data-profile-events data-profile-events-target="list" data-words="<%= profile_words.to_json %>">
+      <%= render partial: "profiles/event", collection: history, as: :row, locals: { kind: kind, late: shown.drop(6) } %>
+    </ul>
+    <p class="pp-note" data-no-match hidden data-profile-events-target="noMatch"><%= t("profiles.no_match") %></p>
+    <% if history.size > 6 %>
+      <%= tag.button t("profiles.show_all", count: shown.size), type: "button", class: "pp-btn", hidden: shown.size <= 6,
+                     data: { more: true, profile_events_target: "more", action: "profile-events#more",
+                             show_all: t("profiles.show_all", count: "%{count}"), show_less: t("profiles.show_less") } %>
+    <% end %>
+  </section>
+
+  <aside class="pp-side">
+    <% if history.any?(&:commander) %>
+      <%= tag.section hidden: summary.commanders.empty?, data: { commanders_box: true } do %>
+        <h2><%= t("profiles.commanders") %></h2>
+        <ul class="pp-cmds" data-commanders data-arts="<%= profile_commander_arts_json(arts) %>">
+          <% summary.commanders.each do |name, count| %>
+            <li>
+              <%= profile_commander_art(name, arts[name]) %>
+              <div><b><%= profile_commander_lines(name) %></b><p><%= profile_commander_line(count, summary.commander_win_rates[name], kind) %></p></div>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+    <% feats.each do |feats_kind, list| %>
+      <% next if list.empty? %>
+      <%= tag.section hidden: feats_kind != kind, data: { feats: true, kind: feats_kind } do %>
+        <h2><%= t("profiles.feats.title") %></h2>
+        <ul class="pp-facts-list">
+          <% list.each do |feat| %><li data-feat="<%= feat.key %>"><%= t("profiles.feats.#{feat.key}", count: feat.count) %></li><% end %>
+        </ul>
+      <% end %>
+    <% end %>
+  </aside>
+</div>

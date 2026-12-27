@@ -1,0 +1,15 @@
+<%# A judge's three figures (head judge in gold once there is one) and one line about their rulings.
+    Locals: record (Judges::Record::Result). %>
+<div class="pp-figs" data-judge-figures>
+  <% { events: record.events_count, head_judge: record.head_judge_count, calls: record.calls_resolved }.each do |key, value| %>
+    <%= tag.div class: ("pp-gold" if key == :head_judge && value.positive?), data: { figure: key } do %>
+      <b><%= value %></b>
+      <span><%= judge_figure_icon(key, "pp-mark") %><i><%= t("profiles.judge.figures.#{key}", count: value) %></i></span>
+    <% end %>
+  <% end %>
+</div>
+<% rulings = { average: record.average_ruling_seconds, longest: record.longest_ruling_seconds,
+               extra_time: record.extra_time_minutes.to_i * 60 }.select { |_, seconds| seconds.to_i.positive? } %>
+<% if rulings.any? %>
+  <p class="pp-line" data-judge-line><%= safe_join(rulings.map { |key, seconds| tag.span(safe_join([tag.b(ruling_time(seconds)), " ", t("profiles.judge.line.#{key}")]), data: { ruling: key }) }, " · ") %></p>
+<% end %>

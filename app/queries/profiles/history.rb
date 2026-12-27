@@ -7,9 +7,16 @@ module Profiles
   # `swiss_games` is each swiss round's [seat, result] in round order (seat nil in 1v1, result :win, :loss, :draw or
   # :bye; nil for a league), for the profile's feats.
   class History
-    Row = Data.define(:event, :position, :participants, :wins, :losses, :draws, :seats, :decklist_visible, :decklist,
-                      :games, :made_cut, :cut_size, :commander, :organizer_name, :format_line, :season, :round_seats,
-                      :kind, :swiss_games)
+    Row =
+      Data.define(:event, :position, :participants, :wins, :losses, :draws, :seats, :decklist_visible, :decklist,
+                  :games, :made_cut, :cut_size, :commander, :organizer_name, :format_line, :season, :round_seats,
+                  :kind, :swiss_games) do
+        # A cut that reached the last table: first to fourth in tables of four, the last two in 1v1.
+        def final? = made_cut && position.present? && position <= (event.try(:one_v_one?) ? 2 : 4)
+
+        # The same for "Kraum / Tymna" and "Tymna / Kraum".
+        def pair = commander.to_s.split(%r{\s*/+\s*}).sort.join(" / ")
+      end
     SWISS_OUTCOMES = { "Win" => :win, "Draw" => :draw, "Advance" => :bye }.freeze
 
     # events: what counts for the others (Event.shown); the player's own My events passes every event.

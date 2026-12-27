@@ -20,7 +20,7 @@ class JudgesRecordTest < ActiveSupport::TestCase
     @started.update!(time_zone: "Europe/Madrid")
     @finished.update!(time_zone: "America/Sao_Paulo", start_time: @started.start_time, end_time: @started.end_time)
 
-    assert_equal 2, Judges::Record.call(@judge).months.last[:events]
+    assert_equal 2, Judges::Record.call(@judge).months.last.last.size
   end
 
   test "counts only started events where the person is judge" do
@@ -32,9 +32,8 @@ class JudgesRecordTest < ActiveSupport::TestCase
     assert_equal 6, record.largest_event
     assert_equal({ "multiplayer" => 2 }, record.plays)
     assert_equal [2, 0], [record.tournaments_count, record.leagues_count]
-    assert_equal 12, record.months.size
-    assert_equal 2, record.months.last[:events]
-    assert record.months.last[:head_judge]
+    assert_equal 24, record.months.size
+    assert_equal [true, false], record.months.last.last.map(&:first), "the one as head judge first"
   end
 
   test "ruling time leaves out calls closed from open and caps a call at an hour" do

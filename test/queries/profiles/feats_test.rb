@@ -3,8 +3,8 @@
 require "test_helper"
 
 module Profiles
-  # The profile's feats (owner, 2026-12-16): small hexagon stickers under Events per month, worked out from the
-  # player's finished events of one kind. Profile only, never a notification.
+  # The profile's feats, plain sentences since 2026-12-27, worked out from the player's finished events of one kind.
+  # Profile only, never a notification.
   class FeatsTest < ActiveSupport::TestCase
     Event = Struct.new(:name, :start_time)
 
@@ -26,12 +26,6 @@ module Profiles
 
       assert_equal 4, feat(days.map { |day| row(day) }, :month_streak).count
       assert_nil feat(%w[2026-01-05 2026-02-05].map { |day| row(day) }, :month_streak)
-    end
-
-    test "wins: the last milestone reached (the first win is one), none before a win" do
-      assert_equal 1, feat([row("2026-01-10", position: 1)], :wins).count
-      assert_equal 3, feat(%w[2026-01-10 2026-02-10 2026-03-10 2026-04-10].map { |d| row(d, position: 1) }, :wins).count
-      assert_nil feat([row("2026-01-10", position: 2)], :wins)
     end
 
     test "tables won in a row across events, a bye neither counts nor breaks it, from three" do
@@ -66,48 +60,22 @@ module Profiles
       assert_equal 2, feat(rows, :clean_swiss).count
     end
 
-    test "the peak Elo when given, the commanders played from three" do
-      rows = %w[Kinnan Tymna Najeela Kinnan].each_with_index.map { |name, i| row("2026-0#{i + 1}-10", commander: name) }
+    test "the peak Elo when given, rounded" do
+      rows = [row("2026-01-10")]
 
-      assert_equal 1712, feat(rows, :peak_elo, peak_elo: 1712).count
+      assert_equal 1712, feat(rows, :peak_elo, peak_elo: 1712.4).count
       assert_nil feat(rows, :peak_elo)
-      assert_equal 3, feat(rows, :commanders).count
-      assert_nil feat(rows.first(2), :commanders)
     end
 
-    test "events: the last milestone reached, then the next one locked with what is left" do
-      rows = Array.new(12) { |i| row(format("2026-%02d-10", i + 1)) }
-
-      assert_equal 10, feat(rows, :events).count
-      locked = feat(rows, :events_next)
-      assert_equal [25, 13], [locked.count, locked.left]
-      assert_nil feat(rows.first(9), :events)
-      assert_equal([10, 1], feat(rows.first(9), :events_next).then { |f| [f.count, f.left] })
-    end
-
-    test "wins: the next milestone locked with what is left, the first win before any" do
-      rows = [row("2026-01-10", position: 1), row("2026-02-10", position: 1)]
-
-      assert_equal([3, 1], feat(rows, :wins_next).then { |f| [f.count, f.left] })
-      none = feat([row("2026-01-10", position: 5)], :wins_next)
-      assert_equal [1, 1], [none.count, none.left]
-      assert none.locked?
-    end
-
-    test "feats reached come first in a fixed order, the locked ones last, each with its tone and icon" do
+    # Wins, events and commanders are said elsewhere on the page, and nothing still to reach is listed (2026-12-27).
+    test "only what the page does not already say, in a fixed order" do
       rows = [row("2026-01-10", position: 1, made_cut: true, participants: 30,
                                 games: [[4, :win], [1, :win], [2, :win]]),
               row("2026-02-10", position: 3, made_cut: true, participants: 20, games: [[3, :win]]),
               row("2026-03-10", made_cut: false)]
 
-      feats = Feats.call(rows)
-
-      assert_equal %i[cut_streak month_streak wins table_streak seat_four_wins big_cut clean_swiss events_next
-                      wins_next], feats.map(&:key)
-      assert_equal ([false] * 7) + ([true] * 2), feats.map(&:locked?)
-      assert_equal %w[gold white gold silver gold bronze bronze white gold], feats.map(&:tone)
-      assert_equal %w[flame cal trophy bolt seat crowd shield flag trophy], feats.map(&:icon)
-      assert_equal [false, true], feats.values_at(5, 6).map(&:badge?)
+      assert_equal %i[cut_streak month_streak table_streak seat_four_wins big_cut clean_swiss],
+                   Feats.call(rows).map(&:key)
     end
 
     private
