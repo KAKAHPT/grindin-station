@@ -1,4 +1,4 @@
-<%# Organizer mode's entrance (owner, 2026-12-16, compact since 2026-12-23): the head (Create at the left, List ·
+<%# Organizer mode's entrance (owner, 2026-12-16, compact since 2026-12-23): the head (Create and the guide at the left, List ·
     Calendar · Week at the right; on a phone the switch takes its own row), how many tournaments, leagues and circuits
     there are, one bar with two halves, Needs you · What happened, each opening its list under it
     (organizer/dashboard/_notes), then the events still to come in one table (organizer/dashboard/_events: search,
@@ -12,6 +12,7 @@
     <section class="odt-head" data-dashboard-head>
       <% if organizer %>
         <%= render "organizer/create_menu", data: { dashboard_create: true } %>
+        <%= organizer_guide_link class: button_classes(:secondary, "odt-guide", size: :sm), data: { turbo: false, organizer_guide: true } %>
       <% end %>
       <div class="glass-seg odt-views" role="group" aria-label="<%= t("organizer.dashboard.views.label") %>" data-dashboard-views>
         <% OrganizerDashboardHelper::UP_NEXT_VIEWS.each do |view, icon_name| %>

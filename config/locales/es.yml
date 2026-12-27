@@ -1533,6 +1533,7 @@ es:
         league_table_stale: "Liga · Mesas"
     dashboard:
       create: "Crear"
+      guide: "Guía del organizador (en inglés)"
       title: "Panel"
       my_events: "Mis eventos"
       views:

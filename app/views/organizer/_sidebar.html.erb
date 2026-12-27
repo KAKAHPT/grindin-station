@@ -69,6 +69,8 @@
       <%= icon("globe", class: "text-[16px]") %><span><%= t("api_keys.title") %></span>
     <% end %>
   <% end %>
+  <%# The organizer guide (owner, 2026-12-27): a PDF to download, for everyone in Organizer mode. %>
+  <%= organizer_guide_link class: idle, symbol: "text-[16px]", words: "whitespace-normal", data: { turbo: false, sidebar_line: "guide" } %>
   <%# Settings (owner, 2026-12-10): everyone in Organizer mode, judges too (their own alerts). %>
   <%= link_to organizer_settings_path, class: (controller_name == "settings" ? on : idle), "aria-current": ("page" if controller_name == "settings"), data: { sidebar_line: "settings" } do %>
     <%= icon("gear", class: "text-[16px]") %><span><%= t("organizer.mode_settings.title") %></span>

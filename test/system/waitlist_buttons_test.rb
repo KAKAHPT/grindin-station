@@ -30,4 +30,36 @@ class WaitlistButtonsTest < ApplicationSystemTestCase
       assert_equal 1, sizes.uniq.size, "#{phone ? 'phone' : 'computer'}: #{sizes.inspect}"
     end
   end
+
+  # Seen on staging, 2026-12-27: "Adicionar à bracket" was wider than its button.
+  test "every word fits inside its button, in every language" do
+    @tournament.event_participants.waitlist.first.update!(waitlist_invite: "declined")
+    [false, true].product(%w[en pt es]).each do |phone, locale|
+      use_phone_viewport if phone
+      visit organizer_tournament_event_participants_path(@tournament, layout: "application", locale: locale)
+      assert_selector "[data-waitlist] [data-waitlist-add]", count: 2
+
+      tight = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll("[data-waitlist] form button")].filter((b) => {
+          const words = document.createRange(); words.selectNodeContents(b);
+          return words.getBoundingClientRect().width > b.getBoundingClientRect().width - 16;
+        }).map((b) => b.innerText.trim())
+      JS
+      assert_empty tight, "#{locale}, #{phone ? 'phone' : 'computer'}"
+    end
+  end
+
+  test "nothing of the list is out of sight between a phone and a computer" do
+    [640, 768, 900, 1024].each do |width|
+      page.current_window.resize_to(width, 900)
+      visit organizer_tournament_event_participants_path(@tournament, layout: "application", locale: "pt")
+      assert_selector "[data-waitlist] [data-waitlist-add]", count: 2
+
+      hidden = page.evaluate_script(<<~JS)
+        (() => { const list = document.querySelector("[data-waitlist] .overflow-x-auto");
+                 return list.scrollWidth - list.clientWidth; })()
+      JS
+      assert_equal 0, hidden, "#{width} px"
+    end
+  end
 end

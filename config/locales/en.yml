@@ -1533,6 +1533,7 @@ en:
         league_table_stale: "League · Tables"
     dashboard:
       create: "Create"
+      guide: "Organizer guide"
       title: "Dashboard"
       my_events: "My events"
       views:

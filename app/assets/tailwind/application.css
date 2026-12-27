@@ -12050,6 +12050,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .org-id > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 [data-organizer-sidebar] a.org-id:hover .odt-logo-initials { color: #16191d; }
 .odt-create { flex: none; }
+.odt-guide { flex: none; height: 36px; border-radius: 10px; font-size: 14px; }
 .odt-create .odt-create-btn { height: 36px; padding: 0 12px; background: rgb(255 255 255 / 0.16); border-color: rgb(255 255 255 / 0.32); }
 .odt-create .hero-menu-panel { left: 0; right: auto; }
 /* On the lists of tournaments, leagues and circuits Create stands at the right, so its menu opens towards the left. */

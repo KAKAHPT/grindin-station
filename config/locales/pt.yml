@@ -1533,6 +1533,7 @@ pt:
         league_table_stale: "Liga · Mesas"
     dashboard:
       create: "Criar"
+      guide: "Guia do organizador"
       title: "Painel"
       my_events: "Os meus eventos"
       views:
