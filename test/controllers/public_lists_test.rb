@@ -17,13 +17,10 @@ class PublicListsTest < ActionDispatch::IntegrationTest
     assert_select "[data-upcoming-event=?] a[data-ticket-hit][href=?]", league.slug, league_path(league.slug)
     assert_select "[data-upcoming-event] a[data-register]", count: 0
     assert_select "[data-list-filter] a.seg-on", text: "Upcoming"
-    # The banner: title, the switch inside it and the mosaic of the 48 commander arts, each one once.
-    assert_select "header.evb[data-list-header] h1", text: "Events"
-    assert_select "header.evb [data-list-filter]"
-    srcs = css_select("header.evb .evb-art img").pluck("src")
-    assert_equal 48, srcs.size
-    assert_equal srcs.uniq, srcs, "no art twice in the banner"
-    assert_select "header.evb .evb-eye", 0
+    # The head: the title and the switch, no banner of cards (owner, 2026-12-27).
+    assert_select "header[data-list-header] h1", text: "Events"
+    assert_select "[data-list-header] [data-list-filter]"
+    assert_select "[data-list-header] img", 0
   end
 
   # A browser would ask for the resized variant, which needs libvips (not on CI); the markup is checked here.
@@ -123,8 +120,8 @@ class PublicListsTest < ActionDispatch::IntegrationTest
     get circuits_path
 
     assert_response :success
-    assert_select "header.evb[data-list-header] h1", text: "Circuits"
-    assert_select "header.evb .evb-lead", 0 # only the title (owner, 2026-12-25)
-    assert_select "header.evb [data-list-filter]", 0
+    assert_select "header[data-list-header] h1", text: "Circuits"
+    assert_select "[data-list-header] p", 0 # only the title (owner, 2026-12-25)
+    assert_select "[data-list-header] [data-list-filter]", 0
   end
 end

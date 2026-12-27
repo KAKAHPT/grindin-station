@@ -24,19 +24,4 @@ class PagesNoPreviewBlinkTest < ApplicationSystemTestCase
 
     assert_equal 0, page.evaluate_script("window.__previews"), "a stored copy was drawn before the page"
   end
-
-  # The list banner's 48 pictures are one element kept from page to page, never drawn again.
-  test "the list banner's pictures stay the same element between My events and Events" do
-    use_phone_viewport
-    sign_in_as users(:player_one)
-    visit events_path
-    page.execute_script("document.getElementById('list-banner-art').dataset.kept = 'yes'")
-
-    [my_events_path, events_path, my_events_path].each do |path|
-      page.execute_script("Turbo.visit(#{path.to_json})")
-      assert_current_path path
-      assert_no_selector "html[aria-busy]"
-      assert_selector "[data-list-header] #list-banner-art[data-kept=yes]", visible: :all
-    end
-  end
 end

@@ -20,13 +20,13 @@ class EventsSwitchNoFlashTest < ApplicationSystemTestCase
     visit events_path
   end
 
-  # /tournaments, where the switch is still in a banner on a phone: on /events it is in the Filters drawer.
+  # /tournaments, where the switch is beside the title on a phone: on /events it is in the Filters drawer.
   test "Upcoming · Past refreshes the page in place, without a frame at the top" do
     visit tournaments_path
     page.execute_script("window.scrollTo(0, 0); window.scrollBy(0, document.querySelector('[data-list-filter]')" \
                         ".getBoundingClientRect().top - 64)")
     before = page.evaluate_script("window.scrollY")
-    assert_operator before, :>, 40, "the page is scrolled down"
+    assert_operator before, :>, 10, "the page is scrolled down"
     page.execute_script(WATCH)
 
     [["lists.past", /filter=past/], ["lists.upcoming", %r{/tournaments\z}], ["lists.past", /filter=past/]]

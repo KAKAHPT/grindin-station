@@ -14,12 +14,12 @@ class PlayerTextsTest < ActionDispatch::IntegrationTest
   test "My events and My decks have no line under the title; the number of events stays" do
     get my_events_path
     assert_select "[data-list-header] h1", text: "My events"
-    assert_select "[data-list-header] .evb-lead", 0
+    assert_select "[data-list-header] p", 0
     assert_select "[data-my-playing] h2 .me-count", 1
 
     get decks_path
     assert_select "[data-list-header] h1", text: "My decks"
-    assert_select "[data-list-header] .evb-lead", 0
+    assert_select "[data-list-header] p", 0
   end
 
   test "the decks' legend explains the orange, in its colour, and empty is one sentence" do

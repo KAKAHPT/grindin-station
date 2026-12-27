@@ -1509,21 +1509,17 @@
     background: #59626d;
   }
 
-  /* Event · Pairings · Standings in the event header, Upcoming · Past on the lists' banner: light enough to be
-     seen on the banner. */
-  .evhead .seg,
-  .seg.evb-seg {
+  /* Event · Pairings · Standings in the event header: light enough to be seen on the banner. */
+  .evhead .seg {
     border-color: #5a626c;
     background: #343a42;
   }
 
-  .evhead .seg a,
-  .seg.evb-seg a {
+  .evhead .seg a {
     color: #d0d5db;
   }
 
-  .evhead .seg .seg-on,
-  .seg.evb-seg .seg-on {
+  .evhead .seg .seg-on {
     background: rgb(255 255 255 / 0.12);
     color: #fff;
   }
@@ -1677,103 +1673,6 @@
   .org-card [data-organizer-next] a {
     position: relative;
     z-index: 2;
-  }
-
-  /* Event lists banner (shared/_list_header): title, lead and the Upcoming · Past switch on the left; behind
-     them a leaning mosaic of commander arts, in colour but out of focus (owner 2026-11-29), that fades towards the
-     text. */
-  .evb {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    min-height: 176px;
-    display: flex;
-    align-items: center;
-    border: 1px solid var(--color-line);
-    border-radius: 16px;
-    background: var(--color-surface);
-    box-shadow: 0 18px 40px -26px #000;
-  }
-
-  .evb-art {
-    position: absolute;
-    inset: -40% -6% -40% 30%;
-    z-index: -1;
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    align-content: center;
-    gap: 8px;
-    opacity: 0.6;
-    transform: rotate(-8deg);
-    pointer-events: none;
-    mask-image: linear-gradient(90deg, transparent 4%, #000 46%);
-  }
-
-  .evb-art img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 6px;
-    filter: blur(3px) saturate(0.9) brightness(0.85);
-  }
-
-  .evb-in {
-    position: relative;
-    padding: 24px 28px;
-    max-width: 560px;
-  }
-
-  .evb h1 {
-    font: 700 32px/1.05 var(--font-display);
-    letter-spacing: -0.02em;
-    color: var(--color-ink);
-    text-shadow: 0 2px 18px #000;
-  }
-
-  .evb-lead {
-    margin-top: 6px;
-    font-size: 13px;
-    color: var(--color-muted);
-  }
-
-  .evb-seg {
-    margin-top: 14px;
-  }
-
-  /* Phones: fewer, larger arts on the right, clear of the text, which takes the left two thirds. */
-  @media (max-width: 720px) {
-    .evb-art {
-      inset: -40% -40% -40% 30%;
-      grid-template-columns: repeat(6, 1fr);
-      mask-image: linear-gradient(90deg, transparent 10%, #000 62%);
-    }
-
-    /* About half as tall as on a computer (owner, 2026-12-06): tighter padding, a smaller title and a lead of two
-       short lines at most. */
-    .evb {
-      min-height: 88px;
-    }
-
-    .evb-in {
-      max-width: 66%;
-      padding: 12px 0 12px 16px;
-    }
-
-    .evb h1 {
-      font-size: 24px;
-    }
-
-    .evb-lead {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
-      margin-top: 4px;
-      font-size: 12px;
-      line-height: 1.3;
-    }
   }
 
   /* Site footer of the landing (shared/_site_footer), after cedhpt.com's. */
@@ -3655,22 +3554,6 @@
 /* Home "Featured circuits": taller cards with the profile's relief, the banner darkening from the bottom, a bigger
    name and a trophy, lifted on hover, and a slow light sweep crossing the cards one after another, so the row stands
    out above the upcoming event tickets. No sweep with reduced motion. */
-
-/* List banners (Events, My events, Tournaments, Leagues): no grey outline; the same relief edge and deeper shadow as
-   the profile and circuit heroes, so the banner stands off the page. */
-.evb {
-  border: 0;
-  box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.85);
-}
-
-.evb::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
-  pointer-events: none;
-}
 
 /* Event tickets: no grey outline either, only a deeper shadow. */
 .lp-evr {
@@ -5713,55 +5596,6 @@ label:has(> input[data-pairings-search]) { color: #5b636c; }
   }
 }
 
-/* The Upcoming · Past switch sits in the list banner's bottom-right corner, on computers and phones (owner,
-   2026-12-06). */
-.evb-seg {
-  position: absolute;
-  right: 16px;
-  bottom: 14px;
-  z-index: 1;
-  margin: 0;
-}
-
-/* On a phone the switch is in the banner's row, at its bottom-right corner, and the text takes the room left of it:
-   no empty band under the lead (owner, 2026-12-06). */
-@media (max-width: 720px) {
-  .evb:has(.evb-seg) .evb-in {
-    flex: 1;
-    min-width: 0;
-    max-width: none;
-  }
-
-  .evb-seg {
-    position: static;
-    flex-shrink: 0;
-    align-self: flex-end;
-    margin: 0 12px 12px 8px;
-  }
-
-  /* Smaller and set into the banner, like a recess in it, in its own see-through grey (owner, 2026-12-06). */
-  .seg.evb-seg {
-    padding: 2px;
-    border-color: rgb(255 255 255 / 0.12);
-    border-radius: 8px;
-    background: rgb(70 77 86 / 0.45);
-    box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.55), 0 1px 0 rgb(255 255 255 / 0.07);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-  }
-
-  .seg.evb-seg a {
-    padding: 3px 9px;
-    border-radius: 6px;
-    font-size: 12px;
-  }
-
-  .seg.evb-seg .seg-on {
-    background: rgb(132 141 152 / 0.55);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.4);
-  }
-}
-
 /* (owner, 2026-12-06) The landing in the lighter look of the other pages. */
 body:has(.landing) {
   background-color: #25292e;
@@ -7029,22 +6863,6 @@ a.adm-end:hover { text-decoration: underline; }
   }
 }
 
-/* List banner on a computer (Events, Tournaments, Leagues, My events; owner, 2026-12-07): smaller, 132 px instead
-   of 176. Phones keep their own, smaller banner. */
-@media (min-width: 721px) {
-  .evb {
-    min-height: 132px;
-  }
-
-  .evb-in {
-    padding: 18px 26px;
-  }
-
-  .evb h1 {
-    font-size: 32px;
-  }
-}
-
 /* Featured row on a computer (owner, 2026-12-07): the row clipped the cards' shadows in a straight line under them,
    so they looked like floating in a band. The row reaches 40 px lower (the shadows fade out inside it) and takes
    the same room on the page as before. */
@@ -7306,13 +7124,6 @@ form[data-filter-bar] [data-filter-count] {
 
 /* Event banners (event page, organizer's event pages): the date / players / format line in white (owner, 2026-12-07). */
 .evhead .evhead-line {
-  color: #fff;
-}
-
-/* List banners (Events, Tournaments, Leagues, My events, Circuits, Organizers): the lead line and the switch's other
-   side (Past or Upcoming) in white (owner, 2026-12-07). */
-.evb .evb-lead,
-.evb .evb-seg a {
   color: #fff;
 }
 
@@ -10389,9 +10200,6 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 :where(body[data-look="list"], body[data-look="circuit"]) .evhead-ban { filter: saturate(0.95) brightness(0.85) !important; opacity: 1 !important; transform: none !important; background-position: center 40% !important; }
 :where(body[data-look="list"], body[data-look="circuit"]) .evhead-shade { background: linear-gradient(180deg, rgb(20 23 26 / 0.05) 0%, rgb(20 23 26 / 0.35) 45%, rgb(20 23 26 / 0.94) 100%) !important; }
 :where(body[data-look="list"], body[data-look="circuit"]) .evhead-title { font-size: 32px !important; }
-:where(body[data-look="list"], body[data-look="circuit"]) .evb { border: 0 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; background: #1b1e22 !important; }
-:where(body[data-look="list"], body[data-look="circuit"]) .evb-art { opacity: 0.85 !important; }
-:where(body[data-look="list"], body[data-look="circuit"]) .evb-art img { filter: saturate(0.95) brightness(0.75) !important; }
 @media (max-width: 767px) {
   :where(body[data-look="list"], body[data-look="circuit"]) .evhead { min-height: 170px; }
   :where(body[data-look="list"], body[data-look="circuit"]) .evhead-title { font-size: 24px !important; }
@@ -10404,15 +10212,10 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 :where(body[data-look="event"]) .evhead-shade { display: none; }
 :where(body[data-look="event"]) .evhead .evhead-in { width: 100%; padding-left: 300px !important; }
 :where(body[data-look="event"]) .evhead-bg > .lp-evr-auto .lp-evr-auto-art img { filter: saturate(0.95) brightness(0.85) !important; }
-:where(body[data-look="event"]) .evb { border: 0 !important; background: rgb(30 34 39 / 0.92) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; min-height: 130px !important; }
-:where(body[data-look="event"]) .evb-art { inset: -40% 52% -40% -6% !important; -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 95%) !important; mask-image: linear-gradient(90deg, #000 45%, transparent 95%) !important; opacity: 0.9 !important; }
-:where(body[data-look="event"]) .evb-art img { filter: saturate(0.95) brightness(0.85) !important; }
-:where(body[data-look="event"]) .evb-in { margin-left: 44%; }
 @media (max-width: 767px) {
   :where(body[data-look="event"]) .evhead { flex-direction: column; align-items: stretch; padding: 0 0 16px !important; }
   :where(body[data-look="event"]) .evhead-bg { width: 100%; height: 130px; bottom: auto !important; -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent); mask-image: linear-gradient(180deg, #000 45%, transparent); }
   :where(body[data-look="event"]) .evhead .evhead-in { padding: 110px 16px 0 !important; }
-  :where(body[data-look="event"]) .evb-in { margin-left: 0; }
 }
 
 /* About labels and section titles white and bold */
@@ -11510,27 +11313,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .topbar-langmenu-tick { color: #e9d58c; }
   .topbar-langmenu-tick { margin-left: auto; }
 
-  /* A list page's banner gives way to its bar. It stays in the page, visually hidden: its title is still the
-     page's heading for screen readers. */
-  .evb[data-desk-bare] {
-    position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important;
-    min-width: 0 !important; margin: -1px !important;
-    padding: 0 !important; border: 0 !important; overflow: hidden !important; clip-path: inset(50%) !important;
-    white-space: nowrap !important;
-  }
-  .evb[data-desk-bare] :is(.evb-art, [data-list-filter]) { display: none; }
-  /* Tournaments, Leagues and Upcoming events (owner, 2026-12-24): no banner either, the title and Upcoming · Past on
-     one line. */
-  .evb[data-desk-line] {
-    justify-content: space-between; min-height: 36px; margin-top: 8px; overflow: visible; border-radius: 0;
-    background: none !important; box-shadow: none !important;
-  }
-  .evb[data-desk-line] :is(.evb-art, .evb-lead) { display: none; }
-  .evb[data-desk-line]::after { content: none; }
-  .evb[data-desk-line] .evb-in { padding: 0; }
-  .evb[data-desk-line] h1 { font: 600 20px/1.2 var(--font-display); letter-spacing: normal; color: #fff; text-shadow: none; }
-  .evb[data-desk-line] .evb-seg { position: static; }
-
   /* The page's bar (search, Filters, the switches) is held right under the top bar while the page scrolls. It is
      clear at the top of the page; a glass band shows only while it is held (data-stuck, stuck_controller). The
      glass is on ::before, never a backdrop-filter on the bar itself: that would make the bar the box of the fixed
@@ -12101,6 +11883,33 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .pp-figs { gap: 22px; }
   .pp-mark { display: none; }
 }
+/* The head of a list page (shared/_list_header; owner, 2026-12-27: no banner of cards on any of them): its title, one
+   line under it when there is something to say, and Upcoming · Past at the right. */
+.list-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 36px; margin-top: 8px; color: #fff; }
+.list-head h1 { font: 700 24px/30px var(--font-display); }
+.list-head p { margin-top: 2px; color: #aab2bb; font-size: 14px; line-height: 20px; }
+.list-head .seg { flex: none; border-color: rgb(255 255 255 / 0.12); background: rgb(27 30 34); }
+.list-head .seg a { color: #fff; }
+.list-head .seg .seg-on { background: rgb(255 255 255 / 0.12); }
+@media (min-width: 1280px) {
+  .list-head h1 { font: 600 20px/24px var(--font-display); }
+  .list-head p { display: none; }
+}
+/* The narrowest phones: one line still, inside the screen (Tournaments, in English). */
+@media (max-width: 359.98px) {
+  .list-head h1 { font-size: 20px; }
+  .list-head .seg a { padding-inline: 8px; }
+}
+/* Where the page's bar says it all, the title stays for screen readers, alone. */
+@media (min-width: 1280px) {
+  .list-head[data-desk-bare] { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .list-head[data-desk-bare] [data-list-filter] { display: none; }
+}
+@media (max-width: 639.98px) {
+  .list-head[data-phone-bare] { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .list-head[data-phone-bare] [data-list-filter] { display: none; }
+}
+
 /* Rankings (owner, 2026-12-27; rankings/show): no banner, no box; the title and one line, a listed player's own place,
    share and rating with everyone's ratings on a line, then the players as plain lines that open their profile. */
 .rk { max-width: 992px; margin: 0 auto; padding: 28px 16px 0; color: #fff; font: 400 14px/20px var(--font-body); }
@@ -13239,19 +13048,12 @@ html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 25
                line-height: 1.25; color: #c3c9d0; }
 }
 
-/* /events on a phone (owner, 2026-12-22): the banner gives way (its title stays for screen readers), its
-   Upcoming · Past is with the filters; the search and Filters are held under the top bar on the way down, the glass
+/* /events on a phone (owner, 2026-12-22): its title stays for screen readers only, its Upcoming · Past is with the
+   filters; the search and Filters are held under the top bar on the way down, the glass
    band showing only while held (stuck_controller), as the event's Menu bar. My events, Rankings, Circuits and
    Organizers do the same (owner, 2026-12-23). */
 @media (min-width: 640px) { .phone-bar-in { display: contents; } }
 @media (max-width: 639.98px) {
-  .evb[data-phone-bare] {
-    position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important;
-    min-width: 0 !important; margin: -1px !important; padding: 0 !important; border: 0 !important;
-    overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important;
-  }
-  .evb[data-phone-bare] :is(.evb-art, [data-list-filter]) { display: none; }
-
   .phone-bar { position: sticky; top: 57px; z-index: 25; padding-block: 8px; }
   .phone-bar::before {
     content: ""; position: absolute; inset: 0 -16px; z-index: -1; pointer-events: none; opacity: 0;

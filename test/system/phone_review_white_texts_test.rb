@@ -43,7 +43,7 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
     event.update_columns(featured: true) # rubocop:disable Rails/SkipsModelValidations
     visit tournaments_path
 
-    assert_equal WHITE, colour_of(".evb .evb-seg a:not(.seg-on)")
+    assert_equal WHITE, colour_of("[data-list-header] .seg a:not(.seg-on)")
 
     visit events_path
 
