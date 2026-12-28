@@ -4072,6 +4072,16 @@ en:
       spread: "The difference between the seat a player had most and the one they had least. A spread of 0 or 1 is the best possible when the rounds do not divide by 4."
       first_title: "Seat 1"
       first: "In cEDH seat 1 plays first. From 5 rounds on almost nobody misses it (under 1% of players with 5 rounds, nobody with 6 or 7 in these tests); with 3 rounds it is mathematically impossible for 1 in 4 players."
+    small:
+      title: "Smaller tournaments"
+      note: "With fewer players it cannot be perfect: tables follow the points, and some are of 3. Even so, over %{rounds} rounds the seats are shared out far better than in a random draw."
+      players: "Players"
+      range: "%{min} to %{max}"
+      fair_rate: "Had each seat once"
+      same_seat: "3 times or more in one seat"
+      never_first: "Never had seat 1"
+      random: "random %{value}"
+      meta: "%{tournaments} tournaments per size"
     rules:
       title: "How pairings and seats work in tournaments"
       rounds_title: "Tables"

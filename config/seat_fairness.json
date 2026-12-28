@@ -260,5 +260,362 @@
         "tournaments": 500
       }
     }
+  },
+  "small": {
+    "generated_on": "2026-12-28",
+    "rounds": 4,
+    "tournaments": 500,
+    "fields": [
+      {
+        "players": [
+          8,
+          11
+        ],
+        "fair": {
+          "players": 4745,
+          "fair_rate": 43.5,
+          "never_first": 2.78,
+          "spread": [
+            43.5,
+            0.0,
+            56.5,
+            0.0
+          ],
+          "first_counts": [
+            2.8,
+            79.2,
+            18.0,
+            0.0,
+            0.0
+          ],
+          "seat_share": [
+            28.8,
+            28.8,
+            28.8,
+            13.6
+          ],
+          "same_seat": 0.0,
+          "worst_example": [
+            1,
+            2,
+            1,
+            0
+          ],
+          "tournaments": 500
+        },
+        "random": {
+          "players": 4745,
+          "fair_rate": 6.4,
+          "never_first": 26.3,
+          "spread": [
+            6.4,
+            0.0,
+            68.3,
+            25.3
+          ],
+          "first_counts": [
+            26.3,
+            40.6,
+            25.4,
+            7.1,
+            0.6
+          ],
+          "seat_share": [
+            28.8,
+            28.8,
+            28.8,
+            13.6
+          ],
+          "same_seat": 25.33,
+          "worst_example": [
+            0,
+            4,
+            0,
+            0
+          ],
+          "tournaments": 500
+        }
+      },
+      {
+        "players": [
+          12,
+          15
+        ],
+        "fair": {
+          "players": 6745,
+          "fair_rate": 53.1,
+          "never_first": 4.2,
+          "spread": [
+            53.1,
+            0.0,
+            46.9,
+            0.0
+          ],
+          "first_counts": [
+            4.2,
+            80.9,
+            14.9,
+            0.0,
+            0.0
+          ],
+          "seat_share": [
+            27.7,
+            27.7,
+            27.7,
+            17.0
+          ],
+          "same_seat": 0.0,
+          "worst_example": [
+            1,
+            2,
+            1,
+            0
+          ],
+          "tournaments": 500
+        },
+        "random": {
+          "players": 6745,
+          "fair_rate": 8.1,
+          "never_first": 26.81,
+          "spread": [
+            8.1,
+            0.0,
+            69.5,
+            22.5
+          ],
+          "first_counts": [
+            26.8,
+            43.0,
+            23.5,
+            6.0,
+            0.7
+          ],
+          "seat_share": [
+            27.7,
+            27.7,
+            27.7,
+            17.0
+          ],
+          "same_seat": 22.48,
+          "worst_example": [
+            0,
+            4,
+            0,
+            0
+          ],
+          "tournaments": 500
+        }
+      },
+      {
+        "players": [
+          16,
+          23
+        ],
+        "fair": {
+          "players": 9789,
+          "fair_rate": 57.4,
+          "never_first": 5.23,
+          "spread": [
+            57.4,
+            0.0,
+            42.6,
+            0.0
+          ],
+          "first_counts": [
+            5.2,
+            82.2,
+            12.6,
+            0.0,
+            0.0
+          ],
+          "seat_share": [
+            26.8,
+            26.8,
+            26.8,
+            19.5
+          ],
+          "same_seat": 0.0,
+          "worst_example": [
+            1,
+            1,
+            2,
+            0
+          ],
+          "tournaments": 500
+        },
+        "random": {
+          "players": 9789,
+          "fair_rate": 8.7,
+          "never_first": 29.17,
+          "spread": [
+            8.7,
+            0.0,
+            69.5,
+            21.8
+          ],
+          "first_counts": [
+            29.2,
+            41.4,
+            22.9,
+            6.0,
+            0.6
+          ],
+          "seat_share": [
+            26.8,
+            26.8,
+            26.8,
+            19.5
+          ],
+          "same_seat": 21.8,
+          "worst_example": [
+            0,
+            0,
+            4,
+            0
+          ],
+          "tournaments": 500
+        }
+      },
+      {
+        "players": [
+          24,
+          31
+        ],
+        "fair": {
+          "players": 13789,
+          "fair_rate": 60.3,
+          "never_first": 6.3,
+          "spread": [
+            60.3,
+            0.0,
+            39.7,
+            0.0
+          ],
+          "first_counts": [
+            6.3,
+            82.2,
+            11.5,
+            0.0,
+            0.0
+          ],
+          "seat_share": [
+            26.3,
+            26.3,
+            26.3,
+            21.1
+          ],
+          "same_seat": 0.0,
+          "worst_example": [
+            0,
+            1,
+            1,
+            2
+          ],
+          "tournaments": 500
+        },
+        "random": {
+          "players": 13789,
+          "fair_rate": 9.4,
+          "never_first": 29.44,
+          "spread": [
+            9.4,
+            0.0,
+            70.0,
+            20.6
+          ],
+          "first_counts": [
+            29.4,
+            42.1,
+            22.7,
+            5.3,
+            0.4
+          ],
+          "seat_share": [
+            26.3,
+            26.3,
+            26.3,
+            21.1
+          ],
+          "same_seat": 20.65,
+          "worst_example": [
+            0,
+            0,
+            4,
+            0
+          ],
+          "tournaments": 500
+        }
+      },
+      {
+        "players": [
+          32,
+          39
+        ],
+        "fair": {
+          "players": 17789,
+          "fair_rate": 61.8,
+          "never_first": 6.67,
+          "spread": [
+            61.8,
+            0.0,
+            38.2,
+            0.0
+          ],
+          "first_counts": [
+            6.7,
+            82.6,
+            10.7,
+            0.0,
+            0.0
+          ],
+          "seat_share": [
+            26.0,
+            26.0,
+            26.0,
+            22.0
+          ],
+          "same_seat": 0.0,
+          "worst_example": [
+            2,
+            1,
+            1,
+            0
+          ],
+          "tournaments": 500
+        },
+        "random": {
+          "players": 17789,
+          "fair_rate": 9.1,
+          "never_first": 30.06,
+          "spread": [
+            9.1,
+            0.0,
+            70.2,
+            20.7
+          ],
+          "first_counts": [
+            30.1,
+            41.9,
+            22.3,
+            5.2,
+            0.5
+          ],
+          "seat_share": [
+            26.0,
+            26.0,
+            26.0,
+            22.0
+          ],
+          "same_seat": 20.68,
+          "worst_example": [
+            0,
+            0,
+            4,
+            0
+          ],
+          "tournaments": 500
+        }
+      }
+    ]
   }
 }

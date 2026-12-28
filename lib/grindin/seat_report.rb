@@ -1,25 +1,28 @@
 # frozen_string_literal: true
 
 module Grindin
-  # One block of the public seat-fairness report (grindin:seat_report): `per` swiss tournaments of 50-60 players
-  # with `rounds` rounds, played for real through the production pairing (Tournaments::CreatePodsJob: points,
+  # One block of the public seat-fairness report (grindin:seat_report): `per` swiss tournaments of `players`
+  # players with `rounds` rounds, played for real through the production pairing (Tournaments::CreatePodsJob: points,
   # rematch repair, pods of three, seats by history) against the database, each inside a transaction that is
   # rolled back. Every table is also seated at random, the baseline. Per seating: the share of players whose seat
   # spread (max - min count over seats 1-4) is at most 1 (fair_rate), the share who never sat at seat 1
-  # (never_first), the spread histogram 0/1/2/3+, the seat-1 count histogram, each seat's share of all chairs and
-  # the worst player's counts over seats 1-4.
+  # (never_first), the spread histogram 0/1/2/3+, the seat-1 count histogram, each seat's share of all chairs, the
+  # share who sat three times or more in one seat (same_seat) and the worst player's counts over seats 1-4.
   class SeatReport
     SEATINGS = %w[fair random].freeze
     PLAYERS = (50..60)
+    # Small tournaments, with the rounds the site suggests for them (Tournaments::Structure), all of them 4.
+    SMALL = [8..11, 12..15, 16..23, 24..31, 32..39].freeze
+    SMALL_ROUNDS = 4
     DRAW_RATE = 0.3
 
     # The `per` tournaments split over `workers` processes; each tournament's seed depends only on its index, so
     # the split does not change the tournaments. Returns one { "fair" => [[n1, n2, n3, n4], ...], "random" => ... }
     # per tournament (a player's times in seats 1-4).
-    def self.in_processes(rounds:, per:, seed:, workers:)
+    def self.in_processes(rounds:, per:, seed:, workers:, players: PLAYERS)
       ActiveRecord::Base.connection_handler.clear_all_connections!
       shares = (0...per).group_by { |index| index % workers }.values
-      readers = shares.map { |indexes| fork_worker(new(rounds: rounds, seed: seed), indexes) }
+      readers = shares.map { |indexes| fork_worker(new(rounds: rounds, seed: seed, players: players), indexes) }
       readers.flat_map { |reader| JSON.parse(reader.read) }.tap { Process.waitall }
     end
 
@@ -44,8 +47,9 @@ module Grindin
       end
     end
 
-    def initialize(rounds:, seed:)
+    def initialize(rounds:, seed:, players: PLAYERS)
       @rounds = rounds
+      @players = players
       @seed = seed
     end
 
@@ -68,7 +72,7 @@ module Grindin
       tag = SecureRandom.hex(4)
       event = Tournament.create!(name: "Seat report #{tag}", event_organizer: organizer(tag), state: :draft,
                                  start_time: Time.current, end_time: 1.day.from_now, game_format: "commander")
-      rng.rand(PLAYERS).times do |i|
+      rng.rand(@players).times do |i|
         event.event_participants.create!(player_name: "Player #{i + 1}", accepted_terms: true,
                                          player_email: "player-#{i + 1}-#{tag}@example.com")
       end
@@ -120,6 +124,7 @@ module Grindin
         @spreads = Hash.new(0)
         @first_counts = Hash.new(0)
         @seat_totals = Array.new(4, 0)
+        @same_seat = 0
         @worst = nil
       end
 
@@ -132,7 +137,7 @@ module Grindin
       def to_h
         { players: @players, fair_rate: pct(@spreads[0] + @spreads[1]), never_first: pct(@first_counts[0], 2),
           spread: (0..3).map { |k| pct(@spreads[k]) }, first_counts: first_counts, seat_share: seat_share,
-          worst_example: @worst }
+          same_seat: pct(@same_seat, 2), worst_example: @worst }
       end
 
       private
@@ -145,6 +150,7 @@ module Grindin
         @players += 1
         @spreads[[spread(counts), 3].min] += 1
         @first_counts[counts.first] += 1
+        @same_seat += 1 if counts.max >= 3
         counts.each_with_index { |count, seat| @seat_totals[seat] += count }
       end
 

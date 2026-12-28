@@ -1,7 +1,7 @@
 <%# The public seat-fairness report (/fairness): config/seat_fairness.json (real test tournaments, see
-    Grindin::SeatReport) rendered as the summary cards, how a tournament's pairings and seats are decided in words
-    (fairness.rules, 2026-12-28: only what the code does; a league says its own on its page), the two definitions and one block per round count
-    (Grindin's weighted seats against the same tables seated at random). %>
+    Grindin::SeatReport) rendered as the summary cards, the smaller tournaments, how a tournament's pairings and seats
+    are decided in words (fairness.rules, 2026-12-28: only what the code does; a league says its own on its page), the
+    two definitions and one block per round count (Grindin's weighted seats against the same tables seated at random). %>
 <% content_for :title, t("fairness.title") %>
 <% content_for :description, t("fairness.description") %>
 <% content_for :full_main, "1" %>
@@ -24,6 +24,29 @@
       <div class="card"><b><%= pct.call(block["fair"]["never_first"], 2) %></b><%= t("fairness.summary.never_first", rounds: rounds, random: pct.call(block["random"]["never_first"], 2)) %></div>
     <% end %>
   </div>
+
+  <%# Smaller tournaments (owner, 2026-12-28: only 50 to 60 players were tested, and small organizers would ask). %>
+  <% small = @report["small"] %>
+  <section class="fr-small" id="small" data-small-tournaments>
+    <h2><%= t("fairness.small.title") %></h2>
+    <p><%= t("fairness.small.note", rounds: small["rounds"]) %></p>
+    <table>
+      <thead>
+        <tr><th><%= t("fairness.small.players") %></th><% %w[fair_rate same_seat never_first].each do |key| %><th><%= t("fairness.small.#{key}") %></th><% end %></tr>
+      </thead>
+      <tbody>
+        <% small["fields"].each do |field| %>
+          <tr>
+            <th scope="row"><%= t("fairness.small.range", min: field["players"].first, max: field["players"].last) %></th>
+            <% %w[fair_rate same_seat never_first].each do |key| %>
+              <td><b><%= percent(field["fair"][key]) %></b> <span><%= t("fairness.small.random", value: percent(field["random"][key])) %></span></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="fr-small-meta"><%= t("fairness.small.meta", tournaments: small["tournaments"]) %></p>
+  </section>
 
   <section class="fr-rules" id="rules" data-pairing-rules>
     <h2><%= t("fairness.rules.title") %></h2>

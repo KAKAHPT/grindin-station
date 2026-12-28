@@ -124,6 +124,23 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     end
   end
 
+  # Owner, 2026-12-28: only 50 to 60 players were shown, and whoever runs small ones would ask.
+  test "the seat tests show smaller tournaments, each figure beside the random draw's, and better in every size" do
+    small = JSON.parse(Rails.root.join("config/seat_fairness.json").read).fetch("small")
+    get fairness_path(locale: "pt")
+
+    assert_select "[data-small-tournaments] tbody tr", small["fields"].size
+    assert_select "[data-small-tournaments] tbody tr:first-child th", text: "8 a 11"
+    assert_equal Grindin::SeatReport::SMALL.map(&:minmax), small["fields"].pluck("players")
+    assert_equal 500, small["tournaments"]
+    small["fields"].each do |field|
+      fair, random = field.values_at("fair", "random")
+      assert_operator fair["fair_rate"], :>, random["fair_rate"] * 3
+      assert_operator fair["same_seat"], :<, 1
+      assert_operator fair["never_first"], :<, random["never_first"] / 3
+    end
+  end
+
   test "the pairings figures read config/seat_fairness.json: Grindin and a random draw at six rounds" do
     six = JSON.parse(Rails.root.join("config/seat_fairness.json").read).dig("rounds", "6")
 

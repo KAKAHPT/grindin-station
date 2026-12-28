@@ -4072,6 +4072,16 @@ es:
       spread: "Diferencia entre el asiento que un jugador más ocupó y el que menos ocupó. Un desvío de 0 o 1 es lo mejor posible cuando las rondas no se dividen entre 4."
       first_title: "Asiento 1"
       first: "En cEDH el asiento 1 juega primero. A partir de 5 rondas casi nadie se queda sin él (menos del 1% de los jugadores con 5 rondas, nadie con 6 o 7 en estas pruebas); con 3 rondas es matemáticamente imposible para 1 de cada 4 jugadores."
+    small:
+      title: "Torneos más pequeños"
+      note: "Con menos jugadores no puede ser perfecto: las mesas siguen los puntos, y a veces son de 3. Aun así, en %{rounds} rondas los asientos quedan mucho mejor repartidos que en un sorteo."
+      players: "Jugadores"
+      range: "%{min} a %{max}"
+      fair_rate: "Tuvo cada asiento una vez"
+      same_seat: "3 veces o más en el mismo asiento"
+      never_first: "Nunca tuvo el asiento 1"
+      random: "sorteo %{value}"
+      meta: "%{tournaments} torneos por tamaño"
     rules:
       title: "Cómo funcionan los pairings y los asientos en los torneos"
       rounds_title: "Mesas"
